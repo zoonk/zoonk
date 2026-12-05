@@ -17,7 +17,11 @@ export type AreaStart = {
   after: string | null;
   area: string;
   before: string | null;
+  /** With `leftOut`, the end date that would bring it in when no daily time up to 4 hours does. */
+  date?: string;
   leftOut?: true;
+  /** With `leftOut`, the least daily time that would bring it in. */
+  minutes?: number;
 };
 
 export type AreaEnd = { after: string; area: string; before: string; lessonsGained?: number };

@@ -1,8 +1,10 @@
 import "server-only";
 import { type PlanOperation } from "../plan-contract";
 import { getAreaStarts } from "../planner/focus-gain";
-import { findFocusMinutes } from "../planner/focus-minutes";
-import { getFocusTargets } from "../planner/focus-targets";
+import { type FocusRemedy, findFocusRemedy } from "../planner/focus-remedy";
+import { type FocusTarget, getFocusTargets } from "../planner/focus-targets";
+import { listPhaseEndMoves } from "../planner/phase-dates-move";
+import { fromIsoDate } from "../planner/plan-calendar";
 import { type AreaStart, type EffectItem } from "../planner/plan-effect";
 import { type UnchangedPlan } from "./apply-plan-change";
 import { type ComputePlanRequest, type ComputedPlan, computePlan } from "./replan";
@@ -26,16 +28,21 @@ function listFocusedSkillIds({
   );
 }
 
-function countFocusLessons({
+/** Minutes, not rows: a stand-in is one row whatever share of its lessons fits. */
+function sumFocusMinutes({
   computed,
   focused,
 }: {
   computed: ComputedPlan;
   focused: ReadonlySet<string>;
-}) {
-  return computed.built.items.filter(
-    (item) => item.kind === "lesson" && item.status === "todo" && focused.has(item.skillId ?? ""),
-  ).length;
+}): number {
+  return computed.built.items.reduce(
+    (total, item) =>
+      item.kind === "lesson" && item.status === "todo" && focused.has(item.skillId ?? "")
+        ? total + item.minutes
+        : total,
+    0,
+  );
 }
 
 /**
@@ -70,12 +77,39 @@ export async function computeFocusedPlan({
 
   const moved = await computePlan({ ...request, releasedPhases: released });
 
-  return countFocusLessons({ computed: moved, focused }) > countFocusLessons({ computed, focused })
-    ? moved
-    : computed;
+  if (sumFocusMinutes({ computed: moved, focused }) <= sumFocusMinutes({ computed, focused })) {
+    return computed;
+  }
+
+  // The run's own effect compares only the ends it kept, so the released ones are compared here.
+  const phaseEnds = listPhaseEndMoves({ after: moved.built.phases, shown: request.context.phases });
+  return phaseEnds.length > 0 ? { ...moved, effect: { ...moved.effect, phaseEnds } } : moved;
 }
 
-/** A focused area with nothing to do after the change is out for time when its lessons were cut. */
+/** Plans the goal at other daily times and dates, so only a learner's POST may ask. */
+function findRemedy({
+  computed,
+  targets,
+}: {
+  computed: ComputedPlan;
+  targets: readonly FocusTarget[];
+}): FocusRemedy | null {
+  const { feasibility, state } = computed;
+
+  return findFocusRemedy({
+    builtAt: feasibility.builtAt,
+    builtBy: feasibility.builtBy,
+    dailyMinutes: state.goal.dailyMinutes,
+    end: feasibility.fullCourseEndDate,
+    targetDate: state.goal.targetDate ? fromIsoDate(state.goal.targetDate) : null,
+    targets,
+  });
+}
+
+/**
+ * A focused area with nothing to do after the change is out for time when its lessons were cut,
+ * and the card says what would bring it in.
+ */
 export function getFocusStarts({
   computed,
   focus,
@@ -86,16 +120,19 @@ export function getFocusStarts({
   shown: readonly EffectItem[];
 }): AreaStart[] {
   const cut = new Set(computed.built.droppedSkillIds.flatMap((id) => focus.areaOf(id) ?? []));
+  const { graph, settings } = computed.state;
 
-  return getAreaStarts({ ...focus, after: computed.built.items, before: shown }).map((start) =>
-    start.after === null && cut.has(start.area) ? { ...start, leftOut: true } : start,
-  );
+  return getAreaStarts({ ...focus, after: computed.built.items, before: shown }).map((start) => {
+    if (start.after !== null || !cut.has(start.area)) {
+      return start;
+    }
+
+    const targets = getFocusTargets({ areas: [start.area], graph, settings });
+    return { ...start, leftOut: true, ...findRemedy({ computed, targets }) };
+  });
 }
 
-/**
- * Plans the goal at more daily times when more of the focus can't fit, so it runs only for the
- * learner's POST that asked for the focus.
- */
+/** Says what would fit more of the focused areas the plan cuts, when the focus moved nothing. */
 export function explainUnchangedFocus({
   areas,
   computed,
@@ -103,19 +140,16 @@ export function explainUnchangedFocus({
   areas: readonly string[];
   computed: ComputedPlan;
 }): UnchangedPlan {
-  const { goal, graph, settings } = computed.state;
+  const { graph, settings } = computed.state;
   const dropped = new Set(computed.built.droppedSkillIds);
-  const targets = getFocusTargets({ areas, graph, settings });
 
-  if (targets.every((target) => [...target.skillIds].every((id) => !dropped.has(id)))) {
+  const targets = getFocusTargets({ areas, graph, settings }).filter((target) =>
+    [...target.skillIds].some((id) => dropped.has(id)),
+  );
+
+  if (targets.length === 0) {
     return { reason: "alreadyIn", status: "unchanged" };
   }
 
-  const minutes = findFocusMinutes({
-    builtAt: computed.feasibility.builtAt,
-    dailyMinutes: goal.dailyMinutes,
-    targets,
-  });
-
-  return { ...(minutes !== null && { minutes }), reason: "cantMove", status: "unchanged" };
+  return { ...findRemedy({ computed, targets }), reason: "cantMove", status: "unchanged" };
 }

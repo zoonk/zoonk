@@ -1,15 +1,19 @@
 import { splitClosing } from "./core-first";
 import { type QueueUnit } from "./plan-units";
-import { isCutCore } from "./rank-cores";
 
 type FocusPaths = {
   focused: ReadonlySet<string>;
   prerequisites: ReadonlyMap<string, readonly string[]>;
 };
 
+/** A skill's core, or the whole of one kept whole (an outcome): what a path needs from it. */
+function isPathCore(unit: QueueUnit): unit is QueueUnit & { skillId: string } {
+  return unit.kind === "lesson" && unit.skillId !== null && !unit.depth && !unit.inProgress;
+}
+
 function sumCoreMinutes(units: readonly QueueUnit[]): Map<string, number> {
   return units
-    .filter((unit) => isCutCore(unit))
+    .filter((unit) => isPathCore(unit))
     .reduce(
       (skills, unit) => skills.set(unit.skillId, (skills.get(unit.skillId) ?? 0) + unit.minutes),
       new Map<string, number>(),
@@ -106,7 +110,7 @@ export function keepFocusPaths({
   const total = [...minutes.values()].reduce((sum, value) => sum + value, 0);
   const order = [...minutes.keys()];
   const kept = chooseKept({ budget: total - missing, minutes, order, paths });
-  const isLeftOut = (unit: QueueUnit) => isCutCore(unit) && !kept.has(unit.skillId);
+  const isLeftOut = (unit: QueueUnit) => isPathCore(unit) && !kept.has(unit.skillId);
   const { closing, rest } = splitClosing(units);
   const depthStart = rest.findIndex((unit) => unit.depth);
   const coreEnd = depthStart === -1 ? rest.length : depthStart;

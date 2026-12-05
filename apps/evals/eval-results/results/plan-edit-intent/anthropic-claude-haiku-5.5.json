@@ -17018,311 +17018,6 @@
     },
     {
       "classification": {
-        "expected": "focusAreas",
-        "predicted": "focusAreas"
-      },
-      "outputHash": "4203ef38381e9a91416f1a16072855dd2cdc287e01a806f6909c5f6eb1898b8e",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "changes": [
-            {
-              "areas": [
-                "Ciências da Natureza"
-              ],
-              "kind": "focusAreas"
-            }
-          ]
-        },
-        "id": "pt-persona-ana-foco-natureza-1",
-        "userInput": {
-          "areas": [
-            "Matemática",
-            "Ciências da Natureza",
-            "Ciências Humanas",
-            "Linguagens",
-            "Redação"
-          ],
-          "dailyMinutes": 45,
-          "goalKind": "exam",
-          "language": "pt",
-          "request": "quero dar mais atenção pra Ciências da Natureza, é onde eu vou pior",
-          "targetDate": "2027-11-14",
-          "today": "2026-09-28",
-          "weekdayMinutes": [
-            45,
-            45,
-            45,
-            45,
-            45,
-            45,
-            45
-          ]
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "focusAreas",
-        "predicted": "focusAreas"
-      },
-      "outputHash": "196b1599fd0ddb0ffd6cdeb984d1bf22de25eddecd4245140a7c02b01814c68b",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "changes": [
-            {
-              "areas": [
-                "Ciências da Natureza"
-              ],
-              "kind": "focusAreas"
-            }
-          ]
-        },
-        "id": "pt-persona-ana-foco-natureza-2",
-        "userInput": {
-          "areas": [
-            "Matemática",
-            "Ciências da Natureza",
-            "Ciências Humanas",
-            "Linguagens",
-            "Redação"
-          ],
-          "dailyMinutes": 45,
-          "goalKind": "exam",
-          "language": "pt",
-          "request": "quero dar mais atenção pra Ciências da Natureza, é onde eu vou pior",
-          "targetDate": "2027-11-14",
-          "today": "2026-09-28",
-          "weekdayMinutes": [
-            45,
-            45,
-            45,
-            45,
-            45,
-            45,
-            45
-          ]
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "focusAreas",
-        "predicted": "focusAreas"
-      },
-      "outputHash": "ab83e825e2cd781268b8eeef5ae2a8fc0cdb2de5a12c26265556981243a5bb6b",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "changes": [
-            {
-              "areas": [
-                "Ciências da Natureza"
-              ],
-              "kind": "focusAreas"
-            }
-          ]
-        },
-        "id": "pt-persona-ana-foco-natureza-3",
-        "userInput": {
-          "areas": [
-            "Matemática",
-            "Ciências da Natureza",
-            "Ciências Humanas",
-            "Linguagens",
-            "Redação"
-          ],
-          "dailyMinutes": 45,
-          "goalKind": "exam",
-          "language": "pt",
-          "request": "quero dar mais atenção pra Ciências da Natureza, é onde eu vou pior",
-          "targetDate": "2027-11-14",
-          "today": "2026-09-28",
-          "weekdayMinutes": [
-            45,
-            45,
-            45,
-            45,
-            45,
-            45,
-            45
-          ]
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "focusAreas",
-        "predicted": "focusAreas"
-      },
-      "outputHash": "6ff0b491584c91f562d05118913fdcc7b0d0bfaa10e8689e0992aa727e37adec",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "changes": [
-            {
-              "areas": [
-                "Ciências da Natureza"
-              ],
-              "kind": "focusAreas"
-            }
-          ]
-        },
-        "id": "pt-persona-ana-foco-natureza-4",
-        "userInput": {
-          "areas": [
-            "Matemática",
-            "Ciências da Natureza",
-            "Ciências Humanas",
-            "Linguagens",
-            "Redação"
-          ],
-          "dailyMinutes": 45,
-          "goalKind": "exam",
-          "language": "pt",
-          "request": "quero dar mais atenção pra Ciências da Natureza, é onde eu vou pior",
-          "targetDate": "2027-11-14",
-          "today": "2026-09-28",
-          "weekdayMinutes": [
-            45,
-            45,
-            45,
-            45,
-            45,
-            45,
-            45
-          ]
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "focusAreas",
-        "predicted": "focusAreas"
-      },
-      "outputHash": "2a3a4740c85e40ed35f88c2c9fe6e0dae532afeade1b8c04e90ddac6a0b109ce",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "changes": [
-            {
-              "areas": [
-                "Ciências da Natureza"
-              ],
-              "kind": "focusAreas"
-            }
-          ]
-        },
-        "id": "pt-persona-ana-foco-natureza-5",
-        "userInput": {
-          "areas": [
-            "Matemática",
-            "Ciências da Natureza",
-            "Ciências Humanas",
-            "Linguagens",
-            "Redação"
-          ],
-          "dailyMinutes": 45,
-          "goalKind": "exam",
-          "language": "pt",
-          "request": "quero dar mais atenção pra Ciências da Natureza, é onde eu vou pior",
-          "targetDate": "2027-11-14",
-          "today": "2026-09-28",
-          "weekdayMinutes": [
-            45,
-            45,
-            45,
-            45,
-            45,
-            45,
-            45
-          ]
-        }
-      }
-    },
-    {
-      "classification": {
         "expected": "setTargetDate",
         "predicted": "setTargetDate"
       },
@@ -19251,7 +18946,312 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "b0ea94bc35e212a430521750221fe2833c938436f88b815f2718978bca60e03a",
+      "outputHash": "4c0668fac3b31531c2c40db0af828bb12f10c649ed16f029c46096a1d11b92f3",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "areas": [
+                "Ciências da Natureza"
+              ],
+              "kind": "focusAreas"
+            }
+          ]
+        },
+        "id": "pt-persona-ana-foco-natureza-1",
+        "userInput": {
+          "areas": [
+            "Matemática",
+            "Ciências da Natureza",
+            "Ciências Humanas",
+            "Linguagens",
+            "Redação"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "quero dar mais atenção pra Ciências da Natureza, é onde eu vou pior",
+          "targetDate": "2027-11-14",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "focusAreas",
+        "predicted": "focusAreas"
+      },
+      "outputHash": "5b72b4bfbd2cb1585726fa4a9652e32eb09db7af1a79c214a14c9e3021ce9403",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "areas": [
+                "Ciências da Natureza"
+              ],
+              "kind": "focusAreas"
+            }
+          ]
+        },
+        "id": "pt-persona-ana-foco-natureza-2",
+        "userInput": {
+          "areas": [
+            "Matemática",
+            "Ciências da Natureza",
+            "Ciências Humanas",
+            "Linguagens",
+            "Redação"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "quero dar mais atenção pra Ciências da Natureza, é onde eu vou pior",
+          "targetDate": "2027-11-14",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "focusAreas",
+        "predicted": "focusAreas"
+      },
+      "outputHash": "4dcda792ce4bde1250e078ebdf71cdb833fc045bd88ee16ae6e1aefc50444782",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "areas": [
+                "Ciências da Natureza"
+              ],
+              "kind": "focusAreas"
+            }
+          ]
+        },
+        "id": "pt-persona-ana-foco-natureza-3",
+        "userInput": {
+          "areas": [
+            "Matemática",
+            "Ciências da Natureza",
+            "Ciências Humanas",
+            "Linguagens",
+            "Redação"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "quero dar mais atenção pra Ciências da Natureza, é onde eu vou pior",
+          "targetDate": "2027-11-14",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "focusAreas",
+        "predicted": "focusAreas"
+      },
+      "outputHash": "eda90343062cc3cdc25d0e1a5a851cdb196b62f9eea4f1ad078ecfb9774f1735",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "areas": [
+                "Ciências da Natureza"
+              ],
+              "kind": "focusAreas"
+            }
+          ]
+        },
+        "id": "pt-persona-ana-foco-natureza-4",
+        "userInput": {
+          "areas": [
+            "Matemática",
+            "Ciências da Natureza",
+            "Ciências Humanas",
+            "Linguagens",
+            "Redação"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "quero dar mais atenção pra Ciências da Natureza, é onde eu vou pior",
+          "targetDate": "2027-11-14",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "focusAreas",
+        "predicted": "focusAreas"
+      },
+      "outputHash": "763d718393b56bfd39504b15a3442295286cd623f03e5209a1df682a8e258577",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "areas": [
+                "Ciências da Natureza"
+              ],
+              "kind": "focusAreas"
+            }
+          ]
+        },
+        "id": "pt-persona-ana-foco-natureza-5",
+        "userInput": {
+          "areas": [
+            "Matemática",
+            "Ciências da Natureza",
+            "Ciências Humanas",
+            "Linguagens",
+            "Redação"
+          ],
+          "dailyMinutes": 45,
+          "goalKind": "exam",
+          "language": "pt",
+          "request": "quero dar mais atenção pra Ciências da Natureza, é onde eu vou pior",
+          "targetDate": "2027-11-14",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "focusAreas",
+        "predicted": "focusAreas"
+      },
+      "outputHash": "4acb50f9e53c06ea2f9af1f7c986c57fb4f67e8e7d0c85381c2e1f0dcb208e12",
       "steps": [
         {
           "conclusion": "None",
@@ -19427,7 +19427,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "11fe67a623dee716e0264c0a2e3897062be313ac205cd3ec50f8a2ae21bbdc52",
+      "outputHash": "55756629271793c912a66baa9f3cc844df6a666bb06db0b4994d1d1b142600da",
       "steps": [
         {
           "conclusion": "None",
@@ -19603,22 +19603,22 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "cfca39aa93ba9c3eaf0a439c1a3b116120245cd2d3a80323d7e4054f6d039b1a",
+      "outputHash": "14c23c3876d4e3be3d5e0d8649cfe8a832688e1cba86c7efc9087244cf025385",
       "steps": [
         {
-          "conclusion": "Missing {\"areas\":[\"Ciências da Natureza e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Ciências da Natureza e suas Tecnologias\",\"skillIds\":[\"bio-cells\",\"bio-dna\",\"bio-ecology\",\"bio-evolution\",\"chem-reactions\",\"chem-organic\",\"chem-equilibrium\"]}]}. Unexpected {\"areas\":[\"Ciências da Natureza e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
+          "conclusion": "None",
           "kind": "majorErrors",
-          "score": 1
+          "score": 10
         },
         {
-          "conclusion": "Missing {\"areas\":[\"Ciências da Natureza e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Ciências da Natureza e suas Tecnologias\",\"skillIds\":[\"bio-cells\",\"bio-dna\",\"bio-ecology\",\"bio-evolution\",\"chem-reactions\",\"chem-organic\",\"chem-equilibrium\"]}]}. Unexpected {\"areas\":[\"Ciências da Natureza e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
+          "conclusion": "None",
           "kind": "minorErrors",
-          "score": 1
+          "score": 10
         },
         {
-          "conclusion": "Missing {\"areas\":[\"Ciências da Natureza e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Ciências da Natureza e suas Tecnologias\",\"skillIds\":[\"bio-cells\",\"bio-dna\",\"bio-ecology\",\"bio-evolution\",\"chem-reactions\",\"chem-organic\",\"chem-equilibrium\"]}]}. Unexpected {\"areas\":[\"Ciências da Natureza e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
+          "conclusion": "None",
           "kind": "potentialImprovements",
-          "score": 1
+          "score": 10
         }
       ],
       "testCase": {
@@ -19779,7 +19779,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "b2cb0de75c239ba6e5964881d2ac2a29c9a7ffe13fc4471f820ca32b3aef2c3f",
+      "outputHash": "683dea0e668ac1e969845a58cc98c7baf4ec61cdc85386d12fa5da2778a1603e",
       "steps": [
         {
           "conclusion": "None",
@@ -19955,7 +19955,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "6b659d10a219a6c080144b6103a990aba3143185576ac678b42d047a4dfad75a",
+      "outputHash": "8e3b65e40711c5b43e8682028d0b9c63d761b33710bc9a2234e57e2e2fc662f9",
       "steps": [
         {
           "conclusion": "None",
@@ -20131,22 +20131,22 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "5fecd49c21a38c98e1d87ed25b9c3c979a012c89ac8ee866a2db71edb0961734",
+      "outputHash": "7d221264a09cd1a2241ea6804695c5b0b5480827badaa52ed6ce2dca87cecea1",
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Ciências Humanas e suas Tecnologias\",\"skillIds\":[\"hist-republic\",\"hist-vargas\",\"hist-colony\"]}]}. Unexpected {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 1
         },
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Ciências Humanas e suas Tecnologias\",\"skillIds\":[\"hist-republic\",\"hist-vargas\",\"hist-colony\"]}]}. Unexpected {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 1
         },
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Ciências Humanas e suas Tecnologias\",\"skillIds\":[\"hist-republic\",\"hist-vargas\",\"hist-colony\"]}]}. Unexpected {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 1
         }
       ],
       "testCase": {
@@ -20303,7 +20303,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "3bdcf11b92b9759f80af6d07d156c2fb86a6d2d02ea412f7e967336f3ac02d4d",
+      "outputHash": "1ee737975cdfbd90751a6c6cf665d63130903482804844140fa0047caa3813a7",
       "steps": [
         {
           "conclusion": "None",
@@ -20475,7 +20475,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "aa4cc72408a510f9c4311fdef93f2cbac68a03f97bc9f48ec3a76fb597b1cae2",
+      "outputHash": "9282d908a70efa2263f5dc1b9891c634fed6a93217abd9ae41ac6a0ea88e6b38",
       "steps": [
         {
           "conclusion": "None",
@@ -20647,22 +20647,22 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "427136bb65233e22eea9625083619813b340b9109cad4d73453c040f7e4ba826",
+      "outputHash": "c1872d59ab9acf09aa4ab811c81ea10e5ed690427d5419dfa1d370b160f50fac",
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Ciências Humanas e suas Tecnologias\",\"skillIds\":[\"hist-republic\",\"hist-vargas\",\"hist-colony\"]}]}. Unexpected {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 1
         },
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Ciências Humanas e suas Tecnologias\",\"skillIds\":[\"hist-republic\",\"hist-vargas\",\"hist-colony\"]}]}. Unexpected {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 1
         },
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Ciências Humanas e suas Tecnologias\",\"skillIds\":[\"hist-republic\",\"hist-vargas\",\"hist-colony\"]}]}. Unexpected {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 1
         }
       ],
       "testCase": {
@@ -20819,7 +20819,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "6fc35179bc315d5bad3535e9535dc9a1988fbc0b3e5d3989d1e96c98f17978dd",
+      "outputHash": "6713caf88c8fc9b1b683652cf4c818a9fed85a9a202922773556feac8717ee1e",
       "steps": [
         {
           "conclusion": "None",
@@ -20991,7 +20991,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "a58de4b4ba9d47af4c59dc76e4fcebd57dee81440e1673e0558e321c4d56c90f",
+      "outputHash": "e7f00ae1696d36f90df7017e1b00ee6a6f6ab414a7521114c9dc6210ad0aecbd",
       "steps": [
         {
           "conclusion": "None",
@@ -21163,22 +21163,22 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "f68282e5be1e856de1375a35500b71e8e952462a51a0bc10a6f9314ee6ffa99e",
+      "outputHash": "23c2c0e846b69ebd7c9145c8a3de6181fb5816705ddbf1cf4bd0bfd7a4dfb6c0",
       "steps": [
         {
-          "conclusion": "Missing {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Ciências Humanas e suas Tecnologias\",\"skillIds\":[\"hist-republic\",\"hist-vargas\",\"hist-colony\"]}]}. Unexpected {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
+          "conclusion": "None",
           "kind": "majorErrors",
-          "score": 1
+          "score": 10
         },
         {
-          "conclusion": "Missing {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Ciências Humanas e suas Tecnologias\",\"skillIds\":[\"hist-republic\",\"hist-vargas\",\"hist-colony\"]}]}. Unexpected {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
+          "conclusion": "None",
           "kind": "minorErrors",
-          "score": 1
+          "score": 10
         },
         {
-          "conclusion": "Missing {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Ciências Humanas e suas Tecnologias\",\"skillIds\":[\"hist-republic\",\"hist-vargas\",\"hist-colony\"]}]}. Unexpected {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
+          "conclusion": "None",
           "kind": "potentialImprovements",
-          "score": 1
+          "score": 10
         }
       ],
       "testCase": {
@@ -21335,7 +21335,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "281075b6ac237ea2aeef14e22f3d42654e99ec94a8b496fb252c03e56110951b",
+      "outputHash": "2c178bf443795937c145b80d8af198df71f6e1f94636b6d5ba4850e55b721e33",
       "steps": [
         {
           "conclusion": "None",
@@ -21507,22 +21507,22 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "7ef2bdacd3859463247afc3ad1144564beb0bb2846284bc7a4dbe84825c91821",
+      "outputHash": "275ae74b86b3d54b5bfae73da9d0f4dc07d9f96b4779e2a53a087aff13a0aa2c",
       "steps": [
         {
-          "conclusion": "Missing {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Ciências Humanas e suas Tecnologias\",\"skillIds\":[\"hist-republic\",\"hist-vargas\",\"hist-colony\"]}]}. Unexpected {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
+          "conclusion": "None",
           "kind": "majorErrors",
-          "score": 1
+          "score": 10
         },
         {
-          "conclusion": "Missing {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Ciências Humanas e suas Tecnologias\",\"skillIds\":[\"hist-republic\",\"hist-vargas\",\"hist-colony\"]}]}. Unexpected {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
+          "conclusion": "None",
           "kind": "minorErrors",
-          "score": 1
+          "score": 10
         },
         {
-          "conclusion": "Missing {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Ciências Humanas e suas Tecnologias\",\"skillIds\":[\"hist-republic\",\"hist-vargas\",\"hist-colony\"]}]}. Unexpected {\"areas\":[\"Ciências Humanas e suas Tecnologias\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
+          "conclusion": "None",
           "kind": "potentialImprovements",
-          "score": 1
+          "score": 10
         }
       ],
       "testCase": {
@@ -21679,7 +21679,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "49f090381258c173f99ca5bc9846e37f22f8305d32d33b0d4fc1cdef8c9b3449",
+      "outputHash": "5e86907d97d45aa9b115283ed142ba1c27210ef91a8f848d255c23420e978e63",
       "steps": [
         {
           "conclusion": "None",
@@ -21851,7 +21851,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "24f3f48cacc78756fab6dad7c3c90b9080402bd3f57578494ec7a6eb39b3e25e",
+      "outputHash": "0c91954c3e3e9ec366925b7644832df6e24423ef29b1c6fd602fd92b34e48267",
       "steps": [
         {
           "conclusion": "None",
@@ -22007,7 +22007,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "1e353cbfc6a2b9eb82b37720bb3e397ced0ce5892a99d9c769d030564e0ca6f9",
+      "outputHash": "7dc41fe13d8144ea3caf2a9f0779b40115983fb8d8671ddb62b1fcaae11d73f5",
       "steps": [
         {
           "conclusion": "None",
@@ -22163,7 +22163,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "e977f62550e45306c6d4d1d91acf5ac99e9a229201e8c99656f259b597ed47a6",
+      "outputHash": "26905ec1e3fbaf6f192ab0997a29d50a2dbbcedc4d7e8d442d2e68c4f0ea4745",
       "steps": [
         {
           "conclusion": "None",
@@ -22319,7 +22319,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "41c7291f88b47ec3ce3d2af859feda9174fab4c7d006186f5c9cb936622d243d",
+      "outputHash": "c003ce8853135455779df192f6818a57cef1b90c0c71cca172f202a05ab90216",
       "steps": [
         {
           "conclusion": "None",
@@ -22475,7 +22475,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "7e8de2b338e8f78e5e46171bbcbdb46e37259b5a46c9f4559c1d9d689babd57f",
+      "outputHash": "f1b4fa4b279595318dce1799e4393216a2ea7037e0e2983ce548cbfd6104b2e9",
       "steps": [
         {
           "conclusion": "None",
@@ -22631,7 +22631,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "41d9a4798582fac154b16d8dfc01f9514cee99c3dd4e0eb9630228b85c25dda4",
+      "outputHash": "7f093405461bb2913f839e00cc63efe69510bf59e783c8d9c613311f749fd45c",
       "steps": [
         {
           "conclusion": "None",
@@ -22794,7 +22794,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "1272f92d617c81c022c36e83d26d1c531af737340eded8d7452aef68effd48e3",
+      "outputHash": "d251be068b143e96b7455bedba05ed48722284a27d1428f5f23603245eb8ac61",
       "steps": [
         {
           "conclusion": "None",
@@ -22957,7 +22957,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "f335c12cedb17fcda4d5af98b148bdfbec0b7d5c62edf2b7cabb1f773e5d5cb4",
+      "outputHash": "ed44aa13bf484c3a5b31f303ee78db09e04d7ecdae5d21aed591dac9c3d38b43",
       "steps": [
         {
           "conclusion": "None",
@@ -23120,7 +23120,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "0298b369c3a3502a6c80427957d87cbff3e3950f46fe2036991248cfb8f8516f",
+      "outputHash": "0b3845ee23ceba7c3ac95681f0e729b89771db829be3d561c89a9ce79b985b41",
       "steps": [
         {
           "conclusion": "None",
@@ -23283,7 +23283,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "a612cb78e79e8a01add549a6129e8ed29943f0bf47840e08e1244c83f96eabe9",
+      "outputHash": "928d6eab23f7379398ded3ce198679f641d422f5e57ace9207529a11c857fc83",
       "steps": [
         {
           "conclusion": "None",
@@ -23446,7 +23446,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "0e65bcea5c19f02123edbfbac9346a53c7f9944c3fd0e3f4f61cab7a9ad6eb08",
+      "outputHash": "085b7f98d6643b212d37e0945adfc55dc93bd571f1aa61332e771f1cbb81b331",
       "steps": [
         {
           "conclusion": "None",
@@ -23556,7 +23556,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "5bf95208364245170e481fad838ec57d5690795fa059140eb08c7bab35c7380e",
+      "outputHash": "dbcc06adba52ecfab573827317271908a4a40112370d9a15cd6d8936fcf06076",
       "steps": [
         {
           "conclusion": "None",
@@ -23666,22 +23666,22 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "3e2a600ce38fe888e5635c3736c5683d18eed5dead0a1e1ce305edef7280c072",
+      "outputHash": "dbb7067ea6070d2721971a1f6d8bc16341f9457f8052030960a31c0e1f2997fc",
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 1
         },
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 1
         },
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[]}.",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 1
         }
       ],
       "testCase": {
@@ -23776,7 +23776,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "c4a843d222ae2d6f69f46755888dc4c2b6738cb4af170309701f10eac8b70075",
+      "outputHash": "3988d535901704d68e515e5ecdfff9ce836643cec75839fc226fac82823f62b9",
       "steps": [
         {
           "conclusion": "None",
@@ -23886,22 +23886,22 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "1f73a865348ff159de615400a2cdd96b1793522e8b8b8aaa679f194fe79351f2",
+      "outputHash": "09fc7331f6051c406003dca22672ab4c7128e4b1a39ee5142efa9cbb28c209c8",
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 1
         },
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 1
         },
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 1
         }
       ],
       "testCase": {
@@ -23996,7 +23996,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "c351f1d7d4a82296ed2e1f3a150cfa7cae467d7afb09c8d262b689b7554e0fc4",
+      "outputHash": "ea5349c983faa980810f3efe3ef16fb8fea62c8143fbb1938cd77bd09aff303e",
       "steps": [
         {
           "conclusion": "None",
@@ -24106,22 +24106,22 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "1691b1e60c852ffc30b1979d0824cf36ec08a159f331f71a9b225133c48413d2",
+      "outputHash": "6c34d30dbab843a768548dd3750bef81259f904d69e1fd788245eca602b6727b",
       "steps": [
         {
-          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
+          "conclusion": "None",
           "kind": "majorErrors",
-          "score": 1
+          "score": 10
         },
         {
-          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
+          "conclusion": "None",
           "kind": "minorErrors",
-          "score": 1
+          "score": 10
         },
         {
-          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
+          "conclusion": "None",
           "kind": "potentialImprovements",
-          "score": 1
+          "score": 10
         }
       ],
       "testCase": {
@@ -24216,22 +24216,22 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "b2195d7b9d67bd09ae4b819c4e36d75b5fa9ba347b526e13a9ac127a5616b5f7",
+      "outputHash": "0db963af8d4f0f32b689c43e23cd5727dab7d37969b47c7868e439e9d24f33b3",
       "steps": [
         {
-          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
+          "conclusion": "None",
           "kind": "majorErrors",
-          "score": 1
+          "score": 10
         },
         {
-          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
+          "conclusion": "None",
           "kind": "minorErrors",
-          "score": 1
+          "score": 10
         },
         {
-          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
+          "conclusion": "None",
           "kind": "potentialImprovements",
-          "score": 1
+          "score": 10
         }
       ],
       "testCase": {
@@ -24326,7 +24326,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "2acfbf1d2f8e38ce13f0c0a714ffb680119923f0d988bee598febeca70ba4d32",
+      "outputHash": "160865cae676cb1a5c83f1a3e0778e073167c44bba0e58d87daa170293c3c5b5",
       "steps": [
         {
           "conclusion": "None",
@@ -24436,22 +24436,22 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "77f5c4d332d76eed4da764514d3f77b4aca4dca54c8da203509596029f591795",
+      "outputHash": "bdc06a9387ad17f647c6e04d3c577b899e6c4e4c9dfb50100bf97f20432808ed",
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 1
         },
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 1
         },
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 1
         }
       ],
       "testCase": {
@@ -24546,7 +24546,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "875bb276ac04ca8b6dab500421dba035322e4e2966770b5656b07ed16299d335",
+      "outputHash": "1ea918a8f34b83aaf8aa2f9421a1ee981f9fea17002f004ae202d68f837a5983",
       "steps": [
         {
           "conclusion": "None",
@@ -24655,22 +24655,22 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "587da599db987994bef0b861195ecc1fab20b9bf0aa1697f2191735c7c405382",
+      "outputHash": "a499b3491c0a2aa2c29961fd1386900ca88a753ee60d9f5d4d374eb50645c92e",
       "steps": [
         {
-          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
+          "conclusion": "None",
           "kind": "majorErrors",
-          "score": 1
+          "score": 10
         },
         {
-          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
+          "conclusion": "None",
           "kind": "minorErrors",
-          "score": 1
+          "score": 10
         },
         {
-          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
+          "conclusion": "None",
           "kind": "potentialImprovements",
-          "score": 1
+          "score": 10
         }
       ],
       "testCase": {
@@ -24764,7 +24764,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "71d9563e37093844ed75869ff8a2e8164b420c599805714234e767efa4b7011e",
+      "outputHash": "45d3e59235b0fffb986bed5ba5b91ffb62f75bad4ebd57091813f98f8341071b",
       "steps": [
         {
           "conclusion": "None",
@@ -24873,22 +24873,22 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "5214f5ab1bf52fbfeef221d8a43533a3086717faca5fcb30813f8940a90ca2e9",
+      "outputHash": "8daac580eecfe16106888da15cb3adea6d81190308bd34c7eea0f8f081f939e0",
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 1
         },
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 1
         },
         {
-          "conclusion": "None",
+          "conclusion": "Missing {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\"]}]}. Unexpected {\"areas\":[\"Biologia\"],\"kind\":\"focusAreas\",\"parts\":[{\"area\":\"Biologia\",\"name\":\"Osmose e organelas\",\"skillIds\":[\"passive\",\"organelles\",\"golgi\",\"nucleus\"]}]}.",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 1
         }
       ],
       "testCase": {
@@ -24982,7 +24982,7 @@
         "expected": "focusAreas",
         "predicted": "focusAreas"
       },
-      "outputHash": "b352fbe82aa78f7fc5502239bf55cf2bc8f13e961bf8bed75b6a8c398466cc24",
+      "outputHash": "f36f989103aa94d8b6f1d6ec4ec157f3e84f2e2a5388b43d7fea965cd7826cad",
       "steps": [
         {
           "conclusion": "None",

@@ -181,10 +181,18 @@ describe("an area the learner wants less of", () => {
 
 const CHAIN_AREAS = ["Basics", "Methods", "Analysis", "Capstone"];
 
-function chainPlan({ days, focusAreas }: { days: number; focusAreas: string[] }): BuildPlanInput {
+function chainPlan({
+  days,
+  focusAreas,
+  outcome = false,
+}: {
+  days: number;
+  focusAreas: string[];
+  outcome?: boolean;
+}): BuildPlanInput {
   const skills = CHAIN_AREAS.flatMap((area, phase) =>
     Array.from({ length: 4 }, (_, index) =>
-      skill(`${area.toLowerCase()}-${index + 1}`, { area, lessons: 6, phase }),
+      skill(`${area.toLowerCase()}-${index + 1}`, { area, lessons: 6, outcome, phase }),
     ),
   );
 
@@ -194,10 +202,7 @@ function chainPlan({ days, focusAreas }: { days: number; focusAreas: string[] })
       kind: "learn",
       targetDate: fromIsoDate(toIsoDate(new Date(TODAY.getTime() + (days - 1) * 86_400_000))),
     },
-    graph: {
-      phases: CHAIN_AREAS.map((name) => ({ milestone: null, name })),
-      skills,
-    },
+    graph: { phases: CHAIN_AREAS.map((name) => ({ milestone: null, name })), skills },
     items: [],
     lessons: skills.flatMap((entry) =>
       lessonsFor(entry.skillId, 6).map((lesson) => ({ ...lesson, minutes: 10 })),
@@ -225,6 +230,14 @@ describe("focusing on a later area that builds on earlier ones, when time is sho
     const focused = plannedLessons(chainPlan({ days, focusAreas: ["Capstone"] }));
 
     expect(countArea(focused, "capstone")).toBeGreaterThan(countArea(unfocused, "capstone"));
+  });
+
+  it("brings it in when its skills are kept whole", () => {
+    const planned = plannedLessons(
+      chainPlan({ days: 20, focusAreas: ["Capstone"], outcome: true }),
+    );
+
+    expect(countArea(planned, "capstone")).toBeGreaterThan(0);
   });
 
   it("studies what the focused area builds on before it", () => {

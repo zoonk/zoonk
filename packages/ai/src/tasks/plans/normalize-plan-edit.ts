@@ -1,6 +1,6 @@
 import { decodeHtmlEntities } from "../_utils/html-entities";
 import { type FocusPart, joinPartsByArea, toPartName } from "./focus-part-names";
-import { matchAreas } from "./plan-edit-areas";
+import { matchAreas, namesArea, namesSubject } from "./plan-edit-areas";
 import {
   type DateOperation,
   type TimeOperation,
@@ -149,6 +149,42 @@ function toFocusParts({
   return joinPartsByArea({ language: context.language, parts: named });
 }
 
+/**
+ * The model can take "mais história" for all of Ciências Humanas. A whole area whose subjects the
+ * request names, while it never names the area itself, is those subjects.
+ */
+function toNamedSubjectParts({
+  areas,
+  context,
+  parts,
+}: {
+  areas: readonly string[];
+  context: Context;
+  parts: readonly FocusPart[];
+}): FocusPart[] {
+  const request = context.request ?? "";
+
+  return areas.flatMap((area) => {
+    const own = (context.skills ?? []).filter((skill) => skill.area === area && skill.subject);
+    const subjects = new Set(own.flatMap((skill) => (skill.subject ? [skill.subject] : [])));
+    const named = [...subjects].filter((subject) => namesSubject({ request, subject }));
+
+    const whole =
+      parts.some((part) => part.area === area) ||
+      named.length === 0 ||
+      named.length === subjects.size ||
+      namesArea({ area, areas: context.areas, request });
+
+    return whole
+      ? []
+      : named.map((subject) => ({
+          area,
+          name: subject,
+          skillIds: own.filter((skill) => skill.subject === subject).map((skill) => skill.skillId),
+        }));
+  });
+}
+
 /** A focus always says its parts, none for whole areas, so it replaces an earlier focus's parts. */
 function toFocusOperation({
   change,
@@ -160,7 +196,12 @@ function toFocusOperation({
   const areas = toAreas({ context, values: change.areas });
   const parts = toFocusParts({ areas, context, parts: change.parts ?? [] });
 
-  return areas.length > 0 ? { areas, kind: "focusAreas", parts } : null;
+  const named = joinPartsByArea({
+    language: context.language,
+    parts: toNamedSubjectParts({ areas, context, parts }),
+  });
+
+  return areas.length > 0 ? { areas, kind: "focusAreas", parts: [...parts, ...named] } : null;
 }
 
 function toAreaStartOperation({

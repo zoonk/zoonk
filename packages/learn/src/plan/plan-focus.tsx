@@ -20,13 +20,13 @@ import { EnterButton } from "../_components/enter-button";
 import { SheetHeader } from "../_components/sheet-header";
 import { FactSegments } from "../_components/task-meta";
 import { TIME_ANSWER_BUTTON_CLASS } from "../_components/time-answer";
-import { useFormatDuration } from "../_utils/time-format";
 import { useFocusTestRowFacts } from "../focus-test/use-focus-test-texts";
 import { LearnLink } from "../learn-link";
 import { CHOICE_CARD_PICKED_CLASS } from "../onboarding/choice-styles";
 import { PlanBases } from "./plan-bases";
 import { PlanChangeApplied } from "./plan-change-applied";
 import { type PlanChangeOutcome, usePlanScreen } from "./plan-context";
+import { type Remedy, UnchangedFocusText, toRemedy, useRemedyLabel } from "./plan-focus-remedy";
 import { usePlanChange } from "./use-plan-change";
 
 const CARD_ROW_CLASS =
@@ -126,28 +126,6 @@ function AreaChoice({
   );
 }
 
-function UnchangedFocusText({
-  areas,
-  unchanged,
-}: {
-  areas: string;
-  unchanged: Extract<PlanChangeOutcome, { status: "unchanged" }>;
-}) {
-  const t = useExtracted();
-  const formatDuration = useFormatDuration();
-
-  if (unchanged.reason === "alreadyIn") {
-    return t("Nothing changed. All {areas} lessons are already in your plan.", { areas });
-  }
-
-  return unchanged.minutes === null
-    ? t("Nothing changed. To fit more of {areas}, study longer each day.", { areas })
-    : t("Nothing changed. To fit more of {areas}, study {time} a day.", {
-        areas,
-        time: formatDuration(unchanged.minutes),
-      });
-}
-
 function FocusChoices({ onSaved }: { onSaved: () => void }) {
   const t = useExtracted();
   const formId = useId();
@@ -160,8 +138,10 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
   const [chosen, setChosen] = useState<string[]>(current);
   const [outcome, setOutcome] = useState<PlanChangeOutcome | null>(null);
 
-  const save = () =>
-    change([{ areas: chosen, kind: "focusAreas" }], (saved) => {
+  const remedyLabel = useRemedyLabel();
+
+  const save = (remedy: Remedy | null = null) =>
+    change([{ areas: chosen, kind: "focusAreas" }, ...(remedy ? [remedy] : [])], (saved) => {
       // A plan not built yet keeps the focus for when it is: there's no change to show.
       if (saved?.status === "applied" && !saved.change) {
         onSaved();
@@ -176,6 +156,7 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
   }
 
   const unchanged = outcome?.status === "unchanged" ? outcome : null;
+  const remedy = chosen.length > 0 ? toRemedy(unchanged) : null;
   const names = format.list(chosen, { type: "conjunction" });
 
   return (
@@ -229,15 +210,21 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
       </DrawerContent>
 
       <DrawerFooter>
-        <EnterButton
-          busy={isPending}
-          disabled={sameAreas(chosen, current) || unchanged !== null}
-          form={formId}
-          size="lg"
-          type="submit"
-        >
-          {chosen.length === 0 && current.length > 0 ? t("Remove focus") : t("Save")}
-        </EnterButton>
+        {remedy ? (
+          <EnterButton busy={isPending} onClick={() => void save(remedy)} size="lg" type="button">
+            {remedyLabel(remedy)}
+          </EnterButton>
+        ) : (
+          <EnterButton
+            busy={isPending}
+            disabled={sameAreas(chosen, current) || unchanged !== null}
+            form={formId}
+            size="lg"
+            type="submit"
+          >
+            {chosen.length === 0 && current.length > 0 ? t("Remove focus") : t("Save")}
+          </EnterButton>
+        )}
       </DrawerFooter>
     </>
   );

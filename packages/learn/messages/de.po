@@ -10372,6 +10372,16 @@ msgid "Added to your plan"
 msgstr "Deinem Plan hinzugefügt"
 
 #: src/plan-diff/use-change-rows.ts
+msgctxt "HNBTD7"
+msgid "Fits at {time} a day"
+msgstr "Passt bei {time} Lernzeit pro Tag"
+
+#: src/plan-diff/use-change-rows.ts
+msgctxt "WviXKR"
+msgid "Fits with an end date of {date}"
+msgstr "Passt mit Enddatum {date}"
+
+#: src/plan-diff/use-change-rows.ts
 msgctxt "Yv-EZa"
 msgid "Plan ends"
 msgstr "Plan endet"
@@ -10612,6 +10622,36 @@ msgctxt "pt_Ckx"
 msgid "Study exam strategy too?"
 msgstr "Prüfungsstrategie auch lernen?"
 
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "9zhrfm"
+msgid "Nothing changed. All {areas} lessons are already in your plan."
+msgstr "Nichts geändert. Alle Lektionen zu {areas} sind bereits in deinem Plan."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "H4wf-R"
+msgid "Nothing changed. To fit more of {areas}, study {time} a day."
+msgstr "Es hat sich nichts geändert. Damit mehr von {areas} hineinpasst, lerne {time} pro Tag."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "G4PbI_"
+msgid "Nothing changed. To fit more of {areas}, study longer each day."
+msgstr "Nichts geändert. Damit mehr zu {areas} in deinen Plan passt, lerne täglich länger."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "khdUI7"
+msgid "Nothing changed. To fit more of {areas}, move your end date to {date}."
+msgstr "Nichts geändert. Damit mehr von {areas} hineinpasst, verschiebe dein Enddatum auf {date}."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "h-q-oq"
+msgid "Study {time} a day"
+msgstr "Täglich {time} lernen"
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "J1n0If"
+msgid "Move end date to {date}"
+msgstr "Enddatum auf {date} verschieben"
+
 #. Link that opens the Focus test, for a learner who has not taken it.
 #: src/plan/plan-focus-test.tsx
 msgctxt "rSLsxO"
@@ -10635,21 +10675,6 @@ msgstr "Enthält {parts}"
 msgctxt "gQwma2"
 msgid "Only {part}"
 msgstr "Nur {part}"
-
-#: src/plan/plan-focus.tsx
-msgctxt "9zhrfm"
-msgid "Nothing changed. All {areas} lessons are already in your plan."
-msgstr "Nichts geändert. Alle Lektionen zu {areas} sind bereits in deinem Plan."
-
-#: src/plan/plan-focus.tsx
-msgctxt "G4PbI_"
-msgid "Nothing changed. To fit more of {areas}, study longer each day."
-msgstr "Nichts geändert. Damit mehr zu {areas} in deinen Plan passt, lerne täglich länger."
-
-#: src/plan/plan-focus.tsx
-msgctxt "H4wf-R"
-msgid "Nothing changed. To fit more of {areas}, study {time} a day."
-msgstr "Es hat sich nichts geändert. Damit mehr von {areas} hineinpasst, lerne {time} pro Tag."
 
 #. Use a gender-neutral invitation to pick exam subjects manually.
 #: src/plan/plan-focus.tsx

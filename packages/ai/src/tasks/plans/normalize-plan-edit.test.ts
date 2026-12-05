@@ -304,6 +304,42 @@ describe(normalizePlanEdit, () => {
     ]);
   });
 
+  it.each([
+    {
+      expected: [{ area: "Ciências Humanas", name: "História", skillIds: ["republic"] }],
+      request: "quero estudar mais história",
+    },
+    { expected: [], request: "quero mais ciências humanas, história também" },
+  ])(
+    "narrows a whole area to the subject the learner names ($request)",
+    ({ expected, request }) => {
+      const humanities = "Ciências Humanas";
+
+      const skills = [
+        {
+          area: humanities,
+          name: "Explicar a Primeira República",
+          skillId: "republic",
+          subject: "História",
+        },
+        { area: humanities, name: "Interpretar mapas", skillId: "maps", subject: "Geografia" },
+      ];
+
+      const result = normalizePlanEdit({
+        input: { ...input, areas: ["Ciências da Natureza", humanities], request, skills },
+        raw: {
+          changes: [change({ areas: [humanities], kind: "focusAreas", parts: [] })],
+          summary: "História vem primeiro.",
+          understood: true,
+        },
+      });
+
+      expect(result.operations).toStrictEqual([
+        { areas: [humanities], kind: "focusAreas", parts: expected },
+      ]);
+    },
+  );
+
   it("starts the areas the plan has past their basics, or from them again", () => {
     const result = normalizePlanEdit({
       input,

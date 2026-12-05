@@ -67,7 +67,12 @@ describe("focusing on a later area of a plan short on time", () => {
     });
 
     expect(result).toMatchObject({
-      change: { effect: { areaStarts: [{ area: "Capstone", before: null }] } },
+      change: {
+        effect: {
+          areaStarts: [{ area: "Capstone", before: null }],
+          phaseEnds: expect.arrayContaining([expect.objectContaining({ name: "Methods" })]),
+        },
+      },
       status: "applied",
     });
 
@@ -113,7 +118,13 @@ describe("focusing on a later area of a plan short on time", () => {
       change: {
         effect: {
           areaStarts: expect.arrayContaining([
-            { after: null, area: "Capstone", before: null, leftOut: true },
+            {
+              after: null,
+              area: "Capstone",
+              before: null,
+              leftOut: true,
+              minutes: expect.any(Number),
+            },
           ]),
         },
       },

@@ -35,7 +35,13 @@ export type AppliedChange =
   | { changeId: string; replaced?: string[]; status: "applied" | "proposed" }
   | PlanChangeRefusal;
 
-export type UnchangedPlan = { minutes?: number; reason: UnchangedFocusReason; status: "unchanged" };
+/** `minutes` or `date`: the daily time or end date that would fit more of a focus. */
+export type UnchangedPlan = {
+  date?: string;
+  minutes?: number;
+  reason: UnchangedFocusReason;
+  status: "unchanged";
+};
 
 export type UnchangedFocusReason = "alreadyIn" | "cantMove";
 
