@@ -31,11 +31,14 @@ export const getInbox = cacheAdminData(async () => {
       oldest: accountDeletions._min.deletedAt,
     },
     contentFixes: { count: contentFixes._count.id, oldest: contentFixes._min.createdAt },
-    // Listed newest first, so its oldest isn't on the first page; the queue shows its count alone.
-    disputedRecordings: {
-      count: disputedRecordings.status === "ready" ? disputedRecordings.total : 0,
-      oldest: null,
-    },
+    // Unlabeled recordings are listed oldest dispute first.
+    disputedRecordings:
+      disputedRecordings.status === "ready"
+        ? {
+            count: disputedRecordings.total,
+            oldest: disputedRecordings.takes[0]?.disputedAt ?? null,
+          }
+        : { count: 0, oldest: null },
     feedback: { count: feedback._count.id, oldest: feedback._min.createdAt },
     sourceChanges: { count: sourceChanges._count.id, oldest: sourceChanges._min.createdAt },
   } satisfies Record<string, InboxQueue>;
