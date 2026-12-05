@@ -1,12 +1,5 @@
 import SwiftUI
 
-protocol ScorePatternGroup: Equatable {
-  var performance: ScorePerformance { get }
-}
-
-extension WeekdayScorePattern: ScorePatternGroup {}
-extension DaypartScorePattern: ScorePatternGroup {}
-
 extension ScorePatterns {
   /// An even week's word, where a best week names its day: Statistics' Best day value and the big
   /// word of Patterns' "Same every day".
@@ -395,7 +388,9 @@ private struct TimeRings: View {
         comment: "Title of the patterns rings by time of day")
     ) {
       LazyVGrid(
-        columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: perRow), spacing: 8
+        columns: Array(
+          repeating: GridItem(.flexible(), spacing: 0, alignment: .top), count: perRow),
+        spacing: 8
       ) {
         ForEach(Array(columns.enumerated()), id: \.element.id) { index, column in
           TimeRingColumn(
@@ -420,6 +415,12 @@ private struct TimeRings: View {
         size = $0
       }
       .chartTooltip(inspected.map { details[$0] }, at: cell(inspected ?? 0))
+      .chartPointKeys(
+        [.leftArrow, .rightArrow], in: chart,
+        from: columns.firstIndex { $0.state == .best } ?? 0
+      ) { index, key in
+        min(max(index + (key == .leftArrow ? -1 : 1), 0), columns.count - 1)
+      }
     }
   }
 
@@ -445,23 +446,31 @@ private struct TimeRingColumn: View {
         .frame(width: ring, height: ring)
         .padding(.bottom, 8)
 
-      BigQuantity(column.state == .empty ? "–" : value)
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
+      if column.state == .empty {
+        Text(verbatim: "–")
+          .typeStyle(.readout)
+          .foregroundStyle(.mutedForeground)
+      } else {
+        BigQuantity(value)
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
+      }
 
       VStack(spacing: 0) {
         Text(column.name)
           .typeStyle(.meta.weight(column.state == .best ? .medium : .regular))
           .foregroundStyle(column.state == .best ? Color(.foreground) : .mutedForeground)
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
 
         if let hours = column.hours {
           Text(hours)
             .typeStyle(.data)
             .foregroundStyle(.faint)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
         }
       }
-      .lineLimit(1)
-      .minimumScaleFactor(0.7)
     }
   }
 
