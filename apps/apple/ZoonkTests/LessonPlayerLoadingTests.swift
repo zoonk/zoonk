@@ -1155,7 +1155,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
               "id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "title": "Adding numbers",
               "description": "", "estimatedMinutes": 5, "language": "en", "canDo": null,
               "chapter": null, "level": "beginner", "skills": [], "summary": null,
-              "targetLanguage": null, "steps": [
+              "targetLanguage": null, "readingScript": null, "scriptChoices": [], "steps": [
                 {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a51", "position": 0,
                  "skillId": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a59", "kind": "hook",
                  "content": {"variant": "poll", "text": "Which do you use most?"}},

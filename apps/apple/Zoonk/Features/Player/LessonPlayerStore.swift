@@ -82,6 +82,9 @@ final class LessonPlayerStore {
     }
   }
   private(set) var soundsEnabled = true
+  /// The switch to the other alphabet didn't save, so the lesson stays as it was.
+  var scriptSwitchFailed = false
+  private var scriptSwitch: Task<Void, Never>?
   private(set) var challengeTeam: [String] = []
   private(set) var explanations: [String: Explanation] = [:]
   private(set) var exampleLines: [String: String] = [:]
@@ -155,6 +158,7 @@ final class LessonPlayerStore {
   private let cache: AppCache
   private let preferences: Resource<LearningPreferences>
   private let saveSounds: @MainActor (Bool) async -> Bool
+  private let saveReadingScript: @MainActor (ReadingScript, _ language: String) async -> Bool
   private let lessonResource: Resource<LessonLoad>
   private var session: SessionStore { cache.session }
   private let choices: LessonTodayChoices
@@ -195,6 +199,7 @@ final class LessonPlayerStore {
     cache: AppCache,
     preferences: Resource<LearningPreferences>,
     saveSounds: @escaping @MainActor (Bool) async -> Bool = { _ in false },
+    saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool = { _, _ in false },
     lessonResource: Resource<LessonLoad>,
     choices: LessonTodayChoices = .standard,
     canRecord: Bool = true,
@@ -215,6 +220,7 @@ final class LessonPlayerStore {
     self.cache = cache
     self.preferences = preferences
     self.saveSounds = saveSounds
+    self.saveReadingScript = saveReadingScript
     self.lessonResource = lessonResource
     self.choices = choices
     self.canRecord = canRecord
@@ -379,6 +385,7 @@ final class LessonPlayerStore {
 
   func leave() {
     starting?.cancel()
+    scriptSwitch?.cancel()
   }
 
   @discardableResult
@@ -838,6 +845,65 @@ final class LessonPlayerStore {
     guard !isGuest else { return }
     let save = saveSounds
     Task { _ = await save(enabled) }
+  }
+
+  /// The lesson read in the language's other alphabet, or back in the lessons' own. It shows switched
+  /// at once; once it's saved, the lesson is read again in it, in place.
+  func readInOtherScript(_ on: Bool) {
+    guard let scripts = lesson?.scripts, let other = scripts.other,
+      let own = scripts.choices.first?.code
+    else {
+      return
+    }
+
+    let script = on ? other.code : own
+    let shown = scripts.current
+
+    guard script != shown else {
+      return
+    }
+
+    lesson?.scripts?.current = script
+    scriptSwitchFailed = false
+    scriptSwitch?.cancel()
+
+    let identity = identity
+    let save = saveReadingScript
+
+    scriptSwitch = Task { [weak self] in
+      let saved = await save(script, scripts.language)
+
+      guard let self, !Task.isCancelled, isCurrent(identity) else {
+        return
+      }
+
+      guard saved else {
+        lesson?.scripts?.current = shown
+        scriptSwitchFailed = true
+        return
+      }
+
+      await lessonResource.refresh()
+
+      guard !Task.isCancelled, isCurrent(identity),
+        case .ready(let fresh) = lessonResource.value, fresh.scripts?.current == script
+      else {
+        return
+      }
+
+      showScript(of: fresh)
+    }
+  }
+
+  /// Every screen takes its words in the new alphabet. Answers already checked stay; the open
+  /// screen starts clean, since what it offers to pick was written in the other one.
+  private func showScript(of fresh: PlayableLesson) {
+    lesson?.scripts = fresh.scripts
+    state?.showWords(of: fresh.steps.map(playable))
+
+    if let stepId = state?.currentStep?.id, state?.currentResult == nil {
+      works = works.filter { $0.key.stepId != stepId }
+    }
   }
 
   var showsStruggleOffer: Bool {

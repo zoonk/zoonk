@@ -6,6 +6,8 @@ final class LessonPlayerDependencies {
   let cache: AppCache
   let preferences: Resource<LearningPreferences>
   let saveSounds: @MainActor (Bool) async -> Bool
+  /// False when it didn't save.
+  let saveReadingScript: @MainActor (ReadingScript, _ language: String) async -> Bool
   let blockFinished: @MainActor (_ sessionID: String, BlockMoment) -> Void
   let sessionStarted: @MainActor (_ sessionID: String) -> Void
   let runStarting: @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void
@@ -14,6 +16,7 @@ final class LessonPlayerDependencies {
   init(
     api: LessonPlayerAPI, cache: AppCache, preferences: Resource<LearningPreferences>,
     saveSounds: @escaping @MainActor (Bool) async -> Bool = { _ in false },
+    saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool = { _, _ in false },
     blockFinished: @escaping @MainActor (_ sessionID: String, BlockMoment) -> Void,
     sessionStarted: @escaping @MainActor (_ sessionID: String) -> Void,
     runStarting: @escaping @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void = {
@@ -24,6 +27,7 @@ final class LessonPlayerDependencies {
     self.cache = cache
     self.preferences = preferences
     self.saveSounds = saveSounds
+    self.saveReadingScript = saveReadingScript
     self.blockFinished = blockFinished
     self.sessionStarted = sessionStarted
     self.runStarting = runStarting
@@ -94,7 +98,7 @@ struct LessonPlayerScreen: View {
             router.openStudy(destination == .changed ? .today : destination)
           },
           api: player.api, cache: player.cache, preferences: player.preferences,
-          saveSounds: player.saveSounds,
+          saveSounds: player.saveSounds, saveReadingScript: player.saveReadingScript,
           lessonResource: player.lesson(id: lessonId, hostedAs: host),
           canRecord: recording.input != nil, blockFinished: player.blockFinished,
           sessionStarted: player.sessionStarted, runStarting: player.runStarting),
@@ -214,6 +218,15 @@ private struct LessonPlayerContent: View {
       },
       context: reportedStep ?? FeedbackContext(screen: "lesson-step"), isReport: true
     )
+    .alert(
+      Text("Couldn't save", tableName: "Player", comment: "Title of an error saving a lesson setting"),
+      isPresented: $store.scriptSwitchFailed
+    ) {
+    } message: {
+      Text(
+        "Check your connection and try again.", tableName: "Player",
+        comment: "Explains a failed save")
+    }
     // A lesson opened while the saved session is still being checked waits for it, so it reads once.
     .task(id: session.state == .restoring ? nil : session.authenticatedSession?.bearerToken ?? "") {
       guard session.state != .restoring else {
@@ -465,6 +478,25 @@ private struct LessonPlayerContent: View {
       }
     }
     .accessibilityAddTraits(store.soundsEnabled ? [.isToggle, .isSelected] : .isToggle)
+
+    if let scripts = store.lesson?.scripts, let other = scripts.other {
+      let isOn = scripts.current == other.code
+
+      // A button for the same reason as Sounds; its mark says whether the lesson shows Latin.
+      Button {
+        store.readInOtherScript(!isOn)
+      } label: {
+        Label {
+          Text(
+            "Latin letters", tableName: "Player",
+            comment:
+              "In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic")
+        } icon: {
+          Image(systemName: isOn ? "checkmark" : "character")
+        }
+      }
+      .accessibilityAddTraits(isOn ? [.isToggle, .isSelected] : .isToggle)
+    }
 
     if state.canSkipWriting {
       Button {

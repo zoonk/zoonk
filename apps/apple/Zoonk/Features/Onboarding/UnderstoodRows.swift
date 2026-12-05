@@ -72,6 +72,8 @@ struct UnderstoodFacts: Decodable {
   let targetDate: String?
   let targetLanguage: String?
   let targetRegion: String?
+  /// The alphabet the learner said they read the language in, such as Latin for Serbian.
+  let readingScript: String?
   let details: Details?
 
   struct Details: Decodable {
@@ -351,7 +353,11 @@ enum UnderstoodRows {
       return []
     }
 
-    let language = locale.varietyName(language: target, region: facts.targetRegion)
+    // A tag that names the alphabet (`sr-Latn`) says it in its own row.
+    let tag = Locale.Language(identifier: target)
+    let script = facts.readingScript ?? tag.script?.identifier
+    let language = locale.varietyName(
+      language: tag.languageCode?.identifier ?? target, region: facts.targetRegion)
     let hasCountry = facts.targetRegion != nil || countryAsked
     let native = text(facts.details?.nativeLanguage) ?? facts.language
     var rows: [UnderstoodRow] = []
@@ -364,6 +370,17 @@ enum UnderstoodRows {
           label: LocalizedStringResource(
             "Language", table: "Onboarding", comment: "Row with the language a goal learns"),
           value: language, field: hasCountry ? .targetRegion : nil))
+    }
+
+    if let script, let name = locale.localizedString(forScriptCode: script) {
+      rows.append(
+        UnderstoodRow(
+          id: "readingScript",
+          label: LocalizedStringResource(
+            "Alphabet", table: "Onboarding",
+            comment:
+              "Row with the alphabet a language goal is shown in, such as Latin for Serbian"),
+          value: name))
     }
 
     rows.append(

@@ -128,6 +128,49 @@ final class LearnerSummaryStore {
       return true
     }
   }
+  /// False when it didn't save. The learner reads the language in it everywhere, so every goal in
+  /// that language shows it, and lessons are read again in it.
+  func setReadingScript(_ script: ReadingScript, language: String) async -> Bool {
+    let result = await saves.save { [api, cache] in
+      let result = await cache.mutate { identity in
+        try await api.setReadingScript(
+          token: identity.bearerToken, language: language, script: script)
+      }
+
+      switch result {
+      case .done(true):
+        // Shown before the goals are read again, so a read that fails can't bring back the old one.
+        self.summary.update { summary in
+          var summary = summary
+
+          for index in summary.goals.indices where summary.goals[index].scripts?.language == language {
+            summary.goals[index].scripts?.current = script
+          }
+
+          return summary
+        }
+
+        cache.invalidate([.goals, .learningProfile])
+      case .failed:
+        // One that timed out may have landed.
+        cache.invalidate([.goals, .learningProfile])
+      case .done(false), .obsolete:
+        break
+      }
+
+      return result
+    }
+
+    switch result {
+    case .done(let saved):
+      return saved
+    case .failed:
+      return false
+    case .obsolete:
+      return true
+    }
+  }
+
   /// False when it didn't save. A goal whose content changes by country starts rebuilding its plan,
   /// which its row says until the new plan is ready.
   func setContentCountry(_ country: String?, goalID: String) async -> Bool {

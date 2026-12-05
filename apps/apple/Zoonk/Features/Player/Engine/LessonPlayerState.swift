@@ -136,6 +136,8 @@ struct LessonPlayerState: Equatable, Sendable {
   /// Back on an answered screen with Previous: it shows its result again.
   private(set) var reviewing = false
   private(set) var completion: Completion?
+  /// Grows each time the screens' words change alphabet, so the open screen is drawn anew.
+  private(set) var wordsVersion = 0
   private(set) var stepStartedAt: Date
 
   init(
@@ -896,6 +898,21 @@ struct LessonPlayerState: Equatable, Sendable {
 
     // Picture recovery can run as the lesson opens; only a learner's Finish saves a lesson then.
     leaveOutAhead({ unavailable.contains($0) }, completionStatus: .ready, now: now)
+  }
+
+  /// The lesson read again in the language's other alphabet: every screen shows its new words.
+  /// Checked answers stay; the open screen's unchecked answer goes, since what it offered to pick
+  /// was written in the other one.
+  mutating func showWords(of fresh: [LessonStep]) {
+    for step in fresh where steps[step.id] != nil {
+      steps[step.id] = step
+    }
+
+    if phase == .playing, let id = currentStep?.id, results[id] == nil {
+      answers[id] = nil
+    }
+
+    wordsVersion += 1
   }
 
   mutating func applyPictures(from fresh: [LessonStep]) {
