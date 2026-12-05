@@ -111,6 +111,9 @@ struct CodeRunBar: View {
   /// Shown only once there's something to undo.
   var reset: (() -> Void)?
   var canReset = true
+  /// A task's way to the working code, which takes Start over's place after a missed check.
+  var showsWorkingCode: Binding<Bool>?
+  var offersWorkingCode = false
   var shortcut: KeyboardShortcut? = .init(.return, modifiers: .command)
 
   /// Start over wraps under Run when the row can't hold both, as at the largest text sizes.
@@ -128,7 +131,19 @@ struct CodeRunBar: View {
         .disabled(!canRetry)
       } else {
         runButton
+      }
 
+      startOverSlot
+    }
+    .controlSize(.large)
+  }
+
+  /// Start over and the working code's toggle share one room, as tall as the taller of the two, so
+  /// the toggle arriving at a missed check moves nothing. Try again keeps it beside it too.
+  @ViewBuilder
+  private var startOverSlot: some View {
+    if reset != nil || offersWorkingCode {
+      ZStack(alignment: .topLeading) {
         if let reset {
           Button(action: reset) {
             Label {
@@ -138,11 +153,19 @@ struct CodeRunBar: View {
             }
           }
           .buttonStyle(.outline)
-          .disabled(isRunning || !canReset)
+          .disabled(isRunning || !canReset || offersWorkingCode)
+          .opacity(offersWorkingCode ? 0 : 1)
+          .accessibilityHidden(offersWorkingCode)
+        }
+
+        if let showsWorkingCode {
+          WorkingCodeToggle(showsWorkingCode: showsWorkingCode)
+            .disabled(!offersWorkingCode)
+            .opacity(offersWorkingCode ? 1 : 0)
+            .accessibilityHidden(!offersWorkingCode)
         }
       }
     }
-    .controlSize(.large)
   }
 
   private var runButton: some View {
@@ -156,6 +179,36 @@ struct CodeRunBar: View {
     .buttonStyle(.outline)
     .disabled(!canRun)
     .keyboardShortcut(shortcut)
+  }
+}
+
+/// Its two labels share one room, so switching between them moves nothing.
+private struct WorkingCodeToggle: View {
+  @Binding var showsWorkingCode: Bool
+  /// The symbol is wider than the others, so it's fitted to the button's icon box, as main's is.
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  var body: some View {
+    Button {
+      showsWorkingCode.toggle()
+    } label: {
+      Label {
+        ZStack(alignment: .leading) {
+          Text("Show working code", tableName: "ActivitiesCode")
+            .opacity(showsWorkingCode ? 0 : 1)
+            .accessibilityHidden(showsWorkingCode)
+          Text("Show your code", tableName: "ActivitiesCode")
+            .opacity(showsWorkingCode ? 1 : 0)
+            .accessibilityHidden(!showsWorkingCode)
+        }
+      } icon: {
+        Image(systemName: "chevron.left.forwardslash.chevron.right")
+          .resizable()
+          .scaledToFit()
+          .frame(width: ZoonkButtonStyle.iconBox(at: dynamicTypeSize))
+      }
+    }
+    .buttonStyle(.outline)
   }
 }
 

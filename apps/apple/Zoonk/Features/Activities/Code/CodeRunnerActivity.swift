@@ -264,21 +264,7 @@ private struct CodeRunnerCanvas: View {
     VStack(alignment: .leading, spacing: 12) {
       codePanel
 
-      // After a miss, the working code's toggle takes the run bar's place. Both hold their room
-      // from the start, so the row is the taller of the two and nothing under it moves.
-      ZStack(alignment: .topLeading) {
-        runControls(refusal: isRefusalLifted ? nil : refusal)
-          .opacity(canRevealSolution ? 0 : 1)
-          .disabled(canRevealSolution)
-          .accessibilityHidden(canRevealSolution)
-
-        if !isExploring {
-          workingCodeToggle
-            .opacity(canRevealSolution ? 1 : 0)
-            .disabled(!canRevealSolution)
-            .accessibilityHidden(!canRevealSolution)
-        }
-      }
+      runControls(refusal: isRefusalLifted ? nil : refusal)
 
       CodeRunnerOutput(
         run: run, expectedOutput: expectedOutput,
@@ -331,24 +317,6 @@ private struct CodeRunnerCanvas: View {
     }
   }
 
-  /// Its two labels share one room, so switching between them moves nothing.
-  private var workingCodeToggle: some View {
-    Button {
-      showsWorkingCode.toggle()
-    } label: {
-      ZStack(alignment: .leading) {
-        Text("Show working code", tableName: "ActivitiesCode")
-          .opacity(showsWorkingCode ? 0 : 1)
-          .accessibilityHidden(showsWorkingCode)
-        Text("Show your code", tableName: "ActivitiesCode")
-          .opacity(showsWorkingCode ? 1 : 0)
-          .accessibilityHidden(!showsWorkingCode)
-      }
-    }
-    .buttonStyle(.outline)
-    .controlSize(.large)
-  }
-
   private var codePanel: some View {
     GroupBox {
       program
@@ -359,14 +327,14 @@ private struct CodeRunnerCanvas: View {
 
   /// A refusal's own way on takes Run's place, as Try again does; with none, Run stays, disabled,
   /// until the refusal lifts, with the notice under it. Checked, Run stays, disabled, so nothing
-  /// moves at the verdict.
+  /// moves at the verdict, and after a miss the working code's toggle takes Start over's place.
   private func runControls(refusal limit: HelpLimit?) -> some View {
     // Start over stays once checked, unable, as Run does: the bar keeps its shape at the check.
     let hasUndo = !edits.isEmpty || run != nil
     let resetAction: (() -> Void)? = hasUndo ? { reset() } : nil
 
     return VStack(alignment: .leading, spacing: 12) {
-      if limit?.hasWayOn != true {
+      if limit?.hasWayOn != true || canRevealSolution {
         CodeRunBar(
           status: needsRetry ? .failed : runtime,
           hasRun: run != nil, isExploring: isExploring, isRunning: activeRun != nil,
@@ -376,6 +344,8 @@ private struct CodeRunnerCanvas: View {
           canRetry: !isChecked,
           reset: resetAction,
           canReset: !isChecked,
+          showsWorkingCode: isExploring ? nil : $showsWorkingCode,
+          offersWorkingCode: canRevealSolution,
           shortcut: nil)
       }
 
