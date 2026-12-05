@@ -107,10 +107,11 @@ function jsonOrNull(text: string): unknown {
   }
 }
 
-// Codex reviews only when a PR is opened for review, marked ready or asked with "@codex review", never on a later push.
+// Codex reviews a PR when it's opened for review, marked ready or asked with "@codex review", and its settings decide whether it reviews a later push, so a push only opens a wait.
 export function codexRequestedAt(input: {
   comments: IssueComment[];
   openedAt: string;
+  pushedAt?: string;
   readyTimes: string[];
 }): number {
   const requests = input.comments
@@ -118,7 +119,9 @@ export function codexRequestedAt(input: {
     .map((comment) => comment.createdAt);
 
   return Math.max(
-    ...[input.openedAt, ...input.readyTimes, ...requests].map((time) => Date.parse(time)),
+    ...[input.openedAt, input.pushedAt, ...input.readyTimes, ...requests]
+      .filter((time) => time !== undefined)
+      .map((time) => Date.parse(time)),
   );
 }
 
@@ -203,7 +206,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
         "--commit",
         view.headRefOid,
         "--json",
-        "name,status",
+        "createdAt,name,status",
         "--limit",
         "100",
       ]),
@@ -228,7 +231,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
   const requiredChecks = z.array(z.string()).parse(JSON.parse(requiredOutput));
 
   const runs = z
-    .array(z.object({ name: z.string(), status: z.string() }))
+    .array(z.object({ createdAt: z.string(), name: z.string(), status: z.string() }))
     .parse(JSON.parse(runsOutput));
 
   const comments = commentsOutput
@@ -239,6 +242,10 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
   const codexRequested = codexRequestedAt({
     comments,
     openedAt: view.createdAt,
+    pushedAt: runs
+      .map((run) => run.createdAt)
+      .toSorted()
+      .at(0),
     readyTimes: readyOutput.split("\n").filter(Boolean),
   });
 

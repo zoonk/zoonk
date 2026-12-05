@@ -20,9 +20,7 @@ export function prProgress(facts: PrFacts): PrProgress {
       : []),
     ...facts.reviewersWorking.map((reviewer) => `${reviewer} review`),
     ...(!facts.isDraft && facts.secondsSinceReviewRequested < REVIEWER_START_SECONDS
-      ? facts.reviewersNotStarted.map(
-          (reviewer) => `${reviewer} review (asked for, not started yet)`,
-        )
+      ? facts.reviewersNotStarted.map((reviewer) => `${reviewer} review (not started yet)`)
       : []),
     ...runningChecks.map((check) => check.name),
     ...facts.runningWorkflows

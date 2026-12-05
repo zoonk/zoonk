@@ -85,12 +85,10 @@ test("a commit nothing has reported on yet is still running, whatever the base b
   ]);
 });
 
-test("a review asked for in the last few minutes is waited for until it starts, and not on a draft", () => {
+test("a review asked for or pushed in the last few minutes is waited for until it starts, and not on a draft", () => {
   const justAsked = facts({ reviewersNotStarted: ["Codex"], secondsSinceReviewRequested: 20 });
 
-  expect(prProgress(justAsked).running).toStrictEqual([
-    "Codex review (asked for, not started yet)",
-  ]);
+  expect(prProgress(justAsked).running).toStrictEqual(["Codex review (not started yet)"]);
 
   expect(prProgress({ ...justAsked, secondsSinceReviewRequested: 900 }).running).toStrictEqual([]);
 

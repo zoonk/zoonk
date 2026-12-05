@@ -61,6 +61,25 @@ test("asking for another review waits for Codex to pick it up, and Codex quoting
   });
 });
 
+test("a push after the review waits for Codex to pick it up, since its settings may review pushes", () => {
+  const done = summary({ code: "completed", security: "completed" });
+  const pushedAt = "2026-12-05T13:33:55Z";
+
+  const requestedAt = codexRequestedAt({
+    comments: [done],
+    openedAt: "2026-12-05T13:23:11Z",
+    pushedAt,
+    readyTimes: [READY],
+  });
+
+  expect(requestedAt).toBe(Date.parse(pushedAt));
+  expect(codexReviewOf([done], requestedAt)).toStrictEqual({ started: false, working: false });
+
+  const pickedUp = summary({ code: "running", security: "queued" }, "2026-12-05T13:34:20Z");
+
+  expect(codexReviewOf([pickedUp], requestedAt)).toStrictEqual({ started: true, working: true });
+});
+
 test("a comment that only mentions Codex doesn't ask for a review", () => {
   const comments = [comment("thanks @codex, reviewed it myself", "2026-12-05T14:00:00Z")];
 
