@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { type ChoiceAnswer } from "../questions/choice-question";
+import { type SpokenTakeRequests, useSpokenDisputes } from "../speech/spoken-dispute";
 import { type AnswerSender, getSentDurationMs } from "./drill/drill-types";
 import {
   type MistakePracticeAnswer,
@@ -25,6 +26,8 @@ const NOT_SURE: ChoiceAnswer = { dontKnow: true };
  */
 export type MistakePracticeActions = {
   record?: RecordMistakeAction;
+  /** "I said it right" on a wrong spoken replay, and sending that take. */
+  spokenTakes?: SpokenTakeRequests;
   again: () => Promise<PracticeEntry[] | null>;
   answer: (answer: MistakePracticeAnswer) => Promise<MistakePracticeFeedback>;
   finish: (run: { answerIds: string[] }) => Promise<MistakePracticeSummary | null>;
@@ -55,6 +58,7 @@ export function useMistakePractice({
   });
 
   const attempt = useRef<{ answer: string; id: string; index: number } | null>(null);
+  const disputes = useSpokenDisputes();
   const [again, setAgain] = useState<"failed" | "idle" | "loading">("idle");
 
   useEffect(() => {
@@ -62,6 +66,8 @@ export function useMistakePractice({
   }, []);
 
   const finish = useEffectEvent(async () => {
+    await disputes.settled();
+
     // Elsewhere a count that didn't get through still ends the run: each answer counted as it came.
     const summary = await actions.finish({ answerIds: state.answerIds }).catch(() => null);
     dispatch(summary || !dayBlock ? { summary, type: "ended" } : { type: "finishFailed" });
@@ -126,6 +132,24 @@ export function useMistakePractice({
     void send(sent);
   };
 
+  const dispute = () => {
+    const { phase } = state;
+    const request = actions.spokenTakes?.dispute;
+
+    if (phase.kind !== "feedback" || !phase.dispute || !request) {
+      return;
+    }
+
+    const { index } = state;
+    const { takeId } = phase.dispute;
+
+    disputes.send({
+      dispute: phase.dispute,
+      request,
+      update: (changed) => dispatch({ dispute: changed, index, takeId, type: "disputeChanged" }),
+    });
+  };
+
   const practiceAgain = async () => {
     setAgain("loading");
     const batch = await actions.again().catch(() => null);
@@ -145,6 +169,7 @@ export function useMistakePractice({
   return {
     again: { failed: again === "failed", loading: again === "loading", start: practiceAgain },
     check: (answer: PracticeAnswer) => check(answer, "check"),
+    dispute,
     end: () => dispatch({ type: "end" }),
     next: () => {
       recording.reset();
@@ -167,6 +192,7 @@ export function useMistakePractice({
       recording.reset();
       dispatch({ answer, type: "select" });
     },
+    spokenTakes: actions.spokenTakes,
     start: () => {
       shownAt.current = Date.now();
       dispatch({ type: "start" });

@@ -1,0 +1,295 @@
+import { type PronunciationReviewsView } from "@zoonk/core/language/pronunciation/pronunciation-contract";
+import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
+import {
+  PronunciationReviewScreen,
+  type PronunciationRoundActions,
+} from "@zoonk/learn/language/pronunciation/pronunciation-review-screen";
+import {
+  type SpokenDisputeOutcome,
+  type SpokenTakeRequests,
+} from "@zoonk/learn/speech/spoken-dispute";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { renderLearnScreen } from "../_test-utils/learn-screen";
+import { allowMicrophone } from "../_test-utils/microphone";
+import { type Actions, openPractice, practiceFeedback } from "../_test-utils/mistake-practice";
+import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
+import { buildLesson } from "../preview/preview-lesson";
+import { spokenAnswerStep, teachingStep } from "../preview/preview-steps";
+
+type GradeSpokenAnswer = NonNullable<LessonPlayerAdapters["gradeSpokenAnswer"]>;
+
+const TARGET = "The electron is a cloud";
+const REASON = "End “cloud” with a clear “d”.";
+
+function wrongGrade(disputeId: string | null): SpokenAnswerGrade {
+  return {
+    attemptId: disputeId ?? crypto.randomUUID(),
+    disputeId,
+    explanation: REASON,
+    isCorrect: false,
+    score: 0.8,
+    transcript: "The electron is a crowd",
+    words: TARGET.split(" ").map((text) =>
+      text === "cloud"
+        ? { heard: "crowd", status: "different" as const, text }
+        : { heard: null, status: "correct" as const, text },
+    ),
+    wordsToPractice: [],
+  };
+}
+
+function spokenTakes(dispute: SpokenTakeRequests["dispute"]) {
+  return {
+    dispute: vi.fn(dispute),
+    sendRecording: vi.fn<SpokenTakeRequests["sendRecording"]>(async () => "stored"),
+  };
+}
+
+function verdict(word: string) {
+  return page.getByRole("region", { name: "Answer feedback" }).filter({ hasText: word });
+}
+
+function iSaidItRight() {
+  return page.getByRole("button", { name: "I said it right" });
+}
+
+function segments() {
+  return [...document.querySelectorAll<HTMLElement>("[data-segment]")].map(
+    (segment) => segment.dataset.segment,
+  );
+}
+
+async function sayIt(record = "Record") {
+  await page.getByRole("button", { exact: true, name: record }).click();
+  await page.getByRole("button", { name: /^Stop/u }).click();
+}
+
+function openSpokenLesson(adapters: Partial<LessonPlayerAdapters>) {
+  const lesson = buildLesson([spokenAnswerStep(), teachingStep("summary")]);
+  const built = buildAdapters(lesson, adapters);
+  renderLessonPlayer({ adapters: built, lesson });
+  return built;
+}
+
+describe("a wrong spoken verdict the learner says they said right", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("stops counting in a lesson, then sends the same take the learner recorded", async () => {
+    allowMicrophone();
+    const takeId = crypto.randomUUID();
+    const answer = Promise.withResolvers<SpokenDisputeOutcome>();
+    const takes = spokenTakes(() => answer.promise);
+
+    const gradeSpokenAnswer = vi.fn<GradeSpokenAnswer>(async () => ({
+      grade: wrongGrade(takeId),
+      status: "graded",
+    }));
+
+    openSpokenLesson({ gradeSpokenAnswer, spokenTakes: takes });
+    await sayIt();
+
+    await expect.element(verdict("Almost there")).toBeVisible();
+    await expect.element(page.getByText(REASON)).toBeVisible();
+    expect(segments()[0]).toBe("almost");
+
+    (iSaidItRight().element() as HTMLButtonElement).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(iSaidItRight()).toHaveAttribute("aria-busy", "true");
+    expect(takes.dispute).toHaveBeenCalledExactlyOnceWith(takeId);
+
+    answer.resolve({ recording: "wanted", status: "disputed" });
+
+    await expect.element(verdict("Not counted")).toBeVisible();
+    await expect.element(page.getByText(REASON)).not.toBeInTheDocument();
+    await expect.element(page.getByText("What we heard")).not.toBeInTheDocument();
+    expect(segments()[0]).toBe("read");
+
+    const send = page.getByRole("button", { name: "Send recording" });
+    await expect.element(send).toHaveFocus();
+    await send.click();
+
+    await expect.element(page.getByText("Recording sent")).toBeVisible();
+
+    expect(takes.sendRecording).toHaveBeenCalledExactlyOnceWith({
+      audio: gradeSpokenAnswer.mock.calls[0]?.[0].audio,
+      takeId,
+    });
+  });
+
+  it("keeps the verdict when the take already counted, and gives the action back when the request fails", async () => {
+    allowMicrophone();
+    const takeId = crypto.randomUUID();
+
+    const takes = spokenTakes(
+      vi
+        .fn<SpokenTakeRequests["dispute"]>()
+        .mockResolvedValueOnce({ status: "failed" })
+        .mockResolvedValueOnce({ status: "counted" }),
+    );
+
+    openSpokenLesson({
+      gradeSpokenAnswer: async () => ({ grade: wrongGrade(takeId), status: "graded" }),
+      spokenTakes: takes,
+    });
+
+    await sayIt();
+    await iSaidItRight().click();
+    await expect.element(iSaidItRight()).not.toHaveAttribute("aria-busy");
+
+    await iSaidItRight().click();
+    await expect.element(iSaidItRight()).not.toBeInTheDocument();
+    await expect.element(verdict("Almost there")).toBeVisible();
+    await expect.element(page.getByText("What we heard")).toBeVisible();
+    expect(segments()[0]).toBe("almost");
+  });
+
+  it("isn't offered on a take the server doesn't hold open", async () => {
+    allowMicrophone();
+
+    openSpokenLesson({
+      gradeSpokenAnswer: async () => ({ grade: wrongGrade(null), status: "graded" }),
+      spokenTakes: spokenTakes(async () => ({ status: "failed" })),
+    });
+
+    await sayIt();
+    await expect.element(verdict("Almost there")).toBeVisible();
+    await expect.element(iSaidItRight()).not.toBeInTheDocument();
+  });
+
+  it("saves the lesson's end only once a dispute on its way is answered, and Continue never waits for it", async () => {
+    allowMicrophone();
+    const takeId = crypto.randomUUID();
+    const answer = Promise.withResolvers<SpokenDisputeOutcome>();
+
+    const adapters = openSpokenLesson({
+      gradeSpokenAnswer: async () => ({ grade: wrongGrade(takeId), status: "graded" }),
+      spokenTakes: spokenTakes(() => answer.promise),
+    });
+
+    await sayIt();
+    await iSaidItRight().click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+    await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect.element(page.getByText("Saving your progress…").first()).toBeVisible();
+    expect(adapters.completeLesson).not.toHaveBeenCalled();
+
+    answer.resolve({ recording: "wanted", status: "disputed" });
+    await expect.poll(() => vi.mocked(adapters.completeLesson).mock.calls.length).toBe(1);
+  });
+
+  it("stops counting a notebook replay, which finishes once the dispute is answered and shows no saved mark", async () => {
+    allowMicrophone();
+    const takeId = crypto.randomUUID();
+    const answer = Promise.withResolvers<SpokenDisputeOutcome>();
+    const grade = wrongGrade(takeId);
+
+    const missed = {
+      ...practiceFeedback(false),
+      answerId: takeId,
+      lessonResult: {
+        checked: true,
+        correctAnswer: TARGET,
+        corrections: [],
+        expected: null,
+        feedback: REASON,
+        isCorrect: false,
+        keyPoints: null,
+        savedMistake: true,
+        score: grade.score,
+        spelling: null,
+      },
+    };
+
+    const record = vi
+      .fn<NonNullable<Actions["record"]>>()
+      .mockResolvedValue({ feedback: missed, grade, status: "graded" });
+
+    const finish = vi.fn<Actions["finish"]>().mockResolvedValue(null);
+    const takes = spokenTakes(() => answer.promise);
+    openPractice(spokenAnswerStep(), { finish, record, spokenTakes: takes });
+
+    await sayIt();
+    await expect.element(verdict("Almost there")).toBeVisible();
+    await expect.element(verdict("Saved")).not.toBeInTheDocument();
+    expect(segments()).toStrictEqual(["wrong"]);
+
+    await iSaidItRight().click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+    expect(finish).not.toHaveBeenCalled();
+
+    answer.resolve({ recording: "notWanted", status: "disputed" });
+    await expect.poll(() => finish.mock.calls).toStrictEqual([[{ answerIds: [takeId] }]]);
+  });
+
+  it("stops counting a take in 'Say it again', leaving its Try again, and ends a round with nothing counted without a score", async () => {
+    allowMicrophone();
+    const takeId = crypto.randomUUID();
+
+    const reviews: PronunciationReviewsView = {
+      goalId: crypto.randomUUID(),
+      language: "en",
+      nextDay: null,
+      sentences: [
+        {
+          audioUrl: null,
+          id: crypto.randomUUID(),
+          pieces: [
+            { focus: false, text: "Is the apartment " },
+            { focus: true, text: "still" },
+            { focus: false, text: " available?" },
+          ],
+          respelling: "STIL",
+          romanization: null,
+          tip: null,
+          word: "still",
+        },
+      ],
+    };
+
+    const takes = spokenTakes(async () => ({ recording: "wanted", status: "disputed" }));
+    const finish = vi.fn<PronunciationRoundActions["finish"]>().mockResolvedValue(null);
+
+    const actions: PronunciationRoundActions = {
+      answer: async () => ({
+        grade: {
+          attemptId: takeId,
+          disputeId: takeId,
+          isCorrect: false,
+          pieces: [
+            { heard: null, status: null, text: "Is the apartment " },
+            { heard: "steel", status: "different", text: "still" },
+            { heard: null, status: null, text: " available?" },
+          ],
+        },
+        status: "graded",
+      }),
+      finish,
+      spokenTakes: takes,
+    };
+
+    renderLearnScreen(
+      <PronunciationReviewScreen actions={actions} exitHref="/today" reviews={reviews} />,
+    );
+
+    await sayIt();
+    await expect.element(verdict("Not quite")).toBeVisible();
+    await expect.element(page.getByText("steel", { exact: true })).toBeVisible();
+
+    await iSaidItRight().click();
+    await expect.element(verdict("Not counted")).toBeVisible();
+    await expect.element(page.getByText(/steel/u)).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Send recording" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
+    expect(segments()).toStrictEqual(["read"]);
+
+    await page.getByRole("button", { name: "See result" }).click();
+    await expect.element(page.getByRole("heading", { name: "Practice done" })).toBeVisible();
+    expect(finish).not.toHaveBeenCalled();
+  });
+});

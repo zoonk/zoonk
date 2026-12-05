@@ -1,6 +1,7 @@
 import { type LessonStepCheckResult } from "@zoonk/core/lesson-player/contract";
 import { type GradedStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
+import { openSpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
 import {
   type LessonRunAnswers,
   type LessonStepResult,
@@ -34,10 +35,13 @@ export function fromServerCheck({
   return { ...result, answerText, heard: null };
 }
 
+/** `audio` is the take that was graded, kept for its dispute while its verdict shows. */
 export function fromSpokenGrade({
+  audio,
   grade,
   step,
 }: {
+  audio: Blob | null;
   grade: SpokenAnswerGrade;
   step: PlayableLibraryStep;
 }): LessonStepResult {
@@ -49,6 +53,7 @@ export function fromSpokenGrade({
     checked,
     correctAnswer: grade.isCorrect || !checked ? null : target,
     corrections: [],
+    dispute: openSpokenDispute({ audio, disputeId: grade.disputeId }),
     expected: null,
     feedback: grade.explanation,
     heard: {

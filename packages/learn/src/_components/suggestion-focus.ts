@@ -49,3 +49,15 @@ export function useFocusOnRemovedControl(
     }
   });
 }
+
+/**
+ * Where focus goes when a control leaves a bottom bar's verdict (`VerdictBarAction` once done): the
+ * verdict's next control, or the screen's main action.
+ */
+export function findNextBarControl(section: HTMLElement | null): HTMLElement | null {
+  return (
+    section?.querySelector<HTMLElement>("button:not(:disabled)") ??
+    section?.closest("[data-slot=bottom-bar]")?.querySelector<HTMLElement>("[data-enter]") ??
+    null
+  );
+}
