@@ -1,14 +1,9 @@
-import {
-  MAX_PROFILE_JOB_LENGTH,
-  type ProfileQuestionView,
-} from "@zoonk/core/profile/questions/profile-question-contract";
-import { assert, property, string } from "fast-check";
+import { type ProfileQuestionView } from "@zoonk/core/profile/questions/profile-question-contract";
 import { describe, expect, it } from "vitest";
 import {
   type ProfileDraft,
   type ProfileQuestionPlace,
   getPrecheckedSupports,
-  getProfileJobPrefill,
   toProfileDraft,
   toProfileInput,
   toggleProfileExclusive,
@@ -50,40 +45,6 @@ function input({
     question: view({ id: question, status }),
   });
 }
-
-describe(getProfileJobPrefill, () => {
-  it("an earlier role fits the job field and can be sent without editing", () => {
-    const role =
-      "  Senior software engineer responsible for infrastructure, operations, and deployment  ";
-
-    const text = getProfileJobPrefill(role);
-
-    expect(text).toBe(role.trim().slice(0, MAX_PROFILE_JOB_LENGTH));
-
-    expect(
-      input({ draft: draft({ picks: ["work"], text: text ?? "" }), question: "work" }),
-    ).not.toBeNull();
-  });
-
-  it("every earlier role produces a sendable work answer", () => {
-    assert(
-      property(string({ maxLength: 200, minLength: MAX_PROFILE_JOB_LENGTH }), (role) => {
-        const text = getProfileJobPrefill(role);
-
-        expect(text?.length ?? 0).toBeLessThanOrEqual(MAX_PROFILE_JOB_LENGTH);
-
-        expect(
-          input({ draft: draft({ picks: ["work"], text: text ?? "" }), question: "work" }),
-        ).not.toBeNull();
-      }),
-    );
-  });
-
-  it("no earlier role leaves the optional job empty", () => {
-    expect(getProfileJobPrefill(null)).toBeNull();
-    expect(getProfileJobPrefill(" \n ")).toBeNull();
-  });
-});
 
 describe(toggleProfilePick, () => {
   it("a pick clears the decline row", () => {

@@ -414,31 +414,12 @@ private struct GoalSteps: View {
     var draft = ProfileDraft(saved, memoryEnabled: memoryEnabled)
     var context = ProfileScreenContext(skipDeclines: true, memoryEnabled: memoryEnabled)
 
-    // Only a question met for the first time takes these: one the learner answered keeps their answer.
-    switch question {
-    case .work where saved.status == nil && draft.text.isEmpty:
-      if let role = currentRole {
-        draft.text = role
-        context.jobFromEarlierAnswer = true
-      }
-    case .learningSupport where revisiting == nil && history.last == .conditions:
+    // Only a question met for the first time takes this: one the learner answered keeps their answer.
+    if question == .learningSupport, revisiting == nil, history.last == .conditions {
       context.prechecked = draft.precheck(for: conditionPicks)
-    default:
-      break
     }
 
     return ProfileStepModel(question: saved, draft: draft, context: context)
-  }
-
-  /// The goal's current role, never the one a career change aims for.
-  private var currentRole: String? {
-    struct Details: Decodable {
-      let role: String?
-    }
-
-    let role = (try? PracticeJSON.recode(view.goal.details, as: Details.self))?.role?
-      .trimmingCharacters(in: .whitespacesAndNewlines)
-    return role?.isEmpty == false ? String(role?.prefix(80) ?? "") : nil
   }
 
   private func finishPlacement(_ attemptId: String?) async throws {

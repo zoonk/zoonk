@@ -158,20 +158,15 @@ export function ChipBody(props: BodyProps & { chip: ChipQuestion; label: string 
   );
 }
 
-export function WorkBody(
-  props: BodyProps & { declineAsSkip: boolean; jobPrefill: string | null; label: string },
-) {
+export function WorkBody(props: BodyProps & { declineAsSkip: boolean; label: string }) {
   const t = useExtracted();
-  const { draft, jobPrefill, question } = props;
+  const { draft, question } = props;
   const exclusiveLabels = useExclusiveLabels();
   const status = draft.exclusive ?? draft.picks[0] ?? null;
 
   const jobField = (
     <TextField
       autoFocus={false}
-      description={
-        jobPrefill && draft.text === jobPrefill ? t("From your earlier answer") : undefined
-      }
       label={t("Your job (optional)")}
       maxLength={MAX_PROFILE_JOB_LENGTH}
       onChange={(text) => setText(props, text)}

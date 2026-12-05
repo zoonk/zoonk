@@ -11857,11 +11857,6 @@ msgid "Add"
 msgstr "追加"
 
 #: src/profile-questions/profile-chip-bodies.tsx
-msgctxt "3o2Lj7"
-msgid "From your earlier answer"
-msgstr "前の回答を反映しています"
-
-#: src/profile-questions/profile-chip-bodies.tsx
 msgctxt "6LTpuU"
 msgid "Your job (optional)"
 msgstr "仕事（任意）"

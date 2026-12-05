@@ -11857,11 +11857,6 @@ msgid "Add"
 msgstr "추가"
 
 #: src/profile-questions/profile-chip-bodies.tsx
-msgctxt "3o2Lj7"
-msgid "From your earlier answer"
-msgstr "이전 답변에서 가져온 내용"
-
-#: src/profile-questions/profile-chip-bodies.tsx
 msgctxt "6LTpuU"
 msgid "Your job (optional)"
 msgstr "직업(선택)"

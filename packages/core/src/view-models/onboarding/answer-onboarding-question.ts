@@ -17,11 +17,13 @@ import {
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { type GoalView } from "../../goals/goal-contract";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
+import { settleBackgroundPlacement } from "../../learner/placement/background-placement";
 import { followPlanToday } from "../../plans/_utils/follow-plan-today";
 import { loadPlanAtToken } from "../../plans/_utils/plan-token";
 import { settleNewPlan } from "../../plans/_utils/recommended-bases";
 import { unlessPlanConflict } from "../../plans/plan-conflict";
 import { refreshGoalPlan } from "../../plans/refresh-goal-plan";
+import { saveWorkAnswerFromGoals } from "../../profile/questions/infer-work-answer";
 import { updateLearningProfile } from "../../profile/update-learning-profile";
 import { answerProfileOnboardingQuestion } from "./_utils/answer-profile-onboarding-question";
 import { type GoalAnswerInput } from "./_utils/onboarding-answer-details";
@@ -234,6 +236,12 @@ export async function answerOnboardingQuestion({
   });
 
   await settleGoalAnswer({ goal, goalIds: saved.goalIds, input });
+
+  if (input.question === "role" || input.question === "purpose") {
+    await saveWorkAnswerFromGoals({ goalIds: [goalId], userId: goal.userId });
+  }
+
+  await settleBackgroundPlacement(goalId);
 
   // "Pass a certificate" inside a language goal moves it to an exam goal for that certificate.
   if (isCertificateAnswer(input) && goal.kind === "language") {

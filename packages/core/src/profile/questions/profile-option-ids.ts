@@ -79,6 +79,7 @@ export const PROFILE_OPTION_IDS = {
     "education",
     "law",
     "other",
+    "school",
   ],
   tools: ["excel", "googleSheets", "word", "powerPoint", "canva", "figma", "notion", "vsCode"],
   watch: [

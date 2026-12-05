@@ -340,6 +340,11 @@
             "description": null,
             "id": "other",
             "label": "Another field"
+          },
+          {
+            "description": null,
+            "id": "school",
+            "label": "Middle or high school"
           }
         ],
         "saved": {

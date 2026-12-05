@@ -1,5 +1,6 @@
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { trackOnboardingProgress } from "../../../analytics/track-onboarding-progress";
+import { settleBackgroundPlacement } from "../../../learner/placement/background-placement";
 import { answerProfileQuestion } from "../../../profile/questions/answer-profile-question";
 import {
   PROFILE_QUESTIONS,
@@ -31,7 +32,12 @@ export async function answerProfileOnboardingQuestion({
       questions: [...PROFILE_QUESTIONS],
     });
 
-    return result.status === "saved" ? { movedTo: null, status: "saved" } : result;
+    if (result.status !== "saved") {
+      return result;
+    }
+
+    await settleBackgroundPlacement(goalId);
+    return { movedTo: null, status: "saved" };
   }
 
   const result =
@@ -52,5 +58,10 @@ export async function answerProfileOnboardingQuestion({
     });
   }
 
-  return result.status === "saved" ? { movedTo: null, status: "saved" } : result;
+  if (result.status !== "saved") {
+    return result;
+  }
+
+  await settleBackgroundPlacement(goalId);
+  return { movedTo: null, status: "saved" };
 }

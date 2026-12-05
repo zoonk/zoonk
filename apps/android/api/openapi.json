@@ -71125,7 +71125,8 @@
                         "naturalSciences",
                         "education",
                         "law",
-                        "other"
+                        "other",
+                        "school"
                       ],
                       "description": "Field studied, past or present",
                       "x-zoonk-closed-enum": true
@@ -74710,7 +74711,8 @@
                         "naturalSciences",
                         "education",
                         "law",
-                        "other"
+                        "other",
+                        "school"
                       ],
                       "description": "Field studied, past or present",
                       "x-zoonk-closed-enum": true

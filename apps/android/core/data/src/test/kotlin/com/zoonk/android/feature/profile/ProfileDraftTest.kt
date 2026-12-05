@@ -48,21 +48,6 @@ class ProfileDraftTest {
     }
 
     @Test
-    fun aRolePrefillFitsTheJobLimit() {
-        val question =
-            ProfileQuestionView(
-                ProfileQuestion.WORK,
-                emptyList(),
-                com.zoonk.api.models
-                    .ProfileQuestionViewSaved(emptyList(), emptyList(), ""),
-                null,
-                1,
-            )
-        val role = "  " + "a".repeat(200) + "  "
-        assertEquals("a".repeat(80), ProfileDraft.from(question, role).text)
-    }
-
-    @Test
     fun pickedConditionsAreSentWithConsentAndNoPicksAsADecline() {
         val draft = ProfileDraft(picks = listOf("adhd", "other"), text = " Private note ")
         val expected =

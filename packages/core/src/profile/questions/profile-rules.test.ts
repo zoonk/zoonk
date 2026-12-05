@@ -1,9 +1,11 @@
 import { type Goal } from "@zoonk/db";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { parseProfileAnswer } from "./profile-answer-normalization";
 import { normalizeProfileFavorites, splitProfileFavorites } from "./profile-favorites";
 import { PROFILE_OPTION_IDS } from "./profile-option-ids";
+import { PROFILE_CONTENT } from "./profile-options";
 import {
   PROFILE_QUESTIONS,
   getProfileSteps,
@@ -164,6 +166,28 @@ describe("profile statements", () => {
           facts.some((fact) => /\b(?:completed|degree|graduated)\b/iu.test(fact.statement)),
         ).toBe(false);
       }
+    },
+  );
+
+  it.each(SUPPORTED_LOCALES)(
+    "says a learner in middle or high school is there, not that they studied it, in %s",
+    (locale) => {
+      const statement = (subject: string | null) =>
+        toProfileFacts({
+          ...profileAnswerInputSchema.parse({
+            answer: { studies: [{ field: "school", subject }] },
+            question: "studies",
+          }),
+          locale,
+        })[0]?.statement;
+
+      const templates = PROFILE_CONTENT[locale].templates.studies;
+
+      expect(statement(null)).toBe(templates?.school);
+
+      expect(statement("9th grade")).toBe(
+        templates?.schoolWithSubject?.replace("{subject}", "9th grade"),
+      );
     },
   );
 

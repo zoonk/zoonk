@@ -13,11 +13,13 @@ import {
 import { getEntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
 import { type RefusedUsage, isRefusedUsage } from "../entitlements/contract";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
+import { settleBackgroundPlacement } from "../learner/placement/background-placement";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { readTestedLanguage } from "../library/exams/blueprint-language";
 import { MIN_DAILY_MINUTES } from "../plans/daily-minutes";
 import { toIsoDate } from "../plans/planner/plan-calendar";
 import { assertTargetDates, withPlannableDate } from "../plans/target-date-range";
+import { saveWorkAnswerFromGoals } from "../profile/questions/infer-work-answer";
 import {
   type CardPlace,
   type CourseGoalOrigin,
@@ -296,6 +298,9 @@ export async function createGoals(
     results.created.length > 0
       ? await selectNewGoals({ input, mainId, userId })
       : ((await findActiveGoalId(userId)) ?? mainId);
+
+  await saveWorkAnswerFromGoals({ goalIds: results.created, userId });
+  await Promise.all(results.created.map((id) => settleBackgroundPlacement(id)));
 
   const rows = await prisma.goal.findMany({ where: { id: { in: results.ids } } });
   const goals = results.ids.flatMap((id) => rows.find((goal) => goal.id === id) ?? []);

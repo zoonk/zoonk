@@ -61,7 +61,7 @@ export function toProfileFacts(
         category: "background",
         profileAnswer: { ...study },
         sensitive: Boolean(study.subject),
-        statement: render("subject", { subject: study.subject ?? fragment(study.field) }),
+        statement: toStudyStatement({ fragment, render, study }),
       }));
     case "work": {
       const { status, job } = input.answer;
@@ -89,6 +89,24 @@ export function toProfileFacts(
     default:
       return [];
   }
+}
+
+type Study = Extract<ProfileAnswerInput, { question: "studies" }>["answer"]["studies"][number];
+
+function toStudyStatement({
+  fragment,
+  render,
+  study,
+}: {
+  fragment: (id: string) => string;
+  render: (key: string, values: Record<string, string>) => string;
+  study: Study;
+}): string {
+  if (study.field === "school") {
+    return render(study.subject ? "schoolWithSubject" : "school", { subject: study.subject ?? "" });
+  }
+
+  return render("subject", { subject: study.subject ?? fragment(study.field) });
 }
 
 function toListFact({

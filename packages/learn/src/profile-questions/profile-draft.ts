@@ -1,6 +1,5 @@
 import { splitProfileFavorites } from "@zoonk/core/profile/questions/profile-favorites";
 import {
-  MAX_PROFILE_JOB_LENGTH,
   type ProfileAnswerInput,
   type ProfileQuestionView,
   profileAnswerInputSchema,
@@ -63,10 +62,6 @@ function getDeclineExclusive(question: ProfileQuestion): ProfileExclusive | null
 
 function emptyProfileDraft(): ProfileDraft {
   return { exclusive: null, picks: [], studies: [], text: "", typed: [] };
-}
-
-export function getProfileJobPrefill(role: string | null): string | null {
-  return role?.trim().slice(0, MAX_PROFILE_JOB_LENGTH) || null;
 }
 
 export function toProfileDraft(view: ProfileQuestionView): ProfileDraft {

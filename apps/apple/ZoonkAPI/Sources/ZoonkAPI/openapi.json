@@ -70452,7 +70452,8 @@
                         "naturalSciences",
                         "education",
                         "law",
-                        "other"
+                        "other",
+                        "school"
                       ],
                       "description": "Field studied, past or present"
                     },
@@ -73909,7 +73910,8 @@
                         "naturalSciences",
                         "education",
                         "law",
-                        "other"
+                        "other",
+                        "school"
                       ],
                       "description": "Field studied, past or present"
                     },

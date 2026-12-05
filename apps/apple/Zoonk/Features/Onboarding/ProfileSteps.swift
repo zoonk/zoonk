@@ -4,8 +4,6 @@ import SwiftUI
 struct ProfileScreenContext {
   /// What helps: rows were checked for the conditions just picked.
   var prechecked = false
-  /// Work: the job came from the goal's current-role answer.
-  var jobFromEarlierAnswer = false
   /// Onboarding's Skip declines the question, so the screen has no row that declines it.
   var skipDeclines = false
   var memoryEnabled = true
@@ -67,25 +65,14 @@ struct ProfileQuestionSections: View {
         }
 
         if draft.picks == [option.id], draft.asksJob {
-          VStack(alignment: .leading, spacing: 4) {
-            LabeledField(
-              label: Text(
-                "Your job (optional)", tableName: "AboutYou",
-                comment: "Box for the learner's job, under I work"),
-              prompt: Text(
-                "E.g., software engineer, nurse", tableName: "AboutYou",
-                comment: "Example jobs"),
-              text: $draft.text, limit: 80, multiline: false)
-
-            if context.jobFromEarlierAnswer {
-              Text(
-                "From your earlier answer", tableName: "AboutYou",
-                comment: "Under a job filled in from the goal's questions"
-              )
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-            }
-          }
+          LabeledField(
+            label: Text(
+              "Your job (optional)", tableName: "AboutYou",
+              comment: "Box for the learner's job, under I work"),
+            prompt: Text(
+              "E.g., software engineer, nurse", tableName: "AboutYou",
+              comment: "Example jobs"),
+            text: $draft.text, limit: 80, multiline: false)
         }
       }
 
