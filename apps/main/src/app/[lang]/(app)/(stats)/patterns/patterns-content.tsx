@@ -4,7 +4,7 @@ import {
   type ScorePatternsData,
   getCurrentUserScorePatterns,
 } from "@zoonk/core/progress/get-score-patterns";
-import { MIN_PATTERN_ANSWERS } from "@zoonk/core/progress/score-performance";
+import { MIN_PATTERN_ANSWERS, type ScorePerformance } from "@zoonk/core/progress/score-performance";
 import { getSession } from "@zoonk/core/users/get-session";
 import { QUANTITY_UNIT_CLASS } from "@zoonk/ui/components/big-quantity";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -12,7 +12,7 @@ import { CrownIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { ProgressContent } from "../_components/progress-content";
 import { ProgressEmptyState } from "../_components/progress-empty-state";
-import { PATTERN_DASH, PatternChartSkeleton } from "./pattern-chart";
+import { PatternChartSkeleton, PatternLegend } from "./pattern-chart";
 import { WeekPatterns } from "./pattern-charts";
 import { getBestDayName } from "./pattern-summary";
 import { TimeRings } from "./time-rings";
@@ -65,11 +65,18 @@ async function PatternsFinding({ patterns }: { patterns: ScorePatternsData }) {
   );
 }
 
+function hasTooFewAnswers(pattern: ScorePerformance) {
+  return pattern.totalAnswers < MIN_PATTERN_ANSWERS;
+}
+
+/**
+ * One line says what a dash means: under both charts when a weekday has one, and under the times
+ * when only they do, so it never sits beside a chart without a dash.
+ */
 export async function PatternsContent() {
-  const [resource, session, t] = await Promise.all([
+  const [resource, session] = await Promise.all([
     loadOptionalData(getCurrentUserScorePatterns),
     getSession(),
-    getExtracted(),
   ]);
 
   const patterns = resource?.patterns;
@@ -78,6 +85,9 @@ export async function PatternsContent() {
     return <ProgressEmptyState isAuthenticated={Boolean(session)} next={getMenu("patterns").url} />;
   }
 
+  const weekHasDash = patterns.weekdays.some(hasTooFewAnswers);
+  const timesHaveDash = patterns.times.some(hasTooFewAnswers);
+
   return (
     <ProgressContent>
       <PatternsFinding patterns={patterns} />
@@ -85,16 +95,14 @@ export async function PatternsContent() {
       <div className="flex flex-col gap-3">
         <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
           <WeekPatterns patterns={patterns.weekdays} verdict={patterns.dayVerdict} />
-          <TimeRings patterns={patterns.times} verdict={patterns.timeVerdict} />
+          <TimeRings
+            legend={timesHaveDash && !weekHasDash}
+            patterns={patterns.times}
+            verdict={patterns.timeVerdict}
+          />
         </div>
 
-        {[...patterns.weekdays, ...patterns.times].some(
-          (pattern) => pattern.totalAnswers < MIN_PATTERN_ANSWERS,
-        ) && (
-          <p className="text-muted-foreground text-xs">
-            {PATTERN_DASH} {t("Not enough answers yet")}
-          </p>
-        )}
+        {weekHasDash && <PatternLegend />}
       </div>
     </ProgressContent>
   );

@@ -1842,6 +1842,11 @@ msgid "See when you perform best over the past 90 days."
 msgstr "최근 90일 동안 정답률이 가장 높았던 때를 확인해 보세요."
 
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
+msgctxt "yJxUpG"
+msgid "Not enough answers yet"
+msgstr "아직 푼 문제가 충분하지 않아요"
+
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
 msgctxt "VcCKQU"
 msgid "{count, plural, =0 {No answers} one {# answer} other {# answers}}"
 msgstr "{count, plural, =0 {답변 없음} other {답변 #개}}"
@@ -1905,11 +1910,6 @@ msgstr "언제 가장 잘 푸는지 확인하려면 문제를 더 풀어 보세�
 msgctxt "Ov02tS"
 msgid "<big>{day}</big><small> best day</small>"
 msgstr "<big>{day}</big><small> 점수가 가장 높은 날</small>"
-
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-msgctxt "yJxUpG"
-msgid "Not enough answers yet"
-msgstr "아직 푼 문제가 충분하지 않아요"
 
 #: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
 msgctxt "Vs3Dde"

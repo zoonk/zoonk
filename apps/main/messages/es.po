@@ -1842,6 +1842,11 @@ msgid "See when you perform best over the past 90 days."
 msgstr "Consulta en qué momentos te fue mejor en los últimos 90 días."
 
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
+msgctxt "yJxUpG"
+msgid "Not enough answers yet"
+msgstr "Aún no hay suficientes respuestas"
+
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
 msgctxt "VcCKQU"
 msgid "{count, plural, =0 {No answers} one {# answer} other {# answers}}"
 msgstr "{count, plural, =0 {Sin respuestas} one {# respuesta} other {# respuestas}}"
@@ -1905,11 +1910,6 @@ msgstr "Responde más preguntas para ver cuándo te va mejor."
 msgctxt "Ov02tS"
 msgid "<big>{day}</big><small> best day</small>"
 msgstr "<big>{day}</big><small> mejor día</small>"
-
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-msgctxt "yJxUpG"
-msgid "Not enough answers yet"
-msgstr "Aún no hay suficientes respuestas"
 
 #: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
 msgctxt "Vs3Dde"

@@ -14,7 +14,13 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 import { PROGRESS_CONTENT_SELECTOR } from "../_components/progress-content";
 import { getScoreTimePeriodRange } from "./_utils/time-period";
-import { PATTERN_DASH, type PatternState, getPatternState, getPatternTexts } from "./pattern-chart";
+import {
+  PATTERN_DASH,
+  PatternLegend,
+  type PatternState,
+  getPatternState,
+  getPatternTexts,
+} from "./pattern-chart";
 import { getTimePeriodNames } from "./pattern-names";
 import { TimePeriodIcon } from "./time-period-icon";
 
@@ -126,9 +132,12 @@ function TimeColumn({
  * circle; its answers show on a tap.
  */
 export async function TimeRings({
+  legend,
   patterns,
   verdict,
 }: {
+  /** Says what a dash means here, when no weekday shows one. */
+  legend: boolean;
   patterns: ScorePatternsData["times"];
   verdict: ScorePatternsData["timeVerdict"];
 }) {
@@ -183,6 +192,8 @@ export async function TimeRings({
         </ChartInspectorPoints>
         <ChartInspectorTooltip within={PROGRESS_CONTENT_SELECTOR} />
       </ChartInspector>
+
+      {legend && <PatternLegend />}
     </PageSection>
   );
 }

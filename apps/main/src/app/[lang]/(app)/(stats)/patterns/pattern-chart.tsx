@@ -35,6 +35,17 @@ const NAME_CLASS = "max-w-full truncate px-0.5 text-xs leading-4";
 
 export const PATTERN_DASH = "–";
 
+/** What a dash stands for, under the chart that shows one. */
+export async function PatternLegend() {
+  const t = await getExtracted();
+
+  return (
+    <p className="text-muted-foreground text-xs">
+      {PATTERN_DASH} {t("Not enough answers yet")}
+    </p>
+  );
+}
+
 export type PatternColumnView = {
   best: boolean;
   id: string;

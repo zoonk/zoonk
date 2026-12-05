@@ -1842,6 +1842,11 @@ msgid "See when you perform best over the past 90 days."
 msgstr "Son 90 günde en başarılı olduğun zamanları gör."
 
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
+msgctxt "yJxUpG"
+msgid "Not enough answers yet"
+msgstr "Henüz yeterli cevap yok"
+
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
 msgctxt "VcCKQU"
 msgid "{count, plural, =0 {No answers} one {# answer} other {# answers}}"
 msgstr "{count, plural, =0 {Cevap yok} other {# cevap}}"
@@ -1905,11 +1910,6 @@ msgstr "En iyi sonuçları ne zaman aldığını görmek için daha çok soru ce
 msgctxt "Ov02tS"
 msgid "<big>{day}</big><small> best day</small>"
 msgstr "<small>En iyi olduğun gün</small> <big>{day}</big>"
-
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-msgctxt "yJxUpG"
-msgid "Not enough answers yet"
-msgstr "Henüz yeterli cevap yok"
 
 #: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
 msgctxt "Vs3Dde"

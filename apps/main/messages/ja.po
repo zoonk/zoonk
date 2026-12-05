@@ -1842,6 +1842,11 @@ msgid "See when you perform best over the past 90 days."
 msgstr "過去90日間で、正答率が最も高かった曜日や時間帯を確認できます。"
 
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
+msgctxt "yJxUpG"
+msgid "Not enough answers yet"
+msgstr "まだ回答数が足りません"
+
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
 msgctxt "VcCKQU"
 msgid "{count, plural, =0 {No answers} one {# answer} other {# answers}}"
 msgstr "{count, plural, =0 {回答なし} other {#件の回答}}"
@@ -1905,11 +1910,6 @@ msgstr "問題にもっと答えると、いちばん成績がよい曜日や時
 msgctxt "Ov02tS"
 msgid "<big>{day}</big><small> best day</small>"
 msgstr "<big>{day}</big><small>が好調</small>"
-
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-msgctxt "yJxUpG"
-msgid "Not enough answers yet"
-msgstr "まだ回答数が足りません"
 
 #: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
 msgctxt "Vs3Dde"
