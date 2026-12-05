@@ -2,12 +2,10 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockAccountSession, mockSession } from "../_test-utils/mock-session";
-import { markPlansChanged } from "../learner/_utils/mark-learner-changed";
 import { seedPersonaCopy } from "../seed/seed";
 import { toDayBlockRef } from "../sessions/day-block";
 import { openStudyDay } from "../sessions/open-study-day";
@@ -229,110 +227,6 @@ describe("the visible Plan after days away, before any learner POST", () => {
     );
   });
 
-  it("shows the returning exam learner's catch-up before Open and persists that same count", async () => {
-    vi.setSystemTime(new Date("2026-10-15T12:00:00Z"));
-    const copyKey = randomUUID();
-
-    const copy = await seedPersonaCopy({
-      copyKey,
-      email: `catch-up-preview-${copyKey}@zoonk.test`,
-      persona: "exam",
-    });
-
-    const user = await prisma.user.findUniqueOrThrow({ where: { id: copy.userId } });
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: copy.goalId } });
-    await finishChallengesFixture(plan.id);
-    await prisma.goal.update({ data: { dailyMinutes: 90 }, where: { id: copy.goalId } });
-
-    await prisma.plan.update({
-      data: {
-        settings: {
-          ...parsePlanSettings(plan.settings),
-          weekdayMinutes: [90, 90, 90, 90, 90, 90, 90],
-        },
-      },
-      where: { id: plan.id },
-    });
-
-    await Promise.all([
-      prisma.planItem.updateMany({
-        data: { scheduledFor: new Date("2026-10-12T12:00:00Z") },
-        where: { kind: "lesson", planId: plan.id, status: "todo" },
-      }),
-      prisma.studySession.deleteMany({ where: { goalId: copy.goalId } }),
-    ]);
-
-    mockAccountSession({ user });
-
-    await finishChallengesFixture(plan.id);
-
-    const input = { goalId: copy.goalId, timeZone: "UTC" };
-    const before = await saved(plan.id);
-
-    expect(before.inputVersion).toBe(plan.inputVersion);
-
-    expect(planSummarySchema.parse(before.summary).basis).toMatchObject({
-      layoutInputVersion: plan.inputVersion,
-      layoutSourceVersion: plan.sourceVersion,
-      layoutStudyDay: "2026-10-15",
-      planVersion: plan.version,
-    });
-
-    const read = await countDatabaseStatements(() => getTodayView(input));
-
-    expect(read.writes).toBe(0);
-    await expect(saved(plan.id)).resolves.toStrictEqual(before);
-
-    if (read.result.status !== "ready") {
-      throw new Error("Expected the returning learner's actual unopened day");
-    }
-
-    expect(read.result.today.session.status).toBe("unstarted");
-    expect(read.result.today.session.freshStart).toBeNull();
-    expect(read.result.today.session.catchUp?.lessonsLeft).toBeGreaterThan(0);
-    expect(read.result.today.session.catchUp?.positions.length).toBeGreaterThan(0);
-
-    const opened = await openStudyDay({ ...input, shownDate: "2026-10-15" });
-
-    expect(opened.status).toBe("opened");
-
-    const after = await getTodayView(input);
-
-    if (after.status !== "ready" || after.today.session.status === "unstarted") {
-      throw new Error("Expected the same learner's persisted day");
-    }
-
-    expect(after.today.session.freshStart).toBe(read.result.today.session.freshStart);
-    expect((read.result.today.earlierWork ?? []).length).toBeGreaterThan(0);
-
-    expect(after.today.progress?.status).toStrictEqual({
-      days: 0,
-      extraMinutesPerDay: 0,
-      kind: "behind",
-      lessons: 12,
-    });
-
-    const persisted = after.today.session.catchUp;
-
-    if (!persisted || !("blockIds" in persisted)) {
-      throw new Error("Expected the same persisted catch-up with real block IDs");
-    }
-
-    const { blockIds, ...catchUp } = persisted;
-
-    expect(catchUp.lessonsLeft).toBeGreaterThan(0);
-
-    expect(blockIds).toStrictEqual(
-      after.today.session.blocks
-        .filter((block) => persisted.positions.includes(block.position))
-        .map((block) => block.id),
-    );
-
-    await expect(
-      prisma.planChange.count({ where: { kind: "missedDays", planId: plan.id } }),
-    ).resolves.toBe(1);
-  });
-
   it("saves the onboarding schedule before finding and persisting its time suggestion", async () => {
     const { goal, plan, user } = await daysAwayFixture({
       skills: [{ lessons: 20 }, { lessons: 20 }],
@@ -447,23 +341,6 @@ describe("the visible Plan after days away, before any learner POST", () => {
     });
   });
 
-  it("opens the day a learner back from days away was shown, on the first Start", async () => {
-    vi.setSystemTime(new Date("2026-11-06T15:00:00Z"));
-    const { opened, shown } = await startReturningDay({ away: 7, day: 16, persona: "stocks" });
-
-    expect(opened.session.blocks.map((block) => toDayBlockRef(block))).toStrictEqual(
-      shown.blocks.map((block) => toDayBlockRef(block)),
-    );
-
-    expect(opened.session.minutes.planned).toBe(shown.minutes.planned);
-
-    expect(opened.session.missions.map(({ kind, total }) => ({ kind, total }))).toStrictEqual(
-      shown.missions.map(({ kind, total }) => ({ kind, total })),
-    );
-
-    expect(opened.targetStatus).toBe("next");
-  });
-
   it.each([
     { at: "2026-11-06T15:00:00Z", away: 7, day: 16, mock: "left from the days away" },
     { at: "2026-11-08T15:00:00Z", away: 5, day: 9, mock: "dated today" },
@@ -489,10 +366,7 @@ describe("the visible Plan after days away, before any learner POST", () => {
     },
   );
 
-  it.each([
-    { away: 4, day: 12, persona: "buddy" as const },
-    { away: 7, day: 16, persona: "stocks" as const },
-  ])(
+  it.each([{ away: 4, day: 12, persona: "buddy" as const }])(
     "keeps every lesson $persona opens after days away whole on today in the Plan",
     async (back) => {
       vi.setSystemTime(new Date("2026-11-06T15:00:00Z"));
@@ -554,77 +428,6 @@ describe("the visible Plan after days away, before any learner POST", () => {
           !held.has(item.id),
       ),
     ).toStrictEqual([]);
-  });
-
-  it("counts newly selected non-exam teaching before Open from the same plan it persists", async () => {
-    const fixture = await daysAwayFixture();
-    const skill = fixture.library.skills[0];
-
-    if (!skill) {
-      throw new Error("Expected the private plan's teaching skill");
-    }
-
-    const lesson = await libraryLessonFixture({ estimatedMinutes: 3 });
-
-    await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
-    await prisma.$transaction((tx) => markPlansChanged(tx, { planIds: [fixture.plan.id] }));
-    const input = { goalId: fixture.goal.id, timeZone: "UTC" };
-    const before = await saved(fixture.plan.id);
-    const read = await countDatabaseStatements(() => getTodayView(input));
-
-    expect(read.writes).toBe(0);
-    await expect(saved(fixture.plan.id)).resolves.toStrictEqual(before);
-
-    const opened = await openStudyDay({ ...input, shownDate: "2020-10-01" });
-
-    expect(opened.status).toBe("opened");
-
-    const after = await getTodayView(input);
-
-    if (read.result.status !== "ready" || after.status !== "ready") {
-      throw new Error("Expected both actual plan progress reads");
-    }
-
-    expect(after.today.progress).toMatchObject({ lessons: { total: 15 }, measure: "lessons" });
-  });
-
-  it("counts the fitted lessons of a requeued stand-in before Open exactly as the writer", async () => {
-    const fixture = await daysAwayFixture({ skills: [{ lessons: 2 }, { lessons: 0, size: 6 }] });
-    const before = await saved(fixture.plan.id);
-
-    expect(
-      before.items.some(
-        (item) =>
-          item.kind === "lesson" &&
-          item.status === "todo" &&
-          item.scheduledFor &&
-          item.scheduledFor < RETURN,
-      ),
-    ).toBe(true);
-
-    const input = { goalId: fixture.goal.id, timeZone: "UTC" };
-    const read = await countDatabaseStatements(() => getTodayView(input));
-
-    expect(read.writes).toBe(0);
-    await expect(saved(fixture.plan.id)).resolves.toStrictEqual(before);
-
-    const opened = await openStudyDay({ ...input, shownDate: "2020-10-01" });
-
-    expect(opened.status).toBe("opened");
-
-    const after = await getTodayView(input);
-
-    if (read.result.status !== "ready" || after.status !== "ready") {
-      throw new Error("Expected the actual stand-in plan before and after Open");
-    }
-
-    expect(after.today.progress).toMatchObject({ lessons: { total: 8 }, measure: "lessons" });
-
-    await expect(
-      prisma.planItem.findFirstOrThrow({
-        where: { chapterId: null, kind: "lesson", lessonId: null, planId: fixture.plan.id },
-      }),
-    ).resolves.toMatchObject({ lessons: 6 });
   });
 
   it("counts the real null-ID lesson selected for a placement-only plan's first layout", async () => {

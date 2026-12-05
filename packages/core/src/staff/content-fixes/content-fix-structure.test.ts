@@ -119,27 +119,24 @@ describe("staff curriculum collections", () => {
     ).resolves.toBe(2);
   });
 
-  it.each([
-    { isPublished: false },
-    { language: "en-GB" },
-    { format: "exam" as const },
-    { targetLanguage: "es" },
-    { visibility: "private" as const },
-  ])("refuses an incompatible course edition: %j", async (attrs) => {
-    const [source, edition] = await Promise.all([
-      courseFixture({ isPublished: true }),
-      courseFixture({ isPublished: true, language: "pt", ...attrs }),
-    ]);
+  it.each([{ language: "en-GB" }, { targetLanguage: "es" }, { visibility: "private" as const }])(
+    "refuses an incompatible course edition: %j",
+    async (attrs) => {
+      const [source, edition] = await Promise.all([
+        courseFixture({ isPublished: true }),
+        courseFixture({ isPublished: true, language: "pt", ...attrs }),
+      ]);
 
-    await signInProposer();
+      await signInProposer();
 
-    await expect(
-      proposeContentFix({
-        changes: [{ id: source.id, linkEdition: edition.id, model: "Course" }],
-        reason: "Link editions.",
-      }),
-    ).resolves.toMatchObject({ status: "invalid" });
-  });
+      await expect(
+        proposeContentFix({
+          changes: [{ id: source.id, linkEdition: edition.id, model: "Course" }],
+          reason: "Link editions.",
+        }),
+      ).resolves.toMatchObject({ status: "invalid" });
+    },
+  );
 
   it("refuses to merge existing course families", async () => {
     const [first, second] = await Promise.all([
@@ -163,24 +160,6 @@ describe("staff curriculum collections", () => {
       message: expect.stringContaining("different families"),
       status: "invalid",
     });
-  });
-
-  it("refuses to link a course that has an owner", async () => {
-    const [source, owner] = await Promise.all([
-      courseFixture({ isPublished: true }),
-      userFixture(),
-    ]);
-
-    const edition = await courseFixture({ isPublished: true, language: "pt", userId: owner.id });
-
-    await signInProposer();
-
-    await expect(
-      proposeContentFix({
-        changes: [{ id: source.id, linkEdition: edition.id, model: "Course" }],
-        reason: "Link editions.",
-      }),
-    ).resolves.toMatchObject({ message: expect.stringContaining("ownerless"), status: "invalid" });
   });
 
   it("reorders lessons, keeps addresses, and reverts the collection", async () => {

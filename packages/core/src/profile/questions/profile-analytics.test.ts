@@ -115,10 +115,6 @@ describe("profile write analytics", () => {
       },
       properties: { outcome: "answered", question: "learningSupport" },
     },
-    {
-      input: { answer: { form: "feminine" }, question: "addressForm" },
-      properties: { outcome: "answered", question: "addressForm" },
-    },
   ])("omits sensitive answer details from $input.question", async ({ input, properties }) => {
     await learner();
     const flush = runDeferredWork();

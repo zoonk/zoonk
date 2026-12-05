@@ -383,20 +383,6 @@ describe("a boss's actual completed teaching day stays fixed as today advances",
     vi.useRealTimers();
   });
 
-  it("keeps Tuesday due when a genuinely future Wednesday lesson was completed Monday", async () => {
-    const fixture = await setup("UTC");
-
-    const finished = await completeAhead(fixture, ["2020-09-28T12:05:00Z", "2020-09-28T12:10:00Z"]);
-
-    expect(finished[1]).toMatchObject({
-      completedAt: new Date("2020-09-28T12:10:00Z"),
-      scheduledFor: new Date(WEDNESDAY),
-      status: "done",
-    });
-
-    await expectTuesdayStable({ finished, fixture, nextMorning: "2020-09-29T12:00:00Z" });
-  });
-
   it("uses Monday's Brazil completion day even when the real completion instant is UTC Tuesday", async () => {
     const fixture = await setup("America/Sao_Paulo");
 

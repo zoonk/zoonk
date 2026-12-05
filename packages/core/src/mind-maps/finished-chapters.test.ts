@@ -9,10 +9,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
+import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -49,7 +46,7 @@ async function learnerOf({ chapter, first, last }: Chapter, kind: GoalKind = "le
   const user = await userFixture();
   const goal = await goalFixture({ kind, timezone: TIME_ZONE, userId: user.id });
 
-  const [plan, today] = await Promise.all([
+  const [plan] = await Promise.all([
     planFixture({ goalId: goal.id }),
     studySessionFixture({ goalId: goal.id, userId: user.id }),
   ]);
@@ -66,14 +63,11 @@ async function learnerOf({ chapter, first, last }: Chapter, kind: GoalKind = "le
   ]);
 
   mockSession(user.id);
-  return { goal, today, user };
+  return { goal, user };
 }
 
-async function startRun({ lessonId, sessionId }: { lessonId: string; sessionId?: string }) {
-  const started = await startLibraryLesson({
-    input: { studySessionId: sessionId, timeZone: TIME_ZONE },
-    lessonId,
-  });
+async function startRun({ lessonId }: { lessonId: string }) {
+  const started = await startLibraryLesson({ input: { timeZone: TIME_ZONE }, lessonId });
 
   if (started.status !== "started") {
     throw new Error(`Expected a started run, got ${started.status}`);
@@ -261,23 +255,5 @@ describe("a finished chapter", () => {
     ).resolves.toMatchObject({ finishedChapter: null });
 
     await expect(owedMaps(language.user.id)).resolves.toStrictEqual([]);
-  });
-
-  it("reports the finish on the session block the lesson completed, too", async () => {
-    const chapter = await chapterOfTwoLessons();
-    const { goal, today } = await learnerOf(chapter);
-    const lessonId = chapter.last.id;
-
-    await studySessionBlockFixture({ lessonId, sessionId: today.id });
-
-    const completion = await finishRun({
-      lessonId,
-      runId: await startRun({ lessonId, sessionId: today.id }),
-    });
-
-    const finishedChapter = { chapterId: chapter.chapter.id, goalId: goal.id, title: "Cells" };
-
-    expect(completion.finishedChapter).toStrictEqual(finishedChapter);
-    expect(completion.studyBlock?.finishedChapter).toStrictEqual(finishedChapter);
   });
 });

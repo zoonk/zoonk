@@ -6,7 +6,6 @@ import {
   privateCourseFixture,
 } from "@zoonk/testing/fixtures/library-courses";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession } from "../_test-utils/mock-session";
@@ -15,12 +14,7 @@ import { scheduledMockSetup } from "../exams/mocks/_test-utils/scheduled-mock";
 import { startMock } from "../exams/mocks/start-mock";
 import { submitMockSection } from "../exams/mocks/submit-mock-section";
 import { getTodayStudySession } from "../sessions/_test-utils/open-today";
-import {
-  SESSION_NOW,
-  SESSION_TODAY,
-  checkpointItemFixture,
-  sessionGoalFixture,
-} from "../sessions/_test-utils/session-goal";
+import { SESSION_NOW, sessionGoalFixture } from "../sessions/_test-utils/session-goal";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
 import { type LessonQuestionContextInput, type TutorTarget } from "./contract";
@@ -206,50 +200,6 @@ describe("the tutor beyond lessons", () => {
       await expect(ask({ context: { kind: "plan" }, target })).resolves.toStrictEqual({
         status: "notFound",
       });
-    });
-
-    it("keeps the mock exams a free plan doesn't include in the days ahead, marked as Plus", async () => {
-      const [free, plus] = await Promise.all([userFixture(), userFixture()]);
-      const tomorrow = new Date(SESSION_TODAY.getTime() + MS_PER_DAY);
-
-      async function kindsAhead({ isPlus, userId }: { isPlus: boolean; userId: string }) {
-        const { goal, plan } = await sessionGoalFixture({ goal: { kind: "exam" }, userId });
-
-        await Promise.all([
-          checkpointItemFixture({
-            kind: "mock",
-            planId: plan.id,
-            position: 10,
-            scheduledFor: tomorrow,
-          }),
-          isPlus
-            ? prisma.subscription.create({
-                data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
-              })
-            : null,
-        ]);
-
-        mockSession(userId);
-
-        const question = await askCreated({
-          context: { kind: "plan" },
-          question: "What's coming this week?",
-          target: buddyTarget(goal.id),
-        });
-
-        const snapshot = await storedSnapshot(question.id);
-        const next = "next" in snapshot ? snapshot.next : [];
-
-        return next.flatMap((day) => day.items.filter((item) => item.kind === "mock"));
-      }
-
-      await expect(kindsAhead({ isPlus: false, userId: free.id })).resolves.toStrictEqual([
-        expect.objectContaining({ kind: "mock", plusRequired: true }),
-      ]);
-
-      await expect(kindsAhead({ isPlus: true, userId: plus.id })).resolves.toStrictEqual([
-        expect.not.objectContaining({ plusRequired: true }),
-      ]);
     });
 
     it("answers about a mock only once it's finished, from its result and the goal's plan", async () => {

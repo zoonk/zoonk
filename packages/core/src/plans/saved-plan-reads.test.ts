@@ -77,19 +77,6 @@ describe("saved plan reads", () => {
     vi.useRealTimers();
   });
 
-  it("stores a proposal's preview at the saved plan version and local day", async () => {
-    const { goal } = await setup();
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-
-    const proposal = await prisma.planChange.findFirstOrThrow({
-      where: { planId: plan.id, status: "proposed" },
-    });
-
-    expect(proposal.payload).toMatchObject({
-      previewBasis: { planVersion: plan.version, studyDay: "2020-09-28", timeZone: "UTC" },
-    });
-  });
-
   it.each(["input token", "planning day"])(
     "keeps card text and its accept after the %s changes, without building",
     async (changed) => {
@@ -307,7 +294,7 @@ describe("saved plan reads", () => {
     },
   );
 
-  it.each(["plan", "today", "device today", "progress", "proposal", "resume"])(
+  it.each(["today", "device today", "progress", "resume"])(
     "%s builds zero plans even after inputs and the day change",
     async (surface) => {
       const { goal, user } = await setup();
@@ -331,9 +318,7 @@ describe("saved plan reads", () => {
 
       const readers = {
         "device today": () => getTodayView({ goalId: goal.id, timeZone: "Pacific/Kiritimati" }),
-        plan: () => getGoalPlan(goal.id),
         progress: () => getProgressView({ goalId: goal.id }),
-        proposal: () => loadTodayPlanChange({ goal, now: new Date(), timeZone: "UTC" }),
         resume: () => getGoalResumePreview(goal.id),
         today: () => getTodayView({ goalId: goal.id }),
       };

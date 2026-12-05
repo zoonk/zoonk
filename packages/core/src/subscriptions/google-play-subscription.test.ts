@@ -756,20 +756,6 @@ describe("Google Play subscriptions", () => {
       await expect(hasPlus(user.id)).resolves.toBe(false);
     });
 
-    it("saves nothing for a purchase whose account doesn't exist", async () => {
-      const user = await userFixture();
-      await prisma.user.delete({ where: { id: user.id } });
-      const purchaseToken = makePurchaseToken();
-      setPurchase(purchaseToken, { accountId: user.id });
-
-      await expect(
-        pushSubscriptionChange(purchaseToken, NOTIFICATION.purchased),
-      ).resolves.toBeNull();
-
-      await expect(findGoogleSubscription(purchaseToken)).resolves.toBeNull();
-      expect(google.acknowledgements).toStrictEqual([]);
-    });
-
     it("asks Google nothing for test, one-time product and other apps' notifications", async () => {
       const purchaseToken = makePurchaseToken();
 

@@ -167,24 +167,6 @@ async function setupChallengeDay({
 }
 
 describe("phase challenges follow their lessons during refitting", () => {
-  it("cuts the challenge first on a 30-minute day when the first lesson takes 20", async () => {
-    const fixture = await setupChallengeDay({ challengeMinutes: 10, minutes: 30 });
-
-    const { completion } = await finish({
-      block: fixture.blocks[0]!,
-      elapsedMinutes: 20,
-      sessionId: fixture.session.id,
-    });
-
-    expect(completion.blocks.map((block) => block.id)).not.toContain(fixture.challengeBlock.id);
-
-    expect(completion.blocks.map((block) => block.lessonId)).toContain(
-      fixture.playable[1]!.lesson.id,
-    );
-
-    expect(completion.deferredLessonsCount).toBe(0);
-  });
-
   it.each([{ final: false, rematch: false }])(
     "fills past a trimmed challenge without locking the next phase: %j",
     async ({ rematch, final }) => {

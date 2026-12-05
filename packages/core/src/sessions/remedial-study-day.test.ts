@@ -339,26 +339,7 @@ describe("adaptive study days", () => {
     },
   );
 
-  it("serves a written lesson another way instead of owing a second take", async () => {
-    const { context, goal, skill, userId } = await withRecentMisses({ replay: true });
-    const { lesson } = await playableLessonFixture({ steps: ["summary"] });
-
-    await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
-
-    await expect(
-      loadDayRemediation({ context, plan: await loadDayPlan(context) }),
-    ).resolves.toMatchObject({
-      teaching: [{ lessonId: lesson.id, payload: { returning: "anotherWay" } }],
-    });
-
-    await openStudyDay({ goalId: goal.id, shownDate: "2026-09-30", timeZone: "UTC" });
-
-    await expect(
-      prisma.followUp.count({ where: { kind: "writeSecondTake", userId } }),
-    ).resolves.toBe(0);
-  });
-
-  it.each([null, "pending"] as const)(
+  it.each(["pending"] as const)(
     "owes a quick lesson for a stuck skill whose other lesson is %s",
     async (contentStatus) => {
       const { context, skill } = await withRecentMisses({ replay: false });

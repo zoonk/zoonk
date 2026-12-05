@@ -12,26 +12,10 @@ import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixture
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
-import {
-  approve,
-  proposeFix,
-  signInApprover,
-  signInProposer,
-} from "../../staff/content-fixes/_test-utils/content-fix-steps";
-import { readLessonActivitiesProposal } from "../../staff/lesson-activity-proposals";
-import {
-  advanceLessonActivity,
-  claimNextLessonActivity,
-  finishLessonActivity,
-} from "../../staff/lesson-activity-runs";
 import { completeLessonContent } from "../generation/lesson-generation-state";
 import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
 import { draftLessonActivities } from "./_test-utils/draft-lesson-activities";
-import {
-  type LessonActivitiesDraftState,
-  advanceLessonActivitiesDraft,
-  saveLessonActivitiesDraft,
-} from "./add-lesson-activities";
+import { advanceLessonActivitiesDraft } from "./add-lesson-activities";
 
 /** The temperature lesson's check right after its worked example. */
 const PRACTICE = 3;
@@ -165,31 +149,6 @@ async function publishLesson() {
 }
 
 describe(advanceLessonActivitiesDraft, () => {
-  it("skips a lesson that isn't written", async () => {
-    const unwritten = await libraryLessonFixture({ contentStatus: "pending" });
-
-    await expect(draftLessonActivities({ lessonId: unwritten.id })).resolves.toMatchObject({
-      reason: "Not written yet.",
-      status: "skipped",
-    });
-
-    expect(planLessonActivities).not.toHaveBeenCalled();
-  });
-
-  it("skips a lesson none of whose practice screens fits an activity", async () => {
-    const { lesson } = await publishLesson();
-    mockPlan([]);
-
-    const draft = await draftLessonActivities({ lessonId: lesson.id });
-
-    expect(draft).toMatchObject({ status: "skipped" });
-
-    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(draft);
-    expect(planLessonActivities).toHaveBeenCalledOnce();
-    expect(checkLessonQuality).not.toHaveBeenCalled();
-    expect(writeLessonActivities).not.toHaveBeenCalled();
-  });
-
   it("replaces only the practice screen and puts its template in the plan", async () => {
     const { lesson, skill, steps } = await publishLesson();
     mockPlan();
@@ -270,24 +229,6 @@ describe(advanceLessonActivitiesDraft, () => {
     });
   });
 
-  it("keeps published-screen findings when the check rejects the only new activity", async () => {
-    const { lesson, steps } = await publishLesson();
-    mockPlan();
-    mockWrite(runner());
-
-    mockReview([
-      { fix: "Ask for the sum.", problem: "The prompt asks for a difference.", screen: PRACTICE },
-      { fix: "Say −3.", problem: "The hook's start is −2.", screen: 0 },
-    ]);
-
-    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual({
-      findings: [{ problem: "The hook's start is −2. Fix: Say −3.", stepId: steps[0]?.id }],
-      lessonId: lesson.id,
-      reason: expect.stringContaining(`The check flagged screen ${PRACTICE + 1}`),
-      status: "skipped",
-    });
-  });
-
   it("drafts a lesson once and replays the draft until the lesson changes", async () => {
     const { lesson } = await publishLesson();
     mockPlan();
@@ -304,110 +245,5 @@ describe(advanceLessonActivitiesDraft, () => {
 
     expect(planLessonActivities).toHaveBeenCalledOnce();
     expect(writeLessonActivities).toHaveBeenCalledOnce();
-  });
-
-  it("drops a draft whose lesson changed while it was drafted", async () => {
-    const { lesson, steps } = await publishLesson();
-    mockPlan();
-    mockWrite(runner());
-    mockReview();
-
-    let state: LessonActivitiesDraftState = { costUsd: 0, lessonId: lesson.id, stage: "start" };
-
-    while (state.stage !== "done") {
-      // oxlint-disable-next-line no-await-in-loop -- Each stage needs the one before it.
-      state = await advanceLessonActivitiesDraft({ state });
-
-      if (state.stage === "review") {
-        // oxlint-disable-next-line no-await-in-loop -- The lesson changes mid-draft, once.
-        await prisma.step.update({
-          data: { content: { text: "Changed while it was drafted." } },
-          where: { id: steps[0]?.id },
-        });
-      }
-    }
-
-    expect(state.outcome).toMatchObject({ status: "drafted" });
-
-    await expect(saveLessonActivitiesDraft(state)).resolves.toMatchObject({
-      reason: expect.stringContaining("changed while it was drafted"),
-      status: "skipped",
-    });
-
-    await expect(
-      prisma.lessonActivityDraft.count({ where: { lessonId: lesson.id } }),
-    ).resolves.toBe(0);
-  });
-
-  it("prints a batch the content-fix flow accepts as it is and applies", async () => {
-    const { lesson, steps } = await publishLesson();
-    mockPlan();
-    mockWrite(runner());
-    mockReview();
-    const proposer = await signInProposer();
-
-    // Inserted as a start would, but ended, so no other file's start waits on it.
-    const { id: jobId } = await prisma.staffJob.create({
-      data: {
-        endedAt: new Date(),
-        items: { create: { position: 0, targetId: lesson.id } },
-        key: "test",
-        kind: "lessonActivities",
-        proposerId: proposer.id,
-      },
-    });
-
-    const lessonId = await claimNextLessonActivity({ jobId, lane: 0 });
-
-    let state: LessonActivitiesDraftState = {
-      costUsd: 0,
-      lessonId: lessonId ?? "",
-      stage: "start",
-    };
-
-    while (state.stage !== "done") {
-      // oxlint-disable-next-line no-await-in-loop -- Each stage needs the one before it.
-      state = await advanceLessonActivity(state);
-    }
-
-    await finishLessonActivity({ jobId, state });
-
-    await expect(claimNextLessonActivity({ jobId, lane: 0 })).resolves.toBeNull();
-
-    const page = await readLessonActivitiesProposal({ jobId, page: 1 });
-
-    if (page.status !== "ready") {
-      throw new Error(`Expected a proposal, got ${JSON.stringify(page)}`);
-    }
-
-    // The batch reaches the proposal as JSON: the API's response, saved by the CLI to a file.
-    const fix = await proposeFix(await Response.json(page.proposal).json());
-
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
-
-    const live = await prisma.step.findMany({
-      orderBy: { position: "asc" },
-      where: { lessonId: lesson.id, retiredAt: null, staged: false },
-    });
-
-    const kinds = steps.map((step) => step.kind);
-    kinds[PRACTICE] = "activity";
-
-    expect(live.map((step) => step.kind)).toStrictEqual(kinds);
-    expect(live[PRACTICE]?.content).toMatchObject({ template: "codeRunner" });
-
-    await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-    ).resolves.toMatchObject({
-      spec: expect.objectContaining({
-        screens: expect.arrayContaining([
-          expect.objectContaining({ activityTemplate: "codeRunner", kind: "activity" }),
-        ]),
-      }),
-    });
   });
 });

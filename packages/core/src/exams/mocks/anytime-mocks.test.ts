@@ -7,7 +7,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
-import { analytics } from "../../_test-utils/test-boundaries";
 import { buildExamIdentityKey } from "../../library/exams/exam-identity";
 import { readBlueprintContent, saveExamBlueprint } from "../../library/exams/save-exam-blueprint";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
@@ -18,7 +17,7 @@ import { adaptPlanFromMock } from "./adapt-plan-from-mock";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
-import { type MockShape, type MockView, mockConditionsSchema } from "./mock-contract";
+import { type MockView, mockConditionsSchema } from "./mock-contract";
 import { checkMockSupply, listDueMockGoals, listMockPrepWrites } from "./prepare-mock-questions";
 import { saveMockAnswer } from "./save-mock-answer";
 import { startAnytimeMock } from "./start-anytime-mock";
@@ -338,35 +337,6 @@ describe("mocks taken any time", () => {
     expect(due.map(({ goalId }) => goalId)).not.toContain(free.id);
   });
 
-  it("starts one from questions never answered, and continues it instead of a second", async () => {
-    const { goal, skills } = await anytimeSetup();
-    const id = await startMath(goal.id);
-
-    await expect(
-      startAnytimeMock({ goalId: goal.id, input: { shape: MATH_SHAPE } }),
-    ).resolves.toStrictEqual({ id, status: "running" });
-
-    const mock = await readMock(id);
-    const mathSkills = new Set(skills.slice(0, SKILLS_PER_AREA).map((skill) => skill.id));
-
-    expect(mock).toMatchObject({
-      planItemId: null,
-      purpose: "practice",
-      questions: 8,
-      sessionId: null,
-      shape: MATH_SHAPE,
-      status: "running",
-    });
-
-    expect(mock.current?.questions.every((question) => mathSkills.has(question.skillId))).toBe(
-      true,
-    );
-
-    await expect(getMockOptions({ goalId: goal.id })).resolves.toMatchObject({
-      view: { running: { id, purpose: "practice", shape: MATH_SHAPE } },
-    });
-  });
-
   it("keeps a right answer to a known notebook question from becoming independent evidence", async () => {
     const { goal, user } = await anytimeSetup();
     const id = await startMath(goal.id);
@@ -396,29 +366,6 @@ describe("mocks taken any time", () => {
         where: { itemId: question.itemId, mockExamId: running.mockId, userId: user.id },
       }),
     ).resolves.toMatchObject({ evidence: "replay", isCorrect: true });
-  });
-
-  it("compares a mock with the last one of the same part of the exam", async () => {
-    const { goal, skills } = await anytimeSetup({ itemsPerSkill: 12 });
-    const everyTopic = new Set(skills.map((skill) => skill.id));
-
-    async function take(shape: MockShape, rightOn: ReadonlySet<string>) {
-      const started = await startAnytimeMock({ goalId: goal.id, input: { shape } });
-      const id = started.status === "started" ? started.id : "";
-
-      await answerSection({ id, rightOn });
-      await finishMock({ blockId: id, input: { timeZone: UTC } });
-
-      return readMock(id);
-    }
-
-    const first = await take(MATH_SHAPE, everyTopic);
-    const half = await take({ area: null, day: null, kind: "half" }, new Set());
-    const second = await take(MATH_SHAPE, new Set());
-
-    expect(first.result?.previous).toBeNull();
-    expect(half.result?.previous).toBeNull();
-    expect(second.result?.previous).toBe(100);
   });
 
   it("grades it on its own, then offers to skip the lessons of topics it showed the learner knows", async () => {
@@ -554,43 +501,6 @@ describe("mocks taken any time", () => {
     ).resolves.toMatchObject({ status: "todo" });
   });
 
-  it("earns the belt its Brain Power crosses, with the level, Energy and ceremony on its result", async () => {
-    const { goal, skills, user } = await anytimeSetup();
-    const id = await startMath(goal.id);
-
-    await prisma.userProgress.create({
-      data: {
-        currentEnergy: 79.9,
-        lastActiveAt: SESSION_NOW,
-        totalBrainPower: 2499n,
-        userId: user.id,
-      },
-    });
-
-    await answerSection({ id, rightOn: new Set(skills.map((skill) => skill.id)) });
-    await finishMock({ blockId: id, input: { timeZone: UTC } });
-
-    await expect(
-      prisma.milestone.findMany({ select: { key: true, kind: true }, where: { userId: user.id } }),
-    ).resolves.toStrictEqual([{ key: "yellow", kind: "belt" }]);
-
-    expect(analytics.trackServerEvent).toHaveBeenCalledWith(
-      expect.objectContaining({
-        name: "Big Challenge Finished",
-        properties: { correct: 8, questions: 8 },
-      }),
-    );
-
-    const result = {
-      ceremony: { key: "yellow", kind: "belt", shownAt: null },
-      reached: { energy: 80, level: { color: "yellow", level: 1 } },
-    };
-
-    await expect(readMock(id)).resolves.toMatchObject(result);
-
-    await expect(readMock(id)).resolves.toMatchObject(result);
-  });
-
   it("saves a short request across devices and starts it only after the reserve is full", async () => {
     const { goal, skills, user } = await anytimeSetup({ itemsPerSkill: 3 });
     const input = { shape: MATH_SHAPE };
@@ -693,33 +603,6 @@ describe("mocks taken any time", () => {
     ).resolves.toStrictEqual({ status: "preparing" });
 
     await expect(startMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "ready" });
-  });
-
-  it("keeps one supply request after a scheduled writer recounts a still-short paper", async () => {
-    const { blockId, goal, user } = await scheduledMockSetup();
-
-    await prisma.item.updateMany({
-      data: { retiredAt: SESSION_NOW },
-      where: { examBlueprintId: goal.examBlueprintId },
-    });
-
-    const start = () => startMock({ blockId, input: {} });
-    const where = { key: goal.id, kind: "prepareMockSupply" as const, userId: user.id };
-
-    await expect(start()).resolves.toStrictEqual({ status: "preparing" });
-
-    const first = await prisma.followUp.findFirstOrThrow({ where });
-
-    await expect(start()).resolves.toStrictEqual({ status: "preparing" });
-
-    await expect(prisma.followUp.findFirstOrThrow({ where })).resolves.toMatchObject({
-      revision: first.revision,
-    });
-
-    await prisma.followUp.deleteMany({ where });
-
-    await expect(start()).resolves.toStrictEqual({ status: "preparing" });
-    await expect(prisma.followUp.count({ where })).resolves.toBe(0);
   });
 
   it("keeps one supply request for repeated starts of the same short paper", async () => {

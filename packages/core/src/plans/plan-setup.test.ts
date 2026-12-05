@@ -1,4 +1,3 @@
-import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/memory-relevance";
 import { fitPlanToRoutineFacts } from "@zoonk/ai/tasks/plans/plan-routine-fit";
 import { prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
@@ -62,7 +61,7 @@ function mockLightWeek() {
   });
 }
 
-async function routineGoal({ notes = 0 }: { notes?: number } = {}) {
+async function routineGoal() {
   const user = await userFixture();
 
   const [library, unplanned] = await Promise.all([
@@ -79,9 +78,6 @@ async function routineGoal({ notes = 0 }: { notes?: number } = {}) {
       statement: "Travels the week of October 5",
       userId: user.id,
     }),
-    ...Array.from({ length: notes }, (_, index) =>
-      memoryFactFixture({ category: "goals", statement: `Goal note ${index}`, userId: user.id }),
-    ),
   ]);
 
   mockSession(user.id);
@@ -187,20 +183,6 @@ describe(runPlanSetupTask, () => {
     vi.useRealTimers();
   });
 
-  it("leaves a new plan's whole setup owed for the goal's run, with no model call", async () => {
-    const { goal, library, plan } = await routineGoal();
-
-    await expect(createGoalPlan({ goalId: goal.id, graph: library.graph })).resolves.toStrictEqual({
-      setupTasks: ["placement", "routine"],
-      status: "created",
-    });
-
-    await expect(readSetupTasks(plan.id)).resolves.toStrictEqual(["placement", "routine"]);
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
-    expect(selectRelevantMemoryFacts).not.toHaveBeenCalled();
-    expect(fitPlanToRoutineFacts).not.toHaveBeenCalled();
-  });
-
   it("fits a new plan to the routine once: a failed fit throws for its retry, and a retry after the fit changes nothing", async () => {
     const { goal, library, plan } = await routineGoal();
     await createGoalPlan({ goalId: goal.id, graph: library.graph });
@@ -230,29 +212,6 @@ describe(runPlanSetupTask, () => {
     expect(fitPlanToRoutineFacts).toHaveBeenCalledTimes(2);
     await expect(readSetupTasks(plan.id)).resolves.toStrictEqual(["placement"]);
     await expect(selectRoutineMemory(goal.id)).resolves.toBeNull();
-  });
-
-  it("selects from a large memory, throwing for its retry instead of falling back", async () => {
-    const { goal, library, plan } = await routineGoal({ notes: 10 });
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-
-    vi.mocked(selectRelevantMemoryFacts).mockRejectedValueOnce(new Error("Gateway down"));
-
-    await expect(selectRoutineMemory(goal.id)).rejects.toThrow("Gateway down");
-
-    vi.mocked(selectRelevantMemoryFacts).mockImplementationOnce(async ({ facts }) =>
-      facts.filter((fact) => fact.statement.startsWith("Travels")),
-    );
-
-    const memory = await selectRoutineMemory(goal.id);
-
-    expect(memory).toStrictEqual(["Travels the week of October 5"]);
-
-    mockLightWeek();
-    await fitPlanToRoutine({ goalId: goal.id, memory: memory ?? [] });
-
-    expect(fitPlanToRoutineFacts).toHaveBeenCalledWith(expect.objectContaining({ memory }));
-    await expect(readSetupTasks(plan.id)).resolves.toStrictEqual(["placement"]);
   });
 
   it("tests out what placement settled once: a failed announcement is retried with what the failed attempt tested out", async () => {

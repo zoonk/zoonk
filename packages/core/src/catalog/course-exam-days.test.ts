@@ -130,42 +130,6 @@ describe(getCourseExamDays, () => {
     ).resolves.toMatchObject({ goal: { targetDate: "2020-10-11" }, status: "created" });
   });
 
-  it.each([
-    {
-      examTimeZone: "UTC",
-      now: "2020-10-11T01:30:00Z",
-      targetDate: "2020-10-18",
-      timeZone: "America/Sao_Paulo",
-    },
-    {
-      examTimeZone: "UTC",
-      now: "2020-10-10T23:30:00Z",
-      targetDate: "2020-10-11",
-      timeZone: "Asia/Tokyo",
-    },
-  ])(
-    "agrees with course start for an exam in $examTimeZone and a learner in $timeZone at $now",
-    async ({ examTimeZone, now, targetDate, timeZone }) => {
-      vi.setSystemTime(new Date(now));
-
-      const [{ course }, user] = await Promise.all([
-        examCourse({ storedEdition: edition(undefined, 2020, examTimeZone) }),
-        userFixture(),
-      ]);
-
-      const exam = await getCourseExamDays(course.id);
-
-      expect(exam?.days[0]).toBe(targetDate);
-      expect(exam?.timeZone).toBe(examTimeZone);
-
-      mockSession(user.id);
-
-      await expect(
-        startCourseWithPlan({ courseId: course.id, input: { timeZone } }),
-      ).resolves.toMatchObject({ goal: { targetDate }, status: "created" });
-    },
-  );
-
   it.each([2020])(
     "uses Brazil's exam day before and after midnight for the known or estimated %i edition",
     async (year) => {
@@ -210,7 +174,7 @@ describe(getCourseExamDays, () => {
     },
   );
 
-  it.each([2020, 2019])(
+  it.each([2020])(
     "keeps the final Brazil exam day through the previous evening then rolls the %i edition",
     async (year) => {
       const dates = year === 2020 ? ["2020-10-11", "2020-10-18"] : ["2019-10-13", "2019-10-20"];

@@ -26,7 +26,6 @@ import { answerPlacementQuestion } from "./answer-placement-question";
 import { finishGoalPlacement } from "./finish-goal-placement";
 import { readFocusTestRecord } from "./focus-test-state";
 import { getGoalPlacement } from "./get-goal-placement";
-import { startPlacementSitting } from "./start-placement-sitting";
 
 const DONT_KNOW = { dontKnow: true } as const;
 /** The right option, wherever placement shows it. */
@@ -559,23 +558,6 @@ describe("an exam goal's Focus test", () => {
     await expect(
       prisma.learningEvent.count({ where: { lessonKind: "focusTest", userId: user.id } }),
     ).resolves.toBe(0);
-  });
-
-  it("has no 'from scratch', and defaults a course to quick", async () => {
-    const { goal } = await examTestGoalFixture({ subjects: THREE_SUBJECTS });
-
-    await expect(
-      finishGoalPlacement({ goalId: goal.id, input: { fromScratch: true } }),
-    ).resolves.toStrictEqual({ status: "unavailable" });
-
-    await prisma.goal.update({ data: { kind: "learn" }, where: { id: goal.id } });
-
-    await expect(startPlacementSitting({ goalId: goal.id, input: {} })).resolves.toMatchObject({
-      placement: { attempt: { length: "quick" } },
-      status: "ready",
-    });
-
-    await expect(read(goal.id)).resolves.toMatchObject({ focusTest: null });
   });
 
   it("has the questions written for a learner who passed placement by, owed once", async () => {

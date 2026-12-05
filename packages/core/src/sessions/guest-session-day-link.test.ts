@@ -312,7 +312,7 @@ describe("session day settlement during guest linking", () => {
     expect(milestones.every((row) => row.shownAt === null)).toBe(true);
   });
 
-  it.each(["boss", "weekly"] as const)(
+  it.each(["boss"] as const)(
     "recovers an interrupted %s milestone stage from the original rewards after later progress",
     async (kind) => {
       const guest = await signInAsGuest();

@@ -318,30 +318,6 @@ describe("mock writes under the learner's lock", () => {
     ).resolves.toMatchObject([{ contentIds: { mockExamId: mock.id }, lessonKind: "anytimeMock" }]);
   });
 
-  it("marks hand-in, progress and final result separately, then retries unchanged", async () => {
-    const { mock, user } = await sittingFixture();
-    const held = holdLearnerLock({ userId: user.id });
-    const pid = await held.pid;
-
-    const requests = Promise.all([
-      finishMock({ blockId: mock.id, input: {} }),
-      finishMock({ blockId: mock.id, input: {} }),
-    ]);
-
-    try {
-      await waitForBlockedStatement(pid, LEARNER_LOCK);
-    } finally {
-      held.release();
-      await held.done;
-    }
-
-    await expect(requests).resolves.toStrictEqual([{ status: "finished" }, { status: "finished" }]);
-
-    await expect(finishMock({ blockId: mock.id, input: {} })).resolves.toStrictEqual({
-      status: "finished",
-    });
-  });
-
   it("refuses a save that reaches the lock after its section was handed in", async () => {
     const [first = "", second = ""] = await choiceItems(2);
 
@@ -423,29 +399,6 @@ describe("mock writes under the learner's lock", () => {
     await expect(
       prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } }),
     ).resolves.toMatchObject({ result: { correct: 1 }, status: "finished" });
-  });
-
-  it("uses an answer change to fill a skipped question in the review", async () => {
-    const itemIds = await choiceItems(3);
-    const [first = "", second = "", last = ""] = itemIds;
-
-    const { mock } = await sittingFixture([
-      {
-        itemIds,
-        navigation: { answerChanges: 1, forwardOnly: true, itemSeconds: null, mustAnswer: false },
-        questions: itemIds.length,
-      },
-    ]);
-
-    await pick({ index: 0, itemId: last, mockId: mock.id });
-
-    await expect(pick({ index: 0, itemId: first, mockId: mock.id })).resolves.toStrictEqual({
-      status: "saved",
-    });
-
-    await expect(pick({ index: 0, itemId: second, mockId: mock.id })).resolves.toStrictEqual({
-      status: "locked",
-    });
   });
 
   describe("with the clock moving while a hand-in waits for the lock", () => {

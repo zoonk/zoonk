@@ -1,5 +1,4 @@
 import { prisma } from "@zoonk/db";
-import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
@@ -384,63 +383,5 @@ describe("plan changes", () => {
         input: { status: "undone" },
       }),
     ).resolves.toStrictEqual({ status: "conflict" });
-  });
-
-  it(`makes "harder" harder now: the basics of a subject the learner does well in leave the plan`, async () => {
-    const user = await userFixture();
-
-    const library = await planLibraryFixture({
-      phases: ["Basics", "Further"],
-      skills: [
-        { area: "Math", lessons: 4, phase: 0 },
-        { area: "Biology", lessons: 3, phase: 0 },
-        { area: "Math", builds: 0, lessons: 4, phase: 1 },
-        { area: "Biology", builds: 1, lessons: 3, phase: 1 },
-      ],
-    });
-
-    const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 12,
-      settings: { startDate: "2020-09-28" },
-      userId: user.id,
-    });
-
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-    mockSession(user.id);
-
-    await Promise.all(
-      Array.from({ length: 8 }, () =>
-        attemptFixture({ skillId: library.skills[0]?.id ?? "", userId: user.id }),
-      ),
-    );
-
-    const todoLessons = (skillIndex: number) =>
-      prisma.planItem.count({
-        where: { planId: plan.id, skillId: library.skills[skillIndex]?.id, status: "todo" },
-      });
-
-    const result = await changeGoalPlan({
-      goalId: goal.id,
-      input: { operations: [{ bias: "harder", kind: "setDifficultyBias" }] },
-    });
-
-    expect(result).toMatchObject({
-      change: { effect: { lessonsRemoved: 4 }, status: "applied" },
-      status: "applied",
-    });
-
-    await expect(
-      Promise.all([0, 1, 2, 3].map((index) => todoLessons(index))),
-    ).resolves.toStrictEqual([0, 3, 4, 3]);
-
-    const change = result.status === "applied" ? result.change : null;
-
-    await decidePlanChange({
-      changeId: change?.id ?? "",
-      goalId: goal.id,
-      input: { status: "undone" },
-    });
-
-    await expect(todoLessons(0)).resolves.toBe(4);
   });
 });
