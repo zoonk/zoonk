@@ -61,7 +61,7 @@ async function transcribe(
 ): Promise<string | null> {
   const { data: text, error } = await safeAsync(async () => {
     const { data } = await transcribeSpeech({
-      analytics: { contentScope: "shared", distinctId: userId },
+      analytics: { contentScope: "personal", distinctId: userId },
       audio: audio.bytes,
       language,
       model,
@@ -91,7 +91,7 @@ async function recognize({
 }: HearInput): Promise<HeardSentence | null> {
   const { data: recognized, error } = await safeAsync(() =>
     transcribeWithAzureSpeech({
-      analytics: { contentScope: "shared", distinctId: userId },
+      analytics: { contentScope: "personal", distinctId: userId },
       audio: audio.bytes,
       language,
       mediaType: audio.mediaType,
@@ -339,13 +339,9 @@ export async function hearSpokenSentence({
 }: HearInput & { check?: SentenceCheck }): Promise<HeardSentence> {
   const transcribing = Promise.all([transcribe(input), transcribe(input, NO_SPEECH_CHECK_MODEL)]);
 
-  const [verifyExactReading, recognized] = await Promise.all([
-    needsSurnameCheck(input),
-    recognize(input),
-  ]);
-
   // A transcript can spell a surname correctly even when the speaker used its ordinary reading.
-  const recognizer = verifyExactReading ? null : recognized;
+  const verifyExactReading = await needsSurnameCheck(input);
+  const recognizer = verifyExactReading ? null : await recognize(input);
 
   if (recognizer?.match.isCorrect) {
     // The transcriptions already started are paid for, so they finish and their cost is recorded.
