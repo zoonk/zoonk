@@ -1,0 +1,213 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { z } from "zod";
+
+const statusContextSchema = z.object({ context: z.string(), state: z.string() });
+
+const checkSchema = z.union([
+  statusContextSchema,
+  z.object({
+    conclusion: z.string().nullable(),
+    name: z.string(),
+    status: z.string(),
+    workflowName: z.string().nullable(),
+  }),
+]);
+
+const prSchema = z.object({
+  baseRefName: z.string(),
+  createdAt: z.string(),
+  headRefOid: z.string(),
+  isDraft: z.boolean(),
+  mergeable: z.string(),
+  number: z.number(),
+  state: z.string(),
+  statusCheckRollup: z.array(checkSchema),
+  url: z.string(),
+});
+
+type Check = { name: string; outcome: "failed" | "passed" | "running"; workflow?: string };
+
+export type PrFacts = {
+  checks: Check[];
+  conflicts: boolean;
+  headSha: string;
+  isDraft: boolean;
+  number: number;
+  open: boolean;
+  requiredChecks: string[];
+  reviewersStarted: boolean;
+  reviewersWorking: string[];
+  runningWorkflows: string[];
+  secondsSinceReviewsCouldStart: number;
+  unresolvedThreads: number;
+  url: string;
+};
+
+const FAILED_CONCLUSIONS = new Set([
+  "ACTION_REQUIRED",
+  "CANCELLED",
+  "FAILURE",
+  "STARTUP_FAILURE",
+  "TIMED_OUT",
+]);
+
+function statusOutcome(state: string): Check["outcome"] {
+  if (state === "SUCCESS") {
+    return "passed";
+  }
+
+  return state === "PENDING" || state === "EXPECTED" ? "running" : "failed";
+}
+
+function checkOutcome(check: z.infer<typeof checkSchema>): Check {
+  if ("context" in check) {
+    return { name: check.context, outcome: statusOutcome(check.state) };
+  }
+
+  const workflow = check.workflowName ?? undefined;
+
+  if (check.status !== "COMPLETED") {
+    return { name: check.name, outcome: "running", workflow };
+  }
+
+  return {
+    name: check.name,
+    outcome: FAILED_CONCLUSIONS.has(check.conclusion ?? "") ? "failed" : "passed",
+    workflow,
+  };
+}
+
+const execFileAsync = promisify(execFile);
+
+async function gh(args: string[]): Promise<string> {
+  const { stdout } = await execFileAsync("gh", args, { encoding: "utf8" });
+  return stdout;
+}
+
+function repositoryOf(url: string): string {
+  return new URL(url).pathname.split("/").slice(1, 3).join("/");
+}
+
+function unresolvedThreadsQuery(repository: string, number: number): string[] {
+  const [owner, name] = repository.split("/");
+
+  return [
+    "api",
+    "graphql",
+    "-F",
+    `number=${number}`,
+    "-F",
+    `owner=${owner}`,
+    "-F",
+    `name=${name}`,
+    "-f",
+    "query=query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { reviewThreads(first: 100) { nodes { isResolved } } } } }",
+    "--jq",
+    "[.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not)] | length",
+  ];
+}
+
+/** `pr` is a number or URL; without one, the current branch's PR. */
+export async function readPrFacts(pr?: string): Promise<PrFacts> {
+  const view = prSchema.parse(
+    JSON.parse(
+      await gh([
+        "pr",
+        "view",
+        ...(pr ? [pr] : []),
+        "--json",
+        "baseRefName,createdAt,headRefOid,isDraft,mergeable,number,state,statusCheckRollup,url",
+      ]),
+    ),
+  );
+
+  const repository = repositoryOf(view.url);
+  const issue = `repos/${repository}/issues/${view.number}`;
+
+  const [requiredOutput, runsOutput, readyOutput, codexOutput, reactionsOutput, threadsOutput] =
+    await Promise.all([
+      gh([
+        "api",
+        `repos/${repository}/rules/branches/${view.baseRefName}`,
+        "--jq",
+        '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context]',
+      ]),
+      gh([
+        "run",
+        "list",
+        "--repo",
+        repository,
+        "--commit",
+        view.headRefOid,
+        "--json",
+        "createdAt,name,status",
+        "--limit",
+        "100",
+      ]),
+      gh([
+        "api",
+        `${issue}/timeline`,
+        "--paginate",
+        "--jq",
+        '.[] | select(.event == "ready_for_review") | .created_at',
+      ]),
+      gh([
+        "api",
+        `${issue}/comments`,
+        "--paginate",
+        "--jq",
+        '.[] | select(.user.login | startswith("chatgpt-codex")) | .body',
+      ]),
+      gh(["api", `${issue}/reactions`]),
+      gh(unresolvedThreadsQuery(repository, view.number)),
+    ]);
+
+  const requiredChecks = z.array(z.string()).parse(JSON.parse(requiredOutput));
+
+  const runs = z
+    .array(z.object({ createdAt: z.string(), name: z.string(), status: z.string() }))
+    .parse(JSON.parse(runsOutput));
+
+  const readyTimes = readyOutput.split("\n").filter(Boolean);
+  const codexReviewedHead = codexOutput.includes(`"commit_sha":"${view.headRefOid}"`);
+
+  const reactions = z
+    .array(z.object({ content: z.string(), user: z.object({ login: z.string() }) }))
+    .parse(JSON.parse(reactionsOutput));
+
+  const unresolvedThreads = z.number().parse(JSON.parse(threadsOutput));
+
+  const reviewersWorking = reactions.some(
+    (reaction) => reaction.content === "eyes" && reaction.user.login.startsWith("chatgpt-codex"),
+  )
+    ? ["Codex"]
+    : [];
+
+  const checks = view.statusCheckRollup.map((check) => checkOutcome(check));
+
+  const reviewsCouldStartAt = Math.max(
+    ...[view.createdAt, ...readyTimes, ...runs.map((run) => run.createdAt)].map((time) =>
+      Date.parse(time),
+    ),
+  );
+
+  return {
+    checks,
+    conflicts: view.mergeable === "CONFLICTING",
+    headSha: view.headRefOid,
+    isDraft: view.isDraft,
+    number: view.number,
+    open: view.state === "OPEN",
+    requiredChecks,
+    reviewersStarted:
+      codexReviewedHead ||
+      reviewersWorking.length > 0 ||
+      checks.some((check) => check.name.startsWith("cubic")),
+    reviewersWorking,
+    runningWorkflows: runs.filter((run) => run.status !== "completed").map((run) => run.name),
+    secondsSinceReviewsCouldStart: Math.round((Date.now() - reviewsCouldStartAt) / 1000),
+    unresolvedThreads,
+    url: view.url,
+  };
+}

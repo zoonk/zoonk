@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { z } from "zod";
-import { prProgress, readPrFacts, summarize } from "../pr/status.mts";
+import { readPrFacts } from "../pr/pr-facts.mts";
+import { prProgress, summarize } from "../pr/status.mts";
 
 const threadSchema = z.object({
   thread: z.object({
@@ -49,11 +50,14 @@ export function holdReason(prs: { number: number; running: string[] }[]): string
   ].join("\n");
 }
 
-function heldPullRequests(threadId: string): { number: number; running: string[] }[] {
-  return unwatchedPullRequests(threadId).flatMap((url) => {
-    const facts = readPrFacts(url);
-    return facts.isDraft ? [] : [{ number: facts.number, running: prProgress(facts).running }];
-  });
+async function heldPullRequests(
+  threadId: string,
+): Promise<{ number: number; running: string[] }[]> {
+  const facts = await Promise.all(unwatchedPullRequests(threadId).map((url) => readPrFacts(url)));
+
+  return facts
+    .filter((pr) => !pr.isDraft)
+    .map((pr) => ({ number: pr.number, running: prProgress(pr).running }));
 }
 
 if (import.meta.main) {
@@ -61,7 +65,7 @@ if (import.meta.main) {
 
   if (threadId) {
     try {
-      const reason = holdReason(heldPullRequests(threadId));
+      const reason = holdReason(await heldPullRequests(threadId));
 
       if (reason !== null) {
         process.stderr.write(`${reason}\n`);

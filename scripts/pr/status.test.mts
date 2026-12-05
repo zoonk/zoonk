@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { type PrFacts, prProgress } from "./status.mts";
+import { type PrFacts } from "./pr-facts.mts";
+import { prProgress } from "./status.mts";
 
 function facts(overrides: Partial<PrFacts> = {}): PrFacts {
   return {
@@ -13,8 +14,10 @@ function facts(overrides: Partial<PrFacts> = {}): PrFacts {
     number: 1,
     open: true,
     requiredChecks: ["code-quality", "vitest"],
+    reviewersStarted: true,
     reviewersWorking: [],
     runningWorkflows: [],
+    secondsSinceReviewsCouldStart: 600,
     unresolvedThreads: 0,
     url: "https://github.com/zoonk/zoonk/pull/1",
     ...overrides,
@@ -74,4 +77,24 @@ test("failures, drafts, conflicts and unresolved threads are reported apart from
   expect(progress.running).toStrictEqual([]);
   expect(progress.failed).toStrictEqual(["code-quality"]);
   expect(progress.problems).toHaveLength(3);
+});
+
+test("a commit nothing has reported on yet is still running, whatever the base branch requires", () => {
+  expect(prProgress(facts({ checks: [], requiredChecks: [] })).running).toStrictEqual([
+    "CI (nothing has reported on this commit yet)",
+  ]);
+});
+
+test("a PR just marked ready waits for AI reviewers to start, and stops waiting after a few minutes", () => {
+  const justReady = facts({ reviewersStarted: false, secondsSinceReviewsCouldStart: 20 });
+
+  expect(prProgress(justReady).running).toStrictEqual([
+    "AI reviewers (none has started on this commit yet)",
+  ]);
+
+  expect(prProgress({ ...justReady, secondsSinceReviewsCouldStart: 900 }).running).toStrictEqual(
+    [],
+  );
+
+  expect(prProgress({ ...justReady, isDraft: true }).running).toStrictEqual([]);
 });
