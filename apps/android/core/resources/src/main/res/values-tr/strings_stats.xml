@@ -30,6 +30,7 @@
   "stats_by_day": "b8a91fe3f4c60cc47d588c35f1f9a3507b2642c98d3bdcab583ff656176710d0",
   "stats_by_time_of_day": "48248db915aab5f7df199cf6632ae36975eb15d5f324dc5c8befc4f4f3b30bc3",
   "stats_calendar_activity_summary": "3fa551a7af988d575161e7442b60cc6d8d5f1dc5c6676ad6caae21ffa57bf91a",
+  "stats_days_studied": "5bc97da6d3b3ebcaf6d2465670127450b6553b0586ca9cbc7ce9811faff044c7",
   "stats_days_studied_count": "e27905589bbc5fe3c168672fdd11fddc6c793cb79987b19993ec6c47fee2f437",
   "stats_empty_line": "12200026bca8fc66a6aaa0eba8a75efc60c6a6c58f8ac388acc94c60f64dba9c",
   "stats_empty_title": "90882f66476fc1c0153e90576be6e7e37ad67201fba6432caef47fa5c5cb23a9",
@@ -86,6 +87,7 @@
     <string name="stats_go_to_today">Bugün</string>
     <string name="stats_not_yet">Henüz değil</string>
     <string name="stats_part_failed">Bu kısmı yükleyemedik.</string>
+    <string name="stats_days_studied">Çalışılan gün</string>
     <string name="stats_best_day">En iyi gün</string>
     <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
     <string name="stats_best_day_same">Aynı</string>

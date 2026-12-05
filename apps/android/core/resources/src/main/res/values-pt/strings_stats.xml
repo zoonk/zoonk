@@ -30,6 +30,7 @@
   "stats_by_day": "a2f37edc38e0b468494cbf7734d4f4d62e393fa972e3abcf9a70ee1ae5c88675",
   "stats_by_time_of_day": "e14bf2be581def1b2b9b62c220cae5fcd9193bacca48412f730adec423388b79",
   "stats_calendar_activity_summary": "f40fc06a3e91aeed834e1ca50b858bb4734ea09db18d13365367c87396ad5aa3",
+  "stats_days_studied": "6080b41766ad556acd4dd16b33ad97bfa50a5ef2f75191a9d6f3e08036c2a110",
   "stats_days_studied_count": "c162f2c8eb62b673773fd9a4d317f04c8947411e2de9b616755cd52d78d3c61a",
   "stats_empty_line": "1f6036be8845f1de4ba9ac9cb1ad4ea17e3ce7a8648736ae6fe569fed949ab21",
   "stats_empty_title": "f95296b19bb0de1f8a70fab41d589fe0aff03092f9346350cd08b5847f3eacd0",
@@ -86,6 +87,7 @@
     <string name="stats_go_to_today">Hoje</string>
     <string name="stats_not_yet">Ainda não</string>
     <string name="stats_part_failed">Não foi possível carregar esta parte.</string>
+    <string name="stats_days_studied">Dias de estudo</string>
     <string name="stats_best_day">Melhor dia</string>
     <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
     <string name="stats_best_day_same">Igual</string>
