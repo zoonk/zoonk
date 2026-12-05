@@ -13224,9 +13224,9 @@ msgstr "Wyślij nagranie"
 
 #. Button that sends the learner's recording to our team again, after the first send failed.
 #: src/speech/spoken-dispute.tsx
-msgctxt "qs4xBq"
-msgid "Send again"
-msgstr "Wyślij ponownie"
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "Spróbuj wysłać ponownie"
 
 #. After the learner sent the recording of their spoken answer to our team.
 #: src/speech/spoken-dispute.tsx

@@ -204,7 +204,7 @@ function AskLine() {
   );
 }
 
-/** As wide as its widest label, so "Send again" moves nothing; past the line's width it wraps. */
+/** As wide as its widest label, so "Try sending again" moves nothing; past the line's width it wraps. */
 function SendButton({ onSend, send }: { onSend: () => void; send: RecordingSend }) {
   const t = useExtracted();
 
@@ -226,7 +226,7 @@ function SendButton({ onSend, send }: { onSend: () => void; send: RecordingSend 
           t({
             description:
               "Button that sends the learner's recording to our team again, after the first send failed.",
-            message: "Send again",
+            message: "Try sending again",
           }),
         ]}
         shown={send === "failed" ? 1 : 0}

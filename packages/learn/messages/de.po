@@ -13224,8 +13224,8 @@ msgstr "Aufnahme senden"
 
 #. Button that sends the learner's recording to our team again, after the first send failed.
 #: src/speech/spoken-dispute.tsx
-msgctxt "qs4xBq"
-msgid "Send again"
+msgctxt "_pgT1X"
+msgid "Try sending again"
 msgstr "Noch einmal senden"
 
 #. After the learner sent the recording of their spoken answer to our team.

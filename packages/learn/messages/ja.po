@@ -13224,9 +13224,9 @@ msgstr "録音を送信する"
 
 #. Button that sends the learner's recording to our team again, after the first send failed.
 #: src/speech/spoken-dispute.tsx
-msgctxt "qs4xBq"
-msgid "Send again"
-msgstr "再送信する"
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "もう一度送信する"
 
 #. After the learner sent the recording of their spoken answer to our team.
 #: src/speech/spoken-dispute.tsx

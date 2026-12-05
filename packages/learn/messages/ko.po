@@ -13224,8 +13224,8 @@ msgstr "녹음 보내기"
 
 #. Button that sends the learner's recording to our team again, after the first send failed.
 #: src/speech/spoken-dispute.tsx
-msgctxt "qs4xBq"
-msgid "Send again"
+msgctxt "_pgT1X"
+msgid "Try sending again"
 msgstr "다시 보내기"
 
 #. After the learner sent the recording of their spoken answer to our team.
