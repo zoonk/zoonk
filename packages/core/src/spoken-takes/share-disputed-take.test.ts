@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
-import { storeBlobUploads } from "../_test-utils/blob-uploads";
+import { storeBlobUploads, storedAt } from "../_test-utils/blob-uploads";
 import { mockSession } from "../_test-utils/mock-session";
 import { exportCurrentUserData } from "../users/export-current-user-data";
 import {
@@ -189,7 +189,7 @@ describe(shareDisputedTake, () => {
     expect(put).not.toHaveBeenCalled();
   });
 
-  it("gives back the place when the upload fails, so trying again works", async () => {
+  it("keeps the place when the upload fails, so trying again works", async () => {
     const { takeId } = await learnerTake();
     vi.mocked(put).mockRejectedValueOnce(new Error("Blob is down"));
 
@@ -197,11 +197,76 @@ describe(shareDisputedTake, () => {
 
     await expect(
       prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } }),
-    ).resolves.toMatchObject({ recordingUrl: null, sharedAt: null });
+    ).resolves.toMatchObject({ recordingUrl: null, sharedAt: expect.any(Date) });
 
     await expect(shareDisputedTake({ audio: AUDIO, takeId })).resolves.toStrictEqual({
       status: "stored",
     });
+  });
+
+  it("keeps counting a recording another try is still sending when one try fails", async () => {
+    const { takeId } = await learnerTake();
+    const { promise: sent, resolve: send } = Promise.withResolvers<void>();
+
+    vi.mocked(put)
+      .mockImplementationOnce(async (pathname) => {
+        await sent;
+        return storedAt({
+          pathname,
+          url: `https://store.private.blob.vercel-storage.com/${pathname}`,
+        });
+      })
+      .mockRejectedValueOnce(new Error("Blob is down"));
+
+    const first = shareDisputedTake({ audio: AUDIO, takeId });
+    await vi.waitFor(() => expect(put).toHaveBeenCalledOnce());
+
+    await expect(shareDisputedTake({ audio: AUDIO, takeId })).rejects.toThrow("Blob is down");
+    send();
+
+    await expect(first).resolves.toStrictEqual({ status: "stored" });
+
+    await expect(
+      prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } }),
+    ).resolves.toMatchObject({ recordingUrl: expect.any(String), sharedAt: expect.any(Date) });
+  });
+
+  it("deletes the file it wrote when the take went while it was being sent", async () => {
+    const { learner, takeId } = await learnerTake();
+    const url = `https://store.private.blob.vercel-storage.com/audio/${learner.id}/${takeId}.webm`;
+
+    vi.mocked(put).mockImplementationOnce(async (pathname) => {
+      await prisma.spokenTake.delete({ where: { id: takeId } });
+      return storedAt({ pathname, url });
+    });
+
+    await expect(shareDisputedTake({ audio: AUDIO, takeId })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    expect(del).toHaveBeenCalledWith(url, expect.objectContaining({ storeId: "store_private" }));
+  });
+
+  it("keeps the recording of a take that moved to the learner's new account while it was sent", async () => {
+    const [{ takeId }, account] = await Promise.all([learnerTake(), userFixture()]);
+
+    vi.mocked(put).mockImplementationOnce(async (pathname) => {
+      await prisma.spokenTake.update({ data: { userId: account.id }, where: { id: takeId } });
+      return storedAt({
+        pathname,
+        url: `https://store.private.blob.vercel-storage.com/${pathname}`,
+      });
+    });
+
+    await expect(shareDisputedTake({ audio: AUDIO, takeId })).resolves.toStrictEqual({
+      status: "stored",
+    });
+
+    await expect(
+      prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } }),
+    ).resolves.toMatchObject({ recordingUrl: expect.any(String), userId: account.id });
+
+    expect(del).not.toHaveBeenCalled();
   });
 
   it("deletes a disputed take and its recording once retention ends, and refuses it before the sweep does", async () => {
