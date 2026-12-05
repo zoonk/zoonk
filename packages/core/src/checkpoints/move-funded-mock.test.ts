@@ -80,6 +80,7 @@ describe("moving a funded mock to Monday", () => {
     );
 
     const writing = before.writing.find((entry) => entry.date === MONDAY);
+
     expect(writing).toMatchObject({ minutes: 45, tasks: [{ unit: "answer" }] });
 
     mockSession(copy.userId);

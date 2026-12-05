@@ -187,7 +187,9 @@ describe("a saved day whose last scheduled mock becomes unavailable", () => {
 
     const add = () => addExtraStudyBlock({ input: {}, sessionId: session.id });
     const attempts = await Promise.all([add(), add()]);
+
     expect(attempts.filter((result) => result.status === "ready")).toHaveLength(1);
+
     const added = attempts.find((result) => result.status === "ready");
 
     if (!added) {
@@ -228,7 +230,9 @@ describe("a saved day whose last scheduled mock becomes unavailable", () => {
 
     await prisma.item.update({ data: { retiredAt: SESSION_NOW }, where: { id: reserve.id } });
     const read = await countDatabaseStatements(() => getSessionPageView(input));
+
     expect(read.writes).toBe(0);
+
     const day = read.result;
 
     if (day.status !== "unstarted") {
@@ -236,6 +240,7 @@ describe("a saved day whose last scheduled mock becomes unavailable", () => {
     }
 
     const next = day.day.blocks.find((block) => block.position === day.day.nextPosition);
+
     expect(next).toBeDefined();
 
     if (!next) {
@@ -353,7 +358,9 @@ describe("a saved day whose last scheduled mock becomes unavailable", () => {
     });
 
     const extra = await addExtraStudyBlock({ input: {}, sessionId: session.id });
+
     expect(extra).toMatchObject({ status: "ready" });
+
     await prisma.item.update({ data: { retiredAt: null }, where: { id: reserve.id } });
 
     await expect(getSessionPageView({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({

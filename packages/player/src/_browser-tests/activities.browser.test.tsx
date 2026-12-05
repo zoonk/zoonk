@@ -42,20 +42,28 @@ describe("lesson activities", () => {
   it("number line: dragging the dot answers where the change lands", async () => {
     openActivity({ template: "numberLine" });
     await pressOnSlider("Your answer on the number line", "ArrowRight", 8);
+
     await expect.element(valueInput()).toHaveValue("5");
+
     await checkActivity();
     await expectVerdict("Correct!");
+
     await expect.element(page.getByText(/3 \+ 3 \+ 5 = 5/u)).toBeVisible();
   });
 
   it("area model: the total a choice asks for waits for the check", async () => {
     openActivity({ template: "areaModel" });
+
     await expect.element(page.getByText(/200 \+ 30 \+ 80 \+ 12 = \?/u)).toBeVisible();
+
     await pressOnSlider("Split across the width", "ArrowLeft", 3);
+
     await expect.element(page.getByText(/170 \+ 60 \+ 68 \+ 24 = \?/u)).toBeVisible();
+
     await page.getByRole("radio", { name: /322 m²/u }).click();
     await checkActivity();
     await expectVerdict("Correct!");
+
     await expect.element(page.getByText(/170 \+ 60 \+ 68 \+ 24 = 322/u)).toBeVisible();
   });
 
@@ -80,8 +88,11 @@ describe("lesson activities", () => {
     });
 
     await takeLeftBag.click();
+
     await expect.element(page.getByText("Take the same off both sides.")).toBeVisible();
+
     await page.getByRole("button", { name: "Undo" }).click();
+
     await expect.element(page.getByText("Take the same off both sides.")).not.toBeInTheDocument();
 
     await takeLeftBag.click();
@@ -93,22 +104,27 @@ describe("lesson activities", () => {
     await page.getByRole("button", { name: "Split both sides into 2 equal groups" }).click();
 
     await expect.element(valueInput()).toHaveValue("3");
+
     await checkActivity();
     await expectVerdict("Correct!");
 
     const explain = await openExplain();
     const steps = explain.getByRole("list", { name: "Solution steps" });
+
     await expect.element(steps.getByText("Split into 2 equal groups: x = 3")).toBeVisible();
   });
 
   it("step solver: a wrong move explains itself and counts as wrong", async () => {
     openActivity({ template: "stepSolver" });
     await page.getByRole("button", { name: "Add the tax" }).click();
+
     await expect.element(page.getByText("The discount comes first.")).toBeVisible();
+
     await page.getByRole("button", { name: "Take 25% off" }).click();
     await page.getByRole("button", { name: "$45" }).click();
     await checkActivity();
     await expectVerdict("Not quite");
+
     await expect.element(page.getByText("Your first pick: Add the tax")).toBeVisible();
   });
 
@@ -132,7 +148,9 @@ describe("lesson activities", () => {
 
       const wrong = page.getByRole("button", { name: text });
       await wrong.click();
+
       await expect.element(wrong).toBeDisabled();
+
       expectCenteredChipMark(wrong.element());
     });
   });
@@ -140,6 +158,7 @@ describe("lesson activities", () => {
   it("money ticks in millions shorten without giving adjacent ticks the same number", async () => {
     const content = engineModeFixtures.guessReveal.moneyMillions;
     openActivity({ content, template: "guessReveal" });
+
     await expect.element(page.getByText("R$1.5M", { exact: true })).toBeVisible();
     await expect.element(page.getByText("R$2M", { exact: true })).toBeVisible();
   });
@@ -187,6 +206,7 @@ describe("lesson activities", () => {
     openActivity({ content, template: "guessReveal" });
     await guessOnScale(content.fields, 900);
     await checkActivity();
+
     await expect.element(page.getByText(/Real value: R\$1,200/u)).toBeVisible();
     await expect.element(page.getByText("R$0", { exact: true })).toBeVisible();
     await expect.element(page.getByText("R$2,000", { exact: true })).toBeVisible();
@@ -200,6 +220,7 @@ describe("lesson activities", () => {
       .toHaveAttribute("aria-valuetext", "R$900");
 
     const explain = await openExplain();
+
     await expect.element(explain.getByText(/Your guess is off by R\$300/u)).toBeVisible();
   });
 
@@ -212,6 +233,7 @@ describe("lesson activities", () => {
     });
 
     await guessOnScale(source.fields, 1);
+
     await expect.element(page.getByText("Your guess: 1", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Unit: days", { exact: true })).toBeVisible();
 
@@ -222,13 +244,18 @@ describe("lesson activities", () => {
 
   it("guess then reveal: the computed value shows next to the guess, with its workings", async () => {
     openActivity({ template: "guessReveal" });
+
     await expect.element(page.getByText("Drag to guess")).toBeVisible();
+
     await pressOnSlider("Your guess", "ArrowRight", 20);
+
     await expect.element(page.getByText(/Your guess: /u)).toBeVisible();
+
     await guessOnScale(activityContentFixtures.guessReveal.fields, 11.57);
     await checkActivity();
     await expectVerdict("Correct!");
     const explain = await openExplain();
+
     await expect.element(explain.getByText("A billion seconds is about 32 years.")).toBeVisible();
     await expect.element(explain.getByText("minutes", { exact: true })).toBeVisible();
   });
@@ -236,7 +263,9 @@ describe("lesson activities", () => {
   it("guess then reveal: the difference uses the real value's displayed precision", async () => {
     openActivity({ template: "guessReveal" });
     await guessOnScale(activityContentFixtures.guessReveal.fields, 10);
+
     await expect.element(page.getByText("Your guess: 9.9", { exact: true })).toBeVisible();
+
     await checkActivity();
 
     await expect.element(page.getByText("Real value: 11.6", { exact: true })).toBeVisible();
@@ -246,6 +275,7 @@ describe("lesson activities", () => {
       .toMatchTextContent(/Right answer: 11\.6/u);
 
     const explain = await openExplain();
+
     await expect.element(explain.getByText("Your guess is off by 1.7.")).toBeVisible();
   });
 
@@ -274,7 +304,9 @@ describe("lesson activities", () => {
     );
 
     await expect.element(page.getByText(/The exact chance is 25%/u)).toBeVisible();
+
     await page.getByRole("button", { name: "Run again" }).click();
+
     await expect.element(page.getByText(/The exact chance is 25%/u)).toBeVisible();
   });
 
@@ -317,6 +349,7 @@ describe("lesson activities", () => {
 
     const field = valueInput();
     const unit = page.getByText("$", { exact: true });
+
     await expect.element(unit).toBeVisible();
 
     expect(unit.element().compareDocumentPosition(field.element())).toBe(
@@ -326,6 +359,7 @@ describe("lesson activities", () => {
     await field.fill("3");
     await checkActivity();
     await expectVerdict("Correct!");
+
     await expect.element(field).toHaveValue("3");
   });
 
@@ -349,6 +383,7 @@ describe("lesson activities", () => {
     await checkActivity();
     await expectVerdict("Not quite");
     const feedback = page.getByRole("region", { name: "Answer feedback" });
+
     await expect.element(valueInput()).toHaveValue("0.1254");
     await expect.element(feedback.getByText("0.13", { exact: true })).toBeVisible();
   });
@@ -413,7 +448,9 @@ describe("lesson activities", () => {
     });
 
     await expect.element(page.getByText("Hour of the day", { exact: true })).toBeVisible();
+
     const labels = [...document.querySelectorAll('[data-slot="plot-axis-x"] text')];
+
     expect(labels.map((label) => label.textContent)).toContain("10");
   });
 });

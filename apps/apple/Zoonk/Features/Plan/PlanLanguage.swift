@@ -152,9 +152,13 @@ struct PlanAlphabetRow: View {
       } label: {
         Text(
           "I can already read it", tableName: "Plan",
-          comment: "Skips the alphabet lesson; \"it\" is the language's alphabet")
+          comment: "Skips the alphabet lesson; \"it\" is the language's alphabet"
+        )
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .paddedAsDividedRow()
       }
       .disabled(skip.isRunning)
+      .padsItselfAsDividedRow()
 
       if skip.outcome == false {
         FailureLine(

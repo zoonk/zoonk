@@ -194,7 +194,9 @@ describe("Saved lessons", () => {
     const input = { goalId: goal.id, lessonId: lesson.id };
 
     await expect(getLearnerSummary()).resolves.toMatchObject({ places: { savedLessons: false } });
+
     await saveLesson({ ...input, saved: true });
+
     await expect(getLearnerSummary()).resolves.toMatchObject({ places: { savedLessons: true } });
 
     await Promise.all([

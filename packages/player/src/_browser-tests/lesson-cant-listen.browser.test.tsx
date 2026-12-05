@@ -113,6 +113,7 @@ describe("a learner who can't listen now", () => {
     await expect.poll(() => plays.mock.calls.length).toBeGreaterThan(0);
 
     await page.getByRole("button", { name: "I can't listen now" }).click();
+
     await expect.element(page.getByText("How much is the rent?")).toBeVisible();
     await expect.element(page.getByText("What do you hear?")).not.toBeInTheDocument();
     await expect.element(page.getByRole("group", { name: "Word bank" })).toBeVisible();
@@ -125,6 +126,7 @@ describe("a learner who can't listen now", () => {
     expect(plays).toHaveBeenCalledTimes(playedBefore);
 
     await page.getByRole("button", { name: "I can listen now" }).click();
+
     await expect.element(page.getByText("What do you hear?")).toBeVisible();
     await expect.poll(() => plays.mock.calls.length).toBeGreaterThan(playedBefore);
   });
@@ -147,6 +149,7 @@ describe("a learner who can't listen now", () => {
     await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
 
     await page.getByRole("button", { name: "Turn back on" }).click();
+
     await expect.element(page.getByRole("button", { name: "Record" })).toBeVisible();
   });
 

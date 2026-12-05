@@ -303,6 +303,7 @@ describe("the saved Focus test summary", () => {
     ]);
 
     const summary = await readSummary(goal.id);
+
     expect(summary).toMatchObject({ asked: 1, complete: false, total: 2, unasked: 1 });
     expect(summary).toStrictEqual(await computeSummary(goal));
   });
@@ -332,6 +333,7 @@ describe("the saved Focus test summary", () => {
     ]);
 
     const summary = await readSummary(goal.id);
+
     expect(summary).toMatchObject({ quick: 1, total: 1, unasked: 1 });
     expect(summary).toStrictEqual(await computeSummary(goal));
   });
@@ -367,6 +369,7 @@ describe("the saved Focus test summary", () => {
     });
 
     const summary = await readSummary(goal.id);
+
     expect(summary).toMatchObject({ quick: 5, total: 5, unasked: 5 });
     expect(summary).toStrictEqual(await computeSummary(goal));
   });
@@ -385,12 +388,14 @@ describe("the saved Focus test summary", () => {
     ).resolves.toBe(true);
 
     const linked = await readSummary(goal.id);
+
     expect(linked).toMatchObject({ offerQuestions: 6, quick: 5, total: 6, unasked: 5 });
     expect(linked).toStrictEqual(await computeSummary(goal));
 
     await unlinkGoalFromSharedExam(goal.id);
 
     const unlinked = await readSummary(goal.id);
+
     expect(unlinked).toMatchObject({ quick: 6, total: 6, unasked: 6 });
     expect(unlinked).toStrictEqual(await computeSummary(goal));
   });
@@ -415,6 +420,7 @@ describe("the saved Focus test summary", () => {
     await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ status: "ready" });
 
     const summary = await readSummary(goal.id);
+
     expect(summary).toMatchObject({ asked: 1, total: 6 });
     expect(summary).toStrictEqual(await computeSummary(goal));
   });
@@ -448,6 +454,7 @@ describe("the saved Focus test summary", () => {
     await refreshFollowerSummaries(blueprintId);
 
     const summary = await computeSummary(goal);
+
     expect(summary?.suggested[0]).toMatchObject({ name: "Ética" });
     await expect(readSummary(goal.id)).resolves.toStrictEqual(summary);
 
@@ -461,24 +468,33 @@ describe("the saved Focus test summary", () => {
 
   it("suggests subjects to focus only while the goal has an exam date", async () => {
     const { goal } = await shortPlanExamGoalFixture({ goal: PLAN_SHOWN });
+
     await expect(answerDontKnow(goal.id)).resolves.toMatchObject({ status: "ready" });
+
     const dated = await readSummary(goal.id);
+
     expect(dated?.suggested.length).toBeGreaterThan(0);
 
     await expect(setTargetDate(goal.id, null)).resolves.toMatchObject({ status: "applied" });
+
     const undated = await readSummary(goal.id);
+
     expect(undated?.suggested).toStrictEqual([]);
     expect(undated).toStrictEqual(await computeSummary(goal));
 
     const date = new Date(Date.now() + 30 * MS_PER_DAY).toISOString().slice(0, 10);
+
     await expect(setTargetDate(goal.id, date)).resolves.toMatchObject({ status: "applied" });
+
     const redated = await readSummary(goal.id);
+
     expect(redated?.suggested).toStrictEqual(dated?.suggested);
     expect(redated).toStrictEqual(await computeSummary(goal));
   });
 
   it("counts a subject a notice read again tests in writing by the learner's next Start", async () => {
     const { goal, user } = await shortPlanExamGoalFixture({ goal: PLAN_SHOWN });
+
     await expect(answerDontKnow(goal.id)).resolves.toMatchObject({ status: "ready" });
     await expect(readSummary(goal.id)).resolves.toMatchObject({ quick: 6, total: 6 });
 
@@ -522,13 +538,16 @@ describe("the saved Focus test summary", () => {
     });
 
     const summary = await readSummary(goal.id);
+
     expect(summary).toMatchObject({ quick: 5, total: 6 });
     expect(summary).toStrictEqual(await computeSummary(goal));
   });
 
   it("catches up at the learner's next Start with a change no write recounted", async () => {
     const { goal, user } = await shortPlanExamGoalFixture({ goal: PLAN_SHOWN });
+
     await expect(answerDontKnow(goal.id)).resolves.toMatchObject({ status: "ready" });
+
     await nameSubjectsShortWithoutRefresh(goal.examBlueprintId ?? "");
 
     await expect(startNextDay({ id: goal.id, userId: user.id })).resolves.toMatchObject({
@@ -537,11 +556,13 @@ describe("the saved Focus test summary", () => {
 
     const summary = await readSummary(goal.id);
     expectShortNames(summary);
+
     expect(summary).toStrictEqual(await computeSummary(goal));
   });
 
   it("catches up when the learner opens again a day saved before a change no write recounted", async () => {
     const { goal, user } = await shortPlanExamGoalFixture({ goal: PLAN_SHOWN });
+
     await expect(answerDontKnow(goal.id)).resolves.toMatchObject({ status: "ready" });
 
     await expect(startNextDay({ id: goal.id, userId: user.id })).resolves.toMatchObject({
@@ -555,16 +576,19 @@ describe("the saved Focus test summary", () => {
 
     const summary = await readSummary(goal.id);
     expectShortNames(summary);
+
     expect(summary).toStrictEqual(await computeSummary(goal));
   });
 
   it("keeps a numeric answer settled when the focused part changes", async () => {
     const { focusPart, goal } = await focusedPartGoal();
+
     await expect(readSummary(goal.id)).resolves.toMatchObject({ complete: true });
 
     await expect(focusPart(1, 7)).resolves.toMatchObject({ status: "applied" });
 
     const summary = await readSummary(goal.id);
+
     expect(summary).toMatchObject({ complete: true, offerQuestions: null });
     expect(summary).toStrictEqual(await computeSummary(goal));
   });
@@ -572,6 +596,7 @@ describe("the saved Focus test summary", () => {
   it("keeps general questions after exam research finds an option count", async () => {
     const { goal } = await shortPlanExamGoalFixture({ goal: PLAN_SHOWN });
     const examBlueprintId = goal.examBlueprintId ?? "";
+
     await expect(readSummary(goal.id)).resolves.toMatchObject({ offerQuestions: 6 });
     await expect(findChoiceOptionsLookup({ examBlueprintId })).resolves.not.toBeNull();
 
@@ -586,6 +611,7 @@ describe("the saved Focus test summary", () => {
     await refreshFollowerSummaries(examBlueprintId);
 
     const summary = await readSummary(goal.id);
+
     expect(summary).toMatchObject({ offerQuestions: 6 });
     expect(summary).toStrictEqual(await computeSummary(goal));
   });
@@ -642,6 +668,7 @@ describe("the saved Focus test summary", () => {
     };
 
     const summary = await saveFormats(formats);
+
     await expect(saveFormats(formats.toReversed())).resolves.toStrictEqual(summary);
   });
 
@@ -655,6 +682,7 @@ describe("the saved Focus test summary", () => {
       });
 
     await expect(answerKnown(["Direito", "Português"])).resolves.toMatchObject({ status: "saved" });
+
     const summary = await readSummary(goal.id);
 
     await expect(answerKnown(["Português", "Direito"])).resolves.toMatchObject({ status: "saved" });

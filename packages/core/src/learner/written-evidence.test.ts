@@ -98,6 +98,7 @@ describe("written evidence", () => {
     ];
 
     const provisional = readWritingEvidence([initial, ...ignored], wanted);
+
     expect(readSkillClaims(provisional)).toStrictEqual(new Map([[skill.id, "toConfirm"]]));
 
     const confirm = sample({ block: third, day: 22 });

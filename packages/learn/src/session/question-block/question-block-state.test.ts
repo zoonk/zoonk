@@ -148,9 +148,11 @@ describe(questionBlockReducer, () => {
 
   it("moves to the next question, and to the end after the last one", () => {
     const second = reduce(start, { type: "next" });
+
     expect(second).toMatchObject({ index: 1, phase: { kind: "answering" } });
 
     const end = reduce(second, { type: "next" });
+
     expect(end).toMatchObject({ index: 2, phase: { kind: "finishing" } });
   });
 

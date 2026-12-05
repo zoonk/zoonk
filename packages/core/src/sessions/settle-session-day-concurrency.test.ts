@@ -79,6 +79,7 @@ async function completeWhileHeld({
   }
 
   await expect(held).resolves.toMatchObject([{ status: "fulfilled" }]);
+
   return finishing;
 }
 
@@ -98,6 +99,7 @@ describe("Completion follows the current session queue", () => {
     expect(finishing).toMatchObject([{ status: "fulfilled", value: { sessionCompleted: false } }]);
 
     const current = await prisma.studySession.findUniqueOrThrow({ where: { id: session.id } });
+
     expect(current).toMatchObject({ endedAt: null, status: "active" });
   });
 

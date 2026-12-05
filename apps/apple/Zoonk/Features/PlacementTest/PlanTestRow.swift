@@ -42,7 +42,9 @@ struct PlanTestRow: View {
         end.map { Text($0).typeStyle(.meta).foregroundStyle(.mutedForeground) }
       }
       .disclosureChevron()
+      .paddedAsDividedRow()
     }
+    .padsItselfAsDividedRow()
   }
 
   private var name: LocalizedStringResource {

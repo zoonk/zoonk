@@ -40,6 +40,7 @@ describe("preparing course placement", () => {
     });
 
     await expect(read()).resolves.toMatchObject({ topics: null });
+
     const held = Promise.withResolvers<number>();
     const write = Promise.withResolvers<true>();
 
@@ -89,6 +90,7 @@ describe("preparing course placement", () => {
     }
 
     const frozen = await read();
+
     expect(frozen?.topics?.length).toBe(8);
 
     await expect(getGoalPlacement({ goalId })).resolves.toMatchObject({
@@ -97,6 +99,7 @@ describe("preparing course placement", () => {
 
     await Promise.all(skills.map((skill) => lowGuessTapItems(skill.id)));
     await recordPlacementPrepared({ goalId, planRunId: plan.runId });
+
     await expect(read()).resolves.toStrictEqual(frozen);
   });
 

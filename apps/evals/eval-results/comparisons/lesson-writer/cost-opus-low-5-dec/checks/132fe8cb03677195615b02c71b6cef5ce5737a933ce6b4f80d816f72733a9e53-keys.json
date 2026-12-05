@@ -1,0 +1,13 @@
+{
+  "caseId": "en-percent-change-beginner",
+  "costUsd": 0.079752,
+  "name": "answer keys",
+  "passed": 2,
+  "problems": [
+    "{\"itemLocator\":\"screens[4]\",\"keyedAnswer\":\"15% increase\",\"kind\":\"factualError\",\"workedAnswer\":\"The default rise from $2,000 to $2,300 is 15%, but the allowed starting salary can be $2,500. In that case, ($2,300 − $2,500) ÷ $2,500 × 100 = −8%: the salary fell, contrary to the stem.\"}",
+    "{\"itemLocator\":\"screens[9]\",\"keyedAnswer\":\"11.1%; after showing the raise, the explanation says, “To get back he needs $300 more.”\",\"kind\":\"factualError\",\"workedAnswer\":\"After the 10% raise, Owen earns $2,970, so he needs only $30 more to reach $3,000. The $300 gap is measured from his post-cut pay of $2,700, before the raise. From that point, $300 ÷ $2,700 × 100 ≈ 11.1%, so the final key is correct.\"}"
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 4
+}

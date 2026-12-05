@@ -139,6 +139,7 @@ describe("finishing a block that already finished", () => {
     ).toStrictEqual(event ? [event] : []);
 
     const paid = await readPaid(day);
+
     expect(paid.blockBrainPower).toBeGreaterThan(0);
 
     await markCeremoniesShown(day.user.id);
@@ -162,6 +163,7 @@ describe("finishing a block that already finished", () => {
     expect(after?.beats.map(({ id }) => id)).toStrictEqual(before?.beats.map(({ id }) => id));
 
     await flush();
+
     expect(vi.mocked(trackServerEvent)).toHaveBeenCalledTimes(sent);
     await expect(readPaid(day)).resolves.toStrictEqual(paid);
   });
@@ -178,8 +180,10 @@ describe("finishing a block that already finished", () => {
     }
 
     expect(first.completion.story).toStrictEqual(second.completion.story);
+
     const saved = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: day.block.id } });
     const story = first.completion.story;
+
     expect(saved.payload).toMatchObject({ story });
 
     await expect(
@@ -191,6 +195,7 @@ describe("finishing a block that already finished", () => {
     ).resolves.toStrictEqual(saved);
 
     const paid = await readPaid(day);
+
     expect(paid.totalBrainPower).toBe(BigInt(first.completion.brainPower));
   });
 
@@ -288,6 +293,7 @@ describe("finishing a block that already finished", () => {
     const day = await setup(null);
     const outsider = await userFixture();
     mockSession(outsider.id);
+
     await expect(day.finish()).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(

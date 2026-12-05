@@ -132,6 +132,7 @@ describe("opening a real-size selected plan", () => {
     const fixture = await setup();
     const input = { goalId: fixture.goal.id, shownDate: "2026-12-20", timeZone: "UTC" };
     const preview = await countDatabaseStatements(() => getSessionPageView(input));
+
     expect(preview.writes).toBe(0);
 
     if (preview.result.status !== "unstarted") {
@@ -139,9 +140,11 @@ describe("opening a real-size selected plan", () => {
     }
 
     const today = await countDatabaseStatements(() => getTodayView(input));
+
     expect(today.writes).toBe(0);
 
     expect(today.result).toMatchObject({ status: "ready", today: { planChange: null } });
+
     const observed = observeTransactionBuilds();
     const opened = await openStudyDay(input);
 
@@ -168,7 +171,9 @@ describe("opening a real-size selected plan", () => {
     });
 
     const payload = parsePlanChangePayload(savedChange.payload);
+
     expect(savedChange).toMatchObject({ kind: "missedDays", status: "applied" });
+
     const afterToday = await getTodayView(input);
 
     expect(afterToday).toMatchObject({
@@ -178,6 +183,7 @@ describe("opening a real-size selected plan", () => {
 
     const before = await prisma.plan.findUniqueOrThrow({ where: { id: fixture.plan.id } });
     const replay = await openStudyDay(input);
+
     expect(replay.status).toBe("opened");
 
     await expect(
@@ -189,14 +195,18 @@ describe("opening a real-size selected plan", () => {
     const fixture = await setup();
     const input = { goalId: fixture.goal.id, shownDate: "2026-12-20", timeZone: "UTC" };
     const today = await getTodayView(input);
+
     expect(today).toMatchObject({ status: "ready", today: { planChange: null } });
     await expect(openStudyDay(input)).resolves.toMatchObject({ status: "opened" });
+
     const afterToday = await getTodayView(input);
     const notice = afterToday.status === "ready" ? afterToday.today.planChange : null;
+
     expect(notice).toMatchObject({ behind: { coveredBefore: 1 }, kind: "missedDays" });
     expect(notice?.behind?.coveredAfter ?? 1).toBeLessThan(1);
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: fixture.plan.id } });
+
     expect.soft(saved.coveredShare ?? 1).toBeLessThan(1);
 
     const read = await getGoalPlan(fixture.goal.id);

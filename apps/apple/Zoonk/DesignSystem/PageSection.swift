@@ -3,6 +3,11 @@ import SwiftUI
 extension EnvironmentValues {
   /// Inside a `BlockGridSection`, where a page's sections are blocks rather than a list's sections.
   @Entry var isGridBlock = false
+  /// The space `DividedRows` leaves above and below a row that is one button, for its label to draw
+  /// (`paddedAsDividedRow()`), so what's drawn past the row's frame, such as its fill or the Plan's
+  /// rail, reaches no further than on a row padded outside; 0 everywhere else, as in a list, whose
+  /// rows have their insets, and inside the label, which already has it.
+  @Entry var dividedRowPadding = 0.0
 }
 
 extension ContainerValues {
@@ -11,30 +16,38 @@ extension ContainerValues {
   /// A picked or current row: the hairlines touching it go clear, as the list hides them, so
   /// nothing moves when the pick does.
   @Entry var hidesSeparatorsAround = false
-  /// A row that is one control keeps its room above and below inside it (`dividedRowRoom()`).
-  @Entry var holdsRowRoom = false
+  /// Set by `padsItselfAsDividedRow()`.
+  @Entry var padsItselfAsDividedRow = false
 }
 
-/// The room `DividedRows` leaves above and below a row.
-private let dividedRowsRoom = 11.0
-
 extension View {
-  /// On a `DividedRows` row that is one control, its button's label: the row's room above and
-  /// below goes inside the button, so the whole row takes the tap and is VoiceOver's frame, as a
-  /// list's row is. The button takes `holdsDividedRowRoom()`.
-  func dividedRowRoom() -> some View {
-    padding(.vertical, dividedRowsRoom).contentShape(.rect)
-  }
-
-  /// On the control whose label has `dividedRowRoom()`, so `DividedRows` adds no room of its own.
-  func holdsDividedRowRoom() -> some View {
-    containerValue(\.holdsRowRoom, true)
-  }
-
   /// `listRowSeparator(.hidden, edges: .bottom)` that a block keeps too.
   func rowSeparatorHiddenBelow() -> some View {
     listRowSeparator(.hidden, edges: .bottom)
       .containerValue(\.hidesSeparatorBelow, true)
+  }
+
+  /// `DividedRows`' padding inside a row's button label, none elsewhere; the row says so with
+  /// `padsItselfAsDividedRow()`.
+  func paddedAsDividedRow() -> some View {
+    modifier(DividedRowPadding())
+  }
+
+  /// A row that is one button whose label is `paddedAsDividedRow()`: `DividedRows` leaves it the
+  /// padding, so the whole row takes a tap and VoiceOver's frame covers it, as main's row link does.
+  func padsItselfAsDividedRow(_ pads: Bool = true) -> some View {
+    containerValue(\.padsItselfAsDividedRow, pads)
+  }
+}
+
+private struct DividedRowPadding: ViewModifier {
+  @Environment(\.dividedRowPadding) private var padding
+
+  func body(content: Content) -> some View {
+    content
+      .environment(\.dividedRowPadding, 0)
+      .padding(.vertical, padding)
+      .contentShape(.rect)
   }
 }
 
@@ -213,6 +226,9 @@ private struct BlockGrid: Layout {
   }
 }
 
+/// `DividedRows`' space above and below each row.
+private let dividedRowPadding = 11.0
+
 /// Main's `divided-rows` outside a list, as in a block or a sheet: rows one under the other as a
 /// list section draws them, with a hairline between two.
 struct DividedRows<Content: View>: View {
@@ -223,9 +239,12 @@ struct DividedRows<Content: View>: View {
       Group(subviews: content) { rows in
         ForEach(rows.indices, id: \.self) { index in
           let row = rows[index]
+          let padsItself = row.containerValues.padsItselfAsDividedRow
 
+          // Only a row that pads itself hears the padding, so one nested in another row leaves it.
           row
-            .padding(.vertical, row.containerValues.holdsRowRoom ? 0 : dividedRowsRoom)
+            .environment(\.dividedRowPadding, padsItself ? dividedRowPadding : 0)
+            .padding(.vertical, padsItself ? 0 : dividedRowPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .layoutFlowRow()
 
@@ -240,6 +259,9 @@ struct DividedRows<Content: View>: View {
         }
       }
     }
+    // A list row's buttons act as one, so in a list row one tap picked every choice; here each
+    // row's button acts on its own.
+    .buttonStyle(.plain)
     .layoutBlock(.rows(.listGroup))
   }
 }

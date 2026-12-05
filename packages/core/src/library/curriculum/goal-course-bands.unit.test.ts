@@ -179,6 +179,7 @@ describe(toGoalCourses, () => {
 
   it("gives no subjects to a goal that isn't an exam", () => {
     const courses = toGoalCourses({ ...inputs, needs, scope, withToolChapters: true });
+
     expect(courses.map((course) => course.skillAreas)).toStrictEqual([undefined, undefined]);
   });
 });

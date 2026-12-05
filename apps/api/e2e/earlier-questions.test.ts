@@ -42,6 +42,7 @@ test.describe("Earlier questions API", () => {
     ]);
 
     const response = await api.get("/v1/me/earlier-questions");
+
     expect(response.status(), await response.text()).toBe(200);
 
     expect(earlierQuestionsResponseSchema.parse(await response.json())).toStrictEqual({
@@ -59,6 +60,7 @@ test.describe("Earlier questions API", () => {
     });
 
     const badCursor = await api.get(`/v1/me/earlier-questions?cursor=${randomUUID()}`);
+
     expect(badCursor.status()).toBe(400);
 
     await api.dispose();
@@ -67,7 +69,9 @@ test.describe("Earlier questions API", () => {
   test("needs a session", async () => {
     const anonymous = await request.newContext({ baseURL });
     const response = await anonymous.get("/v1/me/earlier-questions");
+
     expect(response.status()).toBe(401);
+
     await anonymous.dispose();
   });
 });

@@ -1,0 +1,1019 @@
+{
+  "cases": [
+    {
+      "caseId": "en-python-range-beginner",
+      "language": "en",
+      "owner": null,
+      "result": "incumbent",
+      "votes": {
+        "anthropic": "incumbent",
+        "openai": "incumbent",
+        "google": "incumbent"
+      }
+    },
+    {
+      "caseId": "en-percent-change-beginner",
+      "language": "en",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {
+        "anthropic": "split",
+        "openai": "incumbent",
+        "google": "split"
+      }
+    },
+    {
+      "caseId": "pt-regra-de-tres-intermediate",
+      "language": "pt",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {
+        "anthropic": "incumbent",
+        "openai": "split",
+        "google": "split"
+      }
+    },
+    {
+      "caseId": "pt-precisao-sensores",
+      "language": "pt",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {
+        "anthropic": "split",
+        "openai": "challenger",
+        "google": "split"
+      }
+    }
+  ],
+  "outcome": "insufficient evidence",
+  "preferences": [
+    {
+      "families": [
+        {
+          "challenger": 3,
+          "incumbent": 10,
+          "tie": 0,
+          "family": "anthropic"
+        },
+        {
+          "challenger": 3,
+          "incumbent": 5,
+          "tie": 0,
+          "family": "google"
+        },
+        {
+          "challenger": 7,
+          "incumbent": 6,
+          "tie": 1,
+          "family": "openai"
+        }
+      ],
+      "lean": null,
+      "total": {
+        "challenger": 13,
+        "incumbent": 21,
+        "tie": 1
+      },
+      "byLanguage": [
+        {
+          "families": [
+            {
+              "challenger": 1,
+              "incumbent": 6,
+              "tie": 0,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 1,
+              "incumbent": 3,
+              "tie": 0,
+              "family": "google"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 5,
+              "tie": 1,
+              "family": "openai"
+            }
+          ],
+          "lean": "incumbent",
+          "total": {
+            "challenger": 2,
+            "incumbent": 14,
+            "tie": 1
+          },
+          "language": "en"
+        },
+        {
+          "families": [
+            {
+              "challenger": 2,
+              "incumbent": 4,
+              "tie": 0,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 2,
+              "incumbent": 2,
+              "tie": 0,
+              "family": "google"
+            },
+            {
+              "challenger": 7,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 11,
+            "incumbent": 7,
+            "tie": 0
+          },
+          "language": "pt"
+        }
+      ],
+      "criterion": null,
+      "label": "Overall"
+    },
+    {
+      "families": [
+        {
+          "challenger": 3,
+          "incumbent": 0,
+          "tie": 10,
+          "family": "anthropic"
+        },
+        {
+          "challenger": 5,
+          "incumbent": 0,
+          "tie": 3,
+          "family": "google"
+        },
+        {
+          "challenger": 1,
+          "incumbent": 0,
+          "tie": 13,
+          "family": "openai"
+        }
+      ],
+      "lean": "challenger",
+      "total": {
+        "challenger": 9,
+        "incumbent": 0,
+        "tie": 26
+      },
+      "byLanguage": [
+        {
+          "families": [
+            {
+              "challenger": 2,
+              "incumbent": 0,
+              "tie": 5,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 4,
+              "incumbent": 0,
+              "tie": 0,
+              "family": "google"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 0,
+              "tie": 6,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 6,
+            "incumbent": 0,
+            "tie": 11
+          },
+          "language": "en"
+        },
+        {
+          "families": [
+            {
+              "challenger": 1,
+              "incumbent": 0,
+              "tie": 5,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 1,
+              "incumbent": 0,
+              "tie": 3,
+              "family": "google"
+            },
+            {
+              "challenger": 1,
+              "incumbent": 0,
+              "tie": 7,
+              "family": "openai"
+            }
+          ],
+          "lean": "challenger",
+          "total": {
+            "challenger": 3,
+            "incumbent": 0,
+            "tie": 15
+          },
+          "language": "pt"
+        }
+      ],
+      "criterion": "accuracy",
+      "label": "Accuracy"
+    },
+    {
+      "families": [
+        {
+          "challenger": 1,
+          "incumbent": 10,
+          "tie": 2,
+          "family": "anthropic"
+        },
+        {
+          "challenger": 0,
+          "incumbent": 7,
+          "tie": 1,
+          "family": "google"
+        },
+        {
+          "challenger": 4,
+          "incumbent": 8,
+          "tie": 2,
+          "family": "openai"
+        }
+      ],
+      "lean": "incumbent",
+      "total": {
+        "challenger": 5,
+        "incumbent": 25,
+        "tie": 5
+      },
+      "byLanguage": [
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 5,
+              "tie": 2,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 4,
+              "tie": 0,
+              "family": "google"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 4,
+              "tie": 2,
+              "family": "openai"
+            }
+          ],
+          "lean": "incumbent",
+          "total": {
+            "challenger": 0,
+            "incumbent": 13,
+            "tie": 4
+          },
+          "language": "en"
+        },
+        {
+          "families": [
+            {
+              "challenger": 1,
+              "incumbent": 5,
+              "tie": 0,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 3,
+              "tie": 1,
+              "family": "google"
+            },
+            {
+              "challenger": 4,
+              "incumbent": 4,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 5,
+            "incumbent": 12,
+            "tie": 1
+          },
+          "language": "pt"
+        }
+      ],
+      "criterion": "teacher",
+      "label": "Engaging, not a textbook"
+    },
+    {
+      "families": [
+        {
+          "challenger": 3,
+          "incumbent": 7,
+          "tie": 3,
+          "family": "anthropic"
+        },
+        {
+          "challenger": 2,
+          "incumbent": 6,
+          "tie": 0,
+          "family": "google"
+        },
+        {
+          "challenger": 3,
+          "incumbent": 8,
+          "tie": 3,
+          "family": "openai"
+        }
+      ],
+      "lean": "incumbent",
+      "total": {
+        "challenger": 8,
+        "incumbent": 21,
+        "tie": 6
+      },
+      "byLanguage": [
+        {
+          "families": [
+            {
+              "challenger": 1,
+              "incumbent": 4,
+              "tie": 2,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 1,
+              "incumbent": 3,
+              "tie": 0,
+              "family": "google"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 4,
+              "tie": 2,
+              "family": "openai"
+            }
+          ],
+          "lean": "incumbent",
+          "total": {
+            "challenger": 2,
+            "incumbent": 11,
+            "tie": 4
+          },
+          "language": "en"
+        },
+        {
+          "families": [
+            {
+              "challenger": 2,
+              "incumbent": 3,
+              "tie": 1,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 1,
+              "incumbent": 3,
+              "tie": 0,
+              "family": "google"
+            },
+            {
+              "challenger": 3,
+              "incumbent": 4,
+              "tie": 1,
+              "family": "openai"
+            }
+          ],
+          "lean": "incumbent",
+          "total": {
+            "challenger": 6,
+            "incumbent": 10,
+            "tie": 2
+          },
+          "language": "pt"
+        }
+      ],
+      "criterion": "clarity",
+      "label": "Clarity"
+    },
+    {
+      "families": [
+        {
+          "challenger": 2,
+          "incumbent": 10,
+          "tie": 1,
+          "family": "anthropic"
+        },
+        {
+          "challenger": 4,
+          "incumbent": 4,
+          "tie": 0,
+          "family": "google"
+        },
+        {
+          "challenger": 4,
+          "incumbent": 7,
+          "tie": 3,
+          "family": "openai"
+        }
+      ],
+      "lean": null,
+      "total": {
+        "challenger": 10,
+        "incumbent": 21,
+        "tie": 4
+      },
+      "byLanguage": [
+        {
+          "families": [
+            {
+              "challenger": 1,
+              "incumbent": 6,
+              "tie": 0,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 1,
+              "incumbent": 3,
+              "tie": 0,
+              "family": "google"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 5,
+              "tie": 1,
+              "family": "openai"
+            }
+          ],
+          "lean": "incumbent",
+          "total": {
+            "challenger": 2,
+            "incumbent": 14,
+            "tie": 1
+          },
+          "language": "en"
+        },
+        {
+          "families": [
+            {
+              "challenger": 1,
+              "incumbent": 4,
+              "tie": 1,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 3,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "google"
+            },
+            {
+              "challenger": 4,
+              "incumbent": 2,
+              "tie": 2,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 8,
+            "incumbent": 7,
+            "tie": 3
+          },
+          "language": "pt"
+        }
+      ],
+      "criterion": "checks",
+      "label": "Checks & feedback"
+    },
+    {
+      "families": [
+        {
+          "challenger": 3,
+          "incumbent": 9,
+          "tie": 1,
+          "family": "anthropic"
+        },
+        {
+          "challenger": 3,
+          "incumbent": 4,
+          "tie": 1,
+          "family": "google"
+        },
+        {
+          "challenger": 7,
+          "incumbent": 5,
+          "tie": 2,
+          "family": "openai"
+        }
+      ],
+      "lean": null,
+      "total": {
+        "challenger": 13,
+        "incumbent": 18,
+        "tie": 4
+      },
+      "byLanguage": [
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 7,
+              "tie": 0,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 3,
+              "tie": 1,
+              "family": "google"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 4,
+              "tie": 2,
+              "family": "openai"
+            }
+          ],
+          "lean": "incumbent",
+          "total": {
+            "challenger": 0,
+            "incumbent": 14,
+            "tie": 3
+          },
+          "language": "en"
+        },
+        {
+          "families": [
+            {
+              "challenger": 3,
+              "incumbent": 2,
+              "tie": 1,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 3,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "google"
+            },
+            {
+              "challenger": 7,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": "challenger",
+          "total": {
+            "challenger": 13,
+            "incumbent": 4,
+            "tie": 1
+          },
+          "language": "pt"
+        }
+      ],
+      "criterion": "fitAndApplication",
+      "label": "Level, hook & application"
+    }
+  ],
+  "readers": [
+    {
+      "failedPackets": 3,
+      "family": "anthropic",
+      "model": "anthropic/claude-haiku-5.5",
+      "ownOpportunities": 13,
+      "ownWins": 10,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    },
+    {
+      "failedPackets": 2,
+      "family": "openai",
+      "model": "openai/gpt-6-luna",
+      "ownOpportunities": 14,
+      "ownWins": 7,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    },
+    {
+      "failedPackets": 0,
+      "family": "owner",
+      "model": "owner",
+      "ownOpportunities": 0,
+      "ownWins": 0,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    },
+    {
+      "failedPackets": 0,
+      "family": "google",
+      "model": "google/gemini-4-neon",
+      "ownOpportunities": 0,
+      "ownWins": 0,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    }
+  ],
+  "reason": "Your blind read can settle the unresolved cases.",
+  "reasonCode": "owner_blind_read_required",
+  "rows": [
+    {
+      "attempted": 8,
+      "casesByLanguage": {
+        "en": 2,
+        "pt": 2
+      },
+      "costPer1000": 238.21470000000002,
+      "date": "2026-12-05T12:30:07.642Z",
+      "deliveryByLanguage": {
+        "en": {
+          "costPer1000": 166.45800000000003,
+          "p50": 48.71404833399999,
+          "p95": 81.79596516700008,
+          "successful": 4
+        },
+        "pt": {
+          "costPer1000": 309.9714,
+          "p50": 114.42253029199992,
+          "p95": 122.28604816699982,
+          "successful": 4
+        }
+      },
+      "losses": 0,
+      "missingMatches": 0,
+      "p50": 81.79596516700008,
+      "p95": 122.28604816699982,
+      "quality": [
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "accuracy",
+          "language": "en",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "teacher",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "clarity",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "checks",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "fitAndApplication",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "check": true,
+          "criterion": "fitAndApplication",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "en-percent-change-beginner",
+              "run": 1
+            },
+            {
+              "caseId": "en-percent-change-beginner",
+              "run": 2
+            }
+          ],
+          "both": [],
+          "check": true,
+          "criterion": "accuracy",
+          "language": "en",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "accuracy",
+          "language": "pt",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "teacher",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "clarity",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "pt-regra-de-tres-intermediate",
+              "run": 1
+            },
+            {
+              "caseId": "pt-regra-de-tres-intermediate",
+              "run": 2
+            },
+            {
+              "caseId": "pt-precisao-sensores",
+              "run": 1
+            }
+          ],
+          "both": [
+            {
+              "caseId": "pt-regra-de-tres-intermediate",
+              "run": 1
+            },
+            {
+              "caseId": "pt-regra-de-tres-intermediate",
+              "run": 2
+            }
+          ],
+          "criterion": "checks",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "pt-regra-de-tres-intermediate",
+              "run": 1
+            },
+            {
+              "caseId": "pt-regra-de-tres-intermediate",
+              "run": 2
+            },
+            {
+              "caseId": "pt-precisao-sensores",
+              "run": 1
+            }
+          ],
+          "both": [
+            {
+              "caseId": "pt-regra-de-tres-intermediate",
+              "run": 1
+            },
+            {
+              "caseId": "pt-regra-de-tres-intermediate",
+              "run": 2
+            }
+          ],
+          "criterion": "fitAndApplication",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "pt-regra-de-tres-intermediate",
+              "run": 1
+            }
+          ],
+          "both": [],
+          "check": true,
+          "criterion": "fitAndApplication",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "pt-precisao-sensores",
+              "run": 2
+            }
+          ],
+          "both": [],
+          "check": true,
+          "criterion": "accuracy",
+          "language": "pt",
+          "weight": 3
+        }
+      ],
+      "side": "incumbent",
+      "status": "eligible",
+      "succeeded": 8,
+      "ties": 0,
+      "unresolved": 3,
+      "weightedMajorsByLanguage": {
+        "en": 6,
+        "pt": 6
+      },
+      "wins": 1
+    },
+    {
+      "attempted": 8,
+      "casesByLanguage": {
+        "en": 2,
+        "pt": 2
+      },
+      "costPer1000": 58.70597500000001,
+      "date": "2026-12-05T12:30:07.642Z",
+      "deliveryByLanguage": {
+        "en": {
+          "costPer1000": 50.737500000000004,
+          "p50": 23.429435541,
+          "p95": 50.624791124999994,
+          "successful": 4
+        },
+        "pt": {
+          "costPer1000": 66.67445000000001,
+          "p50": 48.734632,
+          "p95": 58.679950625,
+          "successful": 4
+        }
+      },
+      "losses": 1,
+      "missingMatches": 0,
+      "p50": 47.23683762499999,
+      "p95": 58.679950625,
+      "quality": [
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "accuracy",
+          "language": "en",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "teacher",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "clarity",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "checks",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "fitAndApplication",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "en-percent-change-beginner",
+              "run": 2
+            }
+          ],
+          "both": [],
+          "check": true,
+          "criterion": "fitAndApplication",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "check": true,
+          "criterion": "accuracy",
+          "language": "en",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "accuracy",
+          "language": "pt",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "teacher",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "clarity",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "pt-regra-de-tres-intermediate",
+              "run": 1
+            },
+            {
+              "caseId": "pt-regra-de-tres-intermediate",
+              "run": 2
+            }
+          ],
+          "both": [
+            {
+              "caseId": "pt-regra-de-tres-intermediate",
+              "run": 1
+            },
+            {
+              "caseId": "pt-regra-de-tres-intermediate",
+              "run": 2
+            }
+          ],
+          "criterion": "checks",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "pt-regra-de-tres-intermediate",
+              "run": 1
+            },
+            {
+              "caseId": "pt-regra-de-tres-intermediate",
+              "run": 2
+            }
+          ],
+          "both": [
+            {
+              "caseId": "pt-regra-de-tres-intermediate",
+              "run": 1
+            },
+            {
+              "caseId": "pt-regra-de-tres-intermediate",
+              "run": 2
+            }
+          ],
+          "criterion": "fitAndApplication",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "check": true,
+          "criterion": "fitAndApplication",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "check": true,
+          "criterion": "accuracy",
+          "language": "pt",
+          "weight": 3
+        }
+      ],
+      "side": "challenger",
+      "status": "eligible",
+      "succeeded": 8,
+      "ties": 0,
+      "unresolved": 3,
+      "weightedMajorsByLanguage": {
+        "en": 1,
+        "pt": 2
+      },
+      "wins": 0
+    }
+  ]
+}

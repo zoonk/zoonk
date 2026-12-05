@@ -32,6 +32,8 @@ struct TestOutScreen: View {
   @State private var submitFailures = 0
   @State private var showsSaveReport = false
   @State private var result: Components.Schemas.ChapterTestOutResult?
+  /// The result was read back from an earlier visit, so it opens without Done's sound.
+  @State private var resultWasRecorded = false
   @State private var undo: UndoState = .idle
 
   private var goalId: String? { summary.summary.value?.activeGoalID }
@@ -131,7 +133,8 @@ struct TestOutScreen: View {
       earned: StoryBeat.earned(
         from: DayResult(result), chapter: chapter.map { ($0.chapterId, $0.title) },
         id: "testOut:\(chapterId)"),
-      goalID: chapter?.goalId ?? goalId
+      goalID: chapter?.goalId ?? goalId,
+      openingSound: !resultWasRecorded
     ) { next in
       resultPage(result, next: next)
     } wayOn: {
@@ -237,6 +240,7 @@ struct TestOutScreen: View {
           finishedChapter: nil, lessonsSkipped: recorded.lessonsSkipped, passed: recorded.passed,
           total: recorded.total)
         undo = recorded.undone ? .done : .idle
+        resultWasRecorded = true
         openResult = Self.address(chapterId: chapterId, resultId: resultId)
         return
       }

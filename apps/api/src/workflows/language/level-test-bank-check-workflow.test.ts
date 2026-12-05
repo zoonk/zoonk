@@ -62,6 +62,7 @@ describe(levelTestBankCheckWorkflow, () => {
     expect(questions).toHaveLength(4 * LEVEL_TEST_LEVELS.length);
 
     vi.mocked(checkLevelTestQuestions).mockClear();
+
     await expect(levelTestBankCheckWorkflow({ pair })).resolves.toStrictEqual({ removed: 0 });
     expect(checkLevelTestQuestions).not.toHaveBeenCalled();
   });

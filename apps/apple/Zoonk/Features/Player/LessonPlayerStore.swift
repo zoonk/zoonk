@@ -794,18 +794,11 @@ final class LessonPlayerStore {
     act()
     workedHere.insert(stepId)
 
-    if answer.map(Self.isPick) == true, state?.phase == .playing, state?.answers[stepId] != answer {
+    if answer?.isPick == true, state?.phase == .playing, state?.answers[stepId] != answer {
       Sounds.shared.play(.select, silent: !soundsEnabled)
     }
 
     state?.select(answer, for: stepId)
-  }
-
-  private static func isPick(_ answer: LessonAnswer) -> Bool {
-    switch answer {
-    case .typedAnswer, .spokenAnswer, .challenge: false
-    default: true
-    }
   }
 
   func tryAgain() {
@@ -1250,12 +1243,19 @@ final class LessonPlayerStore {
   }
 }
 
-extension LessonAnswer {
+extension LessonAnswer: PickableAnswer {
   var text: String? {
     switch self {
     case .typedAnswer(let text), .spokenAnswer(let text): text
     case .reading(let words), .listening(let words): words.joined(separator: " ")
     default: nil
+    }
+  }
+
+  var isPick: Bool {
+    switch self {
+    case .typedAnswer, .spokenAnswer, .challenge: false
+    default: true
     }
   }
 }

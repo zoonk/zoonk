@@ -30,6 +30,7 @@ test("a held form press is cleared when leaving and doesn't send on going back",
   await page.getByRole("textbox", { name: "Message" }).fill("A draft I'm leaving behind");
   await page.getByRole("textbox", { name: "Your email, for our reply" }).fill(email);
   await send.click();
+
   await expect(send).toHaveAttribute("data-held", "");
 
   const replayQueueLength = await send.evaluate((button) => {
@@ -59,8 +60,11 @@ test("a held form press is cleared when leaving and doesn't send on going back",
   await page.goto("/start", { waitUntil: "domcontentloaded" });
   await release();
   await page.goBack({ waitUntil: "domcontentloaded" });
+
   await expect(page).toHaveURL(/\/support$/u);
+
   await expectHydrated(send);
+
   await expect(send).not.toHaveAttribute("data-held");
 
   await expect

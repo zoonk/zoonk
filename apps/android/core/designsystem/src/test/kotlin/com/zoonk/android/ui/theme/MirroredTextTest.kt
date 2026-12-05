@@ -100,7 +100,7 @@ class MirroredTextTest {
     private fun assertMarkerBesideWords() {
         val node = compose.onNodeWithText("1.", useUnmergedTree = true).fetchSemanticsNode()
         val layouts = mutableListOf<TextLayoutResult>()
-        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val _ = node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         val layout = layouts.single()
         assertEquals("the number's left in its box", 0f, layout.getBoundingBox(0).left, 1f)
     }

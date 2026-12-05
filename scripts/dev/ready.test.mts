@@ -23,9 +23,9 @@ test("an app that redirects its URL to that same URL can't be opened", () => {
 });
 
 test("the list leads with Main and the API and lines the URLs up", () => {
-  const names = sortServices(["mailbox", "evals", "api", "main"]);
+  const names = sortServices(["mailbox", "admin", "api", "main"]);
 
-  expect(names).toStrictEqual(["main", "api", "evals", "mailbox"]);
+  expect(names).toStrictEqual(["main", "api", "admin", "mailbox"]);
 
   expect(
     formatServices(names.map((name) => ({ name, url: `http://${name}.zoonk.localhost:1355` }))),
@@ -33,7 +33,7 @@ test("the list leads with Main and the API and lines the URLs up", () => {
     [
       "  Main     http://main.zoonk.localhost:1355",
       "  API      http://api.zoonk.localhost:1355",
-      "  Evals    http://evals.zoonk.localhost:1355",
+      "  Admin    http://admin.zoonk.localhost:1355",
       "  Mailbox  http://mailbox.zoonk.localhost:1355",
     ].join("\n"),
   );

@@ -50,6 +50,7 @@ async function targets({ written }: { written: boolean }) {
 
 async function notebookLesson(mistakeId: string) {
   const result = await listCurrentUserMistakes(mistakeListInputSchema.parse({}));
+
   expect(result.status).toBe("ready");
 
   return result.status === "ready"
@@ -82,6 +83,7 @@ describe("The mistakes notebook's lesson target", () => {
     });
 
     const drill = await getMistakePractice({ timeZone: "UTC" });
+
     expect(drill.status === "ready" && drill.practice[0]?.drill.lesson?.id).toBe(outline.id);
   });
 

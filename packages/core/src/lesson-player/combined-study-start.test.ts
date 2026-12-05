@@ -248,6 +248,7 @@ describe("a lesson's combined study opening", () => {
     }
 
     expect(started.run.sessionId).toBe(session.id);
+
     vi.setSystemTime(new Date("2026-10-01T08:00:00Z"));
 
     await expect(

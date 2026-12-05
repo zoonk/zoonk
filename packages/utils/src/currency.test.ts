@@ -62,6 +62,7 @@ describe(formatPrice, () => {
 
   it("formats BRL", () => {
     const result = formatPrice(4990, "brl", "pt-BR");
+
     expect(result).toContain("49,90");
   });
 

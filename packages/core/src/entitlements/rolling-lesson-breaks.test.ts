@@ -99,6 +99,7 @@ describe("the window", () => {
           }
 
           const past = starts;
+
           expect(availableAt.getTime()).toBeGreaterThan(NOW.getTime());
 
           expect(decideStart(freeLedger({ now: availableAt, starts: past })).status).toBe(
@@ -153,6 +154,7 @@ describe("a map's bundle of lesson starts", () => {
     ).toBe("limitReached");
 
     const again = decideBundle({ claims, ledger: freeLedger({ now: availableAt, starts }) });
+
     expect(again.decision.status).toBe("allowed");
   });
 
@@ -192,6 +194,7 @@ describe("admission against the database", () => {
     });
 
     const decision = await claimUsage({ kind: "lessonStart", targetId: randomUUID() });
+
     expect(decision.status).toBe("limitReached");
   });
 
@@ -216,7 +219,9 @@ describe("admission against the database", () => {
 
     expect(runs).toBe(0);
     expect(item).toMatchObject({ availableAt: null, remaining: 20, usedLast30Days: 0 });
+
     const decision = await claimUsage({ kind: "lessonStart", targetId: randomUUID() });
+
     expect(decision.status).toBe("allowed");
 
     await expect(lessonAllowance()).resolves.toMatchObject({ remaining: 19, usedLast30Days: 1 });

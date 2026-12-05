@@ -8,6 +8,7 @@ export async function wordFixture(attrs: {
   targetLanguage?: string;
   romanization?: string | null;
   audioUrl?: string | null;
+  updatedAt?: Date;
 }) {
   return prisma.word.create({
     data: {
@@ -17,6 +18,7 @@ export async function wordFixture(attrs: {
       organizationId: attrs.organizationId,
       romanization: attrs.romanization ?? null,
       targetLanguage: attrs.targetLanguage ?? "es",
+      updatedAt: attrs.updatedAt,
       word: attrs.word ?? `word-${crypto.randomUUID()}`,
     },
   });

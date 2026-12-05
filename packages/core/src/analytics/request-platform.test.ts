@@ -39,11 +39,13 @@ const CLIENTS = [
 describe(getRequestPlatform, () => {
   it.each(CLIENTS)("names $userAgent as $platform", async ({ platform, userAgent }) => {
     requestFrom(userAgent);
+
     await expect(getRequestPlatform()).resolves.toBe(platform);
   });
 
   it("is null where Next.js can't read the request", async () => {
     vi.mocked(headers).mockRejectedValueOnce(new Error("`headers` was called outside a request"));
+
     await expect(getRequestPlatform()).resolves.toBeNull();
   });
 });

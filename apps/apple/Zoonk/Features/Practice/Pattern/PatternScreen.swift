@@ -215,6 +215,7 @@ struct PatternScreen: View {
     }
     .environment(\.answerArrives, true)
     .announcesStatus(checkedQuestion?.announcement)
+    .answerSounds(answer: draft, verdict: checkedQuestion?.verdict.sound)
     .navigationTitle(
       Text("Mistake pattern", tableName: "Practice", comment: "Title of a mistake pattern screen.")
     )

@@ -115,6 +115,7 @@ test.describe("Plan tools API", () => {
     });
 
     expect(response.status()).toBe(401);
+
     await apiContext.dispose();
   });
 

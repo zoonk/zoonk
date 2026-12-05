@@ -70,7 +70,9 @@ async function practiceBlock(sessionId: string, position?: number) {
 
 async function play({ blockId, sessionId }: { blockId: string; sessionId: string }) {
   const request = { blockId, input: { timeZone: "UTC" }, sessionId };
+
   await expect(startStudyBlock(request)).resolves.toMatchObject({ status: "ready" });
+
   await answerBlockInOrder({ blockId, sessionId });
   return request;
 }
@@ -154,6 +156,7 @@ describe("an earlier block's owed settlement that runs late", () => {
     vi.mocked(settleMissions).mockImplementationOnce(async (input) => {
       // The finishing request has paid the full meal, but has not awarded its milestones yet.
       await expect(settle(input)).resolves.toMatchObject({ fullMealPaid: true });
+
       return settle(input);
     });
 

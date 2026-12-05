@@ -19,10 +19,8 @@ export function prProgress(facts: PrFacts): PrProgress {
       ? ["CI (nothing has reported on this commit yet)"]
       : []),
     ...facts.reviewersWorking.map((reviewer) => `${reviewer} review`),
-    ...(!facts.isDraft && facts.secondsSinceReviewsCouldStart < REVIEWER_START_SECONDS
-      ? facts.reviewersNotStarted.map(
-          (reviewer) => `${reviewer} review (not started on this commit yet)`,
-        )
+    ...(!facts.isDraft && facts.secondsSinceReviewRequested < REVIEWER_START_SECONDS
+      ? facts.reviewersNotStarted.map((reviewer) => `${reviewer} review (not started yet)`)
       : []),
     ...runningChecks.map((check) => check.name),
     ...facts.runningWorkflows

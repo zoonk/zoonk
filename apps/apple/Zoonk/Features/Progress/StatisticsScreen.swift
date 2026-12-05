@@ -170,14 +170,14 @@ struct StatRow<Mark: View, Drawing: View>: View {
               section: section, shape: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
             )
           )
-          .dividedRowRoom()
+          .paddedAsDividedRow()
       }
       .buttonStyle(.plain)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(title)
       .accessibilityValue(Text(verbatim: value))
       .accessibilityAddTraits(.isButton)
-      .holdsDividedRowRoom()
+      .padsItselfAsDividedRow()
     } else {
       row
         .accessibilityElement(children: .ignore)

@@ -170,7 +170,9 @@ describe(watchConnection, () => {
     );
 
     await vi.waitFor(() => expect(closed).toHaveBeenCalledOnce());
+
     expect(call.phase).toBe("live");
+
     session.dispose();
   });
 });

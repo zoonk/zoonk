@@ -120,6 +120,7 @@ describe(getCatalogChapterProgress, () => {
     const chapter = await libraryChapterFixture({ ownerId: owner.id, visibility: "private" });
 
     mockSession(viewer.id);
+
     await expect(getCatalogChapterProgress({ chapterId: chapter.id })).resolves.toBeNull();
 
     mockSession(owner.id);

@@ -12,7 +12,7 @@ export type FieldChange = { after: Json; before: Json; field: string };
 
 export const setFieldsSchema = z
   .record(z.string(), z.json())
-  .refine((fields) => Object.keys(fields).length > 0, { message: "Set at least one field" })
+  .refine((fields) => Object.keys(fields).length > 0, { error: "Set at least one field" })
   .meta({ description: "Each field's whole new value" });
 
 /** One thing a stored change writes, such as a row's field, its retirement or its picture. */

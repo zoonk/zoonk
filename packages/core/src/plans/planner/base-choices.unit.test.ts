@@ -96,6 +96,7 @@ describe(chooseBases, () => {
     ]);
 
     const partial = examInput({ choice: null, dailyMinutes: 6 });
+
     expect(baseMinutes(partial)).toBeLessThan(32);
     expect(keptTopics(partial)).toStrictEqual(["a", "d"]);
   });

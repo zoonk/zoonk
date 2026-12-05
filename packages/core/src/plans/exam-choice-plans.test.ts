@@ -141,6 +141,7 @@ describe("plans of an exam with choices of subject", () => {
 
     const flush = runDeferredWork();
     const french = await pick({ goalId: goal.id, subject: FRENCH });
+
     expect(namedAreas(french)).toStrictEqual({ added: [FRENCH], leftOut: [] });
 
     await flush();
@@ -153,6 +154,7 @@ describe("plans of an exam with choices of subject", () => {
     );
 
     const philosophy = await pick({ goalId: goal.id, subject: PHILOSOPHY });
+
     expect(namedAreas(philosophy)).toStrictEqual({ added: [PHILOSOPHY], leftOut: [] });
 
     await expect(loadPlannedAreas({ areaOf, planId: plan.id })).resolves.toStrictEqual([
@@ -193,6 +195,7 @@ describe("plans of an exam with choices of subject", () => {
     const { areaOf, goal, plan } = await setup({ options: false });
 
     const result = await pick({ goalId: goal.id, subject: ENGLISH_II });
+
     expect(namedAreas(result)).toStrictEqual({ added: [ENGLISH_II], leftOut: [] });
 
     await expect(loadPlannedAreas({ areaOf, planId: plan.id })).resolves.toStrictEqual([

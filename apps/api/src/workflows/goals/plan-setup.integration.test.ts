@@ -74,6 +74,7 @@ describe("a new plan's routine fit", () => {
       );
 
     const run = await start(goalContentWorkflow, [{ goalId: goal.id }]);
+
     await expect(run.returnValue).resolves.toMatchObject({ status: "ready" });
 
     expect(selectRelevantMemoryFacts).toHaveBeenCalledTimes(2);

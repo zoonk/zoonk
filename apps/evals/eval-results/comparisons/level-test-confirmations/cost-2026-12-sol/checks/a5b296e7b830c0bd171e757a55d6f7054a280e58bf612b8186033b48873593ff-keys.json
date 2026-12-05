@@ -1,0 +1,12 @@
+{
+  "caseId": "pt-es-b2",
+  "costUsd": 0.020336,
+  "name": "answer keys",
+  "passed": 3,
+  "problems": [
+    "{\"itemLocator\":\"confirmations[0]\",\"keyedAnswer\":\"Options 2 and 4: responsiveness to the library staff’s request and the later effect on library use.\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"The question asks what criteria the text considers, not which criteria the narrator favors. Option 1 is also defensible: the report rates the teams equally because each logged twenty hours. Option 0 has support too: on the return visit, the narrator notes that the mural still draws attention from the street.\"}"
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 4
+}

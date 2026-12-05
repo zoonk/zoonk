@@ -89,6 +89,7 @@ struct CheckpointScreen: View {
                 .celebratesOnce(id: "checkpoint:\(blockId)")
               } else {
                 duel(loaded, state: state)
+                  .answerSounds(answer: draft, verdict: verdictSound(state))
                   .questionOptions(
                     nil,
                     skip: state.verdicts.isEmpty && !state.isPending
@@ -133,8 +134,6 @@ struct CheckpointScreen: View {
     return checkpoint.mock ? .mock : .here
   }
 
-  private var soundsEnabled: Bool { settings.preferences.value?.soundsEnabled ?? true }
-
   private var stopAction: (() -> Void)? {
     guard let sessionId else { return nil }
 
@@ -166,6 +165,17 @@ struct CheckpointScreen: View {
         .taskProgressBar(TricksterShieldBar(state: state))
     } else {
       duelLayout(loaded, state: state)
+    }
+  }
+
+  /// A duel's check lands on the Trickster's shield.
+  private func verdictSound(_ state: CheckpointDuelState) -> SoundCue? {
+    state.feedback.map { feedback in
+      if state.isDuel {
+        feedback.isCorrect ? .crack : .knock
+      } else {
+        .verdict(isCorrect: feedback.isCorrect)
+      }
     }
   }
 
@@ -328,9 +338,6 @@ struct CheckpointScreen: View {
         answer, isCorrect: feedback.isCorrect, itemId: question.itemId,
         reinforcementLessons: feedback.reinforcementLessons, transcript: feedback.transcript,
         setId: question.set?.id)
-      let plain: SoundCue = feedback.isCorrect ? .right : .miss
-      let beat: SoundCue = feedback.isCorrect ? .crack : .knock
-      Sounds.shared.play(state?.isDuel == true ? beat : plain, silent: !soundsEnabled)
     case .done(.alreadyAnswered), .done(.blockNotActive):
       await read()
     case .refused, .failed:

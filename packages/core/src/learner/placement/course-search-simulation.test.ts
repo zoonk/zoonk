@@ -218,6 +218,7 @@ describe("course search on a frozen bank", () => {
 
   it.each([8, 16])("ends at lesson one for novices with a %i-topic bank", (bank) => {
     const measured = simulate(40, bank, "novice", 0.75);
+
     expect(measured.short - measured.shortMargin).toBeGreaterThanOrEqual(0.85);
   });
 
@@ -225,6 +226,7 @@ describe("course search on a frozen bank", () => {
     "protects a %s learner",
     (profile) => {
       const measured = simulate(40, 16, profile, profile === "overclaim" ? 0.75 : 0.5);
+
       expect(measured.high + measured.highMargin).toBeLessThanOrEqual(0.08);
     },
   );
@@ -245,6 +247,7 @@ function verifyEveryExit(topics: readonly CourseSearchTopic[], answers: CourseSe
 
     const end = firstMiss === -1 ? area.length : firstMiss;
     const possibleBoundaries = area.slice(area.indexOf(topic), end);
+
     expect(topic.askable).toBe(true);
     expect(topic).not.toBe(topics.at(-1));
 
@@ -295,6 +298,7 @@ describe("every stopping point", () => {
       );
 
       expect.hasAssertions();
+
       verifyEveryExit(topics);
 
       if (areas > 1) {

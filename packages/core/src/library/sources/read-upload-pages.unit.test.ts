@@ -49,6 +49,7 @@ describe(readUploadPage, () => {
       .toBuffer();
 
     const precedingCalls = vi.mocked(transcribeMaterial).mock.calls.length;
+
     await expect(readStoredPhoto({ bytes, contentType: "image/png" })).rejects.toThrow();
     expect(transcribeMaterial).toHaveBeenCalledTimes(precedingCalls);
   });
@@ -61,6 +62,7 @@ describe(readUploadPage, () => {
       .toBuffer();
 
     const maxImageBytes = 5_000_000;
+
     expect(bytes.byteLength).toBeGreaterThan(maxImageBytes);
 
     const image = await readPhoto({ bytes, contentType: "image/png" });

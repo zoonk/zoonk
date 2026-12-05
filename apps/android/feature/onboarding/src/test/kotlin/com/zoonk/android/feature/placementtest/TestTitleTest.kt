@@ -35,7 +35,7 @@ class TestTitleTest {
 
         val title = rule.onNodeWithText(topic).fetchSemanticsNode()
         val layouts = mutableListOf<TextLayoutResult>()
-        title.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val _ = title.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         assertEquals(1, layouts.single().lineCount)
         assertTrue(layouts.single().hasVisualOverflow)
 

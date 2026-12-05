@@ -23,9 +23,13 @@ function rowHeights() {
 describe("language activities", () => {
   it("pattern table: each blank takes its ending", async () => {
     openActivity({ template: "patternTable" });
+
     await expect.element(page.getByText("Which ending does vosotros take?")).toBeVisible();
+
     await pickEnding("-éis");
+
     await expect.element(page.getByText("Which ending does ellos, ustedes take?")).toBeVisible();
+
     await pickEnding("-en");
     await checkActivity();
     await expectVerdict("Correct!");
@@ -37,6 +41,7 @@ describe("language activities", () => {
     await pickEnding("-en");
     await checkActivity();
     await expectVerdict("Not quite");
+
     await expect.element(page.getByText("Correct answer: coméis")).toBeVisible();
   });
 
@@ -59,13 +64,16 @@ describe("language activities", () => {
       const answering = rowHeights();
       await checkActivity();
       await expectVerdict("Not quite");
+
       expect(rowHeights()).toStrictEqual(answering);
     });
   });
 
   it("dialogue: the polite reply is best and every reply says why", async () => {
     openActivity({ template: "dialogueSimulator" });
+
     await expect.element(page.getByText("Buenos días, dígame.")).toBeVisible();
+
     await page.getByRole("radio", { name: /Dame algo para la garganta/u }).click();
     await checkActivity();
     await expectVerdict("Not quite");

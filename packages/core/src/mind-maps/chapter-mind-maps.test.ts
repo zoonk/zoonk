@@ -615,6 +615,7 @@ describe("chapter mind maps", () => {
     );
 
     expect(owners.filter(Boolean)).toHaveLength(1);
+
     const winner = owners[0] ? "redraw-run" : "other-run";
 
     await expect(
@@ -927,7 +928,9 @@ describe("chapter mind maps", () => {
     );
 
     const drawn = await drawChapterMindMap({ analytics, chapterId: finished });
+
     expect(put).not.toHaveBeenCalled();
+
     await showChapterMindMap({ chapterId: finished, drawn, runId: analytics.runId });
 
     expect(
@@ -994,6 +997,7 @@ describe("chapter mind maps", () => {
 
     const shown = await getChapterMindMap({ chapterId: finished });
     const firstUrl = shown.status === "ready" ? shown.mindMap.image?.url : null;
+
     expect(firstUrl).toMatch(/mind-map\.webp/u);
 
     vi.mocked(checkMindMapImage).mockResolvedValue(failed);
@@ -1024,6 +1028,7 @@ describe("chapter mind maps", () => {
 
     const replaced = await getChapterMindMap({ chapterId: finished });
     const secondUrl = replaced.status === "ready" ? replaced.mindMap.image?.url : null;
+
     expect(secondUrl).not.toBe(firstUrl);
 
     await removeChapterMindMapImage({

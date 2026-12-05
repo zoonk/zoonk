@@ -1,0 +1,456 @@
+{
+  "attempt": "first",
+  "costUsd": 0.485277,
+  "failures": [],
+  "packetId": "90fc18c18f787e6e6c135fc3ab3e198a20f15c394a8bad4cc7b38d175b9c9516",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "gateway",
+    "family": "google",
+    "model": "google/gemini-4-neon",
+    "reserve": false
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "B",
+            "reason": "B keeps its arithmetic notation strictly accurate (0.25 × 100 = 25) and uses an exact tolerance on screen 9's numeric check, whereas A writes 0.25 × 100 = 25% and -0.25 × 100 = -25% in worked examples and sets a loose ±1% tolerance on an exact 25% answer.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "A",
+            "reason": "A reads more like a lively teacher, using vivid everyday contrasts (feeling a $5 jump on a ticket versus barely noticing it on a TV) and tying the ticket result back to cents per dollar, while B is flatter and more matter-of-fact.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "B",
+            "reason": "B explains every step in plain beginner language, including the final pay-cut application, whereas A introduces unexplained algebraic notation ((1 − cut/100)) in screen 10's solution steps, leaves screen 10's question slightly ambiguous, and squeezes a definition between commas on screen 9.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "A",
+            "reason": "A makes the learner genuinely calculate percent changes after both worked examples and explains why the 25% trap on screen 7 is tempting, while B's screen 7 gives away the $10 drop and embeds the rule ('because you started at $50') in the right option so the learner does not need to calculate.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "A",
+            "reason": "A follows the exampleLineIdea expectation by connecting to prices and pay, grounds the application in a concrete US workplace (a landscaping company in Spokane), and covers all four ideas in the summary, whereas B misses the price-change expectation for exampleLineIdea on screen 3.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "Step 3 of both worked examples writes '0.25 \\times 100 = 25\\%' and '-0.25 \\times 100 = -25\\%', which is mathematically imprecise because 0.25 × 100 equals 25 (written with a percent sign), not 25% (which equals 0.25).",
+            "criterion": "accuracy",
+            "learnerCost": "A careful learner could get confused about whether multiplying by 100 produces a plain number or already includes the percent sign.",
+            "location": {
+              "detail": "screens 4 and 6, step 3 math",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 9's numeric check sets an absolute tolerance of 1 around the exact answer of 25%, which would mark wrong answers like 24% or 26% as correct.",
+            "criterion": "accuracy",
+            "learnerCost": "A learner who miscalculates by a percentage point would be told they were right instead of seeing their error.",
+            "location": {
+              "detail": "screen 9, activity check",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 9's prompt ('A share of a company, a small piece of it you can buy, falls 20%, from $100 to $80.') squeezes a definition between commas inside the main sentence.",
+            "criterion": "clarity",
+            "learnerCost": "The learner has to pause and reread the opening sentence to follow the scenario.",
+            "location": {
+              "detail": "screen 9, activity prompt",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 10's solution steps use the formula (1 − cut/100) and (1 + cut/100), which was never taught or explained in this beginner lesson.",
+            "criterion": "clarity",
+            "learnerCost": "A beginner checking the worked steps after a mistake could be confused by where 1 − 10/100 came from.",
+            "location": {
+              "detail": "After the cut, your pay is {pay} × (1 − {cut}/100) = {result}.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "Because the context just mentioned a spring raise, asking what percent raise would 'really bring your pay back' without stating 'from the lower winter pay' leaves slight ambiguity about whether it means replacing the spring raise or adding on top of it.",
+            "criterion": "clarity",
+            "learnerCost": "A learner might compute the extra raise needed after the spring raise and be marked wrong despite doing valid arithmetic.",
+            "location": {
+              "detail": "What percent raise would really bring your pay back to ${pay}? Round to the nearest tenth of a percent.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 9's activity check asks for the exact 25% figure that the reveal just displayed, making it a recall check rather than testing the idea on a fresh case.",
+            "criterion": "checks",
+            "learnerCost": "The learner can pass the check by copying the number they just saw instead of applying the method themselves.",
+            "location": {
+              "detail": "screen 9, activity check",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The opening hook uses three sentences rather than the expected one or two sentences.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "The learner reads one extra short sentence on the opening screen, a very small cost.",
+            "location": {
+              "detail": "Leah spots $100 sneakers marked 50% off. A week later, the store raises that sale price by 50%. Are the sneakers back to $100, or not?",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 7 gives away the $10 drop in the context and embeds the deciding rule ('because you started at $50') in the right option, turning a calculation check after a worked example into a rule-matching question; its feedback also omits the $10 ÷ $50 = 20% calculation and does not explain why dividing by $40 is tempting.",
+            "criterion": "checks",
+            "learnerCost": "The learner can pick the right option without doing any math and misses practice calculating a percent decrease.",
+            "location": {
+              "detail": "screen 7, context and options",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 9's activity check asks for the exact 25% figure that the reveal just displayed, making it a recall check rather than testing the idea on a new case.",
+            "criterion": "checks",
+            "learnerCost": "The learner can pass the check by copying the number just shown on screen instead of practicing the calculation.",
+            "location": {
+              "detail": "screen 9, activity check",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 10's options repeat '$2,700' in every choice and pair 11.1% with an obviously tiny 1.1% distractor, letting learners eliminate wrong choices without calculating 300 ÷ 2,700.",
+            "criterion": "checks",
+            "learnerCost": "The learner can guess the right answer by spotting that 1.1% is far too small rather than working out the recovery percent.",
+            "location": {
+              "detail": "screen 10, options",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 3's exampleLineIdea connects to a walk getting five minutes longer rather than a price the learner pays going up or down, missing the written expectation.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "Any personalized example generated from this brief would drift away from the lesson's everyday money context.",
+            "location": {
+              "detail": "Comparing how big a change feels when your usual walk gets five minutes longer.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 3's image alt text uses the technical word 'divisor' without explaining it for a beginner.",
+            "criterion": "clarity",
+            "learnerCost": "A beginner relying on the alt text could stumble over unfamiliar math terminology.",
+            "location": {
+              "detail": "In the percent change formula, new minus old gives the change, the divisor is the starting value, and multiplying by 100 gives the percent.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "A gives the learner genuine calculation practice after both worked examples and in the final application, pairs it with a warmer teacher voice and better misconception feedback, and meets the exampleLineIdea expectation; its minor blemishes in notation and step phrasing cost the learner less than B's giveaway screen 7 check and weaker practice."
+        },
+        "pairId": "25d6fd8e-b591-431b-973b-110c9fe78ca6"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Outputs A and B are identical.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "tie",
+            "reason": "Outputs A and B are identical.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "tie",
+            "reason": "Outputs A and B are identical.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "tie",
+            "reason": "Outputs A and B are identical.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "tie",
+            "reason": "Outputs A and B are identical.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "Screen 7 gives away the $10 drop in the context and embeds the deciding rule ('because you started at $50') in the right option, turning a calculation check after a worked example into a rule-matching question; its feedback also omits the $10 ÷ $50 = 20% calculation and does not explain why dividing by $40 is tempting.",
+            "criterion": "checks",
+            "learnerCost": "The learner can pick the right option without doing any math and misses practice calculating a percent decrease.",
+            "location": {
+              "detail": "screen 7, context and options",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 9's activity check asks for the exact 25% figure that the reveal just displayed, making it a recall check rather than testing the idea on a new case.",
+            "criterion": "checks",
+            "learnerCost": "The learner can pass the check by copying the number just shown on screen instead of practicing the calculation.",
+            "location": {
+              "detail": "screen 9, activity check",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 10's options repeat '$2,700' in every choice and pair 11.1% with an obviously tiny 1.1% distractor, letting learners eliminate wrong choices without calculating 300 ÷ 2,700.",
+            "criterion": "checks",
+            "learnerCost": "The learner can guess the right answer by spotting that 1.1% is far too small rather than working out the recovery percent.",
+            "location": {
+              "detail": "screen 10, options",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 3's exampleLineIdea connects to a walk getting five minutes longer rather than a price the learner pays going up or down, missing the written expectation.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "Any personalized example generated from this brief would drift away from the lesson's everyday money context.",
+            "location": {
+              "detail": "Comparing how big a change feels when your usual walk gets five minutes longer.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 3's image alt text uses the technical word 'divisor' without explaining it for a beginner.",
+            "criterion": "clarity",
+            "learnerCost": "A beginner relying on the alt text could stumble over unfamiliar math terminology.",
+            "location": {
+              "detail": "In the percent change formula, new minus old gives the change, the divisor is the starting value, and multiplying by 100 gives the percent.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 7 gives away the $10 drop in the context and embeds the deciding rule ('because you started at $50') in the right option, turning a calculation check after a worked example into a rule-matching question; its feedback also omits the $10 ÷ $50 = 20% calculation and does not explain why dividing by $40 is tempting.",
+            "criterion": "checks",
+            "learnerCost": "The learner can pick the right option without doing any math and misses practice calculating a percent decrease.",
+            "location": {
+              "detail": "screen 7, context and options",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 9's activity check asks for the exact 25% figure that the reveal just displayed, making it a recall check rather than testing the idea on a new case.",
+            "criterion": "checks",
+            "learnerCost": "The learner can pass the check by copying the number just shown on screen instead of practicing the calculation.",
+            "location": {
+              "detail": "screen 9, activity check",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 10's options repeat '$2,700' in every choice and pair 11.1% with an obviously tiny 1.1% distractor, letting learners eliminate wrong choices without calculating 300 ÷ 2,700.",
+            "criterion": "checks",
+            "learnerCost": "The learner can guess the right answer by spotting that 1.1% is far too small rather than working out the recovery percent.",
+            "location": {
+              "detail": "screen 10, options",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 3's exampleLineIdea connects to a walk getting five minutes longer rather than a price the learner pays going up or down, missing the written expectation.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "Any personalized example generated from this brief would drift away from the lesson's everyday money context.",
+            "location": {
+              "detail": "Comparing how big a change feels when your usual walk gets five minutes longer.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 3's image alt text uses the technical word 'divisor' without explaining it for a beginner.",
+            "criterion": "clarity",
+            "learnerCost": "A beginner relying on the alt text could stumble over unfamiliar math terminology.",
+            "location": {
+              "detail": "In the percent change formula, new minus old gives the change, the divisor is the starting value, and multiplying by 100 gives the percent.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "tie",
+          "reason": "Outputs A and B are identical word for word."
+        },
+        "pairId": "485341cb-76ae-409c-9a6e-c3cd056ddb63"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "A",
+            "reason": "A is accurate throughout, whereas B's screen 6 states an imprecise symbolic decomposition rule without specifying when it applies or that the components must be added to T₀.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "A",
+            "reason": "A explains rising temperatures with short, everyday spoken sentences and concrete thermometer imagery, while B turns screens 2 and 6 into dry, intimidating physics and algebra textbook prose.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "A",
+            "reason": "A keeps every screen to one simple idea in words a 12-year-old follows, whereas B fills screens 2 and 6 with unexplained jargon and symbols like 'scalar quantity', 'interval scale', 'boundary condition', Δ, and |T₀|.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "A",
+            "reason": "A's basis quotes on screens 5 and 8 match screen 2 verbatim so the app can highlight the right sentence after a mistake, while B's basis quotes reference sentences that do not exist on its screen 2.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "A",
+            "reason": "A respects the beginner level and follows every plan brief, while B violates the beginner expectation and ignores the plan briefs on screens 2 and 6.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "In screen 5's first common mistake (rise − start = 11 for start = −4 and rise = 7), the reason says 'You took the start away' instead of addressing the natural beginner mistake of ignoring the minus sign and adding 4 + 7.",
+            "criterion": "checks",
+            "learnerCost": "A beginner who got 11 by adding 4 and 7 without the negative sign may not recognize their mistake from the feedback.",
+            "location": {
+              "detail": "You took the start away instead of adding the rise to it.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screen 2 packs unexplained technical terms and symbols ('scalar quantity', 'interval scale', 'standard atmospheric pressure', 'increment Δ', 'T₀') into dense academic prose, breaking the beginner clarity expectation.",
+            "criterion": "clarity",
+            "learnerCost": "A beginner who has never studied negative numbers or physics cannot follow the explanation and is likely to stop reading.",
+            "location": {
+              "detail": "Temperature is a scalar quantity expressed on the Celsius scale, an interval scale whose zero point is defined by the freezing point of water at standard atmospheric pressure. An increment Δ applied to an initial value T₀ yields T₀ + Δ irrespective of the sign of T₀.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "Screen 6 uses unexplained advanced mathematical terminology and notation ('origin of the scale', 'boundary condition', 'closed under addition', 'Decompose Δ into |T₀| and Δ − |T₀|') instead of plain everyday words.",
+            "criterion": "clarity",
+            "learnerCost": "A beginner learner cannot understand what steps to take when counting up across zero.",
+            "location": {
+              "detail": "The origin of the scale is not a boundary condition, since the operation is closed under addition across the sign change. Decompose Δ into |T₀| and Δ − |T₀| and sum the components sequentially.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "Screens 2 and 6 read like a university textbook—opening with abstract definitions and symbolic rules without a concrete example—rather than a friendly teacher.",
+            "criterion": "teacher",
+            "learnerCost": "The abrupt shift into dry academic jargon breaks engagement right after the relatable hook.",
+            "location": {
+              "detail": "screens 2 and 6",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "Screens 2 and 6 break the written beginner expectation ('everyday words a 12-year-old follows, every term explained before it's used, one idea per screen') and disregard the plan's briefs for those screens.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "The lesson misses its target audience and skips the simple thermometer intuition beginners need.",
+            "location": {
+              "detail": "screens 2 and 6",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "Screen 6's rule omits the requirement that T₀ < 0 and Δ ≥ |T₀|, and summing the two components |T₀| and Δ − |T₀| produces Δ rather than T₀ + Δ unless they are added sequentially to T₀.",
+            "criterion": "accuracy",
+            "learnerCost": "Even a learner who could read the symbols is given an imprecise rule that does not state what to add the parts to or when it holds.",
+            "location": {
+              "detail": "Decompose Δ into |T₀| and Δ − |T₀| and sum the components sequentially.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "Screens 5 and 8 set their basis to quotes ('A rise always moves **up** the thermometer.' and 'From −3 °C, going up 3 degrees takes you to zero.') on screen 2, but neither sentence exists on screen 2 in B.",
+            "criterion": "checks",
+            "learnerCost": "After a wrong answer, the app cannot highlight the deciding explanation on screen 2 to help the learner recover.",
+            "location": {
+              "detail": "screens 5 and 8, basis quotes",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "In screen 5's first common mistake (rise − start = 11 for start = −4 and rise = 7), the reason says 'You took the start away' instead of addressing the natural beginner mistake of ignoring the minus sign and adding 4 + 7.",
+            "criterion": "checks",
+            "learnerCost": "A beginner who got 11 by adding 4 and 7 without the negative sign may not recognize their mistake from the feedback.",
+            "location": {
+              "detail": "You took the start away instead of adding the rise to it.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "A teaches the entire lesson clearly at a beginner level with working feedback links, whereas B has major problems on screens 2 and 6—replacing plain thermometer explanations with unexplained university-level jargon—and breaks the basis quotes on screens 5 and 8."
+        },
+        "pairId": "8ba51ee4-ed5c-4bcc-835b-2fb3386c46f9"
+      }
+    ]
+  }
+}

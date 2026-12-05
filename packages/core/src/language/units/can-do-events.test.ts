@@ -51,6 +51,7 @@ describe("Can-do Reached", () => {
 
     await finishLesson({ lessonId: first?.id ?? "", userId: setup.user.id });
     await flush();
+
     expect(sentCanDos()).toStrictEqual([]);
 
     await finishLesson({ lessonId: second?.id ?? "", userId: setup.user.id });

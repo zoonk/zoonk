@@ -78,6 +78,7 @@ describe("diagnostic recall of notebook originals", () => {
     }
 
     const { questions } = read.testOut;
+
     expect(questions.find((question) => question.itemId === itemId)?.image?.url).toBe(asset.url);
 
     await expect(
@@ -105,6 +106,7 @@ describe("diagnostic recall of notebook originals", () => {
     const itemId = items[0]!.id;
     const { asset, mistake } = await picturedMistake({ itemId, userId: user.id });
     const { next } = await startSitting(goal.id);
+
     expect(next).toMatchObject({ image: { url: asset.url }, itemId });
 
     await expect(

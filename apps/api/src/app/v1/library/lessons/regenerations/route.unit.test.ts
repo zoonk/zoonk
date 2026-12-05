@@ -44,7 +44,7 @@ describe("POST /v1/library/lessons/regenerations", () => {
     expect(start).toHaveBeenCalledTimes(LESSON_IDS.length);
 
     expect(start).toHaveBeenCalledWith(lessonContentWorkflow, [{ lessonId: LESSON_IDS[0] }], {
-      experimental_hook: { token: `lesson-content:${LESSON_IDS[0]}` },
+      hook: { token: `lesson-content:${LESSON_IDS[0]}` },
     });
   });
 

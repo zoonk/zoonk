@@ -321,11 +321,13 @@ describe("country rebuild continuity", () => {
     await createGoalPlan({ goalId: goal.id, graph: library.graph });
 
     const ready = await getGoalPlan(goal.id);
+
     expect(ready).toMatchObject({ plan: { ready: true }, status: "ready" });
 
     await updateGoal({ goalId: goal.id, input: { contentCountry: "PT" } });
 
     const during = await getGoalPlan(goal.id);
+
     expect(during).toMatchObject({ plan: { ready: true }, status: "ready" });
 
     const owed = await prisma.followUp.findFirstOrThrow({

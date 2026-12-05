@@ -69,6 +69,7 @@ describe("mission reward recovery", () => {
 
     const source = { id: created.question.id, kind: "buddyQuestion" };
     const reward = await loadMissionMoment({ source, timeZone: "UTC", userId: user.id });
+
     expect(reward).not.toBeNull();
 
     await expect(

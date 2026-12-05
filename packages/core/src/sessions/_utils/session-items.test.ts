@@ -235,6 +235,7 @@ describe(gradeSessionAnswer, () => {
       { left: 0, right: 3 },
     ]) {
       const graded = gradeSessionAnswer({ answer: { matches, misses: [miss] }, blockId, item });
+
       expect(graded.isCorrect).toBe(false);
       expect(graded.snapshot.answer).toBeNull();
     }

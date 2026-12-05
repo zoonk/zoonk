@@ -130,6 +130,7 @@ async function openMatchPairs({ longWord }: { longWord?: string } = {}) {
 
   await page.getByRole("button", { exact: true, name: "embarazada" }).click();
   await page.getByRole("button", { exact: true, name: "pregnant" }).click();
+
   await expect.element(page.getByRole("button", { name: "pregnant, matched" })).toBeVisible();
 
   return page.getByRole("group", { name: "Cards to match" }).getByRole("button").elements();

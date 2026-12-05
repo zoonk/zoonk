@@ -84,6 +84,7 @@ async function createLearnerWithData() {
 describe(exportCurrentUserData, () => {
   it("requires a signed-in learner", async () => {
     mockSession(null);
+
     await expect(exportCurrentUserData()).resolves.toBeNull();
   });
 

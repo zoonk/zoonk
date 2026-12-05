@@ -2,7 +2,6 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { RUNS_PER_TEST_CASE, getTaskById } from "@/tasks";
 import { logError, logInfo } from "@zoonk/utils/logger";
-import { cache } from "react";
 import { hashJson } from "./comparisons/identity";
 import { writeBytes } from "./comparisons/storage";
 import { findTestCaseForOutput, loadModelOutputs } from "./output-loader";
@@ -45,16 +44,6 @@ async function saveScoredResults(taskId: string, modelId: string, results: Score
 
   const filePath = getResultsFilePath(taskId, modelId);
   await writeBytes(filePath, JSON.stringify(taskResults, null, 2), true);
-}
-
-export async function deleteModelResults({
-  modelId,
-  taskId,
-}: {
-  modelId: string;
-  taskId: string;
-}): Promise<void> {
-  await fs.rm(getResultsFilePath(taskId, modelId), { force: true });
 }
 
 export async function removeModelResultRuns({
@@ -279,40 +268,36 @@ function combineOutputsAndResults(
   return { failedRuns, modelId, outputs, results, taskId: task.id };
 }
 
-export const getTaskResults = cache(
-  async (
-    taskId: string,
-    modelId: string,
-    runIds?: ReadonlySet<string>,
-  ): Promise<TaskEvalResults | null> => {
-    const task = getTaskById(taskId);
+export async function getTaskResults(
+  taskId: string,
+  modelId: string,
+  runIds?: ReadonlySet<string>,
+): Promise<TaskEvalResults | null> {
+  const task = getTaskById(taskId);
 
-    if (!task) {
-      return null;
-    }
+  if (!task) {
+    return null;
+  }
 
-    const currentRunIds =
-      runIds ??
-      new Set(
-        getTestCaseRunIds({ runsPerTestCase: RUNS_PER_TEST_CASE, testCases: task.testCases }),
-      );
+  const currentRunIds =
+    runIds ??
+    new Set(getTestCaseRunIds({ runsPerTestCase: RUNS_PER_TEST_CASE, testCases: task.testCases }));
 
-    const modelOutputs = await loadModelOutputs(taskId, modelId);
+  const modelOutputs = await loadModelOutputs(taskId, modelId);
 
-    if (!modelOutputs) {
-      return null;
-    }
+  if (!modelOutputs) {
+    return null;
+  }
 
-    const scoredResults = await loadExistingScoredResults(taskId, modelId);
+  const scoredResults = await loadExistingScoredResults(taskId, modelId);
 
-    return combineOutputsAndResults(
-      task,
-      modelId,
-      {
-        failedRuns: modelOutputs.failedRuns?.filter((run) => currentRunIds.has(run.testCaseId)),
-        outputs: modelOutputs.outputs.filter((output) => currentRunIds.has(output.testCaseId)),
-      },
-      scoredResults.filter((result) => currentRunIds.has(result.testCase.id)),
-    );
-  },
-);
+  return combineOutputsAndResults(
+    task,
+    modelId,
+    {
+      failedRuns: modelOutputs.failedRuns?.filter((run) => currentRunIds.has(run.testCaseId)),
+      outputs: modelOutputs.outputs.filter((output) => currentRunIds.has(output.testCaseId)),
+    },
+    scoredResults.filter((result) => currentRunIds.has(result.testCase.id)),
+  );
+}

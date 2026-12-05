@@ -38,6 +38,7 @@ describe("static routes for each known value", () => {
     );
 
     const inAnother = folders.filter(({ name, page }) => !page.includes(`currency="${name}"`));
+
     expect(inAnother.map((folder) => folder.name)).toStrictEqual([]);
   });
 });

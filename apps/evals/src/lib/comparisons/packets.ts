@@ -240,9 +240,29 @@ export function buildPackets(
 }
 type PacketFailure = { code: FailureCode; reason: string };
 
+/** A model reader votes on every criterion; the owner may vote on some, none or all. */
+function coversCriteria({
+  audit,
+  keys,
+  owner,
+  voted,
+}: {
+  audit: boolean;
+  keys: string[];
+  owner: boolean;
+  voted: string[];
+}): boolean {
+  if (owner) {
+    return new Set(voted).size === voted.length && voted.every((id) => !audit && keys.includes(id));
+  }
+
+  return JSON.stringify(voted.toSorted()) === JSON.stringify(audit ? [] : keys);
+}
+
 function gradePacket(sealed: SealedPacket, response: z.infer<typeof ownerResponseSchema>) {
   const failures: PacketFailure[] = [];
   const keys = sealed.packet.criteria.map((criterion) => criterion.id).toSorted();
+  const owner = sealed.reader.channel === "owner";
 
   if (response.verdicts.length !== sealed.mapping.length) {
     failures.push({ code: "missing_verdicts", reason: "Unexpected verdict count." });
@@ -261,8 +281,12 @@ function gradePacket(sealed: SealedPacket, response: z.infer<typeof ownerRespons
 
     if (
       audit !== (verdict.overall === null) ||
-      JSON.stringify(verdict.criteria.map((criterion) => criterion.criterion).toSorted()) !==
-        JSON.stringify(audit ? [] : keys) ||
+      !coversCriteria({
+        audit,
+        keys,
+        owner,
+        voted: verdict.criteria.map((entry) => entry.criterion),
+      }) ||
       verdict.observations.some(
         (observation) =>
           !keys.includes(observation.criterion) || (audit && observation.output === "B"),

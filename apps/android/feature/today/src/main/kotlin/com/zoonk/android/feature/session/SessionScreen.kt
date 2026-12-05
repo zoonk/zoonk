@@ -527,7 +527,7 @@ internal fun NextStop(
             reviewStarts.note(target, goal)
             viewModel.start(day, target, goal)
         }
-        val retry = { goalId?.let { start(step, it) } }
+        val retry: () -> Unit = { goalId?.let { start(step, it) } }
 
         TaskScaffold(
             onClose = { if (quiz.showingProgress && quiz.hasQuiz) quiz.back() else navigator.closeTask() },

@@ -340,6 +340,15 @@ enum PracticeVerdict: Equatable {
     case .blank, .notSure: .neutral
     }
   }
+
+  /// A lesson's "I don't know yet" plays none either.
+  var sound: SoundCue? {
+    switch self {
+    case .right: .right
+    case .wrong: .miss
+    case .blank, .notSure: nil
+    }
+  }
 }
 
 struct WorkedStepsView: View {

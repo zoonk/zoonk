@@ -88,6 +88,7 @@ describe(isDateStated, () => {
 
   it("doesn't read one number as both the day and the month", () => {
     const date = new Date(Date.UTC(2025, 9, 10));
+
     expect(isDateStated({ date, language: "en", passage: "released 10/2025" })).toBe(false);
   });
 
@@ -123,6 +124,7 @@ describe(isDateStated, () => {
   it("ignores parts of a date far apart in the passage", () => {
     const date = new Date(Date.UTC(2025, 9, 21));
     const passage = "version 21 is new. It took many months of careful work before October 2025.";
+
     expect(isDateStated({ date, language: "en", passage })).toBe(false);
   });
 });

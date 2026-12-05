@@ -10,7 +10,6 @@ import {
   fixLanguageLessonDraft,
   holdBackLanguageLessonDraft,
   reviewLanguageLessonDraft,
-  reviewLanguageLessonFix,
 } from "@zoonk/core/library/language/review-language-lesson";
 import {
   type LanguageLessonDraft,
@@ -53,20 +52,6 @@ export async function fixLanguageDraftStep({
   "use step";
 
   return fixLanguageLessonDraft({ ...toReviewContext(stage), problems, speed: stage.speed });
-}
-
-export async function reviewLanguageFixStep({
-  fixed,
-  problems,
-  stage,
-}: {
-  fixed: LanguageLessonDraft;
-  problems: LessonProblem[];
-  stage: LanguageDraftStage;
-}): Promise<LessonProblem[]> {
-  "use step";
-
-  return reviewLanguageLessonFix({ ...toReviewContext(stage), fixed, problems });
 }
 
 export async function publishLanguageDraftStep({

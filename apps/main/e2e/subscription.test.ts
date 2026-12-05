@@ -124,6 +124,7 @@ test.describe("Subscription Page - With Plus Subscription", () => {
     await expect(dialog.getByRole("button", { exact: true, name: "Keep Plus" })).toBeVisible();
 
     await dialog.getByRole("button", { exact: true, name: "Cancel Plus" }).click();
+
     await expect(page.getByText("Ending", { exact: true })).toBeVisible();
     await expect(page.getByText(/^Plus ends on/u)).toBeVisible();
 
@@ -177,7 +178,9 @@ test("keeps website billing controls alongside a newer store purchase", async ({
   const storePurchase = await addNewerStoreSubscription(user.id);
   await page.goto("/subscription");
   const store = page.getByRole("link", { exact: true, name: "Through the App Store" });
+
   await expect(store).toBeVisible();
+
   await page.getByRole("button", { exact: true, name: "Cancel Plus" }).click();
 
   await page
@@ -186,6 +189,7 @@ test("keeps website billing controls alongside a newer store purchase", async ({
     .click();
 
   await page.getByRole("button", { exact: true, name: "Keep Plus" }).click();
+
   await expect(page.getByRole("button", { exact: true, name: "Cancel Plus" })).toBeVisible();
 
   await expect(
@@ -235,6 +239,7 @@ test.describe("Subscription Page - Back From Checkout", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Turning on Plus" })).toBeVisible();
 
     await expect(page.getByRole("button", { name: /^subscribe$/iu })).toHaveCount(0);
+
     // Its answer coming in is the signal: Playwright doesn't always see a streamed answer finish.
     await firstAnswer;
 
@@ -261,6 +266,7 @@ test.describe("Subscription Page - Back From Checkout", () => {
     await Promise.all(heldChecks.map((route) => route.continue()));
 
     await expect(page.getByRole("heading", { level: 2, name: "Plus" })).toBeVisible();
+
     await context.close();
   });
 });

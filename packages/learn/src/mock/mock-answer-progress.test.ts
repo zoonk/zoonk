@@ -37,11 +37,13 @@ describe(countsTowardMockProgress, () => {
 
   it("counts a new answer while an older version has failed", () => {
     const failed = { ...draft, answer: { selectedIndex: 0 } };
+
     expect(count({ failed })).toBe(true);
   });
 
   it("keeps counting a saved answer if its flag or time fails to save", () => {
     const failed = { ...draft, flagged: true };
+
     expect(count({ active: failed, failed, saved: draft })).toBe(true);
   });
 

@@ -60,6 +60,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.SessionState
+import com.zoonk.android.feature.audio.rememberAnswerSounds
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemItem
 import com.zoonk.android.feature.feedback.rememberReportProblem
@@ -108,6 +109,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.LocalAnswerArrives
+import com.zoonk.android.ui.components.LocalAnswerPick
 import com.zoonk.android.ui.components.LocalPickKeys
 import com.zoonk.android.ui.components.LocalRevealPage
 import com.zoonk.android.ui.components.LocalTaskBarKeys
@@ -189,6 +191,7 @@ internal fun RunFrame(
     onNumberKey: ((Int) -> Boolean)? = null,
     verdict: RunVerdict? = null,
     spokenTitle: Boolean = false,
+    duel: Boolean = false,
     content: @Composable ColumnScope.(part: StepPart, inlineSet: Boolean, asideShown: Boolean) -> Unit,
 ) {
     val focus = remember { FocusRequester() }
@@ -214,6 +217,7 @@ internal fun RunFrame(
 
     val feedback = report?.let { rememberReportProblem(app, it) }
     val skip = LocalStudyBlockSkip.current
+    val pickSound = rememberAnswerSounds(verdict?.isCorrect, place, duel)
 
     SpreadScreen {
         BoxWithConstraints(Modifier.onPageSpan { span = it }) {
@@ -277,7 +281,11 @@ internal fun RunFrame(
                 val inlineSet = set == null || fold != null || !taskAsideBeside()
                 val shown = asideShown(hasAside, fold)
 
-                CompositionLocalProvider(LocalPickKeys provides pickKeys, LocalAnswerArrives provides (verdict?.arrives == true)) {
+                CompositionLocalProvider(
+                    LocalPickKeys provides pickKeys,
+                    LocalAnswerArrives provides (verdict?.arrives == true),
+                    LocalAnswerPick provides pickSound,
+                ) {
                     Column(Modifier.padding(padding).fillMaxSize()) {
                         Box(if (fold == null) Modifier else Modifier.width(fold.start)) { progress(shown) }
                         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
@@ -315,11 +323,15 @@ internal fun RunFrame(
     }
 }
 
-/** After a check the run's bar is the verdict: its [band] over the buttons, in its [tone], rising when a press just earned it. */
+/**
+ * After a check the run's bar is the verdict: its [band] over the buttons, in its [tone], rising when a press just earned it.
+ * [isCorrect] is null for a check with no verdict, such as "I'm not sure", which plays no sound.
+ */
 @Immutable
 internal data class RunVerdict(
     val tone: FeedbackTone,
     val arrives: Boolean,
+    val isCorrect: Boolean?,
     val band: @Composable () -> Unit,
 )
 
@@ -515,7 +527,8 @@ internal fun questionRunVerdict(
         }
     }
 
-    return RunVerdict(checked.verdict().tone, arrives) {
+    val graded = !checked.feedback.blank && checked.answer != Answer.DontKnow && !checked.question.placement
+    return RunVerdict(checked.verdict().tone, arrives, checked.feedback.isCorrect.takeIf { graded }) {
         QuestionVerdict(
             checked,
             onExplain = if (explains) ({ explaining = index }) else null,
