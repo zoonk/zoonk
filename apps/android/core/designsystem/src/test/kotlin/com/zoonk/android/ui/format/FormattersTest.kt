@@ -29,6 +29,7 @@ class FormattersTest {
                 "zh-TW" to "Chinese (Taiwan)",
                 "yue" to "Cantonese",
                 "es-419" to "Latin American Spanish",
+                "sr" to "Serbian",
                 "sr-Latn" to "Serbian (Latin)",
                 "zzz" to "zzz",
             )

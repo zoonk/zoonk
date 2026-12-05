@@ -189,6 +189,7 @@ import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.scaffold.spreadShows
 import com.zoonk.api.models.LearnerSummaryBuddy
+import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -257,6 +258,11 @@ fun LessonPlayer(
     soundsEnabled: Boolean? = null,
 ) {
     val screen = remember(state) { state?.screen() }
+    // Shown only where the lesson's language is read in Latin letters too, as Serbian is.
+    val latinLetters =
+        lesson.scriptChoices
+            .takeIf { choices -> choices.any { it.code == ReadingScript.LATN } }
+            ?.let { (viewModel.scriptAsked ?: lesson.readingScript) == ReadingScript.LATN }
     val ownEnd =
         endSlot?.takeIf {
             state?.completion?.status == CompletionStatus.Saving ||
@@ -444,7 +450,7 @@ fun LessonPlayer(
         val menu: @Composable RowScope.() -> Unit = {
             if (viewModel.hasUnsent) UnsavedAnswers()
             bookmark?.invoke()
-            ScreenMenu(told, screen, viewModel, blockSkip, stepReport, soundsEnabled)
+            ScreenMenu(told, screen, viewModel, blockSkip, stepReport, soundsEnabled, latinLetters)
         }
         if (ownEnd ==
             null
@@ -487,7 +493,7 @@ fun LessonPlayer(
             actions = {
                 if (viewModel.hasUnsent) UnsavedAnswers()
                 if (!missing) bookmark?.invoke()
-                if (!missing) ScreenMenu(state, screen, viewModel, blockSkip, stepReport, soundsEnabled)
+                if (!missing) ScreenMenu(state, screen, viewModel, blockSkip, stepReport, soundsEnabled, latinLetters)
             },
             exitConfirmation =
                 if (unsent) {
@@ -1123,6 +1129,7 @@ private fun ScreenMenu(
     blockSkip: StudyBlockSkipAction,
     stepReport: FeedbackSheet?,
     soundsEnabled: Boolean?,
+    latinLetters: Boolean?,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     var mapOpen by rememberSaveable { mutableStateOf(false) }
@@ -1138,6 +1145,7 @@ private fun ScreenMenu(
     val report = stepReport?.takeIf { screen?.step != null }
     val skip = blockSkip.skip
     val noun = blockSkip.noun
+    val scriptSwitch = latinLetters?.takeIf { !isDone }
 
     Box {
         MoreButton(onClick = { open = true }, contentDescription = stringResource(R.string.player_screen_options))
@@ -1148,7 +1156,9 @@ private fun ScreenMenu(
                 enabled = false,
                 leadingIcon = { Icon(painterResource(R.drawable.ic_auto_awesome), contentDescription = null) },
             )
-            if (canSkipWriting || canKnowThis || showsMap || report != null || soundsEnabled != null) HorizontalDivider()
+            if (canSkipWriting || canKnowThis || showsMap || report != null || soundsEnabled != null || scriptSwitch != null) {
+                HorizontalDivider()
+            }
             if (canSkipWriting) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.player_cant_write_now)) },
@@ -1191,6 +1201,25 @@ private fun ScreenMenu(
                         },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_volume_up), contentDescription = null) },
                     trailingIcon = { Switch(checked = enabled, onCheckedChange = null) },
+                )
+            }
+            scriptSwitch?.let { latin ->
+                val saving = viewModel.scriptAsked != null
+                // The lesson comes back in the other letters behind the menu, so it closes to show them.
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.player_latin_letters)) },
+                    onClick = {
+                        open = false
+                        viewModel.setReadingScript(if (latin) ReadingScript.CYRL else ReadingScript.LATN)
+                    },
+                    enabled = !saving,
+                    modifier =
+                        Modifier.semantics {
+                            role = Role.Switch
+                            toggleableState = ToggleableState(latin)
+                        },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_translate), contentDescription = null) },
+                    trailingIcon = { Switch(checked = latin, onCheckedChange = null, enabled = !saving) },
                 )
             }
             if (skip != null && noun != null && !isDone) {

@@ -31,7 +31,9 @@ import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.varietyName
 import com.zoonk.android.ui.format.varietyNameInSentence
+import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.RegionChoice
+import com.zoonk.api.models.ScriptChoice
 import java.util.Locale
 
 /** A language goal's country, null until the learner chooses one, among those its language lists. */
@@ -140,6 +142,41 @@ fun VarietySheet(
                 },
             )
         }
+    }
+}
+
+/**
+ * Beside the language's country in Adjust plan, for a language read in two alphabets: each option a greeting written its
+ * way, the alphabet's name under it. A tap saves it, and everything of the language comes back written that way.
+ */
+@Composable
+internal fun ReadingScriptChoice(
+    choices: List<ScriptChoice>,
+    selected: ReadingScript?,
+    onPick: (ReadingScript) -> Unit,
+    pending: Boolean,
+    failed: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val label = stringResource(R.string.language_reading_script)
+    var picked by rememberSaveable { mutableStateOf<ReadingScript?>(null) }
+
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionLabel(label)
+        ChoiceList(
+            choices = choices.map { Choice(it.code, it.sample, description = it.name) },
+            value = selected,
+            label = label,
+            readOnly = pending,
+            busyValue = picked.takeIf { pending },
+            onChange = {
+                if (it != selected) {
+                    picked = it
+                    onPick(it)
+                }
+            },
+        )
+        if (failed) SaveFailedText()
     }
 }
 

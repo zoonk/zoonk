@@ -20,6 +20,7 @@ import com.zoonk.api.models.GoalUnderstandingGoalsSchedule
 import com.zoonk.api.models.LanguageAim
 import com.zoonk.api.models.OnboardingDraftSource
 import com.zoonk.api.models.OnboardingExamDate
+import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.RegionChoice
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.TargetCutoff
@@ -67,6 +68,8 @@ data class GoalFacts(
     val details: Map<String, JsonElement?>?,
     val displayName: String,
     val language: String,
+    /** The alphabet the learner said they read the language in; null when they named none. */
+    val readingScript: ReadingScript? = null,
 )
 
 fun UnderstoodGoal.facts() =
@@ -78,6 +81,7 @@ fun UnderstoodGoal.facts() =
         draft.details,
         draft.displayName.orEmpty(),
         draft.language,
+        draft.readingScript,
     )
 
 fun Goal.facts() =
@@ -255,9 +259,19 @@ class UnderstoodRows(
                 note = varietyNote(resources, locale, target, region, draft.taughtRegion),
                 editable = EditableField.TargetRegion.takeIf { choosing },
             ).takeUnless { !choosing && isSaidIn(draft.displayName, language) },
+            draft.readingScript?.let { UnderstoodRow("readingScript", text(R.string.language_reading_script), scriptName(it)) },
             UnderstoodRow("nativeLanguage", text(R.string.onboarding_row_you_speak), languageName(native)),
         )
     }
+
+    /** The alphabet's name in the app's language, as the platform names scripts: "Latin", "Cyrillic". */
+    private fun scriptName(script: ReadingScript): String =
+        Locale
+            .Builder()
+            .setScript(script.value)
+            .build()
+            .getDisplayScript(locale)
+            .replaceFirstChar { it.titlecase(locale) }
 
     fun detailRows(
         draft: GoalFacts,

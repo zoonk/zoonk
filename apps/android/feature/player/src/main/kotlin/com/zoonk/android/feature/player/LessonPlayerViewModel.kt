@@ -26,6 +26,7 @@ import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.toGradeOutcome
 import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.GoalContentStore
+import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.player.engine.CheckIssue
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.DaySkill
@@ -74,6 +75,7 @@ import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.LibraryLessonRunAnswer
 import com.zoonk.api.models.LibraryLessonStartInputOpening
+import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -245,6 +247,8 @@ class LessonPlayerViewModel(
     private val runStarting: (lessonId: String) -> (saved: Boolean) -> Boolean = { { it } },
     /** Where the lesson's "…" menu turns sounds on and off; none in a host that keeps the menu without it. */
     private val profile: LearningProfileStore? = null,
+    /** Where the lesson's "…" menu switches the script a language is read in; none in a host without it. */
+    private val readingScripts: ReadingScriptStore? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<LessonPlayerState?>(null)
     val blockSessionId: String? get() = studySessionId
@@ -335,6 +339,13 @@ class LessonPlayerViewModel(
         val session = sessions.current
 
         if (this.lesson?.id == lesson.id && owner == session && (mutableState.value != null || starting?.isActive == true)) {
+            if (lesson.readingScript == scriptAsked) scriptAsked = null
+            if (activated && !hosted && this.lesson?.readingScript != lesson.readingScript &&
+                mutableState.value?.phase != LessonPhase.Completed
+            ) {
+                showInScript(lesson)
+                return
+            }
             if (!activated && this.lesson != lesson) {
                 showLesson(lesson)
                 leaveOutUnanswerable(opening = true)
@@ -378,6 +389,39 @@ class LessonPlayerViewModel(
                 .initial(lesson.id, lesson.playedSteps, now = openedAt)
                 .resume(lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer), openedAt)
                 .withFirstAnswer(openedAt)
+    }
+
+    /**
+     * The lesson came back in another script mid-run: its screens show in it, each checked one with its answer as the run
+     * saved it, which the server writes in that script too, and the learner continues at the first screen still to answer,
+     * clean. What they entered there and hadn't checked was in the other script, so it goes.
+     */
+    private fun showInScript(lesson: PlayableLesson) {
+        val previous = mutableState.value
+        saved.remove<Any>(ROUNDS)
+        saved.remove<Any>(REVEALED)
+        saved.remove<Any>(ANSWERS)
+        acted = false
+        workedHere.clear()
+        unverdicted.clear()
+        encodedAnswers.clear()
+        mutableExplanations.value = emptyMap()
+        openedAt = now()
+        val runId = admittedRunId
+        if (runId == null) {
+            showLesson(lesson)
+            return
+        }
+        this.lesson = lesson
+        val fresh = LessonPlayerState.initial(lesson.id, lesson.playedSteps, now = openedAt)
+        mutableState.value = previous?.run?.let { fresh.copy(run = it) } ?: fresh
+        work.launch {
+            val restarted = start(runId.toString()) as? StartOutcome.Started ?: return@launch
+            if (sessions.current != owner || admittedRunId != runId) return@launch
+            runClock(restarted.run)
+            mutableState.value = playFrom(lesson, restarted.run)
+            leaveOutUnanswerable(opening = true)
+        }
     }
 
     fun resume() {
@@ -580,6 +624,21 @@ class LessonPlayerViewModel(
     fun setSoundsEnabled(enabled: Boolean) {
         val store = profile ?: return
         viewModelScope.launch { store.setSoundsEnabled(enabled) }
+    }
+
+    /** The script the menu's switch asked for, shown on it until the lesson comes back in it. */
+    var scriptAsked by mutableStateOf<ReadingScript?>(null)
+        private set
+
+    /** "Latin letters": every text of the language comes back in [script], this lesson too, which then shows in it. */
+    fun setReadingScript(script: ReadingScript) {
+        val store = readingScripts ?: return
+        val language = lesson?.targetLanguage ?: return
+        if (scriptAsked != null || script == lesson?.readingScript) return
+        scriptAsked = script
+        viewModelScope.launch {
+            if (store.set(language, script) !is MutationResult.Done) scriptAsked = null
+        }
     }
 
     /** "Can't write now", kept for the rest of the day on this device. */
