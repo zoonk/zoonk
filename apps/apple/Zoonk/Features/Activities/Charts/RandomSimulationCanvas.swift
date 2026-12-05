@@ -97,11 +97,6 @@ private struct ChanceSimulationView: View {
     let hits = shown.map { ChanceModel.isHit(fields.model, $0) }
     let share = hits.isEmpty ? 0 : Double(hits.filter { $0 }.count) / Double(hits.count)
     let isDone = !outcomes.isEmpty && shown.count == outcomes.count
-    let runsLabel = String(
-      localized: "\(ActivityNumberFormat.format(Double(fields.runs))) runs of \(fields.trialLabel)",
-      table: "ActivitiesCharts",
-      comment: "How many times a random trial runs, like 1,000 runs of 10 flips")
-
     ChartsCanvas {
       VStack(alignment: .leading, spacing: 2) {
         Text(verbatim: runsLabel).typeStyle(.note).foregroundStyle(.mutedForeground)
@@ -127,8 +122,9 @@ private struct ChanceSimulationView: View {
         }
       }
 
-      // The chart's room is held under the hint, so the check runs it where the hint was.
-      ZStack {
+      // The run's chart and result hold their room before the check, with the hint laid over them,
+      // so the check runs them where the hint was and nothing under the board moves.
+      VStack(alignment: .leading, spacing: 12) {
         Group {
           if case .sharedBirthday = fields.model {
             runningShareChart(hits: hits)
@@ -139,6 +135,22 @@ private struct ChanceSimulationView: View {
         .opacity(isRunning ? 1 : 0)
         .accessibilityHidden(!isRunning)
 
+        ViewThatFits(in: .horizontal) {
+          HStack {
+            Text(verbatim: exactChance).typeStyle(.note.monospacedDigit())
+            Spacer()
+            runAgain
+          }
+          VStack(alignment: .leading, spacing: 12) {
+            Text(verbatim: exactChance).typeStyle(.note.monospacedDigit())
+            runAgain
+          }
+        }
+        .opacity(isDone ? 1 : 0)
+        .disabled(!isDone)
+        .accessibilityHidden(!isDone)
+      }
+      .overlay {
         if !isRunning {
           Text(
             "Pick your guess, then check it to run the simulation.", tableName: "ActivitiesCharts",
@@ -150,25 +162,10 @@ private struct ChanceSimulationView: View {
           .frame(maxWidth: .infinity)
         }
       }
-
-      ViewThatFits(in: .horizontal) {
-        HStack {
-          Text(verbatim: exactChance).typeStyle(.note.monospacedDigit())
-          Spacer()
-          runAgain
-        }
-        VStack(alignment: .leading, spacing: 12) {
-          Text(verbatim: exactChance).typeStyle(.note.monospacedDigit())
-          runAgain
-        }
-      }
-      .opacity(isDone ? 1 : 0)
-      .disabled(!isDone)
-      .accessibilityHidden(!isDone)
     }
     // An explored simulation plays its first run as the screen opens.
     .announcesStatus(
-      isDone && (runIndex > 0 || context.phase != .explore) ? exactChance : nil
+      isDone && (runIndex > 0 || context.phase != .explore) ? finished(share: share) : nil
     )
     .task(id: isRunning ? seed : nil) {
       guard isRunning, simulated?.seed != self.seed else {
@@ -188,12 +185,21 @@ private struct ChanceSimulationView: View {
       RevealCount(key: outcomes.isEmpty ? -1 : seed, total: outcomes.count, revealed: $revealed)
     )
     .accessibilityElement(children: .contain)
-    .accessibilityLabel(
-      isRunning
-        ? Text(
-          "\(runsLabel): \(fields.hitLabel) came up in \(percentText(share)) of them.",
-          tableName: "ActivitiesCharts", comment: "A finished simulation, for VoiceOver")
-        : Text(verbatim: runsLabel))
+    .accessibilityLabel(Text(verbatim: isRunning ? finished(share: share) : runsLabel))
+  }
+
+  private var runsLabel: String {
+    String(
+      localized: "\(ActivityNumberFormat.format(Double(fields.runs))) runs of \(fields.trialLabel)",
+      table: "ActivitiesCharts",
+      comment: "How many times a random trial runs, like 1,000 runs of 10 flips")
+  }
+
+  private func finished(share: Double) -> String {
+    String(
+      localized:
+        "\(runsLabel): \(fields.hitLabel) came up in \(percentText(share)) of them.",
+      table: "ActivitiesCharts", comment: "A finished simulation, for VoiceOver")
   }
 
   private var exactChance: String {

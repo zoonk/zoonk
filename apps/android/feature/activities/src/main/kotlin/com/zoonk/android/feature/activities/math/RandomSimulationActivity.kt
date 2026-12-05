@@ -54,6 +54,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasHeader
@@ -220,11 +221,13 @@ private fun ChanceSimulation(
                 RunRow(enabled = done, onRunAgain = { runIndex += 1 }, modifier = if (done) Modifier else Modifier.reservesRoom()) {
                     Text(
                         stringResource(R.string.activities_math_chance_exact, percent(hitProbability(fields.model))),
-                        it.semantics { if (done) liveRegion = LiveRegionMode.Polite },
+                        it,
                         style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
                     )
                 }
             }
+            // What the run found, once it's in; an explored simulation plays its first run as the screen opens.
+            ActivityAnnouncement(if (done && (runIndex > 0 || !props.isExploring)) description else "")
             if (!running) {
                 Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
                     Text(
