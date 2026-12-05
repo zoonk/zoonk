@@ -14,6 +14,7 @@ import { buildCheckpointBlock, buildMockDay } from "./_utils/planned-checkpoint-
 import { type PracticeTopic, buildPracticeBlocks } from "./_utils/practice-blocks";
 import { type RemedialWork, fundRemedialBlocks } from "./_utils/remedial-blocks";
 import { fillReview, planDayReview } from "./_utils/review-block";
+import { type SayItWork, placeSayIts } from "./_utils/say-it-blocks";
 import {
   getLessonMinutes,
   getNewLessons,
@@ -97,6 +98,8 @@ export type SessionBuildInput = {
   remedial?: RemedialWork;
   /** A selected review is identified before Open assigns its persisted row ID. */
   reviewPlanItemKey?: string | null;
+  /** A conversation-focused language goal's sentences to say in place of some practice or review. */
+  sayIt?: SayItWork;
   /** Reviews weak studied topics when nothing is due and no other work remains. */
   weakestReview?: boolean;
   /** Today's time for each lesson someone is still writing, at its place in the plan: it holds what the lessons before it leave, and practice and review leave that free so it fits once written. */
@@ -272,5 +275,10 @@ function buildMixedDay(input: SessionBuildInput, dayBudget: number) {
     writingMinutes,
   });
 
-  return fundRemedialBlocks({ ...filled, budget: dayBudget, input, writingMinutes });
+  const funded = fundRemedialBlocks({ ...filled, budget: dayBudget, input, writingMinutes });
+
+  return {
+    ...funded,
+    blocks: placeSayIts({ blocks: funded.blocks, practice: input.practice, work: input.sayIt }),
+  };
 }
