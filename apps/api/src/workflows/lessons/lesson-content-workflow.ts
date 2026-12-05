@@ -56,6 +56,8 @@ export type LessonContentInput = {
   analytics?: ContentAnalytics;
   forExam?: boolean;
   remedial?: boolean;
+  /** Set by a staff approval to write a set-aside lesson again: the run releases it first. */
+  releaseSetAside?: boolean;
   wait?: CallWait;
 };
 
@@ -300,7 +302,11 @@ export async function lessonContentWorkflow(
     return { lessonId, status: "busy" };
   }
 
-  const claim = await claimLessonContentStep({ lessonId, workflowRunId });
+  const claim = await claimLessonContentStep({
+    lessonId,
+    releaseSetAside: input.releaseSetAside,
+    workflowRunId,
+  });
 
   if (claim.status === "missing" || claim.status === "completed") {
     return finish({ lessonId, status: claim.status === "completed" ? "ready" : "missing" });

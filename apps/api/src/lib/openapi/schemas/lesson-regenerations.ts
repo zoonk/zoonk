@@ -35,3 +35,12 @@ export const lessonRegenerationResponseSchema = z
       .meta({ description: "Lessons taken out of play, each with a writing run started" }),
   })
   .meta({ id: "LessonRegeneration" });
+
+export const lessonRedraftRequestSchema = z
+  .object({ approval: staffApprovalField })
+  .strict()
+  .meta({ id: "LessonRedraftRequest" });
+
+export const lessonRedraftResponseSchema = z
+  .object({ lessonId: uuidSchema().meta({ description: "The lesson whose writing run started" }) })
+  .meta({ id: "LessonRedraft" });

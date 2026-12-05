@@ -1,7 +1,9 @@
 import { parseArgs } from "node:util";
 import { type AuditClipsCommand, auditClipsCommand } from "./audit-clips.ts";
 import { describeParseError, usageError } from "./errors.ts";
+import { examGoalRepairCommand } from "./exam-goal-repair.ts";
 import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
+import { goalBreadthRepairCommand } from "./goal-breadth-repair.ts";
 import { commandUsage } from "./help.ts";
 import { type LessonActivitiesCommand, lessonActivitiesCommand } from "./lesson-activities.ts";
 import { type Note, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
@@ -13,7 +15,7 @@ import {
   parseWhereOptions,
   parseWholeNumber,
 } from "./query-options.ts";
-import { REPAIR_COMMANDS } from "./repair-commands.ts";
+import { writingRepairCommand } from "./writing-repair.ts";
 
 export type ApiRequest =
   | { method: "GET"; path: string }
@@ -52,7 +54,7 @@ type Options = {
   where?: string[];
 };
 
-export type CommandSpec = {
+type CommandSpec = {
   arguments: number | "any" | "at least one";
   build: (args: string[], options: Options) => Command;
   options: (keyof Options)[];
@@ -87,7 +89,27 @@ const COMMANDS = new Map<string, CommandSpec>([
     "whoami",
     { arguments: 0, build: () => ({ name: "request", request: WHOAMI_REQUEST }), options: [] },
   ],
-  ...REPAIR_COMMANDS,
+  [
+    "staff repair-writing",
+    { arguments: 1, build: writingRepairCommand, options: ["after", "apply"] },
+  ],
+  [
+    "staff repair-exam-goal",
+    { arguments: 1, build: examGoalRepairCommand, options: ["apply", "choice", "country"] },
+  ],
+  [
+    "staff repair-goal-breadth",
+    { arguments: 1, build: goalBreadthRepairCommand, options: ["apply", "breadth"] },
+  ],
+  [
+    "staff repair-language-bands",
+    {
+      arguments: 1,
+      build: ([goalId], { apply }) =>
+        post("/staff/language-bands-repair", { apply: apply === true, goalId }),
+      options: ["apply"],
+    },
+  ],
   [
     "staff audit-clips",
     { arguments: 1, build: auditClipsCommand, options: ["out", "voiced-before"] },

@@ -71,7 +71,10 @@ function withDepositOf({ amount, valor }: { amount: string; valor: string }) {
 
 async function writeLanguageLesson(
   drafts: Awaited<ReturnType<typeof generateLanguageLesson>>[] = [],
-  { specStatus = "completed" }: { specStatus?: "completed" | "pending" } = {},
+  {
+    setAside = false,
+    specStatus = "completed",
+  }: { setAside?: boolean; specStatus?: "completed" | "pending" } = {},
 ) {
   await aiOrganizationFixture();
 
@@ -88,6 +91,18 @@ async function writeLanguageLesson(
     language: "pt",
     specStatus,
     targetLanguage: "en",
+    ...(setAside && {
+      contentStatus: "failed" as const,
+      heldBackDrafts: [
+        {
+          heldBackAt: "2026-11-30T16:11:34.160Z",
+          model: "openai/gpt-6.1-terra",
+          problems: [{ problem: "Write “HEH-ter”.", screen: 0 }],
+          runId: "wrun_test",
+        },
+      ],
+      setAsideAt: new Date("2026-11-30T16:14:10.757Z"),
+    }),
   });
 
   vi.mocked(generateLanguageLesson).mockResolvedValue(taskResult(DRAFT, "openai/gpt-6.1-terra"));
@@ -96,7 +111,7 @@ async function writeLanguageLesson(
     vi.mocked(generateLanguageLesson).mockResolvedValueOnce(draft);
   }
 
-  const result = await lessonContentWorkflow({ lessonId: lesson.id });
+  const result = await lessonContentWorkflow({ lessonId: lesson.id, releaseSetAside: setAside });
   return { lessonId: lesson.id, result };
 }
 
@@ -352,6 +367,20 @@ describe("a language lesson's review", () => {
     await expect(
       prisma.wordPronunciation.findFirst({ where: { wordId: saved.words[0]?.wordId } }),
     ).resolves.toMatchObject({ pronunciation: "SÔT-to" });
+  });
+
+  it("writes a set-aside lesson again when a staff approval starts its run", async () => {
+    vi.mocked(checkLanguageLesson).mockResolvedValue(review([]));
+
+    const { lessonId, result } = await writeLanguageLesson([], { setAside: true });
+
+    expect(result).toStrictEqual({ lessonId, status: "ready" });
+
+    await expect(readLesson(lessonId)).resolves.toMatchObject({
+      contentStatus: "completed",
+      heldBackDrafts: [],
+      setAsideAt: null,
+    });
   });
 
   it("holds the lesson back when the fix still has an error on a screen it changed", async () => {

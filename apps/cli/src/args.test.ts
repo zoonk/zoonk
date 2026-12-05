@@ -96,20 +96,6 @@ describe(parseInvocation, () => {
     });
   });
 
-  it("previews a set-aside lesson repair by default", () => {
-    expect(sentRequest(["staff", "repair-set-aside-lesson", "lesson-1"])).toStrictEqual({
-      body: { apply: false, lessonId: "lesson-1" },
-      method: "POST",
-      path: "/staff/set-aside-lesson-repair",
-    });
-
-    expect(sentRequest(["staff", "repair-set-aside-lesson", "lesson-1", "--apply"])).toStrictEqual({
-      body: { apply: true, lessonId: "lesson-1" },
-      method: "POST",
-      path: "/staff/set-aside-lesson-repair",
-    });
-  });
-
   it("refuses an exam goal repair that names no answer or two", () => {
     expect(() => parseInvocation(["staff", "repair-exam-goal", "goal-1"])).toThrow(
       "either --country or --choice",
