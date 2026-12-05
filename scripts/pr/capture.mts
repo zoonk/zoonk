@@ -31,7 +31,7 @@ unresolved. zoonk-commit's "Show the change" says when and how.
   --steps <file>      run the file's default export, async ({ page, shot }) => {...}, instead of
                       visiting paths; shot(name, { settle: false }) shoots without waiting
   --wait              replay a running generation for the single path from dev:persona
-                      --state plan-building or --state lesson-writing (requires --email)
+                      --state plan-building (requires --email)
   --video             also record each screen while it runs, as an MP4 with FFmpeg,
                       or as WebM without it
   --viewports <list>  phone,laptop by default (${VIEWPORT_NAMES.join(", ")})

@@ -4,7 +4,6 @@ import { libraryIds } from "../../../db/src/prisma/seed/library/library-ids";
 import { mockSession } from "../_test-utils/mock-session";
 import { findReachedUsageLimit } from "../entitlements/_utils/reached-usage-limit";
 import { getMock } from "../exams/mocks/get-mock";
-import { getLessonWaitingState } from "../lookahead/get-lesson-waiting-state";
 import { getOnboarding } from "../view-models/onboarding/get-onboarding";
 import { getTodayView } from "../view-models/today/get-today-view";
 import { seedPersonaCopy } from "./seed";
@@ -42,8 +41,8 @@ describe("a persona's copy in a named scenario state", () => {
     ).resolves.toMatchObject({ items: [] });
   });
 
-  it("keeps a private lesson in the learner's plan while its writer runs", async () => {
-    const { goalId, userId } = await seedPersonaCopy({
+  it("puts a private lesson with nothing written yet in the learner's plan, for a real writing run to start", async () => {
+    const { goalId, opening, userId } = await seedPersonaCopy({
       copyKey: crypto.randomUUID(),
       email: `lesson-${crypto.randomUUID()}@zoonk.test`,
       persona: "stocks",
@@ -55,19 +54,12 @@ describe("a persona's copy in a named scenario state", () => {
       where: { lesson: { ownerId: userId }, plan: { goalId } },
     });
 
-    const lessonId = item.lessonId ?? "";
+    expect(opening).toStrictEqual({ id: item.lessonId, kind: "lesson-writing" });
 
     expect(item.lesson).toMatchObject({
-      contentRunId: `persona-wait-${lessonId}`,
-      contentStatus: "running",
+      contentRunId: null,
+      contentStatus: "pending",
       visibility: "private",
-    });
-
-    mockSession(userId);
-
-    await expect(getLessonWaitingState({ lessonId })).resolves.toMatchObject({
-      state: { status: "generating" },
-      status: "ready",
     });
   });
 

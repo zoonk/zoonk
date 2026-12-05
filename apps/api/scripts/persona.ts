@@ -15,6 +15,7 @@ import {
   hasPlus,
   listPersonaNames,
 } from "./_utils/personas";
+import { startPersonaWriting } from "./_utils/start-persona-writing";
 import { getTestLearnerRefusal } from "./_utils/test-learners";
 
 const USAGE = [
@@ -175,10 +176,14 @@ async function describePersona({
 
   const path = route && opening ? `/${route}/${opening.id}` : "";
   const url = getMainPageUrl({ locale: goal.language, path });
-  const waiting = opening && opening.kind !== "mock-in-progress";
+  const simulated = opening?.kind === "plan-building";
 
   const capture =
-    waiting && `pnpm pr:capture after ${new URL(url).pathname} --email ${email} --wait`;
+    simulated && `pnpm pr:capture after ${new URL(url).pathname} --email ${email} --wait`;
+
+  const writing =
+    opening?.kind === "lesson-writing" &&
+    "Its writing started as the learner's own start does: with the API on ZOONK_NO_AI_SPEND=hold it stays in progress, and with paid AI on it writes the lesson and opens it when done.";
 
   return [
     `${goal.user.name}: ${goal.title} (${goal.kind}), ${plus ? "Plus" : "Free"}, ${timeZone}, ${goal.language}`,
@@ -188,10 +193,11 @@ async function describePersona({
     `  Open   ${getMainPageUrl({ locale: goal.language, path: "/login" })}`,
     `  Email  ${email}`,
     `  Code   the newest message in the dev mailbox${mailbox ? `, ${mailbox}` : ""}`,
-    waiting
+    simulated
       ? "To see the simulated wait on the real page, use this capture command."
       : `Then open ${url}`,
     ...(capture ? [`  ${capture}`] : []),
+    ...(writing ? [writing] : []),
     "",
     "Remove it with every other test learner: pnpm dev:remove-test-learners --yes",
   ].join("\n");
@@ -219,6 +225,11 @@ async function writePersona() {
 
   if (parsed.kind === "seeded") {
     const persona = await createPersona(parsed.request);
+
+    if (persona.opening?.kind === "lesson-writing") {
+      await startPersonaWriting({ email: persona.email, lessonId: persona.opening.id });
+    }
+
     logInfo(await describePersona(persona));
     return;
   }
