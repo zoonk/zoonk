@@ -21,6 +21,7 @@ enum class GoalRingTrack { Default, Missed, Rest, Today }
 /**
  * A day's share of its goal as a ring (main's `GoalRing`), filled in the progress color from the
  * top. Decorative: the row it sits in says the day's status. A [key] ring is a mark in a row: a heavier line.
+ * A [quiet] ring stands beside a stronger one, as a chart's bars beside its best.
  */
 @Composable
 fun GoalRing(
@@ -29,10 +30,11 @@ fun GoalRing(
     track: GoalRingTrack = GoalRingTrack.Default,
     size: Dp = 30.dp,
     key: Boolean = false,
+    quiet: Boolean = false,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
     val onSurface = MaterialTheme.colorScheme.onSurface
-    val progress = MaterialTheme.colorScheme.tertiary
+    val progress = MaterialTheme.colorScheme.tertiary.let { if (quiet) it.copy(alpha = QUIET_ALPHA) else it }
     val trackColor =
         when (track) {
             GoalRingTrack.Default -> onSurface.copy(alpha = 0.1f)
@@ -86,3 +88,6 @@ fun GoalRing(
 private const val RING_STROKE_SHARE = 12f
 
 private const val KEY_STROKE_SHARE = 36f / 5.5f
+
+/** Main's `stroke-success/45`. */
+private const val QUIET_ALPHA = 0.45f

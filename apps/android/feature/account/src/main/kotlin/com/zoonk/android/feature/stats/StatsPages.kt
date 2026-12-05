@@ -107,7 +107,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import java.time.DayOfWeek
 import java.util.Locale
-import kotlin.math.roundToLong
 
 /** Whole, as main shows Energy now and the patterns. */
 private fun percent(
@@ -890,21 +889,30 @@ internal fun PatternsPage(context: StatsContext) {
     Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
         PatternsFinding(summary)
 
-        BoxWithConstraints {
-            if (maxWidth >= PATTERNS_BESIDE) {
-                Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
-                    week(Modifier.weight(1f))
-                    day(Modifier.weight(1f))
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
-                    week(Modifier)
-                    day(Modifier)
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            BoxWithConstraints {
+                if (maxWidth >= PATTERNS_BESIDE) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
+                        week(Modifier.weight(1f))
+                        day(Modifier.weight(1f))
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
+                        week(Modifier)
+                        day(Modifier)
+                    }
                 }
             }
-        }
-        if (patterns.weekdays.any { it.totalAnswers < patterns.minimumAnswers }) {
-            StatsLine("$PATTERN_DASH ${stringResource(R.string.stats_not_enough_answers)}")
+            val tooFew =
+                patterns.weekdays.any { it.totalAnswers < patterns.minimumAnswers } ||
+                    patterns.times.any { it.totalAnswers < patterns.minimumAnswers }
+            if (tooFew) {
+                Text(
+                    "$PATTERN_DASH ${stringResource(R.string.stats_not_enough_answers)}",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
     }
 }
@@ -967,7 +975,6 @@ private fun patternColumn(
         state = state,
         share = (pattern.score.coerceIn(0.0, PERCENT) / PERCENT).toFloat(),
         value = if (pattern.answers == 0L) stringResource(R.string.stats_no_answers) else percent(pattern.score, locale),
-        number = whole(pattern.score.roundToLong(), locale),
         note =
             when {
                 pattern.answers == 0L -> {
