@@ -7,7 +7,6 @@ import { saveDayBeforeActivity } from "../sessions/ensure-study-session";
 import { type StudyBlockOpening } from "../sessions/open-block-contract";
 import { countHeldTakes } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
-import { loadDisputedTakes } from "./_utils/disputed-takes";
 import { trackLessonStarted } from "./_utils/lesson-events";
 import { findLessonStudySessionId, getRunHyperdrive } from "./_utils/lesson-hyperdrive";
 import {
@@ -23,6 +22,7 @@ import {
   loadProgressSince,
 } from "./_utils/lesson-runs";
 import { resolveLessonStudyOpening } from "./_utils/lesson-study-opening";
+import { loadLessonTakes } from "./_utils/lesson-takes";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
 import { openLessonRun, reopenRunClock } from "./_utils/open-lesson-run";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
@@ -48,10 +48,10 @@ async function loadRunProgress({
   const since = await loadProgressSince({ lessonId, until: run.startedAt, userId });
   const version = await findOpenedVersion({ lessonId, since, userId });
 
-  const [attempts, lesson, disputed] = await Promise.all([
+  const [attempts, lesson, takes] = await Promise.all([
     loadProgressAnswers({ lessonId, since, userId, version }),
     findPlayableLessonRow({ lessonId, userId, version }),
-    loadDisputedTakes({ lessonId, since, userId, version }),
+    loadLessonTakes({ lessonId, onlyDisputed: true, since, userId, version }),
   ]);
 
   if (!lesson) {
@@ -68,7 +68,7 @@ async function loadRunProgress({
   const studySessionId = getRunStudySessionId(run);
 
   const [answers, hyperdrive] = await Promise.all([
-    restoreRunAnswers({ attempts, disputed, lesson: { ...lesson, steps }, userId }),
+    restoreRunAnswers({ attempts, lesson: { ...lesson, steps }, takes, userId }),
     getRunHyperdrive({ run, steps: lesson.steps, studySessionId, userId }),
   ]);
 

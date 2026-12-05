@@ -3,9 +3,9 @@ import { z } from "zod";
 import { type LessonStepAnswer, type LibraryLessonRun, lessonStepAnswerSchema } from "../contract";
 import { type PlayableLibraryLesson, type PlayableLibraryStep } from "../playable-lesson";
 import { NOT_CHECKED, toCheckResult, toSavedVerdict } from "./check-results";
-import { type DisputedTake } from "./disputed-takes";
 import { type LessonAnswerVerdict, gradeLessonAnswer } from "./grade-lesson-answer";
 import { type ProgressAttempt } from "./lesson-runs";
+import { type LessonTake } from "./lesson-takes";
 
 type RestoringLesson = Pick<PlayableLibraryLesson, "language" | "steps" | "targetLanguage">;
 
@@ -97,9 +97,15 @@ async function restoreRunAnswer({
   };
 }
 
-/** A disputed take is answered without a verdict, so the lesson goes on past it instead of asking the sentence again. */
-function restoreDisputedTake(take: DisputedTake): LibraryLessonRun["answers"][number] {
-  const verdict = { ...NOT_CHECKED, answerText: take.transcript, correctAnswer: take.targetText };
+function restoreLessonTake(take: LessonTake): LibraryLessonRun["answers"][number] {
+  const disputed = take.disputedAt !== null;
+
+  const verdict = {
+    ...NOT_CHECKED,
+    checked: !disputed,
+    correctAnswer: take.targetText,
+    score: disputed ? null : take.score,
+  };
 
   return {
     answer: null,
@@ -107,8 +113,8 @@ function restoreDisputedTake(take: DisputedTake): LibraryLessonRun["answers"][nu
     isCorrect: false,
     result: {
       ...toCheckResult({ savedMistake: false, verdict }),
-      answerText: verdict.answerText,
-      disputed: true,
+      answerText: take.transcript,
+      ...(disputed && { disputed: true }),
     },
     stepId: take.questionId,
   };
@@ -116,24 +122,24 @@ function restoreDisputedTake(take: DisputedTake): LibraryLessonRun["answers"][nu
 
 /**
  * Rebuilds each answer's result from what was saved, by code alone: no model call and no writes.
- * Disputed takes join them, oldest first.
+ * Held and disputed takes join them, oldest first.
  */
 export async function restoreRunAnswers({
   attempts,
-  disputed,
   lesson,
+  takes,
   userId,
 }: {
   attempts: readonly ProgressAttempt[];
-  disputed: readonly DisputedTake[];
   lesson: RestoringLesson | null;
+  takes: readonly LessonTake[];
   userId: string;
 }): Promise<LibraryLessonRun["answers"]> {
   const answers = await Promise.all(
     attempts.map((attempt) => restoreRunAnswer({ attempt, lesson, userId })),
   );
 
-  return [...answers, ...disputed.map((take) => restoreDisputedTake(take))].toSorted((a, b) =>
+  return [...answers, ...takes.map((take) => restoreLessonTake(take))].toSorted((a, b) =>
     a.answeredAt.localeCompare(b.answeredAt),
   );
 }

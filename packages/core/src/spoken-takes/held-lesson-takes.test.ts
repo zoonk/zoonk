@@ -339,15 +339,63 @@ describe("held lesson takes", () => {
     expect(resumed.run.answers[1]?.result).not.toHaveProperty("disputed");
   });
 
+  it("opens the lesson page past a held take with its wrong verdict and leaves it held", async () => {
+    const { learner, lesson, run, steps } = await learnerInLesson(2);
+    const [first] = steps;
+    assert(first);
+
+    const visit = () => getLessonVisit({ lessonId: lesson.id });
+    await expect(visit()).resolves.toMatchObject({ resume: [] });
+    await expect(hasStartedLesson({ lessonId: lesson.id })).resolves.toBe(false);
+
+    vi.mocked(revalidateTag).mockClear();
+    const held = await sayInLesson({ heard: MISSED, stepId: first.id });
+
+    const { resume } = await visit();
+
+    expect(resume).toMatchObject([
+      {
+        answer: null,
+        isCorrect: false,
+        result: {
+          answerText: MISSED,
+          checked: true,
+          correctAnswer: SENTENCE,
+          isCorrect: false,
+          savedMistake: false,
+          score: held.score,
+        },
+        stepId: first.id,
+      },
+    ]);
+
+    expect(resume[0]?.result).not.toHaveProperty("disputed");
+    expect(resume[0]?.result).not.toHaveProperty("disputeId");
+    expect(revalidateTag).toHaveBeenCalledWith(getUserProgressCacheTag(learner.id), { expire: 0 });
+    await expect(hasStartedLesson({ lessonId: lesson.id })).resolves.toBe(true);
+
+    await expect(learnerRows(learner.id)).resolves.toMatchObject({
+      attempts: [],
+      mistakes: [],
+      reviews: [],
+      takes: [{ disputedAt: null, id: held.attemptId }],
+    });
+
+    const continued = await startLibraryLesson({
+      input: { runId: run.id, timeZone: TIME_ZONE },
+      lessonId: lesson.id,
+    });
+
+    assert(continued.status === "started");
+    expect(continued.run.answers).toStrictEqual(resume);
+  });
+
   it("opens the lesson page past a disputed take, as resuming does, and offers to continue it", async () => {
     const { learner, lesson, run, steps } = await learnerInLesson(2);
     const [first] = steps;
     assert(first);
 
     const held = await sayInLesson({ heard: MISSED, stepId: first.id });
-
-    await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({ resume: [] });
-    await expect(hasStartedLesson({ lessonId: lesson.id })).resolves.toBe(false);
 
     vi.mocked(revalidateTag).mockClear();
     await disputeSpokenTake({ takeId: held.attemptId });

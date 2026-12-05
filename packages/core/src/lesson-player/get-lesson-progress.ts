@@ -1,38 +1,11 @@
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
-import { readLessonProgressRuns } from "../learner/facts/lesson-progress-runs";
+import { readLessonProgressAnswers } from "../learner/facts/lesson-progress-runs";
 import { readSavedLessonIds } from "../learner/facts/saved-lessons";
 import { getSession } from "../users/get-session";
-import { type DisputedTake, loadDisputedTakes } from "./_utils/disputed-takes";
-import { type ProgressAttempt, loadProgressAnswers } from "./_utils/lesson-runs";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
 import { type LibraryLessonRun } from "./contract";
 import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
-
-/** What the learner answered in the lesson's unfinished sittings: counted answers and disputed spoken takes. */
-async function readProgressAnswers({
-  lessonId,
-  userId,
-}: {
-  lessonId: string;
-  userId: string;
-}): Promise<{ attempts: ProgressAttempt[]; disputed: DisputedTake[] }> {
-  const id = lessonId.toLowerCase();
-  const [first] = await readLessonProgressRuns(userId, id);
-
-  if (!first) {
-    return { attempts: [], disputed: [] };
-  }
-
-  const progress = { lessonId: id, since: first.startedAt, userId };
-
-  const [attempts, disputed] = await Promise.all([
-    loadProgressAnswers(progress),
-    loadDisputedTakes(progress),
-  ]);
-
-  return { attempts, disputed };
-}
 
 export async function getLessonVisit({
   lessonId,
@@ -49,15 +22,15 @@ export async function getLessonVisit({
 
   const userId = session.user.id;
 
-  const [{ attempts, disputed }, played, saved] = await Promise.all([
-    readProgressAnswers({ lessonId, userId }),
+  const [{ attempts, takes }, played, saved] = await Promise.all([
+    readLessonProgressAnswers(userId, lessonId.toLowerCase()),
     getPlayableLibraryLesson({ lessonId }),
     readSavedLessonIds(userId),
   ]);
 
   const lesson = played?.status === "ready" ? played.lesson : null;
 
-  const resume = await restoreRunAnswers({ attempts, disputed, lesson, userId });
+  const resume = await restoreRunAnswers({ attempts, lesson, takes, userId });
 
   return { resume, saved: saved.has(lessonId.toLowerCase()) };
 }
@@ -74,6 +47,10 @@ export async function hasStartedLesson({ lessonId }: { lessonId: string }): Prom
     return false;
   }
 
-  const { attempts, disputed } = await readProgressAnswers({ lessonId, userId: session.user.id });
-  return attempts.length + disputed.length > 0;
+  const { attempts, takes } = await readLessonProgressAnswers(
+    session.user.id,
+    lessonId.toLowerCase(),
+  );
+
+  return attempts.length + takes.length > 0;
 }

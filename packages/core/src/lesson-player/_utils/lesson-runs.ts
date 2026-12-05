@@ -292,10 +292,17 @@ export async function loadProgressAnswers({
   since: Date;
   userId: string;
   version?: number | null;
-}): Promise<ProgressAttempt[]> {
+}): Promise<(ProgressAttempt & Pick<Attempt, "id">)[]> {
   const rows = await prisma.attempt.findMany({
     orderBy: { answeredAt: "asc" },
-    select: { answer: true, answeredAt: true, isCorrect: true, score: true, stepId: true },
+    select: {
+      answer: true,
+      answeredAt: true,
+      id: true,
+      isCorrect: true,
+      score: true,
+      stepId: true,
+    },
     where: {
       ...NOT_MISTAKE_PRACTICE,
       answeredAt: { gte: since },
