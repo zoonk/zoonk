@@ -446,6 +446,7 @@
     "./library/language/sentence-orders": "./src/library/language/sentence-orders.ts",
     "./library/language/spoken-answer-contract": "./src/library/language/spoken-answer-contract.ts",
     "./library/language/spoken-answer-match": "./src/library/language/spoken-answer-match.ts",
+    "./library/language/lesson-tile-words": "./src/library/language/lesson-tile-words.ts",
     "./library/language/voice-word": "./src/library/language/voice-word.ts",
     "./library/language/write-language-lesson-content": "./src/library/language/write-language-lesson-content.ts",
     "./library/language/write-owed-sentence-orders": "./src/library/language/write-owed-sentence-orders.ts",

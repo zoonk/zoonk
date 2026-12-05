@@ -1,9 +1,11 @@
+import { put } from "@vercel/blob";
+import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { checkSentenceOrders } from "@zoonk/ai/tasks/language/check-sentence-orders";
 import { generateLanguageSentenceOrders } from "@zoonk/ai/tasks/language/language-sentence-orders";
 import { prisma } from "@zoonk/db";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { sentenceOrdersWorkflow } from "./sentence-orders-workflow";
 
@@ -58,11 +60,43 @@ function readOrders({ lessonId, sentenceId }: { lessonId: string; sentenceId: st
   });
 }
 
+function mockVoice() {
+  vi.mocked(put).mockImplementation(async (pathname) => ({
+    contentDisposition: "inline",
+    contentType: "application/octet-stream",
+    downloadUrl: `https://blob.test/${pathname}`,
+    etag: "",
+    pathname,
+    url: `https://blob.test/${pathname}`,
+  }));
+
+  vi.mocked(generateLanguageAudio).mockResolvedValue({
+    data: {
+      audio: new Uint8Array([1, 2, 3]),
+      durationMs: 900,
+      format: "mp3",
+      provenance: {
+        generatedAt: "2026-12-05T12:00:00.000Z",
+        latencyMs: 1,
+        model: "openai/gpt-voice",
+        promptVersion: "test",
+        provider: "openai",
+        requestedModel: "openai/gpt-voice",
+        runId: "speech-run",
+        usage: {},
+      },
+    },
+    error: null,
+  });
+}
+
 function writeOrdersOf(lessonId: string) {
   return sentenceOrdersWorkflow({ lessonId, wait: "later" });
 }
 
 describe(sentenceOrdersWorkflow, () => {
+  beforeEach(() => mockVoice());
+
   it("saves the buildable candidates the review keeps, as the lesson's tiles, and marks the lesson changed", async () => {
     const owed = await owedLessonFixture();
     mockGenerated(RENT_CANDIDATES);
@@ -193,5 +227,31 @@ describe(sentenceOrdersWorkflow, () => {
       lesson: { sentenceOrdersAttempts: MAX_ATTEMPTS },
       ordersOwedAt: owed.owedAt,
     });
+  });
+
+  it("voices the reading tiles a lesson's sentence now splits into, once its orders are written", async () => {
+    const owed = await owedLessonFixture();
+    mockGenerated([{ otherOrders: [], otherTranslationOrders: [] }]);
+
+    await prisma.sentence.update({
+      data: { sentence: "昨日ご飯を食べませんでした", targetLanguage: "ja" },
+      where: { id: owed.sentenceId },
+    });
+
+    await prisma.lesson.update({ data: { targetLanguage: "ja" }, where: { id: owed.lessonId } });
+
+    await expect(writeOrdersOf(owed.lessonId)).resolves.toBe("written");
+
+    const voiced = await prisma.word.findMany({
+      select: { audioUrl: true, word: true },
+      where: { targetLanguage: "ja", word: { in: ["食べませんでした", "ご飯"] } },
+    });
+
+    expect(voiced).toHaveLength(2);
+    expect(voiced.every((word) => word.audioUrl?.startsWith("https://blob.test/"))).toBe(true);
+
+    expect(vi.mocked(generateLanguageAudio).mock.calls.map(([input]) => input.text)).toContain(
+      "食べませんでした",
+    );
   });
 });
