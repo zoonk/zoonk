@@ -77,6 +77,10 @@ async function RecordingContent({
         languageName(take.language),
         `Disputed ${formatDate(take.disputedAt)}`,
         `Deleted in ${formatDaysLeft(take.expiresAt, now).toLowerCase()}`,
+        take.labeled &&
+          [`Labeled ${formatDate(take.labeled.labeledAt)}`, take.labeled.labeledBy?.name]
+            .filter(Boolean)
+            .join(" by "),
       ]}
       parents={RECORDING_PARENTS}
       title={take.sentence}

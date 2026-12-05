@@ -8,6 +8,7 @@ import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { finishPronunciationRound } from "../language/pronunciation/finish-pronunciation-round";
+import { getPronunciationReviews } from "../language/pronunciation/get-pronunciation-reviews";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
 import { checkLessonStep } from "../lesson-player/check-lesson-step";
 import { MISTAKE_PRACTICE_EVENT } from "../mistakes/_utils/practice-runs";
@@ -306,39 +307,95 @@ describe(disputeSpokenTake, () => {
     ).resolves.toMatchObject({ correctAnswers: 0, incorrectAnswers: 1 });
   });
 
-  it("leaves a pronunciation review untouched by a disputed take, and a round of only disputed takes counts nothing", async () => {
-    const { goal, review, user } = await learnerWithReview({ stage: 2 });
-    const roundId = crypto.randomUUID();
+  it("defers a disputed pronunciation review until the next local day without counting it", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-05T01:00:00.000Z"), toFake: ["Date"] });
 
-    const held = await sayReview({ goalId: goal.id, heard: "hent", reviewId: review.id, roundId });
-    expect(held).toMatchObject({ disputeId: held.attemptId, isCorrect: false });
+    try {
+      const { goal, review, user } = await learnerWithReview({ stage: 2 });
+      const roundId = crypto.randomUUID();
+      const lastReviewedAt = new Date("2026-11-28T03:00:00.000Z");
 
-    await expect(disputeSpokenTake({ takeId: held.attemptId })).resolves.toMatchObject({
-      status: "disputed",
-    });
+      await Promise.all([
+        prisma.goal.update({ data: { timezone: TIME_ZONE }, where: { id: goal.id } }),
+        prisma.pronunciationReview.update({ data: { lastReviewedAt }, where: { id: review.id } }),
+      ]);
 
-    // Apps skip finishing a round with no counted answer; one that tries counts nothing.
-    await expect(
-      finishPronunciationRound({ input: { goalId: goal.id, timeZone: TIME_ZONE }, roundId }),
-    ).resolves.toStrictEqual({ status: "invalid" });
+      const held = await sayReview({
+        goalId: goal.id,
+        heard: "hent",
+        reviewId: review.id,
+        roundId,
+      });
 
-    const [after, attempts] = await Promise.all([
-      prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
-      prisma.attempt.count({ where: { userId: user.id } }),
-    ]);
+      expect(held).toMatchObject({ disputeId: held.attemptId, isCorrect: false });
+      const dispute = () => disputeSpokenTake({ takeId: held.attemptId });
+      const loadReviews = () => getPronunciationReviews({ goalId: goal.id });
 
-    expect({
-      attempts,
-      dueAt: after.dueAt,
-      lastReviewedAt: after.lastReviewedAt,
-      stage: after.stage,
-    }).toStrictEqual({
-      attempts: 0,
-      dueAt: review.dueAt,
-      lastReviewedAt: review.lastReviewedAt,
-      stage: 2,
-    });
+      const loadReview = () =>
+        prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } });
+
+      await expect(dispute()).resolves.toMatchObject({ status: "disputed" });
+      const tomorrow = new Date("2026-12-05T03:00:00.000Z");
+
+      await expect(loadReview()).resolves.toMatchObject({
+        dueAt: tomorrow,
+        lastReviewedAt,
+        stage: 2,
+      });
+
+      await expect(loadReviews()).resolves.toMatchObject({
+        reviews: { nextDay: { count: 1, day: "2026-12-05" }, sentences: [] },
+      });
+
+      await expect(
+        finishPronunciationRound({ input: { goalId: goal.id, timeZone: TIME_ZONE }, roundId }),
+      ).resolves.toStrictEqual({ status: "invalid" });
+
+      await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+      vi.setSystemTime(tomorrow);
+      await expect(dispute()).resolves.toMatchObject({ status: "disputed" });
+
+      await expect(loadReview()).resolves.toMatchObject({
+        dueAt: tomorrow,
+        lastReviewedAt,
+        stage: 2,
+      });
+
+      await expect(loadReviews()).resolves.toMatchObject({
+        reviews: { sentences: [{ id: review.id }] },
+      });
+    } finally {
+      vi.useRealTimers();
+    }
   });
+
+  it.each([new Date("2099-01-01T00:00:00.000Z"), null])(
+    "leaves a pronunciation review untouched when its due date is %s",
+    async (dueAt) => {
+      const { goal, review } = await learnerWithReview({ stage: 2 });
+
+      const held = await sayReview({
+        goalId: goal.id,
+        heard: "hent",
+        reviewId: review.id,
+        roundId: crypto.randomUUID(),
+      });
+
+      const scheduled = await prisma.pronunciationReview.update({
+        data: { dueAt },
+        where: { id: review.id },
+      });
+
+      await expect(disputeSpokenTake({ takeId: held.attemptId })).resolves.toMatchObject({
+        status: "disputed",
+      });
+
+      await expect(
+        prisma.pronunciationReview.findUnique({ where: { id: review.id } }),
+      ).resolves.toStrictEqual(scheduled);
+    },
+  );
 
   it("counts a held review take when the word is said again or the round ends", async () => {
     const { goal, review, user } = await learnerWithReview({ stage: 2 });

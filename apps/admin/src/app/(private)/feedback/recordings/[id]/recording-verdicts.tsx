@@ -1,6 +1,5 @@
 import { AdminSection } from "@/components/admin-section";
 import { type DisputedRecording } from "@/data/disputed-recordings/get-disputed-recording";
-import { formatDateTime } from "@/lib/format";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PencilIcon } from "lucide-react";
@@ -123,12 +122,6 @@ export function RecordingVerdicts({ take }: { take: DisputedRecording }) {
           Change label
         </Link>
       }
-      description={[
-        `Labeled ${formatDateTime(labeled.labeledAt)}`,
-        labeled.labeledBy ? `by ${labeled.labeledBy.name}` : null,
-      ]
-        .filter(Boolean)
-        .join(" ")}
       title="Label and grader"
     >
       <div className="divide-y">

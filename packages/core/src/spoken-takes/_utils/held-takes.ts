@@ -6,6 +6,8 @@ import { normalizeContentType } from "@zoonk/utils/upload";
 import { after } from "next/server";
 import { z } from "zod";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { getUserProgressCacheTag } from "../../cache/tags";
 import { type SpokenAudio } from "../../library/language/_utils/hear-spoken-sentence";
 import { type SpokenWordResult } from "../../library/language/spoken-answer-match";
 
@@ -72,11 +74,8 @@ export type HeldTake = {
  * attempt, as when a grade runs again after the held take counted; a retry of a take still held,
  * or already disputed, holds the same row.
  */
-export async function holdSpokenTake(
-  take: HeldTake,
-  db: TransactionClient = prisma,
-): Promise<"counted" | "held"> {
-  const counted = await db.attempt.findFirst({
+export async function holdSpokenTake(take: HeldTake): Promise<"counted" | "held"> {
+  const counted = await prisma.attempt.findFirst({
     select: { id: true },
     where: { id: take.id, userId: take.userId },
   });
@@ -87,7 +86,7 @@ export async function holdSpokenTake(
 
   const serialized = JSON.stringify(take.context);
 
-  const { count } = await db.spokenTake.createMany({
+  const { count } = await prisma.spokenTake.createMany({
     data: {
       audioSha256: take.recording.audioSha256,
       context: storedContextSchema.parse(JSON.parse(serialized)),
@@ -111,6 +110,10 @@ export async function holdSpokenTake(
   });
 
   if (count > 0) {
+    if (take.surface === "lesson") {
+      revalidateCacheTags([getUserProgressCacheTag(take.userId)]);
+    }
+
     after(() =>
       trackLearnerEvents({
         events: [

@@ -30,11 +30,22 @@ final class BarLinesTests: XCTestCase {
 
   func testALongerAnswerTakesTheLineAboveRatherThanLeavingTheMainActionSmaller() {
     let slots = [
-      Slot(oneLine: 214), Slot(oneLine: 92, isMain: true), Slot(oneLine: 44, isGlyph: true),
+      Slot(oneLine: 214, isAnswer: true), Slot(oneLine: 92, isMain: true),
+      Slot(oneLine: 44, isGlyph: true),
     ]
 
     XCTAssertEqual(lines(slots, width: 358), [[0], [1, 2]])
     XCTAssertEqual(widths(slots, width: 358), [[358], [306, 44]])
+  }
+
+  /// Main's plain `bar-actions`, as Say it again's Try again beside See result: only "I don't know
+  /// yet" keeps the main action from being the narrower one.
+  func testAnotherLabeledButtonSharesTheLineWhileTheirLabelsFit() {
+    let slots = [
+      Slot(oneLine: 44, isGlyph: true), Slot(oneLine: 160), Slot(oneLine: 130, isMain: true),
+    ]
+
+    XCTAssertEqual(widths(slots, width: 370), [[44, 160, 150]])
   }
 
   func testTheAskNeverTakesALineAlone() {

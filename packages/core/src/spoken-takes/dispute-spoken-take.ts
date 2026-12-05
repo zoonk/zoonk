@@ -6,6 +6,8 @@ import { after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag, getUserProgressCacheTag } from "../cache/tags";
+import { pronunciationAnswerSchema } from "../language/pronunciation/_utils/record-pronunciation-answer";
+import { nextPronunciationDay } from "../language/pronunciation/pronunciation-rules";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { addUncheckedBlockMistakes } from "../mistakes/_utils/practice-block";
 import { getSession } from "../users/get-session";
@@ -48,10 +50,26 @@ type Disputed = (SpokenTakeDispute | { status: "notFound" }) & {
   disputedNow?: Pick<SpokenTake, "language" | "surface">;
 };
 
+async function deferDisputedReview(tx: TransactionClient, take: SpokenTake, now: Date) {
+  const answer = pronunciationAnswerSchema.safeParse(take.context);
+
+  if (!answer.success) {
+    return;
+  }
+
+  const dueAt = nextPronunciationDay({ now, timeZone: answer.data.timeZone });
+
+  await tx.pronunciationReview.updateMany({
+    data: { dueAt },
+    where: { dueAt: { lt: dueAt }, id: take.questionId, userId: take.userId },
+  });
+}
+
 /**
  * "I said it right" on a wrong take that hasn't counted yet: it never counts, so no answer,
- * mistake, word to practice or lower score comes from it, and a day block's replay stops asking
- * that mistake. Only the signed-in learner's own held take; the learner's lock orders it against
+ * mistake, word to practice or lower score comes from it. A day block's replay stops asking
+ * that mistake and a due pronunciation review waits until the next local day.
+ * Only the signed-in learner's own held take; the learner's lock orders it against
  * the write that would count the take, so exactly one of them wins. A repeat answers the same.
  */
 export async function disputeSpokenTake({
@@ -89,8 +107,10 @@ export async function disputeSpokenTake({
       });
     }
 
+    const now = new Date();
+
     await tx.spokenTake.updateMany({
-      data: { disputedAt: new Date() },
+      data: { disputedAt: now },
       where: { disputedAt: null, id: take.id },
     });
 
@@ -100,6 +120,10 @@ export async function disputeSpokenTake({
         mistakeIds: [take.questionId],
         userId,
       });
+    }
+
+    if (take.surface === "review") {
+      await deferDisputedReview(tx, take, now);
     }
 
     return {
@@ -112,7 +136,6 @@ export async function disputeSpokenTake({
   const { disputedNow, ...answer } = result;
 
   if (disputedNow) {
-    // A lesson reopens past a disputed take, so its progress reads go stale too.
     revalidateCacheTags([getLearnerModelCacheTag(userId), getUserProgressCacheTag(userId)]);
 
     after(() =>

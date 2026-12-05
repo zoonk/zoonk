@@ -450,7 +450,9 @@ struct QuestionDontKnowButton: View {
   var body: some View {
     PracticeSecondaryButton(
       title: title, icon: nil, steadyAmong: steadyAmong, isTight: true, isBusy: isBusy,
-      isDisabled: isDisabled, action: action)
+      isDisabled: isDisabled, action: action
+    )
+    .containerValue(\.isBarAnswer, true)
   }
 }
 
