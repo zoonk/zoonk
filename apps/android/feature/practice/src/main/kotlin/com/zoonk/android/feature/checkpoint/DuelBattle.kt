@@ -10,14 +10,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -31,8 +25,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.audio.SoundCue
-import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.android.feature.practice.LocalRunAsideShown
 import com.zoonk.android.feature.story.DuelBeat
 import com.zoonk.android.feature.story.DuelRematch
@@ -193,37 +185,6 @@ internal fun DuelOver(
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
         )
-    }
-}
-
-/**
- * Each checked answer's sound, once (main's `useAnswerSound`): a duel's crack or knock, a set of questions' right or miss. A
- * verdict shown again after a rotation stays quiet.
- */
-@Composable
-internal fun DuelAnswerSound(
-    feedback: DuelFeedback?,
-    duel: Boolean,
-    sounds: Sounds,
-    enabled: Boolean,
-) {
-    val view = LocalView.current
-    var played by rememberSaveable { mutableStateOf(feedback?.itemId) }
-    LaunchedEffect(sounds, duel) {
-        sounds.preload(
-            if (duel) listOf(SoundCue.Crack, SoundCue.Knock, SoundCue.Shatter, SoundCue.Encore) else listOf(SoundCue.Right, SoundCue.Miss),
-        )
-    }
-    LaunchedEffect(feedback?.itemId) {
-        val shown = feedback ?: return@LaunchedEffect
-        if (played == shown.itemId) return@LaunchedEffect
-        played = shown.itemId
-        val cue =
-            when {
-                duel -> if (shown.isCorrect) SoundCue.Crack else SoundCue.Knock
-                else -> if (shown.isCorrect) SoundCue.Right else SoundCue.Miss
-            }
-        sounds.play(cue, view, silent = !enabled)
     }
 }
 

@@ -1,10 +1,6 @@
-import {
-  familyLabel,
-  languageName,
-  preferenceLeanLabel,
-} from "@/app/tasks/[taskId]/comparisons/_utils/labels";
 import { uncheckedAnswerKeys } from "./decision";
 import { type Decision } from "./decision-schema";
+import { familyLabel, languageName, preferenceLeanLabel } from "./labels";
 import { type Comparison } from "./schemas";
 
 export function formatDecision(decision: Decision, comparison: Comparison) {

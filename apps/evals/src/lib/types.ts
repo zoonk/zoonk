@@ -48,8 +48,6 @@ export type ScoreCategory = {
 
 export type CategoryScore = JudgeCategoryScore & { label: string; weight: number };
 
-export type CategoryScoreSummary = Omit<CategoryScore, "reasoning">;
-
 export type TestCase<TExpected = unknown, TInput = Record<string, unknown>> = {
   id: string;
   userInput: TInput;
@@ -276,15 +274,6 @@ export type ModelOutputs = {
   generatedAt: string;
   outputs: OutputEntry[];
   failedRuns?: FailedRun[];
-};
-
-export type TestCaseOutput = OutputEntry & { testCase: TestCase };
-
-export type TaskModelOutputResults = {
-  taskId: string;
-  modelId: string;
-  generatedAt: string;
-  outputs: TestCaseOutput[];
 };
 
 export type ScoredResult = {

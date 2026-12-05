@@ -51,6 +51,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
@@ -359,7 +360,7 @@ private fun PatternQuestion(
         verdict =
             checked?.let {
                 val verdict = verdict(right)
-                RunVerdict(verdict.tone, arrives) { PatternVerdict(verdict, right, question) }
+                RunVerdict(verdict.tone, arrives, right) { PatternVerdict(verdict, right, question) }
             },
     ) { part, _, ruleShown ->
         key(index) {
@@ -501,6 +502,7 @@ private fun PatternResult(
         live = true,
         onClose = onClose,
         navigate = navigate,
+        openingSound = SoundCue.Done,
         opening = { page ->
             RunFinished(
                 title = stringResource(R.string.practice_done_title),

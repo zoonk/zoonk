@@ -63,6 +63,7 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
+import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemMenu
@@ -319,14 +320,12 @@ internal fun DuelPlay(
     val question = state.current(read)
     val empty = score.questions == 0
     val count = duelCount(read, state, score)
-    val profile by app.learningProfile.profile.collectShown()
     // Kept across resizing, so a fold or a rotation never plays his reaction again.
     val trickster = rememberTricksterActorState()
     val feedback = state.feedback
     // The band rises for the answer a press just checked; one shown again after a rotation is still.
     val arrives = remember(feedback?.itemId) { feedback != null }
 
-    DuelAnswerSound(feedback, read.isDuel, app.sounds, enabled = (profile as? LoadState.Loaded)?.value?.soundsEnabled ?: true)
     LaunchedEffect(feedback) {
         feedback?.let { trickster.play(if (it.isCorrect) TricksterAct.Flinch else TricksterAct.Smug, it.itemId) }
     }
@@ -335,6 +334,7 @@ internal fun DuelPlay(
     RunFrame(
         title = stringResource(if (read.isDuel) R.string.checkpoint_trickster else R.string.checkpoint_weekly),
         spokenTitle = read.isDuel,
+        duel = read.isDuel,
         question = null,
         place = read.questions.indexOf(question),
         app = app,
@@ -358,7 +358,11 @@ internal fun DuelPlay(
         aside = if (empty) null else ({ DuelAside(read, score, count, trickster) }),
         verdict =
             feedback?.let {
-                RunVerdict(if (it.isCorrect) FeedbackTone.Right else FeedbackTone.Wrong, arrives) {
+                RunVerdict(
+                    if (it.isCorrect) FeedbackTone.Right else FeedbackTone.Wrong,
+                    arrives,
+                    it.isCorrect,
+                ) {
                     if (read.isDuel) DuelBand(it.isCorrect, count, arrives) else PlainBand(it.isCorrect)
                 }
             },
@@ -731,6 +735,7 @@ private fun PlainResult(
         onDone = viewModel::continueOn,
         doneBusy = move.busy,
         doneNote = move.failed?.let { failed -> { SessionMoveFailure(failed) } },
+        openingSound = SoundCue.Done,
         opening = { page -> PlainResultPage(duel, viewModel, app, page) },
     )
 }

@@ -1,13 +1,6 @@
 {
-  "compilerOptions": { "paths": { "@/*": ["./src/*"] } },
+  "compilerOptions": { "paths": { "@/*": ["./src/*"] }, "jsx": "react-jsx" },
   "exclude": ["node_modules"],
-  "extends": "@zoonk/tsconfig/nextjs.json",
-  "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts",
-    "**/*.mts"
-  ]
+  "extends": "@zoonk/tsconfig/base.json",
+  "include": ["**/*.ts", "**/*.mts"]
 }
