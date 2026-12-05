@@ -9241,7 +9241,7 @@
         "tags": [
           "Language"
         ],
-        "description": "Words a language goal's learner mispronounced in spoken answers that are due to be said again today, a round's worth at a time: the native recording, the respelling and sound tip for the learner's language, and the romanization. `NOT_LANGUAGE` for other goals.",
+        "description": "Words a language goal's learner mispronounced in spoken answers that are due to be said again today, a round's worth at a time, each inside the sentence it was missed in: the sentence split around the word, a native recording of the sentence, its romanization, and the word's respelling and sound tip for the learner's language. `NOT_LANGUAGE` for other goals.",
         "operationId": "listPronunciationReviews",
         "summary": "List pronunciation reviews",
         "parameters": [
