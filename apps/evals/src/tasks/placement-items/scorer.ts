@@ -16,6 +16,9 @@ type PlacementItemsCase = Pick<
   "examFormat" | "language" | "quickFormat" | "skills" | "targetLanguage"
 >;
 
+/** Cases written for learning: their quick questions read at a glance, with no tell in their options. */
+export type PlacementItemsExpected = { readsAtAGlance: true };
+
 const TAP_FORMATS = new Set<GeneratedItem["format"]>(["matchPairs", "multipleChoice", "order"]);
 
 /** A tap question passes the checks the pipeline runs before storing it. */
@@ -89,6 +92,7 @@ function checkRole({
 
 export const checkPlacementItems: TaskCodeChecks = ({ output, testCase }) => {
   const input = testCase.userInput as PlacementItemsCase;
+  const readsAtAGlance = (testCase.expected as PlacementItemsExpected | undefined)?.readsAtAGlance;
   const { skills } = JSON.parse(output) as { skills: PlacementSkillItems[] };
 
   const optionCount =
@@ -109,7 +113,7 @@ export const checkPlacementItems: TaskCodeChecks = ({ output, testCase }) => {
             optionCount,
             optionLanguage: input.targetLanguage,
           }),
-          ...findReadingTells({ content: item, forLearning: !input.examFormat?.name }),
+          ...(readsAtAGlance ? findReadingTells({ content: item, forLearning: true }) : []),
         ],
         itemPath: `skills[${index}].quick`,
         items: written.quick,

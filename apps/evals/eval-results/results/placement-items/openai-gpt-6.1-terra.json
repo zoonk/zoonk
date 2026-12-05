@@ -1455,29 +1455,29 @@
       "categoryScores": [
         {
           "categoryId": "correctness",
-          "reasoning": "Fatima’s first keyed line requests a change; the second only says which detail is negotiable. The distinction matters because the question asks for a request, not just a description of her constraints. The other keys fit their tasks, including the earlier/later scheduling pairs and the ordered chain from a trial to saved time to improved service.",
-          "score": 7,
+          "reasoning": "The keys distinguish the requested changes from the fixed booking details and pair each workplace stance with the specified reason. The plural prompts support selecting both valid replies. The four booking pairs work, and Ryan’s sequence introduces the trial, the time saving and the service improvement before referring back to each. No definite key or factual error was found.",
+          "score": 9,
           "label": "Correctness",
           "weight": 30
         },
         {
           "categoryId": "misconceptionsAndFeedback",
-          "reasoning": "The Portuguese feedback usually identifies the exact mismatch, such as changing arrival instead of checkout. Several opinion distractors, however, turn omission of a reason into an implausibly explicit admission of having none, or attach a reason that points in the opposite direction from the speaker’s own stance. These are weak tests of realistic learner mistakes.",
+          "reasoning": "The booking feedback is specific: for example, the Friday-arrival option changes precisely the date the hotel says must stay fixed. The opinion feedback also identifies the missing or reversed element, but several distractors are implausible. Repeated admissions of having no reason test recognition of an obvious cue rather than a realistic failure to justify an opinion.",
           "score": 7,
           "label": "Misconceptions & feedback",
           "weight": 25
         },
         {
           "categoryId": "realism",
-          "reasoning": "The hotel, room-booking and workplace proposals are credible, and the short options are suitable for a phone. The repeated requests to classify which phrases express an opinion and reason, and the instruction to order clauses by their references, sound more like language analysis than decisions a speaker or email writer would make.",
-          "score": 7,
+          "reasoning": "The hotel, meeting-room and workplace decisions are credible, and the learner scans short phrases rather than copies of whole messages. The weaker items sound like test material rather than things colleagues would say: “flexible schedules support our focus” is stiff, and the instruction to order references shifts attention away from communicating with a colleague.",
+          "score": 8,
           "label": "Exam and setting realism",
           "weight": 25
         },
         {
           "categoryId": "skillFit",
-          "reasoning": "Selecting a usable request for Malik and responding to Tanya’s hotel email both exercise the target skill. By contrast, Amara and Lucy use the same selection task and nearly identical distractor patterns, while matching scheduling expressions primarily tests comprehension. This limits the set’s ability to distinguish levels of productive skill.",
-          "score": 7,
+          "reasoning": "The booking items vary the work from requesting a change to interpreting a reply, and Ryan’s item has the learner assemble a coherent argument. In contrast, Amara and Lucy test the same thing the same way and explicitly ask the learner to identify phrases with a stance and reason rather than respond to a proposal. That repetition limits the set’s value for intermediate placement.",
+          "score": 6,
           "label": "Skill fit & variety",
           "weight": 20
         },
@@ -1496,38 +1496,34 @@
           "cacheReadTokens": 0,
           "cacheWriteTokens": 1391,
           "inputTokens": 5404,
-          "outputTokens": 958,
-          "reasoningTokens": 177
+          "outputTokens": 803,
+          "reasoningTokens": 111
         }
       },
-      "keyFlaws": [
-        {
-          "itemLocator": "skills[0].taps[0]",
-          "keyedAnswer": "Both “Could we move the time but keep Monday?” and “I'm flexible on the time, but not the day.”",
-          "kind": "wrongKey",
-          "workedAnswer": "Only “Could we move the time but keep Monday?” asks for a change. “I'm flexible on the time, but not the day” would work as an answer to a scheduler asking what can change, but on its own it does not ask the recipient to move the booking."
-        }
-      ],
+      "keyFlaws": [],
       "outputHash": "1c2501efb62a45817035cf35a2892db0e3dd5251a0335b03b63ba64d63cc97df",
       "steps": [
         {
-          "conclusion": "The opinion questions repeatedly ask learners to identify a supplied stance and reason rather than respond to a proposal. The Amara and Lucy items ask almost the same question about the language, contrary to the stated requirement. The Fatima item also treats a statement of availability as a request to reschedule.",
+          "conclusion": "Amara’s and Lucy’s questions both ask which phrases express an opinion and a reason. That is the language-analysis task the expectations rule out. They also repeat Hector’s decision pattern: match a stated stance and motive, rejecting lines that reverse the stance or omit one part. Changing the proposal does little to reveal a different level of proficiency.",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "Several distractors are easy to dismiss without understanding the workplace situation. Three speakers announce that they lack a reason, and “I support it because I prefer a longer workweek” is an implausible justification for Amara. The phrase “flexible schedules support our focus” is understandable but stiff for a workplace reply.",
+          "conclusion": "Several distractors are easy to eliminate without understanding the proposal. In particular, three speakers effectively announce that they have no reason, and supporting a four-day week because one prefers a longer workweek sounds contrived. Ryan’s ordering task has a sound solution, but its instruction about antecedents reads more like a grammar exercise than a workplace writing task.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Keep the concise phrase choices, but vary the communicative job. For example, give Lucy the opening “I see why you want us in the office, but …” and ask how she would finish her reply. Use plausible objections about focus, commuting and collaboration so the learner must distinguish Lucy’s reason from other reasons someone might actually give.",
+          "conclusion": "Keep the short candidate replies, but vary the decision. For Amara, give the manager’s question and ask how she could answer it. For Lucy, supply her opening disagreement and ask the learner to finish it with her reason. A plausible competing reason, such as avoiding a commute, would test whether the learner understood Lucy’s point about concentration.",
           "kind": "potentialImprovements",
           "score": 8
         }
       ],
       "testCase": {
         "expectations": "Placement questions for a Brazilian learning US English, two skills where the learner writes or says something at B1 to B2 (intermediate). The questions are practice a tired learner takes in at a glance on a phone: the setup and question together run about 250 characters at most, and each option is a word, a phrase or one short sentence of about 60 characters at most. A question about writing a message asks for the part of the message that does the job (the context gives the rest with that part missing, or the question asks how to say it) and the options are candidate phrases; four copies of one long email or message with a word changed in each (can/can't, and/unless, in advance/afterward) fail. No question asks about the language instead of using it (\"Which line gives an opinion and a reason?\"). The right option is never the only long one or the only one repeating the setup's words. English is natural US English; the setup, question and reasons are in Brazilian Portuguese.",
+        "expected": {
+          "readsAtAGlance": true
+        },
         "id": "pt-en-writing-skills-light-options-1",
         "userInput": {
           "language": "pt",
@@ -1556,28 +1552,28 @@
       "categoryScores": [
         {
           "categoryId": "correctness",
-          "reasoning": "The payment keys distinguish usual upfront costs from possible additional charges without claiming every landlord requires them. The notice keys follow the stated lease terms: May 1 is 30 days before May 31, May 31 is 30 days before June 30, and August 1 is 60 days before September 30. The earlier receipt dates in Caleb's item also satisfy “at least.” No key or factual error found.",
+          "reasoning": "The rental keys distinguish usual upfront payments from possible additional charges without making last month’s rent universal. The notice answers follow the stated leases: May 31 minus 30 days is May 1, June 30 minus 30 days is May 31, and September 30 minus 60 days is August 1. The matched dates, on-time selections and process order are consistent with those rules.",
           "score": 10,
           "label": "Correctness",
           "weight": 30
         },
         {
           "categoryId": "misconceptionsAndFeedback",
-          "reasoning": "The notice feedback explains the off-by-one errors accurately, including why April 30 works but is not the latest date. The payment labels are specific, but paying a mortgage balance, paying the landlord's annual property tax directly, and taking on a former tenant's unpaid rent are weak distractors for ordinary move-in budgeting.",
+          "reasoning": "The off-by-one date distractors are credible, and the feedback explains why an early date can be timely without being the latest date. Several payment distractors are implausible, especially the entire mortgage balance and a former tenant’s rent or utility debt. Their labels describe the choices accurately but do not make them useful tests of common budgeting mistakes.",
           "score": 7,
           "label": "Misconceptions & feedback",
           "weight": 25
         },
         {
           "categoryId": "realism",
-          "reasoning": "Both quick cases are short enough for a phone, and checking when a landlord must receive notice is a realistic tenant decision. The payment quick item's two-part answer stands out among single charges, and the absolute wording of the false payment statements rewards test-taking cues. The phrase “held against lease claims” also departs from everyday language.",
+          "reasoning": "Both quick cases fit on a phone and ask one direct question. A landlord’s receipt deadline is a realistic detail that matters to the answer. The payment items are less convincing: the paired-charge key stands out among single charges, and the contrast between “may” and “always” lets a learner select statements by confidence rather than rental knowledge.",
           "score": 7,
           "label": "Exam and setting realism",
           "weight": 25
         },
         {
           "categoryId": "skillFit",
-          "reasoning": "The notice quick item applies a lease term, but the matching task repeats the same calculation and even the same date pair. Matching first and last month's rent to the initial and final months mostly tests word recognition, and selecting general payment statements adds little application. The different interaction formats provide less variety in decisions than they appear to.",
+          "reasoning": "Calculating a notice deadline applies the skill, but the matching task repeats the quick question’s operation and even its dates. The payment match and accurate-statement task mostly ask for recall; matching “first month’s rent” to “initial month of housing” adds little evidence that the learner can plan a move-in budget.",
           "score": 7,
           "label": "Skill fit & variety",
           "weight": 20
@@ -1597,7 +1593,7 @@
           "cacheReadTokens": 0,
           "cacheWriteTokens": 1391,
           "inputTokens": 5041,
-          "outputTokens": 680,
+          "outputTokens": 674,
           "reasoningTokens": 0
         }
       },
@@ -1605,23 +1601,26 @@
       "outputHash": "200a0ea1d66ed374f6f1f5a01a4705a13abff20071c2f20f9c68c0d60081b744",
       "steps": [
         {
-          "conclusion": "Several payment questions can be answered without understanding rental costs. A tenant is unlikely to expect to pay off the landlord's mortgage or inherit a previous tenant's debt. In the six-statement item, every false statement uses “always” or “every.” The notice questions have the opposite problem: they require a useful calculation but repeat it, including the exact May 31 to May 1 example.",
+          "conclusion": "The main failure is diagnostic: a learner can rule out paying off the landlord’s mortgage without knowing which charges to budget for. The notice questions also repeat a 30-day countdown, including the exact May 31 to May 1 example, rather than testing whether the learner can use a different lease term. No incorrect key was found.",
           "kind": "majorErrors",
           "score": 7
         },
         {
-          "conclusion": "The payment quick question's correct option is the longest and the only one listing two payments. “Held against lease claims” is less clear for a beginner than a concrete example, such as money held for damage. The final notice task asks the learner to order four actions rather than make one decision.",
+          "conclusion": "The first quick question’s key is the longest option and the only two-charge answer. In Iris’s payment question, every false statement uses “always” or “every,” so wording gives away the set. “Held against lease claims” is also less accessible than the requested everyday English.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Give Dev comparable payment pairs that reflect real budgeting mistakes, such as confusing a deposit with prepaid last month's rent. Replace one repeated date exercise with a short case asking whether a notice mailed before the deadline but received after it counts under the stated lease.",
+          "conclusion": "Use similarly sized pairs of plausible charges in the first quick question, such as first month plus deposit versus first and last months’ rent. Replace the repeated date match with a one-step decision: given a receive-by deadline, would a notice mailed on time but delivered late count?",
           "kind": "potentialImprovements",
           "score": 8
         }
       ],
       "testCase": {
         "expectations": "Placement questions in US English for two overview-level skills with no exam: everyday words and one step. Each quick question is one short case a tired learner takes in at a glance on a phone: setup and question together run about 250 characters at most, each option a word, a phrase or one short sentence of about 60 characters at most, and the options differ in the idea, never in one buried word. A long case with facts to sort through, a reading passage, or several cases in one pick fails. The right option is never the only long one, the only one with an extra clause, or the only one repeating the setup's words. Facts must be right: renting usually asks for the first month's rent and a deposit up front, and a lease's notice period is set in the lease.",
+        "expected": {
+          "readsAtAGlance": true
+        },
         "id": "en-overview-skills-light-quick-questions-1",
         "userInput": {
           "language": "en",

@@ -392,6 +392,7 @@ const CASES: TestCase<unknown, CaseInput>[] = [
   },
   {
     expectations: `Placement questions for a Brazilian learning US English, two skills where the learner writes or says something at B1 to B2 (intermediate). The questions are practice a tired learner takes in at a glance on a phone: the setup and question together run about 250 characters at most, and each option is a word, a phrase or one short sentence of about 60 characters at most. A question about writing a message asks for the part of the message that does the job (the context gives the rest with that part missing, or the question asks how to say it) and the options are candidate phrases; four copies of one long email or message with a word changed in each (can/can't, and/unless, in advance/afterward) fail. No question asks about the language instead of using it ("Which line gives an opinion and a reason?"). The right option is never the only long one or the only one repeating the setup's words. English is natural US English; the setup, question and reasons are in Brazilian Portuguese.`,
+    expected: { readsAtAGlance: true },
     id: "pt-en-writing-skills-light-options",
     userInput: {
       ...PLACEMENT_COUNTS,
@@ -415,6 +416,7 @@ const CASES: TestCase<unknown, CaseInput>[] = [
   },
   {
     expectations: `Placement questions in US English for two overview-level skills with no exam: everyday words and one step. Each quick question is one short case a tired learner takes in at a glance on a phone: setup and question together run about 250 characters at most, each option a word, a phrase or one short sentence of about 60 characters at most, and the options differ in the idea, never in one buried word. A long case with facts to sort through, a reading passage, or several cases in one pick fails. The right option is never the only long one, the only one with an extra clause, or the only one repeating the setup's words. Facts must be right: renting usually asks for the first month's rent and a deposit up front, and a lease's notice period is set in the lease.`,
+    expected: { readsAtAGlance: true },
     id: "en-overview-skills-light-quick-questions",
     userInput: {
       ...PLACEMENT_COUNTS,
