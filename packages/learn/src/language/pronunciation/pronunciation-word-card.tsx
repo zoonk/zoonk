@@ -155,7 +155,8 @@ export function SentenceReplayButton({ listen }: { listen: SentenceListen }) {
   );
 }
 
-const FOCUS_MARK = "-mx-0.5 rounded-md px-0.5 font-bold";
+/** No negative margin: a word that starts a line would push its tint past the column. */
+const FOCUS_MARK = "rounded-md box-decoration-clone px-0.5 font-bold";
 
 function withStarts<TPiece extends { text: string }>(pieces: readonly TPiece[]) {
   return pieces.map((piece, index) => ({

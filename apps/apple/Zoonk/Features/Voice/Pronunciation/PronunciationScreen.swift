@@ -8,6 +8,8 @@ struct PronunciationScreen: View {
 
   /// Nil for the active goal.
   var goalId: String? = nil
+  /// A round already under way on these sentences, as a test shows one.
+  var round: PronunciationRound? = nil
 
   var body: some View {
     NavigationStack {
@@ -66,7 +68,7 @@ struct PronunciationScreen: View {
         await reviews.refresh()
       }
     case .loaded(let value):
-      PronunciationRoundView(reviews: value)
+      PronunciationRoundView(reviews: value, round: round)
         .id(value.goalId)
     }
   }
@@ -83,6 +85,11 @@ private struct PronunciationRoundView: View {
 
   let reviews: Components.Schemas.PronunciationReviews
 
+  init(reviews: Components.Schemas.PronunciationReviews, round: PronunciationRound?) {
+    self.reviews = reviews
+    _round = State(initialValue: round)
+  }
+
   var body: some View {
     Group {
       if let round {
@@ -93,7 +100,10 @@ private struct PronunciationRoundView: View {
       }
     }
     .onAppear {
-      round = round ?? PronunciationRound(sentences: reviews.sentences, actions: actions)
+      round =
+        round
+        ?? PronunciationRound(
+          sentences: reviews.sentences, actions: .live(voice: voice, goalId: reviews.goalId))
     }
     .feedbackSheet(
       isPresented: $showsSaveReport,
@@ -103,27 +113,6 @@ private struct PronunciationRoundView: View {
       recorder.cancel()
       voice.player.stop(owner: reviews.goalId)
     }
-  }
-
-  private var actions: PronunciationRound.Actions {
-    let voice = voice
-    let goalId = reviews.goalId
-
-    return PronunciationRound.Actions(
-      answer: { reviewId, roundId, recording in
-        await voice.grade(invalidating: [.learnerModel]) { [api = voice.api] token in
-          try await api.answerPronunciation(
-            reviewId: reviewId, goalId: goalId, roundId: roundId, recording: recording,
-            token: token)
-        }
-      },
-      finish: { roundId in
-        await voice.cache.mutate(invalidating: [.userProgress]) { [api = voice.api] identity in
-          try await api.completePronunciationRound(
-            roundId: roundId, goalId: goalId, token: identity.bearerToken)
-        }
-      },
-      disputes: voice.spokenTakeRequests)
   }
 
   @ViewBuilder
@@ -313,7 +302,7 @@ private struct PronunciationRoundView: View {
   ) -> some View {
     switch state {
     case .graded(let grade):
-      ButtonRow(spacing: 12) {
+      PracticeActionRow {
         SentenceReplayButton(listen: listen)
 
         if !grade.isCorrect {
@@ -328,6 +317,7 @@ private struct PronunciationRoundView: View {
           }
           .buttonStyle(.outline)
           .controlSize(.large)
+          .buttonSizing(.flexible)
         }
 
         BusyButton(isBusy: round.isPending) {
@@ -340,9 +330,8 @@ private struct PronunciationRoundView: View {
           }
         }
         .buttonStyle(.mainAction)
-        .controlSize(.large)
-        .buttonSizing(.flexible)
         .keyboardShortcut(.defaultAction)
+        .practiceMainAction()
       }
     case .ready:
       PracticeActionRow {
@@ -392,6 +381,27 @@ private struct PronunciationRoundView: View {
       }
       .buttonStyle(.outline)
     }
+  }
+}
+
+extension PronunciationRound.Actions {
+  @MainActor
+  static func live(voice: VoiceServices, goalId: String) -> Self {
+    Self(
+      answer: { reviewId, roundId, recording in
+        await voice.grade(invalidating: [.learnerModel]) { [api = voice.api] token in
+          try await api.answerPronunciation(
+            reviewId: reviewId, goalId: goalId, roundId: roundId, recording: recording,
+            token: token)
+        }
+      },
+      finish: { roundId in
+        await voice.cache.mutate(invalidating: [.userProgress]) { [api = voice.api] identity in
+          try await api.completePronunciationRound(
+            roundId: roundId, goalId: goalId, token: identity.bearerToken)
+        }
+      },
+      disputes: voice.spokenTakeRequests)
   }
 }
 
