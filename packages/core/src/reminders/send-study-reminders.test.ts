@@ -112,6 +112,16 @@ describe("claiming a study reminder", () => {
     expect(results.map((result) => result.status).toSorted()).toStrictEqual(["claimed", "notDue"]);
   });
 
+  it("lets one of two concurrent claims win when every write carries the same timestamp", async () => {
+    freezeClock();
+    const { user } = await learnerWithReminder();
+    const claim = () => claimStudyReminder({ now: AT_SEVEN_TEN, userId: user.id });
+
+    const results = await Promise.all([claim(), claim()]);
+
+    expect(results.map((result) => result.status).toSorted()).toStrictEqual(["claimed", "notDue"]);
+  });
+
   it("waits outside the hour after the reminder's time", async () => {
     const { user } = await learnerWithReminder();
 

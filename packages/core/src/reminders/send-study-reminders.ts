@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type StudyReminder, prisma } from "@zoonk/db";
 import { type PushPlatform } from "@zoonk/db/enums";
 import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
@@ -21,6 +21,32 @@ type Destination =
 
 /** What the claim decided, carried by each delivery so a late retry can't send on another day. */
 export type ReminderClaim = { endsAt: Date; localDate: Date };
+
+/** What the claim decided from: a change to any of them while it decided leaves the day for the next sweep. */
+const DECIDED_FROM = {
+  emailOn: true,
+  enabledAt: true,
+  processedOn: true,
+  pushOn: true,
+  pushSessionId: true,
+  pushToken: true,
+  time: true,
+} as const;
+
+type DecidedFrom = Pick<StudyReminder, keyof typeof DECIDED_FROM>;
+
+function isSameDecision(read: DecidedFrom, locked: DecidedFrom | null): boolean {
+  return (
+    locked !== null &&
+    read.emailOn === locked.emailOn &&
+    read.pushOn === locked.pushOn &&
+    read.pushSessionId === locked.pushSessionId &&
+    read.pushToken === locked.pushToken &&
+    read.time === locked.time &&
+    read.enabledAt?.getTime() === locked.enabledAt?.getTime() &&
+    read.processedOn?.getTime() === locked.processedOn?.getTime()
+  );
+}
 
 type ClaimOutcome =
   | ({ status: "claimed" } & ReminderClaim)
@@ -161,12 +187,9 @@ export async function claimStudyReminder({
   }
 
   return writeLearnerChange<ClaimOutcome>({ userId }, async (tx) => {
-    const locked = await tx.studyReminder.findUnique({
-      select: { updatedAt: true },
-      where: { userId },
-    });
+    const locked = await tx.studyReminder.findUnique({ select: DECIDED_FROM, where: { userId } });
 
-    if (locked?.updatedAt.getTime() !== reminder.updatedAt.getTime()) {
+    if (!isSameDecision(reminder, locked)) {
       return unchanged({ status: "notDue" as const });
     }
 

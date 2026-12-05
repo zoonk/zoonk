@@ -4,6 +4,7 @@ import { type Item, type TransactionClient, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { interleaveByWeight } from "@zoonk/utils/interleave";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
+import { loadLastAnswers, loadRightAnswers } from "../../learner/_utils/answer-per-item";
 import { getSkillRetrievability } from "../../learner/fsrs-scheduler";
 import { getFieldRank, getItemAudienceFilter } from "../../library/items/item-field";
 import { listItemSetsForSkills } from "../../library/items/item-sets";
@@ -12,7 +13,6 @@ import { type DifficultyBias } from "../../plans/planner/plan-state";
 import { PRACTICE_MINUTES_PER_QUESTION } from "../block-minutes";
 import { type PracticeItem } from "../session-builder";
 import { mixCourseStartPractice } from "./course-start-practice";
-import { loadLastAnswers, loadRightAnswers } from "./load-review-capsules";
 import { NO_PRACTICE_CLAIMS, type PracticeClaims } from "./practice-claims";
 import { listAskedSets, takePracticeQuestions, toSetUnits } from "./practice-sets";
 import { getPracticeItemFilter } from "./session-items";
@@ -270,7 +270,7 @@ export async function loadPracticeItems({
   const [lastAnswers, answeredRight] = await readDatabaseFacts(
     tx,
     () => loadLastAnswers({ itemIds, tx, userId }),
-    () => (repeatOnlyMissed ? loadRightAnswers({ itemIds, userId }) : new Set<string>()),
+    () => (repeatOnlyMissed ? loadRightAnswers({ itemIds, tx, userId }) : new Set<string>()),
   );
 
   const isAsked = (itemId: string) =>
