@@ -1,7 +1,9 @@
+import { loadBaseMap } from "@zoonk/core/library/activities/base-maps/load-base-map";
 import { LITERACY_MAP, TIME_ZONES_MAP } from "@zoonk/testing/fixtures/map-visuals";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";
+import { MODULE_LOAD_TIMEOUT_MS } from "../_test-utils/module-load";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
 import { regionsCheckContent } from "../preview/preview-maps";
@@ -61,7 +63,14 @@ function tapRegion(id: string) {
   );
 }
 
+/** A lesson loads its maps' drawings when it opens; these lessons open on the map itself. */
+async function loadDrawings() {
+  await Promise.all([loadBaseMap("brazil-states"), loadBaseMap("usa-states")]);
+}
+
 describe("thematic maps", () => {
+  beforeAll(loadDrawings, MODULE_LOAD_TIMEOUT_MS);
+
   it("lists the legend lowest range first and shows a class's states when its entry is pressed", async () => {
     renderLessonPlayer({ lesson: buildLesson([explanationWith(LITERACY_MAP)]) });
 
@@ -107,31 +116,42 @@ describe("thematic maps", () => {
     await expect.poll(() => readout()?.textContent).toBe("");
   });
 
-  it("picks the Federal District from a tap beside it", async () => {
-    renderLessonPlayer({ lesson: buildLesson([explanationWith(LITERACY_MAP)]) });
+  it("picks Hawaii from a tap in the sea beside it", async () => {
+    const drawing = await loadBaseMap("usa-states");
+    const hawaii = drawing?.regions.find((region) => region.id === "US-HI")?.box;
 
-    await expect.element(legendButton("Até 5%")).toBeVisible();
+    renderLessonPlayer({ lesson: buildLesson([explanationWith(TIME_ZONES_MAP)]) });
 
-    const district = document
-      .querySelector<SVGPathElement>('[data-slot=map-drawing] path[data-region="BR-DF"]')
-      ?.getBoundingClientRect();
+    await expect
+      .element(
+        page
+          .getByRole("figure", { name: TIME_ZONES_MAP.title })
+          .getByRole("button", { name: "Leste" }),
+      )
+      .toBeVisible();
 
-    const drawing = document.querySelector("[data-slot=map-drawing]");
+    const svg = document.querySelector<SVGSVGElement>("[data-slot=map-drawing]");
+    const matrix = svg?.getScreenCTM();
 
-    if (!district || !drawing) {
-      throw new Error("The map draws no Federal District.");
+    if (!hawaii || !svg || !matrix) {
+      throw new Error("The map draws no Hawaii.");
     }
 
-    const beside = { x: district.right + 6, y: district.top + district.height / 2 };
+    const east = new DOMPoint(
+      hawaii.x + hawaii.width,
+      hawaii.y + hawaii.height / 2,
+    ).matrixTransform(matrix);
+
+    const beside = { x: east.x + 6, y: east.y };
     const under = document.elementFromPoint(beside.x, beside.y);
 
-    expect(under instanceof SVGElement ? under.dataset.region : undefined).not.toBe("BR-DF");
+    expect(under instanceof SVGElement ? under.dataset.region : undefined).toBeUndefined();
 
-    drawing.dispatchEvent(
+    svg.dispatchEvent(
       new MouseEvent("click", { bubbles: true, clientX: beside.x, clientY: beside.y }),
     );
 
-    await expect.poll(() => readout()?.textContent).toBe("Distrito Federal2.8%");
+    await expect.poll(() => readout()?.textContent).toBe("HavaíHavaí-Aleutas");
   });
 
   it("keeps a question's legend beside a tall map on a phone, under it with large text, and never answers from the legend", async () => {
