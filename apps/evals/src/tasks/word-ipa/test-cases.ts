@@ -1,13 +1,14 @@
 import { type TestCase } from "@/lib/types";
 import { type WordIpaParams } from "@zoonk/ai/tasks/language/word-ipa";
 
-export type WordIpaExpected = {
-  isLookAlike: boolean;
-  native?: string;
-  english?: string;
-  /** The stressed vowel must match `native`'s: these words differ from others by an open or closed vowel. */
-  stressedVowel?: boolean;
-};
+/**
+ * `stressedVowel`: the word's stressed vowel must match `native`'s, since it differs from other
+ * words only by an open or closed vowel. Many such words have an English reading too ("tempo",
+ * "Otto"), so these cases don't judge `englishIpa`.
+ */
+export type WordIpaExpected =
+  | { isLookAlike: boolean; native?: string; english?: string }
+  | { native: string; stressedVowel: true };
 
 type WordIpaInput = Pick<WordIpaParams, "language" | "word">;
 
@@ -40,7 +41,7 @@ function stressedVowelCase(
   native: string,
 ): TestCase<WordIpaExpected, WordIpaInput> {
   return {
-    expected: { isLookAlike: false, native, stressedVowel: true },
+    expected: { native, stressedVowel: true },
     id,
     userInput: { language: getLanguage(id), word },
   };

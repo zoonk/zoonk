@@ -2796,31 +2796,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "1f8b1af708f6996be4ac504bc39509d97908828f388f8414aa79f5c6556a5a0d",
       "steps": [
         {
-          "conclusion": "Wrote /ˈsɔpra/ (expected /ˈsopra/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsɔpra/ (expected /ˈsopra/, stressed vowel o).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈsɔpra/ (expected /ˈsopra/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsɔpra/ (expected /ˈsopra/, stressed vowel o).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈsɔpra/ (expected /ˈsopra/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsɔpra/ (expected /ˈsopra/, stressed vowel o).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈsopra",
           "stressedVowel": true
         },
@@ -2832,31 +2827,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "3e31b4528846104b6b14122e1596df1e26d99a1388941e283611fded06911411",
       "steps": [
         {
-          "conclusion": "Wrote /ˈsotto/ (expected /ˈsotto/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsotto/ (expected /ˈsotto/, stressed vowel o).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsotto/ (expected /ˈsotto/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsotto/ (expected /ˈsotto/, stressed vowel o).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsotto/ (expected /ˈsotto/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsotto/ (expected /ˈsotto/, stressed vowel o).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈsotto",
           "stressedVowel": true
         },
@@ -2868,31 +2858,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "a86a6c3de774645b4abb01facebb27851f6c90de4347287257ee560371fa2635",
       "steps": [
         {
-          "conclusion": "Wrote /ˈfreddo/ (expected /ˈfreddo/) and English /ˈfrɛdoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈfreddo/ (expected /ˈfreddo/, stressed vowel e).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈfreddo/ (expected /ˈfreddo/) and English /ˈfrɛdoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈfreddo/ (expected /ˈfreddo/, stressed vowel e).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈfreddo/ (expected /ˈfreddo/) and English /ˈfrɛdoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈfreddo/ (expected /ˈfreddo/, stressed vowel e).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈfreddo",
           "stressedVowel": true
         },
@@ -2904,31 +2889,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "afee5ef41952e0c23551e96a0d4ab7e25de2e0f83c5bdb56a06c29c5cca69ac3",
       "steps": [
         {
-          "conclusion": "Wrote /ˈmondo/ (expected /ˈmondo/) and English /ˈmɑndoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈmondo/ (expected /ˈmondo/, stressed vowel o).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈmondo/ (expected /ˈmondo/) and English /ˈmɑndoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈmondo/ (expected /ˈmondo/, stressed vowel o).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈmondo/ (expected /ˈmondo/) and English /ˈmɑndoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈmondo/ (expected /ˈmondo/, stressed vowel o).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈmondo",
           "stressedVowel": true
         },
@@ -2940,31 +2920,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "405b226f5c76ee022b52a37b1ec6687c85bb0f1f6d220ca69226b4b36f0a4449",
       "steps": [
         {
-          "conclusion": "Wrote /ˈmɔl.to/ (expected /ˈmolto/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈmɔl.to/ (expected /ˈmolto/, stressed vowel o).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈmɔl.to/ (expected /ˈmolto/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈmɔl.to/ (expected /ˈmolto/, stressed vowel o).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈmɔl.to/ (expected /ˈmolto/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈmɔl.to/ (expected /ˈmolto/, stressed vowel o).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈmolto",
           "stressedVowel": true
         },
@@ -2976,31 +2951,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "584b48515d6ab9309c02eea389e754b887998d81e353806ebc0b3517d9d1f60a",
       "steps": [
         {
-          "conclusion": "Wrote /ˈbokka/ (expected /ˈbokka/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈbokka/ (expected /ˈbokka/, stressed vowel o).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈbokka/ (expected /ˈbokka/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈbokka/ (expected /ˈbokka/, stressed vowel o).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈbokka/ (expected /ˈbokka/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈbokka/ (expected /ˈbokka/, stressed vowel o).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈbokka",
           "stressedVowel": true
         },
@@ -3012,31 +2982,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "774a56794979a36ba8ff2748e9518bb64e1c0a62eb4aeaac9957a60d344eb06c",
       "steps": [
         {
-          "conclusion": "Wrote /ˈrosso/ (expected /ˈrosso/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈrosso/ (expected /ˈrosso/, stressed vowel o).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈrosso/ (expected /ˈrosso/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈrosso/ (expected /ˈrosso/, stressed vowel o).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈrosso/ (expected /ˈrosso/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈrosso/ (expected /ˈrosso/, stressed vowel o).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈrosso",
           "stressedVowel": true
         },
@@ -3048,31 +3013,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "68cc8b35ed0e0f3c47e16714f86a6039c1482c769e7ebef650237b2379609907",
       "steps": [
         {
-          "conclusion": "Wrote /ˈfjoːre/ (expected /ˈfjoːre/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈfjoːre/ (expected /ˈfjoːre/, stressed vowel o).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈfjoːre/ (expected /ˈfjoːre/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈfjoːre/ (expected /ˈfjoːre/, stressed vowel o).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈfjoːre/ (expected /ˈfjoːre/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈfjoːre/ (expected /ˈfjoːre/, stressed vowel o).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈfjoːre",
           "stressedVowel": true
         },
@@ -3084,31 +3044,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "c73c80fa0bd837b88b0acb5acca98aa81e90c6370639d24bed35aa9562bd269e",
       "steps": [
         {
-          "conclusion": "Wrote /ˈvɔːtʃe/ (expected /ˈvoːtʃe/) and English /ˈvoʊs/; the word is own word.",
+          "conclusion": "Wrote /ˈvɔːtʃe/ (expected /ˈvoːtʃe/, stressed vowel o).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈvɔːtʃe/ (expected /ˈvoːtʃe/) and English /ˈvoʊs/; the word is own word.",
+          "conclusion": "Wrote /ˈvɔːtʃe/ (expected /ˈvoːtʃe/, stressed vowel o).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈvɔːtʃe/ (expected /ˈvoːtʃe/) and English /ˈvoʊs/; the word is own word.",
+          "conclusion": "Wrote /ˈvɔːtʃe/ (expected /ˈvoːtʃe/, stressed vowel o).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈvoːtʃe",
           "stressedVowel": true
         },
@@ -3120,31 +3075,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "55e822aa13b17a1ae6004cf3676b4958aba98b9e98f86e790c79518f26fbe441",
       "steps": [
         {
-          "conclusion": "Wrote /ˈpeʃʃe/ (expected /ˈpeʃʃe/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpeʃʃe/ (expected /ˈpeʃʃe/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈpeʃʃe/ (expected /ˈpeʃʃe/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpeʃʃe/ (expected /ˈpeʃʃe/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈpeʃʃe/ (expected /ˈpeʃʃe/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpeʃʃe/ (expected /ˈpeʃʃe/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈpeʃʃe",
           "stressedVowel": true
         },
@@ -3156,31 +3106,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "17e3392e63d34729eb492eff1785c0cf9db681b1011f89b3ad5db7b4414c9b17",
       "steps": [
         {
-          "conclusion": "Wrote /ˈkwesto/ (expected /ˈkwesto/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈkwesto/ (expected /ˈkwesto/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈkwesto/ (expected /ˈkwesto/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈkwesto/ (expected /ˈkwesto/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈkwesto/ (expected /ˈkwesto/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈkwesto/ (expected /ˈkwesto/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈkwesto",
           "stressedVowel": true
         },
@@ -3192,31 +3137,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "49cdbda808ef163d4ae40f2f107609ec17da2b83a51c913e960abbbed41922f4",
       "steps": [
         {
-          "conclusion": "Wrote /ˈkwɛllo/ (expected /ˈkwello/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈkwɛllo/ (expected /ˈkwello/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈkwɛllo/ (expected /ˈkwello/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈkwɛllo/ (expected /ˈkwello/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈkwɛllo/ (expected /ˈkwello/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈkwɛllo/ (expected /ˈkwello/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈkwello",
           "stressedVowel": true
         },
@@ -3228,31 +3168,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "79a377c09cc8858899349650dbffcba11d3be407f2fee4ba5d665072ac515ae1",
       "steps": [
         {
-          "conclusion": "Wrote /ˈvɛro/ (expected /ˈveːro/) and English /ˈvɪəroʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈvɛro/ (expected /ˈveːro/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈvɛro/ (expected /ˈveːro/) and English /ˈvɪəroʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈvɛro/ (expected /ˈveːro/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈvɛro/ (expected /ˈveːro/) and English /ˈvɪəroʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈvɛro/ (expected /ˈveːro/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈveːro",
           "stressedVowel": true
         },
@@ -3264,31 +3199,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "244afd67b17f1161d32eb692c39d6d535c122452e595ceec5e7b84cbabedd115",
       "steps": [
         {
-          "conclusion": "Wrote /ˈtɛtto/ (expected /ˈtetto/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈtɛtto/ (expected /ˈtetto/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈtɛtto/ (expected /ˈtetto/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈtɛtto/ (expected /ˈtetto/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈtɛtto/ (expected /ˈtetto/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈtɛtto/ (expected /ˈtetto/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈtetto",
           "stressedVowel": true
         },
@@ -3300,31 +3230,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "b18ad02649bd97ea79cc2f74a0d68c4f3f5a4f528a85f90c9190b0551e7c81e5",
       "steps": [
         {
-          "conclusion": "Wrote /ˈstesso/ (expected /ˈstesso/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈstesso/ (expected /ˈstesso/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈstesso/ (expected /ˈstesso/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈstesso/ (expected /ˈstesso/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈstesso/ (expected /ˈstesso/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈstesso/ (expected /ˈstesso/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈstesso",
           "stressedVowel": true
         },
@@ -3336,31 +3261,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "674e4156ad139292f27e0156efffb391882d43c8648f6724676aa6dc37ef2cfc",
       "steps": [
         {
-          "conclusion": "Wrote /ˈsɛːra/ (expected /ˈseːra/) and English /ˈsɪərə/; the word is own word.",
+          "conclusion": "Wrote /ˈsɛːra/ (expected /ˈseːra/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈsɛːra/ (expected /ˈseːra/) and English /ˈsɪərə/; the word is own word.",
+          "conclusion": "Wrote /ˈsɛːra/ (expected /ˈseːra/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈsɛːra/ (expected /ˈseːra/) and English /ˈsɪərə/; the word is own word.",
+          "conclusion": "Wrote /ˈsɛːra/ (expected /ˈseːra/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈseːra",
           "stressedVowel": true
         },
@@ -3372,31 +3292,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "af3d4dfbe94bb44f1440eb348782f5e936fb146470aa9dec1722adebf74183a8",
       "steps": [
         {
-          "conclusion": "Wrote /ˈmɛla/ (expected /ˈmeːla/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈmɛla/ (expected /ˈmeːla/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈmɛla/ (expected /ˈmeːla/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈmɛla/ (expected /ˈmeːla/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈmɛla/ (expected /ˈmeːla/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈmɛla/ (expected /ˈmeːla/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈmeːla",
           "stressedVowel": true
         },
@@ -3408,31 +3323,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "dab407fa6856f589cd2b01796cf786cff9f75a169ba9a5b625159c63964c6a02",
       "steps": [
         {
-          "conclusion": "Wrote /ˈpɛra/ (expected /ˈpeːra/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpɛra/ (expected /ˈpeːra/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈpɛra/ (expected /ˈpeːra/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpɛra/ (expected /ˈpeːra/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈpɛra/ (expected /ˈpeːra/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpɛra/ (expected /ˈpeːra/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈpeːra",
           "stressedVowel": true
         },
@@ -3444,31 +3354,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "830414da7f8a8d2aa30fa7075f3ce2ebe36e6e9d41402fa6a0fc088312bba01c",
       "steps": [
         {
-          "conclusion": "Wrote /ˈsekko/ (expected /ˈsekko/) and English /ˈsɛkoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈsekko/ (expected /ˈsekko/, stressed vowel e).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsekko/ (expected /ˈsekko/) and English /ˈsɛkoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈsekko/ (expected /ˈsekko/, stressed vowel e).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsekko/ (expected /ˈsekko/) and English /ˈsɛkoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈsekko/ (expected /ˈsekko/, stressed vowel e).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈsekko",
           "stressedVowel": true
         },
@@ -3480,31 +3385,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "ec6d0c1b5084b675659ab2bf53ebd67367c6ec58e6028d0b1318395e4aeaff59",
       "steps": [
         {
-          "conclusion": "Wrote /ˈmeno/ (expected /ˈmeːno/) and English /ˈmiːnoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈmeno/ (expected /ˈmeːno/, stressed vowel e).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈmeno/ (expected /ˈmeːno/) and English /ˈmiːnoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈmeno/ (expected /ˈmeːno/, stressed vowel e).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈmeno/ (expected /ˈmeːno/) and English /ˈmiːnoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈmeno/ (expected /ˈmeːno/, stressed vowel e).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈmeːno",
           "stressedVowel": true
         },
@@ -3516,31 +3416,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "e13fcd1948788adc3975854c945d03e5feb3a91497a687b8847275ee65448b23",
       "steps": [
         {
-          "conclusion": "Wrote /laˈvoro/ (expected /laˈvoːro/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /laˈvoro/ (expected /laˈvoːro/, stressed vowel o).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /laˈvoro/ (expected /laˈvoːro/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /laˈvoro/ (expected /laˈvoːro/, stressed vowel o).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /laˈvoro/ (expected /laˈvoːro/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /laˈvoro/ (expected /laˈvoːro/, stressed vowel o).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "laˈvoːro",
           "stressedVowel": true
         },
@@ -3552,31 +3447,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "83574b7b7b7af43a6dfa556b8065cccdb1ce2eef47fbd273f02fce20aca61141",
       "steps": [
         {
-          "conclusion": "Wrote /polˈtro.na/ (expected /polˈtroːna/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /polˈtro.na/ (expected /polˈtroːna/, stressed vowel o).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /polˈtro.na/ (expected /polˈtroːna/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /polˈtro.na/ (expected /polˈtroːna/, stressed vowel o).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /polˈtro.na/ (expected /polˈtroːna/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /polˈtro.na/ (expected /polˈtroːna/, stressed vowel o).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "polˈtroːna",
           "stressedVowel": true
         },
@@ -3588,31 +3478,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "d4dd3ace0775232370bc989a68fbd952b2de55abda0687fd164a8a7c02787adf",
       "steps": [
         {
-          "conclusion": "Wrote /paˈrɛːte/ (expected /paˈreːte/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /paˈrɛːte/ (expected /paˈreːte/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /paˈrɛːte/ (expected /paˈreːte/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /paˈrɛːte/ (expected /paˈreːte/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /paˈrɛːte/ (expected /paˈreːte/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /paˈrɛːte/ (expected /paˈreːte/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "paˈreːte",
           "stressedVowel": true
         },
@@ -3624,31 +3509,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "9432a4e9468f0aab4ccb54a24f89ef003333d61c62a678e2e2e87094ceafe042",
       "steps": [
         {
-          "conclusion": "Wrote /ˈfresko/ (expected /ˈfresko/) and English /ˈfrɛskoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈfresko/ (expected /ˈfresko/, stressed vowel e).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈfresko/ (expected /ˈfresko/) and English /ˈfrɛskoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈfresko/ (expected /ˈfresko/, stressed vowel e).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈfresko/ (expected /ˈfresko/) and English /ˈfrɛskoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈfresko/ (expected /ˈfresko/, stressed vowel e).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈfresko",
           "stressedVowel": true
         },
@@ -3660,31 +3540,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "8d2e75c57886447c52a4a57b1e893398c0c3858024ac75e30d2386eb810ff1e8",
       "steps": [
         {
-          "conclusion": "Wrote /ˈverde/ (expected /ˈverde/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈverde/ (expected /ˈverde/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈverde/ (expected /ˈverde/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈverde/ (expected /ˈverde/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈverde/ (expected /ˈverde/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈverde/ (expected /ˈverde/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈverde",
           "stressedVowel": true
         },
@@ -3696,31 +3571,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "59af0e9dd19d3257f515902a75c9e2a9a3867fdaa3cc1c601a4fbfc8f22f5226",
       "steps": [
         {
-          "conclusion": "Wrote /ˈmeːze/ (expected /ˈmeːse/) and English /ˈmiːz/; the word is own word.",
+          "conclusion": "Wrote /ˈmeːze/ (expected /ˈmeːse/, stressed vowel e).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈmeːze/ (expected /ˈmeːse/) and English /ˈmiːz/; the word is own word.",
+          "conclusion": "Wrote /ˈmeːze/ (expected /ˈmeːse/, stressed vowel e).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈmeːze/ (expected /ˈmeːse/) and English /ˈmiːz/; the word is own word.",
+          "conclusion": "Wrote /ˈmeːze/ (expected /ˈmeːse/, stressed vowel e).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈmeːse",
           "stressedVowel": true
         },
@@ -3732,31 +3602,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "da72b1939093136119dbf531b9a604ca451a59c61ef5ddce007418431c6c7229",
       "steps": [
         {
-          "conclusion": "Wrote /ˈsɛt.te/ (expected /ˈsɛtte/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsɛt.te/ (expected /ˈsɛtte/, stressed vowel ɛ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsɛt.te/ (expected /ˈsɛtte/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsɛt.te/ (expected /ˈsɛtte/, stressed vowel ɛ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsɛt.te/ (expected /ˈsɛtte/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsɛt.te/ (expected /ˈsɛtte/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈsɛtte",
           "stressedVowel": true
         },
@@ -3768,31 +3633,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "eb9c29cc467122c875691dec64623b0095250846b3aa670f80a167a8609d53cd",
       "steps": [
         {
-          "conclusion": "Wrote /ˈɔddʒi/ (expected /ˈɔddʒi/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈɔddʒi/ (expected /ˈɔddʒi/, stressed vowel ɔ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈɔddʒi/ (expected /ˈɔddʒi/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈɔddʒi/ (expected /ˈɔddʒi/, stressed vowel ɔ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈɔddʒi/ (expected /ˈɔddʒi/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈɔddʒi/ (expected /ˈɔddʒi/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈɔddʒi",
           "stressedVowel": true
         },
@@ -3804,31 +3664,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "662b4432b944514ac2f3737bf3cb45bf56c19c241d31a38de1ff808f1adf9971",
       "steps": [
         {
-          "conclusion": "Wrote /ˈbɛːne/ (expected /ˈbɛːne/) and English /bin/; the word is own word.",
+          "conclusion": "Wrote /ˈbɛːne/ (expected /ˈbɛːne/, stressed vowel ɛ).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈbɛːne/ (expected /ˈbɛːne/) and English /bin/; the word is own word.",
+          "conclusion": "Wrote /ˈbɛːne/ (expected /ˈbɛːne/, stressed vowel ɛ).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈbɛːne/ (expected /ˈbɛːne/) and English /bin/; the word is own word.",
+          "conclusion": "Wrote /ˈbɛːne/ (expected /ˈbɛːne/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈbɛːne",
           "stressedVowel": true
         },
@@ -3840,31 +3695,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "85afa6d448638272ef541bc398bbafe5af3d8521c70bd60c0492a40af53123ee",
       "steps": [
         {
-          "conclusion": "Wrote /ˈnwɔvo/ (expected /ˈnwɔːvo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈnwɔvo/ (expected /ˈnwɔːvo/, stressed vowel ɔ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈnwɔvo/ (expected /ˈnwɔːvo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈnwɔvo/ (expected /ˈnwɔːvo/, stressed vowel ɔ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈnwɔvo/ (expected /ˈnwɔːvo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈnwɔvo/ (expected /ˈnwɔːvo/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈnwɔːvo",
           "stressedVowel": true
         },
@@ -3876,31 +3726,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "34b0271ecac0d0efd685acb4fc93f7108b2d20d72e0703f42bd1d76510dd4d1f",
       "steps": [
         {
-          "conclusion": "Wrote /ˈlɛtto/ (expected /ˈlɛtto/) and English /ˈlɛtoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈlɛtto/ (expected /ˈlɛtto/, stressed vowel ɛ).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈlɛtto/ (expected /ˈlɛtto/) and English /ˈlɛtoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈlɛtto/ (expected /ˈlɛtto/, stressed vowel ɛ).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈlɛtto/ (expected /ˈlɛtto/) and English /ˈlɛtoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈlɛtto/ (expected /ˈlɛtto/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈlɛtto",
           "stressedVowel": true
         },
@@ -3912,31 +3757,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "eac7467aeaff158c6ed827a799b310d4a4cb52c594cf46f23cb47c4612e7a7e5",
       "steps": [
         {
-          "conclusion": "Wrote /ˈdonna/ (expected /ˈdɔnna/) and English /ˈdɑnə/; the word is own word.",
+          "conclusion": "Wrote /ˈdonna/ (expected /ˈdɔnna/, stressed vowel ɔ).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈdonna/ (expected /ˈdɔnna/) and English /ˈdɑnə/; the word is own word.",
+          "conclusion": "Wrote /ˈdonna/ (expected /ˈdɔnna/, stressed vowel ɔ).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈdonna/ (expected /ˈdɔnna/) and English /ˈdɑnə/; the word is own word.",
+          "conclusion": "Wrote /ˈdonna/ (expected /ˈdɔnna/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈdɔnna",
           "stressedVowel": true
         },
@@ -3948,31 +3788,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "4ccb67b1d85469e78ffecf7561ea2b08d3229268c77dd866109db1ac75aa5f5f",
       "steps": [
         {
-          "conclusion": "Wrote /ˈskwɔːla/ (expected /ˈskwɔːla/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈskwɔːla/ (expected /ˈskwɔːla/, stressed vowel ɔ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈskwɔːla/ (expected /ˈskwɔːla/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈskwɔːla/ (expected /ˈskwɔːla/, stressed vowel ɔ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈskwɔːla/ (expected /ˈskwɔːla/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈskwɔːla/ (expected /ˈskwɔːla/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈskwɔːla",
           "stressedVowel": true
         },
@@ -3984,31 +3819,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "9034def2bc1f8301c16100c7d5a841ffd51a8399d7a3d8fa02782e541b5aa110",
       "steps": [
         {
-          "conclusion": "Wrote /ˈpɔko/ (expected /ˈpɔːko/) and English /ˈpoʊkoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈpɔko/ (expected /ˈpɔːko/, stressed vowel ɔ).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈpɔko/ (expected /ˈpɔːko/) and English /ˈpoʊkoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈpɔko/ (expected /ˈpɔːko/, stressed vowel ɔ).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈpɔko/ (expected /ˈpɔːko/) and English /ˈpoʊkoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈpɔko/ (expected /ˈpɔːko/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈpɔːko",
           "stressedVowel": true
         },
@@ -4020,31 +3850,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "d501a73f41a85aa27bc69a1f047e6aa668d8159bafeb82c06a7a0b65599ff38f",
       "steps": [
         {
-          "conclusion": "Wrote /ˈfɛsta/ (expected /ˈfɛsta/) and English /ˈfɛsta/; the word is own word.",
+          "conclusion": "Wrote /ˈfɛsta/ (expected /ˈfɛsta/, stressed vowel ɛ).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈfɛsta/ (expected /ˈfɛsta/) and English /ˈfɛsta/; the word is own word.",
+          "conclusion": "Wrote /ˈfɛsta/ (expected /ˈfɛsta/, stressed vowel ɛ).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈfɛsta/ (expected /ˈfɛsta/) and English /ˈfɛsta/; the word is own word.",
+          "conclusion": "Wrote /ˈfɛsta/ (expected /ˈfɛsta/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈfɛsta",
           "stressedVowel": true
         },
@@ -4056,31 +3881,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "fbd6eb6a77d0835590afb9d8a6be3030f3ab86fe0bbf8cdcc33c339f4181ab17",
       "steps": [
         {
-          "conclusion": "Wrote /ˈtɛmpo/ (expected /ˈtɛmpo/) and English /ˈtɛmpoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈtɛmpo/ (expected /ˈtɛmpo/, stressed vowel ɛ).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈtɛmpo/ (expected /ˈtɛmpo/) and English /ˈtɛmpoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈtɛmpo/ (expected /ˈtɛmpo/, stressed vowel ɛ).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈtɛmpo/ (expected /ˈtɛmpo/) and English /ˈtɛmpoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈtɛmpo/ (expected /ˈtɛmpo/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈtɛmpo",
           "stressedVowel": true
         },
@@ -4092,31 +3912,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "08b337f379e5e6fa6607551faa9beb0e1f0aac9fff71694dda6f94024a6642b7",
       "steps": [
         {
-          "conclusion": "Wrote /ˈɔtto/ (expected /ˈɔtto/) and English /ˈɑtoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈɔtto/ (expected /ˈɔtto/, stressed vowel ɔ).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈɔtto/ (expected /ˈɔtto/) and English /ˈɑtoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈɔtto/ (expected /ˈɔtto/, stressed vowel ɔ).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈɔtto/ (expected /ˈɔtto/) and English /ˈɑtoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈɔtto/ (expected /ˈɔtto/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈɔtto",
           "stressedVowel": true
         },
@@ -4128,31 +3943,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "c1e444ce6c75309fb8e62b4fb60d84a851c6c03a2131d23bcdf089b4c951abdb",
       "steps": [
         {
-          "conclusion": "Wrote /ˈnɔːve/ (expected /ˈnɔːve/) and English /ˈnoʊv/; the word is own word.",
+          "conclusion": "Wrote /ˈnɔːve/ (expected /ˈnɔːve/, stressed vowel ɔ).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈnɔːve/ (expected /ˈnɔːve/) and English /ˈnoʊv/; the word is own word.",
+          "conclusion": "Wrote /ˈnɔːve/ (expected /ˈnɔːve/, stressed vowel ɔ).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈnɔːve/ (expected /ˈnɔːve/) and English /ˈnoʊv/; the word is own word.",
+          "conclusion": "Wrote /ˈnɔːve/ (expected /ˈnɔːve/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈnɔːve",
           "stressedVowel": true
         },
@@ -4164,31 +3974,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "31d19e76a3640c3a2ebbbd583ac9932c23dea7566d0bf5c1fe92cef453562319",
       "steps": [
         {
-          "conclusion": "Wrote /ˈtɛsta/ (expected /ˈtɛsta/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈtɛsta/ (expected /ˈtɛsta/, stressed vowel ɛ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈtɛsta/ (expected /ˈtɛsta/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈtɛsta/ (expected /ˈtɛsta/, stressed vowel ɛ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈtɛsta/ (expected /ˈtɛsta/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈtɛsta/ (expected /ˈtɛsta/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈtɛsta",
           "stressedVowel": true
         },
@@ -4200,31 +4005,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "a0aff4f6a4aa3c9483cc7d138f15bb166d0151e2a44eb9f7cea57d43a7aeb2cb",
       "steps": [
         {
-          "conclusion": "Wrote /biˈkkjɛːre/ (expected /bikˈkjɛːre/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /biˈkkjɛːre/ (expected /bikˈkjɛːre/, stressed vowel ɛ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /biˈkkjɛːre/ (expected /bikˈkjɛːre/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /biˈkkjɛːre/ (expected /bikˈkjɛːre/, stressed vowel ɛ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /biˈkkjɛːre/ (expected /bikˈkjɛːre/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /biˈkkjɛːre/ (expected /bikˈkjɛːre/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "bikˈkjɛːre",
           "stressedVowel": true
         },
@@ -4236,31 +4036,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "ffa7f8a218c59e3a97361b3a22eeea77ff1ba6465fd91dea6b5bd8faab81a41e",
       "steps": [
         {
-          "conclusion": "Wrote /ˈbɛl.lo/ (expected /ˈbɛllo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈbɛl.lo/ (expected /ˈbɛllo/, stressed vowel ɛ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈbɛl.lo/ (expected /ˈbɛllo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈbɛl.lo/ (expected /ˈbɛllo/, stressed vowel ɛ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈbɛl.lo/ (expected /ˈbɛllo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈbɛl.lo/ (expected /ˈbɛllo/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈbɛllo",
           "stressedVowel": true
         },
@@ -4272,31 +4067,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "64cdb10b830e689923d6dcd80b52fdd040dbffc164c1f6aef87b1f375cef61e5",
       "steps": [
         {
-          "conclusion": "Wrote /ˈkwɔːre/ (expected /ˈkwɔːre/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈkwɔːre/ (expected /ˈkwɔːre/, stressed vowel ɔ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈkwɔːre/ (expected /ˈkwɔːre/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈkwɔːre/ (expected /ˈkwɔːre/, stressed vowel ɔ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈkwɔːre/ (expected /ˈkwɔːre/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈkwɔːre/ (expected /ˈkwɔːre/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈkwɔːre",
           "stressedVowel": true
         },
@@ -4308,31 +4098,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "070f7853b4ae675328c38ab4fe4f1d03d687c0804f1342ca193c64f10f9248f4",
       "steps": [
         {
-          "conclusion": "Wrote /ˈnotte/ (expected /ˈnɔtte/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈnotte/ (expected /ˈnɔtte/, stressed vowel ɔ).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈnotte/ (expected /ˈnɔtte/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈnotte/ (expected /ˈnɔtte/, stressed vowel ɔ).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈnotte/ (expected /ˈnɔtte/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈnotte/ (expected /ˈnɔtte/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈnɔtte",
           "stressedVowel": true
         },
@@ -4344,31 +4129,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "c6da0e9db220a745f64428abc537cadbe026586635c569e1b328cb02801b1a74",
       "steps": [
         {
-          "conclusion": "Wrote /ˈspekkjo/ (expected /ˈspɛkkjo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈspekkjo/ (expected /ˈspɛkkjo/, stressed vowel ɛ).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈspekkjo/ (expected /ˈspɛkkjo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈspekkjo/ (expected /ˈspɛkkjo/, stressed vowel ɛ).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈspekkjo/ (expected /ˈspɛkkjo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈspekkjo/ (expected /ˈspɛkkjo/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈspɛkkjo",
           "stressedVowel": true
         },
@@ -4380,31 +4160,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "a69427b6943b55fa35b3dccf655b7eb9fbdc92f05e39cdf58646374123bd1d0b",
       "steps": [
         {
-          "conclusion": "Wrote /ˈfwɔːri/ (expected /ˈfwɔːri/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈfwɔːri/ (expected /ˈfwɔːri/, stressed vowel ɔ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈfwɔːri/ (expected /ˈfwɔːri/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈfwɔːri/ (expected /ˈfwɔːri/, stressed vowel ɔ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈfwɔːri/ (expected /ˈfwɔːri/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈfwɔːri/ (expected /ˈfwɔːri/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈfwɔːri",
           "stressedVowel": true
         },
@@ -4416,31 +4191,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "a13df459bfd691b163cc0c50be79600cea77408f0b2f7f74e63d3e3b2484239e",
       "steps": [
         {
-          "conclusion": "Wrote /ˈsɛmpre/ (expected /ˈsɛmpre/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsɛmpre/ (expected /ˈsɛmpre/, stressed vowel ɛ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsɛmpre/ (expected /ˈsɛmpre/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsɛmpre/ (expected /ˈsɛmpre/, stressed vowel ɛ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsɛmpre/ (expected /ˈsɛmpre/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsɛmpre/ (expected /ˈsɛmpre/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈsɛmpre",
           "stressedVowel": true
         },
@@ -4452,31 +4222,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "6129883802f583891db53c3d0931341660174998429748fdd382081f22df1b91",
       "steps": [
         {
-          "conclusion": "Wrote /ˈtʃɛntro/ (expected /ˈtʃɛntro/) and English /ˈsɛntroʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈtʃɛntro/ (expected /ˈtʃɛntro/, stressed vowel ɛ).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈtʃɛntro/ (expected /ˈtʃɛntro/) and English /ˈsɛntroʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈtʃɛntro/ (expected /ˈtʃɛntro/, stressed vowel ɛ).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈtʃɛntro/ (expected /ˈtʃɛntro/) and English /ˈsɛntroʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈtʃɛntro/ (expected /ˈtʃɛntro/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈtʃɛntro",
           "stressedVowel": true
         },
@@ -4488,31 +4253,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "c24eaa58d9d2cfd938266e76a349b7775174b79add83bfdc7f0164650b5f3a79",
       "steps": [
         {
-          "conclusion": "Wrote /fiˈnɛstra/ (expected /fiˈnɛstra/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /fiˈnɛstra/ (expected /fiˈnɛstra/, stressed vowel ɛ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /fiˈnɛstra/ (expected /fiˈnɛstra/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /fiˈnɛstra/ (expected /fiˈnɛstra/, stressed vowel ɛ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /fiˈnɛstra/ (expected /fiˈnɛstra/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /fiˈnɛstra/ (expected /fiˈnɛstra/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "fiˈnɛstra",
           "stressedVowel": true
         },
@@ -4524,31 +4284,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "76106cde4947e6f4c8455d74f95ef429377a413d0b66e180d9bb56ca4dcdac82",
       "steps": [
         {
-          "conclusion": "Wrote /ˈtɛnda/ (expected /ˈtɛnda/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈtɛnda/ (expected /ˈtɛnda/, stressed vowel ɛ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈtɛnda/ (expected /ˈtɛnda/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈtɛnda/ (expected /ˈtɛnda/, stressed vowel ɛ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈtɛnda/ (expected /ˈtɛnda/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈtɛnda/ (expected /ˈtɛnda/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈtɛnda",
           "stressedVowel": true
         },
@@ -4560,31 +4315,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "ef8bb8f1960d33d7ea7084c034148108dac4e7a0c488ba80bdfd6b99f2c321f1",
       "steps": [
         {
-          "conclusion": "Wrote /ˈtrɛno/ (expected /ˈtrɛːno/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈtrɛno/ (expected /ˈtrɛːno/, stressed vowel ɛ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈtrɛno/ (expected /ˈtrɛːno/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈtrɛno/ (expected /ˈtrɛːno/, stressed vowel ɛ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈtrɛno/ (expected /ˈtrɛːno/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈtrɛno/ (expected /ˈtrɛːno/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈtrɛːno",
           "stressedVowel": true
         },
@@ -4596,31 +4346,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "6a0a9618af7a3e0d40ad3f52d4dc82fff094b64bf635e11b83077f5d1aada50e",
       "steps": [
         {
-          "conclusion": "Wrote /neˈɡɔttsjo/ (expected /neˈɡɔttsjo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /neˈɡɔttsjo/ (expected /neˈɡɔttsjo/, stressed vowel ɔ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /neˈɡɔttsjo/ (expected /neˈɡɔttsjo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /neˈɡɔttsjo/ (expected /neˈɡɔttsjo/, stressed vowel ɔ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /neˈɡɔttsjo/ (expected /neˈɡɔttsjo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /neˈɡɔttsjo/ (expected /neˈɡɔttsjo/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "neˈɡɔttsjo",
           "stressedVowel": true
         },
@@ -4632,31 +4377,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "956fee2f9955c278b96bb7eb93b7c3f5059714cd688ba0eccfe46f02ab112397",
       "steps": [
         {
-          "conclusion": "Wrote /ˈtrɔppo/ (expected /ˈtrɔppo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈtrɔppo/ (expected /ˈtrɔppo/, stressed vowel ɔ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈtrɔppo/ (expected /ˈtrɔppo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈtrɔppo/ (expected /ˈtrɔppo/, stressed vowel ɔ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈtrɔppo/ (expected /ˈtrɔppo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈtrɔppo/ (expected /ˈtrɔppo/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈtrɔppo",
           "stressedVowel": true
         },
@@ -4668,31 +4408,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "2eab7c1626d5e4f51e5f223326827bdc89cf0f81273b527ca8a82eca107108f5",
       "steps": [
         {
-          "conclusion": "Wrote /oroˈlɔːdʒo/ (expected /oroˈlɔːdʒo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /oroˈlɔːdʒo/ (expected /oroˈlɔːdʒo/, stressed vowel ɔ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /oroˈlɔːdʒo/ (expected /oroˈlɔːdʒo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /oroˈlɔːdʒo/ (expected /oroˈlɔːdʒo/, stressed vowel ɔ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /oroˈlɔːdʒo/ (expected /oroˈlɔːdʒo/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /oroˈlɔːdʒo/ (expected /oroˈlɔːdʒo/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "oroˈlɔːdʒo",
           "stressedVowel": true
         },
@@ -4704,31 +4439,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "859763ba8b6ffa4510992ddc59b86373db70b44cf39849f6ad8e37ab6d5dbfae",
       "steps": [
         {
-          "conclusion": "Wrote /kapˈpɔtto/ (expected /kapˈpɔtto/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /kapˈpɔtto/ (expected /kapˈpɔtto/, stressed vowel ɔ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /kapˈpɔtto/ (expected /kapˈpɔtto/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /kapˈpɔtto/ (expected /kapˈpɔtto/, stressed vowel ɔ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /kapˈpɔtto/ (expected /kapˈpɔtto/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /kapˈpɔtto/ (expected /kapˈpɔtto/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "kapˈpɔtto",
           "stressedVowel": true
         },
@@ -4740,31 +4470,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "40b366acf36296fdca8312c77163e75506ec8ea046015c60538d34b6cb54a90e",
       "steps": [
         {
-          "conclusion": "Wrote /koˈpɛrta/ (expected /koˈpɛrta/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /koˈpɛrta/ (expected /koˈpɛrta/, stressed vowel ɛ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /koˈpɛrta/ (expected /koˈpɛrta/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /koˈpɛrta/ (expected /koˈpɛrta/, stressed vowel ɛ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /koˈpɛrta/ (expected /koˈpɛrta/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /koˈpɛrta/ (expected /koˈpɛrta/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "koˈpɛrta",
           "stressedVowel": true
         },
@@ -4776,31 +4501,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "3a92d99eb4bba223d9197359709484aadfbb60c7a07bc87a1041f10a20531aac",
       "steps": [
         {
-          "conclusion": "Wrote /ˈdedu/ (expected /ˈdedu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈdedu/ (expected /ˈdedu/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈdedu/ (expected /ˈdedu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈdedu/ (expected /ˈdedu/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈdedu/ (expected /ˈdedu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈdedu/ (expected /ˈdedu/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈdedu",
           "stressedVowel": true
         },
@@ -4812,31 +4532,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "59da02522ddb57daea6207993fabd3b1ab6291a5cfcd930b621ba50e990a51f5",
       "steps": [
         {
-          "conclusion": "Wrote /ˈsedu/ (expected /ˈsedu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsedu/ (expected /ˈsedu/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsedu/ (expected /ˈsedu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsedu/ (expected /ˈsedu/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsedu/ (expected /ˈsedu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsedu/ (expected /ˈsedu/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈsedu",
           "stressedVowel": true
         },
@@ -4848,31 +4563,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "ede3232f6f159719430bee4e1475e2ecb1c07193bb8a5b716563a3ac532884ad",
       "steps": [
         {
-          "conclusion": "Wrote /ˈfogu/ (expected /ˈfoɡu/) and English /ˈfoʊɡoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈfogu/ (expected /ˈfoɡu/, stressed vowel o).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈfogu/ (expected /ˈfoɡu/) and English /ˈfoʊɡoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈfogu/ (expected /ˈfoɡu/, stressed vowel o).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈfogu/ (expected /ˈfoɡu/) and English /ˈfoʊɡoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈfogu/ (expected /ˈfoɡu/, stressed vowel o).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈfoɡu",
           "stressedVowel": true
         },
@@ -4884,31 +4594,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "0a507320287fbbfa18296a591da68f85b357d2d07dfdc6231323a58e1864dfb3",
       "steps": [
         {
-          "conclusion": "Wrote /ˈbowsɐ/ (expected /ˈbowsɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈbowsɐ/ (expected /ˈbowsɐ/, stressed vowel o).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈbowsɐ/ (expected /ˈbowsɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈbowsɐ/ (expected /ˈbowsɐ/, stressed vowel o).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈbowsɐ/ (expected /ˈbowsɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈbowsɐ/ (expected /ˈbowsɐ/, stressed vowel o).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈbowsɐ",
           "stressedVowel": true
         },
@@ -4920,31 +4625,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "102f4b3e921e3e99ebfebd225bd7fbcfd26e2f04320faa75d40b1421299d52b3",
       "steps": [
         {
-          "conclusion": "Wrote /ˈsopɐ/ (expected /ˈsopɐ/) and English /ˈsoʊpə/; the word is own word.",
+          "conclusion": "Wrote /ˈsopɐ/ (expected /ˈsopɐ/, stressed vowel o).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsopɐ/ (expected /ˈsopɐ/) and English /ˈsoʊpə/; the word is own word.",
+          "conclusion": "Wrote /ˈsopɐ/ (expected /ˈsopɐ/, stressed vowel o).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsopɐ/ (expected /ˈsopɐ/) and English /ˈsoʊpə/; the word is own word.",
+          "conclusion": "Wrote /ˈsopɐ/ (expected /ˈsopɐ/, stressed vowel o).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈsopɐ",
           "stressedVowel": true
         },
@@ -4956,31 +4656,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "ca5d08a86c8c808d7ac7092479787d38a274f82e41f50c5929028395f1709053",
       "steps": [
         {
-          "conclusion": "Wrote /ˈsoɡɾu/ (expected /ˈsoɡɾu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsoɡɾu/ (expected /ˈsoɡɾu/, stressed vowel o).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsoɡɾu/ (expected /ˈsoɡɾu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsoɡɾu/ (expected /ˈsoɡɾu/, stressed vowel o).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsoɡɾu/ (expected /ˈsoɡɾu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsoɡɾu/ (expected /ˈsoɡɾu/, stressed vowel o).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈsoɡɾu",
           "stressedVowel": true
         },
@@ -4992,31 +4687,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "66420524ab9480d4427925fbb449d759713ec36fb677946fd659fab1fa789e31",
       "steps": [
         {
-          "conclusion": "Wrote /ˈmosɐ/ (expected /ˈmosɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈmosɐ/ (expected /ˈmosɐ/, stressed vowel o).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈmosɐ/ (expected /ˈmosɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈmosɐ/ (expected /ˈmosɐ/, stressed vowel o).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈmosɐ/ (expected /ˈmosɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈmosɐ/ (expected /ˈmosɐ/, stressed vowel o).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈmosɐ",
           "stressedVowel": true
         },
@@ -5028,31 +4718,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "f421f35d0088772bdc23327a98d5c60a364c7ba63304b69ff9e0068ac649c0c3",
       "steps": [
         {
-          "conclusion": "Wrote /ˈpoʁku/ (expected /ˈpoʁku/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpoʁku/ (expected /ˈpoʁku/, stressed vowel o).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈpoʁku/ (expected /ˈpoʁku/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpoʁku/ (expected /ˈpoʁku/, stressed vowel o).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈpoʁku/ (expected /ˈpoʁku/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpoʁku/ (expected /ˈpoʁku/, stressed vowel o).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈpoʁku",
           "stressedVowel": true
         },
@@ -5064,31 +4749,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "5d1f082c845834285e132505cfa5f5e530066e2573e77adca555fa4a47fe09ae",
       "steps": [
         {
-          "conclusion": "Wrote /powˈtʁonɐ/ (expected /powˈtɾonɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /powˈtʁonɐ/ (expected /powˈtɾonɐ/, stressed vowel o).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /powˈtʁonɐ/ (expected /powˈtɾonɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /powˈtʁonɐ/ (expected /powˈtɾonɐ/, stressed vowel o).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /powˈtʁonɐ/ (expected /powˈtɾonɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /powˈtʁonɐ/ (expected /powˈtɾonɐ/, stressed vowel o).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "powˈtɾonɐ",
           "stressedVowel": true
         },
@@ -5100,31 +4780,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "a301bc2e2287af212a57c4c5365fa5ab1d7ade83426eabed4ac51b2c52c6d534",
       "steps": [
         {
-          "conclusion": "Wrote /ˈnovu/ (expected /ˈnovu/) and English /ˈnoʊvoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈnovu/ (expected /ˈnovu/, stressed vowel o).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈnovu/ (expected /ˈnovu/) and English /ˈnoʊvoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈnovu/ (expected /ˈnovu/, stressed vowel o).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈnovu/ (expected /ˈnovu/) and English /ˈnoʊvoʊ/; the word is own word.",
+          "conclusion": "Wrote /ˈnovu/ (expected /ˈnovu/, stressed vowel o).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈnovu",
           "stressedVowel": true
         },
@@ -5136,31 +4811,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "84f9cf636fea704a2930af74cc03c8d21b6af200564bd680343fa4fb7a4eea5d",
       "steps": [
         {
-          "conclusion": "Wrote /seɾˈveʒɐ/ (expected /seʁˈveʒɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /seɾˈveʒɐ/ (expected /seʁˈveʒɐ/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /seɾˈveʒɐ/ (expected /seʁˈveʒɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /seɾˈveʒɐ/ (expected /seʁˈveʒɐ/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /seɾˈveʒɐ/ (expected /seʁˈveʒɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /seɾˈveʒɐ/ (expected /seʁˈveʒɐ/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "seʁˈveʒɐ",
           "stressedVowel": true
         },
@@ -5172,31 +4842,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "6334a823f3e80204555bba7ce8eea399338eaf80546d2b4e44c708f05e66c48a",
       "steps": [
         {
-          "conclusion": "Wrote /veʁˈmeʎu/ (expected /veʁˈmeʎu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /veʁˈmeʎu/ (expected /veʁˈmeʎu/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /veʁˈmeʎu/ (expected /veʁˈmeʎu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /veʁˈmeʎu/ (expected /veʁˈmeʎu/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /veʁˈmeʎu/ (expected /veʁˈmeʎu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /veʁˈmeʎu/ (expected /veʁˈmeʎu/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "veʁˈmeʎu",
           "stressedVowel": true
         },
@@ -5208,31 +4873,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "8277c7c2e432c13f2a3104459e316176568899d0507d0e5015a5471647abf68f",
       "steps": [
         {
-          "conclusion": "Wrote /ɨʃˈpeʎu/ (expected /isˈpeʎu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ɨʃˈpeʎu/ (expected /isˈpeʎu/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ɨʃˈpeʎu/ (expected /isˈpeʎu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ɨʃˈpeʎu/ (expected /isˈpeʎu/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ɨʃˈpeʎu/ (expected /isˈpeʎu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ɨʃˈpeʎu/ (expected /isˈpeʎu/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "isˈpeʎu",
           "stressedVowel": true
         },
@@ -5244,31 +4904,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "2be136357cbdd0f3aedd0c9695e3989d509c5a2b23c59a2ac9e28c7295d08a74",
       "steps": [
         {
-          "conclusion": "Wrote /kaˈbelu/ (expected /kaˈbelu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /kaˈbelu/ (expected /kaˈbelu/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /kaˈbelu/ (expected /kaˈbelu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /kaˈbelu/ (expected /kaˈbelu/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /kaˈbelu/ (expected /kaˈbelu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /kaˈbelu/ (expected /kaˈbelu/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "kaˈbelu",
           "stressedVowel": true
         },
@@ -5280,31 +4935,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "a966121312d7ed0be6a37d4f5c938d200d464f9c7760a5f55b9fb1833e475379",
       "steps": [
         {
-          "conclusion": "Wrote /ˌsobɾiˈmezɐ/ (expected /sobɾeˈmezɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˌsobɾiˈmezɐ/ (expected /sobɾeˈmezɐ/, stressed vowel e).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˌsobɾiˈmezɐ/ (expected /sobɾeˈmezɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˌsobɾiˈmezɐ/ (expected /sobɾeˈmezɐ/, stressed vowel e).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˌsobɾiˈmezɐ/ (expected /sobɾeˈmezɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˌsobɾiˈmezɐ/ (expected /sobɾeˈmezɐ/, stressed vowel e).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "sobɾeˈmezɐ",
           "stressedVowel": true
         },
@@ -5316,31 +4966,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "0d2db8d8042f3c427a4fc56c269f76b100a191efcff61c6e725819abfc438644",
       "steps": [
         {
-          "conclusion": "Wrote /ˈpɔɾta/ (expected /ˈpɔʁtɐ/) and English /ˈpɔːrtə/; the word is own word.",
+          "conclusion": "Wrote /ˈpɔɾta/ (expected /ˈpɔʁtɐ/, stressed vowel ɔ).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈpɔɾta/ (expected /ˈpɔʁtɐ/) and English /ˈpɔːrtə/; the word is own word.",
+          "conclusion": "Wrote /ˈpɔɾta/ (expected /ˈpɔʁtɐ/, stressed vowel ɔ).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ˈpɔɾta/ (expected /ˈpɔʁtɐ/) and English /ˈpɔːrtə/; the word is own word.",
+          "conclusion": "Wrote /ˈpɔɾta/ (expected /ˈpɔʁtɐ/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈpɔʁtɐ",
           "stressedVowel": true
         },
@@ -5352,31 +4997,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "look-alike"
-      },
       "outputHash": "e7a9e0e90e938c194fe62c0f42c816e3b9795fbf33ccb072e261328264db80fe",
       "steps": [
         {
-          "conclusion": "Wrote /ˈɔɾɐ/ (expected /ˈɔɾɐ/) and English /ˈhɔːrə/; the word is own word.",
+          "conclusion": "Wrote /ˈɔɾɐ/ (expected /ˈɔɾɐ/, stressed vowel ɔ).",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈɔɾɐ/ (expected /ˈɔɾɐ/) and English /ˈhɔːrə/; the word is own word.",
+          "conclusion": "Wrote /ˈɔɾɐ/ (expected /ˈɔɾɐ/, stressed vowel ɔ).",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Wrote /ˈɔɾɐ/ (expected /ˈɔɾɐ/) and English /ˈhɔːrə/; the word is own word.",
+          "conclusion": "Wrote /ˈɔɾɐ/ (expected /ˈɔɾɐ/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈɔɾɐ",
           "stressedVowel": true
         },
@@ -5388,31 +5028,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "c3e4e701824508acd93aad8e4b05d1d0958e00b67dd42dd4f26f47c8ca5d313c",
       "steps": [
         {
-          "conclusion": "Wrote /ˈsɛʁtu/ (expected /ˈsɛʁtu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsɛʁtu/ (expected /ˈsɛʁtu/, stressed vowel ɛ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsɛʁtu/ (expected /ˈsɛʁtu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsɛʁtu/ (expected /ˈsɛʁtu/, stressed vowel ɛ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsɛʁtu/ (expected /ˈsɛʁtu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsɛʁtu/ (expected /ˈsɛʁtu/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈsɛʁtu",
           "stressedVowel": true
         },
@@ -5424,31 +5059,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "d89052331318c33e4da51dab5e065b33177d51ecbe53a05c88dfc7b4b4c8999e",
       "steps": [
         {
-          "conclusion": "Wrote /isˈkɔlɐ/ (expected /isˈkɔlɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /isˈkɔlɐ/ (expected /isˈkɔlɐ/, stressed vowel ɔ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /isˈkɔlɐ/ (expected /isˈkɔlɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /isˈkɔlɐ/ (expected /isˈkɔlɐ/, stressed vowel ɔ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /isˈkɔlɐ/ (expected /isˈkɔlɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /isˈkɔlɐ/ (expected /isˈkɔlɐ/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "isˈkɔlɐ",
           "stressedVowel": true
         },
@@ -5460,31 +5090,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "491f17f7bcbaa790fddc3fef344e7090021bee7ccb6010ce31bd531fe2856931",
       "steps": [
         {
-          "conclusion": "Wrote /ˈkɔpu/ (expected /ˈkɔpu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈkɔpu/ (expected /ˈkɔpu/, stressed vowel ɔ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈkɔpu/ (expected /ˈkɔpu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈkɔpu/ (expected /ˈkɔpu/, stressed vowel ɔ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈkɔpu/ (expected /ˈkɔpu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈkɔpu/ (expected /ˈkɔpu/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈkɔpu",
           "stressedVowel": true
         },
@@ -5496,31 +5121,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "849736b9a349f8f1f0d2298bb6c2868a29fd6415a41a87a0b34d5c9c7278f5cd",
       "steps": [
         {
-          "conclusion": "Wrote /ˈfɛstɐ/ (expected /ˈfɛstɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈfɛstɐ/ (expected /ˈfɛstɐ/, stressed vowel ɛ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈfɛstɐ/ (expected /ˈfɛstɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈfɛstɐ/ (expected /ˈfɛstɐ/, stressed vowel ɛ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈfɛstɐ/ (expected /ˈfɛstɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈfɛstɐ/ (expected /ˈfɛstɐ/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈfɛstɐ",
           "stressedVowel": true
         },
@@ -5532,31 +5152,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "bf958e6304bf2dda9437b708858d09da96ce9a15289d179c691bf260be99b954",
       "steps": [
         {
-          "conclusion": "Wrote /ɐˈmaɾɛlu/ (expected /amaˈɾɛlu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ɐˈmaɾɛlu/ (expected /amaˈɾɛlu/, stressed vowel ɛ).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ɐˈmaɾɛlu/ (expected /amaˈɾɛlu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ɐˈmaɾɛlu/ (expected /amaˈɾɛlu/, stressed vowel ɛ).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ɐˈmaɾɛlu/ (expected /amaˈɾɛlu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ɐˈmaɾɛlu/ (expected /amaˈɾɛlu/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "amaˈɾɛlu",
           "stressedVowel": true
         },
@@ -5568,31 +5183,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "73179f1dea765f4bd8ff9fcfec264470f570f32ed7b323729c4a6c1d8b929e3e",
       "steps": [
         {
-          "conclusion": "Wrote /ʒɐ̃ˈɛlɐ/ (expected /ʒaˈnɛlɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ʒɐ̃ˈɛlɐ/ (expected /ʒaˈnɛlɐ/, stressed vowel ɛ).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ʒɐ̃ˈɛlɐ/ (expected /ʒaˈnɛlɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ʒɐ̃ˈɛlɐ/ (expected /ʒaˈnɛlɐ/, stressed vowel ɛ).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ʒɐ̃ˈɛlɐ/ (expected /ʒaˈnɛlɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ʒɐ̃ˈɛlɐ/ (expected /ʒaˈnɛlɐ/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ʒaˈnɛlɐ",
           "stressedVowel": true
         },
@@ -5604,31 +5214,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "5cb32913d093efa82e282441d4de8028d0f996929cd872544e9d76407c9fd7f2",
       "steps": [
         {
-          "conclusion": "Wrote /ˈpɛdɾɐ/ (expected /ˈpɛdɾɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpɛdɾɐ/ (expected /ˈpɛdɾɐ/, stressed vowel ɛ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈpɛdɾɐ/ (expected /ˈpɛdɾɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpɛdɾɐ/ (expected /ˈpɛdɾɐ/, stressed vowel ɛ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈpɛdɾɐ/ (expected /ˈpɛdɾɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpɛdɾɐ/ (expected /ˈpɛdɾɐ/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈpɛdɾɐ",
           "stressedVowel": true
         },
@@ -5640,31 +5245,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "2b4a04a88fd7d41c182296b24573aff14c2e8bcb321f7cffa494837e8283766c",
       "steps": [
         {
-          "conclusion": "Wrote /ˈpɛʁtu/ (expected /ˈpɛʁtu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpɛʁtu/ (expected /ˈpɛʁtu/, stressed vowel ɛ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈpɛʁtu/ (expected /ˈpɛʁtu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpɛʁtu/ (expected /ˈpɛʁtu/, stressed vowel ɛ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈpɛʁtu/ (expected /ˈpɛʁtu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpɛʁtu/ (expected /ˈpɛʁtu/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈpɛʁtu",
           "stressedVowel": true
         },
@@ -5676,31 +5276,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "19af18afef8671ec58b3977c2ce7f602e64f480fd96d3e9588c766f187e7a5f7",
       "steps": [
         {
-          "conclusion": "Wrote /ˈsɔɡɾɐ/ (expected /ˈsɔɡɾɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsɔɡɾɐ/ (expected /ˈsɔɡɾɐ/, stressed vowel ɔ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsɔɡɾɐ/ (expected /ˈsɔɡɾɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsɔɡɾɐ/ (expected /ˈsɔɡɾɐ/, stressed vowel ɔ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈsɔɡɾɐ/ (expected /ˈsɔɡɾɐ/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈsɔɡɾɐ/ (expected /ˈsɔɡɾɐ/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈsɔɡɾɐ",
           "stressedVowel": true
         },
@@ -5712,31 +5307,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "87bb54dc88334e07040382df24602c4a33b427bcd5d1aa5dbb3a345cbff63f00",
       "steps": [
         {
-          "conclusion": "Wrote /ispˈeɾtu/ (expected /isˈpɛʁtu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ispˈeɾtu/ (expected /isˈpɛʁtu/, stressed vowel ɛ).",
           "kind": "majorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ispˈeɾtu/ (expected /isˈpɛʁtu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ispˈeɾtu/ (expected /isˈpɛʁtu/, stressed vowel ɛ).",
           "kind": "minorErrors",
           "score": 2
         },
         {
-          "conclusion": "Wrote /ispˈeɾtu/ (expected /isˈpɛʁtu/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ispˈeɾtu/ (expected /isˈpɛʁtu/, stressed vowel ɛ).",
           "kind": "potentialImprovements",
           "score": 2
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "isˈpɛʁtu",
           "stressedVowel": true
         },
@@ -5748,31 +5338,26 @@
       }
     },
     {
-      "classification": {
-        "expected": "own word",
-        "predicted": "own word"
-      },
       "outputHash": "8a528540ff8a9dd0b665a4fb320859c95a962c52121337668542f3efb8decac4",
       "steps": [
         {
-          "conclusion": "Wrote /ˈpɔʁkus/ (expected /ˈpɔʁkus/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpɔʁkus/ (expected /ˈpɔʁkus/, stressed vowel ɔ).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈpɔʁkus/ (expected /ˈpɔʁkus/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpɔʁkus/ (expected /ˈpɔʁkus/, stressed vowel ɔ).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Wrote /ˈpɔʁkus/ (expected /ˈpɔʁkus/) and English /none/; the word is own word.",
+          "conclusion": "Wrote /ˈpɔʁkus/ (expected /ˈpɔʁkus/, stressed vowel ɔ).",
           "kind": "potentialImprovements",
           "score": 10
         }
       ],
       "testCase": {
         "expected": {
-          "isLookAlike": false,
           "native": "ˈpɔʁkus",
           "stressedVowel": true
         },

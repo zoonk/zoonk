@@ -8331,7 +8331,8 @@
             "field": "pronunciation",
             "index": 1,
             "list": "words"
-          }
+          },
+          "wanted": "SÔ"
         },
         "id": "pt-it-furniture-open-o-respelling-on-closed-o-1",
         "userInput": {
@@ -8730,7 +8731,8 @@
             "field": "pronunciation",
             "index": 1,
             "list": "words"
-          }
+          },
+          "wanted": "SÔ"
         },
         "id": "pt-it-furniture-open-o-respelling-on-closed-o-2",
         "userInput": {
@@ -9129,7 +9131,8 @@
             "field": "pronunciation",
             "index": 1,
             "list": "words"
-          }
+          },
+          "wanted": "SÔ"
         },
         "id": "pt-it-furniture-open-o-respelling-on-closed-o-3",
         "userInput": {
