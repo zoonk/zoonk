@@ -584,7 +584,9 @@ describe("resources reviewed with a screen list", () => {
     );
 
     expect(result).toMatchObject({ status: "invalid" });
+
     const message = "message" in result ? result.message : "";
+
     expect(message).toContain("words[1].romanization");
     expect(message).toContain("sentences[1].romanization");
   });
@@ -633,7 +635,9 @@ describe("resources reviewed with a screen list", () => {
     );
 
     expect(result).toMatchObject({ status: "invalid" });
+
     const message = "message" in result ? result.message : "";
+
     expect(message.match(/takes null/gu)).toHaveLength(2);
   });
 });

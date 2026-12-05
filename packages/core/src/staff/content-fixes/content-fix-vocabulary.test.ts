@@ -598,7 +598,9 @@ describe("word and sentence fixes", () => {
     });
 
     expect(result).toMatchObject({ status: "invalid" });
+
     const message = "message" in result ? result.message : "";
+
     expect(message.match(/takes null/gu)).toHaveLength(3);
   });
 
