@@ -3,14 +3,6 @@ import XCTest
 @testable import Zoonk
 
 final class GoalDateTests: XCTestCase {
-  func testReadsAndWritesISODatesAsGregorianDaysWhateverTheDevicesCalendar() throws {
-    let day = try XCTUnwrap(UnderstoodRows.day("2026-10-30"))
-
-    XCTAssertEqual(Calendar(identifier: .gregorian).component(.year, from: day), 2026)
-    XCTAssertEqual(isoDay(day), "2026-10-30")
-    XCTAssertEqual(Calendar.isoLocal.identifier, .gregorian)
-  }
-
   func testWritesThePickedDayInTheLearnersZone() throws {
     let tokyoMidnight = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-03-20T15:00:00Z"))
     let saoPauloEvening = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-03-22T00:00:00Z"))

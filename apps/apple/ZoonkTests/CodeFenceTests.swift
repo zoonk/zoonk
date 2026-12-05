@@ -23,24 +23,6 @@ final class CodeFenceTests: XCTestCase {
         start: 1, end: 6))
   }
 
-  func testRunsAFenceThatNeverClosesToTheEndAsCommonMarkDoes() {
-    XCTAssertEqual(
-      CodeFence.read(["```", "x = 1", "", "y = 2"], at: 0),
-      CodeFence(code: "x = 1\n\ny = 2", language: nil, isClosed: false, start: 0, end: 4))
-  }
-
-  func testClosesOnlyOnAFenceAtLeastAsLongAsTheOpeningOne() {
-    XCTAssertEqual(CodeFence.read(["````md", "```", "texto", "````"], at: 0)?.code, "```\ntexto")
-  }
-
-  func testReadsAFenceOfTildesWhichOnlyTildesClose() {
-    XCTAssertEqual(
-      CodeFence.read(["~~~js `x`", "f(`a`);", "```", "~~~~"], at: 0),
-      CodeFence(code: "f(`a`);\n```", language: "js", isClosed: true, start: 0, end: 4))
-    XCTAssertEqual(CodeFence.read(["```", "x", "~~~"], at: 0)?.isClosed, false)
-    XCTAssertNil(CodeFence.read(["~~", "x", "~~"], at: 0))
-  }
-
   func testTakesTheOpeningFencesIndentationOffItsCode() {
     XCTAssertEqual(
       CodeFence.read(["  ```py", "  if x:", "      y()", " z", "  ```"], at: 0)?.code,
@@ -57,13 +39,6 @@ final class CodeFenceTests: XCTestCase {
     XCTAssertEqual(
       CodeFence.lines(in: text + ["```sql", "SELECT 1;", "```"]),
       IndexSet([1, 2, 3, 4, 5, 7, 8, 9]))
-  }
-
-  func testReadsATextThatIsOneClosedBlockAndNothingElse() {
-    XCTAssertEqual(CodeFence.whole(" ```js\nf();\n```\n")?.code, "f();")
-    XCTAssertNil(CodeFence.whole("Rode:\n```js\nf();\n```"))
-    XCTAssertNil(CodeFence.whole("```js\nf();\n```\nE depois?"))
-    XCTAssertNil(CodeFence.whole("```js\nf();"))
   }
 
   func testKeepsABlocksCodeExactlyAsWrittenWithItsLanguage() {

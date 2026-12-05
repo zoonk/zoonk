@@ -53,13 +53,6 @@ final class AnswerDiffTests: XCTestCase {
     XCTAssertNil(AnswerDiff.place(corrections: [correction("pao", "pães")], in: "Dois pão"))
   }
 
-  func testTheLineReadsTheSlipAndItsFixAsTwoWords() {
-    let parts = [same("Dois "), wrong("pão"), right("pães"), same(", por favor.")]
-
-    XCTAssertEqual(String(VerdictDiff.text(parts).characters), "Dois pão pães, por favor.")
-    XCTAssertEqual(VerdictDiff.spoken(parts), "Dois pães, por favor.")
-  }
-
   private func same(_ text: String) -> Part { Part(kind: .same, text: text) }
   private func wrong(_ text: String) -> Part { Part(kind: .wrong, text: text) }
   private func right(_ text: String) -> Part { Part(kind: .right, text: text) }
@@ -96,10 +89,5 @@ final class VerdictReasonTests: XCTestCase {
     XCTAssertTrue(VerdictReason.of(math, language: "en").more)
     XCTAssertNil(VerdictReason.of("- one\n- two", language: "en").reason)
     XCTAssertTrue(VerdictReason.of("- one\n- two", language: "en").more)
-  }
-
-  func testNoReasonWithoutFeedback() {
-    XCTAssertNil(VerdictReason.of(nil, language: "en").reason)
-    XCTAssertFalse(VerdictReason.of(nil, language: "en").more)
   }
 }

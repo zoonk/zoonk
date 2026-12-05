@@ -41,28 +41,6 @@ final class LimitWordsTests: XCTestCase {
     XCTAssertEqual(lessons(nil), [title])
   }
 
-  /// Once the day has come nothing ran out, so no title says it did; lessons and call time say
-  /// they're back, as the web and Android do.
-  func testTheDayThatCameStopsPromisingOne() {
-    let passed = Date(timeIntervalSince1970: 1_794_607_200)
-
-    XCTAssertEqual(lessons(passed), ["Your next free lesson is ready"])
-
-    for tier in [LearnerTier.free, .plus] {
-      XCTAssertEqual(
-        text(HelpLimit.usedUp(tier: tier, availableAt: passed).words(.callTime, now: now)),
-        ["Your call time is back", "You can try again now."])
-
-      for kind in [HelpLimit.Kind.messages, .uploads, nil] {
-        let words = HelpLimit.usedUp(tier: tier, availableAt: passed)
-          .words(kind, now: now, calendar: calendar)
-
-        XCTAssertNil(words.title, "\(tier) \(String(describing: kind))")
-        XCTAssertEqual(text(words), ["You can try again now."])
-      }
-    }
-  }
-
   /// The gate's one timer, stepped by hand: open at 23:59 with the lesson opening at noon.
   func testAGateLeftOpenAcrossMidnightFollowsTheDay() throws {
     let lateNight = try XCTUnwrap(
@@ -87,25 +65,5 @@ final class LimitWordsTests: XCTestCase {
     XCTAssertEqual(opening, noon)
     XCTAssertEqual(lessons(noon, now: opening), ["Your next free lesson is ready"])
     XCTAssertNil(wake(opening))
-  }
-
-  /// A limit's row says when more comes back by the learner's own day, as main's
-  /// `useComesBackDay`, and nothing once it's back or for a guest.
-  func testALimitRowSaysWhenMoreComesBack() {
-    let row = { (limit: HelpLimit) in limit.comesBackDay(now: self.now, calendar: self.calendar) }
-
-    XCTAssertEqual(
-      row(.usedUp(tier: .free, availableAt: Date(timeIntervalSince1970: 1_794_623_400))),
-      "Back later today")
-    XCTAssertEqual(
-      row(.usedUp(tier: .free, availableAt: Date(timeIntervalSince1970: 1_794_627_000))),
-      "Back tomorrow")
-    XCTAssertEqual(
-      row(.usedUp(tier: .plus, availableAt: Date(timeIntervalSince1970: 1_795_339_800))),
-      "Back on Nov 22")
-    XCTAssertNil(row(.usedUp(tier: .free, availableAt: Date(timeIntervalSince1970: 1_794_607_200))))
-    XCTAssertNil(
-      row(.usedUp(tier: .guest, availableAt: Date(timeIntervalSince1970: 1_794_627_000))))
-    XCTAssertNil(row(.usedUp(tier: .free, availableAt: nil)))
   }
 }

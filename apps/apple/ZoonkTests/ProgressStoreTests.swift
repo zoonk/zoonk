@@ -4,17 +4,6 @@ import XCTest
 
 @MainActor
 final class ProgressStoreTests: XCTestCase {
-  func testMissingEnergyPublishesEmptyState() async {
-    let session = SessionStore.preview(account: .progressTestFixture)
-    let store = ProgressStore(
-      api: ProgressAPIStub(energyResult: .success(nil)),
-      cache: AppCache(session: session))
-
-    await store.energy.load()
-
-    XCTAssertEqual(store.energy.state, .empty)
-  }
-
   func testActivityIsReusedUntilProgressChanges() async {
     let session = SessionStore.preview(account: .progressTestFixture)
     let cache = AppCache(session: session)

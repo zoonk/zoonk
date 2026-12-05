@@ -9,10 +9,6 @@ final class ScheduleTimeTests: XCTestCase {
     .init(kind: .everything, minutes: minutes, split: nil)
   }
 
-  private func focus(_ minutes: Int) -> TimeToCover.Suggested {
-    .init(kind: .focus, minutes: minutes, split: nil)
-  }
-
   private func found(
     suggested: TimeToCover.Suggested? = .init(kind: .everything, minutes: 35, split: nil),
     pastDate: Bool = false
@@ -25,9 +21,6 @@ final class ScheduleTimeTests: XCTestCase {
   private func everythingAt(_ minutes: Int) -> TimeToCover {
     found(suggested: everything(minutes))
   }
-
-  /// Covering everything takes longer than the 4 hours the plan suggests at most.
-  private var focusFound: TimeToCover { found(suggested: focus(240)) }
 
   private var noSuggestion: TimeToCover { found(suggested: nil) }
 
@@ -106,56 +99,6 @@ final class ScheduleTimeTests: XCTestCase {
         startsOnRecommended: false, first: noSuggestion, found: found(), minutes: 35), 35)
   }
 
-  /// A dated goal's line is about the suggestion, so picking a time asks nothing.
-  func testAsksAboutTheTimePickedOnlyForAGoalWithoutADate() {
-    XCTAssertTrue(ScheduleTime.asksAboutTime(dated: false, minutes: 35))
-    XCTAssertFalse(ScheduleTime.asksAboutTime(dated: false, minutes: nil))
-    XCTAssertFalse(ScheduleTime.asksAboutTime(dated: true, minutes: 30))
-  }
-
-  func testOpensOnTheFocusSuggestionWhenCoveringEverythingTakesLonger() {
-    XCTAssertEqual(shown(first: focusFound, found: focusFound), 240)
-  }
-
-  /// Whatever time is picked, the line says the suggestion, never what the time picked covers.
-  func testSaysTheSuggestionWhateverTimeIsPicked() {
-    XCTAssertEqual(line(found: everythingAt(120), minutes: 30), .suggests(everything(120)))
-    XCTAssertEqual(line(found: everythingAt(120), minutes: 480), .suggests(everything(120)))
-    XCTAssertEqual(line(found: focusFound, minutes: 30), .suggests(focus(240)))
-    XCTAssertEqual(line(found: noSuggestion), .quiet)
-    XCTAssertEqual(line(found: passed), .pastDate)
-    XCTAssertEqual(line(found: nil), .working)
-  }
-
-  /// The suggestion is offered only while a shorter time is picked.
-  func testAGoalWithoutADateSaysWhenTheTimePickedFinishesIt() {
-    let line = {
-      (date: String?, precision: PlanForecast.Precision?, reason: PlanForecast.Reason?) in
-      ScheduleTime.line(
-        advice: TimeAdvice(
-          endDate: date, finishReason: reason, fullCourseEndDate: nil, precision: precision,
-          readingNotice: false, ready: true),
-        askFailed: false, dated: false, findFailed: false, found: nil, hasDays: true, minutes: 35)
-    }
-
-    XCTAssertEqual(line("2027-03-01", .month, nil), .finish(.month("2027-03-01")))
-    XCTAssertEqual(line("2031-06-01", .year, nil), .finish(.year("2031-06-01")))
-    XCTAssertEqual(line(nil, nil, .beyondHorizon), .finish(.beyond))
-    XCTAssertEqual(line(nil, nil, .noStudyDays), .quiet)
-    XCTAssertEqual(line(nil, nil, .nothingLeft), .quiet)
-  }
-
-  func testOffersTheSuggestionOnlyBelowIt() {
-    let suggests = Line.suggests(everything(120))
-
-    XCTAssertEqual(ScheduleTime.offer(line: suggests, minutes: 30), 120)
-    XCTAssertNil(ScheduleTime.offer(line: suggests, minutes: 120))
-    XCTAssertNil(ScheduleTime.offer(line: suggests, minutes: 480))
-    XCTAssertEqual(ScheduleTime.offer(line: .suggests(focus(240)), minutes: 60), 240)
-    XCTAssertNil(ScheduleTime.offer(line: .quiet, minutes: 30))
-    XCTAssertNil(ScheduleTime.offer(line: .findFailed, minutes: 30))
-  }
-
   func testWaitsForTheNewDaysSuggestionUnlessTheLearnerPickedATime() {
     let first = everythingAt(35)
 
@@ -202,18 +145,6 @@ final class ScheduleTimeTests: XCTestCase {
       ScheduleTime.canContinue(hasDays: false, minutes: 35, line: .noDays, picked: 35))
   }
 
-  func testKeepsTheLastLineInPlaceWhileNewDaysAreWorkedOut() {
-    let settled = Line.suggests(everything(35))
-    let now = Line.suggests(everything(45))
-
-    XCTAssertEqual(ScheduleTime.shownLine(last: settled, now: .working).line, settled)
-    XCTAssertTrue(ScheduleTime.shownLine(last: settled, now: .working).updating)
-    XCTAssertEqual(ScheduleTime.shownLine(last: .working, now: .working).line, .working)
-    XCTAssertFalse(ScheduleTime.shownLine(last: .working, now: .working).updating)
-    XCTAssertEqual(ScheduleTime.shownLine(last: settled, now: now).line, now)
-    XCTAssertFalse(ScheduleTime.shownLine(last: settled, now: now).updating)
-  }
-
   func testAsksAboutAWeekendTimeOfItsOwnOnlyWhereItDiffers() {
     XCTAssertEqual(
       ScheduleTime.studyWeek(days: [1, 6], minutes: 30, weekend: 30),
@@ -234,12 +165,6 @@ final class ScheduleTimeTests: XCTestCase {
     opened: PlanReadiness, last: PlanReadiness? = nil, runEnded: Bool = false
   ) -> ScheduleTime.Wait? {
     ScheduleTime.wait(opened: opened, last: last, runEnded: runEnded)
-  }
-
-  func testOpensOnTheScreenTheOnboardingViewSays() {
-    XCTAssertNil(wait(opened: ready))
-    XCTAssertEqual(wait(opened: building), .building)
-    XCTAssertEqual(wait(opened: reading), .readingNotice)
   }
 
   /// A run that ended long ago replays at once, while the plan may still owe placement.

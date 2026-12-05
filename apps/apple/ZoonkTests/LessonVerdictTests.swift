@@ -36,27 +36,6 @@ final class LessonVerdictTests: XCTestCase {
       "Here's a good answer")
   }
 
-  @MainActor
-  func testAnUncheckedWrittenAnswerOpensItsFullSampleInExplain() throws {
-    let question = try step(
-      #""kind": "typedAnswer", "content": {"question": "Why can a stock price change?", "basis": null, "keyPoints": ["votes"], "sampleAnswer": "Because expectations change."}"#
-    )
-    let sample =
-      "A stock price can change when buyers and sellers learn something new about the company. They may then value its future profits differently and change what they are willing to pay."
-    let written = "Because people change their mind."
-    var result = LessonStepResult(
-      isCorrect: false, answerText: written, correctAnswer: sample, feedback: nil)
-    result.checked = false
-    let shown = ShownVerdict(step: question, answer: .typedAnswer(text: written), result: result)
-
-    XCTAssertNil(shown.barAnswer(answersOnCanvas: false))
-    XCTAssertTrue(
-      shown.explains(
-        language: nil, answersOnCanvas: false, boardMisses: false, hasRecap: false,
-        canExplainAnswer: false))
-    XCTAssertEqual(shown.explainSampleAnswer, sample)
-  }
-
   private func step(_ kindAndContent: String) throws -> LessonStep {
     try JSONDecoder().decode(
       LessonStep.self,

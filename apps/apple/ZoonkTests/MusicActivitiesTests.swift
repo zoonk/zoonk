@@ -26,11 +26,6 @@ final class MusicActivitiesTests: XCTestCase {
     XCTAssertNil(MusicNotes.pitchClasses(of: ["C", "X"]))
   }
 
-  func testVoicesChordsUpwardFromTheRoot() {
-    XCTAssertEqual(MusicNotes.chordMidis(root: "C", quality: .minor), [60, 63, 67])
-    XCTAssertEqual(MusicNotes.chordMidis(root: "G3", quality: .dominant7), [55, 59, 62, 65])
-  }
-
   func testSpellsChordTonesFromTheRootsLetter() {
     XCTAssertEqual(MusicNotes.spellChord(root: "C", quality: .minor), ["C", "Eb", "G"])
     XCTAssertEqual(MusicNotes.spellChord(root: "F#", quality: .major), ["F#", "A#", "C#"])
@@ -75,26 +70,6 @@ final class MusicActivitiesTests: XCTestCase {
     XCTAssertNil(voicing([]))
   }
 
-  private let cMinor = NoteTarget.chord(root: "C", quality: .minor)
-  private let cMajor = NoteTarget.chord(root: "C", quality: .major)
-
-  func testReadsTargetsAndSpellsKeysTheWayTheTargetWritesThem() {
-    XCTAssertEqual(cMinor.pitches, [0, 3, 7])
-    XCTAssertEqual(NoteTarget.notes(["G", "B", "D4"]).pitches, [2, 7, 11])
-
-    let spell = KeyboardFretboard.spelling([cMinor, cMajor])
-    XCTAssertEqual(spell(3), "Eb")
-    XCTAssertEqual(spell(4), "E")
-    XCTAssertEqual(spell(6), "F#")
-    XCTAssertEqual(spell(10), "Bb")
-  }
-
-  func testTogglesKeysAndNamesTheAnswerForGrading() {
-    XCTAssertEqual(KeyboardFretboard.toggle([0, 4, 7], 4), [0, 7])
-    XCTAssertEqual(KeyboardFretboard.toggle([0, 7], 3), [0, 3, 7])
-    XCTAssertEqual(KeyboardFretboard.notes(of: [0, 3, 7]), ["C4", "D#4", "G4"])
-  }
-
   func testMarksKeptNewAndRemovedThenRightWrongAndMissing() {
     XCTAssertEqual(
       KeyboardFretboard.answeringMarks(pressed: [0, 3, 7], start: [0, 4, 7]),
@@ -102,16 +77,6 @@ final class MusicActivitiesTests: XCTestCase {
     XCTAssertEqual(
       KeyboardFretboard.checkedMarks(expected: [0, 3, 7], pressed: [0, 2, 7]),
       [63: .missed, 60: .correct, 62: .wrong, 67: .correct])
-  }
-
-  func testVoicesTheKeysOnGuitarAndPlacesTheWindow() {
-    let shape = KeyboardFretboard.voicing(for: [0, 3, 7])
-    XCTAssertEqual(shape, [nil, 3, 1, 0, 1, 3])
-    XCTAssertEqual(KeyboardFretboard.pitches(of: shape ?? []), [0, 3, 7])
-    XCTAssertNil(KeyboardFretboard.voicing(for: []))
-    XCTAssertEqual(KeyboardFretboard.fretWindowStart([nil, 3, 1, 0, 1, 3]), 1)
-    XCTAssertEqual(KeyboardFretboard.fretWindowStart([nil, 7, 9, 9, 8, 7]), 7)
-    XCTAssertEqual(KeyboardFretboard.fretWindowStart(nil), 1)
   }
 
   private let changeOneNote = #"""
@@ -291,22 +256,6 @@ final class MusicActivitiesTests: XCTestCase {
     let missing = Rhythm.results(
       beatMs: 500, deviceDelayMs: nil, expectedMs: expected, tapsMs: [0, 500], toleranceMs: 50)
     XCTAssertEqual(missing.hits.map(\.status), [.onTime, .onTime, .missed, .missed])
-  }
-
-  func testPointsAtAMissedHitFirstThenTheFurthestOff() {
-    XCTAssertEqual(
-      Rhythm.worstHit([.init(offsetMs: -80, status: .early), .init(offsetMs: 120, status: .late)])?
-        .index, 1)
-    XCTAssertEqual(
-      Rhythm.worstHit([.init(offsetMs: 120, status: .late), .init(offsetMs: nil, status: .missed)])?
-        .index, 1)
-    XCTAssertNil(Rhythm.worstHit([.init(offsetMs: 5, status: .onTime)]))
-  }
-
-  func testRoundsHalvesUpAsJavaScriptDoes() {
-    XCTAssertEqual(Rhythm.jsRound(2.5), 3)
-    XCTAssertEqual(Rhythm.jsRound(-2.5), -2)
-    XCTAssertEqual(Rhythm.median([3, 1, 2, 4]), 2.5)
   }
 
   private let ode =

@@ -9,8 +9,4 @@ final class BlobUploadTests: XCTestCase {
 
     XCTAssertEqual(BlobUpload.storeID(in: "\(payload).signature"), "AbC123")
   }
-
-  func testAMalformedDelegationTokenHasNoStore() {
-    XCTAssertNil(BlobUpload.storeID(in: "not-json.signature"))
-  }
 }

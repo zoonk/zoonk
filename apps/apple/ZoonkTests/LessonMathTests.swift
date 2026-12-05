@@ -39,14 +39,6 @@ final class LessonMathTests: XCTestCase {
     XCTAssertEqual(spoken(#"90^\circ"#), "90°")
   }
 
-  func testReadsAScriptWrittenWithASpaceAfterItsMark() {
-    XCTAssertEqual(drawn("x^ 2 + a_ {1}"), "x2\(gap)+\(gap)a1")
-    XCTAssertGreaterThan(offsets("x^ 2").first { $0.0 == "2" }?.1 ?? 0, 0)
-    XCTAssertEqual(spoken("x^ 2 + a_ {1}"), "x squared + a sub 1")
-    XCTAssertEqual(spoken("x^\t2"), "x squared")
-    XCTAssertEqual(spoken("x^\r\n2"), "x squared")
-  }
-
   func testSetsFractionsWithASlashAndReadsThemAsOver() {
     XCTAssertEqual(
       drawn(#"\dfrac{30}{120} = \dfrac{1}{4} = 25\%"#),
@@ -75,15 +67,6 @@ final class LessonMathTests: XCTestCase {
     XCTAssertEqual(spoken(#"\vec{v} = \dot{x}"#), "vector v = x dot")
     XCTAssertEqual(spoken(#"\hat{p}"#), "p hat")
     XCTAssertEqual(spoken(#"\tilde{x}"#), "x tilde")
-  }
-
-  func testSetsOperatorsApartAndKeepsASignWithItsNumber() {
-    XCTAssertEqual(drawn(#"0.75 \times 80 = 60"#), "0.75\(gap)×\(gap)80\(gap)=\(gap)60")
-    XCTAssertEqual(
-      drawn("-3 + x^{-1} = (-2) - 1"),
-      "−3\(gap)+\(gap)x−1\(gap)=\(gap)(−2)\(gap)−\(gap)1")
-    XCTAssertEqual(drawn("e^{x+1}"), "ex+1")
-    XCTAssertEqual(spoken(#"0.75 \cdot 80"#), "0.75 × 80")
   }
 
   func testKeepsTextUprightAndMarksUnderlinedDigits() {

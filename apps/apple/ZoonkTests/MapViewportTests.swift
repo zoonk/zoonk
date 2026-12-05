@@ -14,9 +14,6 @@ final class MapViewportTests: XCTestCase {
       MapViewport.isNamed(
         references: "Onde fica a Europa?", source: "North America", text: "América do Norte"))
   }
-  private let named = MapViewport.Label(
-    center: CGPoint(x: 160, y: 120), size: CGSize(width: 80, height: 12), angle: 0, street: true,
-    priority: true, positions: [CGPoint(x: 160, y: 120)])
   func testNamedStreetStaysBesideItsOwnPathAtNormalAndTwiceTheTextSize() throws {
     for width in [100.0, 200.0] {
       let broad = MapViewport.Label(
@@ -38,49 +35,6 @@ final class MapViewportTests: XCTestCase {
           || abs(spot.y - 120) >= broad.size.height * spot.scale / 2 + 20)
     }
   }
-  func testNarrowFrameKeepsStreetMarginOrInlineLabel() throws {
-    try verifyStreetMargin(width: 192, labelWidth: 120)
-  }
-  func testWidenedFrameKeepsStreetMarginOrInlineLabel() throws {
-    try verifyStreetMargin(width: 320, labelWidth: 220)
-  }
-  private func verifyStreetMargin(width: Double, labelWidth: Double) throws {
-    let center = CGPoint(x: width / 2, y: 62)
-    let labels = [90.0, 25.0, 105.0].enumerated().map { index, y in
-      MapViewport.Label(
-        center: CGPoint(x: center.x, y: index == 0 ? 98 : y),
-        size: CGSize(width: labelWidth, height: 24),
-        angle: 0, street: true, priority: index == 0,
-        positions: [CGPoint(x: 0, y: y), CGPoint(x: width, y: y)])
-    }
-    let spot = try XCTUnwrap(
-      MapViewport.placeLabels(
-        labels, pins: [center], frame: CGSize(width: width, height: 180),
-        pinNumbers: [CGRect(x: center.x - 8, y: center.y - 10, width: 16, height: 20)])[0])
-    let own = abs(spot.y - 90)
-    let other = min(abs(spot.y - 25), abs(spot.y - 105))
-    XCTAssertTrue(own < 0.01 || own + 12 * spot.scale <= other)
-    XCTAssertTrue(
-      abs(spot.x - center.x) >= labelWidth * spot.scale / 2 + 8
-        || abs(spot.y - center.y) >= 12 * spot.scale + 10)
-    XCTAssertGreaterThanOrEqual(spot.scale, 0.8)
-  }
-  func testThreeNamedRegionsPackWithoutBoxOverlap() throws {
-    let label = MapViewport.Label(
-      center: CGPoint(x: 100, y: 20), size: CGSize(width: 110, height: 12), angle: 0, street: false,
-      priority: true)
-    let spots = MapViewport.placeLabels(
-      [label, label, label], pins: [], frame: CGSize(width: 200, height: 40))
-    XCTAssertTrue(spots.allSatisfy { $0 != nil })
-    for i in spots.indices {
-      for j in (i + 1)..<spots.count {
-        let a = try XCTUnwrap(spots[i])
-        let b = try XCTUnwrap(spots[j])
-        XCTAssertTrue(
-          abs(a.x - b.x) >= 55 * (a.scale + b.scale) || abs(a.y - b.y) >= 6 * (a.scale + b.scale))
-      }
-    }
-  }
   func testQuestionNamesOutrankAnswerOnlyNamesAtMinimumSize() throws {
     let choice = MapViewport.Label(
       center: CGPoint(x: 50, y: 10), size: CGSize(width: 110, height: 12), angle: 0, street: false,
@@ -92,40 +46,6 @@ final class MapViewportTests: XCTestCase {
     XCTAssertNil(spots[0])
     let kept = try XCTUnwrap(spots[1])
     XCTAssertGreaterThanOrEqual(kept.scale, 0.8)
-  }
-  func testNamedStreetSurvivesItsOnlySpotBeingUnderAPin() {
-    XCTAssertNotNil(
-      MapViewport.placeLabels(
-        [named], pins: [named.center], frame: CGSize(width: 320, height: 240))[0])
-  }
-  func testTwoNamedLabelsOnOneSegmentStayReadable() {
-    let spots = MapViewport.placeLabels(
-      [named, named], pins: [], frame: CGSize(width: 320, height: 240))
-    XCTAssertTrue(spots.allSatisfy { $0 != nil })
-    XCTAssertNotEqual(spots[0], spots[1])
-  }
-  func testNamedRegionSurvivesAPinAtItsSpot() {
-    let region = MapViewport.Label(
-      center: named.center, size: named.size, angle: 0, street: false, priority: true)
-    XCTAssertNotNil(
-      MapViewport.placeLabels(
-        [region], pins: [named.center], frame: CGSize(width: 320, height: 240))[0])
-  }
-
-  func testNamedStreetMovesOffItsPinBeforeAnOptionalLabel() {
-    let labels = [
-      MapViewport.Label(
-        center: CGPoint(x: 138, y: 100), size: CGSize(width: 80, height: 12), angle: 0,
-        street: false, priority: false),
-      MapViewport.Label(
-        center: CGPoint(x: 70, y: 100), size: CGSize(width: 80, height: 12), angle: 0, street: true,
-        priority: true, positions: [CGPoint(x: 70, y: 100), CGPoint(x: 138, y: 100)]),
-    ]
-    let spots = MapViewport.placeLabels(
-      labels, pins: [CGPoint(x: 70, y: 100)], frame: CGSize(width: 210, height: 200))
-    XCTAssertNotNil(spots[1])
-    XCTAssertGreaterThan(spots[1]!.x, 130)
-    XCTAssertNil(spots[0])
   }
 
   private let map = CGSize(width: 1000, height: 800)

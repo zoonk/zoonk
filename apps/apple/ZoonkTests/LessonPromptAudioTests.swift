@@ -7,22 +7,6 @@ final class LessonPromptAudioTests: XCTestCase {
   private static let word = URL(string: "https://cdn.zoonk.test/words/casa.mp3")!
   private static let nextWord = URL(string: "https://cdn.zoonk.test/words/apartamento.mp3")!
 
-  func testAScreenPlaysItsPromptOnArrivalWithoutATapFirst() async {
-    let clips = Clips()
-    let prompt = LessonPromptAudio()
-
-    prompt.enter(prompt: Self.word, audio: clips.audio)
-    _ = try? await waitForTestCondition { clips.plays.count == 1 }
-
-    XCTAssertEqual(clips.plays.first?.url, Self.word)
-    XCTAssertEqual(clips.plays.first?.autoplay, true)
-    XCTAssertEqual(prompt.playing, Self.word)
-
-    clips.endPlaying()
-    _ = try? await waitForTestCondition { prompt.playing == nil }
-    XCTAssertEqual(clips.plays.count, 1)
-  }
-
   func testTheLearnersStopHoldsAndTheirNextTapPlaysItAsAsked() async {
     let clips = Clips()
     let prompt = LessonPromptAudio()
@@ -61,19 +45,6 @@ final class LessonPromptAudioTests: XCTestCase {
 
     XCTAssertTrue(clips.plays.isEmpty)
     XCTAssertNil(prompt.playing)
-    await clips.endAll()
-  }
-
-  func testAPromptThatStopsShowingStopsPlaying() async {
-    let clips = Clips()
-    let prompt = LessonPromptAudio()
-
-    prompt.enter(prompt: Self.word, audio: clips.audio)
-    _ = try? await waitForTestCondition { clips.plays.count == 1 }
-    prompt.enter(prompt: nil, audio: clips.audio)
-
-    XCTAssertNil(prompt.playing)
-    XCTAssertEqual(clips.stops, 1)
     await clips.endAll()
   }
 

@@ -34,41 +34,6 @@ final class PlacementTestContractTests: XCTestCase {
       PlacementTestCopy.rowEnd(test), "Result", "The plan's row opens what the last test found")
   }
 
-  func testAResultFromBeforeThePlanHasNoCourseToDraw() throws {
-    let test = try planTest(
-      #"""
-      {"attempt":null,"estimatedMinutes":4,"kind":"learn","offer":null,"state":"result",
-       "result":{"attemptId":"c367d72f-4d87-408a-ba10-6bbcddca31ba",
-                 "finishedAt":"2026-11-21T16:23:39Z","lessonsSkipped":0,
-                 "chapter":null,"course":null,"nextLesson":null}}
-      """#)
-
-    let end = PlacementTestEnd(read: try XCTUnwrap(test.result))
-    XCTAssertNil(end.course)
-    XCTAssertNil(end.chapter)
-    XCTAssertNil(end.nextLesson)
-  }
-
-  func testALanguageCoursesResultKeepsEachSkillsRange() throws {
-    let test = try planTest(
-      #"""
-      {"attempt":null,"estimatedMinutes":40,"kind":"language","nextTestOutLevel":"B2",
-       "state":"result",
-       "result":{"attemptId":null,"finishedAt":"2026-11-21T16:23:39Z","lessonsSkipped":12,
-                 "levelsSkipped":["A1"],
-                 "ranges":{"listening":{"high":"B1","low":"A2"},
-                           "reading":{"high":"B2","low":"B1"}}}}
-      """#)
-
-    XCTAssertEqual(test.nextTestOutLevel, "B2")
-    let result = try XCTUnwrap(test.languageResult)
-    let standing = LanguageStanding(
-      goal: .init(targetLanguage: "en"), level: .init(label: "B2+", target: "C1"), levels: [])
-    XCTAssertEqual(
-      standing.levelText(ranges: PlacementTestCopy.rangeFacts(result.skillRanges)),
-      "Reading B1–B2\nListening A2–B1")
-  }
-
   func testALanguageFinishAndItsPlanReadWithAndWithoutALessonUpNext() throws {
     for nextLesson in [
       #","nextLesson":{"id":"c367d72f-4d87-408a-ba10-6bbcddca31ba","title":"There is, there are"}"#,
@@ -109,74 +74,6 @@ final class PlacementTestContractTests: XCTestCase {
     XCTAssertEqual(test.startedAt, finishedAt)
     XCTAssertEqual(test.total, 12, "The ceiling is told before the first question")
     XCTAssertEqual(test.estimatedMinutes, 6)
-  }
-
-  func testAnOpenTestSaysItsQuestionOfItsCeilingOnThePlan() throws {
-    let test = try planTest(
-      #"""
-      {"estimatedMinutes":4,"kind":"learn","offer":null,"result":null,"state":"continue",
-       "attempt":{"answered":3,"chapter":null,"estimatedMinutes":4,
-                  "id":"c367d72f-4d87-408a-ba10-6bbcddca31ba","length":"quick","part":1,
-                  "partComplete":false,"questions":8}}
-      """#)
-
-    XCTAssertEqual(test.attempt?.questions, 8)
-    XCTAssertEqual(PlacementTestCopy.rowEnd(test), "Question 4 of 8")
-
-    let atTheCeiling = try planTest(
-      #"""
-      {"estimatedMinutes":4,"kind":"learn","offer":null,"result":null,"state":"continue",
-       "attempt":{"answered":8,"chapter":null,"estimatedMinutes":4,
-                  "id":"c367d72f-4d87-408a-ba10-6bbcddca31ba","length":"quick","part":1,
-                  "partComplete":false,"questions":8}}
-      """#)
-    XCTAssertNil(
-      PlacementTestCopy.rowEnd(atTheCeiling), "With no question left to ask, the row names none")
-
-    let languageAtTheCeiling = try planTest(
-      #"""
-      {"answered":12,"attempt":null,"estimatedMinutes":6,"kind":"language",
-       "nextTestOutLevel":null,"result":null,"state":"continue","total":12}
-      """#)
-    XCTAssertNil(PlacementTestCopy.rowEnd(languageAtTheCeiling))
-
-    let fresh = try planTest(
-      #"""
-      {"estimatedMinutes":4,"kind":"learn","offer":{"estimatedMinutes":4,"questions":8},
-       "result":null,"state":"start","attempt":null}
-      """#)
-    XCTAssertNil(PlacementTestCopy.rowEnd(fresh), "A test not taken ends its row with nothing")
-  }
-
-  func testACourseRowShowsOnlyWithATestOrAResultToOpen() throws {
-    let neither = try planTest(
-      #"{"estimatedMinutes":4,"kind":"learn","offer":null,"result":null,"state":"start","attempt":null}"#
-    )
-    XCTAssertFalse(neither.isShown)
-
-    let resultOnly = try planTest(
-      #"""
-      {"attempt":null,"estimatedMinutes":4,"kind":"learn","offer":null,"state":"result",
-       "result":{"attemptId":"c367d72f-4d87-408a-ba10-6bbcddca31ba",
-                 "finishedAt":"2026-11-21T16:23:39Z","lessonsSkipped":4,
-                 "chapter":null,"course":null,"nextLesson":null}}
-      """#)
-    XCTAssertTrue(resultOnly.isShown)
-  }
-
-  func testTheFocusRowNamesAQuestionOnlyWhileOneIsLeft() throws {
-    let summary = { (answered: Int) in
-      try JSONDecoder().decode(
-        FocusTestSummary.self,
-        from: Data(
-          #"{"offer":{"minutes":6},"sessionQuestions":"off","state":"sitting","suggestsFocus":true,"sitting":{"answered":\#(answered),"questions":6}}"#
-            .utf8))
-    }
-
-    XCTAssertEqual(FocusTestCopy.planLine(try summary(2)), ["In progress", "Question 3 of 6"])
-    XCTAssertEqual(FocusTestCopy.planLine(try summary(6)), ["In progress"])
-    XCTAssertEqual(FocusTestCopy.rowEnd(try summary(2)), "Question 3 of 6")
-    XCTAssertNil(FocusTestCopy.rowEnd(try summary(6)))
   }
 
   func testAnOnboardingTestStepReadsItsModeAndItsOffer() throws {

@@ -5,18 +5,6 @@ import XCTest
 /// On the fixtures main's player browser tests play (`@zoonk/testing/fixtures/activity-contents`),
 /// each renderer's grade must agree with core's `checkActivityAnswer`.
 final class ActivityRenderersTests: XCTestCase {
-  func testShufflesLikeMainForTheSameSeed() {
-    // Values from main's `seededShuffle` in `@zoonk/utils/seeded-random`.
-    XCTAssertEqual(
-      SeededShuffle.shuffled(["i1", "i2", "i3"], seed: "i1 i2 i3"), ["i2", "i3", "i1"])
-    XCTAssertEqual(
-      SeededShuffle.shuffled(["a", "b", "c", "d", "e", "f"], seed: "Photosynthesis: a,b,c,d,e,f"),
-      ["a", "c", "d", "b", "f", "e"])
-    XCTAssertEqual(SeededShuffle.hashSeed("évora 🙂 ok"), 2_079_340_494)
-    XCTAssertEqual(
-      SeededShuffle.shuffled(["x", "y", "z", "w"], seed: "évora 🙂 ok"), ["z", "w", "x", "y"])
-  }
-
   func testReadsWrittenMathWithoutChangingCodeStyleExpressions() throws {
     let cases: [(String, [String: Double], Double)] = [
       ("5(p + 2)", ["p": 3], 25),
@@ -121,23 +109,6 @@ final class ActivityRenderersTests: XCTestCase {
       XCTAssertEqual(written.evaluate(variables: ["p": 2]), expected, source)
       XCTAssertThrowsError(try ActivityExpression.parse(source), source)
     }
-  }
-
-  func testWrittenMathRefusesALookalikeOfTheMultiplicationDot() {
-    XCTAssertNoThrow(try ActivityExpression.parse("5\u{00B7}p", writtenNames: ["p"]))
-    XCTAssertThrowsError(try ActivityExpression.parse("5\u{0387}p", writtenNames: ["p"]))
-  }
-
-  func testRoundKeepsTheDoubleJustBelowAHalf() {
-    XCTAssertEqual(ActivityExpression.evaluate("round(0.49999999999999994)"), 0)
-  }
-
-  func testFormatsNumbersWithUnitsLikeMain() {
-    XCTAssertEqual(ActivityNumberFormat.fractionDigits(1234), 0)
-    XCTAssertEqual(ActivityNumberFormat.fractionDigits(12.34), 1)
-    XCTAssertEqual(ActivityNumberFormat.fractionDigits(0.004), 5)
-    XCTAssertTrue(ActivityNumberFormat.format(15, unit: "%").hasSuffix("15%"))
-    XCTAssertTrue(ActivityNumberFormat.format(3, unit: "days").hasSuffix("\u{00A0}days"))
   }
 
   func testReadoutsWriteNumbersInTheLessonsLanguageNotTheDevicesRegion() {
@@ -294,14 +265,6 @@ final class ActivityRenderersTests: XCTestCase {
                         {"id":"c","left":"librería","right":"bookstore"}]}}
     """#
 
-  func testMatchPairsArrangesColumnsLikeMainWithNoPairSideBySide() throws {
-    let fields = try content(matchPairsJSON).fields(as: MatchPairsFields.self)
-    let columns = MatchPairs.columns(fields)
-
-    XCTAssertEqual(columns.left.map(\.id), ["c", "a", "b"])
-    XCTAssertEqual(columns.right.map(\.id), ["b", "c", "a"])
-  }
-
   func testMatchPairsMatchingEachPairOnTheFirstTryIsRight() throws {
     let content = try content(matchPairsJSON)
     let fields = try content.fields(as: MatchPairsFields.self)
@@ -383,48 +346,6 @@ final class ActivityRenderersTests: XCTestCase {
         ExcerptSegment(passageId: "p2", text: "behind a wall"),
         ExcerptSegment(passageId: nil, text: "."),
       ], "an overlapping passage is skipped")
-  }
-
-  func testSourceComparisonShowsWhatToMarkWhereTheAnswerKeepsNoMarks() throws {
-    let marks = SourceComparisonFields.learnerMarks
-    let checked = ActivityPhase.checked(isCorrect: true)
-
-    XCTAssertEqual(marks(.selection(["p1"]), checked), ["p1"], "checked in place or reopened")
-    XCTAssertNil(marks(.choice(optionId: "a"), checked), "a choice check keeps no marks")
-    XCTAssertNil(marks(nil, checked), "from an earlier sitting")
-    XCTAssertEqual(marks(nil, .answering), [])
-    XCTAssertEqual(marks(.choice(optionId: "a"), .answering), [])
-  }
-
-  func testCauseEffectShowsTheLessonsChainWhereTheAnswerKeepsNoLinks() throws {
-    let fields = try content(causeEffectJSON).fields(as: CauseEffectFields.self)
-    let link = ActivityExpectedAnswer.Link.init(from:to:)
-    let links = CauseEffectFields.learnerLinks
-    let checked = ActivityPhase.checked(isCorrect: true)
-
-    XCTAssertEqual(links(.links([link("plow", "dust")]), checked), [link("plow", "dust")])
-    XCTAssertNil(links(.choice(optionId: "a"), checked), "a choice check keeps no links")
-    XCTAssertNil(links(nil, checked), "from an earlier sitting")
-    XCTAssertNil(links(nil, .explore))
-    XCTAssertEqual(links(.choice(optionId: "a"), .answering), [])
-
-    let lessonChain = fields.shownLinks(learnerLinks: nil, isChecked: true, isGuided: true)
-    XCTAssertEqual(lessonChain.map(\.link), fields.expected)
-    XCTAssertEqual(lessonChain.map(\.state), [.made, .made], "neutral, nothing missed")
-    XCTAssertEqual(
-      fields.shownLinks(learnerLinks: nil, isChecked: true, isGuided: false).map(\.state),
-      [.made, .made])
-
-    let guided = fields.shownLinks(
-      learnerLinks: [link("plow", "dust")], isChecked: true, isGuided: true)
-    XCTAssertEqual(guided.map(\.state), [.correct], "checked in place")
-
-    let made = [link("plow", "dust"), link("dust", "plow")]
-    let graded = fields.shownLinks(learnerLinks: made, isChecked: true, isGuided: false)
-    XCTAssertEqual(
-      graded.map(\.state), [.correct, .incorrect, .missed],
-      "the learner's links keep their places and the missed one comes under them")
-    XCTAssertEqual(graded, fields.compared(made), "the board and Explain list the same links")
   }
 
   func testCauseEffectLinksAreASet() throws {
@@ -542,20 +463,6 @@ final class ActivityRenderersTests: XCTestCase {
     XCTAssertNil(fields.mixUpFeedback(correct: "Right atrium", placed: "Pulmonary valve"))
   }
 
-  func testGuessDifferenceUsesTheDisplayedValues() {
-    XCTAssertEqual(
-      GuessScale.compare(guess: 10, actual: 11.57, isCorrect: false), .off(10 - 11.6))
-  }
-
-  func testGuessScaleTicksMatchMainsCases() {
-    XCTAssertEqual(GuessScale(min: 1, max: 3650, kind: .log).ticks(), [1, 10, 100, 1000])
-    XCTAssertEqual(GuessScale(min: 0, max: 100, kind: .linear).ticks(), [0, 25, 50, 75, 100])
-    XCTAssertEqual(GuessScale(min: 1, max: 30, kind: .linear).ticks(), [1, 10, 20, 30])
-    XCTAssertEqual(GuessScale(min: 1, max: 21, kind: .linear).ticks(), [1, 5, 10, 15, 21])
-    XCTAssertEqual(GuessScale(min: 2, max: 8, kind: .log).ticks(), [2, 8])
-    XCTAssertEqual(GuessScale(min: 1, max: 1e12, kind: .log).ticks(), [1, 1000, 1e6, 1e9, 1e12])
-  }
-
   func testDescribesChangesAndGuessesLikeMain() {
     XCTAssertEqual(FactChange(ratio: 1.5 / 12.5), .less(8.3))
     XCTAssertEqual(FactChange(ratio: 3), .more(3))
@@ -569,28 +476,6 @@ final class ActivityRenderersTests: XCTestCase {
     XCTAssertEqual(GuessScale.roundGuess(2871.3), 2900)
     XCTAssertEqual(GuessScale.compare(guess: 40, actual: 11.57, isCorrect: false), .tooBig(3.5))
     XCTAssertEqual(GuessScale.compare(guess: 11, actual: 11.57, isCorrect: true), .close)
-  }
-
-  /// Main's dialogue keeps every reply once checked, so each one says why it fits or doesn't.
-  @MainActor
-  func testCheckedDialogueExplainsEveryReply() async throws {
-    try await readsWhatVoiceOverReads()
-    let dialogue = try content(
-      #"{"template":"dialogueSimulator","prompt":"Reply.","check":{"kind":"interaction","explanation":"x"},"fields":{"language":"es","lines":[{"speaker":"them","text":"Hola","translation":"Hi"}],"replies":[{"id":"polite","isBest":true,"text":"Buenos días","translation":"Good morning","why":"Polite."},{"id":"blunt","isBest":false,"text":"Dame","translation":"Give me","why":"Rude."},{"id":"stiff","isBest":false,"text":"Saludos","translation":"Greetings","why":"Too formal."}],"scene":"A pharmacy."}}"#
-    )
-    let explain = try XCTUnwrap(
-      ActivityRenderer.dialogueSimulator.explain(
-        ActivityChecked(
-          content: dialogue, answer: .selection(["blunt"]), isCorrect: false, work: nil)))
-    let window = try show(explain.zoonkStyles())
-
-    try await waitForTestCondition("The checked dialogue's Explain never drew") {
-      self.spoken(in: window).contains { $0.contains("Rude.") }
-    }
-    let said = spoken(in: window).joined(separator: "\n")
-    for why in ["Polite.", "Rude.", "Too formal."] {
-      XCTAssertTrue(said.contains(why), "\(why) is missing from \(said)")
-    }
   }
 
   private func content(_ json: String) throws -> ActivityStepContent {

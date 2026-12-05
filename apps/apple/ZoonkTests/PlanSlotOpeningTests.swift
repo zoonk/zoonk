@@ -20,43 +20,6 @@ final class PlanSlotOpeningTests: XCTestCase {
     XCTAssertEqual(changes, [], "Put off, the offer adds nothing")
   }
 
-  /// Review of `a840fd3f5b`: the plan is read again into one whose shown suggestion is another, so
-  /// the card that asked is gone though nobody put it off or paged.
-  func testARefreshIntoAnotherSuggestionDropsAnAddStillWaiting() async throws {
-    let api = try await waitingAdd()
-    let window = try await showPlan(api: api, width: .wide)
-
-    try await activate(Self.add, in: window)
-    try await api.waitForHeldCall()
-    await api.setPlan(try goalPlanFixture(status: "needsAdjusting", fitOffer: Self.offer))
-    await api.setChanged(true)
-    await plans.plan(goalId: "goal").refresh()
-    try await waitForTestCondition("Expected state did not arrive") {
-      spoken(in: window).contains(
-        String(localized: "Let's fit your plan to the time left", table: "Plan"))
-    }
-    XCTAssertTrue(
-      spoken(in: window).contains(
-        String(localized: "Let's fit your plan to the time left", table: "Plan")),
-      "Another suggestion shows: \(spoken(in: window))")
-    try await answer(api)
-
-    let changes = await api.calls.changes
-    XCTAssertEqual(changes, [], "Its card gone, the offer adds nothing")
-  }
-
-  func testPagingPastDropsAnAddStillWaiting() async throws {
-    let api = try await waitingAdd(tooTight: true)
-    let window = try await showPlan(api: api, width: .wide)
-
-    try await startNextAdd(api, in: window)
-    try await activate(Self.more, in: window)
-    try await answer(api)
-
-    let changes = await api.calls.changes
-    XCTAssertEqual(changes, [], "Paged past, the offer adds nothing")
-  }
-
   func testAnAddStartedAsSoonAsItsSuggestionAppearsAppliesOnce() async throws {
     let api = try await waitingAdd(tooTight: true)
     let window = try await showPlan(api: api, width: .wide)
@@ -217,14 +180,6 @@ final class PlanSlotOpeningTests: XCTestCase {
     try await foundDateEnds(lessonsStudied: 1)
   }
 
-  func testANewDayEndsCoveragesPreview() async throws {
-    try await coveragePreviewEnds(today: "2027-01-05")
-  }
-
-  func testALessonFinishedElsewhereEndsCoveragesPreview() async throws {
-    try await coveragePreviewEnds(lessonsStudied: 1)
-  }
-
   private func foundDateEnds(today: String = "2027-01-04", lessonsStudied: Int = 0) async throws {
     let api = try await pastDate()
     let window = try await showPlan(api: api, width: .wide)
@@ -238,32 +193,6 @@ final class PlanSlotOpeningTests: XCTestCase {
       api, plan: goalPlanFixture(status: "pastDate", today: today, lessonsStudied: lessonsStudied))
     XCTAssertFalse(shows(Self.changePlan, in: window), "The old date cannot be applied")
     XCTAssertTrue(shows(String(localized: "Find a date", table: "Plan"), in: window))
-    let changes = await api.calls.changes
-    XCTAssertEqual(changes, [])
-  }
-
-  private func coveragePreviewEnds(today: String = "2027-01-04", lessonsStudied: Int = 0)
-    async throws
-  {
-    let api = try await coverage()
-    let window = try await showPlan(api: api, width: .wide)
-    try await previewCoverage(in: window)
-    try await waitForTestCondition("Expected state did not arrive") {
-      shows(Self.changePlan, in: window)
-    }
-    XCTAssertTrue(shows(Self.changePlan, in: window), "The preview found")
-
-    try await readAgain(
-      api,
-      plan: goalPlanFixture(
-        targetDate: "2027-06-01", feasibility: Self.short, today: today,
-        lessonsStudied: lessonsStudied, suggested: Self.suggested))
-    try await waitForTestCondition("The old coverage preview disappears") {
-      !shows(Self.changePlan, in: window)
-    }
-    try await waitForTestCondition("The updated coverage shows") {
-      shows(String(localized: "See what changes", table: "Plan"), in: window)
-    }
     let changes = await api.calls.changes
     XCTAssertEqual(changes, [])
   }

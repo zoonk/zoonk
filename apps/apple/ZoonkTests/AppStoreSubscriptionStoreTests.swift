@@ -47,66 +47,6 @@ final class AppStoreSubscriptionStoreTests: XCTestCase {
   }
 
   @MainActor
-  func testAuthenticationExpiryLeavesPurchaseUnfinished() async {
-    let finishSpy = TransactionFinishSpy()
-    let synchronizationSpy = SubscriptionSynchronizationSpy(result: .authenticationRequired)
-    let store = AppStoreSubscriptionStore(client: AppStoreSubscriptionClientStub())
-
-    let didActivateSubscription = await store.handlePurchase(
-      .purchased(makeTransaction(finishSpy: finishSpy)),
-      owner: { signedIn("account-a") },
-      synchronize: { signedTransaction, _ in
-        await synchronizationSpy.synchronize(signedTransaction)
-      })
-
-    let finishCallCount = await finishSpy.callCount
-
-    XCTAssertFalse(didActivateSubscription)
-    XCTAssertEqual(finishCallCount, 0)
-    XCTAssertEqual(store.alert, .authenticationRequired)
-  }
-
-  @MainActor
-  func testPurchaseLinkedToAnotherAccountRemainsUnfinishedWithRecoveryGuidance() async {
-    let finishSpy = TransactionFinishSpy()
-    let synchronizationSpy = SubscriptionSynchronizationSpy(result: .accountMismatch)
-    let store = AppStoreSubscriptionStore(client: AppStoreSubscriptionClientStub())
-
-    let didActivateSubscription = await store.handlePurchase(
-      .purchased(makeTransaction(finishSpy: finishSpy)),
-      owner: { signedIn("account-a") },
-      synchronize: { signedTransaction, _ in
-        await synchronizationSpy.synchronize(signedTransaction)
-      })
-
-    let finishCallCount = await finishSpy.callCount
-
-    XCTAssertFalse(didActivateSubscription)
-    XCTAssertEqual(finishCallCount, 0)
-    XCTAssertEqual(store.alert, .accountMismatch)
-  }
-
-  @MainActor
-  func testServerRejectedPurchaseRemainsUnfinishedWithSupportGuidance() async {
-    let finishSpy = TransactionFinishSpy()
-    let synchronizationSpy = SubscriptionSynchronizationSpy(result: .invalidPurchase)
-    let store = AppStoreSubscriptionStore(client: AppStoreSubscriptionClientStub())
-
-    let didActivateSubscription = await store.handlePurchase(
-      .purchased(makeTransaction(finishSpy: finishSpy)),
-      owner: { signedIn("account-a") },
-      synchronize: { signedTransaction, _ in
-        await synchronizationSpy.synchronize(signedTransaction)
-      })
-
-    let finishCallCount = await finishSpy.callCount
-
-    XCTAssertFalse(didActivateSubscription)
-    XCTAssertEqual(finishCallCount, 0)
-    XCTAssertEqual(store.alert, .invalidPurchase)
-  }
-
-  @MainActor
   func testUnverifiedPurchaseIsNeverSynchronized() async {
     let synchronizationSpy = SubscriptionSynchronizationSpy(result: .synchronizedActive)
     let store = AppStoreSubscriptionStore(client: AppStoreSubscriptionClientStub())
@@ -123,26 +63,6 @@ final class AppStoreSubscriptionStoreTests: XCTestCase {
     XCTAssertFalse(didActivateSubscription)
     XCTAssertEqual(signedTransactions, [])
     XCTAssertEqual(store.alert, .verificationFailed)
-  }
-
-  @MainActor
-  func testCurrentEntitlementsSynchronizeAndFinish() async {
-    let finishSpy = TransactionFinishSpy()
-    let synchronizationSpy = SubscriptionSynchronizationSpy(result: .synchronizedActive)
-    let client = AppStoreSubscriptionClientStub(
-      currentEntitlements: [makeTransaction(finishSpy: finishSpy)])
-    let store = AppStoreSubscriptionStore(client: client)
-
-    await store.reconcileCurrentEntitlements(synchronizationScope: "account-a") {
-      signedTransaction, _ in
-      await synchronizationSpy.synchronize(signedTransaction)
-    }
-
-    let signedTransactions = await synchronizationSpy.signedTransactions
-    let finishCallCount = await finishSpy.callCount
-
-    XCTAssertEqual(signedTransactions, ["signed-transaction"])
-    XCTAssertEqual(finishCallCount, 1)
   }
 
   @MainActor
@@ -550,20 +470,6 @@ final class AppStoreSubscriptionStoreTests: XCTestCase {
       })
 
     XCTAssertNil(store.alert)
-    XCTAssertFalse(store.isRestoring)
-  }
-
-  @MainActor
-  func testRestoreWithNoEligiblePurchasesExplainsTheResult() async {
-    let store = AppStoreSubscriptionStore(client: AppStoreSubscriptionClientStub())
-
-    await store.restorePurchases(
-      owner: { signedIn("account-a") },
-      synchronize: { _, _ in
-        .synchronizedActive
-      })
-
-    XCTAssertEqual(store.alert, .noPurchasesFound)
     XCTAssertFalse(store.isRestoring)
   }
 

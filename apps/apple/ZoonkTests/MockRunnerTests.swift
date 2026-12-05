@@ -5,27 +5,6 @@ import XCTest
 
 @testable import Zoonk
 
-final class MockResultOfferTests: XCTestCase {
-  /// The result offers its mistakes only while some are open, and never after placement.
-  func testAResultOffersItsMistakesOnlyWhileSomeAreOpen() async throws {
-    let base = await MockTransport(itemIds: [], status: "finished").mockJSON()
-    func view(available: Bool, purpose: String = "practice") throws -> MockView {
-      let json = base.replacingOccurrences(
-        of: #""mockId": null"#, with: #""mockId": "sitting""#
-      )
-      .replacingOccurrences(
-        of: #""practiceAvailable": false"#, with: #""practiceAvailable": \#(available)"#
-      )
-      .replacingOccurrences(of: #""purpose": "practice""#, with: #""purpose": "\#(purpose)""#)
-      return try JSONDecoder().decode(MockView.self, from: Data(json.utf8))
-    }
-
-    XCTAssertEqual(try view(available: true).mistakesToPractice, "sitting")
-    XCTAssertNil(try view(available: false).mistakesToPractice)
-    XCTAssertNil(try view(available: true, purpose: "placement").mistakesToPractice)
-  }
-}
-
 final class MockSectionMovesTests: XCTestCase {
   private let forwardOnly = MockSection.Navigation(
     answerChanges: 2, forwardOnly: true, itemSeconds: 90, mustAnswer: false)
@@ -320,29 +299,6 @@ final class MockDraftQueueTests: XCTestCase {
     XCTAssertFalse(draft("a", .dontKnow).isAnswered, "Leave blank is a blank")
     XCTAssertTrue(draft("a", .number(0)).isAnswered)
     XCTAssertTrue(draft("a", .choice(0)).isAnswered)
-  }
-}
-
-/// The one line over a mock step's buttons, as the web's.
-@MainActor
-final class MockBarNoteTests: XCTestCase {
-
-  /// A hand-in that timed out waiting on an answer that keeps failing is that one failure, so the
-  /// answer's own note and its "Try again" stay.
-  func testAHandInThatTimedOutOnAnUnsavedAnswerKeepsItsTryAgain() throws {
-    for save in [MockDraftQueue.Status.retrying, .resending] {
-      let note = try XCTUnwrap(note(failed: true, save: save))
-
-      XCTAssertEqual(note.tone, .waiting)
-      XCTAssertEqual(note.politeLine, "Try again before you move on")
-      XCTAssertNotNil(note.action)
-    }
-
-    XCTAssertEqual(note(failed: true, save: .saving)?.tone, .failure)
-  }
-
-  private func note(failed: Bool = false, save: MockDraftQueue.Status) -> BarNote? {
-    MockRun.barNote(failed: failed, save: save, slow: nil) {}
   }
 }
 

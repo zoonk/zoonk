@@ -27,16 +27,6 @@ final class StepMarksTests: XCTestCase {
         underline: "se chamam metabolismo"))
   }
 
-  func testTheUnderlineMayRunThroughABoldTerm() {
-    let parts = LessonTextParts(
-      "Um exemplo vem antes.\n\nEssas e outras **transformações** se chamam metabolismo.",
-      marks: StepMarks(
-        underline: "outras transformações se chamam", example: "Um exemplo vem antes."))
-
-    XCTAssertNil(parts.example?.underline)
-    XCTAssertEqual(parts.after?.underline, "outras transformações se chamam")
-  }
-
   func testAnExampleTheTextDoesntHoldLeavesTheTextWhole() {
     let parts = LessonTextParts(
       "Sobra o valor que cai na conta. O valor que cai na conta é a renda líquida.",

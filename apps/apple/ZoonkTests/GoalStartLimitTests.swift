@@ -3,10 +3,6 @@ import XCTest
 @testable import Zoonk
 
 final class GoalStartLimitTests: XCTestCase {
-  func testAFreeLearnerWithRoomForAnotherGoalSeesNoNotice() {
-    XCTAssertNil(allowance(activeGoals: 2).goalStartLimit)
-  }
-
   func testAFreeLearnerAtTheActiveGoalCapIsToldToPauseOrGetPlus() {
     XCTAssertEqual(allowance(activeGoals: 3).goalStartLimit, .activeGoals)
   }

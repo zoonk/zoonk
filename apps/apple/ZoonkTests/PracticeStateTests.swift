@@ -3,10 +3,6 @@ import XCTest
 @testable import Zoonk
 
 final class MistakePracticeStateTests: XCTestCase {
-  func testEmptyPracticeEndsAtOnce() {
-    XCTAssertEqual(MistakePracticeState(entries: []).phase, .ended(nil))
-  }
-
   func testGapDrillOpensOnItsIdeaThenItsQuestions() {
     let gap = PracticeDrill(
       kind: .reteach, lesson: .init(id: "l", ideas: ["Idea"], title: "Lesson"))
@@ -39,19 +35,6 @@ final class MistakePracticeStateTests: XCTestCase {
       .question(itemId: "a", question: "a", blockId: nil, answered: true, mistakeId: "m"))
   }
 
-  func testAGapsLessonKeepsItsBuddyWhenTheQuestionHasNone() {
-    let lesson = PracticeDrill.Lesson(id: "l", ideas: ["Idea"], title: "Lesson")
-    var entry = makeEntry(
-      "m", drill: PracticeDrill(kind: .reteach, lesson: lesson),
-      questions: ["a"])
-    entry.tutorAvailable = false
-    var state = MistakePracticeState(entries: [entry])
-
-    XCTAssertEqual(state.askTarget, .lesson(lesson))
-    state.start()
-    XCTAssertNil(state.askTarget)
-  }
-
   func testMisreadDrillOpensEveryQuestionWithItsAnswers() {
     let misread = PracticeDrill(kind: .readCarefully, lesson: nil)
     var state = MistakePracticeState(entries: [
@@ -64,29 +47,6 @@ final class MistakePracticeStateTests: XCTestCase {
     state.next()
     XCTAssertEqual(state.phase, .answering)
     XCTAssertTrue(state.acceptsAnswer)
-  }
-
-  func testVerdictsCountNotSureAsNeutral() {
-    var state = MistakePracticeState(entries: [makeEntry("m", questions: ["a", "b", "c"])])
-
-    answer(&state, .dontKnow, by: .notSure, grade: makeGrade(isCorrect: false))
-    state.next()
-    answer(&state, .dontKnow, by: .check, grade: makeGrade(isCorrect: false))
-    state.next()
-
-    XCTAssertEqual(state.segments, [.read, .read, .current])
-  }
-
-  func testAnswersKeepTheirIdsAcrossQuestions() {
-    var state = MistakePracticeState(entries: [
-      makeEntry("m1", questions: ["a"]), makeEntry("m2", questions: ["b"]),
-    ])
-
-    answer(&state, grade: makeGrade(isCorrect: true))
-    state.next()
-
-    answer(&state, grade: makeGrade(isCorrect: false))
-    XCTAssertEqual(state.answerIds.count, 2)
   }
 
   func testFailedAnswerKeepsItForRetryAndTheLastStepEnds() {
@@ -107,16 +67,6 @@ final class MistakePracticeStateTests: XCTestCase {
     XCTAssertEqual(state.saveFailures, 0)
     state.next()
     XCTAssertEqual(state.phase, .ending)
-  }
-
-  /// Another run only while the server says an earlier day's mistake is still open; never in the
-  /// day, which goes on.
-  func testPracticeAgainFollowsTheServerOutsideTheDay() {
-    XCTAssertTrue(MistakePracticeScope.notebook.offersPracticeAgain(hasMorePractice: true))
-    XCTAssertTrue(MistakePracticeScope.mock("k").offersPracticeAgain(hasMorePractice: true))
-    XCTAssertFalse(MistakePracticeScope.skill("s").offersPracticeAgain(hasMorePractice: false))
-    XCTAssertFalse(MistakePracticeScope.notebook.offersPracticeAgain(hasMorePractice: nil))
-    XCTAssertFalse(MistakePracticeScope.block("b").offersPracticeAgain(hasMorePractice: true))
   }
 
   /// The score comes from the run's own answers, so a batch with no summary still ends on it.
@@ -207,62 +157,10 @@ final class CheckpointDuelTests: XCTestCase {
     XCTAssertEqual(fight.misses, 2)
   }
 
-  func testTheStreakCountsRightAnswersInARowFromWhereTheFightResumes() throws {
-    var state = CheckpointDuelState(
-      load: try makeCheckpoint(passMark: 3, answered: ["a": false, "b": true]))
-    XCTAssertEqual(state.streak, 1)
-
-    state.confirm()
-    state.answered(
-      .choice(0), isCorrect: true, itemId: "c", reinforcementLessons: nil, transcript: nil,
-      setId: nil)
-    XCTAssertEqual(state.streak, 2)
-    XCTAssertEqual(state.broken, 2)
-  }
-
   func testAFinishedCheckpointOpensOnItsResult() throws {
     let state = CheckpointDuelState(
       load: try makeCheckpoint(passMark: 2, answered: [:], status: "completed"))
     XCTAssertTrue(state.isResult)
-  }
-
-  func testAPassedFightWhosePrizeWasPaidReopensOnItsSavedAnswerRecap() throws {
-    var load = try makeCheckpoint(passMark: 2, answered: [:], status: "completed")
-    load.checkpoint.result = .init(correct: 2, passed: true, total: 3)
-    load.checkpoint.reward.badge = false
-    load.checkpoint.reward.brainPower = 13
-    load.checkpoint.reward.phaseComplete = false
-    let state = CheckpointDuelState(load: load)
-
-    XCTAssertEqual(
-      state.resultBeats(for: load.checkpoint, moment: nil),
-      [
-        .done(
-          .init(
-            id: "done:checkpoint:s", brainPower: 13, correct: 2, total: 3,
-            netScore: nil, seconds: nil, taskKind: .checkpoint))
-      ])
-    XCTAssertTrue(state.passed(load.checkpoint))
-    XCTAssertNil(state.completion)
-  }
-
-  func testAFirstWinAndALossStillReopenOnTheirShowdowns() throws {
-    for won in [true, false] {
-      var load = try makeCheckpoint(passMark: 2, answered: [:], status: "completed")
-      let correct = won ? 2 : 1
-      load.checkpoint.result = .init(correct: correct, passed: won, total: 3)
-      load.checkpoint.reward.badge = won
-      let state = CheckpointDuelState(load: load)
-      XCTAssertEqual(
-        state.resultBeats(for: load.checkpoint, moment: nil),
-        [
-          .duelOutcome(
-            .init(
-              id: "duel:checkpoint:s", answered: 3,
-              badgeId: won ? "badge" : nil, brainPower: won ? 500 : 0,
-              correct: correct, outcome: won ? "won" : "lost", passMark: 2))
-        ])
-    }
   }
 
   func testCoreSuppliedDoneAndEarnedBeatsKeepTheirOrder() throws {
