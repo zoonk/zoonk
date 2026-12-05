@@ -154,8 +154,21 @@ export function useSpokenDisputeNote(dispute: SpokenDispute | null | undefined):
   const t = useExtracted();
 
   if (dispute?.status === "failed") {
+    const action = t({
+      description:
+        "Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them.",
+      message: "I said it right",
+    });
+
     return (
-      <p className="text-destructive-text">{t("That didn't go through. Try again in a moment.")}</p>
+      <p className="text-destructive-text">
+        {t({
+          description:
+            "After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label.",
+          message: "We couldn't take this answer back. Wait a moment and try “{action}” again.",
+          values: { action },
+        })}
+      </p>
     );
   }
 
@@ -164,8 +177,8 @@ export function useSpokenDisputeNote(dispute: SpokenDispute | null | undefined):
       <p className="text-muted-foreground">
         {t({
           description:
-            "After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer.",
-          message: "This answer already counted.",
+            "After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake.",
+          message: "This answer already counted as a mistake.",
         })}
       </p>
     );
@@ -227,7 +240,9 @@ function RecordingSent() {
 
   return (
     <p className="text-muted-foreground mt-3 flex items-center gap-2 text-base leading-6">
-      <CheckIcon aria-hidden="true" className="size-4 shrink-0" />
+      <span className="flex size-5 shrink-0 items-center justify-center">
+        <CheckIcon aria-hidden="true" className="size-4" />
+      </span>
       {t({
         description: "After the learner sent the recording of their spoken answer to our team.",
         message: "Recording sent",

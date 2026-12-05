@@ -2349,7 +2349,6 @@ msgstr "{correct, plural, =0 {# z {total} celów} other {# z {total} celów}}"
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-result-essays.tsx
 #: src/onboarding/steps/placement-screens.tsx
-#: src/speech/spoken-dispute.tsx
 msgctxt "fEu6ab"
 msgid "That didn't go through. Try again in a moment."
 msgstr "Nie udało się. Spróbuj ponownie za chwilę."
@@ -13199,11 +13198,17 @@ msgctxt "CiCYxA"
 msgid "I said it right"
 msgstr "Moja odpowiedź była poprawna"
 
-#. After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer.
+#. After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label.
 #: src/speech/spoken-dispute.tsx
-msgctxt "PJ3QMW"
-msgid "This answer already counted."
-msgstr "Ta odpowiedź nadal liczy się jako błędna."
+msgctxt "4ETOMK"
+msgid "We couldn't take this answer back. Wait a moment and try “{action}” again."
+msgstr "Nie udało się cofnąć tej odpowiedzi. Poczekaj chwilę i ponownie wybierz „{action}”."
+
+#. After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake.
+#: src/speech/spoken-dispute.tsx
+msgctxt "c4Top6"
+msgid "This answer already counted as a mistake."
+msgstr "Ta odpowiedź została już zaliczona jako błąd."
 
 #. After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer.
 #: src/speech/spoken-dispute.tsx

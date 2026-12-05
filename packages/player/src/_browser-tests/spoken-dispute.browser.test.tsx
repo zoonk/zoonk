@@ -80,8 +80,9 @@ function iSaidItRight() {
   return page.getByRole("button", { name: "I said it right" });
 }
 
-const FAILED_NOTE = "That didn't go through. Try again in a moment.";
-const COUNTED_NOTE = "This answer already counted.";
+const FAILED_NOTE =
+  "We couldn't take this answer back. Wait a moment and try “I said it right” again.";
+const COUNTED_NOTE = "This answer already counted as a mistake.";
 
 /** What the bar says over itself, which a screen reader hears as it appears. */
 function barNote() {
