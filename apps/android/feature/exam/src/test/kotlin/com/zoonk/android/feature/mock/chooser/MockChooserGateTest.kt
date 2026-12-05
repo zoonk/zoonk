@@ -139,8 +139,6 @@ class MockChooserGateTest {
         rule.onNodeWithText(appString(R.string.mock_chooser_start)).assertIsEnabled()
     }
 
-    /** Enter on a focused control is that control's: the last mock opens, and no timed mock starts. */
-    /** From the picks, Enter is the page's Start, as a radio passes Enter to main's screen. */
     /** The bar's Start takes its own Enter, and the page doesn't start a second mock on top of it. */
     @Test
     fun enterOnTheFocusedStartStartsOnce() {

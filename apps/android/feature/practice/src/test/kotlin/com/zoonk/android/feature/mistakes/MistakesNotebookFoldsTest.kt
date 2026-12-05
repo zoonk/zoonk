@@ -118,6 +118,4 @@ class MistakesNotebookFoldsTest {
         assertEquals(listOf(unlinked.id), requestedLessons)
         assertEquals(AppRoute.Lesson(direct.id.toString()), navigator.currentRoute)
     }
-
-    /** On a phone a skill opens where it's tapped: the one above stays open, so nothing moves the row under the finger. */
 }

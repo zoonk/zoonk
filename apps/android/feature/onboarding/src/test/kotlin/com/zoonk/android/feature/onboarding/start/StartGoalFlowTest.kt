@@ -480,8 +480,6 @@ class StartGoalFlowTest {
         assertEquals(1, api.readsAgain)
     }
 
-    /** A newer tap's result replaces the older one's: joining the waitlist after a refusal shows only that it worked. */
-    /** Joining is done once it worked: a refused goal after it clears only the goal's own feedback. */
     @Test
     fun aFullCardOpensEveryGoalOnceTheLearnerSubscribes() {
         api.draft = understoodDraft(understanding = twoGoals(), activeGoalsLeft = 0)

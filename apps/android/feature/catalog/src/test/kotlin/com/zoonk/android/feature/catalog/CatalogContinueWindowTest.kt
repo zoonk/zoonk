@@ -105,7 +105,6 @@ class CatalogContinueWindowTest {
             scenario.recreate()
             scenario.onActivity { it.compose() }
             rule.waitForIdle()
-            if (closing) rule.onNode(hasScrollToIndexAction()).performScrollToIndex(if (page == Page.Lesson) 1 else 5)
             rule.onAllNodesWithText(appString(R.string.catalog_continue_plan))[0].performScrollTo().performClick()
             rule.waitForIdle()
             assertEquals(1, requests)

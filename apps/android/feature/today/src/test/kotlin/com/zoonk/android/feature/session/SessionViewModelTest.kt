@@ -38,7 +38,6 @@ import org.junit.Before
 import org.junit.Test
 import java.io.IOException
 import java.util.UUID
-import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SessionViewModelTest {

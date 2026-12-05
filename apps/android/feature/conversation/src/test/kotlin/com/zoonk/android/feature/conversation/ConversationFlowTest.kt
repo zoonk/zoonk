@@ -226,7 +226,6 @@ class ConversationFlowTest {
         compose.onNodeWithText(appString(R.string.conversation_reconnecting)).assertExists()
     }
 
-    /** A first call the server says continues one (its app closed mid-call) has said nothing here: Back goes to its intro. */
     @Test
     fun endingADroppedCallSavesWhatWasSaid() {
         show()

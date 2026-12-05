@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.checkpoint
 
 import com.zoonk.android.feature.questions.Answer
-import com.zoonk.api.models.Checkpoint
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

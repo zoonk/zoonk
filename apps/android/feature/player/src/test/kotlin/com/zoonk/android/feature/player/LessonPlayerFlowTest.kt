@@ -1,21 +1,13 @@
 package com.zoonk.android.feature.player
 
-import android.Manifest
 import androidx.activity.ComponentActivity
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -25,7 +17,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
@@ -41,17 +32,13 @@ import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.LessonPhase
-import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.language.reading
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
-import com.zoonk.android.ui.components.ReservedRoomKey
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
-import com.zoonk.android.ui.testing.captureRender
-import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.SpokenAnswerGrade
 import kotlinx.coroutines.CompletableDeferred
@@ -62,9 +49,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.GraphicsMode
-import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class LessonPlayerFlowTest {
@@ -129,7 +113,6 @@ class LessonPlayerFlowTest {
         api.lessonGate?.complete(Unit)
     }
 
-    /** A written answer is given up from the bar, beside Check, and shows its sample answer. */
     /** Android closing the app in the background keeps a typed answer the learner hasn't checked. */
     @Test
     fun aTypedAnswerComesBackAfterAndroidClosesTheAppInTheBackground() {
@@ -234,8 +217,6 @@ class LessonPlayerFlowTest {
         rule.onNodeWithText("Rusting iron").assertExists()
     }
 
-    /** The way back stays in the bar, disabled where it can't go back, so a check never moves the bar's buttons. */
-    /** A spoken screen answered by typing shows what was typed on review, even on a day the learner can talk. */
     /** "Try again" after a failed start shows the lesson at once, and what the learner types meanwhile stays once the run starts. */
     @Test
     fun aRetriedStartKeepsWhatTheLearnerTypedMeanwhile() {
@@ -870,7 +851,6 @@ class LessonPlayerFlowTest {
         assertEquals(0, closed)
     }
 
-    /** Enter presses what the bar shows as its main action: on a speaking screen not yet answered, Record. */
     /**
      * The screen's number keys sort the card in hand without focus in the canvas, a held key sorts one card, and two presses
      * in one frame sort two cards.

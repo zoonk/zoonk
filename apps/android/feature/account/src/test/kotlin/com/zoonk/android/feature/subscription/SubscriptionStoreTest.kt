@@ -14,7 +14,6 @@ import com.zoonk.android.data.FakeSessionApi
 import com.zoonk.android.data.GUEST
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MemoryCredentials
-import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.SessionStore
 import com.zoonk.android.data.StoredSession
@@ -26,13 +25,10 @@ import com.zoonk.api.models.MeResponse
 import com.zoonk.api.models.MeSubscription
 import com.zoonk.api.models.StoreSubscriptionResponse
 import com.zoonk.api.models.StripeSubscriptionCancellation
-import com.zoonk.api.models.StripeSubscriptionCancellation.State
-import com.zoonk.api.models.StripeSubscriptionCancellationReceipt
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -41,9 +37,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test

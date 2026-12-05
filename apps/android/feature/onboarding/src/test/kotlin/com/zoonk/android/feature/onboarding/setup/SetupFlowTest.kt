@@ -4,6 +4,7 @@ import com.zoonk.api.models.OnboardingStep.BUDDY
 import com.zoonk.api.models.OnboardingStep.FOLLOW_UPS
 import com.zoonk.api.models.OnboardingStep.LEVEL
 import com.zoonk.api.models.OnboardingStep.PURPOSE
+import com.zoonk.api.models.OnboardingStep.REASON
 import com.zoonk.api.models.OnboardingStep.SCHEDULE
 import com.zoonk.api.models.OnboardingStep.TARGET_DATE
 import org.junit.Assert.assertEquals

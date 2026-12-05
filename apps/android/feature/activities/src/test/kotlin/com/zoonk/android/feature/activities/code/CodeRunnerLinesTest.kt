@@ -17,7 +17,6 @@ import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.ui.code.gluedIndent
 import com.zoonk.android.ui.testing.appString
-import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

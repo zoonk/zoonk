@@ -67,7 +67,6 @@ class PlanSheetsTest {
         assertEquals(0, done)
     }
 
-    /** On a narrow phone, where a label and its mark no longer fit one line. */
     private companion object {
         val BASES =
             """

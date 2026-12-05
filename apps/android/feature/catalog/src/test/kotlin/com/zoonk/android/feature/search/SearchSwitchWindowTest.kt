@@ -19,11 +19,7 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.rememberWindowSnackbars
 import com.zoonk.android.data.ANA
-import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.ApiException
-import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSessionApi
-import com.zoonk.android.data.LearningProfileApi
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.navigation.AppNavigator
@@ -32,11 +28,9 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
-import com.zoonk.api.models.LearningProfile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule

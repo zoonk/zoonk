@@ -1,8 +1,6 @@
 package com.zoonk.android.feature.mindmaps
 
-import android.content.Context
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -10,9 +8,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import coil3.ImageLoader
 import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
@@ -25,9 +21,7 @@ import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.TestClock
-import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
-import com.zoonk.android.ui.testing.hasAppPlural
 import com.zoonk.android.ui.testing.onAllNodesSaying
 import com.zoonk.android.ui.testing.onNodeSaying
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -39,7 +33,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
-import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -246,7 +239,6 @@ class MindMapsOfferTest {
         }
     }
 
-    /** The day's AI help refuses every other map too, so the page offers none. */
     /** A map whose own lessons don't fit refuses only that map: the others keep their Create. */
     @Test
     fun aRowRefusedForItsOwnLessonsStopsOnlyThatRow() {
@@ -260,8 +252,6 @@ class MindMapsOfferTest {
         compose.onAllNodesWithText(appString(R.string.mindmaps_create)).assertCountEquals(2)
     }
 
-    /** A finished chapter's map is claimed like any other, so while the maps are stopped the empty list promises none. */
-    /** On this page the offer owns a refusal that stops every map: once a read allows again, the refused row offers Create too. */
     /** The refused row's own day passing can't reopen it: the offer still stops every map until a read lifts it. */
     @Test
     fun theRowsOwnDayCantLiftTheOffersGate() {
@@ -291,22 +281,6 @@ class MindMapsOfferTest {
         compose.waitForIdle()
         compose.onAllNodesWithText(appString(R.string.mindmaps_create)).assertCountEquals(0)
     }
-
-    /** What stops the learner outranks what is on its way: with a map being made and a stop, the line is the stop's. */
-    /**
-     * Main's rows for maps that didn't finish: one with its lessons written and one under No map yet each show their own Try
-     * again on arrival, so the group opens for the second; no line counts them.
-     */
-    /** With a stop, the page line is the stop's notice, and a map under No map yet that didn't finish is still in view. */
-    /** As main: a map on its way leads No map yet, ahead of the chapters folded after the first five. */
-    /** As main: the first five chapters show, and the heading counts every chapter without a map. */
-    /** As main: past the first five, a goal's chapters fold by subject, each opening on its own. */
-    /** As main's fold: TalkBack hears whether it's open and can open or close it. */
-    /** A keyboard learner who opens the fold reaches the chapter it showed next, not Create all past it. */
-    @OptIn(ExperimentalTestApi::class)
-    /** As main: with no chapter ready to make, the chapters that need their lessons first are listed, not folded. */
-    /** The line counts every map on its way: a failed one has its own row with Try again, the one writing lessons is on its way. */
-    /** An empty list that keeps its stop still reads the list once at the stop's day, which lifts it. */
 }
 
 private const val FRESH_OFFER = """{"eligible":2,"needLessons":2,"startable":2,"stop":null}"""

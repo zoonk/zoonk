@@ -2,6 +2,7 @@ package com.zoonk.android.feature.conversation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -151,11 +152,6 @@ class PracticeConversationTest {
 
     private fun top(text: String) = compose.onNodeWithText(text).getBoundsInRoot().top
 
-    /** As main: the limit keeps the sheet's shape, and its action box holds Subscribe alone for a free learner. */
-    /** A guest's limit has no date and never lifts: Create a free account alone, the same shape. */
-    /** With no call time left the server sends no lengths, and the sheet shows neither them nor their label. */
-    /** A Plus learner's lengths wait with Start; the existing pick starts once the limit lifts. */
-    /** At the instant the action takes Subscribe's box and nothing in the sheet moves. */
     private fun starting(
         answers: ArrayDeque<CallStart>,
         runs: GenerationSource,

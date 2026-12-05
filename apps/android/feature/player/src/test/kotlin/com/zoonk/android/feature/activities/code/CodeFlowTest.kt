@@ -26,8 +26,6 @@ import com.zoonk.android.feature.player.LessonPlayerHarness
 import com.zoonk.android.feature.player.checkResult
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.LessonStep
-import com.zoonk.android.ui.components.LayoutPart
-import com.zoonk.android.ui.components.LayoutPartKey
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.api.ApiJson
@@ -93,7 +91,6 @@ class CodeFlowTest {
     private fun line(number: Int): SemanticsNodeInteraction =
         rule.onNode(hasContentDescription(appString(R.string.activities_code_line_yours, number)))
 
-    /** As main's `SandboxRunBar`: Run stays outlined beside Check, and a task's run says Run again only while exploring. */
     @Test
     fun aRunsOutputComesBackAfterAndroidClosesTheAppInTheBackground() {
         val restoration = StateRestorationTester(rule)
@@ -111,7 +108,6 @@ class CodeFlowTest {
         rule.onNodeWithText(appString(R.string.player_action_check)).assertIsEnabled()
     }
 
-    /** Folding or unfolding recreates the screen: a run stopped at the time limit still says so, and code edited since still says it changed. */
     @Test
     fun anEndlessLoopStopsAtTheTimeLimitAndEnterRunsTheFix() {
         play(endlessRunner, javaScriptExpected, isCorrect = false) { request ->

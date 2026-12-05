@@ -43,7 +43,6 @@ import org.junit.Before
 import org.junit.Test
 import java.time.LocalDate
 import java.util.UUID
-import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlanViewModelTest {

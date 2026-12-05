@@ -83,11 +83,6 @@ class FreeLessonGateTest {
             }
         }
     }
-
-    /** As main: Start takes Subscribe's box once the lesson opens, Subscribe goes, and nothing under the notice moves. */
-    /** On the narrowest phone, in Spanish (the longest words), Start takes Subscribe's box whole. */
-    /** Once a cap's day comes while its notice shows, the notice is the one sentence "You can try again now.". */
-    /** E 13.17: a map whose lessons don't fit has its own words, never "You've used your free lessons". */
 }
 
 private val EXITS =
