@@ -1,8 +1,17 @@
 import "server-only";
 import { type CourseLevel, type Goal, prisma } from "@zoonk/db";
+import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-challenge-access";
 import { isWeeklyCall } from "../../checkpoints/_utils/weekly-call";
+import { getUsageRule } from "../../entitlements/limits";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
-import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
+import { readGoalDetails } from "../../language/_utils/language-goal";
+import { readLanguageFocus } from "../../language/aims/language-focus";
+import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
+import {
+  CHECKPOINT_CALL_BLOCK_MINUTES,
+  getCheckpointMinutes,
+  getUnitCallMinutes,
+} from "../../language/conversations/conversation-rules";
 import { loadCurrentLanguageLevel } from "../../language/levels/current-language-level";
 import { loadSkillEvidence } from "../../learner/_utils/load-skill-claims";
 import { listClaimed } from "../../learner/_utils/skill-claims";
@@ -89,6 +98,37 @@ async function loadReadiness({
   );
 }
 
+const PLANNED_CALL_BUDGET_SHARE = 0.6;
+
+async function loadCallPlan({ goal, userId }: Parameters<typeof isWeeklyCall>[0]) {
+  const { targetLanguage } = goal;
+
+  if (
+    goal.kind !== "language" ||
+    !targetLanguage ||
+    readLanguageFocus(readGoalDetails(goal)) !== "conversation"
+  ) {
+    return { weeklyCall: await isWeeklyCall({ goal, userId }) };
+  }
+
+  const [plus, level] = await Promise.all([
+    arePhaseChallengesRequired({ goalKind: goal.kind, userId }),
+    getSpeakingLevel({ goal, targetLanguage, userId }),
+  ]);
+
+  const monthlySeconds = getUsageRule({ kind: "conversation", tier: "plus" }).rolling30Days ?? 0;
+
+  return {
+    unitCalls: {
+      budgetMinutes: Math.floor((monthlySeconds / 60) * PLANNED_CALL_BUDGET_SHARE),
+      chapterMinutes: getUnitCallMinutes(level),
+      checkpointMinutes: getCheckpointMinutes(level),
+      plus,
+    },
+    weeklyCall: plus && level !== "A1",
+  };
+}
+
 export async function loadPlannerInputs({
   difficultyBias,
   examPicks,
@@ -140,7 +180,7 @@ export async function loadPlannerInputs({
     startLessonId,
     currentLanguageLevel,
     mockMisses,
-    weeklyCall,
+    { unitCalls, weeklyCall },
   ] = await Promise.all([
     loadGoalPlannerLessons({ goal, graph, userId }),
     loadSkillPrerequisites(skillIds),
@@ -158,7 +198,7 @@ export async function loadPlannerInputs({
     findWrittenStartLessonId(goal),
     loadCurrentLanguageLevel({ ...goal, userId }, { forPlanning: true }),
     isExam ? loadPlanMockMisses({ goalId: goal.id, mockReplan, now }) : new Map<string, MockMiss>(),
-    isWeeklyCall({ goal, userId }),
+    loadCallPlan({ goal, userId }),
   ]);
 
   const { writingNotice, writtenSkillIds, ...examFacts } = exam;
@@ -207,6 +247,7 @@ export async function loadPlannerInputs({
     strongAreas: new Set([...strongAreas].toSorted()),
     unprovenWrittenSkillIds,
     ...(goal.kind !== "exam" && { weeklyCheckpointMinutes: WEEKLY_CHECKPOINT_MINUTES }),
+    ...(unitCalls && { unitCalls }),
     ...(weeklyCall && { weeklyConversationMinutes: CHECKPOINT_CALL_BLOCK_MINUTES }),
     writtenSkillIds,
     ...examFacts,

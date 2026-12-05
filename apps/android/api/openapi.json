@@ -35820,6 +35820,9 @@
             "description": "A language goal's phase or final boss: the unit's live call, which asks no questions (`questions` is 0). Free learners see the same call with `locked` true. A language goal's weekly challenge is a live call on the learner's current unit too, when its day was built for a Plus learner who speaks at A2 or above; it has no pass mark (`passMark` is null) and finishing it completes it. Null for every other challenge",
             "type": "object",
             "properties": {
+              "characterName": {
+                "type": "string"
+              },
               "goals": {
                 "nullable": true,
                 "description": "What to get across; null until the unit's call is written",
@@ -57213,6 +57216,68 @@
                 },
                 "title": {
                   "type": "string"
+                },
+                "unitCall": {
+                  "type": "object",
+                  "properties": {
+                    "block": {
+                      "description": "The pending or active study block holding this call today, when accessible",
+                      "type": "object",
+                      "properties": {
+                        "blockId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "sessionId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "blockId",
+                        "sessionId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "characterName": {
+                      "type": "string"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    },
+                    "minutes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true,
+                      "maximum": 9007199254740991
+                    },
+                    "planItemId": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "scenarioTitle": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "todo",
+                        "done",
+                        "skipped"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "locked",
+                    "minutes",
+                    "planItemId",
+                    "state"
+                  ],
+                  "additionalProperties": false
                 },
                 "writing": {
                   "type": "boolean",
@@ -97662,6 +97727,33 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "unitCall": {
+            "type": "object",
+            "properties": {
+              "chapterId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "characterName": {
+                "type": "string"
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "scenarioTitle": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "chapterId",
+              "minutes"
+            ],
+            "additionalProperties": false
+          },
           "weeklyActivity": {
             "type": "string",
             "enum": [
@@ -97724,6 +97816,33 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "unitCall": {
+            "type": "object",
+            "properties": {
+              "chapterId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "characterName": {
+                "type": "string"
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "scenarioTitle": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "chapterId",
+              "minutes"
+            ],
+            "additionalProperties": false
           },
           "weeklyActivity": {
             "type": "string",

@@ -239,6 +239,9 @@ function buildMixedDay(input: SessionBuildInput, dayBudget: number) {
 
   const built = [
     review,
+    ...calendar
+      .filter((checkpoint) => checkpoint.unitCall)
+      .map((checkpoint) => buildCheckpointBlock(checkpoint)),
     ...reinforcement.map((lesson) => toLessonBlock(lesson, true)),
     ...stretch.map((entry) =>
       entry.kind === "lesson"
@@ -256,7 +259,9 @@ function buildMixedDay(input: SessionBuildInput, dayBudget: number) {
       topics: input.topics,
     }),
     ...input.produces.map(toProduceBlock),
-    ...calendar.map((checkpoint) => buildCheckpointBlock(checkpoint)),
+    ...calendar
+      .filter((checkpoint) => !checkpoint.unitCall)
+      .map((checkpoint) => buildCheckpointBlock(checkpoint)),
   ].filter((block) => block !== null);
 
   const filled = fillRemainingLessonTime({

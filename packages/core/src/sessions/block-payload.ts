@@ -1,4 +1,5 @@
 import { type GoalKind, type StudySessionBlock } from "@zoonk/db";
+import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { logError } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -35,9 +36,19 @@ const drillSchema = z.object({
   mistakeId: z.string(),
 });
 
+export const unitCallBlockSchema = z.object({
+  chapterId: uuidSchema(),
+  characterName: z.string().optional(),
+  minutes: z.int().positive(),
+  scenarioTitle: z.string().optional(),
+});
+
 const checkpointSchema = z.object({
   /** A weekly challenge built as a live call, decided when its day was built. */
   call: z.literal(true).optional(),
+  callLevel: z.enum(CEFR_LEVELS).optional(),
+  callRegion: z.string().optional(),
+  chapterId: uuidSchema().optional(),
   kind: z.enum(["boss", "finalBoss", "weekly"]),
   /** Weekly Big Challenges of exam goals are mock exams: they feed the estimated score. */
   mock: z.boolean(),
@@ -48,6 +59,7 @@ const checkpointSchema = z.object({
   /** A boss lost on an earlier day, back after reinforcement lessons. */
   rematch: z.boolean().default(false),
   timeLimitMinutes: z.number().int().nullable(),
+  unitCall: unitCallBlockSchema.optional(),
   weeklyActivity: z.enum(WEEKLY_ACTIVITIES).optional(),
   written: z.literal(true).optional(),
 });

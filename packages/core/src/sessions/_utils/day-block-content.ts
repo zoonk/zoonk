@@ -26,6 +26,8 @@ function getContent({
     block.payload.patternId,
     block.payload.returning,
     block.payload.lessonRedoId,
+    JSON.stringify(block.payload.checkpoint?.unitCall),
+    block.payload.checkpoint?.chapterId,
     JSON.stringify(block.payload.maps),
     ...block.payload.mistakeIds,
     block.payload.writing?.taskKey,
@@ -120,6 +122,7 @@ export function getKeptBlocks(
     return (
       block.status !== "pending" ||
       extra ||
+      (payload.checkpoint?.chapterId !== undefined && !payload.checkpoint.unitCall) ||
       (keepMapReview && isMapReview(payload)) ||
       (keepRemedial && (isRemedialPractice(payload) || payload.returning !== null)) ||
       hasWritingProgress(payload) ||

@@ -207,7 +207,12 @@ export async function getChallenge({
     loadMilestoneCounts(userId),
     loadRecordings({ block: questionBlock, challenge }),
     loadChallengeTopics({ block: questionBlock, call: isCall, challenge }),
-    loadChallengeCall({ blockId, call: isCall, challenge }),
+    loadChallengeCall({
+      blockId,
+      call: isCall,
+      challenge,
+      checkpoint: questionBlock ? readBlockPayload(questionBlock).checkpoint : null,
+    }),
     movedBy ? loadMoveEffect({ changeId: movedBy, planId: item.planId }) : null,
   ]);
 

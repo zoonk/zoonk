@@ -92,6 +92,16 @@ export type PlanItemView = {
   writing: boolean;
 };
 
+export type PlanUnitCallView = {
+  block?: { blockId: string; sessionId: string };
+  characterName?: string;
+  locked: boolean;
+  minutes: number;
+  planItemId: string | null;
+  scenarioTitle?: string;
+  state: "todo" | "done" | "skipped";
+};
+
 export type PlanChapterView = {
   chapterId: string | null;
   deeper: boolean;
@@ -105,6 +115,7 @@ export type PlanChapterView = {
   state: "current" | "done" | "upcoming";
   testedOut: boolean;
   title: string;
+  unitCall?: PlanUnitCallView;
   writing: boolean;
 };
 

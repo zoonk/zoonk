@@ -39,6 +39,7 @@ import { joinStandIns } from "./stand-in-parts";
 import { listDroppedSkills, summarizePlan } from "./summarize-plan";
 import { getLastKeptDay, listStillSetAside, withTestOutsAhead } from "./this-week-items";
 import { listThisWeekWork } from "./this-week-work";
+import { type UnitCallPlan, planUnitCalls } from "./unit-call-plan";
 import { removeOverlappingWeeklyFights } from "./weekly-trickster-plan";
 import { markKeptLessons } from "./whole-boss";
 import { type PlanWriting } from "./writing-allocation";
@@ -97,6 +98,7 @@ export type BuildPlanInput = {
   today: Date;
   todayShown?: boolean;
   topicLevels?: readonly TopicLevel[];
+  unitCalls?: UnitCallPlan;
   weeklyCheckpointMinutes?: number;
   weeklyConversationMinutes?: number;
   writing?: PlanWriting;
@@ -120,7 +122,11 @@ export function buildPlan(given: BuildPlanInput) {
     requested: given,
   });
 
-  return given.goal.targetDate ? planned : markLaterPhases({ built: planned, graph: input.graph });
+  const withCalls = planUnitCalls({ built: planned, input });
+
+  return given.goal.targetDate
+    ? withCalls
+    : markLaterPhases({ built: withCalls, graph: input.graph });
 }
 
 function buildWithBosses(input: BuildPlanInput): BuiltPlan {

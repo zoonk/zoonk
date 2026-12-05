@@ -31,7 +31,7 @@ function getDoneLessons(items: readonly PlanUnitItem[]): Map<string, Date | null
 }
 
 export async function loadLanguageUnits(
-  goal: { id: string },
+  goal: { id: string; frozenChapterId?: string },
   db: TransactionClient = prisma,
 ): Promise<LanguageUnit[]> {
   const items = await db.planItem.findMany({
@@ -40,7 +40,12 @@ export async function loadLanguageUnits(
     where: { plan: { goalId: goal.id } },
   });
 
-  const chapterIds = [...new Set(items.flatMap((item) => item.chapterId ?? []))];
+  const chapterIds = [
+    ...new Set([
+      ...items.flatMap((item) => item.chapterId ?? []),
+      ...(goal.frozenChapterId ? [goal.frozenChapterId] : []),
+    ]),
+  ];
 
   const chapters = await db.chapter.findMany({
     include: {

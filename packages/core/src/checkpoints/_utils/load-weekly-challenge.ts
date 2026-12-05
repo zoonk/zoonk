@@ -7,7 +7,7 @@ import { loadScheduledMock } from "../../exams/mocks/_utils/scheduled-mock";
 import { countPlannedQuestions } from "../../exams/mocks/mock-plan";
 import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
+import { getWeeklyActivity, readUnitCallFact } from "../../plans/_utils/selected-item-contract";
 import { type MockIdentity, findScheduledMock } from "../../plans/planner/mock-identity";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { getItemKey } from "../../plans/planner/plan-items";
@@ -54,7 +54,7 @@ export function findNextWeeklyItem<Item extends WeeklyItem>({
   const phaseWeeks = listPhaseFightWeeks(items);
 
   return items.find((item) => {
-    if (!isWeeklyChallengeItem(item) || item.status !== "todo") {
+    if (!isWeeklyChallengeItem(item) || item.status !== "todo" || readUnitCallFact(item.facts)) {
       return false;
     }
 

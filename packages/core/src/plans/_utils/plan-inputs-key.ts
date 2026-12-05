@@ -54,6 +54,7 @@ const KEYED_FIELDS = {
     "Raw day rollover is not news; missed work settles separately and rescue eligibility is keyed.",
   todayShown: "Whether the learner saw today's session: the saved plan's today, as it is.",
   topicLevels: true,
+  unitCalls: true,
   weeklyCheckpointMinutes: true,
   weeklyConversationMinutes: true,
   writing: true,
@@ -144,11 +145,11 @@ function toStable(value: unknown): unknown {
   return value;
 }
 
-function toKeyedLessons(lessons: readonly PlannerLesson[]) {
+function toKeyedLessons(lessons: readonly PlannerLesson[], unitCalls: boolean) {
   return lessons
     .map(({ chapterId, skillIds, ...lesson }) => ({
       ...lesson,
-      ...(lesson.courseOrder && { chapterId }),
+      ...((lesson.courseOrder || unitCalls) && { chapterId }),
       skillIds: skillIds.toSorted(),
     }))
     .toSorted((a, b) => compareText(a.lessonId, b.lessonId));
@@ -179,7 +180,7 @@ function readKeyedInput(input: BuildPlanInput) {
       ? [...input.extras.activeItemIds].toSorted()
       : undefined,
     graph: input.graph && withoutPlannedLessons(input.graph),
-    lessons: input.lessons && toKeyedLessons(input.lessons),
+    lessons: input.lessons && toKeyedLessons(input.lessons, Boolean(input.unitCalls)),
     settings: input.settings && {
       ...settings,
       checkpointOverflow: [],

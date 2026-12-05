@@ -665,6 +665,7 @@
     "./plans/planner/week-shape": "./src/plans/planner/week-shape.ts",
     "./plans/prepare-deepening-lesson": "./src/plans/prepare-deepening-lesson.ts",
     "./plans/preview-plan-change": "./src/plans/preview-plan-change.ts",
+    "./plans/propose-balanced-language-focus": "./src/plans/propose-balanced-language-focus.ts",
     "./plans/refresh-plan-suggestion": "./src/plans/refresh-plan-suggestion.ts",
     "./plans/refresh-tested-out-plan": "./src/plans/refresh-tested-out-plan.ts",
     "./plans/replan-after-mock": "./src/plans/replan-after-mock.ts",

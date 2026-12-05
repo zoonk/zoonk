@@ -6,6 +6,14 @@ import { type SelectedItemFacts } from "../planner/selected-item-facts";
 
 const minutesSchema = z.number().nonnegative();
 
+const unitCallFactSchema = z.object({ minutes: z.int().positive() });
+
+const unitCallFactsSchema = z.object({ unitCall: unitCallFactSchema });
+
+export function readUnitCallFact(facts: unknown) {
+  return unitCallFactsSchema.safeParse(facts).data?.unitCall;
+}
+
 export const selectedItemFactsSchema = z
   .object({
     boss: z
@@ -18,6 +26,7 @@ export const selectedItemFactsSchema = z
         waiting: z.boolean(),
       })
       .optional(),
+    callMinutes: z.int().positive().optional(),
     days: z.array(z.tuple([z.iso.date(), minutesSchema, minutesSchema])).optional(),
     minutes: minutesSchema,
     parts: z.object({
@@ -29,6 +38,7 @@ export const selectedItemFactsSchema = z
     schemaVersion: z.literal(1),
     skillIds: z.array(z.string()),
     teachingEnd: z.iso.date().optional(),
+    unitCall: unitCallFactSchema.optional(),
     weeklyActivity: z.enum(WEEKLY_ACTIVITIES).optional(),
   })
   .strict();

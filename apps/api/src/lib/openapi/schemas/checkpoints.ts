@@ -138,6 +138,7 @@ export const challengeResponseSchema = z
       }),
     call: z
       .object({
+        characterName: z.string().optional(),
         goals: z
           .array(
             z.object({

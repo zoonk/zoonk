@@ -33,6 +33,7 @@ export type ChallengeTopic = { name: string; subject: string | null };
 
 /** Goal labels use targetLanguage; descriptions use the learner's language. Null goals/title mean the call is not written yet. */
 export type ChallengeCall = {
+  characterName?: string;
   goals: { description: string; label: string }[] | null;
   level: CefrLevel;
   /** Minutes of talk, without the intro and the feedback around it. */

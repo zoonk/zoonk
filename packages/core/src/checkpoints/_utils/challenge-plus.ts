@@ -1,4 +1,4 @@
-import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
+import { getWeeklyActivity, readUnitCallFact } from "../../plans/_utils/selected-item-contract";
 import { loadExamPrepAccess } from "../../sessions/_utils/load-exam-access";
 import "server-only";
 import { type OwnedChallenge, findChallengeBlock, getTodayBlock } from "./owned-challenge";
@@ -34,7 +34,7 @@ async function needsPlusForWeekly(challenge: OwnedChallenge): Promise<boolean> {
 export async function needsPlus(challenge: OwnedChallenge): Promise<boolean> {
   const { goal, item } = challenge;
 
-  if (goal.kind === "language" && item.kind === "boss") {
+  if (goal.kind === "language" && (item.kind === "boss" || readUnitCallFact(item.facts))) {
     return needsPlusForCall(challenge);
   }
 

@@ -80,7 +80,7 @@ export async function readSavedWeeklyFormat({
     return { call: true, plusRequired: false };
   }
 
-  if (checkpoint.weeklyActivity === "conversation") {
+  if (checkpoint.weeklyActivity === "conversation" || checkpoint.unitCall) {
     return { call: true, plusRequired: true };
   }
 

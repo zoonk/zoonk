@@ -11,7 +11,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
+import { getWeeklyActivity, readUnitCallFact } from "../../plans/_utils/selected-item-contract";
 import { getSession } from "../../users/get-session";
 import { isWeeklyCall } from "./weekly-call";
 import { readSavedWeeklyFormat } from "./weekly-conversation";
@@ -106,6 +106,10 @@ export async function isChallengeCall({
   }
 
   if (!block) {
+    if (readUnitCallFact(item.facts)) {
+      return true;
+    }
+
     const activity = getWeeklyActivity(item);
     return activity ? activity === "conversation" : isWeeklyCall({ goal, userId });
   }

@@ -2,6 +2,7 @@ import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-challenge-access";
+import { readUnitCallFact } from "../../plans/_utils/selected-item-contract";
 import { type LanguageUnit } from "../units/language-units";
 import { findCheckpointUnit, toCheckpointScenarioUnit } from "./_utils/checkpoint-block";
 import { getSpeakingLevel } from "./_utils/conversation-goal";
@@ -10,6 +11,7 @@ import {
   getScenarioRegion,
   toScenarioUnit,
 } from "./_utils/conversation-scenario";
+import { isConversationGoal } from "./_utils/planned-unit-calls";
 import {
   findSpeakingMockSetup,
   findWaitingSpeakingMock,
@@ -35,6 +37,28 @@ async function findBossUnit(goal: Goal): Promise<LanguageUnit | null> {
 }
 
 /** The current unit's practice call and the next checkpoint's call, both shared at the level. */
+async function findNextUnitCall(goal: Goal): Promise<LanguageUnit | null> {
+  if (!isConversationGoal(goal)) {
+    return null;
+  }
+
+  const next = await prisma.planItem.findFirst({
+    orderBy: { position: "asc" },
+    where: {
+      chapterId: { not: null },
+      facts: { gt: 0, path: ["unitCall", "minutes"] },
+      kind: "checkpoint",
+      minutes: { gt: 0 },
+      plan: { goalId: goal.id },
+      status: "todo",
+    },
+  });
+
+  return next?.chapterId && readUnitCallFact(next.facts)
+    ? findCheckpointUnit({ chapterId: next.chapterId, goal, planItemId: next.id })
+    : null;
+}
+
 async function listScenarioWritings({ goalId, userId }: LearnerGoal): Promise<CallWriting[]> {
   const goal = await prisma.goal.findFirst({ where: { id: goalId, kind: "language", userId } });
   const targetLanguage = goal?.targetLanguage;
@@ -43,13 +67,14 @@ async function listScenarioWritings({ goalId, userId }: LearnerGoal): Promise<Ca
     return [];
   }
 
-  const [level, current, boss] = await Promise.all([
+  const [level, current, boss, unitCall] = await Promise.all([
     getSpeakingLevel({ goal, targetLanguage, userId }),
     findCheckpointUnit({ goal, planItemId: null }),
     findBossUnit(goal),
+    findNextUnitCall(goal),
   ]);
 
-  const units = [current, boss].filter(
+  const units = [current, boss, unitCall].filter(
     (unit, index, all): unit is LanguageUnit =>
       unit !== null && all.findIndex((other) => other?.chapterId === unit.chapterId) === index,
   );

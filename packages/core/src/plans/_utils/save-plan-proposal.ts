@@ -7,6 +7,7 @@ import {
 import { FOCUS_TEST_SOURCE } from "../../learner/placement/focus-test-contract";
 import { readFocusTestRecord } from "../../learner/placement/focus-test-state";
 import { type PlanOperation } from "../plan-contract";
+import { BALANCED_LANGUAGE_SOURCE, isBalancedLanguageDue } from "./balanced-language-due";
 import { type StoredPlanChangePayload } from "./plan-change-payload";
 import { type PlanContext } from "./plan-context";
 import { writePlanMetadata } from "./plan-metadata-write";
@@ -98,6 +99,13 @@ export async function savePlanProposal({
         if (!due) {
           return null;
         }
+      }
+
+      if (
+        source === BALANCED_LANGUAGE_SOURCE &&
+        !(await isBalancedLanguageDue({ db: tx, goal: context.goal, now: new Date() }))
+      ) {
+        return null;
       }
 
       const deepen = operations.find((operation) => operation.kind === "deepenTopic");

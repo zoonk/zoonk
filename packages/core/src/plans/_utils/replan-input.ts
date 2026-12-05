@@ -20,6 +20,7 @@ import { loadExtraPlanGraph } from "./extra-plan-graph";
 import { listFinishedDays } from "./finished-days";
 import { keepPastBasicsBands } from "./level-bands";
 import { type PlanContext, getStateTargetDate } from "./plan-context";
+import { getGoalUpdate } from "./plan-unchanged";
 import { loadPlannerInputs } from "./planner-inputs";
 import { loadQuickBaseLessons } from "./quick-bases";
 import { type ComputePlanRequest } from "./replan";
@@ -116,6 +117,7 @@ export async function loadReplanFacts({
       : source;
 
   const targetDate = getStateTargetDate(state);
+  const details = getGoalUpdate({ context, state })?.details ?? context.goal.details;
 
   const [
     {
@@ -135,7 +137,7 @@ export async function loadReplanFacts({
     loadPlannerInputs({
       difficultyBias: state.settings.difficultyBias,
       examPicks: state.settings,
-      goal: context.goal,
+      goal: { ...context.goal, details },
       graph: resolved,
       mockReplan: state.settings.mockReplan,
       now,

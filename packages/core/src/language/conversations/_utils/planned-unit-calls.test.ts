@@ -1,0 +1,247 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { planChangeFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
+import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { describe, expect, it } from "vitest";
+import { mockSession } from "../../../_test-utils/mock-session";
+import { loadSessionWeeklyConversation } from "../../../checkpoints/_utils/weekly-conversation";
+import { isBalancedLanguageDue } from "../../../plans/_utils/balanced-language-due";
+import { buildCheckpointBlock } from "../../../sessions/_utils/planned-checkpoint-block";
+import { readBlockPayload } from "../../../sessions/block-payload";
+import { setStudyBlockSkipped } from "../../../sessions/set-study-block-skipped";
+import { openLanguageCheckpointCall } from "../start-language-conversation";
+import { findLanguageCheckpointBlock } from "./checkpoint-block";
+import { loadPlannedUnitCalls } from "./planned-unit-calls";
+
+async function setup({ level = "A1" }: { level?: "A1" | "A2" } = {}) {
+  const { arriving, goal: original, plan, renting, user } = await languageGoalFixture();
+  const now = new Date();
+  const localDate = toUTCMidnight(now);
+  const minutes = level === "A1" ? 1 : 2;
+
+  const [goal, call] = await Promise.all([
+    prisma.goal.update({
+      data: {
+        details: { languageFocus: "conversation", level, placementDeclined: true },
+        timezone: "UTC",
+      },
+      where: { id: original.id },
+    }),
+    planItemFixture({
+      chapterId: arriving.id,
+      facts: { unitCall: { minutes } },
+      kind: "checkpoint",
+      planId: plan.id,
+      position: 50,
+      scheduledFor: localDate,
+    }),
+    prisma.subscription.create({
+      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    }),
+    prisma.conversationScenario.create({
+      data: {
+        chapterId: arriving.id,
+        content: RENTING_SCENARIO,
+        level,
+        model: "test",
+        promptVersion: "test",
+        runId: "test",
+      },
+    }),
+  ]);
+
+  const context = { goal, localDate, now, timeZone: "UTC", userId: user.id };
+
+  const finish = (chapterId: string, daysAgo = 0) =>
+    prisma.planItem.updateMany({
+      data: { completedAt: new Date(now.getTime() - daysAgo * MS_PER_DAY), status: "done" },
+      where: { chapterId, kind: "lesson", planId: plan.id },
+    });
+
+  const load = async () => {
+    const items = await prisma.planItem.findMany({
+      orderBy: { position: "asc" },
+      where: { planId: plan.id },
+    });
+
+    const weekly = await loadSessionWeeklyConversation({
+      goal,
+      items,
+      today: localDate,
+      userId: user.id,
+    });
+
+    return loadPlannedUnitCalls({ context, items, weekly });
+  };
+
+  return { arriving, call, context, finish, load, plan, renting, user };
+}
+
+describe(loadPlannedUnitCalls, () => {
+  it("holds an A1 call only after the actual lessons finish and freezes that unit in setup", async () => {
+    const { arriving, call, context, finish, load, user } = await setup();
+    const session = await studySessionFixture({ goalId: context.goal.id, userId: user.id });
+
+    await expect(load()).resolves.toMatchObject({ unitCall: null });
+
+    await finish(arriving.id);
+
+    const { unitCall, weekly } = await load();
+
+    expect(weekly).toBeNull();
+
+    expect(unitCall).toMatchObject({
+      call: true,
+      kind: "weekly",
+      planItemId: call.id,
+      unitCall: {
+        chapterId: arriving.id,
+        characterName: RENTING_SCENARIO.character.name,
+        minutes: 1,
+      },
+    });
+
+    const planned = buildCheckpointBlock(unitCall!);
+    const block = await studySessionBlockFixture({ ...planned, sessionId: session.id });
+
+    await expect(
+      findLanguageCheckpointBlock({ blockId: block.id, userId: user.id }),
+    ).resolves.toMatchObject({ status: "ready", unit: { chapterId: arriving.id } });
+
+    mockSession(user.id);
+
+    await expect(openLanguageCheckpointCall(block.id)).resolves.toMatchObject({
+      intro: { character: RENTING_SCENARIO.character, kind: "practice", minutes: 1 },
+      status: "notStarted",
+    });
+
+    await expect(
+      prisma.studySessionBlock.findUnique({ where: { id: block.id } }),
+    ).resolves.toMatchObject({ startedAt: null, status: "pending" });
+
+    const old = readBlockPayload({
+      payload: {
+        checkpoint: {
+          call: true,
+          kind: "weekly",
+          mock: false,
+          passMark: 0,
+          phase: null,
+          timeLimitMinutes: null,
+        },
+      },
+    });
+
+    expect(old.checkpoint).toMatchObject({ call: true, kind: "weekly" });
+    expect(old.checkpoint?.unitCall).toBeUndefined();
+
+    await usageRecordsFixture({
+      count: 1,
+      createdAt: context.now,
+      kind: "conversation",
+      seconds: 1160,
+      userId: user.id,
+    });
+
+    await expect(load()).resolves.toMatchObject({ unitCall: null });
+  });
+
+  it("picks the most recently finished never-called unit for the weekly call", async () => {
+    const { arriving, context, finish, load, plan, renting } = await setup({ level: "A2" });
+
+    await Promise.all([
+      finish(arriving.id, 20),
+      finish(renting.id, 1),
+      planItemFixture({
+        facts: {
+          minutes: 6,
+          parts: { checkpoint: 6, practice: 0, unwritten: 0, written: 0 },
+          schemaVersion: 1,
+          skillIds: [],
+          weeklyActivity: "conversation",
+        },
+        kind: "checkpoint",
+        planId: plan.id,
+        position: 51,
+        scheduledFor: context.localDate,
+      }),
+    ]);
+
+    await expect(load()).resolves.toMatchObject({
+      weekly: { chapterId: renting.id, weeklyActivity: "conversation" },
+    });
+  });
+
+  it("settles the occurrence on skip and owes the Balanced proposal after enough explicit skips", async () => {
+    const { arriving, context, finish, load, plan, user } = await setup();
+    const { goal, localDate, now } = context;
+    await finish(arriving.id);
+    const { unitCall } = await load();
+    const current = await studySessionFixture({ goalId: goal.id, localDate, userId: user.id });
+
+    const block = await studySessionBlockFixture({
+      ...buildCheckpointBlock(unitCall!),
+      sessionId: current.id,
+    });
+
+    await Promise.all(
+      [15, 12, 8].map(async (days, position) => {
+        const createdAt = new Date(now.getTime() - days * MS_PER_DAY);
+
+        const session = await studySessionFixture({
+          goalId: goal.id,
+          localDate: toUTCMidnight(createdAt),
+          userId: user.id,
+        });
+
+        const chapterId = randomUUID();
+        const checkpoint = { ...unitCall!, chapterId, unitCall: { chapterId, minutes: 1 } };
+        const historical = buildCheckpointBlock(checkpoint);
+
+        await studySessionBlockFixture({
+          ...historical,
+          createdAt,
+          payload: {
+            ...historical.payload,
+            skippedAt: position < 2 ? createdAt.toISOString() : undefined,
+          },
+          sessionId: session.id,
+          status: position < 2 ? "skipped" : "completed",
+        });
+      }),
+    );
+
+    mockSession(user.id);
+
+    await expect(
+      setStudyBlockSkipped({
+        skipRevision: null,
+        skipped: true,
+        target: { blockId: block.id, kind: "block" },
+        timeZone: "UTC",
+      }),
+    ).resolves.toMatchObject({ status: "applied" });
+
+    await expect(load()).resolves.toMatchObject({ unitCall: null });
+
+    await expect(
+      prisma.followUp.count({
+        where: { key: `balanced:${goal.id}`, kind: "refreshPlanSuggestion", userId: user.id },
+      }),
+    ).resolves.toBe(1);
+
+    await planChangeFixture({
+      payload: { source: "unitCallSkips" },
+      planId: plan.id,
+      status: "declined",
+    });
+
+    await expect(isBalancedLanguageDue({ db: prisma, goal, now })).resolves.toBe(false);
+  });
+});

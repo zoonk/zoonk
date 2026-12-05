@@ -8,9 +8,12 @@ import { type StartStudyBlockResult, startStudyBlock } from "../../../sessions/s
 import { type PreparingCall } from "../call-writing-contract";
 import { type ConversationScenario } from "../conversation-contract";
 import { getCheckpointMinutes } from "../conversation-rules";
-import { findLanguageCheckpointBlock, toCheckpointScenarioUnit } from "./checkpoint-block";
-import { getSpeakingLevel } from "./conversation-goal";
-import { findUnitScenario, getScenarioRegion, toScenarioUnit } from "./conversation-scenario";
+import {
+  findLanguageCheckpointBlock,
+  resolveCheckpointCallScenario,
+  toCheckpointScenarioUnit,
+} from "./checkpoint-block";
+import { toScenarioUnit } from "./conversation-scenario";
 import { createConversation } from "./create-conversation";
 
 export type CheckpointRefusal = Exclude<
@@ -97,19 +100,18 @@ async function createCheckpointConversation({
   userId: string;
 }): Promise<string> {
   const { goal, targetLanguage, unit } = checkpoint;
+  const details = readBlockPayload(block).checkpoint;
 
   try {
     const conversation = await createConversation({
       chapterId: unit.chapterId,
       goal,
       kind:
-        readBlockPayload(block).checkpoint?.weeklyActivity === "conversation"
-          ? "practice"
-          : "checkpoint",
+        details?.unitCall || details?.weeklyActivity === "conversation" ? "practice" : "checkpoint",
       language: goal.language,
       level,
       markChanged: true,
-      minutes: getCheckpointMinutes(level),
+      minutes: details?.unitCall?.minutes ?? getCheckpointMinutes(level),
       scenario,
       studyBlockId: block.id,
       targetLanguage,
@@ -192,9 +194,14 @@ export async function startCheckpointCall({
   }
 
   const { goal, targetLanguage, unit } = checkpoint;
-  const level = await getSpeakingLevel({ goal, targetLanguage, userId });
-  const targetRegion = getScenarioRegion(goal);
-  const scenario = await findUnitScenario({ chapterId: unit.chapterId, level, targetRegion });
+
+  const { level, scenario, targetRegion } = await resolveCheckpointCallScenario({
+    checkpoint: readBlockPayload(found.block).checkpoint,
+    goal,
+    targetLanguage,
+    unit,
+    userId,
+  });
 
   if (!scenario) {
     const scenarioUnit = toScenarioUnit(toCheckpointScenarioUnit({ goal, targetLanguage, unit }));
