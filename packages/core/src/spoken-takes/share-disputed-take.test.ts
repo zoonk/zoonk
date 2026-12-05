@@ -256,6 +256,37 @@ describe(shareDisputedTake, () => {
     ).resolves.toStrictEqual([0, 0]);
   });
 
+  it("keeps an expired take that owns a recording until the private store can delete it", async () => {
+    const { learner, takeId } = await learnerTake();
+
+    const [kept] = await keptTakes({ count: 1, daysAgo: SPOKEN_TAKE_RETENTION_DAYS + 1, takeId });
+
+    assert(kept);
+
+    await prisma.spokenTake.update({
+      data: { disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY) },
+      where: { id: takeId },
+    });
+
+    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "");
+    await sweepExpired();
+
+    expect(del).not.toHaveBeenCalled();
+
+    await expect(
+      prisma.spokenTake.findMany({ select: { id: true }, where: { id: { in: [kept, takeId] } } }),
+    ).resolves.toStrictEqual([{ id: kept }]);
+
+    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_private");
+    await sweepExpired();
+
+    expect(vi.mocked(del).mock.calls.flatMap(([files]) => [files].flat())).toContain(
+      `https://store.private.blob.vercel-storage.com/audio/${learner.id}/${kept}.webm`,
+    );
+
+    await expect(prisma.spokenTake.count({ where: { id: kept } })).resolves.toBe(0);
+  });
+
   it("lists disputed takes in the learner's export, with when each is deleted", async () => {
     const { learner, step, takeId } = await learnerTake();
     await shareDisputedTake({ audio: AUDIO, takeId });

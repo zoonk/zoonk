@@ -75,21 +75,26 @@ function recordingPaths(take: Pick<SpokenTake, "id" | "recordingUrl" | "sharedAt
 
 /**
  * Deletes disputed takes, their recordings and what the grader heard (the take's saved grade) once
- * retention ends, one batch per call: the files first, so a failure leaves the rows for the next
- * sweep to try again.
+ * retention ends, one batch per call. The files go first, so a failure leaves the rows for the next
+ * sweep to try again; without the private store, a take that may own a file waits for it.
  */
 export async function deleteExpiredSpokenTakes(): Promise<{ deleted: number; remaining: boolean }> {
+  const storeConfigured = isPrivateBlobStoreConfigured();
+
   const expired = await prisma.spokenTake.findMany({
     orderBy: { disputedAt: "asc" },
     select: { id: true, recordingUrl: true, sharedAt: true, userId: true },
     take: EXPIRED_PER_BATCH + 1,
-    where: { disputedAt: { lt: getRetentionStart() } },
+    where: {
+      disputedAt: { lt: getRetentionStart() },
+      ...(storeConfigured ? {} : { recordingUrl: null, sharedAt: null }),
+    },
   });
 
   const batch = expired.slice(0, EXPIRED_PER_BATCH);
   const files = batch.flatMap((take) => recordingPaths(take));
 
-  if (files.length > 0 && isPrivateBlobStoreConfigured()) {
+  if (files.length > 0) {
     await del(files, getPrivateBlobStore());
   }
 
