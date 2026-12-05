@@ -202,9 +202,43 @@ internal fun lesson(
     state: String,
     minutes: Int = 6,
     plan: String = "planned",
-) = """{"lessonId":"${lessonId(
+    goalConnection: String? = null,
+) = """{"goalConnection":${goalConnection?.let { "\"$it\"" } ?: "null"},"lessonId":"${lessonId(
     position,
 )}","minutes":$minutes,"plan":"$plan","skillIds":[],"state":"$state","title":"$title","written":true}"""
+
+/** A narrow goal's chapter: its shared lessons say what each skill settles in the learner's question, once per skill's run. */
+fun narrowGoalChapter(): GoalChapter =
+    ApiJson.decodeFromString(
+        """
+        {"chapter":{"chapterId":"${chapterId(3)}","level":"beginner","position":3,"state":"current",
+          "subject":{"key":"hematology","name":"Hematology"},"title":"Iron studies in heart failure"},
+         "counts":{"fading":0,"learning":1,"mastered":0,"new":2,"solid":0,"total":3},
+         "goal":{"id":"$GOAL","kind":"learn","title":"Spot iron deficiency in heart failure","displayName":"Iron deficiency in heart failure"},
+         "lessons":[${lesson(1, "What ferritin measures", "done", minutes = 4)},
+          ${lesson(
+            2,
+            "Ferritin when inflammation is high",
+            "next",
+            minutes = 4,
+            goalConnection = "Ferritin is how you tell iron deficiency apart in heart failure, where inflammation raises it.",
+        )},
+          ${lesson(
+            3,
+            "Transferrin saturation",
+            "upcoming",
+            minutes = 4,
+            goalConnection = "It catches iron deficiency that a normal ferritin hides in heart failure.",
+        )},
+          ${lesson(4, "Reading TSAT with ferritin", "upcoming", minutes = 4)},
+          ${lesson(5, "Identify iron deficiency in heart failure", "upcoming", minutes = 4)}],
+         "mistakes":{"open":0},
+         "nextChapterId":null,
+         "skills":[],
+         "summaries":[],
+         "testOut":{"available":false}}
+        """.trimIndent(),
+    )
 
 fun goalChapter(): GoalChapter =
     ApiJson.decodeFromString(

@@ -139,6 +139,41 @@ class TutorScreenshots {
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun composerTablet() = captureComposer("tablet")
 
+    /** A lesson step's empty conversation: the lesson's suggestions, and why it's studied where the goal asks one narrow question. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun lessonSuggestions() = captureLessonSuggestions("phone")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun lessonSuggestionsDark() = captureLessonSuggestions("phone-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
+    fun lessonSuggestionsAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureLessonSuggestions("phone-font200")
+    }
+
+    private fun captureLessonSuggestions(
+        size: String,
+        dark: Boolean = false,
+    ) {
+        val vm = viewModel(emptyList(), scope = TutorScope.Step("lesson", "step", stepNumber = 2))
+        val suggestions =
+            listOf(
+                TutorSuggestion("Explain it more simply", "simpler"),
+                TutorSuggestion("I want to go deeper", "deeper"),
+                TutorSuggestion("Give me another example", "example"),
+            )
+        compose.setContent {
+            ZoonkTheme(darkTheme = dark) {
+                Surface { TutorPanel(vm, TutorAccess.Ask, TutorIdentity("Zu", BuddyLook()), ROUTES, lessonSuggestions = suggestions) }
+            }
+        }
+        write("tutor-lesson-suggestions-$size")
+    }
+
     private fun captureComposer(
         size: String,
         dark: Boolean = false,
@@ -256,6 +291,7 @@ class TutorScreenshots {
     private fun viewModel(
         turns: List<TutorTurn>,
         refusal: ApiException? = null,
+        scope: TutorScope = TutorScope.Plan("goal", "conversation"),
     ): TutorViewModel {
         val api = FakeTutorApi()
         api.thread = TutorThread(turns, hasMore = false, nextCursor = null)
@@ -272,7 +308,7 @@ class TutorScreenshots {
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main))
         return TutorViewModel(
-            TutorScope.Plan("goal", "conversation"),
+            scope,
             TutorStore(api, cache, session, {
                 MutationResult.Done(Unit)
             }, { _, _ ->
