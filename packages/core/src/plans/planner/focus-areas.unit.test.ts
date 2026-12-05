@@ -178,3 +178,66 @@ describe("an area the learner wants less of", () => {
     expect(countArea(reduced, "law")).toBeGreaterThanOrEqual(countArea(usual, "law"));
   });
 });
+
+const CHAIN_AREAS = ["Basics", "Methods", "Analysis", "Capstone"];
+
+function chainPlan({ days, focusAreas }: { days: number; focusAreas: string[] }): BuildPlanInput {
+  const skills = CHAIN_AREAS.flatMap((area, phase) =>
+    Array.from({ length: 4 }, (_, index) =>
+      skill(`${area.toLowerCase()}-${index + 1}`, { area, lessons: 6, phase }),
+    ),
+  );
+
+  return {
+    goal: {
+      dailyMinutes: 30,
+      kind: "learn",
+      targetDate: fromIsoDate(toIsoDate(new Date(TODAY.getTime() + (days - 1) * 86_400_000))),
+    },
+    graph: {
+      phases: CHAIN_AREAS.map((name) => ({ milestone: null, name })),
+      skills,
+    },
+    items: [],
+    lessons: skills.flatMap((entry) =>
+      lessonsFor(entry.skillId, 6).map((lesson) => ({ ...lesson, minutes: 10 })),
+    ),
+    mockMinutes: 0,
+    mode: "forced",
+    paceFactor: 1,
+    prerequisites: new Map(
+      CHAIN_AREAS.slice(1).flatMap((area, phase) =>
+        Array.from({ length: 4 }, (_, index) => [
+          `${area.toLowerCase()}-${index + 1}`,
+          [`${(CHAIN_AREAS[phase] ?? "").toLowerCase()}-${index + 1}`],
+        ]),
+      ),
+    ),
+    readiness: new Map(),
+    settings: parsePlanSettings({ focusAreas, startDate: toIsoDate(TODAY) }),
+    today: TODAY,
+  };
+}
+
+describe("focusing on a later area that builds on earlier ones, when time is short", () => {
+  it.each([10, 14, 20])("brings it in by the date with %i days to go", (days) => {
+    const unfocused = plannedLessons(chainPlan({ days, focusAreas: [] }));
+    const focused = plannedLessons(chainPlan({ days, focusAreas: ["Capstone"] }));
+
+    expect(countArea(focused, "capstone")).toBeGreaterThan(countArea(unfocused, "capstone"));
+  });
+
+  it("studies what the focused area builds on before it", () => {
+    const planned = plannedLessons(chainPlan({ days: 10, focusAreas: ["Capstone"] }));
+    const first = planned.findIndex((id) => id.startsWith("capstone-1"));
+
+    expect(first).toBeGreaterThan(-1);
+
+    expect(
+      ["basics-1", "methods-1", "analysis-1"].every((base) => {
+        const at = planned.findIndex((id) => id.startsWith(base));
+        return at !== -1 && at < first;
+      }),
+    ).toBe(true);
+  });
+});

@@ -1,3 +1,4 @@
+import { keepFocusPaths } from "./focus-paths";
 import { type PlanGraphSkill } from "./plan-state";
 import { type QueueUnit } from "./plan-units";
 import { type Worth, isCutCore, rankDomainLessons, rankShortAreas } from "./rank-cores";
@@ -85,12 +86,15 @@ function listYieldingCarried({
 export function scheduleCoresFirst<TSchedule extends { dropped: readonly QueueUnit[] }>({
   carried = [],
   domains,
+  paths,
   schedulePending,
   units,
   worth,
 }: {
   carried?: readonly QueueUnit[];
   domains?: ReadonlyMap<string, NonNullable<PlanGraphSkill["domain"]>>;
+  /** Without exam worth, what a focus needs is all that ranks the cut. */
+  paths?: Parameters<typeof keepFocusPaths>[0]["paths"];
   schedulePending: (units: readonly QueueUnit[]) => TSchedule;
   units: readonly QueueUnit[];
   worth: Worth | null;
@@ -98,7 +102,8 @@ export function scheduleCoresFirst<TSchedule extends { dropped: readonly QueueUn
   const first = schedulePending(units);
 
   if (!worth) {
-    return { ...first, yielded: [] };
+    const focusFirst = paths && keepFocusPaths({ dropped: first.dropped, paths, units });
+    return { ...(focusFirst ? schedulePending(focusFirst) : first), yielded: [] };
   }
 
   const missing = sumMissingCores(first.dropped);
