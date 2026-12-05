@@ -8,12 +8,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
@@ -194,12 +197,20 @@ internal fun MapFigureCard(
             val large = isLargeText()
             val beside = compact && !large && aspect >= BESIDE_MIN_ASPECT && maxWidth >= BESIDE_MIN_WIDTH
             val columns = if (large || maxWidth < TWO_COLUMNS_FROM) 1 else 2
+            val legendRoom = maxWidth * BESIDE_LEGEND_SHARE
 
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (beside) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        MapDrawing(figure, pick, onPick, Modifier.weight(BESIDE_MAP_SHARE))
-                        MapLegend(figure, pick, onPick, columns = 1, Modifier.weight(1 - BESIDE_MAP_SHARE))
+                        MapDrawing(figure, pick, onPick, Modifier.weight(1f))
+                        // The legend takes the room its labels need, up to half the card, and the map the rest.
+                        MapLegend(
+                            figure,
+                            pick,
+                            onPick,
+                            columns = 1,
+                            Modifier.widthIn(max = legendRoom).width(IntrinsicSize.Max),
+                        )
                     }
                 } else {
                     MapDrawing(figure, pick, onPick, Modifier.fillMaxWidth())
@@ -519,7 +530,7 @@ private const val REGION_MARGIN = 0.08
 
 /** Questions put the legend beside the map only when the map is about as tall as it is wide. */
 private const val BESIDE_MIN_ASPECT = 0.85
-private const val BESIDE_MAP_SHARE = 0.58f
+private const val BESIDE_LEGEND_SHARE = 0.5f
 private val BESIDE_MIN_WIDTH = 304.dp
 private val TWO_COLUMNS_FROM = 288.dp
 

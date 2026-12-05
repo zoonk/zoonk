@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -164,7 +165,7 @@ private fun ZoomButtons(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = 2.dp,
     ) {
-        Column {
+        Column(Modifier.width(48.dp)) {
             ZoomButton(R.drawable.ic_add, R.string.visual_map_zoom_in, enabled = view.scale < PanZoom.MAX_SCALE, onZoomIn)
             HorizontalDivider()
             ZoomButton(R.drawable.ic_remove, R.string.visual_map_zoom_out, enabled = view.scale > 1f, onZoomOut)

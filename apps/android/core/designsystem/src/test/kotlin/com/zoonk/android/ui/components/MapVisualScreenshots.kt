@@ -18,9 +18,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.feature.maps.BaseMaps
@@ -76,8 +78,8 @@ class MapVisualScreenshots {
     }
 
     @Test
-    @Config(qualifiers = "ar-ldrtl-w390dp-h1400dp-xxhdpi")
-    fun rightToLeft() = capture("390-rtl", STATES.filterKeys { it in RTL })
+    @Config(qualifiers = "w390dp-h1400dp-xxhdpi")
+    fun rightToLeft() = capture("390-rtl", STATES.filterKeys { it in RTL }, rtl = true)
 
     @Test
     @Config(qualifiers = "w800dp-h1280dp-xhdpi")
@@ -97,11 +99,15 @@ class MapVisualScreenshots {
         dark: Boolean = false,
         moreContrast: Boolean = false,
         page: Boolean = false,
+        rtl: Boolean = false,
     ) {
         var shown by mutableStateOf(states.values.first())
         compose.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
-                CompositionLocalProvider(LocalBaseMaps provides shown.maps) {
+                CompositionLocalProvider(
+                    LocalBaseMaps provides shown.maps,
+                    LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LocalLayoutDirection.current,
+                ) {
                     Surface(Modifier.testTag(TAG).then(if (page) Modifier.fillMaxSize() else Modifier)) {
                         if (page) shown.Page() else Box(Modifier.padding(16.dp)) { shown.Screen() }
                     }
