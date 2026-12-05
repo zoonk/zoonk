@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.shell.GoalSwitch
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
@@ -26,6 +27,8 @@ import com.zoonk.android.data.writingWaits
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.SuggestionLayout
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -85,9 +88,9 @@ class CoverageCardWindowTest {
                 PlanNavigationModel(GoalSwitch { true }),
             )
         scenario = ActivityScenario.launch(CoverageCardTestActivity::class.java)
-        rule.onNodeWithText("See").performClick()
-        rule.onNodeWithText("Other options").performClick()
-        rule.onNodeWithText("Move your date to cover everything").performClick()
+        rule.onNodeWithText(appString(R.string.plan_see)).performClick()
+        rule.onNodeWithText(appString(R.string.suggestion_other_options)).performClick()
+        rule.onNodeWithText(appString(R.string.plan_move_date)).performClick()
     }
 
     @After
@@ -110,7 +113,7 @@ class CoverageCardWindowTest {
     @Test
     fun aSearchThatAnswersWhileTheCardIsRecreatedAtAnotherWidthAsksItsPreviewOnce() {
         rule.waitForIdle()
-        RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+        setWindowQualifiers("w1280dp-h900dp")
         scenario.recreate()
         held.complete(Unit)
         rule.waitForIdle()

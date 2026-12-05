@@ -3,23 +3,17 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import { extname, join, relative, resolve } from "node:path";
 import sharp from "sharp";
 import { readJudgedAlignment } from "./alignment-report.mts";
-import {
-  type Finding,
-  type Retake,
-  displayPath,
-  fileName,
-  isRecorded,
-  pathWithin,
-} from "./media.mts";
+import { type Finding, type Retake, displayPath, isRecorded, pathWithin } from "./media.mts";
 import {
   type ScreenSketches,
   collectPictures,
   describeItem,
+  isAsked,
   owedReads,
   sketchOf,
 } from "./read-pictures.mts";
 import { NEW_SCREENS, RESCAN, SCAN, SCAN_ANSWER, squintLines } from "./scan-sheet.mts";
-import { type Picture, sortPictures, unpaired } from "./tile-pairs.mts";
+import { type Picture, sheetName, sortPictures, unpaired } from "./tile-pairs.mts";
 
 /** Vision models shrink an image past about 1.15 megapixels or 1568 px on a side. */
 const MAX_PIXELS = 1_150_000;
@@ -70,7 +64,7 @@ async function cutPicture({ link, picture, sheet }: Place) {
   const image = sharp(picture.path);
   const { height, width } = await image.metadata();
   const tiles = tileBoxes({ height, width });
-  const folder = join(sheet, "tiles", fileName(picture.id));
+  const folder = join(sheet, "tiles", sheetName(picture));
   await mkdir(folder, { recursive: true });
 
   const lines: string[] = [];
@@ -135,7 +129,7 @@ function marksOf({ before, misleads, rule }: Finding): string {
   return rule === undefined ? "" : ` (rule ${rule}, before ${before}, misleads ${misleads})`;
 }
 
-/** A retake's section: the picture, the one read before it and the findings fixed since. */
+/** A retake's section: the picture, the one read before it and each finding that read left. */
 async function fixesSection({
   file,
   link,
@@ -144,18 +138,23 @@ async function fixesSection({
   sheet,
   sketches,
 }: Place & { file: string; retakes: Retake; sketches: ScreenSketches }): Promise<string[]> {
-  const fixed = retakes.read.findings.filter((finding) => finding.state === "fixed");
+  const asked = retakes.read.findings.filter(isAsked);
   const earlier = resolve(picture.folder, file);
   const { scan } = retakes.read;
+
+  const listed = asked.map(
+    (finding) =>
+      `- \`${finding.id}\` ${finding.text}${marksOf(finding)}${finding.state === "fixed" ? ", marked fixed" : ""}`,
+  );
 
   return [
     ...(await pictureSection({ heading: `Fixed: ${picture.id}`, link, picture, sheet, sketches })),
     `Read before: ![${picture.id}, read before](${link(earlier)})`,
     "",
     ...(scan ? [`Its scan answer then had "new": ${scan.new}.`, ""] : []),
-    ...(fixed.length > 0
-      ? ["Fixed since:", ...fixed.map((finding) => `- ${finding.text}${marksOf(finding)}`)]
-      : ["Nothing was fixed since: say only whether anything got worse."]),
+    ...(asked.length > 0
+      ? ["Found on the picture read before:", ...listed]
+      : ["Nothing was found on it: say only whether anything got worse."]),
     "",
   ];
 }
@@ -296,6 +295,7 @@ export async function writeReadingSheet({ root, sheet }: { root: string; sheet: 
   }
 
   const rescanned = retaken.some(({ picture }) => phones.includes(picture));
+  const asked = retaken.some(({ retakes }) => retakes.read.findings.some(isAsked));
 
   const markdown = [
     `# Read ${unread.length === 1 ? "this picture" : `these ${unread.length} pictures`}`,
@@ -305,7 +305,7 @@ export async function writeReadingSheet({ root, sheet }: { root: string; sheet: 
       ? [
           "## Check the fixes",
           "",
-          'Each picture below retakes one that was read. Answer only two things: is each fixed finding gone, and is anything else on the screen worse than in the picture read before? Nothing else is a finding here. Write a fault still there as a finding again, with its marks; one the fix made is a finding with "before": false.',
+          'Each picture below retakes one that was read. Answer only two things: is each finding listed under it gone from the retake, and is anything else on the screen worse than in the picture read before? Nothing else is a finding here. Answer every listed finding by its id, `--gone <id>` when the retake no longer shows it and `--still <id>` when it does (`<id>@<picture>` for one picture of a finding several share); a fault the fix made is a new finding with "before": false.',
           "",
           ...(rescanned ? [RESCAN, ""] : []),
           ...fixes,
@@ -314,7 +314,7 @@ export async function writeReadingSheet({ root, sheet }: { root: string; sheet: 
     "## Record the read",
     "",
     "```sh",
-    `pnpm pr:media read --by "<who read>" ${phones.length > 0 ? "--scan <scan.json> " : ""}--findings <findings.json> ${displayPath(root)}`,
+    `pnpm pr:media read --by "<who read>" ${phones.length > 0 ? "--scan <scan.json> " : ""}--findings <findings.json> ${asked ? "--gone <id>... --still <id>... " : ""}${displayPath(root)}`,
     "```",
     "",
     ...(phones.length > 0 ? [SCAN_ANSWER, ""] : []),
@@ -325,8 +325,8 @@ export async function writeReadingSheet({ root, sheet }: { root: string; sheet: 
   await mkdir(sheet, { recursive: true });
   await writeFile(join(sheet, "READ.md"), markdown);
 
-  // A retake of a read that itself checked a fix would be a third round.
-  const third = retaken.filter(({ retakes }) => retakes.read.retake).length;
+  // A third round: the read this retakes checked a fix and found it didn't hold.
+  const third = retaken.filter(({ retakes }) => retakes.read.unfixed).length;
 
   // A screen the change drew new comes with its sketch, which the reader sees beside it.
   const unsketched = unpaired(phones, pictures)

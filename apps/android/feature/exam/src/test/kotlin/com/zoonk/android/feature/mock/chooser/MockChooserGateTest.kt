@@ -23,6 +23,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -38,6 +39,7 @@ import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.MockOptions
 import com.zoonk.api.models.MockWriting
@@ -115,7 +117,7 @@ class MockChooserGateTest {
         rule.onAllNodes(isSelectable()).onFirst().performClick()
     }
 
-    private fun start() = rule.onNodeWithText("Start").performClick()
+    private fun start() = rule.onNodeWithText(appString(R.string.mock_chooser_start)).performClick()
 
     private fun SemanticsNodeInteraction.pressEnter() {
         rule.runOnIdle { assertTrue(inputMode.requestInputMode(InputMode.Keyboard)) }
@@ -130,13 +132,13 @@ class MockChooserGateTest {
     }
 
     private fun assertGate() {
-        rule.onNodeWithText("Subscribe").assertExists()
-        rule.onNodeWithText("Start").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertExists()
+        rule.onNodeWithText(appString(R.string.mock_chooser_start)).assertDoesNotExist()
     }
 
     private fun assertStart() {
-        rule.onNodeWithText("Subscribe").assertDoesNotExist()
-        rule.onNodeWithText("Start").assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.mock_chooser_start)).assertIsEnabled()
     }
 
     @Test
@@ -144,7 +146,7 @@ class MockChooserGateTest {
         show()
         start()
 
-        rule.onNodeWithText("Subscribe").pressEnter()
+        rule.onNodeWithText(appString(R.string.subscription_subscribe)).pressEnter()
 
         rule.runOnIdle { assertEquals(AppRoute.Subscription, navigator.currentRoute) }
     }
@@ -156,7 +158,7 @@ class MockChooserGateTest {
         answer = { WITH_LAST }
         show()
 
-        rule.onNodeWithText("Mock exam 2").pressEnter()
+        rule.onNodeWithText(appString(R.string.mock_title, 2)).pressEnter()
 
         rule.runOnIdle {
             assertEquals(AppRoute.Mock(LAST_BLOCK), navigator.currentRoute)
@@ -181,7 +183,7 @@ class MockChooserGateTest {
         answer = { OPEN }
         show()
 
-        rule.onNodeWithText("Start").pressEnter()
+        rule.onNodeWithText(appString(R.string.mock_chooser_start)).pressEnter()
 
         rule.runOnIdle { assertEquals(1, starts.started.size) }
     }
@@ -220,7 +222,7 @@ class MockChooserGateTest {
 
         start()
         assertGate()
-        rule.onNodeWithText("Subscribe").performClick()
+        rule.onNodeWithText(appString(R.string.subscription_subscribe)).performClick()
         rule.runOnIdle { navigator.back() }
         readAgain { throw ApiException(ApiError.Network) }
 

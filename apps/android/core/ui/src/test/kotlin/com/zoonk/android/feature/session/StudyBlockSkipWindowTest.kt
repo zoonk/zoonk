@@ -16,6 +16,7 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.rememberWindowSnackbars
 import com.zoonk.android.ui.components.SnackbarHost
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -62,10 +63,10 @@ class StudyBlockSkipWindowTest {
 
     @Test
     fun aFailureShowsInTheWindowThatReplacesTheOneThatAsked() {
-        RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+        setWindowQualifiers("w1280dp-h900dp")
         scenario.recreate()
         compose.waitForIdle()
-        RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+        setWindowQualifiers("w411dp-h891dp")
         scenario.recreate()
         compose.runOnIdle { BlockSkipWindow.ask.fail() }
 

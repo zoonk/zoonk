@@ -451,7 +451,7 @@ describe(freshnessWorkflow, () => {
 
     expect(vi.mocked(extractExamBlueprint).mock.calls[0]?.[0]).toMatchObject({
       documents: [{ url: source.url }, { url: annex.url }],
-      serviceTier: "flex",
+      serviceTier: undefined,
     });
 
     expect(notices).toMatchObject([

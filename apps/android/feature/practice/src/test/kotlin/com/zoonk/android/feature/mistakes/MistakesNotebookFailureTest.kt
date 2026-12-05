@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
@@ -23,6 +24,8 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -112,8 +115,8 @@ class MistakesNotebookFailureTest {
     fun aFailedFixedListKeepsRetryAboveTheNotebooksOwnPracticeBar() {
         show()
         picture("book-fixed-failed-practice-ready")
-        val retry = compose.onNodeWithText("Try again")
-        val practice = compose.onNodeWithText("Practice 1 mistake")
+        val retry = compose.onNodeWithText(appString(R.string.practice_try_again))
+        val practice = compose.onNodeWithText(appPlural(R.plurals.mistakes_practice_count, 1, "1"))
         assertTrue(retry.getUnclippedBoundsInRoot().bottom < practice.getUnclippedBoundsInRoot().top)
         val before = requests.getValue(true)
         fixedOffline = false
@@ -129,20 +132,20 @@ class MistakesNotebookFailureTest {
         openOffline = true
         show()
         picture("book-both-lists-failed")
-        compose.onAllNodesWithText("Try again").assertCountEquals(1)
+        compose.onAllNodesWithText(appString(R.string.practice_try_again)).assertCountEquals(1)
         val before = requests.toMap()
         fixedOffline = false
-        compose.onNodeWithText("Try again").tapForRender()
+        compose.onNodeWithText(appString(R.string.practice_try_again)).tapForRender()
         compose.waitForIdle()
         picture("book-only-open-list-failed")
         assertEquals(before.getValue(false) + 1, requests[false])
         assertEquals(before.getValue(true) + 1, requests[true])
-        compose.onAllNodesWithText("Try again").assertCountEquals(1)
+        compose.onAllNodesWithText(appString(R.string.practice_try_again)).assertCountEquals(1)
         openOffline = false
-        compose.onNodeWithText("Try again").performClick()
+        compose.onNodeWithText(appString(R.string.practice_try_again)).performClick()
         compose.waitForIdle()
         assertEquals(before.getValue(false) + 2, requests[false])
         assertEquals(before.getValue(true) + 1, requests[true])
-        compose.onNodeWithText("Try again").assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.practice_try_again)).assertDoesNotExist()
     }
 }

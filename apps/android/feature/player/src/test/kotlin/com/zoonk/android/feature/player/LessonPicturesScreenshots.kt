@@ -23,6 +23,7 @@ import coil3.decode.DataSource
 import coil3.intercept.Interceptor
 import coil3.request.ImageResult
 import coil3.request.SuccessResult
+import com.zoonk.android.R
 import com.zoonk.android.data.PrivateImages
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.player.model.LessonStep
@@ -30,6 +31,7 @@ import com.zoonk.android.feature.player.model.PictureDescription
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepImage
 import com.zoonk.android.ui.components.PrivatePictures
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -109,7 +111,7 @@ class LessonPicturesScreenshots {
         harness.play(listOf(drawnPictureCheck(), summaryStep("end")), pictures = drawnPictures())
         rule.waitForIdle()
         rule.onAllNodes(isSelectable()).onFirst().tapForRender()
-        if (check) rule.onNodeWithText("Check").tapForRender()
+        if (check) rule.onNodeWithText(appString(R.string.player_action_check)).tapForRender()
         rule.waitForIdle()
         save(name)
     }

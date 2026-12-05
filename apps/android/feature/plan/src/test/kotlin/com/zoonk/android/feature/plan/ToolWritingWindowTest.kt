@@ -20,6 +20,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.HeldRuns
 import com.zoonk.android.data.writingWaits
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.PlanTool
 import kotlinx.coroutines.CoroutineScope
@@ -107,7 +108,7 @@ class ToolWritingWindowTest {
         compose.waitForIdle()
         for (qualifiers in listOf("w1280dp-h900dp", "w411dp-h891dp")) {
             compose.waitForIdle()
-            RuntimeEnvironment.setQualifiers(qualifiers)
+            setWindowQualifiers(qualifiers)
             checkNotNull(scenario).recreate()
             compose.waitForIdle()
         }

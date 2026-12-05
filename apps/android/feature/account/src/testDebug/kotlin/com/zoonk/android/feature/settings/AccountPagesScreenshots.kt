@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.SessionState
@@ -17,6 +18,7 @@ import com.zoonk.android.feature.certificates.CertificatesScreen
 import com.zoonk.android.feature.feedback.HelpScreen
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -120,7 +122,8 @@ class AccountPagesScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun helpFollow() = capture("help-follow", open = "Follow Zoonk") { app, navigator -> HelpScreen(app, navigator) }
+    fun helpFollow() =
+        capture("help-follow", open = appString(R.string.feedback_follow_zoonk)) { app, navigator -> HelpScreen(app, navigator) }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")

@@ -23,7 +23,10 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LearnerSummaryBuddy
@@ -55,18 +58,18 @@ class StoryGlassesTest {
     fun aFailedSaveKeepsTheChoiceAndRetryAdvances() {
         var saves = 0
         showGlasses { ++saves > 1 }
-        val title = compose.onNodeWithText("Star glasses!")
+        val title = compose.onNodeWithText(appString(R.string.ceremony_glasses_star))
         val before = title.getUnclippedBoundsInRoot()
         capture("glasses-choice-before-save-phone")
 
-        compose.onNodeWithText("Wear them").performClick()
+        compose.onNodeWithText(appString(R.string.ceremony_wear)).performClick()
 
-        compose.onNodeWithText("That didn't save. Try again.").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.suggestion_save_failed)).assertIsDisplayed()
         assertEquals(before, title.getUnclippedBoundsInRoot())
-        compose.onNodeWithText("Not now").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.ceremony_not_now)).assertIsDisplayed()
         capture("glasses-save-failed-phone")
-        compose.onNodeWithText("Wear them").performClick()
-        compose.onNodeWithText("Lesson complete").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.ceremony_wear)).performClick()
+        compose.onNodeWithText(appString(R.string.player_lesson_complete)).assertIsDisplayed()
         assertEquals(2, saves)
     }
 
@@ -75,12 +78,12 @@ class StoryGlassesTest {
     fun aThrownSaveFailureStillLetsTheLearnerSkip() {
         showGlasses { throw IOException("offline") }
 
-        compose.onNodeWithText("Wear them").performClick()
+        compose.onNodeWithText(appString(R.string.ceremony_wear)).performClick()
 
-        compose.onNodeWithText("That didn't save. Try again.").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.suggestion_save_failed)).assertIsDisplayed()
         capture("glasses-save-failed-expanded-dark-font200")
-        compose.onNodeWithText("Not now").performClick()
-        compose.onNodeWithText("Lesson complete").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.ceremony_not_now)).performClick()
+        compose.onNodeWithText(appString(R.string.player_lesson_complete)).assertIsDisplayed()
     }
 
     @Test
@@ -88,17 +91,17 @@ class StoryGlassesTest {
     fun wornGlassesShowOnlyContinueWhenTheLearnerGoesBack() {
         showGlasses { true }
 
-        compose.onNodeWithText("Wear them").performClick()
-        compose.onNodeWithText("Lesson complete").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText(appString(R.string.ceremony_wear)).performClick()
+        compose.onNodeWithText(appString(R.string.player_lesson_complete)).assertIsDisplayed()
+        compose.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
 
-        compose.onNodeWithText("Wearing them").assertIsDisplayed()
-        compose.onAllNodesWithText("For winning your first challenge.").assertCountEquals(0)
-        compose.onAllNodesWithText("Not now").assertCountEquals(0)
-        compose.onAllNodesWithText("Wear them").assertCountEquals(0)
+        compose.onNodeWithText(appString(R.string.ceremony_wearing)).assertIsDisplayed()
+        compose.onAllNodesWithText(appString(R.string.ceremony_glasses_star_detail)).assertCountEquals(0)
+        compose.onAllNodesWithText(appString(R.string.ceremony_not_now)).assertCountEquals(0)
+        compose.onAllNodesWithText(appString(R.string.ceremony_wear)).assertCountEquals(0)
         capture("glasses-worn-phone")
-        compose.onNodeWithText("Continue").performClick()
-        compose.onNodeWithText("Lesson complete").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.steps_continue)).performClick()
+        compose.onNodeWithText(appString(R.string.player_lesson_complete)).assertIsDisplayed()
     }
 
     @Test
@@ -106,12 +109,12 @@ class StoryGlassesTest {
     fun wornGlassesShowOnlyContinueInTheDark() {
         showGlasses { true }
 
-        compose.onNodeWithText("Wear them").performClick()
-        compose.onNodeWithText("Lesson complete").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText(appString(R.string.ceremony_wear)).performClick()
+        compose.onNodeWithText(appString(R.string.player_lesson_complete)).assertIsDisplayed()
+        compose.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
 
-        compose.onNodeWithText("Wearing them").assertIsDisplayed()
-        compose.onAllNodesWithText("Not now").assertCountEquals(0)
+        compose.onNodeWithText(appString(R.string.ceremony_wearing)).assertIsDisplayed()
+        compose.onAllNodesWithText(appString(R.string.ceremony_not_now)).assertCountEquals(0)
         capture("glasses-worn-phone-dark")
     }
 
@@ -120,13 +123,13 @@ class StoryGlassesTest {
     fun glassesLeftForNowComeOffWhenTheLearnerGoesBack() {
         showGlasses { error("Not now saves nothing") }
 
-        compose.onNodeWithText("Not now").performClick()
-        compose.onNodeWithText("Lesson complete").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText(appString(R.string.ceremony_not_now)).performClick()
+        compose.onNodeWithText(appString(R.string.player_lesson_complete)).assertIsDisplayed()
+        compose.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
 
-        compose.onNodeWithText("For winning your first challenge.").assertIsDisplayed()
-        compose.onAllNodesWithText("Wearing them").assertCountEquals(0)
-        compose.onNodeWithText("Wear them").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.ceremony_glasses_star_detail)).assertIsDisplayed()
+        compose.onAllNodesWithText(appString(R.string.ceremony_wearing)).assertCountEquals(0)
+        compose.onNodeWithText(appString(R.string.ceremony_wear)).assertIsDisplayed()
         capture("glasses-not-now-phone")
     }
 
@@ -179,21 +182,21 @@ class StoryGlassesVisitTest {
         }
         try {
             ActivityScenario.launch(GlassesVisitActivity::class.java).use { scenario ->
-                compose.onNodeWithText("Wear them").performClick()
+                compose.onNodeWithText(appString(R.string.ceremony_wear)).performClick()
                 compose.waitUntil { calls == 1 }
                 compose.waitForIdle()
                 if (leaves) {
                     GlassesVisitFixture.visible = false
                     compose.waitForIdle()
                 } else {
-                    RuntimeEnvironment.setQualifiers("w800dp-h900dp")
+                    setWindowQualifiers("w800dp-h900dp")
                     scenario.recreate()
                     compose.waitForIdle()
-                    compose.onNodeWithText("Not now").assertIsNotEnabled()
-                    RuntimeEnvironment.setQualifiers("w390dp-h850dp")
+                    compose.onNodeWithText(appString(R.string.ceremony_not_now)).assertIsNotEnabled()
+                    setWindowQualifiers("w390dp-h850dp")
                     scenario.recreate()
                     compose.waitForIdle()
-                    compose.onNodeWithText("Not now").assertIsNotEnabled()
+                    compose.onNodeWithText(appString(R.string.ceremony_not_now)).assertIsNotEnabled()
                 }
 
                 gate.complete(saved)
@@ -206,11 +209,11 @@ class StoryGlassesVisitTest {
 
                 val advanced = saved && !leaves
                 val failed = !saved && !leaves
-                compose.onAllNodesWithText("Lesson complete").assertCountEquals(if (advanced) 1 else 0)
-                compose.onAllNodesWithText("That didn't save. Try again.").assertCountEquals(if (failed) 1 else 0)
+                compose.onAllNodesWithText(appString(R.string.player_lesson_complete)).assertCountEquals(if (advanced) 1 else 0)
+                compose.onAllNodesWithText(appString(R.string.suggestion_save_failed)).assertCountEquals(if (failed) 1 else 0)
                 if (!advanced) {
-                    compose.onNodeWithText("Wear them").assertIsDisplayed()
-                    compose.onNodeWithText("Not now").assertIsDisplayed()
+                    compose.onNodeWithText(appString(R.string.ceremony_wear)).assertIsDisplayed()
+                    compose.onNodeWithText(appString(R.string.ceremony_not_now)).assertIsDisplayed()
                 }
                 assertEquals(1, calls)
             }

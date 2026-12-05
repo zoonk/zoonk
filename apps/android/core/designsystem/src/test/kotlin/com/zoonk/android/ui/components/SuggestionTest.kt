@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -95,7 +96,7 @@ class SuggestionTest {
         }
         val words = compose.onNodeWithText("You finished your plan", useUnmergedTree = true).getUnclippedBoundsInRoot()
         val certificate = compose.onNodeWithText("Get your certificate").getUnclippedBoundsInRoot()
-        val view = compose.onNodeWithText("View").getUnclippedBoundsInRoot()
+        val view = compose.onNodeWithText(appString(R.string.suggestion_view)).getUnclippedBoundsInRoot()
 
         assertTrue("under: $words, $certificate", certificate.top >= words.bottom)
         assertEquals("one row: $certificate, $view", certificate.top, view.top)

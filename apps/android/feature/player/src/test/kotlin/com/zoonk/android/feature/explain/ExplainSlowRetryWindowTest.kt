@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
@@ -24,6 +25,8 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.Explanation
@@ -62,18 +65,18 @@ class ExplainSlowRetryWindowTest {
     fun aTryAgainOutWhileTheWindowWidensAndNarrowsFollowsTheNewRunOnce() {
         val (held, followed) = launchASlowExplanation()
 
-        rule.onNodeWithText("Try again").performClick()
-        RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+        rule.onNodeWithText(appString(R.string.explain_try_again)).performClick()
+        setWindowQualifiers("w1280dp-h900dp")
         scenario.recreate()
-        RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+        setWindowQualifiers("w411dp-h891dp")
         scenario.recreate()
         held.complete(Unit)
         rule.waitForIdle()
         rule.mainClock.advanceTimeBy(SLOW_MILLIS)
 
         assertEquals(listOf("gen-1", "gen-2"), followed)
-        rule.onNodeWithText("Still getting your explanation ready.").assertExists()
-        assertEquals(0, rule.onAllNodesWithText("Try again").fetchSemanticsNodes().size)
+        rule.onNodeWithText(appString(R.string.explain_still_writing)).assertExists()
+        assertEquals(0, rule.onAllNodesWithText(appString(R.string.explain_try_again)).fetchSemanticsNodes().size)
     }
 
     /**
@@ -84,7 +87,7 @@ class ExplainSlowRetryWindowTest {
     fun aTryAgainThatLandsAfterTheLearnerLeftFollowsTheNewRunAndOpensNothing() {
         val (held, followed) = launchASlowExplanation()
 
-        rule.onNodeWithText("Try again").performClick()
+        rule.onNodeWithText(appString(R.string.explain_try_again)).performClick()
         ExplainSlowTest.visible = false
         rule.waitForIdle()
         held.complete(Unit)
@@ -94,8 +97,8 @@ class ExplainSlowRetryWindowTest {
         rule.mainClock.advanceTimeBy(SLOW_MILLIS)
 
         assertEquals(listOf("gen-1", "gen-2"), followed)
-        rule.onNodeWithText("Still getting your explanation ready.").assertExists()
-        assertEquals(0, rule.onAllNodesWithText("Try again").fetchSemanticsNodes().size)
+        rule.onNodeWithText(appString(R.string.explain_still_writing)).assertExists()
+        assertEquals(0, rule.onAllNodesWithText(appString(R.string.explain_try_again)).fetchSemanticsNodes().size)
     }
 
     /** A Try again that couldn't start offers Try again again, whether the learner stayed, the window changed or they left. */
@@ -103,7 +106,7 @@ class ExplainSlowRetryWindowTest {
     fun aTryAgainThatFailsAfterTheLearnerLeftOffersTryAgainOnReturn() {
         val (held, followed) = launchASlowExplanation(fails = true)
 
-        rule.onNodeWithText("Try again").performClick()
+        rule.onNodeWithText(appString(R.string.explain_try_again)).performClick()
         ExplainSlowTest.visible = false
         rule.waitForIdle()
         held.complete(Unit)
@@ -113,25 +116,25 @@ class ExplainSlowRetryWindowTest {
         rule.mainClock.advanceTimeBy(SLOW_MILLIS)
 
         assertEquals(listOf("gen-1"), followed)
-        rule.onNodeWithText("This is taking longer than usual.").assertExists()
-        rule.onNodeWithText("Try again").assertExists()
+        rule.onNodeWithText(appString(R.string.explain_slow)).assertExists()
+        rule.onNodeWithText(appString(R.string.explain_try_again)).assertExists()
     }
 
     @Test
     fun aTryAgainThatFailsWhileTheWindowWidensAndNarrowsOffersTryAgain() {
         val (held, followed) = launchASlowExplanation(fails = true)
 
-        rule.onNodeWithText("Try again").performClick()
-        RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+        rule.onNodeWithText(appString(R.string.explain_try_again)).performClick()
+        setWindowQualifiers("w1280dp-h900dp")
         scenario.recreate()
-        RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+        setWindowQualifiers("w411dp-h891dp")
         scenario.recreate()
         held.complete(Unit)
         rule.waitForIdle()
         rule.mainClock.advanceTimeBy(SLOW_MILLIS)
 
         assertEquals(listOf("gen-1"), followed)
-        rule.onNodeWithText("Try again").assertExists()
+        rule.onNodeWithText(appString(R.string.explain_try_again)).assertExists()
     }
 
     /** A slow explanation's wait, its Try again shown, the write it asks for held until completed, then failing when it [fails]. */

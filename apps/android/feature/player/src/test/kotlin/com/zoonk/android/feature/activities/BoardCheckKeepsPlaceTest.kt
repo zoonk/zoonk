@@ -15,6 +15,7 @@ import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.steps.activityRenderers
 import com.zoonk.android.ui.components.ReservedRoomKey
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.api.ApiJson
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -163,7 +164,7 @@ class BoardCheckKeepsPlaceTest(
 
     @Before
     fun atSize() {
-        RuntimeEnvironment.setQualifiers(size.qualifiers)
+        setWindowQualifiers(size.qualifiers)
         RuntimeEnvironment.setFontScale(size.fontScale)
     }
 

@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
@@ -18,6 +19,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.GoalMistakePattern
@@ -110,7 +112,7 @@ class MistakesNotebookFoldsTest {
         compose.waitForIdle()
         assertEquals(emptyList<UUID>(), requestedLessons)
 
-        val buttons = compose.onAllNodesWithText("Open the lesson")
+        val buttons = compose.onAllNodesWithText(appString(R.string.mistakes_open_lesson))
         buttons[0].performScrollTo().performClick()
         compose.waitForIdle()
         buttons[1].performScrollTo().performClick()
@@ -131,8 +133,8 @@ class MistakesNotebookFoldsTest {
         compose.setContent { ZoonkTheme { Surface { Notebook(goalId, store, rememberAppNavigator()) } } }
         compose.waitForIdle()
 
-        val buttons = compose.onAllNodesWithText("Open the lesson")
-        val failures = compose.onAllNodesWithText("We couldn't open this step. Try again.")
+        val buttons = compose.onAllNodesWithText(appString(R.string.mistakes_open_lesson))
+        val failures = compose.onAllNodesWithText(appString(R.string.today_step_open_failed))
         buttons[0].performScrollTo().performClick()
         compose.waitForIdle()
         failures.assertCountEquals(1)

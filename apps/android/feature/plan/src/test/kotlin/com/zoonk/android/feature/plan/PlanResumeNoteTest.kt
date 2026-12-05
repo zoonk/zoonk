@@ -15,7 +15,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LearnerSummaryGoal
 import org.junit.Assert.assertTrue
@@ -62,7 +64,13 @@ class PlanResumeNoteTest {
         compose.waitForIdle()
 
         val header = compose.onNodeWithTag(HEADER).getUnclippedBoundsInRoot()
-        val note = compose.onNodeWithText("Pause another goal", substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val note =
+            compose
+                .onNodeWithText(
+                    appString(R.string.plan_goal_limit_reached),
+                    substring = true,
+                ).assertIsDisplayed()
+                .getUnclippedBoundsInRoot()
         assertTrue("the refusal ($note) starts below the header ($header)", note.top >= header.bottom)
     }
 

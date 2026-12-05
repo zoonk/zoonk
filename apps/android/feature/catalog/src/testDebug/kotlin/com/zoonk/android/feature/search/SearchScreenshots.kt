@@ -21,9 +21,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureScreenRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -131,7 +133,7 @@ class SearchScreenshots {
         }
         if (fold) compose.unfoldBook(folds)
         write("$name-closed")
-        compose.onNodeWithText("Search or ask…").tapForRender()
+        compose.onNodeWithText(appString(R.string.search_placeholder)).tapForRender()
         write("$name-open")
         compose.onAllNodes(hasSetTextAction()).onLast().performTextInput("set")
         compose.mainClock.advanceTimeBy(500)

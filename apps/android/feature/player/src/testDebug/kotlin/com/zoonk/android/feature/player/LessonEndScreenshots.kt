@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
@@ -36,6 +37,7 @@ import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -250,11 +252,11 @@ class LessonEndScreenshots {
     private fun captureDismissedOffer(name: String) {
         val player = LessonPlayerHarness(compose) { temporary.newFolder() }
         player.play(steps) { completion = LEVEL_CHECK }
-        listOf("Right", "Check", "Continue", "Continue", "Continue", "Continue", "Continue").forEach {
+        (listOf("Right", appString(R.string.player_action_check)) + List(5) { appString(R.string.player_action_continue) }).forEach {
             compose.onNodeWithText(it).tapForRender()
         }
         write("$name-before", compose.onRoot().captureRender().asAndroidBitmap())
-        compose.onNodeWithText("Not now").tapForRender()
+        compose.onNodeWithText(appString(R.string.placementtest_not_now)).tapForRender()
         write(name, compose.onRoot().captureRender().asAndroidBitmap())
     }
 
@@ -306,15 +308,20 @@ class LessonEndScreenshots {
                     """"placementOffer":{"kind":"quick","goalId":"${player.chapterKey.goalId}"},"studyBlock":""",
                 )
         }
-        (listOf("Right", "Check") + List(6) { "Continue" }).forEach { compose.onNodeWithText(it).tapForRender() }
+        (
+            listOf("Right", appString(R.string.player_action_check)) +
+                List(6) {
+                    appString(R.string.player_action_continue)
+                }
+        ).forEach { compose.onNodeWithText(it).tapForRender() }
 
-        compose.onNodeWithText("Take the test").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.tutor_offer_take_test)).assertIsDisplayed()
         write(name, compose.onRoot().captureRender().asAndroidBitmap())
-        compose.onNodeWithText("Not now").tapForRender()
+        compose.onNodeWithText(appString(R.string.placementtest_not_now)).tapForRender()
         assertEquals(listOf(RUN_ID), player.api.dismissedOffers)
-        compose.onNodeWithText("Take the test").assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.tutor_offer_take_test)).assertDoesNotExist()
         write("$name-dismissed", compose.onRoot().captureRender().asAndroidBitmap())
-        compose.onNodeWithText("Continue").tapForRender()
+        compose.onNodeWithText(appString(R.string.player_action_continue)).tapForRender()
         compose.runOnIdle { assertEquals(listOf(summary), player.replaced) }
     }
 
@@ -440,16 +447,18 @@ class LessonEndScreenshots {
         compose.waitForIdle()
         if (checkTestOut || json == LEVEL_CHECK || json == PLAN_REVEAL) {
             val beats = ApiJson.decodeFromString(LibraryLessonCompletion.serializer(), json).storyBeats(LESSON_ID, 2, 3)
-            repeat(if (checkTestOut) beats.lastIndex else beats.size) { compose.onNodeWithText("Continue").tapForRender() }
+            repeat(if (checkTestOut) beats.lastIndex else beats.size) {
+                compose.onNodeWithText(appString(R.string.player_action_continue)).tapForRender()
+            }
         }
         write(name, compose.onRoot().captureRender().asAndroidBitmap())
         for (screen in following) {
-            compose.onNodeWithText("Continue").tapForRender()
+            compose.onNodeWithText(appString(R.string.player_action_continue)).tapForRender()
             write("story-beat-$screen-phone", compose.onRoot().captureRender().asAndroidBitmap())
         }
         if (checkTestOut) {
-            compose.onNodeWithText("Already know this chapter?").assertIsDisplayed()
-            compose.onNodeWithText("Take the test").tapForRender()
+            compose.onNodeWithText(appString(R.string.session_test_out_this_chapter)).assertIsDisplayed()
+            compose.onNodeWithText(appString(R.string.tutor_offer_take_test)).tapForRender()
             compose.runOnIdle { assertEquals(listOf(AppRoute.TestOut(TEST_OUT_CHAPTER)), opened) }
         }
     }

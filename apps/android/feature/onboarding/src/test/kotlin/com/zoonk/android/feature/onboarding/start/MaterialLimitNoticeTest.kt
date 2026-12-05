@@ -10,11 +10,13 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.UsageLimit
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.onNodeSaying
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
@@ -70,18 +72,32 @@ class MaterialLimitNoticeTest {
         }
 
     private fun waitForTryAgain() =
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("You can try again now.").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(appString(R.string.limit_try_again_now)).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun anUploadCapDisablesEveryAttachActionIncludingAnOpenTextDraft() {
         uploadRefused(pasting = Pasting.Text)
-        listOf("Upload a file", "Paste text", "Paste a link", "Add text").forEach {
+        listOf(
+            R.string.onboarding_upload_file,
+            R.string.onboarding_paste_text,
+            R.string.onboarding_paste_link,
+            R.string.onboarding_add_text,
+        ).map {
+            appString(it)
+        }.forEach {
             compose.onNodeWithText(it).assertIsNotEnabled()
         }
-        compose.onNodeWithText("Adding your material…").assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.onboarding_adding_material)).assertDoesNotExist()
         clock.passOpening()
         waitForTryAgain()
-        listOf("Upload a file", "Paste text", "Paste a link", "Add text").forEach {
+        listOf(
+            R.string.onboarding_upload_file,
+            R.string.onboarding_paste_text,
+            R.string.onboarding_paste_link,
+            R.string.onboarding_add_text,
+        ).map {
+            appString(it)
+        }.forEach {
             compose.onNodeWithText(it).assertIsEnabled()
         }
     }
@@ -89,47 +105,47 @@ class MaterialLimitNoticeTest {
     @Test
     fun anUploadCapAlsoDisablesAddingAnOpenLinkDraft() {
         uploadRefused(pasting = Pasting.Link)
-        compose.onNodeWithText("Add link").assertIsNotEnabled()
+        compose.onNodeWithText(appString(R.string.onboarding_add_link)).assertIsNotEnabled()
     }
 
     @Test
     fun anUploadRefusalIsTheNoticeUntilItsDayComes() {
         uploadRefused()
-        compose.onNodeSaying("You've used your uploads").assertExists()
-        compose.onNodeSaying("More later today, or subscribe to keep going.").assertExists()
-        compose.onNodeWithText("Subscribe").performClick()
+        compose.onNodeSaying(appString(R.string.limit_uploads_used)).assertExists()
+        compose.onNodeSaying(appString(R.string.limit_more_later_today_or_subscribe)).assertExists()
+        compose.onNodeWithText(appString(R.string.subscription_subscribe)).performClick()
         assertEquals(1, subscribes)
 
         clock.passOpening()
         waitForTryAgain()
-        compose.onNodeSaying("You've used your uploads").assertDoesNotExist()
-        compose.onNodeWithText("Subscribe").assertDoesNotExist()
+        compose.onNodeSaying(appString(R.string.limit_uploads_used)).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertDoesNotExist()
     }
 
     @Test
     fun aQuestionRefusalIsTheNoticeUntilItsDayComes() {
         questionRefused(clock.opening.toString())
-        compose.onNodeSaying("You've used your questions").assertExists()
-        compose.onNodeWithText("Subscribe").assertExists()
+        compose.onNodeSaying(appString(R.string.limit_questions_used)).assertExists()
+        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertExists()
 
         clock.passOpening()
         waitForTryAgain()
-        compose.onNodeSaying("You've used your questions").assertDoesNotExist()
-        compose.onNodeWithText("Subscribe").assertDoesNotExist()
+        compose.onNodeSaying(appString(R.string.limit_questions_used)).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertDoesNotExist()
     }
 
     @Test
     fun aDaysCapOnUploadsComesBackTomorrow() {
         uploadRefused(period = "day", availableAt = null)
-        compose.onNodeSaying("No more material today").assertExists()
-        compose.onNodeSaying("More tomorrow, or subscribe to keep going.").assertExists()
+        compose.onNodeSaying(appString(R.string.limit_uploads_day)).assertExists()
+        compose.onNodeSaying(appString(R.string.limit_more_tomorrow_or_subscribe)).assertExists()
     }
 
     /** The device's clock is ahead of the server's: a day already past when the refusal arrived is never offered. */
     @Test
     fun aDayPastOnArrivalKeepsTheRefusal() {
         questionRefused(clock.start.minusSeconds(1).toString())
-        compose.onNodeSaying("You've used your questions").assertExists()
-        compose.onNodeWithText("You can try again now.").assertDoesNotExist()
+        compose.onNodeSaying(appString(R.string.limit_questions_used)).assertExists()
+        compose.onNodeWithText(appString(R.string.limit_try_again_now)).assertDoesNotExist()
     }
 }

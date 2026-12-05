@@ -6,12 +6,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.audio.previewSpeech
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.PronunciationReviewsNextDay
 import kotlinx.coroutines.CoroutineScope
@@ -33,9 +36,9 @@ class NextWordsTest {
     @Test
     fun scheduledWordsShowTheirDayAndCount() {
         open(PronunciationReviewsNextDay(count = 3, day = NEXT_DAY))
-        rule.onNodeWithText("3 hard words come back").assertExists()
-        rule.onNodeWithText("Nothing to say again today.").assertExists()
-        rule.onNodeWithText("No words to say again today").assertDoesNotExist()
+        rule.onNodeWithText(appPlural(R.plurals.pronunciation_next_words, 3, 3)).assertExists()
+        rule.onNodeWithText(appString(R.string.pronunciation_nothing_today)).assertExists()
+        rule.onNodeWithText(appString(R.string.pronunciation_no_words)).assertDoesNotExist()
     }
 
     @Test
@@ -49,8 +52,8 @@ class NextWordsTest {
     @Test
     fun nothingScheduledKeepsTheEmptyRows() {
         open(nextDay = null)
-        rule.onNodeWithText("No words to say again today").assertExists()
-        rule.onNodeWithText("Nothing to say again today.").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.pronunciation_no_words)).assertExists()
+        rule.onNodeWithText(appString(R.string.pronunciation_nothing_today)).assertDoesNotExist()
     }
 
     private fun open(nextDay: PronunciationReviewsNextDay?) {

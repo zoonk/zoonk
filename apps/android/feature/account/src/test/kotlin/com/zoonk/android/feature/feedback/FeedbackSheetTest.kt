@@ -11,10 +11,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.app.rememberWindowSnackbars
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.FeedbackSubmission
 import kotlinx.coroutines.CompletableDeferred
@@ -63,12 +65,12 @@ class FeedbackSheetTest {
     }
 
     private fun write() {
-        rule.onNodeWithText("Message").performTextInput(MESSAGE)
-        rule.onNodeWithText("Your email, for our reply").performTextInput("ana@example.com")
+        rule.onNodeWithText(appString(R.string.feedback_message)).performTextInput(MESSAGE)
+        rule.onNodeWithText(appString(R.string.feedback_email)).performTextInput("ana@example.com")
     }
 
     private fun send() {
-        rule.onNodeWithText("Send message").performClick()
+        rule.onNodeWithText(appString(R.string.feedback_send)).performClick()
         rule.waitForIdle()
     }
 
@@ -79,7 +81,7 @@ class FeedbackSheetTest {
         write()
         send()
 
-        rule.onNodeWithText("We couldn't send your message. Try again, or email us at hello@zoonk.com.").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.feedback_failed)).assertIsDisplayed()
         rule.onNodeWithText(MESSAGE).assertIsDisplayed()
         rule.onNodeWithText("ana@example.com").assertIsDisplayed()
     }
@@ -96,7 +98,7 @@ class FeedbackSheetTest {
         rule.waitForIdle()
 
         assertEquals(1, sent.size)
-        rule.onNodeWithText(FEEDBACK_DESCRIPTION).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.feedback_help_description)).assertIsDisplayed()
     }
 
     private companion object {

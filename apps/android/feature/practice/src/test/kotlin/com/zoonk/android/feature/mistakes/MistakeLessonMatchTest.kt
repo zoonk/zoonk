@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.ApiError
@@ -19,6 +20,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.MistakePracticeAnswerInput
@@ -132,7 +134,7 @@ class MistakeLessonMatchTest {
         tap("cat")
         assertEquals(1, api.rawAnswers.size)
 
-        rule.onNodeWithText("Try again").performClick()
+        rule.onNodeWithText(appString(R.string.practice_try_again)).performClick()
         rule.waitForIdle()
         assertEquals(2, api.rawAnswers.size)
     }

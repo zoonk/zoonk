@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.pressKey
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
@@ -23,6 +24,7 @@ import com.zoonk.android.feature.player.TodayChoice
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import kotlinx.coroutines.CoroutineScope
@@ -104,9 +106,9 @@ class MistakeListeningTest {
         val app = practiceListening(practiceViewModel(cache, listeningMistake()))
         assertNotNull(app.speech.playback.value)
 
-        rule.onNodeWithText("I can't listen now").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.player_cant_listen_now)).performScrollTo().performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("I can listen now").assertExists()
+        rule.onNodeWithText(appString(R.string.player_can_listen_now)).assertExists()
         assertNull(app.speech.playback.value)
     }
 
@@ -132,9 +134,9 @@ class MistakeListeningTest {
     fun aSentenceThatIsItsOwnAnswerIsNeverShownInPlaceOfItsSound() {
         practiceListening(practiceViewModel(cache, listeningMistake(dictation = true)))
 
-        rule.onNodeWithText("I can't listen now").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.player_cant_listen_now)).performScrollTo().performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("What do you hear?").assertExists()
+        rule.onNodeWithText(appString(R.string.player_language_what_do_you_hear)).assertExists()
         rule.onNodeWithText("Tengo hambre.").assertDoesNotExist()
     }
 
@@ -167,7 +169,7 @@ class MistakeListeningTest {
             Thread.sleep(10)
         }
         rule.waitForIdle()
-        rule.onNodeWithText("I can listen now").assertExists()
+        rule.onNodeWithText(appString(R.string.player_can_listen_now)).assertExists()
         assertNull(app.speech.playback.value)
         disk.shutdown()
     }

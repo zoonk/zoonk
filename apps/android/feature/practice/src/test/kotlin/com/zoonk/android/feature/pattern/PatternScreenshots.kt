@@ -15,10 +15,12 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.android.feature.practice.FailingSessionContinuation
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -82,11 +84,11 @@ class PatternScreenshots {
         writeRender(File(folder, "pattern-$name.png"), bitmap)
     }
 
-    private fun start() = rule.onNodeWithText("Practice").tapForRender()
+    private fun start() = rule.onNodeWithText(appString(R.string.pattern_practice)).tapForRender()
 
     private fun answer(option: String) {
         rule.onNodeWithText(option).tapForRender()
-        rule.onNodeWithText("Check").tapForRender()
+        rule.onNodeWithText(appString(R.string.practice_check)).tapForRender()
     }
 
     @Test
@@ -126,7 +128,7 @@ class PatternScreenshots {
         show("long-question-phone-font200") {
             start()
             answer("partenza")
-            rule.onNodeWithText("Continue").tapForRender()
+            rule.onNodeWithText(appString(R.string.practice_continue)).tapForRender()
         }
     }
 
@@ -137,7 +139,7 @@ class PatternScreenshots {
         show("long-question-phone-font200-untranslated", translated = false) {
             start()
             answer("partenza")
-            rule.onNodeWithText("Continue").tapForRender()
+            rule.onNodeWithText(appString(R.string.practice_continue)).tapForRender()
         }
     }
 
@@ -178,7 +180,7 @@ class PatternScreenshots {
     fun phoneRuleSheet() =
         show("rule-sheet-phone", sheet = true) {
             start()
-            rule.onNodeWithText("See the rule").tapForRender()
+            rule.onNodeWithText(appString(R.string.pattern_see_rule)).tapForRender()
         }
 
     @Test
@@ -263,16 +265,16 @@ class PatternScreenshots {
         fold: Boolean = false,
     ) = show(name, dark = fold, fold = fold, steps = FailingSessionContinuation()) {
         finish()
-        rule.onNodeWithText("Continue").tapForRender()
-        rule.onNodeWithText("We couldn't open the next step. Try again.").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.practice_continue)).tapForRender()
+        rule.onNodeWithText(appString(R.string.player_next_step_failed)).assertIsDisplayed()
     }
 
     private fun finish() {
         start()
         answer("partenza")
-        rule.onNodeWithText("Continue").tapForRender()
+        rule.onNodeWithText(appString(R.string.practice_continue)).tapForRender()
         answer("discesa")
-        rule.onNodeWithText("See result").tapForRender()
+        rule.onNodeWithText(appString(R.string.pattern_see_how_it_went)).tapForRender()
     }
 
     @Test

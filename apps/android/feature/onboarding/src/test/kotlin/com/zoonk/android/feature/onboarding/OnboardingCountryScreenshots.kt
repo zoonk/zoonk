@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -29,6 +30,7 @@ import com.zoonk.android.feature.country.LocalCountryCatalog
 import com.zoonk.android.feature.onboarding.setup.CountryStep
 import com.zoonk.android.feature.onboarding.start.FactEdits
 import com.zoonk.android.feature.onboarding.start.UnderstoodScreen
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -167,7 +169,7 @@ class OnboardingCountryScreenshots {
             compose.onNodeWithText("Portugal").tapForRender()
             compose.waitForIdle()
             write("onboarding-country-picked-$suffix", compose.onRoot().captureRender().asAndroidBitmap())
-            compose.onNodeWithText("Another country").tapForRender()
+            compose.onNodeWithText(appString(R.string.onboarding_country_other)).tapForRender()
             compose.waitForIdle()
             write("onboarding-country-picker-$suffix", compose.onNode(isDialog()).captureRender().asAndroidBitmap())
             compose.onNodeWithText("Alemanha").tapForRender()

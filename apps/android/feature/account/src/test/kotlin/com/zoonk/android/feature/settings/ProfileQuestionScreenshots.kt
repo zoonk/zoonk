@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
@@ -19,6 +20,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.profile.ProfileQuestionsApi
 import com.zoonk.android.feature.profile.ProfileQuestionsStore
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -225,7 +227,7 @@ class ProfileQuestionScreenshots {
         compose.onNode(hasSetTextAction()).performTextInput("tasy")
         compose.waitForIdle()
         write("tools-written-pending-$suffix")
-        compose.onNodeWithContentDescription("Remove Notion").tapForRender()
+        compose.onNodeWithContentDescription(appString(R.string.profile_questions_remove_tool, "Notion")).tapForRender()
         compose.waitForIdle()
         write("tools-written-removed-$suffix")
     }

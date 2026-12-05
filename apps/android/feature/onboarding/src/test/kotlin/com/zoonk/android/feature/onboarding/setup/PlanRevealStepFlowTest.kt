@@ -25,6 +25,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -57,6 +58,7 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PlanRevealToday
@@ -160,8 +162,8 @@ class PlanRevealStepFlowTest {
     fun thePlanRevealStaysInPlaceWhenTheBuddyArrives() {
         val buddy = mutableStateOf<BuddyLook?>(null)
         show(reveal = revealWithNextPosition(0), buddy = { buddy.value })
-        val title = rule.onNodeWithText("Your plan is ready")
-        val start = rule.onNodeWithText("Start")
+        val title = rule.onNodeWithText(appString(R.string.warm_up_plan_ready))
+        val start = rule.onNodeWithText(appString(R.string.onboarding_reveal_start))
         val before = title.getUnclippedBoundsInRoot() to start.getUnclippedBoundsInRoot()
 
         rule.runOnIdle { buddy.value = BuddyLook() }
@@ -193,7 +195,7 @@ class PlanRevealStepFlowTest {
         restoration.emulateSavedInstanceStateRestore()
         rule.waitForIdle()
         assertEquals(1, opened)
-        rule.onNodeWithText("Start").assertExists()
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).assertExists()
     }
 
     @Test
@@ -203,7 +205,7 @@ class PlanRevealStepFlowTest {
         show(reveal = reveal, onOpenStep = { day, step -> opened = day to step })
         navigator.open(SETUP)
 
-        rule.onNodeWithText("Start").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performScrollTo().performClick()
         rule.waitForIdle()
 
         val day = reveal.today.toDayView()
@@ -216,8 +218,8 @@ class PlanRevealStepFlowTest {
         val opened = CompletableDeferred<MutationResult<AppRoute?>>()
         val reveal = revealWithNextPosition(0)
         show(reveal = reveal, open = { _, _ -> opened.await() })
-        rule.onNodeWithText("Start").performScrollTo().performClick()
-        rule.onNodeWithText("Start").assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).assertIsNotEnabled()
         rule.onAllNodes(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertCountEquals(1)
         opened.complete(MutationResult.Done(null))
     }
@@ -232,14 +234,14 @@ class PlanRevealStepFlowTest {
             opens++
             MutationResult.Failed(ApiError.Network)
         })
-        rule.onNodeWithText("Start").performScrollTo().performClick()
-        rule.onNodeWithText("We couldn't save that. Try again.").assertExists()
-        rule.onNodeWithText("We couldn't open this step. Try again.").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_save_failed)).assertExists()
+        rule.onNodeWithText(appString(R.string.today_step_open_failed)).assertDoesNotExist()
         assertEquals(0, opens)
         markFails = false
-        rule.onNodeWithText("Start").performClick()
-        rule.onNodeWithText("We couldn't save that. Try again.").assertDoesNotExist()
-        rule.onAllNodesWithText("We couldn't open this step. Try again.").assertCountEquals(1)
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_save_failed)).assertDoesNotExist()
+        rule.onAllNodesWithText(appString(R.string.today_step_open_failed)).assertCountEquals(1)
         assertEquals(1, opens)
     }
 
@@ -250,14 +252,20 @@ class PlanRevealStepFlowTest {
         show(readReveal = { loaded.await() }, onOpenStep = { _, _ -> opened = true })
         navigator.open(SETUP)
         rule
-            .onNodeWithText("Start")
+            .onNodeWithText(appString(R.string.onboarding_reveal_start))
             .performScrollTo()
             .assertIsNotEnabled()
             .performClick()
         assertEquals(SETUP, navigator.currentRoute)
         loaded.complete(revealWithNextPosition(1))
-        rule.waitUntil { rule.onAllNodes(hasText("Start") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Start").performScrollTo().performClick()
+        rule.waitUntil {
+            rule
+                .onAllNodes(
+                    hasText(appString(R.string.onboarding_reveal_start)) and isEnabled(),
+                ).fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performScrollTo().performClick()
         rule.runOnIdle { assertEquals(true, opened) }
         assertEquals(SETUP, navigator.currentRoute)
     }
@@ -266,9 +274,9 @@ class PlanRevealStepFlowTest {
     fun aFailedRevealTodayReadAllowsTheTodayFallbackAndShowsSaveFailure() {
         show(readReveal = { throw ApiException(ApiError.Network) }, mark = { throw ApiException(ApiError.Network) })
         navigator.open(SETUP)
-        rule.onNodeWithText("Start").performScrollTo().performClick()
-        rule.onNodeWithText("We couldn't save that. Try again.").assertExists()
-        rule.onNodeWithText("We couldn't open this step. Try again.").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_save_failed)).assertExists()
+        rule.onNodeWithText(appString(R.string.today_step_open_failed)).assertDoesNotExist()
         assertEquals(SETUP, navigator.currentRoute)
     }
 
@@ -277,7 +285,7 @@ class PlanRevealStepFlowTest {
         show(reveal = revealWithNextPosition(null), onOpenStep = { _, _ -> error("Must not open a step") })
         navigator.open(SETUP)
 
-        rule.onNodeWithText("Start").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performScrollTo().performClick()
         rule.waitForIdle()
 
         assertEquals(AppRoute.Today, navigator.currentRoute)
@@ -298,11 +306,11 @@ class PlanRevealStepFlowTest {
         navigator.select(AppTab.Plan)
         navigator.open(SETUP)
 
-        rule.onNodeWithText("Start").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(500)
 
         assertNotEquals(AppRoute.Today, navigator.currentRoute)
-        rule.onNodeWithText("Start").assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).assertIsNotEnabled()
         rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertIsDisplayed()
 
         today.complete(Unit)
@@ -318,7 +326,7 @@ class PlanRevealStepFlowTest {
         navigator.select(AppTab.Plan)
         navigator.open(SETUP)
 
-        rule.onNodeWithText("Start").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performScrollTo().performClick()
         navigator.back()
         today.complete(Unit)
         rule.waitForIdle()
@@ -331,11 +339,11 @@ class PlanRevealStepFlowTest {
         planApi.shownPlan = planOf(ready = false)
         show()
 
-        rule.onNodeWithText("Building your plan").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_building_title)).assertIsDisplayed()
         planApi.shownPlan = planOf()
         rule.mainClock.advanceTimeBy(POLL_MILLIS)
 
-        rule.onNodeWithText("Adjust plan").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.plan_adjust_plan)).assertIsDisplayed()
     }
 
     @Test
@@ -347,7 +355,7 @@ class PlanRevealStepFlowTest {
         planApi.shownPlan = planOf()
         rule.mainClock.advanceTimeBy(POLL_MILLIS)
 
-        rule.onNodeWithText("Adjust plan").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.plan_adjust_plan)).assertIsDisplayed()
     }
 
     @Test
@@ -358,13 +366,13 @@ class PlanRevealStepFlowTest {
         planApi.shownPlan = planOf(notice = "reading")
         rule.mainClock.advanceTimeBy(POLL_MILLIS)
 
-        rule.onNodeWithText("Reading the exam's official documents").assertIsDisplayed()
-        rule.onNodeWithText("Your plan is ready").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_reading_title)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.warm_up_plan_ready)).assertDoesNotExist()
 
         planApi.shownPlan = planOf()
         rule.mainClock.advanceTimeBy(POLL_MILLIS)
 
-        rule.onNodeWithText("Adjust plan").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.plan_adjust_plan)).assertIsDisplayed()
     }
 
     @Test
@@ -375,36 +383,36 @@ class PlanRevealStepFlowTest {
         planApi.planFailure = ApiException(ApiError.Network)
         rule.mainClock.advanceTimeBy(POLL_MILLIS * 3)
 
-        rule.onNodeWithText("Connection lost").assertIsDisplayed()
-        rule.onNodeWithText("Here's the answer").assertExists()
+        rule.onNodeWithText(appString(R.string.generation_connection_lost)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.player_verdict_guess)).assertExists()
 
         planApi.planFailure = null
         planApi.shownPlan = planOf()
-        rule.onNodeWithText("Reconnect").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.generation_reconnect)).performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(POLL_MILLIS)
 
-        rule.onNodeWithText("Your plan is ready").assertIsDisplayed()
-        rule.onNodeWithText("Here's the answer").assertExists()
-        rule.onNodeWithText("Next guess").assertDoesNotExist()
-        rule.onNodeWithText("Adjust plan").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.warm_up_plan_ready)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.player_verdict_guess)).assertExists()
+        rule.onNodeWithText(appString(R.string.warm_up_next)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.plan_adjust_plan)).assertDoesNotExist()
     }
 
     @Test
     fun readsThatKeepFailingWhileTheDocumentsAreReadOfferToReconnect() {
         planApi.shownPlan = planOf(notice = "reading")
         show()
-        rule.onNodeWithText("Reading the exam's official documents").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_reading_title)).assertIsDisplayed()
 
         planApi.planFailure = ApiException(ApiError.Network)
         rule.mainClock.advanceTimeBy(POLL_MILLIS * 3)
-        rule.onNodeWithText("Connection lost").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.generation_connection_lost)).assertIsDisplayed()
         planApi.planFailure = null
         planApi.shownPlan = planOf()
-        rule.onNodeWithText("Reconnect").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.generation_reconnect)).performScrollTo().performClick()
         // The plan shows once a second passes after that tap, so a second tap can't land on it.
         rule.mainClock.advanceTimeBy(1_100)
 
-        rule.onNodeWithText("Adjust plan").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.plan_adjust_plan)).assertIsDisplayed()
     }
 
     private companion object {

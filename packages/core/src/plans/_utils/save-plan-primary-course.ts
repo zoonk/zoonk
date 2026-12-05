@@ -2,6 +2,7 @@ import "server-only";
 import { DbNull, type Goal, type TransactionClient } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { courseContentLanguage } from "../../courses/_utils/course-edition-family";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { unpinnedCourseSourceId } from "../../goals/course-start-details";
 import { getSinglePlanCourseId } from "../../library/curriculum/goal-plan-graph";
 import { type PlanGraph } from "../planner/plan-state";
@@ -78,26 +79,34 @@ export async function savePlanPrimaryCourse({
   });
 
   const changesCourse = primaryCourseId && primaryCourseId !== goal.primaryCourseId;
+  const changesStart = changesCourse && !isFirst && primaryCourseId !== getPreviousCourseId(goal);
 
   if (changesCourse || localizedName) {
     await tx.goal.update({
       data: {
         ...localizedName,
         ...(changesCourse && { primaryCourseId }),
-        ...(changesCourse &&
-          !isFirst &&
-          primaryCourseId !== getPreviousCourseId(goal) && {
-            details: isJsonObject(goal.details)
-              ? Object.fromEntries(
-                  Object.entries(goal.details).filter(([key]) => key !== "courseStart"),
-                )
-              : undefined,
-            openingLessonId: null,
-            openingSkill: DbNull,
-            warmUpId: null,
-          }),
+        ...(changesStart && {
+          details: isJsonObject(goal.details)
+            ? Object.fromEntries(
+                Object.entries(goal.details).filter(([key]) => key !== "courseStart"),
+              )
+            : undefined,
+          openingLessonId: null,
+          openingSkill: DbNull,
+          warmUpId: null,
+        }),
       },
       where: { id: goal.id },
+    });
+  }
+
+  // The cleared deck quizzed the old course, so the goal gets one for what it now starts with.
+  if (changesStart) {
+    await oweFollowUps({
+      db: tx,
+      followUps: [{ input: { goalId: goal.id }, kind: "prepareGoalWarmUp" }],
+      userId: goal.userId,
     });
   }
 }

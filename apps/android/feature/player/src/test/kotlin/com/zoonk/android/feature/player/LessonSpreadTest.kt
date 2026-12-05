@@ -29,11 +29,14 @@ import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import coil3.ImageLoader
 import coil3.intercept.Interceptor
 import coil3.request.ImageResult
+import com.zoonk.android.R
 import com.zoonk.android.data.PrivateImages
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.player.language.reading
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import kotlinx.coroutines.awaitCancellation
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertTrue
@@ -77,7 +80,7 @@ class LessonSpreadTest {
     @Config(qualifiers = "w390dp-h844dp")
     fun aKnowledgeExplanationKeepsTheBuddyBesideItsOwnAsk() {
         harness.play(listOf(explanationStep("read")), withTutor = true)
-        rule.onNodeWithText("I didn't get this").assertExists()
+        rule.onNodeWithText(appString(R.string.player_didnt_get_it)).assertExists()
         rule.onNodeWithText("Ask buddy").assertExists().performClick()
         rule.waitForIdle()
         assertTrue(harness.tutorOpen)
@@ -88,7 +91,7 @@ class LessonSpreadTest {
     fun aLargeLanguageExplanationKeepsTheBuddyBesideItsAsideHelp() {
         harness.play(listOf(explanationStep("read")), withTutor = true, targetLanguage = "es")
         rule.unfoldBook(folds)
-        rule.onNodeWithText("Ask for help").assertExists()
+        rule.onNodeWithText(appString(R.string.tutor_ask_for_help)).assertExists()
         rule.onNodeWithText("Ask buddy").assertExists()
     }
 
@@ -155,12 +158,12 @@ class LessonSpreadTest {
 
         for (change in listOf({ rule.unfoldBook(folds) }, restoration::emulateSavedInstanceStateRestore, { rule.unfoldBook(folds) })) {
             change()
-            rule.onNodeWithText("1 of 3 sorted").assertExists()
+            rule.onNodeWithText(appPlural(R.plurals.activities_sorting_sorted_count, 1, 1, 3)).assertExists()
             rule.onNodeWithText("Rusting iron").assertExists()
         }
 
-        rule.onNodeWithText("Undo").performScrollTo().performClick()
-        rule.onNodeWithText("0 of 3 sorted").assertExists()
+        rule.onNodeWithText(appString(R.string.activities_sorting_undo)).performScrollTo().performClick()
+        rule.onNodeWithText(appPlural(R.plurals.activities_sorting_sorted_count, 0, 0, 3)).assertExists()
         rule.onNodeWithText("Melting ice").assertExists()
     }
 
@@ -168,7 +171,7 @@ class LessonSpreadTest {
         /** A Galaxy Z Fold's inner display, whose fold runs down its middle: without one it's one column, as a narrower book. */
         const val BOOK = "w707dp-h823dp"
         val FOLD: Dp = 353.5.dp
-        const val PLACED = "Position 1: gato."
+        val PLACED get() = appString(R.string.player_language_position, 1, "gato.")
     }
 }
 
