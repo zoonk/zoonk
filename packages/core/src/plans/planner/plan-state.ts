@@ -3,6 +3,7 @@ import { logError } from "@zoonk/utils/logger";
 import { z } from "zod";
 import { examChoicePickSchema } from "../../exams/choices/exam-choice-contract";
 import { LANGUAGE_ACTIVITY_TYPES } from "../../language/activities/language-activities";
+import { LANGUAGE_FOCUSES } from "../../language/aims/language-focus";
 import { challengeTeamSchema } from "../../library/challenges/challenge-team";
 import { MINUTES_PER_DAY } from "../daily-minutes";
 import { TOOL_CHOICES, TOOL_SYSTEMS } from "../plan-tools-contract";
@@ -243,6 +244,11 @@ export const planStateSchema = z.object({
     /** A language goal's aim (its `targetScore`); absent from snapshots saved before it was kept. */
     aim: z.string().nullable().optional(),
     dailyMinutes: z.int(),
+    /**
+     * A language goal's focus; null for a goal that can't have one, absent from snapshots saved
+     * before it was kept.
+     */
+    languageFocus: z.enum(LANGUAGE_FOCUSES).nullable().optional(),
     targetDate: isoDateSchema.nullable(),
   }),
   graph: planGraphSchema,

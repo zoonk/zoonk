@@ -21,6 +21,7 @@ import {
   type LanguageAimView,
   type OnboardingLanguageAim,
 } from "../../language/aims/language-aims";
+import { type LanguageFocus } from "../../language/aims/language-focus";
 import { type SourceReadStatus } from "../../library/sources/source-contract";
 import { type GoalWarmUp } from "../../library/warm-ups/warm-up-contract";
 import { type NoSitting } from "../../plans/plan-view-contract";
@@ -123,6 +124,11 @@ export type UnderstoodGoalView = {
   /** Empty until research has stored notice dates. */
   examDates: OnboardingExamDate[];
   languageAim: LanguageAimView | null;
+  /**
+   * Language goals not studied for a certificate only: whether the plan leans toward speaking with
+   * people. The goal keeps the stored card's value, never one a client sends.
+   */
+  languageFocus?: LanguageFocus;
   /** The countries a language goal can pick, named in the learner's language; empty for other goals. */
   regionChoices: RegionChoice[];
 };

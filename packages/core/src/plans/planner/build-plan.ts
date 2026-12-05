@@ -62,7 +62,13 @@ export type BuildPlanInput = {
   carryOver?: CarryOver | null;
   deepeningKeep?: ReadonlySet<string>;
   fullMockMinutes?: number;
-  goal: { dailyMinutes: number; kind: GoalKind; targetDate: Date | null };
+  goal: {
+    dailyMinutes: number;
+    kind: GoalKind;
+    /** Set only for a conversation focus, so a balanced plan keeps the inputs key it had. */
+    languageFocus?: "conversation";
+    targetDate: Date | null;
+  };
   goalId?: string;
   graph: PlanGraph;
   heldSkillsLand?: boolean;

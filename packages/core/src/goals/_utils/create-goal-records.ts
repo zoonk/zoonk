@@ -15,6 +15,7 @@ import { DAYS_PER_WEEK } from "../../plans/planner/plan-state";
 import { type CourseStart } from "../course-start-details";
 import { type GoalBreadth, resolveNewGoalBreadth } from "../goal-breadth";
 import { type GoalCreateInput, type GoalDraft, withoutCoreDetails } from "../goal-contract";
+import { resolveNewGoalLanguageFocus } from "../goal-language-focus";
 import { getCourseGoalIds } from "./find-course-goal";
 import { resolveNewGoalCountry } from "./goal-content-country";
 import { defaultDisplayName } from "./goal-display-name";
@@ -148,6 +149,7 @@ export async function insertGoalWithPlan(
         ...withoutCoreDetails(details),
         ...getCountryDetails(country, details),
         ...(breadth && { breadth }),
+        ...(await resolveNewGoalLanguageFocus({ draft, tx, userId })),
         ...(courseStart && { courseStart: courseStart.details }),
       },
       displayName: draft.displayName ?? defaultDisplayName(draft),

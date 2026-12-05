@@ -6,6 +6,7 @@ import { type ExamAreaColorKey } from "../exams/exam-area-colors";
 import { type ExamDocument } from "../exams/exam-document";
 import { type LanguageActivityType } from "../language/activities/language-activities";
 import { type LanguageAimView } from "../language/aims/language-aims";
+import { type LanguageFocus } from "../language/aims/language-focus";
 import {
   levelTestOutLevelSchema,
   levelTestResultSchema,
@@ -280,6 +281,11 @@ export type PlanView = {
   goalId: string;
   /** Language goals only: the level the course goes up to and the aims to change it to. */
   languageAim: LanguageAimView | null;
+  /**
+   * Language goals not studied for a certificate only: whether the plan leans toward speaking with
+   * people, which `setLanguageFocus` changes; null for other goals.
+   */
+  languageFocus?: LanguageFocus | null;
   notice: "reading" | "usual" | null;
   ownLevel: OwnLevel | null;
   hasNotice?: boolean;

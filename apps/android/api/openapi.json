@@ -30793,6 +30793,9 @@
             "$ref": "#/components/schemas/PlanOperationSetAim"
           },
           {
+            "$ref": "#/components/schemas/PlanOperationSetLanguageFocus"
+          },
+          {
             "$ref": "#/components/schemas/PlanOperationSetAreaStart"
           },
           {
@@ -31583,6 +31586,9 @@
           },
           {
             "$ref": "#/components/schemas/OnboardingDraftEditTargetRegion"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingDraftEditLanguageFocus"
           },
           {
             "$ref": "#/components/schemas/OnboardingDraftEditStudyTime"
@@ -41596,6 +41602,9 @@
           },
           {
             "$ref": "#/components/schemas/PlanOperationOutputSetAim"
+          },
+          {
+            "$ref": "#/components/schemas/PlanOperationOutputSetLanguageFocus"
           },
           {
             "$ref": "#/components/schemas/PlanOperationOutputSetAreaStart"
@@ -56402,6 +56411,15 @@
               }
             ]
           },
+          "languageFocus": {
+            "description": "Language goals not studied for a certificate only: `conversation` when the plan leans toward speaking with people, `balanced` when it gives every skill alike; the plan change `setLanguageFocus` changes it. Null for other goals",
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "conversation",
+              "balanced"
+            ]
+          },
           "notice": {
             "nullable": true,
             "description": "An exam plan built before research read the exam's notice: reading while the reveal waits for that reading; usual once the wait ended without it (the plan follows the exam's usual structure and the reading arrives as a change to apply); null otherwise",
@@ -63765,6 +63783,14 @@
               {
                 "$ref": "#/components/schemas/LanguageAim"
               }
+            ]
+          },
+          "languageFocus": {
+            "description": "Language goals not studied for a certificate only: `conversation` when the plan leans toward speaking with people, `balanced` when it gives every skill alike. Read from the words; edit it with field languageFocus. The goal takes it from the stored card, never from a request. Absent for other goals",
+            "type": "string",
+            "enum": [
+              "conversation",
+              "balanced"
             ]
           },
           "regionChoices": {
@@ -73784,6 +73810,32 @@
         "additionalProperties": false,
         "description": "Language goals only: the level the course goes up to (`languageAim`'s choices on the plan). The plan studies the situations up to that level, sized to the hours it takes from the learner's level, and re-plans from today; it can be undone like any plan change. 422 PLAN_CHANGE_INVALID with reason notLanguage for other goals"
       },
+      "PlanOperationSetLanguageFocus": {
+        "type": "object",
+        "properties": {
+          "focus": {
+            "type": "string",
+            "enum": [
+              "conversation",
+              "balanced"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "setLanguageFocus"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "focus",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "Language goals not studied for a certificate only (the plan's `languageFocus` isn't null): `conversation` leans the plan toward speaking with people, `balanced` gives every skill alike. Re-plans from today; it can be undone like any plan change. 422 PLAN_CHANGE_INVALID with reason notLanguage for other goals"
+      },
       "PlanOperationSetAreaStart": {
         "type": "object",
         "properties": {
@@ -74249,6 +74301,39 @@
             "description": "One of the goal's `regionChoices`, or null for none",
             "type": "string",
             "pattern": "^[A-Z]{2}$"
+          }
+        },
+        "required": [
+          "field",
+          "goal",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "OnboardingDraftEditLanguageFocus": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "languageFocus"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "goal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9,
+            "description": "Which goal of the card, in order: 0 is the main goal"
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "conversation",
+              "balanced"
+            ],
+            "description": "`conversation` leans the plan toward speaking with people, `balanced` gives every skill alike. Only for a goal whose card has `languageFocus`; 422 for others",
+            "x-zoonk-closed-enum": true
           }
         },
         "required": [
@@ -77554,6 +77639,7 @@
               "setBaseChoices",
               "fitLessons",
               "setAim",
+              "setLanguageFocus",
               "setAreaStart",
               "setExtras",
               "addSkills",
@@ -78076,6 +78162,31 @@
         "additionalProperties": false,
         "description": "Language goals only: the level the course goes up to (`languageAim`'s choices on the plan). The plan studies the situations up to that level, sized to the hours it takes from the learner's level, and re-plans from today; it can be undone like any plan change. 422 PLAN_CHANGE_INVALID with reason notLanguage for other goals"
       },
+      "PlanOperationOutputSetLanguageFocus": {
+        "type": "object",
+        "properties": {
+          "focus": {
+            "type": "string",
+            "enum": [
+              "conversation",
+              "balanced"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "setLanguageFocus"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "focus",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "Language goals not studied for a certificate only (the plan's `languageFocus` isn't null): `conversation` leans the plan toward speaking with people, `balanced` gives every skill alike. Re-plans from today; it can be undone like any plan change. 422 PLAN_CHANGE_INVALID with reason notLanguage for other goals"
+      },
       "PlanOperationOutputSetAreaStart": {
         "type": "object",
         "properties": {
@@ -78160,6 +78271,7 @@
               "setBaseChoices",
               "fitLessons",
               "setAim",
+              "setLanguageFocus",
               "setAreaStart",
               "setExtras",
               "addSkills",

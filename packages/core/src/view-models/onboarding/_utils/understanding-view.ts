@@ -8,6 +8,7 @@ import { defaultDisplayName } from "../../../goals/_utils/goal-display-name";
 import { getGoalRegionChoices } from "../../../goals/_utils/goal-region";
 import { type GoalDraft } from "../../../goals/goal-contract";
 import { toLanguageAimView } from "../../../language/aims/language-aims";
+import { type LanguageFocus, canHaveLanguageFocus } from "../../../language/aims/language-focus";
 import { DEFAULT_DAILY_MINUTES } from "../../../plans/daily-minutes";
 import { toIsoDate } from "../../../plans/planner/plan-calendar";
 import { type GoalUnderstandingView, type UnderstoodGoalView } from "../onboarding-contract";
@@ -107,6 +108,19 @@ function understoodCountry({
   }
 }
 
+/** A language goal's card offers a focus, balanced when the words gave none; a certificate's has none. */
+function getCardLanguageFocus({
+  details,
+  goal,
+}: {
+  details: Record<string, unknown>;
+  goal: UnderstoodGoal;
+}): { languageFocus?: LanguageFocus } {
+  return canHaveLanguageFocus({ details, kind: goal.kind })
+    ? { languageFocus: goal.languageFocus ?? "balanced" }
+    : {};
+}
+
 async function toGoalView({
   answered,
   context,
@@ -189,6 +203,7 @@ async function toGoalView({
       kind: goal.kind,
       targetLanguage: goal.targetLanguage,
     }),
+    ...getCardLanguageFocus({ details, goal }),
     regionChoices: getGoalRegionChoices({
       kind: goal.kind,
       language,

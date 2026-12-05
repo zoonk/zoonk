@@ -9,6 +9,7 @@ import { loadExamChoiceViews } from "../../exams/choices/load-exam-choices";
 import { getExamAreaColor } from "../../exams/exam-area-colors";
 import { getExamDocument } from "../../exams/exam-document";
 import { toLanguageAimView } from "../../language/aims/language-aims";
+import { readGoalLanguageFocus } from "../../language/aims/language-focus";
 import { readChallengeResults } from "../../learner/facts/challenge-results";
 import { readActiveSubscription } from "../../learner/facts/subscription";
 import { readTaughtStandInSkills } from "../../learner/facts/taught-stand-in-skills";
@@ -287,6 +288,7 @@ export async function buildPlanView({
       goal.kind === "language" && isJsonObject(goal.details)
         ? toLanguageAimView({ details: goal.details, targetLanguage: goal.targetLanguage })
         : null,
+    languageFocus: readGoalLanguageFocus(goal),
     notice: getNoticeWaitState({ noticeWaitUntil: context.plan.noticeWaitUntil, now }),
     numbers: summary
       ? buildSavedPlanNumbersView({ context, coverage: feasibility, writing })

@@ -5,6 +5,7 @@ import { goalContentCountrySchema, suggestedCountriesSchema } from "../../goals/
 import { GOAL_BREADTHS } from "../../goals/goal-breadth";
 import { goalDraftSchema, regionChoiceSchema } from "../../goals/goal-contract";
 import { languageAimViewSchema } from "../../language/aims/language-aim-schemas";
+import { LANGUAGE_FOCUSES } from "../../language/aims/language-focus";
 import { sourceReadStatusSchema } from "../../library/sources/source-contract";
 import {
   type GoalUnderstandingView,
@@ -73,6 +74,13 @@ const understoodGoalSchema = z
       .meta({
         description:
           "Language goals only: the level the words aim for and the aims the card offers instead. Edit it with field targetScore set to one of the choices' aims; null for other goals",
+      }),
+    languageFocus: z
+      .enum(LANGUAGE_FOCUSES)
+      .optional()
+      .meta({
+        description:
+          "Language goals not studied for a certificate only: `conversation` when the plan leans toward speaking with people, `balanced` when it gives every skill alike. Read from the words; edit it with field languageFocus. The goal takes it from the stored card, never from a request. Absent for other goals",
       }),
     regionChoices: z
       .array(regionChoiceSchema)

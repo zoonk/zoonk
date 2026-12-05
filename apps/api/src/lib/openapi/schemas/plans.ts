@@ -2,6 +2,7 @@ import { examChoiceViewSchema } from "@zoonk/core/exams/choices/exam-choice-cont
 import { examDocumentSchema } from "@zoonk/core/exams/exam-document";
 import { LANGUAGE_ACTIVITY_TYPES } from "@zoonk/core/language/activities/language-activities";
 import { languageAimViewSchema } from "@zoonk/core/language/aims/language-aim-schemas";
+import { LANGUAGE_FOCUSES } from "@zoonk/core/language/aims/language-focus";
 import { focusTestSummarySchema } from "@zoonk/core/learner/placement/focus-test-contract";
 import { ownLevelSchema } from "@zoonk/core/learner/placement/placement-contract";
 import { finishDisplayFields } from "@zoonk/core/plans/finish-contract";
@@ -152,6 +153,14 @@ export const planResponseSchema = z
       .optional()
       .describe("Whether the exam has a source guide or the learner supplied test material."),
     languageAim: languageAimViewSchema.nullable(),
+    languageFocus: z
+      .enum(LANGUAGE_FOCUSES)
+      .nullable()
+      .optional()
+      .meta({
+        description:
+          "Language goals not studied for a certificate only: `conversation` when the plan leans toward speaking with people, `balanced` when it gives every skill alike; the plan change `setLanguageFocus` changes it. Null for other goals",
+      }),
     notice: z
       .enum(["reading", "usual"])
       .nullable()

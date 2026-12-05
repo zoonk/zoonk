@@ -1,9 +1,9 @@
 import "server-only";
-import { isJsonObject } from "@zoonk/utils/json";
-import { readLanguageFocus } from "../../language/aims/language-focus";
+import { type GoalKind } from "@zoonk/db";
 import { getKnownSubjects } from "../../learner/placement/placement-contract";
 import { chooseBases } from "../planner/base-choices";
 import { type BossMinutes } from "../planner/boss-minutes";
+import { type BuildPlanInput } from "../planner/build-plan";
 import { readCourseWeights } from "../planner/course-weights";
 import { type ExamDomains, sizeExamDomains } from "../planner/exam-domain-size";
 import { weighGraphForExam } from "../planner/exam-weights";
@@ -141,9 +141,7 @@ export async function loadReplanFacts({
       examPicks: state.settings,
       goal: { ...context.goal, details },
       graph: resolved,
-      languageFocus: readLanguageFocus(
-        isJsonObject(context.goal.details) ? context.goal.details : {},
-      ),
+      languageFocus: state.goal.languageFocus ?? "balanced",
       mockReplan: state.settings.mockReplan,
       now,
       skippedAreas: state.settings.skippedAreas,
@@ -204,6 +202,26 @@ export async function loadReplanFacts({
     todayShown,
     topicLevels,
     writtenSkillIds,
+  };
+}
+
+/** Only a conversation focus reaches the planner, so a balanced plan keeps the inputs key it had. */
+function toPlannerGoal({
+  kind,
+  state,
+  targetDate,
+}: {
+  kind: GoalKind;
+  state: PlanState;
+  targetDate: Date | null;
+}): BuildPlanInput["goal"] {
+  const { dailyMinutes, languageFocus } = state.goal;
+
+  return {
+    dailyMinutes,
+    kind,
+    ...(languageFocus === "conversation" && { languageFocus }),
+    targetDate,
   };
 }
 
@@ -270,7 +288,7 @@ export async function readReplanInputs(request: ComputePlanRequest & { state: Pl
       previousSkillIds: new Set(extraSkills.keys()),
     },
     finishedOn: listFinishedDays({ items, timeZone: context.timeZone }),
-    goal: { dailyMinutes: state.goal.dailyMinutes, kind: context.goal.kind, targetDate },
+    goal: toPlannerGoal({ kind: context.goal.kind, state, targetDate }),
     goalId: context.goal.id,
     graph: { ...weighted, skills: [...weighted.skills, ...extras] },
     items,

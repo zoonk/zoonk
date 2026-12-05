@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import { isJsonObject } from "@zoonk/utils/json";
+import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { withLanguageAim } from "../../language/aims/language-aims";
+import { readLanguageFocus } from "../../language/aims/language-focus";
 import { withoutPlannedLessons } from "../planner/core-first";
 import { getSkillArea } from "../planner/graph-areas";
 import { getEndOfWeek, toIsoDate } from "../planner/plan-calendar";
@@ -11,14 +12,30 @@ import { type ComputedPlan } from "./replan";
 import { readSelectedItemFacts } from "./selected-item-contract";
 
 /** The aim lives in the goal's details, where the language level pages read it too. */
-function getAimDetails({ goal, state }: { goal: PlanContext["goal"]; state: PlanState }) {
+function getAimDetails({ details, state }: { details: JsonObject; state: PlanState }) {
   const { aim } = state.goal;
+  return aim === undefined ? null : withLanguageAim({ aim, details });
+}
 
-  if (aim === undefined || goal.kind !== "language") {
+/** The focus lives in the goal's details, where onboarding wrote it. */
+function getFocusDetails({ details, state }: { details: JsonObject; state: PlanState }) {
+  const focus = state.goal.languageFocus;
+
+  if (!focus || readLanguageFocus(details) === focus) {
     return null;
   }
 
-  return withLanguageAim({ aim, details: isJsonObject(goal.details) ? goal.details : {} });
+  return { ...details, languageFocus: focus };
+}
+
+function getLanguageDetails({ goal, state }: { goal: PlanContext["goal"]; state: PlanState }) {
+  if (goal.kind !== "language") {
+    return null;
+  }
+
+  const details = isJsonObject(goal.details) ? goal.details : {};
+  const aimed = getAimDetails({ details, state });
+  return getFocusDetails({ details: aimed ?? details, state }) ?? aimed;
 }
 
 export function getGoalUpdate({
@@ -30,7 +47,7 @@ export function getGoalUpdate({
 }) {
   const targetDate = getStateTargetDate(state);
   const sameDate = targetDate?.getTime() === context.goal.targetDate?.getTime();
-  const details = getAimDetails({ goal: context.goal, state });
+  const details = getLanguageDetails({ goal: context.goal, state });
 
   if (state.goal.dailyMinutes === context.goal.dailyMinutes && sameDate && !details) {
     return null;
