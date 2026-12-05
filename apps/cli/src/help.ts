@@ -60,7 +60,7 @@ Shared clip audit
 
 Disputed recordings
   staff disputed-takes                     Every labeled disputed recording still kept, its audio as
-                                           base64, for eval:spoken-grading --disputed to hold in memory.
+                                           base64, for eval:spoken-grading to hold in memory.
                                            A learner's voice: never save the output.
 
 Lesson activities

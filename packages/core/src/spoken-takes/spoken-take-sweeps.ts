@@ -1,10 +1,12 @@
 import "server-only";
 import { del } from "@vercel/blob";
-import { type SpokenTake, prisma } from "@zoonk/db";
+import { type SpokenTake, type SpokenTakeWhereInput, prisma } from "@zoonk/db";
 import { MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { logInfo } from "@zoonk/utils/logger";
 import { getPrivateBlobStore, isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
 import { getPrivateAudioFolder } from "@zoonk/utils/user-blobs";
+import { spokenPracticeAnswerSchema } from "../mistakes/_utils/record-spoken-practice";
+import { settleMistakePractice } from "../mistakes/finish-mistake-practice";
 import { countHeldTakes } from "./_utils/count-held-takes";
 import { getRetentionStart } from "./_utils/kept-recordings";
 
@@ -13,6 +15,46 @@ const LEARNERS_PER_BATCH = 50;
 
 /** Takes per step; the Blob API deletes up to 1,000 files per call. */
 const EXPIRED_PER_BATCH = 500;
+
+/**
+ * A notebook replay's take settles its run as the learner's next answer would have, which counts
+ * the take; what's left counts on its own. Returns how many takes counted.
+ */
+async function countLearnerTakes({
+  stale,
+  userId,
+}: {
+  stale: SpokenTakeWhereInput;
+  userId: string;
+}): Promise<number> {
+  const replays = await prisma.spokenTake.findMany({
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { context: true, id: true },
+    where: { ...stale, surface: "replay", userId },
+  });
+
+  const settled = await replays.reduce(
+    (previous, take) =>
+      previous.then(async (total) => {
+        const answer = spokenPracticeAnswerSchema.safeParse(take.context);
+        const run = answer.success ? answer.data.run : null;
+
+        if (!answer.success || !run) {
+          return total;
+        }
+
+        const result = await settleMistakePractice({
+          input: { ...run, answerIds: [...run.answerIds, take.id], timeZone: answer.data.timeZone },
+          userId,
+        });
+
+        return result.status === "ready" ? total + 1 : total;
+      }),
+    Promise.resolve(0),
+  );
+
+  return settled + (await countHeldTakes({ platform: null, userId, where: stale }));
+}
 
 /**
  * A held take nobody moved past within an hour was left with its lesson, round or replay, and
@@ -41,7 +83,7 @@ export async function countAbandonedSpokenTakes(): Promise<{
   const counts = await batch.reduce(
     (previous, { userId }) =>
       previous.then(async (total) => {
-        const counted = await countHeldTakes({ platform: null, userId, where: stale });
+        const counted = await countLearnerTakes({ stale, userId });
         return total + counted;
       }),
     Promise.resolve(0),
@@ -74,27 +116,36 @@ function recordingPaths(take: Pick<SpokenTake, "id" | "recordingUrl" | "sharedAt
 }
 
 /**
- * Deletes disputed takes and their recordings once retention ends, one batch per call: the files
- * first, so a failure leaves the row for the next sweep to try again.
+ * Deletes disputed takes, their recordings and what the grader heard (the take's saved grade) once
+ * retention ends, one batch per call. The files go first, so a failure leaves the rows for the next
+ * sweep to try again; without the private store, a take that may own a file waits for it.
  */
 export async function deleteExpiredSpokenTakes(): Promise<{ deleted: number; remaining: boolean }> {
+  const storeConfigured = isPrivateBlobStoreConfigured();
+
   const expired = await prisma.spokenTake.findMany({
     orderBy: { disputedAt: "asc" },
     select: { id: true, recordingUrl: true, sharedAt: true, userId: true },
     take: EXPIRED_PER_BATCH + 1,
-    where: { disputedAt: { lt: getRetentionStart() } },
+    where: {
+      disputedAt: { lt: getRetentionStart() },
+      ...(storeConfigured ? {} : { recordingUrl: null, sharedAt: null }),
+    },
   });
 
   const batch = expired.slice(0, EXPIRED_PER_BATCH);
   const files = batch.flatMap((take) => recordingPaths(take));
 
-  if (files.length > 0 && isPrivateBlobStoreConfigured()) {
+  if (files.length > 0) {
     await del(files, getPrivateBlobStore());
   }
 
-  const { count } = await prisma.spokenTake.deleteMany({
-    where: { id: { in: batch.map((take) => take.id) } },
-  });
+  const ids = batch.map((take) => take.id);
+
+  const [, { count }] = await prisma.$transaction([
+    prisma.modelGrade.deleteMany({ where: { id: { in: ids } } }),
+    prisma.spokenTake.deleteMany({ where: { id: { in: ids } } }),
+  ]);
 
   return { deleted: count, remaining: expired.length > EXPIRED_PER_BATCH };
 }

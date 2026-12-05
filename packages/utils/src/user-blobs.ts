@@ -41,6 +41,11 @@ export function getPrivateAudioFolder(userId: string): string {
   return getUserFolder({ folder: "audio", userId });
 }
 
+/** Anywhere in `audio/`, whoever's folder it is. */
+export function isPrivateAudioPath(pathname: string): boolean {
+  return pathname.startsWith("audio/");
+}
+
 export function getUserBlobFolders(userId: string): string[] {
   return PRIVATE_FILE_FOLDERS.map((folder) => getUserFolder({ folder, userId }));
 }

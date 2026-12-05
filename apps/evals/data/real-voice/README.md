@@ -16,8 +16,8 @@ We converted every recording from WAV to WebM (Opus), which Chrome records, or M
 
 ## Learners' disputed recordings
 
-When a learner says "I said it right" about a spoken answer the grader marked wrong, they can send the recording. A staff listener labels it in Admin (Disputed recordings) as understandable, not understandable with the words a native listener would miss, or unusable. `pnpm --filter evals eval:spoken-grading --disputed` grades every labeled recording that's still kept the same way it grades the cases above, with the label as the expected answer.
+When a learner says "I said it right" about a spoken answer the grader marked wrong, they can send the recording. A staff listener labels it in Admin (Disputed recordings) as understandable, not understandable with the words a native listener would miss, or unusable. On a machine logged in with a staff account (`pnpm zoonk login`), `pnpm --filter evals eval:spoken-grading` also grades every labeled recording that's still kept, the same way it grades the cases above, with the label as the expected answer, and reports them apart from the public recordings. Without a login it says once that it skipped them. `--only disputed-` grades only them.
 
-These recordings are a learner's voice, and this repository is public, so they're never committed or written here: the run loads them through the staff API into memory, prints only ids and counts (never a transcript or a heard word), and refuses `--out`. A recording is deleted 90 days after its dispute, so the set changes from week to week. A failure worth keeping as a lasting case gets a licensed public clip that shows the same problem.
+These recordings are a learner's voice, and this repository is public, so they're never committed or written here: the run loads them through the staff API into memory, prints only their ids and counts (never a transcript or a heard word), and leaves them out of `--out`. A recording is deleted 90 days after its dispute, so the set changes from week to week. A failure worth keeping as a lasting case gets a licensed public clip that shows the same problem.
 
-Run `pnpm zoonk login` with a staff account first. `--dry-run` loads and counts the cases without grading, so it spends nothing.
+`--dry-run` loads and counts the cases without grading, so it spends nothing.

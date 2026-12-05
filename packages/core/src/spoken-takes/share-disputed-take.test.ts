@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
-import { storeBlobUploads } from "../_test-utils/blob-uploads";
+import { storeBlobUploads, storedAt } from "../_test-utils/blob-uploads";
 import { mockSession } from "../_test-utils/mock-session";
 import { exportCurrentUserData } from "../users/export-current-user-data";
 import {
@@ -11,7 +11,9 @@ import {
   OTHER_AUDIO,
   SENTENCE,
   sayInLesson,
+  sayInReplay,
   spokenLesson,
+  spokenMistake,
 } from "./_test-utils/spoken-takes";
 import { disputeSpokenTake } from "./dispute-spoken-take";
 import { shareDisputedTake } from "./share-disputed-take";
@@ -19,6 +21,7 @@ import { MAX_STORED_SPOKEN_TAKES, SPOKEN_TAKE_RETENTION_DAYS } from "./spoken-ta
 import { deleteExpiredSpokenTakes } from "./spoken-take-sweeps";
 
 const MISSED = "How much is the hent?";
+const STORE = "https://store.private.blob.vercel-storage.com";
 
 async function learnerTake({ dispute = true }: { dispute?: boolean } = {}) {
   const [{ steps }, learner] = await Promise.all([spokenLesson(), userFixture()]);
@@ -62,6 +65,16 @@ async function keptTakes({
   });
 
   return ids;
+}
+
+/** Runs the retention sweep until no batch is left. */
+async function sweepExpired() {
+  let swept = await deleteExpiredSpokenTakes();
+
+  while (swept.remaining) {
+    // oxlint-disable-next-line no-await-in-loop -- Each batch waits for the last.
+    swept = await deleteExpiredSpokenTakes();
+  }
 }
 
 describe(shareDisputedTake, () => {
@@ -110,6 +123,63 @@ describe(shareDisputedTake, () => {
     ).resolves.toStrictEqual({ status: "invalidAudio" });
 
     expect(put).not.toHaveBeenCalled();
+  });
+
+  it("takes only the bytes a lesson graded, even when a retry reused the grade with others", async () => {
+    const [{ steps }, learner] = await Promise.all([spokenLesson(), userFixture()]);
+    const [step] = steps;
+    assert(step);
+    mockSession(learner.id);
+    const attemptId = crypto.randomUUID();
+
+    // The database drops the request after the grade is saved, before the take is held.
+    vi.spyOn(prisma.spokenTake, "createMany").mockRejectedValueOnce(new Error("Connection lost"));
+
+    await expect(sayInLesson({ attemptId, heard: MISSED, stepId: step.id })).rejects.toThrow(
+      "Connection lost",
+    );
+
+    const retried = await sayInLesson({
+      attemptId,
+      audio: OTHER_AUDIO,
+      heard: MISSED,
+      stepId: step.id,
+    });
+
+    assert(retried.disputeId);
+    await disputeSpokenTake({ takeId: retried.disputeId });
+
+    await expect(
+      shareDisputedTake({ audio: OTHER_AUDIO, takeId: retried.disputeId }),
+    ).resolves.toStrictEqual({ status: "invalidAudio" });
+
+    await expect(
+      shareDisputedTake({ audio: AUDIO, takeId: retried.disputeId }),
+    ).resolves.toStrictEqual({ status: "stored" });
+  });
+
+  it("takes only the bytes a notebook replay graded, even when a retry reused the grade with others", async () => {
+    const learner = await userFixture();
+    const { mistake, step } = await spokenMistake(learner.id);
+    const attemptId = crypto.randomUUID();
+    const replay = { attemptId, heard: MISSED, mistakeId: mistake.id, stepId: step.id };
+
+    // The database drops the request after the grade is saved, before the take is held.
+    vi.spyOn(prisma.spokenTake, "createMany").mockRejectedValueOnce(new Error("Connection lost"));
+
+    await expect(sayInReplay(replay)).rejects.toThrow("Connection lost");
+
+    const retried = await sayInReplay({ ...replay, audio: OTHER_AUDIO });
+    assert(retried.disputeId);
+    await disputeSpokenTake({ takeId: retried.disputeId });
+
+    await expect(
+      shareDisputedTake({ audio: OTHER_AUDIO, takeId: retried.disputeId }),
+    ).resolves.toStrictEqual({ status: "invalidAudio" });
+
+    await expect(
+      shareDisputedTake({ audio: AUDIO, takeId: retried.disputeId }),
+    ).resolves.toStrictEqual({ status: "stored" });
   });
 
   it("keeps the graded recording privately in the learner's folder, once", async () => {
@@ -179,7 +249,7 @@ describe(shareDisputedTake, () => {
     expect(put).not.toHaveBeenCalled();
   });
 
-  it("gives back the place when the upload fails, so trying again works", async () => {
+  it("keeps the place when the upload fails, so trying again works", async () => {
     const { takeId } = await learnerTake();
     vi.mocked(put).mockRejectedValueOnce(new Error("Blob is down"));
 
@@ -187,11 +257,70 @@ describe(shareDisputedTake, () => {
 
     await expect(
       prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } }),
-    ).resolves.toMatchObject({ recordingUrl: null, sharedAt: null });
+    ).resolves.toMatchObject({ recordingUrl: null, sharedAt: expect.any(Date) });
 
     await expect(shareDisputedTake({ audio: AUDIO, takeId })).resolves.toStrictEqual({
       status: "stored",
     });
+  });
+
+  it("keeps counting a recording another try is still sending when one try fails", async () => {
+    const { takeId } = await learnerTake();
+    const { promise: sent, resolve: send } = Promise.withResolvers<null>();
+
+    vi.mocked(put)
+      .mockImplementationOnce(async (pathname) => {
+        await sent;
+        return storedAt({ pathname, url: `${STORE}/${pathname}` });
+      })
+      .mockRejectedValueOnce(new Error("Blob is down"));
+
+    const first = shareDisputedTake({ audio: AUDIO, takeId });
+    await vi.waitFor(() => expect(put).toHaveBeenCalledOnce());
+
+    await expect(shareDisputedTake({ audio: AUDIO, takeId })).rejects.toThrow("Blob is down");
+    send(null);
+
+    await expect(first).resolves.toStrictEqual({ status: "stored" });
+
+    await expect(
+      prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } }),
+    ).resolves.toMatchObject({ recordingUrl: expect.any(String), sharedAt: expect.any(Date) });
+  });
+
+  it("deletes the file it wrote when the take went while it was being sent", async () => {
+    const { learner, takeId } = await learnerTake();
+    const url = `${STORE}/audio/${learner.id}/${takeId}.webm`;
+
+    vi.mocked(put).mockImplementationOnce(async (pathname) => {
+      await prisma.spokenTake.delete({ where: { id: takeId } });
+      return storedAt({ pathname, url });
+    });
+
+    await expect(shareDisputedTake({ audio: AUDIO, takeId })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    expect(del).toHaveBeenCalledWith(url, expect.objectContaining({ storeId: "store_private" }));
+  });
+
+  it("keeps the recording of a take that moved to the learner's new account while it was sent", async () => {
+    const [{ takeId }, account] = await Promise.all([learnerTake(), userFixture()]);
+
+    vi.mocked(put).mockImplementationOnce(async (pathname) => {
+      await prisma.spokenTake.update({ data: { userId: account.id }, where: { id: takeId } });
+      return storedAt({ pathname, url: `${STORE}/${pathname}` });
+    });
+
+    await expect(shareDisputedTake({ audio: AUDIO, takeId })).resolves.toStrictEqual({
+      status: "stored",
+    });
+
+    await expect(
+      prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } }),
+    ).resolves.toMatchObject({ recordingUrl: expect.any(String), userId: account.id });
+
+    expect(del).not.toHaveBeenCalled();
   });
 
   it("deletes a disputed take and its recording once retention ends, and refuses it before the sweep does", async () => {
@@ -210,12 +339,7 @@ describe(shareDisputedTake, () => {
       status: "notFound",
     });
 
-    let swept = await deleteExpiredSpokenTakes();
-
-    while (swept.remaining) {
-      // oxlint-disable-next-line no-await-in-loop -- Each batch waits for the last.
-      swept = await deleteExpiredSpokenTakes();
-    }
+    await sweepExpired();
 
     const deletedFiles = vi.mocked(del).mock.calls.flatMap(([files]) => [files].flat());
 
@@ -229,6 +353,57 @@ describe(shareDisputedTake, () => {
     });
 
     expect(left.map((take) => take.id).toSorted()).toStrictEqual([recent, takeId].toSorted());
+  });
+
+  it("deletes what the grader heard with the take once retention ends", async () => {
+    const { takeId } = await learnerTake();
+
+    await expect(prisma.modelGrade.count({ where: { id: takeId } })).resolves.toBe(1);
+
+    await prisma.spokenTake.update({
+      data: { disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY) },
+      where: { id: takeId },
+    });
+
+    await sweepExpired();
+
+    await expect(
+      Promise.all([
+        prisma.spokenTake.count({ where: { id: takeId } }),
+        prisma.modelGrade.count({ where: { id: takeId } }),
+      ]),
+    ).resolves.toStrictEqual([0, 0]);
+  });
+
+  it("keeps an expired take that owns a recording until the private store can delete it", async () => {
+    const { learner, takeId } = await learnerTake();
+
+    const [kept] = await keptTakes({ count: 1, daysAgo: SPOKEN_TAKE_RETENTION_DAYS + 1, takeId });
+
+    assert(kept);
+
+    await prisma.spokenTake.update({
+      data: { disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY) },
+      where: { id: takeId },
+    });
+
+    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "");
+    await sweepExpired();
+
+    expect(del).not.toHaveBeenCalled();
+
+    await expect(
+      prisma.spokenTake.findMany({ select: { id: true }, where: { id: { in: [kept, takeId] } } }),
+    ).resolves.toStrictEqual([{ id: kept }]);
+
+    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_private");
+    await sweepExpired();
+
+    expect(vi.mocked(del).mock.calls.flatMap(([files]) => [files].flat())).toContain(
+      `https://store.private.blob.vercel-storage.com/audio/${learner.id}/${kept}.webm`,
+    );
+
+    await expect(prisma.spokenTake.count({ where: { id: kept } })).resolves.toBe(0);
   });
 
   it("lists disputed takes in the learner's export, with when each is deleted", async () => {

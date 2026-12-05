@@ -1,7 +1,6 @@
 import "server-only";
-import { put } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
+import { del, put } from "@vercel/blob";
+import { type SpokenTake, prisma } from "@zoonk/db";
 import { getPrivateBlobStore, isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
 import { getPrivateAudioFolder } from "@zoonk/utils/user-blobs";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -24,8 +23,8 @@ function getRecordingExtension(mediaType: string): string {
 
 /**
  * The cap counts its claims, under the learner's lock, before the upload: two recordings sent at
- * once can't both take the last place. A take already claimed, by an earlier try of the same
- * upload, keeps its place.
+ * once can't both take the last place. A take keeps its place once claimed, even when its upload
+ * fails, so a try of the same upload, at once or later, never has to take one again.
  */
 function claimRecordingPlace({ takeId, userId }: { takeId: string; userId: string }) {
   return writeLearnerChange<"claimed", "claimed" | "notFound" | "notWanted">(
@@ -54,6 +53,55 @@ function claimRecordingPlace({ takeId, userId }: { takeId: string; userId: strin
       return "claimed";
     },
   );
+}
+
+/**
+ * The take may have gone while its file was written, with the account or once retention ended, or
+ * moved to the account a guest signed up with. Only a take still kept gets the file; otherwise the
+ * file is deleted, since nothing would find it again. Another try of the same upload may have
+ * attached it first.
+ */
+async function attachRecording({
+  take,
+  url,
+  userId,
+}: {
+  take: Pick<SpokenTake, "id" | "language" | "surface">;
+  url: string;
+  userId: string;
+}): Promise<ShareDisputedTakeResult> {
+  const { count } = await prisma.spokenTake.updateMany({
+    data: { recordingUrl: url },
+    where: { ...unexpiredTakesWhere(), id: take.id, recordingUrl: null },
+  });
+
+  if (count > 0) {
+    after(() =>
+      trackLearnerEvents({
+        events: [
+          {
+            name: "Disputed Recording Sent",
+            properties: { surface: take.surface, target_language: take.language },
+          },
+        ],
+        userId,
+      }),
+    );
+
+    return { status: "stored" };
+  }
+
+  const attached = await prisma.spokenTake.findFirst({
+    select: { id: true },
+    where: { id: take.id, recordingUrl: url },
+  });
+
+  if (attached) {
+    return { status: "stored" };
+  }
+
+  await del(url, getPrivateBlobStore());
+  return { status: "notFound" };
 }
 
 /**
@@ -102,47 +150,17 @@ export async function shareDisputedTake({
     return { status: place };
   }
 
-  const { data: blob, error } = await safeAsync(() =>
-    put(
-      `${getPrivateAudioFolder(userId)}${take.id}.${getRecordingExtension(take.mediaType)}`,
-      Buffer.from(audio.bytes),
-      {
-        access: "private",
-        addRandomSuffix: false,
-        allowOverwrite: true,
-        contentType: take.mediaType,
-        ...getPrivateBlobStore(),
-      },
-    ),
+  const blob = await put(
+    `${getPrivateAudioFolder(userId)}${take.id}.${getRecordingExtension(take.mediaType)}`,
+    Buffer.from(audio.bytes),
+    {
+      access: "private",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: take.mediaType,
+      ...getPrivateBlobStore(),
+    },
   );
 
-  if (error) {
-    await prisma.spokenTake.updateMany({
-      data: { sharedAt: null },
-      where: { id: take.id, recordingUrl: null },
-    });
-
-    throw error;
-  }
-
-  const { count } = await prisma.spokenTake.updateMany({
-    data: { recordingUrl: blob.url },
-    where: { id: take.id, recordingUrl: null, userId },
-  });
-
-  if (count > 0) {
-    after(() =>
-      trackLearnerEvents({
-        events: [
-          {
-            name: "Disputed Recording Sent",
-            properties: { surface: take.surface, target_language: take.language },
-          },
-        ],
-        userId,
-      }),
-    );
-  }
-
-  return { status: "stored" };
+  return attachRecording({ take, url: blob.url, userId });
 }

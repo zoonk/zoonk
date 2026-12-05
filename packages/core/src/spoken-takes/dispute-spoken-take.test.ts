@@ -4,11 +4,13 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { finishPronunciationRound } from "../language/pronunciation/finish-pronunciation-round";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
 import { checkLessonStep } from "../lesson-player/check-lesson-step";
+import { MISTAKE_PRACTICE_EVENT } from "../mistakes/_utils/practice-runs";
 import { finishMistakePractice } from "../mistakes/finish-mistake-practice";
 import { moveOnFromHeldTakes } from "./_test-utils/move-on";
 import {
@@ -23,6 +25,7 @@ import {
 } from "./_test-utils/spoken-takes";
 import { disputeSpokenTake } from "./dispute-spoken-take";
 import { MAX_STORED_SPOKEN_TAKES } from "./spoken-take-contract";
+import { countAbandonedSpokenTakes } from "./spoken-take-sweeps";
 
 const MISSED = "How much is the hent?";
 
@@ -277,6 +280,32 @@ describe(disputeSpokenTake, () => {
     });
   });
 
+  it("counts a notebook run the learner left after a held take when the daily sweep counts it", async () => {
+    const user = await userFixture();
+    const { mistake, step } = await spokenMistake(user.id);
+    const held = await sayInReplay({ heard: MISSED, mistakeId: mistake.id, stepId: step.id });
+
+    await prisma.spokenTake.update({
+      data: { createdAt: new Date(Date.now() - 2 * MS_PER_HOUR) },
+      where: { id: held.attemptId },
+    });
+
+    let swept = await countAbandonedSpokenTakes();
+
+    while (swept.remaining) {
+      // oxlint-disable-next-line no-await-in-loop -- Each batch waits for the last.
+      swept = await countAbandonedSpokenTakes();
+    }
+
+    await expect(
+      prisma.attempt.findUniqueOrThrow({ where: { id: held.attemptId } }),
+    ).resolves.toMatchObject({ evidence: "replay", isCorrect: false });
+
+    await expect(
+      prisma.learningEvent.findFirst({ where: { ...MISTAKE_PRACTICE_EVENT, userId: user.id } }),
+    ).resolves.toMatchObject({ correctAnswers: 0, incorrectAnswers: 1 });
+  });
+
   it("leaves a pronunciation review untouched by a disputed take, and a round of only disputed takes counts nothing", async () => {
     const { goal, review, user } = await learnerWithReview({ stage: 2 });
     const roundId = crypto.randomUUID();
@@ -329,5 +358,44 @@ describe(disputeSpokenTake, () => {
     await expect(
       prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
     ).resolves.toMatchObject({ stage: 0 });
+  });
+
+  it("counts no review take said after a take that is sent again", async () => {
+    const { goal, review, user, word } = await learnerWithReview({ stage: 2 });
+    const said = { goalId: goal.id, reviewId: review.id, roundId: crypto.randomUUID() };
+    const attemptId = crypto.randomUUID();
+
+    await sayReview({ ...said, attemptId, heard: word.word });
+    const held = await sayReview({ ...said, heard: "hent" });
+    await sayReview({ ...said, attemptId, heard: word.word });
+
+    await expect(disputeSpokenTake({ takeId: held.attemptId })).resolves.toMatchObject({
+      status: "disputed",
+    });
+
+    await expect(
+      prisma.attempt.count({ where: { id: held.attemptId, userId: user.id } }),
+    ).resolves.toBe(0);
+  });
+
+  it("keeps a held replay take until the write that counts it also schedules its word's review", async () => {
+    const user = await userFixture();
+    const { mistake, step } = await spokenMistake(user.id);
+    const held = await sayInReplay({ heard: MISSED, mistakeId: mistake.id, stepId: step.id });
+
+    const finish = () =>
+      finishMistakePractice({ answerIds: [held.attemptId], timeZone: TIME_ZONE });
+
+    // The database drops the request while it reads the sentence the word was missed in.
+    vi.spyOn(prisma.sentence, "findFirst").mockRejectedValueOnce(new Error("Connection lost"));
+
+    await expect(finish()).rejects.toThrow("Connection lost");
+
+    await expect(finish()).resolves.toMatchObject({
+      result: { correct: 0, total: 1 },
+      status: "ready",
+    });
+
+    await expect(prisma.pronunciationReview.count({ where: { userId: user.id } })).resolves.toBe(1);
   });
 });

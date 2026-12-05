@@ -17,7 +17,11 @@ import { findFixedScreenIds } from "../../lesson-player/_utils/fixed-screens";
 import { findOpenLessonRun } from "../../lesson-player/_utils/lesson-runs";
 import { gradeSpokenMistake } from "../../mistakes/grade-spoken-mistake";
 import { countHeldTakes } from "../../spoken-takes/_utils/count-held-takes";
-import { holdSpokenTake } from "../../spoken-takes/_utils/held-takes";
+import {
+  gradedRecordingSchema,
+  holdSpokenTake,
+  namesGradedRecording,
+} from "../../spoken-takes/_utils/held-takes";
 import { getSession } from "../../users/get-session";
 import { type SpokenStep, findSpokenStep } from "./_utils/find-spoken-step";
 import { gradeSpokenRecording } from "./_utils/grade-spoken-recording";
@@ -154,6 +158,7 @@ export async function gradeSpokenAnswer({
       durationMs: fields.durationMs,
       grade: { ...heard.grade, attemptId: recordingId },
       receivedAt: receivedAt.toISOString(),
+      recording: heard.recording,
       status: "heard" as const,
       studySessionId,
       timeZone: getAnswerTimeZone({ goal: null, timeZone: fields.timeZone }),
@@ -162,7 +167,7 @@ export async function gradeSpokenAnswer({
 
   if (!fields.attemptId) {
     const result = await hear();
-    return result.status === "heard" ? countOrHold({ ...result, audio, step, userId }) : result;
+    return result.status === "heard" ? countOrHold({ ...result, step, userId }) : result;
   }
 
   const claim = {
@@ -172,7 +177,11 @@ export async function gradeSpokenAnswer({
     userId,
   };
 
-  let result = await runAnswerGrade({ ...claim, grade: hear });
+  let result = await runAnswerGrade({
+    ...claim,
+    acceptsSaved: (saved) => namesGradedRecording(saved, "heard"),
+    grade: hear,
+  });
 
   if (result.status === "ready" && result.result.status === "heard") {
     const heard = heardRecordingSchema.parse(result.result);
@@ -180,7 +189,7 @@ export async function gradeSpokenAnswer({
     result = await runAnswerGrade({
       ...claim,
       acceptsSaved: (saved) => saved.status !== "heard",
-      grade: () => countOrHold({ ...heard, audio, step, userId }),
+      grade: () => countOrHold({ ...heard, step, userId }),
     });
   }
 
@@ -204,6 +213,7 @@ const heardRecordingSchema = z.object({
   durationMs: z.number(),
   grade: spokenAnswerGradeSchema.omit({ disputeId: true }),
   receivedAt: z.string(),
+  recording: gradedRecordingSchema,
   studySessionId: z.string().nullable(),
   timeZone: z.string(),
 });
@@ -235,25 +245,28 @@ function trackTipShown({
 /**
  * A right take counts at once. A wrong one is held, so the learner can say they said it right,
  * unless another answer already closed the screen and it wouldn't count anyway. The lesson's
- * earlier held takes count first, since the learner moved past them.
+ * takes held before this one arrived count first, since the learner moved past them.
  */
 async function countOrHold({
-  audio,
   durationMs,
   grade,
   receivedAt,
+  recording,
   step,
   studySessionId,
   timeZone,
   userId,
-}: z.infer<typeof heardRecordingSchema> & {
-  audio: SpokenAudio;
-  step: SpokenStep;
-  userId: string;
-}): Promise<Extract<GradeSpokenAnswerResult, { status: "graded" }>> {
+}: z.infer<typeof heardRecordingSchema> & { step: SpokenStep; userId: string }): Promise<
+  Extract<GradeSpokenAnswerResult, { status: "graded" }>
+> {
   await countHeldTakes({
     userId,
-    where: { id: { not: grade.attemptId }, lessonId: step.lessonId, surface: "lesson" },
+    where: {
+      createdAt: { lt: new Date(receivedAt) },
+      id: { not: grade.attemptId },
+      lessonId: step.lessonId,
+      surface: "lesson",
+    },
   });
 
   trackTipShown({ explanation: grade.explanation, step, userId });
@@ -300,12 +313,13 @@ async function countOrHold({
   }
 
   const held = await holdSpokenTake({
-    audio,
     context: answer,
     id: grade.attemptId,
     language: step.targetLanguage,
     lessonId: step.lessonId,
     questionId: step.id,
+    recording,
+    saidAt: new Date(receivedAt),
     surface: "lesson",
     targetText: step.targetText,
     transcript: grade.transcript,

@@ -2,7 +2,8 @@ import "server-only";
 import { get } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
-import { isOwnPrivateFile } from "@zoonk/utils/user-blobs";
+import { isOwnPrivateFile, isPrivateAudioPath } from "@zoonk/utils/user-blobs";
+import { unexpiredTakesWhere } from "../spoken-takes/_utils/kept-recordings";
 import { getSession } from "../users/get-session";
 
 export type OwnFile =
@@ -16,8 +17,11 @@ type ServedOwnFile = Extract<OwnFile, { status: "notModified" | "ready" }>;
 /** Private files may be cached only by the browser, which must revalidate with the owner's session. */
 const OWN_FILE_CACHE_CONTROL = "private, no-cache";
 
-/** Guest signup moves ownership without moving files out of the guest's folder. */
-async function ownsMovedPicture({ pathname, userId }: { pathname: string; userId: string }) {
+/**
+ * A picture or a speech clip of the learner's. Guest signup moves ownership without moving files
+ * out of the guest's folder.
+ */
+async function ownsMediaAsset({ pathname, userId }: { pathname: string; userId: string }) {
   const picture = await prisma.mediaAsset.findFirst({
     select: { id: true },
     where: { ownerId: userId, url: { endsWith: `/${pathname}` } },
@@ -37,10 +41,29 @@ async function ownsMovedMindMap({ pathname, userId }: { pathname: string; userId
   return map !== null;
 }
 
+/** A sent recording opens only while its disputed take is kept. */
+async function ownsKeptRecording({ pathname, userId }: { pathname: string; userId: string }) {
+  const take = await prisma.spokenTake.findFirst({
+    select: { id: true },
+    where: { ...unexpiredTakesWhere(), recordingUrl: { endsWith: `/${pathname}` }, userId },
+  });
+
+  return take !== null;
+}
+
+/**
+ * Audio opens only through the row that keeps it, a speech clip or a sent recording, never by its
+ * folder: a recording stops opening when its retention ends, even before the sweep deletes it, and
+ * opens for the account a guest signed up with, from the guest's folder.
+ */
 async function canReadFile({ pathname, userId }: { pathname: string; userId: string }) {
+  if (isPrivateAudioPath(pathname)) {
+    return (await ownsMediaAsset({ pathname, userId })) || ownsKeptRecording({ pathname, userId });
+  }
+
   return (
     isOwnPrivateFile({ pathname, userId }) ||
-    (await ownsMovedPicture({ pathname, userId })) ||
+    (await ownsMediaAsset({ pathname, userId })) ||
     ownsMovedMindMap({ pathname, userId })
   );
 }

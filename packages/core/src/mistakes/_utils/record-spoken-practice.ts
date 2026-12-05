@@ -7,12 +7,17 @@ import {
   loadLanguageStepEvidence,
   writeLanguageStepEvidence,
 } from "../../language/levels/record-language-evidence";
-import { schedulePronunciationReviews } from "../../language/pronunciation/schedule-pronunciation-reviews";
+import {
+  findPronunciationReviewWords,
+  schedulePronunciationReviews,
+} from "../../language/pronunciation/schedule-pronunciation-reviews";
 import { SPOKEN_EVIDENCE_SCORE } from "../../library/language/_utils/grade-spoken-recording";
+import { NOTHING_REACHED } from "../../sessions/reached";
 import { HELD_TAKE_GONE, claimHeldTake } from "../../spoken-takes/_utils/held-takes";
 import { type MistakeLessonReplay } from "../mistake-replay";
 import { readMistakeSnapshot } from "../mistake-snapshot";
-import { mistakePracticeFeedbackSchema } from "../practice-feedback";
+import { type MistakePracticeFeedback, mistakePracticeFeedbackSchema } from "../practice-feedback";
+import { type finishPracticeAnswer } from "./practice-feedback";
 import { recordPracticeAnswer } from "./record-practice-answer";
 
 /**
@@ -34,6 +39,18 @@ export const spokenPracticeAnswerSchema = z.object({
   isCorrect: z.boolean(),
   lesson: z.custom<MistakeLessonReplay>((value) => isJsonObject(value)),
   practiceBlockId: z.string().nullable(),
+  /**
+   * The run the take was part of, so a take nobody moved past settles its run as the learner's next
+   * answer would have.
+   */
+  run: z
+    .object({
+      answerIds: z.array(z.string()),
+      blockId: z.string().optional(),
+      goalId: z.string().optional(),
+      mockId: z.string().optional(),
+    })
+    .nullable(),
   score: z.number(),
   timeZone: z.string(),
   transcript: z.string(),
@@ -64,20 +81,29 @@ export async function recordSpokenPracticeAnswer({
   const { lesson } = answer;
   const { step } = lesson;
 
-  const evidence = await loadLanguageStepEvidence({
-    isCorrect: answer.score >= SPOKEN_EVIDENCE_SCORE,
-    lesson: { level: lesson.level, targetLanguage: lesson.targetLanguage },
-    step: { kind: "spokenAnswer", wordId: null },
-    userId,
-  });
-
   const snapshot = readMistakeSnapshot(mistake.snapshot);
   const targetText = step.kind === "spokenAnswer" ? step.content.targetText : null;
 
   const targetLanguage =
     step.kind === "spokenAnswer" ? step.content.language : lesson.targetLanguage;
 
-  const outcome = await recordPracticeAnswer({
+  const [evidence, reviewWords] = await Promise.all([
+    loadLanguageStepEvidence({
+      isCorrect: answer.score >= SPOKEN_EVIDENCE_SCORE,
+      lesson: { level: lesson.level, targetLanguage: lesson.targetLanguage },
+      step: { kind: "spokenAnswer", wordId: null },
+      userId,
+    }),
+    targetLanguage
+      ? findPronunciationReviewWords({
+          missedIn: targetText,
+          targetLanguage,
+          words: answer.wordsToPractice,
+        })
+      : null,
+  ]);
+
+  return recordPracticeAnswer({
     answer: {
       answer: {
         kind: "spoken",
@@ -114,30 +140,50 @@ export async function recordSpokenPracticeAnswer({
     mistakeId: mistake.id,
     platform,
     run: answer.practiceBlockId ? { blockId: answer.practiceBlockId } : undefined,
-    withAnswer: evidence
-      ? async (transaction, attempt) => {
-          if (attempt.evidence === "replay") {
-            await writeLanguageStepEvidence(transaction, evidence);
-          }
-        }
-      : undefined,
+    withAnswer: async (transaction, attempt) => {
+      if (attempt.evidence !== "replay") {
+        return;
+      }
+
+      if (evidence) {
+        await writeLanguageStepEvidence(transaction, evidence);
+      }
+
+      if (reviewWords) {
+        await schedulePronunciationReviews(transaction, {
+          found: reviewWords,
+          now: new Date(answer.answeredAt),
+          timeZone: answer.timeZone,
+          userId,
+          userLanguage: lesson.language,
+        });
+      }
+    },
   });
+}
 
-  if (
-    outcome.status === "recorded" &&
-    outcome.recorded.attempt.evidence === "replay" &&
-    targetLanguage
-  ) {
-    await schedulePronunciationReviews({
-      missedIn: targetText,
-      now: new Date(answer.answeredAt),
-      targetLanguage,
-      timeZone: answer.timeZone,
-      userId,
-      userLanguage: lesson.language,
-      words: answer.wordsToPractice,
-    });
-  }
-
-  return outcome;
+/**
+ * A held take hasn't counted, so the mistake stays open, nothing is fixed and the run reaches
+ * nothing yet. Its id is the run's answer id: the run's next count includes it unless the learner
+ * disputes it first. Counting the run here would count the take before the learner could.
+ */
+export function heldPracticeFeedback({
+  attemptId,
+  feedback,
+  mistake,
+}: {
+  attemptId: string;
+  feedback: Parameters<typeof finishPracticeAnswer>[0]["feedback"];
+  mistake: Mistake;
+}): MistakePracticeFeedback {
+  return {
+    ...feedback,
+    answerId: attemptId,
+    fixed: false,
+    fixedMistakeIds: [],
+    isCorrect: false,
+    mistakeStatus: mistake.status,
+    reached: NOTHING_REACHED,
+    requiresLaterDay: false,
+  };
 }

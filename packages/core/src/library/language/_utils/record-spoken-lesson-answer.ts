@@ -8,7 +8,10 @@ import {
   loadLanguageStepEvidence,
   writeLanguageStepEvidence,
 } from "../../../language/levels/record-language-evidence";
-import { schedulePronunciationReviews } from "../../../language/pronunciation/schedule-pronunciation-reviews";
+import {
+  findPronunciationReviewWords,
+  schedulePronunciationReviews,
+} from "../../../language/pronunciation/schedule-pronunciation-reviews";
 import {
   type RecordedOutcome,
   type RefusedOutcome,
@@ -125,14 +128,21 @@ export async function recordSpokenLessonAnswer({
   const question = `${step.prompt}\n${step.targetText}`;
   const answeredAt = new Date(answer.receivedAt);
 
-  const evidence = await loadLanguageStepEvidence({
-    isCorrect: answer.score >= SPOKEN_EVIDENCE_SCORE,
-    lesson: { level: step.level, targetLanguage: step.targetLanguage },
-    step: { kind: "spokenAnswer", wordId: null },
-    userId,
-  });
+  const [evidence, reviewWords] = await Promise.all([
+    loadLanguageStepEvidence({
+      isCorrect: answer.score >= SPOKEN_EVIDENCE_SCORE,
+      lesson: { level: step.level, targetLanguage: step.targetLanguage },
+      step: { kind: "spokenAnswer", wordId: null },
+      userId,
+    }),
+    findPronunciationReviewWords({
+      missedIn: step.targetText,
+      targetLanguage: step.targetLanguage,
+      words: answer.wordsToPractice,
+    }),
+  ]);
 
-  const outcome = await recordAnswerOnce({
+  return recordAnswerOnce({
     answer: {
       answer: { kind: "spoken", transcript: answer.transcript },
       answeredAt,
@@ -186,20 +196,16 @@ export async function recordSpokenLessonAnswer({
         kind: "spokenAnswer",
         lessonId: step.lessonId,
       });
+
+      if (reviewWords) {
+        await schedulePronunciationReviews(transaction, {
+          found: reviewWords,
+          now: answeredAt,
+          timeZone: answer.timeZone,
+          userId,
+          userLanguage: step.learnerLanguage,
+        });
+      }
     },
   });
-
-  if (outcome.status === "recorded") {
-    await schedulePronunciationReviews({
-      missedIn: step.targetText,
-      now: answeredAt,
-      targetLanguage: step.targetLanguage,
-      timeZone: answer.timeZone,
-      userId,
-      userLanguage: step.learnerLanguage,
-      words: answer.wordsToPractice,
-    });
-  }
-
-  return outcome;
 }
