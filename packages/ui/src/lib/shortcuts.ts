@@ -41,8 +41,8 @@ export const SHORTCUTS = {
 export type ShortcutName = keyof typeof SHORTCUTS;
 
 /**
- * Where each key works, in the order the keyboard shortcuts panel lists them. Every key is in one
- * group (`shortcuts.test.ts`), so the panel can't miss one.
+ * Where each key works, in the order the keyboard shortcuts panel lists them. Every key belongs in one
+ * group, so the panel can't miss one.
  */
 export const SHORTCUT_GROUPS = {
   anywhere: ["search", "sidebar", "main", "leave", "shortcuts"],
