@@ -5,7 +5,7 @@ import { type ChapterTestOutInput } from "@zoonk/core/learner/test-out/test-out-
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Eyebrow } from "../_components/eyebrow";
 import {
   QuestionActions,
@@ -67,20 +67,18 @@ function useAnswerDraft({
   answers,
   draftKey,
   onResume,
-  questionIds,
-  total,
+  questions,
 }: {
   answers: readonly ChoiceQuestionAnswer[];
   draftKey: string | undefined;
   onResume: (answers: ChoiceQuestionAnswer[]) => void;
-  questionIds: readonly string[];
-  total: number;
+  questions: readonly ChoiceQuestionView[];
 }) {
   const resumed = useRef(false);
 
   // Read after hydration: the server never has the device's draft.
   useEffect(() => {
-    if (!draftKey || resumed.current || questionIds.length === 0) {
+    if (!draftKey || resumed.current || questions.length === 0) {
       return;
     }
 
@@ -88,14 +86,13 @@ function useAnswerDraft({
 
     const saved = getResumableAnswers({
       answers: readAnswerDraft<ChoiceQuestionAnswer>(draftKey),
-      questionIds,
-      total,
+      questions,
     });
 
     if (saved.length > 0) {
       onResume(saved);
     }
-  }, [draftKey, onResume, questionIds, total]);
+  }, [draftKey, onResume, questions]);
 
   useEffect(() => {
     if (draftKey && answers.length > 0) {
@@ -170,14 +167,13 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
   const total = questions.length;
   const itemId = question?.itemId ?? null;
   const hintText = question && hint ? hint(question) : null;
-  const questionIds = useMemo(() => questions.map((entry) => entry.itemId), [questions]);
 
   const resume = useCallback((saved: ChoiceQuestionAnswer[]) => {
     setAnswers(saved);
     setIndex(saved.length);
   }, []);
 
-  const draft = useAnswerDraft({ answers, draftKey, onResume: resume, questionIds, total });
+  const draft = useAnswerDraft({ answers, draftKey, onResume: resume, questions });
   usePreloadMath(questions);
 
   useEffect(() => {
