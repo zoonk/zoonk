@@ -3,7 +3,9 @@ import SwiftUI
 enum TutorPlace: Hashable, Sendable {
   case account
   case subscription
-  case startGoal(goal: String)
+  /// Sends the learner's words to goal setup, which opens already reading them.
+  case sendGoal(String)
+  case course(courseId: String, title: String)
   case chapterTest(chapterId: String)
   case chooseFocus(goalId: String)
   case call(conversationId: String)
@@ -46,10 +48,21 @@ struct TutorToolOfferCard: View {
   private func card(_ content: Content) -> some View {
     GroupBox {
       VStack(alignment: .leading, spacing: 12) {
-        if let description = content.description {
-          description
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
+        HStack(alignment: .firstTextBaseline, spacing: MarkColumnMetrics.gap) {
+          content.tile
+            .markColumn()
+
+          VStack(alignment: .leading, spacing: 2) {
+            content.title
+              .typeStyle(.rowTitle)
+              .accessibilityAddTraits(.isHeader)
+
+            if let description = content.description {
+              description
+                .typeStyle(.note)
+                .foregroundStyle(.mutedForeground)
+            }
+          }
         }
 
         if isGated, let gate = content.gate {
@@ -84,18 +97,14 @@ struct TutorToolOfferCard: View {
             TutorHomeCountryApply(country: CountryChoice(code: country, name: name))
           }
         }
+
+        if let course = content.course {
+          TutorCatalogCourseRow(course: course)
+        }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-    } label: {
-      HStack {
-        if let flag = content.flag {
-          Text(verbatim: flag)
-            .accessibilityHidden(true)
-        }
-
-        content.title
-      }
     }
+    .accessibilityElement(children: .contain)
   }
 
   private enum Action {
@@ -106,14 +115,40 @@ struct TutorToolOfferCard: View {
     case setHomeCountry(String, name: String)
   }
 
+  /// Main's offer tile: a symbol, a kind's dot or a flag beside the title.
+  private enum Tile: View {
+    case symbol(String, tint: Color = .mutedForeground)
+    case kind(LearnKind)
+    /// A flag, decorative: the title names what it shows.
+    case emoji(String)
+
+    /// Main's `FlagTile`: the flag, or `fallback` for a region without one.
+    static func flag(_ code: String?, fallback: String) -> Tile {
+      code.flatMap(flagEmoji).map(Tile.emoji) ?? .symbol(fallback)
+    }
+
+    var body: some View {
+      switch self {
+      case .symbol(let name, let tint):
+        RowSymbol(name)
+          .foregroundStyle(tint)
+      case .kind(let kind):
+        KindDot(kind: kind)
+      case .emoji(let flag):
+        Text(verbatim: flag)
+          .accessibilityHidden(true)
+      }
+    }
+  }
+
   private struct Content {
-    /// Decorative: the title names the country it shows.
-    var flag: String?
+    let tile: Tile
     let title: Text
     var description: Text?
     let action: Action?
     /// What the gate says when the learner's plan doesn't include it.
     var gate: Text?
+    var course: TutorCatalogCourse?
   }
 
   private var offerContent: Content? {
@@ -122,22 +157,39 @@ struct TutorToolOfferCard: View {
     switch offer {
     case .TutorToolOfferUnknown: return nil
     case .TutorToolOfferStartGoal(let start):
+      // Older offers have no topic, so they name the card and quote the learner's words instead.
+      let topic = start.topic.flatMap { $0.isEmpty ? nil : $0 }
+
       return Content(
-        title: Text(
-          "Start a new goal", tableName: "Tutor", comment: "The buddy offers starting a goal"),
-        description: Text(
-          "“\(start.goal)”", tableName: "Tutor", comment: "The goal the learner said, quoted"),
+        tile: .symbol("plus"),
+        title: topic.map { Text($0) }
+          ?? Text(
+            "Start a new goal", tableName: "Tutor", comment: "The buddy offers starting a goal"),
+        description: topic == nil
+          ? Text(
+            "“\(start.goal)”", tableName: "Tutor", comment: "The goal the learner said, quoted")
+          : Text(
+            "New goal", tableName: "Navigation",
+            comment: "Goal switcher option that starts another goal"),
         action: .open(
-          Text("Start", tableName: "Tutor", comment: "Starts the goal the buddy offered"),
-          .startGoal(goal: start.goal)),
+          Text(
+            "Build my plan", tableName: "Onboarding",
+            comment: "Sends the typed goal to start building a plan"),
+          .sendGoal(start.goal)),
         gate: start.access == .plusRequired
           ? Text(
             "Starting another goal needs a subscription", tableName: "Tutor",
             comment:
               "A free learner tried to start another goal from the buddy: either they study as many goals at once as their plan allows or they started as many new goals as it allows recently, so it names neither"
-          ) : nil)
+          ) : nil,
+        course: start.course.map {
+          TutorCatalogCourse(
+            id: $0.id, title: $0.title, description: $0.description,
+            imageURL: $0.imageUrl.flatMap(URL.init(string:)))
+        })
     case .TutorToolOfferChapterTest(let test):
       return Content(
+        tile: .symbol("forward"),
         title: Text(
           "Test: \(test.chapterTitle)", tableName: "Tutor",
           comment: "The buddy offers a chapter's test-out; the argument is the chapter"),
@@ -149,6 +201,7 @@ struct TutorToolOfferCard: View {
           .chapterTest(chapterId: test.chapterId)))
     case .TutorToolOfferChooseFocus(let focus):
       return Content(
+        tile: .symbol("scope"),
         title: Text(
           "Choose where to focus", tableName: "Tutor",
           comment: "The buddy offers choosing the plan's focus"),
@@ -160,6 +213,7 @@ struct TutorToolOfferCard: View {
           .chooseFocus(goalId: focus.goalId)))
     case .TutorToolOfferConversationCall(let call) where call.call.paused:
       return Content(
+        tile: .kind(.conversation),
         title: Text(call.unitTitle),
         description: Text(
           "Calls are paused for everyone right now. Try again later.", tableName: "Tutor",
@@ -167,6 +221,7 @@ struct TutorToolOfferCard: View {
         action: nil)
     case .TutorToolOfferConversationCall(let call):
       return Content(
+        tile: .kind(.conversation),
         title: Text(call.unitTitle),
         description: call.call.character.map { character in
           Text(
@@ -180,6 +235,7 @@ struct TutorToolOfferCard: View {
           Text("Practice", tableName: "Tutor", comment: "Opens a unit's practice call")))
     case .TutorToolOfferMockExam(let mock):
       return Content(
+        tile: .kind(.mock),
         title: Text(
           "Take a mock exam", tableName: "Tutor", comment: "The buddy offers a mock exam"),
         action: .open(
@@ -190,6 +246,7 @@ struct TutorToolOfferCard: View {
             comment: "A free learner tried to take a mock exam from the buddy") : nil)
     case .TutorToolOfferEssay(let essay):
       return Content(
+        tile: .kind(.essay),
         title: Text(essay.subject),
         description: essayCadence(essay.cadence.rawValue),
         action: .open(open, .subject(subjectKey: essay.subjectKey)),
@@ -199,6 +256,7 @@ struct TutorToolOfferCard: View {
             comment: "A free learner tried to practice essays from the buddy") : nil)
     case .TutorToolOfferMistakes(let mistakes):
       return Content(
+        tile: .kind(.mistakes),
         title: Text(
           "Mistakes notebook", tableName: "Tutor", comment: "The buddy offers the mistakes notebook"
         ),
@@ -208,6 +266,7 @@ struct TutorToolOfferCard: View {
         action: .open(open, .mistakes))
     case .TutorToolOfferPronunciation(let pronunciation):
       return Content(
+        tile: .symbol("mic", tint: .warning),
         title: Text(
           "Say \(pronunciation.count) words again", tableName: "Tutor",
           comment: "The buddy offers pronunciation practice"),
@@ -220,7 +279,7 @@ struct TutorToolOfferCard: View {
         language: variety.targetLanguage, region: variety.targetRegion)
 
       return Content(
-        flag: variety.languageFlag.flatMap(flagEmoji),
+        tile: .flag(variety.languageFlag, fallback: "translate"),
         title: Text(
           Locale.current.varietyName(
             language: variety.targetLanguage, region: variety.targetRegion)),
@@ -242,7 +301,7 @@ struct TutorToolOfferCard: View {
       switch country.kind {
       case .contentCountry:
         return Content(
-          flag: flagEmoji(country.country),
+          tile: .flag(country.languageFlag, fallback: "mappin"),
           title: Text(contentCountryLine(country.countryName)),
           description: Text(
             [
@@ -256,7 +315,7 @@ struct TutorToolOfferCard: View {
           action: .chooseCountry(country.country, goalID: country.goalId))
       case .homeCountry:
         return Content(
-          flag: flagEmoji(country.country),
+          tile: .flag(country.languageFlag, fallback: "mappin"),
           title: Text(
             "Where you live: \(country.countryName)", tableName: "Tutor",
             comment:
@@ -269,6 +328,7 @@ struct TutorToolOfferCard: View {
       }
     case .TutorToolOfferStats:
       return Content(
+        tile: .symbol("chart.bar"),
         title: Text("Statistics", tableName: "Tutor", comment: "The buddy offers the statistics"),
         description: Text(
           "Energy, belt, right answers and when you study best.", tableName: "Tutor",
@@ -276,6 +336,7 @@ struct TutorToolOfferCard: View {
         action: .open(open, .statistics))
     case .TutorToolOfferLogbook:
       return Content(
+        tile: .symbol("book.pages"),
         title: Text("Logbook", tableName: "Tutor", comment: "The buddy offers the week's logbook"),
         description: Text(
           "What you did this week next to the last, and what comes next.", tableName: "Tutor",
@@ -283,6 +344,7 @@ struct TutorToolOfferCard: View {
         action: .open(open, .logbook))
     case .TutorToolOfferMemory:
       return Content(
+        tile: .symbol("brain"),
         title: Text("Memory", tableName: "Tutor", comment: "The buddy offers what it remembers"),
         description: Text(
           "See, correct or delete what your buddy remembers about you.", tableName: "Tutor",
@@ -290,6 +352,7 @@ struct TutorToolOfferCard: View {
         action: .open(open, .memory))
     case .TutorToolOfferPlus(let plus):
       return Content(
+        tile: .symbol("sparkles"),
         title: Text(
           "Subscription", tableName: "Tutor", comment: "The buddy offers the subscription page"),
         description: plus.subscribed
@@ -321,6 +384,49 @@ struct TutorToolOfferCard: View {
       Text(
         "Practiced every week in your plan, each draft graded.", tableName: "Tutor",
         comment: "How often an exam's essay is practiced")
+    }
+  }
+}
+
+private struct TutorCatalogCourse {
+  let id: String
+  let title: String
+  let description: String?
+  let imageURL: URL?
+}
+
+/// Main's `CatalogCourseRow`: a ready course that teaches the new goal's subject, under its start.
+private struct TutorCatalogCourseRow: View {
+  @Environment(\.tutorPlaces) private var places
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @ScaledMetric(relativeTo: .body) private var size = 44
+
+  let course: TutorCatalogCourse
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Divider()
+
+      Text("A ready course in the catalog", tableName: "Tutor")
+        .typeStyle(.meta)
+        .foregroundStyle(.mutedForeground)
+        .padding(.top, 8)
+
+      Button {
+        places.open(.course(courseId: course.id, title: course.title))
+      } label: {
+        ListRow(
+          Text(course.title), description: course.description.map { Text($0) },
+          stackedLeadingSpacing: 8
+        ) {
+          CourseArtwork(imageURL: course.imageURL, cornerRadius: Radius.xl)
+            .frame(width: size)
+        }
+        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 4 : 2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .disclosureChevron()
+      }
+      .buttonStyle(.plain)
     }
   }
 }
