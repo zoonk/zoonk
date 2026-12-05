@@ -760,6 +760,7 @@
     "./spoken-takes/disputed-takes-staff": "./src/spoken-takes/disputed-takes-staff.ts",
     "./spoken-takes/share-disputed-take": "./src/spoken-takes/share-disputed-take.ts",
     "./spoken-takes/spoken-take-contract": "./src/spoken-takes/spoken-take-contract.ts",
+    "./spoken-takes/spoken-take-sweeps": "./src/spoken-takes/spoken-take-sweeps.ts",
     "./staff/audit-clips": "./src/staff/audit-clips.ts",
     "./staff/clip-audit-jobs": "./src/staff/clip-audit-jobs.ts",
     "./staff/clip-audit-proposals": "./src/staff/clip-audit-proposals.ts",

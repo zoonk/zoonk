@@ -6181,7 +6181,7 @@
     },
     "/steps/{stepId}/spoken-answers": {
       "post": {
-        "description": "Grades a \"say it out loud\" screen: transcribes the recording as said, compares it with the expected sentence word by word, explains at most two words that didn't match in the learner's language (shared with everyone who says the same thing) and records the answer. An answer to a screen that already has a right answer in its progress window, or a miss after three misses there, is graded and returned without recording an attempt, mistake, pronunciation review or language evidence; `attemptId` then identifies the saved answer that closed the screen. An accent never blocks progress. The audio is only used for grading and never kept.",
+        "description": "Grades a \"say it out loud\" screen: transcribes the recording as said, compares it with the expected sentence word by word, explains at most two words that didn't match in the learner's language (shared with everyone who says the same thing) and records the answer. An answer to a screen that already has a right answer in its progress window, or a miss after three misses there, is graded and returned without recording an attempt, mistake, pronunciation review or language evidence; `attemptId` then identifies the saved answer that closed the screen. A wrong take is held instead of recorded, with its `disputeId`, until the learner's next step in the lesson counts it (or an hour passes), so `POST /spoken-takes/{takeId}/dispute` can take it back. An accent never blocks progress. The audio is only used for grading, and kept only if the learner disputes the take and sends it.",
         "operationId": "createSpokenAnswer",
         "security": [
           {
@@ -9348,7 +9348,7 @@
         "tags": [
           "Language"
         ],
-        "description": "The learner said a review's sentence. Only the review's word is graded, every time it appears: an audio model judges whether a listener would recognize it, not the accent (falling back to transcription). The answer counts as time spoken in the language, and the word comes back after 1, 3 then 7 days while it's said right, or tomorrow again when it isn't. `NO_SPEECH` when no words were heard, or only the review's word without the rest of the sentence. `MISSED_START` when `micStartupMs` shows the microphone started too late to hear the opening words and the review's word wasn't heard right. Neither outcome records or schedules anything. The audio is never kept.",
+        "description": "The learner said a review's sentence. Only the review's word is graded, every time it appears: an audio model judges whether a listener would recognize it, not the accent (falling back to transcription). The answer counts as time spoken in the language, and the word comes back after 1, 3 then 7 days while it's said right, or tomorrow again when it isn't. `NO_SPEECH` when no words were heard, or only the review's word without the rest of the sentence. `MISSED_START` when `micStartupMs` shows the microphone started too late to hear the opening words and the review's word wasn't heard right. Neither outcome records or schedules anything. A wrong take is held, with its `disputeId`, until the word is said again, the round ends or an hour passes, so `POST /spoken-takes/{takeId}/dispute` can take it back. The audio is kept only if the learner disputes the take and sends it.",
         "operationId": "answerPronunciationReview",
         "summary": "Say a review's sentence",
         "parameters": [
@@ -9482,7 +9482,7 @@
         "tags": [
           "Language"
         ],
-        "description": "Counts a finished round of pronunciation reviews like any practice: Brain Power, today's time and answers, Energy and the activity ledger. Repeating it returns the same result.",
+        "description": "Counts a finished round of pronunciation reviews like any practice: Brain Power, today's time and answers, Energy and the activity ledger, after its last held take. A round whose every take was disputed counts nothing and earns zero. Repeating it returns the same result.",
         "operationId": "completePronunciationRound",
         "summary": "Finish a pronunciation round",
         "parameters": [
@@ -47783,6 +47783,10 @@
             "nullable": true,
             "description": "What the learner's answer reads as: the picked option's text, the typed text or what a recording heard. Null when there's nothing to show",
             "type": "string"
+          },
+          "disputed": {
+            "description": "Set on a spoken take the learner said they said right (`POST /spoken-takes/{takeId}/dispute`): the screen is answered, but the take counts neither way, so it's no miss, mistake or break in a streak. `checked` and `isCorrect` are false. Always true when present; absent on every other answer",
+            "type": "boolean"
           }
         },
         "required": [

@@ -352,6 +352,50 @@ describe("deleting a learner's private files", () => {
     );
   });
 
+  it("deletes recordings the learner sent of disputed takes, their guest's included, and their takes with the account", async () => {
+    const user = await createTestUser();
+    const guestId = randomUUID();
+    vi.mocked(list).mockResolvedValue(listed({ urls: [] }));
+
+    const takes = [user.id, guestId].map((folder) => {
+      const id = randomUUID();
+
+      return {
+        audioSha256: "0".repeat(64),
+        context: {},
+        disputedAt: new Date(),
+        id,
+        language: "en",
+        mediaType: "audio/webm",
+        questionId: randomUUID(),
+        recordingUrl: `https://store.private.blob.vercel-storage.com/audio/${folder}/${id}.webm`,
+        sharedAt: new Date(),
+        surface: "lesson" as const,
+        targetText: "How much is the rent?",
+        transcript: "How much is the hent?",
+        userId: user.id,
+        userLanguage: "pt",
+        words: [],
+      };
+    });
+
+    await prisma.spokenTake.createMany({ data: takes });
+
+    await deleteUserDependenciesBeforeAuthDelete(user);
+
+    expect(list).toHaveBeenCalledWith(
+      expect.objectContaining({ prefix: `audio/${user.id}/`, ...PRIVATE_STORE }),
+    );
+
+    expect(del).toHaveBeenCalledExactlyOnceWith([takes[1]?.recordingUrl], PRIVATE_STORE);
+
+    await prisma.user.delete({ where: { id: user.id } });
+
+    await expect(
+      prisma.spokenTake.count({ where: { id: { in: takes.map((take) => take.id) } } }),
+    ).resolves.toBe(0);
+  });
+
   it("has nothing to delete where no private store was ever configured", async () => {
     const user = await createTestUser();
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "");

@@ -1,4 +1,7 @@
-/** Spoken answers are never stored. */
+/**
+ * A spoken answer is stored only when the learner disputes its verdict and agrees to send it, in
+ * `audio/<userId>/`, until 90 days after the dispute or until the account is deleted.
+ */
 export const PRIVATE_FILE_FOLDERS = ["audio", "images", "sources"] as const;
 
 type PrivateFileFolder = (typeof PRIVATE_FILE_FOLDERS)[number];

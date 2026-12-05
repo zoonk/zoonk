@@ -14,6 +14,15 @@ export const disputeIdSchema = uuidSchema()
       "Set when the take was heard as wrong and hasn't counted yet: `POST /spoken-takes/{disputeId}/dispute` takes it back when the learner said it right. Null for a right take, or one that already counted or wasn't scored",
   });
 
+/** Marks a restored lesson answer that was a disputed spoken take. */
+export const disputedAnswerSchema = z
+  .boolean()
+  .optional()
+  .meta({
+    description:
+      "Set on a spoken take the learner said they said right (`POST /spoken-takes/{takeId}/dispute`): the screen is answered, but the take counts neither way, so it's no miss, mistake or break in a streak. `checked` and `isCorrect` are false. Always true when present; absent on every other answer",
+  });
+
 export const spokenTakeDisputeSchema = z
   .object({
     recording: z
@@ -45,7 +54,7 @@ export const spokenTakeRecordingSchema = z
   })
   .meta({ id: "SpokenTakeRecording" });
 
-export type SpokenTakeRecording = z.infer<typeof spokenTakeRecordingSchema>;
+type SpokenTakeRecording = z.infer<typeof spokenTakeRecordingSchema>;
 
 export type ShareDisputedTakeResult =
   | SpokenTakeRecording
@@ -54,9 +63,9 @@ export type ShareDisputedTakeResult =
 /** A staff listener's judgment of a disputed take; the learner's claim is never the label. */
 export const SPOKEN_TAKE_LABELS = ["understandable", "notUnderstandable", "unusable"] as const;
 
-export const spokenTakeLabelSchema = z.enum(SPOKEN_TAKE_LABELS);
+const spokenTakeLabelSchema = z.enum(SPOKEN_TAKE_LABELS);
 
-export type SpokenTakeLabel = z.infer<typeof spokenTakeLabelSchema>;
+type SpokenTakeLabel = z.infer<typeof spokenTakeLabelSchema>;
 
 const MAX_LABELED_WORDS = 50;
 const MAX_LABELED_WORD_LENGTH = 100;
@@ -92,11 +101,9 @@ export const disputedTakeLabelInputSchema = z
     path: ["unscoredWords"],
   });
 
-export type DisputedTakeLabelInput = z.infer<typeof disputedTakeLabelInputSchema>;
+const SPOKEN_TAKE_SURFACES = ["lesson", "replay", "review"] as const;
 
-export const SPOKEN_TAKE_SURFACES = ["lesson", "replay", "review"] as const;
-
-export type SpokenTakeSurface = (typeof SPOKEN_TAKE_SURFACES)[number];
+type SpokenTakeSurface = (typeof SPOKEN_TAKE_SURFACES)[number];
 
 export const DISPUTED_TAKES_PAGE_SIZE = 50;
 
@@ -113,7 +120,7 @@ export const disputedTakeListInputSchema = z
 
 export type DisputedTakeListInput = z.input<typeof disputedTakeListInputSchema>;
 
-export type DisputedTakeLabeling = {
+type DisputedTakeLabeling = {
   flaggedWords: string[];
   label: SpokenTakeLabel;
   labeledAt: Date;
@@ -157,7 +164,7 @@ export type DisputedTakeRecording = {
 };
 
 /** What the grader eval needs to grade a labeled take again, the shape of its real-voice cases. */
-export const labeledDisputedTakeSchema = z.object({
+const labeledDisputedTakeSchema = z.object({
   flaggedWords: z.array(z.string()),
   id: uuidSchema(),
   label: z.enum(["understandable", "notUnderstandable"]),

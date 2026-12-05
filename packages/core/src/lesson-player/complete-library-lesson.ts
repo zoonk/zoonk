@@ -5,6 +5,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { loadLessonPlanSkillIds } from "../learner/_utils/lesson-plan-skills";
 import { scoreLessonAnswers } from "../sessions/score-lesson-answers";
+import { countHeldTakes } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { findOptionalStepIds, loadCompletionSteps } from "./_utils/completion-steps";
 import { announceFinishedRun, finishLessonRun } from "./_utils/finish-lesson-run";
@@ -136,6 +137,9 @@ export async function completeLibraryLesson({
   if (!run) {
     return { status: "notFound" };
   }
+
+  // The last spoken take may still be held: finishing the lesson moves past it.
+  await countHeldTakes({ userId, where: { lessonId, surface: "lesson" } });
 
   const ready = await prepareCompletion({ input, lessonId, run, userId });
 

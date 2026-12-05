@@ -3,7 +3,8 @@ import { toOwnFileUrl } from "@zoonk/utils/user-blobs";
 
 const OWN_FILES_URL = `${API_URL}/v1/files`;
 
-const IMAGE_URL_KEYS = new Set(["image", "imageUrl", "logo", "thumbnailUrl"]);
+/** Keys whose values are private files the learner opens through the owner file route. */
+const IMAGE_URL_KEYS = new Set(["image", "imageUrl", "logo", "recordingUrl", "thumbnailUrl"]);
 
 function isRootRelative(url: string): boolean {
   return url.startsWith("/") && !url.startsWith("//");

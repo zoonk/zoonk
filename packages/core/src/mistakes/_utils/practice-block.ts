@@ -1,5 +1,5 @@
 import "server-only";
-import { type Mistake, prisma } from "@zoonk/db";
+import { type Mistake, type TransactionClient, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
@@ -46,27 +46,38 @@ export async function markUncheckedBlockMistakes({
   }
 
   await writeLearnerChange({ userId }, async (tx) => {
-    const block = await tx.studySessionBlock.findFirst({
-      where: { id: blockId, session: { userId }, status: { in: ["active", "pending"] } },
-    });
-
-    const payload = block ? readBlockPayload(block) : null;
-
-    const added = [...new Set(mistakeIds)].filter(
-      (id) => payload?.mistakeIds.includes(id) && !payload.uncheckedMistakeIds.includes(id),
-    );
-
-    if (!block || !payload || added.length === 0) {
-      return unchanged(null);
-    }
-
-    await tx.studySessionBlock.update({
-      data: {
-        payload: { ...payload, uncheckedMistakeIds: [...payload.uncheckedMistakeIds, ...added] },
-      },
-      where: { id: block.id },
-    });
+    const changed = await addUncheckedBlockMistakes(tx, { blockId, mistakeIds, userId });
+    return changed ? null : unchanged(null);
   });
+}
+
+/** Inside the caller's learner write; false when the block has nothing new to record. */
+export async function addUncheckedBlockMistakes(
+  tx: TransactionClient,
+  { blockId, mistakeIds, userId }: { blockId: string; mistakeIds: string[]; userId: string },
+): Promise<boolean> {
+  const block = await tx.studySessionBlock.findFirst({
+    where: { id: blockId, session: { userId }, status: { in: ["active", "pending"] } },
+  });
+
+  const payload = block ? readBlockPayload(block) : null;
+
+  const added = [...new Set(mistakeIds)].filter(
+    (id) => payload?.mistakeIds.includes(id) && !payload.uncheckedMistakeIds.includes(id),
+  );
+
+  if (!block || !payload || added.length === 0) {
+    return false;
+  }
+
+  await tx.studySessionBlock.update({
+    data: {
+      payload: { ...payload, uncheckedMistakeIds: [...payload.uncheckedMistakeIds, ...added] },
+    },
+    where: { id: block.id },
+  });
+
+  return true;
 }
 
 export async function loadPendingBlockMistakes({

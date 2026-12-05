@@ -18,6 +18,7 @@ import { GUEST_OUT_OF_HELP } from "../../_test-utils/guest-out-of-help";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { judgeHears } from "../../_test-utils/pronunciation-judge";
 import { getUsageRule } from "../../entitlements/limits";
+import { moveOnFromHeldTakes } from "../../spoken-takes/_test-utils/move-on";
 import { getLanguageTodayView } from "../../view-models/language/get-language-today-view";
 import { answerPronunciationReview } from "./answer-pronunciation-review";
 import { finishPronunciationRound } from "./finish-pronunciation-round";
@@ -540,6 +541,8 @@ describe(answerPronunciationReview, () => {
         ],
       },
     });
+
+    await moveOnFromHeldTakes(user.id);
 
     await expect(
       prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
