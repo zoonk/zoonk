@@ -73,7 +73,6 @@ function post(path: string, body: Record<string, unknown>, shape?: OutputShape):
   return { name: "request", request: { body, method: "POST", path }, shape };
 }
 
-/** A release repair that previews one goal, and applies with --apply. */
 function goalRepair(path: string): CommandSpec {
   return {
     arguments: 1,

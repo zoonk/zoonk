@@ -3887,7 +3887,6 @@ describe(goalContentWorkflow, () => {
         .then(({ warmUpId }) => readWarmUpState(warmUpId)),
     ).resolves.toBeNull();
 
-    // The first build's deck failed under another key, so this run writes the new subject's.
     vi.mocked(classifyGoalSpecificity).mockResolvedValue(
       taskResult({ ...recordedSpecificity, generalGoal: `Physics ${crypto.randomUUID()}` }),
     );

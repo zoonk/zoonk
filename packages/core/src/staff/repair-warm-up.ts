@@ -1,11 +1,9 @@
 import "server-only";
-import { STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
-import { logInfo } from "@zoonk/utils/logger";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { readReadyWarmUpId } from "../library/warm-ups/claim-warm-up";
 import { parsePlanGraph } from "../plans/planner/plan-state";
-import { getStaffActor } from "./get-staff-actor";
+import { getGoalRepairActor } from "./_utils/goal-repair-actor";
 
 export type WarmUpRepairResult = {
   status:
@@ -53,19 +51,11 @@ export async function repairWarmUp({
   apply: boolean;
   goalId: string;
 }): Promise<WarmUpRepairResult> {
-  const actor = await getStaffActor(apply ? STAFF_REPAIR_SCOPE : undefined);
-  const identified = "userId" in actor ? actor : null;
-
-  const audit = (fields: object) =>
-    logInfo(
-      JSON.stringify({
-        actorUserId: identified?.userId ?? null,
-        clientId: identified?.clientId ?? null,
-        event: "staff.warm-up-repair",
-        goalId,
-        ...fields,
-      }),
-    );
+  const { actor, audit } = await getGoalRepairActor({
+    apply,
+    event: "staff.warm-up-repair",
+    goalId,
+  });
 
   if (actor.status !== "ready") {
     audit({ status: actor.status });
