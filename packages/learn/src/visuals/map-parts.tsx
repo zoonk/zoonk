@@ -218,7 +218,7 @@ function RegionValue({ entry, visual }: { entry: MapEntry; visual: MapVisual }) 
 }
 
 /** One class's regions, by name, with their values, in two columns while they fit. */
-export function MapClassRegions({
+function MapClassRegions({
   label,
   regions,
   visual,

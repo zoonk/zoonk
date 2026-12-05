@@ -36,7 +36,7 @@ function readBaseMap(id: string): Promise<Loaded> {
   return load;
 }
 
-export function preloadBaseMaps(ids: Iterable<string>) {
+function preloadBaseMaps(ids: Iterable<string>) {
   for (const id of ids) {
     if (failed.has(id)) {
       failed.delete(id);

@@ -1,10 +1,10 @@
 import { type MapBox, type MapPoint } from "./map-viewport";
 
 /** A region smaller than this on screen, in CSS pixels, can be picked by a tap beside it. */
-export const SMALL_REGION_SIZE = 24;
+const SMALL_REGION_SIZE = 24;
 
 /** How far from a small region's center a tap still picks it, in CSS pixels. */
-export const NEAR_TAP_DISTANCE = 22;
+const NEAR_TAP_DISTANCE = 22;
 
 /**
  * The region a tap picks: the listed region under the finger wins; otherwise the nearest listed
