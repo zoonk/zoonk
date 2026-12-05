@@ -7,7 +7,7 @@ description: Use when finishing a Zoonk task with its pull request, after pushin
 
 Use your harness's pull request, CI and review tools when it has them (T3 Code has all three); the `gh` commands below are the fallback.
 
-A task is done when its one pull request delivers what the user asked for, checked against their own words ([scope](../../../AGENTS.md#scope-and-completion)), and is marked ready, no check is failing or still running on its head commit, the AI reviewers have reviewed it, and every review comment is answered and resolved. Never merge it; the user reviews and merges.
+A task is done when its one pull request delivers what the user asked for, checked against their own words ([scope](../../../AGENTS.md#scope-and-completion)), and `pnpm pr:ready` passes on its head commit: it's marked ready, no check failed or still runs, the AI reviewers finished and every review thread is resolved. Every review comment is also answered. Never merge it; the user reviews and merges.
 
 ## 1. Open it
 
@@ -22,9 +22,7 @@ A task is done when its one pull request delivers what the user asked for, check
 CI runs on every push, AI reviewers review the PR on their own, and people may review it while you watch.
 
 - If your harness can watch a PR and wake you when checks or comments change, use it, and start it again before your turn ends after every push, in follow-up turns too: a watch from an earlier turn may have ended, and a turn that ends without one hands the PR back while CI still runs. Say you're watching only once the watch is on. Otherwise [wait inside your turn](../../guides/waiting.md) on one blocking command (`gh pr checks <pr> --watch`), then read the reviews.
-- **CI** is done when no workflow run on the head commit is still going (`gh run list --commit <full head sha>`) and no check failed; passed and skipped checks are both fine. Don't stop at a "checks passed" notice alone: re-running failed jobs hides the checks that wait on them until the re-run ends. Runs can take minutes to appear after a push, so an empty list or a lone passed check right after one isn't done.
-- **No runs at all** after a push can mean the PR conflicts with `main`: GitHub skips `pull_request` workflows it can't merge and shows no failed check. Check `gh pr view <pr> --json mergeable,mergeStateStatus` and merge `origin/main` in.
-- **AI reviewers** show they're still working with a pending check or an 👀 reaction on the PR, and post findings as review threads or PR comments. Some review every push, others only when the PR is marked ready. Wait until none is still working on the latest commit.
+- **Green checks aren't done.** cubic and Codex start reviewing seconds after the PR is marked ready and after each push to it, and post their threads minutes later, while every check already reads green. `pnpm pr:ready <pr>` decides when it's done: it waits until no check runs on the head commit and both reviewers finished it, then fails on a draft, a conflict with `main` (GitHub then runs no CI at all), a failed check or an unresolved review thread. Run it as one background command your harness waits on.
 - **A failing check** is investigated like a local failure: fix what the change caused, and never rerun until green. When the log shows an outage before any of our code ran, such as a registry error pulling a container image, re-run the failed jobs on the head commit once. A job that ends exactly five minutes past its `timeout-minutes` with no log lost its runner, and a few unrelated Vitest timeouts inside a multi-second gap where no test file finished mean the runner froze: both are outages. While a run is still going, `gh run view --log` prints nothing; read a job's log so far with `gh api --allow-escape-sequences repos/zoonk/zoonk/actions/jobs/<job id>/logs`. A failure you can't fix within the task, such as a lasting outage or a missing secret, goes in the handoff with its evidence.
 
 ## 3. Judge every comment
@@ -46,7 +44,7 @@ Handle every open comment before pushing, so each round runs CI and the reviewer
 
 ## 4. Hand back
 
-Each push starts CI and some reviewers again: watch and judge once more until no check fails and every thread is resolved. Mark it ready yourself: never hand back a draft, or ask whether to mark it ready. Then update the PR body when the fixes changed what a reviewer reads there ([new commits on an open PR](../zoonk-commit/references/pr-description.md#new-commits-on-an-open-pr)), retaking pictures a push made stale ([pictures](references/pictures.md#after-a-push)).
+Each push starts CI and the reviewers again: watch and judge once more. Mark it ready yourself: never hand back a draft, or ask whether to mark it ready. Hand back only after `pnpm pr:ready <pr>` passes, run after the last push and before you stop watching. A Stop hook (`scripts/agents/stop-hand-back.mts`, in Claude Code and Codex) holds a turn that ends on a ready PR while the reviewers still run or a thread is unresolved, and lists what's open. Then update the PR body when the fixes changed what a reviewer reads there ([new commits on an open PR](../zoonk-commit/references/pr-description.md#new-commits-on-an-open-pr)), retaking pictures a push made stale ([pictures](references/pictures.md#after-a-push)).
 
 Work that can only run once the PR is released gets its trigger now: [work that waits for a release](references/after-release.md).
 
@@ -57,6 +55,6 @@ Hand back with:
 - first, any part of the request the PR doesn't deliver, and what only the user can give to finish it (normally nothing: [scope](../../../AGENTS.md#scope-and-completion))
 - the PR link and its head commit
 - the preview's URLs, when it has one
-- the check results, `pnpm pr:media check`'s findings line and last line included, any picture it still fails (such as a pending native picture), and the device pictures it lists as not measured
+- `pnpm pr:ready`'s last line, and the check results, `pnpm pr:media check`'s findings line and last line included, any picture it still fails (such as a pending native picture), and the device pictures it lists as not measured
 - each review comment and what you did: fixed (with the commit), declined (with the reason) or left for the user to decide
 - every departure from a rule about looks and every exception asked for, as the PR lists them

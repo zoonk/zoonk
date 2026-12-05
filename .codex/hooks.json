@@ -1,0 +1,17 @@
+{
+  "description": "Keeps a session from handing back a ready pull request while the AI reviewers still run on it or a review thread is unresolved.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/agents/stop-hand-back.mts\"",
+            "timeout": 600,
+            "statusMessage": "Checking the pull request can be handed back"
+          }
+        ]
+      }
+    ]
+  }
+}
