@@ -59,11 +59,8 @@
   "stats_overview": "11fb6c0016027a644be58c9951008f1809cfc05d25ad5e13389a3f416724a683",
   "stats_part_failed": "4cdd07523a0d2ec967ec07fca3be637956924715cc8b99af744725036d9aa4e8",
   "stats_past_30_days": "c56ffe38bb32a5de81b4456d44c265a8d261d8215df8e8c075de76832853e3de",
-  "stats_past_3_months": "58f7d139a707663d5c36877663beccc5147d1c5ffb4929a36e8428f38264e5f5",
   "stats_past_6_months": "0838d6339adcc1595ae136c13bae24283d683d8dd7436fcbcf8af96c584258af",
-  "stats_past_month": "c811a971ffa8fb9969ae98062fd430cf5d8c4d1fe5a8dc7fa52c7ed2da01f6be",
   "stats_past_year": "1e1eae063d7dfee1df5496a319a6871c456321190ad84c46549b5139527a922a",
-  "stats_past_year_period": "7fd5fc8e88a0394d63ac159cd46249d2f1ebad1410bd9ff729e0b53a7aaa7421",
   "stats_patterns": "e0fcbac24043a202ec33679937e6ccc9573c95ae9e11ac7a6cff66679547de71",
   "stats_percent_right_90_days": "bd9d33a9faecf2298d13f7b269a83efbb7966947d5afeeedc4457df64cbb5f42",
   "stats_right_in_last_days": "eb24861b8240e80f10f891472f32e9aee74588e33659a5c1ffc8a3a8567ed835",
@@ -223,10 +220,4 @@
     </plurals>
     <!-- What a screen reader says for the Energy page's bars of the last 30 days. -->
     <string name="stats_energy_by_day">Énergie par jour</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_month">Mois dernier</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_3_months">3 derniers mois</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_year_period">Année dernière</string>
 </resources>

@@ -59,11 +59,8 @@
   "stats_overview": "a6a615115eb749bc9c117fc5cec6cd9071c0218cef4b63cd75287e03b563d8d9",
   "stats_part_failed": "bb8f42070e64c2f4d76b2e4e6186514bd85a3c0e858e2d124d3a3e03c0481723",
   "stats_past_30_days": "dc8582f1cd76d27baba75132803f804de54d6aa09e8c94abfeee39d27fcb7ee5",
-  "stats_past_3_months": "2826627931370a825fc5d7dc25c0d07f3f3fb62d042305749c766e52713ff8a5",
   "stats_past_6_months": "3c73d4b58b785792e0d9c6505624b55346cb9f142df1f8544fbb919f9ce3fe81",
-  "stats_past_month": "72b9fb61ca85279aa0c6599cfa6f1456d46c14c009ac9ee40fbc8d1f094d0cf3",
   "stats_past_year": "299c03e60c939909aa7f332bb39db08f6b083658705d3eed0d93fe535dbbc072",
-  "stats_past_year_period": "747d129e8021ee0cafe1764fb28250038664d8a0934b05ed9963a2b235bb835a",
   "stats_patterns": "82e493daf98856c796c25c39b42b83f7e99d90e33e7f1d85b3d667296e612dca",
   "stats_percent_right_90_days": "06ef5619ac7d0c03231b62bb3ab190ff76db647f6a4bbfe277df9ddda5db7084",
   "stats_right_in_last_days": "dde05a89d3196422b65c682a3314c8ef47953571d0582b61579bc98d50c62689",
@@ -205,10 +202,4 @@
     </plurals>
     <!-- What a screen reader says for the Energy page's bars of the last 30 days. -->
     <string name="stats_energy_by_day">일별 에너지</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_month">지난 한 달</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_3_months">지난 3개월</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_year_period">지난 1년</string>
 </resources>

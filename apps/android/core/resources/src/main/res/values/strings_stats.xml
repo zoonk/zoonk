@@ -12,6 +12,7 @@
     <string name="stats_not_yet">Not yet</string>
     <string name="stats_part_failed">We couldn\'t load this part.</string>
 
+    <string name="stats_days_studied">Days studied</string>
     <string name="stats_best_day">Best day</string>
     <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
     <string name="stats_best_day_same">Same</string>
@@ -142,10 +143,4 @@
     </plurals>
     <!-- What a screen reader says for the Energy page's bars of the last 30 days. -->
     <string name="stats_energy_by_day">Energy by day</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_month">Past month</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_3_months">Past 3 months</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_year_period">Past year</string>
 </resources>

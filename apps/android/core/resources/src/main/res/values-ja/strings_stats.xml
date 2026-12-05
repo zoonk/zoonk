@@ -59,11 +59,8 @@
   "stats_overview": "6a925434d0b1d487401a59d62acffa8cbba73d4e2a414d681be122bfa9fae96b",
   "stats_part_failed": "d39faf0cf964e62bb471882921e130b0b041971d8be3e7fbf7c1d042d4c02b09",
   "stats_past_30_days": "b520ea7236fd1dab2a305b10bba860bc85d89a8c332fb7968412e5976dc34736",
-  "stats_past_3_months": "8fce88c30c61d5309a4d6cc90ff3d237b9a1f09b894044df82f4882750e671f1",
   "stats_past_6_months": "ec6186a9175d188054d8845103210b8eb0b71733cc7ce56674083bfb148fde3a",
-  "stats_past_month": "2111afa148a9a879764ae9f697ac77971e829aa6471c9a282b16634dbd327c7f",
   "stats_past_year": "60b4f68f9ccb1cebf1a7cb0bd79d7a0f19f52fa3718e85e1082a09ea3ca09a24",
-  "stats_past_year_period": "eeb312bf5365b3290a4ff3bff6215f02a69634259df9166cc2e502b25f9648ec",
   "stats_patterns": "b1a33fe2f3a09a16bdeeb25cbf42271526ef17154dcadea7cff8e3d100543df4",
   "stats_percent_right_90_days": "7c99a92915335522c2c3b59eccd2c876ca0677a08ba75a5e63319f074e78c6c6",
   "stats_right_in_last_days": "436e06fa1223cf6c94f56738cbdc619377d15975962f8356c771b0a570cec7f7",
@@ -205,10 +202,4 @@
     </plurals>
     <!-- What a screen reader says for the Energy page's bars of the last 30 days. -->
     <string name="stats_energy_by_day">日別のエネルギー</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_month">過去1か月</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_3_months">過去3か月</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_year_period">過去1年</string>
 </resources>

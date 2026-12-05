@@ -112,6 +112,10 @@ class StatsScreenshots {
         )
 
     @Test
+    @Config(qualifiers = "w411dp-h1800dp-xxhdpi")
+    fun beforeTheFirstLesson() = captureAll("stats-phone-new", pages = listOf(StatsPage.Overview), studied = false)
+
+    @Test
     @Config(qualifiers = "w700dp-h1400dp-xhdpi")
     fun medium() = captureAll("stats-medium")
 
@@ -130,6 +134,7 @@ class StatsScreenshots {
         open: Boolean = false,
         pages: List<StatsPage> = StatsPage.entries,
         dayVerdict: String? = null,
+        studied: Boolean = true,
     ) {
         var shown by mutableIntStateOf(0)
 
@@ -142,7 +147,7 @@ class StatsScreenshots {
                     val stats =
                         remember {
                             StatsStore(
-                                dayVerdict?.let { FakeStatsApi(studied = true, dayVerdict = it) } ?: FakeStatsApi(studied = true),
+                                dayVerdict?.let { FakeStatsApi(studied, dayVerdict = it) } ?: FakeStatsApi(studied),
                                 AppCache(
                                     session,
                                     CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),

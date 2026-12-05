@@ -59,11 +59,8 @@
   "stats_overview": "4c0893fde0979a39317a6c0ae03a937e908acdf94442e905193581e8377fe93f",
   "stats_part_failed": "72024611f9634c6c466e38beaae936211a331f58f9f42e467ab09bed4185aaaa",
   "stats_past_30_days": "4462f18dcc700c58db299cfdcc1f9058c374e15d1b61e21ecc50bcdadfacede3",
-  "stats_past_3_months": "487ccdecde279873851460a9808618f4677bdc55eb054824522873d9e313b0b4",
   "stats_past_6_months": "de145d04cbe9ca8eef58339f937b12af783596ffa89c9e72866e19ed64feaa5f",
-  "stats_past_month": "674be782a7a34ea002606ab0b3b25294af3b1f948dabec2a8e6d8c2ddaf1edde",
   "stats_past_year": "ae9ec3dfd0b467b9e77c28decdcf255103ad0552872ae8d8a3f76718a844d9f8",
-  "stats_past_year_period": "e83313f4c0523a7a8df3af421c6ed8a0b82aa67a34e4ae76a370c51b0599e7b2",
   "stats_patterns": "194654efb1d90ab7572a4af45246f96c9ec9a2787eaca392eaeb7b49848e97e6",
   "stats_percent_right_90_days": "b5ad777620c817521727864b12c0c07ab5bad6642de1b63cf141d3f8aaf41aea",
   "stats_right_in_last_days": "4f434fc9c67c6e2eb04955db2b3b3d638b201fae5b3ff10c5d3c2ea76c5d5906",
@@ -232,10 +229,4 @@
     </plurals>
     <!-- What a screen reader says for the Energy page's bars of the last 30 days. -->
     <string name="stats_energy_by_day">Energia każdego dnia</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_month">Ostatni miesiąc</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_3_months">Ostatnie 3 miesiące</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_year_period">Ostatni rok</string>
 </resources>

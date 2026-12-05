@@ -59,11 +59,8 @@
   "stats_overview": "f27afc28473f6042c82fe3ab032bb7bcdcaeac8bfb96b9090da8ef0b80aa221c",
   "stats_part_failed": "a8f3ccc7646186fa41386b7aae753f32161eea3b67bee75be6e5587058f94ed2",
   "stats_past_30_days": "0fb8c64c75bf84ac9814a5ec26a6c89cfa5225418cd94c09db7f55c6c6e3434e",
-  "stats_past_3_months": "d83cf48d3ab0b67482cc89ab1e77302d4c3f46b5eaf5413dfee2b8a477d4ca19",
   "stats_past_6_months": "92482f8b07e7f6050a9dfac4a6524b63c15b3e318792e07a38742d41ade58d73",
-  "stats_past_month": "ccc3b6c23398a65169ba31d8d4cec7b017a1681fc701edfa1371ee3cfbc85cba",
   "stats_past_year": "97d58686f2b9b25987315cbd1378a370ab1c38e487d062a60862b3d670cb0405",
-  "stats_past_year_period": "0559988fb07341307728f418ababbf1ee2e7b35375e7140ef43706262721cd44",
   "stats_patterns": "80aff82d785203b325a0ccb5281eb8dc9960d8635112c4388ebb1db89a530f31",
   "stats_percent_right_90_days": "2fa4ca0b83ade561f699dea2d33060fd522b7272386b211e93bc9ee2d250c4a3",
   "stats_right_in_last_days": "21232b162c196a1ff48877e5380791588fbdb7727d6a77db4b85f14a2e94d5d7",
@@ -214,10 +211,4 @@
     </plurals>
     <!-- What a screen reader says for the Energy page's bars of the last 30 days. -->
     <string name="stats_energy_by_day">Günlere göre Enerji</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_month">Son 1 ay</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_3_months">Son 3 ay</string>
-    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_year_period">Son 1 yıl</string>
 </resources>
