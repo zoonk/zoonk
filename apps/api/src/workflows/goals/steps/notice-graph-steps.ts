@@ -9,6 +9,7 @@ import {
   type CurriculumScope,
   getScopeModel,
 } from "@zoonk/core/library/curriculum/curriculum-scope";
+import { listExamCourses } from "@zoonk/core/library/curriculum/exam-library-skills";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import {
   addNoticeSections,
@@ -56,6 +57,9 @@ export async function prepareGoalNoticeParamsStep({
         ...prompt,
         analytics: toContentAnalytics({ ...context, scope }),
         examBlueprint: prompt.examBlueprint,
+        libraryCourses: scope.ownerId
+          ? undefined
+          : await listExamCourses({ language: scope.language }),
         model: getScopeModel(scope),
         serviceTier: chooseServiceTier({ wait: "learner" }),
       }

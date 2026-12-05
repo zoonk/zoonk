@@ -44,6 +44,22 @@ export function addLibraryCourses<TFrame extends Pick<RawSkillGraph, "courses">>
   return { ...frame, courses: [...frame.courses, ...added] };
 }
 
+/** A course other exams use, with names of the skills they teach in it. */
+export type LibraryCourse = { skills: readonly string[]; title: string };
+
+function formatLibraryCourse({ skills, title }: LibraryCourse): string {
+  return skills.length > 0 ? `- ${title}: ${skills.join("; ")}` : `- ${title}`;
+}
+
+/** Only the frame names courses, so only it reads the courses other exams use. */
+export function formatFramePart(libraryCourses: readonly LibraryCourse[] = []): string {
+  if (libraryCourses.length === 0) {
+    return "SECTION: frame";
+  }
+
+  return `SECTION: frame\nLIBRARY_COURSES:\n${libraryCourses.map((course) => formatLibraryCourse(course)).join("\n")}`;
+}
+
 const toRef = (index: number) => `L${index + 1}`;
 
 export function formatLibrarySkills(library: readonly LibrarySkill[]): string {

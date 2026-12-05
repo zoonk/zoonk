@@ -8,7 +8,10 @@ import {
   type CurriculumScope,
   getScopeModel,
 } from "@zoonk/core/library/curriculum/curriculum-scope";
-import { findExamLibrary } from "@zoonk/core/library/curriculum/exam-library-skills";
+import {
+  findExamLibrary,
+  listExamCourses,
+} from "@zoonk/core/library/curriculum/exam-library-skills";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { type GoalOpeningSkill } from "@zoonk/core/library/curriculum/opening-graph";
 import {
@@ -66,6 +69,9 @@ export async function prepareSkillGraphStep({
       ...toScopedGraphPrompt({ inputs, scope }),
       analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
       firstSkill: firstSkill && toFirstSkill(firstSkill),
+      libraryCourses: examBlueprintId
+        ? await listExamCourses({ language: scope.language })
+        : undefined,
       librarySkills: Boolean(examBlueprintId),
       serviceTier: chooseServiceTier({ wait: "learner" }),
     } satisfies GraphCallParams,
