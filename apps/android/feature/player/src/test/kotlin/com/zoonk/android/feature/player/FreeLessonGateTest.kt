@@ -1,8 +1,6 @@
 package com.zoonk.android.feature.player
 
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -69,20 +67,6 @@ class FreeLessonGateTest {
     }
 
     private val clock by lazy { TestClock(rule.mainClock) }
-
-    private fun showNoticeInPlace(onRetry: () -> Unit = {}) {
-        val writing = LessonWriting.Refused(LessonRefusal.Limited(Limit.Reached(LimitTier.Free, LimitPeriod.Rolling30Days, clock.opening)))
-        rule.setContent {
-            CompositionLocalProvider(LocalClock provides clock) {
-                ZoonkTheme {
-                    Column {
-                        LessonNotWrittenNotice(writing, onRetry = onRetry, onOpen = {})
-                        Text(BELOW)
-                    }
-                }
-            }
-        }
-    }
 }
 
 private val EXITS =
