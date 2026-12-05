@@ -66,6 +66,10 @@ class MistakeDisputeScreenshots {
     fun english() = capture("phone-en", "en")
 
     @Test
+    @Config(qualifiers = "pt-rBR-w411dp-h891dp-xxhdpi")
+    fun counted() = capture("phone", "pt", counted = true)
+
+    @Test
     @Config(qualifiers = "pt-rBR-w320dp-h640dp-xhdpi")
     fun narrowPortuguese() {
         RuntimeEnvironment.setFontScale(2f)
@@ -127,6 +131,7 @@ class MistakeDisputeScreenshots {
         name: String,
         language: String,
         disputes: Boolean = true,
+        counted: Boolean = false,
     ) {
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
@@ -145,8 +150,21 @@ class MistakeDisputeScreenshots {
             }
         }
         rule.waitForIdle()
-        shoot("replay-spoken-wrong-$name")
+        if (!counted) shoot("replay-spoken-wrong-$name")
         if (!disputes) return
+
+        if (counted) {
+            takesApi.dispute = { DisputeAnswer.Counted }
+            viewModel.disputeTake()
+            rule.waitUntil {
+                viewModel.state.value
+                    ?.dispute
+                    ?.notice != null
+            }
+            rule.waitForIdle()
+            shoot("replay-spoken-dispute-counted-$name")
+            return
+        }
 
         takesApi.dispute = { throw ApiException(ApiError.Network) }
         viewModel.disputeTake()
