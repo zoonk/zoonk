@@ -10,6 +10,7 @@ import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters"
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
@@ -202,6 +203,85 @@ describe(deleteInactiveGuests, () => {
     );
 
     await expect(prisma.user.findUnique({ where: { id: guest.id } })).resolves.toBeNull();
+    vi.unstubAllEnvs();
+  });
+
+  it("deletes the files of an inactive guest whose only one is a sent recording or an upload", async () => {
+    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
+
+    const [speaker, uploader] = await Promise.all([
+      createUser({ createdDaysAgo: 45, isAnonymous: true, sessionUsedDaysAgo: 40 }),
+      createUser({ createdDaysAgo: 45, isAnonymous: true, sessionUsedDaysAgo: 40 }),
+    ]);
+
+    const takeId = randomUUID();
+    const store = "https://store.private.blob.vercel-storage.com";
+    const recordingUrl = `${store}/audio/${speaker.id}/${takeId}.webm`;
+    const uploadUrl = `${store}/sources/${uploader.id}/${randomUUID()}.pdf`;
+
+    const source = await sourceFixture({
+      blobUrl: uploadUrl,
+      ownerId: uploader.id,
+      visibility: "private",
+    });
+
+    await Promise.all([
+      prisma.sourceUpload.create({
+        data: { id: randomUUID(), sourceId: source.id, userId: uploader.id },
+      }),
+      prisma.spokenTake.create({
+        data: {
+          audioSha256: "0".repeat(64),
+          context: {},
+          disputedAt: daysAgo(40),
+          id: takeId,
+          language: "en",
+          mediaType: "audio/webm",
+          questionId: randomUUID(),
+          recordingUrl,
+          sharedAt: daysAgo(40),
+          surface: "lesson",
+          targetText: "How much is the rent?",
+          transcript: "How much is the hent?",
+          userId: speaker.id,
+          userLanguage: "pt",
+          words: [],
+        },
+      }),
+    ]);
+
+    const folders = new Map([
+      [`audio/${speaker.id}/`, recordingUrl],
+      [`sources/${uploader.id}/`, uploadUrl],
+    ]);
+
+    vi.mocked(list).mockImplementation(async (options) => {
+      const url = folders.get(options?.prefix ?? "");
+
+      return {
+        blobs: url ? [{ url }] : [],
+        cursor: undefined,
+        folders: [],
+        hasMore: false,
+      } as never;
+    });
+
+    await deleteInactiveGuests();
+
+    expect(del).toHaveBeenCalledWith(
+      [recordingUrl],
+      expect.objectContaining({ storeId: "store_test" }),
+    );
+
+    expect(del).toHaveBeenCalledWith(
+      [uploadUrl],
+      expect.objectContaining({ storeId: "store_test" }),
+    );
+
+    await expect(
+      prisma.user.count({ where: { id: { in: [speaker.id, uploader.id] } } }),
+    ).resolves.toBe(0);
+
     vi.unstubAllEnvs();
   });
 

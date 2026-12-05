@@ -20,6 +20,10 @@ function getInactiveGuestWhere(now: Date) {
   };
 }
 
+/**
+ * Only guests with a row for a private file have one to delete: a picture, a mind map, an upload
+ * or a disputed take whose recording they agreed to send.
+ */
 async function deleteGuestFiles(guestIds: string[]): Promise<void> {
   const owners = await prisma.user.findMany({
     select: { id: true },
@@ -27,6 +31,8 @@ async function deleteGuestFiles(guestIds: string[]): Promise<void> {
       OR: [
         { ownedMediaAssets: { some: {} } },
         { ownedChapters: { some: { mindMap: { imageUrl: { not: null } } } } },
+        { sourceUploads: { some: {} } },
+        { spokenTakes: { some: { sharedAt: { not: null } } } },
       ],
       id: { in: guestIds },
     },
