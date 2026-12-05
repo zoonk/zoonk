@@ -193,11 +193,9 @@ final class ZoonkUITests: XCTestCase {
 
     openStatistics(in: app)
     XCTAssertTrue(
-      statTile("Days studied", in: app).waitForExistence(timeout: 5),
+      statRow("Days studied", in: app).waitForExistence(timeout: 5),
       "Expected Search's Statistics row to open Statistics")
-    // The calendar's title row swaps layouts as text grows (`ViewThatFits`), which the audit reads
-    // as text that doesn't scale and is clipped; at the largest size the title and key show whole.
-    try performAccessibilityAudit(in: app, skipping: [.dynamicType, .textClipped])
+    try performAccessibilityAudit(in: app)
   }
 
   @MainActor
@@ -214,7 +212,7 @@ final class ZoonkUITests: XCTestCase {
   }
 
   @MainActor
-  private func statTile(_ name: String, in app: XCUIApplication) -> XCUIElement {
+  private func statRow(_ name: String, in app: XCUIApplication) -> XCUIElement {
     app.buttons.matching(
       NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, "\(name),")
     ).firstMatch

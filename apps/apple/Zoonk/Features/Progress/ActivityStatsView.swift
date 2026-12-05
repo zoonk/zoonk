@@ -10,95 +10,28 @@ struct ActivityStatsView: View {
       hasNumbers: { $0.summary.learningDays > 0 },
       retry: { await progress.activity.refresh() }
     ) { activity in
-      ActivityPeriods(days: activity.days)
+      VStack(alignment: .leading, spacing: 16) {
+        DaysStudied(days: activity.summary.learningDays)
+        ActivityCalendar(days: activity.days)
+      }
+
+      ActivityTotals(
+        lessons: activity.summary.totalLessonCompletions,
+        seconds: activity.summary.totalLearningSeconds)
     }
     .loads(progress.activity)
   }
 }
 
-enum ActivityPeriod: CaseIterable, Hashable {
-  case month
-  case quarter
-  case year
-
-  /// Calendar weeks, the current one included.
-  var weeks: Int {
-    switch self {
-    case .month: 5
-    case .quarter: 13
-    case .year: 53
-    }
-  }
-
-  var title: Text {
-    switch self {
-    case .month:
-      Text("Past month", tableName: "Progress", comment: "Activity's period: the last five weeks")
-    case .quarter:
-      Text("Past 3 months", tableName: "Progress", comment: "Activity's period: the last 13 weeks")
-    case .year:
-      Text("Past year", tableName: "Progress", comment: "Activity's period: the last 53 weeks")
-    }
-  }
-
-  /// The last `weeks` calendar weeks of `days`, which start on a Sunday, so a view starts on one.
-  func days(_ days: [ActivityProgressDay]) -> [ActivityProgressDay] {
-    guard !days.isEmpty else { return [] }
-    let currentWeekStart = (days.count - 1) / 7 * 7
-    return Array(days[max(0, currentWeekStart - (weeks - 1) * 7)...])
-  }
-}
-
-/// Main's `ActivityPeriods`: the same page over a month, three months or a year, the menu beside
-/// the readout picking one.
-private struct ActivityPeriods: View {
-  let days: [ActivityProgressDay]
-
-  @State private var period = ActivityPeriod.month
+/// Main's `DaysStudied`: the page's one readout.
+private struct DaysStudied: View {
+  let days: Int
 
   var body: some View {
-    let shown = period.days(days)
-    let studied = shown.filter { $0.lessonCompletions > 0 }
-
-    VStack(alignment: .leading, spacing: 16) {
-      HStack(alignment: .lastTextBaseline, spacing: 12) {
-        DaysStudied(days: studied.count)
-          .frame(maxWidth: .infinity, alignment: .leading)
-
-        Menu {
-          Picker(selection: $period) {
-            ForEach(ActivityPeriod.allCases, id: \.self) { item in
-              item.title.tag(item)
-            }
-          } label: {
-            EmptyView()
-          }
-        } label: {
-          HStack(spacing: 4) {
-            period.title
-            Image(systemName: "chevron.down").imageScale(.small)
-          }
-          .typeStyle(.smallButton)
-          .foregroundStyle(Color(.foreground))
-        }
-        .accessibilityLabel(
-          Text("Period", tableName: "Progress", comment: "Names Activity's menu of periods")
-        )
-        .accessibilityValue(period.title)
-      }
-
-      if period == .year {
-        ActivityCalendar(days: shown)
-      } else {
-        VStack(alignment: .leading, spacing: 12) {
-          ActivityWeeks(days: shown, label: period.title, size: period == .month ? .page : .row)
-        }
-      }
-    }
-
-    ActivityTotals(
-      lessons: studied.reduce(0) { $0 + $1.lessonCompletions },
-      seconds: studied.reduce(0) { $0 + $1.timeSpentSeconds })
+    BigQuantity(
+      String(
+        localized: "\(days) days studied", table: "Progress", locale: .appLanguage,
+        comment: "The readout over a calendar of study days"))
   }
 }
 
@@ -113,57 +46,10 @@ private struct ActivityTotals: View {
 
       FlowLayout(spacing: 40) {
         BigQuantity(
-          String(
-            localized: "\(lessons) lessons", table: "Progress", locale: .appLanguage,
-            comment: "Activity's total of lessons finished in the period"))
+          String(localized: "\(lessons) lessons", table: "Progress", locale: .appLanguage))
         BigQuantity(progressLearningTime(seconds))
       }
     }
-  }
-}
-
-/// A month or three as a row a week, today outlined.
-private struct ActivityWeeks: View {
-  let days: [ActivityProgressDay]
-  let label: Text
-  let size: WeekGrid.Size
-
-  var body: some View {
-    let maximumSeconds = days.map(\.timeSpentSeconds).max() ?? 0
-    let today = PlanDate.today()
-
-    VStack(alignment: .leading, spacing: 12) {
-      WeekGrid(
-        days: days.map { $0.calendarDay(maximumSeconds: maximumSeconds, today: today) },
-        shades: ActivityCalendar.shades, label: label, size: size)
-
-      ActivityLegend()
-        .frame(maxWidth: 448, alignment: .trailing)
-    }
-  }
-}
-
-/// What a darker day means.
-private struct ActivityLegend: View {
-  var body: some View {
-    HStack(spacing: 4) {
-      Text("Study time", tableName: "Progress")
-        .foregroundStyle(Color(.foreground))
-        .padding(.trailing, 4)
-      Text("Less", tableName: "Progress")
-
-      ForEach(ActivityCalendar.shades.indices, id: \.self) { index in
-        RoundedRectangle(cornerRadius: 2, style: .continuous)
-          .fill(ActivityCalendar.shades[index])
-          .frame(width: 10, height: 10)
-      }
-
-      Text("More", tableName: "Progress")
-    }
-    .typeStyle(.small)
-    .foregroundStyle(.mutedForeground)
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text("Activity from less to more", tableName: "Progress"))
   }
 }
 
@@ -224,11 +110,15 @@ extension ActivityProgressDay {
   func calendarDay(maximumSeconds: Int, today: String) -> CalendarDay {
     CalendarDay(
       date: date,
-      step: CalendarSteps.activity(
-        studied: lessonCompletions > 0, seconds: timeSpentSeconds,
-        maximumSeconds: maximumSeconds),
+      step: step(maximumSeconds: maximumSeconds),
       detail: ChartPointDetail(label: PlanDate.text(date.id, today: today), value: studyDetail),
       value: Double(timeSpentSeconds) / 60)
+  }
+
+  /// Its shade in `ActivityCalendar.shades`, darker for more minutes than the other days.
+  func step(maximumSeconds: Int) -> Int {
+    CalendarSteps.activity(
+      studied: lessonCompletions > 0, seconds: timeSpentSeconds, maximumSeconds: maximumSeconds)
   }
 
   /// Main's day detail: the time studied, then the lessons finished.
