@@ -12,7 +12,7 @@ import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { logInfo } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLibraryLessonCacheTag, getMediaAssetCacheTag } from "../../cache/tags";
-import { readStoredImage } from "../../images/read-stored-image";
+import { readStoredFile } from "../../files/read-stored-file";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { drawImage, reviewImage } from "./_utils/draw-image";
@@ -109,7 +109,7 @@ export async function checkImageAsset({
   const review = await reviewImage({
     alt: asset.alt,
     analytics,
-    image: await readStoredImage({ url: redraw?.url ?? asset.url }),
+    image: await readStoredFile({ url: redraw?.url ?? asset.url }),
     language: getAssetLanguage(asset),
     scene: redraw?.scene ?? asset.scene,
     serviceTier: CHECK_TIER,

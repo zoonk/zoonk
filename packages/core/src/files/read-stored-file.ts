@@ -3,11 +3,11 @@ import { get } from "@vercel/blob";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { getPrivateBlobPathname } from "@zoonk/utils/user-blobs";
 
-export type StoredImage = { data: Uint8Array; mediaType: string };
+export type StoredFile = { data: Uint8Array; mediaType: string };
 
-const DEFAULT_MEDIA_TYPE = "image/webp";
+const DEFAULT_MEDIA_TYPE = "application/octet-stream";
 
-async function readPrivateImage(pathname: string): Promise<StoredImage> {
+async function readPrivateFile(pathname: string): Promise<StoredFile> {
   const result = await get(pathname, {
     access: "private",
     useCache: false,
@@ -15,7 +15,7 @@ async function readPrivateImage(pathname: string): Promise<StoredImage> {
   });
 
   if (!result?.stream) {
-    throw new Error(`The stored picture ${pathname} couldn't be read.`);
+    throw new Error(`The stored file ${pathname} couldn't be read.`);
   }
 
   return {
@@ -24,11 +24,11 @@ async function readPrivateImage(pathname: string): Promise<StoredImage> {
   };
 }
 
-async function readPublicImage(url: string): Promise<StoredImage> {
+async function readPublicFile(url: string): Promise<StoredFile> {
   const response = await fetch(url);
 
   if (!response.ok) {
-    throw new Error(`The stored picture ${url} couldn't be read (${response.status}).`);
+    throw new Error(`The stored file ${url} couldn't be read (${response.status}).`);
   }
 
   return {
@@ -37,8 +37,8 @@ async function readPublicImage(url: string): Promise<StoredImage> {
   };
 }
 
-/** Throws on unreadable files so the workflow step retries. */
-export async function readStoredImage({ url }: { url: string }): Promise<StoredImage> {
+/** Reads a picture or clip we stored, private or public. Throws on unreadable files so the workflow step retries. */
+export async function readStoredFile({ url }: { url: string }): Promise<StoredFile> {
   const pathname = getPrivateBlobPathname(url);
-  return pathname ? readPrivateImage(pathname) : readPublicImage(url);
+  return pathname ? readPrivateFile(pathname) : readPublicFile(url);
 }
