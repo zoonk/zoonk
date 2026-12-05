@@ -9,7 +9,12 @@ import {
   type SupportedFileType,
   parseOffice,
 } from "officeparser";
-import { type ArchiveMember, isZipArchive, readArchiveMembers } from "./_utils/archive-members";
+import {
+  type ArchiveMember,
+  findOfficePackageType,
+  isZipArchive,
+  readArchiveMembers,
+} from "./_utils/archive-members";
 import { decodePage } from "./decode-page";
 import { findPdfImagePages } from "./pdf-image-pages";
 import {
@@ -236,14 +241,16 @@ async function readArchive({
   bytes: Uint8Array;
   reading: Reading;
 }): Promise<ParsedDocument> {
-  const members = await Promise.all(
-    readArchiveMembers(bytes).map((member) => readArchiveMember({ member, reading })),
-  );
+  const members: string[] = [];
 
-  const text = members
-    .filter((member) => member !== null)
-    .join(PAGE_BREAK)
-    .slice(0, reading.maxLength);
+  // One member at a time, so an archive of Office files never has two of them expanding at once.
+  for (const member of readArchiveMembers(bytes)) {
+    // oxlint-disable-next-line no-await-in-loop -- Each member is read after the last one.
+    const text = await readArchiveMember({ member, reading });
+    members.push(...(text ? [text] : []));
+  }
+
+  const text = members.join(PAGE_BREAK).slice(0, reading.maxLength);
 
   return { images: [], pages: text ? text.split(PAGE_BREAK).length : null, text: text || null };
 }
@@ -282,7 +289,11 @@ async function readDocument({
   }
 
   if (isZipArchive(bytes)) {
-    return readArchive({ bytes, reading });
+    const office = findOfficePackageType(bytes);
+
+    return office
+      ? parseOfficeDocument({ bytes, fileType: office, reading })
+      : readArchive({ bytes, reading });
   }
 
   throw new Error(`Unsupported document type: ${type}`);

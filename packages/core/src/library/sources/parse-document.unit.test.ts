@@ -226,6 +226,15 @@ describe("parseDocument with a ZIP archive", () => {
     expect(parsed.text).toBe("notice.pdf\nENEM 2026: 180 questoes objetivas e uma redacao.");
   });
 
+  it("reads a Word file the server calls octet-stream as a Word file", async () => {
+    const parsed = await parseDocument({
+      bytes: await readFixture("notice.docx"),
+      contentType: "application/octet-stream",
+    });
+
+    expect(parsed.text).toContain("A prova objetiva tera 120 questoes de certo ou errado.");
+  });
+
   it("skips images, nested archives, folders and files that fail to read", async () => {
     const notice = new Uint8Array(await readFixture("notice.pdf"));
 

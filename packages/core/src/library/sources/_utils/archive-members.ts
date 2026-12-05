@@ -29,6 +29,26 @@ export function isZipArchive(bytes: Uint8Array): boolean {
   return new TextDecoder().decode(bytes.subarray(0, ZIP_SIGNATURE.length)) === ZIP_SIGNATURE;
 }
 
+const OFFICE_PACKAGE_PARTS = { docx: "word/document.xml", pptx: "ppt/presentation.xml" } as const;
+
+/** A Word or PowerPoint file is a ZIP too, which a server can send as any binary type. */
+export function findOfficePackageType(bytes: Uint8Array): "docx" | "pptx" | null {
+  const names = new Set<string>();
+
+  unzipSync(bytes, {
+    filter: (entry) => {
+      if (names.add(entry.name).size > MAX_ARCHIVE_ENTRIES) {
+        throw new Error(`The archive has more than ${MAX_ARCHIVE_ENTRIES} entries.`);
+      }
+
+      return false;
+    },
+  });
+
+  const [type] = Object.entries(OFFICE_PACKAGE_PARTS).find(([, part]) => names.has(part)) ?? [];
+  return type === "docx" || type === "pptx" ? type : null;
+}
+
 function getMemberContentType(name: string): string | undefined {
   const extension = /\.(?<extension>[^./]+)$/u.exec(name)?.groups?.extension;
   return extension ? MEMBER_CONTENT_TYPES[extension.toLowerCase()] : undefined;
