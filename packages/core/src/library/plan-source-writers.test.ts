@@ -495,11 +495,18 @@ const REGISTRY: Record<string, Registration[]> = {
       writes: ["lesson.updateMany"],
     },
   ],
-  "seed/create-seeded-lesson-wait.ts": [
+  "seed/create-seeded-unwritten-lesson.ts": [
     {
       verdict: "covered",
-      why: "seed tooling: a persona copy's private lesson still being written, for its waiting screen",
+      why: "seed tooling: a persona copy's private lesson with nothing written, which a real writing run fills",
       writes: ["lesson.create"],
+    },
+  ],
+  "seed/finish-seeded-lesson-writing.ts": [
+    {
+      verdict: "covered",
+      why: "seed tooling: a persona copy's lesson given its source lesson's written screens, as its writer would leave it",
+      writes: ["lesson.update"],
     },
   ],
   "seed/start-seeded-mock.ts": [
