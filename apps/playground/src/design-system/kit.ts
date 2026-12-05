@@ -212,20 +212,6 @@ export const KIT_PIECES = [
     title: "Date leaf",
   },
   {
-    file: "packages/ui/src/components/week-grid.tsx",
-    id: "week-grid",
-    states: [
-      { id: "stats", label: "Statistics" },
-      { id: "activity", label: "Activity" },
-      { id: "empty", label: "Nothing yet" },
-      { id: "months", label: "Three months" },
-      { id: "year", label: "A year" },
-    ],
-    summary:
-      "Days as a grid of weeks, a row a week from the learner's first one, with each day's value on hover or the arrow keys. A year is the calendar of days that scrolls sideways.",
-    title: "Week grid",
-  },
-  {
     file: "packages/learn/src/checkpoints/checkpoint-duel-view.tsx",
     id: "duel",
     states: [

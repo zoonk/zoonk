@@ -16,7 +16,6 @@ import { StandingRowSpecimen } from "./standing-row-specimen";
 import { StopsSpecimen } from "./stops-specimen";
 import { StorySpecimen } from "./story-specimen";
 import { ExplainSpecimen, VerdictBarSpecimen } from "./verdict-bar-specimen";
-import { WeekGridSpecimen } from "./week-grid-specimen";
 
 type Specimen = (props: { state: string }) => React.ReactNode;
 
@@ -37,7 +36,6 @@ const SPECIMENS = {
   stops: StopsSpecimen,
   story: StorySpecimen,
   "verdict-bar": VerdictBarSpecimen,
-  "week-grid": WeekGridSpecimen,
 } satisfies Record<KitPieceId, Specimen>;
 
 const BY_ID: Readonly<Record<string, Specimen | undefined>> = SPECIMENS;
