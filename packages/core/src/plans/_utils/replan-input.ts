@@ -1,4 +1,6 @@
 import "server-only";
+import { isJsonObject } from "@zoonk/utils/json";
+import { readLanguageFocus } from "../../language/aims/language-focus";
 import { getKnownSubjects } from "../../learner/placement/placement-contract";
 import { chooseBases } from "../planner/base-choices";
 import { type BossMinutes } from "../planner/boss-minutes";
@@ -139,6 +141,9 @@ export async function loadReplanFacts({
       examPicks: state.settings,
       goal: { ...context.goal, details },
       graph: resolved,
+      languageFocus: readLanguageFocus(
+        isJsonObject(context.goal.details) ? context.goal.details : {},
+      ),
       mockReplan: state.settings.mockReplan,
       now,
       skippedAreas: state.settings.skippedAreas,

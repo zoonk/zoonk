@@ -80,6 +80,7 @@ const input: Required<BuildPlanInput> = {
   ]),
   setAsideLeftWork: true,
   settings: parsePlanSettings({ startDate: "2026-10-12" }),
+  spokenSkillIds: new Set(["ratios"]),
   startLessonId: "fractions-0",
   strongAreas: new Set(["Math"]),
   today: TODAY,
@@ -120,6 +121,7 @@ describe(getPlanInputsKey, () => {
     const {
       extras: _extras,
       mockMisses: _mockMisses,
+      spokenSkillIds: _spokenSkillIds,
       unitCalls: _unitCalls,
       weeklyCheckpointMinutes: _weeklyCheckpointMinutes,
       weeklyConversationMinutes: _weeklyConversationMinutes,

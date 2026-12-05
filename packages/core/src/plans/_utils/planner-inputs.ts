@@ -4,8 +4,7 @@ import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-chall
 import { isWeeklyCall } from "../../checkpoints/_utils/weekly-call";
 import { getUsageRule } from "../../entitlements/limits";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
-import { readGoalDetails } from "../../language/_utils/language-goal";
-import { readLanguageFocus } from "../../language/aims/language-focus";
+import { type LanguageFocus } from "../../language/aims/language-focus";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import {
   CHECKPOINT_CALL_BLOCK_MINUTES,
@@ -51,16 +50,32 @@ export async function resolveMergedSkills(graph: PlanGraph): Promise<PlanGraph> 
   };
 }
 
-async function loadSkillBands(skillIds: string[]): Promise<Map<string, CourseLevel>> {
+type SkillBands = { bands: Map<string, CourseLevel>; spokenSkillIds?: Set<string> };
+
+/** Each skill's band, and under a conversation focus the ones learners mostly talk through. */
+async function loadSkillBands({
+  languageFocus,
+  skillIds,
+}: {
+  languageFocus: LanguageFocus;
+  skillIds: string[];
+}): Promise<SkillBands> {
   const skills = await prisma.skill.findMany({
     orderBy: { id: "asc" },
-    select: { id: true, level: true },
+    select: { id: true, level: true, mainMode: true },
     where: { id: { in: skillIds } },
   });
 
-  return new Map(
+  const bands = new Map(
     skills.flatMap((skill) => (skill.level ? [[skill.id, skill.level] as const] : [])),
   );
+
+  const spoken = skills.filter((skill) => skill.mainMode === "spokenInteraction");
+
+  // Absent rather than empty, so a plan nothing reorders keeps the inputs key it was saved with.
+  return languageFocus === "conversation" && spoken.length > 0
+    ? { bands, spokenSkillIds: new Set(spoken.map((skill) => skill.id)) }
+    : { bands };
 }
 
 async function loadReadiness({
@@ -100,14 +115,14 @@ async function loadReadiness({
 
 const PLANNED_CALL_BUDGET_SHARE = 0.6;
 
-async function loadCallPlan({ goal, userId }: Parameters<typeof isWeeklyCall>[0]) {
+async function loadCallPlan({
+  goal,
+  languageFocus,
+  userId,
+}: Parameters<typeof isWeeklyCall>[0] & { languageFocus: LanguageFocus }) {
   const { targetLanguage } = goal;
 
-  if (
-    goal.kind !== "language" ||
-    !targetLanguage ||
-    readLanguageFocus(readGoalDetails(goal)) !== "conversation"
-  ) {
+  if (goal.kind !== "language" || !targetLanguage || languageFocus !== "conversation") {
     return { weeklyCall: await isWeeklyCall({ goal, userId }) };
   }
 
@@ -134,6 +149,7 @@ export async function loadPlannerInputs({
   examPicks,
   goal,
   graph,
+  languageFocus,
   mockReplan,
   now,
   skippedAreas,
@@ -153,6 +169,7 @@ export async function loadPlannerInputs({
     | "targetLanguage"
   >;
   graph: PlanGraph;
+  languageFocus: LanguageFocus;
   mockReplan: PlanSettings["mockReplan"];
   now: Date;
   skippedAreas: readonly string[];
@@ -176,7 +193,7 @@ export async function loadPlannerInputs({
     readiness,
     exam,
     evidence,
-    bands,
+    { bands, spokenSkillIds },
     startLessonId,
     currentLanguageLevel,
     mockMisses,
@@ -194,11 +211,16 @@ export async function loadPlannerInputs({
         writingFact: { examBlueprintId: goal.examBlueprintId, skillIds: new Set(writtenSkillIds) },
       }),
     ),
-    isExam ? new Map<string, CourseLevel>() : loadSkillBands(skillIds),
+    isExam
+      ? ({ bands: new Map() } satisfies SkillBands as SkillBands)
+      : loadSkillBands({
+          languageFocus: goal.kind === "language" ? languageFocus : "balanced",
+          skillIds,
+        }),
     findWrittenStartLessonId(goal),
     loadCurrentLanguageLevel({ ...goal, userId }, { forPlanning: true }),
     isExam ? loadPlanMockMisses({ goalId: goal.id, mockReplan, now }) : new Map<string, MockMiss>(),
-    loadCallPlan({ goal, userId }),
+    loadCallPlan({ goal, languageFocus, userId }),
   ]);
 
   const { writingNotice, writtenSkillIds, ...examFacts } = exam;
@@ -243,6 +265,7 @@ export async function loadPlannerInputs({
     ...(mockMisses.size > 0 && { mockMisses }),
     prerequisites: new Map([...prerequisites].toSorted(([a], [b]) => a.localeCompare(b))),
     readiness,
+    ...(spokenSkillIds && { spokenSkillIds }),
     startLessonId,
     strongAreas: new Set([...strongAreas].toSorted()),
     unprovenWrittenSkillIds,
