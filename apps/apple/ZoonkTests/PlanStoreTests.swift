@@ -118,7 +118,8 @@ final class PlanStoreTests: XCTestCase {
     XCTAssertEqual(editor.latest, .unchanged(sentence: nil, edits: [.dailyMinutes(20)]))
 
     await api.setChangeOutcome(.unchanged(.cantMove))
-    await editor.change([.focusAreas(["Math"])], unchanged: { "Nothing changed: \($0)" })
+    await editor.change(
+      [.focusAreas(["Math"])], unchanged: { reason, _ in "Nothing changed: \(reason)" })
     XCTAssertEqual(
       editor.latest,
       .unchanged(sentence: "Nothing changed: cantMove", edits: [.focusAreas(["Math"])]))
@@ -135,7 +136,7 @@ final class PlanStoreTests: XCTestCase {
     let math: [PlanEdit] = [.focusAreas(["Math"])]
 
     await api.setChangeOutcome(.unchanged(.cantMove))
-    await editor.change(math, unchanged: { "Nothing changed: \($0)" })
+    await editor.change(math, unchanged: { reason, _ in "Nothing changed: \(reason)" })
     XCTAssertTrue(editor.changedNothing(math))
     XCTAssertFalse(editor.changedNothing([.focusAreas(["Math", "Physics"])]))
 
@@ -147,7 +148,7 @@ final class PlanStoreTests: XCTestCase {
     XCTAssertEqual(editor.latest, .applied(.stub, sentence: "Daily time changed."))
 
     await api.setChangeOutcome(.unchanged(.cantMove))
-    await editor.change(math, unchanged: { "Nothing changed: \($0)" })
+    await editor.change(math, unchanged: { reason, _ in "Nothing changed: \(reason)" })
     editor.forgetUnchanged()
     XCTAssertNil(editor.latest, "another pick drops why the last one changed nothing")
   }
