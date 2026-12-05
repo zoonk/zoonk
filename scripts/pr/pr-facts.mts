@@ -80,6 +80,41 @@ function checkOutcome(check: z.infer<typeof checkSchema>): Check {
 
 const execFileAsync = promisify(execFile);
 
+const codexStateSchema = z.record(
+  z.string(),
+  z.object({ commit_sha: z.string(), status: z.string() }),
+);
+
+const CODEX_WORKING = new Set(["in_progress", "pending", "queued", "running"]);
+
+function jsonOrNull(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+export function codexReviewOf(
+  comments: string,
+  headSha: string,
+): { started: boolean; working: boolean } {
+  const marker = [...comments.matchAll(/codex-review-state:v1 (?<state>\{.*?\}) -->/gu)].at(-1)
+    ?.groups?.state;
+  const state = codexStateSchema.safeParse(marker ? jsonOrNull(marker) : null);
+
+  if (!state.success) {
+    return { started: false, working: false };
+  }
+
+  const reviews = Object.values(state.data).filter((review) => review.commit_sha === headSha);
+
+  return {
+    started: reviews.length > 0,
+    working: reviews.some((review) => CODEX_WORKING.has(review.status)),
+  };
+}
+
 async function gh(args: string[]): Promise<string> {
   const { stdout } = await execFileAsync("gh", args, { encoding: "utf8" });
   return stdout;
@@ -170,7 +205,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
     .parse(JSON.parse(runsOutput));
 
   const readyTimes = readyOutput.split("\n").filter(Boolean);
-  const codexReviewedHead = codexOutput.includes(`"commit_sha":"${view.headRefOid}"`);
+  const codex = codexReviewOf(codexOutput, view.headRefOid);
 
   const reactions = z
     .array(z.object({ content: z.string(), user: z.object({ login: z.string() }) }))
@@ -178,11 +213,13 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
 
   const unresolvedThreads = z.number().parse(JSON.parse(threadsOutput));
 
-  const reviewersWorking = reactions.some(
-    (reaction) => reaction.content === "eyes" && reaction.user.login.startsWith("chatgpt-codex"),
-  )
-    ? ["Codex"]
-    : [];
+  const reviewersWorking =
+    codex.working ||
+    reactions.some(
+      (reaction) => reaction.content === "eyes" && reaction.user.login.startsWith("chatgpt-codex"),
+    )
+      ? ["Codex"]
+      : [];
 
   const checks = view.statusCheckRollup.map((check) => checkOutcome(check));
 
@@ -201,7 +238,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
     open: view.state === "OPEN",
     requiredChecks,
     reviewersStarted:
-      codexReviewedHead ||
+      codex.started ||
       reviewersWorking.length > 0 ||
       checks.some((check) => check.name.startsWith("cubic")),
     reviewersWorking,
