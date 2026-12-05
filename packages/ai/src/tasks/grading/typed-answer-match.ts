@@ -1,3 +1,4 @@
+import { inReadingScript } from "@zoonk/utils/reading-script";
 import { isRoundedAnswer } from "@zoonk/utils/rounded-answer";
 import { removeAccents } from "@zoonk/utils/string";
 
@@ -140,6 +141,31 @@ function toCaseKeys(text: string): string[] {
   return CASE_LOCALES.map((locale) => normalizeTypedAnswer(text, locale));
 }
 
+const CYRILLIC_LETTER = /\p{Script=Cyrillic}/u;
+
+/**
+ * Serbian typed in Latin matches its Cyrillic answer by comparing both in Latin. Two answers in the
+ * same script compare as written, so "ињекција" never passes for "инјекција".
+ */
+function inSharedScript({
+  accepted,
+  answer,
+  language,
+}: {
+  accepted: string;
+  answer: string;
+  language?: string;
+}): { accepted: string; answer: string } {
+  if (!language || CYRILLIC_LETTER.test(answer) === CYRILLIC_LETTER.test(accepted)) {
+    return { accepted, answer };
+  }
+
+  return {
+    accepted: inReadingScript({ language, script: "Latn", text: accepted }),
+    answer: inReadingScript({ language, script: "Latn", text: answer }),
+  };
+}
+
 /**
  * "typo" is a slip the caller may accept with a note; "rounded" a number rounded to the places
  * typed, which the caller may accept outside language practice.
@@ -147,23 +173,32 @@ function toCaseKeys(text: string): string[] {
 export function matchTypedAnswer({
   acceptedAnswers,
   answer,
+  language,
 }: {
   acceptedAnswers: readonly string[];
   answer: string;
+  /** The practiced language, whose other script an answer may be typed in. */
+  language?: string;
 }): TypedAnswerMatch {
-  const answerKeys = toCaseKeys(answer);
-
-  if (!answerKeys[0]) {
+  if (!toCaseKeys(answer)[0]) {
     return { acceptedAnswer: null, kind: "none" };
   }
 
   const candidates = acceptedAnswers
-    .map((accepted) => ({ accepted, keys: toCaseKeys(accepted) }))
+    .map((accepted) => {
+      const compared = inSharedScript({ accepted, answer, language });
+
+      return {
+        accepted,
+        answerKeys: toCaseKeys(compared.answer),
+        keys: toCaseKeys(compared.accepted),
+      };
+    })
     .filter((candidate) => Boolean(candidate.keys[0]));
 
   const findCandidate = (matches: (answer: string, accepted: string) => boolean) =>
     candidates.find((candidate) =>
-      answerKeys.some((key, index) => matches(key, candidate.keys[index] ?? "")),
+      candidate.answerKeys.some((key, index) => matches(key, candidate.keys[index] ?? "")),
     );
 
   const exact = findCandidate(isExact);

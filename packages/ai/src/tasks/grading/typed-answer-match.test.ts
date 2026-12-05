@@ -122,3 +122,35 @@ describe(matchTypedAnswer, () => {
     expect(matchTypedAnswer({ acceptedAnswers: [], answer: "anything" }).kind).toBe("none");
   });
 });
+
+describe("matching Serbian typed in either script", () => {
+  it("accepts Latin typing for a Cyrillic answer and Cyrillic typing for a Latin one", () => {
+    expect(
+      matchTypedAnswer({ acceptedAnswers: ["Добар дан"], answer: "dobar dan", language: "sr" }),
+    ).toStrictEqual({ acceptedAnswer: "Добар дан", kind: "exact" });
+
+    expect(
+      matchTypedAnswer({ acceptedAnswers: ["injekcija"], answer: "инјекција", language: "sr" })
+        .kind,
+    ).toBe("exact");
+  });
+
+  it("keeps a slip across scripts a typo", () => {
+    expect(
+      matchTypedAnswer({ acceptedAnswers: ["Хвала лепо"], answer: "hvala lepa", language: "sr" })
+        .kind,
+    ).toBe("typo");
+  });
+
+  it("keeps different Cyrillic spellings apart even when they read the same in Latin", () => {
+    expect(
+      matchTypedAnswer({ acceptedAnswers: ["инјекција"], answer: "ињекција", language: "sr" }).kind,
+    ).not.toBe("exact");
+  });
+
+  it("never crosses scripts for a language written in one", () => {
+    expect(
+      matchTypedAnswer({ acceptedAnswers: ["Привет"], answer: "privet", language: "ru" }).kind,
+    ).toBe("none");
+  });
+});
