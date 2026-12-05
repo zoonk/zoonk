@@ -5193,12 +5193,12 @@
       }
     },
     "Not counted" : {
-      "comment" : "Verdict once the learner said their spoken answer was right: that recording counts neither as right nor as wrong.",
+      "comment" : "Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht gewertet"
+            "value" : "Zählt nicht"
           }
         },
         "es" : {
@@ -5210,7 +5210,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non pris en compte"
+            "value" : "Non comptée"
           }
         },
         "it" : {
@@ -5222,13 +5222,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "カウント対象外"
+            "value" : "スコアに加算されません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "집계되지 않음"
+            "value" : "점수에 반영되지 않음"
           }
         },
         "pl" : {
@@ -5240,7 +5240,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi contabilizada"
+            "value" : "Não contou"
           }
         },
         "tr" : {
@@ -8533,6 +8533,64 @@
         }
       }
     },
+    "That didn't go through. Try again in a moment." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das hat nicht geklappt. Versuch es gleich noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo completar. Inténtalo de nuevo en un momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça n’a pas fonctionné. Réessaie dans un instant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualcosa non ha funzionato. Riprova tra un attimo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "うまくいきませんでした。少し待ってからもう一度試してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처리하지 못했어요. 잠시 후에 다시 시도해 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się. Spróbuj ponownie za chwilę."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível concluir. Tente de novo em instantes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İşlem tamamlanamadı. Birazdan tekrar dene."
+          }
+        }
+      }
+    },
     "The call didn't connect" : {
       "localizations" : {
         "de" : {
@@ -9170,6 +9228,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bölüm başlamadı. Birazdan tekrar dene."
+          }
+        }
+      }
+    },
+    "This answer already counted." : {
+      "comment" : "After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Antwort wurde bereits als falsch gewertet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta respuesta ya se contó."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette réponse a déjà été comptabilisée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa risposta è già stata conteggiata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この答えはすでに不正解として扱われています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 답변은 이미 오답으로 처리됐어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta odpowiedź nadal liczy się jako błędna."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essa resposta já contou."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cevap zaten sayıldı."
           }
         }
       }
@@ -11962,11 +12079,7 @@
           }
         }
       }
-    },
-    "This answer already counted." : {
-      "comment" : "After the learner tapped “I said it right” on a spoken answer that had already been recorded, so it still counts as it was checked."
-    },
-    "That didn't go through. Try again in a moment." : {}
+    }
   },
   "version" : "1.0"
 }

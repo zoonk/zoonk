@@ -180,7 +180,7 @@ extension SpokenTakeDispute {
   nonisolated static let notCounted = LocalizedStringResource(
     "Not counted", table: "Voice",
     comment:
-      "Verdict once the learner said their spoken answer was right: that recording counts neither as right nor as wrong."
+      "Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score."
   )
 
   var isDisputed: Bool { status == .disputed }
@@ -196,7 +196,7 @@ extension SpokenTakeDispute {
         LocalizedStringResource(
           "This answer already counted.", table: "Voice",
           comment:
-            "After the learner tapped “I said it right” on a spoken answer that had already been recorded, so it still counts as it was checked."
+            "After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer."
         ), tone: .status)
     case nil:
       nil
