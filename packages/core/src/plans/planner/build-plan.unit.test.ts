@@ -898,6 +898,24 @@ describe(buildPlan, () => {
       summarize(buildPlan(planInput({ graph, lessons: [], settings }))).map((item) => item.key),
     ).toStrictEqual(["skill:b", "skill:a", "boss:0"]);
   });
+
+  it("takes longer through a light week", () => {
+    const lessons = Array.from({ length: 12 }, (_, index) => lesson(`l${index}`, ["s1"]));
+    const normal = buildPlan(planInput({ lessons }));
+
+    const light = buildPlan(
+      planInput({
+        lessons,
+        settings: parsePlanSettings({
+          lightWeeks: [{ endDate: "2026-10-04", startDate: "2026-09-28" }],
+        }),
+      }),
+    );
+
+    expect(light.estimate.endDate?.getTime()).toBeGreaterThan(
+      normal.estimate.endDate?.getTime() ?? 0,
+    );
+  });
 });
 
 describe("exam plans", () => {
@@ -2095,6 +2113,27 @@ describe("phase challenges whose lessons the learner finished ahead", () => {
 });
 
 describe("a plan's first day", () => {
+  it("has study time even when the learner rests on that weekday, and rests from the next week on", () => {
+    const restsOnMonday = [12, 0, 12, 12, 12, 12, 12];
+    const lessons = Array.from({ length: 12 }, (_, index) => lesson(`l${index}`, ["s1"]));
+
+    const plan = buildPlan(
+      planInput({
+        lessons,
+        settings: parsePlanSettings({ startDate: "2026-09-28", weekdayMinutes: restsOnMonday }),
+      }),
+    );
+
+    const lessonDays = new Set(
+      plan.items
+        .filter((item) => item.kind === "lesson")
+        .map((item) => toIsoDate(item.scheduledFor ?? TODAY)),
+    );
+
+    expect(lessonDays.has("2026-09-28")).toBe(true);
+    expect(lessonDays.has("2026-10-05")).toBe(false);
+  });
+
   it("gives its lessons the learner's whole time, since there's nothing to review yet", () => {
     const lessons = Array.from({ length: 12 }, (_, index) => lesson(`l${index}`, ["s1"], 4));
 

@@ -3,6 +3,7 @@ import { blockedReason } from "./guard-command.mts";
 
 test.each([
   "git add -A",
+  "git add --all",
   "git add apps/main && git add -A",
   "git commit -am 'fix'",
   "git commit --all -m 'fix'",
@@ -15,6 +16,7 @@ test.each([
   "git push -f",
   "git push --force-with-lease origin cw/x",
   "pnpm lint 2>&1 | tail -5 && git commit -m 'fix'",
+  "pnpm exec vitest run a.test.mts | grep Tests && git add a.mts && git commit -m 'fix'",
   "pnpm build | tee build.log && git push",
   "pkill -f 'next dev'",
   "pnpm dev:stop; killall node",
@@ -25,6 +27,7 @@ test.each([
 
 test.each([
   "git add apps/main/src/page.tsx packages/core/src/plan.ts",
+  "git add ./scripts/agents/guard-command.mts",
   "git commit -m 'never use --amend or git stash'",
   'git commit -m "explain why git add -A is gone"',
   "git commit -F - <<'EOF'\nfix: stop using --no-verify\nEOF",
@@ -35,6 +38,7 @@ test.each([
   "pnpm lint > lint.log 2>&1 && git commit -m 'fix'",
   "set -o pipefail; pnpm lint | tail -5 && git commit -m 'fix'",
   "pnpm test || git status | head && echo done",
+  "git commit -m 'fix' && git log --oneline | head -1",
   "pnpm dev:stop",
   "kill 4242",
   "pkill -P 4242",

@@ -5,6 +5,7 @@ import {
   countWords,
   pageKind,
   placeFindings,
+  summarizeWords,
   titleTopFindings,
   wordFindings,
   wordGrowth,
@@ -35,6 +36,23 @@ describe("counting a page's words", () => {
     assert.equal(countWords("Today · 3 lessons → 12 min"), MARKED_WORDS);
     assert.equal(countWords("  Olá, mundo!\n今日 "), 3);
     assert.equal(countWords(""), 0);
+  });
+
+  it("keeps the button label with the most words", () => {
+    const words = summarizeWords(
+      {
+        aboveAction: 1,
+        action: "Continue",
+        actionPinned: true,
+        buttons: ["Continue", "Continue to daily time", "Skip"],
+        text: "Pick a time",
+        titleTop: null,
+      },
+      "app",
+    );
+
+    assert.equal(words.longestButton, "Continue to daily time");
+    assert.equal(words.words, 3);
   });
 
   it("tells the product's own screens from long-form and marketing pages", () => {

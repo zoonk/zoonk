@@ -38,6 +38,7 @@ function keyboardPage(perform?: (key: string) => void) {
 }
 
 const CONTROL_HEIGHT = 44;
+const OFFSCREEN_TOP = 1000;
 const PARAGRAPHS = 5;
 
 beforeEach(() => {
@@ -74,7 +75,23 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
+function textAboveAction({ position, top }: { position: string; top: number }) {
+  document.body.innerHTML = `<main><h1>Today</h1>${"<p>A lesson</p>".repeat(PARAGRAPHS)}
+    <footer data-slot="bottom-bar" data-top="${top}" style="position:${position};bottom:0">
+      <button class="group/button" data-enter="bound" data-top="${top}">Start</button>
+    </footer></main>`;
+
+  return readWords().aboveAction;
+}
+
 describe("text before an available main action", () => {
+  it("counts text in the first block even with an on-screen pinned action", () => {
+    assert.equal(
+      textAboveAction({ position: "sticky", top: innerHeight - CONTROL_HEIGHT }),
+      PARAGRAPHS,
+    );
+  });
+
   it("stops at the first block instead of consuming the rest of the page", () => {
     const top = innerHeight - CONTROL_HEIGHT;
     document.body.innerHTML = `<main><section><h1>Today</h1>${"<p>First block</p>".repeat(PARAGRAPHS)}</section><section><p>Later content</p></section><footer data-slot="bottom-bar" data-top="${top}" style="position:sticky;bottom:0"><button data-enter="bound" data-top="${top}">Start</button></footer></main>`;
@@ -85,6 +102,15 @@ describe("text before an available main action", () => {
       wordFindings(summarizeWords(words, "app")).some(
         ({ check }) => check === "text before the action",
       ),
+    );
+  });
+
+  it("still counts text before an off-screen sticky bar and an unpinned bar", () => {
+    assert.equal(textAboveAction({ position: "sticky", top: OFFSCREEN_TOP }), PARAGRAPHS);
+
+    assert.equal(
+      textAboveAction({ position: "static", top: innerHeight - CONTROL_HEIGHT }),
+      PARAGRAPHS,
     );
   });
 });

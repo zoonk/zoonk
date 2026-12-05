@@ -135,6 +135,14 @@ describe("an entrance exam plan's challenges", () => {
     vi.mocked(logError).mockClear();
   });
 
+  it("plans its challenges at 5 minutes a day", async () => {
+    const { goal } = await createEntranceExamLearner({ dailyMinutes: 5 });
+    const bosses = await planBosses(goal.id);
+
+    expect(bosses.length).toBeGreaterThan(0);
+    expect(logError).not.toHaveBeenCalled();
+  });
+
   it("asks each challenge's day for all of its time, on top of its lessons", async () => {
     const { goal } = await createEntranceExamLearner();
     const bosses = await planBosses(goal.id);

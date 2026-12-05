@@ -15,7 +15,7 @@ describe(getGooglePlaySubscriptionErrorResponse, () => {
     await expect(getErrorCode(response as Response)).resolves.toBe("GOOGLE_PLAY_ACCOUNT_MISMATCH");
   });
 
-  it.each(["invalidPurchase"] as const)(
+  it.each(["invalidPurchase", "ended"] as const)(
     "refuses a purchase Google can't verify (%s) as invalid",
     async (reason) => {
       const response = getGooglePlaySubscriptionErrorResponse(new GooglePlayError(reason));
