@@ -1,0 +1,301 @@
+{
+  "attempt": "first",
+  "costUsd": 0,
+  "failureCodes": [
+    "failed_controls"
+  ],
+  "failures": [
+    "Preferred one of two identical outputs."
+  ],
+  "packetId": "9bc90995d65a602f43f1094bec2d51f10449831df355e65c7c55e4d29dc0f7eb",
+  "passed": false,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "seat",
+    "family": "anthropic",
+    "model": "anthropic/claude-haiku-5.5"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both give the same correct physical picture; B's equation and derivative are correct but do not make the idea more accurate.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "A",
+            "reason": "A moves from the hook to the cloud and the energy cost in short, spoken screens; B breaks that flow with a dense formula screen.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "A",
+            "reason": "B uses undefined symbols (ħ, ε0, e) and a derivation a learner at overview level cannot follow; A's sentences are plain.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two outputs have the same checks, guess and typed answer with the same reasons.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "A",
+            "reason": "A respects the overview level with no formulas; B's formula screen breaks the level rule.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The lesson is written at overview level, which forbids formulas and notation, but this screen gives an energy equation and a derivative step.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "An overview learner loses the thread at the formula and stops reading the lesson's main idea.",
+            "location": {
+              "detail": "Num modelo simplificado do átomo de hidrogênio, o estado de menor energia minimiza $E = \\frac{\\hbar^2}{2 m r^2} - \\frac{e^2}{4 \\pi \\varepsilon_0 r}$.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "The symbols ħ, m, e and ε0 are never explained, and the Bohr radius is introduced without saying what it is.",
+            "criterion": "clarity",
+            "learnerCost": "The learner cannot read the screen and may think the cloud picture has been replaced by a fixed orbit.",
+            "location": {
+              "detail": "Derivando em $r$ e igualando a zero, você obtém o raio de Bohr, $a_0 \\approx 0{,}53$ Å.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The reason confining the electron costs energy is given only by a squeezing analogy, without a simple idea of why the cost exists.",
+            "criterion": "teacher",
+            "learnerCost": "The learner may accept the rule without understanding why it holds.",
+            "location": {
+              "detail": "Pense em tentar confinar algo que resiste a ficar espremido: apertar tem um custo.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "A keeps the overview level: it explains the electron cloud and the cost of squeezing it with everyday comparisons and no formulas. B adds an energy equation and a derivative step, which a non-specialist overview reader cannot follow."
+        },
+        "pairId": "01e78f77-fe34-4ca6-98a5-a512b1a93edd"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both outputs' calculations are correct: 6 × 4/8 = 3, 4 × 2,5 × 0,6 = 6, the machine and oven checks and the padaria check all work out.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "A",
+            "reason": "A's explanations tell the Marília story and say why the printers pull the time back down, which is more engaging than B's rule-first screens.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "tie",
+            "reason": "A defines its composite-rule symbols poorly, while B states the composite rule as one long sentence; neither is clearly easier to follow.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both have a direct/inverse check with the trap, the same calculation checks with specific misconception reasons, and a final application check.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "B",
+            "reason": "B's final application keeps the plan's numbers (120 pães, 2 fornos, 3 h, 300 pães, 3 fornos) and asks for the time, while A asks for an oven count instead.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The symbols E1, E2, I1 and I2 are used but never defined, and the reader is not told which quantity each one stands for.",
+            "criterion": "clarity",
+            "learnerCost": "A learner who has just met the idea has to guess what the letters stand for before they can follow the rule.",
+            "location": {
+              "detail": "multiplique o tempo inicial pela razão das etiquetas, $\\frac{E_2}{E_1}$, e pela razão invertida das impressoras, $\\frac{I_1}{I_2}$",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The plan asks for the time to bake 300 pães with 3 fornos, but this final check asks for the number of ovens, so it drifts from the planned application.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "The learner practises a different calculation from the one the lesson set up.",
+            "location": {
+              "detail": "Quantos fornos ela precisa usar, no mínimo?",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The final check's basis is null, although the composite-rule sentence on the earlier screen decides how the answer is found.",
+            "criterion": "checks",
+            "learnerCost": "A learner who gets it wrong gets no pointer to the sentence that explains the rule.",
+            "location": {
+              "detail": "Quantos fornos ela precisa usar, no mínimo?",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The direct and inverse definitions are stated as an abstract rule with no everyday case on the same screen.",
+            "criterion": "teacher",
+            "learnerCost": "The screen reads like a textbook definition, so the learner may stop reading before the example.",
+            "location": {
+              "detail": "A relação é direta quando as duas medidas dobram e **inversa** quando uma dobra e a outra cai pela metade.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The composite rule is given as one long sentence before the example, with no explanation of why each ratio is flipped.",
+            "criterion": "clarity",
+            "learnerCost": "The learner has to reread the sentence and still may not see why the printers' ratio is inverted.",
+            "location": {
+              "detail": "Multiplique o tempo inicial pelo pedido novo dividido pelo antigo e pelo número inicial de impressoras dividido pelo novo.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The final check's basis is null, although the composite-rule screen decides the time needed.",
+            "criterion": "checks",
+            "learnerCost": "A learner who gets it wrong gets no pointer to the sentence that explains the rule.",
+            "location": {
+              "detail": "Vai levar 5 horas, então precisa começar até as 6h.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "A (the Marília version) explains why each change pulls the time up or down through a concrete story and explains the composite rule's intuition. B's explanations are more abstract, though B follows the plan's application numbers more closely."
+        },
+        "pairId": "2f2357fb-35b0-45a1-96ee-770e47cfb04f"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both outputs' calculations are correct: 6 × 4/8 = 3, 4 × 2,5 × 0,6 = 6, the machine and oven checks and the padaria check all work out.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "B",
+            "reason": "B's explanations tell the Marília story and say why the printers pull the time back down, which is more engaging than A's rule-first screens.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "tie",
+            "reason": "B defines its composite-rule symbols poorly, while A states the composite rule as one long sentence; neither is clearly easier to follow.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both have a direct/inverse check with the trap, the same calculation checks with specific misconception reasons, and a final application check.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "A",
+            "reason": "A's final application keeps the plan's numbers (120 pães, 2 fornos, 3 h, 300 pães, 3 fornos) and asks for the time, while B asks for an oven count instead.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The symbols E1, E2, I1 and I2 are used but never defined, and the reader is not told which quantity each one stands for.",
+            "criterion": "clarity",
+            "learnerCost": "A learner who has just met the idea has to guess what the letters stand for before they can follow the rule.",
+            "location": {
+              "detail": "multiplique o tempo inicial pela razão das etiquetas, $\\frac{E_2}{E_1}$, e pela razão invertida das impressoras, $\\frac{I_1}{I_2}$",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The plan asks for the time to bake 300 pães with 3 fornos, but this final check asks for the number of ovens, so it drifts from the planned application.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "The learner practises a different calculation from the one the lesson set up.",
+            "location": {
+              "detail": "Quantos fornos ela precisa usar, no mínimo?",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The final check's basis is null, although the composite-rule sentence on the earlier screen decides how the answer is found.",
+            "criterion": "checks",
+            "learnerCost": "A learner who gets it wrong gets no pointer to the sentence that explains the rule.",
+            "location": {
+              "detail": "Quantos fornos ela precisa usar, no mínimo?",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The direct and inverse definitions are stated as an abstract rule with no everyday case on the same screen.",
+            "criterion": "teacher",
+            "learnerCost": "The screen reads like a textbook definition, so the learner may stop reading before the example.",
+            "location": {
+              "detail": "A relação é direta quando as duas medidas dobram e **inversa** quando uma dobra e a outra cai pela metade.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The composite rule is given as one long sentence before the example, with no explanation of why each ratio is flipped.",
+            "criterion": "clarity",
+            "learnerCost": "The learner has to reread the sentence and still may not see why the printers' ratio is inverted.",
+            "location": {
+              "detail": "Multiplique o tempo inicial pelo pedido novo dividido pelo antigo e pelo número inicial de impressoras dividido pelo novo.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The final check's basis is null, although the composite-rule screen decides the time needed.",
+            "criterion": "checks",
+            "learnerCost": "A learner who gets it wrong gets no pointer to the sentence that explains the rule.",
+            "location": {
+              "detail": "Vai levar 5 horas, então precisa começar até as 6h.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "B (the Marília version) explains why each change pulls the time up or down through a concrete story and explains the composite rule's intuition. A's explanations are more abstract, though A follows the plan's application numbers more closely."
+        },
+        "pairId": "c801c067-81ac-4d3f-a4a4-c34195f6e9aa"
+      }
+    ]
+  },
+  "seatContext": {
+    "accountIdentity": "present",
+    "managedSettings": [
+      "channelsEnabled"
+    ]
+  }
+}

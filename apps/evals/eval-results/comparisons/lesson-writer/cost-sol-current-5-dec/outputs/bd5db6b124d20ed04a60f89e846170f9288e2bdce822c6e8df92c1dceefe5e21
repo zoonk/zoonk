@@ -1,0 +1,292 @@
+{
+  "screens": [
+    {
+      "kind": "hookText",
+      "text": "Renan confere uma peça de 50,0 mm com dois sensores do laboratório, três leituras em cada um. Os dois acertam 50,0 mm uma vez.\n\n| Leitura | Sensor A (mm) | Sensor C (mm) |\n|---|---:|---:|\n| 1ª | 49,8 | 48,0 |\n| 2ª | 49,9 | 50,0 |\n| 3ª | 50,0 | 52,0 |\n\nOs dois sensores merecem a mesma confiança?",
+      "image": null,
+      "visual": null
+    },
+    {
+      "kind": "explanation",
+      "title": "Precisão é leitura agrupada",
+      "text": "Dois grupos medem três vezes uma barra de 20,0 cm, que é a referência. As leituras do grupo X ficam coladas, e as do Y se espalham.\n\n| Grupo | Leituras (cm) | Menor à maior (cm) |\n|---|---|---:|\n| X | 22,0; 22,1; 22,2 | 0,2 |\n| Y | 19,0; 20,0; 21,0 | 2,0 |\n\nQuanto mais próximas entre si ficam leituras repetidas, maior é a **precisão**, então X é mais preciso. Mas a precisão sozinha não diz se as leituras estão perto da referência.",
+      "exampleLineIdea": null,
+      "image": null,
+      "visual": null,
+      "explore": null
+    },
+    {
+      "kind": "hookGuess",
+      "question": "Renan testa um terceiro sensor na mesma peça de 50,0 mm. Ele lê 51,0; 51,0 e 51,1 mm. O que você diria desse sensor?",
+      "options": [
+        {
+          "text": "É preciso e acerta a peça",
+          "isCorrect": false
+        },
+        {
+          "text": "É preciso, mas erra a peça",
+          "isCorrect": true
+        },
+        {
+          "text": "Acerta a peça, mas não é preciso",
+          "isCorrect": false
+        },
+        {
+          "text": "Não é preciso nem acerta a peça",
+          "isCorrect": false
+        }
+      ],
+      "reveal": "Ele é preciso, mas erra a peça, porque as leituras se juntam longe dos 50,0 mm.",
+      "image": null,
+      "visual": null
+    },
+    {
+      "kind": "explanation",
+      "title": "Exatidão é acertar o alvo",
+      "text": "O grupo Y se espalha, mas seu resultado central, o meio das leituras, fica em 20,0 cm, bem na referência. Já o X se agrupa em torno de 22,1 cm, longe dela. A proximidade entre o resultado central e a referência é a **exatidão**. Por isso Y é mais exato e X é mais preciso: agrupar leituras e acertar o alvo são avaliações diferentes.",
+      "exampleLineIdea": null,
+      "image": null,
+      "visual": null,
+      "explore": null
+    },
+    {
+      "kind": "check",
+      "context": "Uma fonte de referência fornece 5,00 V. Dois multímetros a medem três vezes.\n\n| Multímetro | Leituras (V) |\n|---|---|\n| P | 5,30; 5,31; 5,30 |\n| Q | 4,80; 5,00; 5,20 |",
+      "question": "Qual descrição dos dois multímetros está correta?",
+      "options": [
+        {
+          "text": "P é mais preciso, e Q tem o resultado central mais exato",
+          "isCorrect": true,
+          "reason": "As leituras de P variam só 0,01 V, mas se juntam perto de 5,30 V. Já as de Q se espalham, e o resultado central delas fica em 5,00 V.",
+          "picture": null
+        },
+        {
+          "text": "P é mais preciso e também mais exato",
+          "isCorrect": false,
+          "reason": "P repete bem, mas seu resultado central fica 0,30 V acima da referência. Parece natural que quem repete bem também acerte, mas são avaliações diferentes.",
+          "picture": null
+        },
+        {
+          "text": "Q é mais preciso, e P é mais exato",
+          "isCorrect": false,
+          "reason": "Isso troca os papéis. Q se espalha por 0,40 V, então é menos preciso, e o centro de P fica longe dos 5,00 V.",
+          "picture": null
+        },
+        {
+          "text": "Q é mais preciso e mais exato, pois leu 5,00 V uma vez",
+          "isCorrect": false,
+          "reason": "Uma leitura certa não torna Q preciso, porque suas leituras se espalham. Q é o mais exato pelo resultado central, não pela leitura que bateu.",
+          "picture": null
+        }
+      ],
+      "image": null,
+      "visual": null,
+      "basis": {
+        "screen": 4,
+        "quote": "Por isso Y é mais exato e X é mais preciso: agrupar leituras e acertar o alvo são avaliações diferentes."
+      },
+      "standsAlone": true
+    },
+    {
+      "kind": "check",
+      "context": "Uma massa de referência de 100,0 g é medida três vezes por dois sensores. O sensor C lê 98,0; 100,0 e 102,0 g. O sensor D lê 103,0; 103,1 e 103,2 g.",
+      "question": "Qual sensor repete quase o mesmo resultado, mas tem um desvio da referência que precisa ser investigado?",
+      "options": [
+        {
+          "text": "D, que se agrupa em torno de 103,1 g",
+          "isCorrect": true,
+          "reason": "As leituras de D variam só 0,2 g, então ele é preciso. Mas o resultado central fica 3,1 g acima de 100,0 g, um desvio que se repete.",
+          "picture": null
+        },
+        {
+          "text": "C, por ter uma leitura igual a 100,0 g",
+          "isCorrect": false,
+          "reason": "Uma leitura certa não faz o sensor repetir bem, e as de C se espalham por 4,0 g. Acertar uma vez parece bom sinal, mas não mostra agrupamento.",
+          "picture": null
+        },
+        {
+          "text": "Os dois, porque nenhum lê 100,0 g todas as vezes",
+          "isCorrect": false,
+          "reason": "C não repete quase o mesmo valor, pois vai de 98,0 a 102,0 g. E o resultado central de C fica justamente em 100,0 g.",
+          "picture": null
+        },
+        {
+          "text": "Nenhum, porque os dois ficam perto de 100,0 g",
+          "isCorrect": false,
+          "reason": "D fica 3,1 g acima da referência em todas as leituras. Estar a poucos gramas não apaga um desvio que aparece sempre.",
+          "picture": null
+        }
+      ],
+      "image": null,
+      "visual": null,
+      "basis": {
+        "screen": 2,
+        "quote": "Mas a precisão sozinha não diz se as leituras estão perto da referência."
+      },
+      "standsAlone": true
+    },
+    {
+      "kind": "explanation",
+      "title": "A margem da medida",
+      "text": "Leituras de 8,0; 8,2 e 8,4 cm não dão um valor só. O meio entre a menor e a maior é 8,2 cm, e metade da distância entre elas é 0,2 cm. Então você escreve 8,2 ± 0,2 cm, e essa margem é a **incerteza**. Ela mostra quanto as leituras variaram, mas não garante que a referência esteja dentro dela.",
+      "exampleLineIdea": "subir algumas vezes seguidas na balança do banheiro e ver números um pouco diferentes",
+      "image": null,
+      "visual": null,
+      "explore": null
+    },
+    {
+      "kind": "workedExample",
+      "title": "Da leitura ao resultado",
+      "problem": "Jussara mede uma peça três vezes e obtém 18,6; 18,8 e 19,0 mm. Como ela comunica o resultado com sua margem?",
+      "steps": [
+        {
+          "text": "Primeiro, ela pega a menor e a maior leitura e acha o meio entre elas. Esse é o resultado central.",
+          "math": "\\frac{18{,}6 + 19{,}0}{2} = 18{,}8\\ \\text{mm}"
+        },
+        {
+          "text": "A distância entre os extremos é a maior leitura menos a menor.",
+          "math": "19{,}0 - 18{,}6 = 0{,}4\\ \\text{mm}"
+        },
+        {
+          "text": "A margem é metade dessa distância, e não a distância inteira.",
+          "math": "\\frac{0{,}4}{2} = 0{,}2\\ \\text{mm}"
+        },
+        {
+          "text": "Por fim, ela escreve o resultado central junto com a margem.",
+          "math": "18{,}8 \\pm 0{,}2\\ \\text{mm}"
+        }
+      ],
+      "result": "18,8 ± 0,2 mm: as leituras de Jussara variam 0,2 mm para cada lado de 18,8 mm.",
+      "image": null,
+      "visual": null
+    },
+    {
+      "kind": "check",
+      "context": "Uma barra é medida três vezes: 11,7; 11,9 e 12,1 cm.",
+      "question": "Usando o meio entre os extremos e metade da distância entre eles, como fica o resultado?",
+      "options": [
+        {
+          "text": "11,9 ± 0,2 cm",
+          "isCorrect": true,
+          "reason": "O meio entre 11,7 e 12,1 cm é 11,9 cm. A distância entre eles é 0,4 cm, e a metade dela, 0,2 cm, é a margem.",
+          "picture": null
+        },
+        {
+          "text": "11,9 ± 0,4 cm",
+          "isCorrect": false,
+          "reason": "Esse 0,4 cm é a distância inteira entre os extremos. A margem é só metade dela, 0,2 cm, porque vale para cada lado do resultado central.",
+          "picture": null
+        },
+        {
+          "text": "11,9 ± 0,1 cm",
+          "isCorrect": false,
+          "reason": "Aqui a margem saiu da metade da distância entre leituras vizinhas. A conta usa a menor e a maior leitura, que estão a 0,4 cm uma da outra.",
+          "picture": null
+        },
+        {
+          "text": "11,7 ± 0,4 cm",
+          "isCorrect": false,
+          "reason": "A menor leitura não é o resultado central. O valor central é o meio entre 11,7 e 12,1 cm, ou seja, 11,9 cm, com margem de 0,2 cm.",
+          "picture": null
+        }
+      ],
+      "image": null,
+      "visual": null,
+      "basis": {
+        "screen": 8,
+        "quote": "A margem é metade dessa distância, e não a distância inteira."
+      },
+      "standsAlone": true
+    },
+    {
+      "kind": "check",
+      "context": "Kauã mediu uma temperatura três vezes: 31,6; 32,0 e 32,4 °C. Ele estimou a incerteza assim:\n\n1. O meio dos extremos é 32,0 °C.\n2. A distância entre eles é 0,4 °C.\n3. A metade é 0,2 °C.\n4. O resultado é 32,0 ± 0,2 °C.",
+      "question": "Qual é o primeiro passo errado de Kauã?",
+      "options": [
+        {
+          "text": "O passo 2, porque a distância é 0,8 °C",
+          "isCorrect": true,
+          "reason": "A distância é 32,4 − 31,6 = 0,8 °C. Com isso, a margem fica 0,4 °C, e o resultado certo é 32,0 ± 0,4 °C.",
+          "picture": null
+        },
+        {
+          "text": "O passo 4, porque o resultado deveria ser 32,0 ± 0,4 °C",
+          "isCorrect": false,
+          "reason": "O resultado está errado, mas o erro começa antes. O passo 4 só repete a margem que veio da distância errada do passo 2.",
+          "picture": null
+        },
+        {
+          "text": "O passo 3, porque a margem é a distância inteira",
+          "isCorrect": false,
+          "reason": "Tirar a metade está certo, já que a margem vale para cada lado. O problema é a distância usada, que deveria ser 0,8 °C.",
+          "picture": null
+        },
+        {
+          "text": "Nenhum, porque o resultado 32,0 ± 0,2 °C está certo",
+          "isCorrect": false,
+          "reason": "A margem 0,2 °C não cobre as leituras extremas, que estão a 0,4 °C de 32,0 °C. A distância entre 31,6 e 32,4 °C é 0,8 °C.",
+          "picture": null
+        }
+      ],
+      "image": null,
+      "visual": null,
+      "basis": {
+        "screen": 8,
+        "quote": "A distância entre os extremos é a maior leitura menos a menor."
+      },
+      "standsAlone": true
+    },
+    {
+      "kind": "check",
+      "context": "Na Termolab, em Joinville, Tainá escolhe um sensor para peças de 50,0 mm. O resultado central deve ficar a até 0,2 mm de 50,0 mm, e a margem não pode passar de 0,2 mm.\n\n| Sensor | Leituras (mm) |\n|---|---|\n| A | 49,5; 49,6; 49,7 |\n| B | 49,8; 50,0; 50,2 |",
+      "question": "Qual sensor atende às duas condições?",
+      "options": [
+        {
+          "text": "B, que dá 50,0 ± 0,2 mm",
+          "isCorrect": true,
+          "reason": "O resultado central de B coincide com 50,0 mm, e a margem, metade de 0,4 mm, é 0,2 mm. As duas condições ficam dentro do limite.",
+          "picture": null
+        },
+        {
+          "text": "A, que dá 49,6 ± 0,1 mm e tem a menor margem",
+          "isCorrect": false,
+          "reason": "A é o mais preciso, mas seu resultado central fica 0,4 mm abaixo de 50,0 mm. A margem pequena atrai, só que a exatidão também precisa ser cumprida.",
+          "picture": null
+        },
+        {
+          "text": "Nenhum, porque B dá 50,0 ± 0,4 mm",
+          "isCorrect": false,
+          "reason": "0,4 mm é a distância inteira entre 49,8 e 50,2 mm. A margem é metade dela, 0,2 mm, então B passa.",
+          "picture": null
+        },
+        {
+          "text": "Os dois, porque ambos têm margem de até 0,2 mm",
+          "isCorrect": false,
+          "reason": "A margem é só uma das condições. O resultado central de A, 49,6 mm, fica longe demais da referência.",
+          "picture": null
+        }
+      ],
+      "image": null,
+      "visual": null,
+      "basis": null,
+      "standsAlone": true
+    }
+  ],
+  "summary": {
+    "ideas": [
+      {
+        "label": "Precisão: leituras agrupadas",
+        "text": "A precisão diz o quanto leituras repetidas ficam próximas umas das outras, sem dizer se estão perto da referência."
+      },
+      {
+        "label": "Exatidão: acertar a referência",
+        "text": "A exatidão é a proximidade entre o resultado central das leituras e a referência, e um instrumento preciso pode não ser exato."
+      },
+      {
+        "label": "Incerteza: a margem ±",
+        "text": "A incerteza de leituras repetidas é metade da distância entre a menor e a maior, escrita em torno do meio entre elas, como 18,8 ± 0,2 mm, e não garante que a referência esteja dentro dela."
+      }
+    ],
+    "shape": "hub"
+  }
+}

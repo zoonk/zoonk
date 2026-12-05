@@ -9593,6 +9593,34 @@
         },
         "remaining": []
       }
+    ],
+    "opusReviewOfSolRedraft": [
+      {
+        "caseId": "en-percent-change-beginner",
+        "writerModel": "openai/gpt-6.2-sol",
+        "reviewerModel": "anthropic/claude-opus-5.5",
+        "issues": [],
+        "review": {
+          "costUsd": 0.049992999999999996,
+          "credential": "byok",
+          "gatewayCostUsd": 0.049993,
+          "generatedAt": "2026-12-05T12:45:03.817Z",
+          "latencyMs": 4618,
+          "model": "anthropic/claude-opus-5.5",
+          "promptVersion": "8e3dbd31634e",
+          "provider": "anthropic",
+          "requestedModel": "anthropic/claude-opus-5.5",
+          "runId": "6d2d0753-ed84-4437-927c-8d44a72d83d0",
+          "usage": {
+            "cacheReadTokens": 0,
+            "cacheWriteTokens": 1737,
+            "inputTokens": 10434,
+            "outputTokens": 326,
+            "reasoningTokens": 316,
+            "totalTokens": 10760
+          }
+        }
+      }
     ]
   }
 }
