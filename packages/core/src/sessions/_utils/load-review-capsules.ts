@@ -1,9 +1,9 @@
 import "server-only";
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
-import { type Goal, type PlanItem, prisma, sql } from "@zoonk/db";
+import { type Goal, type PlanItem, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isInFinalStretch } from "../../exams/final-stretch/final-stretch-rules";
-import { loadAnswerPerItem } from "../../learner/_utils/answer-per-item";
+import { loadLastAnswers, loadRightAnswers } from "../../learner/_utils/answer-per-item";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getSkillRetrievability } from "../../learner/fsrs-scheduler";
 import { getDailyReviewCap, selectDueReviews } from "../../learner/review-load";
@@ -18,49 +18,6 @@ import {
   pickCapsuleItems,
 } from "../capsules";
 import { SESSION_ITEM_FORMATS } from "./session-items";
-
-/** Null means never answered. */
-export async function loadLastAnswers({
-  itemIds,
-  userId,
-}: {
-  itemIds: readonly string[];
-  userId: string;
-}): Promise<Map<string, Date>> {
-  if (itemIds.length === 0) {
-    return new Map();
-  }
-
-  const rows = await prisma.attempt.groupBy({
-    _max: { answeredAt: true },
-    by: ["itemId"],
-    where: { itemId: { in: [...itemIds] }, userId },
-  });
-
-  return new Map(
-    rows.flatMap((row) =>
-      row.itemId && row._max.answeredAt ? [[row.itemId, row._max.answeredAt]] : [],
-    ),
-  );
-}
-
-/** Last-right questions must stay out of review days: repeating them tests recognition rather than recall. */
-export async function loadRightAnswers({
-  itemIds,
-  userId,
-}: {
-  itemIds: readonly string[];
-  userId: string;
-}): Promise<Set<string>> {
-  const lastAnswers = await loadAnswerPerItem<{ isCorrect: boolean; itemId: string }>({
-    columns: sql`is_correct AS "isCorrect", item_id AS "itemId"`,
-    order: "last",
-    userId,
-    where: sql`item_id = ANY(${[...itemIds]}::uuid[])`,
-  });
-
-  return new Set(lastAnswers.flatMap((answer) => (answer.isCorrect ? [answer.itemId] : [])));
-}
 
 type ReviewHorizon = {
   /** The start of the exam day in the final stretch, else null. */

@@ -33,6 +33,8 @@ export async function selectStudyReminderPhone(
     pushToken: input.token,
   };
 
+  const defaultTime = await findDefaultReminderTime(userId);
+
   const previousOwners = await writeLearnerChange({ userId }, async (tx) => {
     const current = await tx.studyReminder.findUnique({
       include: { pushSession: { select: { expiresAt: true } } },
@@ -46,12 +48,7 @@ export async function selectStudyReminderPhone(
     });
 
     await tx.studyReminder.upsert({
-      create: {
-        ...phone,
-        locale: input.locale,
-        time: await findDefaultReminderTime(userId),
-        userId,
-      },
+      create: { ...phone, locale: input.locale, time: defaultTime, userId },
       update: {
         ...phone,
         locale: input.locale,
