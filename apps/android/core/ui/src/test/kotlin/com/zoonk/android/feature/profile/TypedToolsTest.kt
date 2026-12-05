@@ -75,8 +75,8 @@ class TypedToolsTest {
         val add = compose.onNodeWithText("Add").fetchSemanticsNode().config
         val field = compose.onNode(hasSetTextAction()).fetchSemanticsNode().config
         compose.runOnUiThread {
-            add[SemanticsActions.OnClick].action!!()
-            field[SemanticsActions.InsertTextAtCursor].action!!(AnnotatedString("X"))
+            val _ = add[SemanticsActions.OnClick].action!!()
+            val _ = field[SemanticsActions.InsertTextAtCursor].action!!(AnnotatedString("X"))
         }
         compose.waitForIdle()
 

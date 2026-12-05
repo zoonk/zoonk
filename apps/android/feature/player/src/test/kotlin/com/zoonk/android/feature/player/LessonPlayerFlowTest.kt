@@ -977,7 +977,7 @@ class LessonPlayerFlowTest {
         rule.onNodeWithText("Correct!").assertIsDisplayed()
         rule.waitForIdle()
 
-        openAgain()
+        val _ = openAgain()
         rule.waitUntil { api.checks.size == 2 }
 
         assertEquals(
