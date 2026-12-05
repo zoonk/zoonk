@@ -15,14 +15,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.Layout
@@ -38,6 +44,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -50,6 +57,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.richtext.RichInlineText
+import com.zoonk.android.ui.richtext.drawWordBox
+import com.zoonk.android.ui.richtext.withWordBoxRoom
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 
@@ -283,17 +292,56 @@ fun VerdictAnswer(
     spoken: String? = null,
 ) {
     val prefix = stringResource(R.string.verdict_right_answer)
-    val text = answerDiffText(parts)
+    AnswerDiffText(
+        parts,
+        modifier.padding(top = 12.dp).clearAndSetSemantics {
+            contentDescription = spoken ?: "$prefix ${parts.spoken()}"
+        },
+        style = verdictAnswerStyle(),
+        maxLines = ANSWER_LINES,
+    )
+}
+
+/**
+ * A sentence the learner wrote, built or said, against the right one (main's `VerdictBarStruck` and `VerdictBarFix`): what
+ * they got wrong struck, and what replaces it in a rounded band, which follows it onto the next line.
+ */
+@Composable
+fun AnswerDiffText(
+    parts: List<AnswerDiffPart>,
+    modifier: Modifier = Modifier,
+    style: TextStyle = LocalTextStyle.current,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    val fixes = remember(parts) { parts.fixes() }
+    val text = withWordBoxRoom(answerDiffText(parts), fixes)
+    val band = MaterialTheme.colorScheme.tertiary.copy(alpha = FIX_TINT)
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     Text(
         text = text,
         modifier =
-            modifier.padding(top = 12.dp).clearAndSetSemantics {
-                contentDescription = spoken ?: "$prefix ${parts.spoken()}"
+            modifier.drawBehind {
+                val laid = layout ?: return@drawBehind
+                fixes.forEach { (start, end) -> drawWordBox(laid, start, end, band) }
             },
-        style = verdictAnswerStyle(),
-        maxLines = ANSWER_LINES,
+        style = style,
+        maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
+        onTextLayout = { layout = it },
     )
+}
+
+/** Where each fix's words start and end in [answerDiffText], without the spaces around them. */
+private fun List<AnswerDiffPart>.fixes(): List<Pair<Int, Int>> {
+    var end = 0
+    return mapNotNull { part ->
+        val start = end
+        end += part.text.length
+        if (part.kind != AnswerDiffKind.Right || part.text.isBlank()) return@mapNotNull null
+        val lead = part.text.length - part.text.trimStart().length
+        val trail = part.text.length - part.text.trimEnd().length
+        start + lead to end - trail
+    }
 }
 
 /** What a screen reader says for a diff: the right sentence, which is what the learner needs to hear. */
@@ -308,14 +356,10 @@ private fun Modifier.answerPrefix(
 ): Modifier = clearAndSetSemantics { contentDescription = "$prefix $text" }
 
 @Composable
-fun answerDiffText(parts: List<AnswerDiffPart>): AnnotatedString {
+private fun answerDiffText(parts: List<AnswerDiffPart>): AnnotatedString {
     val struck =
         SpanStyle(color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Medium, textDecoration = TextDecoration.LineThrough)
-    val fix =
-        SpanStyle(
-            color = MaterialTheme.colorScheme.onTertiaryContainer,
-            background = MaterialTheme.colorScheme.tertiaryContainer,
-        )
+    val fix = SpanStyle(color = MaterialTheme.colorScheme.onTertiaryContainer)
     return buildAnnotatedString {
         parts.forEach { part ->
             when (part.kind) {
@@ -326,6 +370,9 @@ fun answerDiffText(parts: List<AnswerDiffPart>): AnnotatedString {
         }
     }
 }
+
+/** Main's `bg-success/15` behind a fix. */
+private const val FIX_TINT = 0.15f
 
 @Composable
 private fun verdictAnswerStyle(): TextStyle =
