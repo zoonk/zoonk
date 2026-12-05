@@ -4,6 +4,7 @@ import {
   type WrittenScreen,
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { challengePlotFixture } from "@zoonk/testing/fixtures/challenge-written-case";
+import { brazilRegionsMapFixture } from "@zoonk/testing/fixtures/map-visuals";
 import { describe, expect, it } from "vitest";
 import { temperatureSpec, writtenTemperatureLesson } from "./_test-utils/written-lessons";
 import { checkWrittenLesson } from "./lesson-code-checks";
@@ -199,6 +200,12 @@ describe("checkWrittenLesson's flow checks", () => {
     const plot = { ...chart, visual: challengePlotFixture() };
 
     expect(flowCodes(withScreens({ 4: plot }), chartSpec)).toStrictEqual([]);
+
+    const mapSpec = planned({ 4: { visualKind: "map" } });
+    const map = { ...chart, visual: brazilRegionsMapFixture() };
+
+    expect(flowCodes(withScreens({ 4: map }), mapSpec)).toStrictEqual([]);
+    expect(flowCodes(withScreens({ 4: chart }), mapSpec)).toStrictEqual([[4, "plannedVisual"]]);
 
     const templateSpec = planned({
       4: { activityTemplate: "processOrder", visualKind: "template" },

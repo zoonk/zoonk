@@ -1,8 +1,8 @@
 import {
   HUMAN_DEVELOPMENT_MAP,
   LITERACY_MAP,
-  REGIONS_POPULATION_MAP,
   TIME_ZONES_MAP,
+  brazilRegionsMapFixture,
 } from "@zoonk/testing/fixtures/map-visuals";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { type PreviewEntry, entry } from "./preview-entry";
@@ -96,14 +96,14 @@ export const mapEntries: PreviewEntry[] = [
   }),
   entry({
     group: "Lesson screens",
-    id: "check-map-wide",
-    label: "Question on a wide map",
+    id: "check-map-regions",
+    label: "Question on a map of regions",
     screen: (id) =>
       contentStep("check", {
         content: regionsCheckContent({
-          answer: "southeast",
-          question: "Qual região tem mais de 60 milhões de pessoas?",
-          visual: REGIONS_POPULATION_MAP,
+          answer: "northeast",
+          question: "Em qual região a taxa passa de 10%?",
+          visual: brazilRegionsMapFixture(),
         }),
         id,
       }),

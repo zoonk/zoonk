@@ -22,8 +22,17 @@ const SET_CHECKS = 1;
 
 export const checkWriteItemSetOutput: TaskCodeChecks = ({ output, testCase }) => {
   const input = testCase.userInput as WriteItemSetCase;
-  const set = repairWrittenItemSet(JSON.parse(output) as WrittenItemSet);
-  const check = checkWrittenItemSet({ set, skillCount: input.skills.length });
+
+  const set = repairWrittenItemSet({
+    language: input.language,
+    set: JSON.parse(output) as WrittenItemSet,
+  });
+
+  const check = checkWrittenItemSet({
+    language: input.language,
+    set,
+    skillCount: input.skills.length,
+  });
 
   const optionCount =
     input.format === "multipleChoice" ? (input.examFormat?.optionCount ?? null) : null;

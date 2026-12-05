@@ -34,6 +34,8 @@ export type LessonWritingContext = {
   /** Otherwise the lesson asks only what learners pick (`getWrittenKinds`). */
   shortAnswers?: boolean;
   usedSituations?: readonly string[];
+  /** The region ids of the maps the app draws, given only when the plan shows a map. */
+  thematicMaps?: string;
 };
 
 /** `screen` is a 0-based index, or null for the whole lesson. */
@@ -61,6 +63,7 @@ function formatSkill(skill: LessonSpecSkill, index: number): string {
 
 const DRAWN_VISUALS: Partial<Record<LessonVisualKind, string>> = {
   chart: "a chart the app draws, with the brief's data",
+  map: "a map the app draws, with the brief's value or class for each place",
   table: "a table the app draws, with the brief's data",
   timeline: "a timeline the app draws, with the brief's dates",
 };
@@ -141,6 +144,12 @@ function getToday(): string {
   return new Date().toISOString().slice(0, "yyyy-mm-dd".length);
 }
 
+function formatThematicMaps(thematicMaps: string | undefined): string {
+  return thematicMaps
+    ? `\nMAP_REGION_IDS (\`id = English name\`, by \`baseMapId\`):\n${thematicMaps}\n`
+    : "";
+}
+
 export function formatLessonPlan(context: LessonWritingContext): string {
   const { spec } = context;
 
@@ -176,5 +185,5 @@ ${screens.join("\n")}
 
 ACTIVITY_TEMPLATES:
 ${formatTemplates(context.activityTemplates)}
-${formatLessonDocuments({ material: context.material, sources: context.sources })}`;
+${formatThematicMaps(context.thematicMaps)}${formatLessonDocuments({ material: context.material, sources: context.sources })}`;
 }
