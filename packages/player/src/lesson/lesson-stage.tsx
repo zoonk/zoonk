@@ -1,6 +1,5 @@
 "use client";
 
-import { isDisputed } from "@zoonk/learn/speech/spoken-dispute";
 import { playSound } from "@zoonk/ui/lib/sounds";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useLayoutEffect, useMemo } from "react";
@@ -103,7 +102,7 @@ export function LessonStage({
         </PlayerAnswerFeelContext>
       </LessonScreenFrame>
 
-      {result?.heard && step.kind === "spokenAnswer" && !isDisputed(result.dispute) && (
+      {result?.heard && step.kind === "spokenAnswer" && !result.disputed && (
         <PlayerContentFrame className="pb-6">
           <LessonSpokenWords heard={result.heard} language={step.content.language} />
         </PlayerContentFrame>

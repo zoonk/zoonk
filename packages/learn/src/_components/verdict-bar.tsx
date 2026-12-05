@@ -102,7 +102,7 @@ export function VerdictBar({
   ...props
 }: Omit<React.ComponentProps<"section">, "ref"> & { tone: VerdictTone }) {
   const bar = useRef<HTMLElement>(null);
-  useFocusOnRemovedControl(bar, () => findNextBarControl(bar.current));
+  useFocusOnRemovedControl(bar, (removed) => findNextBarControl(bar.current, removed));
 
   return (
     <ToneContext value={tone}>
@@ -182,7 +182,10 @@ export function VerdictBarWord({
 
   return (
     <h2
-      className={cn("min-w-0 text-sm leading-5 font-medium wrap-break-word", WORD_CLASS[tone])}
+      className={cn(
+        "min-w-0 text-sm leading-5 font-medium wrap-break-word outline-none",
+        WORD_CLASS[tone],
+      )}
       data-slot="verdict-word"
       {...props}
     >
@@ -192,8 +195,11 @@ export function VerdictBarWord({
 }
 
 /** The word for one of the checks' verdicts, as the line's small label; its tone is `VERDICT_TONE`'s. */
-export function VerdictBarVerdict({ verdict }: { verdict: Verdict }) {
-  return <VerdictBarWord>{useVerdictWord(verdict)}</VerdictBarWord>;
+export function VerdictBarVerdict({
+  verdict,
+  ...props
+}: Omit<React.ComponentProps<"h2">, "children" | "className"> & { verdict: Verdict }) {
+  return <VerdictBarWord {...props}>{useVerdictWord(verdict)}</VerdictBarWord>;
 }
 
 /** What ends the verdict's line. A second one (a count, then the notebook's mark) follows the first. */

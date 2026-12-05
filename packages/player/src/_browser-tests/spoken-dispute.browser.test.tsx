@@ -13,7 +13,12 @@ import { page, userEvent } from "vitest/browser";
 import { renderLearnScreen } from "../_test-utils/learn-screen";
 import { allowMicrophone } from "../_test-utils/microphone";
 import { type Actions, openPractice, practiceFeedback } from "../_test-utils/mistake-practice";
-import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import {
+  buildAdapters,
+  renderLessonPlayer,
+  runAnswer,
+  startedRun,
+} from "../_test-utils/render-lesson-player";
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
 import { spokenAnswerStep, teachingStep } from "../preview/preview-steps";
@@ -108,11 +113,18 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await expect.element(page.getByText("What we heard")).not.toBeInTheDocument();
     expect(segments()[0]).toBe("read");
 
+    // Read once, from focus: its line is out of the bar's live region.
+    const notCounted = page.getByRole("heading", { name: "Not counted" });
+    await expect.element(notCounted).toHaveFocus();
+    expect(notCounted.element().closest("[aria-live]")?.getAttribute("aria-live")).toBe("off");
+
     const send = page.getByRole("button", { name: "Send recording" });
+    await userEvent.tab();
     await expect.element(send).toHaveFocus();
-    await send.click();
+    await userEvent.keyboard("{Enter}");
 
     await expect.element(page.getByText("Recording sent")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: /^Continue/u })).toHaveFocus();
 
     expect(takes.sendRecording).toHaveBeenCalledExactlyOnceWith({
       audio: gradeSpokenAnswer.mock.calls[0]?.[0].audio,
@@ -145,6 +157,41 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await expect.element(verdict("Almost there")).toBeVisible();
     await expect.element(page.getByText("What we heard")).toBeVisible();
     expect(segments()[0]).toBe("almost");
+  });
+
+  it("shows a take disputed in an earlier sitting as not counted, with nothing to send", async () => {
+    const step = spokenAnswerStep();
+    const lesson = buildLesson([step, teachingStep("check")]);
+
+    const resume = [
+      {
+        ...runAnswer({ answerText: "The electron is a crowd", isCorrect: false, stepId: step.id }),
+        result: {
+          ...runAnswer({ answerText: "The electron is a crowd", stepId: step.id }).result,
+          checked: false,
+          correctAnswer: TARGET,
+          disputed: true,
+          isCorrect: false,
+        },
+      },
+    ];
+
+    const adapters = buildAdapters(lesson, {
+      spokenTakes: spokenTakes(async () => ({ status: "failed" })),
+      startLesson: () => Promise.resolve(startedRun({ answers: resume })),
+    });
+
+    renderLessonPlayer({ adapters, lesson, resume });
+    const back = page.getByRole("button", { name: "Previous screen" });
+    await expect.element(back).toBeEnabled();
+    await back.click();
+
+    await expect.element(verdict("Not counted")).toBeVisible();
+    await expect.element(page.getByText("What we heard")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Not checked this time")).not.toBeInTheDocument();
+    await expect.element(iSaidItRight()).not.toBeInTheDocument();
+    expect(page.getByRole("button", { name: "Send recording" }).query()).toBeNull();
+    expect(segments()[0]).toBe("read");
   });
 
   it("isn't offered on a take the server doesn't hold open", async () => {

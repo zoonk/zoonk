@@ -55,7 +55,7 @@ function PlainLink({ children, ...props }: React.ComponentProps<"a">) {
 function getPracticeResult({ answer, dispute, lesson, result, spoken }: Props) {
   if (spoken) {
     const heard = fromSpokenGrade({ audio: null, grade: spoken, step: lesson.step });
-    return { ...heard, ...result, dispute, savedMistake: false };
+    return { ...heard, ...result, dispute, disputed: isDisputed(dispute), savedMistake: false };
   }
 
   if (!result) {
@@ -120,7 +120,7 @@ function PracticeVerdict({
     return null;
   }
 
-  const explains = lessonExplains || (notes !== null && !isDisputed(shown.result.dispute));
+  const explains = lessonExplains || (notes !== null && !shown.result.disputed);
 
   return (
     <VerdictExplain>
@@ -167,7 +167,7 @@ function PracticeStepScreen({
         />
       </BoardMissesContext>
       {step.kind === "challenge" && !graded && <ChallengePracticeAction />}
-      {graded?.heard && step.kind === "spokenAnswer" && !isDisputed(graded.dispute) && (
+      {graded?.heard && step.kind === "spokenAnswer" && !graded.disputed && (
         <LessonSpokenWords heard={graded.heard} language={step.content.language} />
       )}
       {graded && <PracticeVerdict {...notebook} boardMisses={boardMisses} />}

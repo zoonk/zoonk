@@ -5,6 +5,7 @@ import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { SteadyLabel } from "../_components/steady-label";
+import { findNextBarControl, useFocusOnRemovedControl } from "../_components/suggestion-focus";
 import { VerdictBarHeader, VerdictBarVerdict } from "../_components/verdict-bar";
 import { VerdictBarAction } from "../_components/verdict-bar-action";
 
@@ -134,46 +135,9 @@ export function SpokenDisputeAction({
 
 type RecordingSend = "failed" | "idle" | "notWanted" | "sending" | "sent";
 
-/**
- * The one line under "Not counted": the ask to send that take, then that it was sent. Where the
- * row is too narrow for both, the button goes under the ask.
- */
-function RecordingAsk({
-  dispute,
-  sendRecording,
-}: {
-  dispute: DisputedTake;
-  sendRecording: SpokenTakeRequests["sendRecording"] | undefined;
-}) {
+/** The ask's row while the take can still be sent: the line and its button. */
+function AskRow({ onSend, send }: { onSend: () => void; send: RecordingSend }) {
   const t = useExtracted();
-  const [send, setSend] = useState<RecordingSend>("idle");
-  const { audio, takeId } = dispute;
-
-  if (send === "sent") {
-    return (
-      <p className="text-muted-foreground mt-3 flex items-center gap-2 text-base leading-6">
-        <CheckIcon aria-hidden="true" className="size-4 shrink-0" />
-        {t({
-          description: "After the learner sent the recording of their spoken answer to our team.",
-          message: "Recording sent",
-        })}
-      </p>
-    );
-  }
-
-  if (dispute.recording !== "wanted" || send === "notWanted" || !audio || !sendRecording) {
-    return null;
-  }
-
-  const press = async () => {
-    setSend("sending");
-
-    const outcome = await sendRecording({ audio, takeId }).catch(
-      (): SpokenRecordingOutcome => "failed",
-    );
-
-    setSend(outcome === "stored" ? "sent" : outcome);
-  };
 
   return (
     <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -185,12 +149,7 @@ function RecordingAsk({
         })}
       </p>
 
-      <Button
-        busy={send === "sending"}
-        className="shrink-0"
-        onClick={() => void press()}
-        variant="outline"
-      >
+      <Button busy={send === "sending"} className="shrink-0" onClick={onSend} variant="outline">
         <SteadyLabel
           labels={[
             t({
@@ -210,24 +169,88 @@ function RecordingAsk({
   );
 }
 
+function RecordingSent() {
+  const t = useExtracted();
+
+  return (
+    <p className="text-muted-foreground mt-3 flex items-center gap-2 text-base leading-6">
+      <CheckIcon aria-hidden="true" className="size-4 shrink-0" />
+      {t({
+        description: "After the learner sent the recording of their spoken answer to our team.",
+        message: "Recording sent",
+      })}
+    </p>
+  );
+}
+
 /**
- * A disputed verdict's lines inside its `VerdictBar` (the neutral tone): "Not counted", and the
- * ask to send that take while the server wants it and the take is still here. Continue declines.
+ * The one line under "Not counted": the ask to send that take, then that it was sent. Where the
+ * row is too narrow for both, the button goes under the ask. Once the button leaves, focus goes to
+ * the screen's main action and the bar's live region reads what replaced it.
  */
-export function SpokenDisputedLines({
+function RecordingAsk({
   dispute,
   sendRecording,
 }: {
   dispute: DisputedTake;
   sendRecording: SpokenTakeRequests["sendRecording"] | undefined;
 }) {
+  const [send, setSend] = useState<RecordingSend>("idle");
+  const ask = useRef<HTMLDivElement>(null);
+  const { audio, takeId } = dispute;
+
+  useFocusOnRemovedControl(ask, (removed) =>
+    findNextBarControl(ask.current?.closest("[data-slot=verdict-bar]") ?? null, removed),
+  );
+
+  const asks = dispute.recording === "wanted" && audio !== null && sendRecording !== undefined;
+
+  const press = async () => {
+    if (!audio || !sendRecording) {
+      return;
+    }
+
+    setSend("sending");
+
+    const outcome = await sendRecording({ audio, takeId }).catch(
+      (): SpokenRecordingOutcome => "failed",
+    );
+
+    setSend(outcome === "stored" ? "sent" : outcome);
+  };
+
+  return (
+    <div className="contents" ref={ask}>
+      {send === "sent" && <RecordingSent />}
+      {asks && send !== "sent" && send !== "notWanted" && (
+        <AskRow onSend={() => void press()} send={send} />
+      )}
+    </div>
+  );
+}
+
+/**
+ * A disputed verdict's lines inside its `VerdictBar` (the neutral tone): "Not counted", and the
+ * ask to send that take while the server wants it and the take is still here (`dispute`; null for
+ * a take a run restored). Continue declines.
+ *
+ * "Not counted" takes focus when the learner's "I said it right" leaves the bar, so it's read once:
+ * its line is kept out of the bar's live region, which still reads the ask and what follows it.
+ */
+export function SpokenDisputedLines({
+  dispute,
+  sendRecording,
+}: {
+  dispute: DisputedTake | null;
+  sendRecording: SpokenTakeRequests["sendRecording"] | undefined;
+}) {
   return (
     <>
-      <VerdictBarHeader>
-        <VerdictBarVerdict verdict="notCounted" />
+      <VerdictBarHeader aria-live="off">
+        <VerdictBarVerdict tabIndex={-1} verdict="notCounted" />
       </VerdictBarHeader>
 
-      <RecordingAsk dispute={dispute} sendRecording={sendRecording} />
+      {dispute && <RecordingAsk dispute={dispute} sendRecording={sendRecording} />}
     </>
   );
 }

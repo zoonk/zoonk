@@ -74,7 +74,7 @@ export function useShownVerdict(): ShownVerdict | null {
 }
 
 export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step">): Verdict {
-  if (isDisputed(result.dispute)) {
+  if (result.disputed) {
     return "notCounted";
   }
 
@@ -328,11 +328,11 @@ export function LessonVerdict({
     language: lesson.language,
   });
 
-  if (isDisputed(result.dispute)) {
+  if (result.disputed) {
     return (
       <VerdictBar aria-label={t("Answer feedback")} tone={getVerdictTone(shown)}>
         <SpokenDisputedLines
-          dispute={result.dispute}
+          dispute={isDisputed(result.dispute) ? result.dispute : null}
           sendRecording={adapters.spokenTakes?.sendRecording}
         />
       </VerdictBar>
