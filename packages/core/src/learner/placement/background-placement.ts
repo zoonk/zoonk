@@ -26,7 +26,7 @@ type Evidence = {
 };
 
 /** A status alone ("I work", "I'm a student") or school with no subject names no field. */
-export function readBackgroundEvidence({
+function readBackgroundEvidence({
   locale,
   state,
 }: {

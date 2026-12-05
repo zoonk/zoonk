@@ -19,7 +19,7 @@ const schema = z.object({ covers: z.boolean() });
 
 export type BackgroundPlacementResult = z.infer<typeof schema>;
 
-export type BackgroundPlacementInput = {
+type BackgroundPlacementInput = {
   goal: string;
   goalKind: "exam" | "learn";
   job: string | null;
