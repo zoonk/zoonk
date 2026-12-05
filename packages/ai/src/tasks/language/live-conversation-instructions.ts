@@ -1,6 +1,10 @@
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { getPromptVersion } from "@zoonk/utils/prompt-version";
-import { getLanguagePromptContext, getPromptVarietyName } from "../_utils/prompt-language";
+import {
+  appendStoredScriptRule,
+  getLanguagePromptContext,
+  getPromptVarietyName,
+} from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type GenerateConversationScenarioSchema } from "./conversation-scenario";
 import {
@@ -225,10 +229,13 @@ export function buildLiveConversationInstructions(
   );
 
   const instructions = fillTemplate(
-    selectPromptVariants({
-      template,
-      variants: { resuming: continuesCall, rolePlay: params.kind === "unit", variety },
-    }).replace("{{ROLE}}", () => role.trim()),
+    appendStoredScriptRule({
+      targetLanguage,
+      template: selectPromptVariants({
+        template,
+        variants: { resuming: continuesCall, rolePlay: params.kind === "unit", variety },
+      }).replace("{{ROLE}}", () => role.trim()),
+    }),
     {
       LEARNER_LANGUAGE: userLanguageName,
       LEVEL_RULES: levelRules,

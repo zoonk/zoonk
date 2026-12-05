@@ -10,7 +10,7 @@ import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-ans
 import { formatLocalContext } from "../_utils/language-context";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
 import { type PromptProduct, formatProduct } from "../_utils/product";
-import { getPromptLanguageName } from "../_utils/prompt-language";
+import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getVerbForm } from "../_utils/verb-form";
 import { type CourseLevel } from "./_utils/course-levels";
@@ -21,6 +21,13 @@ import {
   type OutlineAreaSkill,
   findMixedAreaChapters,
 } from "./_utils/outline-areas";
+import {
+  type ExtendSkill,
+  type RequiredSkill,
+  formatExtendSkills,
+  formatRequiredSkills,
+  formatTitles,
+} from "./_utils/outline-skill-lines";
 import { readStreamedChapter } from "./_utils/streamed-chapter";
 import template from "./course-outline.prompt.md";
 
@@ -35,21 +42,6 @@ const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["openai/gpt-6-luna", "anthropic/claude-haiku-5.5"] as const;
 
 const schema = z.object({ chapters: z.array(chapterSchema) });
-
-type RequiredSkill = {
-  key: string;
-  name: string;
-  description: string;
-  /** With `MATERIAL`, the outline keeps to the plan's lessons for it. */
-  lessons?: number;
-  /** An exam's subject, which its chapter keeps to. */
-  area?: string | null;
-};
-
-type ExtendSkill = RequiredSkill & {
-  chapters: { lessons: string[]; title: string }[];
-  lessons: number;
-};
 
 export type CourseOutlineParams = {
   language: string;
@@ -77,37 +69,6 @@ export type CourseOutlineParams = {
   reasoning?: Reasoning;
   analytics?: AiGenerationContext;
 };
-
-function formatSkillKey(skill: RequiredSkill): string {
-  return skill.area ? `${skill.key} [${skill.area}]` : skill.key;
-}
-
-function formatRequiredSkills(skills: readonly RequiredSkill[]): string {
-  return skills.length === 0
-    ? "none"
-    : skills
-        .map((skill) => {
-          const lessons = skill.lessons ? ` (about ${skill.lessons} lessons)` : "";
-          return `\n- ${formatSkillKey(skill)}: ${skill.name}. ${skill.description}${lessons}`;
-        })
-        .join("");
-}
-
-function formatExtendSkill(skill: ExtendSkill): string {
-  const chapters = skill.chapters
-    .map((chapter) => `\n  - ${chapter.title}: ${chapter.lessons.join("; ")}`)
-    .join("");
-
-  return `\n- ${formatSkillKey(skill)}: ${skill.name}. ${skill.description}\n  Chapters so far:${chapters}\n  Lessons in the next chapter: ${skill.lessons}`;
-}
-
-function formatExtendSkills(skills: readonly ExtendSkill[]): string {
-  return skills.length === 0 ? "none" : skills.map((skill) => formatExtendSkill(skill)).join("");
-}
-
-function formatTitles(titles: readonly string[]): string {
-  return titles.length === 0 ? "none" : titles.map((title) => `\n- ${title}`).join("");
-}
 
 function toSkillAreas(params: CourseOutlineParams): OutlineAreaSkill[] {
   return [...(params.requiredSkills ?? []), ...(params.extendSkills ?? [])].filter(
@@ -139,7 +100,14 @@ function toPromptVariants(params: CourseOutlineParams) {
 }
 
 function buildSystemPrompt(params: CourseOutlineParams, redraft = false): string {
-  return selectPromptVariants({ template, variants: { ...toPromptVariants(params), redraft } });
+  return fillPromptLanguages({
+    learnerLanguage: params.language,
+    targetLanguage: params.targetLanguage ?? undefined,
+    template: selectPromptVariants({
+      template,
+      variants: { ...toPromptVariants(params), redraft },
+    }),
+  });
 }
 
 function formatBandInputs(params: CourseOutlineParams): string {

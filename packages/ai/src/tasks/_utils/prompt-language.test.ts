@@ -1,7 +1,11 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { fillPromptLanguages, getPromptLanguageName } from "./prompt-language";
+import {
+  appendStoredScriptRule,
+  fillPromptLanguages,
+  getPromptLanguageName,
+} from "./prompt-language";
 
 describe(getPromptLanguageName, () => {
   it("falls back to localized language names for languages outside the app locale set", () => {
@@ -41,6 +45,55 @@ describe(fillPromptLanguages, () => {
     expect(
       fillPromptLanguages({ learnerLanguage: "pt", template: "Answer in {{LEARNER_LANGUAGE}}." }),
     ).toBe("Answer in Português Brasileiro.");
+  });
+});
+
+describe(appendStoredScriptRule, () => {
+  it("adds the rule to write only the stored script for Serbian", () => {
+    const prompt = appendStoredScriptRule({ targetLanguage: "sr", template: "Write a lesson." });
+
+    expect(prompt).toContain("Write all {{TARGET_LANGUAGE}} in Cyrillic");
+    expect(prompt).toContain("Њујорк");
+    expect(prompt).toContain("shows Latin letters to learners who want them");
+  });
+
+  it("leaves a language written in one script as it is", () => {
+    expect(appendStoredScriptRule({ targetLanguage: "ru", template: "Write a lesson." })).toBe(
+      "Write a lesson.",
+    );
+  });
+});
+
+describe("the stored-script rule in filled prompts", () => {
+  it("reaches every prompt that writes Serbian, and lets a tutor answer about the letters", () => {
+    const template = "Teach {{TARGET_LANGUAGE}}.";
+
+    expect(
+      fillPromptLanguages({ learnerLanguage: "en", targetLanguage: "sr", template }),
+    ).toContain("Write all Serbian in Cyrillic, including Serbian words");
+
+    expect(
+      fillPromptLanguages({
+        learnerLanguage: "en",
+        letters: "teach",
+        targetLanguage: "sr",
+        template,
+      }),
+    ).toBe("Teach Serbian.");
+
+    const tutor = fillPromptLanguages({
+      learnerLanguage: "en",
+      letters: "onRequest",
+      targetLanguage: "sr",
+      template,
+    });
+
+    expect(tutor).toContain("when the learner asks about the letters");
+    expect(tutor).not.toContain("Never teach");
+
+    expect(fillPromptLanguages({ learnerLanguage: "en", targetLanguage: "ru", template })).toBe(
+      "Teach Russian.",
+    );
   });
 });
 

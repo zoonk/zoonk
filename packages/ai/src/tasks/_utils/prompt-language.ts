@@ -1,5 +1,8 @@
 import { getTaughtRegion, getVarietyName } from "@zoonk/utils/language-regions";
-import { getLanguageName } from "@zoonk/utils/languages";
+import { getBaseLanguage, getLanguageName } from "@zoonk/utils/languages";
+import { SCRIPT_NAMES, getOtherScript, getStoredScript } from "@zoonk/utils/reading-script";
+import { selectPromptVariants } from "./prompt-variants";
+import storedScriptPrompt from "./stored-script.prompt.md";
 
 const PROMPT_LANGUAGE_NAMES: Record<string, string> = {
   de: "Deutsch",
@@ -59,27 +62,77 @@ export function getLanguagePromptContext(params: {
 }
 
 /**
+ * How a prompt treats the letters of a language stored in one of its two scripts: content never
+ * teaches them, a tutor answers when asked, and an alphabet lesson teaches them without the rule.
+ */
+export type LettersRule = "avoid" | "onRequest" | "teach";
+
+/** How a name from another script is spelled, as an example the rule can show. */
+const FOREIGN_NAME_EXAMPLES: Partial<Record<string, string>> = { sr: "New York is Њујорк" };
+
+/**
+ * Shared content in a language written in two scripts is stored in one, which a learner reading the
+ * other gets converted, so its writers never see the learner's choice. `template` comes back with
+ * the rule for writing it appended, its `{{TARGET_LANGUAGE}}` left to fill; as it is for any other
+ * language.
+ */
+export function appendStoredScriptRule({
+  letters = "avoid",
+  targetLanguage,
+  template,
+}: {
+  letters?: LettersRule;
+  targetLanguage: string;
+  template: string;
+}): string {
+  const stored = getStoredScript(targetLanguage);
+  const other = getOtherScript(targetLanguage);
+
+  if (!stored || !other || letters === "teach") {
+    return template;
+  }
+
+  const example = FOREIGN_NAME_EXAMPLES[getBaseLanguage(targetLanguage)];
+
+  const rule = selectPromptVariants({
+    template: storedScriptPrompt,
+    variants: { avoidLetters: letters === "avoid", lettersOnRequest: letters === "onRequest" },
+  })
+    .replaceAll("{{STORED_SCRIPT}}", SCRIPT_NAMES[stored])
+    .replaceAll("{{OTHER_SCRIPT}}", SCRIPT_NAMES[other])
+    .replace("{{FOREIGN_NAME}}", example ? ` (${example})` : "");
+
+  return `${template.trimEnd()}\n\n${rule}`;
+}
+
+/**
  * Fills `{{TARGET_LANGUAGE}}` and `{{LEARNER_LANGUAGE}}` with the names, so a rule names its
  * language: told only to look up a `LEARNER_LANGUAGE` input, GPT-6 Luna wrote an English learner's
- * text in another language. A prompt with no practiced language passes no `targetLanguage`.
+ * text in another language. A prompt with no practiced language passes no `targetLanguage`. A
+ * practiced language stored in one of its scripts gets the rule for writing it
+ * (`appendStoredScriptRule`).
  */
 export function fillPromptLanguages({
   learnerLanguage,
+  letters,
   targetLanguage,
   targetRegion,
   template,
 }: {
   learnerLanguage: string;
+  letters?: LettersRule;
   targetLanguage?: string;
   targetRegion?: string | null;
   template: string;
 }): string {
   const learnerLanguageName = getPromptLanguageName({ language: learnerLanguage });
-  const withLearner = template.replaceAll("{{LEARNER_LANGUAGE}}", () => learnerLanguageName);
 
   if (!targetLanguage) {
-    return withLearner;
+    return template.replaceAll("{{LEARNER_LANGUAGE}}", () => learnerLanguageName);
   }
+
+  const withRule = appendStoredScriptRule({ letters, targetLanguage, template });
+  const withLearner = withRule.replaceAll("{{LEARNER_LANGUAGE}}", () => learnerLanguageName);
 
   const targetLanguageName = getPromptLanguageName({
     language: targetLanguage,
