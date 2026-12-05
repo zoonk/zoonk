@@ -39,6 +39,7 @@ describe(trackAuthEvent, () => {
     );
 
     expect(trackServerEvent).not.toHaveBeenCalled();
+
     await settle();
 
     expect(trackServerEvent).toHaveBeenCalledTimes(3);
@@ -64,6 +65,7 @@ describe(trackAuthEvent, () => {
     await reportAuthEvent({ method: "google", name: "sign-in", userId: user.id });
 
     expect(trackServerEvent).not.toHaveBeenCalled();
+
     await settle();
 
     expect(trackServerEvent).toHaveBeenCalledExactlyOnceWith(

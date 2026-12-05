@@ -55,6 +55,7 @@ describe(listChoiceGroups, () => {
 
   it("has no choice when only one subject names it: one option is no choice", () => {
     const single = enem.subjects.filter((item) => item.name !== "Língua Espanhola");
+
     expect(listChoiceGroups({ subjects: single })).toStrictEqual([]);
   });
 });

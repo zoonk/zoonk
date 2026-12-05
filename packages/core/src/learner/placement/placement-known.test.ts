@@ -305,6 +305,7 @@ function known(evidence: PlacementEvidence[]) {
 describe(listKnownSkillIds, () => {
   it("requires one quick answer and three low-guess answers", () => {
     const right = answer("funcoes", "correct");
+
     expect(known([right])).toStrictEqual([]);
     expect(known([right, right])).toStrictEqual([]);
     expect(known(confirmation("funcoes"))).toStrictEqual(["funcoes"]);

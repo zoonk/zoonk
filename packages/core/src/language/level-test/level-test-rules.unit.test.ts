@@ -212,6 +212,7 @@ describe(getNextLevelTestStep, () => {
     );
 
     const done = getNextLevelTestStep({ bank, progress: progress(answers), start: A2 });
+
     expect(done.kind).toBe("done");
   });
 });

@@ -65,6 +65,7 @@ test.describe("Learning tab views API", () => {
     ]);
 
     expect(unauthorized.map((response) => response.status())).toStrictEqual([401, 401, 401, 401]);
+
     await anonymous.dispose();
 
     const [{ apiContext }, owner] = await Promise.all([
@@ -97,6 +98,7 @@ test.describe("Learning tab views API", () => {
     const { chapter, goal } = await createGoal(user.id);
 
     const invalid = await apiContext.post(`/v1/goals/${goal.id}/area-practice`, { data: {} });
+
     expect(invalid.status()).toBe(400);
 
     const missing = await apiContext.post(`/v1/goals/${goal.id}/area-practice`, {
@@ -112,6 +114,7 @@ test.describe("Learning tab views API", () => {
     expect(first.status()).toBe(201);
 
     const created = areaPracticeResponseSchema.parse(await first.json());
+
     expect(created.block.extra).toBe(true);
 
     const again = await apiContext.post(`/v1/goals/${goal.id}/area-practice`, {
@@ -119,6 +122,7 @@ test.describe("Learning tab views API", () => {
     });
 
     expect(areaPracticeResponseSchema.parse(await again.json()).block.id).toBe(created.block.id);
+
     await apiContext.dispose();
   });
 });

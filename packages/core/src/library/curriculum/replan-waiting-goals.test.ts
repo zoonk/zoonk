@@ -95,6 +95,7 @@ describe(replanGoalsWaitingOnSkills, () => {
 
     reads.mockRestore();
     await replanWaitingGoal(busy.goal.id);
+
     await expect(plannedLessons(busy.plan.id)).resolves.toStrictEqual(lessonIds);
   });
 
@@ -115,6 +116,7 @@ describe(replanGoalsWaitingOnSkills, () => {
     );
 
     const planned = await Promise.all(waiting.map(({ plan }) => plannedLessons(plan.id)));
+
     expect(planned).toStrictEqual(waiting.map(() => lessonIds));
   });
 
@@ -169,6 +171,7 @@ describe(replanGoalsWaitingOnSkills, () => {
     );
 
     await expect(plannedLessons(plan.id)).resolves.toStrictEqual([skill.id]);
+
     mockSession(goal.userId);
 
     await expect(

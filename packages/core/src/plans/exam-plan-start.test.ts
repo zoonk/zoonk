@@ -128,6 +128,7 @@ describe("an exam plan after placement", () => {
       item.skillId ?? item.lesson?.skills[0]?.skillId ?? null;
 
     expect(planned.some((item) => skillOf(item) === foundation?.id)).toBe(false);
+
     const [first] = planned;
 
     expect(first && skillOf(first)).toBe(rewrite?.id);

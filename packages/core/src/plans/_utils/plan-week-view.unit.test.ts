@@ -101,6 +101,7 @@ describe(buildWeekView, () => {
     };
 
     const { days } = buildWeek({ items: [finished("2026-09-21"), finished("2026-09-24"), split] });
+
     expect(days[0]?.items).toStrictEqual([]);
     expect(days[2]?.items).toHaveLength(2);
     expect(days[3]?.items).toMatchObject([{ lessonId: "split", lessons: 1, minutes: 6 }]);
@@ -123,6 +124,7 @@ describe(buildWeekView, () => {
     };
 
     const { days } = buildWeek({ items: [item] });
+
     expect(days[2]?.items).toMatchObject([{ id: item.id, minutes: 10 }]);
     expect(days[3]?.items).toMatchObject([{ id: item.id, minutes: 20 }]);
   });

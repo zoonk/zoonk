@@ -382,6 +382,7 @@ describe("placement in the first week's sessions", () => {
         .then((items) => [...new Set(items.map((item) => item.status))]);
 
     await finishGoalPlacement({ goalId: goal.id, input: {} });
+
     await expect(statuses()).resolves.toStrictEqual(["todo"]);
 
     const { blockId, sessionId } = await openPlacementBlock(goal.id);

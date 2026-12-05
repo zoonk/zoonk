@@ -103,6 +103,7 @@ describe(findPromisedLesson, () => {
 
   it("promises nothing the run doesn't lay out: a day of this week's kept work", () => {
     const dueBy = fromIsoDate(THURSDAY);
+
     expect(findPromisedLesson({ start: addDays(dueBy, 1), units: [unit({ dueBy })] })).toBeNull();
   });
 });
@@ -133,6 +134,7 @@ describe(listPromisedLessonMinutes, () => {
     const days = listDays(5, { [THURSDAY]: { events: [mock(100)] } });
 
     const promised = { dueBy: fromIsoDate(THURSDAY), key: "lesson", minutes: 4 };
+
     expect(listPromisedLessonMinutes({ days, promised })).toStrictEqual(new Map());
   });
 });

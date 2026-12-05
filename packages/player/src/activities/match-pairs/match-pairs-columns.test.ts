@@ -39,6 +39,7 @@ describe(arrangeMatchColumns, () => {
     for (const candidate of [fields, twoPairs]) {
       const { left, right } = arrangeMatchColumns(candidate);
       const aligned = left.filter((card, index) => right[index]?.id === card.id);
+
       expect(aligned).toStrictEqual([]);
     }
   });

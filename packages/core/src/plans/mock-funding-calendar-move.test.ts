@@ -196,6 +196,7 @@ describe("mock funding through exported calendar and challenge moves", () => {
     ]);
 
     expect(before.settings.movedEvents).toStrictEqual([]);
+
     vi.setSystemTime(new Date(`${CHANGE_DAY}T12:00:00Z`));
 
     await expect(
@@ -319,6 +320,7 @@ describe("mock funding through exported calendar and challenge moves", () => {
     });
 
     expect.soft(funding?.minutes).toBe(330);
+
     const view = await getGoalPlan(goal.id);
 
     if (view.status !== "ready") {
@@ -428,6 +430,7 @@ describe("mock funding through exported calendar and challenge moves", () => {
 
     expect(conditions).toMatchObject({ day: 1, fullLength: false });
     expect(conditions.sections.reduce((sum, section) => sum + section.minutes, 0)).toBe(165);
+
     const after = await readSaved(plan.id);
 
     expect(after.settings.mockFunding.find((entry) => entry.date === ORIGINAL_MOCK)).toMatchObject({
@@ -507,6 +510,7 @@ describe("mock funding through exported calendar and challenge moves", () => {
         expect
           .soft(funding)
           .toMatchObject({ day: entry.day, fullLength: entry.fullLength, minutes: entry.minutes });
+
         // oxlint-disable-next-line eslint/no-await-in-loop -- Each read needs a different frozen request date; parallel reads would race the shared clock.
         const announced = await readAnnounced({
           date: entry.date,
@@ -593,6 +597,7 @@ describe("mock funding through exported calendar and challenge moves", () => {
       });
 
       const afterReads = await readSaved(plan.id);
+
       expect(afterReads.settings.mockFunding).toStrictEqual(saved.settings.mockFunding);
       expect(afterReads.items).toStrictEqual(saved.items);
     },

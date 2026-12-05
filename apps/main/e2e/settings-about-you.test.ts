@@ -8,12 +8,15 @@ test("Save follows the selection on an unanswered About you question", async ({
 
   const anime = page.getByRole("button", { exact: true, name: "Anime" });
   const save = page.getByRole("button", { exact: true, name: "Save" });
+
   await expect(save).toBeDisabled();
 
   await anime.click();
+
   await expect(save).toBeEnabled();
 
   await anime.click();
+
   await expect(save).toBeDisabled();
 });
 
@@ -30,6 +33,7 @@ test("an About you question opens beside the list on a wide screen and takes the
   const titleTop = await title.evaluate((element) => element.getBoundingClientRect().top);
 
   await row.click();
+
   await expect(save).toBeVisible();
   await expect(row).toBeVisible();
   await expect(row).toHaveAttribute("aria-current", "page");
@@ -43,6 +47,7 @@ test("an About you question opens beside the list on a wide screen and takes the
   expect(listEnd).toBeLessThan(detailStart);
 
   await page.setViewportSize({ height: 900, width: 820 });
+
   await expect(save).toBeVisible();
   await expect(row).toBeHidden();
 });
@@ -55,6 +60,7 @@ test("saving the question a wide screen opened marks it in the list and opens th
 
   const detail = page.locator('[data-slot="settings-detail"]');
   const work = detail.getByRole("radio", { exact: true, name: "I work" });
+
   await expect(detail.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
 
   await work.click();
@@ -87,6 +93,7 @@ test("every chip stays tappable, so more than three are saved", async ({
   await page.getByRole("button", { exact: true, name: "Save" }).click();
 
   const row = page.getByRole("link", { name: /^What you watch/u });
+
   await expect(row).toContainText(picks.join(", "));
 });
 
@@ -103,6 +110,7 @@ test("typed tools come back as chips, and a removed one is gone once saved", asy
   await page.getByRole("button", { exact: true, name: "Save" }).click();
 
   const row = page.getByRole("link", { name: /^Apps and tools/u });
+
   await expect(row).toContainText("Kinvo, Trademap");
 
   await row.click();

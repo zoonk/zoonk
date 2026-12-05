@@ -42,6 +42,7 @@ describe("the plan's course", () => {
 
     await setStatuses(["done", "testedOut", "testedOut", "done"]);
     const finished = await readPlan();
+
     expect(finished?.end).toStrictEqual({ finishedOn: null, kind: "finished" });
 
     await Promise.all([
@@ -53,6 +54,7 @@ describe("the plan's course", () => {
     ]);
 
     const left = await readPlan();
+
     expect(left?.end).toBeNull();
     expect(left?.status).toStrictEqual({ kind: "pastDate", lessons: 1 });
   });

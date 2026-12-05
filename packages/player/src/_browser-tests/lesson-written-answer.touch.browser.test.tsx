@@ -32,9 +32,13 @@ describe("a written answer on a touch screen", () => {
     });
 
     await expect.element(answer).not.toHaveFocus();
+
     await tap(answer);
+
     await expect.element(answer).toHaveFocus();
+
     await press("Enter");
+
     await expect.element(answer).not.toHaveFocus();
     expect(checkStep).not.toHaveBeenCalled();
 
@@ -42,6 +46,7 @@ describe("a written answer on a touch screen", () => {
     await userEvent.keyboard(RIGHT_TYPED);
     await press("Enter");
     const check = page.getByRole("button", { exact: true, name: "Check" });
+
     await expect.element(check).toHaveAttribute("aria-busy", "true");
     await expect.element(check).toBeDisabled();
     await expect.element(answer).not.toHaveFocus();
@@ -71,8 +76,11 @@ describe("a written answer on a touch screen", () => {
     const answer = page.getByRole("textbox", { name: question });
 
     await tap(answer);
+
     await expect.element(answer).toHaveFocus();
+
     await press("Enter");
+
     await expect.element(answer).not.toHaveFocus();
   });
 });

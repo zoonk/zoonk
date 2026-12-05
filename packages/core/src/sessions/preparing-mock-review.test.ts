@@ -68,7 +68,9 @@ describe("Today on a preparing mock day", () => {
     );
 
     expect(day).toMatchObject({ state: "underway" });
+
     const review = day.blocks.find((block) => block.position === day.nextPosition);
+
     expect(review).toMatchObject({ kind: "review", status: "pending" });
     expect(review?.questions).toBeGreaterThan(0);
     await expect(prisma.studySession.count({ where: today })).resolves.toBe(0);
@@ -160,6 +162,7 @@ describe("Today on a preparing mock day", () => {
     expect(day.extraTime.lessons).toStrictEqual(before.today.session.extraTime.lessons);
 
     const added = await addExtraStudyBlock({ input: {}, sessionId });
+
     expect(added).toMatchObject({ block: { kind: "learn" }, status: "ready" });
 
     await expect(

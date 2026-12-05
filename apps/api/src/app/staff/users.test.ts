@@ -43,6 +43,7 @@ describe("staff user routes", () => {
     await Promise.all(
       [user.email.toUpperCase(), username.toUpperCase(), user.id].map(async (query) => {
         const response = await find(query);
+
         expect(response.status).toBe(200);
 
         await expect(response.json()).resolves.toMatchObject({
@@ -62,6 +63,7 @@ describe("staff user routes", () => {
     );
 
     const missing = await find(user.email.slice(1));
+
     expect(missing.status).toBe(200);
     await expect(missing.json()).resolves.toStrictEqual({ user: null });
 
@@ -70,6 +72,7 @@ describe("staff user routes", () => {
     });
 
     const subscribed = await find(user.id);
+
     await expect(subscribed.json()).resolves.toMatchObject({ user: { effectivePlan: "plus" } });
   });
 
@@ -89,6 +92,7 @@ describe("staff user routes", () => {
     });
 
     const response = await search({ query: marker.toUpperCase() });
+
     expect(response.status).toBe(200);
 
     const body = z
@@ -106,8 +110,11 @@ describe("staff user routes", () => {
     });
 
     const limited = await search({ limit: 1, query: marker });
+
     await expect(limited.json()).resolves.toMatchObject({ users: [expect.any(Object)] });
+
     const oversized = await search({ limit: 101, query: marker });
+
     expect(oversized.status).toBe(400);
   });
 
@@ -134,6 +141,7 @@ describe("staff user routes", () => {
     );
 
     expect(log.mock.calls.every(([line]) => !String(line).includes("\n"))).toBe(true);
+
     const entries = log.mock.calls.map(([line]): unknown => JSON.parse(String(line)));
 
     expect(entries).toStrictEqual(
@@ -152,6 +160,7 @@ describe("staff user routes", () => {
     );
 
     const text = JSON.stringify(log.mock.calls);
+
     expect(text).not.toContain(user.email);
     expect(text).not.toContain(accessToken);
   });

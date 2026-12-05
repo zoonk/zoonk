@@ -9,11 +9,13 @@ test("a guest can create an account after leaving and returning to the app", asy
 
   const trigger = page.getByRole("button", { name: /Guest.*User menu/iu });
   await trigger.click();
+
   await expect(page.getByRole("menuitem", { name: "Create a free account" })).toBeVisible();
   await expect(page.getByRole("menuitem", { exact: true, name: "Log in" })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: "Log out" })).toHaveCount(0);
 
   await page.getByRole("menuitem", { exact: true, name: "Pricing" }).click();
+
   await expect(page).toHaveURL(/\/pricing$/u);
 
   await expect(
@@ -24,8 +26,11 @@ test("a guest can create an account after leaving and returning to the app", asy
   ).toBeVisible();
 
   await page.goBack();
+
   await expect(page).toHaveURL(/\/today$/u);
+
   await trigger.click();
   await page.getByRole("menuitem", { name: "Create a free account" }).click();
+
   await expect(page.getByLabel("Email")).toBeVisible();
 });

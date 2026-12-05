@@ -68,6 +68,7 @@ describe(oweFollowUps, () => {
 
     const first = await listFollowUps(user.id);
     const started = first.map(({ id, revision }) => ({ id, revision }));
+
     await expect(listFollowUps(user.id, started)).resolves.toHaveLength(1);
 
     await prisma.followUp.update({
@@ -192,6 +193,7 @@ describe(endFollowUp, () => {
     expect(again).toMatchObject({ id: listed?.id, revision: 1 });
 
     await endFollowUp({ id: again?.id ?? "", revision: again?.revision ?? 0 });
+
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 });

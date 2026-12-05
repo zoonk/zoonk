@@ -45,6 +45,7 @@ test.describe("Plan choices API", () => {
     });
 
     const readJson = await read.json();
+
     expect(readJson).not.toHaveProperty("bases.recommended");
 
     await expect(

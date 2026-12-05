@@ -229,6 +229,7 @@ describe("overlapping phase teaching", () => {
     const challenge = built.items.find((item) => item.key === "boss:0");
 
     expect(challenge?.scheduledFor).toStrictEqual(fromIsoDate("2026-10-07"));
+
     const dated = buildPlan({ ...input, settings: { ...input.settings, fullCourse: false } });
 
     expect(challenge?.scheduledFor).toStrictEqual(

@@ -45,6 +45,7 @@ describe("Today preparation reads", () => {
       );
 
       const preparation = await getGoalPreparation(goal.id);
+
       expect(preview.result.status).toBe("ready");
       expect(preparation.status).toBe("ready");
 
@@ -96,6 +97,7 @@ describe("Today preparation reads", () => {
     await createGoalPlan({ goalId: goal.id, graph: library.graph });
     vi.setSystemTime(new Date("2026-10-03T12:00:00Z"));
     const day = await readStudyDay({ goal, now: new Date(), timeZone: "UTC", userId: user.id });
+
     expect(day?.selection?.computed).toBeNull();
 
     if (!day?.selection) {
@@ -188,6 +190,7 @@ describe("Today preparation reads", () => {
 
       vi.setSystemTime(new Date("2020-10-01T12:00:00Z"));
       const day = await readStudyDay({ goal, now: new Date(), timeZone: "UTC", userId: user.id });
+
       expect(day?.selection?.computed).toBeNull();
 
       if (!day?.selection) {
@@ -195,8 +198,11 @@ describe("Today preparation reads", () => {
       }
 
       expect(day.selection.left.length).toBeGreaterThan(0);
+
       const catchUp = getSelectedCatchUpItems(day.selection).length;
+
       expect(catchUp).toBeGreaterThan(0);
+
       const selectedPlan = { ...day.selection.context, catchUp };
       const evidence = await getGoalPreparation(goal.id);
       const projected = await loadGoalPreparation({ goalId: goal.id, selectedPlan });
@@ -243,6 +249,7 @@ describe("Today preparation reads", () => {
 
       expect(saved.result.today.progress?.value).toBe(preview.result.today.progress?.value);
       expect(saved.writes).toBe(0);
+
       const afterEvidence = await getGoalPreparation(goal.id);
 
       if (afterEvidence.status !== "ready") {

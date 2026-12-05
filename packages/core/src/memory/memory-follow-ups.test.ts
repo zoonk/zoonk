@@ -214,6 +214,7 @@ describe("memory after a session", () => {
     );
 
     const [claimed] = await findInsights(user.id);
+
     expect(claimed).toMatchObject({ generatedAt: null, goalId: goal.id, message: null });
 
     const date = claimed?.localDate.toISOString().slice(0, 10) ?? "";
@@ -456,6 +457,7 @@ describe("what a call may change", () => {
     ).resolves.toBeNull();
 
     const facts = await prisma.memoryFact.findMany({ where: { userId: call.userId } });
+
     expect(facts).toMatchObject([{ id: job.id, statement: "Trabalha com TI", status: "active" }]);
   });
 
@@ -475,6 +477,7 @@ describe("what a call may change", () => {
     ).resolves.toBeNull();
 
     const kept = await prisma.memoryFact.findUniqueOrThrow({ where: { id: corrected.id } });
+
     expect(kept.status).toBe("active");
   });
 

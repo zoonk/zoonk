@@ -647,10 +647,11 @@ internal object LayoutCapture {
 
         private fun textLayout(node: SemanticsNode): TextLayoutResult? {
             val results = mutableListOf<TextLayoutResult>()
-            node.config
-                .getOrNull(SemanticsActions.GetTextLayoutResult)
-                ?.action
-                ?.invoke(results)
+            val _ =
+                node.config
+                    .getOrNull(SemanticsActions.GetTextLayoutResult)
+                    ?.action
+                    ?.invoke(results)
             return results.firstOrNull()
         }
 

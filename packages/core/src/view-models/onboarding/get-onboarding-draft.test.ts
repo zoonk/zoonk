@@ -78,13 +78,21 @@ describe(getOnboardingDraft, () => {
     ]);
 
     await expect(readActiveGoalsLeft(draft.id)).resolves.toBe(3);
+
     await goalFixture({ status: "active", userId: user.id });
+
     await expect(readActiveGoalsLeft(draft.id)).resolves.toBe(2);
+
     await goalFixture({ status: "active", userId: user.id });
+
     await expect(readActiveGoalsLeft(draft.id)).resolves.toBe(1);
+
     await goalFixture({ status: "active", userId: user.id });
+
     await expect(readActiveGoalsLeft(draft.id)).resolves.toBe(0);
+
     await goalFixture({ status: "active", userId: user.id });
+
     await expect(readActiveGoalsLeft(draft.id)).resolves.toBe(0);
 
     await prisma.subscription.create({
@@ -100,7 +108,9 @@ describe(getOnboardingDraft, () => {
     const draft = await onboardingDraftFixture({ userId: user.id });
 
     await expect(readActiveGoalsLeft(draft.id)).resolves.toBe(1);
+
     await goalFixture({ status: "active", userId: user.id });
+
     await expect(readActiveGoalsLeft(draft.id)).resolves.toBe(0);
   });
 

@@ -234,7 +234,7 @@ export const focusTestControlsInputSchema = z
   })
   .strict()
   .refine((input) => input.sessionQuestions !== undefined || input.suggestion !== undefined, {
-    message: "Send sessionQuestions or suggestion",
+    error: "Send sessionQuestions or suggestion",
   })
   .meta({ id: "FocusTestControlsInput" });
 

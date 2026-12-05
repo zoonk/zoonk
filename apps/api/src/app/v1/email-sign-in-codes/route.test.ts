@@ -126,12 +126,17 @@ describe("native account deletion through the production email-code API", () => 
     const user = await emailOnlyLearner();
     const requestHeaders = nativeHeaders(user.token);
     const staleDeletion = await deleteAccount({ body: {}, requestHeaders });
+
     expect(staleDeletion.status).toBe(403);
 
     const sent = await sendCode({ email: user.email, requestHeaders });
+
     expect(sent.status).toBe(204);
+
     const otp = vi.mocked(sendVerificationOTP).mock.calls[0]?.[0].otp;
+
     expect(otp).toBeTypeOf("string");
+
     const wrongCode = otp === "000000" ? "111111" : "000000";
 
     const refused = await deleteAccount({
@@ -184,9 +189,11 @@ describe("native account deletion through the production email-code API", () => 
 
     const input = { email: user.email, requestHeaders };
     const sent = [await sendCode(input), await sendCode(input), await sendCode(input)];
+
     expect(sent.map((response) => response.status)).toStrictEqual([204, 204, 204]);
 
     const response = await sendCode(input);
+
     expect(response.status).toBe(429);
     expect(Number(response.headers.get("retry-after"))).toBeGreaterThan(0);
 
@@ -201,6 +208,7 @@ describe("native account deletion through the production email-code API", () => 
     const [user, other] = await Promise.all([emailOnlyLearner(), emailOnlyLearner()]);
 
     const sent = await sendCode({ email: other.email, requestHeaders: nativeHeaders(other.token) });
+
     expect(sent.status).toBe(204);
 
     const otp = vi.mocked(sendVerificationOTP).mock.calls[0]?.[0].otp;

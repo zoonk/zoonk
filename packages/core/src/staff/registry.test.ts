@@ -61,6 +61,7 @@ describe("staff registry", () => {
     );
 
     const session = models.find((model) => model.name === "Session");
+
     expect(session?.fields.map((field) => field.name)).not.toContain("token");
     expect(session?.relations).toStrictEqual(["user", "studyReminders"]);
 

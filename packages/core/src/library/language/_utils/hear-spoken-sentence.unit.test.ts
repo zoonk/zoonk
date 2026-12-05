@@ -74,6 +74,7 @@ describe(hearSpokenSentence, () => {
     async (language, expected, heard, romanization) => {
       transcribe(heard);
       const result = await hearSpokenSentence({ ...recording, expected, language, romanization });
+
       expect(result.transcript).toBe(heard);
       expect(result.match).toMatchObject({ isCorrect: true, score: 1 });
 
@@ -136,6 +137,7 @@ describe(hearSpokenSentence, () => {
     async (language, expected, heard, romanization) => {
       transcribe(heard);
       const result = await hearSpokenSentence({ ...recording, expected, language, romanization });
+
       expect(result.match.isCorrect).toBe(false);
       expect(assessPronunciation).not.toHaveBeenCalled();
     },

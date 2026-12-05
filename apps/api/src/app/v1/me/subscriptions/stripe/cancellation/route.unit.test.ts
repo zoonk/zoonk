@@ -23,6 +23,7 @@ describe("GET /v1/me/subscriptions/stripe/cancellation", () => {
       const periodEnd = state === "unpaid" ? null : new Date("2026-12-01T00:00:00Z");
       vi.mocked(getWebPlusSubscription).mockResolvedValue({ periodEnd, state, status: "ready" });
       const response = await read();
+
       expect(response.status).toBe(200);
 
       expect(
@@ -34,6 +35,7 @@ describe("GET /v1/me/subscriptions/stripe/cancellation", () => {
   it("has no website state for a store-only subscriber", async () => {
     vi.mocked(getWebPlusSubscription).mockResolvedValue({ status: "none" });
     const response = await read();
+
     expect(response.status).toBe(404);
   });
 
@@ -53,6 +55,7 @@ describe("GET /v1/me/subscriptions/stripe/cancellation", () => {
   it("requires a session", async () => {
     vi.mocked(getWebPlusSubscription).mockResolvedValue(null);
     const response = await read();
+
     expect(response.status).toBe(401);
   });
 });
@@ -65,6 +68,7 @@ describe("POST /v1/me/subscriptions/stripe/cancellation", () => {
     });
 
     const response = await cancel();
+
     expect(response.status).toBe(200);
     expect(cancelWebPlus).toHaveBeenCalledExactlyOnceWith();
 

@@ -140,9 +140,11 @@ describe(chooseExamOptionSkills, () => {
       });
 
     const pickedSpanish = await pick(full, spanish);
+
     expect(ids(pickedSpanish)).toStrictEqual(["spanish-writing", "common-writing"]);
 
     const pickedFrench = await pick(pickedSpanish, french);
+
     expect(ids(pickedFrench)).toStrictEqual(["french-reading", "french-writing", "common-writing"]);
 
     await prisma.examSkillGraph.create({
@@ -157,6 +159,7 @@ describe(chooseExamOptionSkills, () => {
     });
 
     const rebuilt = await pick({ ...full, skills: [common] }, french);
+
     expect(ids(rebuilt)).toStrictEqual(ids(pickedFrench));
   });
 });

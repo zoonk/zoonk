@@ -198,6 +198,7 @@ describe("D5 sibling writer admission", () => {
       const scope = await selectionScope();
       const write = await prepareWriter(scope, writer);
       const before = await versions(scope);
+
       await expect(write()).resolves.toBe(true);
 
       await expect(versions(scope)).resolves.toStrictEqual(
@@ -205,6 +206,7 @@ describe("D5 sibling writer admission", () => {
       );
 
       const stored = await lessonState(scope);
+
       await expect(write()).resolves.toBe(false);
 
       await expect(versions(scope)).resolves.toStrictEqual(
@@ -252,6 +254,7 @@ describe("D5 sibling writer admission", () => {
       }
 
       const results = await calls;
+
       expect(results.toSorted((a, b) => Number(a) - Number(b))).toStrictEqual([false, true]);
 
       await expect(versions(scope)).resolves.toStrictEqual(
@@ -325,6 +328,7 @@ describe("D5 sibling writer admission", () => {
     const scope = await selectionScope();
     const input = { ...creationInput(scope), skillIds: [scope.skill.id, randomUUID()] };
     const before = await versions(scope);
+
     await expect(createLibraryLesson(input)).rejects.toMatchObject({ code: "P2003" });
     await expect(versions(scope)).resolves.toStrictEqual(before);
 
@@ -337,6 +341,7 @@ describe("D5 sibling writer admission", () => {
     const scope = await selectionScope();
     const before = await versions(scope);
     const input = { ...creationInput(scope), ownerId: scope.first.id };
+
     await expect(createLibraryLesson(input)).rejects.toThrow("key space");
 
     await expect(
@@ -358,6 +363,7 @@ describe("D5 sibling writer admission", () => {
       createHomeChapterLessons({ homeChapterId: scope.chapter.id, lessons: inputs, ownerId: null });
 
     const first = await write();
+
     expect(first.every(({ created }) => created)).toBe(true);
 
     await expect(versions(scope)).resolves.toStrictEqual(
@@ -392,6 +398,7 @@ describe("D5 sibling writer admission", () => {
     }
 
     const results = await calls;
+
     expect(results.every(({ created }) => created)).toBe(true);
     expect(new Set(results.map(({ lesson }) => lesson.slug)).size).toBe(2);
 

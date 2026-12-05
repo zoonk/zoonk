@@ -301,6 +301,7 @@ describe("a course boss follows its teaching in plan order", () => {
     const items = await readItems(plan.id);
     const lesson = items.find((item) => item.kind === "lesson");
     const boss = items.find((item) => item.kind === "boss");
+
     expect.soft(items.filter((item) => item.kind === "lesson")).toHaveLength(1);
     expect.soft(items.filter((item) => item.kind === "boss")).toHaveLength(1);
     expect.soft(lesson?.scheduledFor).toStrictEqual(new Date(START));
@@ -327,6 +328,7 @@ describe("a course boss follows its teaching in plan order", () => {
     expect.soft(result.today.session.minutes.dailyGoal).toBe(10);
     expect.soft(result.session.blocks.map((block) => block.kind)).toStrictEqual(["learn"]);
     expect.soft(result.session.plannedMinutes).toBe(10);
+
     await complete(lesson.lessonId, result.session.id);
 
     await expect(
@@ -348,9 +350,11 @@ describe("a course boss follows its teaching in plan order", () => {
     const after = await readItems(plan.id);
     const held = after.find((item) => item.id === boss.id);
     const carried = after.find((item) => item.lessonId === library.lessons[0]?.id);
+
     expect.soft(carried?.scheduledFor).toStrictEqual(new Date("2020-09-29"));
     expect.soft(held?.scheduledFor).toStrictEqual(new Date("2020-09-30"));
     expect.soft(held?.phase).toBe(boss.phase);
+
     const result = await readToday(goal.id);
 
     expect

@@ -43,8 +43,8 @@ class AnswerFieldSubmitTest {
         compose.waitForIdle()
         val node = compose.onNode(hasSetTextAction()).fetchSemanticsNode().config
         compose.runOnUiThread {
-            node[SemanticsActions.InsertTextAtCursor].action!!(AnnotatedString(last))
-            node[SemanticsActions.OnImeAction].action!!()
+            val _ = node[SemanticsActions.InsertTextAtCursor].action!!(AnnotatedString(last))
+            val _ = node[SemanticsActions.OnImeAction].action!!()
         }
     }
 }

@@ -268,8 +268,11 @@ describe(estimateCoursePlan, () => {
     });
 
     const input = { courseId: course.id, dailyMinutes: 30, studyDays: DAYS };
+
     await expect(estimateCoursePlan(input)).resolves.toBeNull();
+
     mockSession(owner.id);
+
     await expect(estimateCoursePlan(input)).resolves.toBeNull();
 
     await prisma.course.update({
@@ -387,7 +390,9 @@ describe(estimateCoursePlan, () => {
 
     const before = await estimateCoursePlan(input);
     const beforeInputs = await loadCourseEstimateData(course.id, "2020-09-28");
+
     expect(beforeInputs?.quickLessons.size).toBe(0);
+
     const quickLessons = await ensureQuickLessons({ skillIds: [base!.skill.id] });
     const quick = quickLessons.get(base!.skill.id);
 
@@ -410,6 +415,7 @@ describe(estimateCoursePlan, () => {
 
     const beforeQuickLessons = before.areas.reduce((sum, area) => sum + area.quickLessons, 0);
     const afterQuickLessons = after.areas.reduce((sum, area) => sum + area.quickLessons, 0);
+
     expect(beforeQuickLessons).toBe(0);
     expect(afterQuickLessons).toBe(1);
 

@@ -61,7 +61,7 @@ async function AccountRow() {
 async function getHubValues(): Promise<SettingsHubValues> {
   const [reminder, questions, memory, buddy] = await Promise.all([
     getStudyReminder(),
-    getProfileQuestions({ locale: await getAppLocale() }),
+    getAppLocale().then((locale) => getProfileQuestions({ locale })),
     getCurrentUserMemory(),
     getLearnerBuddy(),
   ]);

@@ -192,9 +192,11 @@ describe("a call's memory note", () => {
     ).resolves.toMatchObject({ memoryFactId: move.id });
 
     const view = await getLanguageConversation(conversationId);
+
     expect(view.status === "ready" && "memoryFactId" in view.conversation).toBe(false);
 
     await connectTestCall(conversationId);
+
     expect(lastInstructions()).toContain('"Vai se mudar para Toronto em fevereiro"');
 
     await memoryFactFixture({ statement: "Tem uma entrevista na sexta", userId: user.id });
@@ -325,6 +327,7 @@ describe("a call's memory note", () => {
     ).resolves.toMatchObject({ kind: "checkpoint", memoryFactId: null });
 
     await connectTestCall(conversationId);
+
     expect(lastInstructions()).not.toContain("Toronto");
   });
 

@@ -151,6 +151,7 @@ describe("the visible Plan after days away, before any learner POST", () => {
     }
 
     const plan = read.result.plan.plan;
+
     expect(plan.status).toMatchObject({ kind: "behind", lessons: 8 });
 
     expect(plan.phases[0]).toMatchObject({
@@ -188,6 +189,7 @@ describe("the visible Plan after days away, before any learner POST", () => {
     });
 
     expect(opened.status).toBe("opened");
+
     const after = await saved(fixture.plan.id);
 
     expect(
@@ -217,7 +219,9 @@ describe("the visible Plan after days away, before any learner POST", () => {
     }
 
     expect(afterRead.plan.week).not.toStrictEqual(preview.plan.week);
+
     const shown = afterRead.plan.week.days.flatMap((day) => day.items);
+
     expect(shown.length).toBeGreaterThan(0);
 
     expect(shown.map((item) => ({ date: item.scheduledFor, id: item.id }))).toStrictEqual(
@@ -264,6 +268,7 @@ describe("the visible Plan after days away, before any learner POST", () => {
 
     const input = { goalId: copy.goalId, timeZone: "UTC" };
     const before = await saved(plan.id);
+
     expect(before.inputVersion).toBe(plan.inputVersion);
 
     expect(planSummarySchema.parse(before.summary).basis).toMatchObject({
@@ -274,6 +279,7 @@ describe("the visible Plan after days away, before any learner POST", () => {
     });
 
     const read = await countDatabaseStatements(() => getTodayView(input));
+
     expect(read.writes).toBe(0);
     await expect(saved(plan.id)).resolves.toStrictEqual(before);
 
@@ -287,7 +293,9 @@ describe("the visible Plan after days away, before any learner POST", () => {
     expect(read.result.today.session.catchUp?.positions.length).toBeGreaterThan(0);
 
     const opened = await openStudyDay({ ...input, shownDate: "2026-10-15" });
+
     expect(opened.status).toBe("opened");
+
     const after = await getTodayView(input);
 
     if (after.status !== "ready" || after.today.session.status === "unstarted") {
@@ -311,6 +319,7 @@ describe("the visible Plan after days away, before any learner POST", () => {
     }
 
     const { blockIds, ...catchUp } = persisted;
+
     expect(catchUp.lessonsLeft).toBeGreaterThan(0);
 
     expect(blockIds).toStrictEqual(
@@ -361,6 +370,7 @@ describe("the visible Plan after days away, before any learner POST", () => {
 
     const refreshed = await saved(plan.id);
     const suggested = planSummarySchema.parse(refreshed.summary).advice.suggested;
+
     expect(suggested).toStrictEqual({ kind: "everything", minutes: 40 });
     expect(refreshed.items).toStrictEqual(pending.items);
     expect(refreshed.version).toBe(pending.version);
@@ -381,6 +391,7 @@ describe("the visible Plan after days away, before any learner POST", () => {
     await refreshPlanSuggestion({ goalId: goal.id, userId: user.id });
     const original = await saved(plan.id);
     const originalSuggestion = planSummarySchema.parse(original.summary).advice.suggested;
+
     expect(originalSuggestion).toMatchObject({ kind: "everything" });
 
     await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
@@ -425,6 +436,7 @@ describe("the visible Plan after days away, before any learner POST", () => {
 
     const after = await saved(plan.id);
     const suggested = planSummarySchema.parse(after.summary).advice.suggested;
+
     expect(suggested).toMatchObject({ kind: "everything" });
     expect(after.items).toStrictEqual(before.items);
     expect(after.version).toBe(before.version);
@@ -559,11 +571,14 @@ describe("the visible Plan after days away, before any learner POST", () => {
     const input = { goalId: fixture.goal.id, timeZone: "UTC" };
     const before = await saved(fixture.plan.id);
     const read = await countDatabaseStatements(() => getTodayView(input));
+
     expect(read.writes).toBe(0);
     await expect(saved(fixture.plan.id)).resolves.toStrictEqual(before);
 
     const opened = await openStudyDay({ ...input, shownDate: "2020-10-01" });
+
     expect(opened.status).toBe("opened");
+
     const after = await getTodayView(input);
 
     if (read.result.status !== "ready" || after.status !== "ready") {
@@ -589,11 +604,14 @@ describe("the visible Plan after days away, before any learner POST", () => {
 
     const input = { goalId: fixture.goal.id, timeZone: "UTC" };
     const read = await countDatabaseStatements(() => getTodayView(input));
+
     expect(read.writes).toBe(0);
     await expect(saved(fixture.plan.id)).resolves.toStrictEqual(before);
 
     const opened = await openStudyDay({ ...input, shownDate: "2020-10-01" });
+
     expect(opened.status).toBe("opened");
+
     const after = await getTodayView(input);
 
     if (read.result.status !== "ready" || after.status !== "ready") {
@@ -645,6 +663,7 @@ describe("the visible Plan after days away, before any learner POST", () => {
     const input = { goalId: goal.id, timeZone: "UTC" };
     const before = await saved(plan.id);
     const read = await countDatabaseStatements(() => getTodayView(input));
+
     expect(read.writes).toBe(0);
     await expect(saved(plan.id)).resolves.toStrictEqual(before);
 
@@ -657,7 +676,9 @@ describe("the visible Plan after days away, before any learner POST", () => {
     ).toStrictEqual([]);
 
     const opened = await openStudyDay({ ...input, shownDate: "2020-09-28" });
+
     expect(opened.status).toBe("opened");
+
     const after = await getTodayView(input);
 
     if (after.status !== "ready") {

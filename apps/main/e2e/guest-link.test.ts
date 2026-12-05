@@ -104,7 +104,9 @@ test.describe("A visitor from a public lesson page", () => {
 
     await page.getByRole("radio", { name: "A cloud" }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
+
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
@@ -127,8 +129,11 @@ test.describe("A visitor from a public lesson page", () => {
     );
 
     await build.click();
+
     await expect(page).toHaveURL(new RegExp(`/start/course/${course.id}$`, "u"));
+
     await startCourseWithLevel(page);
+
     await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);
 
     const goalId = new URL(page.url()).pathname.split("/").at(-1) ?? "";

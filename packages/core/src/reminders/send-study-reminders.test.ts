@@ -252,6 +252,7 @@ describe("reading a study reminder's delivery", () => {
     async (state) => {
       const { pushSession, user } = await learnerWithReminder({ pushToken: `fid-${randomUUID()}` });
       await prisma.studyReminder.update({ data: { emailOn: false }, where: { userId: user.id } });
+
       expect(pushSession).not.toBeNull();
 
       await expect(
@@ -293,6 +294,7 @@ describe("reading a study reminder's delivery", () => {
       ).resolves.toBeNull();
 
       await prisma.studyReminder.update({ data: { emailOn: true }, where: { userId: user.id } });
+
       await expect(listDueStudyReminders(AT_SEVEN_TEN)).resolves.toContain(user.id);
 
       await expect(

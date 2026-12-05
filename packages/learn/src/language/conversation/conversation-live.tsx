@@ -12,9 +12,10 @@ import {
   MessageScrollerViewport,
   useMessageScroller,
 } from "@zoonk/ui/components/message-scroller";
+import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import { ArrowDownIcon, SendIcon } from "lucide-react";
+import { ArrowDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { TaskHeaderTitle, useTaskAsideShown } from "../../_components/task-header";

@@ -300,6 +300,7 @@ describe.each(models)("shared %s fixes", (model) => {
 
     await signInProposer();
     const reverted = await revertFix({ fixId: fix.id, reason: "Restore original" });
+
     expect(reverted.status).toBe("proposed");
 
     if (reverted.status !== "proposed") {

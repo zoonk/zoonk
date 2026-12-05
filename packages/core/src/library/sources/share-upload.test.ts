@@ -112,6 +112,7 @@ describe(shareSourceUpload, () => {
     expect(del).toHaveBeenCalledWith(source.blobUrl, PRIVATE_STORE);
 
     await prisma.user.delete({ where: { id: user.id } });
+
     await expect(prisma.source.findUnique({ where: { id: source.id } })).resolves.not.toBeNull();
   });
 
@@ -172,6 +173,7 @@ describe(shareSourceUpload, () => {
     }));
 
     servePublisherImage(learnerBytes);
+
     await expect(shareNotice(source.id)).resolves.toMatchObject({ merged: false });
 
     const publisherBytes = new TextEncoder().encode(`PNG ${randomUUID()}`);
@@ -296,6 +298,7 @@ describe(shareSourceUpload, () => {
     const shared = await privateUploadFixture({ text, userId: first.id });
     await shareNotice(shared.id);
     servePublisherCopy(noticeText());
+
     await expect(refreshWebSource(shared.id)).resolves.toMatchObject({ status: "changed" });
 
     servePublisherCopy(text);
@@ -374,9 +377,11 @@ describe(shareSourceUpload, () => {
     ).resolves.toStrictEqual([{ origin: "upload", sourceId: shared.id }]);
 
     mockSession(learner.id);
+
     await expect(getSource({ sourceId: upload.id })).resolves.toMatchObject({ id: shared.id });
 
     mockSession(first.id);
+
     await expect(getSource({ sourceId: upload.id })).resolves.toBeNull();
   });
 

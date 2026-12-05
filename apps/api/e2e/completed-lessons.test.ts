@@ -79,6 +79,7 @@ test.describe("Completed lessons API", () => {
     ]);
 
     expect(refused.map((response) => response.status())).toStrictEqual([404, 400, 400]);
+
     await api.dispose();
   });
 });

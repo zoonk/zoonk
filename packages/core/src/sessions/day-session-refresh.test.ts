@@ -161,7 +161,9 @@ describe("today's session when the plan changes", () => {
     expect(after.id).toBe(before.id);
     expect(after.blocks[0]).toMatchObject({ id: first?.id, status: "active" });
     expect(after.minutes.planned).toBeLessThan(before.minutes.planned);
+
     const picksAfter = await prisma.studySession.findUniqueOrThrow({ where: { id: after.id } });
+
     expect(picksAfter.missions).toStrictEqual(picksBefore.missions);
 
     expect(

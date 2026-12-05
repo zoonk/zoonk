@@ -1,4 +1,5 @@
 import { type ProcessIconName } from "@zoonk/core/library/activities/process-icons";
+import { SendIcon } from "@zoonk/ui/components/send-icon";
 import {
   Activity,
   Apple,
@@ -57,7 +58,7 @@ import {
   Leaf,
   Lightbulb,
   Lock,
-  type LucideIcon,
+  type LucideProps,
   Magnet,
   Mail,
   Megaphone,
@@ -84,7 +85,6 @@ import {
   Scale,
   Scroll,
   Search,
-  Send,
   Server,
   Shell,
   Ship,
@@ -118,8 +118,9 @@ import {
   Wrench,
   Zap,
 } from "lucide-react";
+import { type ComponentType } from "react";
 
-export const PROCESS_ICONS: Record<ProcessIconName, LucideIcon> = {
+export const PROCESS_ICONS: Record<ProcessIconName, ComponentType<LucideProps>> = {
   activity: Activity,
   apple: Apple,
   "arrow-right-left": ArrowRightLeft,
@@ -203,7 +204,7 @@ export const PROCESS_ICONS: Record<ProcessIconName, LucideIcon> = {
   scale: Scale,
   scroll: Scroll,
   search: Search,
-  send: Send,
+  send: SendIcon,
   server: Server,
   shell: Shell,
   ship: Ship,

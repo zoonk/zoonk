@@ -184,7 +184,7 @@ internal fun ActivityView(
             frame.template == "guessReveal" ||
                 frame.template == "beforeAfter"
         }
-    val check = @Composable {
+    val check: @Composable () -> Unit = {
         if (!ownsAnswer) {
             ActivityCheckArea(
                 frame.check,
@@ -227,7 +227,7 @@ internal fun ActivityView(
     // On a spread, a canvas the question asks about sits under its prompt; an interaction's canvas is the answer, so it stays
     // with the learner's turn.
     val canvasOnScreen = part != StepPart.Whole && frame.check !is InteractionCheckValue && !ownsAnswer
-    val canvas = @Composable {
+    val canvas: @Composable () -> Unit = {
         renderer?.let {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ScreenCanvas { it.canvas(props) }

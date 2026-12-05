@@ -19,6 +19,7 @@ function wait({
 describe(getDayEndWait, () => {
   it("reads again when the day ends, for a page read just now", () => {
     const now = DAY_ENDS_AT - 10 * MINUTE;
+
     expect(wait({ now, readAt: now })).toBe(10 * MINUTE);
   });
 
@@ -36,6 +37,7 @@ describe(getDayEndWait, () => {
 
   it("never waits past the server's day end for a browser clock that runs slow", () => {
     const readAt = DAY_ENDS_AT - 10 * MINUTE;
+
     expect(wait({ now: readAt - 5 * MINUTE, readAt })).toBe(10 * MINUTE);
   });
 

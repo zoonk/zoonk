@@ -56,6 +56,7 @@ test("a reload sends no start until the first action, then sends the URL's exact
   const choice = page.getByRole("radio", { name: "Where the electron is most likely to be found" });
 
   const touch = await context.newCDPSession(page);
+
   // Playwright's evaluate calls grant activation, so hydration must be read without a gesture.
   await expect
     .poll(async () => {
@@ -96,11 +97,15 @@ test("a reload sends no start until the first action, then sends the URL's exact
   }
 
   await touch.send("Input.dispatchTouchEvent", { touchPoints: [], type: "touchEnd" });
+
   expect(await activation()).toBe(false);
   expect(sent).toHaveLength(0);
+
   await touch.detach();
   await choice.click();
+
   await expect.poll(() => sent.length).toBe(1);
   expect(sent[0]).toMatchObject({ opening: { target: { kind: "block" } } });
+
   await page.context().close();
 });

@@ -16,6 +16,7 @@ test.describe("Learner summary API", () => {
     const response = await api.get("/v1/me/summary");
 
     expect(response.status()).toBe(401);
+
     await api.dispose();
   });
 

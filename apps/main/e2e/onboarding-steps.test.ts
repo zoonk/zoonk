@@ -59,9 +59,11 @@ test.describe("Refreshing mid-onboarding", () => {
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
     const level = page.getByRole("heading", { name: "How much do you already know?" });
+
     await expect(level).toBeVisible();
 
     await page.reload();
+
     await expect(level).toBeVisible();
 
     await page.getByRole("button", { name: "More" }).click();
@@ -69,6 +71,7 @@ test.describe("Refreshing mid-onboarding", () => {
 
     const confirm = page.getByRole("alertdialog", { name: "Start over?" });
     await confirm.getByRole("button", { name: "Start over" }).click();
+
     await expect(page.getByRole("heading", { name: "What's your goal?" })).toBeVisible();
 
     await expect
@@ -124,7 +127,9 @@ test.describe("Waiting for a test the learner asked for", () => {
     `;
 
     const retry = page.getByRole("button", { exact: true, name: "Try again" });
+
     await expect(retry).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
+
     await retry.click();
 
     await expect(testQuestion(page, 1)).toBeVisible();
@@ -153,8 +158,10 @@ test.describe("When a wait can't go on", () => {
     await page.goto(`/start/${goal.id}`);
 
     const failed = page.getByRole("heading", { name: "Building your plan stopped" });
+
     await expect(failed).toBeVisible();
     await expect(page.getByRole("button", { name: "Adjust plan" })).toBeHidden();
+
     await page.getByRole("button", { name: /^Try again/u }).click();
 
     await expect
@@ -192,8 +199,10 @@ test.describe("When a wait can't go on", () => {
     await page.goto(`/start/${goal.id}`);
 
     const failed = page.getByRole("alert").filter({ hasText: "Something went wrong on our side" });
+
     await expect(failed).toBeVisible();
     await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeVisible();
+
     await failed.getByRole("button", { name: "Try again" }).click();
 
     await expect(failed).toBeHidden();
@@ -224,7 +233,9 @@ test.describe("When a wait can't go on", () => {
     const deep = page.getByRole("radio", { name: /Understand it well/u });
     await expectHydrated(deep);
     await deep.click();
+
     await expect(deep).toBeChecked();
+
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
     // The clock jumps past the limit rather than running through it, which would fire the 2 s ask
@@ -236,6 +247,7 @@ test.describe("When a wait can't go on", () => {
     await expect(notice).toBeVisible();
 
     const nextQuestion = page.getByRole("heading", { name: "How much do you already know?" });
+
     await expect(nextQuestion).toBeVisible();
 
     await stopRuns({ entityId: goal.id, page });
@@ -243,6 +255,7 @@ test.describe("When a wait can't go on", () => {
     await notice.getByRole("button", { name: "Try again" }).click();
 
     const stopped = page.getByRole("alert").filter({ hasText: "Building your plan stopped" });
+
     await expect(stopped).toBeVisible();
     await expect(nextQuestion).toBeVisible();
 

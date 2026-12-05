@@ -147,6 +147,7 @@ describe("website Plus cancellation", () => {
     const subscription = stripeSubscription();
     const user = await subscribedLearner(subscription);
     await addNewerStorePlus(user.id);
+
     await expect(cancelWebPlus()).resolves.toMatchObject({ status: "canceled" });
 
     expect(stripe.update).toHaveBeenCalledExactlyOnceWith(subscription.id, {
@@ -179,6 +180,7 @@ describe("website Plus cancellation", () => {
   it("resumes when Stripe keeps only the period-end flag", async () => {
     const subscription = { ...stripeSubscription("month", true), cancel_at: null };
     await subscribedLearner(subscription);
+
     await expect(keepWebPlus()).resolves.toStrictEqual({ status: "kept" });
 
     expect(stripe.update).toHaveBeenCalledExactlyOnceWith(subscription.id, {
@@ -188,8 +190,11 @@ describe("website Plus cancellation", () => {
 
   it("does not cancel an already stopped renewal or resume one still renewing", async () => {
     await subscribedLearner(stripeSubscription("month", true));
+
     await expect(cancelWebPlus()).resolves.toStrictEqual({ status: "unavailable" });
+
     await subscribedLearner(stripeSubscription());
+
     await expect(keepWebPlus()).resolves.toStrictEqual({ status: "unavailable" });
     expect(stripe.update).not.toHaveBeenCalled();
   });
@@ -319,6 +324,7 @@ describe("website Plus cancellation", () => {
     const saved = stripeSubscription();
     await subscribedLearner(saved);
     stripe.retrieve.mockResolvedValue({ ...saved, status: "past_due" });
+
     await expect(cancelWebPlus()).resolves.toStrictEqual({ status: "unavailable" });
     expect(stripe.cancel).not.toHaveBeenCalled();
 
@@ -347,8 +353,10 @@ describe("website Plus cancellation", () => {
     await expect(cancelWebPlus()).resolves.toBeNull();
     await expect(keepWebPlus()).resolves.toBeNull();
     await expect(getWebPlusSubscription()).resolves.toBeNull();
+
     const user = { ...(await userFixture()), isAnonymous: true };
     vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
+
     await expect(cancelWebPlus()).resolves.toStrictEqual({ status: "none" });
     await expect(keepWebPlus()).resolves.toStrictEqual({ status: "none" });
     await expect(getWebPlusSubscription()).resolves.toStrictEqual({ status: "none" });
@@ -358,6 +366,7 @@ describe("website Plus cancellation", () => {
   it("propagates Stripe failures without changing the saved renewal", async () => {
     const user = await subscribedLearner(stripeSubscription());
     stripe.update.mockRejectedValue(new Error("Stripe unavailable"));
+
     await expect(cancelWebPlus()).rejects.toThrow("Stripe unavailable");
 
     await expect(

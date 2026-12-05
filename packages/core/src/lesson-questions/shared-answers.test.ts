@@ -180,6 +180,7 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
       );
 
       const claim = counted.result;
+
       expect(counted.rows).toBe(0);
 
       expect(claim).toMatchObject({
@@ -258,6 +259,7 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
     });
 
     const claim = await claimReady(asked.id);
+
     expect(claim.shareAnswer).toBe(true);
     expect(claim.addressForm).toBeUndefined();
   });
@@ -422,6 +424,7 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
     });
 
     expect(asked.question).toBe(WORDS.simpler);
+
     await answerQuestion({ questionId: asked.id, text: "A simpler take." });
 
     await expect(
@@ -600,6 +603,7 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
     );
 
     const saved = await prisma.tutorSharedAnswer.findMany({ where: { stepId: shared.step.id } });
+
     expect(saved).toHaveLength(1);
 
     const stored = await prisma.lessonQuestion.findMany({

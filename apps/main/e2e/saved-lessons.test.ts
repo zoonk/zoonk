@@ -97,26 +97,33 @@ test.describe("Saved lessons", () => {
     try {
       await page.goto("/today");
       await expectHydrated(page.getByRole("link", { name: "Mistakes notebook" }));
+
       await expect(sidebarRow(page)).toHaveCount(0);
 
       const started = waitForLessonStart(page, unfinished.id);
       await page.goto(`/learn/${unfinished.id}`);
 
       const save = page.getByRole("button", { exact: true, name: "Save" });
+
       await expect(save).toHaveAttribute("aria-pressed", "false");
+
       await save.click();
 
       const saved = page.getByRole("button", { exact: true, name: "Saved" });
+
       await expect(saved).toHaveAttribute("aria-pressed", "true");
       await expect.poll(() => savedCount(user.id)).toBe(1);
 
       await page.getByRole("button", { name: /^Continue/u }).click();
       await started;
+
       await expect(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
       await expect(saved).toHaveAttribute("aria-pressed", "true");
 
       await page.getByRole("link", { name: "Leave" }).click();
+
       await expect(page).not.toHaveURL(/\/learn\//u);
+
       await sidebarRow(page).click();
 
       await expect(page.getByRole("heading", { level: 1, name: "Saved lessons" })).toBeVisible();
@@ -153,15 +160,18 @@ test.describe("Saved lessons", () => {
 
       const save = page.getByRole("button", { name: `Save ${finished.title}` });
       await expectHydrated(save);
+
       await expect(sidebarRow(page)).toHaveCount(0);
 
       const main = page.getByRole("main");
+
       await expect(main.getByText(gone.title)).toBeVisible();
       await expect(main.getByRole("link", { name: gone.title })).toHaveCount(0);
       await expect(main.getByRole("button", { name: `Save ${gone.title}` })).toHaveCount(0);
       await expect(main.getByRole("link", { name: finished.title })).toBeVisible();
 
       await expect(save).toHaveAttribute("aria-pressed", "false");
+
       await save.click();
 
       await expect(page.getByRole("button", { name: `Saved ${finished.title}` })).toHaveAttribute(
@@ -176,10 +186,12 @@ test.describe("Saved lessons", () => {
       await page.reload();
 
       const saved = page.getByRole("button", { name: `Saved ${finished.title}` });
+
       await expect(saved).toHaveAttribute("aria-pressed", "true");
 
       await expectHydrated(saved);
       await saved.click();
+
       await expect.poll(() => savedCount(user.id)).toBe(0);
       await expect(sidebarRow(page)).toHaveCount(0);
     } finally {
@@ -200,6 +212,7 @@ test.describe("Saved lessons", () => {
       const save = page.getByRole("button", { name: `Save ${finished.title}` });
       await expectHydrated(save);
       await save.click();
+
       await expect.poll(() => savedCount(user.id)).toBe(1);
 
       const starts: string[] = [];
@@ -213,16 +226,22 @@ test.describe("Saved lessons", () => {
       await page.getByRole("main").getByRole("link", { name: finished.title }).click();
 
       const saved = page.getByRole("button", { exact: true, name: "Saved" });
+
       await expect(saved).toHaveAttribute("aria-pressed", "true");
+
       await saved.click();
+
       await expect.poll(() => savedCount(user.id)).toBe(0);
 
       await page.getByRole("link", { name: "Leave" }).click();
+
       await expect(page).toHaveURL(/\/completed-lessons$/u);
       expect(starts).toHaveLength(0);
 
       await expect(save).toHaveAttribute("aria-pressed", "false");
+
       await save.click();
+
       await expect.poll(() => savedCount(user.id)).toBe(1);
     } finally {
       await page.context().close();
@@ -267,30 +286,39 @@ test.describe("Saved lessons", () => {
 
       const list = page.getByRole("list", { name: "Saved lessons" });
       const row = list.getByRole("link", { name: new RegExp(finished.title, "u") });
+
       await expect(row).toContainText(chapter.title);
 
       const remove = list.getByRole("button", { name: `Saved ${finished.title}` });
       await expectHydrated(remove);
       await remove.click();
+
       await expect.poll(() => savedCount(user.id)).toBe(2);
 
       const again = list.getByRole("button", { name: `Save ${finished.title}` });
+
       await expect(again).toHaveAttribute("aria-pressed", "false");
       await expect(row).toBeVisible();
 
       await again.click();
+
       await expect.poll(() => savedCount(user.id)).toBe(3);
 
       const gone = page.getByRole("region", { name: "No longer available" });
+
       await expect(gone.getByText(goneTitle)).toBeVisible();
+
       await gone.getByRole("button", { name: `Remove ${goneTitle} from saved lessons` }).click();
+
       await expect(gone).toBeHidden();
       await expect.poll(() => savedCount(user.id)).toBe(2);
 
       await list.getByRole("link", { name: new RegExp(unfinished.title, "u") }).click();
+
       await expect(page).toHaveURL(/from=%2Fsaved-lessons/u);
 
       await page.getByRole("link", { name: "Leave" }).click();
+
       await expect(page).toHaveURL(/\/saved-lessons$/u);
     } finally {
       await page.context().close();
@@ -324,11 +352,14 @@ test.describe("Saved lessons", () => {
       const remove = list.getByRole("button", { name: `Saved ${finished.title}` });
       await expectHydrated(remove);
       await remove.click();
+
       await expect.poll(() => savedCount(user.id)).toBe(1);
       await expect(list.getByRole("button", { name: `Save ${finished.title}` })).toBeVisible();
 
       await sidebar.getByRole("link", { name: "Mistakes notebook" }).click();
+
       await expect(page).toHaveURL(/\/mistakes/u);
+
       await sidebarRow(page).click();
 
       await expect(row(unfinished.title)).toBeVisible();
@@ -336,16 +367,21 @@ test.describe("Saved lessons", () => {
 
       const noSaves = waitForNoSavesSummary(page);
       await list.getByRole("button", { name: `Saved ${unfinished.title}` }).click();
+
       await expect.poll(() => savedCount(user.id)).toBe(0);
+
       await noSaves;
+
       await expect(row(unfinished.title)).toBeVisible();
       await expect(sidebarRow(page)).toBeVisible();
 
       await sidebar.getByRole("link", { name: "Mistakes notebook" }).click();
+
       await expect(page).toHaveURL(/\/mistakes/u);
       await expect(sidebarRow(page)).toHaveCount(0);
 
       await page.goBack();
+
       await expect(page).toHaveURL(/\/saved-lessons$/u);
 
       await expect(page.getByText("Tap the bookmark in any lesson.")).toBeVisible();
@@ -374,6 +410,7 @@ test.describe("Saved lessons", () => {
     try {
       await page.goto("/saved-lessons");
       await expectHydrated(list.getByRole("button", { name: `Saved ${unfinished.title}` }));
+
       await expect(row(finished.title)).toHaveCount(0);
 
       await page
@@ -384,9 +421,11 @@ test.describe("Saved lessons", () => {
       const save = page.getByRole("button", { name: `Save ${finished.title}` });
       await expectHydrated(save);
       await save.click();
+
       await expect.poll(() => savedCount(user.id)).toBe(2);
 
       await page.goBack();
+
       await expect(page).toHaveURL(/\/saved-lessons$/u);
 
       await expect(list.getByRole("button", { name: `Saved ${finished.title}` })).toBeVisible();
@@ -422,6 +461,7 @@ test.describe("Saved lessons", () => {
       const remove = list.getByRole("button", { name: `Saved ${finished.title}` });
       await expectHydrated(remove);
       await remove.click();
+
       await expect.poll(() => savedCount(user.id)).toBe(0);
       await expect(list.getByRole("button", { name: `Save ${finished.title}` })).toBeVisible();
 

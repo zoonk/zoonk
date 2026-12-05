@@ -65,6 +65,7 @@ describe("onboarding transaction queries", () => {
     );
 
     const { overlaps, result } = await observeDatabaseQueries(() => start.answerNext(start.first));
+
     expect(result).toMatchObject({ isCorrect: true, status: "ready" });
 
     await expect(

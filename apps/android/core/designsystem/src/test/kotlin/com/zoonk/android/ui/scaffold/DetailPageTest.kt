@@ -54,7 +54,7 @@ class DetailPageTest {
         }
 
         compose.onNode(hasScrollAction() and hasAnyDescendant(hasTestTag(LAST))).performSemanticsAction(SemanticsActions.ScrollBy) {
-            it(0f, 10_000f)
+            val _ = it(0f, 10_000f)
         }
         compose.waitForIdle()
 

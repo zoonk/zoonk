@@ -189,16 +189,12 @@ class Resource<T : Any> internal constructor(
             followSession()
             return
         }
-        result.fold(
-            onSuccess = { value ->
-                stored.value = shownState(value)
-                loadedAt = timeSource.markNow()
-                isInvalidated = false
-                fresh.value = LoadState.Loaded(Unit)
-                revision++
-            },
-            onFailure = { fail(it.toApiError(), owner) },
-        )
+        val value = result.getOrElse { return fail(it.toApiError(), owner) }
+        stored.value = shownState(value)
+        loadedAt = timeSource.markNow()
+        isInvalidated = false
+        fresh.value = LoadState.Loaded(Unit)
+        revision++
     }
 
     private suspend fun fail(

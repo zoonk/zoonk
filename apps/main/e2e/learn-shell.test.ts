@@ -45,9 +45,11 @@ test.describe("Learning tabs frame", () => {
     await expect.poll(() => readActiveGoalId(user.id)).toBe(second.id);
 
     await page.getByRole("link", { exact: true, name: "Zu" }).click();
+
     await expect(page).toHaveURL(/\/buddy$/u);
 
     await expect(page.getByRole("button", { name: /^Learn to cook.*Switch goal$/u })).toBeVisible();
+
     await page.context().close();
   });
 });
@@ -65,9 +67,11 @@ test("on a phone the mistakes notebook leaves by the tab bar, with no way back o
     .getByRole("link", { name: "Mistakes notebook" });
 
   await notebook.click();
+
   await expect(page.getByText(/^Nothing to fix right now/u)).toBeVisible();
 
   await page.setViewportSize({ height: 844, width: 390 });
+
   await expect(page.getByRole("link", { name: /^Back to /u })).toBeHidden();
 
   await page
@@ -99,10 +103,12 @@ test.describe("The way back on a computer", () => {
     );
 
     const listedBack = listed.getByRole("link", { includeHidden: true, name: "Back to Today" });
+
     await expect(listedBack).toHaveCount(1);
     await expect(listedBack).toBeHidden();
 
     await listed.goto("/stats");
+
     await expect(listed.getByRole("link", { name: /^Back to /u })).toBeHidden();
 
     const unlisted = await openAs(browser, withoutGoal);
@@ -153,7 +159,9 @@ for (const textScale of [1, 2]) {
       ).toBeVisible();
 
       const action = page.getByRole("button", { name: /^Start\b/u });
+
       await expect(action).toBeVisible();
+
       const bar = await navigation.boundingBox();
 
       if (!bar) {
@@ -174,10 +182,12 @@ for (const textScale of [1, 2]) {
 
       const tabBarRem = 4;
       const borderPx = 1;
+
       expect(bar.height).toBeCloseTo(tabBarRem * standardTextPx * textScale + borderPx, 1);
       expect(geometry.actionTop).toBeGreaterThanOrEqual(0);
       expect(geometry.actionBottom).toBeLessThanOrEqual(bar.y);
       expect(geometry.exposed).toBe(true);
+
       await page.context().close();
     });
   }

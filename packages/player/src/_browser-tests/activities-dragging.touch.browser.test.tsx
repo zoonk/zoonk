@@ -29,6 +29,7 @@ describe("matching on touch", () => {
     openActivity({ template: "matchPairs" });
 
     const tile = page.getByRole("figure").getByRole("button").first();
+
     await expect.element(tile).toBeVisible();
     expect(tile.element().querySelector("kbd")?.checkVisibility() ?? false).toBe(false);
   });
@@ -68,6 +69,7 @@ describe("dragging activity items with a finger", () => {
     });
 
     renderLessonPlayer({ lesson: buildLesson([step]) });
+
     await expect.element(page.getByText("Drawing the picture…")).toBeVisible();
 
     await holdAndDrag({
@@ -96,8 +98,10 @@ describe("dragging activity items with a finger", () => {
     await page.viewport(375, 667);
     openActivity({ template: "labeledDiagram" });
     const lastSpot = page.getByRole("button", { name: "Spot 5: empty" });
+
     await expect.element(lastSpot).toBeVisible();
     await expect.element(lastSpot).not.toBeInViewport();
+
     const scroller = page.getByRole("main").element();
 
     // Chrome on Linux drops a tap that stops a coasting scroll, so the next test's first tap would vanish if this one still coasts.
@@ -111,6 +115,7 @@ describe("dragging activity items with a finger", () => {
 
     await expect.element(lastSpot).toBeInViewport();
     await expect.element(page.getByRole("button", { name: "Put Aorta on spot 1" })).toBeVisible();
+
     await settled;
     await page.viewport(375, 812);
   });
@@ -149,6 +154,7 @@ describe("dragging activity items with a finger", () => {
     openActivity({ template: "categorize" });
     const card = page.getByText("Melting ice", { exact: true });
     const firstGroup = page.getByRole("button", { name: "New substance" });
+
     await expect.element(firstGroup).toBeVisible();
 
     const from = card.element().getBoundingClientRect();
@@ -203,7 +209,9 @@ describe("dragging activity items with a finger", () => {
     const finger = await holdFinger(page.getByText("Burning wood", { exact: true }));
     const over = await slideFinger(finger, page.getByRole("button", { name: "Same substance" }));
     await pressOnPage("1");
+
     await expect.element(page.getByText("All sorted. Choose a card to move it.")).toBeVisible();
+
     await slideFinger(over, page.getByRole("region", { name: "Same substance" }));
     await liftFinger();
 

@@ -20,11 +20,14 @@ test.describe("Text typed before the page hydrates", () => {
     await release();
 
     await page.getByRole("button", { name: "Save" }).click();
+
     await expect(page.getByText("Saved.")).toBeVisible();
     await expect(name).toHaveValue(typedName);
 
     await page.getByRole("textbox", { name: "Username" }).fill(newUsername);
+
     await expect(page.getByText(`${newUsername} is available`)).toBeVisible();
+
     await page.getByRole("button", { name: "Save" }).click();
 
     await expect
@@ -53,6 +56,7 @@ test.describe("Text typed before the page hydrates", () => {
     await release();
 
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
   });
 
@@ -63,7 +67,9 @@ test.describe("Text typed before the page hydrates", () => {
 
     await page.goto("/start?goal=learn+to+cook", { waitUntil: "domcontentloaded" });
     const box = page.getByRole("textbox", { name: "I want to" });
+
     await expect(box).toHaveValue("learn to cook");
+
     await box.fill("learn to cook for my family");
     await release();
     await expectHydrated(box);
@@ -91,7 +97,9 @@ test.describe("Text typed before the page hydrates", () => {
     await release();
 
     await expect(time).toHaveValue("45");
+
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
     await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
     await expect(page.getByText("45 min", { exact: true }).filter({ visible: true })).toBeVisible();
   });

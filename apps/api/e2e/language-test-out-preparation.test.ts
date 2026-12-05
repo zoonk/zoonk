@@ -22,6 +22,7 @@ test("reopens the same preparing level test-out by attempt ID", async ({ baseURL
 
   const path = `/v1/goals/${goal.id}/language-level-test/test-outs`;
   const start = await apiContext.post(path, { data: { level: "C1" } });
+
   expect(start.status()).toBe(200);
 
   const opened = await start.json();
@@ -36,6 +37,7 @@ test("reopens the same preparing level test-out by attempt ID", async ({ baseURL
   });
 
   const reopened = await apiContext.get(path, { params: { attemptId: opened.attemptId } });
+
   expect(await reopened.json()).toStrictEqual(opened);
 
   const prematureFinish = await apiContext.post(`${path}/completions`, {
@@ -43,5 +45,6 @@ test("reopens the same preparing level test-out by attempt ID", async ({ baseURL
   });
 
   expect(prematureFinish.status()).toBe(404);
+
   await apiContext.dispose();
 });

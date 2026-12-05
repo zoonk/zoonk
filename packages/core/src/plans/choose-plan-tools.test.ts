@@ -212,6 +212,7 @@ describe(choosePlanTools, () => {
     );
 
     await choosePlanTools({ goalId: goal.id, input });
+
     expect(generateSetupLessonOutline).toHaveBeenCalledOnce();
 
     const skill = await prisma.skill.findUniqueOrThrow({
@@ -263,6 +264,7 @@ describe(choosePlanTools, () => {
     });
 
     const afterHave = await loadPlanItems(plan.id);
+
     expect(afterHave.some((item) => item.skillId === skill.id)).toBe(false);
 
     await decidePlanChange({
@@ -272,6 +274,7 @@ describe(choosePlanTools, () => {
     });
 
     const afterUndo = await loadPlanItems(plan.id);
+
     expect(afterUndo.filter((item) => item.skillId === skill.id)).toHaveLength(1);
   });
 

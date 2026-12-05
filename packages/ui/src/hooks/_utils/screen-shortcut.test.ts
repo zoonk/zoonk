@@ -67,13 +67,16 @@ describe(isScreenShortcut, () => {
 
   it("leaves Enter to a focused button, link or checkbox, but not to an answer or a button with its own key", () => {
     const button = mount('<button data-target type="button">Explain first</button>');
+
     expect(isScreenShortcut(pressOn(button, { key: "Enter" }))).toBe(false);
     expect(isScreenShortcut(pressOn(button, { key: "3" }))).toBe(true);
 
     const link = mount('<a data-target href="/today">Leave</a>');
+
     expect(isScreenShortcut(pressOn(link, { key: "Enter" }))).toBe(false);
 
     const option = mount('<button data-target role="radio" aria-checked="true">B</button>');
+
     expect(isScreenShortcut(pressOn(option, { key: "Enter" }))).toBe(true);
 
     const audio = mount(
@@ -216,6 +219,7 @@ describe(isInLayerOf, () => {
     expect(isInLayerOf(enter, control("[data-page]"))).toBe(false);
 
     const onPage = pressOn(document.body, { key: "Enter" });
+
     expect(isInLayerOf(onPage, control("[data-page]"))).toBe(true);
   });
 });

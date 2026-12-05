@@ -810,8 +810,10 @@ private struct TodayMockRow: View {
         router.open(.mock(blockId: running.id))
       } label: {
         label(Text("Continue your mock exam", tableName: "Today", comment: "A running mock"))
+          .paddedAsDividedRow()
       }
       .tint(.primary)
+      .padsItselfAsDividedRow()
     } else {
       NavigationLink(value: AppRoute.mockChooser) {
         label(Text("Take a mock exam", tableName: "Today", comment: "Opens the mock chooser"))

@@ -78,8 +78,11 @@ describe(toDayViewFields, () => {
     ];
 
     const view = () => toDayViewFields({ ...day, session: { ...day.session, blocks } });
+
     expect(view().nextPosition).toBe(9);
+
     blocks[0] = { ...blocks[0]!, status: "active" };
+
     expect(view().nextPosition).toBe(1);
   });
 

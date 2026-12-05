@@ -81,6 +81,7 @@ describe("what's above a lesson's question when its verdict arrives", () => {
         await page.getByRole("menuitem", { name: "Skip writing questions today" }).click();
 
         const notice = page.getByRole("status").filter({ hasText: "Writing is off for today." });
+
         await expect.element(notice).toBeVisible();
         await expect.element(page.getByRole("button", { name: "Turn back on" })).toBeVisible();
 
@@ -88,6 +89,7 @@ describe("what's above a lesson's question when its verdict arrives", () => {
 
         await page.getByRole("radio", { name: WRONG_OPTION }).click();
         await mainAction(/^Check/u).click();
+
         await expect.element(verdict().getByText("Not quite")).toBeVisible();
 
         expect(optionPlaces()).toStrictEqual(before);
@@ -113,11 +115,14 @@ describe("what's above a lesson's question when its verdict arrives", () => {
       await mainAction(/^Continue/u).click();
 
       const again = page.getByText("Again", { exact: true });
+
       await expect.element(again).toBeVisible();
+
       const before = optionPlaces();
 
       await page.getByRole("radio", { name: size.option }).click();
       await mainAction(/^Check/u).click();
+
       await expect.element(verdict().getByText(size.said)).toBeVisible();
 
       expect(optionPlaces()).toStrictEqual(before);
@@ -136,29 +141,37 @@ describe("what's above a lesson's question when its verdict arrives", () => {
         renderLessonPlayer({ lesson });
 
         const wayOut = page.getByRole("button", { name: "I can't listen now" });
+
         await expect.element(wayOut).toBeVisible();
+
         const before = answerLine();
 
         await build(WRONG_WORDS);
         await mainAction(/^Check/u).click();
+
         await expect.element(mainAction(/^Try again/u)).toBeVisible();
         expect(answerLine()).toBe(before);
 
         await mainAction(/^Try again/u).click();
+
         await expect.element(wayOut).toBeVisible();
         expect(answerLine()).toBe(before);
 
         await mainAction(/^Check/u).click();
+
         await expect.element(verdict().getByText("Not quite")).toBeVisible();
         expect(answerLine()).toBe(before);
         await expect.element(page.getByText("I can't listen now")).not.toBeVisible();
 
         await mainAction(/^Continue/u).click();
+
         await expect.element(wayOut).toBeVisible();
+
         const next = answerLine();
 
         await build(RIGHT_WORDS);
         await mainAction(/^Check/u).click();
+
         await expect.element(verdict().getByText("Correct!")).toBeVisible();
         expect(answerLine()).toBe(next);
       });

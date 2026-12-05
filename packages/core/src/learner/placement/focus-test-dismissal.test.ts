@@ -96,6 +96,7 @@ describe("Focus test dismissals after replanning", () => {
 
     const before = await read(goal.id);
     const decided = await decidePlanChange({ changeId, goalId: goal.id, input: { status } });
+
     expect(decided.status).toBe("updated");
 
     mockNow();
@@ -106,6 +107,7 @@ describe("Focus test dismissals after replanning", () => {
     await getTodayStudySession({ goalId: goal.id, timeZone: TIME_ZONE });
 
     const replanned = await read(goal.id);
+
     expect(replanned.planVersion).toBeGreaterThan(before.planVersion);
 
     await sit(goal.id, 1);
@@ -155,13 +157,16 @@ describe("Focus test dismissals after replanning", () => {
     });
 
     expect(undone.status).toBe("updated");
+
     const beforeSettle = await read(goal.id);
+
     expect(beforeSettle.focus).toBe("declined");
     expect(beforeSettle.focusTestChanges).toStrictEqual(["undone"]);
     expect(beforeSettle.todayAsks).toBeNull();
 
     await sit(goal.id, 0);
     const settled = await read(goal.id);
+
     expect(settled.areas).toStrictEqual(beforeSettle.areas);
     expect(settled.focus).toBe("declined");
     expect(settled.focusTestChanges).toStrictEqual(["undone"]);

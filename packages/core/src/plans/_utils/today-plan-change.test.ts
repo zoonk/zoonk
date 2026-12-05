@@ -22,6 +22,7 @@ async function setup() {
 describe(loadTodayPlanChange, () => {
   it("says nothing when the plan didn't change", async () => {
     const { goal } = await setup();
+
     await expect(loadTodayPlanChange({ goal, now: NOW })).resolves.toBeNull();
   });
 

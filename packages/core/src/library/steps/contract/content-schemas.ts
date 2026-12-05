@@ -73,8 +73,8 @@ export function choiceOptionsSchema<TOption extends z.ZodType<{ id: string; isCo
     .array(option)
     .min(MIN_CHOICE_OPTIONS)
     .max(MAX_CHOICE_OPTIONS)
-    .refine(hasUniqueIds, { message: "Option ids must be unique" })
-    .refine(hasOneCorrectOption, { message: "Exactly one option must be correct" });
+    .refine(hasUniqueIds, { error: "Option ids must be unique" })
+    .refine(hasOneCorrectOption, { error: "Exactly one option must be correct" });
 }
 
 export function uniqueIdsSchema<TItem extends z.ZodType<{ id: string }>>(
@@ -84,6 +84,6 @@ export function uniqueIdsSchema<TItem extends z.ZodType<{ id: string }>>(
   const items = z.array(item).min(bounds.min);
 
   return (bounds.max === undefined ? items : items.max(bounds.max)).refine(hasUniqueIds, {
-    message: "Ids must be unique",
+    error: "Ids must be unique",
   });
 }

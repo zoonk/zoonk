@@ -195,9 +195,11 @@ test.describe("Checkpoints API", () => {
     });
 
     const hidden = await other.api.get(path);
+
     expect(hidden.status()).toBe(404);
 
     const bossMove = await api.post(`${path}/moves`, { data: {} });
+
     expect(bossMove.status()).toBe(404);
   });
 
@@ -298,6 +300,7 @@ test.describe("Checkpoints API", () => {
     });
 
     const refused = await api.post(`${path}/starts`, { data: { timeZone: "UTC" } });
+
     expect(refused.status()).toBe(409);
 
     await expect(refused.json()).resolves.toMatchObject({
@@ -351,6 +354,7 @@ test.describe("Checkpoints API", () => {
     expect(intro).toMatchObject({ passMark: 7, questions: 10, status: "ready" });
 
     const refused = await api.post(`${path}/starts`, { data: { timeZone: "UTC" } });
+
     expect(refused.status()).toBe(409);
     await expect(refused.json()).resolves.toMatchObject({ error: { code: "QUESTIONS_NEEDED" } });
 
@@ -466,6 +470,7 @@ test.describe("Checkpoints API", () => {
     await expect(prisma.languageConversation.count({ where: { userId } })).resolves.toBe(0);
     await expect(prisma.aiCall.count({ where: { userId } })).resolves.toBe(0);
     await expect(prisma.usageRecord.count({ where: { userId } })).resolves.toBe(0);
+
     await api.dispose();
   });
 
@@ -554,6 +559,7 @@ test.describe("Checkpoints API", () => {
 
     await expect(prisma.aiCall.count({ where: { userId } })).resolves.toBe(0);
     await expect(prisma.usageRecord.count({ where: { userId } })).resolves.toBe(0);
+
     await api.dispose();
   });
 });

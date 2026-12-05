@@ -216,6 +216,7 @@ describe("stored outside targets when an unstarted queue changes", () => {
     );
 
     const rebuilt = await rebuildMissions({ client: prisma, facts, session, timeZone: "UTC" });
+
     expect(rebuilt).toStrictEqual({ picks, version: 1 });
 
     await prisma.chapter.delete({ where: { id: input.arriving.id } });

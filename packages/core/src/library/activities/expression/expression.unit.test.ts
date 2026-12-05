@@ -18,6 +18,7 @@ describe(parseExpression, () => {
 
   it("keeps constants and function names out of the variables", () => {
     const parsed = parseExpression("2 * pi * r + e + max(a, b)");
+
     expect(parsed.ok && parsed.expression.variables).toStrictEqual(["a", "b", "r"]);
   });
 
@@ -52,6 +53,7 @@ describe(parseExpression, () => {
 
   it("reports where the error is", () => {
     const parsed = parseExpression("1 + * 2");
+
     expect(parsed.ok ? null : parsed.error.position).toBe(4);
   });
 });

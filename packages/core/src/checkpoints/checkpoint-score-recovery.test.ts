@@ -122,6 +122,7 @@ describe("finished challenge score recovery", () => {
       const user = await userFixture();
       const fixture = await sessionGoalFixture({ lessons: 2, userId: user.id });
       const { items } = fixture;
+
       expect(items).toHaveLength(6);
 
       const session = await studySessionFixture({ goalId: fixture.goal.id, userId: user.id });
@@ -158,6 +159,7 @@ describe("finished challenge score recovery", () => {
       });
 
       await prisma.item.deleteMany({ where: { id: { in: items.map((item) => item.id) } } });
+
       await expect(getStudyBlock(ref)).resolves.toMatchObject({ detail: { questions: [] } });
 
       await expect(getCheckpoint(block.id)).resolves.toMatchObject({

@@ -85,6 +85,7 @@ describe("whole ItemSet fixes", () => {
     expect(copy.content).toStrictEqual(input.changes[0]?.replace.content);
     expect(copy.items[0]).toMatchObject({ content: item.content, retiredAt: null });
     expect(copy.items[0]?.id).not.toBe(item.id);
+
     await signInProposer();
     const reverted = await revertFix({ fixId: fix.id, reason: "Restore original" });
 
@@ -110,6 +111,7 @@ describe("whole ItemSet fixes", () => {
   it("refuses private questions", async () => {
     const { input } = await setup("private");
     await signInProposer();
+
     await expect(proposeContentFix(input)).resolves.toMatchObject({ status: "invalid" });
   });
 

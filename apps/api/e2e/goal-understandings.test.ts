@@ -36,6 +36,7 @@ test.describe("Goal understandings API", () => {
     ]);
 
     expect(responses.map((response) => response.status())).toEqual([401, 401, 401, 401, 401]);
+
     await anonymous.dispose();
   });
 
@@ -151,6 +152,7 @@ test.describe("Goal understandings API", () => {
     expect(stored.generationId).toBe(draft.generationId);
 
     const run = await api.get(`/v1/generations/${encodeURIComponent(draft.generationId ?? "")}`);
+
     expect(run.status()).toBe(200);
 
     const again = await readBody({
@@ -303,6 +305,7 @@ test.describe("Goal understandings API", () => {
     });
 
     expect(intentAlone.status()).toBe(400);
+
     await Promise.all([api.dispose(), other.api.dispose()]);
   });
 

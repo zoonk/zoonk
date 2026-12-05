@@ -91,6 +91,7 @@ describe("the exam's running mock", () => {
     const { id } = await startAnytime(goal.id);
 
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + MS_PER_MINUTE));
+
     await expect(startMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "ready" });
 
     await expect(examOf(goal.id)).resolves.toMatchObject({

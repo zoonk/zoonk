@@ -21,6 +21,7 @@ describe("starting a persisted scheduled mock", () => {
 
   it("stops the expired block's focus clock while a replacement paper is preparing", async () => {
     const { blockId, goal } = await scheduledMockSetup();
+
     await expect(startMock({ blockId, input: {} })).resolves.toMatchObject({ status: "ready" });
 
     await prisma.item.updateMany({
@@ -29,9 +30,11 @@ describe("starting a persisted scheduled mock", () => {
     });
 
     vi.setSystemTime(SESSION_NOW.getTime() + 90 * MS_PER_MINUTE);
+
     await expect(startMock({ blockId, input: {} })).resolves.toMatchObject({ status: "preparing" });
 
     const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+
     expect.soft(block).toMatchObject({ startedAt: null, status: "pending" });
     expect.soft(getBlockElapsedMs({ block, now: new Date(Date.now() + MS_PER_MINUTE) })).toBe(0);
 
@@ -56,6 +59,7 @@ describe("starting a persisted scheduled mock", () => {
     });
 
     await expect(startMock({ blockId, input: {} })).resolves.toMatchObject({ status: "ready" });
+
     const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { blockId } });
 
     const picked = mockConditionsSchema
@@ -66,9 +70,11 @@ describe("starting a persisted scheduled mock", () => {
     expect(picked).not.toStrictEqual(legacy.map((item) => item.id));
 
     await answerRight({ blockId, count: picked.length });
+
     await expect(finishMock({ blockId, input: {} })).resolves.toMatchObject({ status: "finished" });
 
     const finished = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+
     expect(finished.status).toBe("completed");
     expect(readBlockPayload(finished).itemIds).toStrictEqual(picked);
   });

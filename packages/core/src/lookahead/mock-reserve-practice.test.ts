@@ -51,6 +51,7 @@ describe("the mock reserve and exam-format practice", () => {
   it("a skill with no select-all question is picked for practice writing", async () => {
     const { goal, skill } = await examGoal();
     const picks = await pickExamFormatSkills({ goalId: goal.id });
+
     expect(picks.map((pick) => pick.skill.id)).toStrictEqual([skill.id]);
   });
 
@@ -74,6 +75,7 @@ describe("the mock reserve and exam-format practice", () => {
     expect(servable).toBe(0);
 
     const picks = await pickExamFormatSkills({ goalId: goal.id });
+
     expect(picks.map((pick) => pick.skill.id)).toStrictEqual([skill.id]);
   });
 });

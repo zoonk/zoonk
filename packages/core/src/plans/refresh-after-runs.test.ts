@@ -215,6 +215,7 @@ describe("a session whose slower pace no longer fits this week", () => {
     await refreshGoalPlan({ goalId: goal.id, pace: "sampled" });
 
     const saved = await readSaved(plan.id);
+
     expect(saved.settings).toMatchObject({ pace: { factor: 2.5, family: "subject" } });
 
     await expect(countWeekLessons(plan.id)).resolves.toStrictEqual({

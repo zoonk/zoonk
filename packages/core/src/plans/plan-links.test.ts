@@ -87,6 +87,7 @@ describe("plan links", () => {
     });
 
     const text = JSON.stringify(link);
+
     expect(text).not.toContain("Acme");
     expect(text).not.toContain(secret.id);
   });
@@ -136,9 +137,11 @@ describe("plan links", () => {
     expect(copy.items.filter((item) => item.kind === "lesson")).toHaveLength(3);
 
     const own = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+
     expect(own).toMatchObject({ prompt: "How the stock market works", userId: visitor.id });
 
     const questions = await getOnboarding({ goalId });
+
     expect(questions.status === "ready" && questions.onboarding.steps).not.toContain("schedule");
   });
 

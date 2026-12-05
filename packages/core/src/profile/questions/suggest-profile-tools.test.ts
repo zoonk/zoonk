@@ -55,10 +55,12 @@ describe(writeProfileToolSuggestions, () => {
     ]);
 
     vi.mocked(suggestProfileTools).mockRejectedValueOnce(new Error("model unavailable"));
+
     await expect(writeProfileToolSuggestions(task)).rejects.toThrow("model unavailable");
     await expect(prisma.usageRecord.count({ where })).resolves.toBe(100);
 
     mockTools(["Figma"]);
+
     await expect(writeProfileToolSuggestions(task)).resolves.toStrictEqual(["Figma"]);
     await expect(prisma.usageRecord.count({ where })).resolves.toBe(100);
   });
@@ -67,12 +69,15 @@ describe(writeProfileToolSuggestions, () => {
     const { id: userId } = await userFixture();
     const first = await askForTools(userId);
     mockTools(["Figma"]);
+
     await expect(writeProfileToolSuggestions(first)).resolves.toStrictEqual(["Figma"]);
 
     const next = await askForTools(userId);
+
     expect(next).toMatchObject({ id: first.id, revision: first.revision + 1 });
 
     mockTools(["Canva"]);
+
     await expect(writeProfileToolSuggestions(next)).resolves.toStrictEqual(["Canva"]);
     await expect(prisma.usageRecord.count({ where: { kind: "assist", userId } })).resolves.toBe(2);
   });

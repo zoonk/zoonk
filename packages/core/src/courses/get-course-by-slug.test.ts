@@ -235,6 +235,7 @@ describe("the complete course route cache", () => {
 
       const params = { brandSlug: organization.slug, courseSlug: course.slug };
       const tag = getCourseRouteCacheTag(params);
+
       await expect(platform.getCourse(params)).resolves.toMatchObject({ id: course.id });
       expect(cacheTag).toHaveBeenCalledWith(tag);
 
@@ -283,6 +284,7 @@ describe("the complete course route cache", () => {
 
     const params = { brandSlug: organization.slug, courseSlug: course.slug };
     const first = await platform.getCourse(params);
+
     expect(first?.id).toBe(course.id);
 
     await prisma.course.update({
@@ -303,6 +305,7 @@ describe("the complete course route cache", () => {
     revalidateCacheTags([getCourseCacheTag(course.id)]);
 
     const edited = await platform.getCourse(params);
+
     expect(edited?.title).toBe("Updated elsewhere");
     expect(edited?.categories.map((item) => item.category)).toStrictEqual(["languages"]);
 
@@ -333,6 +336,7 @@ describe("the complete course route cache", () => {
     });
 
     const params = { brandSlug: organization.slug, courseSlug: course.slug };
+
     await expect(platform.getCourse(params)).resolves.toBeNull();
 
     await finishCourseOutline({ courseId: course.id, status: "completed", workflowRunId });
@@ -341,6 +345,7 @@ describe("the complete course route cache", () => {
     await expect(platform.getCourse(params)).resolves.toMatchObject({ id: course.id });
 
     platform.nextRequest();
+
     await expect(platform.getCourse(params)).resolves.toMatchObject({ id: course.id });
 
     await prisma.course.update({

@@ -112,12 +112,15 @@ function unitCircle() {
 
 async function turnToThirtyDegrees() {
   await pressOnSlider("Point on the circle", "ArrowRight", 6);
+
   await expect.element(valueInput()).toHaveValue("0.5");
 }
 
 async function goBackAndReturn() {
   await page.getByRole("button", { name: "Previous screen" }).click();
+
   await expect.element(page.getByRole("heading", { name: "Two kinds of change" })).toBeVisible();
+
   await page.getByRole("button", { name: /^Continue/u }).click();
 }
 
@@ -139,6 +142,7 @@ describe("going back to reread", () => {
     await goBackAndReturn();
 
     await expect.element(page.getByText("1 of 3 sorted", { exact: true })).toBeVisible();
+
     await sortCard({ group: "New substance", item: "Rusting iron" });
     await sortCard({ group: "New substance", item: "Burning wood" });
     await checkActivity();
@@ -150,7 +154,9 @@ describe("going back to reread", () => {
     playLesson([reading, activity({ ...calculator, template: "formulaModel" })]);
     await page.getByRole("button", { name: /^Continue/u }).click();
     await pressOnSlider("Extra per month", "ArrowRight", 2);
+
     await expect.element(valueInput()).not.toHaveValue("");
+
     const field = valueInput().element();
     const typed = field instanceof HTMLInputElement ? field.value : "";
 
@@ -161,6 +167,7 @@ describe("going back to reread", () => {
       .toHaveAttribute("aria-valuenow", "100");
 
     await expect.element(valueInput()).toHaveValue(typed);
+
     await checkActivity();
     await expectVerdict("Not quite");
   });
@@ -174,6 +181,7 @@ describe("going back to reread", () => {
     await checkActivity();
     await expectVerdict("Correct!");
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Two kinds of change" })).toBeVisible();
 
     await page.getByRole("button", { name: "Previous screen" }).click();
@@ -195,11 +203,13 @@ describe("going back to reread", () => {
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     const slider = page.getByRole("slider", { name: "Extra per month" });
+
     await expect.element(slider).not.toHaveAttribute("aria-valuenow", "100");
 
     await page.getByRole("button", { name: "Previous screen" }).click();
 
     await expectVerdict("Not quite");
+
     await expect.element(slider).toHaveAttribute("aria-valuenow", "100");
   });
 
@@ -209,6 +219,7 @@ describe("going back to reread", () => {
     await checkActivity();
     await expectVerdict("Correct!");
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Lesson map" })).toBeVisible();
 
     await page.getByRole("button", { name: "Previous screen" }).click();
@@ -250,7 +261,9 @@ describe("going back to reread", () => {
     }
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Two kinds of change" })).toBeVisible();
+
     await page.getByRole("button", { name: "Previous screen" }).click();
 
     await Promise.all(
@@ -266,6 +279,7 @@ describe("going back to reread", () => {
         });
 
         await expectSideBySide(leftCard, rightCard);
+
         await expect.element(leftCard).toBeDisabled();
         await expect.element(rightCard).toBeDisabled();
       }),
@@ -302,8 +316,11 @@ describe("going back to reread", () => {
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     const slider = page.getByRole("slider", { name: "Extra per month" });
+
     await expect.element(slider).not.toHaveAttribute("aria-valuenow", "100");
+
     await pressOnSlider("Extra per month", "ArrowRight", 2);
+
     await expect.element(slider).toHaveAttribute("aria-valuenow", "100");
 
     await page.getByRole("button", { name: "Previous screen" }).click();
@@ -328,11 +345,14 @@ describe("going back to reread", () => {
     await goBackAndReturn();
 
     const soundCheckStops = immediateStops(stop);
+
     expect(soundCheckStops).toBeGreaterThan(0);
 
     await expect.element(page.getByRole("button", { name: "Skip for now" })).toBeVisible();
+
     await page.getByRole("button", { name: "Skip for now" }).click();
     await page.getByRole("button", { name: "Start tapping" }).click();
+
     await expect.element(page.getByRole("button", { name: "Start tapping" })).toBeDisabled();
 
     await goBackAndReturn();
@@ -363,7 +383,9 @@ describe("going back to reread", () => {
     });
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.poll(() => played).toContain(LETTER_SOUND);
+
     const playedBefore = played.length;
 
     await goBackAndReturn();
@@ -380,11 +402,15 @@ describe("going back to reread", () => {
     await page.getByRole("button", { name: /^Continue/u }).click();
     await page.getByRole("button", { exact: true, name: "Start the beat" }).click();
     await page.getByRole("button", { name: "Previous screen" }).click();
+
     await expect.element(page.getByRole("heading", { name: "Two kinds of change" })).toBeVisible();
+
     const createOscillator = vi.spyOn(AudioContext.prototype, "createOscillator");
     sound.resolve(null);
+
     await expect.poll(() => audioStart.started).toBe(1);
     expect(createOscillator).not.toHaveBeenCalled();
+
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect
@@ -398,6 +424,7 @@ describe("going back to reread", () => {
     playLesson([reading, activity(activityContentFixtures.notationPlayer)]);
     await page.getByRole("button", { name: /^Continue/u }).click();
     await page.getByRole("button", { name: "Play the melody" }).click();
+
     await expect.element(page.getByText(/^Bar \d of 4$/u)).toBeVisible();
     expect(piano.silenced).not.toHaveBeenCalled();
 
@@ -415,8 +442,11 @@ describe("going back to reread", () => {
     await page.getByRole("button", { name: /^Continue/u }).click();
     await page.getByRole("button", { name: "Play the melody" }).click();
     await page.getByRole("button", { name: "Previous screen" }).click();
+
     await expect.element(page.getByRole("heading", { name: "Two kinds of change" })).toBeVisible();
+
     sound.resolve(null);
+
     await expect.poll(() => audioStart.started).toBe(1);
 
     expect(piano.start).not.toHaveBeenCalled();

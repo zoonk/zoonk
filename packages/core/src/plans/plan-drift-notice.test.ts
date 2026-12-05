@@ -73,7 +73,9 @@ describe("notices for changes within an estimate", () => {
 
     const change = await latestChange(plan.id);
     const fewer = (change?.effect?.lessonsRemoved ?? 0) - (change?.effect?.lessonsAdded ?? 0);
+
     expect(fewer).toBeGreaterThan(1);
+
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
     const beforeReads = await prisma.planChange.findMany({ where: { planId: plan.id } });
 
@@ -112,11 +114,14 @@ describe("notices for changes within an estimate", () => {
 
       await studyEveryLesson({ planId: plan.id, seconds: 195, userId: user.id });
       const seen = await previewChange(goal.id);
+
       expect(seen.lessonsRemoved - seen.lessonsAdded).toBe(1);
       expect(seen.topicsLeftOut).toBeUndefined();
+
       await refreshGoalPlan({ goalId: goal.id, pace: "sampled" });
       await declineProposals({ goalId: goal.id, planId: plan.id });
       const change = await latestChange(plan.id);
+
       expect(change?.effect).toMatchObject({ lessonsAdded: 0, lessonsRemoved: 1 });
       expect(change?.effect?.lessonsLeftOut).toHaveLength(1);
     },
@@ -147,6 +152,7 @@ describe("notices for changes within an estimate", () => {
 
       const change = await latestChange(plan.id);
       const more = (change?.effect?.lessonsAdded ?? 0) - (change?.effect?.lessonsRemoved ?? 0);
+
       expect(length === "shorter" ? more : -more).toBeGreaterThan(1);
     },
   );
@@ -172,6 +178,7 @@ describe("notices for changes within an estimate", () => {
     await refreshGoalPlan({ goalId: goal.id, pace: "sampled" });
     await declineProposals({ goalId: goal.id, planId: plan.id });
     const change = await latestChange(plan.id);
+
     expect(change?.effect?.lessonsRemoved).toBeGreaterThan(1);
   });
 
@@ -192,11 +199,14 @@ describe("notices for changes within an estimate", () => {
     });
 
     const seen = await previewChange(goal.id);
+
     expect(seen.lessonsAdded - seen.lessonsRemoved).toBe(1);
     expect(seen.topicsAdded).toBeUndefined();
     expect(seen.topicsLeftOut).toBeUndefined();
+
     await refreshGoalPlan({ goalId: goal.id });
     await declineProposals({ goalId: goal.id, planId: plan.id });
+
     await expect(latestChange(plan.id)).resolves.toBeNull();
   });
 
@@ -218,6 +228,7 @@ describe("notices for changes within an estimate", () => {
     await refreshGoalPlan({ goalId: goal.id });
     await declineProposals({ goalId: goal.id, planId: plan.id });
     const change = await latestChange(plan.id);
+
     expect(goal.targetDate).toBeNull();
     expect(change?.effect?.lessonsAdded).toBe(8);
     expect(change?.effect?.lessonsRemoved).toBe(0);
@@ -305,6 +316,7 @@ describe("notices for changes within an estimate", () => {
     });
 
     const change = await latestChange(plan.id);
+
     expect(after.filter((item) => item.lessonId !== null)).toHaveLength(40);
     expect(after.filter((item) => item.lessonId === null)).toHaveLength(0);
     expect(countLessons(after) - countLessons(before)).toBe(8);
@@ -333,6 +345,7 @@ describe("notices for changes within an estimate", () => {
       await refreshGoalPlan({ goalId: goal.id });
       await declineProposals({ goalId: goal.id, planId: plan.id });
       const change = await latestChange(plan.id);
+
       expect(change?.effect?.lessonsAdded).toBeGreaterThan(change?.effect?.lessonsRemoved ?? 0);
     },
   );
@@ -351,6 +364,7 @@ describe("notices for changes within an estimate", () => {
 
       await studyEveryLesson({ planId: plan.id, seconds, userId: user.id });
       const beforeWritten = await previewChange(goal.id);
+
       expect(beforeWritten.lessonsAdded - beforeWritten.lessonsRemoved).toBe(0);
 
       await writeLessons({
@@ -362,6 +376,7 @@ describe("notices for changes within an estimate", () => {
       await refreshGoalPlan({ goalId: goal.id, pace: "sampled" });
       await declineProposals({ goalId: goal.id, planId: plan.id });
       const change = await latestChange(plan.id);
+
       expect(change?.effect?.lessonsAdded).toBeGreaterThan(1);
     },
   );

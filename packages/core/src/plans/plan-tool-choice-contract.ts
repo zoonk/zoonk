@@ -28,7 +28,7 @@ export const planToolChoiceInputSchema = z
   })
   .strict()
   .refine((input) => input.choice !== "setup" || input.system !== null, {
-    message: "Setting a tool up needs the learner's device",
+    error: "Setting a tool up needs the learner's device",
     path: ["system"],
   })
   .meta({ id: "PlanToolChoiceInput" });
