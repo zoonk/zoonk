@@ -11,6 +11,7 @@ import { useId, useState, useTransition } from "react";
 import { ChangeSaveError } from "../../_components/save-error";
 import { useFormatIsoDate, useTodayInZone } from "../../_utils/iso-date";
 import { CountryField } from "../../language-variety/country-field";
+import { ScriptChoices } from "../../language-variety/script-choices";
 import { UseDateButton } from "../../plan/notice-day";
 import { AimRowPicker } from "./understood-aim-picker";
 import { CountryRowPicker } from "./understood-country-picker";
@@ -40,6 +41,7 @@ function RowEditor({
   label,
   onCancel,
   onSave,
+  script,
   startSaving,
   timeZone,
   type,
@@ -47,6 +49,7 @@ function RowEditor({
   country: Row["country"];
   defaultValue: string;
   label: string;
+  script: Row["script"];
   onCancel: () => void;
   /** False when it couldn't be saved, which keeps the editor open. */
   onSave: (value: string) => Promise<boolean>;
@@ -71,6 +74,11 @@ function RowEditor({
           return;
         }
 
+        if (script && value === defaultValue) {
+          onCancel();
+          return;
+        }
+
         startSaving(async () => {
           setFailed(false);
           const { data: saved } = await safeAsync(() => onSave(value.trim()));
@@ -78,10 +86,20 @@ function RowEditor({
         });
       }}
     >
-      <label className="sr-only" htmlFor={inputId}>
-        {label}
-      </label>
-      {country ? (
+      {!script && (
+        <label className="sr-only" htmlFor={inputId}>
+          {label}
+        </label>
+      )}
+      {script && (
+        <ScriptChoices
+          choices={script.choices}
+          language={script.language}
+          onChange={setValue}
+          value={script.choices.find((choice) => choice.code === value)?.code ?? null}
+        />
+      )}
+      {!script && country && (
         <CountryField
           autoFocus
           choices={country.choices}
@@ -91,7 +109,8 @@ function RowEditor({
           onKeyDown={(event) => event.key === "Escape" && onCancel()}
           value={value || null}
         />
-      ) : (
+      )}
+      {!script && !country && (
         <Input
           autoFocus
           id={inputId}
@@ -256,6 +275,7 @@ export function UnderstoodRowItem({
               country={row.country}
               defaultValue={editValue}
               label={label}
+              script={row.script}
               onCancel={() => onEdit(false)}
               onSave={async (value) => {
                 const saved = await onSave(value);
