@@ -1,5 +1,6 @@
 "use client";
 
+import { isDisputed } from "@zoonk/learn/speech/spoken-dispute";
 import { playSound } from "@zoonk/ui/lib/sounds";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useLayoutEffect, useMemo } from "react";
@@ -53,7 +54,7 @@ function getUpcomingSteps(state: LessonPlayerState) {
 /**
  * A check adds nothing under the question: its verdict is the bottom bar's. What the check judged
  * is marked where the learner answered: on a first miss they fix themselves too, and on the words
- * heard in an answer said out loud.
+ * heard in an answer said out loud, until the learner disputes that take.
  */
 export function LessonStage({
   isShown,
@@ -102,7 +103,7 @@ export function LessonStage({
         </PlayerAnswerFeelContext>
       </LessonScreenFrame>
 
-      {result?.heard && step.kind === "spokenAnswer" && (
+      {result?.heard && step.kind === "spokenAnswer" && !isDisputed(result.dispute) && (
         <PlayerContentFrame className="pb-6">
           <LessonSpokenWords heard={result.heard} language={step.content.language} />
         </PlayerContentFrame>

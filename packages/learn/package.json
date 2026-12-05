@@ -270,6 +270,7 @@
     "./speech/sounds-like": "./src/speech/sounds-like.tsx",
     "./speech/speech-parts": "./src/speech/speech-parts.tsx",
     "./speech/speech-player-provider": "./src/speech/speech-player-provider.tsx",
+    "./speech/spoken-dispute": "./src/speech/spoken-dispute.tsx",
     "./speech/use-spoken-audio": "./src/speech/use-spoken-audio.ts",
     "./syllabus/names-modules": "./src/syllabus/names-modules.ts",
     "./syllabus/subject-icon": "./src/syllabus/subject-icon.tsx",

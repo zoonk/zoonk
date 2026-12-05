@@ -1,0 +1,61 @@
+import {
+  type SpokenDispute,
+  dropDisputeAudio,
+  isDisputed,
+} from "@zoonk/learn/speech/spoken-dispute";
+import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
+import { omitKeys } from "./records";
+
+function dropLastMiss(
+  misses: LessonPlayerState["misses"],
+  stepId: string,
+): LessonPlayerState["misses"] {
+  const index = misses.findLastIndex((miss) => miss.stepId === stepId);
+  return index === -1 ? misses : misses.toSpliced(index, 1);
+}
+
+/**
+ * The server's answer to "I said it right" on the take a screen shows. A disputed take counts
+ * neither way, as a take that wasn't checked: its first verdict, its miss and the streak it broke go.
+ */
+export function changeDispute(
+  state: LessonPlayerState,
+  { dispute, stepId, takeId }: { dispute: SpokenDispute | null; stepId: string; takeId: string },
+): LessonPlayerState {
+  const result = state.results[stepId];
+
+  if (result?.dispute?.takeId !== takeId) {
+    return state;
+  }
+
+  const changed = { ...state, results: { ...state.results, [stepId]: { ...result, dispute } } };
+
+  if (!isDisputed(dispute) || isDisputed(result.dispute)) {
+    return changed;
+  }
+
+  return {
+    ...changed,
+    firstVerdicts: omitKeys(state.firstVerdicts, [stepId]),
+    misses: dropLastMiss(state.misses, stepId),
+  };
+}
+
+/** Once its verdict is dismissed, a take's recording can no longer be sent, so it isn't kept. */
+export function dropLeftTake(state: LessonPlayerState, next: LessonPlayerState): LessonPlayerState {
+  const left = getCurrentStep(state);
+  const result = left ? next.results[left.id] : undefined;
+  const stays = getCurrentStep(next)?.id === left?.id && next.phase === state.phase;
+
+  if (!left || !result?.dispute?.audio || stays) {
+    return next;
+  }
+
+  return {
+    ...next,
+    results: {
+      ...next.results,
+      [left.id]: { ...result, dispute: dropDisputeAudio(result.dispute) },
+    },
+  };
+}

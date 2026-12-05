@@ -4,6 +4,7 @@ import { DiffLines } from "@zoonk/learn/_components/diff-lines";
 import { getVerdictReason } from "@zoonk/learn/_utils/verdict-reason";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
+import { isDisputed } from "@zoonk/learn/speech/spoken-dispute";
 import { useExtracted } from "next-intl";
 import { ActivityExplain, activityExplains } from "../../activities/activity-explain";
 import { LessonCitationLine } from "../_components/lesson-citation";
@@ -121,7 +122,7 @@ export function useExplains({
   const { adapters, lesson } = useLessonPlayerConfig();
   const hasRecap = useHasRecap();
 
-  if (!shown || shown.fixing) {
+  if (!shown || shown.fixing || isDisputed(shown.result.dispute)) {
     return false;
   }
 

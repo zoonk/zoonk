@@ -5,7 +5,7 @@ import {
   type PronunciationReviewsView,
   type PronunciationRoundResult,
 } from "@zoonk/core/language/pronunciation/pronunciation-contract";
-import { BottomBarBand, BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
+import { BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
 import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { RotateCcwIcon, SkipForwardIcon } from "lucide-react";
@@ -14,14 +14,6 @@ import { MomentReadouts } from "../../_components/moment-readouts";
 import { AnswersSaveError } from "../../_components/save-error";
 import { TaskHeaderMenu, TaskHeaderTitle } from "../../_components/task-header";
 import { TaskActions } from "../../_components/task-layout";
-import {
-  VerdictBar,
-  VerdictBarAnswer,
-  VerdictBarFix,
-  VerdictBarHeader,
-  VerdictBarStruck,
-  VerdictBarVerdict,
-} from "../../_components/verdict-bar";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { MomentHeader } from "../../session/moment-header";
 import { ResultHeaderTitle, ResultStory } from "../../session/story/result-story";
@@ -31,6 +23,7 @@ import { RecordButton } from "../../speech/record-button";
 import { RecordCue } from "../../speech/record-cue";
 import { type RecordProblem, useRecordNote } from "../../speech/record-note";
 import { PronunciationReviewEmpty } from "./pronunciation-review-empty";
+import { PronunciationVerdict } from "./pronunciation-verdict";
 import {
   PronunciationSentence,
   SentenceReplayButton,
@@ -46,43 +39,12 @@ export type {
 
 const PERCENT = 100;
 
-/**
- * A take's verdict, placed in the bar as a lesson's is. On a miss its one line is what we heard,
- * struck, beside the word, or the word alone when we didn't hear it.
- */
-function GradeVerdict({ grade, word }: { grade: PronunciationAnswerGrade; word: string }) {
-  const t = useExtracted();
-  const tone = grade.isCorrect ? "right" : "wrong";
-  const miss = grade.pieces.find((piece) => piece.status && piece.status !== "correct");
-
-  return (
-    <BottomBarBand arrives tone={tone}>
-      <VerdictBar aria-label={t("Answer feedback")} tone={tone}>
-        <VerdictBarHeader>
-          <VerdictBarVerdict verdict={grade.isCorrect ? "correct" : "incorrect"} />
-        </VerdictBarHeader>
-
-        {miss?.heard && (
-          <>
-            <VerdictBarAnswer>
-              <VerdictBarStruck>{miss.heard}</VerdictBarStruck>{" "}
-              <VerdictBarFix>{word}</VerdictBarFix>
-            </VerdictBarAnswer>
-            <p className="sr-only">{t("We heard “{heard}”", { heard: miss.heard })}</p>
-          </>
-        )}
-
-        {miss && !miss.heard && <VerdictBarAnswer missing>{word}</VerdictBarAnswer>}
-      </VerdictBar>
-    </BottomBarBand>
-  );
-}
-
-function RoundResult({ result }: { result: PronunciationRoundResult | null }) {
+/** A round whose every take the learner disputed is done, with nothing to score. */
+function RoundResult({ result, said }: { result: PronunciationRoundResult | null; said: boolean }) {
   const t = useExtracted();
 
   return (
-    <MomentHeader title={result ? t("Practice done") : t("Nothing said this time")}>
+    <MomentHeader title={result || said ? t("Practice done") : t("Nothing said this time")}>
       {result && (
         <MomentReadouts
           brainPower={result.brainPower}
@@ -198,7 +160,7 @@ export function PronunciationReviewScreen({
             {total === 0 ? (
               <PronunciationReviewEmpty nextDay={reviews.nextDay} />
             ) : (
-              <RoundResult result={result} />
+              <RoundResult result={result} said={step.kind === "result" && step.said} />
             )}
           </TaskFrame>
         )}
@@ -206,7 +168,7 @@ export function PronunciationReviewScreen({
     );
   }
 
-  const graded = step.word.kind === "graded" ? step.word.grade : null;
+  const graded = round.graded?.grade ?? null;
   const isLast = round.index + 1 === total;
 
   const position = t("Sentence {current, number} of {total, number}", {
@@ -248,13 +210,18 @@ export function PronunciationReviewScreen({
       >
         <PronunciationSentence
           cue={take.cue}
-          grade={graded}
+          grade={round.marked}
           key={current.id}
           language={reviews.language}
           listen={listen}
           sentence={current}
         />
-        {graded && <GradeVerdict grade={graded} word={current.word} />}
+        <PronunciationVerdict
+          graded={round.graded}
+          onDispute={round.dispute}
+          spokenTakes={round.spokenTakes}
+          word={current.word}
+        />
       </TaskFrame>
     </BottomBarBandSlot>
   );
