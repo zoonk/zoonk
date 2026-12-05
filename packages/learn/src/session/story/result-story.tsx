@@ -1,8 +1,9 @@
 "use client";
 
-import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
+import { CelebrationScope, useCelebration } from "@zoonk/ui/hooks/use-celebration";
+import { playSound } from "@zoonk/ui/lib/sounds";
 import { useExtracted } from "next-intl";
-import { type ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { StepDots } from "../../_components/step-dots";
 import { useStepsShown } from "../../_components/steps";
 import { TaskHeaderTitle } from "../../_components/task-header";
@@ -13,6 +14,21 @@ import { type StudyMomentView } from "../session-types";
 import { SessionStory } from "./session-story";
 import { Story, type StoryOpening } from "./story";
 import { type StoryBeat } from "./story-beats";
+import { useStoryHost } from "./story-host";
+
+/** A result's own page is the task's Done: it plays Done's sound once, for the press that opened it. */
+function DoneSound() {
+  const arrives = useCelebration();
+  const silent = !useStoryHost()?.soundsEnabled;
+
+  useEffect(() => {
+    if (arrives) {
+      playSound("done", { silent });
+    }
+  }, [arrives, silent]);
+
+  return null;
+}
 
 function EarnedContinue({ next }: { next: (shown: number) => void }) {
   const t = useExtracted();
@@ -71,6 +87,7 @@ export function ResultStory({
 
   const renderOpening = ({ after, next, returned }: StoryOpening) => (
     <CelebrationScope play={!returned}>
+      <DoneSound />
       {children({
         after,
         next: next ? <EarnedContinue next={next} /> : null,
