@@ -314,9 +314,11 @@ async function applySet(
   });
 }
 
+/** The whole row too: two changes to one row would each pass its checks against the old row. */
 function setTargets(stored: SetStored<VocabularyModel>) {
   return [
     ...fieldTargets(stored),
+    { id: stored.id, model: stored.model, part: "row" },
     ...(stored.clip ? [{ id: stored.id, model: stored.model, part: "audio" }] : []),
   ];
 }

@@ -582,4 +582,52 @@ describe("resources reviewed with a screen list", () => {
     expect(message).toContain("words[1].romanization");
     expect(message).toContain("sentences[1].romanization");
   });
+
+  it("refuses a hand-written spoken answer or blank hint whose romanization repeats Latin text", async () => {
+    const { lesson, steps } = await languageLessonFixture();
+    await signInProposer();
+
+    const result = await proposeContentFix(
+      {
+        changes: [
+          {
+            id: lesson.id,
+            model: "Lesson",
+            setScreens: {
+              screens: [
+                ...steps.map(({ id }) => ({ id })),
+                {
+                  content: {
+                    language: "sr",
+                    prompt: "Say good afternoon.",
+                    romanization: "Dobar dan",
+                    targetText: "Dobar dan",
+                  },
+                  kind: "spokenAnswer",
+                },
+                {
+                  content: {
+                    answers: ["dan"],
+                    distractors: ["noć"],
+                    feedback: "Dan means day.",
+                    question: "Complete the greeting.",
+                    romanizations: { "Dobar dan": "Dobar dan" },
+                    template: "Dobar [BLANK]",
+                  },
+                  kind: "fillBlank",
+                },
+              ],
+              version: 1,
+            },
+          },
+        ],
+        reason: "Add speaking and a blank.",
+      },
+      { check: true },
+    );
+
+    expect(result).toMatchObject({ status: "invalid" });
+    const message = "message" in result ? result.message : "";
+    expect(message.match(/takes null/gu)).toHaveLength(2);
+  });
 });

@@ -562,12 +562,7 @@ describe("word and sentence fixes", () => {
       fixes: [
         {
           changes: [
-            {
-              id: sentence.id,
-              keepClip: true,
-              model: "Sentence",
-              set: { romanization: null },
-            },
+            { id: sentence.id, keepClip: true, model: "Sentence", set: { romanization: null } },
           ],
         },
       ],
@@ -592,9 +587,7 @@ describe("word and sentence fixes", () => {
     const result = await proposeContentFix({
       fixes: [
         { changes: [{ id: word.id, model: "Word", set: { romanization: word.word } }] },
-        {
-          changes: [{ id: sentence.id, model: "Sentence", set: { romanization: "Kolko je?" } }],
-        },
+        { changes: [{ id: sentence.id, model: "Sentence", set: { romanization: "Kolko je?" } }] },
         { changes: [{ id: cyrillic.id, model: "Word", set: { romanization: cyrillic.word } }] },
       ],
       reason: "Add romanizations.",
@@ -603,6 +596,32 @@ describe("word and sentence fixes", () => {
     expect(result).toMatchObject({ status: "invalid" });
     const message = "message" in result ? result.message : "";
     expect(message.match(/takes null/gu)).toHaveLength(3);
+  });
+
+  it("refuses two changes to one word in a fix, so the pair they leave is checked together", async () => {
+    const { word } = await languageLessonFixture();
+    const key = crypto.randomUUID();
+
+    const cyrillic = await wordFixture({
+      organizationId: word.organizationId,
+      targetLanguage: "sr",
+      word: `да${key}`,
+    });
+
+    await signInProposer();
+
+    await expect(
+      proposeContentFix({
+        changes: [
+          { id: cyrillic.id, model: "Word", set: { word: `da${key}` } },
+          { id: cyrillic.id, model: "Word", set: { romanization: `da${key}` } },
+        ],
+        reason: "Typo.",
+      }),
+    ).resolves.toMatchObject({
+      message: expect.stringContaining("Each row appears once in a fix"),
+      status: "invalid",
+    });
   });
 
   it("refuses new text another row of the language already holds, naming it", async () => {
