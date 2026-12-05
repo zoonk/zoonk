@@ -23,6 +23,7 @@ extension SpokenAnswerRecording {
 }
 
 private struct SpokenStepRecorder: View {
+  @Environment(VoiceServices.self) private var voice
   let context: SpokenAnswerContext
   @State private var held: (audio: Data, target: SpokenMistakeTarget)?
 
@@ -47,13 +48,14 @@ private struct SpokenStepRecorder: View {
             stepId: context.stepId, studySessionId: context.studySessionId(), recording: recording,
             mistake: held?.target)
         },
-        onGraded: { grade in
+        onGraded: { grade, recording in
           if let practice = grade.practice { context.onPracticeGraded?(practice.value1) }
           context.onGraded(
             SpokenAnswerVerdict(
               isCorrect: grade.isCorrect, score: grade.score, transcript: grade.transcript,
               feedback: grade.explanation, heard: SpokenHeard(grade),
-              checked: grade.checked != false))
+              checked: grade.checked != false, attemptId: grade.attemptId,
+              dispute: voice.spokenTakeDispute(id: grade.disputeId, audio: recording.audio)))
         },
         onCheckingChanged: context.onCheckingChanged)
     }

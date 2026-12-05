@@ -32,6 +32,8 @@ struct LessonStepResult: Hashable, Sendable {
   var attemptId: String?
   /// "I don't know yet": the screen's good answer, shown without a verdict.
   var isSampleAnswer = false
+  /// "I said it right" took a wrong spoken take back: it counts neither way.
+  var isDisputed = false
 
   init(_ grade: LocalGrade, attemptId: String? = nil) {
     isCorrect = grade.isCorrect

@@ -762,6 +762,35 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(store.state?.currentResult?.answerText, "Bonjour")
   }
 
+  func testFinishingWaitsForADisputeStillOutAndLeavesTheTakeOut() async throws {
+    let transport = OpeningStartTransport(holds: false)
+    let store = try openingPlayer(checkLesson(["spoken"], spoken: ["spoken"]), transport: transport)
+    await store.load()
+    store.act()
+    let held = HeldDispute()
+    let dispute = SpokenTakeDispute(takeId: "take", audio: Data([1]), requests: held.requests)
+    store.resolveSpoken(
+      SpokenAnswerVerdict(
+        isCorrect: false, score: 0, transcript: "Bonsoir", feedback: nil,
+        heard: SpokenHeard(words: [], wordsToPractice: []), attemptId: "take", dispute: dispute),
+      stepId: "spoken")
+    XCTAssertEqual(store.state?.firstVerdicts, ["spoken": false])
+
+    dispute.dispute()
+    store.continueLesson()
+    XCTAssertNil(dispute.audio, "Continue took the bar and its audio away")
+    for _ in 0..<1_000 { await Task.yield() }
+    let beforeDispute = await transport.operations
+    XCTAssertFalse(beforeDispute.contains("createLibraryLessonCompletion"))
+
+    held.answer(.done(.disputed(wantsRecording: true)))
+    await waitUntil { store.state?.completion?.status != .saving }
+
+    XCTAssertEqual(store.state?.firstVerdicts, [:])
+    let operations = await transport.operations
+    XCTAssertEqual(operations.last, "createLibraryLessonCompletion")
+  }
+
   func testCanvasWorkMadeBeforeTheRunSurvivesItStarting() async throws {
     let transport = OpeningStartTransport(holds: true)
     let store = try openingPlayer(checkLesson(["one", "two"]), transport: transport)

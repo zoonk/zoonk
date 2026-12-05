@@ -105,6 +105,10 @@ struct SpokenAnswerVerdict: Hashable, Sendable {
   let heard: SpokenHeard
   /// False when the sentence was fixed after the learner started: the take counts neither way.
   var checked = true
+  /// The server's id for the take.
+  var attemptId: String? = nil
+  /// A wrong take not counted yet, which "I said it right" can take back.
+  var dispute: SpokenTakeDispute? = nil
 }
 
 /// What was heard, word by word against the expected sentence, and at most two words to practice.

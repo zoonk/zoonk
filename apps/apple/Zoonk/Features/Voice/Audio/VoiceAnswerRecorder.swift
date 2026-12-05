@@ -14,7 +14,8 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
   @State private var sendsStartup = true
 
   let grade: @MainActor (VoiceServices, VoiceRecording) async -> GradeOutcome<Grade>
-  let onGraded: @MainActor (Grade) -> Void
+  /// With the take it graded, whose audio a dispute may send.
+  let onGraded: @MainActor (Grade, VoiceRecording) -> Void
   var onCheckingChanged: ((Bool) -> Void)?
 
   private enum Issue: Equatable {
@@ -104,7 +105,7 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
 
     switch await grade(voice, recording) {
     case .graded(let value):
-      onGraded(value)
+      onGraded(value, recording)
     case .noSpeech:
       issue = .noSpeech
     case .missedStart:

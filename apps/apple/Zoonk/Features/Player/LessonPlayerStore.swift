@@ -84,6 +84,8 @@ final class LessonPlayerStore {
   private(set) var soundsEnabled = true
   private(set) var challengeTeam: [String] = []
   private(set) var explanations: [String: Explanation] = [:]
+  /// Each spoken screen's wrong take that "I said it right" can take back, kept while the run is.
+  private(set) var spokenDisputes: [String: SpokenTakeDispute] = [:]
   private(set) var exampleLines: [String: String] = [:]
   private(set) var fit: LessonFit?
   var isGuest = false
@@ -857,6 +859,7 @@ final class LessonPlayerStore {
     explaining = nil
     writeExampleLinesOnce()
     sendUnsaved()
+    leaveSpokenTake()
     state?.continueLesson()
     finishIfCompleted()
   }
@@ -864,7 +867,15 @@ final class LessonPlayerStore {
   func goBack() {
     act()
     explaining = nil
+    leaveSpokenTake()
     state?.goBack()
+  }
+
+  /// The verdict's bar goes with its screen, and the take's audio with it.
+  private func leaveSpokenTake() {
+    if let stepId = state?.currentStep?.id {
+      spokenDisputes[stepId]?.release()
+    }
   }
 
   func explainFirst() {
@@ -1017,6 +1028,7 @@ final class LessonPlayerStore {
     result.score = verdict.score
     result.heard = verdict.heard
     result.checked = verdict.checked
+    result.attemptId = verdict.attemptId
 
     if case .spokenAnswer(let content, _) = state?.steps[stepId]?.content, !verdict.isCorrect,
       verdict.checked
@@ -1025,6 +1037,15 @@ final class LessonPlayerStore {
     }
 
     state?.resolve(stepId, result: result, counts: verdict.checked)
+
+    if let dispute = verdict.dispute, let attemptId = verdict.attemptId,
+      state?.results[stepId]?.attemptId == attemptId
+    {
+      dispute.onDisputed = { [weak self] in self?.state?.dispute(stepId, attemptId: attemptId) }
+      spokenDisputes[stepId]?.release()
+      spokenDisputes[stepId] = dispute
+    }
+
     sendUnsaved()
   }
 
@@ -1181,6 +1202,10 @@ final class LessonPlayerStore {
 
     sendUnsaved()
     await heldAnswersSent()
+    // Finishing counts the run's wrong takes, so a dispute still out lands first.
+    for dispute in spokenDisputes.values {
+      await dispute.settled()
+    }
     // The run's study time counts up to its clock's latest transition, so that lands first.
     await flushClock()
     guard isCurrent(identity) else { return }

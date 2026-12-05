@@ -107,7 +107,7 @@ struct LessonStageView: View {
     return BarBand(tone: shown.verdict.tone, arrives: !state.reviewing) {
       LessonBarVerdict(
         shown: shown, language: store.lesson?.language, save: save,
-        streak: state.hyperdriveStreak(for: step.id),
+        streak: state.hyperdriveStreak(for: step.id), dispute: store.spokenDisputes[step.id],
         explain: explains ? { openExplain(shown, step: step) } : nil)
     }
   }
@@ -223,7 +223,7 @@ struct LessonStageView: View {
               }
 
               if isChecked, case .spokenAnswer(let content, _) = step.content,
-                let heard = state.currentResult?.heard
+                let heard = state.currentResult?.heard, state.currentResult?.isDisputed != true
               {
                 LessonSpokenWordsView(heard: heard, language: content.language)
               }
@@ -241,7 +241,11 @@ struct LessonStageView: View {
             .onChange(of: shown) { old, shown in
               guard let shown else { return }
 
-              if old?.verdict.name != shown.verdict.name || old?.step.id != shown.step.id {
+              // A verdict "I said it right" changed takes focus instead (`SpokenDisputedVerdict`).
+              let isDisputed = old?.step.id == shown.step.id && shown.result?.isDisputed == true
+              if old?.verdict.name != shown.verdict.name || old?.step.id != shown.step.id,
+                !isDisputed
+              {
                 announce(shown, step: step)
               }
             }

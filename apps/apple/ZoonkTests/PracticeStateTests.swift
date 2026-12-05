@@ -428,6 +428,27 @@ extension MistakePracticeStateTests {
     state.next()
     XCTAssertEqual(state.phase, .ending)
   }
+
+  func testAReplayTakeTheServerTookBackCountsNeitherWayButStillEndsTheRun() throws {
+    var entry = makeEntry("lesson", questions: [])
+    entry.lesson = try mistakeReplayFixture()
+    var state = MistakePracticeState(entries: [makeEntry("bank", questions: ["a"]), entry])
+    answer(&state, grade: makeGrade(isCorrect: true))
+    state.next()
+    var grade = makeGrade(isCorrect: false)
+    grade.answerId = "take"
+    state.checkingLesson()
+    state.answeredLesson(grade)
+    XCTAssertEqual(state.segments, [.right, .wrong])
+
+    state.notCounted("take")
+    state.notCounted("unknown")
+
+    XCTAssertEqual(state.segments, [.right, .read])
+    XCTAssertEqual(state.countedAnswers, 1)
+    XCTAssertEqual(state.rightAnswers, 1)
+    XCTAssertEqual(state.answerIds.count, 2, "the run's end still names it, and leaves it out")
+  }
 }
 
 private func mistakeReplayFixture() throws -> MistakeLessonReplay {
