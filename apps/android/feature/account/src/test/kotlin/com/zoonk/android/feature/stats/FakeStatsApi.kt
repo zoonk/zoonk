@@ -21,10 +21,24 @@ internal class FakeStatsApi(
         """"dayVerdict":$dayVerdict,"minimumAnswers":10,"timeVerdict":{"kind":"best","points":null},""" +
             """"weekSpread":{"high":92,"low":74}"""
 
+    private val completionsByDay =
+        (0 until 60).map { ago ->
+            when (ago) {
+                0 -> 5
+                1 -> 3
+                else -> (ago * 7 % 11).takeIf { it < 5 } ?: 0
+            }
+        }
+    private val lessonCompletions = completionsByDay.sum()
+    private val secondsPerLesson = 240
+    private val activityTotals =
+        """"learningDays":${completionsByDay.count { it > 0 }},"totalLearningSeconds":${lessonCompletions * secondsPerLesson},""" +
+            """"totalLessonCompletions":$lessonCompletions"""
+
     override suspend fun progress(session: AuthenticatedSession): CurrentUserProgressResponse =
         ApiJson.decodeFromString(
             if (studied) {
-                """{"activity":{"learningDays":12,"totalLearningSeconds":5400,"totalLessonCompletions":20},"energy":{"currentEnergy":64},
+                """{"activity":{$activityTotals},"energy":{"currentEnergy":64},
                     "level":{"belt":"yellow","bpPerLevel":100,"bpToNextLevel":40,"isMaxLevel":false,"level":3,
                     "nextBelt":{"belt":"orange","brainPowerToGo":740,"startBrainPower":2000},"progressInLevel":60,"totalBrainPower":1260},
                     "score":{"correctAnswers":45,"incorrectAnswers":15,"score":75,"totalAnswers":60}}"""
@@ -50,16 +64,9 @@ internal class FakeStatsApi(
 
     override suspend fun activity(session: AuthenticatedSession): CurrentUserActivityResponseActivity =
         ApiJson.decodeFromString(
-            """{"learningDays":12,"totalLearningSeconds":5400,"totalLessonCompletions":20,"days":[${yearOf { day, ago ->
-                val count =
-                    if (ago == 0) {
-                        5
-                    } else if (ago == 1) {
-                        3
-                    } else {
-                        (ago * 7 % 11).takeIf { ago < 60 && it < 5 } ?: 0
-                    }
-                """{"date":"$day","lessonCompletions":$count,"timeSpentSeconds":${count * 240}}"""
+            """{$activityTotals,"days":[${yearOf { day, ago ->
+                val count = completionsByDay.getOrElse(ago) { 0 }
+                """{"date":"$day","lessonCompletions":$count,"timeSpentSeconds":${count * secondsPerLesson}}"""
             }}]}""",
         )
 

@@ -4,14 +4,24 @@ import {
   type ActivityTemplateId,
 } from "@zoonk/core/library/activities/activity-templates";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
+import { type ComponentType } from "react";
 import { type ActivityBadgeKind } from "../_components/activity-badge";
-import { type ActivityRenderer, type AnyActivityRendererProps } from "../activity-renderer";
+import {
+  type ActivityCheckedProps,
+  type ActivityRenderer,
+  type AnyActivityCheckedProps,
+  type AnyActivityRendererProps,
+} from "../activity-renderer";
 
 export type ActivityRendererEntry<TId extends ActivityTemplateId> = {
   answersOnCanvas: boolean;
   badge: (content: ActivityStepContent) => ActivityBadgeKind | null;
   Canvas: (props: AnyActivityRendererProps) => React.ReactNode;
+  Explain: (props: AnyActivityCheckedProps) => React.ReactNode;
+  explains: (checked: AnyActivityCheckedProps) => boolean;
   load: () => Promise<unknown>;
+  /** Brings Explain's piece ahead of its panel opening, so the panel opens with it drawn. */
+  loadExplain: () => void;
   template: TId;
 };
 
@@ -33,15 +43,24 @@ function isTemplate<TId extends ActivityTemplateId>(
  *
  * `answersOnCanvas` is for a canvas whose own control is the whole numeric answer and shows it (a
  * guess on a scale): the step then draws no number field and its feedback repeats no numbers.
+ *
+ * `explain` is what a check has to say in words beyond the bar's one reason (each step's why, a
+ * worked solution, what was mixed up), for Explain's panel `when` there is any. A canvas draws its
+ * checked state and adds no sentence, so nothing on the screen moves at a check.
  */
 export function defineActivityRenderer<TId extends ActivityTemplateId>({
   answersOnCanvas = false,
   badge,
+  explain,
   load,
   template,
 }: {
   answersOnCanvas?: boolean;
   badge?: ActivityBadgeKind | ((content: ActivityContentFor<TId>) => ActivityBadgeKind | null);
+  explain?: {
+    load: () => Promise<ComponentType<ActivityCheckedProps<TId>>>;
+    when: (checked: ActivityCheckedProps<TId>) => boolean;
+  };
   load: () => Promise<ActivityRenderer<TId>>;
   template: TId;
 }): ActivityRendererEntry<TId> {
@@ -59,6 +78,24 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
     return <Renderer {...props} content={content} />;
   }
 
+  const explainPiece = explain ? createOnDemand(explain.load) : null;
+
+  function explains({ content, ...checked }: AnyActivityCheckedProps): boolean {
+    return Boolean(
+      explain && isTemplate(content, template) && explain.when({ ...checked, content }),
+    );
+  }
+
+  function Explain({ content, ...checked }: AnyActivityCheckedProps) {
+    const Piece = explainPiece?.useModule();
+
+    if (!Piece || !isTemplate(content, template)) {
+      return null;
+    }
+
+    return <Piece {...checked} content={content} />;
+  }
+
   function badgeFor(content: ActivityStepContent): ActivityBadgeKind | null {
     if (typeof badge !== "function") {
       return badge ?? null;
@@ -67,5 +104,14 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
     return isTemplate(content, template) ? badge(content) : null;
   }
 
-  return { Canvas, answersOnCanvas, badge: badgeFor, load: renderer.load, template };
+  return {
+    Canvas,
+    Explain,
+    answersOnCanvas,
+    badge: badgeFor,
+    explains,
+    load: renderer.load,
+    loadExplain: () => void explainPiece?.load(),
+    template,
+  };
 }

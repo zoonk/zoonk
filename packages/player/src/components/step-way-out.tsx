@@ -1,13 +1,18 @@
 import { Button } from "@zoonk/ui/components/button";
 
-/** A step's quiet way around what it asks ("I can't talk now"), on the column's edge under the step. */
+/**
+ * A step's quiet way around what it asks ("I can't talk now"), on the column's edge under the step.
+ * Disabled, it keeps its room, so what sits under it doesn't move when a verdict arrives.
+ */
 export function StepWayOut({
   children,
+  disabled,
   icon,
   label,
   onClick,
 }: {
   children: string;
+  disabled?: boolean;
   icon?: React.ReactNode;
   label?: string;
   onClick: () => void;
@@ -15,8 +20,9 @@ export function StepWayOut({
   return (
     <Button
       aria-label={label}
-      className="w-fit"
+      className="w-fit disabled:invisible"
       data-slot="step-way-out"
+      disabled={disabled}
       onClick={onClick}
       size="lg"
       type="button"

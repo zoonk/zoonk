@@ -38,6 +38,12 @@ const RULES = [
       "A pipeline exits with its last command's code, so `<check> | tail && git commit` commits even when the check fails. Send the check's output to a file and read that (`<check> > check.log 2>&1 && git commit …`), or start the command with `set -o pipefail;`.",
   },
   {
+    pattern:
+      /(?:^|[\s;&|(])(?:pkill|killall)\b(?!\s+-P\s+\d)|\bpgrep\b[^;&\n]*\|\s*xargs\s+kill\b/u,
+    reason:
+      "A name also matches the servers other agents run in their worktrees. Stop this checkout's own with `pnpm dev:stop`, or `kill <pid>` with the process id you recorded when you started it.",
+  },
+  {
     pattern: /\bgh\s+pr\s+merge\b/u,
     reason: "The user reviews and merges every pull request. Mark it ready and hand it back.",
   },

@@ -7,12 +7,6 @@ enum AnalyticsEvent: Equatable {
     case monthly, yearly
   }
 
-  enum Ceremony: String {
-    case belt
-    case buddyStage = "buddy_stage"
-    case glasses
-  }
-
   enum Insight: String {
     case planChange = "plan_change"
     case tip
@@ -109,8 +103,8 @@ enum AnalyticsEvent: Equatable {
 
   case activityAbandoned(lessonID: String, screen: Int, stepKind: String, wrongInARow: Int)
   case activityUsed(lessonID: String, template: String)
+  case answerExplained(lessonID: String, stepKind: String, verdict: String)
   case callEnded(CallEnded)
-  case ceremonyShown(Ceremony)
   case generationWaited(WaitSegment)
   case goalTyped(hasAttachment: Bool, attemptID: String, submittedAt: Date)
   case homeViewed
@@ -120,6 +114,8 @@ enum AnalyticsEvent: Equatable {
   case onboardingProgressed(OnboardingStage, at: Date)
   case planLinkOpened(planID: String)
   case publicPageViewed(contentID: String, page: PublicPage)
+  /// A story screen a finished task's Continue first opened: `position` of `length`, from 1.
+  case storyScreenShown(length: Int, position: Int, screen: String)
   case studyBlockPutBack(kind: StudyBlock.Kind, surface: StudySkipSurface)
   case studyBlockSkipped(kind: StudyBlock.Kind, surface: StudySkipSurface)
   case subscriptionCheckoutStarted(BillingPeriod)
@@ -146,8 +142,8 @@ enum AnalyticsEvent: Equatable {
     switch self {
     case .activityAbandoned: "Activity Abandoned"
     case .activityUsed: "Activity Used"
+    case .answerExplained: "Answer Explained"
     case .callEnded: "Call Ended"
-    case .ceremonyShown: "Ceremony Shown"
     case .generationWaited: "Generation Waited"
     case .goalTyped: "Goal Typed"
     case .homeViewed: "Home Viewed"
@@ -157,6 +153,7 @@ enum AnalyticsEvent: Equatable {
     case .onboardingProgressed: "Onboarding Progressed"
     case .planLinkOpened: "Plan Link Opened"
     case .publicPageViewed: "Public Page Viewed"
+    case .storyScreenShown: "Story Screen Shown"
     case .studyBlockPutBack: "Study Block Put Back"
     case .studyBlockSkipped: "Study Block Skipped"
     case .subscriptionCheckoutStarted: "Subscription Checkout Started"
@@ -182,6 +179,8 @@ enum AnalyticsEvent: Equatable {
       ]
     case .activityUsed(let lessonID, let template):
       ["lesson_id": lessonID, "template": template]
+    case .answerExplained(let lessonID, let stepKind, let verdict):
+      ["lesson_id": lessonID, "step_kind": stepKind, "verdict": verdict]
     case .callEnded(let call):
       [
         "conversation_kind": call.conversationKind.analyticsName, "delegations": call.delegations,
@@ -190,8 +189,6 @@ enum AnalyticsEvent: Equatable {
         "reply_gap_median_ms": orNull(call.replyGapMedianMs), "slow_replies": call.slowReplies,
         "talk_seconds": call.talkSeconds, "unanswered_turns": call.unansweredTurns,
       ]
-    case .ceremonyShown(let ceremony):
-      ["ceremony": ceremony.rawValue]
     case .generationWaited(let wait):
       [
         "attempt_id": orNull(wait.attemptID), "content_kind": wait.contentKind,
@@ -215,6 +212,8 @@ enum AnalyticsEvent: Equatable {
       ["plan_id": planID]
     case .publicPageViewed(let contentID, let page):
       ["content_id": contentID, "page": page.rawValue]
+    case .storyScreenShown(let length, let position, let screen):
+      ["length": length, "position": position, "screen": screen]
     case .studyBlockPutBack(let kind, let surface), .studyBlockSkipped(let kind, let surface):
       ["block_kind": kind.rawValue, "surface": surface.rawValue]
     case .subscriptionCheckoutStarted(let billingPeriod):
@@ -313,18 +312,6 @@ private func epochMilliseconds(_ date: Date) -> Int {
 extension AnalyticsEvent.BillingPeriod {
   init(productID: String) {
     self = productID == AppStoreSubscriptionProduct.plusYearly ? .yearly : .monthly
-  }
-}
-
-extension AnalyticsEvent.Ceremony {
-  /// Badges have no ceremony event.
-  init?(milestoneKind: String) {
-    switch milestoneKind {
-    case "belt": self = .belt
-    case "buddyStage": self = .buddyStage
-    case "glasses": self = .glasses
-    default: return nil
-    }
   }
 }
 

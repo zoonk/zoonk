@@ -35,6 +35,19 @@ const usdSchema = z
   .pipe(z.number().nonnegative());
 
 /**
+ * The gateway's model list renamed these creators, but its routing still names the old ones, so a
+ * served model would match neither its price nor the id we asked for.
+ */
+const RENAMED_CREATORS: Readonly<Record<string, string>> = { xai: "spacexai" };
+
+function toListedModelId(canonicalSlug: string): string {
+  const [creator = "", ...model] = canonicalSlug.split("/");
+  const listed = RENAMED_CREATORS[creator];
+
+  return listed ? [listed, ...model].join("/") : canonicalSlug;
+}
+
+/**
  * Only the attempt that answered has `success: true`. Its `canonicalSlug` is the gateway model id;
  * `modelId` is the provider's internal id.
  */
@@ -78,7 +91,7 @@ export function readGatewayMetadata(
     costUsd:
       usdSchema.safeParse(gateway?.marketCost).data ?? usdSchema.safeParse(gateway?.cost).data,
     credential,
-    servedModel: served?.canonicalSlug,
+    servedModel: served && toListedModelId(served.canonicalSlug),
     servedProvider: z.string().safeParse(routing?.finalProvider).data,
     serviceTier: servedTierSchema.safeParse(gateway?.serviceTier).data,
     speed: z.literal("fast").safeParse(routing?.speed).data,

@@ -34,7 +34,8 @@ const ACTION_CLASS = buttonVariants({ size: "sm", variant: "outline" });
 
 /**
  * Room for a title and the two lines a map being made shows, so pressing Create, or a row a
- * lesson's end reads in late, moves nothing under it.
+ * lesson's end reads in late, moves nothing under it. A chapter's row is one line: it's the last
+ * of its list, so the lines it grows when Create is pressed move nothing.
  */
 export const MIND_MAP_ROW_CLASS = "min-h-20";
 
@@ -67,7 +68,7 @@ function RowText({ input, titleId }: { input: MindMapCopyInput; titleId: string 
   const quiet = place === "library" && isMaking(input.shown);
 
   return (
-    <ListRowContent aria-live="polite" className={cn(place === "finish" && "justify-start")}>
+    <ListRowContent aria-live="polite">
       <ListRowTitle className="wrap-break-word" id={titleId}>
         {place === "chapter" ? t("Mind map") : view.title}
       </ListRowTitle>
@@ -176,12 +177,8 @@ export function MindMapRowView({
     return null;
   }
 
-  // A lesson's end shows this one row on its own.
-  const alone = place === "finish";
   // The Mind maps page lists many chapters without a map: their names and actions, nothing more.
   const compact = place === "library";
-  // Alone, the text starts at the row's top, so the action sits on the title's line with it.
-  const trailing = alone ? "mt-1.5 self-start" : "self-center";
 
   const body = (
     <>
@@ -195,19 +192,19 @@ export function MindMapRowView({
       {ready && (
         <button
           aria-haspopup="dialog"
-          className={cn(LIST_ROW_INTERACTIVE_CLASS, MIND_MAP_ROW_CLASS)}
+          className={cn(LIST_ROW_INTERACTIVE_CLASS, place !== "chapter" && MIND_MAP_ROW_CLASS)}
           onClick={() => setOpen(true)}
           type="button"
         >
           {body}
-          <span className={cn(ACTION_CLASS, trailing)}>{t("Open")}</span>
+          <span className={cn(ACTION_CLASS, "self-center")}>{t("Open")}</span>
         </button>
       )}
 
       {!ready && (
-        <div className={cn(LIST_ROW_CLASS, !compact && MIND_MAP_ROW_CLASS)}>
+        <div className={cn(LIST_ROW_CLASS, !compact && place !== "chapter" && MIND_MAP_ROW_CLASS)}>
           {body}
-          <span className={cn("flex shrink-0 items-center empty:hidden", alone && trailing)}>
+          <span className="flex shrink-0 items-center empty:hidden">
             <RowAction
               compact={compact}
               createDescribedBy={createDescribedBy}

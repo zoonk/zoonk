@@ -3,23 +3,36 @@
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { Button } from "@zoonk/ui/components/button";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
-import { CloudOffIcon, ImageIcon, MicOffIcon, PenOffIcon, ZapIcon } from "lucide-react";
+import { cn } from "@zoonk/ui/lib/utils";
+import {
+  CloudOffIcon,
+  ImageIcon,
+  MicOffIcon,
+  PenOffIcon,
+  RotateCcwIcon,
+  ZapIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PlayerContentFrame } from "../components/step-layouts";
 import { focusLessonAfterTurn } from "./_utils/lesson-focus";
 import { useLessonPlayer } from "./lesson-player-context";
 
+/** What a verdict ends here keeps its room, so the question under it doesn't move when one arrives. */
 function NoticeLine({
   action,
   children,
   icon,
+  isAnswered = false,
 }: {
   action?: React.ReactNode;
   children: React.ReactNode;
   icon: React.ReactNode;
+  isAnswered?: boolean;
 }) {
   return (
-    <PlayerContentFrame className="flex items-center justify-between gap-3 pt-4">
+    <PlayerContentFrame
+      className={cn("flex items-center justify-between gap-3 pt-4", isAnswered && "invisible")}
+    >
       <p className="text-muted-foreground flex items-start gap-2 text-sm" role="status">
         <LineMarker>{icon}</LineMarker>
         {children}
@@ -33,12 +46,14 @@ function TurnBackOnButton() {
   const t = useExtracted();
   const { actions, state } = useLessonPlayer();
 
-  if (!state.skipRestore || state.phase !== "playing") {
+  if (!state.skipRestore) {
     return null;
   }
 
   return (
     <Button
+      className="disabled:invisible"
+      disabled={state.phase !== "playing"}
       edge="end"
       onClick={() => {
         actions.restoreSkipped();
@@ -69,19 +84,38 @@ export function LessonNotice() {
     );
   }
 
+  if (screen.secondTry) {
+    return (
+      <PlayerContentFrame className="pt-4">
+        <Eyebrow icon={<RotateCcwIcon aria-hidden="true" />}>
+          {t({
+            description:
+              "Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.",
+            message: "Again",
+          })}
+        </Eyebrow>
+      </PlayerContentFrame>
+    );
+  }
+
+  const isAnswered = state.phase === "feedback";
+
   switch (state.notice) {
-    case "selfCorrect":
-      // Drawn with what the check adds (`CheckAdditions`), so nothing above the answer moves.
-      return null;
     case "answerNotSaved":
       return (
-        <NoticeLine icon={<CloudOffIcon aria-hidden="true" className="size-4" />}>
+        <NoticeLine
+          icon={<CloudOffIcon aria-hidden="true" className="size-4" />}
+          isAnswered={isAnswered}
+        >
           {t("Your answer here didn't save. Answer it again to finish the lesson.")}
         </NoticeLine>
       );
     case "pictureReady":
       return (
-        <NoticeLine icon={<ImageIcon aria-hidden="true" className="size-4" />}>
+        <NoticeLine
+          icon={<ImageIcon aria-hidden="true" className="size-4" />}
+          isAnswered={isAnswered}
+        >
           {t("This question was waiting for its picture. Answer it to finish the lesson.")}
         </NoticeLine>
       );

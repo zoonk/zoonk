@@ -18,27 +18,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { QuestionAskedIn, QuestionWrittenBy } from "./question-details";
 
-function questionTitle(question: string): string {
-  return question.trim().split(/\r?\n/u, 1)[0] || "Buddy question";
-}
-
-export async function generateMetadata({
-  params,
-}: PageProps<"/questions/[id]">): Promise<Metadata> {
-  const { id } = await params;
-
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const record = await getLessonQuestion(id);
-
-  if (!record) {
-    notFound();
-  }
-
-  return { title: questionTitle(record.question) };
-}
+export const metadata: Metadata = { title: "Buddy question" };
 
 const QUESTION_PARENTS = [{ href: "/questions", label: "Buddy questions" }];
 

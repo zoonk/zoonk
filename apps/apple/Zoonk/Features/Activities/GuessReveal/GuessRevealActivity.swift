@@ -2,10 +2,18 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let guessReveal = ActivityRenderer(
-    template: "guessReveal", badge: .always(.estimateFirst), answersOnCanvas: true
-  ) { context, fields in
-    GuessRevealCanvas(fields: fields, context: context)
-  }
+    template: "guessReveal", badge: .always(.estimateFirst), answersOnCanvas: true,
+    explain: { (checked: ActivityChecked, fields: GuessRevealFields) in
+      AnyView(
+        GuessRevealExplain(
+          fields: fields, guess: checked.answer?.number,
+          actual: checked.content.check.numericAnswer ?? fields.trueValue,
+          isCorrect: checked.isCorrect))
+    },
+    canvas: { context, fields in
+      GuessRevealCanvas(fields: fields, context: context)
+    }
+  )
 }
 
 struct GuessRevealFields: Decodable, Hashable, Sendable {
@@ -47,71 +55,70 @@ private struct GuessRevealCanvas: View {
 
   var body: some View {
     let guess = context.answer?.number
-    let actual = checkAnswer ?? fields.trueValue
+    let actual = context.check?.numericAnswer ?? fields.trueValue
     let isRevealed = if case .checked = context.phase { true } else { false }
 
-    VStack(alignment: .leading, spacing: 16) {
-      ActivityGuessScaleView(
-        scale: fields.guessScale, unit: fields.unit, guess: guess, actual: actual,
-        isRevealed: isRevealed
-      ) { value in
-        context.setAnswer(.numeric(value))
-      }
-
-      if isRevealed, let actual {
-        VStack(alignment: .leading, spacing: 10) {
-          if let guess {
-            comparisonText(
-              GuessScale.compare(
-                guess: guess, actual: actual, isCorrect: isCorrect, unit: fields.unit),
-              actual: actual
-            )
-            .typeStyle(.body.weight(.semibold))
-          }
-
-          if let workings = fields.truth.workings, fields.truth.kind == "computed" {
-            Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 8, verticalSpacing: 4) {
-              ForEach(Array(workings.enumerated()), id: \.offset) { _, working in
-                GridRow {
-                  Text(
-                    verbatim: ActivityExpression.evaluate(working.expression).map {
-                      ActivityNumberFormat.format($0)
-                    } ?? ""
-                  )
-                  .typeWeight(.semibold)
-                  .monospacedDigit()
-                  .gridColumnAlignment(.trailing)
-                  Text(working.label)
-                    .foregroundStyle(.mutedForeground)
-                }
-                .accessibilityElement(children: .combine)
-              }
-            }
-            .typeStyle(.note)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12)
-            .activityBox(cornerRadius: Radius.option)
-          }
-
-          if let comparison = fields.comparison {
-            LessonRichText(comparison)
-              .typeStyle(.body)
-          }
-
-          LessonRichText(fields.takeaway)
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-        }
-      }
+    ActivityGuessScaleView(
+      scale: fields.guessScale, unit: fields.unit, guess: guess, actual: actual,
+      isRevealed: isRevealed
+    ) { value in
+      context.setAnswer(.numeric(value))
     }
   }
+}
 
-  private var checkAnswer: Double? {
-    if case .numeric(_, let answer, _, _, _, _, _) = context.check { answer } else { nil }
-  }
+/// Main's `GuessRevealExplain`: how far the guess was, how the real value is worked out, and what
+/// to take from it.
+private struct GuessRevealExplain: View {
+  let fields: GuessRevealFields
+  let guess: Double?
+  let actual: Double?
+  let isCorrect: Bool
 
-  private var isCorrect: Bool {
-    if case .checked(let isCorrect) = context.phase { isCorrect } else { false }
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      if let guess, let actual {
+        comparisonText(
+          GuessScale.compare(guess: guess, actual: actual, isCorrect: isCorrect, unit: fields.unit),
+          actual: actual
+        )
+        .typeStyle(.body.weight(.semibold))
+      }
+
+      if let workings = fields.truth.workings, fields.truth.kind == "computed" {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 8, verticalSpacing: 4) {
+          ForEach(Array(workings.enumerated()), id: \.offset) { _, working in
+            GridRow {
+              Text(
+                verbatim: ActivityExpression.evaluate(working.expression).map {
+                  ActivityNumberFormat.format($0)
+                } ?? ""
+              )
+              .typeWeight(.semibold)
+              .monospacedDigit()
+              .gridColumnAlignment(.trailing)
+              Text(working.label)
+                .foregroundStyle(.mutedForeground)
+            }
+            .accessibilityElement(children: .combine)
+          }
+        }
+        .typeStyle(.note)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .activityBox(cornerRadius: Radius.option)
+      }
+
+      if let comparison = fields.comparison {
+        LessonRichText(comparison)
+          .typeStyle(.body)
+      }
+
+      LessonRichText(fields.takeaway)
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   private func comparisonText(_ comparison: GuessScale.Comparison, actual: Double) -> Text {

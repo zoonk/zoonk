@@ -2,8 +2,9 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
-import { type ReadingProblem, examEditionSchema } from "./blueprint-contract";
+import { type ReadingProblem, examEditionSchema, examStructureSchema } from "./blueprint-contract";
 import { type ExamIdentity, buildExamIdentityKey, findExamBlueprintByKey } from "./exam-identity";
+import { listOpenProblems } from "./reading-check";
 
 export type NoticeReading = { problems: ReadingProblem[]; read: boolean };
 
@@ -23,16 +24,20 @@ export async function findNoticeReading({
   ]);
 
   const edition = blueprint ? examEditionSchema.safeParse(blueprint.edition).data : undefined;
+  const structure = blueprint ? examStructureSchema.safeParse(blueprint.structure).data : undefined;
+
+  const open = (problems: ReadingProblem[]) =>
+    structure ? listOpenProblems({ problems, structure }) : problems;
 
   if (edition?.setAside && edition.setAside.sourceHash === source?.contentHash) {
-    return { problems: edition.setAside.problems, read: true };
+    return { problems: open(edition.setAside.problems), read: true };
   }
 
   if (!edition || !source || edition.sourceHash !== source.contentHash) {
     return { problems: [], read: false };
   }
 
-  return { problems: edition.check?.problems ?? [], read: true };
+  return { problems: open(edition.check?.problems ?? []), read: true };
 }
 
 /**

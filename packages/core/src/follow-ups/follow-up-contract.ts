@@ -167,6 +167,14 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   }),
   z.object({
     input: z.object({
+      examBlueprintId: uuidSchema(),
+      fixId: uuidSchema(),
+      removedSkillIds: z.array(uuidSchema()),
+    }),
+    kind: z.literal("repairExamGraphPlans"),
+  }),
+  z.object({
+    input: z.object({
       examBlueprintId: uuidSchema().nullable(),
       goalId: uuidSchema(),
       later: z.boolean(),

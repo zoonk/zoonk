@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.goalcontent
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -31,10 +30,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.feature.tutor.AskTutorAppearance
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.barButtonEnd
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
@@ -45,9 +42,8 @@ import com.zoonk.android.ui.scaffold.supportingPaneBeside
  * Main's detail page: [hero] heads it, its title marked with `pageTitle()`, which the top app bar
  * shows once it has scrolled under the bar. Where the page splits into panes, [aside] runs beside it
  * behind a hairline (main's aside from 72rem, an unfolded book's second page); otherwise [content]
- * places what it needs of it in the page. [ask] sits in the bar at every width, as the buddy's face on a narrow page, then
- * the page's "⋯", [menu]; its one main action, [action], in the bottom bar at the foot of the page's own column, never
- * under the aside.
+ * places what it needs of it in the page. The top bar holds the page's "⋯", [menu]; its one main action, [action], and the
+ * buddy's [ask] after it share the bottom bar at the foot of the page's own column, never under the aside.
  */
 @Composable
 internal fun DetailPage(
@@ -56,7 +52,7 @@ internal fun DetailPage(
     hero: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     aside: (@Composable ColumnScope.() -> Unit)? = null,
-    ask: (@Composable (AskTutorAppearance) -> Unit)? = null,
+    ask: (@Composable () -> Unit)? = null,
     menu: (@Composable () -> Unit)? = null,
     action: (@Composable (Modifier) -> Unit)? = null,
     content: LazyListScope.(asideBeside: Boolean) -> Unit,
@@ -65,21 +61,13 @@ internal fun DetailPage(
 
     BoxWithConstraints(modifier) {
         val asideBeside = aside != null && supportingPaneBeside(maxWidth, panesTouch = true)
-        val wide = maxWidth >= WIDE_FROM
 
         PageScaffold(
             onBack = onBack,
             title = { BarTitle(title) },
-            actions = {
-                when {
-                    ask == null -> Unit
-                    wide -> Box(if (menu == null) Modifier.barButtonEnd() else Modifier) { ask(AskTutorAppearance.Button) }
-                    else -> ask(AskTutorAppearance.Icon)
-                }
-                menu?.invoke()
-            },
+            actions = { menu?.invoke() },
         ) { padding ->
-            DetailPageContent(listState, padding, if (asideBeside) aside else null, hero, action, content)
+            DetailPageContent(listState, padding, if (asideBeside) aside else null, hero, action, ask, content)
         }
     }
 }
@@ -99,6 +87,7 @@ private fun DetailPageContent(
     aside: (@Composable ColumnScope.() -> Unit)?,
     hero: @Composable () -> Unit,
     action: (@Composable (Modifier) -> Unit)?,
+    ask: (@Composable () -> Unit)?,
     content: LazyListScope.(asideBeside: Boolean) -> Unit,
 ) {
     val direction = LocalLayoutDirection.current
@@ -118,7 +107,7 @@ private fun DetailPageContent(
     val page: @Composable (Boolean) -> Unit = { beside ->
         Column(Modifier.fillMaxSize()) {
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, contentPadding = listPadding) { items(beside) }
-            if (action != null) BottomBar { TaskActions { main -> action(main) } }
+            if (action != null || ask != null) BottomBar { TaskActions(ask = ask) { main -> action?.invoke(main) } }
         }
     }
 
@@ -186,6 +175,3 @@ internal fun PropertyRow(
 
 private fun PaddingValues.copyWithoutStart(direction: LayoutDirection) =
     PaddingValues(top = calculateTopPadding(), end = calculateEndPadding(direction), bottom = calculateBottomPadding())
-
-/** Main's `md`: from here the hero's action sits at its end and Ask shows the buddy's name. */
-private val WIDE_FROM = 600.dp

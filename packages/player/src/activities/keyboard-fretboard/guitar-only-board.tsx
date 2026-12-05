@@ -4,7 +4,6 @@ import { Button } from "@zoonk/ui/components/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { CantListenSwitch } from "../../components/cant-listen-switch";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ActivitySoundNote } from "../_components/activity-sound-button";
 import { FRETBOARD_SPAN, GuitarFretboard } from "../_components/guitar-fretboard";
@@ -15,8 +14,7 @@ import { useFretboardLabels } from "../_utils/use-fretboard-labels";
 import { useInstrument } from "../_utils/use-instrument";
 import { useNoteNames } from "../_utils/use-music-labels";
 import { type ActivityRendererProps } from "../activity-renderer";
-import { GuitarMirror } from "./guitar-mirror";
-import { KeyboardFretboardHeader, KeyboardFretboardInstruction } from "./keyboard-fretboard-header";
+import { KeyboardFretboardHeader } from "./keyboard-fretboard-header";
 import {
   expectedPitches,
   fretWindowStart,
@@ -25,12 +23,11 @@ import {
   pitchSpelling,
   targetPitches,
   targetSound,
-  targetSpelling,
   voicingFor,
   voicingMidis,
   voicingPitches,
 } from "./keyboard-fretboard-notes";
-import { SoundAsText, useKeyboardListening } from "./sound-as-text";
+import { useKeyboardListening } from "./use-keyboard-listening";
 
 const OCTAVE = 12;
 const STRUM_GAP = 0.04;
@@ -99,6 +96,7 @@ export function GuitarOnlyBoard({
     byEar: fields.byEar,
     onPlay: () => void guitar.play(targetSound(fields.target)),
     phase,
+    target: fields.target,
     unavailable: guitar.status === "unavailable",
   });
 
@@ -117,15 +115,16 @@ export function GuitarOnlyBoard({
 
         <GuitarFretboard
           {...labels}
+          disabled={isChecked}
           firstFret={firstFret}
           label={t("Guitar strings")}
           markOf={markOf}
           nameOf={(midi) => display(spell(midi))}
-          onChange={isChecked ? undefined : handleChange}
+          onChange={handleChange}
           voicing={voicing}
         />
 
-        {listening.showText && <SoundAsText notes={targetSpelling(fields.target)} />}
+        {listening.soundAsText}
 
         <div className="flex items-center justify-between gap-2">
           <Button
@@ -158,16 +157,7 @@ export function GuitarOnlyBoard({
           </Button>
         </div>
 
-        {showAnswer && (
-          <GuitarMirror
-            caption={t("One way to play the answer")}
-            kindOf={() => "correct"}
-            pitches={expectedSet}
-            spell={spell}
-          />
-        )}
-
-        {listening.showInstruction && <KeyboardFretboardInstruction />}
+        {listening.instruction}
         <ActivitySoundNote status={guitar.status} />
 
         <ActivityTextAlternative>
@@ -180,9 +170,7 @@ export function GuitarOnlyBoard({
         </ActivityTextAlternative>
       </ActivityCanvas>
 
-      {listening.offersWayOut && (
-        <CantListenSwitch cantListen={listening.cantListen} onChange={listening.setCantListen} />
-      )}
+      {listening.wayOut}
     </>
   );
 }

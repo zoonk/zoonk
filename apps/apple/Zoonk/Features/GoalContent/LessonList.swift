@@ -1,22 +1,8 @@
 import SwiftUI
 
-/// The lessons a unit's or chapter's list counts done of, as main's `getPlanLessons`: the ones the
-/// learner's plan holds (set aside included), or all of them when it holds none.
-func planLessons(_ lessons: [GoalChapter.Lesson]) -> [GoalChapter.Lesson] {
-  let planned = lessons.filter { $0.plan != .notPlanned }
-  return planned.isEmpty ? lessons : planned
-}
-
 /// Main's `LessonList`, split by the learner's plan: the plan's lessons, then the ones it leaves
-/// out folded under them, each keeping its number in the chapter.
+/// out folded under them.
 struct LessonListParts: Equatable {
-  struct Numbered: Equatable, Identifiable {
-    let lesson: GoalChapter.Lesson
-    let number: Int
-
-    var id: String { lesson.id }
-  }
-
   enum Title: Equatable {
     /// Every lesson is in the plan, or there's no plan.
     case lessons
@@ -26,19 +12,14 @@ struct LessonListParts: Equatable {
   }
 
   let title: Title
-  let listed: [Numbered]
-  let leftOut: [Numbered]
-  let done: Int
-  let total: Int
+  let listed: [GoalChapter.Lesson]
+  let leftOut: [GoalChapter.Lesson]
 
   init(_ lessons: [GoalChapter.Lesson]) {
-    let numbered = lessons.enumerated().map { Numbered(lesson: $1, number: $0 + 1) }
-    let shown = Set(planLessons(lessons).map(\.id))
+    let shown = Set(lessons.planLessons.map(\.id))
 
-    listed = numbered.filter { shown.contains($0.id) }
-    leftOut = numbered.filter { !shown.contains($0.id) }
-    done = listed.filter { $0.lesson.state == .done }.count
-    total = listed.count
+    listed = lessons.filter { shown.contains($0.id) }
+    leftOut = lessons.filter { !shown.contains($0.id) }
 
     title =
       if !lessons.contains(where: { $0.plan == .notPlanned }) {
@@ -52,7 +33,7 @@ struct LessonListParts: Equatable {
 
   /// The fold starts open once the learner finished a lesson in it.
   var opensLeftOut: Bool {
-    leftOut.contains { $0.lesson.state == .done }
+    leftOut.contains { $0.state == .done }
   }
 }
 
@@ -89,37 +70,38 @@ struct LessonListSection: View {
         .layoutNest()
       }
     } header: {
-      SectionTitle(title(parts.title)) {
-        Text(
-          "\(parts.done) of \(parts.total)", tableName: "Plan",
-          comment: "Lessons done of the chapter's lessons"
-        )
-        .monospacedDigit()
+      // Main's: under the chapter's meter, a list of only the plan's lessons needs no title, so
+      // it's read aloud only.
+      if parts.title == .lessons {
+        Color.clear
+          .frame(height: 0)
+          .accessibilityElement()
+          .accessibilityLabel(title(parts.title))
+          .accessibilityAddTraits(.isHeader)
+      } else {
+        SectionTitle(title(parts.title))
       }
     }
   }
 
   private func rows(
-    _ rows: [LessonListParts.Numbered], upNext: Bool, endsList: Bool = false,
+    _ rows: [GoalChapter.Lesson], upNext: Bool, endsList: Bool = false,
     startsUnderLabel: Bool = false
   ) -> some View {
-    // The chapter's highest number, so both lists' titles start on one edge.
-    let highest = lessons.count
-
-    return ForEach(rows) { row in
-      let isNext = upNext && row.lesson.state == .next
+    ForEach(rows) { lesson in
+      let isNext = upNext && lesson.state == .next
 
       Button {
-        router.open(.lesson(lessonId: row.lesson.lessonId))
+        router.open(.lesson(lessonId: lesson.lessonId))
       } label: {
-        LessonRow(lesson: row.lesson, number: row.number, highestNumber: highest, isNext: isNext)
+        LessonRow(lesson: lesson, isNext: isNext)
       }
       .currentRow(isNext)
       .listRowSeparator(
-        endsList && row.id == rows.last?.id ? .hidden : .automatic, edges: .bottom
+        endsList && lesson.id == rows.last?.id ? .hidden : .automatic, edges: .bottom
       )
       .listRowSeparator(
-        startsUnderLabel && row.id == rows.first?.id ? .hidden : .automatic, edges: .top)
+        startsUnderLabel && lesson.id == rows.first?.id ? .hidden : .automatic, edges: .top)
     }
   }
 
@@ -135,19 +117,16 @@ struct LessonListSection: View {
   }
 }
 
-/// Main's lesson list row: numbered in the chapter or unit, its minutes at the trailing edge, after
-/// "Anytime" for a lesson the plan set aside.
+/// Main's lesson list row: its minutes at the trailing edge, after "Anytime" for a lesson the plan
+/// set aside.
 struct LessonRow: View {
   let lesson: GoalChapter.Lesson
-  let number: Int
-  var highestNumber: Int?
   let isNext: Bool
 
   var body: some View {
     ListRow(
       Text(lesson.title)
-        .foregroundStyle(lesson.state == .done ? .mutedForeground : Color(.foreground)),
-      number: number, highestNumber: highestNumber
+        .foregroundStyle(lesson.state == .done ? .mutedForeground : Color(.foreground))
     ) {
       StatusMark(status: status)
     } trailing: {

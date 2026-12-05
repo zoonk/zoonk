@@ -40,6 +40,37 @@ function testsFor(path: string, tracked: Set<string>, all: string[]): string[] {
   );
 }
 
+/**
+ * A Vitest folder filter that matches no test file fails the run, so climb to a folder that has
+ * one. A file at the workspace root (a setup file, the config) returns "", the whole suite.
+ */
+function nearestTestFolder(path: string, all: string[], workspace: Workspace): string | undefined {
+  const folder = dirname(path);
+
+  if (all.some((other) => other.startsWith(`${folder}/`) && TEST.test(other))) {
+    return relative(folder, workspace);
+  }
+
+  return folder === workspace.dir ? undefined : nearestTestFolder(folder, all, workspace);
+}
+
+/** The folder whose integration tests start the workflow a changed file belongs to, such as a step's. */
+function integrationFolder(path: string, owned: string[], workspace: Workspace): boolean {
+  const folder = dirname(path);
+
+  if (owned.some((test) => test.startsWith(`${folder}/`))) {
+    return true;
+  }
+
+  for (let above = dirname(folder); above.startsWith(`${workspace.dir}/`); above = dirname(above)) {
+    if (owned.some((test) => dirname(test) === above)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 /** Test files a workspace's `test` config excludes, and the script whose config runs them. */
 const OTHER_CONFIGS: Record<string, { pattern: RegExp; script: string; why: string }> = {
   api: {
@@ -61,13 +92,22 @@ function testCheck({
   paths: string[];
   script: string;
   workspace: Workspace;
-}): PlannedCheck {
+}): PlannedCheck[] {
   const all = input.tracked.filter((path) => path.startsWith(`${workspace.dir}/`));
   const tracked = new Set(all);
   const tests = [...new Set(paths.flatMap((path) => testsFor(path, tracked, all)))];
   const untested = paths.filter((path) => testsFor(path, tracked, all).length === 0);
-  const folders = [...new Set(untested.map((path) => relative(dirname(path), workspace)))];
-  const covered = (target: string) => folders.some((folder) => target.startsWith(`${folder}/`));
+
+  const folders = [
+    ...new Set(untested.flatMap((path) => nearestTestFolder(path, all, workspace) ?? [])),
+  ];
+
+  if (tests.length === 0 && folders.length === 0) {
+    return [];
+  }
+
+  const covered = (target: string) =>
+    folders.some((folder) => folder === "" || target.startsWith(`${folder}/`));
 
   const targets = [...tests.map((path) => relative(path, workspace)), ...folders].filter(
     (target) => !covered(target),
@@ -76,28 +116,30 @@ function testCheck({
   const queued = folders.length > 0 ? "pnpm dev:queue " : "";
   const browser = tests.some((path) => path.includes(".browser.test."));
 
-  return {
-    command: `${queued}pnpm --filter ${workspace.name} ${script} ${targets.map((target) => shellQuote(target)).join(" ")}`,
-    evidence: "passed and failed counts; every failure fixed",
-    id,
-    kind: "command",
-    needs: [
-      ...(DATABASE_TESTS.has(workspace.name) ? [DATABASE] : []),
-      ...(browser ? ["Chromium for browser tests"] : []),
-    ],
-    stage: "commit",
-    why:
-      folders.length > 0
-        ? `no test sits beside ${untested.length} changed file(s), so this runs their folders' tests`
-        : `${tests.length} test file(s) beside or among the changed files`,
-  };
+  return [
+    {
+      command: `${queued}${["pnpm", "--filter", workspace.name, script, ...targets.map((target) => shellQuote(target))].join(" ")}`,
+      evidence: "passed and failed counts; every failure fixed",
+      id,
+      kind: "command",
+      needs: [
+        ...(DATABASE_TESTS.has(workspace.name) ? [DATABASE] : []),
+        ...(browser ? ["Chromium for browser tests"] : []),
+      ],
+      stage: "commit",
+      why:
+        folders.length > 0
+          ? `no test sits beside ${untested.length} changed file(s), so this runs the nearest folder that has tests`
+          : `${tests.length} test file(s) beside or among the changed files`,
+    },
+  ];
 }
 
 function testChecks(workspace: Workspace, paths: string[], input: PlanInput): PlannedCheck[] {
   const other = OTHER_CONFIGS[workspace.name];
 
   if (!other || !workspace.scripts.includes(other.script)) {
-    return [testCheck({ id: `test:${workspace.name}`, input, paths, script: "test", workspace })];
+    return testCheck({ id: `test:${workspace.name}`, input, paths, script: "test", workspace });
   }
 
   const all = input.tracked.filter((path) => path.startsWith(`${workspace.dir}/`));
@@ -114,43 +156,37 @@ function testChecks(workspace: Workspace, paths: string[], input: PlanInput): Pl
   const elsewhere = paths.filter(
     (path) =>
       other.pattern.test(path) ||
-      ownTests(path).length > 0 ||
-      (regularTests(path).length === 0 &&
-        owned.some((test) => test.startsWith(`${dirname(path)}/`))),
+      (!TEST.test(path) &&
+        (ownTests(path).length > 0 || integrationFolder(path, owned, workspace))),
   );
 
   const rest = { ...input, tracked: input.tracked.filter((path) => !other.pattern.test(path)) };
 
   return [
-    ...(main.length > 0
-      ? [
-          testCheck({
-            id: `test:${workspace.name}`,
-            input: rest,
-            paths: main,
-            script: "test",
-            workspace,
-          }),
-        ]
-      : []),
-    ...(elsewhere.length > 0
-      ? [
-          {
-            ...testCheck({
-              id: `${other.script}:${workspace.name}`,
-              input: { ...input, tracked: owned },
-              paths: elsewhere,
-              script: other.script,
-              workspace,
-            }),
-            why: other.why,
-          },
-        ]
-      : []),
+    ...testCheck({
+      id: `test:${workspace.name}`,
+      input: rest,
+      paths: main,
+      script: "test",
+      workspace,
+    }),
+    ...testCheck({
+      id: `${other.script}:${workspace.name}`,
+      input: { ...input, tracked: owned },
+      paths: elsewhere,
+      script: other.script,
+      workspace,
+    }).map((check) => ({ ...check, why: other.why })),
   ];
 }
 
-export function codeChecks(input: PlanInput, code: string[]): PlannedCheck[] {
+export function codeChecks(planned: PlanInput, code: string[]): PlannedCheck[] {
+  // `git ls-files --cached` keeps a deleted file until the deletion is staged.
+  const input = {
+    ...planned,
+    tracked: planned.tracked.filter((path) => !planned.deleted.includes(path)),
+  };
+
   const sources = code.filter((path) => !ROOT_TESTS.test(path) && !E2E.test(path));
 
   const byWorkspace = Map.groupBy(

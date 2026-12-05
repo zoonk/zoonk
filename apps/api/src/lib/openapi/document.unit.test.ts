@@ -4,7 +4,7 @@ import {
   USERNAME_MAX_LENGTH,
   USERNAME_MIN_LENGTH,
 } from "@zoonk/auth/username-rules";
-import { missionSchema } from "@zoonk/core/sessions/completion-contract";
+import { missionSchema } from "@zoonk/core/sessions/mission-contract";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { createOpenAPIDocument } from "./create-document";

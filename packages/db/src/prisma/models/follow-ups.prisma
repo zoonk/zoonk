@@ -35,6 +35,7 @@ enum FollowUpKind {
   refreshPlanSuggestion      @map("refresh_plan_suggestion")
   catchUpMockReplan          @map("catch_up_mock_replan")
   researchGoal               @map("research_goal")
+  repairExamGraphPlans       @map("repair_exam_graph_plans")
 }
 
 /// Work owed after a learner's write; ended by the run that started it unless asked again since,

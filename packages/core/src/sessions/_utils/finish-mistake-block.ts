@@ -4,10 +4,10 @@ import { canStartUsage } from "../../entitlements/_utils/check-usage";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { loadPendingBlockMistakes } from "../../mistakes/_utils/practice-block";
-import { type BlockPayload, getUnservedMistakeIds } from "../block-payload";
+import { settleMistakePracticeBlock } from "../../mistakes/_utils/settle-practice-run";
+import { type BlockPayload, getUnservedMistakeIds, readBlockPayload } from "../block-payload";
 import { type FinishStudyBlockResult } from "../finish-study-block";
 import { completeBlockMoment } from "./block-completion";
-import { completeDrillBlock } from "./complete-drill-block";
 import { type StudySessionRow } from "./study-session-access";
 
 async function hasSpokenAllowance(): Promise<boolean> {
@@ -16,7 +16,7 @@ async function hasSpokenAllowance(): Promise<boolean> {
   return viewer ? canStartUsage({ kind: "assist", now: new Date(), viewer }) : false;
 }
 
-export async function finishMistakeBlock({
+async function completeMistakeBlock({
   block,
   payload,
   session,
@@ -28,47 +28,67 @@ export async function finishMistakeBlock({
   session: StudySessionRow;
   timeZone: string;
   userId: string;
-}): Promise<FinishStudyBlockResult> {
+}): Promise<
+  { payload: BlockPayload; status: "ready" } | { status: "blockFinished" | "unanswered" }
+> {
   if (block.status === "skipped") {
     return { status: "blockFinished" };
   }
 
-  if (block.status !== "completed") {
-    const { replays } = await loadPendingBlockMistakes({
-      mistakeIds: getUnservedMistakeIds(payload),
-      now: new Date(),
+  if (block.status === "completed") {
+    return { payload, status: "ready" };
+  }
+
+  const { replays } = await loadPendingBlockMistakes({
+    mistakeIds: getUnservedMistakeIds(payload),
+    now: new Date(),
+    timeZone,
+    userId,
+  });
+
+  const pending = [...replays.values()].filter((replay) => replay !== null);
+
+  if (
+    pending.some(
+      (replay) => replay.kind !== "lesson" || replay.lesson.step.kind !== "spokenAnswer",
+    ) ||
+    (pending.length > 0 && (await hasSpokenAllowance()))
+  ) {
+    return { status: "unanswered" };
+  }
+
+  const completed = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
+    const current = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+
+    if (current.status === "completed") {
+      return unchanged(readBlockPayload(current));
+    }
+
+    if (current.status === "skipped") {
+      return unchanged(null);
+    }
+
+    return settleMistakePracticeBlock(tx, {
+      block: current,
+      goalId: session.goalId,
       timeZone,
       userId,
     });
+  });
 
-    const pending = [...replays.values()].filter((replay) => replay !== null);
+  return completed ? { payload: completed, status: "ready" } : { status: "blockFinished" };
+}
 
-    if (
-      pending.some(
-        (replay) => replay.kind !== "lesson" || replay.lesson.step.kind !== "spokenAnswer",
-      ) ||
-      (pending.length > 0 && (await hasSpokenAllowance()))
-    ) {
-      return { status: "unanswered" };
-    }
+export async function finishMistakeBlock(
+  input: Parameters<typeof completeMistakeBlock>[0],
+): Promise<FinishStudyBlockResult> {
+  const completed = await completeMistakeBlock(input);
 
-    const completed = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
-      const current = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
-
-      const changed = await completeDrillBlock(tx, {
-        block: current,
-        now: new Date(),
-        timeZone,
-        userId,
-      });
-
-      return changed ? true : unchanged(current.status === "completed");
-    });
-
-    if (!completed) {
-      return { status: "blockFinished" };
-    }
+  if (completed.status !== "ready") {
+    return { status: completed.status };
   }
+
+  const { block, session, timeZone, userId } = input;
 
   const progress = await prisma.userProgress.findUnique({
     select: { totalBrainPower: true },
@@ -80,7 +100,7 @@ export async function finishMistakeBlock({
     blockId: block.id,
     brainPowerBefore: Number(progress?.totalBrainPower ?? 0),
     energy: null,
-    payload,
+    payload: completed.payload,
     result: {
       brainPower: 0,
       capsulesOpened: 0,

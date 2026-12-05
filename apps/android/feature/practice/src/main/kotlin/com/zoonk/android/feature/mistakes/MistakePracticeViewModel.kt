@@ -12,7 +12,6 @@ import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.toGradeOutcome
 import com.zoonk.android.feature.player.DayChoices
-import com.zoonk.android.feature.player.SessionMove
 import com.zoonk.android.feature.player.SessionMover
 import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.android.feature.player.TodayChoices
@@ -39,7 +38,7 @@ import com.zoonk.android.feature.questions.AnswerFeedback
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.TrueFalseWords
-import com.zoonk.android.feature.session.ReachedFacts
+import com.zoonk.android.feature.story.ReachedFacts
 import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonStepAnswer
@@ -140,22 +139,21 @@ class MistakePracticeViewModel(
     private val saved: SavedStateHandle,
     private val now: () -> Long = SystemClock::elapsedRealtime,
     /** A day block's run and the steps of its session, so its end goes on to the day's next stop. */
-    sessionId: UUID? = null,
+    private val sessionId: UUID? = null,
     steps: SessionSteps? = null,
 ) : ViewModel(),
     RunControls {
-    private val sessionMover = if (sessionId != null && steps != null) SessionMover(steps, sessionId, viewModelScope) else null
-    val sessionMove: StateFlow<SessionMove> = sessionMover?.move ?: MutableStateFlow(SessionMove()).asStateFlow()
+    internal val sessionMover = if (sessionId != null && steps != null) SessionMover(steps, viewModelScope) else null
 
     /** A day block's run ends as the day's other blocks do, on its next stop. */
     val leadsOn: Boolean get() = sessionMover != null
 
     fun continueSession() {
-        sessionMover?.continueSession()
+        sessionId?.let { sessionMover?.continueSession(it) }
     }
 
     fun stopSession() {
-        sessionMover?.stop()
+        sessionId?.let { sessionMover?.stop(it) }
     }
 
     private val mutableState = MutableStateFlow<PracticeState?>(null)

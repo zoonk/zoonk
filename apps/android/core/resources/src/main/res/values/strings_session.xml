@@ -6,8 +6,9 @@
     <!-- A language plan's live call with the Trickster. -->
     <string name="session_block_call">Call</string>
     <string name="session_block_mock_exam">Mock exam</string>
-    <string name="session_block_weekly_challenge">Weekly challenge</string>
-    <!-- Under "Weekly challenge": this week's challenge is a live voice call in the language being learned, not questions. -->
+    <!-- The name of a study step: the week's live voice call in the language being learned. -->
+    <string name="session_block_conversation">Conversation</string>
+    <!-- Under "Conversation": this week's item is a live voice call in the language being learned, not questions. -->
     <string name="session_block_weekly_call">A live call</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
     <string name="session_block_what_you_know">What you already know</string>
@@ -67,62 +68,22 @@
     </plurals>
     <string name="session_opening_slow">Opening your next step…</string>
     <string name="session_opening_very_slow">This is taking longer than usual. It opens on its own, no need to tap again.</string>
-    <string name="session_belt_step">%1$s, level %2$s</string>
-    <!-- Under a level and its belt, such as "White belt, level 4": which belt comes next. {next} is a belt's name, such as "Yellow belt"; {count} is a belt's last level, 10. -->
-    <string name="session_next_belt">%1$s comes after level %2$s</string>
-    <!-- %1$s is the learner's Energy as a share, such as 70%. -->
-    <string name="session_energy_at">Energy at %1$s</string>
-    <!-- %1$s is the learner's Energy as a share, such as 100%. -->
-    <string name="session_energy_max">Max Energy: %1$s</string>
-    <!-- %1$s is the buddy's name. -->
-    <string name="session_energy_glowing_brightest">%1$s is glowing as bright as it gets.</string>
-    <!-- %1$s is the buddy's name. -->
-    <string name="session_energy_glowing">%1$s is glowing now.</string>
-    <string name="session_energy_detail">Right answers raise it. A day away lowers it a little.</string>
-    <string name="session_summary_eyebrow">Today\'s session</string>
     <string name="session_summary_done_for_now">Done for now</string>
-    <string name="session_summary_done_under_minute">Done in under a minute</string>
-    <!-- %1$s is how long the session took, such as "13 min". -->
-    <string name="session_summary_done_in">Done in %1$s</string>
-    <!-- After Stop for today; %1$s is the time studied, such as "13 min". -->
-    <string name="session_summary_so_far">%1$s so far</string>
-    <string name="session_summary_right">Right</string>
-    <!-- What TalkBack says for "3/5" right answers. -->
-    <string name="session_summary_right_spoken">%1$d of %2$d</string>
-    <!-- Right minus wrong on questions that take points off for a wrong answer. -->
-    <string name="session_summary_net">net %1$s</string>
     <string name="session_summary_preparation">Preparation</string>
     <string name="session_summary_progress">Progress</string>
-    <string name="session_summary_brain_power">Brain Power</string>
-    <!-- Points earned, such as "+120". -->
-    <string name="session_summary_plus">+%1$s</string>
-    <string name="session_summary_up_from">Up from %1$s</string>
-    <string name="session_summary_down_from">Down from %1$s</string>
-    <string name="session_summary_skills_rose">Skills that rose</string>
     <string name="session_summary_tomorrow">Tomorrow</string>
-    <string name="session_summary_earned_today">Earned today</string>
-    <string name="session_summary_rewards">Rewards</string>
-    <!-- The learner's study buddy, by name, as TalkBack describes the picture. -->
-    <string name="session_summary_buddy_happy">%1$s, happy with today</string>
-    <!-- The day's only mission is done. -->
-    <string name="session_summary_mission_done">Done</string>
-    <plurals name="session_summary_missions_done">
-        <item quantity="one">All %d done</item>
-        <item quantity="other">All %d done</item>
-    </plurals>
-    <plurals name="session_summary_levels_gained">
-        <item quantity="one">+%d level</item>
-        <item quantity="other">+%d levels</item>
-    </plurals>
-    <!-- %1$s is how many questions in a row were right, such as "5". -->
-    <string name="session_summary_streak">%1$s right in a row</string>
     <string name="session_summary_see_mistakes">See mistakes</string>
-    <string name="session_summary_keep_going">Keep going</string>
     <string name="session_summary_finish">Finish</string>
+    <!-- The day's end: the title once the day's list is done. -->
+    <string name="session_day_done_today">Done for today</string>
+    <!-- Under a duration such as "14 min": how long the learner studied today. -->
+    <string name="session_day_studied">studied</string>
+    <!-- After an up arrow, under the goal's progress: how many percentage points today added. %1$s is a number. -->
+    <string name="session_day_points_today">%1$s today</string>
+    <!-- Over "Done for now": how much of the day's study time is left, such as "11 min left". -->
+    <string name="session_day_time_left">%1$s left</string>
     <string name="session_summary_save_note">Save your plan so it\'s here next time.</string>
     <string name="session_summary_create_account">Create a free account</string>
-    <!-- Above the title of the session's next step. -->
-    <string name="session_next_eyebrow">Up next</string>
     <string name="session_next_start">Start</string>
     <string name="session_next_continue">Continue</string>
     <string name="session_review_intro_title">How reviews work</string>
@@ -139,12 +100,16 @@
     <string name="session_next_writing_note">Your lesson is usually ready in a few minutes.</string>
     <string name="session_next_lesson_ready">Your lesson is ready.</string>
     <string name="session_next_stop">Stop for today</string>
+    <!-- Up next's offer to test out of the chapter a lesson just finished in. -->
+    <string name="session_test_out_this_chapter">Already know this chapter?</string>
+    <!-- Up next's offer to test out of the chapter the next lesson starts. -->
+    <string name="session_test_out_next_chapter">Already know the next chapter?</string>
     <string name="session_next_stop_failed">We couldn\'t stop the session. Try again.</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
     <string name="session_next_review_now">Review now</string>
     <!-- A button on the session's next step that starts the day's practice instead, while its lesson is written or when it can't be. -->
     <string name="session_next_practice_now">Practice now</string>
-    <!-- A button on the session's next step that starts one of the day's challenges instead: %1$s is its name, such as "Weekly challenge". -->
+    <!-- A button on the session's next step that starts one of the day's challenges instead: %1$s is its name, such as "The Trickster". -->
     <string name="session_next_start_title">Start %1$s</string>
     <!-- A finished block's line about today's session. %1$s is how many of the day's blocks are done, shown larger; %2$s is how many the session has. A block can be a lesson, a review or practice, so no noun. -->
     <plurals name="session_day_done">

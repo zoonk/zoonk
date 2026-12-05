@@ -3,7 +3,6 @@
 import { useEnterKey } from "@zoonk/ui/hooks/use-keyboard";
 import { safeAsync } from "@zoonk/utils/error";
 import { useState, useTransition } from "react";
-import { useSteady } from "../_utils/use-steady";
 import { useGoalSwitchPending } from "../shell/goal-switcher";
 
 /**
@@ -13,22 +12,15 @@ import { useGoalSwitchPending } from "../shell/goal-switcher";
 export function useSessionAction({
   action,
   enterKey = false,
-  steadyMs = 0,
 }: {
   action: () => Promise<boolean>;
   enterKey?: boolean;
-  steadyMs?: number;
 }) {
   const [isPending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
   const switching = useGoalSwitchPending();
-  const isSteady = useSteady(steadyMs);
 
   const run = () => {
-    if (!isSteady()) {
-      return false;
-    }
-
     if (isPending || switching) {
       return;
     }

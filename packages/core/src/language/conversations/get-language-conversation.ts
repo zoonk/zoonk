@@ -8,7 +8,12 @@ import { withConversationAccess } from "./_utils/conversation-access";
 import { type ConversationRow, toConversationView } from "./_utils/conversation-view";
 import { type LanguageConversationView } from "./conversation-contract";
 
-export type OwnedConversation = { checkpointKind: CheckpointKind; row: ConversationRow };
+export type OwnedConversation = {
+  checkpointKind: CheckpointKind;
+  row: ConversationRow;
+  settledBrainPower?: number;
+  weeklyActivity?: LanguageConversationView["weeklyActivity"];
+};
 
 export async function findOwnedConversation({
   conversationId,
@@ -33,7 +38,12 @@ export async function findOwnedConversation({
   const { studyBlock, ...row } = found;
   const checkpoint = studyBlock ? readBlockPayload(studyBlock).checkpoint : null;
 
-  return { checkpointKind: checkpoint?.kind ?? "boss", row };
+  return {
+    checkpointKind: checkpoint?.kind ?? "boss",
+    row,
+    settledBrainPower: studyBlock?.status === "completed" ? studyBlock.brainPower : undefined,
+    weeklyActivity: checkpoint?.weeklyActivity === "conversation" ? "conversation" : undefined,
+  };
 }
 
 export type LanguageConversationResult =
@@ -50,7 +60,11 @@ export async function getLanguageConversation(
   }
 
   const owned = await findOwnedConversation({ conversationId, userId: session.user.id });
-  const conversation = await withConversationAccess(owned ? toConversationView(owned) : null);
+
+  const conversation = await withConversationAccess(
+    owned ? toConversationView(owned) : null,
+    owned?.row.studyBlockId,
+  );
 
   if (!conversation) {
     return { status: "notFound" };

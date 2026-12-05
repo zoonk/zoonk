@@ -27,21 +27,7 @@ import {
 } from "./exam-overview";
 import { ExamSkillGraph } from "./exam-skill-graph";
 
-export async function generateMetadata({ params }: PageProps<"/exams/[id]">): Promise<Metadata> {
-  const { id } = await params;
-
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const record = await getExam(id);
-
-  if (!record) {
-    notFound();
-  }
-
-  return { title: record.name };
-}
+export const metadata: Metadata = { title: "Exam" };
 
 const EXAM_PARENTS = [{ href: "/exams", label: "Exams" }];
 

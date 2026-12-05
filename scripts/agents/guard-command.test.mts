@@ -25,6 +25,10 @@ test.each([
   "pnpm lint 2>&1 | tail -5 && git commit -m 'fix'",
   "pnpm exec vitest run a.test.mts | grep Tests && git add a.mts && git commit -m 'fix'",
   "pnpm build | tee build.log && git push",
+  "pkill -f 'next dev'",
+  "pkill node",
+  "pnpm dev:stop; killall node",
+  "pgrep -f playground | xargs kill",
 ])("blocks %s", (command) => {
   expect(blockedReason(command)).not.toBeNull();
 });
@@ -50,6 +54,11 @@ test.each([
   "pnpm test || git status | head && echo done",
   "git commit -m 'fix' && git log --oneline | head -1",
   "pnpm lint | tail -5; git status",
+  "pnpm dev:stop",
+  "kill 4242",
+  "pkill -P 4242",
+  "pgrep -f playground",
+  "git commit -m 'never pkill by name'",
 ])("allows %s", (command) => {
   expect(blockedReason(command)).toBeNull();
 });

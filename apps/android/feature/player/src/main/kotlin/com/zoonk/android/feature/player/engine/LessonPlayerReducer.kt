@@ -39,6 +39,8 @@ sealed interface LessonAction {
 
     data object ExplainFirst : LessonAction
 
+    data object TryAgain : LessonAction
+
     data object KnowThis : LessonAction
 
     data class CheckStarted(
@@ -142,6 +144,10 @@ fun reduce(
             state.explainFirst(now)
         }
 
+        LessonAction.TryAgain -> {
+            state.copy(missedTry = null)
+        }
+
         LessonAction.KnowThis -> {
             state.startQuickCheck(now)
         }
@@ -197,10 +203,12 @@ fun reduce(
         }
     }
 
+/** Under a first miss, the learner's first change to their answer does what Try again does. */
 private fun LessonPlayerState.selectAnswer(action: LessonAction.SelectAnswer): LessonPlayerState {
     if (phase != LessonPhase.Playing) return this
-    val answer = action.answer ?: return copy(answers = answers - action.stepId)
-    return copy(answers = answers + (action.stepId to answer))
+    val changed = if (answers[action.stepId] == action.answer) this else copy(missedTry = null)
+    val answer = action.answer ?: return changed.copy(answers = answers - action.stepId)
+    return changed.copy(answers = answers + (action.stepId to answer))
 }
 
 private fun LessonPlayerState.continueFrom(now: Long): LessonPlayerState {
@@ -216,7 +224,13 @@ private fun LessonPlayerState.continueFrom(now: Long): LessonPlayerState {
 }
 
 private fun LessonPlayerState.startChecking(): LessonPlayerState =
-    if (phase == LessonPhase.Playing) copy(checkFailed = false, checkIssue = null, phase = LessonPhase.Checking) else this
+    if (phase == LessonPhase.Playing &&
+        missedTry == null
+    ) {
+        copy(checkFailed = false, checkIssue = null, phase = LessonPhase.Checking)
+    } else {
+        this
+    }
 
 private fun LessonPlayerState.failCheck(action: LessonAction.CheckFailed): LessonPlayerState =
     if (phase == LessonPhase.Checking) copy(checkFailed = true, checkIssue = action.issue, phase = LessonPhase.Playing) else this

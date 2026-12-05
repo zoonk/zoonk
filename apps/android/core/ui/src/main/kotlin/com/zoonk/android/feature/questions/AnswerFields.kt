@@ -1,12 +1,16 @@
 package com.zoonk.android.feature.questions
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -20,12 +24,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -34,6 +42,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.fitTo
+import com.zoonk.android.ui.components.readOnlyFieldState
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.parseLocalizedNumber
@@ -46,8 +55,9 @@ enum class AnswerMark { Correct, Wrong }
 
 /**
  * A math problem's answer box (main's `NumericAnswerField`): the number in the learner's own way
- * of writing it, decimal comma included, its unit beside it and the entry's rule under it. The host
- * gets the number as it's typed, null while it isn't one; Done sends it, or says what to type.
+ * of writing it, decimal comma included, its unit beside it and the entry's rule over it. The host
+ * gets the number as it's typed, null while it isn't one; Done sends it, or says what to type. Once
+ * checked it shows [checkedText] when the check writes the number its own way.
  */
 @Composable
 fun NumericAnswerField(
@@ -59,9 +69,11 @@ fun NumericAnswerField(
     onSubmit: (Answer) -> Unit,
     modifier: Modifier = Modifier,
     initialText: String = "",
+    checkedText: String? = null,
 ) {
     val locale = currentLocale()
     val field = rememberTextFieldState(initialText)
+    val shown = checkedText?.takeIf { mark != null }?.let { readOnlyFieldState(it) } ?: field
     var invalid by rememberSaveable { mutableStateOf(false) }
     val locked = !enabled || mark != null
 
@@ -75,12 +87,67 @@ fun NumericAnswerField(
         invalid = false
         onAnswer(parseEntryAnswer(entry, it, locale)?.let(Answer::Numeric))
     }
+    val rule = entry?.takeIf { it.kind != NumericEntry.Kind.Number }?.let { entryRule(it) }
+    val hint = invalidHint(entry, locale)
+    // Main's label is for TalkBack only; the question over the field already says what goes in it.
+    val yourAnswer = stringResource(R.string.questions_your_answer)
+
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // A typing error takes the rule's line; with no rule it goes under the field, so the field stays put.
+        rule?.let { EntryNote(it, hint, invalid) }
+        NumericBox(shown, unit, mark, locked, invalid, hint.takeIf { rule == null && invalid }, entry, yourAnswer, ::submit)
+    }
+}
+
+/** The rule and a typing error share one line's room, as tall as the taller of the two, so the field never moves. */
+@Composable
+private fun EntryNote(
+    rule: String,
+    hint: String,
+    invalid: Boolean,
+) {
+    val hidden = Modifier.drawWithContent {}.clearAndSetSemantics {}
+    val style = MaterialTheme.typography.bodySmall
+    Box {
+        Text(rule, if (invalid) hidden else Modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = style)
+        Text(
+            hint,
+            if (invalid) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else hidden,
+            color = MaterialTheme.colorScheme.error,
+            style = style,
+        )
+    }
+}
+
+@Composable
+private fun NumericBox(
+    field: TextFieldState,
+    unit: NumericUnit?,
+    mark: AnswerMark?,
+    locked: Boolean,
+    invalid: Boolean,
+    hint: String?,
+    entry: NumericEntry?,
+    label: String,
+    submit: () -> Unit,
+) {
+    // A degree closes up on its number, as main's does ("180°"); any other unit stands at the field's edge.
+    val degree = unit?.takeIf { it.position == NumericUnit.Position.Suffix && it.symbol == DEGREE }
+    val unitColor = MaterialTheme.colorScheme.onSurfaceVariant
     OutlinedTextField(
         state = field,
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+        outputTransformation =
+            degree?.let {
+                OutputTransformation {
+                    if (length > 0) {
+                        append(it.symbol)
+                        addStyle(SpanStyle(color = unitColor), length - it.symbol.length, length)
+                    }
+                }
+            },
         readOnly = locked,
         textStyle = MaterialTheme.typography.titleLarge.withTabularFigures(),
-        label = stringResource(R.string.questions_your_answer),
         // Material shows a prefix or suffix only once the label floats; a unit stays in view, as on main.
         leadingIcon =
             unit
@@ -88,7 +155,7 @@ fun NumericAnswerField(
                     it.position == NumericUnit.Position.Prefix
                 }?.let { { Text(it.symbol, style = MaterialTheme.typography.bodyLarge) } },
         trailingIcon =
-            unit?.takeIf { it.position == NumericUnit.Position.Suffix }.let { suffix ->
+            unit?.takeIf { it.position == NumericUnit.Position.Suffix && it != degree }.let { suffix ->
                 if (suffix == null && mark == null) return@let null
                 {
                     Row(
@@ -101,12 +168,7 @@ fun NumericAnswerField(
                     }
                 }
             },
-        supportingText =
-            when {
-                invalid -> ({ Text(invalidHint(entry, locale), Modifier.semantics { liveRegion = LiveRegionMode.Polite }) })
-                entry != null && entry.kind != NumericEntry.Kind.Number -> ({ Text(entryRule(entry)) })
-                else -> null
-            },
+        supportingText = hint?.let { { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) } },
         isError = invalid,
         keyboardOptions =
             KeyboardOptions(
@@ -187,6 +249,8 @@ private fun MarkIcon(mark: AnswerMark) {
         tint = if (mark == AnswerMark.Correct) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.error,
     )
 }
+
+private const val DEGREE = "°"
 
 /** Main's answer field (`ANSWER_GROUP_CLASS`): `h-14`, taller than a form's field. */
 private val ANSWER_FIELD_HEIGHT = 56.dp

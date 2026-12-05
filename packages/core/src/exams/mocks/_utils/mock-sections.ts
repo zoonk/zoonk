@@ -1,3 +1,4 @@
+import { type ExamAreaColor } from "../../exam-area-colors";
 import { type MockConditions } from "../mock-contract";
 import { type MockSectionView } from "../mock-view-contract";
 
@@ -26,16 +27,19 @@ export function numberMockQuestions<Question>(questions: readonly Question[]) {
 }
 
 export function toSectionViews({
+  colorFor,
   conditions,
   current,
   finished,
 }: {
+  colorFor: ExamAreaColor;
   conditions: MockConditions;
   current: number | null;
   finished: boolean;
 }): MockSectionView[] {
   return conditions.sections.map((section, index) => ({
     breakAfterMinutes: section.breakAfterMinutes ?? null,
+    colorKey: section.name ? colorFor(section.name) : null,
     essays: section.essays.length,
     index,
     minutes: section.minutes,

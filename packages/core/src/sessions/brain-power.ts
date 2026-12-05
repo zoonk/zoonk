@@ -19,10 +19,10 @@ const FIRST_REPEAT_POINTS = 1;
 
 export const BRAIN_POWER_BONUS = {
   capsuleOpened: 5,
-  finalBoss: 300,
+  finalBoss: 800,
   fullMeal: 50,
   lessonFinished: 10,
-  phaseBoss: 200,
+  phaseBoss: 500,
   skillMastered: 25,
   skillSolid: 10,
   weeklyChallenge: 300,
@@ -36,9 +36,23 @@ const EXPECTED_HYPERDRIVE = 3;
 
 export type CheckpointKind = "boss" | "finalBoss" | "weekly";
 
+export const WEEKLY_ACTIVITIES = ["trickster", "conversation", "mockExam"] as const;
+
+export type WeeklyActivity = (typeof WEEKLY_ACTIVITIES)[number];
+
+export function isTricksterDuel({
+  kind,
+  weeklyActivity,
+}: {
+  kind: CheckpointKind;
+  weeklyActivity?: WeeklyActivity;
+}): boolean {
+  return kind !== "weekly" || weeklyActivity === "trickster";
+}
+
 export type BlockOutcome = {
   capsulesOpened: number;
-  checkpoint: { kind: CheckpointKind; passed: boolean } | null;
+  checkpoint: { kind: CheckpointKind; passed: boolean; weeklyActivity?: WeeklyActivity } | null;
   firstLessonCompletion: boolean;
   skillsMastered: number;
   skillsSolid: number;
@@ -129,7 +143,10 @@ function getCheckpointBonus(checkpoint: BlockOutcome["checkpoint"]): number {
   }
 
   if (checkpoint.kind === "weekly") {
-    return BRAIN_POWER_BONUS.weeklyChallenge;
+    return checkpoint.weeklyActivity === "conversation" ||
+      (checkpoint.weeklyActivity === "trickster" && !checkpoint.passed)
+      ? 0
+      : BRAIN_POWER_BONUS.weeklyChallenge;
   }
 
   if (!checkpoint.passed) {
@@ -141,7 +158,6 @@ function getCheckpointBonus(checkpoint: BlockOutcome["checkpoint"]): number {
     : BRAIN_POWER_BONUS.phaseBoss;
 }
 
-/** Weekly challenges pay for finishing; bosses pay only for winning and losing costs nothing. */
 export function getOutcomeBonus(outcome: BlockOutcome): number {
   return (
     (outcome.firstLessonCompletion ? BRAIN_POWER_BONUS.lessonFinished : 0) +

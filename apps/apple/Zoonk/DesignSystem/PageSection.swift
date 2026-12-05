@@ -111,7 +111,10 @@ struct BlockGridSection<Content: View>: View {
   var body: some View {
     Section {
       BlockGrid(isStacked: isStacked, asideWidth: asideWidth) {
-        content
+        // A block keeps its own chevron column: a block beside it is another column.
+        ForEach(subviews: content) { block in
+          block.modifier(ListRowTrailingScope())
+        }
       }
       .environment(\.isGridBlock, true)
       .rowLabelColumn()

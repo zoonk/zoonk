@@ -1,5 +1,8 @@
 import { type GoalKind, type StudySessionBlock } from "@zoonk/db";
-import { getPlannedQuestions } from "../../checkpoints/checkpoint-rules";
+import {
+  WEEKLY_TRICKSTER_QUESTIONS,
+  getPlannedQuestions,
+} from "../../checkpoints/checkpoint-rules";
 import { getWritingAttemptId } from "../../exams/essays/_utils/writing-attempt-id";
 import { type indexWritingTasks } from "../../exams/essays/_utils/writing-task-positions";
 import {
@@ -45,7 +48,7 @@ function getEstimateOutcome(block: DayBlockInput): { outcome: BlockOutcome; ques
     };
   }
 
-  const checkpoint = payload.checkpoint ? { kind: payload.checkpoint.kind, passed: true } : null;
+  const checkpoint = payload.checkpoint ? { ...payload.checkpoint, passed: true } : null;
 
   return {
     outcome: { ...EMPTY_OUTCOME, capsulesOpened: payload.capsules.length, checkpoint },
@@ -78,7 +81,10 @@ function getBlockQuestions(
   }
 
   return checkpoint && !checkpoint.mock && checkpoint.passMark > 0 && block.status === "pending"
-    ? getPlannedQuestions(items)
+    ? getPlannedQuestions(
+        items,
+        checkpoint.weeklyActivity === "trickster" ? WEEKLY_TRICKSTER_QUESTIONS : undefined,
+      )
     : items;
 }
 
@@ -174,7 +180,10 @@ function getSkipFields({
       : target.itemIds.some((id) => answeredItemIds.has(id)));
 
   return {
-    answered: itemIds.filter((id) => answeredItemIds.has(id)).length,
+    answered:
+      payload.checkpoint?.weeklyActivity === "trickster"
+        ? payload.checkpointAnswers.length
+        : itemIds.filter((id) => answeredItemIds.has(id)).length,
     skip: getBlockSkip({ block, dayOpen, goalKind, hasProtectedAnswer, payload }),
     skipRevision: payload.skipRevision ?? null,
   };

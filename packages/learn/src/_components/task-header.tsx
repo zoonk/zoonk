@@ -214,15 +214,29 @@ export function TaskHeaderProgress({ label, value }: { label: string; value: num
   );
 }
 
-export type TaskSegment = "ahead" | "current" | "done" | "read" | "right" | "wrong";
+/**
+ * `almost` is a part-right answer, and `returns` the place a missed question takes when it comes
+ * back at the task's end: an outline, since nothing there is answered yet.
+ */
+export type TaskSegment =
+  | "ahead"
+  | "almost"
+  | "current"
+  | "done"
+  | "read"
+  | "returns"
+  | "right"
+  | "wrong";
 
 const DENSE_SEGMENTS = 40;
 
 const SEGMENT_CLASS: Record<TaskSegment, string> = {
   ahead: "bg-surface-3",
+  almost: "bg-warning",
   current: "bg-success/40",
   done: "bg-success",
   read: "bg-foreground/25",
+  returns: "ring-destructive/60 ring-1 ring-inset",
   right: "bg-success",
   wrong: "bg-destructive",
 };

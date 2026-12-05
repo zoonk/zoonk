@@ -4,7 +4,7 @@
   "buddy_glasses": "ebc0f35b44d265bb91ee071b455eb9da168751a59aafcac46ebfebf8873b94c8",
   "buddy_glasses_aviator": "3bced2e085a2ad0a9db8b6df237fdfa1340149f99526cbcb3a38ae84ba7f57ca",
   "buddy_glasses_cat_eye": "71139c46d0df5b4c8b574a41a7577169d92dd4abbb57d749310b284ff93dfd14",
-  "buddy_glasses_earn_aviator": "337a9970f5aa6e68dae8e327b3a5f6a3093a76db2d3338a0eb7091035d465c02",
+  "buddy_glasses_earn_aviator": "7067bb7295cd6f9873d47a178fd4cc7d2bc6cacb6ee8238a4c6a7ded566bbfe8",
   "buddy_glasses_earn_cat_eye": "0925011dd79d8e0aa79bfb4bc8a3b2b8e09914c4912069cf6c20e0ef1d72d55b",
   "buddy_glasses_earn_monocle": "d8e94ddea6f776927529f0f7807c5a970e6549ab683c021e21682e7b24bfea75",
   "buddy_glasses_earn_retro": "98502393983f4e087218d6e1e9c74d5b1cf598488ecd98a86464772f1a7dface",
@@ -41,7 +41,7 @@
     <string name="buddy_glasses_worn_monocle">Ein Monokel</string>
     <string name="buddy_glasses_earn_round">Dein Buddy bringt sie mit</string>
     <string name="buddy_glasses_earn_star">Deine erste Herausforderung gewinnen</string>
-    <string name="buddy_glasses_earn_aviator">Schließe deine erste wöchentliche Herausforderung ab</string>
+    <string name="buddy_glasses_earn_aviator">Ersten wöchentlichen Kampf gegen den Trickser abschließen</string>
     <string name="buddy_glasses_earn_cat_eye">Schließe an 7 verschiedenen Tagen alle Missionen ab</string>
     <string name="buddy_glasses_earn_retro">Schließe 50 Wiederholungen ab</string>
     <string name="buddy_glasses_earn_monocle">Die letzte Herausforderung deines Plans gewinnen</string>

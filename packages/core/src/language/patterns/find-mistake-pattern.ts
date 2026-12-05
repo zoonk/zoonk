@@ -7,6 +7,7 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { toProvenanceData } from "../../library/_utils/library-rows";
+import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import { findLearnerLanguageGoal } from "../_utils/language-goal";
 import { MAX_DRILL_QUESTIONS } from "./pattern-contract";
@@ -39,7 +40,10 @@ async function newMistakesWhere({
 export async function isPatternCheckDue(
   input: LearnerLanguage & { db: TransactionClient },
 ): Promise<boolean> {
-  const count = await input.db.mistake.count({ where: await newMistakesWhere(input) });
+  const count = await input.db.mistake.count({
+    where: { ...visibleMistakeWhere, ...(await newMistakesWhere(input)) },
+  });
+
   return count >= MISTAKES_PER_CHECK && count % MISTAKES_PER_CHECK === 0;
 }
 
@@ -47,12 +51,12 @@ async function loadNewMistakes(input: LearnerLanguage) {
   const where = await newMistakesWhere(input);
 
   const [count, mistakes] = await Promise.all([
-    prisma.mistake.count({ where }),
+    prisma.mistake.count({ where: { ...visibleMistakeWhere, ...where } }),
     prisma.mistake.findMany({
       orderBy: { createdAt: "desc" },
       select: { id: true, snapshot: true },
       take: MAX_MISTAKES,
-      where,
+      where: { ...visibleMistakeWhere, ...where },
     }),
   ]);
 
@@ -125,6 +129,7 @@ export async function checkMistakePattern({ language, userId }: LearnerLanguage)
           isCorrect: false,
           mistakes: {
             some: {
+              ...visibleMistakeWhere,
               id: { in: pattern.mistakeIds },
               snapshot: { equals: "typedAnswer", path: ["format"] },
               userId,

@@ -66,6 +66,7 @@ export async function updateStudyReminder(
 
   const userId = session.user.id;
   const now = new Date();
+  const defaultTime = await findDefaultReminderTime(userId);
 
   const outcome = await writeLearnerChange({ userId }, async (tx) => {
     const current = await tx.studyReminder.findUnique({
@@ -84,7 +85,7 @@ export async function updateStudyReminder(
     const data = getReminderData({ current, input, now });
 
     await tx.studyReminder.upsert({
-      create: { time: await findDefaultReminderTime(userId), ...data, userId },
+      create: { time: defaultTime, ...data, userId },
       update: data,
       where: { userId },
     });

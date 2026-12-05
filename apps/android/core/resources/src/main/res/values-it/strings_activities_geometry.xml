@@ -38,18 +38,19 @@
   "activities_geometry_element_phosphorus": "30e5352bfa29211fe8159e9f2159a69d8083ad81b8090b34af8015554857febe",
   "activities_geometry_element_silicon": "9b404ee7024491296007a2703289c66cf9106cbf476aeca9272c97bac53c03d3",
   "activities_geometry_element_sulfur": "c06bab867bfa687d1b2f3000bec777c06457c896864ceb049d500a4399696171",
+  "activities_geometry_line_axis_down": "8f6bfed298c95711199139702a28fb53efe7f39cf350d2beb10130d336ec9477",
+  "activities_geometry_line_axis_same": "2984e1bc49769401006007db7be41c69d0fe66004920d437cf798d93b075767d",
+  "activities_geometry_line_axis_up": "f7d30c4c9df4a742384029bb7de778194454a2f3f5b824976b0657f5556df7cf",
   "activities_geometry_line_before": "22000a82dc7d8e4dd7d72436f03773c717091514160a4d1b2c321a04edd317e0",
   "activities_geometry_line_description": "9f762bb1824c39c5c3fffaa06bc1534533087bb019eda06adae02abdf7ec1d8c",
-  "activities_geometry_line_goes_down": "3292a736b89d07e9ce843e38618178b87faf9e73a3d7cbf7782939e51c81794c",
-  "activities_geometry_line_goes_up": "f0ffa2bc4210ad83d64327f14b9d7d027ec7f105a3643e88779ce28e8db21285",
-  "activities_geometry_line_hint": "3a30dc4e574c00b1d63066e00b44081badf3b1f251092b75a7021a66d71fdaa2",
+  "activities_geometry_line_hint_sideways": "69f903ffea59684394fb64c6aba4476062eee71d93fdb697f5df1f13a2c8c74a",
+  "activities_geometry_line_hint_up_down": "57884818bb7105e7aaccbd9c030305a1804407580426ccb8629cd2a0f2a37f3f",
   "activities_geometry_line_move": "cb9277c485e63c1a2b984b6a4abaa5c62231ca237a6d3fca644161633c3adea0",
   "activities_geometry_line_moved_down": "17c68a2787243498d2eb8407b8ca5d18e9abed20cd4c651e866d498fabf0f54e",
   "activities_geometry_line_moved_left": "7646a787e154533c211b3aa6226318b9cf9501dacd9224fb529cdefee1ce540d",
   "activities_geometry_line_moved_right": "5d1ca019722bcf133904437bd1ba7ed777963070f192554decb46ca8e53482f3",
   "activities_geometry_line_moved_up": "9f0cf387801dcacb7b0c2f8529c091c5cec99ab06f0e7353f03f215bb559ae36",
   "activities_geometry_line_new_crossing": "a7189640aed78e1f5d1e5397f1428b2790a283308f69c17338d9b1589fd439cb",
-  "activities_geometry_line_stays": "63947abc0b0db0f5488a3826a4909c523c84e02731a35b7981f6f203bf0bccdd",
   "activities_geometry_line_unmoved": "8298c2dd1e51fc934688abdd4b223c53efc6a7535515a9cfb95990b8f8246c59",
   "activities_geometry_line_unmoved_line": "76b86b5bc764d32ae1f08bf4b00607afa28360739d6e0ee469d8f32af028000b",
   "activities_geometry_line_what_happened": "0f93b95495ee370d0b0b955bb016bdfb7d4d69a1a92d855fb27a9036e79df21b",
@@ -249,14 +250,16 @@
     <string name="activities_geometry_line_moved_up">%1$s: spostamento verso l’alto.</string>
     <!-- A line on a chart dragged down, like "Cost moved down." -->
     <string name="activities_geometry_line_moved_down">%1$s: spostamento verso il basso.</string>
-    <!-- How a chart axis's value where two lines cross changed, like "Price per dozen goes up." -->
-    <string name="activities_geometry_line_goes_up">%1$s: in aumento.</string>
-    <!-- How a chart axis's value where two lines cross changed, like "Eggs sold goes down." -->
-    <string name="activities_geometry_line_goes_down">%1$s: in diminuzione.</string>
-    <!-- How a chart axis's value where two lines cross changed, like "Eggs sold stays the same." -->
-    <string name="activities_geometry_line_stays">%1$s: nessuna variazione.</string>
-    <!-- A hint under a chart of two lines, before the learner moves either. -->
-    <string name="activities_geometry_line_hint">Trascina una linea usando la maniglia.</string>
+    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: up". -->
+    <string name="activities_geometry_line_axis_up">%1$s: aumenta</string>
+    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: down". -->
+    <string name="activities_geometry_line_axis_down">%1$s: diminuisce</string>
+    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: no change". -->
+    <string name="activities_geometry_line_axis_same">%1$s: nessuna variazione</string>
+    <!-- A hint under a chart of two lines, before the learner moves either, when a line moves sideways. -->
+    <string name="activities_geometry_line_hint_sideways">Trascina una linea a sinistra o a destra usando la maniglia.</string>
+    <!-- A hint under a chart of two lines, before the learner moves either, when a line moves up and down. -->
+    <string name="activities_geometry_line_hint_up_down">Trascina una linea in alto o in basso usando la maniglia.</string>
     <!-- Beside the dashed line showing where a line was before the learner moved it. -->
     <string name="activities_geometry_line_before">Prima</string>
     <!-- Beside the dashed line showing how the line really moved, after checking the answer. -->

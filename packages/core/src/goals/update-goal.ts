@@ -94,6 +94,18 @@ async function resumePlan(
 }
 
 async function updatePlan({ goal, input }: { goal: Goal; input: GoalUpdateInput }) {
+  const isResuming = input.status === "active" && goal.status === "paused";
+
+  if (
+    !isResuming &&
+    input.dailyMinutes === undefined &&
+    input.studyDays === undefined &&
+    input.targetDate === undefined &&
+    input.weekendMinutes === undefined
+  ) {
+    return { changeId: null, metadata: null };
+  }
+
   return withPlanRetry(async () => {
     const context = await loadPlanAtToken(goal.id, {
       goalChanges: goalMetadata({ current: goal, input }),
@@ -124,8 +136,6 @@ async function updatePlan({ goal, input }: { goal: Goal; input: GoalUpdateInput 
     const operations = context ? getScheduleOperations({ input, state: context.state }) : [];
 
     if (!context || operations.length === 0) {
-      const isResuming = input.status === "active" && goal.status === "paused";
-
       const changeId =
         context && isResuming && isPlanReady(context)
           ? await resumePlan(context, saveGoalFields)

@@ -7,14 +7,16 @@ import {
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { CreateAccountLink } from "../../_components/create-account-link";
+import { EnterButton } from "../../_components/enter-button";
 import { GateWords, SubscribeGate } from "../../_components/subscribe-gate";
 import { GoalLimitBar } from "../entry/goal-limit-notice";
 import { GoalActions, GoalErrorMessage } from "../entry/goal-outcomes";
 import { type GoalError } from "../goal-errors";
 import { type GoalLimit } from "../onboarding-actions";
 import {
+  OnboardingActions,
   OnboardingColumn,
   OnboardingDescription,
   OnboardingHeading,
@@ -26,7 +28,7 @@ import { type UnderstandingDraft } from "./understanding-draft";
 import { readEditValue, toDraftEdit } from "./understood-edits";
 import { useCardLimit } from "./understood-limit";
 import { useMaterialRow } from "./understood-material-row";
-import { UnderstoodFactItem, UnderstoodRowItem } from "./understood-row";
+import { ROW_EDIT_FORM_ID, UnderstoodFactItem, UnderstoodRowItem } from "./understood-row";
 import { UnderstoodWords } from "./understood-words";
 import { useScheduleRow } from "./use-schedule-row";
 import { type EditableField, type UnderstoodRow, useUnderstoodRows } from "./use-understood-rows";
@@ -47,6 +49,7 @@ function GoalCard({
   goal,
   onEdit,
   onSave,
+  startSaving,
   timeZone,
 }: {
   edited: Field | null;
@@ -55,6 +58,7 @@ function GoalCard({
   goal: UnderstoodGoalView;
   onEdit: (field: Field | null) => void;
   onSave: (input: { field: EditableField; value: string }) => Promise<boolean>;
+  startSaving: React.TransitionStartFunction;
   timeZone: string;
 }) {
   const rowsFor = useUnderstoodRows(timeZone);
@@ -85,6 +89,7 @@ function GoalCard({
           onEdit={(isEditing) => onEdit(isEditing ? (row.editable?.key ?? null) : null)}
           onSave={async (value) => (row.editable ? onSave({ field: row.editable, value }) : false)}
           row={row}
+          startSaving={startSaving}
           timeZone={timeZone}
         />
       ))}
@@ -149,6 +154,22 @@ function LockedGoalsNote({
   );
 }
 
+/** While a row is edited, the bar saves or cancels it; Enter in the field saves too. */
+function RowEditBar({ isSaving, onCancel }: { isSaving: boolean; onCancel: () => void }) {
+  const t = useExtracted();
+
+  return (
+    <OnboardingActions>
+      <OnboardingSecondaryButton disabled={isSaving} onClick={onCancel}>
+        {t("Cancel")}
+      </OnboardingSecondaryButton>
+      <EnterButton busy={isSaving} enter="host" form={ROW_EDIT_FORM_ID} type="submit">
+        {t("Save")}
+      </EnterButton>
+    </OnboardingActions>
+  );
+}
+
 export function UnderstoodScreen({
   draft,
   error,
@@ -180,6 +201,7 @@ export function UnderstoodScreen({
   const [editing, setEditing] = useState<FieldEdit | null>(null);
   const [edited, setEdited] = useState<FieldEdit | null>(null);
   const [rewriting, setRewriting] = useState(false);
+  const [isSaving, startSaving] = useTransition();
   const fixButtonRef = useRef<HTMLButtonElement>(null);
   const schedule = scheduleRow(draft.schedule, draft.minutesSaid);
   const firstGoalRows = [materialRow(material), schedule].filter((row) => row !== null);
@@ -190,31 +212,25 @@ export function UnderstoodScreen({
     setEditing(next);
   };
 
+  const actions = editing ? (
+    <RowEditBar isSaving={isSaving} onCancel={() => edit(null)} />
+  ) : (
+    <GoalActions error={cardError} signUpHref={signUpHref}>
+      <OnboardingSecondaryButton
+        disabled={isCreating || rewriting}
+        onClick={() => setRewriting(true)}
+        ref={fixButtonRef}
+      >
+        {t("Fix something")}
+      </OnboardingSecondaryButton>
+      <OnboardingPrimaryButton busy={isCreating} disabled={rewriting} onClick={onConfirm}>
+        {t("Looks right")}
+      </OnboardingPrimaryButton>
+    </GoalActions>
+  );
+
   return (
-    <OnboardingColumn
-      bar={
-        plusLimit ? (
-          <GoalLimitBar limit={plusLimit} words />
-        ) : (
-          <GoalActions error={cardError} signUpHref={signUpHref}>
-            <OnboardingSecondaryButton
-              disabled={isCreating || rewriting}
-              onClick={() => setRewriting(true)}
-              ref={fixButtonRef}
-            >
-              {t("Fix something")}
-            </OnboardingSecondaryButton>
-            <OnboardingPrimaryButton
-              busy={isCreating}
-              disabled={rewriting || editing !== null}
-              onClick={onConfirm}
-            >
-              {t("Looks right")}
-            </OnboardingPrimaryButton>
-          </GoalActions>
-        )
-      }
-    >
+    <OnboardingColumn bar={plusLimit ? <GoalLimitBar limit={plusLimit} words /> : actions}>
       <UnderstoodWords
         disabled={isCreating}
         onCancel={() => {
@@ -229,11 +245,9 @@ export function UnderstoodScreen({
 
       <OnboardingHeading>
         <OnboardingTitle>{t("Here's what we understood")}</OnboardingTitle>
-        <OnboardingDescription>
-          {draft.goals.length > 1
-            ? t("These goals share your daily time. You can change all of this later.")
-            : t("You can change all of this later.")}
-        </OnboardingDescription>
+        {draft.goals.length > 1 && (
+          <OnboardingDescription>{t("These goals share your daily time.")}</OnboardingDescription>
+        )}
       </OnboardingHeading>
 
       {draft.goals.map((understood, index) => (
@@ -246,6 +260,7 @@ export function UnderstoodScreen({
           key={index}
           onEdit={(field) => edit(field ? { field, goal: index } : null)}
           onSave={({ field, value }) => onRevise(toDraftEdit({ field, goal: index, value }))}
+          startSaving={startSaving}
           timeZone={draft.timeZone}
         />
       ))}

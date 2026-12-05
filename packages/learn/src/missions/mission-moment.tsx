@@ -8,9 +8,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted, useFormatter } from "next-intl";
 import { useId } from "react";
 import { BrainPowerReadout } from "../_components/moment-readouts";
-import { BuddyArt } from "../buddies/buddy-art";
-import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { getJustDoneMissions, getMissionMomentKind } from "../session/pick-day-moment";
 import { MissionTrack } from "./mission-track";
 
 type MissionMomentFacts = {
@@ -19,22 +16,24 @@ type MissionMomentFacts = {
   missions: readonly Mission[];
 };
 
-function MomentBuddy({ buddy, whole }: { buddy: LearnBuddy | null; whole: boolean }) {
-  return (
-    <span className="flex shrink-0" data-slot="moment-buddy">
-      <BuddyArt
-        buddy={buddy}
-        className={whole ? "[--buddy-height:--spacing(28)]" : "size-12"}
-        expression={whole ? "happy" : "neutral"}
-        fit={whole ? "ink" : "frame"}
-        reaction={
-          whole ? { act: "cheer", delayMs: 2 * BEAT_MS } : { act: "smile", delayMs: BEAT_MS }
-        }
-        studiedToday
-        view={whole ? "body" : "face"}
-      />
-    </span>
+function getJustDoneMissions({
+  completed,
+  missions,
+}: Pick<MissionMomentFacts, "completed" | "missions">): readonly Mission[] {
+  return missions.filter(
+    (mission) => mission.status === "done" && completed.includes(mission.kind),
   );
+}
+
+/** What a question did to the day's missions: finished them all, finished some, or nothing. */
+function getMissionMomentKind(facts: MissionMomentFacts): "all" | "one" | null {
+  if (getJustDoneMissions(facts).length === 0 && !facts.fullMeal.paid) {
+    return null;
+  }
+
+  return facts.fullMeal.paid && facts.missions.every((mission) => mission.status === "done")
+    ? "all"
+    : "one";
 }
 
 function PaidBonus({ celebrate, points }: { celebrate: boolean; points: number }) {
@@ -58,12 +57,7 @@ function PaidBonus({ celebrate, points }: { celebrate: boolean; points: number }
  * Says the missions moved and how many are left; the list itself stays on Today and the buddy's
  * page, where each mission opens.
  */
-export function MissionMoment({
-  buddy,
-  completed,
-  fullMeal,
-  missions,
-}: MissionMomentFacts & { buddy?: LearnBuddy | null }) {
+export function MissionMoment({ completed, fullMeal, missions }: MissionMomentFacts) {
   const t = useExtracted();
   const format = useFormatter();
   const titleId = useId();
@@ -109,25 +103,21 @@ export function MissionMoment({
       className="border-brain/25 bg-brain/5 dark:bg-brain/10 contrast-more:bg-card flex w-full flex-col rounded-xl border p-4"
       data-slot="mission-moment"
     >
-      <div className={cn("flex", payoff ? "items-end gap-4" : "items-center gap-3")}>
-        {buddy !== undefined && <MomentBuddy buddy={buddy} whole={payoff} />}
-
-        <div className={cn("flex min-w-0 flex-1 flex-col", payoff ? "gap-3" : "gap-0.5")}>
-          <div className="flex flex-col gap-0.5" role="status">
-            <h3
-              className={cn(
-                "leading-tight font-semibold text-balance",
-                payoff ? "text-xl" : "text-lg",
-              )}
-              id={titleId}
-            >
-              {title}
-            </h3>
-            <p className={cn("text-muted-foreground text-xs", payoff && "sr-only")}>{status()}</p>
-          </div>
-
-          {payoff && <PaidBonus celebrate={celebrate} points={fullMeal.bonus} />}
+      <div className={cn("flex min-w-0 flex-col", payoff ? "gap-3" : "gap-0.5")}>
+        <div className="flex flex-col gap-0.5" role="status">
+          <h3
+            className={cn(
+              "leading-tight font-semibold text-balance",
+              payoff ? "text-xl" : "text-lg",
+            )}
+            id={titleId}
+          >
+            {title}
+          </h3>
+          <p className={cn("text-muted-foreground text-xs", payoff && "sr-only")}>{status()}</p>
         </div>
+
+        {payoff && <PaidBonus celebrate={celebrate} points={fullMeal.bonus} />}
       </div>
 
       <MissionTrack

@@ -16,9 +16,11 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.audio.RecordButton
 import com.zoonk.android.feature.audio.VoiceRecorder
 import com.zoonk.android.feature.player.engine.LessonRefusal
+import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
@@ -33,6 +35,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -75,6 +78,13 @@ class GateScreenshots {
     fun lessonFreeOnADayTablet() = capture("gate-lesson-free-on-day-tablet") { Access(free(Instant.now().plus(9, ChronoUnit.DAYS))) }
 
     @Test
+    @Config(qualifiers = PHONE_TALL)
+    fun lessonFreeOnADayLargeText() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("gate-lesson-free-on-day-phone-font200") { Access(free(Instant.now().plus(9, ChronoUnit.DAYS))) }
+    }
+
+    @Test
     @Config(qualifiers = PHONE)
     fun lessonFreeReady() = capture("gate-lesson-free-ready-phone") { Access(free(Instant.now().minusSeconds(60))) }
 
@@ -108,23 +118,40 @@ class GateScreenshots {
     fun lessonGone() = capture("gate-lesson-gone-phone") { Access(LessonRefusal.NotFound) }
 
     @Test
+    @Config(qualifiers = PHONE)
+    fun inPlacePhone() = capture("gate-in-place-phone") { InPlaceNotices() }
+
+    @Test
+    @Config(qualifiers = PHONE_DARK)
+    fun inPlacePhoneDark() = capture("gate-in-place-phone-dark") { InPlaceNotices() }
+
+    @Test
     @Config(qualifiers = PHONE_TALL, fontScale = 2f)
-    fun inPlace() =
-        capture("gate-in-place-phone-font200") {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                listOf(
-                    free(Instant.now().plus(9, ChronoUnit.DAYS)) to LimitSubject.Lessons,
-                    Limit.Reached(LimitTier.Free, LimitPeriod.Day) to LimitSubject.Explanations,
-                    Limit.Reached(LimitTier.Guest, LimitPeriod.Day) to LimitSubject.Messages,
-                    Limit.Reached(LimitTier.Plus, LimitPeriod.Rolling30Days, Instant.now().plus(9, ChronoUnit.DAYS)) to LimitSubject.Help,
-                    Limit.SignUpRequired to LimitSubject.Help,
-                    free(Instant.now().plus(9, ChronoUnit.DAYS)) to LimitSubject.Uploads,
-                    Limit.Reached(LimitTier.Free, LimitPeriod.Day) to LimitSubject.Questions,
-                ).forEach { (limit, subject) ->
-                    LimitNotice(limit, subject, onCreateAccount = {}, onSubscribe = {})
-                    HorizontalDivider()
-                }
+    fun inPlace() = capture("gate-in-place-phone-font200") { InPlaceNotices() }
+
+    @Composable
+    private fun InPlaceNotices() =
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            listOf(
+                free(Instant.now().plus(9, ChronoUnit.DAYS)) to LimitSubject.Lessons,
+                Limit.Reached(LimitTier.Free, LimitPeriod.Day) to LimitSubject.Explanations,
+                Limit.Reached(LimitTier.Guest, LimitPeriod.Day) to LimitSubject.Messages,
+                Limit.Reached(LimitTier.Plus, LimitPeriod.Rolling30Days, Instant.now().plus(9, ChronoUnit.DAYS)) to LimitSubject.Help,
+                Limit.SignUpRequired to LimitSubject.Help,
+                Limit.SlowDown(90, Instant.now().plusSeconds(90)) to LimitSubject.Messages,
+                Limit.Reached(LimitTier.Free, LimitPeriod.Day) to LimitSubject.Questions,
+            ).forEach { (limit, subject) ->
+                LimitNotice(limit, subject, onCreateAccount = {}, onSubscribe = {})
+                HorizontalDivider()
             }
+            LimitNotice(
+                free(Instant.now().plus(1, ChronoUnit.DAYS)),
+                LimitSubject.Uploads,
+                onCreateAccount = {},
+                onSubscribe = {},
+                allowance = ShownAllowance(0, 3, null),
+                mark = R.drawable.ic_attach_file,
+            )
         }
 
     // One record button per picture, as a spoken step shows one.
@@ -142,7 +169,7 @@ class GateScreenshots {
     @Test
     @Config(qualifiers = PHONE_TALL, fontScale = 2f)
     fun lessonFreeOnADayFont200() =
-        capture("gate-lesson-free-on-day-phone-font200") { Access(free(Instant.now().plus(9, ChronoUnit.DAYS))) }
+        capture("gate-lesson-free-on-day-phone-config-font200") { Access(free(Instant.now().plus(9, ChronoUnit.DAYS))) }
 
     @Test
     @Config(qualifiers = TABLET)
@@ -182,6 +209,10 @@ class GateScreenshots {
             }
         }
 
+    private companion object {
+        const val FREE_LESSONS = 20
+    }
+
     private fun free(availableAt: Instant?) = Limit.Reached(LimitTier.Free, LimitPeriod.Rolling30Days, availableAt)
 
     @Composable
@@ -190,7 +221,7 @@ class GateScreenshots {
     @Composable
     private fun Access(refusal: LessonRefusal) =
         LessonFrame(title = "Multiplying powers of ten", onClose = {}, bottomBar = lessonAccessBar(refusal, onRetry = {}, exits = EXITS)) {
-            LessonAccessScreen(refusal, onRetry = {})
+            LessonAccessScreen(refusal, onRetry = {}, freeLessons = { FREE_LESSONS })
         }
 
     private fun capture(

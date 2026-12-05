@@ -136,7 +136,7 @@ describe("lesson recap", () => {
     await expect.element(aside().getByText("Where the cloud is densest")).not.toBeInTheDocument();
   });
 
-  it("folds the recap under a phone's question, opening in place with the sentence marked", async () => {
+  it("folds the recap under a phone's question, then shows it in Explain with the sentence marked", async () => {
     await atViewport(PHONE, async () => {
       const lesson = buildLesson([
         explanationStep(playableStepContent.explanation),
@@ -152,14 +152,22 @@ describe("lesson recap", () => {
       expect(recap.element().textContent).toContain("A cloud, not a little ball");
       expect(phoneRecapTitle()).toBeNull();
 
-      await answer(WRONG_OPTION, "Not quite");
       await recap.click();
-
       await expect.element(recap).toHaveAttribute("aria-expanded", "true");
       await expect.poll(phoneRecapTitle).toBe("A cloud, not a little ball");
-      await expect.element(page.getByRole("radio", { name: WRONG_OPTION })).toBeInTheDocument();
 
-      const marked = [...document.querySelectorAll("mark")].find((mark) => mark.checkVisibility());
+      await answer(WRONG_OPTION, "Not quite");
+      await expect.element(recap).not.toBeInTheDocument();
+      await page.getByRole("button", { name: "Explain" }).click();
+
+      const explain = page.getByRole("dialog", { name: "Explain" });
+      await expect.element(explain.getByText("From the lesson")).toBeVisible();
+      await expect.element(explain.getByText("A cloud, not a little ball")).toBeVisible();
+
+      const marked = [...explain.element().querySelectorAll("mark")].find((mark) =>
+        mark.checkVisibility(),
+      );
+
       expect(marked?.textContent).toBe(MARKED);
     });
   });

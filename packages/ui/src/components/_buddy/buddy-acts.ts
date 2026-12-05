@@ -1,42 +1,50 @@
-import { type Act } from "../_character/acting";
-import { type ActKey, type ActTrack } from "../_character/keyframes";
-import { type BuddyExpression } from "./buddy-face";
-
-export type BuddyActName = "blink" | "cheer" | "glance" | "proud" | "smile" | "surprise";
+/**
+ * The buddy's acts for all three apps: `pnpm characters` writes the Apple and Android tables from
+ * this file, so it imports nothing and the script reads it as it is. `BuddyActor` checks it against
+ * `Act`. Each kind moves its own loose parts: Zu's two antennae, Beep's one, Noodle's folds and
+ * Otto's three lower tentacles; a track for a part a kind doesn't have moves nothing on it.
+ */
 
 const LID_REST = { opacity: 0 } as const;
 
 /** Lids close fast and open slower, as people blink (Trutoiu et al., "Modeling and Animating Eye Blinks", 2011). */
-function blink(from: number): { eyes: ActKey[]; lids: ActKey[] } {
-  return {
-    eyes: [
-      { at: from, scale: [1, 1] },
-      { at: from + 2, ease: "accelerate", scale: [1, 0.1] },
-      { at: from + 3, scale: [1, 0.1] },
-      { at: from + 6, ease: "out", scale: [1, 1] },
-    ],
-    lids: [
-      { at: from + 1.6, ease: "hold", opacity: 1 },
-      { at: from + 3.4, ease: "hold", opacity: 0 },
-    ],
-  };
+function blinkEyes(from: number) {
+  return [
+    { at: from, scale: [1, 1] },
+    { at: from + 2, ease: "accelerate", scale: [1, 0.1] },
+    { at: from + 3, scale: [1, 0.1] },
+    { at: from + 6, ease: "out", scale: [1, 1] },
+  ] as const;
 }
 
-function both(part: "eye" | "lid" | "pupil", keys: readonly ActKey[]): ActTrack[] {
+function blinkLids(from: number) {
+  return [
+    { at: from + 1.6, ease: "hold", opacity: 1 },
+    { at: from + 3.4, ease: "hold", opacity: 0 },
+  ] as const;
+}
+
+type Keys = readonly { at: number }[];
+
+function both<const Track extends Keys, const Settle extends string | undefined = undefined>(
+  part: "eye" | "lid" | "pupil",
+  keys: Track,
+  settle?: Settle,
+) {
   const rest = part === "lid" ? LID_REST : undefined;
 
   return [
-    { keys, part: `${part}-left`, rest },
-    { keys, part: `${part}-right`, rest },
-  ];
+    { keys, part: `${part}-left`, rest, settle },
+    { keys, part: `${part}-right`, rest, settle },
+  ] as const;
 }
 
-const BLINK: Act<BuddyExpression> = {
+const BLINK = {
   frames: 6,
-  tracks: [...both("eye", blink(0).eyes), ...both("lid", blink(0).lids)],
-};
+  tracks: [...both("eye", blinkEyes(0)), ...both("lid", blinkLids(0))],
+} as const;
 
-const GLANCE: Act<BuddyExpression> = {
+const GLANCE = {
   frames: 26,
   tracks: [
     ...both("pupil", [
@@ -44,8 +52,8 @@ const GLANCE: Act<BuddyExpression> = {
       { at: 14, translate: [2.6, -0.4] },
       { at: 16, ease: "out", translate: [0, 0] },
     ]),
-    ...both("eye", blink(15).eyes),
-    ...both("lid", blink(15).lids),
+    ...both("eye", blinkEyes(15)),
+    ...both("lid", blinkLids(15)),
     {
       keys: [
         { at: 1, translate: [0, 0] },
@@ -94,18 +102,59 @@ const GLANCE: Act<BuddyExpression> = {
       part: "antenna",
       settle: "follow",
     },
+    {
+      keys: [
+        { at: 3, translate: [0, 0] },
+        { at: 9, ease: "swing", translate: [-1.6, 0.4] },
+        { at: 15, ease: "follow", translate: [0.6, 0] },
+        { at: 21, ease: "swing", translate: [-0.4, 0] },
+      ],
+      part: "folds",
+      settle: "follow",
+    },
+    {
+      keys: [
+        { at: 3, rotate: 0 },
+        { at: 9, ease: "swing", rotate: 6 },
+        { at: 15, ease: "follow", rotate: -2 },
+      ],
+      part: "tentacle-left",
+      settle: "follow",
+    },
+    {
+      keys: [
+        { at: 4, rotate: 0 },
+        { at: 10, ease: "swing", rotate: 5 },
+        { at: 16, ease: "follow", rotate: -1.5 },
+      ],
+      part: "tentacle-middle",
+      settle: "follow",
+    },
+    {
+      keys: [
+        { at: 5, rotate: 0 },
+        { at: 11, ease: "swing", rotate: 4 },
+        { at: 17, ease: "follow", rotate: -1 },
+      ],
+      part: "tentacle-right",
+      settle: "follow",
+    },
   ],
-};
+} as const;
 
-const SMILE: Act<BuddyExpression> = {
+const SMILE = {
   frames: 16,
   swapAt: 4,
   to: "happy",
   tracks: [
-    ...both("eye", [
-      { at: 3, ease: "swing", scale: [1, 0.86] },
-      { at: 7, scale: [1, 0.9] },
-    ]).map((track) => ({ ...track, settle: "spring" as const })),
+    ...both(
+      "eye",
+      [
+        { at: 3, ease: "swing", scale: [1, 0.86] },
+        { at: 7, scale: [1, 0.9] },
+      ],
+      "spring",
+    ),
     {
       keys: [
         { at: 3, ease: "accelerate", scale: [1.12, 0.7] },
@@ -128,10 +177,15 @@ const SMILE: Act<BuddyExpression> = {
     { keys: [{ at: 7, ease: "out", rotate: -3 }], part: "antenna-left", settle: "follow" },
     { keys: [{ at: 8, ease: "out", rotate: 2.5 }], part: "antenna-right", settle: "follow" },
     { keys: [{ at: 7, ease: "out", rotate: -3 }], part: "antenna", settle: "follow" },
+    { keys: [{ at: 8, ease: "out", translate: [0.8, -1.4] }], part: "folds", settle: "follow" },
+    { keys: [{ at: 7, ease: "out", rotate: -4 }], part: "tentacle-left", settle: "follow" },
+    { keys: [{ at: 8, ease: "out", rotate: 2 }], part: "tentacle-middle", settle: "follow" },
+    { keys: [{ at: 9, ease: "out", rotate: 3.5 }], part: "tentacle-right", settle: "follow" },
   ],
-};
+} as const;
 
-const CHEER: Act<BuddyExpression> = {
+/** The arms swing one a frame behind the other and not as far, so they never mirror. */
+const CHEER = {
   frames: 30,
   swapAt: 4,
   to: "cheer",
@@ -154,11 +208,15 @@ const CHEER: Act<BuddyExpression> = {
       part: "shadow",
       settle: "spring",
     },
-    ...both("eye", [
-      { at: 3, ease: "accelerate", scale: [1, 0.15] },
-      { at: 5, scale: [1, 0.15] },
-      { at: 8, ease: "out", scale: [1.06, 1.14] },
-    ]).map((track) => ({ ...track, settle: "spring" as const })),
+    ...both(
+      "eye",
+      [
+        { at: 3, ease: "accelerate", scale: [1, 0.15] },
+        { at: 5, scale: [1, 0.15] },
+        { at: 8, ease: "out", scale: [1.06, 1.14] },
+      ],
+      "spring",
+    ),
     {
       keys: [
         { at: 3, ease: "accelerate", scale: [0.8, 0.6] },
@@ -223,10 +281,46 @@ const CHEER: Act<BuddyExpression> = {
       part: "antenna",
       settle: "follow",
     },
+    {
+      keys: [
+        { at: 4, ease: "accelerate", translate: [0, 2] },
+        { at: 9, ease: "out", translate: [0, -3] },
+        { at: 14, ease: "swing", translate: [0, 1] },
+      ],
+      part: "folds",
+      settle: "follow",
+    },
+    {
+      keys: [
+        { at: 4, ease: "accelerate", rotate: 12 },
+        { at: 9, ease: "out", rotate: -9 },
+        { at: 14, ease: "swing", rotate: 5 },
+      ],
+      part: "tentacle-left",
+      settle: "follow",
+    },
+    {
+      keys: [
+        { at: 5, ease: "accelerate", rotate: -5 },
+        { at: 10, ease: "out", rotate: 6 },
+        { at: 15, ease: "swing", rotate: -3 },
+      ],
+      part: "tentacle-middle",
+      settle: "follow",
+    },
+    {
+      keys: [
+        { at: 5, ease: "accelerate", rotate: -10 },
+        { at: 11, ease: "out", rotate: 8 },
+        { at: 16, ease: "swing", rotate: -4 },
+      ],
+      part: "tentacle-right",
+      settle: "follow",
+    },
   ],
-};
+} as const;
 
-const SURPRISE: Act<BuddyExpression> = {
+const SURPRISE = {
   frames: 22,
   swapAt: 3,
   to: "wow",
@@ -249,7 +343,7 @@ const SURPRISE: Act<BuddyExpression> = {
       { at: 16, scale: [1, 0.1] },
       { at: 19, ease: "out", scale: [1, 1] },
     ]),
-    ...both("lid", blink(13).lids),
+    ...both("lid", blinkLids(13)),
     {
       keys: [
         { at: 3, ease: "hold", scale: 0.4 },
@@ -264,10 +358,14 @@ const SURPRISE: Act<BuddyExpression> = {
     { keys: [{ at: 5, ease: "out", rotate: -14 }], part: "antenna-left", settle: "follow" },
     { keys: [{ at: 6, ease: "out", rotate: 13 }], part: "antenna-right", settle: "follow" },
     { keys: [{ at: 5, ease: "out", rotate: -12 }], part: "antenna", settle: "follow" },
+    { keys: [{ at: 6, ease: "out", translate: [0, -2.6] }], part: "folds", settle: "follow" },
+    { keys: [{ at: 5, ease: "out", rotate: 9 }], part: "tentacle-left", settle: "follow" },
+    { keys: [{ at: 6, ease: "out", rotate: -2 }], part: "tentacle-middle", settle: "follow" },
+    { keys: [{ at: 6, ease: "out", rotate: -8 }], part: "tentacle-right", settle: "follow" },
   ],
-};
+} as const;
 
-const PROUD: Act<BuddyExpression> = {
+const PROUD = {
   frames: 24,
   swapAt: 5,
   to: "proud",
@@ -323,24 +421,29 @@ const PROUD: Act<BuddyExpression> = {
     { keys: [{ at: 10, ease: "swing", rotate: 5 }], part: "antenna-left", settle: "follow" },
     { keys: [{ at: 11, ease: "swing", rotate: 4 }], part: "antenna-right", settle: "follow" },
     { keys: [{ at: 10, ease: "swing", rotate: 4 }], part: "antenna", settle: "follow" },
+    {
+      keys: [
+        { at: 6, ease: "hold", translate: [0, 1] },
+        { at: 12, ease: "swing", translate: [-0.6, -1.8] },
+      ],
+      part: "folds",
+      settle: "follow",
+    },
     { keys: [{ at: 9, ease: "swing", rotate: -10 }], part: "arm-left", settle: "swing" },
     { keys: [{ at: 10, ease: "swing", rotate: 9 }], part: "arm-right", settle: "swing" },
+    { keys: [{ at: 11, ease: "swing", rotate: 5 }], part: "tentacle-left", settle: "follow" },
+    { keys: [{ at: 12, ease: "swing", rotate: -2 }], part: "tentacle-middle", settle: "follow" },
+    { keys: [{ at: 12, ease: "swing", rotate: -4 }], part: "tentacle-right", settle: "follow" },
   ],
-};
+} as const;
 
-export const BUDDY_OPEN_EYES: ReadonlySet<BuddyExpression> = new Set([
-  "happy",
-  "kind",
-  "neutral",
-  "think",
-  "wow",
-]);
-
-export const BUDDY_ACTS: Record<BuddyActName, Act<BuddyExpression>> = {
+export const BUDDY_ACTS = {
   blink: BLINK,
   cheer: CHEER,
   glance: GLANCE,
   proud: PROUD,
   smile: SMILE,
   surprise: SURPRISE,
-};
+} as const;
+
+export type BuddyActName = keyof typeof BUDDY_ACTS;

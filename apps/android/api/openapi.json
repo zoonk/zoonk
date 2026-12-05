@@ -10220,6 +10220,97 @@
       }
     },
     "/library/lessons/{lessonId}/completions": {
+      "get": {
+        "operationId": "getLibraryLessonStory",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Read a settled Library lesson story",
+        "tags": [
+          "Library lessons"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lessonId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Lesson ID"
+            },
+            "required": true,
+            "description": "Lesson ID"
+          },
+          {
+            "in": "query",
+            "name": "runId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settled lesson run's story",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyCompletionStory"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "description": "Finishes a run once every screen that takes an answer was answered or explicitly skipped through `skippedWritingStepIds`, or once \"I know this\" got every check right. Only typed-answer screens can be explicitly skipped, in any lesson: these choices are recorded on the run without calling the grader, adding an answer verdict or changing future runs. A screen the app can't show (a step kind or value newer than the build), sent in `unplayableStepIds` after the learner passed it, isn't needed either and gets no grade, answer or mistake. A speaking screen and a dictation (a listening screen whose sentence is its own answer) are never needed, since the app leaves them out for a learner who can't talk or listen today; an answered one still counts. In a language lesson of a language the learner has a plan for, it accepts any screens their plan could have served, since the app's copy may predate a plan change: a kind of practice (words, listening, writing or speaking) they didn't finish isn't needed, unless only the summary would be left; an answered screen of it still counts. Adds Brain Power, Energy and the day's totals; a replay counts as a review. Repeating it returns the saved result without counting twice. A completion can include a placement offer. On a completed run, sending `dismissPlacementOffer: true` with the same run ID dismisses the offer and returns the completion.",
         "operationId": "createLibraryLessonCompletion",
@@ -26401,6 +26492,99 @@
       }
     },
     "/study-sessions/{sessionId}/blocks/{blockId}/completions": {
+      "get": {
+        "operationId": "getStudyBlockStory",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Read a settled study block story",
+        "tags": [
+          "Study sessions"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Study session ID"
+            },
+            "required": true,
+            "description": "Study session ID"
+          },
+          {
+            "in": "path",
+            "name": "blockId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Study session block ID"
+            },
+            "required": true,
+            "description": "Study session block ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settled block's story",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyCompletionStory"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "description": "Finishes a block and returns its completion moment: Brain Power (with the full 50-point bonus for finishing every offered mission when it just paid), the session bar, achievable missions, a checkpoint's result with each right answer and why, when a lesson comes back, and milestones earned. One, two or three offered missions earn the same completion bonus; zero missions earn none. Learn blocks finish once their lesson was finished in the lesson player. Finishing a finished block again (a retry after a lost response) returns its moment again, paying nothing twice. A mind map review credits focus time and no Brain Power. Without the map-review feature token, a map block is skipped without credit.",
         "operationId": "createStudyBlockCompletion",
@@ -26649,6 +26833,16 @@
               }
             }
           },
+          "402": {
+            "description": "The free plan's lessons are used up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Request forbidden",
             "content": {
@@ -26671,6 +26865,16 @@
           },
           "409": {
             "description": "The block is finished (error code BLOCK_FINISHED), a phase challenge waits for earlier work in the same session (error code EARLIER_FIRST, with details.reason `lessons` or `challenge`; complete or skip that work, then start again), or a non-mock challenge needs questions (error code QUESTIONS_NEEDED: POST /challenges/{planItemId}/generations, follow the run until it ends, then start it again with `afterWriting`). A written test requiring an exam choice answers `EXAM_CHOICE_REQUIRED` with `details.choiceGroups`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
             "content": {
               "application/json": {
                 "schema": {
@@ -27126,7 +27330,7 @@
     },
     "/study-sessions/{sessionId}/summary/visit": {
       "post": {
-        "description": "Records the first summary visit across the learner's sessions on the session's local day, once a session has stopped, finished at least once (even with extras remaining), or every block is done or skipped. Retrying the first visit with its original ID returns the same result.",
+        "description": "Records the first visit for the session's current stop or for the finished day across the learner's sessions on that local date. Retrying the winning visit ID returns the same result while that summary is eligible.",
         "operationId": "createStudySessionSummaryVisit",
         "security": [
           {
@@ -27166,7 +27370,7 @@
         },
         "responses": {
           "200": {
-            "description": "The daily summary visit result",
+            "description": "The summary visit result",
             "content": {
               "application/json": {
                 "schema": {
@@ -27206,7 +27410,7 @@
             }
           },
           "409": {
-            "description": "The session has never finished, has not been stopped and has no finished queue (STUDY_SUMMARY_NOT_READY)",
+            "description": "The requested summary is unavailable for the session's current state (STUDY_SUMMARY_NOT_READY)",
             "content": {
               "application/json": {
                 "schema": {
@@ -29091,6 +29295,19 @@
               }
             ]
           },
+          "buddyGlasses": {
+            "description": "The glasses to wear, overriding the glasses in the buddy choice",
+            "type": "string",
+            "enum": [
+              "round",
+              "star",
+              "aviator",
+              "catEye",
+              "retro",
+              "monocle"
+            ],
+            "x-zoonk-closed-enum": true
+          },
           "homeCountry": {
             "description": "Where the learner lives. It starts as the country they signed in from and they can change it; null clears it, and the next sign-in fills it again. Used for new goals and personal examples, never for prices; existing plans keep their content country.",
             "nullable": true,
@@ -29869,6 +30086,15 @@
               "screen": {
                 "type": "string",
                 "maxLength": 100
+              },
+              "topic": {
+                "type": "string",
+                "enum": [
+                  "question",
+                  "problem",
+                  "idea"
+                ],
+                "x-zoonk-closed-enum": true
               },
               "url": {
                 "type": "string",
@@ -32066,6 +32292,15 @@
       "StudySessionSummaryVisitInput": {
         "type": "object",
         "properties": {
+          "kind": {
+            "description": "The summary being visited. When omitted, the server uses the session's current state.",
+            "type": "string",
+            "enum": [
+              "finished",
+              "stopped"
+            ],
+            "x-zoonk-closed-enum": true
+          },
           "visitId": {
             "type": "string",
             "format": "uuid",
@@ -35683,7 +35918,7 @@
               "finalBoss",
               "weekly"
             ],
-            "description": "A phase boss, the final boss or the weekly Big Challenge"
+            "description": "The legacy checkpoint kind. See weeklyActivity for scheduled weekly activities."
           },
           "leftOut": {
             "type": "array",
@@ -35720,7 +35955,7 @@
           },
           "passMark": {
             "nullable": true,
-            "description": "Right answers that win a boss, null while its size is unknown; a call's goals got across, null until written. A weekly challenge pays for finishing",
+            "description": "Right answers needed to win a duel, or goals needed to pass a phase call. Null while unknown or inapplicable.",
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
@@ -35796,6 +36031,14 @@
             "items": {
               "type": "object",
               "properties": {
+                "colorKey": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ExamAreaColorKey"
+                    }
+                  ]
+                },
                 "index": {
                   "type": "integer",
                   "minimum": 0,
@@ -35822,6 +36065,7 @@
                 }
               },
               "required": [
+                "colorKey",
                 "index",
                 "minutes",
                 "name",
@@ -35893,6 +36137,15 @@
               "lessons",
               "challenge"
             ]
+          },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "trickster",
+              "conversation",
+              "mockExam"
+            ],
+            "description": "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges."
           },
           "written": {
             "type": "array",
@@ -35999,16 +36252,18 @@
         "properties": {
           "badge": {
             "type": "boolean",
-            "description": "A won boss puts a \"Trap hunter\" badge in the logbook"
+            "description": "Whether the duel offers a \"Trap hunter\" badge. For a passed duel, false means this block did not claim the fight prize"
           },
           "brainPower": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991
+            "maximum": 9007199254740991,
+            "description": "The advertised prize. In a checkpoint response for a won duel, the block's stored earnings, including answers and excluding the full meal bonus",
+            "example": 300
           },
           "glasses": {
             "nullable": true,
-            "description": "Glasses it earns the first time",
+            "description": "Glasses advertised for a first milestone. Aviator glasses are earned for finishing the first weekly Trickster fight, win or loss. A finished legacy weekly quiz also qualifies. Star glasses and the monocle require a win",
             "type": "string",
             "enum": [
               "star",
@@ -36029,7 +36284,21 @@
           "phaseComplete"
         ],
         "additionalProperties": false,
-        "description": "What it's worth, said upfront: a boss pays when won"
+        "description": "Checkpoint rewards. A duel's Brain Power bonus and badge are awarded on the first win. Legacy weekly quizzes and mocks award Brain Power on completion"
+      },
+      "ExamAreaColorKey": {
+        "type": "string",
+        "enum": [
+          "languages",
+          "general",
+          "geography",
+          "health",
+          "business",
+          "math",
+          "history",
+          "tech"
+        ],
+        "description": "The goal's shared exam-area color key. Use the matching client design token."
       },
       "MockWrittenPart": {
         "type": "object",
@@ -36708,7 +36977,7 @@
               "finalBoss",
               "weekly"
             ],
-            "description": "A phase boss, the final boss or the weekly Big Challenge"
+            "description": "The legacy checkpoint kind. See weeklyActivity for scheduled weekly activities."
           },
           "mock": {
             "type": "boolean",
@@ -36727,7 +36996,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Right answers needed to win. A boss's duel is over once it's decided, won when they're reached (his shield breaks) or lost when its misses leave too few questions to reach them: ask no more questions and finish its block, the questions left unasked. A weekly challenge asks every question"
+            "description": "Right answers needed to win. A duel ends as soon as the learner reaches the mark or can no longer reach it. Legacy quizzes ask every question."
           },
           "phase": {
             "nullable": true,
@@ -37066,6 +37335,15 @@
           },
           "trueFalseLabels": {
             "$ref": "#/components/schemas/TrueFalseLabels"
+          },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "trickster",
+              "conversation",
+              "mockExam"
+            ],
+            "description": "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges."
           }
         },
         "required": [
@@ -37454,7 +37732,7 @@
         "properties": {
           "challenge": {
             "nullable": true,
-            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`). The weekly challenge has no pass mark: finishing the call completes and passes it. Null for other calls",
+            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or a legacy weekly call (`weekly`). Finishing a legacy weekly call completes its challenge. Null for other calls",
             "type": "string",
             "enum": [
               "boss",
@@ -37556,6 +37834,12 @@
           },
           "title": {
             "type": "string"
+          },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "conversation"
+            ]
           }
         },
         "required": [
@@ -37989,6 +38273,12 @@
           },
           "unitTitle": {
             "type": "string"
+          },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "conversation"
+            ]
           }
         },
         "required": [
@@ -39526,6 +39816,13 @@
               }
             ]
           },
+          "remainingPlannedMocks": {
+            "description": "Future mocks held in the saved plan before the exam, beyond mocks already open or next. Null without a saved plan or mock access.",
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "result": {
             "nullable": true,
             "allOf": [
@@ -40086,6 +40383,9 @@
             "items": {
               "type": "object",
               "properties": {
+                "colorKey": {
+                  "$ref": "#/components/schemas/ExamAreaColorKey"
+                },
                 "frequency": {
                   "nullable": true,
                   "type": "string",
@@ -40182,6 +40482,7 @@
                 }
               },
               "required": [
+                "colorKey",
                 "frequency",
                 "group",
                 "level",
@@ -40422,6 +40723,9 @@
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
                 },
+                "colorKey": {
+                  "$ref": "#/components/schemas/ExamAreaColorKey"
+                },
                 "name": {
                   "type": "string"
                 },
@@ -40437,6 +40741,7 @@
               },
               "required": [
                 "change",
+                "colorKey",
                 "name",
                 "percents"
               ],
@@ -41544,6 +41849,12 @@
                 "description": "The belt level its Brain Power reached, the day's bonus included",
                 "type": "object",
                 "properties": {
+                  "brainPower": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Total Brain Power at this level crossing"
+                  },
                   "color": {
                     "type": "string",
                     "enum": [
@@ -41566,6 +41877,7 @@
                   }
                 },
                 "required": [
+                  "brainPower",
                   "color",
                   "level"
                 ],
@@ -43413,6 +43725,13 @@
                 "type": "string",
                 "description": "The CEFR level of its lessons in the plan (\"B1\"), the span when they differ (\"A2–B1\"), or its band until each has a level (\"A1–A2\")"
               },
+              "nextChapterId": {
+                "nullable": true,
+                "description": "The unit the plan teaches after this one, the way on once this one is done; null for the plan's last unit or a unit outside the plan",
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
               "objectives": {
                 "type": "array",
                 "items": {
@@ -43433,6 +43752,7 @@
               "chapterId",
               "description",
               "levelRange",
+              "nextChapterId",
               "objectives",
               "position",
               "title"
@@ -43726,6 +44046,12 @@
                 "description": "The belt level its Brain Power reached, the day's bonus included",
                 "type": "object",
                 "properties": {
+                  "brainPower": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Total Brain Power at this level crossing"
+                  },
                   "color": {
                     "type": "string",
                     "enum": [
@@ -43748,6 +44074,7 @@
                   }
                 },
                 "required": [
+                  "brainPower",
                   "color",
                   "level"
                 ],
@@ -44239,7 +44566,7 @@
         "properties": {
           "challenge": {
             "nullable": true,
-            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`). The weekly challenge has no pass mark: finishing the call completes and passes it. Null for other calls",
+            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or a legacy weekly call (`weekly`). Finishing a legacy weekly call completes its challenge. Null for other calls",
             "type": "string",
             "enum": [
               "boss",
@@ -44324,7 +44651,7 @@
           },
           "locked": {
             "type": "boolean",
-            "description": "A checkpoint call (including a completed result) or an unfinished certificate exam speaking call requires Plus; completed feedback remains readable and practice calls are never locked"
+            "description": "True when a call requires Plus and the learner lacks it. Checkpoints require Plus, including completed results. Weekly Conversation lessons and certificate exam speaking calls require Plus until completed"
           },
           "minutes": {
             "type": "integer",
@@ -44443,6 +44770,12 @@
               "title"
             ],
             "additionalProperties": false
+          },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "conversation"
+            ]
           }
         },
         "required": [
@@ -44950,7 +45283,7 @@
         "properties": {
           "challenge": {
             "nullable": true,
-            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`). The weekly challenge has no pass mark: finishing the call completes and passes it. Null for other calls",
+            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or a legacy weekly call (`weekly`). Finishing a legacy weekly call completes its challenge. Null for other calls",
             "type": "string",
             "enum": [
               "boss",
@@ -45035,7 +45368,7 @@
           },
           "locked": {
             "type": "boolean",
-            "description": "A checkpoint call (including a completed result) or an unfinished certificate exam speaking call requires Plus; completed feedback remains readable and practice calls are never locked"
+            "description": "True when a call requires Plus and the learner lacks it. Checkpoints require Plus, including completed results. Weekly Conversation lessons and certificate exam speaking calls require Plus until completed"
           },
           "minutes": {
             "type": "integer",
@@ -45155,6 +45488,12 @@
             ],
             "additionalProperties": false
           },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "conversation"
+            ]
+          },
           "ceremony": {
             "nullable": true,
             "description": "The one milestone the learner hasn't been shown yet (a belt this work crossed, new glasses), until it's marked as shown; null when there's none",
@@ -45186,6 +45525,12 @@
                 "description": "The belt level its Brain Power reached, the day's bonus included",
                 "type": "object",
                 "properties": {
+                  "brainPower": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Total Brain Power at this level crossing"
+                  },
                   "color": {
                     "type": "string",
                     "enum": [
@@ -45208,6 +45553,7 @@
                   }
                 },
                 "required": [
+                  "brainPower",
                   "color",
                   "level"
                 ],
@@ -45544,6 +45890,30 @@
             "type": "string",
             "description": "The language the sentences are in"
           },
+          "nextDay": {
+            "nullable": true,
+            "description": "With nothing due now: the next day hard words come back and how many; null when nothing is scheduled",
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991,
+                "description": "How many hard words come back that day"
+              },
+              "day": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "description": "The learner's local day the next words come back"
+              }
+            },
+            "required": [
+              "count",
+              "day"
+            ],
+            "additionalProperties": false
+          },
           "sentences": {
             "type": "array",
             "items": {
@@ -45555,6 +45925,7 @@
         "required": [
           "goalId",
           "language",
+          "nextDay",
           "sentences"
         ],
         "additionalProperties": false
@@ -45718,6 +46089,12 @@
                 "description": "The belt level its Brain Power reached, the day's bonus included",
                 "type": "object",
                 "properties": {
+                  "brainPower": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Total Brain Power at this level crossing"
+                  },
                   "color": {
                     "type": "string",
                     "enum": [
@@ -45740,6 +46117,7 @@
                   }
                 },
                 "required": [
+                  "brainPower",
                   "color",
                   "level"
                 ],
@@ -47403,6 +47781,67 @@
         ],
         "additionalProperties": false
       },
+      "StudyCompletionStory": {
+        "type": "object",
+        "properties": {
+          "beats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyStoryBeat"
+            }
+          },
+          "completionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "version": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          }
+        },
+        "required": [
+          "beats",
+          "completionId",
+          "version"
+        ],
+        "additionalProperties": false,
+        "description": "Completion beats in presentation order."
+      },
+      "StudyStoryBeat": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatDone"
+          },
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatDuelOutcome"
+          },
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatLevel"
+          },
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatEnergy"
+          },
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatMissions"
+          },
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatMilestone"
+          },
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatCertificate"
+          },
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatChapter"
+          },
+          {
+            "$ref": "#/components/schemas/StudyStoryBeatUnknown"
+          }
+        ],
+        "type": "object"
+      },
       "LibraryLessonCompletion": {
         "type": "object",
         "properties": {
@@ -47437,6 +47876,12 @@
                 "description": "The belt level its Brain Power reached, the day's bonus included",
                 "type": "object",
                 "properties": {
+                  "brainPower": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Total Brain Power at this level crossing"
+                  },
                   "color": {
                     "type": "string",
                     "enum": [
@@ -47459,6 +47904,7 @@
                   }
                 },
                 "required": [
+                  "brainPower",
                   "color",
                   "level"
                 ],
@@ -47548,6 +47994,13 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "story": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyCompletionStory"
+              }
+            ]
+          },
           "studyBlock": {
             "nullable": true,
             "description": "The session block's moment, when the lesson was one of today's blocks",
@@ -47610,6 +48063,13 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "alternativePosition": {
+            "nullable": true,
+            "description": "Position in blocks of the first pending non-lesson block available to start while a lesson waits, or null when none is available.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "blocks": {
             "type": "array",
             "items": {
@@ -47638,6 +48098,15 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "held": {
+            "$ref": "#/components/schemas/StudyNextHold"
+          },
+          "localDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "The saved session's learner-local calendar day"
+          },
           "minutes": {
             "$ref": "#/components/schemas/StudySessionMinutes"
           },
@@ -47645,6 +48114,13 @@
             "nullable": true,
             "type": "object",
             "properties": {
+              "availability": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/StudyNextStartAvailability"
+                  }
+                ]
+              },
               "block": {
                 "$ref": "#/components/schemas/StudyBlock"
               },
@@ -47661,6 +48137,37 @@
               "target"
             ],
             "additionalProperties": false
+          },
+          "nextBlockId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "sessionBar": {
+            "type": "object",
+            "properties": {
+              "completed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "completed",
+              "total"
+            ],
+            "additionalProperties": false,
+            "description": "Completed day blocks and total day blocks not skipped, excluding extra work."
+          },
+          "sessionCompleted": {
+            "type": "boolean",
+            "description": "Whether nothing is left to play: the session is completed and no block is next. A finished day with extra work next stays false; dayProgress says the day is complete."
           },
           "sessionId": {
             "type": "string",
@@ -47762,6 +48269,14 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "weeklyActivity": {
+                "type": "string",
+                "enum": [
+                  "trickster",
+                  "conversation",
+                  "mockExam"
+                ]
               }
             },
             "required": [
@@ -47847,12 +48362,6 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
-          "nextBlockId": {
-            "nullable": true,
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
           "reached": {
             "type": "object",
             "properties": {
@@ -47868,6 +48377,12 @@
                 "description": "The belt level its Brain Power reached, the day's bonus included",
                 "type": "object",
                 "properties": {
+                  "brainPower": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Total Brain Power at this level crossing"
+                  },
                   "color": {
                     "type": "string",
                     "enum": [
@@ -47890,6 +48405,7 @@
                   }
                 },
                 "required": [
+                  "brainPower",
                   "color",
                   "level"
                 ],
@@ -47906,30 +48422,12 @@
           "reminderOffer": {
             "$ref": "#/components/schemas/StudyReminderOffer"
           },
-          "sessionBar": {
-            "type": "object",
-            "properties": {
-              "completed": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "total": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
+          "story": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyCompletionStory"
               }
-            },
-            "required": [
-              "completed",
-              "total"
-            ],
-            "additionalProperties": false,
-            "description": "Completed day blocks and total day blocks not skipped, excluding extra work."
-          },
-          "sessionCompleted": {
-            "type": "boolean",
-            "description": "Whether nothing is left to play: the session is completed and no block is next. A finished day with extra work next stays false; dayProgress says the day is complete."
+            ]
           },
           "testOutOffer": {
             "nullable": true,
@@ -47977,13 +48475,19 @@
         },
         "required": [
           "blockId",
+          "alternativePosition",
           "blocks",
           "dayProgress",
           "deferredLessonsCount",
           "finishedChapterId",
           "goalId",
+          "held",
+          "localDate",
           "minutes",
           "next",
+          "nextBlockId",
+          "sessionBar",
+          "sessionCompleted",
           "sessionId",
           "brainPower",
           "capsulesOpened",
@@ -47997,11 +48501,8 @@
           "milestones",
           "missions",
           "netScore",
-          "nextBlockId",
           "reached",
           "reminderOffer",
-          "sessionBar",
-          "sessionCompleted",
           "testOutOffer",
           "topHyperdrive",
           "total"
@@ -48532,6 +49033,70 @@
         "additionalProperties": false,
         "description": "Today's session progress after this block."
       },
+      "StudyNextHold": {
+        "nullable": true,
+        "description": "The lesson-start cap holding the selected next block, or null when it is not held by that cap or there is no next block.",
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "object",
+            "properties": {
+              "availableAt": {
+                "nullable": true,
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "period": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "rolling30Days",
+                  "total"
+                ]
+              },
+              "resource": {
+                "type": "string",
+                "enum": [
+                  "lessonStart"
+                ]
+              },
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "free",
+                  "guest",
+                  "plus"
+                ]
+              }
+            },
+            "required": [
+              "availableAt",
+              "limit",
+              "period",
+              "resource",
+              "tier"
+            ],
+            "additionalProperties": false
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "limitReached"
+            ]
+          }
+        },
+        "required": [
+          "limit",
+          "status"
+        ],
+        "additionalProperties": false
+      },
       "StudySessionMinutes": {
         "type": "object",
         "properties": {
@@ -48565,6 +49130,20 @@
           "planned"
         ],
         "additionalProperties": false
+      },
+      "StudyNextStartAvailability": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/StudyNextStartAvailabilityAllowed"
+          },
+          {
+            "$ref": "#/components/schemas/StudyNextStartAvailabilityLimitReached"
+          },
+          {
+            "$ref": "#/components/schemas/StudyNextStartAvailabilityUnknown"
+          }
+        ],
+        "type": "object"
       },
       "StudyQuestionAnswer": {
         "anyOf": [
@@ -51424,6 +52003,14 @@
           "mocks": {
             "type": "object",
             "properties": {
+              "activity": {
+                "type": "string",
+                "enum": [
+                  "fullReview",
+                  "mockExam",
+                  "trickster"
+                ]
+              },
               "kind": {
                 "type": "string",
                 "enum": [
@@ -51452,7 +52039,7 @@
               "value"
             ],
             "additionalProperties": false,
-            "description": "The fourth part: an exam goal's mock exams (or its full reviews when its plan has no mocks), or another goal's weekly challenges (it has no exam to rehearse). Preparation stays under 75% until one is taken, never for a test the learner's plan can't take"
+            "description": "The fourth part: an exam goal's mock exams (or its full reviews when its plan has no mocks), or another goal's Trickster fights (it has no exam to rehearse). Preparation stays under 75% until one is taken, never for a test the learner's plan can't take"
           },
           "retention": {
             "type": "object",
@@ -52176,6 +52763,12 @@
                 "description": "The belt level its Brain Power reached, the day's bonus included",
                 "type": "object",
                 "properties": {
+                  "brainPower": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Total Brain Power at this level crossing"
+                  },
                   "color": {
                     "type": "string",
                     "enum": [
@@ -52198,6 +52791,7 @@
                   }
                 },
                 "required": [
+                  "brainPower",
                   "color",
                   "level"
                 ],
@@ -52457,6 +53051,14 @@
             "description": "The plan's area: the course or exam subject the skill graph put its skills in, as plan focus names it. Null when the plan names none",
             "type": "string"
           },
+          "colorKey": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExamAreaColorKey"
+              }
+            ]
+          },
           "confident": {
             "type": "boolean",
             "description": "Placement is at least 80% sure about this start in every phase"
@@ -52471,6 +53073,7 @@
         },
         "required": [
           "area",
+          "colorKey",
           "confident",
           "startSkillId"
         ],
@@ -52669,6 +53272,9 @@
           "subject": {
             "type": "object",
             "properties": {
+              "colorKey": {
+                "$ref": "#/components/schemas/ExamAreaColorKey"
+              },
               "key": {
                 "type": "string",
                 "description": "Identifies the subject in lists; `name` is what the subject is called"
@@ -52684,6 +53290,7 @@
               }
             },
             "required": [
+              "colorKey",
               "key",
               "name",
               "shortName"
@@ -52766,6 +53373,9 @@
             "description": "The subject `next` asks about; null when there is no `next`",
             "type": "object",
             "properties": {
+              "colorKey": {
+                "$ref": "#/components/schemas/ExamAreaColorKey"
+              },
               "key": {
                 "type": "string",
                 "description": "Identifies the subject in lists; `name` is what the subject is called"
@@ -52781,6 +53391,7 @@
               }
             },
             "required": [
+              "colorKey",
               "key",
               "name",
               "shortName"
@@ -52801,6 +53412,9 @@
       "FocusTestSubject": {
         "type": "object",
         "properties": {
+          "colorKey": {
+            "$ref": "#/components/schemas/ExamAreaColorKey"
+          },
           "key": {
             "type": "string",
             "description": "Identifies the subject in lists; `name` is what the subject is called"
@@ -52854,6 +53468,7 @@
           }
         },
         "required": [
+          "colorKey",
           "key",
           "name",
           "shortName",
@@ -53666,6 +54281,13 @@
             ],
             "additionalProperties": false
           },
+          "nextChapterId": {
+            "nullable": true,
+            "description": "The chapter the plan teaches after this one, the way on once this one is done; null for the plan's last chapter",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "skills": {
             "type": "array",
             "items": {
@@ -53722,6 +54344,7 @@
           "goal",
           "lessons",
           "mistakes",
+          "nextChapterId",
           "skills",
           "summaries",
           "testOut"
@@ -55324,6 +55947,14 @@
             "items": {
               "type": "object",
               "properties": {
+                "colorKey": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ExamAreaColorKey"
+                    }
+                  ]
+                },
                 "focusPart": {
                   "nullable": true,
                   "description": "The part of a focused area the learner named, such as biology and chemistry (`focusAreas` with `parts`); null when it's focused whole",
@@ -55358,6 +55989,7 @@
                 }
               },
               "required": [
+                "colorKey",
                 "focusPart",
                 "focused",
                 "name",
@@ -55717,6 +56349,15 @@
                 "title": {
                   "type": "string",
                   "description": "The lesson's title; for a skill whose lessons are still being written, its course's (empty when unknown or for the goal's own course), or in a language plan the topic's own name"
+                },
+                "weeklyActivity": {
+                  "type": "string",
+                  "enum": [
+                    "trickster",
+                    "conversation",
+                    "mockExam"
+                  ],
+                  "description": "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges."
                 },
                 "writing": {
                   "type": "boolean",
@@ -57105,6 +57746,15 @@
             "type": "string",
             "description": "The lesson's title; for a skill whose lessons are still being written, its course's (empty when unknown or for the goal's own course), or in a language plan the topic's own name"
           },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "trickster",
+              "conversation",
+              "mockExam"
+            ],
+            "description": "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges."
+          },
           "writing": {
             "type": "boolean",
             "description": "A stand-in for a skill whose lessons are still being written: `title` is its course's, or in a language plan its topic's"
@@ -57205,7 +57855,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "The time the learner actually studied this goal that day, rounded down to whole minutes, as the session summary counts it"
+            "description": "Recorded time for this goal on this learner-local day, rounded down to whole minutes. Any positive time counts as at least one minute."
           },
           "studied": {
             "type": "boolean",
@@ -60002,6 +60652,12 @@
                 "description": "The belt level its Brain Power reached, the day's bonus included",
                 "type": "object",
                 "properties": {
+                  "brainPower": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Total Brain Power at this level crossing"
+                  },
                   "color": {
                     "type": "string",
                     "enum": [
@@ -60024,6 +60680,7 @@
                   }
                 },
                 "required": [
+                  "brainPower",
                   "color",
                   "level"
                 ],
@@ -60060,11 +60717,23 @@
               }
             ]
           },
+          "queue": {
+            "nullable": true,
+            "description": "The saved day's queue after the practice block completes. Null for practice outside the day or while the block is unfinished.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyCompletionQueue"
+              }
+            ]
+          },
           "seconds": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
             "description": "Learning time the run added to today"
+          },
+          "story": {
+            "$ref": "#/components/schemas/StudyCompletionStory"
           },
           "total": {
             "type": "integer",
@@ -60081,8 +60750,143 @@
           "correct",
           "hasMorePractice",
           "missionMoment",
+          "queue",
           "seconds",
+          "story",
           "total"
+        ],
+        "additionalProperties": false
+      },
+      "StudyCompletionQueue": {
+        "type": "object",
+        "properties": {
+          "alternativePosition": {
+            "nullable": true,
+            "description": "Position in blocks of the first pending non-lesson block available to start while a lesson waits, or null when none is available.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyBlock"
+            },
+            "description": "The authoritative queue after completion. A completion may shorten or extend its unstarted lesson tail to fit today's time."
+          },
+          "dayProgress": {
+            "$ref": "#/components/schemas/StudyDayProgress"
+          },
+          "deferredLessonsCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons moved from the unstarted tail to a later study day by this completion. Persisted with the completion and replayed on retries. Zero when nothing moved."
+          },
+          "finishedChapterId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "goalId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "held": {
+            "$ref": "#/components/schemas/StudyNextHold"
+          },
+          "localDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "The saved session's learner-local calendar day"
+          },
+          "minutes": {
+            "$ref": "#/components/schemas/StudySessionMinutes"
+          },
+          "next": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "availability": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/StudyNextStartAvailability"
+                  }
+                ]
+              },
+              "block": {
+                "$ref": "#/components/schemas/StudyBlock"
+              },
+              "opensInPlayer": {
+                "type": "boolean"
+              },
+              "target": {
+                "$ref": "#/components/schemas/StudyBlockOpeningBlock"
+              }
+            },
+            "required": [
+              "block",
+              "opensInPlayer",
+              "target"
+            ],
+            "additionalProperties": false
+          },
+          "nextBlockId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "sessionBar": {
+            "type": "object",
+            "properties": {
+              "completed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "completed",
+              "total"
+            ],
+            "additionalProperties": false,
+            "description": "Completed day blocks and total day blocks not skipped, excluding extra work."
+          },
+          "sessionCompleted": {
+            "type": "boolean",
+            "description": "Whether nothing is left to play: the session is completed and no block is next. A finished day with extra work next stays false; dayProgress says the day is complete."
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "alternativePosition",
+          "blocks",
+          "dayProgress",
+          "deferredLessonsCount",
+          "finishedChapterId",
+          "goalId",
+          "held",
+          "localDate",
+          "minutes",
+          "next",
+          "nextBlockId",
+          "sessionBar",
+          "sessionCompleted",
+          "sessionId"
         ],
         "additionalProperties": false
       },
@@ -60363,6 +61167,13 @@
             ],
             "description": "`plusRequired`: every mock exam comes with Plus, and the learner's plan doesn't include them"
           },
+          "areaColors": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ExamAreaColorKey"
+            },
+            "description": "Color keys indexed by the exact names in the options' `areas` lists."
+          },
           "examDocument": {
             "$ref": "#/components/schemas/ExamDocument"
           },
@@ -60453,6 +61264,7 @@
         },
         "required": [
           "access",
+          "areaColors",
           "examDocument",
           "examName",
           "goalId",
@@ -60496,7 +61308,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The notice's subjects it asks, in its words"
+            "description": "The subjects it asks, named as the learner's plan, the exam page and each mock's result name them (the notice's short name, or its full one, when the plan has none)"
           },
           "availability": {
             "type": "object",
@@ -61252,6 +62064,12 @@
                 "description": "The belt level its Brain Power reached, the day's bonus included",
                 "type": "object",
                 "properties": {
+                  "brainPower": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Total Brain Power at this level crossing"
+                  },
                   "color": {
                     "type": "string",
                     "enum": [
@@ -61274,6 +62092,7 @@
                   }
                 },
                 "required": [
+                  "brainPower",
                   "color",
                   "level"
                 ],
@@ -61469,6 +62288,14 @@
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
                 },
+                "colorKey": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ExamAreaColorKey"
+                    }
+                  ]
+                },
                 "essays": {
                   "type": "integer",
                   "minimum": 0,
@@ -61542,6 +62369,7 @@
               },
               "required": [
                 "breakAfterMinutes",
+                "colorKey",
                 "essays",
                 "index",
                 "minutes",
@@ -61799,6 +62627,23 @@
                     "low": {
                       "type": "number"
                     },
+                    "scale": {
+                      "type": "object",
+                      "properties": {
+                        "max": {
+                          "type": "number"
+                        },
+                        "min": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "max",
+                        "min"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Bounds of the scale for the estimated score"
+                    },
                     "score": {
                       "type": "number"
                     }
@@ -61806,6 +62651,7 @@
                   "required": [
                     "high",
                     "low",
+                    "scale",
                     "score"
                   ],
                   "additionalProperties": false
@@ -61821,6 +62667,9 @@
                   "type": "integer",
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
+                },
+                "colorKey": {
+                  "$ref": "#/components/schemas/ExamAreaColorKey"
                 }
               },
               "required": [
@@ -61829,7 +62678,8 @@
                 "score",
                 "secondsPerQuestion",
                 "targetSecondsPerQuestion",
-                "total"
+                "total",
+                "colorKey"
               ],
               "additionalProperties": false
             }
@@ -61885,6 +62735,23 @@
               "low": {
                 "type": "number"
               },
+              "scale": {
+                "type": "object",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "max",
+                  "min"
+                ],
+                "additionalProperties": false,
+                "description": "Bounds of the scale for the estimated score"
+              },
               "score": {
                 "type": "number"
               },
@@ -61898,6 +62765,7 @@
             "required": [
               "high",
               "low",
+              "scale",
               "score",
               "se",
               "theta"
@@ -63798,7 +64666,7 @@
         "properties": {
           "alternativePosition": {
             "nullable": true,
-            "description": "Position of the first available non-lesson block other than the next block, or null when there is no next block or alternative.",
+            "description": "Position in blocks of the first pending non-lesson block available to start while a lesson waits, or null when none is available.",
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
@@ -63952,6 +64820,9 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "held": {
+            "$ref": "#/components/schemas/StudyNextHold"
           },
           "hyperdrive": {
             "type": "object",
@@ -64118,6 +64989,7 @@
           "freshStart",
           "fullMeal",
           "goalId",
+          "held",
           "hyperdrive",
           "id",
           "lessonsComing",
@@ -64201,7 +65073,7 @@
         "properties": {
           "alternativePosition": {
             "nullable": true,
-            "description": "Position of the first available non-lesson block other than the next block, or null when there is no next block or alternative.",
+            "description": "Position in blocks of the first pending non-lesson block available to start while a lesson waits, or null when none is available.",
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
@@ -64287,6 +65159,9 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "held": {
+            "$ref": "#/components/schemas/StudyNextHold"
           },
           "hyperdrive": {
             "type": "object",
@@ -64975,6 +65850,7 @@
           "freshStart",
           "fullMeal",
           "goalId",
+          "held",
           "hyperdrive",
           "lessonsComing",
           "lessonsToPrepare",
@@ -67735,7 +68611,7 @@
               },
               "call": {
                 "type": "boolean",
-                "description": "A live call in the language the learner studies, on their current unit, instead of questions: the weekly challenge of a Plus learner who speaks at A2 or above. It has no pass mark; finishing it completes it"
+                "description": "A live call in the language the learner studies. The weekly conversation is available with Plus at speaking level A2 or above."
               },
               "checklist": {
                 "type": "array",
@@ -67797,6 +68673,15 @@
                 "nullable": true,
                 "description": "Null while the challenge has no title",
                 "type": "string"
+              },
+              "weeklyActivity": {
+                "type": "string",
+                "enum": [
+                  "trickster",
+                  "conversation",
+                  "mockExam"
+                ],
+                "description": "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges."
               }
             },
             "required": [
@@ -68766,6 +69651,21 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "week": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/StudyWeekDay"
+                }
+              }
+            },
+            "required": [
+              "days"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -68805,7 +69705,7 @@
         "properties": {
           "first": {
             "type": "boolean",
-            "description": "This visit recorded the first summary visit for the session's local day"
+            "description": "This visit is the first for this stop or for the finished local day"
           }
         },
         "required": [
@@ -68865,6 +69765,14 @@
       "Today": {
         "type": "object",
         "properties": {
+          "allowance": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AllowanceResponse"
+              }
+            ]
+          },
           "earlierWork": {
             "type": "array",
             "items": {
@@ -69165,9 +70073,15 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "description": "The authenticated viewer who produced this response. Discard a delayed response if that learner is no longer current."
           },
+          "weeklyActivities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeeklyActivityCard"
+            }
+          },
           "weeklyChallenge": {
             "nullable": true,
-            "description": "The goal's next weekly checkpoint: a mock exam or a mixed challenge",
+            "description": "Legacy card for existing clients. Use weeklyActivities for the weekly schedule.",
             "type": "object",
             "properties": {
               "access": {
@@ -69180,7 +70094,7 @@
               },
               "call": {
                 "type": "boolean",
-                "description": "A live call in the language the learner studies, on their current unit, instead of questions: the weekly challenge of a Plus learner who speaks at A2 or above. It has no pass mark; finishing it completes it"
+                "description": "A live call in the language the learner studies. The weekly conversation is available with Plus at speaking level A2 or above."
               },
               "date": {
                 "nullable": true,
@@ -69220,6 +70134,15 @@
                 "nullable": true,
                 "description": "Null while the challenge has no title",
                 "type": "string"
+              },
+              "weeklyActivity": {
+                "type": "string",
+                "enum": [
+                  "trickster",
+                  "conversation",
+                  "mockExam"
+                ],
+                "description": "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges."
               }
             },
             "required": [
@@ -69363,6 +70286,67 @@
         },
         "required": [
           "minutes"
+        ],
+        "additionalProperties": false
+      },
+      "WeeklyActivityCard": {
+        "type": "object",
+        "properties": {
+          "access": {
+            "type": "string",
+            "enum": [
+              "open",
+              "plusRequired",
+              "preparing"
+            ]
+          },
+          "activity": {
+            "type": "string",
+            "enum": [
+              "trickster",
+              "conversation",
+              "mockExam"
+            ],
+            "description": "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges."
+          },
+          "date": {
+            "nullable": true,
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "Learner-local calendar date"
+          },
+          "planItemId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "questions": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "timeLimitMinutes": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "access",
+          "activity",
+          "date",
+          "planItemId",
+          "questions",
+          "timeLimitMinutes",
+          "title"
         ],
         "additionalProperties": false
       },
@@ -96095,6 +97079,446 @@
         ],
         "type": "object"
       },
+      "StudyStoryBeatDone": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "brainPower": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "correct": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "done"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "right",
+                "wrong",
+                "partial"
+              ]
+            }
+          },
+          "mistakesFixed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "netScore": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "seconds": {
+            "nullable": true,
+            "description": "Seconds spent on the task from its recorded timing. Null when the duration is unknown.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "taskKind": {
+            "type": "string",
+            "enum": [
+              "review",
+              "learn",
+              "practice",
+              "produce",
+              "checkpoint"
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "brainPower",
+          "correct",
+          "kind",
+          "netScore",
+          "seconds",
+          "taskKind",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "StudyStoryBeatDuelOutcome": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "answered": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "badgeId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "brainPower": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "correct": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "duelOutcome"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "won",
+              "lost"
+            ]
+          },
+          "passMark": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "seconds": {
+            "nullable": true,
+            "description": "Seconds spent on the task from its recorded timing. Null when the duration is unknown.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "answered",
+          "badgeId",
+          "brainPower",
+          "correct",
+          "kind",
+          "outcome",
+          "passMark",
+          "seconds"
+        ],
+        "additionalProperties": false
+      },
+      "StudyStoryBeatLevel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "brainPower": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "white",
+              "yellow",
+              "orange",
+              "green",
+              "blue",
+              "purple",
+              "brown",
+              "red",
+              "gray",
+              "black"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "level"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "brainPower",
+          "color",
+          "kind",
+          "level"
+        ],
+        "additionalProperties": false
+      },
+      "StudyStoryBeatEnergy": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "energy"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "reached": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "reached"
+        ],
+        "additionalProperties": false
+      },
+      "StudyStoryBeatMissions": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "bonus": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "paid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "amount",
+              "paid"
+            ],
+            "additionalProperties": false
+          },
+          "completed": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "review",
+                "somethingNew",
+                "finishChapter",
+                "challenge",
+                "weeklyChallenge",
+                "mock",
+                "essay",
+                "practice",
+                "pronunciation",
+                "call",
+                "askBuddy",
+                "weakSpot"
+              ]
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "missions"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "offered": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyMission"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "bonus",
+          "completed",
+          "kind",
+          "offered"
+        ],
+        "additionalProperties": false
+      },
+      "StudyStoryBeatMilestone": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "carried": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "shownAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "milestone"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "milestoneId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "milestoneKind": {
+            "type": "string",
+            "enum": [
+              "belt",
+              "buddyStage",
+              "glasses"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "kind",
+          "milestoneId",
+          "milestoneKind"
+        ],
+        "additionalProperties": false
+      },
+      "StudyStoryBeatCertificate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "carried": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "shownAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "certificate": {
+            "$ref": "#/components/schemas/OwnedCertificateFacts"
+          },
+          "code": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "certificate"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "id",
+          "certificate",
+          "code",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "StudyStoryBeatChapter": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "chapterId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "chapter"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "lessons": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "chapterId",
+          "kind",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "StudyStoryBeatUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "done",
+              "duelOutcome",
+              "level",
+              "energy",
+              "missions",
+              "milestone",
+              "certificate",
+              "chapter",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "LibraryLessonCompletionPlacementOfferQuick": {
         "type": "object",
         "properties": {
@@ -96225,7 +97649,7 @@
           },
           "call": {
             "type": "boolean",
-            "description": "A live call in the language the learner studies, with no questions: a language plan's phase challenges, and its weekly challenge when the day was built for a Plus learner who speaks at A2 or above. False for challenges played with questions and for mocks"
+            "description": "A live call in the language the learner studies, with no questions"
           },
           "passMark": {
             "type": "integer",
@@ -96237,6 +97661,14 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "trickster",
+              "conversation",
+              "mockExam"
+            ]
           }
         },
         "required": [
@@ -96280,7 +97712,7 @@
           },
           "call": {
             "type": "boolean",
-            "description": "A live call in the language the learner studies, with no questions: a language plan's phase challenges, and its weekly challenge when the day was built for a Plus learner who speaks at A2 or above. False for challenges played with questions and for mocks"
+            "description": "A live call in the language the learner studies, with no questions"
           },
           "passMark": {
             "type": "integer",
@@ -96292,6 +97724,14 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "trickster",
+              "conversation",
+              "mockExam"
+            ]
           }
         },
         "required": [
@@ -96334,6 +97774,102 @@
               "available",
               "continue",
               "tomorrow",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "StudyNextStartAvailabilityAllowed": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "allowed"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "StudyNextStartAvailabilityLimitReached": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "object",
+            "properties": {
+              "availableAt": {
+                "nullable": true,
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "period": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "rolling30Days",
+                  "total"
+                ]
+              },
+              "resource": {
+                "type": "string",
+                "enum": [
+                  "lessonStart"
+                ]
+              },
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "free",
+                  "guest",
+                  "plus"
+                ]
+              }
+            },
+            "required": [
+              "availableAt",
+              "limit",
+              "period",
+              "resource",
+              "tier"
+            ],
+            "additionalProperties": false
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "limitReached"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "limit",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "StudyNextStartAvailabilityUnknown": {
+        "properties": {
+          "status": {
+            "enum": [
+              "allowed",
+              "limitReached",
               "__unknown_api_union_tag__"
             ],
             "type": "string",

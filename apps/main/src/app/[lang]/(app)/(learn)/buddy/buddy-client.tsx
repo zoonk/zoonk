@@ -6,7 +6,6 @@ import { useReportTabMissions } from "@/lib/learn/tab-missions-provider";
 import { useTutorConfig } from "@/lib/learn/tutor-config";
 import { useTutorAppLinks } from "@/lib/learn/use-tutor-app-links";
 import { useTutorCardActions } from "@/lib/learn/use-tutor-cards";
-import { useMissionLinks } from "@/lib/session/use-mission-links";
 import {
   type BuddyConversations,
   type LessonQuestionResource,
@@ -89,7 +88,6 @@ export function BuddyClient({
 }) {
   const router = useRouter();
   const { decide, tools } = useTutorCardActions(goalId);
-  const missionLinks = useMissionLinks(goalId, { learner: viewerId });
 
   const pages = useBuddyPages(firstPage);
 
@@ -111,7 +109,6 @@ export function BuddyClient({
     <BuddyScreen
       actions={{
         decidePlanChange: decide,
-        missionLinks,
         saveBuddy: async (buddy) => {
           const saved = await saveBuddyAction(buddy);
 

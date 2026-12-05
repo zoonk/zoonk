@@ -3,7 +3,6 @@
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { BusyIcon } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { cn } from "@zoonk/ui/lib/utils";
 import { Play, Square } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -32,7 +31,7 @@ export function NotationPlayerActivity({ content, labelId }: NotationPlayerProps
   const [tempo, setTempo] = useState(fields.tempo);
   const title = header.title ?? t("Melody");
 
-  const { abcjs, containerRef, outline, status, tune } = useAbcNotation({
+  const { abcjs, canvasRef, containerRef, outline, status, tune } = useAbcNotation({
     label: title,
     notation: fields.notation,
     view,
@@ -53,7 +52,7 @@ export function NotationPlayerActivity({ content, labelId }: NotationPlayerProps
   }
 
   return (
-    <ActivityCanvas className="gap-4" labelId={labelId}>
+    <ActivityCanvas className="gap-4" labelId={labelId} ref={canvasRef}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col">
           <p className="text-base leading-tight font-semibold">{title}</p>
@@ -71,13 +70,12 @@ export function NotationPlayerActivity({ content, labelId }: NotationPlayerProps
         </p>
       )}
 
-      <div
-        className={cn(
-          "text-foreground [&_.notation-playing]:fill-viz-accent [&_.notation-playing]:stroke-viz-accent w-full select-none",
-          status !== "ready" && "hidden",
-        )}
-        ref={containerRef}
-      />
+      <div hidden={status !== "ready"}>
+        <div
+          className="text-foreground [&_.notation-playing]:fill-viz-accent [&_.notation-playing]:stroke-viz-accent w-full select-none"
+          ref={containerRef}
+        />
+      </div>
 
       <div className="flex items-center gap-3">
         <button

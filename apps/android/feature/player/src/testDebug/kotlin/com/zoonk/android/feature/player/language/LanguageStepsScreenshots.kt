@@ -142,6 +142,7 @@ class LanguageStepsScreenshots {
                    "otherTranslationOrders":[],"readsItself":false,"romanization":null,"sentence":"Quando pioveva l'autobus è arrivato",
                    "translation":"Quando chovia o ônibus chegou","translationDistractors":[]}""",
             wordBank = bank("arrivato", "Quando", "l'autobus", "pioveva", "è"),
+            sentenceWords = bank("Quando", "pioveva", "l'autobus", "è", "arrivato"),
             promptWords = promptWords("Quando" to null, "chovia" to null, "o" to null, "ônibus" to null, "chegou" to null),
         )
 
@@ -162,12 +163,13 @@ class LanguageStepsScreenshots {
         answer: LessonAnswer,
         right: Boolean,
         feedback: String,
+        correctAnswer: String? = null,
     ) = arrayOf(
         LessonAction.SelectAnswer("s", answer),
         LessonAction.CheckStarted("s"),
         LessonAction.CheckResolved(
             "s",
-            checkResult(right, feedback).toStepResult(null).copy(correctAnswer = if (right) null else "Yo veo un gato."),
+            checkResult(right, feedback, correctAnswer = correctAnswer).toStepResult(null),
             counts = true,
         ),
     )
@@ -192,7 +194,7 @@ class LanguageStepsScreenshots {
                 Triple(
                     "reading-wrong",
                     listOf(reading("s")),
-                    checked(LessonAnswer.Reading(listOf("veo", "Yo", "un", "gato.")), false, "The subject comes first."),
+                    checked(LessonAnswer.Reading(listOf("veo", "Yo", "un", "gato.")), false, "The subject comes first.", "Yo veo un gato."),
                 ),
                 Triple(
                     "reading-right-other-order",
@@ -213,7 +215,7 @@ class LanguageStepsScreenshots {
                 Triple(
                     "multiple-choice-wrong",
                     listOf(multipleChoice("s")),
-                    checked(LessonAnswer.MultipleChoice("sofa"), false, "It's on the bed."),
+                    checked(LessonAnswer.MultipleChoice("sofa"), false, "En la cama means on the bed.", "On the bed"),
                 ),
             )
 
@@ -238,7 +240,7 @@ class LanguageStepsScreenshots {
 
         compose.setContent {
             val (shown, steps, actions) = states[index]
-            val lesson = playable(steps).copy(targetLanguage = "es")
+            val lesson = playable(steps).copy(title = "Language practice", targetLanguage = "es")
             val viewModel =
                 viewModel(key = "screen-$index") {
                     LessonPlayerViewModel(

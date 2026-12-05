@@ -138,6 +138,21 @@ describe(setStudyBlockSkipped, () => {
 
   afterEach(() => vi.useRealTimers());
 
+  it("refuses a skip whose displayed day differs from the saved block's current day", async () => {
+    const { block } = await questionDay();
+    const skip = skipInput(block.id);
+
+    await expect(
+      setStudyBlockSkipped({ ...skip, target: { ...skip.target, shownDate: "2026-09-29" } }),
+    ).resolves.toStrictEqual({ status: "changed" });
+
+    await expect(blockRow(block.id)).resolves.toMatchObject({ status: "pending" });
+
+    await expect(
+      setStudyBlockSkipped({ ...skip, target: { ...skip.target, shownDate: SHOWN_DATE } }),
+    ).resolves.toMatchObject({ status: "applied" });
+  });
+
   it("takes the notebook out of today's time and keeps the review and lessons through settlement and rebuild", async () => {
     const user = await userFixture();
 

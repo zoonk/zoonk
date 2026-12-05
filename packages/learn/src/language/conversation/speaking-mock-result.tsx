@@ -20,7 +20,9 @@ import {
   StepTitleNumber,
 } from "../../_components/step-card";
 import { Steps, type StepsItem } from "../../_components/steps";
-import { StepWithDayMoment } from "../../session/day-moment";
+import { type LearnBuddy } from "../../buddies/use-buddy-name";
+import { ResultStory } from "../../session/story/result-story";
+import { type StoryBeat } from "../../session/story/story-beats";
 import { TaskMainLink } from "../../shell/task-frame";
 import { CallNote } from "./call-note";
 import { useConversationTitle, useCriterionName } from "./conversation-labels";
@@ -180,17 +182,18 @@ function NoScoreStep() {
 }
 
 export function SpeakingMockResult({
-  ceremony,
+  buddy,
   conversation,
-  dayMoment,
+  earned,
   exitHref,
   feedback,
   nextHref,
   onTryAgain,
 }: {
-  ceremony?: StepsItem["moment"];
+  buddy: LearnBuddy | null | undefined;
   conversation: LanguageConversationView;
-  dayMoment: React.ReactNode;
+  /** What the call earned, one screen each after its result. */
+  earned: readonly StoryBeat[];
   exitHref: string;
   feedback: SpeakingMockFeedback | null;
   nextHref: string;
@@ -201,52 +204,42 @@ export function SpeakingMockResult({
 
   const items: StepsItem[] = feedback
     ? [
-        {
-          content: (
-            <StepWithDayMoment dayMoment={dayMoment}>
-              <BandStep conversation={conversation} feedback={feedback} />
-            </StepWithDayMoment>
-          ),
-          id: "band",
-          moment: ceremony,
-        },
+        { content: <BandStep conversation={conversation} feedback={feedback} />, id: "band" },
         feedback.criteria.length > 0 && {
           content: <CriteriaStep feedback={feedback} />,
           id: "criteria",
         },
         focus && { content: <FocusStep criterion={focus} />, id: "focus" },
       ].filter((item) => item !== false && item !== undefined)
-    : [
-        {
-          content: (
-            <StepWithDayMoment dayMoment={dayMoment}>
-              <NoScoreStep />
-            </StepWithDayMoment>
-          ),
-          id: "noScore",
-          moment: ceremony,
-        },
-      ];
+    : [{ content: <NoScoreStep />, id: "noScore" }];
+
+  const wayOn = <TaskMainLink href={nextHref}>{t("Continue")}</TaskMainLink>;
 
   return (
-    <Steps
-      exitHref={exitHref}
-      finalAction={<TaskMainLink href={nextHref}>{t("Continue")}</TaskMainLink>}
-      finalOptions={
-        <>
-          {onTryAgain && (
-            <TryCallAgain
-              hint={t("Your mock opens as soon as it's ready.")}
-              kind="speakingMock"
-              onTryAgain={onTryAgain}
-            >
-              {t("Try another mock")}
-            </TryCallAgain>
-          )}
-          {feedback && feedback.criteria.length > 0 && <CriteriaDetails feedback={feedback} />}
-        </>
-      }
-      items={items}
-    />
+    <ResultStory buddy={buddy} earned={earned} exitHref={exitHref} wayOn={wayOn}>
+      {(page) => (
+        <Steps
+          after={page.after}
+          exitHref={exitHref}
+          finalAction={page.next ?? wayOn}
+          finalOptions={
+            <>
+              {onTryAgain && (
+                <TryCallAgain
+                  hint={t("Your mock opens as soon as it's ready.")}
+                  kind="speakingMock"
+                  onTryAgain={onTryAgain}
+                >
+                  {t("Try another mock")}
+                </TryCallAgain>
+              )}
+              {feedback && feedback.criteria.length > 0 && <CriteriaDetails feedback={feedback} />}
+            </>
+          }
+          items={items}
+          startAtEnd={page.startAtEnd}
+        />
+      )}
+    </ResultStory>
   );
 }

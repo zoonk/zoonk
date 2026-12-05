@@ -1,4 +1,4 @@
-import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
+import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { MockResultBreakdown } from "../../../learn/src/mock/mock-result-breakdown";
@@ -12,7 +12,7 @@ const TOPICS = [1, 2, 3, 4, 5, 6].map((index) => ({
   total: 6,
 }));
 
-const RESULT: MockResult = {
+const RESULT: NonNullable<MockView["result"]> = {
   areas: [],
   blank: 0,
   calibration: null,

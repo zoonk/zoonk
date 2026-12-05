@@ -2,9 +2,7 @@
 
 import { useExtracted } from "next-intl";
 import { MomentReadouts } from "../../_components/moment-readouts";
-import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { ChoiceQuestion, type ChoiceQuestionView } from "../../questions/choice-question";
-import { DayMoment } from "../../session/day-moment";
 import { MomentHeader } from "../../session/moment-header";
 import { type DrillQuestion, toDrillFeedback } from "./pattern-drill-feedback";
 import { type PatternPracticeResult } from "./use-pattern-drill";
@@ -66,34 +64,19 @@ export function PatternDrillQuestion({
   );
 }
 
-export function PatternDrillResult({
-  buddy,
-  result,
-}: {
-  buddy?: LearnBuddy | null;
-  result: PatternPracticeResult;
-}) {
+export function PatternDrillResult({ result }: { result: PatternPracticeResult }) {
   const t = useExtracted();
   const allRight = result.correct === result.total;
 
   return (
-    <>
-      <MomentHeader
-        detail={allRight ? t("You've got this rule.") : undefined}
-        title={t("Practice done")}
-      >
-        <MomentReadouts
-          brainPower={result.brainPower}
-          score={{ answered: result.total, correct: result.correct }}
-        />
-      </MomentHeader>
-
-      <DayMoment
-        buddy={buddy}
-        ceremony={result.ceremony}
-        missionMoment={result.missionMoment ?? null}
-        reached={result.reached}
+    <MomentHeader
+      detail={allRight ? t("You've got this rule.") : undefined}
+      title={t("Practice done")}
+    >
+      <MomentReadouts
+        brainPower={result.brainPower}
+        score={{ answered: result.total, correct: result.correct }}
       />
-    </>
+    </MomentHeader>
   );
 }

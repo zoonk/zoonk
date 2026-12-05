@@ -7,7 +7,7 @@ import {
   type MockResult,
   type MockShape,
   mockConditionsSchema,
-  mockResultSchema,
+  readStoredMockResult,
 } from "../mock-contract";
 
 export const FINISHED_MOCK_SELECT = {
@@ -39,7 +39,7 @@ export function readFinishedMock({
   number: number;
   row: FinishedMockRow;
 }): FinishedMock | null {
-  const result = mockResultSchema.safeParse(row.result).data;
+  const result = readStoredMockResult(row.result);
   const conditions = mockConditionsSchema.safeParse(row.conditions).data;
 
   if (!result || !row.finishedAt) {

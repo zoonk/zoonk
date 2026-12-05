@@ -45,7 +45,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-/** Moving the time card's date is asked from the card, at every width, which is what its answer belongs to. */
+/** Moving the time card's date is asked from the panel or the phone line's sheet, which is what its answer belongs to. */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h891dp")
 class CoverageCardWindowTest {
@@ -85,6 +85,7 @@ class CoverageCardWindowTest {
                 PlanNavigationModel(GoalSwitch { true }),
             )
         scenario = ActivityScenario.launch(CoverageCardTestActivity::class.java)
+        rule.onNodeWithText("See").performClick()
         rule.onNodeWithText("Other options").performClick()
         rule.onNodeWithText("Move your date to cover everything").performClick()
     }

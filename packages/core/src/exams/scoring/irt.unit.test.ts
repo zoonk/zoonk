@@ -54,7 +54,7 @@ describe(toScaleRange, () => {
   it("maps ability 0 to 500 and clamps to the scale", () => {
     expect(toScaleRange({ se: 0, theta: 0 }).score).toBe(500);
     expect(toScaleRange({ se: 0, theta: 1.71 }).score).toBe(671);
-    expect(toScaleRange({ se: 0, theta: -9 })).toStrictEqual({ high: 0, low: 0, score: 0 });
+    expect(toScaleRange({ se: 0, theta: -9 })).toMatchObject({ high: 0, low: 0, score: 0 });
     expect(toScaleRange({ se: 0, theta: 9 }).score).toBe(1000);
   });
 
@@ -62,6 +62,7 @@ describe(toScaleRange, () => {
     expect(toScaleRange({ se: 0.3, theta: 1.5 })).toStrictEqual({
       high: 700,
       low: 600,
+      scale: { max: 1000, min: 0 },
       score: 650,
     });
   });

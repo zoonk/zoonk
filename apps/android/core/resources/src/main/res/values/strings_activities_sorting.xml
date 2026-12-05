@@ -29,17 +29,27 @@
     <string name="activities_sorting_right_group">%1$s, right group</string>
     <!-- An item once checked, for TalkBack, like "Melting ice, wrong group". -->
     <string name="activities_sorting_wrong_group">%1$s, wrong group</string>
-    <!-- How many items were sorted right, like "2 of 3 in the right group". -->
+    <!-- An item in the wrong group once checked, for TalkBack, like "Melting ice, belongs in Same substance". -->
+    <string name="activities_sorting_checked_group">%1$s, belongs in %2$s</string>
+    <!-- After the check, in place of the sorting progress: how many items were sorted right, like "2 of 3 in the right group". The form follows the first number. -->
+    <plurals name="activities_sorting_right_count">
+        <item quantity="one">%1$d of %2$d in the right group</item>
+        <item quantity="other">%1$d of %2$d in the right group</item>
+    </plurals>
     <!-- A misplaced item's group, like "Burning wood belongs in New substance." -->
     <string name="activities_sorting_belongs_in">%1$s belongs in %2$s.</string>
 
     <string name="activities_sorting_badge_put_in_order">Put in order</string>
     <string name="activities_sorting_steps_in_your_order">Steps, in your order</string>
     <string name="activities_sorting_drag_steps">Hold and drag the steps into order.</string>
-    <!-- Above a process's steps in their true order, once checked. -->
+    <!-- In Explain, above a process's steps in their true order with why each comes there. -->
     <string name="activities_sorting_right_order">The right order</string>
     <!-- Where the learner had a step that's out of place, like "You had it at 3". -->
     <string name="activities_sorting_you_had_it_at">You had it at %1$d</string>
+    <!-- For TalkBack, before a checked step the learner had in its right place, like "Step 2, where you had it:". -->
+    <string name="activities_sorting_step_where_you_had_it">Step %1$d, where you had it:</string>
+    <!-- For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:". -->
+    <string name="activities_sorting_step_you_had_it_at">Step %1$d, you had it at %2$d:</string>
 
     <!-- The name of the two columns of cards, for TalkBack. -->
     <string name="activities_sorting_cards_to_match">Cards to match</string>
@@ -125,6 +135,13 @@
     <string name="activities_sorting_every_spot_named">Every spot has a name. Tap a spot to change it.</string>
     <!-- The name of the list of names to place, for TalkBack. -->
     <string name="activities_sorting_names">Names</string>
+    <!-- The name of the names no spot took, once the diagram is checked, for TalkBack. -->
+    <string name="activities_sorting_names_left_over">Names left over</string>
+    <!-- After the line above the names, so the learner knows some are left over, like "2 names don't belong on the diagram." -->
+    <plurals name="activities_sorting_names_dont_belong">
+        <item quantity="one">%1$d name doesn\'t belong on the diagram.</item>
+        <item quantity="other">%1$d names don\'t belong on the diagram.</item>
+    </plurals>
     <!-- Puts a name on a numbered spot, like "Put Aorta on spot 5". Also a TalkBack action on each name. -->
     <string name="activities_sorting_put_on_spot">Put %1$s on spot %2$d</string>
     <!-- The name of the list of numbered spots, for TalkBack. -->

@@ -4,7 +4,7 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
 import { getMockFormatMix } from "./mock-format-mix";
 import { planOptionMock } from "./mock-option-plan";
-import { getSubjectShares, listMockOptions } from "./mock-options";
+import { getSubjectShares, listMockOptions, nameOptionAreas } from "./mock-options";
 import { type MockCandidate, countPlannedQuestions } from "./mock-plan";
 import { getMockQuestionsShortfall } from "./mock-shortfall";
 
@@ -346,6 +346,34 @@ describe(listMockOptions, () => {
     ).toStrictEqual([
       { kind: "full", minutes: 30, questions: 10 },
       { kind: "half", minutes: 15, questions: 5 },
+    ]);
+  });
+});
+
+describe(nameOptionAreas, () => {
+  it("names each subject as the plan does, so the chooser and the exam page agree", () => {
+    const options = listMockOptions({ goalAreas: GOAL_AREAS, structure: TWO_DAYS });
+    const named = nameOptionAreas({ goalAreas: GOAL_AREAS, options, structure: TWO_DAYS });
+
+    expect(named.map((option) => option.areas)).toContainEqual(["Linguagens", "Ciências Humanas"]);
+
+    expect(named.find((option) => option.kind === "area")).toMatchObject({
+      area: "Linguagens, Códigos e suas Tecnologias",
+      areas: ["Linguagens"],
+    });
+  });
+
+  it("falls back to the notice's short name, then its full one, for a subject the plan doesn't name", () => {
+    const options = listMockOptions({ goalAreas: OAB_AREAS, structure: OAB });
+    const named = nameOptionAreas({ goalAreas: ["Direito Civil"], options, structure: OAB });
+
+    expect(
+      named.filter((option) => option.kind === "area").map((option) => option.areas),
+    ).toStrictEqual([
+      ["Direito Civil"],
+      ["Processo Civil"],
+      ["Direito da Criança e do Adolescente"],
+      ["Ética Profissional"],
     ]);
   });
 });

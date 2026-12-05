@@ -3,10 +3,9 @@
 import { listenForAdminMenuOpen } from "@/lib/admin-menu-event";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { type AdminAccount } from "./admin-account-menu";
 import { AdminMenuSheet, type AdminNavCounts } from "./app-sidebar";
 
-type AdminMenuProps = { account: AdminAccount; counts: AdminNavCounts };
+type AdminMenuProps = { account: React.ReactNode; counts: AdminNavCounts };
 
 /**
  * The menu where the sidebar is hidden. A page's bar asks for it; it lives here, in the layout,

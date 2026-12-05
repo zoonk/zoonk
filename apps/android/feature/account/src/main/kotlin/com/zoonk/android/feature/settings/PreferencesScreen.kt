@@ -3,11 +3,15 @@ package com.zoonk.android.feature.settings
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -65,6 +69,7 @@ import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.characters.StandingBuddy
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.ButtonSize
@@ -73,13 +78,17 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.PageScaffold
+import com.zoonk.android.ui.theme.isLargeText
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearningProfile
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -150,8 +159,8 @@ class PreferencesViewModel(
 }
 
 /**
- * Main's preferences: the buddy and lesson sounds, then the app's language, which Android's own per-app
- * language setting changes, and where the learner lives. Visitors only get the language.
+ * Main's preferences: the buddy's card, then one group of marked rows: lesson sounds, the app's language,
+ * which Android's own per-app language setting changes, and where the learner lives. Visitors only get the language.
  */
 @Composable
 fun PreferencesScreen(
@@ -187,7 +196,6 @@ fun PreferencesScreen(
                     is LoadState.Loaded -> {
                         val look = summary.value?.buddy?.look() ?: BuddyLook()
                         BuddySection(state.value, look, preferences)
-                        LessonsSection(state.value, preferences)
                     }
 
                     is LoadState.Failed -> {
@@ -201,7 +209,7 @@ fun PreferencesScreen(
                     LoadState.Idle, LoadState.Empty -> {}
                 }
 
-                LanguageSection((profile as? LoadState.Loaded)?.value, preferences)
+                PreferenceRows((profile as? LoadState.Loaded)?.value, preferences)
             }
         }
     }
@@ -218,14 +226,8 @@ internal fun BuddySection(
     val look = summaryLook.copy(kind = kind, glasses = glasses)
     val editLabel = if (profile.buddy.picked) R.string.settings_preferences_change else R.string.settings_preferences_choose_buddy
 
-    SettingsSection(stringResource(R.string.settings_preferences_buddy)) {
-        ListRow(
-            leading = { Buddy(look, Modifier.size(32.dp), crop = BuddyCrop.Face) },
-            headline = { Text(buddyName(kind, profile.buddy.name), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            trailing = {
-                OutlinedButton(onClick = { preferences.editBuddy(true) }, size = ButtonSize.Small) { Text(stringResource(editLabel)) }
-            },
-        )
+    BuddyCard(look, buddyName(kind, profile.buddy.name), Modifier.padding(horizontal = LIST_ITEM_INSET)) {
+        OutlinedButton(onClick = { preferences.editBuddy(true) }, size = ButtonSize.Small) { Text(stringResource(editLabel)) }
     }
 
     if (preferences.isEditingBuddy) {
@@ -246,19 +248,33 @@ internal fun BuddySection(
 }
 
 @Composable
-internal fun LessonsSection(
-    profile: LearningProfile,
-    preferences: PreferencesViewModel,
+private fun BuddyCard(
+    look: BuddyLook,
+    name: String,
+    modifier: Modifier = Modifier,
+    action: @Composable () -> Unit,
 ) {
-    SettingsSection(stringResource(R.string.settings_preferences_lessons)) {
-        Column {
-            SwitchRow(
-                title = stringResource(R.string.settings_preferences_sounds),
-                description = stringResource(R.string.settings_preferences_sounds_description),
-                checked = profile.soundsEnabled,
-                onCheckedChange = preferences::setSoundsEnabled,
-            )
+    val stacked = isLargeText()
+    Column(
+        modifier
+            .fillMaxWidth()
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) { StandingBuddy(look, 64.dp) }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.settings_preferences_buddy),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(name, style = MaterialTheme.zoonkType.sheetTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (!stacked) action()
         }
+        if (stacked) action()
     }
 }
 
@@ -268,28 +284,23 @@ internal fun SwitchRow(
     description: String?,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    @DrawableRes mark: Int? = null,
 ) {
     ListRow(
         headline = { Text(title) },
+        leading = mark?.let { { MarkIcon(it, tint = MaterialTheme.colorScheme.onSurfaceVariant) } },
         supporting = listRowDescription(description),
         trailing = { Switch(checked = checked, onCheckedChange = null) },
         modifier = Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
     )
 }
 
-/** What a row is set to, at its end in quiet words (main's select). */
-@Composable
-private fun SettingValue(text: String) {
-    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-}
-
 /**
- * The app's language, which Android keeps per app from API 33 (below it the app follows the system's),
- * then where the learner lives, for a learner with a profile: the fix for a language's country sits
- * right under it.
+ * Lesson sounds for a learner with a profile, the app's language, which Android keeps per app from API 33
+ * (below it the app follows the system's), and where the learner lives: one group, each row marked.
  */
 @Composable
-internal fun LanguageSection(
+internal fun PreferenceRows(
     profile: LearningProfile?,
     preferences: PreferencesViewModel,
 ) {
@@ -297,22 +308,27 @@ internal fun LanguageSection(
     if (!perAppLanguage && profile == null) return
     val context = LocalContext.current
 
-    SettingsSection(stringResource(R.string.settings_preferences_language)) {
-        Column {
-            if (perAppLanguage) {
-                ListRow(
-                    headline = { Text(stringResource(R.string.settings_preferences_app_language)) },
-                    trailing = { SettingValue(appLanguageName(currentLocale())) },
-                    onClick = {
-                        context.startActivity(
-                            Intent(Settings.ACTION_APP_LOCALE_SETTINGS, "package:${context.packageName}".toUri()),
-                        )
-                    },
-                    chevron = true,
-                )
-            }
-            profile?.let { HomeCountryRow(it, preferences) }
+    Column {
+        profile?.let {
+            SwitchRow(
+                title = stringResource(R.string.settings_preferences_sounds),
+                description = null,
+                checked = it.soundsEnabled,
+                onCheckedChange = preferences::setSoundsEnabled,
+                mark = R.drawable.ic_volume_up,
+            )
         }
+        if (perAppLanguage) {
+            SelectRow(
+                icon = R.drawable.ic_translate,
+                label = stringResource(R.string.settings_preferences_app_language),
+                shown = appLanguageName(currentLocale()),
+                onOpen = {
+                    context.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, "package:${context.packageName}".toUri()))
+                },
+            )
+        }
+        profile?.let { HomeCountryRow(it, preferences) }
     }
 }
 
@@ -325,12 +341,11 @@ private fun HomeCountryRow(
     var choosing by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.settings_home_country)
 
-    ListRow(
-        headline = { Text(title) },
-        supporting = { Text(stringResource(R.string.settings_home_country_why)) },
-        trailing = { SettingValue(profile.homeCountryName ?: stringResource(R.string.settings_home_country_none)) },
-        onClick = { choosing = true },
-        chevron = true,
+    SelectRow(
+        icon = R.drawable.ic_location_on,
+        label = title,
+        shown = profile.homeCountryName ?: stringResource(R.string.settings_home_country_none),
+        onOpen = { choosing = true },
     )
     if (choosing) {
         CountrySheet(

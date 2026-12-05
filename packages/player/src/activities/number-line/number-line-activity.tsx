@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import {
   ActivityCanvas,
@@ -65,8 +66,8 @@ export function NumberLineActivity({
           : fields.label}
       </ActivityCanvasLabel>
 
-      {!showsMoves && (
-        <ActivityCanvasLabel className="text-sm">
+      {!isExploring && (
+        <ActivityCanvasLabel className={cn("text-sm", isChecked && "invisible")}>
           {t("Drag it, or use the arrow keys to move it one grid step.")}
         </ActivityCanvasLabel>
       )}

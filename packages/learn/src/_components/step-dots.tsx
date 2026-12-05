@@ -32,8 +32,8 @@ export function StepDots({
         <span
           className={cn(
             "h-1 w-(--dash) flex-none rounded-xs transition-colors motion-reduce:transition-none",
-            index < current && "bg-foreground/25",
-            index === current && "bg-foreground",
+            index < current && "bg-success",
+            index === current && "bg-success/40",
             index > current && "bg-surface-3",
           )}
           key={index}

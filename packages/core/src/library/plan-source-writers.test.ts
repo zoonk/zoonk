@@ -48,6 +48,7 @@ import { loadPlanContext } from "../plans/_utils/plan-context";
 import { resolvePlanInputDependents } from "../plans/_utils/plan-input-dependencies";
 import { computePlan } from "../plans/_utils/replan";
 import { parsePlanGraph } from "../plans/planner/plan-state";
+import { appliedFixFixture } from "../staff/content-fixes/_test-utils/applied-fix";
 import {
   applyFixChanges,
   lockFixPlans,
@@ -1862,20 +1863,30 @@ async function alphabetCase(): Promise<WriterCase> {
   };
 }
 
-function writeFix({
+async function writeFix({
   changes,
   unit,
 }: {
   changes: StoredChange[];
   unit: { id: string; kind: ContentFixUnit };
 }) {
+  const decider = await userFixture({ role: "admin" });
+
+  // Applying a fix owes its follow-ups to the fix's approver, as a real approval does.
+  const fix = await appliedFixFixture({
+    changes,
+    deciderId: decider.id,
+    unit: unit.kind,
+    unitId: unit.id,
+  });
+
   return writePlanInputs(async (tx) => {
     await lockFixPlans(tx, changes);
     await lockFixRows(tx, { changes, unit });
 
     await applyFixChanges(tx, {
       changes,
-      context: { fixId: randomUUID(), media: new Map(), now: new Date() },
+      context: { fixId: fix.id, media: new Map(), now: new Date() },
       unit,
     });
   });

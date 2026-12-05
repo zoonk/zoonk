@@ -1,9 +1,15 @@
 package com.zoonk.android.feature.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,14 +20,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -29,6 +43,7 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -40,6 +55,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.reminders.StudyReminderStore
 import com.zoonk.android.feature.reminders.nearestQuarterHour
 import com.zoonk.android.feature.reminders.openNotificationSettings
@@ -52,6 +68,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
@@ -60,8 +77,14 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageHeader
+import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.TimeOfDayDialog
+import com.zoonk.android.ui.components.WeekdayMarks
+import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.format.planWeekday
+import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.api.models.StudyReminder
 import kotlinx.coroutines.launch
@@ -169,15 +192,11 @@ fun RemindersScreen(
                     Modifier.settingsColumn(),
                 verticalArrangement = Arrangement.spacedBy(28.dp),
             ) {
-                PageHeader(
-                    stringResource(R.string.reminders_title),
-                    remindersLine { navigator.showRoot(AppTab.Plan) },
-                    Modifier.padding(horizontal = LIST_ITEM_INSET),
-                )
+                PageTitleRow(stringResource(R.string.reminders_title), Modifier.padding(horizontal = LIST_ITEM_INSET))
 
                 when (val shown = state) {
                     is LoadState.Loaded -> {
-                        ReminderSettings(shown.value, app.reminders.isThisPhone(shown.value), viewModel, navigator)
+                        ReminderSettings(shown.value, app.reminders.isThisPhone(shown.value), studyDays(app), viewModel, navigator)
                     }
 
                     is LoadState.Failed -> {
@@ -195,37 +214,59 @@ fun RemindersScreen(
     }
 }
 
+/** The active goal's study days from its plan, Sunday first as the plan counts them; null until there's a plan. */
+@Composable
+private fun studyDays(app: AppContainer): List<Int>? {
+    val summary by app.learnerSummary.summary.collectShown()
+    val goalId = summary.value?.activeGoalId ?: return null
+    val plan by remember(goalId) { app.plans.plan[goalId] }.collectShown()
+    return plan.value
+        ?.plan
+        ?.schedule
+        ?.weekdayMinutes
+        ?.map(Number::toInt)
+}
+
 @Composable
 private fun ReminderSettings(
     reminder: StudyReminder,
     thisPhone: Boolean,
+    studyDays: List<Int>?,
     viewModel: RemindersViewModel,
     navigator: AppNavigator,
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
-    val time = reminderTime(reminder.time)
+    val off = !((viewModel.email ?: reminder.email.on) || (viewModel.push ?: reminder.push.on))
 
     Column {
         EmailRow(reminder, viewModel, navigator)
-        ListDivider()
         PushRows(reminder, thisPhone, viewModel)
-        ListDivider()
-        ListRow(
-            headline = { Text(stringResource(R.string.reminders_time)) },
-            // The zone is said only when it isn't the phone's own.
-            supporting = reminder.timeZone.takeUnless { it == ZoneId.systemDefault().id }?.let { zone -> { Text(reminderZone(zone)) } },
-            meta = { Text(time) },
-            onClick = { picking = true },
-        )
+    }
+
+    Column(
+        Modifier
+            .padding(horizontal = LIST_ITEM_INSET)
+            .alpha(if (off) OFF_ALPHA else 1f),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+        TimeReadout(reminder, enabled = !off, onChange = { picking = true })
+        studyDays?.let { days -> StudyDays(days) { navigator.open(AppRoute.Plan(focus = ADJUST_FOCUS)) } }
     }
 
     if (reminder.quiet) {
-        Text(
-            stringResource(R.string.reminders_quiet),
-            Modifier.padding(horizontal = LIST_ITEM_INSET),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        Row(
+            Modifier
+                .padding(horizontal = LIST_ITEM_INSET)
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.large)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            MarkIcon(R.drawable.ic_pause, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.reminders_quiet), style = MaterialTheme.typography.bodyMedium)
+        }
     }
 
     if (picking) {
@@ -239,6 +280,80 @@ private fun ReminderSettings(
         )
     }
 }
+
+/** Main's `ReminderTimeReadout`: the time large and Change; the zone under it only when it isn't the phone's own. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TimeReadout(
+    reminder: StudyReminder,
+    enabled: Boolean,
+    onChange: () -> Unit,
+) {
+    val time = reminderTime(reminder.time)
+    val timeLabel = stringResource(R.string.reminders_time)
+
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.Bottom,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Readout(
+                time,
+                strong = CLOCK_FIGURE.find(time)?.value.orEmpty(),
+                modifier = Modifier.semantics { contentDescription = "$timeLabel $time" },
+                style = MaterialTheme.typography.displayLarge.copy(fontSize = TIME_SIZE, lineHeight = TIME_SIZE),
+            )
+            OutlinedButton(
+                onClick = onChange,
+                enabled = enabled,
+                modifier = Modifier.padding(bottom = 8.dp),
+                leadingIcon = { ButtonIcon(R.drawable.ic_schedule) },
+            ) {
+                Text(stringResource(R.string.reminders_change))
+            }
+        }
+        reminder.timeZone.takeUnless { it == ZoneId.systemDefault().id }?.let { zone ->
+            Text(reminderZone(zone), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
+private fun StudyDays(
+    weekdayMinutes: List<Int>,
+    onOpen: () -> Unit,
+) {
+    val names = weekdayNames(currentLocale())
+    val studied =
+        listOf(1, 2, 3, 4, 5, 6, 0)
+            .filter { weekdayMinutes.getOrElse(it) { 0 } > 0 }
+            .joinToString(", ") { names.full.getValue(planWeekday(it)) }
+    val label = stringResource(R.string.reminders_study_days_open, studied)
+
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(role = Role.Button, onClick = onOpen)
+            .clearAndSetSemantics {
+                contentDescription = label
+                role = Role.Button
+            },
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            stringResource(R.string.reminders_study_days_label),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        WeekdayMarks(isOn = { weekdayMinutes.getOrElse(it) { 0 } > 0 })
+    }
+}
+
+private const val OFF_ALPHA = 0.4f
+private const val ADJUST_FOCUS = "adjust"
 
 /** A guest has no address to email yet. */
 @Composable
@@ -327,18 +442,6 @@ private fun PushRows(
     }
 }
 
-/** Main's line under the title, its "study days" a link to the Plan, where they're set. */
-@Composable
-private fun remindersLine(onOpenPlan: () -> Unit): AnnotatedString {
-    val days = stringResource(R.string.reminders_study_days)
-    val line = stringResource(R.string.reminders_line, days)
-    val start = line.indexOf(days)
+private val TIME_SIZE = 60.sp
 
-    return buildAnnotatedString {
-        append(line)
-        if (start >= 0) {
-            val link = LinkAnnotation.Clickable(days, TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))) { onOpenPlan() }
-            addLink(link, start, start + days.length)
-        }
-    }
-}
+private val CLOCK_FIGURE = Regex("""\d+[:.]\d+""")

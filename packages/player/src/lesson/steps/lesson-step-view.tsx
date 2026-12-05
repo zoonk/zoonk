@@ -1,7 +1,6 @@
 "use client";
 
 import { isLanguageStep } from "../_utils/lesson-steps";
-import { type PlayableLibraryStep } from "../lesson-player-types";
 import { ActivityStepView } from "./activity-step-view";
 import { ChallengeStepView } from "./challenge/challenge-step";
 import { CheckStepView } from "./check-step";
@@ -13,12 +12,6 @@ import { SpokenAnswerStepView } from "./spoken-answer-step";
 import { SummaryStepView } from "./summary-step";
 import { TypedAnswerStepView } from "./typed-answer-step";
 import { WorkedExampleStepView } from "./worked-example-step";
-
-const OWN_RESULT_KINDS = new Set<PlayableLibraryStep["kind"]>(["activity", "challenge"]);
-
-export function showsOwnResult(step: PlayableLibraryStep): boolean {
-  return OWN_RESULT_KINDS.has(step.kind);
-}
 
 export function LessonStepView(props: LessonStepViewProps) {
   const { step } = props;

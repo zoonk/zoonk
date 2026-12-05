@@ -18,6 +18,7 @@ import {
 } from "./prepare-lesson-data";
 import { stableOrder } from "./stable-order";
 import { type DistractorWord } from "./translation-options";
+import { hideAnswerOrder } from "./word-bank-order";
 
 type WordDataInput = {
   audioUrl: string | null;
@@ -311,7 +312,7 @@ export function buildWordBankOptions(
       })
     : emptyWordOption;
 
-  return words.map((word) => buildOption(word));
+  return hideAnswerOrder({ bank: words.map((word) => buildOption(word)), screen: step });
 }
 
 /**

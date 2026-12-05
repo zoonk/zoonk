@@ -7,6 +7,7 @@ import { DetailAside, DetailContent, DetailLayout } from "../_components/detail-
 import { Disclosure } from "../_components/disclosure";
 import { LessonList } from "../_components/lesson-list";
 import { LessonSummaries } from "../_components/lesson-summaries";
+import { isEveryLessonDone } from "../_components/lessons-meter";
 import { ListGroup, ListRowIcon } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { SectionLabel } from "../_components/section-label";
@@ -88,8 +89,10 @@ function ChapterPractice() {
   const t = useExtracted();
   const { actions, chapter } = useChapterScreen();
   const canTestOut = chapter.testOut.available;
+  // A finished chapter's bar offers practice itself.
+  const showsMistakes = !isEveryLessonDone(chapter.lessons) && chapter.mistakes.open > 0;
 
-  if (!canTestOut && chapter.mistakes.open === 0) {
+  if (!canTestOut && !showsMistakes) {
     return null;
   }
 
@@ -100,8 +103,8 @@ function ChapterPractice() {
       </PageSectionHeader>
 
       <ListGroup>
-        {canTestOut && <TestOutStartRow onStart={actions.startTestOut} scope="chapter" />}
-        <ChapterMistakes />
+        {canTestOut && <TestOutStartRow onStart={actions.startTestOut} />}
+        {showsMistakes && <ChapterMistakes />}
       </ListGroup>
     </PageSection>
   );

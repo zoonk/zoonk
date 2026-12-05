@@ -19,7 +19,6 @@
   "speaking_prep": "d9a4a21be823f6916f4f73a2402248f885fff60a65a7b39383eee8452b08b24d",
   "speaking_prep_shared": "e1de5c77821f150189a20e87a7ec85e23f7c55130c3ccb274d2d48e7348ce246",
   "speaking_rated_on": "82ee744201d74098ddbdee7fd8669a9285984d7059291b96a37874ac35c762ec",
-  "speaking_row": "e4155ef5b0729a984581a81f279cec81a9fbf31b5bb9b9c487eb63d634b8a7a3",
   "speaking_section": "be53c5448332c079799dc0cf4b5c74e4301c43ed3da1ee521e0a658495a3930a",
   "speaking_start_failed": "80f6ae218bd2165eef074ccae1f47b3e3e8b7f9ee55ea8d2cf4c497b337d32bb",
   "speaking_start_task": "f324ff0cfbea4a169d6e5afe47087d840655f591d67e7d3faeef771972d47305",
@@ -62,8 +61,6 @@
     <string name="speaking_prep">%1$s de preparación</string>
     <!-- The criteria the exam rates, listed, such as "Rated on fluency, vocabulary and grammar." -->
     <string name="speaking_rated_on">Criterios de evaluación: %1$s.</string>
-    <!-- A row into the speaking paper's practice: the exam and level, such as "DELE B2 tasks on a call". -->
-    <string name="speaking_row">Tareas de %1$s en una llamada</string>
     <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_ielts">Una prueba breve de expresión oral con un examinador. Al terminar, una banda estimada para cada criterio.</string>
     <!-- A band is the exam's score for each criterion. -->

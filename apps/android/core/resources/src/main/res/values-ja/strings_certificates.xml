@@ -15,9 +15,7 @@
   "certificates_caption_level": "527f3bc995cd9ce0aa320a46f3fe8c1de93b22fd40485c927a9cbfa3dfd10bad",
   "certificates_certificate": "faf9813d7d601a3d0cc509b874637e3fc94b70dcd52cc7be2426a7c081242a2a",
   "certificates_change": "cf402ba1903e888e16a249b6c9e6eac5851f4f9a1d6852d73eef4634da50ba1a",
-  "certificates_change_name": "9ca32d61be063e49a347d9d8e25076feda761727137a24bf4766eddadcba27e2",
   "certificates_check_the_link": "8fab51f0d2a569b747590089a45f330eba6e2440e1f8ca3a75f1ad06745f106a",
-  "certificates_continue": "80cd617861e4f2c2981e36d829a9bb531f3301963551986778a1c51c4a771d0a",
   "certificates_continue_learning": "3ab84743aeadcfab872da5b57d55028ea9343e56a43ae0f546956a1b4996305e",
   "certificates_copied": "8cb77ff6c8c8adc61e430a720e35408fb875b5fed6382105d800b4ae80324027",
   "certificates_copy": "cf3b5ce4d2242f4c030a34e16d325e05205a16e77dc338d456aea2c675e9d895",
@@ -25,7 +23,6 @@
   "certificates_course_complete": "647deaddeb68a572c0fb825906c1c928ccf6d6a5f8f6f41eee978529036e5ee8",
   "certificates_course_level": "7745cb7f11ca978baeb1a4cbefe5602fd6b0d459a124283ac65d9a20f369d4ff",
   "certificates_course_on_zoonk": "c3499e30e99d2bc1baf94543e0f4826643f5505116a5053ab382ab595c9456ea",
-  "certificates_course_ready": "27cefd17c8bd4eb5e949c8ddf162d57e869afaf8652f436c2428bd5d02a877e0",
   "certificates_detail_completed": "a34fb41742ea49e6184596a1ecd0c9a9b9461d9a1d471ec5a09b6eee991b6dd0",
   "certificates_detail_id": "e3f5a464bd11acc4d85fdf117d0058ec11608a9276bd68090e84345beb71108c",
   "certificates_detail_lessons_studied": "5d0a3f9341bb627413390df56743cf835743c1f5339ee85f6fa89cf8ad6456f8",
@@ -36,14 +33,11 @@
   "certificates_details": "8be19b77aca939881be3c2441557f18236acabdc7af0f09bd501e790bcb6ea58",
   "certificates_download": "04e5caa22326567e200bbaf01d5f0238219daa2e2be32e5caa6b7c4e36ade40c",
   "certificates_downloaded": "083108a6d0fd9f1f7c6735599f733e18ea88c5c963182e69369e70f62787b785",
-  "certificates_earned": "78bb0810dbeffbc59579c2e0d1a364a6cfebb21b6b802a5565a0a5fceb2ca53d",
   "certificates_empty_title": "a1f1ba3e8d0c1a793bff88a9475431777c97b52b2ab4e87b3e19d6e5c5276d82",
   "certificates_gate_title": "66d1e69726f57970adc21b66994c8d3538c1f3c512362badec857c11089a4ff6",
   "certificates_get": "eb3ce16cce76f8c7be697c59beadba0b23014aefaaeeb0c9e3c0877cea22b3af",
   "certificates_issued_on": "c2e87325d4c12bdd2be852bcbfc25d51e9d9e6d9e94e7ae0cbeba63a85ea3980",
   "certificates_language_level": "9987e63967f64a86ca3261cd00169010e92b2a1980b8f74aba1ac1b59c9f59ea",
-  "certificates_language_ready": "31050fa6733fa3aba1ffa8a359a0269e09f4ebfb35cff8fe481d3a8469457c9e",
-  "certificates_lead": "24b9701ef69d653033b894dd256310fd4f3c7eecbcc88a640cbfa37500a75ca4",
   "certificates_lessons": "44e370d609869892fd9ec871c88ae1c5af633a808b835e4169a41d428b029515",
   "certificates_level_complete": "043bc1152f69d1518b8977e962d53b1fe6e9b281559ba8cb658e593a97c74ce3",
   "certificates_level_on_zoonk": "03778862a2554912a2628c550c67fa0a19a278b8a480bae2071ff6abe8f23493",
@@ -71,15 +65,12 @@
   "certificates_name_placeholder": "8c75d0fcc0db667129d79d6fdb63caaab783c53a9d075d1080c0cad5b8a28ba7",
   "certificates_name_save_failed": "acbd191780a63e83d00c056209191d0bb628b32d44556fb12a52795d19be4234",
   "certificates_not_found": "6c99237141dfc9c2937bbc811cd62081c2a11550435aa3ded34d9d4295a63d46",
-  "certificates_on_your_certificate": "9692170550a923d2090174f3b8a322ec446a627dc6ef80be81b870de1ac2d160",
+  "certificates_of_completion": "b2c5ec96f352874aed669a10b3136e5f83eeb4c8f1c4d10d640d5f7563f153df",
   "certificates_picture_failed": "8fd152897f58246cfadc029c83a52f7b6fd137143a41933f1b705aed97f668e2",
+  "certificates_plan_share": "025cbf9a215e1f61d7b8a558b3c20b3d5810d7c9b26db225851598e5339afaed",
   "certificates_print": "b0c4227f3521cb49ab4d36185ffea0247cb3cb3cb822aceb14742f611ed4666e",
   "certificates_recipient_name": "dedc18eff38c5f6d102ddf2470b21582fb0d34ea1e5ace792fb591f2980007f2",
   "certificates_save": "5863debae35a59d5ff193c907134d734d329ca92489cae59d93fec643b4b5c30",
-  "certificates_saved_one": "d1ba86a406ca4b0c5908d344c5c9ad5b9e75df6547d0cb7e5088fa2fd62fa51e",
-  "certificates_saved_several": "08a68ffeba8f4c3269d9f9f007a092fdf0e49d0999c94b623ef4697cbd386cac",
-  "certificates_see_yours": "66a0a93cdd2e7f985269e5dd369a9d99b3e47c9c8c76dc14a14969ed236a967b",
-  "certificates_several_ready": "02ec7cf434fc18c8551a912cc7f2a4cde7393182526b3d2b24331ba4a19bef64",
   "certificates_share": "e174d22c06fa98deb257b555ec93c8286f261cb3afd9e8047cb33ff08c9e6927",
   "certificates_title": "33912b1ce8262645256d1c08d7ad232613a7098990ce0192789c2deefcc698d9",
   "certificates_topics_covered": "d20d81c6286d247451cc79f6a8ec27169378ec6a5102fa42c7deec58c1ab7fda",
@@ -92,7 +83,6 @@
 <resources>
     <!-- A place name, like "Completed lessons": the page listing the learner's completion certificates, to print, download or share. -->
     <string name="certificates_title">証明書</string>
-    <string name="certificates_lead">コースの各レベル、言語の各レベル、学習計画を終えるたびに証明書がもらえます。</string>
     <!-- A language certificate's name: %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
     <string name="certificates_language_level">%1$s %2$s</string>
     <!-- A course level's certificate name, such as "Python · Beginner": the course's title, then the level's name. -->
@@ -100,8 +90,11 @@
     <string name="certificates_empty_title">まだ証明書はありません</string>
     <string name="certificates_continue_learning">学習を続ける</string>
     <string name="certificates_your_next">次の証明書</string>
+    <!-- Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”. -->
+    <string name="certificates_plan_share">学習計画の%1$s</string>
+    <!-- The kind of document, above the learner's name on a certificate. -->
+    <string name="certificates_of_completion">修了証明書</string>
     <string name="certificates_gate_title">証明書を受け取るにはサブスクリプションが必要です</string>
-    <string name="certificates_see_yours">証明書を見る</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">証明書を見る</string>
     <string name="certificates_view_several">証明書を見る</string>
@@ -110,22 +103,8 @@
     <!-- The title of a full screen shown once, right after the learner finishes every lesson of a course. -->
     <string name="certificates_course_complete">コース修了！</string>
     <string name="certificates_level_complete">%1$s修了！</string>
-    <!-- The title when the learner earned two or more certificates at once. -->
-    <plurals name="certificates_earned">
-        <item quantity="other">証明書を%1$d枚取得</item>
-    </plurals>
-    <!-- %1$s is the course's title. -->
-    <string name="certificates_course_ready">%1$sの証明書ができました。</string>
-    <!-- %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
-    <string name="certificates_language_ready">%1$s %2$sの証明書ができました。</string>
-    <!-- %1$s lists the certificates' names, such as "Spanish A2 and B1" or "Python and Spanish B1". -->
-    <string name="certificates_several_ready">%1$sの証明書ができました。</string>
-    <!-- %1$s is the learner's name, as printed on their certificate. -->
-    <string name="certificates_on_your_certificate">証明書に載る名前：%1$sさん</string>
     <!-- A short button beside the learner's name, to edit the name printed on their certificates. -->
     <string name="certificates_change">変更する</string>
-    <!-- TalkBack's name for the Change button beside the learner's name. -->
-    <string name="certificates_change_name">証明書に記載する名前を変更する</string>
     <!-- The label of a field where a learner without a name types it for the first time. -->
     <string name="certificates_name_label_new">証明書に記載する名前</string>
     <!-- The label of the field with the learner's current name, when they change it. -->
@@ -139,11 +118,6 @@
     <string name="certificates_share">共有する</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">LinkedInに追加する</string>
-    <!-- "Certificates" is the place name. -->
-    <string name="certificates_saved_one">「証明書」に保存されています。</string>
-    <!-- "Certificates" is the place name. -->
-    <string name="certificates_saved_several">「証明書」に保存されています。</string>
-    <string name="certificates_continue">続ける</string>
     <!-- The title of the screen showing one certificate. -->
     <string name="certificates_certificate">証明書</string>
     <!-- Prints the certificate, or saves it as a PDF from the printing screen. -->

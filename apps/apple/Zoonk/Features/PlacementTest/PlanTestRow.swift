@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Main's `PlanFocusTest` and `PlanPlacementTest`: the plan's way into the test of what the learner
-/// already knows (an exam's Focus test, a course's test or a language's level test), with one line
-/// on what tapping it gives or what the last one found.
+/// already knows (an exam's Focus test, a course's test or a language's level test), one line with
+/// the next question of one under way or "Result" at its end.
 struct PlanTestRow: View {
   enum Test: Equatable {
     case focus(FocusTestSummary)
@@ -36,8 +36,12 @@ struct PlanTestRow: View {
           test.kind == .language ? .levelTest(goalId: goalId) : .placementTest(goalId: goalId))
       }
     } label: {
-      ListRow(Text(name), descriptionFacts: facts)
-        .disclosureChevron()
+      ListRow(Text(name)) {
+        Image(systemName: symbol)
+      } trailing: {
+        end.map { Text($0).typeStyle(.meta).foregroundStyle(.mutedForeground) }
+      }
+      .disclosureChevron()
     }
   }
 
@@ -48,10 +52,17 @@ struct PlanTestRow: View {
     }
   }
 
-  private var facts: [String] {
+  private var symbol: String {
     switch test {
-    case .focus(let summary): FocusTestCopy.planLine(summary)
-    case .placement(let test): PlacementTestCopy.planLine(test)
+    case .focus: "scope"
+    case .placement: "forward"
+    }
+  }
+
+  private var end: String? {
+    switch test {
+    case .focus(let summary): FocusTestCopy.rowEnd(summary)
+    case .placement(let test): PlacementTestCopy.rowEnd(test)
     }
   }
 }

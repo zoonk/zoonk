@@ -71,6 +71,8 @@ struct GoalChapter: Decodable, Equatable, Sendable {
   let chapter: Chapter
   let lessons: [Lesson]
   let mistakes: Mistakes
+  /// The plan's next chapter after this one, which a finished chapter offers.
+  let nextChapterId: String?
   let skills: [Skill]
   let summaries: [Summary]
   let testOut: TestOut

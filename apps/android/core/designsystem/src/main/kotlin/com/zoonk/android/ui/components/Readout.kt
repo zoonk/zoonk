@@ -30,30 +30,61 @@ fun Readout(
     Text(text = readout(text, unitStyle(style)), modifier = modifier, style = readoutStyle(style), textAlign = textAlign)
 }
 
+/** A readout whose big part is [strong] where [text] holds it ("2 of 20 left", "more on Dec 31"), the rest its words. */
+@Composable
+fun Readout(
+    text: String,
+    strong: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.headlineSmall,
+) {
+    val unit = unitStyle(style).copy(fontWeight = FontWeight.Medium)
+    val at = text.indexOf(strong)
+    val shown =
+        buildAnnotatedString {
+            if (at < 0 || strong.isEmpty()) {
+                append(text)
+            } else {
+                withStyle(unit) { append(text, 0, at) }
+                append(strong)
+                withStyle(unit) { append(text, at + strong.length, text.length) }
+            }
+        }
+    Text(text = shown, modifier = modifier, style = readoutStyle(style))
+}
+
 /** A month as a readout (main's `MonthYear`): the month big and its [year] small, in the order [text] puts them. */
 @Composable
 fun MonthReadout(
     text: String,
     year: String,
+    month: String,
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.headlineSmall,
     textAlign: TextAlign? = null,
 ) {
     val unit = unitStyle(style).copy(fontWeight = FontWeight.Medium)
-    Text(text = monthReadout(text, year, unit), modifier = modifier, style = readoutStyle(style), textAlign = textAlign)
+    Text(text = monthReadout(text, year, month, unit), modifier = modifier, style = readoutStyle(style), textAlign = textAlign)
 }
 
-/** The [year] as the language writes it alone ("2026년") and the gap beside it are the small part, as a number's unit is. */
+/**
+ * The [year] as the language writes it alone ("2026년") and the gap beside it are the small part, as a number's unit is,
+ * with a word joining the [month] to it ("dez. de 2026").
+ */
 internal fun monthReadout(
     text: String,
     year: String,
+    month: String,
     unit: SpanStyle,
 ): AnnotatedString =
     buildAnnotatedString {
         append(text)
         val at = text.indexOf(year)
         if (at >= 0) {
-            val start = text.substring(0, at).trimEnd().length
+            val before = text.substring(0, at).trimEnd()
+            val joining = before.removePrefix(month)
+            val joinsYear = before.startsWith(month) && joining.firstOrNull()?.isWhitespace() == true && joining.trim().all(Char::isLetter)
+            val start = if (joinsYear) month.length else before.length
             val end = text.length - text.substring(at + year.length).trimStart().length
             addStyle(unit, start, end)
         }
@@ -69,7 +100,6 @@ private fun unitStyle(style: TextStyle): SpanStyle =
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 
-/** Digits in any script, and the separators between them ("1,292", "3.5"), are the number, with a "+" after them ("10+"). */
 internal fun readout(
     text: String,
     unit: SpanStyle,
@@ -93,7 +123,7 @@ private fun numberEnd(
     text: String,
     start: Int,
 ): Int {
-    val signed = text[start] in "+−-" && text.getOrNull(start + 1)?.isDigit() == true
+    val signed = text[start] in "~≈+−-" && text.getOrNull(start + 1)?.isDigit() == true
     if (!text[start].isDigit() && !signed) return start
     var end = if (signed) start + 1 else start
     while (end < text.length &&
@@ -108,7 +138,7 @@ private fun numberEnd(
     }
 }
 
-private val SEPARATORS = setOf(',', '.', ' ', ' ', '\'', '٬', '٫')
+private val SEPARATORS = setOf(',', '.', ' ', ' ', '\'', '٬', '٫', '–')
 
 /** The spaces some languages put before "%" ("70 %"), as main's `splitQuantity` reads them. */
 private val PERCENT_SPACES = setOf('\u00A0', '\u202F')

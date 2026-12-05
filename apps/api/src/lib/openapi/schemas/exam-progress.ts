@@ -1,5 +1,6 @@
+import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
 import { MOCK_PURPOSES, mockShapeSchema } from "@zoonk/core/exams/mocks/mock-contract";
-import { type ExamMockProgress } from "@zoonk/core/exams/view/exam-view-contract";
+import { type ExamView } from "@zoonk/core/exams/view/exam-view-contract";
 import { z } from "zod";
 
 export const examMockProgressSchema = z
@@ -40,6 +41,7 @@ export const examMockProgressSchema = z
           .meta({
             description: "Points from its first mock to its latest; null until two asked it",
           }),
+        colorKey: examAreaColorKeySchema,
         name: z.string(),
         percents: z
           .array(z.number().int())
@@ -47,4 +49,4 @@ export const examMockProgressSchema = z
       }),
     ),
   })
-  .meta({ id: "ExamMockProgress" }) satisfies z.ZodType<ExamMockProgress>;
+  .meta({ id: "ExamMockProgress" }) satisfies z.ZodType<NonNullable<ExamView["progress"]>>;

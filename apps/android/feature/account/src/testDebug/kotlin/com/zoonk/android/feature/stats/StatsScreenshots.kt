@@ -87,6 +87,22 @@ class StatsScreenshots {
     }
 
     @Test
+    @Config(qualifiers = "w411dp-h2000dp-xxhdpi")
+    fun patternsAtOneAndAHalfTheFontSize() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        captureAll("stats-phone-font150", pages = listOf(StatsPage.Patterns))
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h1800dp-xxhdpi")
+    fun anEvenWeek() =
+        captureAll(
+            "stats-phone-even",
+            pages = listOf(StatsPage.Overview, StatsPage.Patterns),
+            dayVerdict = """{"kind":"even","points":4}""",
+        )
+
+    @Test
     @Config(qualifiers = "w700dp-h1400dp-xhdpi")
     fun medium() = captureAll("stats-medium")
 
@@ -103,6 +119,8 @@ class StatsScreenshots {
         dark: Boolean = false,
         moreContrast: Boolean = false,
         open: Boolean = false,
+        pages: List<StatsPage> = StatsPage.entries,
+        dayVerdict: String? = null,
     ) {
         var shown by mutableIntStateOf(0)
 
@@ -115,7 +133,7 @@ class StatsScreenshots {
                     val stats =
                         remember {
                             StatsStore(
-                                FakeStatsApi(studied = true),
+                                dayVerdict?.let { FakeStatsApi(studied = true, dayVerdict = it) } ?: FakeStatsApi(studied = true),
                                 AppCache(
                                     session,
                                     CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
@@ -129,9 +147,9 @@ class StatsScreenshots {
 
         if (open) compose.unfoldBook(folds)
 
-        StatsPage.entries.forEachIndexed { index, page ->
+        pages.forEach { page ->
             val name = "$prefix-${page.name.lowercase()}"
-            shown = index
+            shown = page.ordinal
             capture(name)
 
             INSPECTED[page].orEmpty().forEach { (state, point) ->

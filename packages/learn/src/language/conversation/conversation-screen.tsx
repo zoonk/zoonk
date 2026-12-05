@@ -10,8 +10,7 @@ import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
-import { DayMoment } from "../../session/day-moment";
-import { type MomentCeremony, getCeremonyMoment } from "../../session/moment-ceremony";
+import { getEarnedBeats } from "../../session/story/story-beats";
 import { ExamSpeakingResult } from "../exam-speaking/exam-speaking-result";
 import { CallProblem } from "./call-problem";
 import { ConversationIntro } from "./conversation-intro";
@@ -234,7 +233,6 @@ export function ConversationScreen({
   conversation,
   hrefs,
   onSaved,
-  renderCeremony,
 }: {
   actions: ConversationActions;
   buddy?: LearnBuddy | null;
@@ -242,9 +240,8 @@ export function ConversationScreen({
   conversation: LanguageConversationView;
   hrefs: ConversationHrefs;
   onSaved?: () => void;
-  renderCeremony?: MomentCeremony;
 }) {
-  // A call opened after it ended was celebrated then, so it gets no ceremony.
+  // A call opened after it ended told its story then, so it shows its result alone.
   const [view, setView] = useState<CompletedLanguageConversation>({
     ...conversation,
     ceremony: null,
@@ -263,23 +260,21 @@ export function ConversationScreen({
 
   const openedWithResult = useFirstValue(Boolean(conversation.result));
   const { result } = view;
-  const ceremony = getCeremonyMoment({ moments: view, render: renderCeremony });
 
-  const dayMoment = (
-    <DayMoment
-      buddy={buddy}
-      ceremony={view.ceremony}
-      missionMoment={view.missionMoment}
-      reached={view.reached}
-    />
-  );
+  const earned = getEarnedBeats({
+    ceremony: view.ceremony,
+    certificates: view.certificates,
+    id: view.id,
+    missions: view.missionMoment,
+    reached: view.reached,
+  });
 
   if (result && view.kind === "speakingMock") {
     return (
       <SpeakingMockResult
-        ceremony={ceremony}
+        buddy={buddy}
         conversation={view}
-        dayMoment={dayMoment}
+        earned={earned}
         exitHref={hrefs.exit}
         feedback={result.feedback?.kind === "speakingMock" ? result.feedback : null}
         nextHref={hrefs.next}
@@ -291,9 +286,9 @@ export function ConversationScreen({
   if (result && view.examTask) {
     return (
       <ExamSpeakingResult
-        ceremony={ceremony}
+        buddy={buddy}
         conversation={view}
-        dayMoment={dayMoment}
+        earned={earned}
         examTask={view.examTask}
         exitHref={hrefs.exit}
         feedback={result.feedback?.kind === "examSpeaking" ? result.feedback : null}
@@ -310,9 +305,9 @@ export function ConversationScreen({
     return (
       <CelebrationScope play={!openedWithResult}>
         <ConversationResult
-          ceremony={ceremony}
+          buddy={buddy}
           conversation={view}
-          dayMoment={dayMoment}
+          earned={earned}
           exitHref={hrefs.exit}
           nextHref={hrefs.next}
           result={result}

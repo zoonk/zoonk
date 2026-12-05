@@ -50,6 +50,9 @@ internal fun mockOptionName(
             pluralStringResource(R.plurals.mock_chooser_all_tests, tests, tests)
         }
     }
+    if (option.kind == MockOption.Kind.WRITTEN) {
+        return stringResource(R.string.mock_chooser_essay)
+    }
     if (option.kind == MockOption.Kind.AREA) {
         return option.areas.firstOrNull() ?: option.area ?: stringResource(R.string.mock_chooser_one_subject)
     }
@@ -69,49 +72,32 @@ internal fun mockOptionName(
     return if (severalDays) stringResource(R.string.mock_chooser_day, day) else stringResource(R.string.mock_chooser_full_exam)
 }
 
-/** A row's one line: what the mock exam asks. */
+/** A test of an exam of several says when it happens, if the notice says; a written test on an exam of several days, its day. */
 @Composable
 internal fun mockOptionDetail(
     option: MockOption,
     severalDays: Boolean,
 ): String? {
-    // A test of an exam of several says when it happens, if the notice says; its name says the rest.
-    val sections = option.sections.orEmpty()
-    if (sections.isNotEmpty() && option.kind != MockOption.Kind.HALF) {
-        // The notice's own words for each session are labels, so they're listed apart, not set in a sentence.
-        return sections.mapNotNull { it.session }.takeIf { it.isNotEmpty() }?.factsLine()
-    }
-    val subjects = option.areas.takeIf { severalDays && option.kind != MockOption.Kind.AREA }.orEmpty()
-    val parts = option.covers ?: (subjects + option.written).distinct()
-    val noWrittenPart = option.objectiveOnly && option.kind != MockOption.Kind.AREA
-    return when {
-        parts.isNotEmpty() -> formatList(parts, currentLocale())
-        noWrittenPart -> stringResource(R.string.mock_chooser_no_written_part)
-        else -> null
-    }
+    // The notice's own words for each session are labels, so they're listed apart, not set in a sentence.
+    val sessions =
+        option.sections
+            ?.takeIf { option.kind != MockOption.Kind.HALF }
+            ?.mapNotNull { it.session }
+            ?.takeIf { it.isNotEmpty() }
+            ?.factsLine()
+    if (sessions != null || !severalDays || option.kind != MockOption.Kind.WRITTEN) return sessions
+    return stringResource(R.string.mock_chooser_day, (option.day ?: 1).toInt())
 }
 
-/**
- * "90 questions · 5 hr 30 min · usually 5 hr": the time limit the mock runs on, then how long learners
- * usually take when that's under it, as main's row shows it.
- */
+/** How many questions a mock asks: a written test's questions are its tasks, which the objective count leaves out, so the written part alone counts its essays. */
 @Composable
-internal fun mockOptionSize(option: MockOption): String {
-    // A written test's questions are its tasks, which the objective count leaves out.
+internal fun mockOptionQuestions(option: MockOption): String {
     val questions = (option.sections?.takeIf { it.isNotEmpty() }?.sumOf { it.questions ?: 0 } ?: option.questions).toInt()
-    val size = pluralStringResource(R.plurals.mock_chooser_option_size, questions, questions, minutesText(option.minutes))
-    val usual = usualMinutes(option) ?: return size
-    // Each fact stays on one line, so a narrow row breaks only between them.
-    return listOf(size, stringResource(R.string.mock_chooser_usually, minutesText(usual)))
-        .joinToString(FACT_SEPARATOR) { it.replace(' ', '\u00A0') }
-}
-
-private const val ESTIMATE_STEP_MINUTES = 5.0
-
-/** Main's `usualMinutes`: to the nearest five minutes, and only when under the limit (core sends the limit when no estimate covers the whole mock). */
-internal fun usualMinutes(option: MockOption): Long? {
-    val rounded = maxOf(ESTIMATE_STEP_MINUTES, Math.round(option.estimatedMinutes / ESTIMATE_STEP_MINUTES) * ESTIMATE_STEP_MINUTES).toLong()
-    return rounded.takeIf { option.estimatedMinutes < option.minutes && it < option.minutes }
+    if (option.kind == MockOption.Kind.WRITTEN) {
+        val essays = questions.takeIf { it > 0 } ?: maxOf(1, option.written.size)
+        return pluralStringResource(R.plurals.mock_chooser_essays, essays, essays)
+    }
+    return pluralStringResource(R.plurals.exam_questions, questions, questions)
 }
 
 private const val SECONDS_PER_MINUTE = 60L

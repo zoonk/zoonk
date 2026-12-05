@@ -27,7 +27,8 @@ const schema = z.object({
 /** Code checks every passage. */
 export type ExamReadingFindings = z.infer<typeof schema>;
 
-export type ReadSubject = { name: string; questions: number | null };
+/** `headings` are the headings the reading grouped the subject's syllabus under. */
+export type ReadSubject = { headings?: string[]; name: string; questions: number | null };
 
 export type CheckExamReadingParams = {
   documents: ResearchDocument[];
@@ -49,10 +50,10 @@ function toTextDocument(document: ResearchDocument): ResearchDocument {
 
 function formatSubjects(subjects: readonly ReadSubject[]): string {
   return subjects
-    .map(
-      (subject, index) =>
-        `${index + 1}. ${subject.name} (questions: ${subject.questions ?? "none"})`,
-    )
+    .map((subject, index) => {
+      const headings = subject.headings?.length ? `; headings: ${subject.headings.join("; ")}` : "";
+      return `${index + 1}. ${subject.name} (questions: ${subject.questions ?? "none"}${headings})`;
+    })
     .join("\n");
 }
 

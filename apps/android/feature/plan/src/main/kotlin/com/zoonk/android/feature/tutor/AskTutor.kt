@@ -1,9 +1,12 @@
 package com.zoonk.android.feature.tutor
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
@@ -25,47 +28,12 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedIconButton
 
-enum class AskTutorAppearance { Button, Icon }
-
 /**
- * Main's "Ask {buddy}" on a chapter, subject, mock or plan page: it opens the conversation about it
- * in a sheet, which keeps its draft and answer while the page is open.
- */
-@Composable
-fun AskTutor(
-    scope: TutorScope,
-    app: AppContainer,
-    navigator: AppNavigator,
-    modifier: Modifier = Modifier,
-    appearance: AskTutorAppearance = AskTutorAppearance.Button,
-) {
-    val summary by app.learnerSummary.summary.collectShown()
-    val identity = tutorIdentity(summary.value)
-    val label = askLabel(scope, identity)
-    var open by rememberSaveable { mutableStateOf(false) }
-
-    when (appearance) {
-        AskTutorAppearance.Button -> {
-            OutlinedButton(onClick = { open = true }, modifier = modifier.semantics { contentDescription = label }) {
-                if (identity.look != null) TutorAvatar(identity, BUTTON_AVATAR_SIZE, Modifier.padding(end = 8.dp))
-                Text(identity.askText())
-            }
-        }
-
-        AskTutorAppearance.Icon -> {
-            IconButton(onClick = { open = true }, modifier = modifier.semantics { contentDescription = label }) { TutorAskIcon(identity) }
-        }
-    }
-
-    if (open) TutorSheet(scope, app, navigator, identity, onDismiss = { open = false })
-}
-
-/**
- * Main's "Ask {buddy}" after a task's main action, as on a lesson's screen: the buddy's face in a
- * square, its words as the tooltip, opening the conversation about [scope] under its [quote].
+ * Main's "Ask {buddy}" after a bar's main action, on a lesson, a result, a chapter's or a subject's page: the buddy's face
+ * in a square, its name as the tooltip and what it's asked about for TalkBack, opening the conversation about [scope] under
+ * its [quote].
  */
 @Composable
 fun TutorAskButton(
@@ -92,18 +60,22 @@ fun TutorAskButton(
     offer: TutorOffer? = null,
     onOfferTaken: () -> Unit = {},
     quote: String? = null,
+    nudged: Boolean = false,
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val identity = tutorIdentity(summary.value)
-    val label = identity.askText()
+    val name = identity.askText()
+    val label = askLabel(scope, identity)
 
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { PlainTooltip { Text(label) } },
+        tooltip = { PlainTooltip { Text(name) } },
         state = rememberTooltipState(),
     ) {
-        OutlinedIconButton(onClick = { onOpenChange(true) }, modifier = Modifier.semantics { contentDescription = label }) {
-            TutorAskIcon(identity)
+        BadgedBox(badge = { if (nudged) Badge(containerColor = MaterialTheme.colorScheme.primary) }) {
+            OutlinedIconButton(onClick = { onOpenChange(true) }, modifier = Modifier.semantics { contentDescription = label }) {
+                TutorAskIcon(identity)
+            }
         }
     }
 

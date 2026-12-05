@@ -1,0 +1,57 @@
+"use client";
+
+import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import { useExtracted } from "next-intl";
+import { DetailAsideSection } from "../_components/detail-page";
+import {
+  ListGroup,
+  ListRow,
+  ListRowBody,
+  ListRowContent,
+  ListRowTitle,
+  ListRowTrailing,
+} from "../_components/list-group";
+import { useExamScreen } from "./exam-context";
+
+const PERCENT = 100;
+
+/** Drawn like the Plan's subject rows: a hue here would key nothing, since every bar is the same measure. */
+function SubjectTrendRow({ name, percents }: { name: string; percents: number[] }) {
+  const latest = percents.at(-1) ?? 0;
+
+  return (
+    <ListRow role="listitem">
+      <ListRowBody>
+        <ListRowContent>
+          <ListRowTitle className="font-normal">{name}</ListRowTitle>
+        </ListRowContent>
+        <ListRowTrailing className="gap-4">
+          <Meter className="w-20">
+            <MeterFill className="bg-success" share={latest / PERCENT} />
+          </Meter>
+          <span className="text-foreground w-9 text-right">{`${latest}%`}</span>
+        </ListRowTrailing>
+      </ListRowBody>
+    </ListRow>
+  );
+}
+
+export function ExamSubjects() {
+  const t = useExtracted();
+  const { exam } = useExamScreen();
+  const trends = exam.progress?.subjects ?? [];
+
+  if (trends.length === 0) {
+    return null;
+  }
+
+  return (
+    <DetailAsideSection title={t("By subject")} titleId="exam-subjects-title">
+      <ListGroup data-slot="exam-subjects" role="list">
+        {trends.map((trend) => (
+          <SubjectTrendRow key={trend.name} name={trend.name} percents={trend.percents} />
+        ))}
+      </ListGroup>
+    </DetailAsideSection>
+  );
+}

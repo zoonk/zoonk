@@ -1,6 +1,6 @@
 import { type Attempt } from "@zoonk/db";
 import { type BlockPayload, getBlockItemIds } from "../../sessions/block-payload";
-import { type CheckpointKind } from "../../sessions/brain-power";
+import { type CheckpointKind, type WeeklyActivity } from "../../sessions/brain-power";
 import { getDuelDecision } from "../checkpoint-contract";
 import { getPassMark, hasPassedCheckpoint } from "../checkpoint-rules";
 
@@ -10,6 +10,7 @@ export type CheckpointOutcome = {
   passMark: number;
   passed: boolean;
   total: number;
+  weeklyActivity?: WeeklyActivity;
 };
 
 type DuelAnswer = Pick<Attempt, "isCorrect" | "itemId">;
@@ -64,6 +65,7 @@ export function getCheckpointOutcome({
     passMark,
     passed: hasPassedCheckpoint({ correct, passMark }),
     total: verdicts.length,
+    ...(payload.checkpoint.weeklyActivity && { weeklyActivity: payload.checkpoint.weeklyActivity }),
   };
 }
 
@@ -90,6 +92,7 @@ export function isBlockDuelDecided({
     kind: payload.checkpoint.kind,
     passMark: getAskablePassMark({ payload, questions }),
     questions,
+    weeklyActivity: payload.checkpoint.weeklyActivity,
   });
 
   return decision !== null;

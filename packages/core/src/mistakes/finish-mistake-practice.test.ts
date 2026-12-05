@@ -105,7 +105,13 @@ describe(finishMistakePractice, () => {
     const result = await finishMistakePractice({ answerIds, timeZone: "UTC" });
 
     expect(result).toMatchObject({
-      result: { brainPower: 2, correct: 1, total: 2 },
+      result: {
+        brainPower: 2,
+        correct: 1,
+        queue: null,
+        story: { beats: [{ correct: 1, kind: "done", mistakesFixed: 1, total: 2 }] },
+        total: 2,
+      },
       status: "ready",
     });
 
@@ -323,10 +329,23 @@ describe(finishMistakePractice, () => {
 
     const answerId = answered.status === "ready" ? answered.feedback.answerId : "";
 
+    await prisma.milestone.deleteMany({ where: { key: "yellow", kind: "belt", userId: user.id } });
+
     await expect(
       finishMistakePractice({ answerIds: [answerId], ended: true, timeZone: "UTC" }),
     ).resolves.toMatchObject({
-      result: { ceremony: { key: "yellow", kind: "belt" }, reached: { energy: null, level: null } },
+      result: {
+        ceremony: { key: "yellow", kind: "belt" },
+        reached: { energy: null, level: null },
+        story: {
+          beats: [
+            { kind: "done", mistakesFixed: 1 },
+            { brainPower: 2501, color: "yellow", kind: "level", level: 1 },
+            { kind: "energy", reached: 80 },
+            { key: "yellow", kind: "milestone", milestoneKind: "belt" },
+          ],
+        },
+      },
     });
   });
 

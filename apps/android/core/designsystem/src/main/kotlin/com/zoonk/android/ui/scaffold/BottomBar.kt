@@ -1,5 +1,7 @@
 package com.zoonk.android.ui.scaffold
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -22,6 +25,8 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
@@ -38,7 +44,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,8 +63,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.zoonk.android.app.LocalSnackbarAnchors
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.LocalButtonSize
+import com.zoonk.android.ui.components.barColor
 import com.zoonk.android.ui.components.isWideLayout
+import com.zoonk.android.ui.components.markColor
+import com.zoonk.android.ui.components.windowHeight
+import com.zoonk.android.ui.theme.ZoonkMotion
 
 /**
  * Main's `BottomBar`: the one home of a screen's main action, pinned to the bottom over a hairline. It
@@ -79,8 +92,15 @@ fun BottomBar(
     columnAtStart: Boolean = false,
     columnMargin: Dp = pageMargin(),
     noteRoom: BarNoteRoom? = null,
+    band: (@Composable () -> Unit)? = null,
+    tone: FeedbackTone? = null,
+    arrives: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val slotted = LocalBarBandSlot.current?.band?.takeIf { band == null }
+    val shownBand = band ?: slotted?.content
+    val shownTone = tone ?: slotted?.tone
+    val shownArrives = arrives || slotted?.arrives == true
     val anchors = LocalSnackbarAnchors.current
     val key = remember { Any() }
     var span by remember { mutableStateOf<PageSpan?>(null) }
@@ -127,9 +147,14 @@ fun BottomBar(
                     }
                 }
             }
-            Surface {
+            Surface(color = shownTone?.barColor() ?: MaterialTheme.colorScheme.surface) {
                 Column {
-                    HorizontalDivider()
+                    if (shownTone == null) {
+                        HorizontalDivider()
+                    } else {
+                        HorizontalDivider(thickness = TONE_LINE, color = shownTone.markColor())
+                    }
+                    BarBand(shownBand, shownArrives, columnWidth, columnAtStart, columnMargin, foldEnd)
                     CompositionLocalProvider(LocalButtonSize provides ButtonSize.Large) {
                         BarRow(
                             insets =
@@ -146,6 +171,88 @@ fun BottomBar(
                 }
             }
         }
+    }
+}
+
+/**
+ * Main's band: after a check the bar grows upward by what [band] holds (the verdict), in the task's column so it starts on the
+ * question's edge, and the buttons under it stay where they were. [arrives] plays the rise for a verdict a press just earned; a
+ * verdict shown again is still. It's read out once, whole, as it comes, and never takes more than half the window: past that it
+ * scrolls inside the bar.
+ */
+@Composable
+private fun BarBand(
+    band: (@Composable () -> Unit)?,
+    arrives: Boolean,
+    columnWidth: Dp,
+    columnAtStart: Boolean,
+    columnMargin: Dp,
+    foldEnd: Dp,
+) {
+    val half = windowHeight() * BAND_SHARE
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .then(if (arrives) Modifier.animateContentSize(tween(ZoonkMotion.BASE_MILLIS, easing = ZoonkMotion.EaseOut)) else Modifier)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+    ) {
+        if (band != null) {
+            BarRow(
+                insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
+                foldEnd = foldEnd,
+                columnWidth = columnWidth,
+                columnAtStart = columnAtStart,
+                padding = PaddingValues(start = columnMargin, top = columnMargin, end = columnMargin),
+            ) {
+                Box(Modifier.heightIn(max = half).verticalScroll(rememberScrollState())) { band() }
+            }
+        }
+    }
+}
+
+/** What a [BottomBarBand] put in its screen's bar. */
+@Immutable
+internal data class SlottedBand(
+    val tone: FeedbackTone?,
+    val arrives: Boolean,
+    val content: @Composable () -> Unit,
+)
+
+/** Where a screen's [BottomBarBand] waits for its [BottomBar], which may be drawn by a host the screen doesn't know. */
+@Stable
+class BarBandSlot {
+    internal var band by mutableStateOf<SlottedBand?>(null)
+}
+
+val LocalBarBandSlot = staticCompositionLocalOf<BarBandSlot?> { null }
+
+/** Main's `BottomBarBandSlot`: around a screen and its bar, so a [BottomBarBand] drawn in the screen shows in its bar. */
+@Composable
+fun BottomBarBandSlot(content: @Composable () -> Unit) {
+    val slot = remember { BarBandSlot() }
+    CompositionLocalProvider(LocalBarBandSlot provides slot, content = content)
+}
+
+/**
+ * Main's `BottomBarBand`: a verdict drawn where the answer is checked (a wait's guess, a review's take), shown in the band of
+ * the screen's [BottomBar] in its [tone] until it leaves the composition. Outside a [BottomBarBandSlot] it draws in place.
+ */
+@Composable
+fun BottomBarBand(
+    tone: FeedbackTone?,
+    arrives: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val slot = LocalBarBandSlot.current
+    if (slot == null) {
+        content()
+        return
+    }
+    val latest = rememberUpdatedState(content)
+    val band = remember(tone, arrives) { SlottedBand(tone, arrives) { latest.value() } }
+    DisposableEffect(slot, band) {
+        slot.band = band
+        onDispose { if (slot.band === band) slot.band = null }
     }
 }
 
@@ -302,6 +409,11 @@ fun barNoteAlignment(): Alignment.Horizontal = if (LocalBarNoteAtEnd.current) Al
  * over the extra room above its buttons.
  */
 private val BAR_NOTE_GAP = 16.dp
+
+private val TONE_LINE = 3.dp
+
+/** What the bar's band may take of the window's height, so the bar is never more than half a phone with its buttons. */
+private const val BAND_SHARE = 0.4f
 
 /** Main's gap between a bar's buttons. */
 val BAR_GAP = 8.dp

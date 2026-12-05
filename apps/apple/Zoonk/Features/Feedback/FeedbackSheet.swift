@@ -6,7 +6,18 @@ extension View {
   func feedbackSheet(
     isPresented: Binding<Bool>, context: FeedbackContext, isReport: Bool = false
   ) -> some View {
-    modifier(FeedbackSheetPresenter(isPresented: isPresented, context: context, isReport: isReport))
+    modifier(
+      FeedbackSheetPresenter(
+        isPresented: isPresented, context: context, isReport: isReport, isHelp: false))
+  }
+
+  /// Settings' Help: the learner says whether it's a question, a problem or an idea, and finds
+  /// where Zoonk posts.
+  func helpSheet(isPresented: Binding<Bool>) -> some View {
+    modifier(
+      FeedbackSheetPresenter(
+        isPresented: isPresented, context: FeedbackContext(screen: "support"), isReport: false,
+        isHelp: true))
   }
 }
 
@@ -16,6 +27,7 @@ private struct FeedbackSheetPresenter: ViewModifier {
   @Binding var isPresented: Bool
   let context: FeedbackContext
   let isReport: Bool
+  let isHelp: Bool
 
   @State private var store: FeedbackFormStore?
 
@@ -25,7 +37,8 @@ private struct FeedbackSheetPresenter: ViewModifier {
         store =
           isShown
           ? FeedbackFormStore(
-            api: FeedbackAPI.live(), context: context, session: session, learner: learner)
+            api: FeedbackAPI.live(), context: context, session: session, learner: learner,
+            asksTopic: isHelp)
           : nil
       }
       .sheet(item: $store, onDismiss: dismissed, content: form)
@@ -69,13 +82,13 @@ extension FeedbackFormStore: Identifiable {
   /// Only a visitor or a guest, whose account has no real email, types an email to be answered at.
   convenience init(
     api: any FeedbackAPIClient, context: FeedbackContext?, session: SessionStore,
-    learner: LearnerSummaryStore
+    learner: LearnerSummaryStore, asksTopic: Bool = false
   ) {
     self.init(
       api: api, context: context,
       defaultEmail: learner.summary.value?.identity.isAnonymous == true
         ? nil : session.account?.user.email,
-      token: session.authenticatedSession?.bearerToken)
+      token: session.authenticatedSession?.bearerToken, asksTopic: asksTopic)
   }
 
   var asksForEmail: Bool {
@@ -99,14 +112,16 @@ private struct FeedbackForm: View {
         }
       }
       .navigationTitle(
-        isReport
-          ? Text(
-            "Report a problem", tableName: "Feedback",
-            comment: "Navigation title for the form reporting a problem with a page")
-          : Text(
-            "Send feedback",
-            tableName: "Feedback",
-            comment: "Navigation title for the feedback form.")
+        store.topic != nil
+          ? Text("Help", tableName: "Feedback", comment: "Title of the Help form in Settings")
+          : isReport
+            ? Text(
+              "Report a problem", tableName: "Feedback",
+              comment: "Navigation title for the form reporting a problem with a page")
+            : Text(
+              "Send feedback",
+              tableName: "Feedback",
+              comment: "Navigation title for the feedback form.")
       )
       .toolbarTitleDisplayMode(.inline)
       .toolbar {
@@ -146,7 +161,17 @@ private struct FeedbackForm: View {
 
   private var form: some View {
     ZoonkList {
-      if !isReport {
+      if store.topic != nil {
+        Section {
+          VStack(alignment: .leading, spacing: 16) {
+            Text("We answer by email.", tableName: "Feedback")
+              .foregroundStyle(.mutedForeground)
+
+            FeedbackTopics(topic: $store.topic)
+          }
+          .listRowBackground(Color.clear)
+        }
+      } else if !isReport {
         Section {
           Text(
             "Ask a question, report a problem or share an idea. We answer by email.",
@@ -187,10 +212,11 @@ private struct FeedbackForm: View {
         ) {
           MultilineTextField(
             text: $store.message, limit: 5000,
-            prompt: Text(
-              "How can we help you?",
-              tableName: "Feedback",
-              comment: "Placeholder in the feedback message field."),
+            prompt: store.topic?.prompt
+              ?? Text(
+                "How can we help you?",
+                tableName: "Feedback",
+                comment: "Placeholder in the feedback message field."),
             label: Text(
               "Message",
               tableName: "Feedback",
@@ -211,6 +237,12 @@ private struct FeedbackForm: View {
               Image(systemName: "paperclip")
             }
           }
+        }
+      }
+
+      if store.topic != nil {
+        Section {
+          FollowZoonkRow()
         }
       }
 

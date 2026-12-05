@@ -1,5 +1,6 @@
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { getSessionAttemptTarget } from "../../checkpoints/_utils/checkpoint-answer-evidence";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import {
   type LearnerAnswer,
@@ -7,6 +8,7 @@ import {
   persistLearnerAnswer,
   publishLearnerAnswer,
 } from "../../learner/record-learner-answer";
+import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { getBlockItemIds, readBlockPayload } from "../block-payload";
 
 type SessionAttemptResult =
@@ -83,7 +85,7 @@ export async function recordSessionAttempt({
         orderBy: [{ answeredAt: "desc" }, { id: "desc" }],
         where: {
           fromLesson: false,
-          itemId: input.itemId,
+          ...getSessionAttemptTarget(payload, input.itemId),
           studySessionId: input.studySessionId,
           userId: input.userId,
         },
@@ -95,7 +97,7 @@ export async function recordSessionAttempt({
 
       if (existing) {
         const mistake = await tx.mistake.findFirst({
-          where: { attemptId: existing.id, userId: input.userId },
+          where: { ...visibleMistakeWhere, attemptId: existing.id, userId: input.userId },
         });
 
         const recorded: RecordedLearnerAnswer = {

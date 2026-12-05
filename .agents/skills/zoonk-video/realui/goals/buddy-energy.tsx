@@ -15,9 +15,9 @@ import {
 } from "@repo/packages/utils/src/buddy.ts";
 import { type ComponentProps, useEffect } from "react";
 // The Buddy tab: header with the Energy chip, the buddy and the tutor conversation.
-import { Link, MISSION_LINKS, actions } from "../learn/common";
+import { Link, actions } from "../learn/common";
 import { type Lang, story } from "../story";
-import { AppFrame, NOOP } from "./shell";
+import { AppFrame } from "./shell";
 
 type BuddyActions = ComponentProps<typeof BuddyScreen>["actions"];
 
@@ -160,7 +160,6 @@ export function BuddyTab({ lang, q }: { lang: Lang; q: URLSearchParams }) {
     >
       <BuddyScreen
         actions={actions<BuddyActions>({
-          missionLinks: { ...MISSION_LINKS, askBuddy: NOOP },
           saveBuddy: async () => true,
           tools: actions<TutorToolActions>({}),
         })}

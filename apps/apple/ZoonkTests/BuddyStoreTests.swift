@@ -13,6 +13,17 @@ final class BuddyStoreTests: XCTestCase {
     XCTAssertEqual(BuddyChoice(kind: .otto, name: "Octo", glasses: .round).input?.kind, .otto)
   }
 
+  func testWearingEarnedGlassesSendsOnlyTheGlasses() async throws {
+    let transport = ProfileUpdateTransport()
+    let api = BuddyAPI(
+      clients: APIClientFactory(
+        baseURL: URL(string: "https://api.zoonk.test")!, transport: transport))
+
+    try await api.wear(.aviator, token: "preview-session")
+
+    XCTAssertEqual(transport.sentBodies.value, [["buddyGlasses": "aviator"]])
+  }
+
   func testPickedBuddyShowsAtOnceAndStaysWhenSaved() async {
     let api = BuddyAPIStub()
     let store = BuddyStore(api: api, cache: AppCache(session: .preview(account: .buddyTestAccount)))
@@ -157,6 +168,12 @@ private final class BuddyAPIStub: BuddyAPIClient, @unchecked Sendable {
     }
   }
 
+  func wear(_ glasses: BuddyGlasses, token: String) async throws {
+    if let saveFailure {
+      throw saveFailure
+    }
+  }
+
   func answer(insightId: String, accepted: Bool, quote: PlanChangeQuote?, token: String)
     async throws -> MemoryInsight?
   {
@@ -234,82 +251,4 @@ extension CurrentAccount {
       image: nil,
       name: "Learner",
       username: "learner"))
-}
-
-@MainActor
-final class BuddyDayOpeningTests: XCTestCase {
-  func testClosingDayBeforeAMissionAnswersOpensNothingThenOrLater() async throws {
-    let (window, api, opened) = try await waitingMission()
-    try await closeRequestSheet(in: window)
-    try await waitForTestCondition("The sheet did not close") {
-      window.rootViewController?.presentedViewController == nil
-    }
-    await api.releaseHeldCall()
-    // A closed day sheet must not open a mission after its response.
-    let closedDayWindow: Duration = .milliseconds(200)
-    try await Task.sleep(for: closedDayWindow)
-    XCTAssertEqual(opened.count, 0)
-    try await showDay(in: window)
-    XCTAssertEqual(opened.count, 0)
-  }
-
-  private func waitingMission() async throws
-    -> (UIWindow, StudyAPIStub, OpenedMissions)
-  {
-    let api = StudyAPIStub(
-      openings: [
-        try JSONDecoder().decode(
-          StudyBlockOpening.self,
-          from: Data(#"{"blockId":"b1","kind":"lesson","lessonId":"l1","sessionId":"s1"}"#.utf8))
-      ],
-      holdsOpening: true)
-    let buddy = BuddyAPIStub()
-    buddy.shownStatus.today = .init(
-      fullMeal: .init(bonus: 10, earned: false), goalId: PageServer.goalID,
-      localDate: "2026-11-16",
-      missions: [
-        .init(
-          done: 0, kind: .somethingNew,
-          opens: .init(value1: .StudyMissionOpensBlock(.init(blockId: "b1", kind: .block))),
-          status: .todo, total: 1)
-      ])
-    let dependencies = AppDependencies(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: OfflineTransport()),
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live(), learnerSummaryAPI: OneGoalSummary(kind: .learn))
-    await dependencies.learnerSummaryStore.summary.load()
-    let store = BuddyStore(api: buddy, cache: dependencies.cache)
-    await store.status.load()
-    let today = TodayStore(api: api, cache: dependencies.cache)
-    let opened = OpenedMissions()
-    try await readsWhatVoiceOverReads()
-    let window = try show(
-      NavigationStack { BuddyScreen() }
-        .environment(store)
-        .environment(today)
-        .appDependencies(dependencies)
-        .environment(AppRouter())
-        .environment(\.tutorPlaces, TutorPlaces { _ in opened.count += 1 })
-        .zoonkStyles())
-    window.frame = CGRect(x: 0, y: 0, width: 420, height: 912)
-    try await waitForLayout(in: window)
-    try await showDay(in: window)
-    try await activate(
-      where: { $0.contains(String(localized: "Do a new lesson", table: "Today")) }, in: window)
-    try await api.waitForHeldCall()
-    return (window, api, opened)
-  }
-
-  private func showDay(in window: UIWindow) async throws {
-    try await activate("Zu's Energy", in: window)
-    try await waitForTestCondition("The day sheet did not appear") {
-      window.rootViewController?.presentedViewController != nil
-    }
-  }
-}
-
-@MainActor
-private final class OpenedMissions {
-  var count = 0
 }

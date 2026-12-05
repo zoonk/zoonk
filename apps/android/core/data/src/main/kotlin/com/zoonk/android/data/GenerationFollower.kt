@@ -30,6 +30,9 @@ data class StepTimes(
     val completed: Long? = null,
 )
 
+/** A run that failed or never started waits for its Try again; a lost connection doesn't. */
+val GenerationRun.isStopped: Boolean get() = status == GenerationRun.Status.Failed && failure != GenerationFailure.Connection
+
 data class GenerationRun(
     val status: Status = Status.Waiting,
     val failure: GenerationFailure? = null,

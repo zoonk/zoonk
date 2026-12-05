@@ -39,7 +39,7 @@ val DayStep.learnKind: LearnKind
             }
 
             checkpoint != null -> {
-                LearnKind.Challenge
+                if (checkpoint.call) LearnKind.Conversation else LearnKind.Challenge
             }
 
             mistakesOnly || fromMistakes -> {
@@ -108,7 +108,7 @@ fun blockTitle(step: DayStep): String {
         checkpoint != null -> {
             when {
                 checkpoint.kind == CheckpointFacts.Kind.Weekly && checkpoint.mock -> stringResource(R.string.session_block_mock_exam)
-                checkpoint.kind == CheckpointFacts.Kind.Weekly -> stringResource(R.string.session_block_weekly_challenge)
+                checkpoint.kind == CheckpointFacts.Kind.Weekly && checkpoint.call -> stringResource(R.string.session_block_conversation)
                 checkpoint.call -> stringResource(R.string.session_block_call)
                 checkpoint.rematch -> stringResource(R.string.session_block_rematch)
                 else -> stringResource(R.string.checkpoint_trickster)
@@ -277,7 +277,7 @@ internal fun topicWords(name: String): String =
 
 private const val NAMED = 3
 
-/** The Trickster is a phase's boss: the week's challenge and mocks wear their kind's mark. */
+/** A call or a mock wears its kind's mark; every other checkpoint is a fight with the Trickster. */
 @Composable
 fun BlockMark(step: DayStep) {
     val checkpoint = step.checkpointFacts
@@ -285,7 +285,7 @@ fun BlockMark(step: DayStep) {
     when {
         step.status == StudyBlock.Status.COMPLETED -> DoneMark()
         step.status == StudyBlock.Status.SKIPPED -> StatusMark(MarkStatus.SkippedBlock)
-        checkpoint != null && !checkpoint.mock && checkpoint.kind != CheckpointFacts.Kind.Weekly -> Trickster(Modifier.size(markSize()))
+        checkpoint != null && !checkpoint.mock && !checkpoint.call -> Trickster(Modifier.size(markSize()))
         else -> KindMark(step.learnKind)
     }
 }

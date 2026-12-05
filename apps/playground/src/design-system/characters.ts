@@ -2,6 +2,7 @@ import { type BuddyExpression } from "@zoonk/ui/components/buddy";
 import { type BuddyActName } from "@zoonk/ui/components/buddy-actor";
 import { type TricksterExpression } from "@zoonk/ui/components/trickster";
 import { type TricksterActName } from "@zoonk/ui/components/trickster-actor";
+import { type BuddyKind } from "@zoonk/utils/buddy";
 
 /**
  * The rig and acts live in `@zoonk/ui` (`BuddyActor`, `TricksterActor`), their tokens in
@@ -9,9 +10,16 @@ import { type TricksterActName } from "@zoonk/ui/components/trickster-actor";
  * the `zoonk-motion` skill.
  */
 
+export const BUDDY_KINDS: readonly { kind: BuddyKind; name: string }[] = [
+  { kind: "zu", name: "Zu" },
+  { kind: "beep", name: "Beep" },
+  { kind: "noodle", name: "Noodle" },
+  { kind: "otto", name: "Otto" },
+];
+
 export const CHARACTER_RULES: readonly string[] = [
   "A character never moves as a single unit: no hop, pop, landing, tip, slide or fade of the whole buddy or the whole Trickster, its face in the navigation included. Inside an act its body may squash, stretch or lean on its feet, as long as it reads natural, while its face and loose parts do their own thing.",
-  "It acts with its parts, eyes first: the eyes lead (a blink, a glance), the brows and mouth follow, then the head and the arms, and the loose parts (antennae, a tail, a crown) last, swinging past their stop.",
+  "It acts with its parts, eyes first: the eyes lead (a blink, a glance), the brows and mouth follow, then the head and the arms, and the loose parts (each kind's own: Zu's and Beep's antennae, Noodle's folds, Otto's lower tentacles, the Trickster's tail and crown) last, swinging past their stop. Every buddy plays every act with its own parts.",
   "An expression swaps the whole face, as a 2D animator replaces a drawing, while the eyes are shut or a part is squashed, so the change reads as one motion. The arms never mirror each other: one starts a frame later and goes less far.",
   "It reacts where it appears because something happened (the learner's work earned something, a challenge was decided, its answer came in): its act plays once, on the moment's beat (`reaction`, as `useCelebration` says). In the big celebrations its whole body reacts. A reload, a revisit or the way back draws the act's landing still, so the server draws the final pose and nothing flashes.",
   "It holds still where it only illustrates a screen or is small: the sidebar and the tab bar, Today and its missions card, list rows and marks, pickers, empty states.",
@@ -23,9 +31,9 @@ export const CHARACTER_RULES: readonly string[] = [
 export const CHARACTER_SIZE_RULES: readonly string[] = [
   'A character is never cut by its own picture. Under about 64px it is drawn as its face (`view="face"`), above that as its whole body (`view="body"`): no crop and no negative margin.',
   "Each view's picture holds everything that view draws, in every expression, stage and Energy, so a change of state moves nothing.",
-  "The learner's own buddy is `BuddyArt` wherever it shows. Another buddy (a picker's options, a ceremony's new belt) is `Buddy` with the same `view`, and the Trickster is `Trickster` with the same two views.",
+  "The learner's own buddy is `BuddyArt` wherever it shows. Another buddy (a picker's options) is `Buddy` with the same `view`, and the Trickster is `Trickster` with the same two views.",
   "A face is square. A body is 6 wide by 7 tall, so give it a height.",
-  'A body that stands alone and has to sit in the middle of its place (an empty state, a ceremony) is drawn in its own outline (`fit="ink"`) at the same scale: it takes its size from `--buddy-height`, the height its 6 by 7 box would have.',
+  'A body that stands alone and has to sit in the middle of its place (an empty state, the stage of a story) is drawn in its own outline (`fit="ink"`) at the same scale: it takes its size from `--buddy-height`, the height its 6 by 7 box would have.',
 ];
 
 export type CharacterSize = { className: string; size: string; view: "body" | "face" };
@@ -138,7 +146,8 @@ export const CHARACTER_PARTS: readonly CharacterPart[] = [
   },
   {
     moves: "Loose parts: they lag behind what drives them and follow through on `ease-follow`.",
-    parts: "`antenna-left`, `antenna-right`, `antenna`; the Trickster's `tail`, `crown`",
+    parts:
+      "Zu's `antenna-left` and `antenna-right`, Beep's `antenna`, Noodle's `folds`, Otto's `tentacle-left`, `tentacle-middle` and `tentacle-right`; the Trickster's `tail`, `crown`",
   },
 ];
 
@@ -231,21 +240,35 @@ export const CHARACTER_ACTS: readonly CharacterAct[] = [
     character: "trickster",
     does: "A squint lowers his lids, the far brow climbs, the grin widens, a two-beat chuckle runs through his body and arms, the crown cocks and the tail swishes.",
     name: "Smug",
-    when: "A challenge's intro, a duel's miss, a challenge lost.",
+    when: "A challenge's intro, and a duel's miss with the `knock` sound.",
+  },
+  {
+    act: "flinch",
+    character: "trickster",
+    does: "His eyes dart to the new crack, a wince shuts them as the shield arm jolts a beat later, his brows jump, the crown hops and the tail curls last, while three sparks flare at the crack and fade. He lands sly.",
+    name: "Flinch",
+    when: "A duel's right answer, with the `crack` sound.",
   },
   {
     act: "sly",
     character: "trickster",
     does: "A blink, his face swapping while his eyes are shut (the grin drops, the lids lift), the crown and the tail easing back after it. From sly it's only a blink.",
     name: "Back to sly",
-    when: "A duel's answer that got past him.",
+    when: "From smug back to his running face, where no flinch plays.",
   },
   {
     act: "defeat",
     character: "trickster",
     does: "A take (eyes wide, brows high, the crown hopping), a held beat, eyes shut through the swap, then the slump: the arms drop a frame apart, the tail wilts, the crown slides over his brow last, a sigh, a drop of sweat.",
     name: "Defeated",
-    when: "A challenge won.",
+    when: "A challenge won, with the `shatter` sound.",
+  },
+  {
+    act: "triumph",
+    character: "trickster",
+    does: "A squint and a widening grin, the shield pushes out and comes back whole, lifts toward the learner while a glint crosses it, and a chuckle runs through his body.",
+    name: "Triumph",
+    when: "A challenge lost, with the `encore` sound.",
   },
 ];
 

@@ -131,7 +131,7 @@ describe("a low-pace course's fixed checkpoint budget", () => {
     },
   );
 
-  it("shows a whole weekly checkpoint's fifteen minutes on a ten-minute study day", async () => {
+  it("keeps the eight-minute Trickster intact on a ten-minute study day", async () => {
     const [user, library] = await Promise.all([
       userFixture(),
       planLibraryFixture({ skills: [{ lessons: 30 }] }),
@@ -210,8 +210,8 @@ describe("a low-pace course's fixed checkpoint budget", () => {
     });
 
     const block = session.blocks.find((entry) => readBlockPayload(entry).planItemId === weekly.id);
-    expect(block?.estimatedMinutes).toBe(15);
-    expect(session.plannedMinutes).toBe(15);
+    expect(block?.estimatedMinutes).toBe(8);
+    expect(session.plannedMinutes).toBe(11);
     expect(result.today.session.minutes.dailyGoal).toBe(10);
   });
 });

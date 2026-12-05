@@ -65,11 +65,6 @@ class FakeTodayApi(
         goalId: UUID,
     ): LanguageToday = error("Not used")
 
-    override suspend fun resumePreview(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ) = false
-
     /** What a resume throws once [resumeGate] opens. */
     var resumeFailure: ApiException? = null
     var resumeGate: CompletableDeferred<Unit>? = null

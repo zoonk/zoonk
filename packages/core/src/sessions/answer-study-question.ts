@@ -1,5 +1,6 @@
 import "server-only";
 import { type Attempt, type StudySessionBlock, prisma } from "@zoonk/db";
+import { getSessionAttemptTarget } from "../checkpoints/_utils/checkpoint-answer-evidence";
 import { isBlockDuelDecided } from "../checkpoints/_utils/checkpoint-outcome";
 import { loadCheckpointReinforcement } from "../checkpoints/_utils/checkpoint-reinforcement";
 import { loadClaimEvents, loadSkippedRecheckSkills } from "../learner/_utils/load-skill-claims";
@@ -186,7 +187,12 @@ export async function answerStudyQuestion({
     }),
     prisma.attempt.findFirst({
       orderBy: [{ answeredAt: "desc" }, { id: "desc" }],
-      where: { fromLesson: false, itemId: input.itemId, studySessionId: sessionId, userId },
+      where: {
+        fromLesson: false,
+        ...getSessionAttemptTarget(payload, input.itemId),
+        studySessionId: sessionId,
+        userId,
+      },
     }),
   ]);
 
@@ -229,11 +235,10 @@ export async function answerStudyQuestion({
     misconception: graded.snapshot.misconception ?? null,
   });
 
-  const blank = isLeftBlank({ answer: input.answer, itemId: item.id, payload });
   const placement = payload.placementItemIds.includes(item.id);
 
   const result = await recordStudyAnswer({
-    blank,
+    blank: isLeftBlank({ answer: input.answer, itemId: item.id, payload }),
     block,
     drilled,
     graded,
@@ -270,15 +275,15 @@ export async function answerStudyQuestion({
   });
 
   const isCheckpoint = block.kind === "checkpoint";
+  const blockAnswers = getBlockAnswers({ answers, block, recordedAttemptId: recorded.attempt.id });
 
   const [transcript, reinforcementLessons] = await Promise.all([
     loadAnsweredTranscript({
+      answeredItemIds: blockAnswers.flatMap(({ itemId }) => itemId ?? []),
       blockItemIds: getBlockItemIds(payload),
-      duelOver: isBlockDuelDecided({ answers: getBlockAnswers({ answers, block }), payload }),
+      duelOver: isBlockDuelDecided({ answers: blockAnswers, payload }),
       itemId: item.id,
-      sessionId,
       setId: row.setId,
-      userId,
     }),
     loadAnswerReinforcement({ block, userId }),
   ]);

@@ -2,7 +2,6 @@
 
 import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
 import {
-  isCompleteMolecule,
   parseMolecularFormula,
   valenceOf,
 } from "@zoonk/core/library/activities/templates/_utils/chemistry";
@@ -17,7 +16,7 @@ import {
 import { useReducedMotion } from "../_utils/use-reduced-motion";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { MoleculeCanvas } from "./molecule-canvas";
-import { ExploredMolecule, MoleculeExample } from "./molecule-example";
+import { ExploredMolecule } from "./molecule-example";
 import {
   type Build,
   MAX_ATOMS,
@@ -111,7 +110,6 @@ function MoleculeQuestion({ answer, content, labelId, onAnswerChange, phase }: M
   const shown = useTweenedLayout(layout, reducedMotion);
   const isChecked = phase === "checked";
   const selected = build.atoms.find((atom) => atom.id === selectedId);
-  const isRight = isCompleteMolecule(build, target);
 
   return (
     <ActivityCanvas labelId={labelId}>
@@ -144,28 +142,22 @@ function MoleculeQuestion({ answer, content, labelId, onAnswerChange, phase }: M
           selectedName={selected ? nameOf(selected) : null}
         />
 
-        {!isChecked && (
-          <MoleculeTools
-            canUndo={builder.canUndo}
-            onRemove={builder.remove}
-            onUndo={builder.undo}
-            selectedName={selected ? nameOf(selected) : null}
-          />
-        )}
-      </div>
-
-      {!isChecked && (
-        <MoleculeElements
-          canAdd={build.atoms.length < MAX_ATOMS}
-          elements={elements}
-          onAdd={builder.add}
+        <MoleculeTools
+          canUndo={builder.canUndo}
+          isLocked={isChecked}
+          onRemove={builder.remove}
+          onUndo={builder.undo}
           selectedName={selected ? nameOf(selected) : null}
         />
-      )}
+      </div>
 
-      {isChecked && (content.check.kind !== "interaction" || !isRight) && (
-        <MoleculeExample target={target} />
-      )}
+      <MoleculeElements
+        canAdd={build.atoms.length < MAX_ATOMS}
+        elements={elements}
+        isLocked={isChecked}
+        onAdd={builder.add}
+        selectedName={selected ? nameOf(selected) : null}
+      />
 
       <p aria-live="polite" className="sr-only">
         {announcement}

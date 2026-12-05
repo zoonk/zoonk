@@ -81,6 +81,7 @@ import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanBase
 import com.zoonk.api.models.PlanChange
@@ -253,20 +254,19 @@ internal fun PlanEditor(
     if (wide) {
         SidePanel(onDismiss) { PlanEditorBody(page, edits, section, onClose = onDismiss, drafts = drafts) }
     } else {
-        val title = stringResource(R.string.plan_editor_title)
+        val title = stringResource(R.string.plan_adjust_plan)
         ModalBottomSheet(
             onDismissRequest = onDismiss,
             modifier = Modifier.semantics { paneTitle = title },
             sheetState = rememberExpandedBottomSheetState(),
         ) {
-            PlanEditorBody(page, edits, section, drafts = drafts)
+            PlanEditorBody(page, edits, section, onClose = onDismiss, drafts = drafts)
         }
     }
-    if (drafts.datePicking) PlanDateDialog(page, edits, layer = wide, onClose = { drafts.datePicking = false })
 }
 
 /**
- * [onClose] is the side panel's close button. The latest change shows at the foot on every width, as main's,
+ * [onClose] is the close button in its title's row. The latest change shows at the foot on every width, as main's,
  * and the fields take the rest of the height, so a save's note moves nothing above it.
  */
 @Composable
@@ -306,9 +306,9 @@ internal fun ColumnScope.PlanEditorBody(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = stringResource(R.string.plan_editor_title),
+            text = stringResource(R.string.plan_adjust_plan),
             modifier = Modifier.weight(1f).semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.zoonkType.sheetTitle,
         )
         onClose?.let {
             IconButton(onClick = it) {
@@ -324,7 +324,6 @@ internal fun ColumnScope.PlanEditorBody(
                 .padding(start = SHEET_MARGIN, end = SHEET_MARGIN, top = 16.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
-        PlanDateSection(page, edits, drafts, Modifier.section(PlanSection.Date))
         page.plan.languageAim?.let { languageAim ->
             languageAim.aim?.let { aim ->
                 LanguageAimRow(
@@ -351,6 +350,7 @@ internal fun ColumnScope.PlanEditorBody(
             drafts,
             modifier = Modifier.section(PlanSection.Time),
             daysModifier = Modifier.section(PlanSection.Days),
+            dateModifier = Modifier.section(PlanSection.Date),
         )
         PlanExamChoices(page, edits, Modifier.section(PlanSection.Choices))
         PlanBases(page, edits, drafts)
@@ -396,7 +396,7 @@ private fun SidePanel(
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val title = stringResource(R.string.plan_editor_title)
+    val title = stringResource(R.string.plan_adjust_plan)
     val window =
         with(LocalDensity.current) {
             LocalWindowInfo.current.containerSize.width

@@ -24,7 +24,7 @@ function useMeasureText() {
     if (mock.scoring === "net") {
       return t("Net {score} of {total}", {
         score: points(mock.measure),
-        total: String(mock.total),
+        total: points(mock.total),
       });
     }
 
@@ -33,7 +33,7 @@ function useMeasureText() {
       {
         // `#` shows up to three decimals; partial credit reads to the hundredth, as `points` does.
         correct: Math.round(mock.correct * 100) / 100,
-        total: String(mock.total),
+        total: points(mock.total),
       },
     );
   };

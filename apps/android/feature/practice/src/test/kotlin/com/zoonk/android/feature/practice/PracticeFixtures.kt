@@ -4,13 +4,16 @@ import android.content.Context
 import android.os.Looper
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
+import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
 import com.zoonk.android.feature.focustest.unusedFocusTests
 import com.zoonk.android.feature.plan.learnerSummary
+import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.android.feature.practice.block.BlockKey
 import com.zoonk.android.feature.practice.block.QuestionBlockApi
 import com.zoonk.android.feature.practice.block.QuestionBlockStore
@@ -18,6 +21,7 @@ import com.zoonk.android.feature.practice.block.QuestionBlockViewModel
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.feature.tutor.TutorThread
 import com.zoonk.android.feature.tutor.TutorThreadKey
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
@@ -173,3 +177,15 @@ internal fun QuestionBlockViewModel.started() =
     runBlocking { block.load() }.let {
         questions((block.state.value as LoadState.Loaded).value).also { begin(it.questions) }
     }
+
+internal class FailingSessionContinuation : SessionSteps {
+    var calls = 0
+        private set
+
+    override suspend fun continueSession(sessionId: UUID): MutationResult<AppRoute> {
+        calls++
+        return MutationResult.Failed(ApiError.Network)
+    }
+
+    override suspend fun stop(sessionId: UUID): MutationResult<AppRoute> = error("Not a stop")
+}

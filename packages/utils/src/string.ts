@@ -1,5 +1,6 @@
 import { editProse, findCodeFences } from "./code-fence";
 import { parseInlineMarkupRanges } from "./inline-markup";
+import { joinJapaneseEndings } from "./japanese-words";
 import { CELL_PIPE } from "./markdown-table";
 
 const SLUG_MAX_LENGTH = 50;
@@ -211,7 +212,7 @@ export function segmentWords(text: string): string[] {
     return normalizedText.split(" ").filter(Boolean);
   }
 
-  return segmentNonSpaceText(normalizedText);
+  return joinJapaneseEndings(segmentNonSpaceText(normalizedText));
 }
 
 const JAPANESE_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;

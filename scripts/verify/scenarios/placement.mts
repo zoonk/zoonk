@@ -68,7 +68,7 @@ export const PLACEMENT_SCENARIOS: Scenario[] = [
     id: "focus-test.select-all",
     prerequisites: { persona: ANA },
     proof: "I don't know yet",
-    reach: [{ click: "Answer more questions" }],
+    reach: [{ click: "More questions" }, { click: "Answer more questions" }],
     screen: "/focus-test",
   }),
   question({

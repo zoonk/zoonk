@@ -4,10 +4,10 @@ import { type ResolvedBuddy } from "@zoonk/core/profile/default-buddy";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type BuddyGlasses } from "@zoonk/utils/buddy";
 import { type SupportedLocale } from "@zoonk/utils/locale";
+import { Volume2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOptimistic } from "react";
 import { ListGroup } from "../_components/list-group";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { SwitchSettingRow } from "../_components/setting-rows";
 import { LIST_DETAIL_GRID_CLASS } from "../_components/side-detail";
 import { useOptimisticSave } from "../_utils/use-optimistic-save";
@@ -36,14 +36,6 @@ export type AppearanceActions = {
   setHomeCountry: (country: string) => Promise<boolean>;
   setSoundsEnabled: (enabled: boolean) => Promise<boolean>;
 };
-
-function SectionTitle({ children }: { children: React.ReactNode }) {
-  return (
-    <PageSectionHeader>
-      <PageSectionTitle>{children}</PageSectionTitle>
-    </PageSectionHeader>
-  );
-}
 
 function useAppearance({ actions, view }: { actions: AppearanceActions; view: AppearanceView }) {
   const [buddy, setOptimisticBuddy] = useOptimistic(view.buddy);
@@ -101,37 +93,24 @@ export function AppearanceScreen({
         />
       )}
 
-      <div className="flex flex-col gap-7 xl:in-data-signed-in:col-start-1 xl:in-data-signed-in:row-start-1">
+      <ListGroup className="xl:in-data-signed-in:col-start-1 xl:in-data-signed-in:row-start-1">
         {view.canPersonalize && (
-          <PageSection>
-            <SectionTitle>{t("Lessons")}</SectionTitle>
-            <ListGroup>
-              <SwitchSettingRow
-                checked={appearance.soundsEnabled}
-                description={t("When you get it right or finish")}
-                label={t("Sounds")}
-                onCheckedChange={appearance.setSoundsEnabled}
-              />
-            </ListGroup>
-          </PageSection>
+          <SwitchSettingRow
+            checked={appearance.soundsEnabled}
+            label={t("Sounds")}
+            leading={<Volume2Icon aria-hidden="true" />}
+            onCheckedChange={appearance.setSoundsEnabled}
+          />
         )}
-
-        <PageSection>
-          <SectionTitle>
-            {view.canPersonalize ? t("Language and region") : t("Language")}
-          </SectionTitle>
-          <ListGroup>
-            <LanguageSetting onChange={onLanguageChange} />
-            {view.canPersonalize && (
-              <HomeCountrySetting
-                onChange={appearance.setHomeCountry}
-                suggested={view.homeCountrySuggested}
-                value={appearance.homeCountry}
-              />
-            )}
-          </ListGroup>
-        </PageSection>
-      </div>
+        <LanguageSetting onChange={onLanguageChange} />
+        {view.canPersonalize && (
+          <HomeCountrySetting
+            onChange={appearance.setHomeCountry}
+            suggested={view.homeCountrySuggested}
+            value={appearance.homeCountry}
+          />
+        )}
+      </ListGroup>
     </div>
   );
 }

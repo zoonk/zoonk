@@ -2,6 +2,7 @@
 
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
+import { type ReactNode } from "react";
 import { useFormatScore } from "../essay/essay-labels";
 import { useFormatPointsRange } from "./writing-labels";
 
@@ -9,15 +10,12 @@ const PERCENT = 100;
 
 type Range = { high: number; low: number };
 
-export function usePointsEstimate() {
-  const t = useExtracted();
-  const formatRange = useFormatPointsRange();
-  const formatScore = useFormatScore();
-
-  return ({ decimals, max, range }: { decimals?: number; max: number; range: Range }) => ({
-    scale: t("of {max}", { max: formatScore(max) }),
-    score: formatRange(range, { decimals, kind: "estimate" }),
-  });
+function renderScore(chunks: ReactNode) {
+  return (
+    <span className="text-readout text-foreground text-[2.5rem] leading-none tabular-nums">
+      {chunks}
+    </span>
+  );
 }
 
 /**
@@ -33,12 +31,22 @@ export function PointsReadout({
   max: number;
   range: Range;
 }) {
-  const { scale, score } = usePointsEstimate()({ decimals, max, range });
+  const t = useExtracted();
+  const formatRange = useFormatPointsRange();
+  const formatScore = useFormatScore();
 
   return (
-    <span className="flex items-baseline gap-2">
-      <span className="text-readout text-[2.5rem] leading-none tabular-nums">{score}</span>
-      <span className="text-muted-foreground text-sm font-normal">{scale}</span>
+    <span className="text-muted-foreground flex items-baseline gap-2 text-sm font-normal">
+      {t.rich({
+        description:
+          "A score estimate on its scale, such as “54–61 of 100”: <big> is drawn large and the rest small beside it. Put the scale where your language says it, before or after the score.",
+        message: "<big>{score}</big> of {max}",
+        values: {
+          big: renderScore,
+          max: formatScore(max),
+          score: formatRange(range, { decimals, kind: "estimate" }),
+        },
+      })}
     </span>
   );
 }

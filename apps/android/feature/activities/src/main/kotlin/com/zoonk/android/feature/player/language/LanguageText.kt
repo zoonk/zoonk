@@ -20,6 +20,11 @@ private val SPACE_BEFORE_PUNCTUATION = Regex("""(?<!\s)\s+([!?.,;:。、！？؟
 
 fun normalizePunctuation(text: String): String = text.replace(SPACE_BEFORE_PUNCTUATION, "$1")
 
+private val NOT_A_WORD_CHARACTER = Regex("""[^\p{L}\p{M}\p{N}\s]""")
+
+/** Core's `normalizeArrangeWord`: punctuation and case never decide an arranged word. */
+fun arrangeWordKey(word: String): String = word.replace(NOT_A_WORD_CHARACTER, "").lowercase().trim()
+
 /**
  * A sentence's words, punctuation kept on the word it follows. Text without spaces (Japanese,
  * Chinese, Thai) splits at word boundaries, with connector-linked runs ("gato-123") kept whole.
@@ -129,19 +134,6 @@ fun countWords(text: String): Int =
         val unspaced = piece.codePoints().anyMatch { Character.UnicodeScript.of(it) in UNSPACED_SCRIPTS }
         val words = if (unspaced) segmentNonSpaceText(piece) else listOf(piece)
         words.count { word -> word.codePoints().anyMatch { it.isLetterOrNumber() } }
-    }
-
-/**
- * The words a reading or listening answer must be built from; blank text has none. A listening
- * builds the translation, in the learner's own language.
- */
-internal fun acceptedWords(
-    text: String,
-    kind: ArrangeKind,
-): List<String> =
-    when (kind) {
-        ArrangeKind.Reading -> segmentWords(text)
-        ArrangeKind.Listening -> segmentLearnerWords(text)
     }
 
 private val REGEX_SPECIAL = Regex("""[.*+?^${'$'}{}()|\[\]\\]""")

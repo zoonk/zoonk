@@ -70,21 +70,12 @@ function useAskLabel({ kind, name }: { kind: ScreenKind; name: string }) {
   }
 }
 
-type AskTutorSize = "bar" | "sm" | "task";
+type AskTutorSize = "sm" | "task";
 
 const TASK_ASK_CLASS = cn(
   "size-11 shrink-0 px-0 lg:w-auto lg:px-4 lg:pl-2",
   "with-aside:group-data-aside/task:fixed with-aside:group-data-aside/task:right-frame with-aside:group-data-aside/task:bottom-[max(var(--spacing-frame),env(safe-area-inset-bottom))] with-aside:group-data-aside/task:w-[calc(var(--task-aside)-2*var(--spacing-frame)-1px)] with-aside:group-data-aside/task:justify-start",
 );
-
-const BAR_ASK_CLASS = cn(
-  "min-w-11 shrink",
-  "max-[18rem]:w-11 max-[18rem]:px-0",
-  "max-sm:group-data-title-away/page-bar:w-11 max-sm:group-data-title-away/page-bar:px-0",
-);
-
-const BAR_ASK_LABEL_CLASS =
-  "truncate max-[18rem]:hidden max-sm:group-data-title-away/page-bar:hidden";
 
 function AskTutorRow({ identity, kind }: { identity: TutorIdentity; kind: ScreenKind }) {
   const openDrawer = useOpenDrawer(kind);
@@ -142,14 +133,14 @@ function AskTutorButton({
       aria-haspopup="dialog"
       {...PRELOAD_ON_INTENT}
       aria-label={label}
-      className={cn("pl-1.5", size === "bar" && BAR_ASK_CLASS)}
+      className="pl-1.5"
       onClick={openDrawer}
       size={size}
       type="button"
       variant="outline"
     >
       <AskTutorFace identity={identity} />
-      <span className={BAR_ASK_LABEL_CLASS}>{name}</span>
+      <span className="truncate">{name}</span>
     </Button>
   );
 }

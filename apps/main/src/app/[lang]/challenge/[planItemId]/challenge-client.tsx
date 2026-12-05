@@ -84,6 +84,7 @@ type ChallengeClientProps = {
   challenge: ChallengeView;
   moved: ComponentProps<typeof ChallengeScreen>["moved"];
   sessionId: string | null;
+  soundsEnabled: boolean;
 };
 
 function ChallengeVisit({
@@ -91,6 +92,7 @@ function ChallengeVisit({
   moved,
   onDone,
   sessionId,
+  soundsEnabled,
 }: ChallengeClientProps & { onDone: () => void }) {
   const router = useRouter();
   const locale = useAppLocale();
@@ -237,7 +239,7 @@ function ChallengeVisit({
     return <ChallengeSkeleton />;
   }
 
-  const screen = { actions, challenge, hrefs, moved, rereading };
+  const screen = { actions, challenge, hrefs, moved, rereading, soundsEnabled };
 
   if (writing?.kind !== "writing") {
     return <ChallengeScreen {...screen} writing={writing} />;

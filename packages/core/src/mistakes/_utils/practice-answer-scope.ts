@@ -5,6 +5,7 @@ import { getPracticeTimeZone } from "../mistake-availability";
 import { findPracticeMock, mockMistakeWhere } from "./mock-practice";
 import { findPracticeBlock } from "./practice-block";
 import { canAnswerBlockMistake } from "./practice-claim";
+import { visibleMistakeWhere } from "./visible-mistake";
 
 async function getMockAnswerScope({
   mistakeId,
@@ -24,7 +25,11 @@ async function getMockAnswerScope({
   }
 
   const member = await prisma.mistake.count({
-    where: { ...(await mockMistakeWhere({ mockId, userId })), id: mistakeId },
+    where: {
+      ...visibleMistakeWhere,
+      ...(await mockMistakeWhere({ mockId, userId })),
+      id: mistakeId,
+    },
   });
 
   return member

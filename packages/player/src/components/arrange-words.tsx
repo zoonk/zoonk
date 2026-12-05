@@ -2,7 +2,6 @@
 
 import { type DragEndEvent } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
-import { segmentArrangeWords } from "@zoonk/core/player/contracts/arrange-words-answers";
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { useRef, useState } from "react";
 import { useWebHaptics } from "web-haptics/react";
@@ -66,18 +65,18 @@ function getWordBankTiles({
 }
 
 export function ArrangeWordsInteraction({
-  answer,
   answerKind,
   children,
-  isLocked: isStepLocked,
+  correctWords,
+  isLocked,
   onSelectAnswer,
   result,
   selectedAnswer,
   wordBankOptions,
 }: {
-  answer: string;
   answerKind: "reading" | "listening";
   children: React.ReactNode;
+  correctWords: string[];
   isLocked: boolean;
   onSelectAnswer: (answer: SelectedAnswer | null) => void;
   result?: StepResult;
@@ -85,13 +84,12 @@ export function ArrangeWordsInteraction({
   wordBankOptions: WordBankOption[];
 }) {
   const { trigger } = useWebHaptics();
-  const isLocked = isStepLocked || result !== undefined;
-
-  const correctWords = segmentArrangeWords({ kind: answerKind, text: answer });
 
   const [placedWords, setPlacedWords] = useState<PlacedWordWithBankIndex[]>(() => {
-    if (result?.answer?.kind === answerKind && "arrangedWords" in result.answer) {
-      return result.answer.arrangedWords.map((word, index) => ({
+    const built = result?.answer ?? selectedAnswer;
+
+    if (built?.kind === answerKind && "arrangedWords" in built) {
+      return built.arrangedWords.map((word, index) => ({
         audioUrl: null,
         id: String(index),
         romanization: null,

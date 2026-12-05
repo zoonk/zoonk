@@ -12,6 +12,7 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 internal enum class StartFailure { Refused, Failed }
 
@@ -37,6 +38,40 @@ internal class PlanLinkViewModel(
         private set
 
     val failure get() = startFailure.value
+
+    /** The sheet where pausing a goal makes room for this plan, and the goal a pause waits on. */
+    var roomOpen by mutableStateOf(false)
+        private set
+
+    var pausing by mutableStateOf<UUID?>(null)
+        private set
+
+    var pauseFailed by mutableStateOf(false)
+        private set
+
+    fun openRoom() {
+        pauseFailed = false
+        roomOpen = true
+    }
+
+    fun closeRoom() {
+        if (pausing == null) roomOpen = false
+    }
+
+    /** Pauses [goalId]; once it's paused, the page reads the allowance again and offers the plan's own start. */
+    fun makeRoom(
+        goalId: UUID,
+        pause: suspend (UUID) -> Boolean,
+    ) {
+        if (pausing != null) return
+        pausing = goalId
+        pauseFailed = false
+        viewModelScope.launch {
+            val paused = pause(goalId)
+            pausing = null
+            if (paused) roomOpen = false else pauseFailed = true
+        }
+    }
 
     fun pick(next: Int) {
         minutes = next

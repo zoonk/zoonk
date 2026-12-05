@@ -226,6 +226,9 @@ enum class DateStyle(
 
     MonthShort("yMMM"),
 
+    /** "Dec", "dez.": a [MonthShort] month without its year, to tell the month from the words that join it to its year. */
+    MonthShortAlone("MMM"),
+
     Short("yMMMd"),
 
     Weekday("EEEE"),

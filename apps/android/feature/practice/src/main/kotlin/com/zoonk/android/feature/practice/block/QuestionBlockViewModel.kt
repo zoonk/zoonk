@@ -14,7 +14,6 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.focustest.FocusTestStore
 import com.zoonk.android.feature.mindmaps.MapPlace
-import com.zoonk.android.feature.player.SessionMove
 import com.zoonk.android.feature.player.SessionMover
 import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.android.feature.practice.AnswerSender
@@ -87,8 +86,7 @@ class QuestionBlockViewModel(
 
     internal val sessionId get() = key.sessionId
 
-    private val sessionMover = SessionMover(steps, key.sessionId, viewModelScope)
-    val sessionMove: StateFlow<SessionMove> = sessionMover.move
+    internal val sessionMover = SessionMover(steps, viewModelScope)
 
     private var shownAt = now()
     private var read: BlockQuestions? = null
@@ -154,7 +152,7 @@ class QuestionBlockViewModel(
 
     override fun next(questions: List<Question>) {
         if (run.value?.phase == RunPhase.AlreadyAnswered) return reread()
-        if (run.value?.phase !is RunPhase.Checked || sessionMove.value.busy) return
+        if (run.value?.phase !is RunPhase.Checked || sessionMover.move.busy) return
         shownAt = now()
         run.update { it?.next(questions) }
         if (run.value?.phase == RunPhase.Finishing) finish()
@@ -270,9 +268,9 @@ class QuestionBlockViewModel(
         }
     }
 
-    fun continueSession() = sessionMover.continueSession()
+    fun continueSession() = sessionMover.continueSession(key.sessionId)
 
-    fun stopSession() = sessionMover.stop()
+    fun stopSession() = sessionMover.stop(key.sessionId)
 
     private companion object {
         const val ALREADY_ANSWERED = "ALREADY_ANSWERED"

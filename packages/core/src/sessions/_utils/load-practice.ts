@@ -1,17 +1,19 @@
 import "server-only";
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
-import { type Item, prisma } from "@zoonk/db";
+import { type Item, type TransactionClient, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { interleaveByWeight } from "@zoonk/utils/interleave";
+import { readDatabaseFacts } from "../../_utils/read-database-facts";
+import { loadLastAnswers, loadRightAnswers } from "../../learner/_utils/answer-per-item";
 import { getSkillRetrievability } from "../../learner/fsrs-scheduler";
 import { getFieldRank, getItemAudienceFilter } from "../../library/items/item-field";
 import { listItemSetsForSkills } from "../../library/items/item-sets";
+import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { type AreaShare } from "../../plans/_utils/exam-subject-shares";
 import { type DifficultyBias } from "../../plans/planner/plan-state";
 import { PRACTICE_MINUTES_PER_QUESTION } from "../block-minutes";
 import { type PracticeItem } from "../session-builder";
 import { mixCourseStartPractice } from "./course-start-practice";
-import { loadLastAnswers, loadRightAnswers } from "./load-review-capsules";
 import { NO_PRACTICE_CLAIMS, type PracticeClaims } from "./practice-claims";
 import { listAskedSets, takePracticeQuestions, toSetUnits } from "./practice-sets";
 import { getPracticeItemFilter } from "./session-items";
@@ -192,6 +194,7 @@ export async function loadPracticeItems({
   repeatOnlyMissed = false,
   skillIds,
   skillAreaShares = null,
+  tx = prisma,
   typed,
   userId,
 }: {
@@ -219,20 +222,23 @@ export async function loadPracticeItems({
   skillIds: readonly string[];
   /** Each topic's area share of the exam (`getSkillAreaShares`); null weighs every area the same. */
   skillAreaShares?: ReadonlyMap<string, AreaShare> | null;
+  tx?: TransactionClient;
   typed: boolean;
   userId: string;
 }): Promise<PracticeItem[]> {
   const claimed = new Set([...claims.first, ...claims.last]);
   const pool = [...new Set([...skillIds, ...claimed, ...firstSkillIds])];
 
-  const [studied, mistakes] = await Promise.all([
-    prisma.learnerSkill.findMany({ where: { reps: { gt: 0 }, skillId: { in: pool }, userId } }),
-    prisma.mistake.findMany({
-      distinct: ["skillId"],
-      select: { skillId: true },
-      where: { skillId: { in: pool }, status: "open", userId },
-    }),
-  ]);
+  const [studied, mistakes] = await readDatabaseFacts(
+    tx,
+    () => tx.learnerSkill.findMany({ where: { reps: { gt: 0 }, skillId: { in: pool }, userId } }),
+    () =>
+      tx.mistake.findMany({
+        distinct: ["skillId"],
+        select: { skillId: true },
+        where: { ...openVisibleMistakeWhere, skillId: { in: pool }, userId },
+      }),
+  );
 
   const studiedBySkill = new Map(studied.map((row) => [row.skillId, row]));
   const missed = new Set(mistakes.map((mistake) => mistake.skillId));
@@ -245,25 +251,28 @@ export async function loadPracticeItems({
 
   const candidates = [...unstudied, ...pool.filter((skillId) => studiedBySkill.has(skillId))];
 
-  const [items, sets] = await Promise.all([
-    prisma.item.findMany({
-      orderBy: { id: "asc" },
-      select: { difficulty: true, examBlueprintId: true, field: true, id: true, skillId: true },
-      where: {
-        ...getPracticeItemFilter({ typed }),
-        skillId: { in: candidates.filter((skillId) => !listeningSkillIds.has(skillId)) },
-        ...getItemAudienceFilter({ examBlueprintId, field, picks, userId }),
-      },
-    }),
-    listItemSetsForSkills({ examBlueprintId, picks, skillIds: candidates, userId }),
-  ]);
+  const [items, sets] = await readDatabaseFacts(
+    tx,
+    () =>
+      tx.item.findMany({
+        orderBy: { id: "asc" },
+        select: { difficulty: true, examBlueprintId: true, field: true, id: true, skillId: true },
+        where: {
+          ...getPracticeItemFilter({ typed }),
+          skillId: { in: candidates.filter((skillId) => !listeningSkillIds.has(skillId)) },
+          ...getItemAudienceFilter({ examBlueprintId, field, picks, userId }),
+        },
+      }),
+    () => listItemSetsForSkills({ examBlueprintId, picks, skillIds: candidates, tx, userId }),
+  );
 
   const itemIds = [...items, ...sets.flatMap((set) => set.items)].map((item) => item.id);
 
-  const [lastAnswers, answeredRight] = await Promise.all([
-    loadLastAnswers({ itemIds, userId }),
-    repeatOnlyMissed ? loadRightAnswers({ itemIds, userId }) : new Set<string>(),
-  ]);
+  const [lastAnswers, answeredRight] = await readDatabaseFacts(
+    tx,
+    () => loadLastAnswers({ itemIds, tx, userId }),
+    () => (repeatOnlyMissed ? loadRightAnswers({ itemIds, tx, userId }) : new Set<string>()),
+  );
 
   const isAsked = (itemId: string) =>
     !excludeItemIds.has(itemId) &&

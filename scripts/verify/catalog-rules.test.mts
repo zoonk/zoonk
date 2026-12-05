@@ -91,6 +91,19 @@ describe("catalog wording checks", () => {
     );
   });
 
+  it("lists the retired name of the week's challenge on every platform", () => {
+    assert.deepEqual(
+      offenders([
+        { content: po([['msgid "Weekly challenge done"'], ['msgid "Weekly goal"']]), path: WEB },
+        android("strings_plan.xml", ["Finish your first weekly challenge", "Beat the Trickster"]),
+      ]),
+      [
+        "weeklyChallenge Weekly challenge done",
+        "weeklyChallenge Finish your first weekly challenge",
+      ],
+    );
+  });
+
   it("asks about a string a change adds, as a lead", () => {
     const flags = auditStrings([{ added: [], created: false, path: WEB }], {
       read: (path) => (path === WEB ? po([['msgid "See Plus"'], ['msgid "Keep going"']]) : ""),

@@ -55,6 +55,7 @@ const KEYED_FIELDS = {
   todayShown: "Whether the learner saw today's session: the saved plan's today, as it is.",
   topicLevels: true,
   weeklyCheckpointMinutes: true,
+  weeklyConversationMinutes: true,
   writing: true,
 } satisfies Record<keyof BuildPlanInput, string | true>;
 

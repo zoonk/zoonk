@@ -3,7 +3,7 @@
 import { splitExcerpt } from "@zoonk/core/library/activities/excerpt-passages";
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { cn } from "@zoonk/ui/lib/utils";
-import { BookOpenText, CheckIcon, ScrollText } from "lucide-react";
+import { BookOpenText, CheckIcon, ScrollText, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import {
@@ -49,6 +49,26 @@ const PASSAGE_CLASS: Record<PassageState, string> = {
     "decoration-viz-accent/60 hover:bg-accent underline decoration-dotted decoration-2 underline-offset-4",
 };
 
+/** A mark on the phrase's last corner takes no room in the line, so a check never rewraps a source. */
+function PassageMark({ isRight }: { isRight: boolean }) {
+  const Mark = isRight ? CheckIcon : XIcon;
+
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "text-background absolute -inset-e-1.5 -bottom-2 flex size-3 items-center justify-center rounded-full",
+        isRight ? "bg-success" : "bg-destructive",
+      )}
+    >
+      <Mark
+        className={cn("in-data-arrives:animate-draw size-2", isRight && "[--draw-from:-24]")}
+        strokeWidth={3}
+      />
+    </span>
+  );
+}
+
 function Passage({
   disabled,
   onToggle,
@@ -67,7 +87,7 @@ function Passage({
       aria-checked={isChecked}
       aria-disabled={disabled || undefined}
       className={cn(
-        "focus-visible:ring-ring/50 data-[held=checked]:bg-selected-tint data-[held=checked]:text-foreground rounded-sm [box-decoration-break:clone] py-0.5 outline-none focus-visible:ring-[3px] data-[held=unchecked]:bg-transparent! motion-safe:transition-colors",
+        "focus-visible:ring-ring/50 data-[held=checked]:bg-selected-tint data-[held=checked]:text-foreground relative rounded-sm [box-decoration-break:clone] py-0.5 outline-none focus-visible:ring-[3px] data-[held=unchecked]:bg-transparent! motion-safe:transition-colors",
         !disabled && "cursor-pointer",
         PASSAGE_CLASS[state],
       )}
@@ -84,11 +104,8 @@ function Passage({
       tabIndex={disabled ? -1 : 0}
     >
       {text}
-      {state === "correct" && (
-        <CheckIcon
-          aria-hidden="true"
-          className="text-success-text ms-1 inline size-3.5 align-text-bottom"
-        />
+      {(state === "correct" || state === "incorrect") && (
+        <PassageMark isRight={state === "correct"} />
       )}
     </span>
   );
@@ -240,35 +257,37 @@ export function SourceComparisonActivity({
         ))}
       </div>
 
-      {/* With nothing missed or wrong the learner's marks are the answer, so no legend is needed. */}
-      {isChecked && (showsFound || missed || wrong) && (
-        <div
-          aria-hidden="true"
-          className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs"
-        >
-          {showsFound && (
-            <span className="flex items-center gap-1.5">
-              <span className="bg-success/25 h-3 w-4 rounded-sm" />
-              {t("What to mark")}
-            </span>
-          )}
-          {missed && (
-            <span className="flex items-center gap-1.5">
-              <span className="border-success w-4 border-b-2 border-dashed" />
-              {t("Missed")}
-            </span>
-          )}
-          {wrong && (
-            <span className="flex items-center gap-1.5">
-              <span className="bg-destructive/25 h-3 w-4 rounded-sm" />
-              {t({
-                description: "Legend entry: a passage the learner marked by mistake.",
-                message: "Wrong mark",
-              })}
-            </span>
-          )}
-        </div>
-      )}
+      {/* The legend's line is held from the start; with nothing missed or wrong it stays empty. */}
+      <div
+        aria-hidden="true"
+        className="text-muted-foreground flex min-h-4 flex-wrap gap-x-4 gap-y-1 text-xs"
+      >
+        {isChecked && (
+          <>
+            {showsFound && (
+              <span className="flex items-center gap-1.5">
+                <span className="bg-success/25 h-3 w-4 rounded-sm" />
+                {t("What to mark")}
+              </span>
+            )}
+            {missed && (
+              <span className="flex items-center gap-1.5">
+                <span className="border-success w-4 border-b-2 border-dashed" />
+                {t("Missed")}
+              </span>
+            )}
+            {wrong && (
+              <span className="flex items-center gap-1.5">
+                <span className="bg-destructive/25 h-3 w-4 rounded-sm" />
+                {t({
+                  description: "Legend entry: a passage the learner marked by mistake.",
+                  message: "Wrong mark",
+                })}
+              </span>
+            )}
+          </>
+        )}
+      </div>
 
       <ActivityTextAlternative>
         {t("Two sources to compare: {first} and {second}.", {

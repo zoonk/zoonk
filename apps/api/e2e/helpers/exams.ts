@@ -192,7 +192,10 @@ export const BREAK_SECTION_QUESTIONS = 4;
 
 export async function createBreakExamGoal(
   userId: string,
-  { navigation = null }: { navigation?: SectionNavigation | null } = {},
+  {
+    areas = BREAK_AREAS,
+    navigation = null,
+  }: { areas?: readonly string[]; navigation?: SectionNavigation | null } = {},
 ) {
   const [blueprint, skills] = await Promise.all([
     examBlueprintFixture({
@@ -204,7 +207,7 @@ export async function createBreakExamGoal(
           citations: [],
           order: null,
           scoring: { description: "", method: "raw" },
-          sections: BREAK_AREAS.map((name, index) => ({
+          sections: areas.map((name, index) => ({
             breakAfterMinutes: index === 0 ? 10 : null,
             day: null,
             kind: "objective",
@@ -215,10 +218,10 @@ export async function createBreakExamGoal(
             tools: index === 0 ? "No calculator." : "Calculator allowed.",
           })),
           timeLimitMinutes: 24,
-          totalQuestions: BREAK_SECTION_QUESTIONS * BREAK_AREAS.length,
+          totalQuestions: BREAK_SECTION_QUESTIONS * areas.length,
         },
         rules: [],
-        subjects: BREAK_AREAS.map((name) => ({
+        subjects: areas.map((name) => ({
           citation,
           name,
           questions: BREAK_SECTION_QUESTIONS,
@@ -227,7 +230,7 @@ export async function createBreakExamGoal(
         })),
       },
     }),
-    Promise.all(BREAK_AREAS.map((area) => skillFixture({ name: `${area} ${randomUUID()}` }))),
+    Promise.all(areas.map((area) => skillFixture({ name: `${area} ${randomUUID()}` }))),
     prisma.subscription.create({
       data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
     }),
@@ -245,7 +248,7 @@ export async function createBreakExamGoal(
     graph: {
       phases: [{ milestone: null, name: "Basics" }],
       skills: skills.map((skill, index) => ({
-        area: BREAK_AREAS[index] ?? "",
+        area: areas[index] ?? "",
         lessons: 1,
         name: skill.name,
         phase: 0,

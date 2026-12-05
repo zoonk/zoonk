@@ -32,6 +32,16 @@ final class LearnerSummaryStore {
     }
   }
 
+  var buddyTabName: String {
+    summary.value?.buddyDisplayName ?? cache.session.rememberedBuddyTabName ?? BuddyKind.zu.name
+  }
+
+  func rememberBuddyTabName() {
+    guard let summary = summary.value else { return }
+
+    cache.session.rememberBuddyTabName(summary.buddyDisplayName, accountID: summary.identity.userID)
+  }
+
   /// Run in a task keyed by `nextChangeAt`, so a newer summary reschedules it.
   func refreshAtNextChange() async {
     guard let nextChangeAt = summary.value?.nextChangeAt else {

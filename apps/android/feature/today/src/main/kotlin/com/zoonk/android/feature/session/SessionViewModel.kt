@@ -17,14 +17,14 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.LessonReadiness
-import com.zoonk.api.models.Milestone
 import com.zoonk.api.models.StudyBlockLesson
+import com.zoonk.api.models.StudySessionSummaryVisitInput
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-enum class SessionAction { Start, Stop, KeepGoing, ExtraTime }
+enum class SessionAction { Start, Stop, KeepGoing }
 
 internal enum class SummaryVisit { First, Repeat, Failed }
 
@@ -91,13 +91,12 @@ class SessionViewModel(
     /** The action that failed on this visit. */
     val failed get() = failure.value
 
-    private var heldCeremony by mutableStateOf<Milestone?>(null)
-    private var ceremonyClosed by mutableStateOf(false)
     private var rereading: Job? = null
 
     internal fun recordSummaryVisit(
         sessionId: UUID,
         visitId: UUID,
+        kind: StudySessionSummaryVisitInput.Kind,
         requested: Boolean,
     ) {
         if (claimingSummary?.isActive == true || summaryExit.value != null) return
@@ -107,7 +106,7 @@ class SessionViewModel(
         val started = summaryOpening.number
         claimingSummary =
             viewModelScope.launch {
-                when (val result = sessions.recordSummaryVisit(sessionId, visitId)) {
+                when (val result = sessions.recordSummaryVisit(sessionId, visitId, kind)) {
                     is MutationResult.Done -> {
                         if (!result.value && !requested) {
                             summaryExit.send(started, SummaryExit.Repeat)
@@ -127,21 +126,6 @@ class SessionViewModel(
                     MutationResult.Obsolete -> {}
                 }
             }
-    }
-
-    /**
-     * The ceremony to show over a summary whose read has [read], held from [holdCeremony] until
-     * [closeCeremony]: showing it marks it shown, so reading the summary again leaves it out.
-     */
-    fun ceremony(read: Milestone?): Milestone? = heldCeremony ?: read?.takeUnless { ceremonyClosed }
-
-    fun holdCeremony(milestone: Milestone) {
-        if (!ceremonyClosed) heldCeremony = milestone
-    }
-
-    fun closeCeremony() {
-        heldCeremony = null
-        ceremonyClosed = true
     }
 
     /**
@@ -208,11 +192,6 @@ class SessionViewModel(
     fun stop(sessionId: UUID) = run(SessionAction.Stop) { opener.stop(sessionId) }
 
     fun keepGoing(sessionId: UUID) = run(SessionAction.KeepGoing) { opener.continueSession(sessionId) }
-
-    fun extraTime(
-        day: DayView,
-        goalId: UUID,
-    ) = run(SessionAction.ExtraTime) { opener.addExtraTime(day, goalId) }
 
     /** A null route means the day changed meanwhile, which Today shows. */
     private fun run(

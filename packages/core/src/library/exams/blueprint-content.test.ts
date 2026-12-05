@@ -224,6 +224,24 @@ describe(toBlueprintContent, () => {
     expect(isUsableBlueprint({ content, shared: true })).toBe(true);
   });
 
+  it("keeps a format whose number of options the check rejected, without the number", () => {
+    const extraction = blueprintExtraction();
+    const [choice] = extraction.formats;
+
+    const formats = (keep: (id: string) => boolean) =>
+      readWith({
+        extraction: { ...extraction, formats: [{ ...choice!, options: 5 }] },
+        keep,
+      }).structure.formats.map(({ kind, options }) => ({ kind, options }));
+
+    expect(formats(() => true)[0]).toStrictEqual({ kind: "multipleChoice", options: 5 });
+
+    expect(formats((id) => id !== "formats.0.options")[0]).toStrictEqual({
+      kind: "multipleChoice",
+      options: null,
+    });
+  });
+
   it("keeps a mock's sections only as a whole, and its days only when every one was kept", () => {
     const withoutSection = readWith({ keep: (id) => id !== "mock.sections.1" });
     const withoutDay = readWith({ keep: (id) => id !== "mock.sections.1.day" });
@@ -465,6 +483,13 @@ describe(toBlueprintContent, () => {
       description: "+4 por acerto e -1 por erro",
       method: "wrongCancelsRight",
     });
+
+    const methodRejected = readWith({ extraction, keep: (id) => id !== "mock.scoring" });
+
+    expect(methodRejected.structure.mock?.scoring).toMatchObject({
+      method: "wrongCancelsRight",
+      wrongPenalty: 0.25,
+    });
   });
 
   it("keeps a mock whose scoring wasn't kept with the scoring unknown, and none without conditions", () => {
@@ -480,6 +505,24 @@ describe(toBlueprintContent, () => {
     });
 
     expect(empty.structure.mock).toBeNull();
+  });
+
+  it("keeps a mock whose only confirmed condition is a detail of its scoring", () => {
+    const extraction = blueprintExtraction();
+    const scale = { fromPercent: null, max: 1000, min: 0, name: null, passScore: null, step: null };
+
+    const content = readWith({
+      extraction: {
+        ...extraction,
+        mock: { ...extraction.mock!, scoring: { ...extraction.mock!.scoring, scale } },
+      },
+      keep: (id) => !id.startsWith("mock.") || id === "mock.scoring.scale",
+    });
+
+    expect(content.structure.mock?.scoring).toMatchObject({
+      method: "other",
+      scale: { max: 1000, min: 0 },
+    });
   });
 
   it("keeps a skills matrix's statements as detail when the topics are its contents", () => {
@@ -701,7 +744,7 @@ describe(toBlueprintContent, () => {
     ]);
   });
 
-  it("keeps a choice the check confirmed for two options or more, and only a part of a kept subject", () => {
+  it("keeps every option of a choice the check confirmed for one of them, and only a part of a kept subject", () => {
     const base = blueprintExtraction();
     const [languages, math] = base.subjects;
 
@@ -743,6 +786,10 @@ describe(toBlueprintContent, () => {
 
     expect(
       choices((id) => id !== "subjects.2.choiceGroup").map((subject) => subject.choiceGroup),
+    ).toStrictEqual([null, "Língua Estrangeira", "Língua Estrangeira", null, null]);
+
+    expect(
+      choices((id) => !id.endsWith(".choiceGroup")).map((subject) => subject.choiceGroup),
     ).toStrictEqual([null, null, null, null, null]);
   });
 

@@ -138,6 +138,14 @@ final class BuddyStore {
     return false
   }
 
+  func wear(_ glasses: BuddyGlasses) async -> MutationResult<Void> {
+    await saves.save { [api, cache] in
+      await cache.mutate(invalidating: [.learningProfile]) { identity in
+        try await api.wear(glasses, token: identity.bearerToken)
+      }
+    }
+  }
+
   /// Saves even when the screen that asked goes away first, which then gets `.obsolete`.
   func answer(_ insight: MemoryInsight, accepted: Bool) async -> MutationResult<MemoryInsight?> {
     await saves.save { [api, cache] in

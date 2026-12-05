@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.explanationsAfter
@@ -33,6 +34,7 @@ import com.zoonk.android.ui.code.isProgramOutputLanguage
 import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.isBlankWords
 import com.zoonk.android.ui.richtext.MathText
@@ -41,9 +43,11 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.readWholeCodeFence
 import com.zoonk.android.ui.theme.withTabularFigures
 
+internal fun LessonPlayerState.screenRecap(): LessonStep? = recap()?.takeIf { explanationsAfter().isEmpty() }
+
 /**
- * Main's "From the lesson" under a question: the explanation it sits next to, folded. After a miss the
- * sentence the question rests on is highlighted. Not when "Explain first" can bring the explanation.
+ * Main's "From the lesson" under a question: the explanation it sits next to, folded, until the question is checked; then
+ * Explain holds it ([LessonRecapSection]).
  */
 @Composable
 internal fun LessonRecap(
@@ -52,9 +56,8 @@ internal fun LessonRecap(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
 ) {
-    val step = screen.step ?: return
-    val recap = remember(state) { state.recap()?.takeIf { state.explanationsAfter().isEmpty() } } ?: return
-    val mark = if (state.showsMiss(screen)) step.recapMark(recap) else null
+    if (screen.step == null || state.phase == LessonPhase.Feedback) return
+    val recap = remember(state) { state.screenRecap() } ?: return
     val title = recap.recapTitle
 
     DisclosureRow(
@@ -66,7 +69,22 @@ internal fun LessonRecap(
         // As listRowDescription decides for a row's description: a blank title shows no line.
         supporting = title?.takeUnless(::isBlankWords)?.let { { RichInlineText(it) } },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { RecapBody(recap, mark) }
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { RecapBody(recap, mark = null) }
+    }
+}
+
+@Composable
+internal fun LessonRecapSection(
+    state: LessonPlayerState,
+    screen: LessonScreen,
+) {
+    val step = screen.step ?: return
+    val recap = remember(state) { state.screenRecap() } ?: return
+    val mark = if (state.showsMiss(screen)) step.recapMark(recap) else null
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionLabel(stringResource(R.string.player_from_the_lesson))
+        RecapBody(recap, mark)
     }
 }
 

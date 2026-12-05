@@ -29,8 +29,8 @@ data class ChoiceCheck(
 
 /**
  * One pick or several (main's block `ChoiceQuestion`), by tap or by number key. The host gets the answer once it's
- * complete, null before; key it by the question so its picks start empty. Once checked, only the
- * right options and the learner's stay.
+ * complete, null before; key it by the question so its picks start empty. Once checked, every option stays where it was,
+ * the right ones and the learner's marked.
  */
 @Composable
 fun ChoiceQuestion(
@@ -64,8 +64,6 @@ fun ChoiceQuestion(
         PickKeyOptions(count = options.size, enabled = !locked, onPick = ::pick) {
             AnswerOptionGroup {
                 options.forEachIndexed { index, option ->
-                    if (!isShown(index, check)) return@forEachIndexed
-
                     AnswerOption(
                         marker = index + 1,
                         picked = index in shown,
@@ -111,8 +109,3 @@ private fun optionResult(
         index in check.picked -> AnswerResult.Wrong
         else -> null
     }
-
-private fun isShown(
-    index: Int,
-    check: ChoiceCheck?,
-): Boolean = check == null || check.correct.isEmpty() || index in check.correct || index in check.picked

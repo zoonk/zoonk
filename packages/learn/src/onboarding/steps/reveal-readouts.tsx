@@ -2,98 +2,51 @@
 
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { useExtracted } from "next-intl";
-import { FinishReadout, Readout } from "../../_components/finish-readout";
-import { daysBetween, useIsoToday } from "../../_utils/iso-date";
 import { useFormatDuration } from "../../_utils/time-format";
-import { getAimAhead } from "../../language-aim/aim-ahead";
+import { PlanEndReadout, PlanMeter, READOUT_CLASS } from "../../journey/plan-top";
 import { usePlanScreen } from "../../plan/plan-context";
 import { useStudyDaysText } from "../../plan/use-study-days-text";
 
-/** A cell of the row of readouts, divided from the one before it. */
-const CELL_CLASS = "py-3 ps-3 first:ps-0 sm:ps-4";
-
-function useTimeLabel(): string {
+/** The time a day, big; a week that isn't the same every day says which days or the weekend's time. */
+function TimeReadout() {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
   const studyDaysText = useStudyDaysText();
   const { plan } = usePlanScreen();
   const { shape, weekdayMinutes } = plan.schedule;
+  const time = formatDuration(shape.weekdays);
 
-  if (shape.weekend !== null) {
-    return t("{time} on weekends", { time: formatDuration(shape.weekend) });
-  }
-
-  return weekdayMinutes.every((minutes) => minutes > 0)
-    ? t("a day")
-    : studyDaysText(weekdayMinutes);
-}
-
-function TimeReadout() {
-  const formatDuration = useFormatDuration();
-  const label = useTimeLabel();
-  const { plan } = usePlanScreen();
-  const { shape } = plan.schedule;
-
-  return (
-    <Readout className={CELL_CLASS} label={label}>
-      <BigQuantity>{formatDuration(shape.weekdays)}</BigQuantity>
-    </Readout>
-  );
-}
-
-/** The days left to a date the learner has, else when the plan finishes (`FinishReadout`). */
-function EndReadout() {
-  const t = useExtracted();
-  const today = useIsoToday();
-  const { goal, plan } = usePlanScreen();
-  const { targetDate, targetDateEstimated } = plan.schedule;
-
-  if (targetDate) {
-    const days = Math.max(0, daysBetween(today, targetDate));
-
+  if (shape.weekend === null && weekdayMinutes.every((minutes) => minutes > 0)) {
     return (
-      <Readout
-        className={CELL_CLASS}
-        label={goal.kind === "exam" ? t("until the exam") : t("until your date")}
-      >
-        {targetDateEstimated ? (
-          <>
-            <span aria-hidden="true">
-              <BigQuantity>
-                {t("{days, plural, one {~# day} other {~# days}}", { days })}
-              </BigQuantity>
-            </span>
-            <span className="sr-only">
-              {t("{days, plural, one {About # day} other {About # days}}", { days })}
-            </span>
-          </>
-        ) : (
-          <BigQuantity>{t("{days, plural, one {# day} other {# days}}", { days })}</BigQuantity>
-        )}
-      </Readout>
+      <span className={READOUT_CLASS} data-slot="reveal-time">
+        <BigQuantity>{t("{time} a day", { time })}</BigQuantity>
+      </span>
     );
   }
 
-  // Past the years a plan lays out, "10+ years" was said where the time was picked; the reveal
-  // shows the plan, not that wait again.
-  if (!plan.estimate.endDate) {
-    return null;
-  }
-
   return (
-    <FinishReadout
-      aim={getAimAhead(plan.languageAim)}
-      className={CELL_CLASS}
-      forecast={plan.estimate}
-    />
+    <span className="flex min-w-0 flex-col gap-1" data-slot="reveal-time">
+      <span className={READOUT_CLASS}>
+        <BigQuantity>{time}</BigQuantity>
+      </span>
+      <span className="text-muted-foreground text-xs">
+        {shape.weekend === null
+          ? studyDaysText(weekdayMinutes)
+          : t("{time} on weekends", { time: formatDuration(shape.weekend) })}
+      </span>
+    </span>
   );
 }
 
+/** What the plan asks a day and when it ends, over its phases: the Plan's own top. */
 export function RevealReadouts() {
   return (
-    <div className="grid auto-cols-fr grid-flow-col border-y [&>*+*]:border-s">
-      <TimeReadout />
-      <EndReadout />
+    <div className="flex flex-col" data-slot="reveal-readouts">
+      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+        <TimeReadout />
+        <PlanEndReadout />
+      </div>
+      <PlanMeter onOpen={null} />
     </div>
   );
 }

@@ -25,6 +25,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.ActivityChecked
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
@@ -66,8 +68,6 @@ import com.zoonk.android.feature.activities.sorting.matchPairsRenderer
 import com.zoonk.android.feature.activities.sorting.processOrderRenderer
 import com.zoonk.android.feature.activities.sorting.timelineRenderer
 import com.zoonk.android.feature.activities.stepSolverRenderer
-import com.zoonk.android.feature.player.LocalFeedbackReveal
-import com.zoonk.android.feature.player.RevealPart
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.isRequiredPictureDrawing
@@ -82,13 +82,15 @@ import com.zoonk.android.feature.player.model.NumericCheck
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.model.canvasOwnsAnswer
-import com.zoonk.android.feature.player.revealPart
+import com.zoonk.android.feature.questions.Answer
+import com.zoonk.android.feature.questions.AnswerMark
+import com.zoonk.android.feature.questions.NumericAnswerField
+import com.zoonk.android.feature.questions.NumericEntry
+import com.zoonk.android.feature.questions.NumericUnit
 import com.zoonk.android.feature.questions.decimalEntryRule
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.FeedbackPanel
 import com.zoonk.android.ui.components.FeedbackTone
-import com.zoonk.android.ui.components.FeedbackVerdict
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PictureFrame
@@ -175,7 +177,6 @@ internal fun ActivityView(
     val activityAnswer = (answer as? LessonAnswer.Activity)?.answer
     val locked = state.phase != LessonPhase.Playing || step.isRequiredPictureDrawing
     val onAnswerChange = { next: ActivityAnswer? -> if (!locked) actions.select(next?.let(LessonAnswer::Activity)) }
-    val checkFirst = renderer?.checkFirst?.invoke(content.content) == true
     val ownsAnswer = canvasOwnsAnswer(frame.template)
     val rounded = content.roundedAnswer
     val numericQuestion =
@@ -247,15 +248,8 @@ internal fun ActivityView(
 
         if (part.showsTurn) {
             // The question keeps one place as the book folds, so a number half typed stays as typed.
-            if (!canvasOnScreen && !checkFirst) canvas()
+            if (!canvasOnScreen) canvas()
             check()
-            if (!canvasOnScreen && checkFirst) canvas()
-
-            if (result != null) {
-                ActivityFeedback(frame.check, activityAnswer, result.isCorrect, rounded, showsNumbers = !ownsAnswer) {
-                    renderer?.feedback?.invoke(content.content, activityAnswer)
-                }
-            }
         }
     }
 }
@@ -307,9 +301,9 @@ private fun CheckQuestion(text: String) {
 }
 
 /**
- * Main's `NumericAnswerField`: the learner's own typing stays as typed until Check, which writes it with the fewest
- * digits that keep its grade, as core decides; money keeps its sign where the language writes it. The keyboard's
- * Done checks, as main's Enter does.
+ * The shared answer box, as main's activity check uses it: the learner's own typing stays as typed until Check, which
+ * writes it with the fewest digits that keep its grade, as core decides, and marks it; money keeps its sign where the
+ * language writes it. The keyboard's Done checks, as main's Enter does.
  */
 @Composable
 private fun NumericCheckField(
@@ -326,49 +320,28 @@ private fun NumericCheckField(
     val locale = currentLocale()
     val value = answer.numericValue
     val places = rounded?.places?.toInt()
-    val field = rememberTextFieldState(value?.let { formatNumber(it, locale, check.answerDigits(it, places), grouping = false) }.orEmpty())
-    field.ObserveEdits { text -> onAnswerChange(parseLocalizedNumber(text, locale)?.let(::numericAnswer)) }
-    val shown =
-        if (value != null && isCorrect != null) {
-            readOnlyFieldState(
-                formatNumber(value, locale, check.checkedAnswerDigits(value, isCorrect, rounded, minTolerance), grouping = false),
-            )
-        } else {
-            field
-        }
-    val unit = check.unit
-    val unitFirst = unit != null && unitBeforeNumber(unit, locale)
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (showQuestion) CheckQuestion(check.question)
-        places?.let { places ->
-            Text(decimalEntryRule(places), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-        }
-        OutlinedTextField(
-            state = shown,
-            modifier = Modifier.widthIn(min = 160.dp, max = 240.dp),
-            readOnly = locked,
-            label = stringResource(R.string.player_your_answer),
-            // A unit after the number waits for one, so an empty field doesn't hold a stray sign; one before it shows from the start.
-            outputTransformation =
-                unit?.takeIf { unitFirst || shown.text.isNotEmpty() }?.let {
-                    com.zoonk.android.ui.components.NumberUnitTransformation(
-                        it,
-                        locale,
-                        MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+        NumericAnswerField(
+            entry = places?.let { NumericEntry(NumericEntry.Kind.Decimals, it) },
+            unit =
+                check.unit?.let {
+                    NumericUnit(if (unitBeforeNumber(it, locale)) NumericUnit.Position.Prefix else NumericUnit.Position.Suffix, it)
                 },
-            lineLimits = TextFieldLineLimits.SingleLine,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
-            // An edit's observer runs a dispatch later, so the answer goes to the player again as the key is pressed.
-            onKeyboardAction = { performDefault ->
-                if (!locked) {
-                    onAnswerChange(parseLocalizedNumber(field.text.toString(), locale)?.let(::numericAnswer))
-                    onSubmit()
-                }
-                performDefault()
+            mark = isCorrect?.let { if (it) AnswerMark.Correct else AnswerMark.Wrong },
+            enabled = !locked,
+            onAnswer = { onAnswerChange((it as? Answer.Numeric)?.let { typed -> numericAnswer(typed.value) }) },
+            // An edit's observer runs a dispatch later, so the answer goes to the player again as Done is pressed.
+            onSubmit = {
+                (it as? Answer.Numeric)?.let { typed -> onAnswerChange(numericAnswer(typed.value)) }
+                onSubmit()
             },
-            textStyle = MaterialTheme.typography.bodyLarge.withTabularFigures(),
+            initialText = value?.let { formatNumber(it, locale, check.answerDigits(it, places), grouping = false) }.orEmpty(),
+            checkedText =
+                isCorrect?.let { right ->
+                    value?.let { formatNumber(it, locale, check.checkedAnswerDigits(it, right, rounded, minTolerance), grouping = false) }
+                },
         )
     }
 }
@@ -463,66 +436,29 @@ private fun ActivityDataNote(frame: ActivityFrame) {
     }
 }
 
-/** Main's `ActivityFeedback`: the verdict, the template's own [added] lines, then the check's reasons, numbers or explanation. */
-@Composable
-private fun ActivityFeedback(
-    check: ActivityCheck,
-    answer: ActivityAnswer?,
-    isCorrect: Boolean,
-    rounded: ActivityRoundedAnswer?,
-    showsNumbers: Boolean,
-    added: @Composable () -> Unit,
-) {
-    val reveal = LocalFeedbackReveal.current
-
-    FeedbackPanel(label = stringResource(R.string.player_answer_feedback), modifier = Modifier.revealPart(reveal, RevealPart.Feedback)) {
-        FeedbackVerdict(
-            text = stringResource(if (isCorrect) R.string.player_verdict_correct else R.string.player_verdict_incorrect),
-            tone = if (isCorrect) FeedbackTone.Right else FeedbackTone.Wrong,
-            modifier = Modifier.revealPart(reveal, RevealPart.Verdict),
-        )
-
-        added()
-
-        when (check) {
-            is ChoiceCheckValue -> {
-                val options = check.value.options
-                val chosenId = answer.choiceId
-                val chosen = options.firstOrNull { it.id == chosenId }
-                val correct = options.firstOrNull { it.isCorrect }
-
-                chosen?.let { FeedbackText(it.reason) }
-                if (correct != null && chosen?.isCorrect != true) {
-                    RightAnswerLine(correct.text)
-                    FeedbackText(correct.reason)
-                }
-            }
-
-            is NumericCheckValue -> {
-                val numeric = check.value
-                // The learner's number is in its field right above, so only the right one is added.
-                if (showsNumbers && !isCorrect) {
-                    val right = numeric.rightAnswer(rounded, answer.numericValue)
-                    RightAnswerLine(
-                        formatAmount(right.value, currentLocale(), numeric.unit, maximumFractionDigits = right.digits),
-                        tabular = true,
-                    )
-                }
-                FeedbackText(numeric.explanation)
-            }
-
-            is InteractionCheckValue -> {
-                FeedbackText(check.value.explanation)
-            }
-
-            else -> {}
-        }
-
-        LocalResultNotes.current?.invoke()
-    }
+private fun LessonStep.checkedBoard(
+    answer: LessonAnswer?,
+    result: StepResult,
+): Pair<ActivityExplain, ActivityChecked>? {
+    val content = content as? StepContent.Activity ?: return null
+    val explain = content.frame.renderer?.explain ?: return null
+    val checked = ActivityChecked(content.content, (answer as? LessonAnswer.Activity)?.answer, result.expected, result.isCorrect)
+    return (explain to checked).takeIf { result.checked && explain.shows(checked) }
 }
 
+/** Main's `activityExplains`: whether a checked board has words for Explain beyond the bar's one reason. */
+fun LessonStep.boardExplains(
+    answer: LessonAnswer?,
+    result: StepResult,
+): Boolean = checkedBoard(answer, result) != null
+
+/** Main's `ActivityExplain`: what a checked board says in words, which the board itself leaves out. */
 @Composable
-private fun FeedbackText(text: String) {
-    RichText(text = text, style = MaterialTheme.typography.bodyMedium)
+fun ActivityExplainParts(
+    step: LessonStep,
+    answer: LessonAnswer?,
+    result: StepResult,
+) {
+    val (explain, checked) = step.checkedBoard(answer, result) ?: return
+    explain.content(checked)
 }

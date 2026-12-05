@@ -39,6 +39,7 @@ import { joinStandIns } from "./stand-in-parts";
 import { listDroppedSkills, summarizePlan } from "./summarize-plan";
 import { getLastKeptDay, listStillSetAside, withTestOutsAhead } from "./this-week-items";
 import { listThisWeekWork } from "./this-week-work";
+import { removeOverlappingWeeklyFights } from "./weekly-trickster-plan";
 import { markKeptLessons } from "./whole-boss";
 import { type PlanWriting } from "./writing-allocation";
 
@@ -97,6 +98,7 @@ export type BuildPlanInput = {
   todayShown?: boolean;
   topicLevels?: readonly TopicLevel[];
   weeklyCheckpointMinutes?: number;
+  weeklyConversationMinutes?: number;
   writing?: PlanWriting;
 };
 
@@ -109,7 +111,11 @@ export function buildPlan(given: BuildPlanInput) {
   const built = settlePlannedBosses({ build: buildWithBosses, input });
 
   const planned = appendExamExtras({
-    built: withoutUntestableChallenges({ built, input }),
+    built: removeOverlappingWeeklyFights(
+      withoutUntestableChallenges({ built, input }),
+      input.openedKeys,
+      input.goal.targetDate,
+    ),
     input,
     requested: given,
   });

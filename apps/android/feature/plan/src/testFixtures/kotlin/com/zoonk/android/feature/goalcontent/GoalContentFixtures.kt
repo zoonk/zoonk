@@ -217,6 +217,7 @@ fun goalChapter(): GoalChapter =
           ${lesson(3, "Echoes and resonance", "next")},${lesson(4, "The Doppler effect", "upcoming")},
           ${lesson(5, "Light as a wave", "upcoming", minutes = 0)}],
          "mistakes":{"open":3},
+         "nextChapterId":null,
          "skills":[
           {"description":null,"fading":false,"name":"Describe a wave by its amplitude and wavelength","prerequisiteIds":[],"retrievability":0.9,"skillId":"50000000-0000-4000-8000-000000000001","state":"mastered"},
           {"description":null,"fading":true,"name":"Relate frequency to pitch","prerequisiteIds":[],"retrievability":0.4,"skillId":"50000000-0000-4000-8000-000000000002","state":"learning"},

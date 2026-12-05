@@ -333,82 +333,12 @@ enum PracticeVerdict: Equatable {
     }
   }
 
-  var tone: FeedbackTone {
+  var tone: VerdictTone {
     switch self {
     case .right: .right
     case .wrong: .wrong
     case .blank, .notSure: .neutral
     }
-  }
-}
-
-struct PracticeFeedbackPanel<Notes: View>: View {
-  let verdict: PracticeVerdict
-  var streak = 0
-  var correctAnswerText: RichInline?
-  /// A match checked pair by pair names the pairs the learner mixed up first.
-  var misses: MatchMisses?
-  var explanation: String?
-  var workedSteps: [String] = []
-  var citation: PracticeCitation?
-  @ViewBuilder var notes: () -> Notes
-
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      FeedbackVerdict(Text(verdict.label), tone: verdict.tone) {
-        if streak >= 3 {
-          Label {
-            Text(
-              "\(streak) right in a row", tableName: "Practice",
-              comment: "Hyperdrive's quiet mark beside a right answer's verdict.")
-          } icon: {
-            Image(systemName: "chevron.up.2")
-          }
-          .typeStyle(.data)
-        }
-      }
-
-      misses
-
-      if let correctAnswerText {
-        Text(PracticeAnswerText.rightAnswerLine(correctAnswerText), legibility: legibilityWeight)
-      }
-
-      if let explanation {
-        LessonTextBlocks(explanation)
-      }
-
-      if !workedSteps.isEmpty {
-        WorkedStepsView(steps: workedSteps)
-      }
-
-      if let citation {
-        CitationNote(citation: citation)
-      }
-
-      notes()
-    }
-    .typeStyle(.body)
-    .feedbackPanel()
-    .accessibilityElement(children: .contain)
-    .accessibilityLabel(
-      Text(
-        "Answer feedback", tableName: "Practice", comment: "VoiceOver name of the feedback panel."))
-  }
-}
-
-extension PracticeFeedbackPanel where Notes == EmptyView {
-  init(
-    verdict: PracticeVerdict, streak: Int = 0, correctAnswerText: RichInline? = nil,
-    misses: MatchMisses? = nil, explanation: String? = nil, workedSteps: [String] = [],
-    citation: PracticeCitation? = nil
-  ) {
-    self.init(
-      verdict: verdict, streak: streak, correctAnswerText: correctAnswerText,
-      misses: misses, explanation: explanation, workedSteps: workedSteps,
-      citation: citation, notes: { EmptyView() })
   }
 }
 
@@ -458,17 +388,6 @@ enum PracticeAnswerText {
       let cards = card.side == .left ? question.left : question.right
       return cards.indices.contains(card.index) ? LessonRichText.typeset(cards[card.index]) : nil
     }
-  }
-
-  static func correctLine(
-    feedbackIsCorrect: Bool, correctAnswer: PracticeAnswer?, question: PracticeQuestion,
-    labels: PracticeTrueFalseLabels
-  ) -> RichInline? {
-    guard !feedbackIsCorrect, question.format != .multipleChoice, question.format != .trueFalse,
-      !question.checksEachPair, let correctAnswer
-    else { return nil }
-
-    return text(for: correctAnswer, question: question, labels: labels)
   }
 
   static func text(

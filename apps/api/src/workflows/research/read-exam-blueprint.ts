@@ -1,4 +1,5 @@
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
+import { isContradiction } from "@zoonk/core/library/exams/reading-check";
 import { reconcileExamNotice } from "../freshness/reconcile-exam-notice";
 import {
   listNoticeGoalsStep,
@@ -50,19 +51,20 @@ export function describeExam(identity: ExamIdentity): string {
 }
 
 export async function updateExamNoticePlans({
+  droppedSkillIds,
   examBlueprintId,
   exceptGoalId,
   movesExamDays,
   noticeId,
 }: {
+  droppedSkillIds?: string[];
   examBlueprintId: string;
   exceptGoalId: string | null;
   movesExamDays: boolean;
   noticeId: string | null;
 }): Promise<void> {
-  const notice = await prepareNoticeGraphRepairStep(examBlueprintId);
-
-  if (!notice) {
+  // Prunes the shared graph once; each plan's repair then reads it as it stands.
+  if (!(await prepareNoticeGraphRepairStep(examBlueprintId))) {
     return;
   }
 
@@ -77,9 +79,9 @@ export async function updateExamNoticePlans({
         // oxlint-disable-next-line no-await-in-loop -- One replan per blueprint at a time.
         await repairNoticePlanStep({
           blueprintId: examBlueprintId,
+          droppedSkillIds,
           goalId,
           movesExamDays,
-          notice,
           noticeId,
         });
       } catch (error) {
@@ -99,12 +101,15 @@ export async function updateExamNoticePlans({
 async function extractBlueprintWithCorrections(input: Parameters<typeof extractBlueprint>[0]) {
   const first = await extractBlueprint(input);
 
-  const isCorrected = input.corrections?.some((problem) => problem.kind === "wholeExamSubjects");
+  const contradiction =
+    first.wholeExamSubjects ?? first.problems?.find((problem) => isContradiction(problem));
 
-  // Subjects that each hold the whole exam are worth one more reading told what they are, since a
-  // planner would teach every version as compulsory.
-  return first.wholeExamSubjects && !isCorrected
-    ? extractBlueprint({ ...input, corrections: first.problems ?? [first.wholeExamSubjects] })
+  const isCorrected = input.corrections?.some((problem) => isContradiction(problem));
+
+  // A reading whose counts contradict the exam's is worth one more reading told what they are,
+  // since a planner would teach every version or specialty as compulsory.
+  return contradiction && !isCorrected
+    ? extractBlueprint({ ...input, corrections: first.problems ?? [contradiction] })
     : first;
 }
 

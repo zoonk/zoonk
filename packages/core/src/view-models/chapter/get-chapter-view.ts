@@ -9,6 +9,7 @@ import { readGoalPlan } from "../../learner/_utils/read-goal-plan";
 import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
 import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
+import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { hasGoalPlanDeadline } from "../../plans/_utils/plan-end";
 import { parsePlanSettings } from "../../plans/planner/plan-state";
 import { loadGoalMap } from "../_utils/goal-map";
@@ -48,7 +49,9 @@ async function countChapterMistakes({
   const plan = await readGoalPlan(goalId);
   const inScope = getMistakeSkillIds(plan.skills).filter((id) => skillIds.includes(id));
 
-  return prisma.mistake.count({ where: { skillId: { in: inScope }, status: "open", userId } });
+  return prisma.mistake.count({
+    where: { ...openVisibleMistakeWhere, skillId: { in: inScope }, userId },
+  });
 }
 
 export async function getChapterView({
@@ -136,6 +139,7 @@ export async function getChapterView({
       goal: { displayName: goal.displayName, id: goal.id, kind: goal.kind, title: goal.title },
       lessons: lessonStates,
       mistakes: { open: openMistakes },
+      nextChapterId: area.nextChapterId,
       skills: area.skills,
       summaries: buildChapterSummaries({ lessons, states: lessonStates }),
       testOut: { available: area.state !== "done" && !blockedTestOutChapters.has(chapterId) },

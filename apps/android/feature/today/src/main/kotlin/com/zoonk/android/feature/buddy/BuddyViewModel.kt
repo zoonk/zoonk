@@ -9,13 +9,9 @@ import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LearningProfileStore
 import com.zoonk.android.data.LoadState
-import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.VisitOutcome
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.session.MissionOpens
-import com.zoonk.android.feature.session.StudyOpener
-import com.zoonk.android.feature.session.page
 import com.zoonk.android.feature.tutor.BuddyConversationList
 import com.zoonk.android.feature.tutor.TutorStore
 import com.zoonk.android.feature.tutor.TutorThread
@@ -26,9 +22,7 @@ import com.zoonk.api.models.Buddy
 import kotlinx.coroutines.launch
 
 class BuddyViewModel internal constructor(
-    private val store: BuddyStore,
     private val profile: LearningProfileStore,
-    private val opener: StudyOpener,
     private val tutor: TutorStore,
     private val saved: SavedStateHandle,
 ) : ViewModel() {
@@ -143,20 +137,8 @@ class BuddyViewModel internal constructor(
         return saved.remove<String>(ASK)
     }
 
-    /** The row whose block is opening, and the one whose block couldn't, so only that row says so. */
-    var opening by mutableStateOf<BuddyTap?>(null)
-        private set
-
-    /** An answer that comes back after the learner left the page, or moved to another goal, belongs to no row and opens nothing. */
+    /** An answer that comes back after the learner left the page, or moved to another goal, belongs to no sheet. */
     private val visit = Visit()
-
-    /** Where a mission's tap leads, once its block has started. */
-    val route = visit.outcome<AppRoute>()
-
-    private val openFailure = visit.outcome<BuddyTap>()
-
-    /** The row whose mission failed to open on this visit. */
-    val openFailed get() = openFailure.value
 
     /** The glasses sheet while it shows: a pick that didn't save says so on it, and closing it ends it. */
     val glassesSheet = visit.opening()
@@ -214,33 +196,6 @@ class BuddyViewModel internal constructor(
         }
     }
 
-    fun openMission(
-        tap: BuddyTap,
-        goalId: String,
-    ) {
-        tap.opens.page(goalId)?.let {
-            route.send(visit.number, it)
-            return
-        }
-        val blockId = (tap.opens as? MissionOpens.Block)?.blockId ?: return
-        if (opening != null) return
-        opening = tap
-        openFailure.clear()
-        val started = visit.number
-
-        viewModelScope.launch {
-            try {
-                when (val result = opener.openMission(blockId)) {
-                    is MutationResult.Done -> result.value?.let { route.send(started, it) } ?: store.status.refresh()
-                    is MutationResult.Failed -> openFailure.send(started, tap)
-                    MutationResult.Obsolete -> Unit
-                }
-            } finally {
-                opening = null
-            }
-        }
-    }
-
     /** The page left the screen (a lesson over it, another tab) or moved to another goal. */
     fun endVisit() = visit.end()
 
@@ -257,9 +212,3 @@ class BuddyViewModel internal constructor(
         const val ASK = "ask"
     }
 }
-
-/** A tapped row of the buddy's day. A first step can open the same block as a mission, and only the tapped row shows how it went. */
-data class BuddyTap(
-    val opens: MissionOpens,
-    val firstStep: Boolean = false,
-)

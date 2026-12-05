@@ -6,11 +6,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
@@ -54,6 +56,7 @@ import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PlanRevealToday
@@ -97,6 +100,7 @@ class PlanRevealStepFlowTest {
         open: (suspend (DayView, DayStep) -> MutationResult<AppRoute?>)? = null,
         /** The step shows only while the setup is the current screen, so going back leaves it, as the app's host does. */
         leaves: Boolean = false,
+        buddy: () -> BuddyLook? = { null },
     ) {
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
@@ -129,7 +133,7 @@ class PlanRevealStepFlowTest {
                     ActOn(vm.revealed) { leadToRevealed(navigator, it) }
                 }
                 if (!leaves || navigator.currentRoute == SETUP) {
-                    CompositionLocalProvider(LocalSetupWarmUp provides warmUps) {
+                    CompositionLocalProvider(LocalSetupWarmUp provides warmUps, LocalSetupBuddy provides buddy()) {
                         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                             PlanRevealStep(
                                 examGoal(),
@@ -150,6 +154,19 @@ class PlanRevealStepFlowTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun thePlanRevealStaysInPlaceWhenTheBuddyArrives() {
+        val buddy = mutableStateOf<BuddyLook?>(null)
+        show(reveal = revealWithNextPosition(0), buddy = { buddy.value })
+        val title = rule.onNodeWithText("Your plan is ready")
+        val start = rule.onNodeWithText("Start")
+        val before = title.getUnclippedBoundsInRoot() to start.getUnclippedBoundsInRoot()
+
+        rule.runOnIdle { buddy.value = BuddyLook() }
+
+        assertEquals(before, title.getUnclippedBoundsInRoot() to start.getUnclippedBoundsInRoot())
     }
 
     @Test

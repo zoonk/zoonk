@@ -202,12 +202,12 @@ function ModeSwitch({
   isLocked,
 }: {
   answerMode: ReturnType<typeof useAnswerMode>;
-  isLocked: boolean;
+  isLocked?: boolean;
 }) {
   const t = useExtracted();
   const { canListen, canSpeak, mode, switchTo } = answerMode;
 
-  if (isLocked || !canSpeak || mode === "type") {
+  if (!canSpeak || mode === "type") {
     return null;
   }
 
@@ -216,6 +216,7 @@ function ModeSwitch({
 
     return (
       <StepWayOut
+        disabled={isLocked}
         icon={<MicOffIcon aria-hidden="true" />}
         label={canListen ? `${label}. ${t("Listen")}` : label}
         onClick={() => switchTo({ cantTalk: true })}
@@ -226,7 +227,11 @@ function ModeSwitch({
   }
 
   return (
-    <StepWayOut icon={<MicIcon aria-hidden="true" />} onClick={() => switchTo({ cantTalk: false })}>
+    <StepWayOut
+      disabled={isLocked}
+      icon={<MicIcon aria-hidden="true" />}
+      onClick={() => switchTo({ cantTalk: false })}
+    >
       {t("I can talk now")}
     </StepWayOut>
   );
@@ -269,7 +274,7 @@ export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAn
         <p className="text-muted-foreground text-sm">{t("This device can't record your voice.")}</p>
       )}
 
-      <ModeSwitch answerMode={answerMode} isLocked={isLocked} />
+      {!isLocked && <ModeSwitch answerMode={answerMode} />}
     </InteractiveStepLayout>
   );
 }

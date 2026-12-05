@@ -13,11 +13,13 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, rectSortingStrategy, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { normalizeArrangeWord } from "@zoonk/core/player/contracts/arrange-words-answers";
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { ANSWER_TONE } from "@zoonk/learn/_components/answer-tone";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useCallback, useId, useMemo, useState } from "react";
+import { usePlayerAnswerFeel } from "../player-context";
 import { type StepResult } from "../step-answer";
 import { removeKeepingFocus } from "./_utils/word-bank-focus";
 import { RomanizationText } from "./romanization-text";
@@ -36,7 +38,12 @@ function getWordResultState({
   position: number;
   word: string;
 }): "correct" | "incorrect" {
-  return isCorrect || correctWords[position] === word ? "correct" : "incorrect";
+  const expected = correctWords[position];
+
+  const isInPlace =
+    expected !== undefined && normalizeArrangeWord(expected) === normalizeArrangeWord(word);
+
+  return isCorrect || isInPlace ? "correct" : "incorrect";
 }
 
 function PlacedWordTile({
@@ -127,6 +134,7 @@ export function ArrangeWordsAnswerArea({
 }) {
   const t = useExtracted();
   const dndId = useId();
+  const { arrives } = usePlayerAnswerFeel();
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const sensors = useSensors(
@@ -170,6 +178,7 @@ export function ArrangeWordsAnswerArea({
         <div
           aria-label={t("Your answer")}
           className="border-border flex min-h-16 flex-wrap items-start gap-2 border-b pb-3"
+          data-arrives={arrives ? "" : undefined}
           data-slot="word-answer"
           role="group"
         >

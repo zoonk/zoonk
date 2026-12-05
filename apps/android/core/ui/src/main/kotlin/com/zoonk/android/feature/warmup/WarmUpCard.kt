@@ -62,7 +62,6 @@ import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FeedbackTone
-import com.zoonk.android.ui.components.FeedbackVerdict
 import com.zoonk.android.ui.components.ForwardIcon
 import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.LayoutPart
@@ -70,11 +69,16 @@ import com.zoonk.android.ui.components.MediaPending
 import com.zoonk.android.ui.components.NumberKeys
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PickKeyOptions
+import com.zoonk.android.ui.components.VerdictAnswer
+import com.zoonk.android.ui.components.VerdictBar
+import com.zoonk.android.ui.components.VerdictHeader
+import com.zoonk.android.ui.components.VerdictReason
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.layoutPart
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.android.ui.scaffold.BottomBarBand
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.api.models.WarmUpDeck
 import com.zoonk.api.models.WarmUpDeckCardsInner
@@ -444,6 +448,7 @@ private fun Guess(
     firstAnswer: FocusRequester,
     onPick: (WarmUpDeckCardsInnerOptionsInner) -> Unit,
 ) {
+    val arrives = remember(card.id) { picked == null }
     Text(card.question, style = MaterialTheme.typography.titleMedium)
     PickKeyOptions(card.options.size, enabled = picked == null, onPick = { onPick(card.options[it]) }) {
         AnswerOptionGroup(Modifier.semantics { contentDescription = card.question }) {
@@ -478,17 +483,25 @@ private fun Guess(
         return
     }
 
-    val right = card.options.any { it.id == picked && it.correct }
-    com.zoonk.android.ui.components.FeedbackPanel(
-        label = stringResource(if (right) R.string.player_verdict_guess_right else R.string.player_verdict_guess),
-        modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-    ) {
-        FeedbackVerdict(
-            text = stringResource(if (right) R.string.player_verdict_guess_right else R.string.player_verdict_guess),
-            tone = if (right) FeedbackTone.Right else FeedbackTone.Neutral,
-            icon = if (right) null else R.drawable.ic_auto_awesome,
-        )
-        Text(card.reveal, style = MaterialTheme.typography.bodyMedium)
+    QuizVerdict(card, picked, arrives)
+}
+
+/** Main's `QuizVerdict`: a guess's verdict in the wait's bar as a lesson's is, the answer when the guess missed it, then the reveal. */
+@Composable
+private fun QuizVerdict(
+    card: WarmUpDeckCardsInner,
+    picked: String,
+    arrives: Boolean,
+) {
+    val answer = card.options.firstOrNull { it.correct }
+    val right = answer?.id == picked
+    val tone = if (right) FeedbackTone.Right else FeedbackTone.Neutral
+    BottomBarBand(tone, arrives) {
+        VerdictBar(tone, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+            VerdictHeader(stringResource(if (right) R.string.player_verdict_guess_right else R.string.player_verdict_guess))
+            if (!right && answer != null) VerdictAnswer(answer.text)
+            VerdictReason(card.reveal)
+        }
     }
 }
 

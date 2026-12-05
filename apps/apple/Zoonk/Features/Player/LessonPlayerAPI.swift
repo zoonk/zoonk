@@ -324,7 +324,8 @@ struct LessonPlayerAPI: Sendable {
               .LibraryLessonCompletionPlacementOfferUnknown:
               nil
             }
-          }))
+          },
+          story: completion.story.flatMap { CompletionStory($0) }))
     case .unprocessableContent:
       return .incomplete
     case .unauthorized:
@@ -570,7 +571,8 @@ struct LessonPlayerAPI: Sendable {
           .last30Days(
             availableAt: Date(
               opening: (limit?["availableAt"] ?? details?["availableAt"] ?? nil) as? String,
-              receivedAt: .now))
+              receivedAt: .now),
+            total: (limit?["limit"] ?? nil) as? Int)
         default: .day
         }
       return .limitReached(tier: tier, period: period)

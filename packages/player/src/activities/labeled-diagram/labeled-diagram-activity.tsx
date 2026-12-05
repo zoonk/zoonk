@@ -11,7 +11,6 @@ import {
   type Placements,
   assignmentAnswer,
   diagramSlots,
-  mixUpFeedback,
   nextEmptySlot,
   placeName,
   removeName,
@@ -83,19 +82,6 @@ function DiagramBoard({
     setAnnouncement(t("{name} taken off.", { name }));
   }
 
-  const checked = isChecked
-    ? new Map(
-        slots.map((slot) => [
-          slot.key,
-          mixUpFeedback({
-            correct: slot.label,
-            mixUps: fields.mixUps,
-            placed: placements[slot.key],
-          }),
-        ]),
-      )
-    : null;
-
   return (
     <ActivityDragDrop
       onDrop={(name, target) => {
@@ -105,22 +91,21 @@ function DiagramBoard({
       }}
     >
       <ActivityCanvas className="gap-4" labelId={labelId}>
-        {!isChecked && (
-          <NameBank
-            activeNumber={activeSlot?.number ?? null}
-            extraNames={fields.distractors.length}
-            names={unplacedNames(names, placements)}
-            onPlace={(name) => {
-              if (activeSlot) {
-                place(name, activeSlot.key);
-              }
-            }}
-          />
-        )}
+        <NameBank
+          activeNumber={activeSlot?.number ?? null}
+          extraNames={fields.distractors.length}
+          isLocked={isChecked}
+          names={unplacedNames(names, placements)}
+          onPlace={(name) => {
+            if (activeSlot) {
+              place(name, activeSlot.key);
+            }
+          }}
+        />
 
         <DiagramSlots
           activeKey={activeSlot?.key ?? null}
-          checked={checked}
+          isChecked={isChecked}
           onSelect={select}
           placements={placements}
           slots={slots}

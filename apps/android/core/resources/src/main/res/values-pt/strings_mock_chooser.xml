@@ -2,9 +2,13 @@
 <!-- eloqnt-fingerprints-v1
 {
   "mock_chooser_all_tests": "a6b2817d5051907e5aec45d95554e3561eee4286c1e6a823364143ade2837598",
+  "mock_chooser_an_essay": "a64b84a4c1a1cd06d210b0219fb0b096db026149d41590d1c7909aee32ccbd90",
+  "mock_chooser_bar_title": "ef995e760b66d0f4918769f024c9ce895628b8a9b3096c810481a24f0831f90d",
   "mock_chooser_both_tests": "3ec952c9210f0c13d8ad723000d73d375773902267a01c5fef9cad4fb75a7aea",
   "mock_chooser_day": "c6361cbfefc6ea0cff5c98906b8d463523e24d4c14e1b2086561e47233af519f",
   "mock_chooser_day_without": "cdf354307a85c8815dbd1543619500641102512f4e73067de2e149bb80243758",
+  "mock_chooser_essay": "f95b309e5cac0f519101ed63b2fd1820b3bdb790a749007e3c0979700da8a8c9",
+  "mock_chooser_essays": "4579f5f05d6919deba5e7f6126843b8511781f62905a0d1d072c65eac981f581",
   "mock_chooser_exam_tests": "22b2a3e2764f89696ccebd1cfda3c5166306cd42cfc5f2845942ba7e425aaf99",
   "mock_chooser_failed": "24307d5a9eac38fee1035f888670a1e152161e0c6cc61786f76bfef06350dafc",
   "mock_chooser_full_exam": "771df7fb385d4660c1e3eff24da11c07ca836b52d201c6609c53d95de8ca9a97",
@@ -13,17 +17,15 @@
   "mock_chooser_half_exam": "e4329379e2c15deb50f12d2f2571911031cd0c44de396d11daf81ee4f8d5dda4",
   "mock_chooser_last_mock": "eadb514982f2fc7e6dfe8e0738fac0e41880958104b80979c47e550326c0a7c5",
   "mock_chooser_line": "48e912b8dc485f29b7173140bad1a0233fd227fa67bf8b8795e5d21b31904bb1",
-  "mock_chooser_no_written_part": "a1dc6ffbaff41d7e3efe06e436eed9201253c181962db142bec551ef445c2f02",
   "mock_chooser_objective_only": "6cae6ae0caa4087964a66722726ae1879b00460a5360f4eca6159ef3cf7a2397",
   "mock_chooser_one_subject": "4cf12b80426cd68e2a609ee68e0a511086461fc855a2318b778393aa5eb6be09",
-  "mock_chooser_option_size": "594e8f0fd19e14ff0f65321ca62fd421fff3111a1b180fe3a3cdeda6e85d0d77",
   "mock_chooser_start": "ee7906007cd5c81a150120585285075bc941dc13a96f6a9d73c3ca49f91a97fb",
   "mock_chooser_the_exam": "85cf40d8f8361db536a1a7443c111ecc248340a4d15116862b055733902a9b4e",
-  "mock_chooser_title": "56f98ea0682b7eb2f5bd97141da22af8de068fe8d56b8455420abd5074a9b84d",
-  "mock_chooser_usually": "05d79cf01e1e76f43af21c74c14cbc319b98d8294c669f6076e4f55b07afd4d7"
+  "mock_chooser_title": "56f98ea0682b7eb2f5bd97141da22af8de068fe8d56b8455420abd5074a9b84d"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="mock_chooser_bar_title">Simulado extra</string>
     <string name="mock_chooser_title">Fazer um simulado</string>
     <string name="mock_chooser_line">Cronometrado, como na prova de verdade. Você vê seu resultado no final.</string>
     <string name="mock_chooser_start">Começar</string>
@@ -55,16 +57,16 @@
     <string name="mock_chooser_day_without">Dia %1$d, sem %2$s</string>
     <!-- The whole exam's option that leaves out tests the learner hasn't picked an option for yet. %1$s lists them, such as "Specialty knowledge (P3)". -->
     <string name="mock_chooser_full_exam_without">A prova inteira, sem %1$s</string>
-    <!-- Under an option: the mock exam leaves out the exam's written part. -->
-    <string name="mock_chooser_no_written_part">Sem a parte escrita</string>
-    <!-- A mock exam's size: its number of questions, then its time limit. -->
-    <plurals name="mock_chooser_option_size">
-        <item quantity="one">%1$d questão · %2$s</item>
-        <item quantity="many">%1$d questões · %2$s</item>
-        <item quantity="other">%1$d questões · %2$s</item>
-    </plurals>
     <string name="mock_chooser_failed">Não deu para começar o simulado. Tente de novo.</string>
-    <!-- After a mock exam's size and time limit: about how long learners usually take. -->
-    <string name="mock_chooser_usually">geralmente %1$s</string>
     <string name="mock_chooser_last_mock">Seu último simulado</string>
+    <!-- A mock exam option that is only the exam's written part, an essay. -->
+    <string name="mock_chooser_essay">Prova discursiva</string>
+    <!-- A mock exam option's size when it is only the exam's written part, such as "1 essay". -->
+    <plurals name="mock_chooser_essays">
+        <item quantity="one">%1$d redação</item>
+        <item quantity="many">%1$d redações</item>
+        <item quantity="other">%1$d redações</item>
+    </plurals>
+    <!-- After the subjects a mock exam option asks, in the line under it, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
+    <string name="mock_chooser_an_essay">uma redação</string>
 </resources>

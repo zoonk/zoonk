@@ -85,7 +85,7 @@ class PlanLanguageScreenshots {
         val page = PlanPageState(summary.goals.first(), learnPlan(), summary)
         val pages =
             mapOf(
-                "plan-language-$suffix" to languageProgress(),
+                "plan-language-progress-$suffix" to languageProgress(),
                 "plan-language-not-yet-$suffix" to languageProgressNotYet(),
             )
         val sheetShots =

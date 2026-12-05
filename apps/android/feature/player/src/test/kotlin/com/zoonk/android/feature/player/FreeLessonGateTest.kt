@@ -21,6 +21,7 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.onNodeSaying
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -55,9 +56,9 @@ class FreeLessonGateTest {
             }
         }
 
-        rule.onNodeWithText("You've used your free lessons").assertExists()
+        rule.onNodeSaying("You've used your free lessons").assertExists()
         rule.onNodeWithText("Start").assertDoesNotExist()
-        val title = rule.onNodeWithText("You've used your free lessons").getBoundsInRoot().top
+        val title = rule.onNodeSaying("You've used your free lessons").getBoundsInRoot().top
 
         clock.passOpening()
         waitForReady()
@@ -172,11 +173,11 @@ class FreeLessonGateTest {
                 }
             }
         }
-        rule.onNodeWithText("You've used your messages").assertExists()
+        rule.onNodeSaying("You've used your messages").assertExists()
 
         clock.passOpening()
         rule.waitUntil(10_000) { rule.onAllNodesWithText("You can try again now.").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("You've used your messages").assertDoesNotExist()
+        rule.onNodeSaying("You've used your messages").assertDoesNotExist()
         rule.onNodeWithText("Subscribe").assertDoesNotExist()
     }
 
@@ -204,9 +205,9 @@ class FreeLessonGateTest {
             }
         }
 
-        rule.onNodeWithText("This map needs a subscription").assertExists()
-        rule.onNodeWithText("You can create this map now").assertExists()
-        rule.onNodeWithText("You've used your free lessons").assertDoesNotExist()
+        rule.onNodeSaying("This map needs a subscription").assertExists()
+        rule.onNodeSaying("You can create this map now").assertExists()
+        rule.onNodeSaying("You've used your free lessons").assertDoesNotExist()
     }
 }
 

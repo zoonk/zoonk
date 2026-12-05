@@ -12,6 +12,7 @@ import {
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
 import { cn } from "@zoonk/ui/lib/utils";
+import { CheckIcon, CircleDashedIcon, ContrastIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { AnswerPair } from "../_components/answer-pair";
@@ -21,6 +22,8 @@ import {
   ListGroup,
   ListRowContent,
   ListRowDescription,
+  ListRowIcon,
+  ListRowLeading,
   ListRowTitle,
   ROW_FOLD_CLASS,
 } from "../_components/list-group";
@@ -100,11 +103,39 @@ function useEntryFacts(section: MockSectionView | undefined) {
   ];
 }
 
-function ReviewEntryBody({ entry, labels }: { entry: MockReviewEntry; labels: TrueFalseLabels }) {
+const OUTCOME_MARKS = {
+  blank: { className: "text-muted-foreground", icon: CircleDashedIcon },
+  partial: { className: "text-muted-foreground", icon: ContrastIcon },
+  right: { className: "text-success-text", icon: CheckIcon },
+  wrong: { className: "text-destructive-text", icon: XIcon },
+} as const;
+
+function OutcomeMark({ outcome }: { outcome: MockReviewEntry["outcome"] }) {
+  const { className, icon: Icon } = OUTCOME_MARKS[outcome];
+
+  return (
+    <ListRowLeading>
+      <ListRowIcon className={className}>
+        <Icon />
+      </ListRowIcon>
+    </ListRowLeading>
+  );
+}
+
+function ReviewEntryBody({
+  children,
+  entry,
+  labels,
+}: {
+  children: React.ReactNode;
+  entry: MockReviewEntry;
+  labels: TrueFalseLabels;
+}) {
   const t = useExtracted();
 
   return (
     <div className="flex flex-col gap-3 pt-1 pb-3">
+      {children}
       {entry.set && <ItemSetStimulus continued={false} set={entry.set} />}
       {entry.context && (
         <ItemText className="text-muted-foreground text-reading" text={entry.context} />
@@ -140,22 +171,29 @@ function ReviewEntry({
   const facts = useEntryFacts(section);
   const unsure = entry.unsure ? <UnsureFact /> : null;
 
+  // The mark says how it went at a glance; which question it is shows once it opens, and a screen
+  // reader hears it with the question.
   return (
     <li data-slot="mock-review-entry">
       <Collapsible>
         <CollapsibleTrigger className={cn(LIST_ROW_INTERACTIVE_CLASS, "items-center")}>
+          <OutcomeMark outcome={entry.outcome} />
           <ListRowContent>
-            <ListRowTitle className="text-pretty">
+            <ListRowTitle className="font-normal">
               <ItemLine text={entry.question} />
             </ListRowTitle>
-            <ListRowDescription>
+            <span className="sr-only">
               <FactSegments extra={unsure} facts={facts(entry)} />
-            </ListRowDescription>
+            </span>
           </ListRowContent>
           <FoldChevron />
         </CollapsibleTrigger>
         <CollapsibleContent className={ROW_FOLD_CLASS}>
-          <ReviewEntryBody entry={entry} labels={labels} />
+          <ReviewEntryBody entry={entry} labels={labels}>
+            <ListRowDescription aria-hidden="true">
+              <FactSegments extra={unsure} facts={facts(entry)} />
+            </ListRowDescription>
+          </ReviewEntryBody>
         </CollapsibleContent>
       </Collapsible>
     </li>
@@ -187,7 +225,7 @@ export function MockReview({
   return (
     <PageSection aria-labelledby={titleId} className="w-full gap-1" data-slot="mock-review">
       <PageSectionHeader>
-        <PageSectionTitle id={titleId}>{t("Questions to review")}</PageSectionTitle>
+        <PageSectionTitle id={titleId}>{t("To review")}</PageSectionTitle>
         <PageSectionDetail>{String(review.length)}</PageSectionDetail>
       </PageSectionHeader>
 

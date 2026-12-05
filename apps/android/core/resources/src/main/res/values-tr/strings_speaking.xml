@@ -19,7 +19,6 @@
   "speaking_prep": "8830a78914e40f4a9f92b82e7cc77a6bb05bbf23d89e9aa8c71fd39c724f388e",
   "speaking_prep_shared": "7327f0d42ad39bd5e531487d675fe0386561f716e6d97eb2fcd3edb6505c03f4",
   "speaking_rated_on": "8106c3f7a66f1daf6d82a94b72643ce0dd110e8f78096ba05dd31abd3c6af1f1",
-  "speaking_row": "e144f8e2cdc06ca97bdbd8c863dd24c5ff89ad6beb7b48b02b16f62f46a19f97",
   "speaking_section": "3401189f0f9df28051228492f73cc6d462b34b749eecd2665473b91e44d611b7",
   "speaking_start_failed": "c62938dac11ac02cfa1a8a579b1bc9f04f25054d771846102e252a3fdb5fde30",
   "speaking_start_task": "0f385bb558c3d93a89e7c07a80b2d00730ae8050bac21bdb2e21d2c1f7926dfb",
@@ -61,8 +60,6 @@
     <string name="speaking_prep">Hazırlık için %1$s</string>
     <!-- The criteria the exam rates, listed, such as "Rated on fluency, vocabulary and grammar." -->
     <string name="speaking_rated_on">Değerlendirme ölçütleri: %1$s.</string>
-    <!-- A row into the speaking paper's practice: the exam and level, such as "DELE B2 tasks on a call". -->
-    <string name="speaking_row">Sohbette %1$s bölümlerini dene</string>
     <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_ielts">Bir değerlendiriciyle kısa bir konuşma sınavı. Sonunda her ölçüt için tahmini bir puan.</string>
     <!-- A band is the exam's score for each criterion. -->

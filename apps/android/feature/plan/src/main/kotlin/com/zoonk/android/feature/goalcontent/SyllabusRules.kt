@@ -35,20 +35,6 @@ val SyllabusSubject.bar: SubjectBar
         }
     }
 
-internal data class SubjectCoverage(
-    val studied: Double,
-    val known: Double,
-    val new: Double,
-)
-
-internal val SyllabusSubject.coverage: SubjectCoverage
-    get() {
-        if (lessonsTotal == 0L) return SubjectCoverage(studied = 0.0, known = 0.0, new = 1.0)
-        val studied = (lessonsDone.toDouble() / lessonsTotal).coerceAtMost(1.0)
-        val known = (lessonsKnown.toDouble() / lessonsTotal).coerceAtMost(1 - studied)
-        return SubjectCoverage(studied = studied, known = known, new = (1 - studied - known).coerceAtLeast(0.0))
-    }
-
 internal data class SubjectGroup(
     val extra: Boolean,
     val name: String?,

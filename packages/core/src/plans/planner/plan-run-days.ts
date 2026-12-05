@@ -37,6 +37,7 @@ export type RunDayInput = Pick<
   | "settings"
   | "today"
   | "weeklyCheckpointMinutes"
+  | "weeklyConversationMinutes"
 >;
 
 export function getPlanStart(input: Pick<RunDayInput, "settings" | "today">): Date {
@@ -95,6 +96,7 @@ export function createDays({ input, planStart }: { input: RunDayInput; planStart
     describeDay: createLearnDays({
       calendar,
       checkpointMinutes: input.weeklyCheckpointMinutes,
+      conversationMinutes: input.weeklyConversationMinutes,
       eventWeekday,
       mockMinutes: input.goal.kind === "exam" ? input.mockMinutes : null,
       practiceBias,

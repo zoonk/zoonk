@@ -101,8 +101,8 @@ function keepOnDevice({
   return kept;
 }
 
-function feedbackCardHeight() {
-  return document.querySelector('[data-slot="feedback-panel"]')?.getBoundingClientRect().height;
+function verdictHeight() {
+  return document.querySelector('[data-slot="verdict-bar"]')?.getBoundingClientRect().height;
 }
 
 function sentOptions(checkStep: Mock<LessonPlayerAdapters["checkStep"]>) {
@@ -199,7 +199,8 @@ describe("saving answers", () => {
     await page.getByRole("button", { name: /^Continue/u }).click();
     await answer(WRONG_OPTION, "Not quite");
 
-    const pending = feedbackCardHeight();
+    const pending = verdictHeight();
+    expect(pending).toBeGreaterThan(0);
 
     reply.resolve({
       result: {
@@ -218,7 +219,7 @@ describe("saving answers", () => {
     });
 
     await expect.element(page.getByText("Saved to your mistakes", { exact: true })).toBeVisible();
-    expect(feedbackCardHeight()).toBe(pending);
+    expect(verdictHeight()).toBe(pending);
   });
 
   it("saves a screen's answers in the order they were given", async () => {

@@ -202,7 +202,8 @@ struct MistakePracticeState: Equatable {
       reached = reached.merged(
         with: PracticeReached(
           energy: summary.reached.energy,
-          level: .init(color: level.color.rawValue, level: level.level)))
+          level: .init(
+            brainPower: level.brainPower, color: level.color.rawValue, level: level.level)))
     } else if let energy = summary?.reached.energy {
       reached = reached.merged(with: PracticeReached(energy: energy, level: nil))
     }

@@ -5,6 +5,7 @@ struct BuddyFace: View {
 
   let kind: BuddyKind
   var glasses: BuddyGlasses = .round
+  var cue: ActCue<BuddyAct>?
 
   private var look: BuddyLook {
     var look = learner.summary.value?.buddy ?? BuddyLook()
@@ -18,7 +19,7 @@ struct BuddyFace: View {
       .imageScale(.large)
       .hidden()
       .overlay {
-        BuddyCharacter(look: look, expression: .happy, crop: .face)
+        BuddyCharacter(look: look, expression: .happy, crop: .face, cue: cue)
       }
       .accessibilityHidden(true)
   }

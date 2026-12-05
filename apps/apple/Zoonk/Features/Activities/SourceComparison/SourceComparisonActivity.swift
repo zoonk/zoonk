@@ -154,8 +154,10 @@ private struct SourceComparisonCanvas: View {
         sourceCard(source, symbol: index.isMultiple(of: 2) ? "scroll" : "book")
       }
 
-      if isChecked {
+      // Its line is held from the start, so the check's legend moves nothing.
+      if context.phase != .explore {
         legend(fields.legend(marked: marked))
+          .opacity(isChecked ? 1 : 0)
       }
     }
     .environment(

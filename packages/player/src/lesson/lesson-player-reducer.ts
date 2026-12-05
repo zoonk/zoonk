@@ -38,10 +38,15 @@ function selectAnswer(
       answers: Object.fromEntries(
         Object.entries(state.answers).filter(([id]) => id !== action.stepId),
       ),
+      missedTry: null,
     };
   }
 
-  return { ...state, answers: { ...state.answers, [action.stepId]: action.answer } };
+  return {
+    ...state,
+    answers: { ...state.answers, [action.stepId]: action.answer },
+    missedTry: null,
+  };
 }
 
 function continueFrom(state: LessonPlayerState): LessonPlayerState {
@@ -103,7 +108,7 @@ function confirmCheck(
 }
 
 function startChecking(state: LessonPlayerState): LessonPlayerState {
-  return state.phase === "playing"
+  return state.phase === "playing" && !state.missedTry
     ? { ...state, checkFailed: false, checkIssue: null, phase: "checking" }
     : state;
 }
@@ -238,6 +243,8 @@ function reduceLearnerAction(
       return startQuickCheck(state);
     case "checkStarted":
       return startChecking(state);
+    case "tryAgain":
+      return state.missedTry ? { ...state, missedTry: null } : state;
     case "recordingStarted":
       return state.checkFailed ? { ...state, checkFailed: false, checkIssue: null } : state;
     case "checkResolved":

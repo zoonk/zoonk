@@ -19,25 +19,24 @@ struct BuddyCharacter: View {
 struct BuddyFigure: View {
   let look: BuddyLook
   var height: CGFloat = 96
+  var expression: BuddyExpression?
+  var reaction: ActReaction<BuddyAct>?
 
   var body: some View {
     let ink = BuddyArt(look: look, crop: .ink).viewBox
     let scale = height / BuddyArt(look: look).viewBox.height
 
-    BuddyCharacter(look: look, crop: .ink)
+    BuddyCharacter(look: look, expression: expression, crop: .ink, reaction: reaction)
       .frame(width: ink.width * scale, height: ink.height * scale)
   }
 }
 
-/// `reacts` where something just happened (the challenge opened, or its result came in); a revisit
-/// passes none, and he's still. `won` is his win: he lifts his shield whole.
+/// Still, unless a `cue` plays an act. `won` is his win: he lifts his shield whole.
 struct TricksterCharacter: View {
   var beaten = false
   var won = false
-  var reacts = false
   /// His shield's cracks from the learner's right answers: none, one or two.
   var cracks = 0
-  var delay: TimeInterval = .beat
   var cue: ActCue<TricksterAct>?
   /// Main's `view="face"`, for a mark the size of an icon.
   var faceOnly = false
@@ -45,9 +44,7 @@ struct TricksterCharacter: View {
   var body: some View {
     CharacterActor(
       art: TricksterArt(cracks: cracks, faceOnly: faceOnly),
-      expression: reacts ? .sly : beaten ? .defeated : won ? .smug : .sly,
-      reaction: reacts
-        ? ActReaction(act: beaten ? .defeat : won ? .triumph : .smug, delay: delay) : nil,
+      expression: beaten ? .defeated : won ? .smug : .sly,
       cue: cue)
   }
 
@@ -75,6 +72,8 @@ struct Burst: View {
   var sparks = Burst.near
   var color = Color.brain
   var delay: TimeInterval = 0
+  /// Under Reduce Motion, the burst at its widest as one still frame instead of nothing.
+  var holdsStill = false
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var start: Date?
@@ -85,7 +84,14 @@ struct Burst: View {
   var body: some View {
     let reach = sparks.map { max(abs($0.x), abs($0.y)) * 1.25 + $0.size }.max() ?? 0
 
-    if !reduceMotion, !done {
+    if reduceMotion, holdsStill {
+      Canvas { context, size in
+        draw(in: context, size: size, progress: 0.4999)
+      }
+      .frame(width: reach * 2, height: reach * 2)
+      .allowsHitTesting(false)
+      .accessibilityHidden(true)
+    } else if !reduceMotion, !done {
       TimelineView(.animation(paused: start == nil)) { timeline in
         Canvas { context, size in
           guard let start else { return }

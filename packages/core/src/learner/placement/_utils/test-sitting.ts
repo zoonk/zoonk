@@ -18,8 +18,8 @@ import { settleAnsweredActivity } from "../../../stats/_utils/settle-answered-ac
 import { getCompletionEnergyContext } from "../../../stats/completion-energy";
 import { loadPlacementPlan } from "../../_utils/goal-skill-graph";
 import { unchanged, writeLearnerChange } from "../../_utils/write-learner-change";
+import { type SittingOffer } from "../focus-test-sitting";
 import { readFocusTestRecord } from "../focus-test-state";
-import { type SittingOffer } from "../focus-test-view";
 import { isPlacementSkipped, type placementFinishSchema } from "../placement-contract";
 import { type OwnLevel } from "../placement-steps";
 import { changeFocusTestRecord } from "./focus-test-record";

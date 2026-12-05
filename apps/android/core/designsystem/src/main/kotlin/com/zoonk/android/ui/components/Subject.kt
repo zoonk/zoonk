@@ -91,4 +91,21 @@ fun SubjectLabel(
     )
 }
 
+/** Main's `SubjectLabel` as `general`: a name with no subject color of its own, such as an exam's area on a row. */
+@Composable
+fun SubjectLabel(
+    name: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = name,
+        modifier =
+            modifier
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.small)
+                .padding(horizontal = 8.dp, vertical = 3.dp),
+        color = MaterialTheme.colorScheme.onSurface,
+        style = MaterialTheme.typography.labelMedium,
+    )
+}
+
 private const val GLYPH_SHARE = 0.7f

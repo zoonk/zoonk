@@ -9,7 +9,8 @@ import { readBlockPayload } from "../block-payload";
 import { getBlockMinutes } from "../daily-goal";
 import { type FinishStudyBlockResult } from "../finish-study-block";
 import { oweDaySettlement } from "../settle-owed-session-day";
-import { pausedBlockTiming } from "./block-timing";
+import { doneBeat } from "../story-facts";
+import { pausedBlockTiming, readFocusedBlockSeconds } from "./block-timing";
 import { finishEmptyBlock, finishNeutralMoment } from "./finish-empty-block";
 import { completePlanItem, isPlanItemFinished } from "./plan-items";
 import { type ProgressLock, applySessionProgress } from "./session-progress";
@@ -63,9 +64,30 @@ async function recordMapReview(tx: TransactionClient, input: MapFinish, lock: Pr
 
   const { planItemId } = payload;
 
-  if (planItemId && (await isPlanItemFinished(tx, { block, planItemId }))) {
-    await completePlanItem(tx, { now: lock.completedAt, planItemId, userId });
-  }
+  const planItem =
+    planItemId && (await isPlanItemFinished(tx, { block, planItemId }))
+      ? await completePlanItem(tx, { now: lock.completedAt, planItemId, userId })
+      : null;
+
+  const storyFacts = {
+    brainPower: { after: 0, before: 0 },
+    certificateCodes: planItem?.certificateCodes ?? [],
+    energy: { after: 0, before: 0 },
+    opening: doneBeat({
+      brainPower: 0,
+      completionId: block.id,
+      correct: 0,
+      seconds: readFocusedBlockSeconds(block, lock.completedAt) === null ? null : seconds,
+      taskKind: block.kind,
+      total: 0,
+    }),
+  };
+
+  await tx.$executeRaw`
+    UPDATE study_session_blocks
+    SET payload = payload || jsonb_build_object('storyFacts', ${JSON.stringify(storyFacts)}::jsonb)
+    WHERE id = ${block.id}::uuid
+  `;
 
   await oweDaySettlement(tx, { block, rewardMissions: false, timeZone, userId });
 }

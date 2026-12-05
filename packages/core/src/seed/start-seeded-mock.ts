@@ -2,7 +2,11 @@ import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
+import { showMockChoice } from "../exams/mocks/_utils/mock-items";
+import { getAskedItemIds } from "../exams/mocks/_utils/mock-sections";
+import { findScheduledMock } from "../exams/mocks/_utils/owned-mock";
 import { recordFollowUps } from "../follow-ups/owe-follow-ups";
+import { parseChoiceItem } from "../learner/_utils/choice-items";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { parsePlanGraph } from "../plans/planner/plan-state";
 import { captureSessionSnapshot } from "../sessions/_utils/capture-snapshot";
@@ -28,7 +32,7 @@ export async function scheduleSeededMock({
   });
 
   if (!next) {
-    throw new Error("--state mock-in-progress needs an exam plan with a mock ahead. Try Ana.");
+    throw new Error("A mock state needs an exam plan with a mock ahead. Try Ana.");
   }
 
   await prisma.planItem.update({ data: { scheduledFor: localDate }, where: { id: next.id } });
@@ -95,18 +99,7 @@ async function writeOwnQuestions({
   return questions.map((question) => question.id);
 }
 
-/**
- * Starts today's mock through core, from questions written for this copy alone. They're written,
- * drawn and retired in the start's own transaction, so no other learner's mock, or another test,
- * ever sees them: a retired question stays with the sitting that holds it.
- */
-export async function startSeededMock({
-  goalId,
-  userId,
-}: {
-  goalId: string;
-  userId: string;
-}): Promise<string> {
+async function findTodayMock({ goalId, userId }: { goalId: string; userId: string }) {
   const today = await prisma.studySession.findFirstOrThrow({
     orderBy: { localDate: "desc" },
     select: { id: true },
@@ -124,7 +117,45 @@ export async function startSeededMock({
     throw new Error("Today's plan has no mock to start: mocks are for Plus. Leave out --free.");
   }
 
-  const { goal } = session;
+  return { block, goal: session.goal, session };
+}
+
+/**
+ * Writes today's mock's questions and leaves them in the bank, so the mock is ready and its Start
+ * draws them through core. Until then any learner of that exam can draw them too, so this is for a
+ * development database: `pnpm dev:remove-test-learners` deletes the ones no sitting holds.
+ */
+export async function writeSeededMockPaper(copy: {
+  goalId: string;
+  userId: string;
+}): Promise<string> {
+  const { block, goal } = await findTodayMock(copy);
+  const { checkpoint, planItemId } = readBlockPayload(block);
+
+  if (!planItemId) {
+    throw new Error("Today's mock has no plan item to open.");
+  }
+
+  await prisma.$transaction((tx) =>
+    writeOwnQuestions({ goal, perArea: checkpoint?.mockQuestions ?? 0, tx }),
+  );
+
+  return planItemId;
+}
+
+/**
+ * Starts today's mock through core, from questions written for this copy alone. They're written,
+ * drawn and retired in the start's own transaction, so no other learner's mock, or another test,
+ * ever sees them: a retired question stays with the sitting that holds it.
+ */
+export async function startSeededMock({
+  goalId,
+  userId,
+}: {
+  goalId: string;
+  userId: string;
+}): Promise<string> {
+  const { block, goal, session } = await findTodayMock({ goalId, userId });
   const timeZone = getAnswerTimeZone({ goal });
   const snapshot = await captureSessionSnapshot({ goalId, now: new Date(), timeZone, userId });
   const perArea = readBlockPayload(block).checkpoint?.mockQuestions ?? 0;
@@ -168,4 +199,52 @@ export async function startSeededMock({
   }
 
   return block.id;
+}
+
+/**
+ * Answers every multiple-choice question of the running mock right, as saved drafts. The learner
+ * still hands it in, so the result is the one core's hand-in gives someone who knew it all: the
+ * plan's offer to skip what they already know included.
+ */
+export async function answerSeededMock({
+  blockId,
+  userId,
+}: {
+  blockId: string;
+  userId: string;
+}): Promise<void> {
+  const owned = await findScheduledMock({ id: blockId, userId });
+  const mock = owned?.mock;
+
+  if (mock?.status !== "active") {
+    throw new Error("The seeded mock isn't running.");
+  }
+
+  const asked = getAskedItemIds(mock.conditions).map((entry) => entry.itemId);
+  const items = await prisma.item.findMany({ where: { id: { in: asked } } });
+
+  await prisma.mockExamAnswer.createMany({
+    data: items.flatMap((row) => {
+      const item = parseChoiceItem(row);
+
+      if (item?.format !== "multipleChoice") {
+        return [];
+      }
+
+      const shown = showMockChoice({ item, mock });
+      const options = shown.format === "multipleChoice" ? shown.content.options : [];
+
+      return [
+        {
+          answer: { selectedIndex: options.findIndex((option) => option.isCorrect) },
+          changes: 1,
+          durationMs: 30_000,
+          flagged: false,
+          itemId: row.id,
+          mockExamId: mock.id,
+          revision: crypto.randomUUID(),
+        },
+      ];
+    }),
+  });
 }

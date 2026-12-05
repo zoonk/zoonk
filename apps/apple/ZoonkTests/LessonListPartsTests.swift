@@ -3,7 +3,7 @@ import XCTest
 @testable import Zoonk
 
 final class LessonListPartsTests: XCTestCase {
-  func testThePlansLessonsAreCountedAndTheRestFoldedWithTheirNumbers() {
+  func testThePlansLessonsAreListedAndTheRestFolded() {
     let parts = LessonListParts([
       lesson("a", .planned, .done), lesson("b", .notPlanned, .upcoming),
       lesson("c", .planned, .done), lesson("d", .setAside, .upcoming),
@@ -11,10 +11,8 @@ final class LessonListPartsTests: XCTestCase {
     ])
 
     XCTAssertEqual(parts.title, .inYourPlan)
-    XCTAssertEqual(parts.listed.map(\.number), [1, 3, 4])
-    XCTAssertEqual(parts.leftOut.map(\.number), [2, 5])
-    XCTAssertEqual(parts.done, 2)
-    XCTAssertEqual(parts.total, 3)
+    XCTAssertEqual(parts.listed.map(\.lessonId), ["a", "c", "d"])
+    XCTAssertEqual(parts.leftOut.map(\.lessonId), ["b", "e"])
     XCTAssertFalse(parts.opensLeftOut)
   }
 
@@ -22,7 +20,6 @@ final class LessonListPartsTests: XCTestCase {
     let parts = LessonListParts([lesson("a", .planned, .upcoming), lesson("b", .notPlanned, .done)])
 
     XCTAssertTrue(parts.opensLeftOut)
-    XCTAssertEqual(parts.done, 0)
   }
 
   func testAPlanHoldingEveryLessonKeepsOneList() {
@@ -38,9 +35,18 @@ final class LessonListPartsTests: XCTestCase {
     let parts = LessonListParts(lessons)
 
     XCTAssertEqual(parts.title, .notInYourPlan)
-    XCTAssertEqual(parts.listed.map(\.number), [1, 2])
+    XCTAssertEqual(parts.listed, lessons)
     XCTAssertTrue(parts.leftOut.isEmpty)
-    XCTAssertEqual(planLessons(lessons), lessons)
+    XCTAssertEqual(lessons.planLessons, lessons)
+    XCTAssertFalse(lessons.everyLessonDone)
+  }
+
+  func testAChapterIsDoneOnceEveryLessonThePlanCountsIs() {
+    XCTAssertTrue(
+      [lesson("a", .planned, .done), lesson("b", .notPlanned, .upcoming)].everyLessonDone)
+    XCTAssertFalse(
+      [lesson("a", .planned, .done), lesson("b", .setAside, .upcoming)].everyLessonDone)
+    XCTAssertFalse([GoalChapter.Lesson]().everyLessonDone)
   }
 
   private func lesson(

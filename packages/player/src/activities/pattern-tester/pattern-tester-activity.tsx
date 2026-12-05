@@ -7,10 +7,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useState } from "react";
 import {
-  ACTIVITY_CARD_CLASS,
   ACTIVITY_FIELD_CLASS,
   ActivityCanvas,
-  ActivityCanvasLabel,
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
 import { CODE_INPUT_TEXT } from "../_components/activity-code";
@@ -18,7 +16,7 @@ import { ActivitySnippetBar, useInsertSnippet } from "../_components/activity-sn
 import { type CodeSnippet } from "../_utils/insert-at-cursor";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { FormulaExamples } from "./formula-examples";
-import { formulaPlaceholder, shownFormula } from "./formula-notation";
+import { formulaPlaceholder } from "./formula-notation";
 import { PatternHints } from "./pattern-hints";
 import { type RegexResults, testRegex } from "./pattern-results";
 import { formulaResults, inputNames, passingSummary, patternState } from "./pattern-state";
@@ -127,7 +125,6 @@ export function PatternTesterActivity({
   const regexResults = useRegexResults(fields, pattern);
   const summary = passingSummary(fields, pattern, regexResults);
   const status = patternState({ fields, pattern, summary });
-  const passesAll = summary !== null && summary.passing === summary.total;
   const names = inputNames(fields);
 
   const formulaAlternative = isSpreadsheetFormula(names)
@@ -221,23 +218,7 @@ export function PatternTesterActivity({
       )}
 
       {!isExploring && (
-        <PatternHints
-          hints={fields.hints}
-          isChecked={isChecked}
-          literalNumbers={isRegex}
-          reveal={isChecked && !passesAll}
-        />
-      )}
-
-      {isChecked && !passesAll && (
-        <div className="flex flex-col gap-1">
-          <ActivityCanvasLabel className="font-medium">
-            {isRegex ? t("A pattern that works") : t("A formula that works")}
-          </ActivityCanvasLabel>
-          <code className={cn(ACTIVITY_CARD_CLASS, "w-fit font-mono text-base break-all")}>
-            {isRegex ? `/${fields.solution}/` : shownFormula({ names, solution: fields.solution })}
-          </code>
-        </div>
+        <PatternHints hints={fields.hints} isChecked={isChecked} literalNumbers={isRegex} />
       )}
 
       <ActivityTextAlternative>

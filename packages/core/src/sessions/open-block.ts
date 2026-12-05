@@ -4,23 +4,23 @@ import {
   arePhaseChallengesRequired,
   withoutLockedPhaseChallenges,
 } from "../checkpoints/_utils/phase-challenge-access";
+import { getAllowance } from "../entitlements/get-allowance";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { getSession } from "../users/get-session";
 import { isCurrentSession } from "./_utils/current-session";
 import { persistEntitlementLapseRefill } from "./_utils/entitlement-lapse-refill";
-import { loadExtraWritingAvailability } from "./_utils/extra-writing-availability";
 import { readLessonScreens } from "./_utils/lesson-screens";
 import { openSessionBlock, openingResult } from "./_utils/open-session-block";
-import { loadPreparingMockPositions } from "./_utils/preparing-mock-blocks";
+import { loadOpenedBlockViews } from "./_utils/opened-block-views";
 import { openSavedDay } from "./_utils/saved-mock-review";
+import { selectNextStudyBlock } from "./_utils/select-next-study-block";
 import { isUnstudiedSkippedDay } from "./_utils/session-ledger";
-import { type StudyBlockView, toStudyBlockView } from "./_utils/session-view";
+import { type StudyBlockView } from "./_utils/session-view";
 import {
   STUDY_SESSION_INCLUDE,
   type StudySessionRow,
   findStudySessionFor,
 } from "./_utils/study-session-access";
-import { loadSessionWritingTasks } from "./_utils/writing-block-tasks";
 import { isLearnerSkipped } from "./block-payload";
 import { getNextBlock } from "./day-blocks";
 import { getSessionPageView } from "./get-session-page-view";
@@ -45,39 +45,6 @@ type OpenedSession =
       status: "ready";
     }
   | { status: "goalNotActive" | "retryable" };
-
-async function loadOpenedBlockViews({
-  now,
-  session,
-  timeZone,
-  userId,
-}: {
-  session: Pick<StudySessionRow, "blocks" | "goal" | "localDate">;
-  now: Date;
-  timeZone: string;
-  userId: string;
-}) {
-  const { removed, writingTasks } = await loadSessionWritingTasks({ fresh: true, session });
-  const blocks = session.blocks.filter(({ id }) => !removed.has(id));
-
-  const [withWritingAvailability, preparing] = await Promise.all([
-    loadExtraWritingAvailability({ blocks, now, timeZone, userId }),
-    loadPreparingMockPositions({ ...session, blocks }),
-  ]);
-
-  return blocks.map((block) =>
-    withWritingAvailability(
-      toStudyBlockView({
-        answeredItemIds: new Set(),
-        block,
-        blocks,
-        goalKind: session.goal?.kind ?? null,
-        preparing: preparing.has(block.position),
-        writingTasks,
-      }),
-    ),
-  );
-}
 
 async function openSavedSession({
   session,
@@ -163,9 +130,15 @@ async function openSavedSession({
   return { day, session: view, status: "ready" };
 }
 
-type BlockOpenContext = { showsMapReview?: boolean; timeZone: string | undefined; userId: string };
+type BlockOpenContext = {
+  expectedLessonId?: string;
+  showsMapReview?: boolean;
+  timeZone: string | undefined;
+  userId: string;
+};
 
 async function openNext({
+  expectedLessonId,
   showsMapReview,
   target,
   timeZone,
@@ -189,7 +162,13 @@ async function openNext({
     return openingResult({ kind: "today" });
   }
 
-  const next = session.blocks.find((block) => block.id === session.nextBlockId);
+  const selection = await selectNextStudyBlock({
+    allowance: await getAllowance(),
+    blocks: session.blocks,
+    userId,
+  });
+
+  const next = selection?.block;
   const shown = session.blocks.find((block) => block.id === target.expectedBlockId);
 
   if (
@@ -201,8 +180,13 @@ async function openNext({
   }
 
   if (next) {
+    if (selection.availability.status === "limitReached" && expectedLessonId === undefined) {
+      return openingResult({ blockId: next.id, kind: "session", sessionId: session.id });
+    }
+
     return openSessionBlock({
       block: next,
+      expectedLessonId,
       goalId: owned.session.goalId,
       sessionId: session.id,
       showsMapReview,
@@ -235,6 +219,7 @@ async function openNext({
 }
 
 async function openTappedBlock({
+  expectedLessonId,
   showsMapReview,
   target,
   timeZone,
@@ -277,6 +262,7 @@ async function openTappedBlock({
 
   return openSessionBlock({
     block,
+    expectedLessonId,
     goalId: saved.goalId,
     sessionId: opened.session.id,
     showsMapReview,
@@ -339,10 +325,14 @@ async function openMission({
  * Starting it, when the screen doesn't start it itself, prepares the session's next lessons.
  */
 export async function openStudyBlock({
+  expectedLessonId,
   showsMapReview,
   target,
   timeZone,
-}: OpenStudyBlockInput & { showsMapReview?: boolean }): Promise<OpenStudyBlockResult> {
+}: OpenStudyBlockInput & {
+  expectedLessonId?: string;
+  showsMapReview?: boolean;
+}): Promise<OpenStudyBlockResult> {
   if (target.kind === "mission") {
     return openMission({ target, timeZone });
   }
@@ -356,6 +346,6 @@ export async function openStudyBlock({
   const userId = actor.user.id;
 
   return target.kind === "next"
-    ? openNext({ showsMapReview, target, timeZone, userId })
-    : openTappedBlock({ showsMapReview, target, timeZone, userId });
+    ? openNext({ expectedLessonId, showsMapReview, target, timeZone, userId })
+    : openTappedBlock({ expectedLessonId, showsMapReview, target, timeZone, userId });
 }

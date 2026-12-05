@@ -178,7 +178,17 @@ function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
       ? EMPTY_SEARCH_RESULTS
       : toPaletteSearchResults({ catalog: results, plan, query });
 
-  useEffect(() => listenForCommandPaletteOpen(open), [open]);
+  useEffect(
+    () =>
+      listenForCommandPaletteOpen((initial) => {
+        open();
+
+        if (initial) {
+          setQuery(initial);
+        }
+      }),
+    [open, setQuery],
+  );
 
   const [highlighted, setHighlighted] = useState(-1);
 

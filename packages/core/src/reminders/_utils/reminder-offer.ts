@@ -5,6 +5,17 @@ import { DEFAULT_REMINDER_TIME, type ReminderOffer } from "../study-reminder-con
 import { roundToQuarterHour } from "./quarter-hour";
 import { getReminderPhone } from "./reminder-phone";
 
+export function canOfferReminder({
+  now,
+  reminder,
+}: Parameters<typeof getReminderPhone>[0]): boolean {
+  return !(
+    reminder?.offeredAt ||
+    reminder?.emailOn ||
+    (reminder?.pushOn && getReminderPhone({ now, reminder }))
+  );
+}
+
 /** For the day's summary: asks once, and never once a channel is on. */
 export async function findReminderOffer({
   goalStudyTime,
@@ -21,11 +32,7 @@ export async function findReminderOffer({
     getLearnerTimeZone({ userId }),
   ]);
 
-  if (
-    reminder?.offeredAt ||
-    reminder?.emailOn ||
-    (reminder?.pushOn && getReminderPhone({ now: new Date(), reminder }))
-  ) {
+  if (!canOfferReminder({ now: new Date(), reminder })) {
     return null;
   }
 

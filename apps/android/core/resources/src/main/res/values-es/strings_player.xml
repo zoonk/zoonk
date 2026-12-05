@@ -9,12 +9,13 @@
   "player_action_see_answer": "fe156ca51bbe668188d405be66319353f80a419e337bad93573313d25b2842f4",
   "player_action_see_how_it_went": "3186d4e37bab758b5484a1e08231cf806a6536e89cc1c5a10ec18a91c1d1fdf1",
   "player_action_start": "871c53e6a5276ab3e8ed44595bcb7b2e474ecdaaf293a9134c5f94e8d8046a90",
+  "player_action_try_again": "d9e06547f2e9e126eaf9f611dfc7fbd3edb1f9a1dba54386018a1da848112566",
   "player_activity_example_data": "f6cbaacfa218241e21967ed1ec82119a60170b31e846f3a52ea699669728101b",
   "player_activity_source": "5a8c4af820451cd681a44eea18c8d50ef516ee28465cb585266e8b1c5539125e",
+  "player_again": "eeb2efab6ae7edd9675d233fd59c508906fa9ae4f2a7d6f0cdf401e13d79c016",
   "player_ai_note": "efcda00e03b6fc0dbca0214704ce6f47c9be2cc11e2fad15d4fe11fcc8e12370",
   "player_already_knew": "f142c6d391c6fc096fa88dafe3ed474c61f832f6ec34623804a3a8023e9ae987",
   "player_also_correct_label": "fc13078c5e6ead28941343708090f3c6acae65ee473fff66543d13bd13126a2c",
-  "player_answer_feedback": "e1d70dc905cd03cd88edffd650467056cccb479e6f0ba5f992dfbae705c60961",
   "player_answer_options": "850a65a3a2725ba3c9549dba9cb45167b93e3040c7c94aff173dbb838f3599ee",
   "player_ask_something_else": "8629cec6c0d8403d209ee9803ef94a8318ab6fc7c28c9d8d7f95de516b084425",
   "player_back": "e41cf53e62380fc5754ee556a5cc0586d1901e889e3a664685013d6b1b1af0d6",
@@ -83,7 +84,6 @@
   "player_guest_limit_description": "c90a1e7a604a685176b4f1df66e1933674d3afe1bd443028fa2b852070f15ce5",
   "player_guest_save_note": "df0838c7fc1b823b769f08f2e27a102aa497b3ceddbcdf6c42083b8a7e0018c7",
   "player_how_to_say": "71767af9e3a422de3d1db9f02a67a82f45f0f00663655ed76601adbef5cfeae5",
-  "player_hyperdrive_streak": "afe509d604d2ae416e511ca29fc5c9ae6006ccf882f1f54d2f7f3278c80f7b5b",
   "player_idea_position": "8048d10b6828334ac92ef96538cfd14364dbe3ad83244a03b700d28e961f653a",
   "player_in_your_own_words": "4b60b6eb30a812614024f8d680d883919cd4ee00db65d3faaefc582250597be8",
   "player_keep_writing": "4f3bb6df4bacda09f22c79f8582b7e21111ea8966e7e2426bfc81de38bea10cc",
@@ -109,12 +109,10 @@
   "player_nothing_left_title": "fd32ce4ef8e238ef043c566e6459d9d581ae99da3d0563771bba77d14da3793a",
   "player_notice_answer_not_saved": "fba4eb5b38ccb5c8ca248464af784991c7225349749fe340adf85fa760884f46",
   "player_notice_picture_ready": "bb739a7a5866d8df3728d7e7e0df81fc2b24ceefb95c84ec4c2900476a30f5ff",
-  "player_notice_self_correct": "a711c7456cd8a8acbe62fe8f2d732961e0340961429a61a375bf0351ffd7ea6e",
   "player_notice_speaking_skipped": "bf79bcbc13036afa468e89cf34849de09da306ab2259329b33b3b353acfe11a5",
   "player_notice_writing_skipped": "d92717c31b850bccb493fa45771b599aa533e8935b51eda4ce8f7903176bd8f4",
   "player_offer_no_thanks": "4917f1672f6604205393940353213a46195a4b00a25485ca60945d9b6961a6f0",
   "player_offer_taking_time": "3a5f0f0fc4c79fde318aae740613c7402bf2694f19c1281a3b59fa143976aa73",
-  "player_offer_tricky": "9729d82f8f1e74fab0b81b90e119e5fa77b9eb524bbbc545e6f76e913f923310",
   "player_open_failed": "b270d74305b333c0ca1ead11a37618efef9a884ecee56a365c2f384876ff7c24",
   "player_opening_lesson": "b02985bdf5b120bc5495c7f9f2d8a545150cb7a1225087b0b2a8204cac14be50",
   "player_opening_map_hint": "07cd0b0b45a0b0dd30f1d847544492d23f3cbf37b5a8c8e3687bcde41ff59dcc",
@@ -139,8 +137,6 @@
   "player_ready_now": "5b1ab32cfdbfb9fa56fff78274e6d69e6e22beb42545303e224b8a648b363a45",
   "player_review_ideas": "95f51093d563556ad1127b3b16cda75c03a044d09de036aad3468b2f63ff444f",
   "player_save_failed": "b1d41e08acb335c03226eee32f3f1e97d39f388ea1bf42d7ddf5a7b315e4a94f",
-  "player_saved_to_mistakes": "4c9692224ff3bca1fde64c8bc90eb3342e8a18dafdf87c56007a97c606c4332a",
-  "player_saved_to_mistakes_back_at_end": "f63b3eab122af4243541411c87b234be7db058b27bb1e08c5432e210b1b74bfa",
   "player_saving_progress": "dccc838f81370befa1da6bc7c2e4ac0a9af990bdfb01c3a7566bebdc0913df18",
   "player_screen_options": "e48d8267d45e80aea7d46a217467585e919b1a203208627e7d6ecad445d030fc",
   "player_set_aside_description": "229bf4d5f76fdf2351ea9786af24dda7534c7b68be98a54e8e96a06f193bf758",
@@ -157,13 +153,12 @@
   "player_start_this_challenge": "81f3d9fd669448ff342e3b2af8f08466e28f30fa2347141aed0ae1d8fb0420a8",
   "player_start_this_lesson": "20e72528ba6034d8655a428dd0979edddd08acd1f27f22fcbd5348caca640adc",
   "player_stop_failed": "1f21d9008a2a4584379f7824c95951d1d2b278332d2f0a3917ecd8c2d920f60e",
-  "player_stop_for_today": "76cc27f5b5f997d093c954dde1edb734235049b1b5bf6e654bca2a87d0f9af30",
   "player_summary": "c19889e42e7b2bb93a74ebd4138a7b21f36e5e7e698bd55beb6a807c2a294c6d",
   "player_summary_ideas": "5c954731b1a7d4d8f964c312e71f99eecb0d20fd636b67ec66c3352500a14d25",
   "player_time_studied": "ea7da704b84baf2800504204c7535edbee45d2d030103e56d090e06106f30467",
   "player_try_again": "d290eb67e5cd1ca8d613178aa2e3cb9e6c1413c1439adaee9cf943a616a5667a",
   "player_turn_back_on": "3bb30a17412e0890710d91b5eb415eb367cdda8db17e375b3fbf86edf0484c70",
-  "player_unchecked_compare": "55d0ffe34802061ad1e2b5859d17637dda1efd0f3d9a7cb8d326a2337e6967a4",
+  "player_unchecked_already_checked": "05d06a61f0d77c9a45dc55ebcc56cf67dc9cdbfbdfc854703aa5782736b8cc6b",
   "player_unchecked_updated": "964afc97988dd5da43dc0a9272e3a7e43624bdb69dec31376a0877ba59402f65",
   "player_unsupported_description": "47d85ef237d47a40a3306cf2a707838ec64ccdb20857d2daaf50f29ed50f046d",
   "player_unsupported_title": "afea9d71f2ec65ba2da7e8b8a5a9af875c030d4fe3b34a091b9e9630637d7f9e",
@@ -224,10 +219,12 @@
     <string name="player_action_see_answer">Ver respuesta</string>
     <string name="player_action_see_how_it_went">Ver resultado</string>
     <string name="player_action_start">Empezar</string>
+    <!-- The bar's main action after a first miss the learner can fix: the verdict goes and they change their answer. -->
+    <string name="player_action_try_again">Intentar de nuevo</string>
+    <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
+    <string name="player_again">Otra vez</string>
     <string name="player_previous_screen">Volver a la pantalla anterior</string>
     <string name="player_quick_check">Comprobación rápida · %1$s de %2$s</string>
-    <!-- Shown on a wrong answer the learner can still fix right away. "Not quite" means "that isn't right", not "better luck next time". -->
-    <string name="player_notice_self_correct">No es correcto. Revísalo y corrígelo por tu cuenta, luego comprueba tu respuesta.</string>
     <string name="player_notice_answer_not_saved">Tu respuesta a esta pregunta no se guardó. Responde de nuevo para terminar la lección.</string>
     <string name="player_notice_picture_ready">Faltaba la imagen de esta pregunta. Respóndela para terminar la lección.</string>
     <string name="player_notice_writing_skipped">Las preguntas de respuesta escrita están desactivadas por hoy.</string>
@@ -246,7 +243,6 @@
     <string name="player_verdict_unchecked">Esta vez no comprobamos tu respuesta</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->
     <string name="player_unchecked_updated">Esta pregunta se actualizó después de que empezaras, así que esta respuesta no cuenta.</string>
-    <string name="player_answer_feedback">Comentarios sobre la respuesta</string>
     <string name="player_spelled">Se escribe:</string>
     <!-- After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too. -->
     <string name="player_also_correct_label">También es correcto:</string>
@@ -255,12 +251,12 @@
     <string name="player_explain_answer_title">Por qué esa respuesta no es correcta</string>
     <!-- Heading of the panel that recaps the lesson, not a button. -->
     <string name="player_from_the_lesson">De la lección</string>
-    <string name="player_offer_tricky">Esta pregunta es complicada. %1$s puede explicarla de otra manera.</string>
     <string name="player_offer_taking_time">¿Necesitas más tiempo? %1$s puede explicarla de otra manera.</string>
     <string name="player_offer_no_thanks">No, gracias</string>
     <!-- Beside a teaching screen, after the buddy's suggestions: opens the buddy to ask in the learner's own words. -->
     <string name="player_ask_something_else">Preguntar otra cosa</string>
-    <string name="player_unchecked_compare">Esta pregunta ya se comprobó varias veces hoy, así que esta respuesta no cuenta. Compárala con esta:</string>
+    <!-- Under "Not checked this time": the learner already checked this question a few times today, so their answer isn't graded either way. -->
+    <string name="player_unchecked_already_checked">Esta pregunta ya se comprobó varias veces hoy, así que esta respuesta no cuenta.</string>
     <plurals name="player_key_points">
         <item quantity="one">%1$s de %2$s punto clave</item>
         <item quantity="many">%1$s de %2$s puntos clave</item>
@@ -270,10 +266,7 @@
     <string name="player_key_point_missing">Falta: %1$s</string>
     <string name="player_correction_yours">Tu respuesta</string>
     <string name="player_correction_right">Respuesta correcta</string>
-    <string name="player_hyperdrive_streak">%1$s aciertos seguidos</string>
     <string name="player_comes_back_at_end">Esta pregunta vuelve al final de la lección</string>
-    <string name="player_saved_to_mistakes">Guardado en tu cuaderno de errores</string>
-    <string name="player_saved_to_mistakes_back_at_end">Guardado en tu cuaderno de errores · lo repasarás al final de esta lección</string>
     <!-- Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored. -->
     <string name="player_guess_chip">Solo una suposición, no cuenta</string>
     <string name="player_answer_options">Opciones de respuesta</string>
@@ -419,7 +412,6 @@
     <!-- At a finished lesson's end: the study time it counted. %1$s is a duration, such as "4 min". -->
     <string name="player_time_studied">%1$s de estudio</string>
     <string name="player_next_lesson">Siguiente lección</string>
-    <string name="player_stop_for_today">Dejarlo por hoy</string>
     <string name="player_next_step_failed">No pudimos abrir el siguiente paso. Inténtalo de nuevo.</string>
     <string name="player_stop_failed">No pudimos detener la sesión. Inténtalo de nuevo.</string>
     <string name="player_back_to_chapter">Volver al capítulo</string>

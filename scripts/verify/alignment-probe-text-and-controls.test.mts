@@ -21,14 +21,18 @@ function rangeRect(rect: DOMRect) {
 
 describe("alignment of text and controls", () => {
   it("separates Geist title lines even when their glyph boxes overlap", () => {
-    document.body.innerHTML = '<h2 data-box="16,0,150,48">Faltam 3 dias</h2>';
+    document.body.innerHTML = '<h2 data-box="16,0,150,48">Faltam só 3 dias</h2>';
 
     vi.spyOn(Range.prototype, "getClientRects").mockImplementation(function rects(this: Range) {
-      return rangeRect(new DOMRect(16, this.startOffset < 9 ? 0 : 24, 8, 28));
+      const lineStart = this.startOffset < 12 ? 0 : 12;
+
+      return rangeRect(
+        new DOMRect(16 + 8 * (this.startOffset - lineStart), lineStart > 0 ? 24 : 0, 8, 28),
+      );
     });
 
     assert.deepEqual(read().elements.find((part) => part.part === "text")?.lineTexts, [
-      "Faltam 3",
+      "Faltam só 3",
       "dias",
     ]);
 

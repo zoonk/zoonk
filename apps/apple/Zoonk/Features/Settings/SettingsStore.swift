@@ -164,10 +164,6 @@ final class SettingsStore {
     }
   }
 
-  func exportMemory() async -> Data? {
-    await cache.mutate { try await api.exportMemory(token: $0.bearerToken) }.value
-  }
-
   func exportAccountData() async -> Data? {
     await cache.mutate { try await api.exportAccountData(token: $0.bearerToken) }.value
   }

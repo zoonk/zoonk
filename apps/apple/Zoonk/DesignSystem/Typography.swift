@@ -77,6 +77,9 @@ extension TypeStyle {
   /// Text in the app; text without a role takes it.
   static let body = TypeStyle(size: 14, relativeTo: .subheadline, weight: .regular)
   static let rowTitle = TypeStyle(size: 14, relativeTo: .subheadline, weight: .medium)
+  /// Main's next block on Today: its title a size up from the rows around it.
+  static let nextBlockTitle = TypeStyle(
+    size: 18, relativeTo: .body, weight: .semibold, tracking: -0.025)
   /// Main's `PageSectionTitle`: a page's block, in the primary color.
   static let sectionTitle = TypeStyle(
     size: 14, relativeTo: .subheadline, weight: .semibold, tracking: -0.01)
@@ -98,8 +101,10 @@ extension TypeStyle {
   /// Uppercase, inside a panel or over a search group only.
   static let label = TypeStyle(
     size: 11.5, relativeTo: .caption2, weight: .medium, tracking: 0.04, isUppercase: true)
-  /// A checked answer's verdict, main's `FeedbackVerdict` (550), in its tone's word color.
-  static let verdict = TypeStyle(size: 15, relativeTo: .subheadline, weight: .medium)
+  /// The word that names a checked answer's verdict, in its tone's word color.
+  static let verdictWord = TypeStyle(size: 14, relativeTo: .subheadline, weight: .medium)
+  static let verdictAnswer = TypeStyle(
+    size: 20, relativeTo: .title3, weight: .semibold, tracking: -0.02, lineHeight: 1.4)
   /// The word on a checked answer option, main's `ANSWER_TAG_CLASS` (550).
   static let tag = TypeStyle(size: 11.5, relativeTo: .caption2, weight: .medium)
   /// A chip's word, main's `CHIP_CLASS`.

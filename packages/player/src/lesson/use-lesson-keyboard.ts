@@ -2,14 +2,15 @@
 
 import { useEnterKey, useHeldEnterOnce, useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { useTutorBuddy } from "../questions/tutor-buddy";
-import { runPrimary, useLessonPrimary } from "./lesson-action-bar";
+import { useLessonPrimary, useRunPrimary } from "./lesson-action-bar";
 import { useLessonPlayer } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
 import { useScreenTurns } from "./use-screen-turns";
 
 export function useLessonKeyboard() {
-  const { actions, screen, state } = useLessonPlayer();
+  const { state } = useLessonPlayer();
   const primary = useLessonPrimary();
+  const runPrimary = useRunPrimary();
   const { isPaused } = useLessonInteraction();
   const buddy = useTutorBuddy();
   const turns = useScreenTurns({ keepFocus: true });
@@ -23,7 +24,7 @@ export function useLessonKeyboard() {
       return false;
     }
 
-    runPrimary({ actions, screen });
+    runPrimary();
   });
 
   useHeldEnterOnce();

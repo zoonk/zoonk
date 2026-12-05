@@ -75,6 +75,24 @@ enum MockLabels {
     return sections.reduce(0) { $0 + ($1.questions ?? 0) }
   }
 
+  /// Main's `useMockOptionQuestions`: a written test's size is its essays, at least one.
+  static func size(_ option: MockOption) -> String {
+    let questions = questions(option)
+
+    guard option.kind == .written else {
+      return String(
+        localized: "\(questions) questions", table: "Mock",
+        comment: "The number of questions in a mock exam.")
+    }
+
+    let essays = questions > 0 ? questions : max(1, option.written.count)
+
+    return String(
+      localized: "\(essays) essays", table: "Mock",
+      comment:
+        "A mock exam option's size when it is only the exam's written part, such as “1 essay”.")
+  }
+
   static func optionName(_ option: MockOption, severalDays: Bool, tests: Int = 0) -> String {
     // One test of an exam of several is named as the notice names it; all of them, by their count.
     if !severalDays, option.kind == .objective || option.kind == .written,
@@ -89,6 +107,12 @@ enum MockLabels {
         : String(
           localized: "All \(tests) tests", table: "Mock",
           comment: "A mock exam of every test of an exam")
+    }
+
+    if option.kind == .written {
+      return String(
+        localized: "Essay", table: "Mock",
+        comment: "A mock exam option that is only the exam's written part, an essay.")
     }
 
     if option.kind == .area {
@@ -160,14 +184,6 @@ enum MockLabels {
 
   static func duration(minutes: Int) -> String {
     studyDuration(minutes: minutes)
-  }
-
-  /// How long learners usually take, to the nearest five minutes, when that's under the time
-  /// limit; the API gives the limit itself when no estimate covers the whole mock (main's
-  /// `usualMinutes`).
-  static func usualMinutes(_ option: MockOption) -> Int? {
-    let rounded = max(5, Int((Double(option.estimatedMinutes) / 5).rounded()) * 5)
-    return option.estimatedMinutes < option.minutes && rounded < option.minutes ? rounded : nil
   }
 
   static func number(_ value: Double, locale: Locale = .appLanguage) -> String {

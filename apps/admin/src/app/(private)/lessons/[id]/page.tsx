@@ -23,21 +23,7 @@ import { LessonScreens } from "./lesson-screens";
 import { LessonAbout, LessonDetails, LessonOutline } from "./lesson-summary";
 import { LessonVersions } from "./lesson-versions";
 
-export async function generateMetadata({ params }: PageProps<"/lessons/[id]">): Promise<Metadata> {
-  const { id } = await params;
-
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const record = await getLibraryLesson(id);
-
-  if (!record) {
-    notFound();
-  }
-
-  return { title: record.lesson.title };
-}
+export const metadata: Metadata = { title: "Lesson" };
 
 const LESSON_PARENTS = [{ href: "/lessons", label: "Lessons" }];
 

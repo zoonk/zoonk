@@ -15,10 +15,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.format.WORDS_MARK
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
@@ -71,7 +73,7 @@ private fun ScoreReadout(score: MomentScore) {
         pluralStringResource(
             if (score.spoken) R.plurals.moment_score_spoken else R.plurals.moment_score,
             score.correct,
-            MARK,
+            WORDS_MARK,
             formatNumber(score.answered.toDouble(), locale),
         )
 
@@ -82,9 +84,22 @@ private fun ScoreReadout(score: MomentScore) {
 private fun BrainPowerReadout(points: Long) {
     val locale = currentLocale()
     val shown = countedUp(points)
-    val sentence = stringResource(R.string.moment_brain_power, MARK).replace("+$MARK", MARK)
+    val sentence = stringResource(R.string.moment_brain_power, WORDS_MARK).replace("+$WORDS_MARK", WORDS_MARK)
 
     Readout(sentence, "+" + formatNumber(shown.toDouble(), locale), MaterialTheme.zoonk.brainText)
+}
+
+/** Main's `BrainPowerCount`: the points alone, large, counting up where the moment celebrates, for a readout with its words under it. */
+@Composable
+fun BrainPowerCount(
+    points: Long,
+    style: TextStyle = stageFigure(),
+) {
+    Text(
+        "+" + formatNumber(countedUp(points).toDouble(), currentLocale()),
+        color = MaterialTheme.zoonk.brainText,
+        style = style.withTabularFigures(),
+    )
 }
 
 /** The sentence's words small and muted, its number large, wherever the language puts it. */
@@ -96,7 +111,7 @@ private fun Readout(
 ) {
     val words = MaterialTheme.typography.labelLarge
     val large = MaterialTheme.typography.displaySmall.withTabularFigures()
-    val (before, after) = sentence.split(MARK, limit = 2).let { it.first() to it.getOrElse(1) { "" } }
+    val (before, after) = sentence.split(WORDS_MARK, limit = 2).let { it.first() to it.getOrElse(1) { "" } }
 
     Text(
         text =
@@ -138,5 +153,3 @@ private fun countedUp(value: Long): Long {
 
     return ceil(shown.value).toLong().coerceIn(1, value.coerceAtLeast(1))
 }
-
-private const val MARK = "⁣"

@@ -13,8 +13,13 @@ import { buildSeededPastMissions } from "./build-seeded-past-missions";
 import { createSeededLessonWait } from "./create-seeded-lesson-wait";
 import { createSeededOnboardingGoal } from "./create-seeded-onboarding-goal";
 import { planSeededGoal } from "./plan-seeded-goal";
-import { type ScenarioState, writeScenarioState } from "./scenario-states";
-import { scheduleSeededMock, startSeededMock } from "./start-seeded-mock";
+import { type ScenarioState, findSeededCallResult, writeScenarioState } from "./scenario-states";
+import {
+  answerSeededMock,
+  scheduleSeededMock,
+  startSeededMock,
+  writeSeededMockPaper,
+} from "./start-seeded-mock";
 
 /** Seed tooling only: the persona scripts read them. @internal */
 export { SCENARIO_STATES, type ScenarioState } from "./scenario-states";
@@ -71,12 +76,40 @@ function scenarioMinutes(state: ScenarioState | undefined): number | undefined {
   return state === "day-done" ? MIN_DAILY_MINUTES : undefined;
 }
 
+const MOCK_STATES = ["mock-ready", "mock-in-progress", "mock-answered"] as const;
+
+type MockState = (typeof MOCK_STATES)[number];
+
+function isMockState(state: ScenarioState | undefined): state is MockState {
+  return MOCK_STATES.some((known) => known === state);
+}
+
+async function openSeededMock({
+  copy,
+  state,
+}: {
+  copy: { goalId: string; userId: string };
+  state: MockState;
+}) {
+  if (state === "mock-ready") {
+    return { id: await writeSeededMockPaper(copy), kind: state };
+  }
+
+  const id = await startSeededMock(copy);
+
+  if (state === "mock-answered") {
+    await answerSeededMock({ blockId: id, userId: copy.userId });
+  }
+
+  return { id, kind: state };
+}
+
 function scenarioStudiedToday(state: ScenarioState | undefined): "all" | "none" | undefined {
   if (state === "day-done") {
     return "all";
   }
 
-  return state === "mock-in-progress" ? "none" : undefined;
+  return isMockState(state) ? "none" : undefined;
 }
 
 /** Run seed first: copies reference its shared Library content. @internal */
@@ -88,12 +121,12 @@ export async function seedPersonaCopy({
 }): Promise<{
   email: string;
   goalId: string;
-  opening?: { id: string; kind: "lesson-writing" | "mock-in-progress" | "plan-building" };
+  opening?: { id: string; kind: "call-result" | "lesson-writing" | "plan-building" | MockState };
   userId: string;
 }> {
   const finishToday = state === "day-done";
   const restToday = state === "rest-day";
-  const mockToday = state === "mock-in-progress";
+  const mockToday = isMockState(state);
 
   if ((finishToday || restToday) && options.persona === "explain") {
     throw new Error(`--state ${state} needs a persona with a study plan. Try Pedro or Lucas.`);
@@ -118,9 +151,8 @@ export async function seedPersonaCopy({
     todayMinutes: scenarioMinutes(state),
   });
 
-  if (mockToday) {
-    const id = await startSeededMock(copy);
-    return { ...copy, opening: { id, kind: state } };
+  if (isMockState(state)) {
+    return { ...copy, opening: await openSeededMock({ copy, state }) };
   }
 
   if (state === "onboarding-level" || state === "plan-building") {
@@ -132,6 +164,10 @@ export async function seedPersonaCopy({
   if (state === "lesson-writing") {
     const id = await createSeededLessonWait(copy);
     return { ...copy, opening: { id, kind: state } };
+  }
+
+  if (state === "call-result") {
+    return { ...copy, opening: { id: await findSeededCallResult(copy.goalId), kind: state } };
   }
 
   if (state && state !== "day-done" && state !== "rest-day") {

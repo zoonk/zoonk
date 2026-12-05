@@ -39,21 +39,25 @@ function useStateLabel() {
   };
 }
 
+/**
+ * `remove` is `held` once a learner's own links are checked: the button's room stays, with the
+ * link's mark in it, so no row changes size.
+ */
 export function CauseEffectLinkList({
-  canRemove,
   explanations,
   isLessonChain,
   labelOf,
   links,
   onRemove,
+  remove,
   showWhy,
 }: {
-  canRemove: boolean;
   explanations: readonly (Link & { why: string })[];
   isLessonChain: boolean;
   labelOf: (id: string) => string;
   links: readonly ListedLink[];
   onRemove: (link: Link) => void;
+  remove: "can" | "held" | "none";
   showWhy: boolean;
 }) {
   const t = useExtracted();
@@ -105,7 +109,11 @@ export function CauseEffectLinkList({
                 </span>
               </p>
 
-              {note && <p className="text-muted-foreground text-xs">{note}</p>}
+              {note && (
+                <p className={remove === "held" ? "sr-only" : "text-muted-foreground text-xs"}>
+                  {note}
+                </p>
+              )}
 
               {showWhy && why && link.state !== "incorrect" && (
                 <p className="text-muted-foreground leading-relaxed">
@@ -114,23 +122,31 @@ export function CauseEffectLinkList({
               )}
             </div>
 
-            <StateIcon state={link.state} />
+            {remove === "none" ? (
+              <StateIcon state={link.state} />
+            ) : (
+              <span className="relative -my-1 flex shrink-0">
+                <Button
+                  aria-label={t("Remove the link from {cause} to {effect}", {
+                    cause: labelOf(link.from),
+                    effect: labelOf(link.to),
+                  })}
+                  className={cn("text-muted-foreground", remove === "held" && "invisible")}
+                  edge="end"
+                  onClick={() => onRemove(link)}
+                  size="icon"
+                  type="button"
+                  variant="ghost"
+                >
+                  <X aria-hidden="true" />
+                </Button>
 
-            {canRemove && (
-              <Button
-                aria-label={t("Remove the link from {cause} to {effect}", {
-                  cause: labelOf(link.from),
-                  effect: labelOf(link.to),
-                })}
-                className="text-muted-foreground -my-1 shrink-0"
-                edge="end"
-                onClick={() => onRemove(link)}
-                size="icon"
-                type="button"
-                variant="ghost"
-              >
-                <X aria-hidden="true" />
-              </Button>
+                {remove === "held" && (
+                  <span className="in-data-arrives:[&_svg]:animate-draw absolute inset-0 flex items-center justify-end [&_svg]:mt-0">
+                    <StateIcon state={link.state} />
+                  </span>
+                )}
+              </span>
             )}
           </li>
         );

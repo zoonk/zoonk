@@ -82,7 +82,7 @@ export async function findMockSitting(
   );
 }
 
-async function findScheduledMock({
+export async function findScheduledMock({
   id,
   userId,
 }: {

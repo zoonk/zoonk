@@ -7,9 +7,8 @@ import {
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { cn } from "@zoonk/ui/lib/utils";
-import { MicIcon, RotateCcwIcon } from "lucide-react";
+import { MicIcon, RotateCcwIcon, TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { KindDot } from "../_components/kind-tile";
 import { ListRowChevronSpace } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { useFormatIsoDate } from "../_utils/iso-date";
@@ -20,11 +19,15 @@ import { usePlanScreen } from "../plan/plan-context";
 import { NearPlanDate, PlanDateText } from "../plan/plan-date-text";
 import { type JourneyPathLinks } from "./journey-links";
 import { getChallengeDate } from "./phase-dates";
+import { RAIL_ROW_CLASS, type RailState, railProps } from "./rail";
 
-export const PATH_ROW_CLASS =
-  "row-bleed data-highlighted:bg-muted data-highlighted:hover:bg-muted held-pressed:bg-muted flex min-h-11 items-center gap-3 rounded-lg py-1.5 text-left text-sm transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+export const PATH_ROW_CLASS = cn(
+  "row-bleed data-highlighted:bg-muted data-highlighted:hover:bg-muted held-pressed:bg-muted focus-visible:ring-ring/50 flex min-h-11 items-center gap-3 rounded-lg py-1.5 text-left text-sm transition-colors outline-none not-data-bleed:[--spacing-bleed:0px] focus-visible:ring-[3px] data-bleed:rounded-xl",
+  RAIL_ROW_CLASS,
+);
 
-export const PATH_ROW_LEADING_CLASS = "flex size-4 shrink-0 items-center justify-center";
+export const PATH_ROW_LEADING_CLASS =
+  "relative z-10 flex size-4 shrink-0 items-center justify-center";
 
 export function PathRowBody({
   children,
@@ -59,10 +62,25 @@ const EVENT_DATE_CLASS = "text-muted-foreground text-xs";
 
 const PENDING_REDOS_TITLE_ID = "plan-redos-title";
 
-function EventRow({ children, href }: { children: React.ReactNode; href: string | null }) {
+function EventRow({
+  children,
+  href,
+  rail = null,
+}: {
+  children: React.ReactNode;
+  href: string | null;
+  rail?: RailState | null;
+}) {
+  const highlighted = rail === "place" ? "" : undefined;
+
   if (!href) {
     return (
-      <div className={PATH_ROW_CLASS} data-slot="path-row">
+      <div
+        className={PATH_ROW_CLASS}
+        data-highlighted={highlighted}
+        data-slot="path-row"
+        {...railProps(rail)}
+      >
         {children}
         <ListRowChevronSpace />
       </div>
@@ -70,7 +88,13 @@ function EventRow({ children, href }: { children: React.ReactNode; href: string 
   }
 
   return (
-    <LearnLink className={EVENT_ROW_CLASS} data-slot="path-row" href={href}>
+    <LearnLink
+      className={EVENT_ROW_CLASS}
+      data-highlighted={highlighted}
+      data-slot="path-row"
+      href={href}
+      {...railProps(rail)}
+    >
       {children}
       <RowChevron />
     </LearnLink>
@@ -113,7 +137,7 @@ export function PendingRedoSection() {
   );
 }
 
-export function PhaseCheckpointMark() {
+function PhaseCheckpointMark() {
   const { goal } = usePlanScreen();
 
   return goal.kind === "language" ? (
@@ -127,10 +151,12 @@ export function CheckpointRow({
   checkpoint,
   links,
   phase,
+  rail = null,
 }: {
   checkpoint: PlanPhaseCheckpointView;
   links: JourneyPathLinks;
   phase: PlanPhaseView;
+  rail?: RailState | null;
 }) {
   const t = useExtracted();
   const { goal, paused, plan, today } = usePlanScreen();
@@ -142,7 +168,10 @@ export function CheckpointRow({
   const date = planned && when === "date" ? getChallengeDate({ phase, plan }) : null;
 
   return (
-    <EventRow href={checkpoint.planItemId ? links.challenge(checkpoint.planItemId) : null}>
+    <EventRow
+      href={checkpoint.planItemId ? links.challenge(checkpoint.planItemId) : null}
+      rail={isDone && rail ? "walked" : rail}
+    >
       <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
         <PhaseCheckpointMark />
       </span>
@@ -161,14 +190,6 @@ export function CheckpointRow({
         <span className={cn("font-medium", isDone && "text-muted-foreground")}>
           {goal.kind === "language" ? t("Call") : t("The Trickster")}
         </span>
-
-        {!isDone && (
-          <span className="text-muted-foreground text-xs">
-            {goal.kind === "language"
-              ? t("A live call where you get your point across")
-              : t("Questions on this phase, with no hints")}
-          </span>
-        )}
       </PathRowBody>
     </EventRow>
   );
@@ -203,16 +224,41 @@ export function usePhaseMocksLine() {
   };
 }
 
+function MockRowEnd({
+  hasHref,
+  label,
+  movable,
+}: {
+  hasHref: boolean;
+  label: string;
+  movable: string | null;
+}) {
+  if (movable) {
+    return (
+      <span className="relative z-10 -my-2 flex w-4 shrink-0 justify-end">
+        <MockSchedule menuLabel={label} planItemId={movable} />
+      </span>
+    );
+  }
+
+  return hasHref ? <RowChevron /> : <ListRowChevronSpace />;
+}
+
+/**
+ * A mock exam on the path: its day, and while it's still to come, a "…" that moves or skips it.
+ */
 export function MockRow({
   challengeHref,
   date,
   examHref,
   planItemId,
+  rail = null,
 }: {
   challengeHref: (planItemId: string) => string;
   date: string;
   examHref: string | null;
   planItemId: string | null;
+  rail?: RailState | null;
 }) {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
@@ -220,27 +266,44 @@ export function MockRow({
   const funded = plan.fundedMocks.find((mock) => mock.scheduledFor === date);
   const id = planItemId ?? funded?.id;
   const href = id ? challengeHref(id) : examHref;
+  const movable = id && (!funded || funded.status === "todo") ? id : null;
+  const title = t("Mock exam");
 
   return (
-    <div>
-      <EventRow href={href}>
-        <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
-          <KindDot kind="mock" />
-        </span>
-        <PathRowBody value={<PlanDateText className={EVENT_DATE_CLASS} isoDate={date} />}>
-          <span className="font-medium">{t("Mock exam")}</span>
-          {funded?.minutes ? (
-            <span className="text-muted-foreground font-mono text-xs tabular-nums">
-              {formatDuration(funded.minutes)}
-            </span>
-          ) : null}
-        </PathRowBody>
-      </EventRow>
-      {id && (!funded || funded.status === "todo") && (
-        <div className="ps-7">
-          <MockSchedule planItemId={id} />
-        </div>
+    <div
+      className={cn(
+        PATH_ROW_CLASS,
+        "has-[a:hover]:bg-muted/70 has-[a:focus-visible]:ring-[3px]",
+        "has-[a:focus-visible]:ring-ring/50",
       )}
+      data-highlighted={rail === "place" ? "" : undefined}
+      data-slot="path-row"
+      {...railProps(rail)}
+    >
+      <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
+        <span className="bg-background flex size-4 items-center justify-center rounded-full">
+          <TimerIcon aria-hidden="true" className="text-kind-mock size-4" />
+        </span>
+      </span>
+      <PathRowBody value={<PlanDateText className={EVENT_DATE_CLASS} isoDate={date} />}>
+        {href ? (
+          <LearnLink className="font-medium outline-none after:absolute after:inset-0" href={href}>
+            {title}
+          </LearnLink>
+        ) : (
+          <span className="font-medium">{title}</span>
+        )}
+        {funded?.minutes ? (
+          <span className="text-muted-foreground font-mono text-xs tabular-nums">
+            {formatDuration(funded.minutes)}
+          </span>
+        ) : null}
+      </PathRowBody>
+      <MockRowEnd
+        hasHref={href !== null}
+        label={t("More options for {title}", { title })}
+        movable={movable}
+      />
     </div>
   );
 }

@@ -53,6 +53,7 @@ import com.zoonk.android.ui.components.NumberKeys
 import com.zoonk.android.ui.scaffold.BarNoteInPage
 import com.zoonk.android.ui.scaffold.BarNoteRoom
 import com.zoonk.android.ui.scaffold.BottomBar
+import com.zoonk.android.ui.scaffold.BottomBarBandSlot
 import com.zoonk.android.ui.scaffold.PageFold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.barNoteViewport
@@ -118,6 +119,16 @@ internal fun SetupColumn(
 
 @Composable
 private fun SetupColumnBody(
+    fold: PageFold?,
+    aside: (@Composable () -> Unit)?,
+    reversed: Boolean,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    BottomBarBandSlot { SetupColumnFrame(fold, aside, reversed, content) }
+}
+
+@Composable
+private fun SetupColumnFrame(
     fold: PageFold?,
     aside: (@Composable () -> Unit)?,
     reversed: Boolean,

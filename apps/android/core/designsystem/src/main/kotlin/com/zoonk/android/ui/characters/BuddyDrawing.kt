@@ -149,7 +149,9 @@ internal class BuddyDrawing(
                     fill(Noodle.canvas, Noodle.shade)
                     if (whole) beltPiece(Noodle.band, edge = 0.12f, width = 1.5f)
                 }
-                Noodle.folds.forEach { stroke(it, Noodle.fold, 3f, alpha = 0.8f, cap = StrokeCap.Round) }
+                part(CharacterPart.Folds, Offset(60f, 36f)) {
+                    Noodle.folds.forEach { stroke(it, Noodle.fold, 3f, alpha = 0.8f, cap = StrokeCap.Round) }
+                }
                 fill(Noodle.shine, Color.White, alpha = 0.35f)
                 if (whole) {
                     beltPiece(Noodle.tieLeft, edge = 0.15f, width = 1.2f)
@@ -219,9 +221,11 @@ internal class BuddyDrawing(
                     stroke(Otto.armRight, Otto.tentacle, 9f, cap = StrokeCap.Round)
                     fill(Otto.armTipRight, Otto.tip, alpha = 0.9f)
                 }
-                part(CharacterPart.Feet, Offset(60f, 112f)) {
-                    Otto.legs.forEach { stroke(it, Otto.tentacle, 9f, cap = StrokeCap.Round) }
-                    Otto.legTips.forEach { fill(it, Otto.tip, alpha = 0.9f) }
+                Otto.legs.forEach { leg ->
+                    part(leg.part, leg.pivot) {
+                        stroke(leg.path, Otto.tentacle, 9f, cap = StrokeCap.Round)
+                        fill(leg.tip, Otto.tip, alpha = 0.9f)
+                    }
                 }
             }
             part(CharacterPart.Head, Offset(60f, 90f)) {
@@ -425,6 +429,13 @@ private object Beep {
     val shine = rect(30f, 27.5f, 26f, 3.6f, 1.8f)
 }
 
+private class OttoLeg(
+    val part: CharacterPart,
+    val pivot: Offset,
+    val path: Path,
+    val tip: Path,
+)
+
 private object Otto {
     val tentacle = Color(0xFFA88AF7)
     val tip = Color(0xFFEFE6FF)
@@ -436,11 +447,10 @@ private object Otto {
     val armTipRight = circle(101f, 104f, 1.8f)
     val legs =
         listOf(
-            svg("M48 88 C 44 99, 39 105, 42 112"),
-            svg("M72 88 C 76 99, 81 105, 78 112"),
-            svg("M60 90 C 60 100, 57 106, 61 112"),
+            OttoLeg(CharacterPart.TentacleLeft, Offset(48f, 88f), svg("M48 88 C 44 99, 39 105, 42 112"), circle(43.5f, 106f, 1.6f)),
+            OttoLeg(CharacterPart.TentacleRight, Offset(72f, 88f), svg("M72 88 C 76 99, 81 105, 78 112"), circle(76.5f, 106f, 1.6f)),
+            OttoLeg(CharacterPart.TentacleMiddle, Offset(60f, 90f), svg("M60 90 C 60 100, 57 106, 61 112"), circle(59f, 104f, 1.6f)),
         )
-    val legTips = listOf(circle(43.5f, 106f, 1.6f), circle(76.5f, 106f, 1.6f), circle(59f, 104f, 1.6f))
     val head = svg("M60 16 C 86 16, 102 35, 102 58 C 102 79, 88 92, 60 92 C 32 92, 18 79, 18 58 C 18 35, 34 16, 60 16 Z")
     val skin =
         radialIn(

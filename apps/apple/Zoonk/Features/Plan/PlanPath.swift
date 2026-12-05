@@ -82,6 +82,9 @@ struct PlanPendingRedoSection: View {
 }
 
 struct PlanPathRows: View {
+  @Environment(\.stacksContent) private var isStacked
+  @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
+
   let context: PlanContext
 
   var body: some View {
@@ -90,19 +93,41 @@ struct PlanPathRows: View {
       (phases.first { phase in phase.chapters.contains { $0.state == .current } }
       ?? phases.first { $0.state == .current })?.index
     let beforeFinish = phases.filter { $0.kind != .afterExam }
+    let afterFinish = phases.filter { $0.kind == .afterExam }
+    let rail = PathRail(phases: phases)
+    let separatorStart = isStacked ? 0 : markWidth + MarkColumnMetrics.gap
 
-    ForEach(beforeFinish) { phase in
+    Group {
+      rows(beforeFinish: beforeFinish, afterFinish: afterFinish, open: open, rail: rail)
+    }
+    .alignmentGuide(.rowSeparatorStart) {
+      $0[explicit: .rowSeparatorStart] ?? separatorStart
+    }
+    .modifier(ListRowTrailingScope())
+  }
+
+  @ViewBuilder
+  private func rows(
+    beforeFinish: [PlanPhase], afterFinish: [PlanPhase], open: Int?, rail: PathRail
+  ) -> some View {
+    ForEach(Array(beforeFinish.enumerated()), id: \.element.id) { position, phase in
       PlanPhaseRow(
-        context: context, phase: phase, isOpen: phase.index == open)
+        context: context, phase: phase, isOpen: phase.index == open, rail: rail.state(phase),
+        edge: position == 0 ? .start : nil)
     }
 
+    // The goal's flag ends the line, unless what comes after the exam goes on from it.
     PlanMarkedRow(title: Text(context.goal.displayName), when: planFinish(context)) {
       Image(systemName: "flag")
     }
+    .railNode(
+      context.plan.status?.kind == .finished ? .walked : .ahead,
+      edge: beforeFinish.isEmpty ? .start : afterFinish.isEmpty ? .end : nil)
 
-    ForEach(phases.filter { $0.kind == .afterExam }) { phase in
+    ForEach(Array(afterFinish.enumerated()), id: \.element.id) { position, phase in
       PlanPhaseRow(
-        context: context, phase: phase, isOpen: phase.index == open)
+        context: context, phase: phase, isOpen: phase.index == open, rail: rail.state(phase),
+        edge: position == afterFinish.count - 1 ? .end : nil)
     }
   }
 }
@@ -127,6 +152,8 @@ private struct PlanPhaseRow: View {
   let context: PlanContext
   let phase: PlanPhase
   let isOpen: Bool
+  let rail: RailState
+  let edge: RailEdge?
 
   private var disclosure: PlanStore.PhaseDisclosure {
     store.phaseDisclosure(goalId: context.goal.id, phase: phase.index)
@@ -153,12 +180,16 @@ private struct PlanPhaseRow: View {
         // The left-out row under it says what this phase's line would.
         header(next: own.state == .current, foldsLeftOut: true)
       }
-      .currentRow(own.state == .current)
+      .currentRow(own.state == .current, keepsSeparators: true)
+
+      // What follows the phase's own row sits on the rail, as its row does.
+      let eventRail = edge == .end ? nil : rail == .walked ? RailState.walked : .ahead
 
       leftOutRows
+        .railNode(eventRail)
 
       if isOpen {
-        events
+        events(rail: eventRail)
       }
     } else if !phase.hasPhaseTopics && phase.checkpoint == nil
       && phase.mocks.nextDate == nil
@@ -166,9 +197,12 @@ private struct PlanPhaseRow: View {
       header(next: false)
     } else {
       DisclosureGroup(isExpanded: expansion) {
-        chapterRows
-        leftOutRows
-        events
+        Group {
+          chapterRows
+          leftOutRows
+          events(rail: nil)
+        }
+        .railBeside(edge == .end ? nil : rail == .walked ? .walked : .ahead)
       } label: {
         // Open, a phase named like one of its chapters goes by its place, so the two rows don't read
         // the same; the current phase keeps its name, as main's does.
@@ -235,8 +269,21 @@ private struct PlanPhaseRow: View {
     }
   }
 
+  /// `rail`: the line through these rows where they sit on the path's own rail. The next mock and
+  /// the Trickster come in the order the learner meets them.
   @ViewBuilder
-  private var events: some View {
+  private func events(rail: RailState?) -> some View {
+    if phase.tricksterBeforeMock {
+      checkpointRow(rail: rail)
+      mockRows(rail: rail)
+    } else {
+      mockRows(rail: rail)
+      checkpointRow(rail: rail)
+    }
+  }
+
+  @ViewBuilder
+  private func mockRows(rail: RailState?) -> some View {
     if let date = phase.mocks.nextDate {
       let funded = context.plan.fundedMocks?.first { $0.scheduledFor == date }
       let itemId = phase.mocks.nextPlanItemId ?? funded?.id
@@ -252,21 +299,31 @@ private struct PlanPhaseRow: View {
       }
       if let itemId {
         PlanRouteLink(route: .challenge(planItemId: itemId)) { row }
+          .railNode(rail)
         if funded == nil || funded?.status == "todo" {
           MockScheduleLink(planItemId: itemId, today: context.plan.today, isRow: true) {
             context.show(.mockSchedule(itemId))
           }
+          .railNode(rail, hasNode: false)
         }
       } else if context.goal.kind == .exam {
         PlanRouteLink(route: .exam) { row }
+          .railNode(rail)
       } else {
         row
+          .railNode(rail)
       }
     }
+  }
+
+  @ViewBuilder
+  private func checkpointRow(rail: RailState?) -> some View {
     if let checkpoint = phase.checkpoint {
       PlanCheckpointRow(
         checkpoint: checkpoint, phase: phase, isLanguage: context.goal.kind == .language,
-        isPaused: context.isPaused, plan: context.plan)
+        isPaused: context.isPaused, plan: context.plan
+      )
+      .railNode(rail)
     }
   }
 
@@ -296,7 +353,7 @@ private struct PlanPhaseRow: View {
       context: context, phase: phase,
       description: foldsLeftOut && phase.outOfPlan == .topics(phase.leftOutTopics.count)
         ? nil : meta,
-      next: next, byPlace: byPlace)
+      next: next, byPlace: byPlace, rail: (rail, edge))
   }
 
   private var meta: Text? {
@@ -353,6 +410,9 @@ struct PlanPhaseLabel: View {
   var next = false
   /// "Phase 2", for a phase named like one of the chapters under it.
   var byPlace = false
+  /// Its node on the path's rail, else its status mark.
+  var rail: (state: RailState, edge: RailEdge?)?
+  var monthly = false
 
   var body: some View {
     let title = Text(byPlace ? phase.placeName : phase.label)
@@ -360,17 +420,22 @@ struct PlanPhaseLabel: View {
       .foregroundStyle(phase.state == .done ? Color.mutedForeground : Color(.foreground))
 
     ListRow(title, description: description, stackedLeadingSpacing: 4) {
-      StatusMark(status: next ? .next : phase.mark)
+      if rail != nil {
+        PhaseNode(state: phase.state)
+      } else {
+        StatusMark(status: next ? .next : phase.mark)
+      }
     } trailing: {
       end?.when
         .accessibilityHidden(true)
     }
+    .railNode(rail?.state, edge: rail?.edge)
     .accessibilityElement(children: .combine)
     .accessibilityValue(Text(verbatim: spokenState))
   }
 
   private var end: PhaseEnd? {
-    context.isPaused ? nil : context.plan.phaseEnd(phase)
+    context.isPaused ? nil : context.plan.phaseEnd(phase, monthly: monthly)
   }
 
   /// "You are here" on the current phase, then its end.
@@ -398,7 +463,7 @@ struct PlanChapterRow: View {
       PlanRouteLink(route: route(chapterId)) {
         content(isMuted: false)
       }
-      .currentRow(chapter.state == .current)
+      .currentRow(chapter.state == .current, keepsSeparators: true)
     } else if chapter.far, let skillId = chapter.skillId {
       // Past the weeks the plan writes ahead: its outline is the learner's to ask for.
       Button {
@@ -629,11 +694,7 @@ extension PlanDate {
             comment: "An estimated year, read aloud; the argument is a year like '2031'"))
       }
 
-    return (
-      String(
-        localized: "~\(date)", table: "Plan", comment: "An estimated day or month, like '~Nov 20'"),
-      spoken
-    )
+    return (date, spoken)
   }
 
   static func estimateText(_ isoDate: String, today: String, month: Bool = false) -> Text {
@@ -647,47 +708,14 @@ extension PlanDate {
 }
 
 struct PlanSyllabusSection: View {
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.legibilityWeight) private var legibilityWeight
   /// The rows' width, which decides their columns, so each heading sits over its own.
   @State private var rowWidth: CGFloat = 0
 
   let goalKind: LearnerGoal.Kind
   let syllabus: GoalSyllabus
-  /// The exam's choices the plan follows, each named in a line with Change, as main's
-  /// `PlanChoiceLines`; beside the page the plan's settings name them instead.
-  var choices: [GoalPlan.ExamChoice] = []
-  var change: (_ group: String) -> Void = { _ in }
-  var testRow: PlanTestRow?
-  var redos: PlanPendingRedoSection?
 
   var body: some View {
     let isExam = goalKind == .exam
-
-    // Main's order: the focus test, then the plan's choices, above the subjects and not among them,
-    // since neither is a subject with a preparation. Each is its own group: a row with a mark and a
-    // sentence don't share one label edge.
-    if let testRow {
-      PageSection {
-        testRow
-      } header: {
-        EmptyView()
-      }
-    }
-
-    if choices.contains(where: { $0.followingLine != nil }) {
-      PageSection {
-        ForEach(choices) { choice in
-          if let line = choice.followingLine {
-            PlanChoiceLine(line: line) { change(choice.group) }
-          }
-        }
-      } header: {
-        EmptyView()
-      }
-    }
-
-    redos
 
     PageSection {
       SharedExamsNote(exams: syllabus.sharedExams)
@@ -716,13 +744,8 @@ struct PlanSyllabusSection: View {
           ? Text("Subjects", tableName: "Plan", comment: "Section of an exam's subjects")
           : Text("Modules", tableName: "Plan", comment: "Section of a plan's modules")
       ) {
-        if isExam {
-          barsMeaning
-            // Main's legend for the bars is quiet words, not a mono fact.
-            .typeStyle(.small)
-            // Over the values' column: the rows keep the chevron's room after their values.
-            .chevronSlot()
-        } else {
+        // An exam's bar is one fill, which needs no key.
+        if !isExam {
           CoverageLegend()
         }
       }
@@ -730,37 +753,6 @@ struct PlanSyllabusSection: View {
       SectionFooter {
         SyllabusSources(syllabus: syllabus)
       }
-    }
-  }
-
-  /// Main's `BarsMeaning`: "On the exam" over the question counts where rows show them, and
-  /// "Preparation" ending where the shares end, overhanging toward the bars.
-  @ViewBuilder private var barsMeaning: some View {
-    let preparation = Text(
-      "Preparation", tableName: "Plan", comment: "What the subjects' bars measure")
-
-    if SyllabusSubjectRow.showsQuestions(rowWidth),
-      syllabus.subjects.contains(where: { ($0.questions ?? 0) > 0 })
-    {
-      HStack(spacing: SyllabusSubjectRow.columnGap) {
-        Text(
-          "On the exam", tableName: "Plan",
-          comment:
-            "Heads the column of how many questions each subject has on the exam, like \"45 questions\"."
-        )
-        .frame(width: SyllabusSubjectRow.questionsWidth, alignment: .trailing)
-
-        preparation
-          .fixedSize()
-          .frame(
-            width: SyllabusSubjectRow.barWidth(rowWidth) + 12
-              + SyllabusSubjectRow.shareWidth(
-                dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight),
-            alignment: .trailing)
-      }
-      .lineLimit(1)
-    } else {
-      preparation
     }
   }
 }
@@ -937,22 +929,19 @@ struct SyllabusSubjectRow: View {
   /// The row's own width, which its section's headings follow.
   @Binding var width: CGFloat
 
-  /// Main's container widths: the bar beside the name from 32rem, the question count too from 42rem.
-  private static let barBesideFrom: CGFloat = 512
+  /// Main's container widths: a wider bar from 32rem, the question count too from 42rem.
+  private static let wideFrom: CGFloat = 512
   private static let questionsFrom: CGFloat = 672
-  static let questionsWidth: CGFloat = 104
-  static let columnGap: CGFloat = 14
+  private static let questionsWidth: CGFloat = 104
+  private static let columnGap: CGFloat = 14
 
-  static func showsQuestions(_ width: CGFloat) -> Bool {
-    width >= questionsFrom
-  }
-
-  static func barWidth(_ width: CGFloat) -> CGFloat {
-    min(max(width * 0.3, 112), 224)
+  /// Main's `minmax(5rem, 40%)` beside the name, then up to 14rem.
+  private static func barWidth(_ width: CGFloat) -> CGFloat {
+    width < wideFrom ? max(80, width * 0.4) : 224
   }
 
   /// As wide as the widest share, so every subject's bar ends on one edge.
-  static func shareWidth(dynamicTypeSize: DynamicTypeSize, legibility: LegibilityWeight?)
+  private static func shareWidth(dynamicTypeSize: DynamicTypeSize, legibility: LegibilityWeight?)
     -> CGFloat
   {
     TypeStyle.data.width(
@@ -964,45 +953,41 @@ struct SyllabusSubjectRow: View {
     let share = isExam ? (subject.preparation ?? 0) : subject.lessonShare
     // The exam doesn't test its optional study, so its row counts lessons where others measure.
     let measured = subject.notPlannedReason == nil && !subject.isExtra
-    let isWide = !isStacked && width >= Self.barBesideFrom
+    let shownShare = subject.isExtra ? nil : (measured ? share : subject.preparation)
+    let shareWidth = Self.shareWidth(dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight)
 
-    // The bar is part of the row's words, so the share centers on the row with the chevron the
-    // list draws after it, as main's subject row does.
+    // Main's one line a subject: its name, then its bar, so the bars sort the subjects by eye.
     RowLayout {
     } words: {
-      if isWide {
+      if isStacked || dynamicTypeSize.isAccessibilitySize {
+        VStack(alignment: .leading, spacing: 6) {
+          name
+          meter(measured: measured)
+        }
+      } else {
         HStack(spacing: Self.columnGap) {
           name
             .frame(maxWidth: .infinity, alignment: .leading)
 
-          if Self.showsQuestions(width) {
+          if width >= Self.questionsFrom {
             questions
               .frame(width: Self.questionsWidth, alignment: .trailing)
           }
 
-          if measured {
-            bar
-              .frame(width: Self.barWidth(width))
-          }
-        }
-      } else {
-        VStack(alignment: .leading, spacing: 6) {
-          name
-
-          if measured {
-            bar
-          }
+          meter(measured: measured)
+            .frame(width: Self.barWidth(width))
+            .padding(.trailing, shownShare == nil ? shareWidth : 0)
         }
       }
     } value: {
-      // A row without a bar shows only an exam's preparation, as main's does.
-      if !subject.isExtra, let shown = measured ? share : subject.preparation {
-        Text(shown, format: .percent.precision(.fractionLength(0)))
+      if let shownShare {
+        Text(shownShare, format: .percent.precision(.fractionLength(0)))
           .typeStyle(.data)
           .foregroundStyle(.mutedForeground)
+          // Side by side, every share as wide as the widest, so the bars end on one edge; stacked
+          // under the words, on their edge.
           .frame(
-            minWidth: Self.shareWidth(
-              dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight),
+            minWidth: isStacked ? nil : shareWidth,
             alignment: .trailing)
       }
     }
@@ -1012,6 +997,26 @@ struct SyllabusSubjectRow: View {
       width = $0
     }
     .accessibilityElement(children: .combine)
+  }
+
+  /// How far into the subject. One the plan leaves out is an empty dashed track, as the phases the
+  /// time can't reach are, its reason said aloud; the optional study counts its lessons.
+  @ViewBuilder private func meter(measured: Bool) -> some View {
+    if measured {
+      bar
+    } else if subject.notPlannedReason != nil {
+      MeterParts(parts: [MeterParts.Part(fill: .dashed)])
+        .layoutPart(.note, words: false)
+        .accessibilityRepresentation {
+          planOutsideReason(subject.notPlannedReason, module: !isExam)
+        }
+    } else {
+      Text("\(subject.lessonsDone) of \(subject.lessonsTotal) lessons", tableName: "Plan")
+        .typeStyle(.meta)
+        .foregroundStyle(.mutedForeground)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .layoutPart(.note)
+    }
   }
 
   /// Main's subject bar: an exam's preparation, else the lessons studied and those already known.
@@ -1038,20 +1043,6 @@ struct SyllabusSubjectRow: View {
         .layoutPart(.label, text: Text(subject.shortName))
 
       AlsoInExams(exams: sharedExams)
-
-      if subject.isExtra {
-        Text("\(subject.lessonsDone) of \(subject.lessonsTotal) lessons", tableName: "Plan")
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
-          .layoutPart(.note)
-      }
-
-      if subject.notPlannedReason != nil {
-        planOutsideReason(subject.notPlannedReason, module: !isExam)
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
-          .layoutPart(.note)
-      }
 
       if !subject.leftOutTopics.isEmpty {
         // The mark beside the words, not inside them, so the line measures as text.

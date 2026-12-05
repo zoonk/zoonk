@@ -4,10 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Dp
 import com.zoonk.android.R
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -83,41 +80,38 @@ fun MockListRow(
     )
 }
 
-/**
- * Whether a list of mock rows [width] wide puts its facts under their lines: all of them once one
- * would squeeze its title (large fonts, narrow windows), so the rows keep one shape.
- */
-@Composable
-fun factsUnderLines(
-    facts: List<String>,
-    width: Dp,
-): Boolean {
-    val measurer = rememberTextMeasurer()
-    val style = factStyle()
-    val limit = with(LocalDensity.current) { width.toPx() } * TRAILING_SHARE
-    return facts.any { measurer.measure(it, style).size.width > limit }
-}
-
 @Composable
 private fun factStyle() = MaterialTheme.zoonkType.data
 
-/** Where a mock taken any time starts or continues; null when the goal offers none. */
-fun mockEntryRoute(options: MockOptions): AppRoute? =
-    options.running?.let { AppRoute.Mock(it.id.toString()) } ?: AppRoute.MockChooser.takeIf { options.options.isNotEmpty() }
+/**
+ * Where a mock taken any time starts or continues; null when the goal offers none. [runningId] is a mock the plan
+ * started, which the exam page lists and the chooser's [options] don't.
+ */
+fun mockEntryRoute(
+    options: MockOptions,
+    runningId: String? = null,
+): AppRoute? =
+    (runningId ?: options.running?.id?.toString())?.let { AppRoute.Mock(it) }
+        ?: AppRoute.MockChooser.takeIf { options.options.isNotEmpty() }
 
-/** The page's main action: take a mock exam, or go back to the one running. */
+/** The page's main action: take a mock exam, an [extra] one when the plan already has one coming, or go back to the one running. */
 @Composable
 fun MockEntryButton(
     options: MockOptions,
     onOpen: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
+    extra: Boolean = false,
+    runningId: String? = null,
 ) {
-    val route = mockEntryRoute(options) ?: return
-    val running = options.running != null
+    val route = mockEntryRoute(options, runningId) ?: return
+    val label =
+        when {
+            route is AppRoute.Mock -> R.string.mock_continue
+            extra -> R.string.mock_take_extra
+            else -> R.string.mock_take_exam
+        }
 
     Button(onClick = { onOpen(route) }, modifier = modifier) {
-        Text(stringResource(if (running) R.string.mock_continue else R.string.mock_take))
+        Text(stringResource(label))
     }
 }
-
-private const val TRAILING_SHARE = 0.3f

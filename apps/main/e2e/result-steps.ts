@@ -27,7 +27,7 @@ async function nextStep(page: Page, { keyboard = false }: { keyboard?: boolean }
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
   }
 
-  await expect(reached.or(page.getByRole("dialog")).first()).toBeVisible();
+  await expect(reached).toBeVisible();
 }
 
 export async function continueToStep(page: Page, name: RegExp | string) {

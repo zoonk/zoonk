@@ -51,11 +51,13 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ActivityTakeaway
 import com.zoonk.android.feature.activities.hidesAskedTotal
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
@@ -73,6 +75,7 @@ val geometryBoardRenderer =
     ActivityRenderer(
         badge = { ActivityBadge(R.string.activities_geometry_badge_drag_corner, R.drawable.ic_open_with) },
         canvas = { GeometryBoardActivity(it) },
+        explain = ActivityExplain { ActivityTakeaway((it.content as GeometryBoardContent).value.fields.invariant) },
     )
 
 private val positionsSaver =
@@ -128,10 +131,10 @@ private fun GeometryBoardActivity(props: ActivityProps) {
             onMoveTo = ::moveTo,
         )
         BoardSummary(fields.measure, reading, hideTotal, isAnswer = content.check is NumericCheckValue && props.isChecked)
-        if (!props.isChecked && moved) {
+        if (moved) {
             OutlinedButton(
                 onClick = { points = start },
-                enabled = !props.isLocked,
+                enabled = !props.isLocked && !props.isChecked,
                 modifier = Modifier.heightIn(min = 48.dp),
                 contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
             ) {
@@ -143,7 +146,6 @@ private fun GeometryBoardActivity(props: ActivityProps) {
                 Text(stringResource(R.string.activities_geometry_board_back_to_start), Modifier.padding(start = ButtonDefaults.IconSpacing))
             }
         }
-        if (props.isChecked) ActivityTakeaway(fields.invariant)
     }
 }
 
@@ -317,7 +319,10 @@ private fun BoardSummary(
         }
 
     Column(Modifier.clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (measure == Measure.ANGLE_SUM && !hideTotal && reading.parts.size <= QUADRILATERAL_CORNERS) AngleFan(reading, tones)
+        // The torn corners hold their room while the total is asked, so they land at the check without moving anything.
+        if (measure == Measure.ANGLE_SUM && reading.parts.size <= QUADRILATERAL_CORNERS) {
+            AngleFan(reading, tones, if (hideTotal) Modifier.reservesRoom() else Modifier)
+        }
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             if (measure == Measure.AREA) {
@@ -365,12 +370,13 @@ private fun UnknownTotal(style: androidx.compose.ui.text.TextStyle) {
 private fun AngleFan(
     reading: BoardReading,
     tones: BoardTones,
+    modifier: Modifier,
 ) {
     val isTriangle = reading.parts.size == TRIANGLE_CORNERS
     val ink = MaterialTheme.colorScheme.onSurface
     val height = if (isTriangle) FAN_RADIUS + FAN_PADDING * 2 else FAN_RADIUS * 2 + FAN_PADDING * 2
 
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         ActivityCanvasLabel(stringResource(R.string.activities_geometry_board_fan))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
             Canvas(Modifier.size(FAN_WIDTH, height)) {

@@ -1,7 +1,7 @@
 """Copies Main's server-rendered stats components into client copies (buddy-main-*.tsx) the renderer can load.
 
 Only mechanical rewrites: async components become hook components (getExtracted -> useExtracted,
-getFormatter -> useFormatter), and imports become absolute repo paths or the other copies.
+getFormatter -> useFormatter), and imports become `@repo/` paths or the other copies.
 init.mjs runs it; run it again after those files change: python3 realui/goals/buddy-gen.py
 """
 import json, os, re
@@ -16,7 +16,7 @@ FILES = {
     f"{MAIN}/lib/belt-colors.ts": "belt-colors",
     f"{STATS}/level/level-progression.tsx": "level-progression",
     f"{STATS}/level/belt-rack.tsx": "belt-rack",
-    f"{STATS}/energy/energy-stats.tsx": "energy-stats",
+    f"{STATS}/energy/energy-today.tsx": "energy-today",
     f"{STATS}/energy/energy-chart.tsx": "energy-chart",
     f"{STATS}/_components/stats-calendar.tsx": "stats-calendar",
     f"{MAIN}/components/learn/section-page.tsx": "section-page",
@@ -76,6 +76,11 @@ def resolve(spec, source_dir):
     raise SystemExit(f"cannot resolve {spec} from {source_dir}")
 
 
+def through_alias(spec):
+    """A repo file by the `@repo/` alias the views use, so Vite sees one module, not an external copy."""
+    return f"@repo/{spec[len(R) + 1:]}" if spec.startswith(f"{R}/") else spec
+
+
 def split_all(match):
     """`const [t, format] = await Promise.all([getExtracted(), getFormatter()])` -> one const per value.
 
@@ -105,7 +110,7 @@ def convert(text, source_dir):
     text = text.replace('import "server-only";\n', "")
 
     def fix(match):
-        return f'{match.group(1)}"{resolve(match.group(2), source_dir)}"'
+        return f'{match.group(1)}"{through_alias(resolve(match.group(2), source_dir))}"'
 
     return re.sub(r'(from |import )"([^"]+)"', fix, text)
 

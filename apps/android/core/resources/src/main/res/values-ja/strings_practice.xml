@@ -17,9 +17,6 @@
   "practice_net_tally": "626503113da8962ea4835d99a7cdea53cb169ed0a279e5a63baeeb80cded1b4f",
   "practice_net_wrong": "8fa00df7a69455016a7b034ef5932b906c61e7b7bc828272f348995dbc90c08b",
   "practice_next": "7a449d11dbce2c6834f5d7efc8506dda7310f865e99c91821e2523bb40eb506b",
-  "practice_pause_failed": "c0fc20abceb6fecae4d590d5d219f92fb49fc0255564c6b21803d792e6b47593",
-  "practice_pause_stop": "adb723e5f466508787036d40320504d5842e6bbabcd5cb286fe03903a1adff23",
-  "practice_pause_text": "366dc9094c8dfc148f27b058c9e4d241fa2fc178b11f4e4c9a8aacd6e7b186db",
   "practice_progress": "0d9a9c053215d37462b9d63ae3d509135d3197ae1904dba9e5e112a4fe563e3a",
   "practice_save_error": "d19c62b26b29f79b0db82d65a2dd9067caeb416cc2e2c0cce4f3729b654ec827",
   "practice_save_error_repeat": "f78d770ea3afabde1aedc0ba59e9436f877de5d3ea39a1cf3a754d4987cf60cf",
@@ -58,9 +55,6 @@
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>
     <string name="practice_net_hint">1問間違えると、正解1問分が差し引かれます。自信がないときは、空欄のままにしてください。</string>
-    <string name="practice_pause_text">何問か間違いが続いています。ひと休みすると、集中しやすくなります。今日取り組んだ分は、すべて学習の積み重ねになっています。</string>
-    <string name="practice_pause_stop">今日はここまでにする</string>
-    <string name="practice_pause_failed">学習を終了できませんでした。もう一度お試しください。</string>
     <string name="practice_done_title">練習完了</string>
     <string name="practice_done_review">復習完了</string>
 </resources>

@@ -15,10 +15,12 @@ struct GoalRing<Mark: View>: View {
   let share: Double
   var track = GoalRingTrack.standard
   let size: CGFloat
+  /// Main's `key` size: the ring as a mark in a row, with a heavier line.
+  var isKey = false
   @ViewBuilder let mark: Mark
 
   var body: some View {
-    let lineWidth = size / 12
+    let lineWidth = size * (isKey ? 5.5 : 3) / 36
 
     ZStack {
       Circle()

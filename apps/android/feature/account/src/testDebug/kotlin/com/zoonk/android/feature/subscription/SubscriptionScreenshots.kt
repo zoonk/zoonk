@@ -2,12 +2,16 @@ package com.zoonk.android.feature.subscription
 
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -23,11 +27,19 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.models.AllowanceItem
+import com.zoonk.api.models.AllowanceResponse
+import com.zoonk.api.models.AllowanceResponseActiveGoals
+import com.zoonk.api.models.AllowanceResponseExamPrep
+import com.zoonk.api.models.AllowanceResponseResets
 import com.zoonk.api.models.FreePlan
+import com.zoonk.api.models.MeSubscription
+import com.zoonk.api.models.StripeSubscriptionCancellation
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -37,6 +49,10 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.time.Clock
+import java.time.ZoneOffset
+import java.util.UUID
+import kotlin.time.Instant
 
 /** Review screenshots of the plans each viewer sees, written only on demand: `--tests '*SubscriptionScreenshots*' --rerun -Pzoonk.shots=<folder>`. */
 @RunWith(AndroidJUnit4::class)
@@ -77,6 +93,66 @@ class SubscriptionScreenshots {
     @Config(qualifiers = "w1280dp-h1300dp-xhdpi")
     fun tabletWholePage() = captureAll("subscription-tablet-page")
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun plus() = capturePlus("subscription-plus")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun plusDark() = capturePlus("subscription-plus-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w360dp-h1600dp-xxhdpi", fontScale = 2f)
+    fun plusLargeText() = capturePlus("subscription-plus-large-text")
+
+    private fun capturePlus(
+        prefix: String,
+        dark: Boolean = false,
+    ) {
+        var shown by mutableIntStateOf(0)
+        val clock = Clock.fixed(java.time.Instant.parse("2026-12-02T12:00:00Z"), ZoneOffset.UTC)
+        val renewal = Instant.parse("2027-11-27T12:00:00Z")
+        val states =
+            listOf<Pair<String, @Composable () -> Unit>>(
+                "website" to { WebPlusPlan(StripeSubscriptionCancellation(renewal, StripeSubscriptionCancellation.State.RENEWING)) },
+                "website-ending" to { WebPlusPlan(StripeSubscriptionCancellation(renewal, StripeSubscriptionCancellation.State.ENDING)) },
+                "google" to {
+                    CurrentPlan(
+                        MeSubscription(
+                            cancelAt = null,
+                            cancelAtPeriodEnd = false,
+                            id = UUID.randomUUID(),
+                            periodEnd = renewal,
+                            periodStart = null,
+                            plan = "plus",
+                            provider = "google",
+                            status = "active",
+                        ),
+                        rememberAppNavigator(),
+                    )
+                },
+            )
+
+        compose.setContent {
+            ZoonkTheme(darkTheme = dark) {
+                CompositionLocalProvider(LocalClock provides clock) {
+                    SubscriptionPage(onBack = {}) {
+                        key(shown) {
+                            Column(verticalArrangement = Arrangement.spacedBy(24.dp)) { states[shown].second() }
+                        }
+                    }
+                }
+            }
+        }
+
+        states.forEachIndexed { index, (name, _) ->
+            shown = index
+            compose.waitForIdle()
+            val bitmap = compose.onRoot().captureRender().asAndroidBitmap()
+            writeRender(File(folder, "$prefix-$name.png").apply { parentFile?.mkdirs() }, bitmap)
+        }
+    }
+
     private fun captureAll(
         prefix: String,
         dark: Boolean = false,
@@ -98,6 +174,7 @@ class SubscriptionScreenshots {
                             onSubscribe = {},
                             onRetryOffers = {},
                             onRetryFreePlan = {},
+                            allowance = LoadState.Loaded(ALLOWANCE).takeIf { viewer == PlanViewer.Free },
                         )
                     }
                 }
@@ -123,6 +200,38 @@ private val LIMITS =
         tutorMessagesPerDay = 10,
         uploadsPerDay = 1,
     )
+
+private val ALLOWANCE =
+    AllowanceResponse(
+        activeGoals = AllowanceResponseActiveGoals(limit = 3, used = 1),
+        examPrep = AllowanceResponseExamPrep(includesMockExams = false),
+        generatedLessons = null,
+        items =
+            listOf(
+                allowanceItem(AllowanceItem.Kind.LESSON_START, rolling = 20, remaining = 14),
+                allowanceItem(AllowanceItem.Kind.UPLOAD, daily = 3, remaining = 3),
+            ),
+        resets = AllowanceResponseResets(Instant.parse("2026-12-03T00:00:00Z")),
+        tier = AllowanceResponse.Tier.FREE,
+    )
+
+private fun allowanceItem(
+    kind: AllowanceItem.Kind,
+    remaining: Long,
+    rolling: Long? = null,
+    daily: Long? = null,
+) = AllowanceItem(
+    dailyLimit = daily,
+    fairUseDailyLimit = null,
+    remaining = remaining,
+    totalLimit = null,
+    usedToday = 0,
+    usedTotal = 0,
+    availableAt = null,
+    kind = kind,
+    rollingLimit = rolling,
+    usedLast30Days = 0,
+)
 
 private val OFFERS =
     PlusOffers(

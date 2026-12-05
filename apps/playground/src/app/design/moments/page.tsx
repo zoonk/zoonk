@@ -1,79 +1,42 @@
 import { MOMENTS, MOMENT_RULES } from "@/design-system/moments";
-import { MissionsRing } from "@zoonk/learn/buddies/missions-ring";
-import { BrainPowerReward } from "@zoonk/learn/missions/brain-power-reward";
-import { Buddy } from "@zoonk/ui/components/buddy";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { type Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
+import Link from "next/link";
 import { DocHeader, DocRules, DocSection, Specimen, renderCode } from "../_components/doc";
 import { MotionSpecimen } from "../_components/motion-specimen";
-import {
-  ChallengeWonSpecimen,
-  MissionDoneSpecimen,
-  MissionsCompleteSpecimen,
-  MockEndSpecimen,
-  ReachedSpecimen,
-  TaskEndSpecimen,
-} from "./celebration-specimens";
-import { CeremonySpecimen } from "./ceremony-specimen";
+import { MissionDoneSpecimen, MockEndSpecimen, TaskEndSpecimen } from "./celebration-specimens";
+import { MissionsSpecimen } from "./missions-specimen";
 
 export const metadata: Metadata = { title: "Special moments" };
 
-const REWARD_POINTS = 50;
-const MISSIONS_TOTAL = 3;
+const SHOWDOWNS = [
+  { href: "/kit?piece=duel&state=near-win", label: "Play a win" },
+  { href: "/kit?piece=duel&state=near-loss", label: "Play a loss" },
+] as const;
 
-function BuddyInRing({ done }: { done: number }) {
+/** The showdown fills a screen, so it plays in the kit, one answer from each ending. */
+function ShowdownSpecimen() {
   return (
-    <MissionsRing
-      className="size-16"
-      missions={{ done, total: MISSIONS_TOTAL }}
-      moment={false}
-      strokeWidth={2.5}
-    >
-      <Buddy
-        beltColor="yellow"
-        className="size-12"
-        energy={80}
-        kind="zu"
-        studiedToday
-        view="face"
-      />
-    </MissionsRing>
-  );
-}
-
-function MissionsSpecimen() {
-  return (
-    <div className="flex flex-col gap-10">
-      <MissionsCompleteSpecimen />
-      <MissionsChips />
-    </div>
-  );
-}
-
-function MissionsChips() {
-  return (
-    <div className="flex flex-wrap items-center gap-10">
-      <div className="flex items-center gap-4">
-        <BuddyInRing done={1} />
-        <BrainPowerReward earned={false} points={REWARD_POINTS} />
-        <span className="text-muted-foreground text-xs">Still to do</span>
-      </div>
-      <div className="flex items-center gap-4">
-        <BuddyInRing done={MISSIONS_TOTAL} />
-        <BrainPowerReward earned points={REWARD_POINTS} />
-        <span className="text-muted-foreground text-xs">Every mission done</span>
-      </div>
+    <div className="flex flex-wrap gap-2">
+      {SHOWDOWNS.map((showdown) => (
+        <Link
+          className={buttonVariants({ variant: "outline" })}
+          href={showdown.href}
+          key={showdown.href}
+        >
+          {showdown.label}
+        </Link>
+      ))}
     </div>
   );
 }
 
 const SPECIMENS: Record<string, { Example: () => React.ReactNode; replays: boolean }> = {
-  ceremony: { Example: CeremonySpecimen, replays: false },
-  challenge: { Example: ChallengeWonSpecimen, replays: true },
+  challenge: { Example: ShowdownSpecimen, replays: false },
   mission: { Example: MissionDoneSpecimen, replays: true },
   missions: { Example: MissionsSpecimen, replays: true },
   mock: { Example: MockEndSpecimen, replays: true },
-  reached: { Example: ReachedSpecimen, replays: true },
   "task-end": { Example: TaskEndSpecimen, replays: true },
 };
 

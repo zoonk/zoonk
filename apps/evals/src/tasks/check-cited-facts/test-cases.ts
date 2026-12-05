@@ -45,7 +45,59 @@ const POINTS_LINES = {
     "Marking Scheme … Each correct answer carries 3 marks; for each incorrect answer, 1 mark will be deducted.",
 } as const;
 
+/** The Canadian private pilot guide, an exam split into four subject areas sat as one timed part. */
+const PILOT_LINES = [
+  "Examination Questions Time Limit Pass Mark\nPrivate Pilot−Aeroplane 100 3 hours 60%\n(PPAER)",
+  "This examination is sectionalized into four mandatory subject areas and requires an overall pass mark of 60%. As well, the candidate must achieve 60% in the following four subject areas:",
+].join(" … ");
+
+/** The TJPB notice's scoring lines: the objective test counts right answers, and a written test adds to the final score. */
+const TJPB_SCORING_LINES = [
+  "10.6 Para todos os cargos, a Prova Objetiva será composta por questões de Conhecimentos Gerais e de Conhecimentos Específicos com 60 (sessenta) questões de múltipla escolha, numeradas sequencialmente, com 05 (cinco) alternativas e apenas uma resposta correta.",
+  "10.7 Para todos os cargos, a Prova Discursiva consistirá de 1 (uma) Questão Discursiva, na modalidade Estudo de Caso, com 30 (trinta) linhas, valendo 40 (quarenta) pontos",
+  "10.8 Cada questão de múltipla escolha das áreas de Conhecimentos Gerais e Conhecimentos Específicos valerá 1 (um) ponto, totalizando o máximo de 60 (sessenta) pontos para fins de cálculo da pontuação da Prova Objetiva.",
+  "12.1 Para todos os cargos, a Nota Final será a soma da nota obtida na Prova Objetiva juntamente com a Prova Discursiva.",
+].join(" … ");
+
 export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams>[] = [
+  {
+    expected: {
+      supportedIds: [
+        "mock.sections.0",
+        "mock.sections.0.questions",
+        "mock.sections.0.minutes",
+        "mock.scoring",
+      ],
+    },
+    id: "a-sectionalized-exam-sat-as-one-part-and-a-written-test-added-to-the-score",
+    language: "en",
+    origin: "production",
+    userInput: {
+      facts: [
+        {
+          id: "mock.sections.0",
+          passage: PILOT_LINES,
+          statement: 'Timed part of the exam "Private Pilot−Aeroplane (PPAER)"',
+        },
+        {
+          id: "mock.sections.0.questions",
+          passage: PILOT_LINES,
+          statement: 'Timed part of the exam "Private Pilot−Aeroplane (PPAER)" has 100 questions',
+        },
+        {
+          id: "mock.sections.0.minutes",
+          passage: PILOT_LINES,
+          statement: 'Timed part of the exam "Private Pilot−Aeroplane (PPAER)" lasts 180 minutes',
+        },
+        {
+          id: "mock.scoring",
+          passage: TJPB_SCORING_LINES,
+          statement:
+            "Scoring: the score of its objective questions is the number or share of right answers",
+        },
+      ],
+    },
+  },
   {
     expected: {
       supportedIds: [

@@ -1,18 +1,12 @@
 import SwiftUI
 
 struct PlanScreen: View {
-  @Environment(LearnerSummaryStore.self) private var learner
-
   var body: some View {
-    // The shell gates learners without a goal, so a missing goal is only the summary loading.
-    if let goal = learner.summary.value?.shownGoal {
+    ShownGoalPage { goal in
       GoalPlanView(goal: goal)
-        .id(goal.id)
-    } else {
-      Color.clear
-        .barTitleAfterHero(
-          String(localized: "Plan", table: "Plan", comment: "Title of the Plan tab"))
     }
+    .barTitleAfterHero(
+      String(localized: "Plan", table: "Plan", comment: "Title of the Plan tab"))
   }
 }
 
@@ -21,10 +15,6 @@ private struct GoalPlanView: View {
   @Environment(PlanStore.self) private var store
 
   let goal: LearnerGoal
-
-  private func daysLeft(_ plan: GoalPlan?) -> (shown: String, spoken: String)? {
-    goal.isSettingUp ? nil : planDaysLeft(plan, goal: goal)
-  }
 
   var body: some View {
     let plan = store.plan(goalId: goal.id)
@@ -43,16 +33,6 @@ private struct GoalPlanView: View {
       } else {
         content(plan: plan)
           .loads(plan, syllabus, standing)
-      }
-    }
-    .barTitleAfterHero(String(localized: "Plan", table: "Plan", comment: "Title of the Plan tab"))
-    .toolbar {
-      // A bar subtitle drawn from text drops its spoken form; a view keeps it.
-      if let days = daysLeft(plan.value?.plan) {
-        ToolbarItem(placement: .subtitle) {
-          Text(verbatim: days.shown)
-            .accessibilityLabel(Text(verbatim: days.spoken))
-        }
       }
     }
     .task(id: goal.contentCountry?.rebuild) {
@@ -92,27 +72,6 @@ private struct GoalPlanView: View {
         .lonePage()
     }
   }
-}
-
-/// The days left to a date still to come; nothing while the plan is set up or built, as main's.
-/// An estimated date's "~60 days left" reads "About 60 days left". A paused goal counts no days
-/// down to its own date; an exam's comes all the same.
-func planDaysLeft(_ plan: GoalPlan?, goal: LearnerGoal) -> (shown: String, spoken: String)? {
-  guard let plan, plan.ready, let targetDate = plan.schedule.targetDate, targetDate >= plan.today,
-    goal.kind == .exam || goal.status != .paused
-  else {
-    return nil
-  }
-
-  let days = PlanDate.days(from: plan.today, to: targetDate)
-
-  if days == 0 {
-    let line = String(
-      localized: "The day is here", table: "Plan", comment: "Plan subtitle on the goal's day")
-    return (line, line)
-  }
-
-  return daysLeftText(days, estimated: plan.schedule.targetDateEstimated)
 }
 
 /// Main's `daysLeftText`: the days left to a date, one way on every screen. An estimated date's
@@ -205,7 +164,6 @@ private struct PlanContent: View {
   @State private var adjusting: AdjustPlanSheet.Section?
   @State private var sheet: PlanSheet?
   @State private var isReporting = false
-  @State private var claimed: [CertificateFacts] = []
   @State private var slotAnswer: PlanSlotAnswer?
   @State private var slotChecks = PlanSlotChecks()
   @State private var alphabetSkip = VisitRequest<Bool>()
@@ -245,33 +203,29 @@ private struct PlanContent: View {
             VStack(alignment: .leading, spacing: 32) {
               PageSection {
                 PageHeader(
-                  Text("Plan", tableName: "Plan", comment: "Title of the Plan tab"),
-                  supporting: daysLeft(context)
+                  LocalizedStringResource("Plan", table: "Plan", comment: "Title of the Plan tab")
                 ) {
                   PlanHeaderActions(context: context)
                 }
                 .rowSeparatorHiddenBelow()
-                PlanRoadmapContent(context: context, structure: structure)
-                  .rowSeparatorHiddenBelow()
-                if structure != nil, let testRow = PlanTestRow(goalId: goal.id, plan: context.plan)
-                {
-                  testRow
-                }
               } header: {
                 EmptyView()
               }
 
-              structureSections(
-                context: context, structure: structure, namesChoices: false,
-                includesTestRow: structure == nil)
+              structureSections(context: context, structure: structure)
             }
 
             VStack(alignment: .leading, spacing: 32) {
-              PlanNumbersSection(context: context, syllabus: syllabus, timeShownBeside: true)
+              PageSection {
+                PlanSummary(context: context, syllabus: syllabus, opensPath: structure != nil)
+                  .rowSeparatorHiddenBelow()
+                PlanStandingRow(context: context)
+              } header: {
+                EmptyView()
+              }
               testedOutChange
               PlanSuggestionSection(context: context, answer: $slotAnswer, isInline: true)
-              PlanSettingsSection(context: context)
-              PlanMoreSection(goal: goal)
+              PlanMoreSection(goal: goal, testRow: moreTestRow(structure: structure))
             }
           }
         }
@@ -279,14 +233,15 @@ private struct PlanContent: View {
         .paneSplit(true)
       } else {
         ZoonkList {
-          header(context, structure: structure)
+          header(context, syllabus: syllabus, structure: structure)
           rebuildNotice
-          PlanNumbersSection(context: context, syllabus: syllabus)
           testedOutChange
           PlanSuggestionSection(context: context, answer: $slotAnswer)
-          structureSections(context: context, structure: structure, namesChoices: true)
-          // The plan's settings are main's wide side column; a phone reaches them from Adjust plan.
-          PlanMoreSection(goal: goal)
+          Section {
+            PlanStandingRow(context: context)
+          }
+          structureSections(context: context, structure: structure)
+          PlanMoreSection(goal: goal, testRow: moreTestRow(structure: structure))
         }
       }
     }
@@ -301,7 +256,6 @@ private struct PlanContent: View {
     }
     .modifier(PlanToolbar(context: context))
     .planSheets($sheet, context: context, syllabus: syllabus, slotAnswer: $slotAnswer)
-    .completionMoments(certificates: claimed)
     .loads(planEnd, refreshable: false)
     .sheet(item: $adjusting) { section in
       AdjustPlanSheet(goal: goal, plan: plan, section: section, store: store)
@@ -383,23 +337,15 @@ private struct PlanContent: View {
     }
   }
 
-  /// Main's `PlanHeader` subtitle: the days left to the goal's date, under the title.
-  private func daysLeft(_ context: PlanContext) -> Text? {
-    planDaysLeft(context.plan, goal: context.goal).map {
-      Text(verbatim: $0.shown).accessibilityLabel(Text(verbatim: $0.spoken))
-    }
-  }
-
-  private func header(_ context: PlanContext, structure: GoalSyllabus?) -> some View {
+  private func header(_ context: PlanContext, syllabus: GoalSyllabus?, structure: GoalSyllabus?)
+    -> some View
+  {
     Section {
-      PageHeader(
-        Text("Plan", tableName: "Plan", comment: "Title of the Plan tab"),
-        supporting: daysLeft(context)
-      ) {
+      PageHeader(LocalizedStringResource("Plan", table: "Plan", comment: "Title of the Plan tab")) {
         PlanHeaderActions(context: context)
       }
       .listRowSeparator(.hidden)
-      PlanRoadmapContent(context: context, structure: structure)
+      PlanSummary(context: context, syllabus: syllabus, opensPath: structure != nil)
         .listRowSeparator(.hidden)
     }
   }
@@ -410,17 +356,17 @@ private struct PlanContent: View {
     goal.kind == .exam || plan.end != nil ? [store.planEnd(goalId: goal.id)] : []
   }
 
-  /// The learner asked for them, so when every moment already played, the certificate opens
-  /// instead.
+  /// The claim opens what it wrote: the new certificate, or Certificates for several. They count
+  /// as seen from here, so the next task's story doesn't award them again.
   private func claimCertificate() async -> PlanClaim? {
     switch await certificates.claim(goalID: goal.id) {
     case .done(let claimed) where !claimed.isEmpty:
       let unshown = claimed.filter { !$0.wasShown }.map(\.facts)
+      let opened = unshown.isEmpty ? claimed.map(\.facts) : unshown
+      certificates.closeMoments(unshown.map(\.code))
 
-      if !unshown.isEmpty {
-        return .moments(unshown)
-      } else if let only = claimed.first, claimed.count == 1 {
-        return .certificate(code: only.facts.code)
+      if let only = opened.first, opened.count == 1 {
+        return .certificate(code: only.code)
       } else {
         return .certificates
       }
@@ -431,41 +377,37 @@ private struct PlanContent: View {
 
   private func show(_ claim: PlanClaim) {
     switch claim {
-    case .moments(let facts): claimed = facts
     case .certificate(let code): sheet = .certificate(code: code)
     case .certificates: router.present(.account(.certificates))
     case .unchanged: break
     }
   }
 
-  @ViewBuilder
-  private func structureSections(
-    context: PlanContext, structure: GoalSyllabus?, namesChoices: Bool,
-    includesTestRow: Bool = true
-  ) -> some View {
-    let testRow = includesTestRow ? PlanTestRow(goalId: goal.id, plan: context.plan) : nil
+  /// An exam's or a course's test of what the learner knows leads More; a plan drawn as a path
+  /// heads it instead.
+  private func moreTestRow(structure: GoalSyllabus?) -> PlanTestRow? {
+    structure == nil ? nil : PlanTestRow(goalId: goal.id, plan: plan)
+  }
 
+  @ViewBuilder
+  private func structureSections(context: PlanContext, structure: GoalSyllabus?) -> some View {
     let redos = PlanPendingRedoSection(plan: context.plan)
 
     if let structure {
-      // Unpicked choices are the suggestion's; beside the page its settings name the pick.
-      PlanSyllabusSection(
-        goalKind: goal.kind, syllabus: structure,
-        choices: namesChoices ? context.plan.examChoices.filter { !$0.subjects.isEmpty } : [],
-        change: { context.adjust(.choice($0)) }, testRow: testRow, redos: redos)
+      redos
+      PlanSyllabusSection(goalKind: goal.kind, syllabus: structure)
     } else {
       redos
 
       PlanPathSection(
-        context: context, course: context.plan.libraryCourse, testRow: testRow)
+        context: context, course: context.plan.libraryCourse,
+        testRow: PlanTestRow(goalId: goal.id, plan: context.plan))
     }
   }
 }
 
 /// What claiming the plan's certificates earned, for the Plan to show.
 enum PlanClaim {
-  /// Moments that haven't played yet.
-  case moments([CertificateFacts])
   case certificate(code: String)
   case certificates
   case unchanged

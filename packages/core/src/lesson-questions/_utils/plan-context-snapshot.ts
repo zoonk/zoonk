@@ -7,6 +7,7 @@ import { loadExamNoticeFacts } from "../../exams/_utils/exam-notice-facts";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { loadGoalMistakeSkillIds } from "../../learner/_utils/goal-skill-graph";
 import { getLibraryCourse } from "../../library/courses/get-library-course";
+import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import { getGoalPlan } from "../../plans/get-goal-plan";
 import { type PlanView } from "../../plans/plan-view-contract";
@@ -159,7 +160,7 @@ async function loadRecentMistakes(goal: Goal): Promise<NonNullable<PlanScopeCont
     orderBy: { createdAt: "desc" },
     select: { skill: { select: { name: true } }, snapshot: true, status: true },
     take: RECENT_MISTAKES,
-    where: { skillId: { in: skillIds }, userId: goal.userId },
+    where: { ...visibleMistakeWhere, skillId: { in: skillIds }, userId: goal.userId },
   });
 
   return mistakes.map((mistake) => {

@@ -37,11 +37,7 @@ export async function MissingAudioList() {
   return (
     <div className="flex flex-col gap-8">
       <AdminSection description={getQueueDescription(wordTotal)} title={`Words (${wordTotal})`}>
-        <MissingAudioTable
-          emptyLabel="Every word in Library lessons has audio."
-          kind="word"
-          resources={words}
-        />
+        <MissingAudioTable emptyLabel="Every word has audio." kind="word" resources={words} />
       </AdminSection>
 
       <AdminSection
@@ -49,7 +45,7 @@ export async function MissingAudioList() {
         title={`Sentences (${sentenceTotal})`}
       >
         <MissingAudioTable
-          emptyLabel="Every sentence in Library lessons has audio."
+          emptyLabel="Every sentence has audio."
           kind="sentence"
           resources={sentences}
         />
@@ -87,7 +83,7 @@ function MissingAudioTable({
           </TableCell>
           <TableCell>{languageName(resource.targetLanguage)}</TableCell>
           <TableCell className="whitespace-normal">
-            <MissingAudioLessons resource={resource} />
+            <MissingAudioLessons kind={kind} resource={resource} />
           </TableCell>
         </AdminTableRow>
       ))}
@@ -95,8 +91,22 @@ function MissingAudioTable({
   );
 }
 
-function MissingAudioLessons({ resource }: { resource: MissingAudioResource }) {
+function MissingAudioLessons({
+  kind,
+  resource,
+}: {
+  kind: MissingAudioResourceKind;
+  resource: MissingAudioResource;
+}) {
   const hiddenCount = resource.lessonCount - resource.lessons.length;
+
+  if (resource.lessons.length === 0) {
+    return (
+      <span className="text-muted-foreground text-sm">
+        {kind === "word" ? "Word banks and answer choices" : "Not in a lesson's list"}
+      </span>
+    );
+  }
 
   return (
     <span className="flex flex-col gap-0.5 text-sm">

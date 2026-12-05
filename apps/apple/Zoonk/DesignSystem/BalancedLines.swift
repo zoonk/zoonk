@@ -2,14 +2,18 @@ import SwiftUI
 
 extension View {
   /// Main's `text-wrap: balance` for a title's role: a title that wraps breaks where its lines come
-  /// out about even, instead of leaving a word or two alone on the last.
-  func balancedLines() -> some View {
-    BalancedLines { self }
+  /// out about even, instead of leaving a word or two alone on the last. `atLeast` is its widest
+  /// word's width: a `Text` breaks a word in two to keep its line count, so the lines never narrow
+  /// past it.
+  func balancedLines(atLeast minimumWidth: CGFloat = 0) -> some View {
+    BalancedLines(minimumWidth: minimumWidth) { self }
   }
 }
 
 /// Lays its text out at the narrowest width that keeps the lines it takes at the width offered.
 private struct BalancedLines: Layout {
+  let minimumWidth: CGFloat
+
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     guard let text = subviews.first else { return .zero }
     return text.sizeThatFits(balanced(proposal, text))
@@ -27,7 +31,7 @@ private struct BalancedLines: Layout {
     guard let width = proposal.width, width.isFinite, width > 0 else { return proposal }
 
     let height = text.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
-    var narrow = 0.0
+    var narrow = min(minimumWidth, width)
     var wide = width
 
     // Halving the range eight times finds the width to within a 256th of the line.

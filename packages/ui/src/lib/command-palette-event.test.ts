@@ -4,6 +4,7 @@ import {
   listenForCommandPaletteOpen,
   listenForCommandPaletteRequest,
   openCommandPalette,
+  searchInCommandPalette,
 } from "./command-palette-event";
 
 describe("command palette requests", () => {
@@ -90,5 +91,25 @@ describe("command palette requests", () => {
     stop();
     openCommandPalette();
     expect(request).not.toHaveBeenCalled();
+  });
+
+  it("hands a search to a mounted palette and to one that loads after it", () => {
+    const open = vi.fn();
+    const stop = listenForCommandPaletteOpen(open);
+    searchInCommandPalette("exam");
+    expect(open).toHaveBeenCalledWith("exam");
+    stop();
+
+    searchInCommandPalette("mock");
+    const loaded = vi.fn();
+    const stopLoaded = listenForCommandPaletteOpen(loaded);
+    expect(loaded).toHaveBeenCalledWith("mock");
+    stopLoaded();
+
+    openCommandPalette();
+    const plain = vi.fn();
+    const stopPlain = listenForCommandPaletteOpen(plain);
+    expect(plain).toHaveBeenCalledWith("");
+    stopPlain();
   });
 });

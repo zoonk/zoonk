@@ -1,11 +1,16 @@
 import { type NumericEntry, type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
 import { type LessonVisual } from "@zoonk/ai/tasks/visuals/visual-schema";
-import { type z } from "zod";
+import { z } from "zod";
 import { type SectionNavigation } from "../../library/exams/blueprint-contract";
 import { type ItemImage } from "../../library/items/item-image";
 import { type ItemSetView } from "../../library/items/item-set-view";
 import { type ItemCitation } from "../../library/sources/source-citation";
-import { type WritingPrompt, type writtenAnswerSchema } from "../essays/writing-contract";
+import {
+  type WritingPrompt,
+  writingNeedsChoiceSchema,
+  type writtenAnswerSchema,
+} from "../essays/writing-contract";
+import { type ExamAreaColorKey } from "../exam-area-colors";
 import { type MockAnswer } from "./mock-answer-contract";
 
 type MockQuestionFormat = "multipleChoice" | "numeric" | "trueFalse" | "typed";
@@ -51,6 +56,7 @@ export type MockCurrentSection = {
 
 export type MockSectionView = {
   breakAfterMinutes: number | null;
+  colorKey: ExamAreaColorKey | null;
   essays: number;
   index: number;
   minutes: number;
@@ -128,3 +134,14 @@ export type MockScoreNotes = {
     score: number | null;
   } | null;
 };
+
+export const mockOptionSectionsSchema = z.array(
+  z.object({
+    availability: writingNeedsChoiceSchema.optional(),
+    kind: z.enum(["objective", "written", "listening", "speaking", "practical"]),
+    minutes: z.int().positive().nullable(),
+    name: z.string(),
+    questions: z.int().nonnegative().nullable(),
+    session: z.string().nullable(),
+  }),
+);

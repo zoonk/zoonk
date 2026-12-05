@@ -7,6 +7,9 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.EventTracker
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.MutationResult
+import com.zoonk.android.feature.player.SessionSteps
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockSkipInput
 import com.zoonk.api.models.StudyBlockSkipResult
@@ -86,6 +89,82 @@ class StudyBlockSkipViewModelTest {
             assertNull(ask.model.failed.value)
             assertFalse(ask.model.busy)
         }
+
+    @Test
+    fun stopForTodaySavesTheTaskFirstAndOpensTheStoppedDaysSummary() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            val order = mutableListOf<String>()
+            val summary = AppRoute.Session(sessionId = SESSION.toString(), stopped = true)
+            val model = stopping(backgroundScope, order, saved = true, answer = MutationResult.Done(summary))
+
+            model.stop(SESSION)
+            advanceUntilIdle()
+
+            assertEquals(listOf("save", "stop"), order)
+            assertEquals(summary, model.stopped.value)
+            assertFalse(model.busy)
+        }
+
+    @Test
+    fun stopForTodayLeavesTheDayAloneWhenTheTaskDidntSave() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            val order = mutableListOf<String>()
+            val model = stopping(backgroundScope, order, saved = false, answer = MutationResult.Done(AppRoute.Today))
+
+            model.stop(SESSION)
+            advanceUntilIdle()
+
+            assertEquals(listOf("save"), order)
+            assertNull(model.stopped.value)
+        }
+
+    @Test
+    fun aStopThatFailsSaysSoOnItsVisit() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            val model = stopping(backgroundScope, mutableListOf(), saved = true, answer = MutationResult.Failed(ApiError.Network))
+
+            model.stop(SESSION)
+            advanceUntilIdle()
+
+            assertEquals(Unit, model.failed.value)
+            assertNull(model.stopped.value)
+        }
+
+    private fun stopping(
+        scope: CoroutineScope,
+        order: MutableList<String>,
+        saved: Boolean,
+        answer: MutationResult<AppRoute>,
+    ): StudyBlockSkipViewModel {
+        val sessions = FakeSession(AuthenticatedSession("ana", "token", "local"))
+        val cache = AppCache(sessions, scope)
+        return StudyBlockSkipViewModel(
+            sessions,
+            StudySessionStore(FakeStudyApi(), cache) { "UTC" },
+            cache.resource(Audience.SignedIn) { error("A stop does not read Today") },
+            EventTracker { error("A stop reports nothing") },
+            prepare = {
+                order += "save"
+                saved
+            },
+            steps =
+                object : SessionSteps {
+                    override suspend fun continueSession(sessionId: UUID) = error("A stop does not continue")
+
+                    override suspend fun stop(sessionId: UUID): MutationResult<AppRoute> {
+                        order += "stop"
+                        return answer
+                    }
+                },
+        )
+    }
+
+    private companion object {
+        val SESSION: UUID = UUID.fromString("5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d91")
+    }
 }
 
 internal class HeldBlockSkip(

@@ -1,20 +1,17 @@
 "use client";
 
 import { type ChallengeTopic } from "@zoonk/core/checkpoints/challenge-contract";
-import { ListChecksIcon } from "lucide-react";
+import { isTricksterDuel } from "@zoonk/core/sessions/brain-power";
 import { useExtracted, useFormatter } from "next-intl";
-import { Disclosure } from "../_components/disclosure";
 import {
   ListGroup,
   ListRow,
   ListRowBody,
   ListRowContent,
   ListRowDescription,
-  ListRowIcon,
   ListRowTitle,
 } from "../_components/list-group";
 import { PageSectionTitle } from "../_components/page";
-import { TaskAsideContent } from "../_components/task-layout";
 import { useChallengeScreen } from "./challenge-context";
 
 type TopicRow = { subject: string | null; topics: string[] };
@@ -39,14 +36,24 @@ export function useTopicsTitle(): string | null {
     return null;
   }
 
-  if (challenge.kind === "weekly") {
+  if (!isTricksterDuel(challenge)) {
     return t("This week's topics");
   }
 
-  return challenge.status === "done" ? t("What he asked") : t("What he'll ask");
+  return challenge.status === "done"
+    ? t({
+        description:
+          "Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.",
+        message: "What it asked",
+      })
+    : t({
+        description:
+          "Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.",
+        message: "What it'll ask",
+      });
 }
 
-function TopicRows() {
+export function TopicRows() {
   const format = useFormatter();
   const { challenge } = useChallengeScreen();
 
@@ -82,35 +89,5 @@ export function ChallengeTopics() {
       <PageSectionTitle className="with-aside:sr-only">{title}</PageSectionTitle>
       <TopicRows />
     </section>
-  );
-}
-
-/** Before a duel the topics wait behind one row on a phone, and sit open in the aside when there is one. */
-export function DuelTopics() {
-  const title = useTopicsTitle();
-
-  if (!title) {
-    return null;
-  }
-
-  return (
-    <>
-      <ListGroup className="with-aside:group-data-aside/task:hidden w-full">
-        <Disclosure
-          icon={
-            <ListRowIcon>
-              <ListChecksIcon />
-            </ListRowIcon>
-          }
-          title={title}
-        >
-          <TopicRows />
-        </Disclosure>
-      </ListGroup>
-
-      <TaskAsideContent className="with-aside:group-data-aside/task:block hidden w-full">
-        <ChallengeTopics />
-      </TaskAsideContent>
-    </>
   );
 }

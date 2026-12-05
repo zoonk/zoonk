@@ -49,6 +49,7 @@ function loadProgress(userId: string) {
 function loadLearnerModel(userId: string) {
   return Promise.all([
     prisma.learnerSkill.findMany({ orderBy: byCreation, where: { userId } }),
+    // oxlint-disable-next-line zoonk/visible-mistakes -- The export holds everything kept about the learner, a mock's misses included.
     prisma.mistake.findMany({ orderBy: byCreation, where: { userId } }),
     prisma.milestone.findMany({ orderBy: { earnedAt: "asc" }, where: { userId } }),
     prisma.certificate.findMany({ orderBy: byCreation, where: { userId } }),

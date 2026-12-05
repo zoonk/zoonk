@@ -83,7 +83,7 @@ internal fun HeadingRow(
         itemVerticalAlignment = verticalAlignment,
     ) {
         val line = if (byBaseline) Modifier.alignByBaseline() else Modifier.align(verticalAlignment)
-        Text(title, line.padding(end = 12.dp).then(titleModifier), style = style)
+        WholeWordsText(title, style, line.padding(end = 12.dp).then(titleModifier))
         trailing()
     }
 }

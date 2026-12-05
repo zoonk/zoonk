@@ -21,14 +21,17 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.EventTracker
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.android.feature.today.TodayRead
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
@@ -53,12 +56,15 @@ class StudyBlockSkipViewModel(
     private val today: Resource<TodayRead>,
     private val analytics: EventTracker,
     private val prepare: suspend () -> Boolean = { true },
+    private val steps: SessionSteps? = null,
 ) : ViewModel() {
     constructor(app: AppContainer, prepare: suspend () -> Boolean = { true }) :
-        this(app.sessions, app.studySessions, app.today.today, app.analytics, prepare)
+        this(app.sessions, app.studySessions, app.today.today, app.analytics, prepare, app.studyOpener)
 
     val visit = Visit()
     val completed = visit.outcome<UUID>()
+
+    val stopped = visit.outcome<AppRoute>()
     val failed = visit.outcome<Unit>()
     var busy by mutableStateOf(false)
         private set
@@ -130,6 +136,32 @@ class StudyBlockSkipViewModel(
             }
         }
     }
+
+    fun stop(sessionId: UUID) {
+        val steps = steps ?: return
+        if (busy) return
+        val started = visit.number
+        failed.clear()
+        busy = true
+        viewModelScope.launch {
+            try {
+                if (!prepare() || started != visit.number) return@launch
+                when (val result = steps.stop(sessionId)) {
+                    is MutationResult.Done -> {
+                        stopped.send(started, result.value)
+                    }
+
+                    is MutationResult.Failed -> {
+                        failed.send(started, Unit)
+                    }
+
+                    MutationResult.Obsolete -> {}
+                }
+            } finally {
+                busy = false
+            }
+        }
+    }
 }
 
 @Composable
@@ -150,10 +182,19 @@ fun studyBlockSkip(
     modelKey: String = "study-block-skip",
     select: (DayStep) -> Boolean,
     prepare: suspend () -> Boolean = { true },
+    stops: Boolean = true,
+    canSkip: Boolean = true,
+    surface: BlockSkipSurface = BlockSkipSurface.Task,
 ): StudyBlockSkipAction {
     val model = viewModel(key = modelKey) { StudyBlockSkipViewModel(app, prepare) }
     StudyBlockSkipVisit(model, app.snackbars)
-    ActOn(model.completed) { navigator.showRoot(AppTab.Today) }
+    ActOn(model.completed) { id ->
+        if (surface == BlockSkipSurface.NextStop) navigator.afterNextStopSkip(app, id, shown = null) else navigator.showRoot(AppTab.Today)
+    }
+    ActOn(model.stopped) { route ->
+        navigator.closeTask()
+        navigator.open(route)
+    }
 
     val read =
         if (sessionId != null) {
@@ -165,17 +206,36 @@ fun studyBlockSkip(
         }
     val day = read?.first?.takeIf { shownDate == null || it.localDate.toString() == shownDate }
     val goal = read?.second
-    val step = day?.steps?.singleOrNull { it.skip == StudyBlock.Skip.OFFER && select(it) }
+    val step = day?.steps?.singleOrNull { select(it) && (!canSkip || it.skip == StudyBlock.Skip.OFFER) }
     return StudyBlockSkipAction(
         busy = model.busy,
         noun = step?.skipNoun,
         skip =
-            if (day != null && goal != null && step != null) {
-                { model.change(goal, day, step, BlockSkipSurface.Task) }
+            if (canSkip && day != null && goal != null && step != null) {
+                { model.change(goal, day, step, surface) }
             } else {
                 null
             },
+        stop = day?.sessionId?.takeIf { stops && step != null }?.let { saved -> { model.stop(saved) } },
     )
+}
+
+/** Main's skip from a next stop: the session's screen with its next stop in place, or Today once the skip ends the day. */
+fun AppNavigator.afterNextStopSkip(
+    app: AppContainer,
+    sessionId: UUID,
+    shown: UUID?,
+) {
+    val resource = app.studySessions.day[sessionId]
+    val next =
+        resource.state.value.value
+            ?.nextBlockId
+    if (resource.freshState.value !is LoadState.Loaded || next == null) {
+        showRoot(AppTab.Today)
+    } else if (shown != sessionId) {
+        closeTask()
+        open(AppRoute.Session(sessionId = sessionId.toString()))
+    }
 }
 
 val LocalStudyBlockSkip = staticCompositionLocalOf { StudyBlockSkipAction() }
@@ -183,6 +243,7 @@ val LocalStudyBlockSkip = staticCompositionLocalOf { StudyBlockSkipAction() }
 data class StudyBlockSkipAction(
     val busy: Boolean = false,
     val noun: SkipNoun? = null,
+    val stop: (() -> Unit)? = null,
     val skip: (() -> Unit)? = null,
 )
 
@@ -218,7 +279,7 @@ fun TaskBlockMenu(
     label: String? = null,
     other: (@Composable (close: () -> Unit) -> Unit)? = null,
 ) {
-    if (action.skip == null && other == null) return
+    if (action.skip == null && action.stop == null && other == null) return
     val description = label ?: if (step == null) stringResource(R.string.feedback_more) else studyBlockOptionsLabel(step)
     StudyBlockOptions(description, enabled = !action.busy) { close ->
         other?.invoke(close)
@@ -229,6 +290,16 @@ fun TaskBlockMenu(
                 close()
                 skip()
             })
+        }
+        action.stop?.let { stop ->
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.session_next_stop)) },
+                onClick = {
+                    close()
+                    stop()
+                },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_stop_circle), contentDescription = null) },
+            )
         }
     }
 }

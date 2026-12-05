@@ -73,7 +73,11 @@ fun BuddyGlassesPicker(
                         expression = BuddyExpression.Happy,
                     )
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(stringResource(glasses.label), style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            stringResource(glasses.label),
+                            color = if (isEarned) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.titleSmall,
+                        )
                         if (!isEarned) {
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(

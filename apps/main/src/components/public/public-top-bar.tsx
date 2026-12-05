@@ -1,11 +1,10 @@
 import { Link } from "@/i18n/navigation";
+import { BRAND_NAME } from "@/lib/brand";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 import { PUBLIC_CONTAINER_CLASS } from "./landing-styles";
 import { PublicTopBarSurface } from "./public-top-bar-surface";
-
-const BRAND_NAME = "Zoonk";
 
 /** Named by the brand it shows, so screen readers and voice control call it what the page calls it. */
 export function PublicHomeLink() {
@@ -40,9 +39,11 @@ export function PublicTopBar({
         )}
       >
         <div className="flex min-w-0 items-center">{start ?? <PublicHomeLink />}</div>
-        {nav && <nav className="max-sm:signed-in:hidden flex shrink-0 items-center">{nav}</nav>}
-        <div className="ml-auto flex shrink-0 items-center gap-2 sm:col-start-3 sm:justify-self-end">
-          {actions}
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:contents">
+          {nav && <nav className="max-sm:signed-in:hidden flex shrink-0 items-center">{nav}</nav>}
+          <div className="flex shrink-0 items-center gap-2 sm:col-start-3 sm:justify-self-end">
+            {actions}
+          </div>
         </div>
       </div>
     </PublicTopBarSurface>

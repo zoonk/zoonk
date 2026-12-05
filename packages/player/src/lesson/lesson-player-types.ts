@@ -46,7 +46,14 @@ type LessonPlayerTier = "free" | "guest" | "plus";
 export type LessonRunRefusal =
   | { reason: "failed" }
   | { reason: "limitReached"; tier: LessonPlayerTier }
-  | { availableAt: string; period: "rolling30Days"; reason: "limitReached"; tier: "free" }
+  | {
+      availableAt: string;
+      period: "rolling30Days";
+      reason: "limitReached";
+      tier: "free";
+      /** How many lessons a free learner starts in 30 days, as the server counts them. */
+      total: number | null;
+    }
   | { reason: "notFound" }
   | { reason: "slowDown"; retryAfterSeconds: number }
   | { reason: "unauthorized" };
@@ -166,6 +173,8 @@ export type LessonPlayerAdapters = {
   runCode?: RunCode;
   /** Saves the lesson for later, or stops keeping it; without it, the player has no bookmark. */
   saveLesson?: SaveLesson;
+  /** Keeps the learner's Sounds preference; without it, the menu's switch holds for this lesson only. */
+  saveSounds?: (enabled: boolean) => Promise<unknown>;
   startLesson: (input?: { runId: string }) => Promise<LessonStartOutcome>;
   /**
    * Must outlive the page, since a pause goes out as it hides. Resolves `null` when the

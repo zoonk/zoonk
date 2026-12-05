@@ -6,7 +6,7 @@ import {
 } from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
 import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
 import { claimCourseCertificateAction } from "@/components/learn/certificate-actions";
-import { SessionCertificates } from "@/components/learn/session-ceremony";
+import { recordCertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
 import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
 import { getGoalBasesAdvice } from "@/lib/goals/goal-bases-advice";
@@ -18,7 +18,6 @@ import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
 import { answerHere, openingHere, stayingHere } from "@/lib/session/tap-answer";
 import { useTopicOutlineActions } from "@/lib/topic-outlines/use-topic-outline-actions";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
-import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { type LanguageProgressView } from "@zoonk/core/view-models/language/language-view-contract";
 import { type FieldMapView } from "@zoonk/core/view-models/map/map-contract";
 import { usePoll } from "@zoonk/learn/_utils/use-poll";
@@ -36,7 +35,6 @@ import {
 import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { getCertificatePath } from "@zoonk/utils/certificate-links";
-import { useState } from "react";
 
 function useGoalStatus({
   goalId,
@@ -155,6 +153,7 @@ function getJourneyLinks(
     levelTest: "/level-test",
     logbook: "/logbook",
     mindMaps: hasMindMaps ? "/mind-maps" : null,
+    mocks: goalKind === "exam" ? "/mock/new" : null,
     placementTest: "/placement-test",
     savedLessons: savedLessons ? "/saved-lessons" : null,
     subject: (key) => `/plan/${key}`,
@@ -165,7 +164,12 @@ const FOCUS_PARAM = "focus";
 const CHOOSE_FOCUS = "choose";
 const STUDY_EVERYTHING = "everything";
 const ADJUST_PLAN = "adjust";
-const ADJUST_TIME = "time";
+const ADJUST_SECTIONS = ["days", "time"] as const;
+
+/** `?focus=adjust` opens the Adjust sheet; `?focus=time` and `?focus=days` open it at that control. */
+function getAdjustArrival(arrival: string | null): boolean | (typeof ADJUST_SECTIONS)[number] {
+  return ADJUST_SECTIONS.find((section) => section === arrival) ?? arrival === ADJUST_PLAN;
+}
 
 function useArrivalChoice(): string | null {
   return useBrowserValue(
@@ -244,19 +248,35 @@ export function JourneyClient({
   const arrival = useArrivalChoice();
   const outlineActions = useTopicOutlineActions(goalId);
 
-  const [claimed, setClaimed] = useState<OwnedCertificateFacts[]>([]);
-
-  /** Plays the moment for the ones not closed before, oldest first, then reads the plan again. */
   const claimCertificates = async () => {
-    const held = await claimCourseCertificateAction(goalId);
-    const unshown = (held ?? []).filter((facts) => facts.shownAt === null);
+    const here = openingHere();
+    const result = await answerHere(claimCourseCertificateAction(goalId), here);
 
-    if (held && unshown.length === 0) {
-      router.refresh();
+    if (result === "left") {
+      return true;
     }
 
-    setClaimed(unshown);
-    return held !== null;
+    if (result === "failed" || !result.answer) {
+      return false;
+    }
+
+    const unshown = result.answer.filter((facts) => facts.shownAt === null);
+    const [first] = unshown;
+
+    if (!first) {
+      router.refresh();
+      return true;
+    }
+
+    const destination = unshown.length > 1 ? "/certificates" : getCertificatePath(first.code);
+    router.push(destination);
+
+    recordCertificateClaimArrival(
+      destination,
+      unshown.map((facts) => facts.code),
+    );
+
+    return true;
   };
 
   const continueNextLevel = async (onContinue: () => Promise<boolean>) => {
@@ -317,23 +337,13 @@ export function JourneyClient({
         }}
         goalStatus={status}
         links={getJourneyLinks(props.goal.kind, { completedLessons, hasMindMaps, savedLessons })}
-        openAdjust={arrival === ADJUST_TIME ? "time" : arrival === ADJUST_PLAN}
+        openAdjust={getAdjustArrival(arrival)}
         openFocus={arrival === CHOOSE_FOCUS}
         openFullCourse={arrival === STUDY_EVERYTHING}
         refresh={refreshOnPlanChange}
         standing={languageStanding ?? preparation}
         tutor={{ buddy, href: "/buddy" }}
       />
-
-      {claimed.length > 0 && (
-        <SessionCertificates
-          certificates={claimed}
-          onClose={() => {
-            setClaimed([]);
-            router.refresh();
-          }}
-        />
-      )}
     </TopicOutlineProvider>
   );
 }

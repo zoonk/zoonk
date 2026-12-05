@@ -2,16 +2,12 @@ import SwiftUI
 
 struct MockChooserScreen: View {
   @Environment(ExamStore.self) private var exam
-  @Environment(LearnerSummaryStore.self) private var learner
 
   var body: some View {
-    Group {
-      if let goalId = learner.summary.value?.activeGoalID {
-        MockChooserContent(goalId: goalId, options: exam.mockOptions(goalId: goalId))
-      }
+    ShownGoalPage { goal in
+      MockChooserContent(goalId: goal.id, options: exam.mockOptions(goalId: goal.id))
     }
-    .barTitleAfterHero(
-      String(localized: "Take a mock exam", table: "Mock", comment: "Mock chooser title"))
+    .barTitleAfterHero(String(localized: "An extra mock exam", table: "Mock"))
   }
 }
 
@@ -72,7 +68,6 @@ private struct MockChooser: View {
   @Environment(ExamStore.self) private var exam
   @Environment(AppRouter.self) private var router
   @Environment(\.stacksContent) private var isStacked
-  @Environment(\.horizontalSizeClass) private var sizeClass
   @State private var picked: String?
   @State private var starting = VisitRequest<ChooserStatus>()
 
@@ -90,9 +85,10 @@ private struct MockChooser: View {
   private var isOpen: Bool { view.access == .open }
   private var isWaitingForChoice: Bool { pickedOption.flatMap(pendingChoice) != nil }
   private var severalDays: Bool { view.options.filter { $0.kind == .full }.count > 1 }
-  /// Nothing is picked when the page opens, so one tap on Start never begins a five-hour exam.
+  /// The shortest whole-exam size is picked as the page opens, so Start is never a dead end.
   private var pickedOption: MockOption? {
-    view.options.first { $0.id == picked }
+    let id = picked ?? (view.options.first { $0.kind == .half } ?? view.options.first)?.id
+    return view.options.first { $0.id == id }
   }
 
   private var isPreparing: Bool {
@@ -103,7 +99,6 @@ private struct MockChooser: View {
   }
 
   /// Main's choice rows put the size under the words on a phone.
-  private var sizeUnderWords: Bool { sizeClass == .compact || isStacked }
 
   var body: some View {
     Group {
@@ -162,7 +157,7 @@ private struct MockChooser: View {
   private var intro: some View {
     Section {
       PageHeader(
-        Text("Take a mock exam", tableName: "Mock", comment: "Mock chooser title"),
+        LocalizedStringResource("An extra mock exam", table: "Mock"),
         supporting: detail
       )
     }
@@ -215,7 +210,7 @@ private struct MockChooser: View {
 
     if !rest.isEmpty {
       Section {
-        ForEach(rest) { optionRow($0, objectiveTitled: tests > 1) }
+        ForEach(rest) { optionRow($0) }
       } header: {
         if tests > 1 {
           SectionTitle(
@@ -309,7 +304,7 @@ private struct MockChooser: View {
             return true
           }
         )
-        .id(picked)
+        .id(pickedOption?.id)
       }
     }
 
@@ -337,9 +332,7 @@ private struct MockChooser: View {
   }
 
   private var detail: Text {
-    Text(
-      "Timed like the real exam. You see your result at the end.", tableName: "Mock",
-      comment: "Under the mock exam chooser's title")
+    Text("Your plan's mock exams stay as they are.", tableName: "Mock")
   }
 
   private var startLabel: Text {
@@ -356,93 +349,71 @@ private struct MockChooser: View {
   }
 
   /// An exam taken as one test reads its options as it always did; its sections say nothing new.
-  private func optionRow(_ option: MockOption, objectiveTitled: Bool = false) -> some View {
+  /// Main's `useMockChoices`: the name, its size at the end, its length to scale under the name and
+  /// what it covers and when it's held under that.
+  private func optionRow(_ option: MockOption) -> some View {
     var shown = option
     if tests < 2 { shown.sections = nil }
 
-    return choiceRow(
-      isPicked: option.id == pickedOption?.id,
-      title: MockLabels.optionName(shown, severalDays: severalDays, tests: tests),
-      detail: objectiveTitled ? nil : optionDetail(shown),
-      note: rowLimit(option),
-      trailing: optionSize(shown)
-    ) {
+    let longest = view.options.map(\.minutes).max() ?? option.minutes
+    let detail = [optionDetail(shown), OptionSubjects.words(option)].compactMap { $0 }
+      .filter { !$0.isEmpty }.joinedFacts()
+    let size = [
+      MockLabels.size(option),
+      MockLabels.duration(minutes: option.minutes),
+    ]
+
+    return ChoiceRow(isPicked: option.id == pickedOption?.id) {
       picked = option.id
-    }
-  }
-
-  /// The size, then how long learners usually take when that's under the limit (main's
-  /// `useMockOptionSizeAndPace`).
-  private func optionSize(_ option: MockOption) -> [String] {
-    let size = String(
-      localized:
-        "\(MockLabels.questions(option)) questions\u{00A0}· \(MockLabels.duration(minutes: option.minutes))",
-      table: "Mock", locale: .appLanguage,
-      comment: "A mock exam's size: its number of questions, then its time limit.")
-
-    guard let usual = MockLabels.usualMinutes(option) else {
-      return [size]
-    }
-
-    let pace = String(
-      localized: "usually \(MockLabels.duration(minutes: usual))", table: "Mock",
-      comment: "After a mock exam's size and time limit: about how long learners usually take.")
-
-    return [size, pace]
-  }
-
-  /// Main's `ChoiceRows`: the words, the mock's size under them on a phone or before the row's
-  /// mark, and the mark at the end, empty until the row is picked, so the rows read as choices.
-  private func choiceRow(
-    isPicked: Bool, title: String, detail: String?, note: String? = nil, trailing: [String],
-    action: @escaping () -> Void
-  ) -> some View {
-    let size = FactSegments(trailing)
-      .typeStyle(.data)
-      .foregroundStyle(.mutedForeground)
-
-    return ChoiceRow(isPicked: isPicked, action: action) {
-      HStack(spacing: 12) {
+    } words: {
+      AccessibilityStack(alignment: .top, spacing: 12, stackedSpacing: 4) {
         VStack(alignment: .leading, spacing: 2) {
-          ChoiceWords(
-            title: Text(title), detail: detail.flatMap { $0.isEmpty ? nil : Text($0) },
-            note: note.map { Text($0) })
+          let title = Text(MockLabels.optionName(shown, severalDays: severalDays, tests: tests))
 
-          if sizeUnderWords {
-            size
+          title
+            .layoutPart(.label, text: title)
+            .typeStyle(ChoiceWords.titleStyle)
+            .foregroundStyle(Color(.foreground))
+
+          DurationBar(minutes: option.minutes, longest: longest)
+            .padding(.top, 8)
+            .padding(.bottom, 2)
+
+          ForEach(
+            [detail, rowLimit(option)].compactMap { $0?.isEmpty == false ? $0 : nil }, id: \.self
+          ) {
+            line in
+            Text(line)
+              .layoutPart(.note, text: Text(line))
+              .typeStyle(.meta)
+              .foregroundStyle(.mutedForeground)
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
 
-        if !sizeUnderWords {
-          size
+        VStack(alignment: isStacked ? .leading : .trailing, spacing: 4) {
+          ForEach(size, id: \.self) { Text($0) }
         }
+        .typeStyle(.data)
+        .foregroundStyle(.mutedForeground)
       }
     }
     .disabled(busy)
   }
 
-  private func optionDetail(_ option: MockOption) -> String {
+  /// Main's `useMockOptionDetail`: a test of an exam of several says when it happens, if the
+  /// notice says, and a written test on an exam of several days says its day; the name says the
+  /// rest.
+  private func optionDetail(_ option: MockOption) -> String? {
     let sessions = (option.sections ?? []).compactMap(\.session)
 
-    // A test of an exam of several says when it happens, if the notice says; its name says the rest.
-    if !(option.sections ?? []).isEmpty, option.kind != .half {
+    if !(option.sections ?? []).isEmpty, option.kind != .half, !sessions.isEmpty {
       return sessions.joinedFacts()
     }
 
-    let subjects = severalDays && option.kind != .area ? option.areas : []
-    var seen = Set<String>()
-    let parts = option.covers ?? (subjects + option.written).filter { seen.insert($0).inserted }
+    guard severalDays, option.kind == .written else { return nil }
 
-    if !parts.isEmpty {
-      return parts.formatted(.list(type: .and))
-    }
-
-    return option.objectiveOnly && option.kind != .area
-      ? String(
-        localized: "No written part", table: "Mock",
-        comment: "A mock exam with only the exam's objective questions, without its essay")
-      : ""
+    return MockLabels.daySize(fullLength: true, day: option.day ?? 1)
   }
 
   private func start() {
@@ -488,6 +459,31 @@ private struct MockChooser: View {
   }
 }
 
+/// Main's `useOptionSubjects`: the subjects an option asks, in words, for the line under its name.
+private enum OptionSubjects {
+  private static func hasWritten(_ option: MockOption) -> Bool {
+    !option.written.isEmpty || option.kind == .written
+  }
+
+  /// The written part's own name repeats the subjects, and a written option's name already says
+  /// it's the essay, so the essay is one word after them.
+  static func words(_ option: MockOption) -> String? {
+    let areas = option.kind == .area ? [] : option.areas
+    let essay =
+      hasWritten(option) && option.kind != .written
+      ? [
+        String(
+          localized: "an essay", table: "Mock",
+          comment:
+            "After the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as “Languages, Humanities and an essay”."
+        )
+      ] : []
+    let parts = areas + essay
+
+    return parts.isEmpty ? nil : parts.formatted(.list(type: .and).locale(.appLanguage))
+  }
+}
+
 enum MockPreparing {
   static let title = LocalizedStringResource("Getting your mock exam ready", table: "Mock")
   static let chooserTitle = LocalizedStringResource(
@@ -505,7 +501,6 @@ enum MockPreparing {
 
 struct MockSummaryRow: View {
   @Environment(AppRouter.self) private var router
-  @Environment(\.stacksContent) private var isStacked
   let mock: ExamMockSummary
   let blockId: String
 
@@ -513,22 +508,18 @@ struct MockSummaryRow: View {
     Button {
       router.open(.mock(blockId: blockId))
     } label: {
-      ListRow(
-        Text(MockLabels.title(number: mock.number)),
-        description: mock.shape?.kind == .area ? (mock.shape?.area).map { Text($0) } : nil
-      ) {
+      ListRow(Text(MockLabels.title(number: mock.number)), description: Text(verbatim: detail)) {
         StatusMark(status: .done)
-      } trailing: {
-        VStack(alignment: isStacked ? .leading : .trailing, spacing: 2) {
-          // A written test has no objective questions to score.
-          if mock.total > 0 {
-            Text(score)
-          }
-          Text(PlanDate.moment(mock.finishedAt, .row, weekday: true))
-        }
       }
       .disclosureChevron()
     }
+  }
+
+  private var detail: String {
+    let day = PlanDate.moment(mock.finishedAt)
+    let subject = mock.shape?.kind == .area ? mock.shape?.area : nil
+    let dateAndSubject = [day, subject].compactMap { $0 }.joinedFacts()
+    return mock.total > 0 ? "\(dateAndSubject)\n\(score)" : dateAndSubject
   }
 
   private var score: String {

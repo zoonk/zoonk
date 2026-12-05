@@ -16,7 +16,10 @@ data class CheckpointRead(
     val questions: List<Question>,
 ) {
     val words: TrueFalseWords get() = checkpoint.trueFalseLabels.recode<TrueFalseLabels, TrueFalseWords>()
-    val isBoss: Boolean get() = checkpoint.kind != Checkpoint.Kind.WEEKLY
+
+    /** A phase's fight or the week's: the Trickster's (main's `isTricksterDuel`). An older weekly question set has no duel. */
+    val isDuel: Boolean
+        get() = checkpoint.kind != Checkpoint.Kind.WEEKLY || checkpoint.weeklyActivity == Checkpoint.WeeklyActivity.TRICKSTER
     val passMark: Int get() = checkpoint.passMark.toInt()
 }
 
@@ -24,15 +27,15 @@ fun Checkpoint.read() = CheckpointRead(this, questions.map { it.recode<Checkpoin
 
 enum class DuelDecision { Won, Lost }
 
-/** A boss's duel is over once it's won or can't be won anymore; a weekly challenge asks every question. */
+/** A duel is over once it's won or can't be won anymore; a set of questions with no duel asks every one. */
 fun duelDecision(
-    kind: Checkpoint.Kind,
+    duel: Boolean,
     passMark: Int,
     answered: Int,
     correct: Int,
     questions: Int,
 ): DuelDecision? {
-    if (kind == Checkpoint.Kind.WEEKLY || passMark <= 0) return null
+    if (!duel || passMark <= 0) return null
     if (correct >= passMark) return DuelDecision.Won
     val missed = answered - correct
     return if (missed > 0 && questions - missed < passMark) DuelDecision.Lost else null
@@ -81,6 +84,13 @@ data class DuelState(
         transcripts = transcript?.let { transcripts + it } ?: transcripts,
     )
 
+    /** Right answers in a row up to the last one, this visit's and earlier ones'. */
+    val streak: Int get() =
+        verdicts.values
+            .toList()
+            .takeLastWhile { it }
+            .size
+
     fun finished(completion: StudyBlockCompletion) =
         copy(completion = completion, feedback = null, pending = false, showsResult = true, saveFailures = 0)
 
@@ -114,7 +124,7 @@ fun DuelState.score(read: CheckpointRead): DuelScore {
         verdicts.size,
         correct,
         questions,
-        duelDecision(read.checkpoint.kind, read.passMark, verdicts.size, correct, questions),
+        duelDecision(read.isDuel, read.passMark, verdicts.size, correct, questions),
     )
 }
 

@@ -17,6 +17,9 @@
   "exam_checklist_route": "c8cce149bad405e2cb3a3a0acb32746c75c26653d66c55a489307286995c2fa3",
   "exam_checklist_sleep": "8dd10c4842e1ca7e6ddbc8bf1fd517a2b5bc4c09979f5a9bff0b2a32881bdd70",
   "exam_checklist_title": "d2a656f5dca0e3a71884abea48114f0f88407462a832d9a53dbedc6f80766087",
+  "exam_coming_today": "f2745798c45ff25d99e0979638874fdb2f8e49f8e1deff84a49ffcd3bf3fdc32",
+  "exam_coming_tomorrow": "432a65a1bc02f05cf9e39103eebb18c61547fd77306550d29a4a462151783109",
+  "exam_continue": "3413847e1dcecb8d66650ca7303770fd5bca551cf8ce37850176d394c36c3bb5",
   "exam_current": "2fa365b93ba5b3847b6542fba09efea3c8a4d1e91e0c40a2f9afda6ed7d50dd6",
   "exam_cutoff_goal": "195c281c60e4e9e8bd7d94450a17e192c1a21ca928faa0d9a095cb8625d105e5",
   "exam_cutoff_score": "330bc803926a44c3d98bf7812d1b747c048c1942b063899ec77a28a6e13eac72",
@@ -28,7 +31,6 @@
   "exam_date_tag_estimated_detail": "7c36b78f4a5f5a5fc9d0a99cd146a22010382fbe4e508f4a46433ae2f05331ee",
   "exam_day_time": "be2692cec56b9e40d5302b701e9fe2a76c622b882bfdea51474d2a4a153c4450",
   "exam_days": "f38ff8ef12c8f15837b75d2a1d1029faf80580e857ac0c949ac425816262dd77",
-  "exam_days_left": "f4b22e098b6944a2bab99937809ef86d25964c37e00d42973df04a16cbcfc772",
   "exam_did_you_pass": "70e36e20ac75b620701cf5d67464851802225559e865ddb4ba5646f22b367623",
   "exam_final_stretch": "499b1bc14323663aaaa98650cc28754e39cd1e8e4a2c9c638a8ec0686e0a0170",
   "exam_final_stretch_detail": "e93eb4b098706fea0aa25a89e5bd68213ba83199700d9646638f907f9c750ee3",
@@ -37,13 +39,13 @@
   "exam_format_one_day": "4b63448509889fa360b07e51d177a3fcca1d81f7f62d7bd20abc1660800cac0b",
   "exam_format_two_days": "402b6b2dcbbf608b9e3d523d1712468ca700af8e03692ffa7812b8c35e198a56",
   "exam_how_did_it_go": "c37488c83bb7978abbeccf2670f91e308b6e84061457de860ab974c91ad22f13",
-  "exam_mock_answered": "443f43881ecf23c91505ef17d1b520d9aefa044865bb6f61a7cfbe30615cfdb9",
-  "exam_mock_handed_in": "b60cbabb39955390e678f5c3227e9159b5aba670060a548e2d7932f2adec510f",
-  "exam_mock_time_left": "a89bff54fa470bb66efb91131fb69b750a8ffdd1ef283f47eca795a17a24a7b2",
-  "exam_mock_time_up": "4ad41ecc03a1795b0f1c87d50caf8c8538df00f3dd7769823faf1424188447d1",
+  "exam_mock_continue_label": "27a7638ae409a11375c3882bb80e623e5cbed217d385e359127512ce1627feae",
   "exam_mocks": "17ff1e98f5c6c6effbb2dfcf55132078b76b841286d8f7861465e055bbe303e0",
+  "exam_mocks_planned": "cac7461812329111f79b568378e46b234b6c845757cf6fdbcc107d7176c32cad",
+  "exam_mocks_right_answers": "a774f46c3f4f47a1e74bfaea17d842dcbbdad7cd6e42f62650a5253644e1cd93",
+  "exam_mocks_score": "0db905d1384b7103fa56e92d82cf034df6a1ff4345f4fb1784a38b658b8e16e4",
+  "exam_mocks_taken": "f7e201fc4c56d7c37e4302b12cd3d984096dd3065932e35d184c180fb5d29c85",
   "exam_mocks_title": "62b1ce3abca5749d51c03f078478eac476bc9acdf259bfbbc221e5f95c43724d",
-  "exam_net_score_in": "333fd1ada85301fe2556062fcae691b3e549ec7ef05f522e1cc21133a026b307",
   "exam_next_mock": "5a84cd66f9658cf9337836926293be6d32474401c79fe0d408136f07108a8ca2",
   "exam_no_sitting_detail_one": "b8f5b348ecc5b30da973aa711dff15e7670eff17838b34be7e384226701cd0cc",
   "exam_no_sitting_detail_several": "24f00abfa20687dc151c4e03f55d538646befc8068502aa98a63f23ee5b6cf3c",
@@ -54,18 +56,12 @@
   "exam_passed_unknown": "9b7cdcaceaa25eb07ccac450bf1548609ef30ceb495f149e7e445ccaa0de9649",
   "exam_passed_yes": "3af698138fd676b441d55cbb31b422cdf107efd82dfba37fd338ed3037339227",
   "exam_prepared": "af2e749d330dd2cd961e4dbebc1ea6d71f8fa3efb75bbe63f602179800e92cd9",
-  "exam_progress_better": "b4121a99f3101e17eaa8c7ed798b6b8d9756707a1002ac45b35c00e041b68e54",
-  "exam_progress_better_and_needs_work": "49f20d6cd1c87ff62af8b60fc263271582ef0fac4f8fc38137a3dab0a91185c2",
-  "exam_progress_chart_label": "43000ffbaa23d2ca707e13b9b628c93bd8edde5b7e2fdd13a471b84d25a9ebeb",
-  "exam_progress_needs_work": "6cd5497bab594ae1b362d5e7971b2dab0c9a73f0157474ec3ae05d720792bed0",
-  "exam_progress_title": "a632b5c548e83ff4576fdcac0ef94533fde585d73cb4bfa076c94139a500c6fb",
   "exam_questions": "ee612d3cbe64a74e064ac0b83824fef8e973281609384df0b0a60655ac9f3d1e",
   "exam_result_detail": "bb200627a9d64324a1324572d3086376f9fe301a963f9d820fa5d2f3d290b521",
   "exam_result_saved": "cd95a60ef4dd71fbfc8ac32d7a7e374367942c53595df8bcceab0bafb8c72962",
   "exam_result_saved_score": "772c9dfd58a81071bc3f79c2e3841f5b6b3a79738ab93877d8dba537e4b05f98",
-  "exam_right_answers_in": "231908dc815de9b85b1d906714fb3fb72bfbc047ee6d13d64014fd7a22bfd773",
   "exam_rule_irt": "9750ffe92ff2fa45181c6a74ac88cc6deaed5dde82f6db408bf57a798b8435b9",
-  "exam_rule_irt_title": "bbbca9f6a39a281ceaba0b03f4eea92b1965b746250abd603430bc03c1983c30",
+  "exam_rule_irt_title": "8910b359c65f6ce80dc9dd216c36ad449f8867d0a55194bceae848e18c9a1d3d",
   "exam_rule_net": "60505d0b8c99f4fdba447be4444e3fc370f29b37ab83aa13a9c273de000093c0",
   "exam_rule_net_cancels": "fa5b71277aa82a34cb4eb25da1c0e3a77b4155e68a580c0b2b69fe2741f48d28",
   "exam_rule_net_costs": "08624c504336b211e89d167b4f7adaeafdc67be0bbd7c16e3a71d426175dbfbf",
@@ -85,8 +81,6 @@
   "exam_score_toefl": "1cc4d8279732474bef47477f45774a3d4c8b7f935e217ab27167afacb4421fe7",
   "exam_scoring_title": "32fea18db90c3d1f9ab3ece85485ee6cf1f2545b5661eb1891f42ece30d4d4f8",
   "exam_see_exam": "e8a3779f07c663ad425802a750cc92925776aa0cc33951c9f8a091fc235bb39c",
-  "exam_since_first": "6a2aaeaf0683eda330a01ec671227b99e17858426a8a1941053f64957f7a303c",
-  "exam_since_first_mock": "bbbd9d3fb826e51b4dbd44b43d5c2cb7181f531fb8765d86f95dabb38701505d",
   "exam_to_pass": "09c6d3d90efdad5516c21b44226d9a9fc03139fbc3c648a4cf3d5d8e3ad3b7fe",
   "exam_today": "42a046e50276ca409ba02382bc90b1a813c9f06fa807b93ed8cd25c6e1676638",
   "exam_tomorrow": "256b0dda7ee745f1f746f8d636ccb3e6dd522328a4e8eadd752e700bbe51d798",
@@ -136,11 +130,6 @@
     <string name="exam_tools_title">Was du benutzen darfst</string>
     <string name="exam_see_exam">Prüfung ansehen</string>
     <string name="exam_add_result">Ergebnis eintragen</string>
-    <!-- Beside the exam's dates under its title: "Nov 8 and Nov 15 · 24 days left". -->
-    <plurals name="exam_days_left">
-        <item quantity="one">Noch %d Tag</item>
-        <item quantity="other">Noch %d Tage</item>
-    </plurals>
     <!-- A tappable label under the exam's dates; tapping it shows exam_date_tag_estimated_detail. -->
     <string name="exam_date_tag_estimated">Voraussichtliche Termine</string>
     <string name="exam_date_tag_estimated_detail">Anhand früherer Prüfungen geschätzt. Wir sagen dir Bescheid, sobald die offiziellen Termine feststehen.</string>
@@ -175,34 +164,12 @@
     <string name="exam_save_result">Mein Ergebnis speichern</string>
     <string name="exam_mocks_title">Probeprüfungen</string>
     <string name="exam_next_mock">Nächste Probeprüfung</string>
-    <!-- How far into a running mock: "12 of 45 answered". -->
-    <string name="exam_mock_answered">%1$s von %2$s beantwortet</string>
-    <!-- A running mock's status on the exam page once every part of it is handed in. -->
-    <string name="exam_mock_handed_in">Alle Teile abgegeben</string>
-    <string name="exam_mock_time_up">Die Zeit ist um</string>
-    <!-- %1$s is a duration, such as "1 hr 20 min". -->
-    <string name="exam_mock_time_left">Noch %1$s</string>
     <!-- The number of questions in an exam or a mock exam. -->
     <plurals name="exam_questions">
         <item quantity="one">%d Frage</item>
         <item quantity="other">%d Fragen</item>
     </plurals>
-    <string name="exam_progress_title">Dein Fortschritt</string>
-    <!-- %1$s names the mock, such as "Mock exam 3". -->
-    <string name="exam_net_score_in">Score in %1$s</string>
-    <!-- %1$s names the mock, such as "Mock exam 3". -->
-    <string name="exam_right_answers_in">Richtige Antworten in %1$s</string>
-    <!-- %1$s is a change in percentage points, such as +12. -->
-    <string name="exam_since_first">%1$s seit der ersten Probeprüfung</string>
-    <!-- %1$s and %2$s are the first and latest scores, such as 45%. -->
-    <string name="exam_progress_chart_label">Deine Scores in Probeprüfungen, von %1$s bis %2$s</string>
     <string name="exam_by_subject">Nach Fach</string>
-    <!-- Read before a subject's change in percentage points, such as "+12". -->
-    <string name="exam_since_first_mock">Seit der ersten Probeprüfung: %1$s</string>
-    <!-- %1$s and %2$s are lists of subjects. -->
-    <string name="exam_progress_better_and_needs_work">Besser in %1$s. Üb noch %2$s.</string>
-    <string name="exam_progress_better">Besser in %1$s.</string>
-    <string name="exam_progress_needs_work">Üb noch %1$s.</string>
     <string name="exam_format_one_day">Der Prüfungstag</string>
     <string name="exam_format_two_days">Die zwei Tage</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->
@@ -220,7 +187,7 @@
     <string name="exam_rule_net_costs">Eine falsche Antwort kostet %1$s einer richtigen Antwort</string>
     <!-- %1$s is a share, such as 50%. -->
     <string name="exam_rule_net">Antworte nur, wenn du dir zu mehr als %1$s sicher bist.</string>
-    <string name="exam_rule_irt_title">Richtige Antworten auf leichte Fragen zählen mehr</string>
+    <string name="exam_rule_irt_title">Einfache Fragen zählen mehr</string>
     <string name="exam_rule_irt">Eine falsche Antwort auf eine leichte Frage kostet mehr als bei einer schweren. Löse deshalb zuerst die leichten Fragen.</string>
     <string name="exam_rule_raw_title">Jede richtige Antwort zählt einen Punkt</string>
     <string name="exam_rule_raw">Beantworte jede Frage.</string>
@@ -247,4 +214,28 @@
     <string name="exam_cutoff_source">%1$s, laut %2$s</string>
     <!-- %1$s is the learner's goal, such as "Medicine at USP". -->
     <string name="exam_cutoff_goal">Dein Ziel: %1$s</string>
+    <!-- Over the mock exams' columns on the exam page, when each column is the share of right answers. -->
+    <string name="exam_mocks_right_answers">Richtige Antworten</string>
+    <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
+    <string name="exam_mocks_score">Score</string>
+    <plurals name="exam_mocks_planned">
+        <item quantity="one">Noch %d Probeprüfung vor der Prüfung geplant</item>
+        <item quantity="other">Noch %d Probeprüfungen vor der Prüfung geplant</item>
+    </plurals>
+    <!-- What TalkBack reads on a running mock's column. %1$s is the mock, like "Mock exam 3"; %2$d and %3$d are questions. -->
+    <plurals name="exam_mock_continue_label">
+        <item quantity="one">Mit %1$s fortfahren: %2$d von %3$d beantwortet</item>
+        <item quantity="other">Mit %1$s fortfahren: %2$d von %3$d beantwortet</item>
+    </plurals>
+    <!-- Under a running mock's column on the exam page. -->
+    <string name="exam_continue">Weiter</string>
+    <!-- How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
+    <plurals name="exam_mocks_taken">
+        <item quantity="one">%d absolviert</item>
+        <item quantity="other">%d absolviert</item>
+    </plurals>
+    <!-- Beside the exam day's calendar leaf, the day before it. -->
+    <string name="exam_coming_tomorrow">Morgen</string>
+    <!-- Beside the exam day's calendar leaf, on the day. -->
+    <string name="exam_coming_today">Heute</string>
 </resources>

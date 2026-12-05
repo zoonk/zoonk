@@ -4,7 +4,7 @@ import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson
 import { useExtracted } from "next-intl";
 import { usePromptAudio } from "../player-audio-context";
 import { PlayerReadScene, PlayerReadSceneBody, PlayerReadSceneStack } from "./player-read-scene";
-import { PromptAudioButton } from "./prompt-audio-button";
+import { PromptAudioInline } from "./prompt-audio-button";
 import { RomanizationText } from "./romanization-text";
 
 export function VocabularyStep({
@@ -34,7 +34,7 @@ export function VocabularyStep({
             {word.word}
             {audio && (
               <span className="ms-2 inline-flex h-lh items-center align-top">
-                <PromptAudioButton audio={audio} variant="inline" />
+                <PromptAudioInline audio={audio} />
               </span>
             )}
           </p>

@@ -5,6 +5,7 @@ import { Switch } from "@zoonk/ui/components/switch";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
+import { ListRowTitle } from "./list-group";
 
 type MissingDays = "weekdays" | "weekend";
 
@@ -26,6 +27,7 @@ export function WeekendTime({
   checked,
   children,
   className,
+  icon,
   missing = null,
   onCheckedChange,
   readOnly,
@@ -33,6 +35,8 @@ export function WeekendTime({
   checked: boolean;
   children: (label: string) => React.ReactNode;
   className?: string;
+  /** A mark before the label, where the switch is one of a list's rows. */
+  icon?: React.ReactNode;
   missing?: MissingDays | null;
   onCheckedChange: (checked: boolean) => void;
   readOnly?: boolean;
@@ -49,11 +53,24 @@ export function WeekendTime({
   return (
     <div className="flex flex-col gap-2" data-slot="weekend-time">
       <div className="min-h-control flex items-center justify-between gap-3">
-        <label className={cn("cursor-pointer", className)} htmlFor={switchId}>
-          {t({
-            description: "A switch to study a different amount of time a day on weekends.",
-            message: "Different time on weekends",
-          })}
+        <label
+          className={cn("flex cursor-pointer items-center gap-3", className)}
+          htmlFor={switchId}
+        >
+          {icon && (
+            <span
+              aria-hidden="true"
+              className="text-muted-foreground flex w-4 shrink-0 justify-center [&_svg]:size-4"
+            >
+              {icon}
+            </span>
+          )}
+          <ListRowTitle>
+            {t({
+              description: "A switch to study a different amount of time a day on weekends.",
+              message: "Different time on weekends",
+            })}
+          </ListRowTitle>
         </label>
         <Switch
           aria-controls={checked ? fieldId : undefined}

@@ -95,13 +95,8 @@ struct WaitScreen<Status: View, Progress: View, Extra: View>: View {
   }
 
   private func list(_ deal: WaitDeal) -> some View {
-    ScrollViewReader { proxy in
-      ZoonkList {
-        WaitSections(deal: deal, goalID: goalID, status: status, progress: progress)
-      }
-      .onChange(of: visit.guesses) {
-        withAnimation { proxy.scrollTo(WaitQuiz.revealRow) }
-      }
+    ZoonkList {
+      WaitSections(deal: deal, goalID: goalID, status: status, progress: progress)
     }
     .waitBar(bar(.page, deal))
   }
@@ -212,6 +207,8 @@ extension EnvironmentValues {
 struct WaitHeading: View {
   let title: Text
   var description: Text?
+  /// Main's `WaitHeading buddy`: a wait that stopped is a moment of its own.
+  var buddy: BuddyExpression?
 
   @Environment(\.isWaitAside) private var isAside
 
@@ -232,7 +229,7 @@ struct WaitHeading: View {
         .listRowBackground(Color.clear)
       }
     } else {
-      StepHeader(title: title, description: description)
+      StepHeader(title: title, description: description, buddy: buddy)
     }
   }
 }
@@ -296,6 +293,13 @@ struct WaitBar<Extra: View>: View {
 
   var isEmpty: Bool {
     ready == nil && library == nil && slot == nil && Extra.self == EmptyView.self
+  }
+
+  var band: BarBand? {
+    guard place == .page, page == .quiz, let dealt, let picked = dealt.picked else { return nil }
+    let verdict = WaitQuizVerdict(card: dealt.card, pickedID: picked)
+
+    return BarBand(tone: verdict.verdict.tone, arrives: true) { verdict }
   }
 
   var body: some View {
@@ -421,16 +425,43 @@ private struct LibraryCourseRow: View {
 
 extension View {
   func waitBar<Extra: View>(_ bar: WaitBar<Extra>) -> some View {
-    safeAreaBar(edge: .bottom) {
-      if !bar.isEmpty {
-        bar
+    modifier(WaitBarPlacement(bar: bar))
+  }
+}
+
+private struct WaitBarPlacement<Extra: View>: ViewModifier {
+  let bar: WaitBar<Extra>
+
+  func body(content: Content) -> some View {
+    let band = bar.band
+
+    content
+      .safeAreaBar(edge: .bottom) {
+        if !bar.isEmpty || band != nil {
+          VStack(spacing: 16) {
+            if let band {
+              BarBandView(band: band)
+            }
+
+            if !bar.isEmpty {
+              bar
+            }
+          }
           .keepsOffFold()
           .scenePadding(.horizontal)
-          .padding(.vertical, 10)
+          .padding(.top, band == nil ? 10 : 16)
+          .padding(.bottom, 10)
+          .barHalfWindowCap()
+          .background {
+            if let band {
+              Color.clear.barBackdrop(tone: band.tone)
+            }
+          }
+          .bandArrival(band)
+        }
       }
-    }
-    // Its outlined buttons are see-through, so what scrolls under the bar stops at its edge.
-    .scrollEdgeEffectStyle(.hard, for: .bottom)
+      // Its outlined buttons are see-through, so what scrolls under the bar stops at its edge.
+      .scrollEdgeEffectStyle(.hard, for: .bottom)
   }
 }
 

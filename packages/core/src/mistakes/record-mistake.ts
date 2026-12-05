@@ -156,7 +156,7 @@ export async function recordMistake(
 
   const target = practicedMistakeId
     ? await transaction.mistake.findFirst({
-        where: { id: practicedMistakeId, status: "open", userId },
+        where: { ...visibleMistakeWhere, id: practicedMistakeId, status: "open", userId },
       })
     : null;
 

@@ -4,7 +4,7 @@ import { trackEvent } from "@zoonk/core/analytics/client";
 import { useEffect } from "react";
 
 type PublicView =
-  | { contentId: string; page: "chapter" | "course" | "lesson" }
+  | { contentId: string; page: "chapter" | "course" | "feature" | "lesson" | "solution" }
   | { contentId?: undefined; page: "home" };
 
 /** From the browser, so the pages stay server-rendered and cacheable. */

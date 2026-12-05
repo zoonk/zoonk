@@ -251,6 +251,7 @@ class ChallengeScreenshots {
             "phone-weekly-call-done",
             *weeklyCall,
             "status" to "done",
+            "blockId" to "0f7c2b4e-5a51-4c55-9a43-6d2a3f1b9e10",
             "result" to
                 com.zoonk.api.ApiJson
                     .parseToJsonElement("""{"correct":2,"passed":true,"total":3}"""),
@@ -324,6 +325,21 @@ class ChallengeScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneUpcoming() = show("phone-upcoming", "status" to "upcoming", "date" to "2026-11-04")
 
+    /** A phase duel whose lessons before it aren't done: no day yet, so its line is locked. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneUpcomingAfterLessons() = show("phone-upcoming-after-lessons", "status" to "upcoming", "date" to null)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun phoneUpcomingAfterLessonsDark() =
+        show("phone-upcoming-after-lessons-dark-more-contrast", "status" to "upcoming", "date" to null, dark = true)
+
+    /** Today's duel, waiting on today's lessons. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneWaitsOnLessons() = show("phone-waits-on-lessons", "status" to "ready", "waitReason" to "lessons")
+
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneMoved() = show("phone-moved", "kind" to "weekly", "canMove" to true, moved = true)
@@ -342,6 +358,7 @@ class ChallengeScreenshots {
             "topics" to JsonArray(emptyList()),
             "passMark" to null,
             "date" to "2026-11-01",
+            "startTime" to "13:30",
             "status" to "upcoming",
             "canMove" to true,
         )

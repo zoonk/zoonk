@@ -18,6 +18,7 @@ struct MistakePracticeScreen: View {
   @State private var shownAt = Date.now
   @State private var attempt: (id: String, index: Int)?
   @State private var showsSaveReport = false
+  @State private var isExplaining = false
   /// A day block's completion that didn't get through: the run waits on it, with a retry.
   @State private var finishFailures = 0
   @State private var isFinishing = false
@@ -122,15 +123,13 @@ struct MistakePracticeScreen: View {
     case .ended(let summary):
       PracticeDoneView(
         summary: summary, answered: state.answerIds.count, right: state.rightAnswers,
-        reached: state.reached, inDay: scope.blockId != nil,
+        inDay: scope.blockId != nil,
         canPracticeAgain: scope.offersPracticeAgain(hasMorePractice: summary?.hasMorePractice),
         isLoadingAgain: again.isRunning, againFailed: again.outcome != nil,
         again: practiceAgain
       ) {
         dismiss()
       }
-      .completionMoments(
-        certificates: summary?.certificates ?? [], ceremony: summary?.ceremony?.value1)
     default:
       if let step = state.step {
         if let lesson = step.entry.lesson {
@@ -144,16 +143,34 @@ struct MistakePracticeScreen: View {
           .id(state.index)
           .environment(\.practiceFocus, focuses)
         } else {
-          PracticeTaskLayout(segments: state.segments, index: state.index) {
+          PracticeTaskLayout(
+            isSpread: state.phase != .idea || step.entry.drill.lesson == nil,
+            segments: state.segments, index: state.index, band: band(step)
+          ) {
             stepStimulus(step)
           } response: {
             stepResponse(step)
           } actions: {
             stepActions(step)
           }
-          .announcesStatus(feedback)
+          .announcesStatus(checked(step)?.announcement)
           .environment(\.practiceFocus, focuses)
+          .environment(\.answerArrives, true)
           .onChange(of: state.phase) { _, phase in followPress(to: phase) }
+          .sheet(isPresented: $isExplaining) {
+            if let checked = checked(step), let graded {
+              PracticeExplainSheet(close: { isExplaining = false }) {
+                PracticeExplainView(checked: checked) {
+                  DrillAnswerNotes(
+                    drill: step.entry.drill, notSure: graded.answer.isDontKnow,
+                    trap: graded.grade.trap)
+                  FixedMistakesNote(grade: graded.grade)
+                }
+              } bar: {
+                feedbackActions
+              }
+            }
+          }
         }
       }
     }
@@ -180,42 +197,33 @@ struct MistakePracticeScreen: View {
 
     if state.phase != .idea || drill.lesson == nil {
       if let question = step.question { asked(question, step: step).response }
-
-      if let graded {
-        PracticeFeedbackPanel(
-          verdict: PracticeVerdict(
-            isCorrect: graded.grade.isCorrect,
-            notSure: graded.answer.isDontKnow
-          ),
-          misses: step.question.flatMap {
-            PracticeAnswerText.misses(for: graded.answer, question: $0)
-          },
-          explanation: graded.grade.explanation,
-          workedSteps: graded.grade.isCorrect ? [] : graded.grade.workedSteps
-        ) {
-          DrillAnswerNotes(
-            drill: drill, notSure: graded.answer.isDontKnow, trap: graded.grade.trap)
-
-          FixedMistakesNote(grade: graded.grade)
-        }
-      }
     }
   }
 
-  private var feedback: String? {
-    guard let graded else {
-      return nil
+  private func checked(_ step: MistakePracticeStep) -> CheckedQuestion? {
+    guard let graded, let question = step.question else { return nil }
+
+    return CheckedQuestion(
+      answer: graded.answer, question: question, labels: labels,
+      isCorrect: graded.grade.isCorrect, correctAnswer: graded.grade.correctAnswer,
+      explanation: graded.grade.explanation,
+      workedSteps: graded.grade.isCorrect ? [] : graded.grade.workedSteps)
+  }
+
+  private func band(_ step: MistakePracticeStep) -> BarBand? {
+    guard let checked = checked(step), let graded else { return nil }
+
+    let notes =
+      DrillAnswerNotes.has(
+        drill: step.entry.drill, notSure: graded.answer.isDontKnow, trap: graded.grade.trap)
+      || FixedMistakesNote.has(graded.grade)
+
+    return BarBand(checked, explain: checked.explains(notes: notes) ? { isExplaining = true } : nil)
+    {
+      if !graded.grade.fixedMistakeIds.isEmpty {
+        VerdictBarSave(save: .fixed)
+      }
     }
-
-    let verdict = PracticeVerdict(
-      isCorrect: graded.grade.isCorrect, notSure: graded.answer.isDontKnow)
-
-    let lead: [String?] = [String(localized: verdict.label)]
-    let misses = state.step?.question.flatMap {
-      PracticeAnswerText.misses(for: graded.answer, question: $0)?.said
-    }
-
-    return (lead + [misses, graded.grade.explanation]).compactMap(\.self).joinedSentences()
   }
 
   private var graded: (answer: PracticeAnswer, grade: MistakePracticeGrade, sender: AnswerSender)? {
@@ -261,16 +269,7 @@ struct MistakePracticeScreen: View {
         state.start()
       }
     case .feedback:
-      PracticeActionRow {
-        PracticeMainButton(
-          title: LocalizedStringResource(
-            "Continue", table: "Practice", comment: "Moves on after a grade.")
-        ) {
-          next()
-        }
-        .practiceFocus(.next)
-        ask
-      }
+      feedbackActions
     case .answering, .checking, .answerFailed:
       let answer = step.question?.answerToSubmit(draft)
       if case .answerFailed(let sent) = state.phase {
@@ -321,6 +320,19 @@ struct MistakePracticeScreen: View {
       }
     case .ending, .ended, .lessonChecking, .lessonFeedback:
       EmptyView()
+    }
+  }
+
+  private var feedbackActions: some View {
+    PracticeActionRow {
+      PracticeMainButton(
+        title: LocalizedStringResource(
+          "Continue", table: "Practice", comment: "Moves on after a grade.")
+      ) {
+        next()
+      }
+      .practiceFocus(.next)
+      ask
     }
   }
 
@@ -567,6 +579,7 @@ struct MistakePracticeScreen: View {
   }
 
   private func next() {
+    isExplaining = false
     draft = nil
     shownAt = .now
     state.next()
@@ -646,7 +659,6 @@ private struct PracticeDoneView: View {
   /// The run's own answers, known here, so every batch ends on its score.
   let answered: Int
   let right: Int
-  let reached: PracticeReached
   /// A day's step goes on into the day; any other run goes back where it came from.
   let inDay: Bool
   let canPracticeAgain: Bool
@@ -656,50 +668,44 @@ private struct PracticeDoneView: View {
   let close: () -> Void
 
   var body: some View {
-    PracticeTaskLayout(isResult: true) {
-      PracticeResultTitle(
-        title: LocalizedStringResource(
-          "Practice done", table: "Practice", comment: "End of a practice run."),
-        detail: nil)
-      PracticeResultNumbers(
-        correct: answered > 0 ? right : nil, total: answered,
-        brainPower: summary?.brainPower ?? 0,
-        day: day)
-    } actions: {
-      if againFailed {
-        SaveFailureNotice(failures: 1) {}
-      }
-
-      PracticeActionRow {
-        if canPracticeAgain {
-          PracticeSecondaryButton(
-            title: LocalizedStringResource(
-              "Practice again", table: "Practice",
-              comment:
-                "Beside Done at the end of a practice of mistakes: starts another round right away."
-            ),
-            icon: nil, isBusy: isLoadingAgain, action: again)
-        }
-
-        PracticeMainButton(
-          title: inDay
-            ? LocalizedStringResource(
-              "Continue", table: "Practice", comment: "Moves on after a grade.")
-            : LocalizedStringResource(
-              "Done", table: "Practice", comment: "Leaves a finished screen."),
-          action: close)
-      }
-    }
+    Story(
+      beats: beats, live: true,
+      lastActions: { AnyView(actions) },
+      lastNote: againFailed ? BarNote(SaveFailureNotice<FailureLine>.answersKept) : nil)
   }
 
-  /// The level and Energy reached are the run's own, counted as each answer came.
-  private var day: DayResult {
-    let completion = summary.flatMap { DayResult($0) }
-    return DayResult(
-      ceremony: completion?.ceremony, certificates: completion?.certificates ?? [],
-      missionMoment: completion?.missionMoment,
-      reached: DayResult.Reached(
-        energy: reached.energy,
-        level: reached.level.map { DayResult.Reached.Level(color: $0.color, level: $0.level) }))
+  /// Core's story; a run whose end didn't save tells its own score alone.
+  private var beats: [StoryBeat] {
+    if let story = summary.flatMap({ CompletionStory($0.story) }) {
+      return story.shownBeats
+    }
+
+    return [
+      .done(
+        StoryBeat.Done(
+          id: "done:mistakes", brainPower: summary?.brainPower ?? 0, correct: right,
+          total: answered, netScore: nil, seconds: nil, taskKind: .practice))
+    ]
+  }
+
+  @ViewBuilder
+  private var actions: some View {
+    if canPracticeAgain {
+      PracticeSecondaryButton(
+        title: LocalizedStringResource(
+          "Practice again", table: "Practice",
+          comment:
+            "Beside Done at the end of a practice of mistakes: starts another round right away."
+        ),
+        icon: nil, isBusy: isLoadingAgain, action: again)
+    }
+
+    PracticeMainButton(
+      title: inDay
+        ? LocalizedStringResource(
+          "Continue", table: "Practice", comment: "Moves on after a grade.")
+        : LocalizedStringResource(
+          "Done", table: "Practice", comment: "Leaves a finished screen."),
+      action: close)
   }
 }

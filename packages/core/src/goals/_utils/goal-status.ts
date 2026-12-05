@@ -1,7 +1,7 @@
 import "server-only";
-import { type GoalStatus, type TransactionClient, prisma } from "@zoonk/db";
+import { type GoalStatus, type TransactionClient } from "@zoonk/db";
 import { countActiveGoalsLeft } from "../../entitlements/_utils/active-goals-left";
-import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
+import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { type AllowanceLimit } from "../../entitlements/contract";
 import { getActiveGoalLimit } from "../../entitlements/limits";
 
@@ -16,7 +16,7 @@ export class ActiveGoalLimitError extends Error {
 }
 
 export async function findActiveGoalLimit({
-  db = prisma,
+  db,
   goalId,
   userId,
 }: {
@@ -24,7 +24,7 @@ export async function findActiveGoalLimit({
   goalId: string;
   userId: string;
 }): Promise<AllowanceLimit | null> {
-  const viewer = await getEntitlementViewer();
+  const viewer = await getEntitlementViewerFor(userId, db);
   const limit = viewer ? getActiveGoalLimit(viewer.tier) : null;
 
   if (!viewer || limit === null) {

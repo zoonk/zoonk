@@ -205,7 +205,17 @@ describe("Scoped mistake practice", () => {
     await expect(answer(first!)).resolves.toMatchObject({ status: "ready" });
     const finished = await blockRow();
     expect(finished).toMatchObject({ completedAt: expect.any(Date), status: "completed" });
-    await expect(finishMistakePractice(finish)).resolves.toMatchObject({ status: "ready" });
+
+    await expect(finishMistakePractice(finish)).resolves.toMatchObject({
+      result: {
+        story: {
+          beats: [{ brainPower: 6, correct: 2, kind: "done", mistakesFixed: 0, total: 2 }],
+          completionId: block.id,
+        },
+      },
+      status: "ready",
+    });
+
     await expect(blockRow()).resolves.toStrictEqual(finished);
 
     await expect(
@@ -230,6 +240,8 @@ describe("Scoped mistake practice", () => {
       status: "pending",
     });
 
+    const next = await studySessionBlockFixture({ kind: "review", sessionId: session.id });
+
     mockSession(user.id);
 
     const answered = await answerMistakePractice({
@@ -252,7 +264,11 @@ describe("Scoped mistake practice", () => {
     const blockRow = () => prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
     const finish = { answerIds: [answered.feedback.answerId], blockId: block.id, timeZone: "UTC" };
 
-    await finishMistakePractice(finish);
+    await expect(finishMistakePractice(finish)).resolves.toMatchObject({
+      result: { queue: null },
+      status: "ready",
+    });
+
     await expect(blockRow()).resolves.toMatchObject({ completedAt: null });
 
     await expect(
@@ -261,7 +277,22 @@ describe("Scoped mistake practice", () => {
         ended: true,
         unplayableMistakeIds: [outside!.mistake.id, unplayable!.mistake.id],
       }),
-    ).resolves.toMatchObject({ result: { total: 1 }, status: "ready" });
+    ).resolves.toMatchObject({
+      result: {
+        queue: {
+          localDate: session.localDate.toISOString().slice(0, 10),
+          next: {
+            availability: { status: "allowed" },
+            target: { blockId: next.id, kind: "block" },
+          },
+          nextBlockId: next.id,
+          sessionBar: { completed: 1, total: 2 },
+          sessionId: session.id,
+        },
+        total: 1,
+      },
+      status: "ready",
+    });
 
     await expect(blockRow()).resolves.toMatchObject({
       completedAt: expect.any(Date),
@@ -458,7 +489,7 @@ describe("Scoped mistake practice", () => {
     ).toStrictEqual([earlier.mistake?.id]);
 
     await expect(getMock(mock.id)).resolves.toMatchObject({
-      mock: { practiceAvailable: true },
+      mock: { mistakes: [{ cause: "gap", count: 1 }], practiceAvailable: true },
       status: "ready",
     });
 
