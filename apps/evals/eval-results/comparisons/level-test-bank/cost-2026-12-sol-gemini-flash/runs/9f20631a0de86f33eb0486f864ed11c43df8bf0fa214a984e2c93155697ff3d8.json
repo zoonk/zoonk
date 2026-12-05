@@ -1,0 +1,19 @@
+{
+  "caseId": "pt-en-production-check",
+  "challenger": {
+    "costUsd": 0.17622120000000005,
+    "durationMs": 40627.179541,
+    "hash": "677c612403a64c27797c0ac1f8741b8cf7a02e3e12f6ab0f8558a31006b4f9f9",
+    "systemPromptHash": "7be7c14f3352cf1044d589d978ba86daa77eda4c31936a05ed452c40e9fa9c2f",
+    "userPromptHash": "5233923d9d9045cf5d0b520b4f4604838a5b48840778542ec885b015fc54db8d"
+  },
+  "failures": [],
+  "incumbent": {
+    "costUsd": 2.4921588,
+    "durationMs": 101281.42170800001,
+    "hash": "124b206cc073d0caf1d20249dbd7e0752fd8829f5d3a4fc18430ab8b36b1726e",
+    "systemPromptHash": "7be7c14f3352cf1044d589d978ba86daa77eda4c31936a05ed452c40e9fa9c2f",
+    "userPromptHash": "5233923d9d9045cf5d0b520b4f4604838a5b48840778542ec885b015fc54db8d"
+  },
+  "run": 2
+}

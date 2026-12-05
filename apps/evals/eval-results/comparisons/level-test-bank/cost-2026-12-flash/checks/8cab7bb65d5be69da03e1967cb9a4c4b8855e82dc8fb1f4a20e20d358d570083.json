@@ -1,0 +1,15 @@
+{
+  "blockingProblems": [],
+  "caseId": "en-pt-production-check",
+  "costUsd": 0,
+  "name": "code checks",
+  "passed": 9,
+  "problems": [
+    "B2 reading: no questions.",
+    "B2 listening: no questions.",
+    "C1 reading: no questions."
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 12
+}

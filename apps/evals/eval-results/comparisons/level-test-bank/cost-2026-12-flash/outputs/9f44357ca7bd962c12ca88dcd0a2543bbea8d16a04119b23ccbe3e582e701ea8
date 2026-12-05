@@ -1,0 +1,238 @@
+{
+  "questions": [
+    {
+      "answerIndex": 1,
+      "level": "A1",
+      "options": [
+        "Na quinta-feira.",
+        "No domingo.",
+        "Na sexta-feira.",
+        "No sábado."
+      ],
+      "passage": "The market is open on Thursday, Friday, and Saturday. Closed on Sunday. Fresh fruit every week!",
+      "question": "Em qual dia o mercado fica fechado?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 0,
+      "level": "A1",
+      "options": [
+        "Noah.",
+        "Emma.",
+        "Liam.",
+        "Olivia."
+      ],
+      "passage": "Hi Dad, Emma is at the park, Noah is at the library, and Liam is at school. See you soon, Olivia.",
+      "question": "Quem está na biblioteca?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 0,
+      "level": "A1",
+      "options": [
+        "8 dólares",
+        "3 dólares",
+        "6 dólares",
+        "10 dólares"
+      ],
+      "passage": "Attention passengers. The next bus to Seattle leaves from gate three at six o'clock. A ticket costs eight dollars.",
+      "question": "Quanto custa a passagem de ônibus?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "A1",
+      "options": [
+        "Às 3h00",
+        "Às 4h00",
+        "Às 2h00",
+        "Às 5h00"
+      ],
+      "passage": "Hi Liam! I finish work at three o'clock. Let's meet at the diner at four o'clock. See you soon!",
+      "question": "A que horas os dois amigos vão se encontrar?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 3,
+      "level": "A2",
+      "options": [
+        "Visitar o museu de arte.",
+        "Entrar no hotel do centro.",
+        "Encontrar Liam para o jantar.",
+        "Encontrar Ava para o jantar."
+      ],
+      "passage": "Hi Liam, our trip to Denver is set! First, we will check into the hotel downtown at 2:00 p.m. Then, we will visit the art museum at 4:00 p.m. Finally, we are meeting Ava for dinner before the concert.",
+      "question": "De acordo com o texto, o que o grupo fará logo antes do show?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 0,
+      "level": "A2",
+      "options": [
+        "Ficou com o quarto que tem varanda e paga a internet.",
+        "Ficou com o quarto que tem varanda e paga a eletricidade.",
+        "Ficou com o quarto que é maior e paga a internet.",
+        "Ficou com o quarto que é maior e paga a eletricidade."
+      ],
+      "passage": "Liam and Diego are sharing an apartment in Miami. Liam took the larger bedroom and pays for the electricity every month. Diego chose the bedroom with the balcony and pays for the high-speed internet.",
+      "question": "De acordo com o texto, o que é verdade sobre Diego no novo apartamento?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 0,
+      "level": "A2",
+      "options": [
+        "Para sábado, às duas da tarde.",
+        "Para sexta-feira, às dez da manhã.",
+        "Para sexta-feira, às duas da tarde.",
+        "Para sábado, às dez da manhã."
+      ],
+      "passage": "Hi Emma, this is Green Valley Spa. You booked a massage for Friday at 10:00 a.m., but the therapist is away. We changed your appointment to Saturday at 2:00 p.m. Please call us back.",
+      "question": "Para quando foi remarcada a massagem de Emma?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 0,
+      "level": "A2",
+      "options": [
+        "Fazer uma caminhada pela montanha.",
+        "Tomar o café da manhã juntos.",
+        "Fazer um piquenique na cachoeira.",
+        "Assistir ao pôr do sol na praia."
+      ],
+      "passage": "Hey Noah, for our Saturday trip, we will first stop at the bakery for breakfast. Then we will hike the mountain trail, have a picnic at the waterfall, and finally watch the sunset at the beach.",
+      "question": "O que Noah e o amigo planejam fazer logo após a parada na padaria?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 0,
+      "level": "B1",
+      "options": [
+        "Porque ele tem uma aula da faculdade nesse horário.",
+        "Porque a equipe já tem funcionários suficientes.",
+        "Porque ele prefere folgar durante toda a sexta-feira.",
+        "Porque o gerente pediu para ele mudar de turno."
+      ],
+      "passage": "Hi Ethan, I wanted to talk about my shifts next week. I know our team is short-handed on Fridays, but I cannot work during the evening. My community college class meets every Friday at 6:00 p.m., so I will be unavailable then. However, I can cover the morning shift instead if that helps. Let me know if that works for everyone. Thanks, Diego.",
+      "question": "Por que Diego não pode trabalhar na sexta-feira à noite?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 0,
+      "level": "B1",
+      "options": [
+        "Avisar sobre uma nova forma de entregar o trabalho final.",
+        "Informar que o laboratório de pesquisa reabrirá na segunda-feira.",
+        "Explicar como acessar as notas no portal do estudante.",
+        "Adiar a data limite oficial da universidade para a entrega."
+      ],
+      "passage": "Dear students, please remember that our final biology project is due next Monday. Many of you asked for extra time because the research lab was closed yesterday. Although the university cannot extend the official deadline, I will allow everyone to submit an outline first and the full paper later in the week. Please check your student portal tonight for updated guidelines. Best, Professor Miller.",
+      "question": "Qual é o objetivo principal da mensagem da professora Miller?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 3,
+      "level": "B1",
+      "options": [
+        "Por causa de cobranças adicionais na passagem.",
+        "Porque ela perdeu o horário de embarque.",
+        "Devido à transferência para uma estação diferente.",
+        "Devido a reparos realizados nos trilhos."
+      ],
+      "passage": "Hey Ethan, it's Priya. I'm still at the train station in Philadelphia. My original train was canceled because of maintenance work on the tracks. However, the ticket agent booked me on the next express train without any extra fee. So I should arrive in New York around six instead of four. See you tonight!",
+      "question": "Por que a viagem de trem de Priya sofreu atraso?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 0,
+      "level": "B1",
+      "options": [
+        "Ela achou a troca presencial muito estimulante.",
+        "Ela preferia continuar assistindo a aulas virtuais.",
+        "Ela achou o clima frio bastante desagradável.",
+        "Ela planeja evitar a próxima sessão fotográfica."
+      ],
+      "passage": "Hi Liam! I finally joined the community photography club yesterday. We had our first meeting in the park, and although the weather was chilly, everyone was really welcoming. I'm actually glad I signed up because sharing tips in person is much more inspiring than watching online tutorials. We're going to practice night shots next weekend.",
+      "question": "O que a mulher acha de ter entrado no clube?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 3,
+      "level": "B2",
+      "options": [
+        "Ele apoia o aumento da cooperação entre setores.",
+        "Ele prefere trabalhar perto do elevador de carga.",
+        "Ele propõe transferir toda a equipe de marketing.",
+        "Ele duvida da eficácia prática dessa mudança."
+      ],
+      "passage": "Management insists the shift to unassigned desks will foster spontaneous collaboration across departments. In theory, packing up every evening and hunting for a chair each morning keeps us agile. Yet by 8:15 a.m., people are already guarding tables by draping coats over monitors, and half the marketing team ends up exiled near the noisy freight elevator. When you spend the first half hour of every workday simply trying to sit next to your project partner, you wonder what problem this layout was actually supposed to solve.",
+      "question": "Qual é a atitude do autor em relação ao novo sistema de mesas no trabalho?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 3,
+      "level": "B2",
+      "options": [
+        "Ele ficou desapontado com o sabor dos pratos em comparação com o das fotos ilustrativas.",
+        "Ele pretende cozinhar em casa com mais frequência para evitar gastar com entregas de comida.",
+        "Ele achou a quantidade de ingredientes fornecida insuficiente para preparar uma refeição completa.",
+        "Ele considera o processo trabalhoso demais para substituir a comida pronta no seu cotidiano."
+      ],
+      "passage": "Hey Priya, I finally tried that dinner subscription box everyone was raving about. Opening the package felt like receiving a present, with every spice individually measured in tiny plastic bags. But by the time I chopped six different vegetables and balanced four pans on the stove, an hour had slipped away. Then came the sink full of pots and little containers. It certainly looked like the glossy recipe card, but my takeout menus are staying right on the fridge.",
+      "question": "Qual é a atitude do falante em relação ao serviço de refeições que experimentou?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 3,
+      "level": "C1",
+      "options": [
+        "A perda financeira contínua gerou grande arrependimento por ter abandonado o emprego anterior.",
+        "A adaptação ao novo ofício ocorreu sem dificuldades graças a um plano de carreira prévio bem definido.",
+        "A rotina exaustiva de avaliação de atividades fez com que o interesse pela sala de aula diminuísse.",
+        "O sentimento de realização no trabalho compensou a redução salarial e a sobrecarga inicial."
+      ],
+      "passage": "When I handed in my notice at the firm in Denver, my colleagues assumed I had a detailed roadmap. In reality, trading eighty-hour weeks for high school teaching felt like leaping without a parachute. Those first two years, grading essays until midnight and managing thirty teenagers on five hours of sleep, almost broke my resolve. Looking at my pay stub still stings occasionally, I won't pretend otherwise. But last week, watching my seniors debate civic policy with genuine fire, I realized I haven't watched the clock waiting for five o'clock in over three years.",
+      "question": "O que o relato revela sobre a decisão tomada pela pessoa?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 0,
+      "level": "C2",
+      "options": [
+        "o valor das recordações depende intrinsecamente do processo de eliminação seletiva.",
+        "a retenção total de dados digitais sobrecarrega a capacidade humana de processamento.",
+        "a fidelidade dos registros tecnológicos distorce a interpretação dos fatos passados.",
+        "o distanciamento temporal impede que os indivíduos atribuam relevância aos acontecimentos."
+      ],
+      "passage": "We flatter ourselves that our digital archives will finally relieve remembering of its treacherous subjectivity. By storing the uncompressed artifacts of our days in remote server farms, we imagine we are preserving reality itself against the slow rot of retrospection. Yet this confidence mistakes the stockpile for the harvest. Memory was never merely a custodial retrieval system; it is an editorial instinct, defining us as much by what it discards as by what it retains. When nothing is surrendered to oblivion, nothing can achieve significance, because meaning demands friction and erosion to emerge. In outsourcing our forgetfulness to an immutable cloud, we have not secured the past; we have simply forfeited the quiet, indispensable labor of mourning it, mistaking a lossless catalog of existence for a life lived.",
+      "question": "O argumento do autor fundamenta-se no pressuposto implícito de que:",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 3,
+      "level": "C2",
+      "options": [
+        "Trata a frequência de composições ferroviárias como evidência do fracasso das leis de planejamento municipal na região.",
+        "Usa o som dos sinos decorativos para evidenciar o conflito insolúvel entre descanso e modernidade no subúrbio.",
+        "Interpreta o cansaço vocal do interlocutor como comprovação direta dos danos causados pela insônia em áreas isoladas.",
+        "Eleva um ruído de fundo da gravação a sintoma de uma dependência urbana disfarçada de tranquilidade."
+      ],
+      "passage": "You call in past two in the morning, swearing you retreated past the county line to escape the friction of modern life. Yet behind your voice on the tape, past the porch chimes, runs the faint, relentless pulse of the freight corridor—a drone you insist is just part of the landscape now. That is precisely the sleight of hand. We do not flee the apparatus; we merely swap its teeth for its lullaby. By turning industrial exhaust into white noise, the suburban exile convinces himself he has found contemplation, mistaking the anesthesia of an unbroken hum for genuine peace.",
+      "question": "Como o locutor constrói seu argumento para refutar a perspectiva apresentada pelo ouvinte?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "C2",
+      "options": [
+        "A manutenção de praças públicas deve ser financiada exclusivamente por meio de receitas tributárias municipais.",
+        "A legitimidade de um espaço cívico decorre da ausência de barreiras econômicas para o convívio coletivo.",
+        "A presença de portões decorativos e vigilância patrimonial compromete a segurança dos próprios clientes das lojas.",
+        "A concessão de isenção fiscal a incorporadoras anula a capacidade de investimento estatal em infraestrutura básica."
+      ],
+      "passage": "Everyone on this stage keeps nodding along to the developer's pledge of twenty thousand square feet of civic space, as if square footage were an ethical category. But look at the renderings. When a plaza is buffered by private security, engineered without a single ledge one can sit on without buying a four-dollar cold brew, and closed off by decorative iron gates at dusk, it isn't an amenity for the neighborhood; it is an outdoor vestibule for the retail tenants. Calling it a public commons doesn't democratize the space; it simply grants the firm an exceptionally cost-effective tax abatement while offloading municipal responsibility onto private curation.",
+      "question": "Que pressuposto fundamental sustenta a crítica da debatedora ao projeto da incorporadora?",
+      "skill": "listening"
+    }
+  ]
+}

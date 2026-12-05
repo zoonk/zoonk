@@ -1,0 +1,127 @@
+{
+  "attempt": "first",
+  "costUsd": 0.00322054,
+  "failures": [],
+  "packetId": "5217add78e6b7d93e6598f90d8a5b32ebfb40e4709e9f9c88750ce1c7fe1a845",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "gateway",
+    "family": "openai",
+    "model": "openai/gpt-6-luna"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "B",
+            "reason": "B’s questions more often require interpreting the writer’s or speaker’s point, while several keyed choices in A closely restate specific details from the passage.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "The keyed options in both outputs are supported by their passages, and neither set has a clear answer-key error.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both outputs use natural Mexican Spanish passages and Brazilian Portuguese questions and options.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "Several keyed choices can be selected by matching them to explicit details rather than interpreting an implied attitude or argument—for example, the passage says the author knew how to choose chiles, which directly supports this option.",
+            "criterion": "calibration",
+            "learnerCost": "A learner below B2 could answer by locating a stated detail, so the question does not reliably check the intended level of inference.",
+            "location": {
+              "detail": "second confirmation, option 3",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "The keyed choices in this confirmation closely restate details given in the passage: the speaker wanted more free time and saved a market name to return.",
+            "criterion": "calibration",
+            "learnerCost": "A learner below B2 could identify the answers by matching stated details instead of interpreting an implied overall opinion.",
+            "location": {
+              "detail": "fourth confirmation, options 2 and 4",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "Both sets are generally supported by their passages, but B more consistently asks learners to infer a point or purpose; A has more keyed choices that closely echo stated details."
+        },
+        "pairId": "2ea9ea2f-aa5d-4b19-9f9c-e9c2d33408f8"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "The outputs are identical, so neither better calibrates the level than the other.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "The outputs are identical, so neither has a better-supported answer key than the other.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "The outputs are identical and use natural Mexican Spanish and Brazilian Portuguese.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [],
+        "overall": {
+          "preference": "tie",
+          "reason": "The two outputs are identical."
+        },
+        "pairId": "2f29036f-16f0-4bb7-95ab-1c4656e300a8"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both versions ask about straightforward stated facts appropriate to the A1 expectation.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "A",
+            "reason": "A marks the first and third statements, which are supported; B incorrectly marks the bus as leaving at nine instead of ten.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "The two versions use the same language and wording.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The key marks option 2 as correct, but the message says the bus leaves at ten, not nine.",
+            "criterion": "answers",
+            "learnerCost": "A learner who follows the key would learn an incorrect fact from the message.",
+            "location": {
+              "detail": "Key: 1 and 2",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "A has the correct key; B marks a statement about the bus that contradicts the message."
+        },
+        "pairId": "49ec0d11-951a-4830-8b81-d06caef360fa"
+      }
+    ]
+  }
+}

@@ -1,0 +1,331 @@
+{
+  "screens": [
+    {
+      "kind": "hookText",
+      "text": "Marília tem uma gráfica em Goiânia. Ela recebe um pedido de convites bem maior que o de costume e chama mais gente para ajudar. O que acontece com o prazo de entrega?",
+      "image": null,
+      "visual": null
+    },
+    {
+      "kind": "explanation",
+      "title": "Mesmo sentido ou sentidos opostos",
+      "text": "Com a mesma equipe, um pedido maior leva mais tempo: as duas quantidades crescem juntas, e a relação é direta. Com o mesmo pedido, mais gente acaba antes. Quando uma cresce e a outra cai, a relação é **inversa**. Por isso, diga sempre o que fica fixo.\n\n| Fica fixo | Aumenta | Prazo |\n|---|---|---|\n| A equipe | O pedido | Aumenta |\n| O pedido | A equipe | Diminui |\n",
+      "exampleLineIdea": "dividir uma faxina ou uma mudança entre mais pessoas para terminar antes",
+      "image": null,
+      "visual": null,
+      "explore": null
+    },
+    {
+      "kind": "check",
+      "context": "Um carro roda mais quilômetros, gastando o mesmo por quilômetro, e usa mais combustível. Uma piscina é enchida por mais torneiras iguais e fica cheia em menos tempo.",
+      "question": "Como são essas duas relações?",
+      "options": [
+        {
+          "text": "As duas são diretas.",
+          "isCorrect": false,
+          "reason": "Na piscina, as torneiras crescem e o tempo cai, então a relação é inversa. Parece direta porque mais torneiras também jogam mais água, mas aqui se compara torneiras com tempo.",
+          "picture": null
+        },
+        {
+          "text": "A do carro é direta e a da piscina é inversa.",
+          "isCorrect": true,
+          "reason": "Quilômetros e combustível crescem juntos. Já as torneiras crescem enquanto o tempo para encher cai.",
+          "picture": null
+        },
+        {
+          "text": "A do carro é inversa e a da piscina é direta.",
+          "isCorrect": false,
+          "reason": "Os sentidos estão trocados. Mais quilômetros pedem mais combustível, e mais torneiras enchem a piscina em menos tempo.",
+          "picture": null
+        },
+        {
+          "text": "As duas são inversas.",
+          "isCorrect": false,
+          "reason": "No carro, rodar mais quilômetros faz o combustível gasto crescer junto, então essa relação é direta.",
+          "picture": null
+        }
+      ],
+      "image": null,
+      "visual": null,
+      "basis": {
+        "screen": 2,
+        "quote": "Quando uma cresce e a outra cai, a relação é **inversa**."
+      },
+      "standsAlone": true
+    },
+    {
+      "kind": "explanation",
+      "title": "Duas quantidades, uma fixa",
+      "text": "Num mesmo muro, o trabalho total não muda. Se a equipe dobra, cada pessoa faz metade, e o tempo cai pela metade. Com três valores conhecidos de duas quantidades ligadas assim, você acha o quarto. Isso é uma **regra de três simples**.",
+      "exampleLineIdea": null,
+      "image": null,
+      "visual": null,
+      "explore": null
+    },
+    {
+      "kind": "workedExample",
+      "title": "Mais gente no mesmo muro",
+      "problem": "4 trabalhadores terminam um muro em 6 dias. No mesmo ritmo, quantos dias 8 trabalhadores levam para fazer o mesmo muro?",
+      "steps": [
+        {
+          "text": "O muro é o mesmo, então só mudam a equipe e o tempo. Mais gente termina antes: a relação é inversa.",
+          "math": null
+        },
+        {
+          "text": "Como a relação é inversa, multiplique o tempo pela razão invertida das equipes: a antiga sobre a nova.",
+          "math": "x = 6 \\cdot \\frac{4}{8}"
+        },
+        {
+          "text": "Agora é só fazer a conta.",
+          "math": "x = 6 \\cdot 0{,}5 = 3"
+        }
+      ],
+      "result": "8 trabalhadores levam 3 dias. O dobro de gente faz o mesmo muro na metade do tempo.",
+      "image": null,
+      "visual": null
+    },
+    {
+      "kind": "mathCheck",
+      "context": "Duas impressoras fazem {etiquetasA} etiquetas em {horas} horas.",
+      "question": "Com as mesmas impressoras, no mesmo ritmo, quantas horas elas levam para fazer {etiquetasB} etiquetas?",
+      "math": {
+        "variables": [
+          {
+            "name": "etiquetasA",
+            "value": 80,
+            "min": 40,
+            "max": 120,
+            "step": 40,
+            "unit": "etiquetas"
+          },
+          {
+            "name": "horas",
+            "value": 2,
+            "min": 1,
+            "max": 4,
+            "step": 1,
+            "unit": "horas"
+          },
+          {
+            "name": "etiquetasB",
+            "value": 200,
+            "min": 200,
+            "max": 480,
+            "step": 40,
+            "unit": "etiquetas"
+          }
+        ],
+        "solution": "horas * etiquetasB / etiquetasA",
+        "answer": 5,
+        "unit": "horas",
+        "tolerance": {
+          "kind": "absolute",
+          "value": 0.01
+        },
+        "steps": [
+          {
+            "text": "As impressoras são as mesmas, então mais etiquetas pedem mais tempo: a relação é direta.",
+            "expression": null
+          },
+          {
+            "text": "Faça a razão entre as etiquetas, nova sobre antiga: {result}.",
+            "expression": "etiquetasB / etiquetasA"
+          },
+          {
+            "text": "Multiplique o tempo inicial por essa razão: {result} horas.",
+            "expression": "horas * etiquetasB / etiquetasA"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "expression": "horas * etiquetasA / etiquetasB",
+            "misconception": "Inverteu a razão das etiquetas",
+            "reason": "Você usou antiga sobre nova, como numa relação inversa. Com as mesmas impressoras, mais etiquetas pedem mais tempo, não menos."
+          },
+          {
+            "expression": "etiquetasB / etiquetasA",
+            "misconception": "Usou só a razão, sem o tempo inicial",
+            "reason": "Você achou quantas vezes o pedido cresceu, mas esqueceu de multiplicar isso pelo tempo inicial."
+          }
+        ]
+      },
+      "correctReason": "Com as mesmas impressoras, tempo e etiquetas crescem juntos. Então o tempo é {horas} horas vezes {etiquetasB} sobre {etiquetasA}.",
+      "image": null,
+      "basis": {
+        "screen": 2,
+        "quote": "Com a mesma equipe, um pedido maior leva mais tempo: as duas quantidades crescem juntas, e a relação é direta."
+      }
+    },
+    {
+      "kind": "explanation",
+      "title": "Quando duas coisas mudam",
+      "text": "Às vezes mudam juntos o número de etiquetas e o de impressoras. Multiplique o tempo inicial pela razão das etiquetas, nova sobre antiga. Depois, pela razão das impressoras invertida, antiga sobre nova, porque essa relação é inversa. Isso é uma **regra de três composta**.",
+      "exampleLineIdea": null,
+      "image": null,
+      "visual": null,
+      "explore": null
+    },
+    {
+      "kind": "workedExample",
+      "title": "Mais etiquetas e mais impressoras",
+      "problem": "3 impressoras fazem 240 etiquetas em 4 horas. No mesmo ritmo, quanto tempo 5 impressoras levam para fazer 600 etiquetas?",
+      "steps": [
+        {
+          "text": "Comece pelas etiquetas. Mais etiquetas pedem mais tempo, então a razão é direta: nova sobre antiga.",
+          "math": "\\frac{600}{240} = 2{,}5"
+        },
+        {
+          "text": "Agora as impressoras. Mais impressoras terminam antes, então a razão entra invertida: antiga sobre nova.",
+          "math": "\\frac{3}{5} = 0{,}6"
+        },
+        {
+          "text": "Multiplique o tempo inicial pelas duas razões.",
+          "math": "t = 4 \\cdot 2{,}5 \\cdot 0{,}6 = 6"
+        }
+      ],
+      "result": "5 impressoras levam 6 horas. Mesmo com mais impressoras, o prazo subiu, porque o pedido cresceu mais do que a equipe.",
+      "image": null,
+      "visual": null
+    },
+    {
+      "kind": "mathCheck",
+      "context": "Numa fábrica, {maqA} máquinas iguais fazem {pecasA} peças em {horas} horas.",
+      "question": "No mesmo ritmo, quantas horas {maqB} máquinas levam para fazer {pecasB} peças?",
+      "math": {
+        "variables": [
+          {
+            "name": "maqA",
+            "value": 2,
+            "min": 2,
+            "max": 3,
+            "step": 1,
+            "unit": "máquinas"
+          },
+          {
+            "name": "pecasA",
+            "value": 120,
+            "min": 60,
+            "max": 180,
+            "step": 60,
+            "unit": "peças"
+          },
+          {
+            "name": "horas",
+            "value": 3,
+            "min": 2,
+            "max": 5,
+            "step": 1,
+            "unit": "horas"
+          },
+          {
+            "name": "maqB",
+            "value": 4,
+            "min": 4,
+            "max": 6,
+            "step": 1,
+            "unit": "máquinas"
+          },
+          {
+            "name": "pecasB",
+            "value": 320,
+            "min": 240,
+            "max": 480,
+            "step": 80,
+            "unit": "peças"
+          }
+        ],
+        "solution": "horas * (pecasB / pecasA) * (maqA / maqB)",
+        "answer": 4,
+        "unit": "horas",
+        "tolerance": {
+          "kind": "absolute",
+          "value": 0.01
+        },
+        "steps": [
+          {
+            "text": "Peças: mais peças pedem mais tempo. A razão é nova sobre antiga: {result}.",
+            "expression": "pecasB / pecasA"
+          },
+          {
+            "text": "Máquinas: mais máquinas terminam antes. A razão entra invertida, antiga sobre nova: {result}.",
+            "expression": "maqA / maqB"
+          },
+          {
+            "text": "Multiplique o tempo inicial pelas duas razões: {result} horas.",
+            "expression": "horas * (pecasB / pecasA) * (maqA / maqB)"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "expression": "horas * (pecasB / pecasA) * (maqB / maqA)",
+            "misconception": "Tratou as máquinas como relação direta",
+            "reason": "Você usou nova sobre antiga também nas máquinas. Mais máquinas reduzem o tempo, então essa razão precisa entrar invertida."
+          },
+          {
+            "expression": "horas * pecasB / pecasA",
+            "misconception": "Ignorou a mudança no número de máquinas",
+            "reason": "Você ajustou só as peças. O número de máquinas também mudou e precisa entrar na conta com a razão invertida."
+          }
+        ]
+      },
+      "correctReason": "As peças entram como {pecasB} sobre {pecasA}, porque a relação é direta. As máquinas entram como {maqA} sobre {maqB}, porque a relação é inversa. Multiplicando as duas razões por {horas} horas, sai o novo tempo.",
+      "image": null,
+      "basis": {
+        "screen": 7,
+        "quote": "Depois, pela razão das impressoras invertida, antiga sobre nova, porque essa relação é inversa."
+      }
+    },
+    {
+      "kind": "check",
+      "context": "A padaria da Cíntia, em Belém, assa 120 pães em 3 horas com 2 fornos iguais. Para sábado, ela precisa de 300 pães prontos às 6h e vai usar 3 fornos, no mesmo ritmo.",
+      "question": "A que horas ela deve começar a assar?",
+      "options": [
+        {
+          "text": "À 1h da manhã.",
+          "isCorrect": true,
+          "reason": "O tempo fica 3 × (300/120) × (2/3) = 5 horas. Para terminar às 6h, ela começa 5 horas antes, à 1h.",
+          "picture": null
+        },
+        {
+          "text": "Às 18h45 da véspera.",
+          "isCorrect": false,
+          "reason": "Esse horário vem de 11,25 horas, com os fornos como relação direta. Mais fornos assam mais rápido, então a razão deles é 2/3, não 3/2.",
+          "picture": null
+        },
+        {
+          "text": "Às 22h30 da véspera.",
+          "isCorrect": false,
+          "reason": "Esse horário vem de 7,5 horas, ajustando só os pães. O terceiro forno também muda o tempo e reduz a conta para 5 horas.",
+          "picture": null
+        },
+        {
+          "text": "Às 5h12 da manhã.",
+          "isCorrect": false,
+          "reason": "Esse horário vem de 0,8 hora, com a razão dos pães invertida. Mais pães pedem mais tempo, então a razão é 300/120.",
+          "picture": null
+        }
+      ],
+      "image": null,
+      "visual": null,
+      "basis": null,
+      "standsAlone": true
+    }
+  ],
+  "summary": {
+    "ideas": [
+      {
+        "label": "Relação direta ou inversa",
+        "text": "Duas quantidades têm relação direta quando crescem juntas e relação inversa quando uma cresce e a outra cai, sempre dizendo o que fica fixo."
+      },
+      {
+        "label": "Regra de três simples",
+        "text": "Na regra de três simples, você conhece três valores de duas quantidades ligadas e acha o quarto, invertendo a razão quando a relação é inversa."
+      },
+      {
+        "label": "Regra de três composta",
+        "text": "Na regra de três composta, o tempo inicial é multiplicado por uma razão para cada quantidade que muda: nova sobre antiga na relação direta, antiga sobre nova na inversa."
+      }
+    ],
+    "shape": "hub"
+  }
+}

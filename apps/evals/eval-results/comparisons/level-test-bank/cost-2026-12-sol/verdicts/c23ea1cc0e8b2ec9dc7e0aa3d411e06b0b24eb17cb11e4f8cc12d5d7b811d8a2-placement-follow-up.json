@@ -1,0 +1,104 @@
+{
+  "attempt": "placement-follow-up",
+  "costUsd": 0.00369334,
+  "failures": [],
+  "packetId": "c23ea1cc0e8b2ec9dc7e0aa3d411e06b0b24eb17cb11e4f8cc12d5d7b811d8a2",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "gateway",
+    "family": "openai",
+    "model": "openai/gpt-6-luna"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "The outputs are identical, so neither does better at calibrating the levels.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "The outputs are identical, and their answer indexes point to the supported options.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "The outputs are identical and use Brazilian Portuguese passages with US English questions and options.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [],
+        "overall": {
+          "preference": "tie",
+          "reason": "The two outputs are identical."
+        },
+        "pairId": "7118bcd1-0a47-4710-9c24-4207ea6157bc"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both banks move from direct A1–A2 facts toward increasingly implied and nuanced C1–C2 questions.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "The marked answers are supported by the passages, with one clearly best option in each question.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both banks use Brazilian Portuguese passages and US English questions and options, with a range of everyday situations.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [],
+        "overall": {
+          "preference": "tie",
+          "reason": "Both banks are similarly usable: their answers are supported, their language fits the intended readers, and their questions increase in difficulty."
+        },
+        "pairId": "b7413203-ef1e-48a1-bc23-7d8330091b5c"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both present a single A2 task asking for a straightforward detail from the passage.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both mark the option supported by the passage: Tuesday at ten.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "B",
+            "reason": "B puts the question and options in Brazilian Portuguese as required. A puts those fields in English, which the learner may not be able to read.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The question and options are in English, despite the requirement that these fields be in Brazilian Portuguese.",
+            "criterion": "language",
+            "learnerCost": "A learner who cannot read English may be unable to understand what the test is asking or choose an answer.",
+            "location": {
+              "detail": "Question and Options",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "B meets the requirement for Portuguese questions and options, while A presents those fields in English and may lose the intended learner."
+        },
+        "pairId": "f8b480fa-b26f-4078-8901-4fa0b5945e39"
+      }
+    ]
+  }
+}

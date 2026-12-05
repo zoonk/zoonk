@@ -1,0 +1,72 @@
+{
+  "confirmations": [
+    {
+      "answerIndices": [
+        2,
+        3
+      ],
+      "level": "B1",
+      "options": [
+        "Practicing only favorite songs saves significant time in the long run.",
+        "Posture mistakes can easily be fixed without regular outside support.",
+        "Guidance from a private instructor is necessary to eliminate bad habits.",
+        "Internet tutorials are primarily helpful in the early stages of learning.",
+        "Daily private lessons are required to ensure consistent technical progress."
+      ],
+      "passage": "Comecei a estudar violão sozinho há seis meses usando vídeos na internet. No início, achei que economizaria bastante tempo praticando apenas músicas que gosto. No entanto, percebi que cometi muitos erros de postura e ritmo por não ter acompanhamento regular. Embora os tutoriais ajudem bastante no início, acredito que ter um professor particular pelo menos uma vez por semana é indispensável para corrigir vícios e evoluir com segurança técnica.",
+      "question": "Which opinions does the writer express about learning to play guitar?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        0,
+        1
+      ],
+      "level": "B1",
+      "options": [
+        "To escape the intense heat around midday.",
+        "To visit historic attractions before they get crowded.",
+        "Because the subway system only operates during morning hours.",
+        "To catch the early morning bus connections near the historic area.",
+        "Because vehicles are prohibited on steep cobblestone streets all day."
+      ],
+      "passage": "Visitar o centro histórico de Salvador exige planejamento por causa do calor intenso e das ladeiras íngremes de paralelepípedo. Embora o metrô conecte bem a rodoviária ao centro, a melhor forma de explorar os pontos turísticos é a pé, logo nas primeiras horas da manhã. Dessa maneira, os visitantes evitam o sol forte do meio-dia e encontram os museus e igrejas ainda vazios, aproveitando cada detalhe com calma e conforto.",
+      "question": "Why does the guide recommend exploring the historic center on foot early in the morning?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        1,
+        3
+      ],
+      "level": "B1",
+      "options": [
+        "The players lacked determination and effort during the game.",
+        "The final tie score fell short of the team's planned objective.",
+        "The squad should spend the upcoming days mourning the dropped points.",
+        "The team must address its lack of concentration during upcoming training.",
+        "The opposing team dominated possession throughout the entire second half."
+      ],
+      "passage": "Nossa equipe mostrou muita garra hoje, mas o empate em casa não foi o resultado planejado. Tivemos várias chances claras no segundo tempo, no entanto erramos passes decisivos perto da área rival. O importante agora não é lamentar os dois pontos perdidos, e sim corrigir essa falta de concentração nos treinos antes do clássico de domingo.",
+      "question": "What are the main points made by the coach after the match?",
+      "skill": "listening"
+    },
+    {
+      "answerIndices": [
+        3,
+        4
+      ],
+      "level": "B1",
+      "options": [
+        "Candidates should wear casual clothes to appear relaxed.",
+        "Reciting memorized answers is essential for sounding confident.",
+        "Having numerous theoretical certifications is the main factor in hiring.",
+        "Speaking calmly about past work is more valuable than memorizing scripted answers.",
+        "Interviewers prioritize practical problem-solving skills over theoretical courses."
+      ],
+      "passage": "Para a entrevista de amanhã no banco em São Paulo, vista uma roupa formal, mas sem exageros. Mais importante que decorar respostas prontas é demonstrar calma ao falar sobre suas experiências anteriores com clientes. Na minha opinião, os entrevistadores valorizam mais a sinceridade e a capacidade de resolver problemas do que um currículo cheio de cursos teóricos.",
+      "question": "Which opinions does the speaker express regarding the job interview?",
+      "skill": "listening"
+    }
+  ]
+}

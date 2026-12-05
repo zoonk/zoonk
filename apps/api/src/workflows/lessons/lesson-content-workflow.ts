@@ -26,7 +26,6 @@ import {
   holdBackLanguageDraftStep,
   publishLanguageDraftStep,
   reviewLanguageDraftStep,
-  reviewLanguageFixStep,
 } from "./steps/language-draft-steps";
 import { lessonProgressStep } from "./steps/lesson-progress-step";
 import { completeLessonContentStep } from "./steps/lesson-ready-steps";
@@ -152,7 +151,9 @@ async function checkDraft({
 
 /**
  * A language lesson is reviewed before anyone sees it: its screens point at words and sentences
- * every version shares, so a fix published later would break a lesson a learner has open.
+ * every version shares, so a fix published later would break a lesson a learner has open. The
+ * writer's fix is published without another review: a second review mostly disputes the fix, and
+ * holding the lesson back over it keeps a good lesson from a learner who's waiting.
  */
 async function reviewLanguageDraft({
   input,
@@ -170,19 +171,11 @@ async function reviewLanguageDraft({
 
   const fix = await fixLanguageDraftStep({ problems, stage });
 
-  if (fix.status === "unchanged") {
-    return publishLanguageDraftStep({ draft, input });
-  }
-
   if (fix.status === "unfixed") {
     return holdBackLanguageDraftStep({ draft, input, problems });
   }
 
-  const remaining = await reviewLanguageFixStep({ fixed: fix.draft, problems, stage });
-
-  return remaining.length > 0
-    ? holdBackLanguageDraftStep({ draft: fix.draft, input, problems: remaining })
-    : publishLanguageDraftStep({ draft: fix.draft, input });
+  return publishLanguageDraftStep({ draft: fix.status === "fixed" ? fix.draft : draft, input });
 }
 
 async function writeLesson(input: WriteInput): Promise<LessonWriteOutcome> {

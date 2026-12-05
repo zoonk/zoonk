@@ -1,0 +1,77 @@
+{
+  "confirmations": [
+    {
+      "answerIndices": [
+        0,
+        1,
+        5
+      ],
+      "level": "B2",
+      "options": [
+        "Que a ajuda oferecida não atende às necessidades reais da escola.",
+        "Que um envolvimento tão breve deixa resultados que duram pouco tempo.",
+        "Que a professora deveria coordenar melhor o trabalho dos voluntários.",
+        "Que os estudantes realmente transformam a vida das comunidades da serra.",
+        "Que os universitários deveriam fazer a viagem em fevereiro, não em dezembro.",
+        "Que essas visitas rápidas servem mais aos voluntários do que à comunidade."
+      ],
+      "passage": "Cada diciembre, decenas de universitarios llegan a comunidades de la sierra de Oaxaca para pintar una escuela en un fin de semana. Se toman fotos, reparten juguetes y regresan a la ciudad con la sensación de haber cambiado algo. En febrero, la pintura ya se está cayendo y nadie del grupo ha vuelto a llamar. Mientras tanto, la maestra que lleva once años dando clases ahí sigue sin que le arreglen el techo. Quizá convendría preguntarnos a quién le hace más falta ese viaje: a los niños o a quienes lo publican en sus redes.",
+      "question": "O que o autor do texto defende sobre esse tipo de voluntariado?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        0,
+        3
+      ],
+      "level": "B2",
+      "options": [
+        "Admira a chef, mas acha que havia alunos demais na turma.",
+        "Considera que o prato final ficou abaixo do que esperava.",
+        "Acha que a chef explica mal e perde a paciência facilmente.",
+        "Sente que quase não cozinhou, considerando o valor que pagou.",
+        "Decidiu que não voltaria a essa escola em nenhuma circunstância.",
+        "Ficou satisfeito por ter participado bastante do preparo do prato."
+      ],
+      "passage": "Tomé la clase de mole en una escuela de cocina del centro de Puebla. La chef domina su oficio: explica el porqué de cada chile y jamás pierde la paciencia. Eso sí, éramos dieciocho alrededor de una sola estufa, así que mi participación consistió en tostar ajonjolí durante cuatro minutos y aplaudir al final. El mole, que por cierto terminó ella sola, quedó espléndido. Por $1,200 esperaba ensuciarme las manos, no ver un programa de televisión en vivo. Volvería si me aseguran un grupo de seis.",
+      "question": "Qual é a opinião de quem escreveu a avaliação sobre a aula?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        3,
+        4
+      ],
+      "level": "B2",
+      "options": [
+        "Considera que a obra não mudou nada na vida dos moradores.",
+        "Comemora com entusiasmo o sucesso que o aeroporto vem tendo.",
+        "Acha que o aeroporto acabou esvaziando o comércio da região.",
+        "Continua reprovando a maneira como o projeto foi levado adiante.",
+        "Reconhece, a contragosto, que a obra trouxe vantagens para a região.",
+        "Lamenta ter assinado contra a construção do aeroporto naquela época."
+      ],
+      "passage": "Mire, yo fui de los que firmaron en contra del aeropuerto, y no me arrepiento: se construyó con prisas y sin consultar a los vecinos. Dicho esto, mi hija vuela a Tijuana cada mes por trabajo y antes tenía que manejar tres horas hasta el otro. Ahora llega en veinte minutos. Y los negocios de la zona, que llevaban años medio vacíos, están contratando gente. No voy a salir a aplaudir, pero tampoco sería honesto decir que nos quedamos igual.",
+      "question": "Qual é a postura do convidado em relação ao novo aeroporto?",
+      "skill": "listening"
+    },
+    {
+      "answerIndices": [
+        2,
+        4
+      ],
+      "level": "B2",
+      "options": [
+        "Pedir a Regina o nome de um hotel melhor na cidade.",
+        "Mostrar a Regina que o hotel fica bem perto da praia.",
+        "Levar Regina a considerar o hotel onde a prima ficou.",
+        "Convidar Regina para viajar junto a Veracruz na Semana Santa.",
+        "Fazer Regina desistir de reservar o hotel em que se hospedou.",
+        "Contar a Regina que a estadia em Veracruz foi muito agradável."
+      ],
+      "passage": "Oye, Regina, ya regresamos de Veracruz. Me dijiste que estabas viendo ese mismo hotel para Semana Santa, ¿no? Pues mira: la alberca de las fotos estuvo cerrada los cinco días, el desayuno incluido era pan dulce con café y del aire acondicionado mejor ni hablamos. Y eso de que está a pasos de la playa no es cierto, porque caminábamos veinte minutos. Mi prima se quedó en uno chiquito por el malecón y regresó encantada. Te paso el nombre, por si acaso.",
+      "question": "O que a pessoa pretende com essa mensagem para Regina?",
+      "skill": "listening"
+    }
+  ]
+}

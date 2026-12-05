@@ -1,0 +1,104 @@
+{
+  "attempt": "first",
+  "costUsd": 0.0022712,
+  "failures": [],
+  "packetId": "ebe01148521dc8f041baf51d64b61e0d91dabef3284251d333f11b32ce9cc1da",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "gateway",
+    "family": "openai",
+    "model": "openai/gpt-6-luna"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "The options ask learners to identify simple facts stated directly in the message, which suits the A1 level.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "A",
+            "reason": "A keys the two supported statements, while B incorrectly marks the bus as leaving at nine; the message says it leaves at ten.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both use an English message with Portuguese questions and options, matching the specified languages.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The key marks option 2 as correct, but the message says the bus leaves at ten, not nine; the supported options are 1 and 3.",
+            "criterion": "answers",
+            "learnerCost": "A learner who relies on the key would learn or select a false statement.",
+            "location": {
+              "detail": "Key: 1 and 2.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "A has the correct answer key. B marks a statement contradicted by the message as correct."
+        },
+        "pairId": "18f08a21-40f1-4e14-8610-f2999583a921"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both sets ask about opinions, reasons, and the coach’s message at a plausible B1 level, with options that require some paraphrase rather than just matching identical words.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "The marked options in both outputs are supported by their passages, and the distractors are contradicted or unsupported.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both use natural Brazilian Portuguese passages and English questions and options, as specified.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [],
+        "overall": {
+          "preference": "tie",
+          "reason": "The outputs are identical, and their questions, keys, and language fit the stated requirements."
+        },
+        "pairId": "9a05983f-b710-4310-87f1-3dea553c7c2d"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "A",
+            "reason": "A more consistently asks learners to connect ideas and understand purposes in paraphrase; B includes more choices that can be matched to plainly stated details, especially in the travel guide.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both outputs’ selected options are supported by the passages, express distinct ideas where required, and do not treat an unconnected mistake as the cause of the loss.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both use natural Brazilian Portuguese passages and English questions and options, as specified.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [],
+        "overall": {
+          "preference": "A",
+          "reason": "Both outputs have supported keys and appropriate language, but A’s questions more consistently require the B1-level understanding of reasons and opinions expressed in other words."
+        },
+        "pairId": "b96b7a44-9a3b-4f06-81ee-ec84f9bb051b"
+      }
+    ]
+  }
+}
