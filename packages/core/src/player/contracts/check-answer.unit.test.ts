@@ -4,6 +4,7 @@ import {
   type MatchColumnsStepContent,
   type MultipleChoiceStepContent,
 } from "../../library/steps/contract/language-exercises";
+import { buildAcceptedArrangeWordSequences } from "./arrange-words-answers";
 import {
   checkArrangeWordsAnswer,
   checkFillBlankAnswer,
@@ -259,10 +260,14 @@ describe(checkTranslationAnswer, () => {
   });
 });
 
+function accepted(text: string, otherOrders: string[][] = []) {
+  return buildAcceptedArrangeWordSequences({ kind: "reading", otherOrders, text });
+}
+
 describe(checkArrangeWordsAnswer, () => {
   it("returns correct for matching sequence", () => {
     expect(
-      checkArrangeWordsAnswer([["I", "speak", "Spanish"]], ["I", "speak", "Spanish"]),
+      checkArrangeWordsAnswer(accepted("I speak Spanish"), ["I", "speak", "Spanish"]),
     ).toStrictEqual({
       correctAnswer: null,
       feedback: null,
@@ -273,7 +278,7 @@ describe(checkArrangeWordsAnswer, () => {
 
   it("returns incorrect for wrong sequence", () => {
     expect(
-      checkArrangeWordsAnswer([["I", "speak", "Spanish"]], ["Spanish", "I", "speak"]),
+      checkArrangeWordsAnswer(accepted("I speak Spanish"), ["Spanish", "I", "speak"]),
     ).toStrictEqual({
       correctAnswer: null,
       feedback: null,
@@ -284,7 +289,7 @@ describe(checkArrangeWordsAnswer, () => {
 
   it("returns incorrect when user provides extra words", () => {
     expect(
-      checkArrangeWordsAnswer([["I", "speak", "Spanish"]], ["I", "speak", "Spanish", "well"]),
+      checkArrangeWordsAnswer(accepted("I speak Spanish"), ["I", "speak", "Spanish", "well"]),
     ).toStrictEqual({
       correctAnswer: null,
       feedback: null,
@@ -294,7 +299,7 @@ describe(checkArrangeWordsAnswer, () => {
   });
 
   it("matches case and punctuation insensitively", () => {
-    expect(checkArrangeWordsAnswer([["Hello,", "Lara!"]], ["hello", "lara"])).toStrictEqual({
+    expect(checkArrangeWordsAnswer(accepted("Hello, Lara!"), ["hello", "lara"])).toStrictEqual({
       correctAnswer: null,
       feedback: null,
       isCanonicalOrder: true,
@@ -304,18 +309,35 @@ describe(checkArrangeWordsAnswer, () => {
 
   it("distinguishes a correct other order from the canonical order", () => {
     expect(
-      checkArrangeWordsAnswer(
-        [
-          ["Yesterday", "it", "rained."],
-          ["It", "rained", "yesterday."],
-        ],
-        ["It", "rained", "yesterday."],
-      ),
+      checkArrangeWordsAnswer(accepted("Yesterday it rained.", [["It", "rained", "yesterday."]]), [
+        "It",
+        "rained",
+        "yesterday.",
+      ]),
     ).toStrictEqual({
       correctAnswer: null,
       feedback: null,
       isCanonicalOrder: false,
       isCorrect: true,
+    });
+  });
+
+  it("accepts a sentence without spaces however its tiles split it", () => {
+    const greeting = accepted("昨日ご飯を食べました", [
+      ["ご飯", "を", "昨日", "食", "べ", "ま", "した"],
+    ]);
+
+    expect(
+      checkArrangeWordsAnswer(greeting, ["昨日", "ご飯", "を", "食", "べ", "ま", "した"]),
+    ).toMatchObject({ isCanonicalOrder: true, isCorrect: true });
+
+    expect(checkArrangeWordsAnswer(greeting, ["ご飯", "を", "昨日", "食べました"])).toMatchObject({
+      isCanonicalOrder: false,
+      isCorrect: true,
+    });
+
+    expect(checkArrangeWordsAnswer(greeting, ["ご飯", "昨日", "を", "食べました"])).toMatchObject({
+      isCorrect: false,
     });
   });
 });

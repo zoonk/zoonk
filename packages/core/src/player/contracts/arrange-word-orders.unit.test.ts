@@ -157,7 +157,7 @@ describe(keepOtherArrangeOrders, () => {
       text: "私は毎朝コーヒーを飲みます",
     });
 
-    expect(kept).toStrictEqual(["毎朝 私 は コーヒー を 飲 み ます"]);
+    expect(kept).toStrictEqual(["毎朝 私 は コーヒー を 飲みます"]);
 
     expect(segmentWords(kept[0]!)).toStrictEqual([
       "毎朝",
@@ -165,9 +165,7 @@ describe(keepOtherArrangeOrders, () => {
       "は",
       "コーヒー",
       "を",
-      "飲",
-      "み",
-      "ます",
+      "飲みます",
     ]);
   });
 
@@ -191,7 +189,11 @@ describe(keepOtherArrangeOrders, () => {
 
     expect(
       matchesAcceptedArrangeWords(accepted, ["毎朝", "私は", "コーヒー", "を", "飲みます"]),
-    ).toBe(false);
+    ).toBe(true);
+
+    expect(matchesAcceptedArrangeWords(accepted, ["私は", "コーヒーを", "毎朝", "飲みます"])).toBe(
+      false,
+    );
   });
 
   it("keeps the bank's tile multiset when candidate punctuation changes segmentation", () => {

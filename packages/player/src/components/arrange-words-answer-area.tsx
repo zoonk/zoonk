@@ -13,6 +13,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, rectSortingStrategy, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { normalizeArrangeWord } from "@zoonk/core/player/contracts/arrange-words-answers";
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { ANSWER_TONE } from "@zoonk/learn/_components/answer-tone";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -37,7 +38,12 @@ function getWordResultState({
   position: number;
   word: string;
 }): "correct" | "incorrect" {
-  return isCorrect || correctWords[position] === word ? "correct" : "incorrect";
+  const expected = correctWords[position];
+
+  const isInPlace =
+    expected !== undefined && normalizeArrangeWord(expected) === normalizeArrangeWord(word);
+
+  return isCorrect || isInPlace ? "correct" : "incorrect";
 }
 
 function PlacedWordTile({
