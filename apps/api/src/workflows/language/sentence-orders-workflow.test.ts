@@ -6,6 +6,8 @@ import { prisma } from "@zoonk/db";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createHook } from "workflow";
+import { mockHookConflict } from "../../../mocks/workflow";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { sentenceOrdersWorkflow } from "./sentence-orders-workflow";
 
@@ -229,29 +231,78 @@ describe(sentenceOrdersWorkflow, () => {
     });
   });
 
-  it("voices the reading tiles a lesson's sentence now splits into, once its orders are written", async () => {
+  async function owedJapaneseLesson(sentence = "昨日ご飯を食べませんでした") {
     const owed = await owedLessonFixture();
-    mockGenerated([{ otherOrders: [], otherTranslationOrders: [] }]);
 
     await prisma.sentence.update({
-      data: { sentence: "昨日ご飯を食べませんでした", targetLanguage: "ja" },
+      data: { sentence, targetLanguage: "ja" },
       where: { id: owed.sentenceId },
     });
 
     await prisma.lesson.update({ data: { targetLanguage: "ja" }, where: { id: owed.lessonId } });
 
-    await expect(writeOrdersOf(owed.lessonId)).resolves.toBe("written");
+    return owed;
+  }
 
-    const voiced = await prisma.word.findMany({
+  function readTileWords() {
+    return prisma.word.findMany({
       select: { audioUrl: true, word: true },
       where: { targetLanguage: "ja", word: { in: ["食べませんでした", "ご飯"] } },
     });
+  }
+
+  it("voices the tiles a lesson's sentence now splits into before publishing its new version", async () => {
+    const owed = await owedJapaneseLesson();
+    mockGenerated([{ otherOrders: [], otherTranslationOrders: [] }]);
+    mockVoice();
+
+    const versionsWhileVoicing: Date[] = [];
+    const voice = vi.mocked(generateLanguageAudio).getMockImplementation();
+
+    vi.mocked(generateLanguageAudio).mockImplementation(async (input) => {
+      const lesson = await prisma.lesson.findUniqueOrThrow({ where: { id: owed.lessonId } });
+      versionsWhileVoicing.push(lesson.updatedAt);
+      return voice!(input);
+    });
+
+    await expect(writeOrdersOf(owed.lessonId)).resolves.toBe("written");
+
+    const voiced = await readTileWords();
+    const published = await prisma.lesson.findUniqueOrThrow({ where: { id: owed.lessonId } });
 
     expect(voiced).toHaveLength(2);
     expect(voiced.every((word) => word.audioUrl?.startsWith("https://blob.test/"))).toBe(true);
+    expect(versionsWhileVoicing.length).toBeGreaterThan(0);
 
-    expect(vi.mocked(generateLanguageAudio).mock.calls.map(([input]) => input.text)).toContain(
-      "食べませんでした",
+    expect(
+      versionsWhileVoicing.every((version) => version.getTime() < published.updatedAt.getTime()),
+    ).toBe(true);
+  });
+
+  it("waits for a run already voicing a shared tile instead of paying for its clip again", async () => {
+    const owed = await owedJapaneseLesson("今朝パンを食べてきました");
+    mockGenerated([{ otherOrders: [], otherTranslationOrders: [] }]);
+    mockHookConflict(
+      { returnValue: Promise.resolve(null), runId: "voicing-run" },
+      { tokens: /^voice-word:/u },
     );
+
+    await expect(writeOrdersOf(owed.lessonId)).resolves.toBe("written");
+
+    expect(generateLanguageAudio).not.toHaveBeenCalled();
+    expect(createHook).toHaveBeenCalledWith({ token: expect.stringMatching(/^voice-word:/u) });
+  });
+
+  it("still writes the orders when a tile's clip can't be voiced", async () => {
+    const owed = await owedJapaneseLesson();
+    mockGenerated([{ otherOrders: [], otherTranslationOrders: [] }]);
+
+    vi.mocked(generateLanguageAudio).mockResolvedValue({
+      data: null,
+      error: new Error("voice unavailable"),
+    });
+
+    await expect(writeOrdersOf(owed.lessonId)).resolves.toBe("written");
+    await expect(readOrders(owed)).resolves.toMatchObject({ ordersOwedAt: null });
   });
 });
