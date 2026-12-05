@@ -13,7 +13,7 @@ import { useBlockTitle } from "../session/use-block-copy";
 import { TodayBlockOptions } from "./today-block-options";
 import { useTodayScreen } from "./today-context";
 import { NEXT_TITLE_ID } from "./today-ids";
-import { NextLine } from "./today-next-line";
+import { NextConnection, NextLine } from "./today-next-line";
 import { getLessonAgainId, isFinished } from "./today-queue";
 import { ROW_MARK_CLASS, RowMark } from "./today-row-mark";
 import { LessonAgainLink, ROW_OPEN_CLASS, RowOpen } from "./today-row-open";
@@ -265,6 +265,7 @@ export function BlockRow({
         data-slot="today-next"
       >
         <div className="flex items-center gap-3">{line}</div>
+        <NextConnection block={block} />
         <NextLine block={block} showSubject={showSubject} />
       </li>
     );

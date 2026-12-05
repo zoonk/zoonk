@@ -1,0 +1,41 @@
+import "server-only";
+import { prisma } from "@zoonk/db";
+import { isUuid } from "@zoonk/utils/uuid";
+import { readActiveGoal } from "../learner/facts/learning-profile";
+import { getSession } from "../users/get-session";
+import { findGoalConnection } from "./goal-connections";
+import { loadGoalConnections } from "./load-goal-connections";
+
+/**
+ * What a lesson settles in the signed-up learner's active goal, when that goal asks one narrow
+ * question; null otherwise. The lesson's tutor offers to explain it only then, and guests have no
+ * tutor.
+ */
+export async function getLessonGoalConnection({
+  lessonId,
+}: {
+  lessonId: string;
+}): Promise<string | null> {
+  "use cache: private";
+
+  const session = isUuid(lessonId) ? await getSession() : null;
+
+  if (!session || session.user.isAnonymous) {
+    return null;
+  }
+
+  const goal = await readActiveGoal(session.user.id);
+  const connections = await loadGoalConnections(goal);
+
+  if (connections.size === 0) {
+    return null;
+  }
+
+  const skills = await prisma.lessonSkill.findMany({
+    orderBy: { createdAt: "asc" },
+    select: { skillId: true },
+    where: { lessonId },
+  });
+
+  return findGoalConnection({ connections, skillIds: skills.map((skill) => skill.skillId) });
+}

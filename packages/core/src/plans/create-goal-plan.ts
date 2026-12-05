@@ -56,6 +56,11 @@ type GraphPlanning = {
   waitsForNotice: boolean;
 };
 
+/** A graph rebuilt from the saved one keeps its sentences; a new one owes them again. */
+function getConnectionsMark(graph: PlanGraph): { connectionsCheckedAt?: null } {
+  return graph.skills.some((skill) => skill.goalConnection) ? {} : { connectionsCheckedAt: null };
+}
+
 async function planFromGraph({
   droppedNoticeSkillIds,
   followUp,
@@ -134,6 +139,7 @@ async function planFromGraph({
   const plan = {
     ...provenance,
     ...membersMark,
+    ...getConnectionsMark(graph),
     ...(isFirst ? { setupTasks } : {}),
     ...(isFirst && waitsForNotice ? { noticeWaitUntil: getNoticeWaitEnd(new Date()) } : {}),
   };

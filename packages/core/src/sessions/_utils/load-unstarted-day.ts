@@ -4,6 +4,7 @@ import { readCatchUpItems } from "../../learner/facts/catch-up-items";
 import { readDayMissionProgress } from "../../learner/facts/day-mission-progress";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
+import { readGoalConnections } from "../../plans/goal-connections";
 import { loadStudyWeek } from "../../progress/_utils/load-study-week";
 import { getAlternativeStudyBlockPosition } from "../alternative-study-block";
 import { withDayState } from "../day-state";
@@ -126,6 +127,7 @@ export async function loadUnstartedDayView({
     : null;
 
   const writingTasks = getBlueprintWritingTasks(blueprint);
+  const goalConnections = readGoalConnections(selection.state.graph);
 
   const views = blocks.map((block) =>
     toDayBlockView({
@@ -133,6 +135,7 @@ export async function loadUnstartedDayView({
       block,
       blockedTestOutChapters,
       blocks,
+      goalConnections,
       goalKind: goal.kind,
       oftenTestedSkillIds,
       preparing: day.preparing.has(block.position),

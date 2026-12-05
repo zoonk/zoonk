@@ -23,6 +23,7 @@ import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-l
 import { getChallengeTeam } from "@zoonk/core/library/challenges/get-challenge-team";
 import { getWarmUp } from "@zoonk/core/library/warm-ups/get-warm-up";
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
+import { getLessonGoalConnection } from "@zoonk/core/plans/get-lesson-goal-connection";
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getLessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit";
@@ -221,6 +222,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
       getLessonChallengeTeam(lesson && { lesson }),
       lesson ? wordTutorSuggestions(lesson.language) : [],
       loadWaiting(lessonResult),
+      lesson ? getLessonGoalConnection({ lessonId }) : null,
     ]);
   });
 
@@ -242,7 +244,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     finishedBlockId,
     { resume, saved },
     tutor,
-    [challengeTeam, tutorSuggestions, waiting],
+    [challengeTeam, tutorSuggestions, waiting, goalConnection],
     routing,
     skip,
   ] = await Promise.all([
@@ -301,6 +303,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
             soundsEnabled={soundsEnabled}
             studySessionId={studySessionId}
             tutor={tutor}
+            tutorAsksWhy={goalConnection !== null}
             tutorSuggestions={tutorSuggestions}
           />
         )}

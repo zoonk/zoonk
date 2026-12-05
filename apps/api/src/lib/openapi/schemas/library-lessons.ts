@@ -216,6 +216,13 @@ const lessonOutlineShape = {
 export const playableLibraryLessonResponseSchema = z
   .discriminatedUnion("status", [
     z.object({
+      goalConnection: z
+        .string()
+        .nullable()
+        .meta({
+          description:
+            "When the signed-up learner's active goal asks one narrow question: what this lesson settles in it. While it's set, the lesson's tutor also offers \"Why am I studying this?\", sent as the learner's own question (no `suggestion`), so it's answered for their goal. Never shown on the lesson's screens",
+        }),
       lesson: z.object({
         ...lessonOutlineShape,
         canDo: z.string().nullable().meta({ description: "What the learner will be able to do" }),

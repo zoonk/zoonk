@@ -17,6 +17,7 @@ import {
   ListGroup,
   ListRowBody,
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowLeading,
   ListRowLink,
@@ -30,7 +31,8 @@ import { StatusMark } from "./status-mark";
 type ListedLesson = Pick<
   ChapterLessonView,
   "lessonId" | "minutes" | "plan" | "state" | "title" | "written"
->;
+> &
+  Partial<Pick<ChapterLessonView, "goalConnection">>;
 
 const LESSONS_TITLE_ID = "lesson-list-title";
 
@@ -99,6 +101,9 @@ function LessonRow({
           <ListRowTitle className={cn(lesson.state === "done" && "text-muted-foreground")}>
             {lesson.title}
           </ListRowTitle>
+          {lesson.goalConnection && (
+            <ListRowDescription className="text-pretty">{lesson.goalConnection}</ListRowDescription>
+          )}
         </ListRowContent>
         <LessonTrailing lesson={lesson} />
       </ListRowBody>

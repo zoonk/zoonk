@@ -41,6 +41,7 @@ function toGraphSkills({
     course: courseId,
     description: row?.description ?? skill.name,
     ...(skill.domain && { domain: skill.domain }),
+    ...(skill.goalConnection && { goalConnection: skill.goalConnection }),
     estimatedLessons: skill.lessons,
     examWeight: skill.weight,
     key: index === 0 ? skill.skillId : `${skill.skillId}:${courseId}`,

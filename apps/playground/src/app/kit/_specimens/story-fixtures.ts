@@ -26,6 +26,7 @@ function block({ kind, position, status, title, ...rest }: BlockInput): StudyBlo
     estimatedMinutes: 5,
     extra: false,
     fullReview: false,
+    goalConnection: null,
     id: `00000000-0000-4000-8000-00000000000${position}`,
     kind,
     lesson: kind === "learn" ? { setAside: false, status: "ready" } : null,

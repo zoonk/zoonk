@@ -7,6 +7,13 @@ import { mapSkillSchema } from "../map/map-contract";
 
 const chapterLessonSchema = z
   .object({
+    goalConnection: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "On a goal that asks one narrow question: what this lesson's skill settles in it. Set once per run of lessons of one skill, on the first the learner hasn't finished. Null otherwise",
+      }),
     lessonId: uuidSchema(),
     minutes: z.int().min(0),
     plan: z

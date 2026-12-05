@@ -48292,6 +48292,11 @@
             "type": "boolean",
             "description": "A full review: every topic, in place of a mock the plan doesn't have"
           },
+          "goalConnection": {
+            "nullable": true,
+            "description": "On a lesson of a goal that asks one narrow question: what the lesson settles in that question, shown in place of `canDo`. Null otherwise",
+            "type": "string"
+          },
           "hasWritingDraft": {
             "description": "The writing block has nonblank saved text for an admission that has not been graded",
             "type": "boolean"
@@ -48553,6 +48558,7 @@
           "estimatedMinutes",
           "extra",
           "fullReview",
+          "goalConnection",
           "id",
           "kind",
           "lesson",
@@ -53897,6 +53903,11 @@
       "ChapterLesson": {
         "type": "object",
         "properties": {
+          "goalConnection": {
+            "nullable": true,
+            "description": "On a goal that asks one narrow question: what this lesson's skill settles in it. Set once per run of lessons of one skill, on the first the learner hasn't finished. Null otherwise",
+            "type": "string"
+          },
           "lessonId": {
             "type": "string",
             "format": "uuid",
@@ -53945,6 +53956,7 @@
           }
         },
         "required": [
+          "goalConnection",
           "lessonId",
           "minutes",
           "plan",
@@ -64826,6 +64838,11 @@
                   "type": "boolean",
                   "description": "A full review: every topic, in place of a mock the plan doesn't have"
                 },
+                "goalConnection": {
+                  "nullable": true,
+                  "description": "On a lesson of a goal that asks one narrow question: what the lesson settles in that question, shown in place of `canDo`. Null otherwise",
+                  "type": "string"
+                },
                 "hasWritingDraft": {
                   "description": "The writing block has nonblank saved text for an admission that has not been graded",
                   "type": "boolean"
@@ -65082,6 +65099,7 @@
                 "estimatedMinutes",
                 "extra",
                 "fullReview",
+                "goalConnection",
                 "kind",
                 "lesson",
                 "lessonId",
@@ -78250,6 +78268,11 @@
               "targetLanguage"
             ]
           },
+          "goalConnection": {
+            "nullable": true,
+            "description": "When the signed-up learner's active goal asks one narrow question: what this lesson settles in it. While it's set, the lesson's tutor also offers \"Why am I studying this?\", sent as the learner's own question (no `suggestion`), so it's answered for their goal. Never shown on the lesson's screens",
+            "type": "string"
+          },
           "resume": {
             "description": "Saved answers from unfinished sittings, oldest first.",
             "type": "array",
@@ -78277,6 +78300,7 @@
         },
         "required": [
           "lesson",
+          "goalConnection",
           "status",
           "tutorSuggestions"
         ]

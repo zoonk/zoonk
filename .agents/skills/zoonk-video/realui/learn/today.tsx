@@ -66,6 +66,7 @@ function toBlock(spec: BlockSpec, position: number): DayBlockView {
     estimatedBrainPower: 15,
     extra: false,
     fullReview: false,
+    goalConnection: null,
     lesson: null,
     maps: null,
     mistakesOnly: false,

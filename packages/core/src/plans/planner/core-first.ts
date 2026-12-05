@@ -45,13 +45,17 @@ export function withPlannedLessons({
   };
 }
 
-/** A run that read the last build's counts would take them for something new. */
+/**
+ * The graph as a run plans from it. A run that read the last build's counts would take them for
+ * something new, and a sentence on why the goal needs a skill changes no lesson it lays out.
+ */
 export function withoutPlannedLessons(graph: PlanGraph): PlanGraph {
   return {
     ...graph,
     skills: graph.skills.map((skill) => ({
       ...skill,
       deferredLessons: undefined,
+      goalConnection: undefined,
       plannedLessons: undefined,
     })),
   };

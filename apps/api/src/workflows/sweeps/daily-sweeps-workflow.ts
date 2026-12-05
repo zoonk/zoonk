@@ -21,6 +21,7 @@ import { SILENT_AUDIO_TOKEN, silentAudioWorkflow } from "../language/silent-audi
 import { getSkillLevelsToken, skillLevelsWorkflow } from "../language/skill-levels-workflow";
 import { listSilentAudioStep } from "../language/steps/silent-audio-steps";
 import { startOwedMindMapRedraws } from "../mind-maps/start-owed-mind-map-redraws";
+import { writeOwedGoalConnections } from "../plans/goal-connections-workflow";
 import { checkOwedPlanMembers } from "../plans/member-check-workflow";
 import { updateCoursesBehind } from "../products/product-releases";
 import {
@@ -55,6 +56,7 @@ type SweepCounts = {
   flaggedContentStarted: boolean;
   followUpsStarted: number;
   freshnessChecks: number;
+  goalConnections: number;
   guestsDeleted: number;
   itemsRecalibrated: number;
   levelTestBankChecks: number;
@@ -224,6 +226,7 @@ async function sweep(): Promise<SweepCounts> {
     skillLevels,
     memberChecks,
     silentAudio,
+    goalConnections,
   ] = await Promise.allSettled([
     checkFreshness(),
     deleteGuests(),
@@ -244,6 +247,7 @@ async function sweep(): Promise<SweepCounts> {
     tagOwedSkillLevels(),
     checkOwedPlanMembers(),
     voiceSilentAudio(),
+    writeOwedGoalConnections(),
     startOwedMindMapRedraws(),
     startExamNoticeRepairs(),
     listDueMockGoalsStep().then((goals) => Promise.all(goals.map((goal) => startMockSupply(goal)))),
@@ -256,6 +260,7 @@ async function sweep(): Promise<SweepCounts> {
     flaggedContentStarted: flagged.status === "fulfilled" && flagged.value,
     followUpsStarted: countOf(followUps),
     freshnessChecks: countOf(checks),
+    goalConnections: countOf(goalConnections),
     guestsDeleted: countOf(guests),
     itemsRecalibrated: countOf(items),
     levelTestBankChecks: countOf(levelTestBanks),

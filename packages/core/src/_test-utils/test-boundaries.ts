@@ -57,6 +57,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/courses/course-icon": { generateCourseIcon: vi.fn() },
   "@zoonk/ai/tasks/courses/course-intent": { classifyCourseIntent: vi.fn() },
   "@zoonk/ai/tasks/curriculum/coverage-check": { checkCoverage: vi.fn() },
+  "@zoonk/ai/tasks/curriculum/goal-connections": { writeGoalConnections: vi.fn() },
   // A goal that names no complete list, unless a test says otherwise.
   "@zoonk/ai/tasks/curriculum/member-coverage": {
     checkMemberCoverage: vi.fn(async () => ({

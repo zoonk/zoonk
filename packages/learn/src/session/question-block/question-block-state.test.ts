@@ -47,6 +47,7 @@ const BLOCK: StudyBlockDetail["block"] = {
   estimatedMinutes: 4,
   extra: false,
   fullReview: false,
+  goalConnection: null,
   id: "block",
   kind: "practice",
   lesson: null,

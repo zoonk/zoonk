@@ -6,6 +6,7 @@ import { lessonPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
 import { getLessonVisit } from "@zoonk/core/lesson-player/get-lesson-progress";
 import { getPlayableLibraryLesson } from "@zoonk/core/lesson-player/get-playable-library-lesson";
+import { getLessonGoalConnection } from "@zoonk/core/plans/get-lesson-goal-connection";
 import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
 import { NextResponse } from "next/server";
 
@@ -25,8 +26,9 @@ async function getLibraryLessonRoute(
     return NextResponse.json(withApiImageUrls(result));
   }
 
-  const [visit, tutorSuggestions, steps] = await Promise.all([
+  const [visit, goalConnection, tutorSuggestions, steps] = await Promise.all([
     getLessonVisit({ lessonId: parsed.lessonId }),
+    getLessonGoalConnection({ lessonId: parsed.lessonId }),
     wordTutorSuggestions(result.lesson.language),
     toAppSteps(result.lesson.steps),
   ]);
@@ -34,6 +36,7 @@ async function getLibraryLessonRoute(
   return NextResponse.json(
     withApiImageUrls({
       ...result,
+      goalConnection,
       lesson: { ...result.lesson, steps },
       ...visit,
       tutorSuggestions,

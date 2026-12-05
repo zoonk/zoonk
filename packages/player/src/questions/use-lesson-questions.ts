@@ -26,6 +26,8 @@ import { useSendLessonQuestion } from "./use-send-lesson-question";
 
 export type LessonQuestionHost = {
   activeContext: LessonQuestionContext;
+  /** A lesson's tutor also offers "Why am I studying this?" (see `LessonTutorConfig`). */
+  asksWhy?: boolean;
   canAskQuestions: boolean;
   /** The active context's thread as the page read it, there from the first render. */
   initialThread?: LessonQuestionThreadPage | null;
@@ -56,6 +58,7 @@ type LessonQuestionAsk = {
 export type LessonQuestionController = {
   answerPlanChange: (change: PlanChangeView) => void;
   ask: (question: LessonQuestionAsk) => Promise<void>;
+  asksWhy: boolean;
   canAskQuestions: boolean;
   changeDraft: (draft: string) => void;
   checkAnswer: (questionId: string) => Promise<void>;
@@ -74,6 +77,7 @@ export type LessonQuestionController = {
 
 export function useLessonQuestions({
   activeContext,
+  asksWhy = false,
   canAskQuestions,
   connection,
   initialThread = null,
@@ -197,6 +201,7 @@ export function useLessonQuestions({
   return {
     answerPlanChange,
     ask,
+    asksWhy,
     canAskQuestions,
     changeDraft,
     checkAnswer,

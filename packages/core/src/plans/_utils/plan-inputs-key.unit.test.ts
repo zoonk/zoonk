@@ -196,6 +196,21 @@ describe(getPlanInputsKey, () => {
     expect(getPlanInputsKey({ input: counted, items: [] })).toBe(key);
   });
 
+  it("leaves out the sentences on why the goal needs each skill", () => {
+    const explained = {
+      ...input,
+      graph: {
+        ...input.graph,
+        skills: input.graph.skills.map((skill) => ({
+          ...skill,
+          goalConnection: "Ratios compare parts.",
+        })),
+      },
+    };
+
+    expect(getPlanInputsKey({ input: explained, items: [] })).toBe(key);
+  });
+
   it("reads the learner's progress, but not the plan's work still to do", () => {
     expect(getPlanInputsKey({ input, items: [{ ...item, status: "todo" }] })).toBe(key);
     expect(getPlanInputsKey({ input, items: [{ ...item, status: "done" }] })).not.toBe(key);
