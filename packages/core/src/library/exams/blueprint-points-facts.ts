@@ -38,12 +38,18 @@ function describePenalty(row: MarkingRow & { wrongPoints: number }): string {
 
 type PointsSource = { documents: ExtractionDocument[]; found: Passage[]; scoring: Scoring };
 
-/** A row sharing its part, format and selection with another covers only some of their questions. */
+/** A row overlapping another (same part; same format and selection, or one for every format) covers only some questions. */
 export function isPartialRow({ row, rows }: { row: MarkingRow; rows: readonly MarkingRow[] }) {
-  const scope = (item: MarkingRow) =>
-    [normalizeString(item.part ?? ""), item.format, item.select].join("|");
+  const part = normalizeString(row.part ?? "");
 
-  return rows.some((other) => other !== row && scope(other) === scope(row));
+  return rows.some(
+    (other) =>
+      other !== row &&
+      normalizeString(other.part ?? "") === part &&
+      (other.format === null ||
+        row.format === null ||
+        (other.format === row.format && other.select === row.select)),
+  );
 }
 
 function markingFacts({ documents, found, scoring }: PointsSource): FactEntry[] {

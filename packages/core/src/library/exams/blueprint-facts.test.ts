@@ -75,7 +75,9 @@ describe(listBlueprintFacts, () => {
     const extraction = blueprintExtraction();
     const passages = [{ document: 1, passage: NOTICE.slice(0, 40) }];
 
-    const row = {
+    type Row = NonNullable<typeof extraction.mock>["scoring"]["marking"][number];
+
+    const row: Row = {
       format: null,
       part: null,
       passages,
@@ -85,7 +87,7 @@ describe(listBlueprintFacts, () => {
       wrongPoints: null,
     };
 
-    const statement = (marking: (typeof row)[]) =>
+    const statement = (marking: Row[]) =>
       listBlueprintFacts({
         documents: DOCUMENTS,
         extraction: {
@@ -99,6 +101,31 @@ describe(listBlueprintFacts, () => {
     expect(statement([row, { ...row, points: 2, questions: 8 }])).toBe(
       "In the whole exam, a right answer to some of its questions earns 1 point",
     );
+
+    expect(statement([row, { ...row, format: "trueFalse", points: 2 }])).toBe(
+      "In the whole exam, a right answer to some of its questions earns 1 point",
+    );
+  });
+
+  it("keeps the total confirmable when a section quotes a line the documents don't have", () => {
+    const extraction = blueprintExtraction();
+    const [section] = extraction.mock!.sections;
+    const misquoted = { document: 1, passage: "A line the notice never states." };
+
+    const total = listBlueprintFacts({
+      documents: DOCUMENTS,
+      extraction: {
+        ...extraction,
+        mock: {
+          ...extraction.mock!,
+          passages: [{ document: 1, passage: NOTICE.slice(0, 40) }],
+          sections: [{ ...section!, passages: [...section!.passages, misquoted] }],
+          totalQuestions: 45,
+        },
+      },
+    }).find((fact) => fact.id === "mock.totalQuestions");
+
+    expect(total?.found).toBe(true);
   });
 
   it("counts an objective part's questions apart from the written tasks timed with it", () => {

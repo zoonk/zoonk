@@ -147,6 +147,13 @@ function listWrittenParts({
     : [];
 }
 
+/** Lines read from other parts of the reading back a claim only when they're in the documents. */
+function keepFound({ found, passages }: { found: Passage[]; passages: Passage[] }): Passage[] {
+  return passages.filter((passage) =>
+    found.some((item) => item.document === passage.document && item.passage === passage.passage),
+  );
+}
+
 /** A day number counts the notice's exam dates, so its claim reads them all. */
 function listExamDayPassages({ extraction, found }: FactSource): Passage[] {
   return found.filter((passage) =>
@@ -180,7 +187,11 @@ function sectionFacts({
     const passages = toPartPassages({
       found,
       name: section.name,
-      own: [...section.passages, ...written.flatMap((part) => part.passages), ...mock.passages],
+      own: [
+        ...section.passages,
+        ...keepFound({ found, passages: written.flatMap((part) => part.passages) }),
+        ...mock.passages,
+      ],
     });
 
     const dayClaims = toFacts({
@@ -276,7 +287,7 @@ export function mockFacts({ documents, extraction, found }: FactSource): FactEnt
     documents,
     passages: uniquePassages([
       ...mock.passages,
-      ...mock.sections.flatMap((section) => section.passages),
+      ...keepFound({ found, passages: mock.sections.flatMap((section) => section.passages) }),
     ]),
   });
 
