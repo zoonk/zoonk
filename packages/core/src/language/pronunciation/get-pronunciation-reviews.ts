@@ -14,10 +14,40 @@ export type PronunciationReviewsResult =
   | { status: "noGoal" | "notFound" | "notLanguage" | "unauthorized" };
 
 /**
- * Due reviews the learner can say inside their sentence, for the round and Today alike. A review
+ * Reviews the learner can say inside their sentence, due in the window `dueAt` names. A review
  * whose sentence is gone, or no longer holds the word after a content fix, waits for the word's
- * next miss.
+ * next miss, so neither the round nor the day it comes back counts it.
  */
+async function findSayableReviews({
+  dueAt,
+  language,
+  userId,
+}: {
+  dueAt: { gt: Date } | { lte: Date };
+  language: string;
+  userId: string;
+}) {
+  const rows = await prisma.pronunciationReview.findMany({
+    orderBy: [{ dueAt: "asc" }, { id: "asc" }],
+    select: {
+      dueAt: true,
+      id: true,
+      sentence: { select: { audioUrl: true, romanization: true, sentence: true } },
+      userLanguage: true,
+      word: { select: { id: true, word: true } },
+    },
+    where: { dueAt, language, sentenceId: { not: null }, userId },
+  });
+
+  return rows.flatMap(({ sentence, ...row }) => {
+    const pieces =
+      sentence && toSentencePieces({ language, sentence: sentence.sentence, word: row.word.word });
+
+    return sentence && pieces ? [{ ...row, pieces, sentence }] : [];
+  });
+}
+
+/** Due reviews the learner can say inside their sentence, for the round and Today alike. */
 export async function findDuePronunciationReviews({
   language,
   now,
@@ -29,28 +59,11 @@ export async function findDuePronunciationReviews({
   take?: number;
   userId: string;
 }) {
-  const rows = await prisma.pronunciationReview.findMany({
-    orderBy: [{ dueAt: "asc" }, { id: "asc" }],
-    select: {
-      id: true,
-      sentence: { select: { audioUrl: true, romanization: true, sentence: true } },
-      userLanguage: true,
-      word: { select: { id: true, word: true } },
-    },
-    where: { dueAt: { lte: now }, language, sentenceId: { not: null }, userId },
-  });
-
-  const due = rows.flatMap(({ sentence, ...row }) => {
-    const pieces =
-      sentence && toSentencePieces({ language, sentence: sentence.sentence, word: row.word.word });
-
-    return sentence && pieces ? [{ ...row, pieces, sentence }] : [];
-  });
-
+  const due = await findSayableReviews({ dueAt: { lte: now }, language, userId });
   return due.slice(0, take);
 }
 
-/** The learner's next local day with sentences due after now, and how many fall on it. */
+/** The learner's next local day with sentences they can say due after now, and how many fall on it. */
 async function findNextPronunciationDay({
   language,
   now,
@@ -62,26 +75,21 @@ async function findNextPronunciationDay({
   timeZone: string;
   userId: string;
 }): Promise<PronunciationReviewsView["nextDay"]> {
-  const next = await prisma.pronunciationReview.findFirst({
-    orderBy: [{ dueAt: "asc" }, { id: "asc" }],
-    select: { dueAt: true },
-    where: { dueAt: { gt: now }, language, sentenceId: { not: null }, userId },
-  });
+  const ahead = await findSayableReviews({ dueAt: { gt: now }, language, userId });
+  const next = ahead[0]?.dueAt;
 
-  if (!next?.dueAt) {
+  if (!next) {
     return null;
   }
 
-  const localDate = getDateInTimeZone({ date: next.dueAt, timeZone });
+  const localDate = getDateInTimeZone({ date: next, timeZone });
 
   const end = getStartOfLocalDay({
     localDate: new Date(localDate.getTime() + MS_PER_DAY),
     timeZone,
   });
 
-  const count = await prisma.pronunciationReview.count({
-    where: { dueAt: { gt: now, lt: end }, language, sentenceId: { not: null }, userId },
-  });
+  const count = ahead.filter((review) => review.dueAt && review.dueAt < end).length;
 
   return { count, day: localDate.toISOString().slice(0, 10) };
 }

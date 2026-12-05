@@ -334,17 +334,19 @@ describe(getPronunciationReviews, () => {
     });
   });
 
-  it("names the learner's next day words come back, and how many fall on it, when none is due", async () => {
+  it("names the learner's next day words come back, and how many fall on it, counting only sentences that still hold their word", async () => {
     vi.useFakeTimers({ now: new Date("2026-03-10T12:00:00.000Z"), toFake: ["Date"] });
 
     try {
       const { goal, user, word } = await learnerWithWord();
       await prisma.goal.update({ data: { timezone: "America/Sao_Paulo" }, where: { id: goal.id } });
 
-      const [evening, nextDay, dormant] = await Promise.all([
+      const [evening, nextDay, dormant, edited, fixedSentence] = await Promise.all([
         wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
         wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
         wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
+        wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
+        sentenceFixture({ organizationId: word.organizationId }),
       ]);
 
       await Promise.all([
@@ -368,6 +370,12 @@ describe(getPronunciationReviews, () => {
           sentenceId: null,
           userId: user.id,
           wordId: dormant.id,
+        }),
+        pronunciationReviewFixture({
+          dueAt: new Date("2026-03-10T20:00:00.000Z"),
+          sentenceId: fixedSentence.id,
+          userId: user.id,
+          wordId: edited.id,
         }),
       ]);
 
