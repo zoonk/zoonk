@@ -28,7 +28,7 @@ Existing ones only get new migrations, so rerun it whenever you like. In the pri
 
 None is required. To use another local server or database, set `DATABASE_URL` (and `DATABASE_URL_UNPOOLED`, which migrations prefer) in this package's `.env` and in each app's `.env`. Tests and E2E use the checkout's test and E2E databases on the default server unless ignored `.env.test.local` or `.env.e2e.local` files here name others.
 
-Prisma generates the client we use to talk to the database; `pnpm install`, `pnpm db:setup`, `pnpm dev`, builds and tests generate it.
+Prisma generates the client we use to talk to the database; `pnpm db:setup`, `pnpm dev` and builds generate it.
 
 ## Local curriculum content
 
