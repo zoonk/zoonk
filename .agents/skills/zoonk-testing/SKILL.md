@@ -30,7 +30,7 @@ Every test costs CI time and can flake, so a test stays only when it names a rea
 
 ## What not to test
 
-Do not write React component unit tests or add tests for `admin`, `evals`, or `blog`. Do not test what types already guarantee, trivial mappers and wrappers, constants, static configuration against itself, CSS, copy, prompt wording, Zod internals, or framework behavior. No mock-call mirrors (asserting a mock got what the test gave it), smoke tests that only render or don't throw, table rows that hit a branch another row already hits, or inputs no learner or client sends. Do not export implementation details solely to test them.
+Do not write React component unit tests or add tests for `admin`, `evals`, or `blog`. Do not test what types already guarantee, trivial mappers and wrappers, constants, static configuration against itself, CSS, copy, prompt wording, Zod internals, or framework behavior. No mock-call mirrors (asserting a mock got what the test gave it), smoke tests that only render or don't throw, table rows that fail for the same defect as another row, or inputs no learner or client sends. Do not export implementation details solely to test them.
 
 ## Data and external boundaries
 
