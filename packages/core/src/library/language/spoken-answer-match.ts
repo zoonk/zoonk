@@ -1,5 +1,6 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { getBaseLanguage } from "@zoonk/utils/languages";
+import { countWords } from "@zoonk/utils/string";
 import {
   expandContractions,
   isSameSpokenWord,
@@ -241,20 +242,12 @@ export function matchSpokenAnswer({
   };
 }
 
-const HAS_LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
-
 /**
  * A sentence to say aloud has two or more words as the learner reads them ("can't" is one), since a
- * lone word gives a listener nothing to go on. Chinese and Japanese are split into words by meaning.
+ * lone word gives a listener nothing to go on.
  */
-export function isSentenceToSay({ language, text }: { language: string; text: string }): boolean {
-  const segmenter = getUnspacedSegmenter(language);
-
-  const words = segmenter
-    ? [...segmenter.segment(text)].filter((segment) => segment.isWordLike)
-    : text.split(/\s+/u).filter((word) => HAS_LETTER_OR_DIGIT.test(word));
-
-  return words.length > 1;
+export function isSentenceToSay(text: string): boolean {
+  return countWords(text) > 1;
 }
 
 export function pickWordsToExplain(words: readonly SpokenWordResult[]): SpokenWordResult[] {

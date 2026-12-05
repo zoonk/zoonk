@@ -65,7 +65,7 @@ export function toSentencePieces({
 
   const holdsWord = pieces.some((piece) => piece.focus);
 
-  return holdsWord && isSentenceToSay({ language, text: sentence }) ? pieces : null;
+  return holdsWord && isSentenceToSay(sentence) ? pieces : null;
 }
 
 /**

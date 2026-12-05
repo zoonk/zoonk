@@ -86,8 +86,7 @@ function getSentenceSteps({
 
   const speaking = sentences
     .flatMap((sentence) =>
-      sentence.speakingPrompt &&
-      isSentenceToSay({ language: targetLanguage, text: sentence.sentence })
+      sentence.speakingPrompt && isSentenceToSay(sentence.sentence)
         ? [{ ...sentence, prompt: sentence.speakingPrompt }]
         : [],
     )
