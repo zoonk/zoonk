@@ -18,6 +18,7 @@ import {
 } from "./prepare-lesson-data";
 import { stableOrder } from "./stable-order";
 import { type DistractorWord } from "./translation-options";
+import { hideAnswerOrder } from "./word-bank-order";
 
 type WordDataInput = {
   audioUrl: string | null;
@@ -281,35 +282,6 @@ function removeCanonicalWordCollisions({
   return distractors.filter((word) => !canonicalWordKeys.has(toKey(word)));
 }
 
-function showsWordsInOrder({ bank, words }: { bank: readonly string[]; words: readonly string[] }) {
-  const placed = bank.reduce((next, word) => (word === words[next] ? next + 1 : next), 0);
-  return placed === words.length;
-}
-
-/**
- * A bank that lists the answer's words in their own order lets a learner answer by tapping left to
- * right, so its answer words trade places among their slots, a shuffle every build repeats.
- */
-function hideAnswerOrder({ bank, words }: { bank: string[]; words: readonly string[] }): string[] {
-  if (new Set(words).size < 2 || !showsWordsInOrder({ bank, words })) {
-    return bank;
-  }
-
-  const unclaimed = [...words];
-
-  const slots = bank.flatMap((word, index) => {
-    const claimed = unclaimed.indexOf(word);
-    return claimed === -1 ? [] : [{ index, word: unclaimed.splice(claimed, 1)[0]! }];
-  });
-
-  const rotated = [...slots.slice(1), ...slots.slice(0, 1)];
-
-  return bank.map((word, index) => {
-    const slot = slots.findIndex((candidate) => candidate.index === index);
-    return slot === -1 ? word : rotated[slot]!.word;
-  });
-}
-
 export function buildWordBankOptions(
   step: SerializedStep,
   lessonWords: SerializedWord[],
@@ -325,13 +297,10 @@ export function buildWordBankOptions(
 
   const distractors = removeCanonicalWordCollisions(config).slice(0, WORD_BANK_DISTRACTOR_LIMIT);
 
-  const words = hideAnswerOrder({
-    bank: stableOrder({
-      items: [...config.correctWords, ...distractors],
-      key: `${step.id}:wordBank`,
-      text: (word) => word,
-    }),
-    words: config.correctWords,
+  const words = stableOrder({
+    items: [...config.correctWords, ...distractors],
+    key: `${step.id}:wordBank`,
+    text: (word) => word,
   });
 
   const buildOption = config.usesTargetLanguageMetadata
@@ -343,7 +312,7 @@ export function buildWordBankOptions(
       })
     : emptyWordOption;
 
-  return words.map((word) => buildOption(word));
+  return hideAnswerOrder({ bank: words.map((word) => buildOption(word)), screen: step });
 }
 
 /**
