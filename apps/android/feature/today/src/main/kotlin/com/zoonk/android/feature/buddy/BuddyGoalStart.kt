@@ -33,14 +33,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
+import com.zoonk.android.feature.onboarding.start.SentGoalOpens
 import com.zoonk.android.feature.tutor.TutorGreeting
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.ui.ActOn
-import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.rememberGoalExamples
@@ -61,13 +59,11 @@ internal fun BuddyGoalStart(
     navigator: AppNavigator,
 ) {
     val sender = viewModel { GoalSenderViewModel(app.onboarding, app.analytics) }
-    VisitOf(sender.visit)
-    ActOn(sender.sent) { navigator.open(AppRoute.StartGoal(draftId = it)) }
-    if (sender.isSending) TrackVisibleWait("understanding", "curriculum", attemptId = sender.attemptId)
+    val goal = androidx.compose.runtime.key(ask) { rememberTextFieldState(ask.orEmpty()) }
+    SentGoalOpens(sender, goal, navigator)
     val language = currentLocale().language
     val look = status.look()
     val name = buddyName(look.kind, status.buddy.name)
-    val goal = androidx.compose.runtime.key(ask) { rememberTextFieldState(ask.orEmpty()) }
     val examples = rememberGoalExamples().take(EXAMPLES).map { it.label }
 
     BeforeFold { beforeFold ->

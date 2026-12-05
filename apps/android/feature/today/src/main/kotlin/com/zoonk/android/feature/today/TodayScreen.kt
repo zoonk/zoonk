@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +39,6 @@ import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackShown
-import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.VisitorWelcome
@@ -54,6 +52,7 @@ import com.zoonk.android.feature.onboarding.questionsLeftCount
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.MaterialButton
+import com.zoonk.android.feature.onboarding.start.SentGoalOpens
 import com.zoonk.android.feature.plan.ResumeFailure
 import com.zoonk.android.feature.session.StudyBlockSkipViewModel
 import com.zoonk.android.navigation.AppNavigator
@@ -62,7 +61,6 @@ import com.zoonk.android.navigation.LearnerAccess
 import com.zoonk.android.navigation.SignInGate
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.OnVisitEnd
-import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.buddyName
@@ -304,13 +302,8 @@ private fun FirstGoal(
 ) {
     val sender = viewModel(key = "today-first-goal") { GoalSenderViewModel(app.onboarding, app.analytics) }
     val goal = rememberTextFieldState()
-    VisitOf(sender.visit)
-    ActOn(sender.sent) { draftId ->
-        // The words are the draft's now, which the unfinished goal above the box offers back.
-        goal.clearText()
-        navigator.open(AppRoute.StartGoal(draftId = draftId))
-    }
-    if (sender.isSending) TrackVisibleWait("understanding", "curriculum", attemptId = sender.attemptId)
+    // The words are the draft's once sent, which the unfinished goal above the box offers back.
+    SentGoalOpens(sender, goal, navigator)
     val language = currentLocale().language
     val explanation =
         summary?.goals?.lastOrNull {
