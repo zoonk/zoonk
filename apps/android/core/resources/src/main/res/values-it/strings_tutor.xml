@@ -70,7 +70,6 @@
   "tutor_offer_choose_focus": "71f0cd5949aa5df607273921e5512c9385a96984e9b8bc19eda46fbf74559814",
   "tutor_offer_choose_focus_description": "c5aa9fb2671fe63d601cf65edb4ca9db4cf6c8627a4eea0f443d0440db918c6b",
   "tutor_offer_country_applied": "0402581513ca31ec64941b2bac207a86ee44c307c78a56dae604bcf4a4448486",
-  "tutor_offer_country_description": "37ca537256f9be1c2a862959bc74e813b84bf2293cd9d391f97fda911cba64bf",
   "tutor_offer_essay_biweekly": "19eff3db65dd2b72c753fa0c714281444745f0630e116f2c7470421feef019f7",
   "tutor_offer_essay_final_weeks": "fd5d11fff11e5ffa203993d3ec992079311078b9e97a1ddbdf68a950c48a9202",
   "tutor_offer_essay_gate": "07ef4d63c3316cca5456862b483d588fa57c3eaa6442fe8534dc03854230d086",
@@ -307,10 +306,9 @@
     <string name="tutor_page_sign_up">Crea un account gratuito per iniziare la conversazione.</string>
     <!-- A buddy's card offering to save where the learner lives; %1$s is the country's name in the reader's language, after the colon so it needs no article or case. -->
     <string name="tutor_offer_home_country_title">Dove vivi: %1$s</string>
-    <!-- A buddy's card offering a new content country for the plan, under its title "Content country: …". -->
-    <string name="tutor_offer_country_description">Applicando la modifica, ricreiamo il tuo piano per questo paese. Le lezioni già completate restano tali.</string>
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Salvato. Stiamo configurando il tuo nuovo piano e puoi continuare a studiare.</string>
     <!-- Replaces the where-you-live card's Save button once it's saved. -->
     <string name="tutor_offer_home_country_saved">Salvato. Puoi modificarlo nelle Preferenze.</string>
+    <!-- {country} is a country's name. It always follows the colon, so it never needs an article or a case. -->
 </resources>

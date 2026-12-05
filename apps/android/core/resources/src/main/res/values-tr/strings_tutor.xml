@@ -70,7 +70,6 @@
   "tutor_offer_choose_focus": "fcfb00401b190a24fc17ffa9e549ba67236f52e4db66138332533733df08093a",
   "tutor_offer_choose_focus_description": "63e432b5404c05ea077a8740c3f9822561011afbdef896b71c4035a55d5bd21a",
   "tutor_offer_country_applied": "876f894eb1ed7675cb7741a6ed1cc9600b8a62798fb20542e1d05d589b3350fa",
-  "tutor_offer_country_description": "8b99f8d507048b99cda35942218bbc8b2b0ada3eb64b115ea6f01693a222b5fc",
   "tutor_offer_essay_biweekly": "3cd7c27b501d2b073d310325b7f547f30010120cd07467f7b6b78f54c37c8bb1",
   "tutor_offer_essay_final_weeks": "0f501986557477856f4cdd0cdac8f83f1fc1e40df3dbf1b285985333e70b668f",
   "tutor_offer_essay_gate": "c949e4eedab5fc38c605e6196cf3edd5df283a43e448da6257256a5c520e4f4d",
@@ -302,10 +301,9 @@
     <string name="tutor_page_sign_up">Sohbete başlamak için ücretsiz bir hesap oluştur.</string>
     <!-- A buddy's card offering to save where the learner lives; %1$s is the country's name in the reader's language, after the colon so it needs no article or case. -->
     <string name="tutor_offer_home_country_title">Yaşadığın ülke: %1$s</string>
-    <!-- A buddy's card offering a new content country for the plan, under its title "Content country: …". -->
-    <string name="tutor_offer_country_description">Uygulandığında planın bu ülkeye göre yeniden hazırlanır. Bitirdiğin dersler tamamlanmış olarak kalır.</string>
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Kaydedildi. Yeni planını hazırlıyoruz, bu sırada çalışmaya devam edebilirsin.</string>
     <!-- Replaces the where-you-live card's Save button once it's saved. -->
     <string name="tutor_offer_home_country_saved">Kaydedildi. Tercihler bölümünden değiştirebilirsin.</string>
+    <!-- {country} is a country's name. It always follows the colon, so it never needs an article or a case. -->
 </resources>

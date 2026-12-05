@@ -70,7 +70,6 @@
   "tutor_offer_choose_focus": "2a6dd5bfcc807dc6a538bee2f666b7c426f5fd8dae33e8c5d054dfc895ba7e5e",
   "tutor_offer_choose_focus_description": "719b952aa6001848fc2a73132236637d0e9265a4cfe5dd2c5df7ebadc9129548",
   "tutor_offer_country_applied": "7c3057a8b314a9ccfc606b3ad0dd2799cb252e87a68eb223a25369c66f5155af",
-  "tutor_offer_country_description": "cc59f6c93e84103b055b648d779452985d3cc815f30afc7d747c21aa55f119eb",
   "tutor_offer_essay_biweekly": "7f6331ed8deb99d9ec28448ac4cbad78b8ee1af7b82056cd30d8b42d833b0e66",
   "tutor_offer_essay_final_weeks": "4685541d4a0d24de7e3240b3864e1d8ca8c31e78d6431cb14e7290e1c6b0b1ae",
   "tutor_offer_essay_gate": "0b16078919254bb076016d250d56cd0359e80b6452efd3053044385073ae4e85",
@@ -297,10 +296,9 @@
     <string name="tutor_page_sign_up">無料アカウントを作成すると、会話を始められます。</string>
     <!-- A buddy's card offering to save where the learner lives; %1$s is the country's name in the reader's language, after the colon so it needs no article or case. -->
     <string name="tutor_offer_home_country_title">住んでいる国：%1$s</string>
-    <!-- A buddy's card offering a new content country for the plan, under its title "Content country: …". -->
-    <string name="tutor_offer_country_description">適用すると、この国に合わせて学習計画を作り直します。完了済みのレッスンはそのままです。</string>
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">保存しました。新しい学習計画を準備しています。このまま学習を続けられます。</string>
     <!-- Replaces the where-you-live card's Save button once it's saved. -->
     <string name="tutor_offer_home_country_saved">保存しました。設定から変更できます。</string>
+    <!-- {country} is a country's name. It always follows the colon, so it never needs an article or a case. -->
 </resources>
