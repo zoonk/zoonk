@@ -154,6 +154,33 @@ describe(lessonPlayerReducer, () => {
     expect(left.results.say?.dispute).toMatchObject({ audio: null, status: "disputed" });
   });
 
+  it("restores a disputed spoken take as answered, counting neither way", () => {
+    const steps = [checkStep("quiz"), spokenAnswerStep("say"), explanationStep("tip")];
+
+    const disputed: LessonRunAnswers[number] = {
+      answer: null,
+      answeredAt: ANSWERED_AT,
+      isCorrect: false,
+      result: {
+        ...stepResult(false),
+        answerText: "The electron is a crowd",
+        checked: false,
+        correctAnswer: "The electron is a cloud",
+        disputed: true,
+      },
+      stepId: "say",
+    };
+
+    const resumed = play(steps, [
+      runStarted({ answers: [runAnswer("quiz", true), disputed], held: [] }),
+    ]);
+
+    expect(resumed.firstVerdicts).toStrictEqual({ quiz: true });
+    expect(getCurrentStep(resumed)?.id).toBe("tip");
+    expect(resumed.results.say).toMatchObject({ disputed: true, isCorrect: false });
+    expect(getLessonScreen(resumed).segments.slice(0, 2)).toStrictEqual(["right", "read"]);
+  });
+
   it("keeps a spoken verdict the server already counted, without the way to dispute it", () => {
     const steps = [spokenAnswerStep("say"), explanationStep("tip")];
 

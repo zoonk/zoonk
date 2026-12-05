@@ -39,6 +39,8 @@ export type LessonStepResult = LessonStepCheckResult & {
   attemptId?: string;
   /** A wrong spoken take the learner can still say they said right, or did. */
   dispute?: SpokenDispute | null;
+  /** The learner said a spoken take was right, so it counts neither way, as a run restores it. */
+  disputed?: boolean;
   heard: SpokenAnswerHeard | null;
   /** A verdict given on the device whose save the server hasn't answered yet. */
   savePending?: boolean;

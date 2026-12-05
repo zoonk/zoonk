@@ -26,11 +26,14 @@ export function addHeldAnswers(
   ];
 }
 
+/** A take the learner disputed is answered, but counts neither way: it sets no first verdict. */
 export function getRunVerdicts(answers: LessonRunAnswers): Record<string, boolean> {
+  const counted = answers.filter((answer) => !answer.result.disputed);
+
   return Object.fromEntries(
-    answers
+    counted
       .filter(
-        (answer, index) => answers.findIndex((other) => other.stepId === answer.stepId) === index,
+        (answer, index) => counted.findIndex((other) => other.stepId === answer.stepId) === index,
       )
       .map((answer) => [answer.stepId, answer.isCorrect]),
   );

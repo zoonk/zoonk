@@ -28,16 +28,15 @@ export function changeDispute(
     return state;
   }
 
-  const changed = { ...state, results: { ...state.results, [stepId]: { ...result, dispute } } };
-
-  if (!isDisputed(dispute) || isDisputed(result.dispute)) {
-    return changed;
+  if (!isDisputed(dispute) || result.disputed) {
+    return { ...state, results: { ...state.results, [stepId]: { ...result, dispute } } };
   }
 
   return {
-    ...changed,
+    ...state,
     firstVerdicts: omitKeys(state.firstVerdicts, [stepId]),
     misses: dropLastMiss(state.misses, stepId),
+    results: { ...state.results, [stepId]: { ...result, dispute, disputed: true } },
   };
 }
 
