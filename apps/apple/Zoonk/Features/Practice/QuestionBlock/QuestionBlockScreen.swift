@@ -189,6 +189,7 @@ struct QuestionBlockView: View {
         }
         .environment(\.practiceFocus, focuses)
         .environment(\.answerArrives, true)
+        .answerSounds(answer: run.draft, verdict: checked(phase)?.verdict.sound)
       }
     }
     .onChange(of: phase) { _, phase in
