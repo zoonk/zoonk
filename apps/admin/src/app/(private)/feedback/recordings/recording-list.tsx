@@ -26,8 +26,9 @@ function recordingColumns(view: RecordingView): AdminTableColumn[] {
     ...(view === "labeled"
       ? [{ label: "Label", phone: "fact" as const, size: "wide" as const }]
       : []),
-    { align: "right", label: "Disputed", phone: "fact" },
-    { align: "right", label: "Deleted in", phone: "fact" },
+    // On a phone, a label beside the dates cuts the sentence: there staff scan the label alone.
+    { align: "right", label: "Disputed", phone: view === "labeled" ? "hide" : "fact" },
+    { align: "right", label: "Deleted in", phone: view === "labeled" ? "hide" : "fact" },
   ];
 }
 
