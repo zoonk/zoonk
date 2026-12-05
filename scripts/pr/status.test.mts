@@ -17,7 +17,7 @@ function facts(overrides: Partial<PrFacts> = {}): PrFacts {
     reviewersNotStarted: [],
     reviewersWorking: [],
     runningWorkflows: [],
-    secondsSinceReviewsCouldStart: 600,
+    secondsSinceReviewRequested: 600,
     unresolvedThreads: 0,
     url: "https://github.com/zoonk/zoonk/pull/1",
     ...overrides,
@@ -85,30 +85,26 @@ test("a commit nothing has reported on yet is still running, whatever the base b
   ]);
 });
 
-test("a PR just marked ready waits for AI reviewers to start, and stops waiting after a few minutes", () => {
-  const justReady = facts({
-    reviewersNotStarted: ["cubic", "Codex"],
-    secondsSinceReviewsCouldStart: 20,
-  });
+test("a review asked for in the last few minutes is waited for until it starts, and not on a draft", () => {
+  const justAsked = facts({ reviewersNotStarted: ["Codex"], secondsSinceReviewRequested: 20 });
 
-  expect(prProgress(justReady).running).toStrictEqual([
-    "cubic review (not started on this commit yet)",
-    "Codex review (not started on this commit yet)",
+  expect(prProgress(justAsked).running).toStrictEqual([
+    "Codex review (asked for, not started yet)",
   ]);
 
-  expect(prProgress({ ...justReady, secondsSinceReviewsCouldStart: 900 }).running).toStrictEqual(
-    [],
-  );
+  expect(prProgress({ ...justAsked, secondsSinceReviewRequested: 900 }).running).toStrictEqual([]);
 
-  expect(prProgress({ ...justReady, isDraft: true }).running).toStrictEqual([]);
+  expect(prProgress({ ...justAsked, isDraft: true }).running).toStrictEqual([]);
 });
 
-test("one reviewer finishing early doesn't stop the wait for the other to start", () => {
-  const codexDone = facts({ reviewersNotStarted: ["cubic"], secondsSinceReviewsCouldStart: 8 });
-
-  expect(prProgress(codexDone)).toStrictEqual({
-    failed: [],
-    problems: [],
-    running: ["cubic review (not started on this commit yet)"],
+test("cubic counts only while its check on the head commit runs", () => {
+  const reviewing = facts({
+    checks: [
+      ...facts().checks,
+      { name: "cubic · AI code reviewer", outcome: "running", workflow: undefined },
+    ],
   });
+
+  expect(prProgress(reviewing).running).toStrictEqual(["cubic · AI code reviewer"]);
+  expect(prProgress(facts()).running).toStrictEqual([]);
 });

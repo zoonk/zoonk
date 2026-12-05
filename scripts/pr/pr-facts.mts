@@ -39,7 +39,7 @@ export type PrFacts = {
   reviewersNotStarted: string[];
   reviewersWorking: string[];
   runningWorkflows: string[];
-  secondsSinceReviewsCouldStart: number;
+  secondsSinceReviewRequested: number;
   unresolvedThreads: number;
   url: string;
 };
@@ -80,12 +80,22 @@ function checkOutcome(check: z.infer<typeof checkSchema>): Check {
 
 const execFileAsync = promisify(execFile);
 
-const codexStateSchema = z.record(
-  z.string(),
-  z.object({ commit_sha: z.string(), status: z.string() }),
-);
+const codexStateSchema = z.record(z.string(), z.object({ status: z.string() }));
 
 const CODEX_WORKING = new Set(["in_progress", "pending", "queued", "running"]);
+
+const CODEX_LOGIN = "chatgpt-codex";
+
+const CODEX_REQUEST = /(?:^|\s)@codex\s+(?:security\s+)?review\b/iu;
+
+const issueCommentSchema = z.object({
+  body: z.string(),
+  createdAt: z.string(),
+  login: z.string(),
+  updatedAt: z.string(),
+});
+
+export type IssueComment = z.infer<typeof issueCommentSchema>;
 
 function jsonOrNull(text: string): unknown {
   try {
@@ -95,23 +105,39 @@ function jsonOrNull(text: string): unknown {
   }
 }
 
+// Codex reviews only when a PR is opened for review, marked ready or asked with "@codex review", never on a later push.
+export function codexRequestedAt(input: {
+  comments: IssueComment[];
+  openedAt: string;
+  readyTimes: string[];
+}): number {
+  const requests = input.comments
+    .filter((comment) => !comment.login.endsWith("[bot]") && CODEX_REQUEST.test(comment.body))
+    .map((comment) => comment.createdAt);
+
+  return Math.max(
+    ...[input.openedAt, ...input.readyTimes, ...requests].map((time) => Date.parse(time)),
+  );
+}
+
+// Codex keeps one summary comment per PR and edits it as each review runs, whichever commit it reviews.
 export function codexReviewOf(
-  comments: string,
-  headSha: string,
+  comments: IssueComment[],
+  requestedAt: number,
 ): { started: boolean; working: boolean } {
-  const markers = [...comments.matchAll(/codex-review-state:v1 (?<state>\{.*?\}) -->/gu)];
+  const codexComments = comments.filter((comment) => comment.login.startsWith(CODEX_LOGIN));
+
+  const markers = codexComments.flatMap((comment) => [
+    ...comment.body.matchAll(/codex-review-state:v1 (?<state>\{.*?\}) -->/gu),
+  ]);
+
   const marker = markers.at(-1)?.groups?.state;
   const state = codexStateSchema.safeParse(marker ? jsonOrNull(marker) : null);
 
-  if (!state.success) {
-    return { started: false, working: false };
-  }
-
-  const reviews = Object.values(state.data).filter((review) => review.commit_sha === headSha);
-
   return {
-    started: reviews.length > 0,
-    working: reviews.some((review) => CODEX_WORKING.has(review.status)),
+    started: codexComments.some((comment) => Date.parse(comment.updatedAt) >= requestedAt),
+    working:
+      state.success && Object.values(state.data).some((review) => CODEX_WORKING.has(review.status)),
   };
 }
 
@@ -161,7 +187,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
   const repository = repositoryOf(view.url);
   const issue = `repos/${repository}/issues/${view.number}`;
 
-  const [requiredOutput, runsOutput, readyOutput, codexOutput, reactionsOutput, threadsOutput] =
+  const [requiredOutput, runsOutput, readyOutput, commentsOutput, reactionsOutput, threadsOutput] =
     await Promise.all([
       gh([
         "api",
@@ -177,7 +203,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
         "--commit",
         view.headRefOid,
         "--json",
-        "createdAt,name,status",
+        "name,status",
         "--limit",
         "100",
       ]),
@@ -193,7 +219,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
         `${issue}/comments`,
         "--paginate",
         "--jq",
-        '.[] | select(.user.login | startswith("chatgpt-codex")) | .body',
+        ".[] | {body, createdAt: .created_at, login: .user.login, updatedAt: .updated_at}",
       ]),
       gh(["api", `${issue}/reactions`]),
       gh(unresolvedThreadsQuery(repository, view.number)),
@@ -202,11 +228,21 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
   const requiredChecks = z.array(z.string()).parse(JSON.parse(requiredOutput));
 
   const runs = z
-    .array(z.object({ createdAt: z.string(), name: z.string(), status: z.string() }))
+    .array(z.object({ name: z.string(), status: z.string() }))
     .parse(JSON.parse(runsOutput));
 
-  const readyTimes = readyOutput.split("\n").filter(Boolean);
-  const codex = codexReviewOf(codexOutput, view.headRefOid);
+  const comments = commentsOutput
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => issueCommentSchema.parse(JSON.parse(line)));
+
+  const codexRequested = codexRequestedAt({
+    comments,
+    openedAt: view.createdAt,
+    readyTimes: readyOutput.split("\n").filter(Boolean),
+  });
+
+  const codex = codexReviewOf(comments, codexRequested);
 
   const reactions = z
     .array(z.object({ content: z.string(), user: z.object({ login: z.string() }) }))
@@ -227,12 +263,6 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
 
   const checks = view.statusCheckRollup.map((check) => checkOutcome(check));
 
-  const reviewsCouldStartAt = Math.max(
-    ...[view.createdAt, ...readyTimes, ...runs.map((run) => run.createdAt)].map((time) =>
-      Date.parse(time),
-    ),
-  );
-
   return {
     checks,
     conflicts: view.mergeable === "CONFLICTING",
@@ -241,13 +271,10 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
     number: view.number,
     open: view.state === "OPEN",
     requiredChecks,
-    reviewersNotStarted: [
-      ...(checks.some((check) => check.name.startsWith("cubic")) ? [] : ["cubic"]),
-      ...(codex.started || reviewersWorking.length > 0 ? [] : ["Codex"]),
-    ],
+    reviewersNotStarted: codex.started || reviewersWorking.length > 0 ? [] : ["Codex"],
     reviewersWorking,
     runningWorkflows: runs.filter((run) => run.status !== "completed").map((run) => run.name),
-    secondsSinceReviewsCouldStart: Math.round((Date.now() - reviewsCouldStartAt) / 1000),
+    secondsSinceReviewRequested: Math.round((Date.now() - codexRequested) / 1000),
     unresolvedThreads,
     url: view.url,
   };
