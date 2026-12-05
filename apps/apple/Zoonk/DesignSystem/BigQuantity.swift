@@ -82,7 +82,7 @@ struct BigQuantity: View {
 }
 
 /// A readout whose one `lead` is large and the rest of the line small, as main's readouts set
-/// "Tuesday best day" or "4 of 11 answered", where a second number is part of the words.
+/// "Same every day" or "4 of 11 answered", where a second number is part of the words.
 struct LeadReadout: View {
   let text: String
   let lead: String

@@ -347,26 +347,33 @@ private struct PatternsFinding: View {
 
   @ScaledMetric(relativeTo: .largeTitle) private var crown = 32.0
 
+  private static let gap = 12.0
+
   var body: some View {
     switch patterns.dayVerdict {
     case .best(let best):
       let day = best.weekday.localizedTitle()
 
-      HStack(spacing: 12) {
-        Image(systemName: "crown")
-          .resizable()
-          .scaledToFit()
-          .frame(width: crown, height: crown)
-          .foregroundStyle(.success)
-          .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: Self.gap) {
+          Image(systemName: "crown")
+            .resizable()
+            .scaledToFit()
+            .frame(width: crown, height: crown)
+            .foregroundStyle(.success)
+            .accessibilityHidden(true)
 
-        LeadReadout(
-          text: String(
-            localized: "\(day) best day", table: "Progress",
-            comment:
-              "The weekday the learner answers best on, big, then a small label, such as “Friday best day”."
-          ), lead: day)
+          LeadReadout(text: day, lead: day)
+        }
+
+        Text(
+          "Best day", tableName: "Progress", comment: "The day of the week the learner answers best"
+        )
+        .typeStyle(.rowTitle)
+        .foregroundStyle(.mutedForeground)
+        .padding(.leading, crown + Self.gap)
       }
+      .accessibilityElement(children: .combine)
     case .even:
       let same = ScorePatterns.sameEveryDay
 
