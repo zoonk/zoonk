@@ -3,7 +3,7 @@
 {
   "feedback_email": "991efa769c4873178885c8011f995720196dd922284bf26056c4a7f1d1925346",
   "feedback_email_optional": "999ddddc6a485a80e5d1d8789b86ffe449c55ca9e3e7fac3216eb99efe861aec",
-  "feedback_failed": "a5a2b7324043d86684caa24d375ee30ecedd16495c97de8baf9eeb5781b863e2",
+  "feedback_failed": "e6ee44c4cb5a518f22e3d8759d2ec19a9ff1d56806635752a64a81017cbbe145",
   "feedback_follow_places": "4c8f34409c2309aa637ba1e839b224a6e48662335fa219c32d1a97283163809c",
   "feedback_follow_zoonk": "090d31dec081e527c8b8a65c6799e1acce12664fb3aa2ef83879170ecfef742c",
   "feedback_help_by_email": "200b80dcf45d033f95be1685018bfb6370c721a3698ec6ba374c5b9c0b2669ab",
@@ -34,7 +34,7 @@
     <string name="feedback_email">Seu e-mail, para respondermos</string>
     <string name="feedback_send">Enviar mensagem</string>
     <string name="feedback_sent">Mensagem enviada! A gente responde em breve.</string>
-    <string name="feedback_failed">Não conseguimos enviar sua mensagem. Tente de novo ou mande um e-mail para contato@zoonk.com.</string>
+    <string name="feedback_failed">Não foi possível enviar sua mensagem. Tente de novo ou escreva para contato@zoonk.com.</string>
     <!-- Under the Help page's title; the Question, Problem and Idea choices under it say what a message can be about. -->
     <string name="feedback_help_by_email">A gente responde por e-mail.</string>
     <!-- A row on the Help page that opens the list of Zoonk's blog and social media profiles. -->

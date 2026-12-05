@@ -114,7 +114,10 @@ private struct TutorConversationView<Header: View>: View {
 
       if asking != nil {
         announcePolitely(
-          String(localized: "Thinking…", table: "Tutor", comment: "The buddy is writing its answer")
+          String(
+            localized: "Thinking…", table: "Tutor",
+            comment:
+              "The study buddy is writing its answer; it speaks as \"I\".")
         )
       }
     }
@@ -144,13 +147,11 @@ private struct TutorConversationView<Header: View>: View {
         .frame(maxWidth: .infinity)
         .accessibilityLabel(
           Text(
-            "Loading the conversation…", tableName: "Tutor",
-            comment: "The buddy's conversation is loading"))
+            "Loading the conversation…", tableName: "Tutor"))
     case .failed:
       VStack(alignment: .leading, spacing: 12) {
         Text(
-          "Something went wrong. Try again.", tableName: "Tutor",
-          comment: "The buddy's conversation couldn't be read"
+          "Something went wrong. Try again.", tableName: "Tutor"
         )
         .foregroundStyle(.mutedForeground)
         Button {
@@ -195,8 +196,7 @@ private struct TutorConversationView<Header: View>: View {
         if conversation.earlierFailed {
           FailureLine(
             message: LocalizedStringResource(
-              "Couldn't load earlier messages. Try again.", table: "Tutor",
-              comment: "Earlier messages of the conversation couldn't be read")
+              "Couldn't load earlier messages. Try again.", table: "Tutor")
           )
           .typeStyle(.note)
         }
@@ -205,8 +205,7 @@ private struct TutorConversationView<Header: View>: View {
           Task { await conversation.loadEarlier() }
         } label: {
           Text(
-            "Load earlier messages", tableName: "Tutor",
-            comment: "Shows the conversation's earlier messages")
+            "Load earlier messages", tableName: "Tutor")
         }
         .buttonStyle(.outline)
       }

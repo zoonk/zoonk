@@ -158,11 +158,9 @@ private struct CodeTracerCanvas: View {
   private var position: Text {
     step < 0
       ? Text(
-        "Before the first line", tableName: "ActivitiesCode",
-        comment: "A code trace before any line ran")
+        "Before the first line", tableName: "ActivitiesCode")
       : Text(
-        "Step \(step + 1) of \(lastStep + 1)", tableName: "ActivitiesCode",
-        comment: "Where a code trace is")
+        "Step \(step + 1) of \(lastStep + 1)", tableName: "ActivitiesCode")
   }
 
   var body: some View {
@@ -198,8 +196,7 @@ private struct CodeTracerCanvas: View {
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
       Text(
-        "Variables", tableName: "ActivitiesCode",
-        comment: "VoiceOver: a code trace's watched variables"))
+        "Variables", tableName: "ActivitiesCode"))
   }
 
   private var variableCells: some View {
@@ -229,7 +226,7 @@ private struct CodeTracerCanvas: View {
               .typeStyle(.body.weight(.semibold).monospaced())
           } else {
             Text(
-              "not set", tableName: "ActivitiesCode", comment: "A variable before a program sets it"
+              "not set", tableName: "ActivitiesCode"
             )
             .typeStyle(.body)
             .foregroundStyle(.mutedForeground)
@@ -259,7 +256,7 @@ private struct CodeTracerCanvas: View {
       } label: {
         Label {
           Text(
-            "Step back", tableName: "ActivitiesCode", comment: "Go back one step in a code trace")
+            "Step back", tableName: "ActivitiesCode")
         } icon: {
           Image(systemName: "backward.frame")
         }
@@ -271,8 +268,7 @@ private struct CodeTracerCanvas: View {
       } label: {
         Label {
           Text(
-            "Step forward", tableName: "ActivitiesCode",
-            comment: "Run the next line of a code trace")
+            "Step forward", tableName: "ActivitiesCode")
         } icon: {
           Image(systemName: "forward.frame")
         }
@@ -291,13 +287,11 @@ private struct CodeTracerCanvas: View {
         : Text("We'll stop for you to predict a value.", tableName: "ActivitiesCode")
     } else if context.phase == .explore {
       Text(
-        "That's the whole run.", tableName: "ActivitiesCode",
-        comment: "At the end of an explored code trace")
+        "That's the whole run.", tableName: "ActivitiesCode")
     } else {
       Text(
         "That's the whole run. Check your predictions when you're ready.",
-        tableName: "ActivitiesCode",
-        comment: "At the end of a code trace, before the check")
+        tableName: "ActivitiesCode")
     }
   }
 
@@ -344,11 +338,9 @@ private struct CodeTracerCanvas: View {
       ActivityCaption(
         predictions[key] == nil
           ? Text(
-            "Predict first. Then step forward to see what happens.", tableName: "ActivitiesCode",
-            comment: "Before a prediction in a code trace")
+            "Predict first. Then step forward to see what happens.", tableName: "ActivitiesCode")
           : Text(
-            "Step forward to see if you're right.", tableName: "ActivitiesCode",
-            comment: "After a prediction in a code trace")
+            "Step forward to see if you're right.", tableName: "ActivitiesCode")
       )
       .opacity(isChecked ? 0 : 1)
       .accessibilityHidden(isChecked)
@@ -377,8 +369,7 @@ private struct CodeTracerCanvas: View {
           locale: .appLanguage, comment: "VoiceOver: where a code trace is after a step")
       }
         ?? String(
-          localized: "Before the first line", table: "ActivitiesCode",
-          comment: "A code trace before any line ran"))
+          localized: "Before the first line", table: "ActivitiesCode"))
   }
 }
 
@@ -406,13 +397,11 @@ private struct CodeTracerPredictions: View {
               Group {
                 if isRight {
                   Text(
-                    "You said \(guess), and it was.", tableName: "ActivitiesCode",
-                    comment: "A right prediction in a code trace")
+                    "You said \(guess), and it was.", tableName: "ActivitiesCode")
                 } else {
                   Text(
                     "You said \(guess); it was \(fields.tracedText(pause) ?? "").",
-                    tableName: "ActivitiesCode",
-                    comment: "A wrong prediction in a code trace, then the traced value")
+                    tableName: "ActivitiesCode")
                 }
               }
               .typeWeight(.medium)

@@ -1,29 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "speaking_eyebrow": "ac4e1340d666383caadd81e2e876f576a46590a92e9d99dd7e23f4ae485aed3e",
+  "speaking_eyebrow": "387117ee742d27146885518146284668e2e3d360f8138372e156203a60f7044f",
   "speaking_facts": "bbbd6ac8295abc159aea99624bb2ab5ea2b0bdb58e4b3a7bc92cb70da94d3c9a",
   "speaking_gate": "61ef262f8869cc153e7d496acc802241267bf761add1e884440a4a1368206564",
-  "speaking_last_at": "6004d223f11481127381af823a05b71c0357ee3d753072ed2a517a23ef877cac",
+  "speaking_last_at": "503d918575f96b2a0a47f22787a1c3ce4c9523ad3c58c7a842ad06718495e681",
   "speaking_last_below": "2320d33989f270237c1bf98b1a67a20697c94ee4824c7180a78564b0e3ac40ca",
-  "speaking_last_near": "b013ebbde7db986ae1da64ae42b594e06c22e7d6db263adb38f0cfd851ab75a6",
+  "speaking_last_near": "41ea7680cadfd4a8b0b9fc6c16e1808fc711bcb2bc29201bf1b58efe291ea77f",
   "speaking_last_none": "d1e004af3934fac7d640c43a5244a357762969793b8c0d7bcc07d7e7209afe95",
-  "speaking_last_result": "dffecf8043b74566857d297a4416e7bd623042ee8437532230a59d6ea9c5f322",
+  "speaking_last_result": "57c8a66b35eb5a9bf281b3924d00116b29e5fae959dc6bbc3dd4b411150dac7b",
   "speaking_mock_failed": "136c57e5cc33fdbb767736b02e6f9928a2a210b7647101b47e6edbe364aa33c6",
-  "speaking_mock_ielts": "896e331d9592943126013b9483dea243c4128e75d09b25567c4a609064a7b068",
+  "speaking_mock_ielts": "0d334bf3b6aa3762b2557a33678767e55e2e6496d91e4e97846511d4320276df",
   "speaking_mock_opens": "5950eedf64bbed7f158399b2567043c26b1ea38bed8eff9400b0cf8a04860d5b",
   "speaking_mock_start": "aff74a3ac4d56be955c28e53b10cc5ff29eef5b41f6844885db25a3226824cbe",
-  "speaking_mock_toefl": "1604982a7afe4550ec7c89609c9d45706439e6a61b8031e2cb36687026b5c804",
+  "speaking_mock_toefl": "6866f5e6252ae81a7e40c85a2887a09ee3311a85dd74fd8e896a776bf202b05b",
   "speaking_official_format": "856d2bb1b2bc92ded4b7d214c75ce0c81f2fec6c5d93b689db44cdd5228eacdf",
   "speaking_opens_when_ready": "d6c16239d2a2614ab07b1e10ea17f091d1c77518f65396b1e06b7e05a31eba14",
   "speaking_prep": "2c521ba46912bdaecc759bf57e014241306f8e33ea1ff43d305bbdb19d5134fb",
-  "speaking_prep_shared": "7405060b7e23dcb9e2402938de06cbbfa1cac8ca899df1297c54a7cea107fc64",
+  "speaking_prep_shared": "feefaf80eb7aeb06a03ac78decceb3ad03da8623b522aac41002226abed11bd2",
   "speaking_rated_on": "165cfad19e3cbf7402bb7c22f538471279a636c21b9fbbddf7c617f9a48574af",
   "speaking_section": "74c07fb0f6b7a9f0c47f754feab2a0f18762bf6e1970524c0896496d6fe8d26a",
   "speaking_start_failed": "1be070a37d1be0820241f33920c9b86e42428e6b3e3c42b5765e1c7aa6918c51",
   "speaking_start_task": "2d4632081d70e9b748b396f4c83d0cb66b10398126db019c0088a63dadf5a31f",
   "speaking_tasks": "28b87c7e93372b788188c2a3f598a390ad6b46ce7145e1023ea97ac325bfc9f4",
-  "speaking_title": "0a000c8105286405bcaaa4a413e23cba299bc9b564e27ec8cad3246e788a2458",
+  "speaking_title": "1d242ed575f14c85489d133b0628a5d8cec057e576842b2bd8e34ccd5c2acc03",
   "speaking_writing_mock": "5bb5c27d6d8f37fd64d9ed5fe8727a1d3d8648b28e305e33935e36af27b488e3",
   "speaking_writing_mock_line_1": "2e0152111cdf5d005e026bc9bac6ab891794091ef21cdb37d682b9b5989d5f04",
   "speaking_writing_mock_line_2": "2f3b6ae2dcd234629046a556c712578900519532a62c0afa248e96ad5d2e6411",
@@ -33,9 +33,8 @@
 }
 -->
 <resources>
-    <!-- Practicing an official language exam's speaking paper (DELE, DELF, Goethe, Cambridge) on calls with an AI in the examiner's place. -->
-    <string name="speaking_title">Esercizi di parlato</string>
-    <string name="speaking_eyebrow">Prova orale in stile esame</string>
+    <string name="speaking_title">Esercitazione orale</string>
+    <string name="speaking_eyebrow">Prova orale come all’esame</string>
     <!-- The paper's task count and how long its speaking part lasts in the exam, such as "4 tasks · 15 min in the exam". -->
     <plurals name="speaking_facts">
         <item quantity="one">%1$d compito · %2$s all’esame</item>
@@ -43,28 +42,24 @@
         <item quantity="other">%1$d compiti · %2$s all’esame</item>
     </plurals>
     <string name="speaking_tasks">Compiti</string>
-    <!-- The exam page's speaking section, with the paper's title beside it. -->
     <string name="speaking_section">Parlato</string>
     <string name="speaking_gate">Per l’esercitazione orale serve un abbonamento</string>
     <string name="speaking_opens_when_ready">Apriremo il tuo compito appena la scheda sarà pronta.</string>
     <string name="speaking_start_failed">Il compito non si è avviato. Riprova tra poco.</string>
     <string name="speaking_official_format">Vedi la struttura ufficiale</string>
     <string name="speaking_start_task">Inizia</string>
-    <string name="speaking_last_result">Ultimo risultato</string>
+    <string name="speaking_last_result">Vedi l’ultimo risultato</string>
     <string name="speaking_last_none">Ultimo tentativo: nessuna stima</string>
-    <!-- How many criteria were at the exam's level on the last try, such as "Last try: at B2 on 3 of 4 criteria". -->
-    <string name="speaking_last_at">Ultimo tentativo: al livello %3$s in %1$s criteri su %2$s</string>
-    <string name="speaking_last_near">Ultimo tentativo: quasi al livello %3$s in %1$s criteri su %2$s</string>
+    <string name="speaking_last_at">Ultimo tentativo: al livello %3$s in %1$s dei %2$s criteri</string>
+    <string name="speaking_last_near">Ultimo tentativo: vicino al livello %3$s in %1$s dei %2$s criteri</string>
     <string name="speaking_last_below">Ultimo tentativo: sotto il livello %1$s</string>
-    <!-- Preparation time shared by several tasks, such as "20 min to prepare tasks 1 and 2". -->
-    <string name="speaking_prep_shared">%1$s per preparare i compiti %2$s</string>
+    <!-- Time the learner gets to prepare before answering these speaking exam tasks. {tasks} lists task numbers. -->
+    <string name="speaking_prep_shared">%1$s per prepararti ai compiti %2$s</string>
+    <!-- Time the learner gets to prepare before answering a speaking exam task. -->
     <string name="speaking_prep">%1$s per prepararti</string>
-    <!-- The criteria the exam rates, listed, such as "Rated on fluency, vocabulary and grammar." -->
     <string name="speaking_rated_on">Criteri di valutazione: %1$s.</string>
-    <!-- A band is the exam's score for each criterion. -->
-    <string name="speaking_mock_ielts">Una breve prova orale con un esaminatore. Alla fine, un punteggio stimato per ogni criterio.</string>
-    <!-- A band is the exam's score for each criterion. -->
-    <string name="speaking_mock_toefl">Ripeti alcune frasi, poi fai un breve colloquio con un esaminatore. Alla fine, un punteggio stimato da 1 a 6 per ogni criterio.</string>
+    <string name="speaking_mock_ielts">Una breve prova orale con un esaminatore. Alla fine, ricevi un punteggio stimato per ogni criterio.</string>
+    <string name="speaking_mock_toefl">Ripeti alcune frasi, poi fai un breve colloquio con un esaminatore. Alla fine, ricevi un punteggio stimato da 1 a 6 per ogni criterio.</string>
     <string name="speaking_mock_start">Inizia</string>
     <string name="speaking_mock_opens">Apriremo la tua simulazione appena sarà pronta.</string>
     <string name="speaking_mock_failed">La simulazione non è partita. Riprova tra poco.</string>

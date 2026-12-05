@@ -25,7 +25,6 @@
     <string name="listening_play_again">Tekrar oynat</string>
     <string name="listening_playing">Oynatılıyor</string>
     <string name="listening_stop">Durdur</string>
-    <!-- How far the recording played: "0:42 of 2:10". -->
     <string name="listening_elapsed">%1$s / %2$s</string>
     <string name="listening_note_free">İstediğin kadar tekrar dinle.</string>
     <string name="listening_note_restarted">Kayıt bitmeden durdu. Baştan bir kez daha dinleyebilirsin.</string>

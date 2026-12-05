@@ -131,8 +131,8 @@ private struct BlockBalance: View {
 
     return VStack(alignment: .leading, spacing: 6) {
       side == .left
-        ? Text("Left side", tableName: "ActivitiesCharts", comment: "A balance's left pan")
-        : Text("Right side", tableName: "ActivitiesCharts", comment: "A balance's right pan")
+        ? Text("Left side", tableName: "ActivitiesCharts")
+        : Text("Right side", tableName: "ActivitiesCharts")
 
       HStack(spacing: 8) {
         takeButton(fields.unknown, side: side, isEnabled: pan.x >= 1) { handle(.takeX(side)) }
@@ -159,11 +159,9 @@ private struct BlockBalance: View {
     .accessibilityLabel(
       side == .left
         ? Text(
-          "Take off the left side: \(object.label)", tableName: "ActivitiesCharts",
-          comment: "Takes one thing off a balance's left pan")
+          "Take off the left side: \(object.label)", tableName: "ActivitiesCharts")
         : Text(
-          "Take off the right side: \(object.label)", tableName: "ActivitiesCharts",
-          comment: "Takes one thing off a balance's right pan"))
+          "Take off the right side: \(object.label)", tableName: "ActivitiesCharts"))
   }
 
   @ViewBuilder
@@ -186,7 +184,7 @@ private struct BlockBalance: View {
       update(history.last ?? start, history: Array(history.dropLast()))
     } label: {
       Label {
-        Text("Undo", tableName: "ActivitiesCharts", comment: "Undoes the last move")
+        Text("Undo", tableName: "ActivitiesCharts")
       } icon: {
         Image(systemName: "arrow.uturn.backward")
       }
@@ -215,17 +213,16 @@ private struct BlockBalance: View {
   private func description(_ sides: (left: String, right: String)) -> String {
     let pans = String(
       localized: "A balance. Left pan: \(sides.left). Right pan: \(sides.right).",
-      table: "ActivitiesCharts", comment: "A balance, for VoiceOver")
+      table: "ActivitiesCharts")
     let state =
       tilt == 0
       ? String(
-        localized: "The pans are level.", table: "ActivitiesCharts", comment: "For VoiceOver")
+        localized: "The pans are level.", table: "ActivitiesCharts")
       : tilt > 0
         ? String(
-          localized: "The right pan is heavier.", table: "ActivitiesCharts",
-          comment: "For VoiceOver")
+          localized: "The right pan is heavier.", table: "ActivitiesCharts")
         : String(
-          localized: "The left pan is heavier.", table: "ActivitiesCharts", comment: "For VoiceOver"
+          localized: "The left pan is heavier.", table: "ActivitiesCharts"
         )
 
     return [pans, state].joinedSentences()
@@ -265,7 +262,7 @@ private struct BalanceScale: View {
   private func pan(_ pan: BalanceModel.Pan, isHeavier: Bool) -> some View {
     VStack(spacing: 4) {
       if isHeavier {
-        Text("Heavier", tableName: "ActivitiesCharts", comment: "Over the heavier pan of a balance")
+        Text("Heavier", tableName: "ActivitiesCharts")
           .typeStyle(.small.weight(.semibold))
           .foregroundStyle(.vizHighlight)
       }
@@ -375,8 +372,7 @@ private struct SymbolicBalance: View {
       .accessibilityElement(children: .contain)
       .accessibilityLabel(
         Text(
-          "Pick the next move", tableName: "ActivitiesCharts",
-          comment: "Group of next moves on a balance"))
+          "Pick the next move", tableName: "ActivitiesCharts"))
     }
 
     if let hint {

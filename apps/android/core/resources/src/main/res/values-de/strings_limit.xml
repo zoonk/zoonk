@@ -15,7 +15,7 @@
   "limit_label_early_lessons": "5e2d27341bed223ac1ee23551060200df0347ccf733fee6a9c88de83390fe1a3",
   "limit_label_explanations": "8d4fa5e88a07ab0f023860e616fbdb50d4c3b8952291f52ff607e22ef7b781b7",
   "limit_label_limit": "67a4485dedba6757b510972f85fd20969990d6b552512a48c22866db86dd2ae5",
-  "limit_label_maps": "27c5d9510eda2cfd36d23a4e4f994a2af4e0c6171a058ed5b9851effd57ca1ad",
+  "limit_label_maps": "9b4c7043b6ce77f10a58e0cc863bd0b6f3595e2560e44b0cf06cd8518e7b7e20",
   "limit_label_messages": "7cbc7585c0bfc005208db1e477ad22e15934441b4a2fd8b1b44a0657a0fc27a5",
   "limit_label_new_lessons": "f77f54b9d68f6e43c78680c408118a976798bfa346b1d0023d92cddac5d70153",
   "limit_label_questions": "682f96005659c341293ef26b568440ea7714979b63fcdce7f2a9e33c7e0c136a",
@@ -43,7 +43,7 @@
   "limit_more_later_today_or_subscribe": "4a549600eddee49a48fd01ad21cafa66b5551b440df384ed2112762220b8fb69",
   "limit_more_on": "de48fcf6398102ba8ab99196e0b2671799abdbe6dfbe2bf44299da42a3c9409e",
   "limit_more_on_or_subscribe": "bb891b6c8e975508c058ee8cddefa400ab23c561a7ae027fe5b52024af1b78ae",
-  "limit_more_tomorrow": "6bdbc0eaed71f89e8d70ee38067cfe7f06e139091404cf16fed940630af579f4",
+  "limit_more_tomorrow": "f69872da28be6294f4cbe3a75e50b1f2798cd11a4a0863a86b850e492be0903f",
   "limit_more_tomorrow_or_subscribe": "b68d0d884507ae85e40f488021ed676a0dadbb001633d7276309ff2010c2a317",
   "limit_outlines_day": "01445f5e774f91f6bbf22a4aded370ad9a7e7081ee40bf0d64fb2ba96cce181c",
   "limit_outlines_guest": "fc37d2fa3ee760cce7b3572a073793a5e526d6e862e104c819a603424e7e84ad",
@@ -83,7 +83,9 @@
         <item quantity="other">Mach eine kurze Pause. Du kannst es in %1$s Minuten noch einmal versuchen.</item>
     </plurals>
     <string name="limit_sign_up_required">Dafür brauchst du ein kostenloses Konto</string>
-    <string name="limit_more_tomorrow">Morgen gibt es mehr.</string>
+    <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
+    <string name="limit_more_tomorrow">Morgen geht es weiter.</string>
+    <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_tomorrow_or_subscribe">Morgen geht es weiter. Mit einem Abo kannst du gleich weitermachen.</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_later_today">Später am Tag geht es weiter.</string>
@@ -171,8 +173,8 @@
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_uploads">Uploads</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
-    <string name="limit_label_maps">Neue Karten</string>
-    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_maps">Neue Mindmaps</string>
+    <!-- On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_call_time">Gesprächszeit</string>
     <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
     <string name="limit_label_early_lessons">Vorbereitete Lektionen</string>

@@ -19,7 +19,7 @@
   "mistakes_practice_already_fixed": "f891c3a65e2e0a557caeaf60e8af3802267e04956969005bcea22c134905b6e8",
   "mistakes_practice_count": "e34a41287ad81209ca903500d27b64e2e7f1efc304ffaac4c4a581d25493113a",
   "mistakes_practice_done": "630bd60a6cfc1973ac8a917a3ddbbc2ff147a21bf4d41968007ae8fa2062df43",
-  "mistakes_practice_end": "ab984514bba57193480b620f831d6866e3393253c6080c7e3c2992bce3cd4b1b",
+  "mistakes_practice_end": "7025dd479f739bbceecd77ba5b0a170c42ca4051f8d49cf372c0d79053e9c6e8",
   "mistakes_practice_later_day": "1294d24869279c446983cc807da37e066265f94874e286aaa5479136c3c1a577",
   "mistakes_practice_not_marked": "58e8951a5960bb51557b3b8898b8d9fa5aaffae477117ebfc054f04fec6ff370",
   "mistakes_practice_not_saved": "2966d31c1d936f519ea168a7e65a97af8e4262d4899b6f4e6de54c58f415db5c",
@@ -37,8 +37,7 @@
 -->
 <resources>
     <string name="mistakes_practice_title">Esercitati sugli errori</string>
-    <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
-    <string name="mistakes_practice_end">Esci. Le risposte date restano valide.</string>
+    <string name="mistakes_practice_end">Esci. Le risposte date finora contano.</string>
     <string name="mistakes_nothing_title">Niente da ripassare</string>
     <string name="mistakes_notebook_title">Quaderno degli errori</string>
     <string name="mistakes_practice">Esercitati sugli errori</string>
@@ -52,29 +51,30 @@
     <string name="mistakes_to_fix_count">%1$s da correggere</string>
     <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
     <string name="mistakes_fixed_count">%1$s corretti</string>
-    <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">Da correggere</string>
-    <!-- The notebook's tab of mistakes the learner fixed in practice. -->
+    <!-- One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Corretti</string>
-    <!-- Mistakes on questions that aren't tied to a skill. -->
     <string name="mistakes_other_questions">Altre domande</string>
     <string name="mistakes_empty_open">Per ora non c’è nulla da correggere. Qui trovi gli errori delle lezioni e dei ripassi.</string>
     <string name="mistakes_empty_fixed">Gli errori che correggi durante le esercitazioni compaiono qui.</string>
+    <!-- A button under a list that loads more of its rows. -->
     <string name="mistakes_show_more">Mostra altro</string>
     <string name="mistakes_more_failed">Non siamo riusciti a caricare i dati. Riprova.</string>
     <!-- Why the learner got a question wrong: they didn't know the content yet. Not missing course content. -->
     <string name="mistakes_cause_gap">Non lo sapevo</string>
     <!-- Why the learner got a question wrong: they misread the question. -->
     <string name="mistakes_cause_misread">Hai letto male la domanda</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question. -->
     <string name="mistakes_cause_trap">Hai abboccato a una trappola</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time. -->
     <string name="mistakes_cause_time">Tempo esaurito</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they guessed. -->
     <string name="mistakes_cause_guess">Hai tirato a indovinare</string>
     <string name="mistakes_practice_topic">Esercitati su questo argomento</string>
     <!-- After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day. -->
     <string name="mistakes_practice_later_day">Questa domanda tornerà un altro giorno per verificare che tu l’abbia imparata.</string>
     <!-- Beside Done at the end of a practice of mistakes: starts another round right away. -->
     <string name="mistakes_practice_again">Riprova</string>
-    <!-- The button that leaves a finished practice of mistakes. -->
     <string name="mistakes_practice_done">Fatto</string>
     <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
     <string name="mistakes_practice_unsupported_title_one">Questo errore richiede l’ultima versione di Zoonk</string>

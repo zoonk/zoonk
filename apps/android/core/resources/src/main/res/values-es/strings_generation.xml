@@ -3,7 +3,7 @@
 {
   "generation_connection_lost": "9d5775a80cede49ae9584242e8b396ec46b1d474a61999eca063c11a1eeff87f",
   "generation_connection_lost_description": "938d39dc5324959e54fa145118bb7ba0303ad7e13cdef43e153eda3572034a6a",
-  "generation_curriculum": "d3fa01bf0fefa37fd69decb900e81dd13b15ed2d5eeee9890b6785404c6a555f",
+  "generation_curriculum": "85757c25c0346a1d925110507a39812127b30d9f088884fb8a24264e89a3512c",
   "generation_curriculum_plan": "ee5495e593ebe58948a6787a259b21c600611ae7b668f2026979827d75d036a7",
   "generation_curriculum_plan_line_1": "ac0802fae90f9ce7e353a48448324db0a61247a2139ef83ccd025d5d5ff88dbc",
   "generation_curriculum_plan_line_2": "bb04aee62776571579b2e118045d52a0ab7b4d9887ef1f1ebcf1e7c67a5c5ab5",
@@ -29,7 +29,7 @@
   "generation_phase_active": "ea736c85e98531f6230614f41e780556c1356607f6e37f7ae7544f16fff168cc",
   "generation_phase_completed": "e1b21dd92d3ff7be6a6146f5818826710df9d970b89344a9618f831c3836a151",
   "generation_phase_failed": "d963770ade901f5c2310deacc9b75aa5272c6ae4eaa68ea53cdd355dfc274892",
-  "generation_phase_pending": "74a098817397c4c35fffcca54c58dea33a4ff457fa908db8d100c72a7502f031",
+  "generation_phase_pending": "5ee4e0476b1e885f204c13b1789ee3fd5508d18c48035d0142da2cd7ff6b5957",
   "generation_placement": "263153cd928d20a2bf30f27bcf5e6985f5e4574f65fee59918df3ffab8e6fab2",
   "generation_placement_questions": "121633a4a6de41a06dc4cdf06eb34b51fddc546341501a5fd774cf2c8604c1c0",
   "generation_placement_questions_line": "1169beeb3d692872f4bf09e4771f0f055e2f998ce45009ca1f34a627e9720f2f",
@@ -53,28 +53,24 @@
 }
 -->
 <resources>
-    <!-- Title when the updates of something being written stopped. -->
     <string name="generation_connection_lost">Se perdió la conexión</string>
     <string name="generation_connection_lost_description">Dejamos de recibir actualizaciones. Puede que aún se esté preparando el contenido.</string>
-    <!-- Follows a run again after its updates stopped. -->
     <string name="generation_reconnect">Volver a conectar</string>
+    <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">Tuvimos un problema</string>
     <!-- A stopped lesson's line in a list. -->
     <string name="generation_failed_description">Algo salió mal de nuestro lado.</string>
     <!-- Starts something that failed or never started again. -->
     <string name="generation_try_again">Volver a intentar</string>
-    <!-- Screen reader state of a step of a wait. -->
-    <string name="generation_phase_pending">aún no se inició</string>
+    <string name="generation_phase_pending">aún no empezó</string>
     <string name="generation_phase_active">en curso</string>
     <string name="generation_phase_completed">completado</string>
     <string name="generation_phase_failed">se detuvo aquí</string>
-    <!-- A detail line while questions are written, with the question's number. -->
     <string name="generation_question_line">Preparando la pregunta %1$d…</string>
     <string name="generation_question_review">Comprobando las respuestas…</string>
     <string name="generation_goal">Leyendo tu objetivo</string>
     <string name="generation_goal_line_1">Leyendo tus respuestas…</string>
     <string name="generation_goal_line_2">Decidiendo cuánto profundizar…</string>
-    <!-- A step that only runs for a plan built from the learner's own material. -->
     <string name="generation_notice">Leyendo tu material</string>
     <string name="generation_notice_line_1">Identificando los temas que abarca…</string>
     <string name="generation_notice_line_2">Ordenándolos como se enseñan en el material…</string>
@@ -83,7 +79,6 @@
     <string name="generation_skills_line_2">Ordenando las habilidades…</string>
     <string name="generation_skills_line_3">Comprobando que no falte nada importante…</string>
     <string name="generation_writing_prompt">Preparando tu pregunta</string>
-    <!-- The wait while a typed goal is read. -->
     <string name="generation_understanding">Leyendo tu objetivo</string>
     <string name="generation_understanding_read">Leyendo tu objetivo</string>
     <string name="generation_understanding_read_line_1">Leyendo lo que escribiste…</string>
@@ -91,10 +86,8 @@
     <string name="generation_understanding_read_line_3">Comprobando si es un examen, un idioma o una materia…</string>
     <string name="generation_understanding_dates">Revisando las fechas del examen</string>
     <string name="generation_understanding_dates_line_1">Consultando el calendario del examen…</string>
-    <!-- Shown while reading an exam's calendar. "Your year" is the year the learner takes the exam. -->
     <string name="generation_understanding_dates_line_2">Buscando las fechas para el año de tu examen…</string>
-    <!-- The wait while a plan is built. -->
-    <string name="generation_curriculum">Creando tu plan</string>
+    <string name="generation_curriculum">Preparando tu plan</string>
     <string name="generation_curriculum_plan">Ajustando el plan a tus días de estudio</string>
     <string name="generation_curriculum_plan_line_1">Buscando lecciones para tu objetivo…</string>
     <string name="generation_curriculum_plan_line_2">Distribuyendo las habilidades por día…</string>
@@ -102,12 +95,10 @@
     <string name="generation_placement">Preparando tu prueba</string>
     <string name="generation_placement_questions">Preparando tus preguntas</string>
     <string name="generation_placement_questions_line">Eligiendo qué habilidades evaluar…</string>
-    <!-- The wait while the first day of a plan is prepared. -->
     <string name="generation_first_lesson">Preparando tu primer día</string>
     <string name="generation_first_lesson_day">Planificando tu primer día</string>
     <string name="generation_first_lesson_day_line_1">Buscando lecciones para tu objetivo…</string>
     <string name="generation_first_lesson_day_line_2">Eligiendo por dónde empezar…</string>
-    <!-- The wait while a language's level test questions are written. -->
     <string name="generation_level_test">Preparando tu prueba de nivel</string>
     <string name="generation_level_test_bank">Preparando las preguntas</string>
     <string name="generation_level_test_bank_line_1">Eligiendo textos de nivel inicial a avanzado…</string>

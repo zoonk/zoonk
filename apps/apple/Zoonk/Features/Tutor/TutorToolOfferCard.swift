@@ -124,37 +124,32 @@ struct TutorToolOfferCard: View {
     case .TutorToolOfferStartGoal(let start):
       return Content(
         title: Text(
-          "Start a new goal", tableName: "Tutor", comment: "The buddy offers starting a goal"),
+          "Start a new goal", tableName: "Tutor"),
         description: Text(
           "“\(start.goal)”", tableName: "Tutor", comment: "The goal the learner said, quoted"),
         action: .open(
-          Text("Start", tableName: "Tutor", comment: "Starts the goal the buddy offered"),
+          Text("Start", tableName: "Tutor"),
           .startGoal(goal: start.goal)),
         gate: start.access == .plusRequired
           ? Text(
-            "Starting another goal needs a subscription", tableName: "Tutor",
-            comment:
-              "A free learner tried to start another goal from the buddy: either they study as many goals at once as their plan allows or they started as many new goals as it allows recently, so it names neither"
+            "Starting another goal needs a subscription", tableName: "Tutor"
           ) : nil)
     case .TutorToolOfferChapterTest(let test):
       return Content(
         title: Text(
-          "Test: \(test.chapterTitle)", tableName: "Tutor",
-          comment: "The buddy offers a chapter's test-out; the argument is the chapter"),
+          "Test: \(test.chapterTitle)", tableName: "Tutor"),
         description: Text(
           "Pass it to skip up to \(test.lessonsLeft) lessons you already know.", tableName: "Tutor",
           comment: "What passing a chapter's test does"),
         action: .open(
-          Text("Take the test", tableName: "Tutor", comment: "Opens a chapter's test-out"),
+          Text("Take the test", tableName: "Tutor"),
           .chapterTest(chapterId: test.chapterId)))
     case .TutorToolOfferChooseFocus(let focus):
       return Content(
         title: Text(
-          "Choose where to focus", tableName: "Tutor",
-          comment: "The buddy offers choosing the plan's focus"),
+          "Choose where to focus", tableName: "Tutor"),
         description: Text(
-          "Find which subjects should get more of your study time.", tableName: "Tutor",
-          comment: "What choosing the plan's focus does"),
+          "Find which subjects should get more of your study time.", tableName: "Tutor"),
         action: .open(
           Text("Open", tableName: "Tutor", comment: "Opens choosing the plan's focus"),
           .chooseFocus(goalId: focus.goalId)))
@@ -162,32 +157,28 @@ struct TutorToolOfferCard: View {
       return Content(
         title: Text(call.unitTitle),
         description: Text(
-          "Calls are paused for everyone right now. Try again later.", tableName: "Tutor",
-          comment: "The buddy offers a practice call while calls are paused for everyone"),
+          "Calls are paused for everyone right now. Try again later.", tableName: "Tutor"),
         action: nil)
     case .TutorToolOfferConversationCall(let call):
       return Content(
         title: Text(call.unitTitle),
         description: call.call.character.map { character in
           Text(
-            "A short call out loud with \(character.name), \(character.role).", tableName: "Tutor",
-            comment: "The buddy offers a practice call; the arguments are who the learner talks to")
+            "A short call out loud with \(character.name), \(character.role).", tableName: "Tutor")
         }
           ?? Text(
-            "A short call out loud, at your level.", tableName: "Tutor",
-            comment: "The buddy offers a practice call"),
+            "A short call out loud, at your level.", tableName: "Tutor"),
         action: .practiceCall(
           Text("Practice", tableName: "Tutor", comment: "Opens a unit's practice call")))
     case .TutorToolOfferMockExam(let mock):
       return Content(
         title: Text(
-          "Take a mock exam", tableName: "Tutor", comment: "The buddy offers a mock exam"),
+          "Take a mock exam", tableName: "Tutor"),
         action: .open(
-          Text("Choose", tableName: "Tutor", comment: "Opens choosing a mock exam"), .mockChooser),
+          Text("Choose", tableName: "Tutor"), .mockChooser),
         gate: mock.access == .plusRequired
           ? Text(
-            "Mock exams need a subscription", tableName: "Tutor",
-            comment: "A free learner tried to take a mock exam from the buddy") : nil)
+            "Mock exams need a subscription", tableName: "Tutor") : nil)
     case .TutorToolOfferEssay(let essay):
       return Content(
         title: Text(essay.subject),
@@ -195,12 +186,11 @@ struct TutorToolOfferCard: View {
         action: .open(open, .subject(subjectKey: essay.subjectKey)),
         gate: essay.access == .plusRequired
           ? Text(
-            "Essay practice needs a subscription", tableName: "Tutor",
-            comment: "A free learner tried to practice essays from the buddy") : nil)
+            "Essay practice needs a subscription", tableName: "Tutor") : nil)
     case .TutorToolOfferMistakes(let mistakes):
       return Content(
         title: Text(
-          "Mistakes notebook", tableName: "Tutor", comment: "The buddy offers the mistakes notebook"
+          "Mistakes notebook", tableName: "Tutor"
         ),
         description: Text(
           "\(mistakes.open) mistakes to fix, with practice that brings each one back.",
@@ -231,7 +221,7 @@ struct TutorToolOfferCard: View {
           ?? Text(
             "Your buddy and practice calls use \(name).", tableName: "Tutor",
             comment:
-              "The buddy offers the language as the country lessons already teach speaks it; the argument is like 'Spanish (Mexico)'"
+              "{variety} is a language with a country, written as it reads inside a sentence, such as “Spanish (Mexico)”."
           ),
         action: .chooseVariety(goalID: variety.goalId, region: variety.targetRegion))
     case .TutorToolOfferCountry(let country):
@@ -260,49 +250,44 @@ struct TutorToolOfferCard: View {
           title: Text(
             "Where you live: \(country.countryName)", tableName: "Tutor",
             comment:
-              "The buddy offers saving the country the learner lives in; the argument is a country's name, such as Portugal"
+              "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
           ),
           description: Text(
             "For new goals and your examples. It doesn't change the plans you already have.",
-            tableName: "Tutor", comment: "What the country the learner lives in changes"),
+            tableName: "Tutor"),
           action: .setHomeCountry(country.country, name: country.countryName))
       }
     case .TutorToolOfferStats:
       return Content(
-        title: Text("Statistics", tableName: "Tutor", comment: "The buddy offers the statistics"),
+        title: Text("Statistics", tableName: "Tutor"),
         description: Text(
-          "Energy, belt, right answers and when you study best.", tableName: "Tutor",
-          comment: "What the statistics show"),
+          "Energy, belt, right answers and when you study best.", tableName: "Tutor"),
         action: .open(open, .statistics))
     case .TutorToolOfferLogbook:
       return Content(
-        title: Text("Logbook", tableName: "Tutor", comment: "The buddy offers the week's logbook"),
+        title: Text("Logbook", tableName: "Tutor"),
         description: Text(
-          "What you did this week next to the last, and what comes next.", tableName: "Tutor",
-          comment: "What the logbook shows"),
+          "What you did this week next to the last, and what comes next.", tableName: "Tutor"),
         action: .open(open, .logbook))
     case .TutorToolOfferMemory:
       return Content(
-        title: Text("Memory", tableName: "Tutor", comment: "The buddy offers what it remembers"),
+        title: Text("Memory", tableName: "Tutor"),
         description: Text(
-          "See, correct or delete what your buddy remembers about you.", tableName: "Tutor",
-          comment: "What the memory settings do"),
+          "See, correct or delete what your buddy remembers about you.", tableName: "Tutor"),
         action: .open(open, .memory))
     case .TutorToolOfferPlus(let plus):
       return Content(
         title: Text(
-          "Subscription", tableName: "Tutor", comment: "The buddy offers the subscription page"),
+          "Subscription", tableName: "Tutor"),
         description: plus.subscribed
           ? Text(
-            "Your plan and its billing.", tableName: "Tutor",
-            comment: "What the subscription page shows a subscriber")
+            "Your plan and its billing.", tableName: "Tutor")
           : Text(
-            "What it includes and its price.", tableName: "Tutor",
-            comment: "What the subscription page shows"),
+            "What it includes and its price.", tableName: "Tutor"),
         action: .open(
           plus.subscribed
-            ? Text("Manage", tableName: "Tutor", comment: "Opens the learner's subscription")
-            : Text("Subscribe", tableName: "Tutor", comment: "Opens the subscription page"),
+            ? Text("Manage", tableName: "Tutor")
+            : Text("Subscribe", tableName: "Tutor"),
           .subscription))
     }
   }
@@ -312,15 +297,15 @@ struct TutorToolOfferCard: View {
     case "biweekly":
       Text(
         "Practiced every other week in your plan, each draft graded.", tableName: "Tutor",
-        comment: "How often an exam's essay is practiced")
+        comment: "Describes how often essay practice comes in the learner's plan.")
     case "finalWeeks":
       Text(
         "Practiced in the final weeks before the exam, each draft graded.", tableName: "Tutor",
-        comment: "How often an exam's essay is practiced")
+        comment: "Describes how often essay practice comes in the learner's plan.")
     default:
       Text(
         "Practiced every week in your plan, each draft graded.", tableName: "Tutor",
-        comment: "How often an exam's essay is practiced")
+        comment: "Describes how often essay practice comes in the learner's plan.")
     }
   }
 }
@@ -335,10 +320,9 @@ private struct TutorVarietyApply: View {
   var body: some View {
     TutorApplyButton(
       isApplied: learner.summary.value?.goals.first { $0.id == goalID }?.variety?.region == region,
-      label: Text("Apply", tableName: "Tutor", comment: "Applies a plan change the buddy proposed"),
+      label: Text("Apply", tableName: "Tutor"),
       applied: Text(
-        "Saved. You can change it in your plan.", tableName: "Tutor",
-        comment: "The learner saved the country the buddy offered; the plan is the Plan tab")
+        "Saved. You can change it in your plan.", tableName: "Tutor")
     ) {
       await learner.setTargetRegion(region, goalID: goalID)
     }
@@ -357,12 +341,10 @@ private struct TutorContentCountryApply: View {
     TutorApplyButton(
       isApplied: learner.summary.value?.goals.first { $0.id == goalID }?.contentCountry?.code
         == country,
-      label: Text("Apply", tableName: "Tutor", comment: "Applies a plan change the buddy proposed"),
+      label: Text("Apply", tableName: "Tutor"),
       applied: Text(
         "Saved. Your new plan is getting ready, and you can keep studying.",
-        tableName: "Tutor",
-        comment:
-          "The learner applied the content country the buddy offered; the plan is rebuilt for it"
+        tableName: "Tutor"
       )
     ) {
       await learner.setContentCountry(country, goalID: goalID)
@@ -380,10 +362,9 @@ private struct TutorHomeCountryApply: View {
   var body: some View {
     TutorApplyButton(
       isApplied: learner.summary.value?.homeCountry == country.code,
-      label: Text("Save", tableName: "Tutor", comment: "Saves what the buddy offered"),
+      label: Text("Save", tableName: "Tutor"),
       applied: Text(
-        "Saved. You can change it in Preferences.", tableName: "Tutor",
-        comment: "The learner saved the country they live in, which the buddy offered")
+        "Saved. You can change it in Preferences.", tableName: "Tutor")
     ) {
       let saved = await settings.updatePreferences(.homeCountry(country))
 
@@ -423,8 +404,7 @@ private struct TutorApplyButton: View {
       if failed {
         FailureLine(
           message: LocalizedStringResource(
-            "That didn't save. Try again.", table: "Tutor",
-            comment: "Applying the country the buddy offered failed")
+            "That didn't save. Try again.", table: "Tutor")
         )
         .typeStyle(.note)
       }

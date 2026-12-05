@@ -58,7 +58,7 @@ struct MistakePracticeScreen: View {
       }
       .navigationTitle(
         Text(
-          "Practice mistakes", tableName: "Practice", comment: "Title of the mistakes practice run."
+          "Practice mistakes", tableName: "Practice"
         )
       )
       .navigationBarTitleDisplayMode(.inline)
@@ -288,10 +288,9 @@ struct MistakePracticeScreen: View {
         QuestionDontKnowButton(
           title: step.entry.drill.kind == .noGuessing
             ? LocalizedStringResource(
-              "I'm not sure", table: "Practice",
-              comment: "Honest way out of a guess in a no-guessing drill.")
+              "I'm not sure", table: "Practice")
             : LocalizedStringResource(
-              "I don't know yet", table: "Practice", comment: "Answers a question as not known yet."
+              "I don't know yet", table: "Practice"
             ),
           isBusy: checking == .notSure,
           isDisabled: !state.acceptsAnswer
@@ -305,12 +304,12 @@ struct MistakePracticeScreen: View {
         if step.question?.checksEachPair == true {
           PracticeMainButton(
             title: LocalizedStringResource(
-              "Continue", table: "Practice", comment: "Moves on after a grade."),
+              "Continue", table: "Practice"),
             isBusy: checking != nil, isDisabled: true, action: {})
         } else {
           PracticeMainButton(
             title: LocalizedStringResource(
-              "Check", table: "Practice", comment: "Sends the answer to be graded."),
+              "Check", table: "Practice"),
             isBusy: checking == .check,
             isDisabled: !state.acceptsAnswer || answer == nil
           ) {
@@ -333,7 +332,7 @@ struct MistakePracticeScreen: View {
     PracticeActionRow {
       PracticeMainButton(
         title: LocalizedStringResource(
-          "Continue", table: "Practice", comment: "Moves on after a grade.")
+          "Continue", table: "Practice")
       ) {
         next()
       }
@@ -355,14 +354,12 @@ struct MistakePracticeScreen: View {
     if state.answerIds.isEmpty || state.isOver {
       PracticeCloseButton(
         label: LocalizedStringResource(
-          "Leave", table: "Practice",
-          comment: "VoiceOver label: leaves mistake practice.")
+          "Leave", table: "Practice")
       ) { leave() }
     } else {
       PracticeCloseButton(
         label: LocalizedStringResource(
-          "Leave. What you answered counts.", table: "Practice",
-          comment: "VoiceOver label: ends mistake practice early.")
+          "Leave. What you answered counts.", table: "Practice")
       ) { Task { await end() } }
       .disabled(checking != nil || state.phase == .lessonChecking)
     }
@@ -390,9 +387,9 @@ struct MistakePracticeScreen: View {
       PracticeMainButton(
         title: scope.blockId == nil
           ? LocalizedStringResource(
-            "Back", table: "Practice", comment: "Leaves an empty practice.")
+            "Back", table: "Practice")
           : LocalizedStringResource(
-            "Done", table: "Practice", comment: "Leaves a finished screen.")
+            "Done", table: "Practice")
       ) {
         dismiss()
       }
@@ -450,7 +447,7 @@ struct MistakePracticeScreen: View {
 
           PracticeMainButton(
             title: LocalizedStringResource(
-              "Done", table: "Practice", comment: "Leaves a finished screen."),
+              "Done", table: "Practice"),
             isBusy: isFinishing
           ) {
             dismiss()
@@ -715,9 +712,9 @@ private struct PracticeDoneView: View {
     PracticeMainButton(
       title: inDay
         ? LocalizedStringResource(
-          "Continue", table: "Practice", comment: "Moves on after a grade.")
+          "Continue", table: "Practice")
         : LocalizedStringResource(
-          "Done", table: "Practice", comment: "Leaves a finished screen."),
+          "Done", table: "Practice"),
       action: close)
   }
 }

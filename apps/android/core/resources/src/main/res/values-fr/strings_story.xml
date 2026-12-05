@@ -9,7 +9,7 @@
   "story_kind_mind_maps": "13887b44150e9f7a1137b87b99f44577b725c89dde00175bdca0ad2d76def572",
   "story_kind_mistakes": "b9497c6f158720a2af44f71cdbebfd425a926ee80285d40a16e3ac63c498115d",
   "story_kind_mock": "a7da981da574fb353bb421a173b007841e706531f0e59e0f52fdc90b6f04e600",
-  "story_kind_practice": "ad9a2c556c81e8a90374034b107666cea23816c269e9ba47dc2a5552682e6541",
+  "story_kind_practice": "ce475d76b2c0f17ceea6e32cb272def31cb8a247209cd2ccd1f9d4a97d79fb93",
   "story_kind_review": "9ac978b14c3d3eb825e70022e361b216cb098a8c0aca40cd5a1936a0034490c1",
   "story_kind_writing": "530bf3c6c4402c35c2b972fd2efb281af8471f83b160c30df815a7493ddcc25f",
   "story_level_brain_power": "e4596a13a87cbf81cd1a8865391313a0f3691d17793995bf0457ff6d71f61c1f",
@@ -26,11 +26,8 @@
 }
 -->
 <resources>
-    <!-- A screen's title after a finished review of earlier lessons. -->
     <string name="story_review_complete">Révision terminée</string>
-    <!-- A screen's title after a finished practice. -->
     <string name="story_practice_complete">Entraînement terminé</string>
-    <!-- A screen's title after a finished writing task. -->
     <string name="story_writing_complete">Rédaction terminée</string>
     <!-- Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers. -->
     <plurals name="story_answers_right">
@@ -42,7 +39,7 @@
     <string name="story_score">Score</string>
     <!-- Under a duration such as "6 min": how long the task just finished took. -->
     <string name="story_time">Durée</string>
-    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <!-- Under a new level's title: the Brain Power the learner has now reached. -->
     <string name="story_level_brain_power">%1$s points de Puissance Mentale</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
@@ -50,7 +47,6 @@
         <item quantity="many">%d erreurs corrigées</item>
         <item quantity="other">%d erreurs corrigées</item>
     </plurals>
-    <!-- A screen's title when a task finished the last of today's missions. -->
     <string name="story_missions_all_done">Missions du jour terminées</string>
     <!-- Opens the certificate the learner just earned. -->
     <string name="story_view">Voir</string>
@@ -59,7 +55,7 @@
     <!-- The kind of the day's next stop, as a small chip over its title. -->
     <string name="story_kind_lesson">Leçon</string>
     <string name="story_kind_review">Réviser</string>
-    <string name="story_kind_practice">S’entraîner</string>
+    <string name="story_kind_practice">Entraînement</string>
     <string name="story_kind_mistakes">Erreurs</string>
     <string name="story_kind_mock">Examen blanc</string>
     <string name="story_kind_challenge">Défi</string>

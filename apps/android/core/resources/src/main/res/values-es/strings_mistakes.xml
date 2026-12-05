@@ -19,7 +19,7 @@
   "mistakes_practice_already_fixed": "78831042e9132f8ed15dcd61c5d40cdeab86cd03fb94ac12bcbbc902b2bbe965",
   "mistakes_practice_count": "d4159405225c0ea3ca1f30986ea98d4f261d2f35529e5c52795c844004e13dcd",
   "mistakes_practice_done": "eb4fc4930f9fd773f74f6f70342d677156eadcee0e73846d32b3c4572dbeec7f",
-  "mistakes_practice_end": "7365a1b1d308541d44fc11a4751176c253f1843a8fb3509ba2c9ed6431118b16",
+  "mistakes_practice_end": "c2574609b579c5cd3aba52298750d0e2926894888de1a2968c42f454938eec09",
   "mistakes_practice_later_day": "88f35ec4fa127811e7e3d233112387e9585d1eb9356995ccd0675c6468fdd0e4",
   "mistakes_practice_not_marked": "fa1dc83fff71e6cce73a0c3669b57607a7ee2f4d09561f82a9a09e29ef360d4b",
   "mistakes_practice_not_saved": "48dd5eaa09acf5f32a579fcfa5092a78ddc906357a994ca5a361089446a6334e",
@@ -37,8 +37,7 @@
 -->
 <resources>
     <string name="mistakes_practice_title">Practicar errores</string>
-    <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
-    <string name="mistakes_practice_end">Salir. Lo que respondiste cuenta.</string>
+    <string name="mistakes_practice_end">Salir. Lo que ya respondiste cuenta.</string>
     <string name="mistakes_nothing_title">Nada que practicar</string>
     <string name="mistakes_notebook_title">Cuaderno de errores</string>
     <string name="mistakes_practice">Practicar errores</string>
@@ -52,29 +51,30 @@
     <string name="mistakes_to_fix_count">%1$s por corregir</string>
     <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
     <string name="mistakes_fixed_count">%1$s corregidos</string>
-    <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">Por corregir</string>
-    <!-- The notebook's tab of mistakes the learner fixed in practice. -->
+    <!-- One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Corregidos</string>
-    <!-- Mistakes on questions that aren't tied to a skill. -->
     <string name="mistakes_other_questions">Otras preguntas</string>
     <string name="mistakes_empty_open">Por ahora no hay nada que corregir. Aquí aparecen los errores de tus lecciones y repasos.</string>
     <string name="mistakes_empty_fixed">Aquí aparecen los errores que corriges al practicar.</string>
+    <!-- A button under a list that loads more of its rows. -->
     <string name="mistakes_show_more">Mostrar más</string>
     <string name="mistakes_more_failed">No se pudo cargar. Inténtalo de nuevo.</string>
     <!-- Why the learner got a question wrong: they didn't know the content yet. Not missing course content. -->
     <string name="mistakes_cause_gap">No lo sabía</string>
     <!-- Why the learner got a question wrong: they misread the question. -->
     <string name="mistakes_cause_misread">Leíste mal la pregunta</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question. -->
     <string name="mistakes_cause_trap">Caíste en una trampa</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time. -->
     <string name="mistakes_cause_time">Se te acabó el tiempo</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they guessed. -->
     <string name="mistakes_cause_guess">Hiciste una suposición</string>
     <string name="mistakes_practice_topic">Practicar este tema</string>
     <!-- After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day. -->
     <string name="mistakes_practice_later_day">Esta pregunta volverá otro día para comprobar que ya la sabes.</string>
     <!-- Beside Done at the end of a practice of mistakes: starts another round right away. -->
     <string name="mistakes_practice_again">Practicar de nuevo</string>
-    <!-- The button that leaves a finished practice of mistakes. -->
     <string name="mistakes_practice_done">Listo</string>
     <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
     <string name="mistakes_practice_unsupported_title_one">Este error requiere la versión más reciente de Zoonk</string>

@@ -68,15 +68,13 @@ struct LessonStageView: View {
     if state.checkFailed {
       return BarNote(
         LocalizedStringResource(
-          "We couldn't check your answer this time. Try again.", table: "Player",
-          comment: "The server couldn't grade a written or spoken answer"))
+          "We couldn't check your answer this time. Try again.", table: "Player"))
     }
 
     if isCheckSlow, state.phase == .checking {
       return BarNote(
         LocalizedStringResource(
-          "Still checking. This is taking longer than usual.", table: "Player",
-          comment: "Grading the answer is taking longer than usual"), tone: .status)
+          "Still checking. This is taking longer than usual.", table: "Player"), tone: .status)
     }
 
     return nil
@@ -410,13 +408,11 @@ extension LessonPlayerState.Notice {
     case .answerNotSaved:
       String(
         localized: "Your answer here didn't save. Answer it again to finish the lesson.",
-        table: "Player",
-        comment: "The lesson came back to a screen whose answer was never saved")
+        table: "Player")
     case .pictureReady:
       String(
         localized: "This question was waiting for its picture. Answer it to finish the lesson.",
-        table: "Player",
-        comment: "A question left out while its picture was drawn came back once it was drawn")
+        table: "Player")
     case .writingSkipped:
       String(
         localized: "Writing is off for today.", table: "Player")
@@ -463,7 +459,7 @@ struct LessonActionBar: View {
       // nothing in the row.
       StepBackButton(
         label: Text(
-          "Previous screen", tableName: "Player", comment: "Goes back one screen in the lesson")
+          "Previous screen", tableName: "Player")
       ) {
         if store.explaining != nil {
           store.closeExplain()
@@ -488,9 +484,7 @@ struct LessonActionBar: View {
           store.dontKnow()
         } label: {
           Text(
-            "I don't know yet", tableName: "Player",
-            comment:
-              "Reveals the answer: a good answer to a written question, or the answer to the lesson's opening guess"
+            "I don't know yet", tableName: "Player"
           )
         }
         // Main's `QuestionDontKnow`: tighter on a phone, so Check keeps the larger part of the row.
@@ -634,8 +628,7 @@ struct LessonActionBar: View {
         return PrimaryAction(
           action: .continueLesson,
           title: LocalizedStringResource(
-            "Next step", table: "Player",
-            comment: "Reveals the next part of a worked example"))
+            "Next step", table: "Player"))
       }
 
       return PrimaryAction(
@@ -643,7 +636,7 @@ struct LessonActionBar: View {
         title: state.isLastScreen
           ? Self.continueTitle
           : LocalizedStringResource(
-            "Next", table: "Player", comment: "Moves to the next screen of the lesson"))
+            "Next", table: "Player"))
     }
 
     if case .challenge(let content) = step.content {
@@ -654,17 +647,17 @@ struct LessonActionBar: View {
         return PrimaryAction(
           action: .continueLesson,
           title: LocalizedStringResource(
-            "Start", table: "Player", comment: "Starts a challenge after its intro"))
+            "Start", table: "Player"))
       case .ended:
         return PrimaryAction(
           action: .check,
           title: LocalizedStringResource(
-            "See result", table: "Player", comment: "Checks a finished challenge"))
+            "See result", table: "Player"))
       case .deciding(_, _, _, let pending):
         return PrimaryAction(
           action: .continueLesson,
           title: LocalizedStringResource(
-            "Confirm", table: "Player", comment: "Confirms a decision in a challenge"),
+            "Confirm", table: "Player"),
           isDisabled: pending == nil)
       }
     }
@@ -685,18 +678,18 @@ struct LessonActionBar: View {
   private func checkTitle(_ step: LessonStep) -> LocalizedStringResource {
     if step.kind == .hook {
       return LocalizedStringResource(
-        "See answer", table: "Player", comment: "Reveals a hook's answer after a guess")
+        "See answer", table: "Player")
     }
 
     // A board checked pair by pair checks itself with its last pair, so its action waits as
     // Continue.
     return step.checksEachPair
       ? Self.continueTitle
-      : LocalizedStringResource("Check", table: "Player", comment: "Checks the learner's answer")
+      : LocalizedStringResource("Check", table: "Player")
   }
 
   private static let continueTitle = LocalizedStringResource(
-    "Continue", table: "Player", comment: "Moves past a screen or a verdict")
+    "Continue", table: "Player")
 }
 
 extension LessonStep {
@@ -761,8 +754,7 @@ private struct LessonNotice: View {
     if let quickCheck = state.quickCheckProgress {
       Chip(
         Text(
-          "Quick check\u{00A0}· \(quickCheck.current) of \(quickCheck.total)", tableName: "Player",
-          comment: "While \"I already know this\" asks the lesson's checks"),
+          "Quick check · \(quickCheck.current) of \(quickCheck.total)", tableName: "Player"),
         systemImage: "bolt")
     } else if state.isSecondTry {
       Chip(
@@ -820,9 +812,7 @@ private struct LessonNotice: View {
           store.restoreSkipped()
         } label: {
           Text(
-            "Turn back on", tableName: "Player",
-            comment:
-              "Takes back \"Skip writing questions today\" or \"I can't talk now\": the questions it left out come back"
+            "Turn back on", tableName: "Player"
           )
         }
         .buttonStyle(.ghost.onEdge(.trailing))

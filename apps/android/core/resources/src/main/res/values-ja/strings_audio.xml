@@ -14,7 +14,7 @@
   "audio_missed_start": "08f23368a98a4cb514aa1f44676bf122ebb85b0fc2106bed5fce04cf0e240c2e",
   "audio_no_speech": "59688df3e7f3d67a754f719b43161f1cd677629f09fabe4deec27b2dd24a3005",
   "audio_open_settings": "9945fe5c9979a3d245acb4c0ee47b7e75fa99feb86d6a2536dc26cf1d48822e2",
-  "audio_record": "8327ca0ab6c34341f29cc190040b83eecc676a3c891d85699258f5402327ec30",
+  "audio_record": "ab72dddaf1c84e7b693c19abb832b2f7c380b55d2af78637a4318c78f562b9eb",
   "audio_record_stop": "c8146287dc6cca3de5a501f0c9e6d1c2bcb713af26790824e08587c34024a715",
   "audio_say_when_cue_appears": "745f2119b897b500ce233fd9497a24181d8bf8e6ddb11ccf7231ed168c2eeac7",
   "audio_speak_now": "4bce411f6181a33aedc6993b1c4dbb08134eb3bc713f0d02328867e08c0dbc1f",
@@ -31,8 +31,9 @@
     <!-- %1$s is why the audio didn't play; the text it says follows on its own line. -->
     <string name="audio_here_is_what_it_says">%1$s 音声の内容はこちらです：</string>
     <string name="audio_try_again">もう一度試す</string>
-    <string name="audio_record">録音する</string>
-    <!-- Button that stops recording the learner, a short label like a media player's Stop. -->
+    <!-- Starts a recording. Hints tell the learner to press it by this name. -->
+    <string name="audio_record">録音</string>
+    <!-- Stops a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record_stop">停止</string>
     <string name="audio_checking_slow">答え合わせを続けています。いつもより時間がかかっています。</string>
     <string name="audio_no_speech">言葉が聞き取れませんでした。もう一度試してください。</string>
@@ -51,4 +52,10 @@
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_unavailable">マイクを使用できません。マイクを確認してから、「録音」をタップしてください。</string>
     <string name="audio_open_settings">設定を開く</string>
+    <!-- A small action beside a wrong verdict on something the learner said out loud: they say the verdict is wrong because they said it right. -->
+    <!-- The verdict after the learner said they said it right: this answer counts neither way. -->
+    <!-- Under "Not counted": asks whether to send the recording of what the learner just said, with a "Send recording" button. -->
+    <!-- Button that sends the learner's recording to Zoonk's team. -->
+    <!-- Replaces the "Send recording" button once the recording was sent. -->
+    <!-- On the "Send recording" button after sending the recording failed. -->
 </resources>

@@ -18,7 +18,7 @@ struct PronunciationScreen: View {
         }
       }
       .navigationTitle(
-        Text("Say it again", tableName: "Voice", comment: "Pronunciation round title")
+        Text("Say it again", tableName: "Voice")
       )
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
@@ -170,7 +170,7 @@ private struct PronunciationRoundView: View {
         }
         .taskOptions(
           isShown: canRecord,
-          label: Text("Screen options", tableName: "Voice", comment: "The round's options menu")
+          label: Text("Screen options", tableName: "Voice")
         ) {
           skipButton(round)
         }
@@ -218,7 +218,7 @@ private struct PronunciationRoundView: View {
       Task { await round.next() }
     } label: {
       Label {
-        Text("Skip", tableName: "Voice", comment: "Skips a word in the round")
+        Text("Skip", tableName: "Voice")
       } icon: {
         Image(systemName: "forward.end")
       }
@@ -334,7 +334,7 @@ private struct PronunciationRoundView: View {
           Task { await round.next() }
         } label: {
           if round.isLast {
-            Text("See result", tableName: "Voice", comment: "Ends the round")
+            Text("See result", tableName: "Voice")
           } else {
             Text("Continue", tableName: "Voice", comment: "Goes on to the next word")
           }
@@ -350,7 +350,7 @@ private struct PronunciationRoundView: View {
           Button {
             Task { await round.next() }
           } label: {
-            Text("Skip", tableName: "Voice", comment: "Skips a word in the round")
+            Text("Skip", tableName: "Voice")
           }
           .buttonStyle(.mainAction)
           .practiceMainAction()
@@ -460,8 +460,7 @@ extension PronunciationRound.Grade {
 
   fileprivate static func heardLine(_ heard: String, word: String) -> String {
     let line = String(
-      localized: "We heard “\(heard)”", table: "Voice",
-      comment: "What the grader heard when a word didn't sound right")
+      localized: "We heard “\(heard)”", table: "Voice")
     return [line, String(localized: "Right answer: \(word)", table: "DesignSystem")]
       .joinedSentences()
   }
@@ -540,9 +539,9 @@ private struct PronunciationResultView: View {
         Group {
           if result == nil, !said {
             Text(
-              "Nothing said this time", tableName: "Voice", comment: "A round with no answers")
+              "Nothing said this time", tableName: "Voice")
           } else {
-            Text("Practice done", tableName: "Voice", comment: "A finished round")
+            Text("Practice done", tableName: "Voice")
           }
         }
         .typeStyle(.section)
@@ -568,7 +567,7 @@ private struct PronunciationResultView: View {
             .monospacedDigit()
             .foregroundStyle(.brainText)
         } title: {
-          Text("Brain Power", tableName: "Voice", comment: "Points earned label")
+          Text("Brain Power", tableName: "Voice")
         } icon: {
           Image(systemName: "brain.head.profile")
             .foregroundStyle(.brain)
@@ -581,8 +580,7 @@ private struct PronunciationResultView: View {
   private var continueButton: some View {
     Button(action: done) {
       Text(
-        "Continue studying", tableName: "Voice",
-        comment: "Leaves Say it again when there were no words to say")
+        "Continue studying", tableName: "Voice")
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)

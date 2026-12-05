@@ -10,7 +10,7 @@
   "audio_microphone_blocked": "82196ea9eea3d526887eb32113fa0b3092bf8ce96104097b5c71c2fc87641c35",
   "audio_microphone_getting_ready": "a273ea3839db3f9f5465f732830ed851334d334fa913ebb0482ca23d81b8d8b1",
   "audio_microphone_off_title": "5feb2c051f896fbc1eefa45cd4dc6bc1b7f4bf3fda5b7b55484c323d961d43b1",
-  "audio_microphone_unavailable": "8b434ce23fa201c11259fad1bcd9fd795e57e5ee0dc01e217ff59daefe86a6d7",
+  "audio_microphone_unavailable": "5de247d648a66ae89936fa99d21112c777a499d38dac0aeedde21c692b00af0a",
   "audio_missed_start": "e14fa8658bc56ebf7a942f4a3ff57114eacce0e4ae3b4cf22502c887d560fd1d",
   "audio_no_speech": "999c7c583ef97744f274e58bc0189e9320fd760ee8f463fe32e5ee061a2eab33",
   "audio_open_settings": "ce465fd3cb68788fef20ceaf1d10801f036200b3cbf9e67d175248e8c8e54019",
@@ -20,19 +20,20 @@
   "audio_speak_now": "1a76422900add7e8683943203d53b70157300673bf07199c0e5efc3bda283878",
   "audio_stop": "4b29d27a501a893aa5dd221c542786d282f25a1c7897303667cf0632237e0c76",
   "audio_try_again": "5863c1ab44298448b009cb0a5a3f70c435c7d31b6f7e2427944aa8540247e000",
-  "audio_try_again_label": "452dd86b59fe680c4fd1022bb177cdc77d193bcfb574d95c4780af8ea37f63b9"
+  "audio_try_again_label": "573fbffb0a17a53c85e3eb6db1d015c0b60b7af9d18ef3d9e20cf8409e6624f3"
 }
 -->
 <resources>
     <string name="audio_getting_ready">Preparando o áudio…</string>
     <string name="audio_stop">Parar o áudio</string>
-    <string name="audio_try_again_label">Tentar o áudio de novo</string>
+    <string name="audio_try_again_label">Tentar ouvir o áudio de novo</string>
     <string name="audio_did_not_play">O áudio não tocou.</string>
     <!-- %1$s is why the audio didn't play; the text it says follows on its own line. -->
     <string name="audio_here_is_what_it_says">%1$s Veja o que o áudio diz:</string>
     <string name="audio_try_again">Tentar de novo</string>
+    <!-- Starts a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record">Gravar</string>
-    <!-- Button that stops recording the learner, a short label like a media player's Stop. -->
+    <!-- Stops a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record_stop">Parar</string>
     <string name="audio_checking_slow">Ainda estamos conferindo. Está demorando mais que o normal.</string>
     <string name="audio_no_speech">Não conseguimos ouvir nenhuma palavra. Tente de novo.</string>
@@ -49,6 +50,12 @@
     <!-- The learner refused the microphone for the app. “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_blocked">Permita o uso do microfone nas Configurações e toque em Gravar.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_unavailable">Não conseguimos usar seu microfone. Confira se está funcionando e toque em Gravar.</string>
+    <string name="audio_microphone_unavailable">Não conseguimos usar seu microfone. Confira se ele está funcionando e toque em Gravar.</string>
     <string name="audio_open_settings">Abrir configurações</string>
+    <!-- A small action beside a wrong verdict on something the learner said out loud: they say the verdict is wrong because they said it right. -->
+    <!-- The verdict after the learner said they said it right: this answer counts neither way. -->
+    <!-- Under "Not counted": asks whether to send the recording of what the learner just said, with a "Send recording" button. -->
+    <!-- Button that sends the learner's recording to Zoonk's team. -->
+    <!-- Replaces the "Send recording" button once the recording was sent. -->
+    <!-- On the "Send recording" button after sending the recording failed. -->
 </resources>

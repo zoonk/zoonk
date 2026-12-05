@@ -31,8 +31,9 @@
     <!-- %1$s is why the audio didn't play; the text it says follows on its own line. -->
     <string name="audio_here_is_what_it_says">%1$s Esto es lo que dice:</string>
     <string name="audio_try_again">Intentar de nuevo</string>
+    <!-- Starts a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record">Grabar</string>
-    <!-- Button that stops recording the learner, a short label like a media player's Stop. -->
+    <!-- Stops a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record_stop">Detener</string>
     <string name="audio_checking_slow">Aún estamos comprobando tu respuesta. Está tardando más de lo habitual.</string>
     <string name="audio_no_speech">No pudimos escuchar ninguna palabra. Inténtalo de nuevo.</string>
@@ -51,4 +52,10 @@
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_unavailable">No podemos usar tu micrófono. Revísalo y luego toca Grabar.</string>
     <string name="audio_open_settings">Abrir Configuración</string>
+    <!-- A small action beside a wrong verdict on something the learner said out loud: they say the verdict is wrong because they said it right. -->
+    <!-- The verdict after the learner said they said it right: this answer counts neither way. -->
+    <!-- Under "Not counted": asks whether to send the recording of what the learner just said, with a "Send recording" button. -->
+    <!-- Button that sends the learner's recording to Zoonk's team. -->
+    <!-- Replaces the "Send recording" button once the recording was sent. -->
+    <!-- On the "Send recording" button after sending the recording failed. -->
 </resources>

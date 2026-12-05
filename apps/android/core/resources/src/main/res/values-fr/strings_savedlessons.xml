@@ -30,6 +30,7 @@
     <string name="savedlessons_remove">Retirer</string>
     <!-- What screen readers say for Remove, naming the lesson. -->
     <string name="savedlessons_remove_spoken">Retirer %1$s des leçons enregistrées</string>
+    <!-- A button under a list that loads more of its rows. -->
     <string name="savedlessons_show_more">Afficher plus</string>
     <string name="savedlessons_save_failed">Impossible d’enregistrer cette leçon. Réessaie.</string>
     <!-- Taking the lesson out of the saved lessons didn't work, so it's still saved. -->

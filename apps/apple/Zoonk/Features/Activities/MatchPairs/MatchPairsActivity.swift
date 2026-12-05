@@ -104,7 +104,7 @@ private struct MatchPairsCanvas: View {
       .quoted(spoken: spoken, legibility: legibilityWeight)
 
     return Text(
-      "\(Text("Not quite:", tableName: "Activities", comment: "Before why two picked cards don't match").typeWeight(.semibold, legibility: legibilityWeight)) \(explanation)",
+      "\(Text("Not quite:", tableName: "Activities", comment: "Starts the explanation of why the learner's answer is wrong.").typeWeight(.semibold, legibility: legibilityWeight)) \(explanation)",
       tableName: "Activities",
       comment: "Why two picked cards don't match, after a bold 'Not quite:'")
   }

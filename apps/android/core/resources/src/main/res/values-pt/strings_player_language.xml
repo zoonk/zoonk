@@ -22,29 +22,24 @@
   "player_language_translate": "2f7bbdfdc824b4da1dd5d09489acda8e9a73fb189eaab05bd88d66f067d20584",
   "player_language_usage": "56a91713474bd7e2ef8fbd6a7d19e7a6b1f2e32b9795f0d616124771b9fd6570",
   "player_language_vocabulary": "3cde074fdc078a7fa0773f9f45ee8a38a66af7044dbed6a54e8dabc9ef09122b",
-  "player_language_what_do_you_hear": "3d53c4fddd9d130e5fccdb05e3c0a89722cb5de81628080cf7fc1aa155b78539",
-  "player_language_which_means_this": "04cb939e9d2311d7b83e6431fc3a83257a386c3981b7f3f231049f2af5fd39dd",
+  "player_language_what_do_you_hear": "24243b71f530720ed5e8f6f64a6ecbd931f9e6ee5a2f669f17070c31e7481aa9",
+  "player_language_which_means_this": "62bee20c24ab0076b16142a101608d4f54f80c7fb5f66c02c031ea588a6a2df7",
   "player_language_word_bank": "27b345c7344c5138dd6ef792625b2faf8ba1883931a2020e72a8ebd59cdd6576",
   "player_language_your_answer": "e18b4b3923283f60e07a5e00f2ff3f354bfca186b45143ee4e6600a83b599b06"
 }
 -->
 <resources>
     <string name="player_language_translate">Traduza</string>
-    <!-- Shown over a word to pick its match when the lesson is in the learner's own language. -->
-    <string name="player_language_which_means_this">Qual tem esse significado?</string>
-    <string name="player_language_what_do_you_hear">O que você ouve?</string>
+    <string name="player_language_which_means_this">Qual opção tem esse significado?</string>
+    <string name="player_language_what_do_you_hear">O que você escuta?</string>
     <string name="player_language_play_pronunciation">Ouvir pronúncia</string>
-    <!-- Screen reader name of the button that plays a word, letter or sentence again at a slower pace. -->
     <string name="player_language_play_slowly">Tocar devagar</string>
-    <!-- Screen reader name of the large button at the top of a question asked by ear, which plays its sentence again. -->
     <string name="player_language_play_again">Tocar de novo</string>
     <!-- Screen reader name of a vocabulary screen; %1$s is the word. -->
     <string name="player_language_vocabulary">Vocabulário: %1$s</string>
     <!-- Screen reader name of an alphabet screen; %1$s is the letter. -->
     <string name="player_language_alphabet">Alfabeto: %1$s</string>
-    <!-- Read before a note on how a word is used. -->
     <string name="player_language_usage">Uso:</string>
-    <!-- Read before a tip on how to say a word. -->
     <string name="player_language_pronunciation_tip">Dica de pronúncia:</string>
     <string name="player_language_word_bank">Banco de palavras</string>
     <string name="player_language_your_answer">Sua resposta</string>
@@ -61,12 +56,12 @@
     <string name="player_language_move_later">Mover para depois</string>
     <!-- Screen reader action that shows a word's translation. -->
     <string name="player_language_show_translation">Mostrar tradução</string>
-    <!-- Screen reader name of an empty blank; %1$d is its place in the sentence. -->
+    <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. -->
     <string name="player_language_blank">Lacuna %1$d</string>
     <string name="player_language_blank_filled">Lacuna %1$d: %2$s</string>
     <!-- Screen reader action that takes a placed word back to the word bank. -->
     <string name="player_language_remove">Remover</string>
-    <!-- %1$d is the blank's place, %2$s the word, %3$s says whether it's correct. -->
+    <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">Lacuna %1$d: %2$s. %3$s.</string>
     <string name="player_language_match_the_pairs">Combine os pares.</string>
 </resources>

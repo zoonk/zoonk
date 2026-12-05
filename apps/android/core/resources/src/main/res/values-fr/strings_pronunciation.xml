@@ -7,7 +7,7 @@
   "pronunciation_hear_again": "22477e0295008dfb0f090e45b0e3339336fc006ea30fc72085aa082d2b49ea89",
   "pronunciation_heard": "8afede0cc76507a1a657aba35bb697925531ec0921b36b569cbb24ae95c97ecc",
   "pronunciation_listen": "f06d7cdce56dfdb0b09b82f165ae645ae5b3f941eb44aa01fc965d8c366a93c4",
-  "pronunciation_listen_slowly": "ae53e800370a536a48b82b4dba1a4bfc01e70c7e2845025a584e7eb337227dac",
+  "pronunciation_listen_slowly": "4196c33de4cb10f41bc40386e0625cb96a1da41f0472b3a0577fade866663218",
   "pronunciation_microphone_off": "4eef58d1e85a4de9a25f270d3df80ca4dbd11a9a3c2ba07b00c0e4654b52033c",
   "pronunciation_microphone_unavailable": "2a5dfbdb9b8e704303b673c3dddc6b280ecfb3a53ffff27c0272c1e09e0459ec",
   "pronunciation_next_words": "a66e81470f1f3caedffca640f2746e29a538097b402220b89e223cc0ba51f07b",
@@ -32,8 +32,7 @@
     <string name="pronunciation_title">Redis-le</string>
     <string name="pronunciation_position">Phrase %1$s sur %2$s</string>
     <string name="pronunciation_listen">Écouter</string>
-    <string name="pronunciation_listen_slowly">Écouter au ralenti</string>
-    <!-- Screen reader name of the speaker button at the bar's start that plays the sentence to say again. -->
+    <string name="pronunciation_listen_slowly">Écouter lentement</string>
     <string name="pronunciation_hear_again">Réécouter la phrase</string>
     <string name="pronunciation_options">Options de l’écran</string>
     <string name="pronunciation_skip">Passer</string>
@@ -41,17 +40,14 @@
     <string name="pronunciation_microphone_unavailable">On ne peut pas utiliser ton micro, alors saute cette phrase.</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">Dis la phrase après « Parle maintenant »</string>
-    <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">Nous avons entendu « %1$s »</string>
     <string name="pronunciation_no_speech">On n’a pas entendu toute la phrase. Réessaie.</string>
-    <!-- Says the same sentence again. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_try_again">Réessayer</string>
-    <!-- Goes on to the next sentence. -->
     <string name="pronunciation_continue">Continuer</string>
-    <!-- Ends the round after its last sentence. -->
     <string name="pronunciation_see_how">Voir le résultat</string>
     <string name="pronunciation_save_failed">Ça n’a pas marché. Tes réponses sont conservées.</string>
-    <!-- Retries saving the round. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_save_retry">Réessayer</string>
     <string name="pronunciation_no_words">Aucun mot à dire à nouveau aujourd’hui</string>
     <string name="pronunciation_no_words_detail">Les mots difficiles à prononcer reviennent ici.</string>
@@ -62,10 +58,8 @@
         <item quantity="other">%1$d mots difficiles à prononcer reviennent</item>
     </plurals>
     <string name="pronunciation_nothing_today">Rien à répéter aujourd’hui.</string>
-    <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
     <string name="pronunciation_continue_studying">Continuer à étudier</string>
     <string name="pronunciation_practice_done">Entraînement terminé</string>
     <string name="pronunciation_nothing_said">Aucun mot prononcé cette fois</string>
-    <!-- Closes the finished round. -->
     <string name="pronunciation_done">Terminé</string>
 </resources>

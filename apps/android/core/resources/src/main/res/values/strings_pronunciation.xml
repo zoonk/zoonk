@@ -4,7 +4,6 @@
     <string name="pronunciation_position">Sentence %1$s of %2$s</string>
     <string name="pronunciation_listen">Listen</string>
     <string name="pronunciation_listen_slowly">Listen slowly</string>
-    <!-- Screen reader name of the speaker button at the bar's start that plays the sentence to say again. -->
     <string name="pronunciation_hear_again">Hear the sentence again</string>
     <string name="pronunciation_options">Screen options</string>
     <string name="pronunciation_skip">Skip</string>
@@ -19,7 +18,7 @@
     <string name="pronunciation_continue">Continue</string>
     <string name="pronunciation_see_how">See result</string>
     <string name="pronunciation_save_failed">That didn\'t go through. Your answers are kept.</string>
-    <!-- Retries saving the round. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_save_retry">Try again</string>
     <string name="pronunciation_no_words">No words to say again today</string>
     <string name="pronunciation_no_words_detail">Words that were hard to say come back here.</string>

@@ -33,7 +33,6 @@
     <string name="pronunciation_position">Satz %1$s von %2$s</string>
     <string name="pronunciation_listen">Anhören</string>
     <string name="pronunciation_listen_slowly">Langsam anhören</string>
-    <!-- Screen reader name of the speaker button at the bar's start that plays the sentence to say again. -->
     <string name="pronunciation_hear_again">Satz noch einmal anhören</string>
     <string name="pronunciation_options">Seitenoptionen</string>
     <string name="pronunciation_skip">Überspringen</string>
@@ -41,17 +40,14 @@
     <string name="pronunciation_microphone_unavailable">Wir können dein Mikrofon nicht verwenden. Überspring diesen Satz.</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">Sprich den Satz nach „Sprich jetzt“</string>
-    <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">Wir haben „%1$s“ gehört</string>
     <string name="pronunciation_no_speech">Wir konnten den ganzen Satz nicht hören. Versuch es noch einmal.</string>
-    <!-- Says the same sentence again. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_try_again">Noch einmal versuchen</string>
-    <!-- Goes on to the next sentence. -->
     <string name="pronunciation_continue">Weiter</string>
-    <!-- Ends the round after its last sentence. -->
     <string name="pronunciation_see_how">Ergebnis ansehen</string>
     <string name="pronunciation_save_failed">Das hat nicht geklappt. Deine Antworten bleiben erhalten.</string>
-    <!-- Retries saving the round. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_save_retry">Noch einmal versuchen</string>
     <string name="pronunciation_no_words">Heute musst du keine Wörter noch einmal aussprechen</string>
     <string name="pronunciation_no_words_detail">Wörter, deren Aussprache dir schwerfiel, findest du hier wieder.</string>
@@ -61,10 +57,8 @@
         <item quantity="other">%1$d schwer auszusprechende Wörter kommen wieder</item>
     </plurals>
     <string name="pronunciation_nothing_today">Heute gibt es nichts zum Wiederholen.</string>
-    <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
     <string name="pronunciation_continue_studying">Weiterlernen</string>
     <string name="pronunciation_practice_done">Übung abgeschlossen</string>
     <string name="pronunciation_nothing_said">Diesmal nichts gesagt</string>
-    <!-- Closes the finished round. -->
     <string name="pronunciation_done">Fertig</string>
 </resources>

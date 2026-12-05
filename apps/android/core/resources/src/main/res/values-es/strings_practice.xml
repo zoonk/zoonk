@@ -30,13 +30,11 @@
     <string name="practice_check">Comprobar</string>
     <string name="practice_continue">Continuar</string>
     <string name="practice_finish">Finalizar</string>
-    <!-- Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">Siguiente</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Terminar con estas respuestas</string>
     <string name="practice_undo">Deshacer</string>
     <string name="practice_undo_failed">No se pudo guardar. Inténtalo de nuevo.</string>
-    <!-- Where the learner is in a test, such as "3 of 10". -->
     <string name="practice_count">%1$d de %2$d</string>
     <string name="practice_try_again">Intentar de nuevo</string>
     <string name="practice_finish_ready_title">No queda nada por responder</string>
@@ -54,7 +52,6 @@
         <item quantity="many">%d errores</item>
         <item quantity="other">%d errores</item>
     </plurals>
-    <!-- Right answers minus wrong ones, which can be negative. -->
     <string name="practice_net">neto %1$d</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>

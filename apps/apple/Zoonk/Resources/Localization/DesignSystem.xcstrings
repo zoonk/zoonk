@@ -2,7 +2,6 @@
   "sourceLanguage" : "en",
   "strings" : {
     "%lld of %lld" : {
-      "comment" : "At a verdict's end: how many parts of a missed answer were right, as in 2 of 3",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -185,12 +184,6 @@
         "pl" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld z rzędu bez błędu"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -198,6 +191,12 @@
                 }
               },
               "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld z rzędu bez błędu"
+                }
+              },
+              "one" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld z rzędu bez błędu"
@@ -633,7 +632,6 @@
       }
     },
     "Back" : {
-      "comment" : "Closes Explain beside the task",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -928,7 +926,7 @@
       }
     },
     "Explain" : {
-      "comment" : "A row under a checked answer that opens the full explanation of that answer.",
+      "comment" : "A row under a checked answer that opens the full explanation of that answer.\nTitle of the panel that explains a checked answer in full.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1044,6 +1042,9 @@
           }
         }
       }
+    },
+    "I said it right" : {
+      "comment" : "Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them."
     },
     "In progress" : {
       "comment" : "VoiceOver's word for a button whose action is running and ignores presses",
@@ -1515,7 +1516,7 @@
       }
     },
     "Saved" : {
-      "comment" : "One word at a verdict's end: this miss was saved to the Mistakes notebook.",
+      "comment" : "One word at a verdict's end: this miss was saved to the Mistakes notebook.\nAn answer the learner saved, without showing it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1757,7 +1758,7 @@
       }
     },
     "verdictExplainTitle" : {
-      "comment" : "Title of the panel that explains a checked answer in full.",
+      "comment" : "A row under a checked answer that opens the full explanation of that answer.\nTitle of the panel that explains a checked answer in full.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -1775,7 +1776,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Explicación"
+            "value" : "Explicar"
           }
         },
         "fr" : {
@@ -1805,13 +1806,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyjaśnienie"
+            "value" : "Wyjaśnij"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Explicação"
+            "value" : "Explicar"
           }
         },
         "tr" : {

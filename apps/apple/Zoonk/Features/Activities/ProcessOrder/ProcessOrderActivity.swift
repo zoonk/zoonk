@@ -113,8 +113,7 @@ private struct ProcessOrderExplain: View {
 
     ActivityExplainLines(
       label: Text(
-        "The right order", tableName: "Activities",
-        comment: "Above a process's steps, after the check")
+        "The right order", tableName: "Activities")
     ) {
       ForEach(Array(fields.steps.enumerated()), id: \.element.id) { index, step in
         let had = results[index].learnerPosition
@@ -127,8 +126,7 @@ private struct ProcessOrderExplain: View {
 
             if let had, had != index + 1 {
               Text(
-                "You had it at \(had)", tableName: "Activities",
-                comment: "After the check: where the learner put a misplaced step"
+                "You had it at \(had)", tableName: "Activities"
               )
               .typeStyle(.meta)
               .foregroundStyle(.destructiveText)

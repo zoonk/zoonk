@@ -258,8 +258,7 @@ struct LessonBarVerdict: View {
     let back =
       comesBack
       ? String(
-        localized: "This question comes back at the end of the lesson", table: "Player",
-        comment: "A missed question returns at the end of the lesson") : nil
+        localized: "This question comes back at the end of the lesson", table: "Player") : nil
 
     return [String(localized: shown.verdict.title), answer, reason, back].compactMap { $0 }
       .joinedSentences()
@@ -346,7 +345,7 @@ struct LessonExplainView: View {
       if let spelling = shown.result?.spelling {
         LabeledText(
           label: Text(
-            "Spelled:", tableName: "Player", comment: "Before the right spelling of a typed answer"),
+            "Spelled:", tableName: "Player"),
           text: spelling)
       }
 
@@ -562,8 +561,7 @@ private struct LessonExplainAnswerView: View {
     if case .explained(let explanation) = state {
       VStack(alignment: .leading, spacing: 4) {
         Text(
-          "Why that answer misses", tableName: "Player",
-          comment: "Title above why a typed answer is wrong"
+          "Why that answer misses", tableName: "Player"
         )
         .typeStyle(.body.weight(.medium))
         .foregroundStyle(.mutedForeground)
@@ -576,8 +574,7 @@ private struct LessonExplainAnswerView: View {
           Task { await store.explainAnswer() }
         } label: {
           Text(
-            "Explain my answer", tableName: "Player",
-            comment: "Asks why a typed answer is wrong")
+            "Explain my answer", tableName: "Player")
         }
         .buttonStyle(.outline)
 
@@ -608,8 +605,7 @@ private struct LessonExplainAnswerView: View {
 
   private static var failedLine: String {
     String(
-      localized: "We couldn't explain it right now. Try again in a moment.", table: "Player",
-      comment: "The explanation of a typed answer failed")
+      localized: "We couldn't explain it right now. Try again in a moment.", table: "Player")
   }
 }
 
@@ -624,18 +620,20 @@ extension LessonVerdict {
   static let notQuite = LessonVerdict(
     title: LocalizedStringResource(
       "Not quite", table: "Player",
-      comment: "Gentle verdict after a wrong answer, without saying it was almost right"),
+      comment:
+        "Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.\nMarks the learner's answer as wrong."
+    ),
     tone: .wrong, name: "incorrect")
 
   static func guess(isRight: Bool) -> LessonVerdict {
     isRight
       ? LessonVerdict(
         title: LocalizedStringResource(
-          "Good guess!", table: "Player", comment: "A hook's guess was right"),
+          "Good guess!", table: "Player"),
         tone: .right, name: "guessRight")
       : LessonVerdict(
         title: LocalizedStringResource(
-          "Here's the answer", table: "Player", comment: "A hook's guess missed"),
+          "Here's the answer", table: "Player"),
         tone: .neutral, name: "guess")
   }
 
@@ -643,8 +641,7 @@ extension LessonVerdict {
     if result.isSampleAnswer {
       return LessonVerdict(
         title: LocalizedStringResource(
-          "Here's a good answer", table: "Player",
-          comment: "\"I don't know yet\" shows a good answer"),
+          "Here's a good answer", table: "Player"),
         tone: .neutral, name: "sampleAnswer")
     }
 
@@ -669,19 +666,18 @@ extension LessonVerdict {
       return result.spelling == nil
         ? LessonVerdict(
           title: LocalizedStringResource(
-            "Correct!", table: "Player", comment: "The answer was right"), tone: .right,
+            "Correct!", table: "Player"), tone: .right,
           name: "correct")
         : LessonVerdict(
           title: LocalizedStringResource(
-            "Right, watch the spelling", table: "Player",
-            comment: "A right typed answer with a typo"),
+            "Right, watch the spelling", table: "Player"),
           tone: .right, name: "typo")
     }
 
     if let score = result.score, score > 0 {
       return LessonVerdict(
         title: LocalizedStringResource(
-          "Almost there", table: "Player", comment: "A typed or spoken answer that was partly right"
+          "Almost there", table: "Player", comment: "Verdict on an answer that is almost right."
         ),
         tone: .almost, name: "almost")
     }

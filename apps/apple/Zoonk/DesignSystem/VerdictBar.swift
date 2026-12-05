@@ -204,8 +204,7 @@ struct VerdictBarCount: View {
 
   var body: some View {
     Text(
-      "\(right) of \(total)", tableName: "DesignSystem",
-      comment: "At a verdict's end: how many parts of a missed answer were right, as in 2 of 3"
+      "\(right) of \(total)", tableName: "DesignSystem"
     )
     .typeStyle(.data)
     .fixedSize()
@@ -258,7 +257,9 @@ struct VerdictBarSave: View {
         comment: "One word at a verdict's end: this mistake is fixed and leaves the notebook.")
       : Text(
         "Saved", tableName: "DesignSystem",
-        comment: "One word at a verdict's end: this miss was saved to the Mistakes notebook.")
+        comment:
+          "One word at a verdict's end: this miss was saved to the Mistakes notebook.\nAn answer the learner saved, without showing it."
+      )
   }
 
   private var name: Text {
@@ -322,7 +323,9 @@ struct VerdictExplainRow: View {
   var body: some View {
     let title = Text(
       "Explain", tableName: "DesignSystem",
-      comment: "A row under a checked answer that opens the full explanation of that answer.")
+      comment:
+        "A row under a checked answer that opens the full explanation of that answer.\nTitle of the panel that explains a checked answer in full."
+    )
 
     VStack(spacing: 0) {
       Rectangle()
@@ -423,7 +426,9 @@ enum VerdictExplain {
   static var title: LocalizedStringResource {
     LocalizedStringResource(
       "verdictExplainTitle", defaultValue: "Explain", table: "DesignSystem",
-      comment: "Title of the panel that explains a checked answer in full.")
+      comment:
+        "A row under a checked answer that opens the full explanation of that answer.\nTitle of the panel that explains a checked answer in full."
+    )
   }
 }
 
@@ -436,7 +441,7 @@ struct VerdictExplainPane<Content: View>: View {
       HStack(spacing: 8) {
         Button(action: close) {
           Label {
-            Text("Back", tableName: "DesignSystem", comment: "Closes Explain beside the task")
+            Text("Back", tableName: "DesignSystem")
           } icon: {
             Image(systemName: "chevron.left")
           }

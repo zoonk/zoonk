@@ -23,7 +23,7 @@
   "generation_level_test_bank_line_2": "6cc81fc64e7fe9e929e4eeaa5761df88be80c94cb2cf229f94242cd957e3b1bb",
   "generation_level_test_bank_line_3": "0c75b29e2da30b0881a3a5a35f9ca05b7d30abd33e0c7abe03ddaa3ac56925a3",
   "generation_level_test_bank_line_4": "5528b35dbc00da1ee83d08246049abfebd6ebc56fe1e7c12e678cd1aebf44b97",
-  "generation_notice": "abd40b0592b60c4295c34a4d4518bfc5f6e6247651263e92fccce9e9307e5fdc",
+  "generation_notice": "ba85a131a6fcc55110b73905582e137bd4b93484f08e1722a2c681461e2d4f96",
   "generation_notice_line_1": "0a330711a02a802d21654c3a044387d9ed4bb18c4ff6e87aa11311029ae34a17",
   "generation_notice_line_2": "7b1362d1f17846bbbe3c2df426547de60144a5e38b929abbb1fdc804d5fea324",
   "generation_phase_active": "00d415371ed085694d928e79e6f34c77417fcd9be3f9b9e347137cf8c706c04d",
@@ -41,10 +41,10 @@
   "generation_skills_line_2": "9d0dc33250209328359021578df5bc7ed17d5642cfa588089383135c43d32e7a",
   "generation_skills_line_3": "91a0bf71660e36de9afdbbfc0a5605cb7daa7251ea8a0b3a9085addec8f6f43b",
   "generation_try_again": "a3bd00bf95ad842d2ea6d74153c234b5ade27cec79b78a4fb106d3991a09c812",
-  "generation_understanding": "8f635baab24201ac5803f46c60fee2c25c3613c65f2a3981e4f149ea1968a8b7",
+  "generation_understanding": "55192fb062263ee1fb42b2764e11f8660b11d0027a1bcc5b4d67f1894052f745",
   "generation_understanding_dates": "03570aee96b60a86a4c0094af73892b5051ace6ed382696a5f00bb860f67dab8",
   "generation_understanding_dates_line_1": "898c72315f600232b5a06e1858d954ebc7252a20837131d7b57052ae41320e77",
-  "generation_understanding_dates_line_2": "6de1a75d90f7fd1b775dffaa8ea3f162b072a9c94be2b5ae8713c5ae3ed5b11c",
+  "generation_understanding_dates_line_2": "d784ac24aef9507797d9856b2392474172716282606304638fbb2d8d3ea495cd",
   "generation_understanding_read": "8b8163092437b804f3c8f5a8b8aac1783599f37aa1068fe97ccb1d65d2a06dad",
   "generation_understanding_read_line_1": "1e41ef8cc3d79df36828ffd7df89b5dfface41e72023cf7c9b3a15574c671d57",
   "generation_understanding_read_line_2": "13820fd3a45d690930581f163bac4c09fb03da5d297efafd9fa039d4997b0438",
@@ -53,29 +53,25 @@
 }
 -->
 <resources>
-    <!-- Title when the updates of something being written stopped. -->
     <string name="generation_connection_lost">接続が切れました</string>
     <string name="generation_connection_lost_description">進捗状況が届かなくなりました。準備は続いているかもしれません。</string>
-    <!-- Follows a run again after its updates stopped. -->
     <string name="generation_reconnect">再接続する</string>
+    <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">システム側で問題が発生しました</string>
     <!-- A stopped lesson's line in a list. -->
     <string name="generation_failed_description">こちら側で問題が発生しました。</string>
     <!-- Starts something that failed or never started again. -->
     <string name="generation_try_again">もう一度試す</string>
-    <!-- Screen reader state of a step of a wait. -->
     <string name="generation_phase_pending">まだ始まっていません</string>
     <string name="generation_phase_active">進行中</string>
     <string name="generation_phase_completed">完了</string>
     <string name="generation_phase_failed">ここで止まりました</string>
-    <!-- A detail line while questions are written, with the question's number. -->
     <string name="generation_question_line">第%1$d問を作成しています…</string>
     <string name="generation_question_review">答え合わせをしています…</string>
     <string name="generation_goal">目標の内容を読んでいます</string>
     <string name="generation_goal_line_1">回答を読んでいます…</string>
     <string name="generation_goal_line_2">どこまで詳しく学ぶかを決めています…</string>
-    <!-- A step that only runs for a plan built from the learner's own material. -->
-    <string name="generation_notice">資料を読み込んでいます</string>
+    <string name="generation_notice">資料を読んでいます</string>
     <string name="generation_notice_line_1">資料で扱っているトピックを調べています…</string>
     <string name="generation_notice_line_2">資料で扱う順に並べています…</string>
     <string name="generation_skills">必要なスキルを整理しています</string>
@@ -83,17 +79,14 @@
     <string name="generation_skills_line_2">スキルを学ぶ順に並べています…</string>
     <string name="generation_skills_line_3">大事なことが抜けていないか確かめています…</string>
     <string name="generation_writing_prompt">質問を作成しています…</string>
-    <!-- The wait while a typed goal is read. -->
-    <string name="generation_understanding">目標を読み込んでいます</string>
+    <string name="generation_understanding">目標の内容を読んでいます</string>
     <string name="generation_understanding_read">目標の内容を読んでいます</string>
     <string name="generation_understanding_read_line_1">書いてくれた内容を読んでいます…</string>
     <string name="generation_understanding_read_line_2">何を目指しているのか整理しています…</string>
     <string name="generation_understanding_read_line_3">試験・語学・科目のどれに当たるか確かめています…</string>
     <string name="generation_understanding_dates">試験の日程を確認しています</string>
     <string name="generation_understanding_dates_line_1">試験の日程を調べています…</string>
-    <!-- Shown while reading an exam's calendar. "Your year" is the year the learner takes the exam. -->
-    <string name="generation_understanding_dates_line_2">受験する年の試験日程を調べています…</string>
-    <!-- The wait while a plan is built. -->
+    <string name="generation_understanding_dates_line_2">受験する年の日程を調べています…</string>
     <string name="generation_curriculum">学習計画を作成しています</string>
     <string name="generation_curriculum_plan">日々の予定に合わせて学習計画を立てています</string>
     <string name="generation_curriculum_plan_line_1">目標に合うレッスンを探しています…</string>
@@ -102,12 +95,10 @@
     <string name="generation_placement">テストを準備しています</string>
     <string name="generation_placement_questions">問題を作成しています</string>
     <string name="generation_placement_questions_line">問題にするスキルを選んでいます…</string>
-    <!-- The wait while the first day of a plan is prepared. -->
     <string name="generation_first_lesson">初日の学習を準備しています</string>
     <string name="generation_first_lesson_day">初日の学習計画を立てています</string>
     <string name="generation_first_lesson_day_line_1">目標に合うレッスンを探しています…</string>
     <string name="generation_first_lesson_day_line_2">どこから始めるか選んでいます…</string>
-    <!-- The wait while a language's level test questions are written. -->
     <string name="generation_level_test">レベルテストを準備しています</string>
     <string name="generation_level_test_bank">問題を準備しています…</string>
     <string name="generation_level_test_bank_line_1">初級から上級までの文章を選んでいます…</string>

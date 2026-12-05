@@ -30,6 +30,7 @@
     <string name="savedlessons_remove">保存を解除する</string>
     <!-- What screen readers say for Remove, naming the lesson. -->
     <string name="savedlessons_remove_spoken">保存済みレッスンから%1$sを削除</string>
+    <!-- A button under a list that loads more of its rows. -->
     <string name="savedlessons_show_more">もっと見る</string>
     <string name="savedlessons_save_failed">このレッスンを保存できませんでした。もう一度お試しください。</string>
     <!-- Taking the lesson out of the saved lessons didn't work, so it's still saved. -->

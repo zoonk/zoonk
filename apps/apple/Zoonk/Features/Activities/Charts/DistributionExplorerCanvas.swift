@@ -190,7 +190,7 @@ struct DistributionExplorerCanvas: View {
       HStack(alignment: .firstTextBaseline) {
         Text(
           "\(fields.valueLabel) from \(ActivityNumberFormat.format(handles.from)) to \(ActivityNumberFormat.format(handles.to))",
-          tableName: "ActivitiesCharts", comment: "The range between a distribution's two handles"
+          tableName: "ActivitiesCharts"
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
@@ -284,11 +284,11 @@ struct DistributionExplorerCanvas: View {
   }
 
   private var lowerLabel: Text {
-    Text("Lower handle", tableName: "ActivitiesCharts", comment: "A distribution's left handle")
+    Text("Lower handle", tableName: "ActivitiesCharts")
   }
 
   private var upperLabel: Text {
-    Text("Upper handle", tableName: "ActivitiesCharts", comment: "A distribution's right handle")
+    Text("Upper handle", tableName: "ActivitiesCharts")
   }
 
   private var ticks: [Double] {
@@ -328,7 +328,7 @@ struct DistributionExplorerCanvas: View {
         value: String(
           localized:
             "\(ActivityNumberFormat.format(value, unit: fields.unit)). \(percentText(between)) between the handles.",
-          table: "ActivitiesCharts", comment: "A distribution handle's spoken value"),
+          table: "ActivitiesCharts"),
         isEnabled: !isChecked
       ) { steps in
         move(key, to: value + Double(steps) * step, range: range)
@@ -371,19 +371,18 @@ struct DistributionExplorerCanvas: View {
         String(
           localized:
             "A bell curve of \(fields.valueLabel), with an average of \(ActivityNumberFormat.format(mean, unit: fields.unit)) and a standard deviation of \(ActivityNumberFormat.format(sd, unit: fields.unit)).",
-          table: "ActivitiesCharts", comment: "A normal distribution, for VoiceOver")
+          table: "ActivitiesCharts")
       case .uniform(let min, let max):
         String(
           localized:
             "A flat distribution of \(fields.valueLabel), from \(ActivityNumberFormat.format(min, unit: fields.unit)) to \(ActivityNumberFormat.format(max, unit: fields.unit)).",
-          table: "ActivitiesCharts", comment: "A uniform distribution, for VoiceOver")
+          table: "ActivitiesCharts")
       }
 
     let shares = String(
       localized:
         "\(percentText(between)) of values fall between \(ActivityNumberFormat.format(handles.from, unit: fields.unit)) and \(ActivityNumberFormat.format(handles.to, unit: fields.unit)), \(percentText(below)) below and \(percentText(above)) above.",
-      table: "ActivitiesCharts",
-      comment: "The shares around a distribution's handles, for VoiceOver")
+      table: "ActivitiesCharts")
 
     return [shape, shares].joinedSentences()
   }

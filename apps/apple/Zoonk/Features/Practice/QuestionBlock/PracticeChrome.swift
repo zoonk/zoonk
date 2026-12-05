@@ -506,8 +506,7 @@ struct SaveFailureNotice<Line: View>: View {
       line(
         isRepeated
           ? LocalizedStringResource(
-            "Still not going through. You can come back later.", table: "Practice",
-            comment: "Second or later save failure in a row; the learner can retry or return later")
+            "Still not going through. You can come back later.", table: "Practice")
           : firstMessage)
 
       if isRepeated {
@@ -520,8 +519,7 @@ struct SaveFailureNotice<Line: View>: View {
 extension SaveFailureNotice {
   static var answersKept: LocalizedStringResource {
     LocalizedStringResource(
-      "That didn't go through. Your answers are kept.", table: "Practice",
-      comment: "An answer or finish didn't reach the server; the learner's answers stay on screen"
+      "That didn't go through. Your answers are kept.", table: "Practice"
     )
   }
 }

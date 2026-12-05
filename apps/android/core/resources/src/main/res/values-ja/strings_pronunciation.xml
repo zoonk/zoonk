@@ -33,7 +33,6 @@
     <string name="pronunciation_position">全%2$s文中%1$s文目</string>
     <string name="pronunciation_listen">聞く</string>
     <string name="pronunciation_listen_slowly">ゆっくり聞く</string>
-    <!-- Screen reader name of the speaker button at the bar's start that plays the sentence to say again. -->
     <string name="pronunciation_hear_again">もう一度文を聞く</string>
     <string name="pronunciation_options">画面のオプション</string>
     <string name="pronunciation_skip">スキップ</string>
@@ -41,17 +40,14 @@
     <string name="pronunciation_microphone_unavailable">マイクを使えないため、この文はスキップしてください。</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">「今すぐ話してください」のあとに、文を声に出して言ってください</string>
-    <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">「%1$s」と聞こえました</string>
     <string name="pronunciation_no_speech">文全体を聞き取れませんでした。もう一度お試しください。</string>
-    <!-- Says the same sentence again. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_try_again">もう一度試す</string>
-    <!-- Goes on to the next sentence. -->
     <string name="pronunciation_continue">続ける</string>
-    <!-- Ends the round after its last sentence. -->
     <string name="pronunciation_see_how">結果を見る</string>
     <string name="pronunciation_save_failed">送信できませんでした。回答はそのまま残っています。</string>
-    <!-- Retries saving the round. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_save_retry">もう一度試す</string>
     <string name="pronunciation_no_words">今日はもう一度声に出して言う単語はありません</string>
     <string name="pronunciation_no_words_detail">発音しにくかった単語がここに戻ってきます。</string>
@@ -60,10 +56,8 @@
         <item quantity="other">言いにくかった単語が%1$d個、もう一度練習に出てきます</item>
     </plurals>
     <string name="pronunciation_nothing_today">今日はもう一度練習する単語はありません。</string>
-    <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
     <string name="pronunciation_continue_studying">学習を続ける</string>
     <string name="pronunciation_practice_done">練習完了</string>
     <string name="pronunciation_nothing_said">今回は発音しませんでした</string>
-    <!-- Closes the finished round. -->
     <string name="pronunciation_done">完了</string>
 </resources>
