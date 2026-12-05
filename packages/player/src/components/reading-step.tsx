@@ -104,9 +104,9 @@ export function ReadingStep({
 
   return (
     <ArrangeWordsInteraction
-      answer={step.sentence.sentence}
-      isLocked={isLocked}
       answerKind="reading"
+      correctWords={step.sentenceWordOptions.map((option) => option.word)}
+      isLocked={isLocked}
       onSelectAnswer={onSelectAnswer}
       result={result}
       selectedAnswer={selectedAnswer}

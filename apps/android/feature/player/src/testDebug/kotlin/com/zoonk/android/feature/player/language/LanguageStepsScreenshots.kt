@@ -142,6 +142,7 @@ class LanguageStepsScreenshots {
                    "otherTranslationOrders":[],"readsItself":false,"romanization":null,"sentence":"Quando pioveva l'autobus è arrivato",
                    "translation":"Quando chovia o ônibus chegou","translationDistractors":[]}""",
             wordBank = bank("arrivato", "Quando", "l'autobus", "pioveva", "è"),
+            sentenceWords = bank("Quando", "pioveva", "l'autobus", "è", "arrivato"),
             promptWords = promptWords("Quando" to null, "chovia" to null, "o" to null, "ônibus" to null, "chegou" to null),
         )
 

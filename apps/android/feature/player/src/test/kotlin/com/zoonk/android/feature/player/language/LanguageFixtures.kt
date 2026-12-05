@@ -34,6 +34,7 @@ internal fun step(
     word: String = "null",
     sentence: String = "null",
     wordBank: String = "[]",
+    sentenceWords: String = "[]",
     fillBlank: String = "[]",
     translations: String = "[]",
     rightItems: String = "[]",
@@ -49,7 +50,7 @@ internal fun step(
             """
             {"content":$content,"fillBlankOptions":$fillBlank,"id":"00000000-0000-4000-8000-000000000001","kind":"$apiKind",
              "matchColumnsRightItems":$rightItems,"position":0,"readingPromptWords":$promptWords,"sentence":$sentence,
-             "sentenceWordOptions":[],"translationOptions":$translations,"vocabularyOptions":[],"word":$word,"wordBankOptions":$wordBank}
+             "sentenceWordOptions":$sentenceWords,"translationOptions":$translations,"vocabularyOptions":[],"word":$word,"wordBankOptions":$wordBank}
             """.trimIndent(),
         ),
         hints?.let {
@@ -69,6 +70,7 @@ internal fun reading(id: String) =
         "reading",
         sentence = sentence(null),
         wordBank = bank("un", "Yo", "gato.", "veo"),
+        sentenceWords = bank("Yo", "veo", "un", "gato."),
         promptWords = promptWords("I" to "Yo", "see" to "veo", "a" to "un", "cat." to "gato"),
     )
 
@@ -85,6 +87,7 @@ internal fun longReading(id: String) =
                "sentence":"${LONG_SENTENCE.joinToString(" ")}",
                "translation":"O fio condutor da minha experiência é melhorar processos","translationDistractors":[]}""",
         wordBank = bank("in", "common", "processes", "my", "improves", "am", "experience", "The", "those", "thread", "is", "improving"),
+        sentenceWords = bank(*LONG_SENTENCE.toTypedArray()),
         promptWords = promptWords(*"O fio condutor da minha experiência é melhorar processos".split(" ").map { it to null }.toTypedArray()),
     )
 

@@ -131,19 +131,6 @@ fun countWords(text: String): Int =
         words.count { word -> word.codePoints().anyMatch { it.isLetterOrNumber() } }
     }
 
-/**
- * The words a reading or listening answer must be built from; blank text has none. A listening
- * builds the translation, in the learner's own language.
- */
-internal fun acceptedWords(
-    text: String,
-    kind: ArrangeKind,
-): List<String> =
-    when (kind) {
-        ArrangeKind.Reading -> segmentWords(text)
-        ArrangeKind.Listening -> segmentLearnerWords(text)
-    }
-
 private val REGEX_SPECIAL = Regex("""[.*+?^${'$'}{}()|\[\]\\]""")
 
 /** The sentence's romanization with the answer's part hidden, so it doesn't give the blank away. */

@@ -175,7 +175,7 @@ fun LanguageStepView(
                     { ReadingPrompt(sentence.translation, exercise.readingPromptWords, languages.learner) },
                 ) { question ->
                     ArrangeWordsView(
-                        answerText = sentence.sentence,
+                        correctWords = exercise.sentenceWordOptions.map(WordBankOption::word),
                         kind = ArrangeKind.Reading,
                         bank = exercise.wordBankOptions,
                         answer = answer,
@@ -230,7 +230,7 @@ fun LanguageStepView(
                 }
                 QuestionWithTurn(part, listen) { question ->
                     ArrangeWordsView(
-                        answerText = sentence.translation,
+                        correctWords = remember(sentence.translation) { segmentLearnerWords(sentence.translation) },
                         kind = ArrangeKind.Listening,
                         bank = exercise.wordBankOptions,
                         answer = answer,

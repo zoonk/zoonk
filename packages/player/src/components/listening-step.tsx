@@ -3,6 +3,7 @@
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { SoundInBar } from "@zoonk/learn/_components/main-action-slot";
+import { segmentLearnerWords } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
 import { type PromptAudio, usePromptAudio } from "../player-audio-context";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
@@ -68,9 +69,9 @@ export function ListeningStep({
 
   return (
     <ArrangeWordsInteraction
-      answer={step.sentence.translation}
-      isLocked={isLocked}
       answerKind="listening"
+      correctWords={segmentLearnerWords(step.sentence.translation)}
+      isLocked={isLocked}
       onSelectAnswer={onSelectAnswer}
       result={result}
       selectedAnswer={selectedAnswer}
