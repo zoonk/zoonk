@@ -32,8 +32,8 @@ export function prepareWrittenItemSet({
   optionLanguage?: string | null;
   written: WrittenItemSet;
 }): ItemSetToStore<WrittenSetItem> | null {
-  const set = repairWrittenItemSet(written);
-  const check = checkWrittenItemSet({ set, skillCount: skillIds.length });
+  const set = repairWrittenItemSet({ language, set: written });
+  const check = checkWrittenItemSet({ language, set, skillCount: skillIds.length });
 
   if (check.set.length > 0) {
     return null;

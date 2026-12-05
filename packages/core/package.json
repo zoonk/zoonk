@@ -496,6 +496,8 @@
     "./library/quality/lesson-program-checks": "./src/library/quality/lesson-program-checks.ts",
     "./library/quality/lesson-quality-gate": "./src/library/quality/lesson-quality-gate.ts",
     "./library/quality/lesson-repairs": "./src/library/quality/lesson-repairs.ts",
+    "./library/quality/map-problems": "./src/library/quality/map-problems.ts",
+    "./library/quality/map-visuals": "./src/library/quality/map-visuals.ts",
     "./library/quality/published-lesson-check": "./src/library/quality/published-lesson-check.ts",
     "./library/quality/pull-lesson-for-fix": "./src/library/quality/pull-lesson-for-fix.ts",
     "./library/quality/set-aside-published-lesson": "./src/library/quality/set-aside-published-lesson.ts",

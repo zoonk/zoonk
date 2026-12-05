@@ -1,5 +1,6 @@
 import { challengeCaseFixture } from "@zoonk/testing/fixtures/challenge-contents";
 import { challengePlotFixture } from "@zoonk/testing/fixtures/challenge-written-case";
+import { brazilRegionsMapFixture } from "@zoonk/testing/fixtures/map-visuals";
 import { describe, expect, it } from "vitest";
 import { listChallengePaths, walkChallenge } from "./challenge-graph";
 import { renderChallengeMap } from "./render-challenge";
@@ -48,6 +49,26 @@ describe("challenge review rendering", () => {
         '  Horizontal reference "Control limit": y = 40',
         "  Only the ticks, labels and marks are visible to the learner.",
         "  Prompt:",
+      ].join("\n"),
+    );
+  });
+
+  it("lists a map's classes with their places and values where the learner reads it", () => {
+    const base = challengeCaseFixture();
+    const visual = brazilRegionsMapFixture();
+
+    const rendered = renderChallengeMap({
+      ...base,
+      nodes: base.nodes.map((node) => (node.id === base.startNodeId ? { ...node, visual } : node)),
+      summary: [],
+    });
+
+    expect(rendered.text).toContain(
+      [
+        "  Map: Analfabetismo de 15 anos ou mais, 2022",
+        "  Até 6%: Centro-Oeste 4.2%, Sudeste 2.9%, Sul 2.8%",
+        "  Mais de 6%: Nordeste 11.7%, Norte 6.4%",
+        "  Source: IBGE, Censo 2022",
       ].join("\n"),
     );
   });
