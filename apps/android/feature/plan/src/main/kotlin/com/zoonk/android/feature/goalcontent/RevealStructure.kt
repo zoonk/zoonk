@@ -1,10 +1,12 @@
 package com.zoonk.android.feature.goalcontent
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,6 +17,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.plan.ChapterRow
@@ -72,8 +77,15 @@ private fun RevealPath(
     val alignChevron = phases.any { it.hasPhaseTopics() }
 
     val place = findPlacePhase(phases)
-    // The path stands without its heading, as main's: the rows under the plan's readouts say what it is.
+    val title = stringResource(R.string.plan_your_path)
+    // Main's sr-only "Your path": TalkBack finds the section by its heading; nothing is drawn.
     Column(modifier.fillMaxWidth()) {
+        Box(
+            Modifier.size(1.dp).semantics {
+                heading()
+                contentDescription = title
+            },
+        )
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             if (only != null && chapters.isNotEmpty()) {
                 chapters.forEach { ChapterRow(it, links = null, indent = 0.dp) }
