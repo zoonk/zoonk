@@ -180,6 +180,8 @@ struct LessonTutorScope: Hashable, Sendable {
   var stepIds: [String] = []
   /// The ones the panel offers, which the starting offer needn't be among.
   let suggestions: [Components.Schemas.LessonTutorSuggestion]
+  /// The panel also offers "Why am I studying this?" (see `PlayableLesson.tutorAsksWhy`).
+  var asksWhy = false
   /// The suggestion to start with (`simpler` when the learner seems stuck), if any.
   var startingOffer: LessonTutorOffer?
 }

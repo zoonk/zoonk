@@ -1268,6 +1268,32 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(lesson.steps.first?.skillId, "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a59")
   }
 
+  /// A lesson that settles part of the learner's narrow goal offers its tutor's "Why am I studying
+  /// this?"; any other lesson doesn't.
+  func testALessonTheGoalNeedsOffersItsTutorsWhy() async throws {
+    for (goalConnection, asksWhy) in [
+      (#""It settles part of your question.""#, true), ("null", false),
+    ] {
+      let api = LessonPlayerAPI(
+        clients: APIClientFactory(
+          baseURL: URL(string: "https://api.zoonk.test")!,
+          transport: JSONTransport(
+            body: #"""
+              {"status": "ready", "goalConnection": \#(goalConnection), "tutorSuggestions": [],
+               "lesson": {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "title": "Ferritin",
+                 "description": "", "estimatedMinutes": 4, "language": "en", "canDo": null,
+                 "chapter": null, "level": "beginner", "skills": [], "summary": null,
+                 "targetLanguage": null, "steps": []}}
+              """#)))
+
+      guard case .ready(let lesson) = try await api.getLesson(id: "lesson", token: "token") else {
+        return XCTFail("Expected a ready lesson")
+      }
+
+      XCTAssertEqual(lesson.tutorAsksWhy, asksWhy)
+    }
+  }
+
   func testAFinishThatFailedTriesAgainWhenTheLearnerComesBack() async throws {
     let transport = HeldAnswersTransport(runAnswers: "[]")
     let store = try checksPlayer(

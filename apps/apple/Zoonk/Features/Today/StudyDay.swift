@@ -364,6 +364,9 @@ struct StudyBlock: OmittableAPIContent, Hashable, Sendable {
   let estimatedMinutes: Int
   let extra: Bool
   let fullReview: Bool
+  /// A narrow goal's lesson: what it settles in the learner's question, which the lesson itself,
+  /// written for everyone who needs its skill, doesn't say.
+  let goalConnection: String?
   let kind: Kind
   var lesson: Lesson?
   let lessonId: String?

@@ -203,6 +203,31 @@ final class StudyAPITests: XCTestCase {
     }
   }
 
+  /// A narrow goal's lesson, told on its own as Up next does, says what it settles in the learner's
+  /// question instead of what it teaches; a rematch's lesson and a lesson that's back still say
+  /// why they're there.
+  func testANarrowGoalsLessonSaysWhatItSettlesInTheLearnersQuestion() throws {
+    let base = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: Data(Self.block.utf8)) as? [String: Any]
+    ).merging(["id": "01a182f3-64b4-7b61-82d2-47d32878c252", "practiceNumber": NSNull()]) { $1 }
+    let settles = "Owning a share is what gives you a vote, which your question turns on."
+    let cases: [([String: Any], String?)] = [
+      (["goalConnection": settles], settles),
+      (["goalConnection": NSNull()], base["canDo"] as? String),
+      (["goalConnection": settles, "reinforcement": true], "Short lesson before the rematch"),
+      (["goalConnection": settles, "returning": "again"], "Once more: this one's been tricky"),
+    ]
+
+    for (changes, line) in cases {
+      let wire = try JSONDecoder().decode(
+        Components.Schemas.StudyBlock.self,
+        from: JSONSerialization.data(withJSONObject: base.merging(changes) { $1 }))
+      let block: StudyBlock = try StudyJSON.recode(wire)
+
+      XCTAssertEqual(block.detail, line)
+    }
+  }
+
   /// A reason a newer server gives for a lesson being back keeps the lesson's own row, without a
   /// line this version can't say.
   func testAnUnknownReturningReasonKeepsAnOrdinaryLessonRow() throws {

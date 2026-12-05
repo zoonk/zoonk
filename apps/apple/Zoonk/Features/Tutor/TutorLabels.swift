@@ -32,6 +32,21 @@ extension TutorSuggestion {
       return TutorSuggestion(id: id.rawValue, label: label, lessonSuggestionID: id.rawValue)
     }
   }
+
+  /// A lesson a narrow goal needs: sent as the learner's own question, so it's answered for their
+  /// goal and never shared.
+  static var whyStudying: TutorSuggestion {
+    TutorSuggestion(
+      id: "why", label: String(localized: "Why am I studying this?", table: "Tutor"))
+  }
+
+  static var walkThroughAnswer: TutorSuggestion {
+    TutorSuggestion(
+      id: "walk",
+      label: String(
+        localized: "Walk me through this answer", table: "Tutor",
+        comment: "A question to the buddy about a checked answer, sent with one tap"))
+  }
 }
 
 extension TutorScope {
@@ -114,6 +129,8 @@ extension TutorScope {
   /// A few questions to start with, never a list.
   var suggestions: [TutorSuggestion] {
     switch self {
+    case .step(_, _, _, _?, let suggestions, _):
+      return [.walkThroughAnswer] + suggestions.filter { $0.lessonSuggestionID == "simpler" }
     case .lesson(_, _, let suggestions), .step(_, _, _, _, let suggestions, _):
       return suggestions
     case .chapter:
@@ -166,11 +183,7 @@ extension TutorScope {
     case .item(_, _, let answered, _):
       return [
         answered
-          ? TutorSuggestion(
-            id: "walk",
-            label: String(
-              localized: "Walk me through this answer", table: "Tutor",
-              comment: "A question to the buddy about a checked answer, sent with one tap"))
+          ? .walkThroughAnswer
           : TutorSuggestion(
             id: "asking",
             label: String(
