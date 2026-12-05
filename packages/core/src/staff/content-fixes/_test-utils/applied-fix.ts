@@ -6,11 +6,13 @@ import { type Json } from "../_utils/resolved-change";
 export function appliedFixFixture({
   changes,
   decidedAt = new Date(),
+  deciderId,
   unit = "lesson",
   unitId,
 }: {
   changes: Json[];
   decidedAt?: Date;
+  deciderId?: string;
   unit?: ContentFixUnit;
   unitId: string;
 }) {
@@ -19,6 +21,7 @@ export function appliedFixFixture({
       batchId: randomUUID(),
       changes,
       decidedAt,
+      deciderId,
       effects: [],
       media: [],
       proposerClientId: "test",

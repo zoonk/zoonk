@@ -697,7 +697,7 @@ describe(proposeNoticeChange, () => {
     ).resolves.toMatchObject([{ payload: { effect: { noticeRemoved: [taxes.name] } } }]);
   });
 
-  it("repairs a plan from the shared graph as it stands, dropping a fix's removal and adding its extra together", async () => {
+  it("repairs a plan from the shared graph as it stands: drops a removal, keeps one a later fix put back, adds its extra", async () => {
     const { blueprint, goal, library } = await plannedExam({
       days: ["2020-11-08"],
       targetDate: "2020-12-20",
@@ -756,9 +756,10 @@ describe(proposeNoticeChange, () => {
       },
     });
 
+    // Budgets was removed by an older fix and put back by the later one, so it stays.
     await repairNoticePlan({
       blueprintId: blueprint.id,
-      droppedSkillIds: [taxes.skillId],
+      droppedSkillIds: [taxes.skillId, budgets.skillId],
       goalId: goal.id,
       movesExamDays: false,
     });

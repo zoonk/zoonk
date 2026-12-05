@@ -201,9 +201,16 @@ async function checkNoticeGraph({
 
   const askedExtras = new Set(parsePlanSettings(saved.settings).extras);
 
-  // A skill the learner added or asked for as an extra stays theirs.
+  // A skill the learner added or asked for as an extra stays theirs, and one a later fix put back
+  // in the shared graph stays too.
+  const shared = new Set(
+    [...checkedNotice.skills, ...checkedNotice.extraSkills].map((skill) => skill.skillId),
+  );
+
   const removed = new Set(
-    droppedSkillIds.filter((id) => !protectedIds?.has(id) && !askedExtras.has(id)),
+    droppedSkillIds.filter(
+      (id) => !protectedIds?.has(id) && !askedExtras.has(id) && !shared.has(id),
+    ),
   );
 
   const dropped = new Set([...checked.dropped, ...removed]);
