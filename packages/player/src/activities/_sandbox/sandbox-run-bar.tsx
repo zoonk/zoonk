@@ -3,8 +3,10 @@
 import { type CodeRunPhase } from "@zoonk/core/library/activities/programs/sandbox-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
+import { cn } from "@zoonk/ui/lib/utils";
 import { Play, RotateCcw } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { type ReactNode } from "react";
 import { type SandboxRuntimeStatus } from "./use-sandbox-runtime";
 
 /** A warm run answers sooner, so its phases never flash. */
@@ -110,10 +112,67 @@ export function useRunStatus({
   }
 }
 
+/** What takes Start over's place once the answer is checked, such as the working code after a miss. */
+export type RunBarSwap = { content: ReactNode; isShown: boolean };
+
+/**
+ * Start over's place, laid out with what can take it, each unseen and out of reach while the other
+ * shows, so the place keeps the room of the taller one and nothing moves when they trade.
+ */
+function ResetPlace({
+  isLocked,
+  isRunning,
+  onReset,
+  swap,
+}: {
+  isLocked: boolean;
+  isRunning: boolean;
+  onReset?: () => void;
+  swap?: RunBarSwap;
+}) {
+  const t = useExtracted();
+  const isSwapped = swap?.isShown ?? false;
+
+  if (!onReset && !isSwapped) {
+    return null;
+  }
+
+  return (
+    <div className="grid max-w-full *:col-start-1 *:row-start-1 *:self-start *:justify-self-start">
+      {onReset && (
+        <Button
+          aria-hidden={isSwapped || undefined}
+          className={cn(isSwapped && "invisible")}
+          disabled={isLocked || isRunning}
+          focusableWhenDisabled
+          icon={<RotateCcw aria-hidden="true" />}
+          inert={isSwapped}
+          onClick={onReset}
+          size="lg"
+          variant="outline"
+        >
+          {t("Start over")}
+        </Button>
+      )}
+
+      {swap && (
+        <div
+          aria-hidden={!isSwapped || undefined}
+          className={cn("max-w-full", !isSwapped && "invisible")}
+          inert={!isSwapped}
+        >
+          {swap.content}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /**
  * Run, then Start over once there's something to undo, so Run never moves. A checked board keeps
- * the bar it had, Try again included, locked, so the bar keeps its rows at any text size. What a
- * run does and why one didn't happen read below the bar, where its result appears.
+ * the bar it had, Try again included, locked, so the bar keeps its rows at any text size; `swap`
+ * takes Start over's place then. What a run does and why one didn't happen read below the bar,
+ * where its result appears.
  */
 export function SandboxRunBar({
   canRun = true,
@@ -126,6 +185,7 @@ export function SandboxRunBar({
   onRun,
   problem = null,
   runtimeStatus,
+  swap,
 }: {
   canRun?: boolean;
   hasRun: boolean;
@@ -137,12 +197,13 @@ export function SandboxRunBar({
   onRun: () => void;
   problem?: ServerRunProblem | null;
   runtimeStatus: SandboxRuntimeStatus;
+  swap?: RunBarSwap;
 }) {
   const t = useExtracted();
 
-  if (needsRetry({ problem, runtimeStatus })) {
-    return (
-      <div className="flex flex-wrap items-center gap-2">
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {needsRetry({ problem, runtimeStatus }) ? (
         <Button
           disabled={isLocked}
           icon={<RotateCcw aria-hidden="true" />}
@@ -152,35 +213,20 @@ export function SandboxRunBar({
         >
           {t("Try again")}
         </Button>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button
-        busy={isRunning}
-        disabled={isLocked || !canRun || isRunning}
-        icon={<Play aria-hidden="true" />}
-        onClick={onRun}
-        size="lg"
-        variant="outline"
-      >
-        {isExploring && hasRun ? t("Run again") : t("Run")}
-      </Button>
-
-      {onReset && (
+      ) : (
         <Button
-          disabled={isLocked || isRunning}
-          focusableWhenDisabled
-          icon={<RotateCcw aria-hidden="true" />}
-          onClick={onReset}
+          busy={isRunning}
+          disabled={isLocked || !canRun || isRunning}
+          icon={<Play aria-hidden="true" />}
+          onClick={onRun}
           size="lg"
           variant="outline"
         >
-          {t("Start over")}
+          {isExploring && hasRun ? t("Run again") : t("Run")}
         </Button>
       )}
+
+      <ResetPlace isLocked={isLocked} isRunning={isRunning} onReset={onReset} swap={swap} />
     </div>
   );
 }

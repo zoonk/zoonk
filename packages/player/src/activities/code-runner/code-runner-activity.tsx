@@ -8,6 +8,7 @@ import {
 } from "@zoonk/learn/_components/help-limit-notice";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
+import { Code } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { LessonHelpLimitNotice } from "../../lesson/_components/help-limit-notice";
@@ -51,13 +52,11 @@ function RunLimit({ limit, shortBreak }: { limit: HelpLimit | null; shortBreak: 
   );
 }
 
-/** Laid out from the start, unseen until a miss, holding the room of both its labels. */
+/** Start over's place after a miss, holding the room of both its labels. */
 function SolutionToggle({
-  isShown,
   onToggle,
   showsSolution,
 }: {
-  isShown: boolean;
   onToggle: () => void;
   showsSolution: boolean;
 }) {
@@ -65,12 +64,8 @@ function SolutionToggle({
 
   return (
     <Button
-      aria-hidden={!isShown || undefined}
-      className={cn(
-        "min-h-control h-auto max-w-full self-start justify-self-start py-1.5 text-start text-balance whitespace-normal",
-        !isShown && "invisible",
-      )}
-      inert={!isShown}
+      className="min-h-control h-auto max-w-full py-1.5 text-start text-balance whitespace-normal"
+      icon={<Code aria-hidden="true" />}
       onClick={onToggle}
       size="lg"
       variant="outline"
@@ -169,32 +164,32 @@ export function CodeRunnerActivity({
         showsSolution={showsSolution}
       />
 
-      {/* The run bar and the working code's toggle share one room, sized for both, so a miss's toggle moves nothing. */}
       {(canShowSolution || !(limit && hasWayOn(limit))) && (
-        <div className="grid *:col-start-1 *:row-start-1">
-          <div className={cn(canShowSolution && "invisible")} inert={canShowSolution}>
-            <SandboxRunBar
-              canRun={limit === null}
-              isLocked={isChecked}
-              hasRun={run !== null}
-              isRunning={isRunning}
-              isExploring={isExploring}
-              onReset={hasUndo({ edited, run }) ? reset : undefined}
-              onRetry={codeRun.runsOnServer ? handleRun : codeRun.retryRuntime}
-              onRun={handleRun}
-              problem={codeRun.problem}
-              runtimeStatus={codeRun.runtimeStatus}
-            />
-          </div>
-
-          {!isExploring && (
-            <SolutionToggle
-              isShown={canShowSolution}
-              onToggle={() => setShowsSolution(!showsSolution)}
-              showsSolution={showsSolution}
-            />
-          )}
-        </div>
+        <SandboxRunBar
+          canRun={limit === null}
+          isLocked={isChecked}
+          hasRun={run !== null}
+          isRunning={isRunning}
+          isExploring={isExploring}
+          onReset={hasUndo({ edited, run }) ? reset : undefined}
+          onRetry={codeRun.runsOnServer ? handleRun : codeRun.retryRuntime}
+          onRun={handleRun}
+          problem={codeRun.problem}
+          runtimeStatus={codeRun.runtimeStatus}
+          swap={
+            isExploring
+              ? undefined
+              : {
+                  content: (
+                    <SolutionToggle
+                      onToggle={() => setShowsSolution(!showsSolution)}
+                      showsSolution={showsSolution}
+                    />
+                  ),
+                  isShown: canShowSolution,
+                }
+          }
+        />
       )}
 
       {!isChecked && <RunLimit limit={limit} shortBreak={codeRun.shortBreak} />}
