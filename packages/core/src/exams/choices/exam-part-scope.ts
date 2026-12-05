@@ -2,13 +2,8 @@ import { listSubjectGroups } from "@zoonk/utils/exam-groups";
 import { normalizeString } from "@zoonk/utils/string";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { namesMatch } from "../_utils/name-match";
-import { getQuestionGroup } from "../mocks/written-subject";
-
-function sumKnown(values: readonly (number | null)[]): number | null {
-  return values.length > 0 && values.every((value) => value !== null)
-    ? values.reduce<number>((total, value) => total + (value ?? 0), 0)
-    : null;
-}
+import { sumKnown } from "../_utils/sum-known";
+import { findSubjectNamedPlace, getQuestionGroup } from "../mocks/written-subject";
 
 /** The tests or blocks the learner's words name as a whole, such as an exam's first phase; empty when any word names something else. */
 export function listNamedParts({
@@ -77,9 +72,10 @@ export function scopeToParts({
   const { finalShares: _shares, ...scoring } = mock.scoring;
   const subjects = structure.subjects.filter((subject) => kept.has(subject.name));
 
-  const owned = subjects.flatMap((subject) =>
-    subject.group && parts.includes(subject.group) ? [subject.name] : [],
-  );
+  const owned = subjects.flatMap((subject) => {
+    const place = findSubjectNamedPlace({ structure, subject });
+    return place && parts.includes(place) ? [subject.name] : [];
+  });
 
   const scoreLabels = new Set([...parts, ...owned]);
   const scored = scoring.parts?.filter((part) => scoreLabels.has(part.name));

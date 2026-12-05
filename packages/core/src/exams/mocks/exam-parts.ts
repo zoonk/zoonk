@@ -4,8 +4,11 @@ import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { findNamingSections, namesMatch } from "../_utils/name-match";
 import { type SubjectShare } from "./mock-subject-shares";
-import { listObjectiveSubjectParts } from "./objective-subject-parts";
-import { isObjectiveSection, isQuestionSubject } from "./written-subject";
+import {
+  isObjectiveSection,
+  isQuestionSubject,
+  listObjectiveSubjectParts,
+} from "./written-subject";
 
 type Subject = ExamStructure["subjects"][number];
 
@@ -21,8 +24,8 @@ function findExactSections({
 }
 
 /**
- * A subject's exact name takes priority over its parts and its parent subject's name.
- * Each part may name one or more sittings.
+ * Exact subject names identify standalone papers. Shared subjects can also sit in the other
+ * parts the notice names.
  */
 export function findSubjectSections({
   sections,
@@ -38,14 +41,16 @@ export function findSubjectSections({
   );
 
   const own = findExactSections({ names: [subject.shortName, subject.name], sections });
+  const groups = listSubjectGroups(subject);
 
-  if (own.length > 0) {
+  if (own.length > 0 && groups.length <= 1) {
     return own;
   }
 
-  const partSections = new Set(
-    listSubjectGroups(subject).flatMap((part) => findPartSections({ part, sections })),
-  );
+  const partSections = new Set([
+    ...own,
+    ...groups.flatMap((part) => findPartSections({ part, sections })),
+  ]);
 
   if (partSections.size > 0) {
     return sections.filter((section) => partSections.has(section));
@@ -137,6 +142,19 @@ function findPartSections({
   return exact.length > 0 ? exact : sections.filter((section) => namesMatch(part, section));
 }
 
+function partSitsInSections({
+  allSections,
+  asked,
+  part,
+}: {
+  allSections: readonly string[];
+  asked: readonly (string | null)[];
+  part: string | null | undefined;
+}): boolean {
+  const named = part ? findPartSections({ part, sections: allSections }) : [];
+  return named.length === 0 || named.some((name) => asked.includes(name));
+}
+
 export function getSittingShares({
   allSections,
   asked,
@@ -146,13 +164,10 @@ export function getSittingShares({
   asked: readonly (string | null)[];
   shares: readonly SubjectShare[];
 }): Set<SubjectShare> {
-  const sections = new Set(asked);
-
   return new Set(
-    [...Map.groupBy(shares, ({ group }) => group)].flatMap(([group, members]) => {
-      const named = group ? findPartSections({ part: group, sections: allSections }) : [];
-      return named.length === 0 || named.some((name) => sections.has(name)) ? members : [];
-    }),
+    [...Map.groupBy(shares, ({ group }) => group)].flatMap(([part, members]) =>
+      partSitsInSections({ allSections, asked, part }) ? members : [],
+    ),
   );
 }
 
@@ -200,10 +215,8 @@ export function listSectionParts({
     section,
     ...asked.flatMap((subject) =>
       toSubjectParts({
-        groupInSection: (part) => {
-          const named = part ? findPartSections({ part, sections: sectionNames }) : [];
-          return named.length === 0 || named.includes(section);
-        },
+        groupInSection: (part) =>
+          partSitsInSections({ allSections: sectionNames, asked: [section], part }),
         structure,
         subject,
       }),

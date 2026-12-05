@@ -39,6 +39,11 @@ export function splitPartShares({
     }
 
     const wholes = shares.filter((other) => other.name === share.partOf);
+
+    if (wholes.length === 0) {
+      return [{ ...share, questions: 0 }];
+    }
+
     const own = countSkills({ candidates, name: share.name });
     const theirs = countSkills({ candidates, name: share.partOf });
     const fraction = own + theirs > 0 ? own / (own + theirs) : 0;

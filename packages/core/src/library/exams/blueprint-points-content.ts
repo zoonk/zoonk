@@ -11,7 +11,7 @@ import { isPartialRow } from "./blueprint-points-facts";
 import { coversPlace } from "./final-share-cover";
 import { getMarkingPenalty } from "./marking-penalty";
 import { getPartMaxPoints } from "./part-points";
-import { listSubjectParts } from "./subject-questions";
+import { listSubjectParts } from "./subject-membership";
 
 type Mock = NonNullable<BlueprintExtraction["mock"]>;
 type Scoring = Mock["scoring"];

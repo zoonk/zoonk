@@ -57,6 +57,17 @@ function findShares({
 
 type Placed = { candidate: MockCandidate; share: SubjectShare | null };
 
+function toPlacement(placed: readonly Placed[]) {
+  return {
+    itemParts: new Map(
+      placed.flatMap(({ candidate, share }) =>
+        share?.group ? [[candidate.itemId, share.group] as const] : [],
+      ),
+    ),
+    pool: placed.map(({ candidate }) => candidate),
+  };
+}
+
 function placeUnit({
   left,
   sharesOf,
@@ -132,11 +143,17 @@ export function orderBySubjectShares({
   const shares = subjectShares.filter((share) => available.has(share));
   const counted = shares.length > 0 && shares.every((share) => !share.even);
 
+  const fallback = (candidate: MockCandidate) => {
+    const [first, ...others] = sharesOf(candidate);
+    return { candidate, share: others.length === 0 ? (first ?? null) : null };
+  };
+
   if (shares.length < 2 && !counted) {
-    return {
-      itemParts: new Map(),
-      pool: pool.filter((candidate) => sharesOf(candidate).length > 0),
-    };
+    return toPlacement(
+      pool
+        .filter((candidate) => sharesOf(candidate).length > 0)
+        .map((candidate) => fallback(candidate)),
+    );
   }
 
   const weights = shares.map((share) => share.questions ?? 0);
@@ -176,14 +193,7 @@ export function orderBySubjectShares({
       (counted ? sharesOf(candidate).includes(null) : sharesOf(candidate).length > 0),
   );
 
-  return {
-    itemParts: new Map(
-      first.flatMap(({ candidate, share }) =>
-        share?.group ? [[candidate.itemId, share.group] as const] : [],
-      ),
-    ),
-    pool: [...first.map(({ candidate }) => candidate), ...rest],
-  };
+  return toPlacement([...first, ...rest.map((candidate) => fallback(candidate))]);
 }
 
 export function recordSeatedParts({

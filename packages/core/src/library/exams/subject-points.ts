@@ -1,16 +1,22 @@
+import { sumKnown } from "../../exams/_utils/sum-known";
 import { type ExamStructure } from "./blueprint-contract";
-import { listSubjectPlaces } from "./subject-places";
+import { listScoredSubjectPlaces, listSubjectPlaces } from "./subject-places";
 
 export function getSubjectPoints({
+  countedOnly = false,
   structure,
   subject,
 }: {
+  countedOnly?: boolean;
   structure: ExamStructure;
   subject: ExamStructure["subjects"][number];
 }): number | null {
-  const points = listSubjectPlaces({ structure, subject }).map((place) => place.points);
+  const places = countedOnly
+    ? listScoredSubjectPlaces({ structure, subject })
+    : listSubjectPlaces({ structure, subject });
 
-  return points.every((value) => value !== null)
-    ? points.reduce((sum, value) => sum + value, 0)
-    : null;
+  return sumKnown(
+    places.map(({ points }) => points),
+    0,
+  );
 }

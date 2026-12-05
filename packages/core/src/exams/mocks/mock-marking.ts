@@ -7,18 +7,20 @@ import {
   getPartPointsPerQuestion,
   getPointsPerQuestion,
 } from "../../library/exams/part-points";
-import {
-  findSubjectPartNumbers,
-  getPlannedSubjectQuestions,
-} from "../../library/exams/subject-questions";
+import { getStatedSubjectQuestions } from "../../library/exams/subject-questions";
+import { sumKnown } from "../_utils/sum-known";
 import { listCountedSubjects } from "../choices/choice-groups";
 import { getWrongPenalty } from "../scoring/mock-scoring";
 import { getChoiceFormatKey, getFormatSelection } from "./mock-format-mix";
 import { findAreaSubject } from "./mock-options";
 import { type MockCandidate, type MockPlan, getPlannedItemIds } from "./mock-plan";
 import { type ItemMarking, type MockMarking } from "./mock-points-contract";
-import { listObjectiveSubjectParts } from "./objective-subject-parts";
-import { getQuestionGroup, isWrittenPart } from "./written-subject";
+import {
+  getQuestionGroup,
+  isWrittenPart,
+  listObjectiveSubjectParts,
+  namesObjectiveSitting,
+} from "./written-subject";
 
 type Subject = ExamStructure["subjects"][number];
 type Scoring = NonNullable<ExamStructure["mock"]>["scoring"];
@@ -199,12 +201,6 @@ function markItems({
   );
 }
 
-function sumKnown(values: readonly (number | null)[]): number | null {
-  return values.length > 0 && values.every((value) => value !== null)
-    ? values.reduce((sum, value) => sum + value, 0)
-    : null;
-}
-
 function getExamMaxPoints({
   rows,
   scoring,
@@ -288,12 +284,12 @@ function toMockMarking({
               return [];
             }
 
-            const questions =
-              part === asked.home
-                ? (findSubjectPartNumbers({ part, subject })?.questions ?? subject.questions)
-                : getPlannedSubjectQuestions({ part, structure, subject });
+            const questions = getStatedSubjectQuestions({ part, structure, subject });
+            const named = namesObjectiveSitting({ part, structure });
 
-            return part === asked.home || questions !== null ? [{ name, questions, subject }] : [];
+            return questions !== null || named || part === asked.home
+              ? [{ name, questions, subject }]
+              : [];
           });
         })
       : [];

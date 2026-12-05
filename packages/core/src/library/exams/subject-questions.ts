@@ -1,14 +1,18 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { listSubjectGroups } from "@zoonk/utils/exam-groups";
+import { isInPart } from "@zoonk/utils/exam-groups";
 import { normalizeString } from "@zoonk/utils/string";
+import { sumKnown } from "../../exams/_utils/sum-known";
 import { listCountedSubjects } from "../../exams/choices/choice-groups";
 import {
+  findSubjectNamedPlace,
   getQuestionGroup,
+  isObjectiveSection,
   isWrittenOnly,
-  isWrittenSubject,
+  isWrittenTestInPart,
 } from "../../exams/mocks/written-subject";
-import { type ExamStructure, type PartNumbers, type ScoredPart } from "./blueprint-contract";
+import { type ExamStructure, type ScoredPart } from "./blueprint-contract";
 import { getPartQuestions } from "./part-questions";
+import { findSubjectPartNumbers, listSubjectParts } from "./subject-membership";
 
 type Subject = ExamStructure["subjects"][number];
 
@@ -48,13 +52,6 @@ export function countsEverySubject({
   return subjects.every((subject) => findCount({ past, subject }));
 }
 
-export function listSubjectParts(
-  subject: Pick<Subject, "group" | "otherGroups">,
-): (string | null)[] {
-  const groups = listSubjectGroups(subject);
-  return groups.length > 0 ? groups : [null];
-}
-
 type SubjectPart = { part: string | null; structure: ExamStructure; subject: Subject };
 
 export function findQualifyingPlace({
@@ -62,7 +59,7 @@ export function findQualifyingPlace({
   structure,
   subject,
 }: SubjectPart): ScoredPart | undefined {
-  const home = listSubjectParts(subject)[0];
+  const home = findSubjectNamedPlace({ structure, subject });
 
   const qualifying = (name: string | null) =>
     structure.mock?.scoring.parts?.find((entry) => entry.qualifying && entry.name === name);
@@ -70,14 +67,11 @@ export function findQualifyingPlace({
   return (part === home ? qualifying(subject.name) : undefined) ?? qualifying(part);
 }
 
-export function findSubjectPartNumbers({
+export function getStatedSubjectQuestions({
   part,
+  structure,
   subject,
-}: Pick<SubjectPart, "part" | "subject">): PartNumbers | undefined {
-  return subject.partNumbers?.find((entry) => entry.part === part);
-}
-
-function getStatedSubjectQuestions({ part, structure, subject }: SubjectPart): number | null {
+}: SubjectPart): number | null {
   return (
     findSubjectPartNumbers({ part, subject })?.questions ??
     (part === getQuestionGroup({ structure, subject }) ? subject.questions : null)
@@ -95,12 +89,14 @@ export function getSubjectQuestions({
 
   const counted = places.filter((part) => !findQualifyingPlace({ part, structure, subject }));
 
-  const counts = (counted.length > 0 ? counted : places).map((part) =>
-    getStatedSubjectQuestions({ part, structure, subject }),
+  const questions = sumKnown(
+    (counted.length > 0 ? counted : places).map((part) =>
+      getStatedSubjectQuestions({ part, structure, subject }),
+    ),
   );
 
-  if (counts.every((count) => count !== null)) {
-    return counts.reduce((sum, count) => sum + count, 0);
+  if (questions !== null) {
+    return questions;
   }
 
   return places.length === 1 && !isWrittenOnly({ structure, subject })
@@ -108,28 +104,12 @@ export function getSubjectQuestions({
     : null;
 }
 
-export function isWrittenTestInPart({ part, structure, subject }: SubjectPart): boolean {
-  const ownTest = isWrittenSubject({ structure, subject: { ...subject, group: null } });
-  const partQuestions = part === null ? null : getPartQuestions({ name: part, structure });
-  const stated = getStatedSubjectQuestions({ part, structure, subject });
-
-  if (ownTest) {
-    return part === null || part === subject.group || (partQuestions === null && stated === null);
-  }
-
-  return (
-    partQuestions === null &&
-    stated === null &&
-    isWrittenSubject({ structure, subject: { ...subject, group: part } })
-  );
-}
-
 function getNoticeQuestions(input: SubjectPart) {
   const { part, structure, subject } = input;
 
   return (
     getStatedSubjectQuestions(input) ??
-    (part === listSubjectParts(subject)[0]
+    (part === findSubjectNamedPlace({ structure, subject })
       ? getPartQuestions({ name: subject.name, structure })
       : null)
   );
@@ -139,9 +119,27 @@ function isInsideAnother({ structure, subject }: { structure: ExamStructure; sub
   return Boolean(subject.partOf) && structure.subjects.some((item) => item.name === subject.partOf);
 }
 
+function getSeatCount({ name, structure }: { name: string; structure: ExamStructure }) {
+  const count = getPartQuestions({ name, structure });
+
+  if (
+    count !== null ||
+    !structure.subjects.some(
+      (subject) => isInPart({ part: name, subject }) && listSubjectParts(subject).length > 1,
+    )
+  ) {
+    return count;
+  }
+
+  return (
+    structure.mock?.sections.find((section) => isObjectiveSection(section) && section.name === name)
+      ?.questions ?? null
+  );
+}
+
 /** A choice's options share one place: a candidate takes only one of them. */
 function splitPartQuestions({ part, structure, subject }: SubjectPart): number | null {
-  const total = part === null ? null : getPartQuestions({ name: part, structure });
+  const total = part === null ? null : getSeatCount({ name: part, structure });
 
   if (
     total === null ||

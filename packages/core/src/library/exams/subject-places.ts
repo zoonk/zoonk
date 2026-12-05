@@ -1,5 +1,5 @@
-import { listSubjectGroups } from "@zoonk/utils/exam-groups";
 import { listCountedSubjects } from "../../exams/choices/choice-groups";
+import { findSubjectNamedPlace, isWrittenTestInPart } from "../../exams/mocks/written-subject";
 import { type ExamStructure } from "./blueprint-contract";
 import {
   getPartMaxPoints,
@@ -7,30 +7,15 @@ import {
   getPointsPerQuestion,
   pickPartRows,
 } from "./part-points";
-import {
-  findSubjectPartNumbers,
-  getPlannedSubjectQuestions,
-  isWrittenTestInPart,
-  listSubjectParts,
-} from "./subject-questions";
+import { listSubjectParts } from "./subject-membership";
+import { findQualifyingPlace, getPlannedSubjectQuestions } from "./subject-questions";
+import { getStatedSubjectPoints } from "./subject-stated-points";
 
 type Subject = ExamStructure["subjects"][number];
 
 type SubjectPart = { part: string | null; structure: ExamStructure; subject: Subject };
 
 export type SubjectPlace = { part: string | null; questions: number | null; points: number | null };
-
-function getStatedPoints({ part, structure, subject }: SubjectPart): number | null {
-  const scoring = structure.mock?.scoring;
-  const own = scoring?.parts?.find((entry) => entry.name === subject.name);
-  const isHome = part === (listSubjectGroups(subject)[0] ?? null);
-
-  return (
-    (own && isHome ? getPartMaxPoints({ marking: scoring?.marking ?? [], part: own }) : null) ??
-    findSubjectPartNumbers({ part, subject })?.maxPoints ??
-    null
-  );
-}
 
 function getQuestionPoints({
   part,
@@ -43,7 +28,7 @@ function getQuestionPoints({
   }
 
   const marking = structure.mock?.scoring.marking ?? [];
-  const own = part === (listSubjectGroups(subject)[0] ?? null) ? subject.name : null;
+  const own = part === findSubjectNamedPlace({ structure, subject }) ? subject.name : null;
   const rows = pickPartRows({ marking, names: [own, part] });
 
   const fromPart =
@@ -71,7 +56,7 @@ function getWrittenPoints({ part, structure, subject }: SubjectPart): number | n
 
     return {
       points:
-        getStatedPoints(input) ??
+        getStatedSubjectPoints(input) ??
         getQuestionPoints({ ...input, questions: getPlannedSubjectQuestions(input) }),
       written: isWrittenTestInPart(input),
     };
@@ -105,10 +90,22 @@ export function listSubjectPlaces({
     return {
       part,
       points:
-        getStatedPoints(input) ??
+        getStatedSubjectPoints(input) ??
         getQuestionPoints({ ...input, questions }) ??
         getWrittenPoints(input),
       questions,
     };
   });
+}
+
+export function listScoredSubjectPlaces({
+  structure,
+  subject,
+  places = listSubjectPlaces({ structure, subject }),
+}: {
+  places?: readonly SubjectPlace[];
+  structure: ExamStructure;
+  subject: Subject;
+}): SubjectPlace[] {
+  return places.filter(({ part }) => !findQualifyingPlace({ part, structure, subject }));
 }

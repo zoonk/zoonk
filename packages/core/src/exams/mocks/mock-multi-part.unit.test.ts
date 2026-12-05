@@ -135,6 +135,34 @@ describe("a subject asked in two objective parts", () => {
     expect(marking.parts.map(({ name }) => name)).toStrictEqual(["P1", "P2"]);
   });
 
+  it("marks an uncounted named sitting when its only subject also sits another paper", () => {
+    const base = multiPart([sitting("P1", 15, 1), { ...sitting("P2", 15, 2), questions: null }]);
+
+    const structure: ExamStructure = {
+      ...base,
+      mock: base.mock && { ...base.mock, scoring: { ...base.mock.scoring, parts: [] } },
+      subjects: [
+        {
+          citation,
+          group: "P1",
+          name: "Algebra",
+          otherGroups: ["P2"],
+          questions: null,
+          topics: [],
+          weight: null,
+        },
+      ],
+    };
+
+    const { marking, plan } = planAndMark(structure, algebra, 1);
+
+    expect(plan.sections[0]?.itemIds).toHaveLength(15);
+
+    expect(Object.values(marking.items)).toStrictEqual(
+      Array.from({ length: 15 }, () => ({ part: "P2", points: 1, wrongPenalty: 0.25 })),
+    );
+  });
+
   it.each([false, true])(
     "uses only the sitting's quotas when on separate days is %s",
     (separate) => {
@@ -242,18 +270,35 @@ describe("a subject asked in two objective parts", () => {
     expect(weighted).toBe(0.5);
   });
 
-  it("keeps both CACD objective sittings in the 240-item qualifying phase", () => {
-    const structure = cacdStructure({ secondQuestions: 8 });
-    const candidates = [...CACD_SHARED, "História Mundial"].flatMap((area) => bank(area, 30));
-    const { marking, plan } = planAndMark(structure, candidates);
+  it.each([false, true])(
+    "keeps both CACD objective sittings, with the first phase as group: %s",
+    (objectiveGroup) => {
+      const blueprint = cacdStructure({ secondQuestions: 8 });
 
-    expect(plan.sections.map(({ questions }) => questions)).toStrictEqual([120, 120]);
-    expect(Object.values(marking.items).map(({ part }) => part)).toHaveLength(240);
+      const structure: ExamStructure = {
+        ...blueprint,
+        subjects: blueprint.subjects.map((subject) =>
+          objectiveGroup && subject.otherGroups
+            ? { ...subject, group: "Primeira Fase", otherGroups: ["Segunda Fase"] }
+            : subject,
+        ),
+      };
 
-    expect(new Set(Object.values(marking.items).map(({ part }) => part))).toStrictEqual(
-      new Set(["Primeira Fase"]),
-    );
-  });
+      const candidates = [...CACD_SHARED, "História Mundial"].flatMap((area) => bank(area, 30));
+      const { marking, plan } = planAndMark(structure, candidates);
+
+      expect(plan.sections.map(({ name, questions }) => ({ name, questions }))).toStrictEqual([
+        { name: "Prova objetiva da Primeira Fase — primeiro período", questions: 120 },
+        { name: "Prova objetiva da Primeira Fase — segundo período", questions: 120 },
+      ]);
+
+      expect(Object.values(marking.items).map(({ part }) => part)).toHaveLength(240);
+
+      expect(new Set(Object.values(marking.items).map(({ part }) => part))).toStrictEqual(
+        new Set(["Primeira Fase"]),
+      );
+    },
+  );
 
   it("keeps the CGU sitting's three scored parts at 40, 40 and 90 items", () => {
     const structure = examStructureSchema.parse(cgu);

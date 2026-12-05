@@ -1,11 +1,13 @@
 import { isInPart } from "@zoonk/utils/exam-groups";
+import { sumKnown } from "../../exams/_utils/sum-known";
 import { listCountedSubjects } from "../../exams/choices/choice-groups";
 import { type ExamStructure, type ScoredPart } from "./blueprint-contract";
 import { coversPlace } from "./final-share-cover";
 import { type ShareTerm, listTermWeights, splitTerm } from "./final-share-weights";
 import { getPartMaxPoints } from "./part-points";
-import { type SubjectPlace, listSubjectPlaces } from "./subject-places";
-import { findQualifyingPlace, listSubjectParts } from "./subject-questions";
+import { listSubjectParts } from "./subject-membership";
+import { type SubjectPlace, listScoredSubjectPlaces, listSubjectPlaces } from "./subject-places";
+import { findQualifyingPlace } from "./subject-questions";
 
 type Subject = ExamStructure["subjects"][number];
 
@@ -50,26 +52,6 @@ function getPassShare({ part, structure }: { part: ScoredPart; structure: ExamSt
 
   const max = getPartMaxPoints({ marking: structure.mock?.scoring.marking ?? [], part });
   return max ? Math.min(1, minimum.value / max) : 1;
-}
-
-function getScorePlaces({
-  places,
-  structure,
-  subject,
-}: {
-  places: readonly SubjectPlace[];
-  structure: ExamStructure;
-  subject: Subject;
-}) {
-  return places.filter(({ part }) => !findQualifyingPlace({ part, structure, subject }));
-}
-
-function sumPlacePoints(places: readonly SubjectPlace[]): number | null {
-  const points = places.map((place) => place.points);
-
-  return points.length > 0 && points.every((value) => value !== null)
-    ? points.reduce((sum, value) => sum + value, 0)
-    : null;
 }
 
 function getTermMembers({
@@ -122,10 +104,7 @@ export function listSubjectShares(structure: ExamStructure): (number | null)[] {
   const counted = new Set(listCountedSubjects(structure));
 
   const places = new Map(
-    scoring.map((subject) => [
-      subject,
-      getScorePlaces({ places: listSubjectPlaces({ structure, subject }), structure, subject }),
-    ]),
+    scoring.map((subject) => [subject, listScoredSubjectPlaces({ structure, subject })]),
   );
 
   const terms = listShareTerms({ counted, places, structure });
@@ -150,7 +129,10 @@ export function listSubjectShares(structure: ExamStructure): (number | null)[] {
   );
 
   const points = new Map(
-    other.map((subject) => [subject, sumPlacePoints(places.get(subject) ?? [])]),
+    other.map((subject) => [
+      subject,
+      sumKnown(places.get(subject)?.map((place) => place.points) ?? []),
+    ]),
   );
 
   const total = other.reduce(
@@ -232,7 +214,9 @@ export function listPlanShares(structure: ExamStructure): (number | null)[] {
       ? (places.find(
           (place) => findQualifyingPlace({ part: place.part, structure, subject }) === part,
         )?.points ?? null)
-      : sumPlacePoints(getScorePlaces({ places, structure, subject }));
+      : sumKnown(
+          listScoredSubjectPlaces({ places, structure, subject }).map((place) => place.points),
+        );
   });
 
   const total = structure.subjects.reduce(
