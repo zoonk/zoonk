@@ -1,28 +1,36 @@
-import { describe, expect, it } from "vitest";
-import { readPageLinks } from "./read-page";
+import { Response as PageResponse, fetch } from "undici";
+import { describe, expect, it, vi } from "vitest";
+import { readPage } from "./read-page";
+import type * as Undici from "undici";
+
+// The network is the boundary: a test never reaches FIPI.
+vi.mock("undici", async (importOriginal) => ({
+  ...(await importOriginal<typeof Undici>()),
+  fetch: vi.fn(),
+}));
 
 const PAGE_URL = "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory";
 
-function htmlPage(body: string) {
-  return {
-    bytes: new TextEncoder().encode(`<!doctype html><html><body>${body}</body></html>`),
-    charset: "utf8",
-    contentType: "text/html",
-    url: PAGE_URL,
-  };
+function serve({ body, contentType }: { body: string | Uint8Array; contentType: string }) {
+  vi.mocked(fetch).mockResolvedValue(
+    new PageResponse(body, { headers: { "content-type": contentType } }),
+  );
 }
 
-describe(readPageLinks, () => {
+describe(readPage, () => {
   it("keeps where a download button leads, after the heading that names its file", async () => {
-    const reading = await readPageLinks(
-      htmlPage(`
+    serve({
+      body: `<!doctype html><html><body>
         <nav><a href="/ege/normativno-pravovye-dokumenty">Нормативно-правовые документы</a></nav>
         <div>Единый государственный экзамен по физике</div>
         <ul><li>Демонстрационный вариант</li><li>Кодификатор</li><li>Спецификация</li></ul>
         <a href="https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip"><span>Скачать</span></a>
         <img src="https://static.tildacdn.com/photo.jpg" alt="">
-      `),
-    );
+      </body></html>`,
+      contentType: "text/html; charset=utf-8",
+    });
+
+    const reading = await readPage(PAGE_URL);
 
     expect(reading.kind).toBe("page");
 
@@ -40,14 +48,9 @@ describe(readPageLinks, () => {
   });
 
   it("says an address is a file, not a page with links", async () => {
-    const reading = await readPageLinks({
-      bytes: new Uint8Array([80, 75, 3, 4]),
-      charset: null,
-      contentType: "application/zip",
-      url: "https://doc.fipi.ru/ege/fi_11_2027.zip",
-    });
+    serve({ body: new Uint8Array([80, 75, 3, 4]), contentType: "application/zip" });
 
-    expect(reading).toStrictEqual({
+    await expect(readPage("https://doc.fipi.ru/ege/fi_11_2027.zip")).resolves.toStrictEqual({
       contentType: "application/zip",
       kind: "file",
       url: "https://doc.fipi.ru/ege/fi_11_2027.zip",

@@ -20,11 +20,7 @@ function resolveLinks({ nodes, url }: { nodes: OfficeContentNode[]; url: string 
   }
 }
 
-/**
- * The page as text with where each link leads, which a stored source's text drops: an organizer's
- * download button often names its file only in its link (FIPI's "Скачать" for each ЕГЭ paper).
- */
-export async function readPageLinks(document: FetchedDocument): Promise<PageReading> {
+async function readPageLinks(document: FetchedDocument): Promise<PageReading> {
   if (document.contentType !== "text/html") {
     return { contentType: document.contentType, kind: "file", url: document.url };
   }
@@ -51,6 +47,10 @@ export async function readPageLinks(document: FetchedDocument): Promise<PageRead
   };
 }
 
+/**
+ * The page as text with where each link leads, which a stored source's text drops: an organizer's
+ * download button often names its file only in its link (FIPI's "Скачать" for each ЕГЭ paper).
+ */
 export async function readPage(url: string): Promise<PageReading> {
   return readPageLinks(await fetchDocument(url));
 }
