@@ -5,6 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { withOneFreeConnection } from "../_test-utils/one-free-connection";
 import { getTodayStudySession } from "./_test-utils/open-today";
 import { SESSION_NOW, daysAgo, sessionGoalFixture } from "./_test-utils/session-goal";
 import { addExtraStudyBlock } from "./add-extra-study-block";
@@ -113,5 +114,18 @@ describe("practice once the plan's lessons are done", () => {
       },
       status: "ready",
     });
+  });
+
+  it("adds bonus practice while other requests hold every database connection but one", async () => {
+    const { sessionId } = await openPractice(20);
+
+    await prisma.studySessionBlock.updateMany({
+      data: { status: "completed" },
+      where: { sessionId },
+    });
+
+    await expect(
+      withOneFreeConnection(() => addExtraStudyBlock({ input: {}, sessionId })),
+    ).resolves.toMatchObject({ block: { extra: true, kind: "practice" }, status: "ready" });
   });
 });

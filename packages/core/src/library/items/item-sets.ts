@@ -1,5 +1,11 @@
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
-import { type ItemSet, type ItemSetKind, type MediaAsset, prisma } from "@zoonk/db";
+import {
+  type ItemSet,
+  type ItemSetKind,
+  type MediaAsset,
+  type TransactionClient,
+  prisma,
+} from "@zoonk/db";
 import { logError } from "@zoonk/utils/logger";
 import { toListeningSetView } from "../listening/listening-set-view";
 import {
@@ -24,18 +30,20 @@ export async function listItemSetsForSkills({
   examBlueprintId,
   picks,
   skillIds,
+  tx = prisma,
   userId,
 }: {
   examBlueprintId: string | null;
   picks?: readonly OptionSelect[];
   skillIds: readonly string[];
+  tx?: TransactionClient;
   userId: string | null;
 }): Promise<ItemSetPick[]> {
   if (skillIds.length === 0) {
     return [];
   }
 
-  const sets = await prisma.itemSet.findMany({
+  const sets = await tx.itemSet.findMany({
     include: {
       items: {
         orderBy: { setPosition: "asc" },
@@ -65,7 +73,7 @@ export async function listItemSetsForSkills({
 
   const answers =
     userId && itemIds.length > 0
-      ? await prisma.attempt.groupBy({
+      ? await tx.attempt.groupBy({
           _max: { answeredAt: true },
           by: ["itemId"],
           where: { itemId: { in: itemIds }, userId },

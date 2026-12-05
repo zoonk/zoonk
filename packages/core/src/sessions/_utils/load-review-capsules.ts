@@ -1,6 +1,6 @@
 import "server-only";
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
-import { type Goal, type PlanItem, prisma, sql } from "@zoonk/db";
+import { type Goal, type PlanItem, type TransactionClient, prisma, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isInFinalStretch } from "../../exams/final-stretch/final-stretch-rules";
 import { loadAnswerPerItem } from "../../learner/_utils/answer-per-item";
@@ -22,16 +22,18 @@ import { SESSION_ITEM_FORMATS } from "./session-items";
 /** Null means never answered. */
 export async function loadLastAnswers({
   itemIds,
+  tx = prisma,
   userId,
 }: {
   itemIds: readonly string[];
+  tx?: TransactionClient;
   userId: string;
 }): Promise<Map<string, Date>> {
   if (itemIds.length === 0) {
     return new Map();
   }
 
-  const rows = await prisma.attempt.groupBy({
+  const rows = await tx.attempt.groupBy({
     _max: { answeredAt: true },
     by: ["itemId"],
     where: { itemId: { in: [...itemIds] }, userId },
