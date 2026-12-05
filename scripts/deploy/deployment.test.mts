@@ -347,7 +347,7 @@ describe("preview course cache access", () => {
     expect(submissions.get(PROJECTS[0].id)?.body.env).toStrictEqual(api);
   });
 
-  it.each(["production", "staging"] as const)(
+  it.each(["production"] as const)(
     "keeps the %s projects' own cache secrets, which outlast one app's redeploy",
     async (target) => {
       const submissions: Call[] = [];

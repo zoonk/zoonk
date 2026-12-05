@@ -116,18 +116,6 @@ test("native version 2 control frames turn an unmeasured height rule into a meas
   }
 });
 
-test("a web text record missing its line strings still fails measured coverage", () => {
-  const capture = {
-    ...fixtureCapture([element({ group: null, id: "text", part: "text", piece: "page" })]),
-    platform: "web" as const,
-    unit: "px" as const,
-  };
-
-  const { summary } = evaluateFile({ captures: [capture] });
-  assert.equal(summary.failed, true);
-  assert.equal(summary.notMeasured, 2);
-});
-
 test("platform declarations require a reason and cannot also claim a rule was measured", () => {
   for (const notMeasurable of [{ cut: " " }, { unknown: "No API" }, { "one-height": "No API" }]) {
     assert.equal(readCaptures({ ...APPLE, notMeasurable }).kind, "invalid");

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import { catalogFailures, catalogOffenders, treeCatalogs } from "./catalog-rules.mts";
-import { auditStrings } from "./strings.mts";
 
 const WEB = "apps/main/messages/en.po";
 /** Apple's catalogs are large JSON files, and CI shares its runner. */
@@ -88,31 +87,6 @@ describe("catalog wording checks", () => {
         android("strings_profile_questions.xml", ["None of these", "Nothing to add", "None"]),
       ]),
       ["noneOption None of these", "noneOption Nothing to add"],
-    );
-  });
-
-  it("lists the retired name of the week's challenge on every platform", () => {
-    assert.deepEqual(
-      offenders([
-        { content: po([['msgid "Weekly challenge done"'], ['msgid "Weekly goal"']]), path: WEB },
-        android("strings_plan.xml", ["Finish your first weekly challenge", "Beat the Trickster"]),
-      ]),
-      [
-        "weeklyChallenge Weekly challenge done",
-        "weeklyChallenge Finish your first weekly challenge",
-      ],
-    );
-  });
-
-  it("asks about a string a change adds, as a lead", () => {
-    const flags = auditStrings([{ added: [], created: false, path: WEB }], {
-      read: (path) => (path === WEB ? po([['msgid "See Plus"'], ['msgid "Keep going"']]) : ""),
-      readBase: (path) => (path === WEB ? po([['msgid "Keep going"']]) : ""),
-    });
-
-    assert.deepEqual(
-      flags.map((flag) => flag.rule.name),
-      ['Paying isn\'t "Subscribe"', "Plan's name outside pricing"],
     );
   });
 

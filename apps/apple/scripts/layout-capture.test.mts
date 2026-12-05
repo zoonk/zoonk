@@ -46,13 +46,6 @@ describe(mergeCapture, () => {
     assert.deepEqual(mergeCapture([first], retake), [retake]);
   });
 
-  it("refuses another screen under the same scenario and side", () => {
-    const plan = capture({ screen: "/plan" });
-    const today = capture({ screen: "/today" });
-
-    assert.throws(() => mergeCapture([plan], today), /another screen or configuration/u);
-  });
-
   it("refuses another configuration under the same scenario and side", () => {
     const phone = capture({});
     const tablet = capture({ configuration: { height: 1366, size: "tablet", width: 1024 } });

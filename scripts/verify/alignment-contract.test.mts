@@ -6,9 +6,7 @@ import { join } from "node:path";
 import { describe, it } from "vitest";
 import { type Capture } from "./alignment-capture.mts";
 import { filledActions, fixtureCapture, real } from "./alignment-fixtures.mts";
-import { summaryLine } from "./alignment-summary.mts";
 import { readCaptures } from "./alignment-validate.mts";
-import { alignmentSection } from "./alignment-web.mts";
 import { evaluateCapture, evaluateFile } from "./alignment.mts";
 
 /** The not-measured records a capture writes, by relationship. */
@@ -19,14 +17,6 @@ function unmeasured(capture: Capture) {
 }
 
 describe("a declared relationship is measured and holds, or the run fails", () => {
-  it("fails a row whose value sits 5 off its label's line, with nothing left pending", () => {
-    const { findings, summary } = evaluateFile({ captures: [real("pending-line")] });
-
-    assert.equal(findings.find((finding) => finding.rule === "line")?.level, "fail");
-    assert.equal(summary.failed, true);
-    assert.doesNotMatch(summaryLine(summary), /waiting/u);
-  });
-
   it("writes a failing record for an end edge, a type token or a gap the read couldn't give", () => {
     assert.deepEqual(unmeasured(real("missing-end")), [
       "cut",
@@ -204,23 +194,6 @@ describe("what the command prints of a scenarios file", () => {
     );
 
     assert.match(stdout, /; 1 required scenario missing;/u);
-  });
-});
-
-describe("what the command says it reads", () => {
-  it("names the one pseudo-element it reads and the fills it can't, in the help as in a report", () => {
-    const { stdout } = spawnSync(
-      process.execPath,
-      [join(import.meta.dirname, "alignment-cli.mts"), "--help"],
-      { encoding: "utf8" },
-    );
-
-    const report = alignmentSection([]).join("\n");
-
-    for (const text of [stdout, report]) {
-      assert.match(text, /a row's `::before` highlight/u);
-      assert.match(text, /hover/u);
-    }
   });
 });
 

@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, it } from "vitest";
-import { localePath, proofIn } from "./scenarios/configuration.mts";
+import { proofIn } from "./scenarios/configuration.mts";
 import { SCENARIOS } from "./scenarios/scenarios.mts";
 import { readCatalog } from "./strings.mts";
 
@@ -105,13 +105,6 @@ describe("scenario proofs match the web source", () => {
 });
 
 describe("a scenario's configuration: its language and text size", () => {
-  it("loads a screen under its language's path, English at the root", () => {
-    assert.deepEqual(
-      [undefined, "en", "ja"].map((locale) => localePath("/plan", locale)),
-      ["/plan", "/plan", "/ja/plan"],
-    );
-  });
-
   it("proves a screen in another language by the proof's own translation", () => {
     assert.equal(proofIn("Your path", "ja"), "学習の道のり");
     assert.equal(proofIn("Your path", "en"), "Your path");

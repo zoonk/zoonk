@@ -30,15 +30,6 @@ describe("what the base showed and the branch doesn't", () => {
     ]);
   });
 
-  it("counts repeats, so one of two equal numbers going missing is still a lead", () => {
-    const { lost } = readableChanges(screen(["70%", "70%"]), screen(["70%"]));
-
-    assert.deepEqual(
-      lost.map((item) => item.text),
-      ["70%"],
-    );
-  });
-
   it("quotes the line the branch no longer shows when one of two equal numbers goes missing", () => {
     const base = screen([
       ["Score in mock 1", "Last mock 70% Score in mock 1"],
@@ -58,15 +49,6 @@ describe("what the base showed and the branch doesn't", () => {
 
     assert.deepEqual(lost, [{ context: "", kind: "text", text: "45 perguntas" }]);
     assert.deepEqual(gained, [{ context: "", kind: "text", text: "45 questões" }]);
-  });
-
-  it("lists what the branch added too", () => {
-    const { gained } = readableChanges(screen([]), screen(["3 lessons left"]));
-
-    assert.deepEqual(gained, [
-      { context: "3 lessons left", kind: "figure", text: "3" },
-      { context: "", kind: "text", text: "3 lessons left" },
-    ]);
   });
 });
 

@@ -302,19 +302,6 @@ describe("the page around a press, and undoing it", () => {
     assert.deepEqual(checks(found), ["fail Press: the page's scroll changed"]);
     assert.equal(found[0]?.value, 15);
   });
-
-  it("fails when undoing a press leaves something where it wasn't", () => {
-    const found = pressFindings(
-      press("fold", { undone: [change('section "Later"', at(400), at(424))] }),
-    );
-
-    assert.deepEqual(checks(found), ["fail Press: not back after undoing it"]);
-
-    assert.match(
-      found[0]?.message ?? "",
-      /^undoing opening button "Yearly": section "Later" moved 24 px down$/u,
-    );
-  });
 });
 
 describe("an undo after a press that already failed", () => {

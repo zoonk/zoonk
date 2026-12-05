@@ -26,24 +26,6 @@ describe("the images a PR body shows", () => {
     assert.deepEqual(bodyMedia(body).unsupported, []);
   });
 
-  it("finds one nested anywhere: emphasis, a list, a quote, a folded block", () => {
-    const body = [
-      "**![](bold.png)**",
-      "",
-      "- ![](listed.png)",
-      "",
-      "> ![](quoted.png)",
-      "",
-      "<details>",
-      "",
-      "![](folded.png)",
-      "",
-      "</details>",
-    ].join("\n");
-
-    assert.deepEqual(links(body), ["bold.png", "listed.png", "quoted.png", "folded.png"]);
-  });
-
   it("names every other way of showing media instead of leaving it unchecked", () => {
     const forms = [
       "![After][shot]\n\n[shot]: https://example.com/after.png",

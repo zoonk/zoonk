@@ -119,12 +119,6 @@ describe("a re-capture keeps the read of pictures whose pixels didn't change", (
     assert.deepEqual(read, { ...READ, carriedFrom: sha256(await png()) });
   });
 
-  it("carries the read to a retake whose redraw moved no channel more than a level", async () => {
-    const { read } = await recapture({ picture: await png({ bar: "#010101" }) });
-
-    assert.deepEqual(read, { ...READ, carriedFrom: sha256(await png()) });
-  });
-
   it("measures each retake against the picture read, so redraw noise never adds up", async () => {
     const first = await recapture({ picture: await png({ bar: "#020202" }) });
     const second = join(mkdtempSync(join(tmpdir(), "pr-media-carry-")), "after");

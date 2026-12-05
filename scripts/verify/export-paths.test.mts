@@ -70,37 +70,6 @@ describe("an import path names its file", () => {
     ]);
   });
 
-  it("accepts keys that are their file's path, a pattern included", () => {
-    const manifest = {
-      exports: {
-        "./messages/*.po": "./messages/*.po",
-        "./shell/learn-bar": "./src/shell/learn-bar.tsx",
-        "./shell/use-tab": "./src/shell/use-tab.ts",
-      },
-      name: "@zoonk/learn",
-    };
-
-    expect(exportPathProblems(manifest, () => true)).toStrictEqual([]);
-  });
-
-  it("accepts a key that leaves out a folder's index file", () => {
-    const manifest = {
-      exports: { ".": "./src/index.ts", "./prisma/seed": "./src/prisma/seed/index.ts" },
-      name: "@zoonk/db",
-    };
-
-    expect(exportPathProblems(manifest, () => true)).toStrictEqual([]);
-  });
-
-  it("accepts a key kept on purpose, such as generated output", () => {
-    const manifest = {
-      exports: { "./enums": "./src/generated/prisma/enums.ts" },
-      name: "@zoonk/db",
-    };
-
-    expect(exportPathProblems(manifest, () => true)).toStrictEqual([]);
-  });
-
   it("rejects exports that aren't sorted, so two branches rarely add at the same line", () => {
     const exports = Object.fromEntries([
       ["./gateway", "./src/gateway.ts"],

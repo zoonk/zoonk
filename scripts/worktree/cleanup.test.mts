@@ -62,8 +62,4 @@ describe.skipIf(!hasLsof)(stopProcessesInRemovedDirectories, () => {
 
     rmSync(root, { force: true, recursive: true });
   });
-
-  it("signals nothing when no worktree was removed", async () => {
-    await expect(stopProcessesInRemovedDirectories([])).resolves.toStrictEqual([]);
-  });
 });

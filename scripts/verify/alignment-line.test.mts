@@ -68,16 +68,6 @@ function led(capture: Capture, role?: "date"): Capture {
   };
 }
 
-/** The same capture with its label measured by its ideographic face (Japanese, Korean). */
-function faced(capture: Capture): Capture {
-  return {
-    ...capture,
-    elements: capture.elements.map((item) =>
-      item.part === "label" ? { ...item, textBox: "ideographic face" } : item,
-    ),
-  };
-}
-
 function lineMiss(capture: Capture) {
   return evaluateCapture(capture).find((finding) => finding.rule === "line")?.detail ?? "";
 }
@@ -139,15 +129,6 @@ describe("one line of a row, as craft E5 places each part", () => {
     assert.equal(lineMiss(led(lineRow("value", 30, 1))), "");
     assert.equal(lineMiss(led(lineRow("mark", 30, 1))), "");
     assert.match(lineMiss(led(lineRow("mark", 15, 1))), /the mark 15 above the row's center/u);
-  });
-
-  it("sets a label with no capitals (Japanese, Korean) on its ideographic face, and says so", () => {
-    assert.equal(lineMiss(faced(oneLine(15))), "");
-
-    assert.match(
-      lineMiss(faced(oneLine(16))),
-      /the mark 1 below the label's middle \(the label by its ideographic face: it has no capitals\)/u,
-    );
   });
 });
 

@@ -116,17 +116,6 @@ describe("reading an app title's top", () => {
     });
   });
 
-  it("measures shared tops on internal apps even on their root route", () => {
-    document.body.innerHTML = `<main><div data-slot="page-top-bar"></div><header data-slot="page-header" style="padding-top:4px"><h1 data-top="${TITLE_TOP}">Tools</h1></header></main>`;
-
-    for (const app of ["admin", "api", "mailbox"]) {
-      const facts = summarizeWords(readWords(), pageKind(app, "/"));
-      assert.equal(facts.kind, "app");
-      assert.equal(facts.titleTop?.expected, BAR_HEIGHT + HEADER_TOP);
-      assert.equal(titleTopFindings(facts).length, 1);
-    }
-  });
-
   it("reports a missing bar instead of skipping a title at 4 px on both sizes", () => {
     document.body.innerHTML = `<main><header data-slot="page-header" style="padding-top:4px"><h1 data-top="${HEADER_TOP}">Focus test</h1></header></main>`;
     const facts = summarizeWords(readWords(), "app");

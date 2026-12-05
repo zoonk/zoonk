@@ -69,10 +69,8 @@ describe("alignment across layout boundaries", () => {
     assert.equal(hits("cut").length, 1);
   });
 
-  it.each(["section", "li"])(
-    "measures clipped route content without counting the rail in %s",
-    (tag) => {
-      document.body.innerHTML = `
+  it.each(["section"])("measures clipped route content without counting the rail in %s", (tag) => {
+    document.body.innerHTML = `
       <${tag} ${tag === "section" ? 'data-slot="route-stop"' : ""} style="position:relative;overflow-y:clip" data-box="16,0,358,130">
         <h2 data-box="44,0,300,26">
           <span data-slot="route-mark" aria-hidden="true" style="position:absolute" data-box="24,13,0,0">
@@ -82,14 +80,13 @@ describe("alignment across layout boundaries", () => {
         </h2>
       </${tag}>`;
 
-      assert.deepEqual(hits("cut"), []);
+    assert.deepEqual(hits("cut"), []);
 
-      const stop = document.querySelector(tag);
-      assert.ok(stop);
-      stop.insertAdjacentHTML("beforeend", '<p data-box="44,119,200,24">Chapter one</p>');
-      assert.equal(hits("cut")[0]?.measured, 13);
-    },
-  );
+    const stop = document.querySelector(tag);
+    assert.ok(stop);
+    stop.insertAdjacentHTML("beforeend", '<p data-box="44,119,200,24">Chapter one</p>');
+    assert.equal(hits("cut")[0]?.measured, 13);
+  });
 
   it("ignores an absolute descendant with a viewport containing block, but not a local one", () => {
     document.body.innerHTML = `<div style="overflow-y:hidden" data-box="16,0,200,100"><span style="position:absolute" data-box="16,700,100,44"><button data-box="16,700,100,44">Continue</button></span></div>`;

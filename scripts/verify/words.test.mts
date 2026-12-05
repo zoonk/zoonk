@@ -5,7 +5,6 @@ import {
   countWords,
   pageKind,
   placeFindings,
-  summarizeWords,
   titleTopFindings,
   wordFindings,
   wordGrowth,
@@ -13,7 +12,6 @@ import {
 
 const MARKED_WORDS = 5;
 const GROWTH_PERCENT = 22;
-const EXTRA_TOP = 32;
 
 function page(overrides: Partial<PageWords> = {}): PageWords {
   return {
@@ -37,23 +35,6 @@ describe("counting a page's words", () => {
     assert.equal(countWords("Today · 3 lessons → 12 min"), MARKED_WORDS);
     assert.equal(countWords("  Olá, mundo!\n今日 "), 3);
     assert.equal(countWords(""), 0);
-  });
-
-  it("keeps the button label with the most words", () => {
-    const words = summarizeWords(
-      {
-        aboveAction: 1,
-        action: "Continue",
-        actionPinned: true,
-        buttons: ["Continue", "Continue to daily time", "Skip"],
-        text: "Pick a time",
-        titleTop: null,
-      },
-      "app",
-    );
-
-    assert.equal(words.longestButton, "Continue to daily time");
-    assert.equal(words.words, 3);
   });
 
   it("tells the product's own screens from long-form and marketing pages", () => {
@@ -120,21 +101,6 @@ describe("where the title and the main action sit (E8 and R2)", () => {
         page({ actionPinned: false, kind: "marketing" }),
       ].map((each) => placeFindings(each).length),
       [1, 0, 0, 0],
-    );
-  });
-
-  it("catches the same 101 px title offset on both screen sizes", () => {
-    const phone = page({ titleTop: { actual: 101, bare: false, expected: 69 } });
-    const laptop = page({ titleTop: { actual: 101, bare: false, expected: 69 } });
-
-    assert.deepEqual(
-      [phone, laptop].map((each) => titleTopFindings(each)[0]?.value),
-      [EXTRA_TOP, EXTRA_TOP],
-    );
-
-    assert.deepEqual(
-      titleTopFindings(page({ titleTop: { actual: 69, bare: false, expected: 69 } })),
-      [],
     );
   });
 

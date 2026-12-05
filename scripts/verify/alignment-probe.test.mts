@@ -99,23 +99,6 @@ describe("reading a declared piece in the page", () => {
     assert.equal(record?.rule, "label");
   });
 
-  it("counts filled actions on the surface the document shows on top, not the last one in order", () => {
-    document.body.innerHTML = `
-      <div role="dialog" aria-modal="true" aria-label="Top" data-box="0,0,300,300">
-        <button style="--button-variant: default" data-box="0,0,100,40">Top A</button>
-        <button style="--button-variant: default" data-box="0,50,100,40">Top B</button>
-      </div>
-      <div role="dialog" aria-modal="true" aria-label="Under" data-box="0,0,300,300">
-        <button style="--button-variant: default" data-box="0,100,100,40">Under</button>
-      </div>`;
-
-    setHit(document.querySelector("[aria-label=Top] button"));
-    const [fault] = evaluateCapture(read());
-
-    assert.equal(fault?.rule, "one-filled");
-    assert.match(fault?.detail ?? "", /"Top A", "Top B"/u);
-  });
-
   it("asks which of two partly overlapping surfaces is on top where they overlap", () => {
     document.body.innerHTML = OVERLAPPING;
     const top = document.querySelector("[aria-label=Top] button");

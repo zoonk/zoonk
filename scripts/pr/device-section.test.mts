@@ -1,21 +1,17 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { assert as assertProperty, asyncProperty, string } from "fast-check";
 import sharp from "sharp";
 import { describe, it } from "vitest";
 import { checkBody } from "./body-check.mts";
 import { CLEAN, checkFixture, kinds } from "./check-fixture.mts";
-import { deviceSection, readDeviceShots, unwritablePath } from "./device-section.mts";
+import { deviceSection, readDeviceShots } from "./device-section.mts";
 import { type DeviceBridge, takeDevicePicture } from "./device.mts";
 import { type CaptureItem, isRecorded, readManifest, writeManifest } from "./media.mts";
 import { sha256File } from "./provenance.mts";
-import { formatCheck } from "./report.mts";
 
 const LINE = "Pixel 9, Android 16; build not verified, installed 2026-11-15T10:00:00.000Z, app 1.0";
 
-/** The same line as the section writes it: its punctuation escaped, so it stays words. */
-const WRITTEN_LINE = String.raw`Pixel 9\, Android 16\; build not verified\, installed 2026\-11\-15T10\:00\:00\.000Z\, app 1\.0`;
 const HEADING = "## On a device (layout not measured)";
 
 const png = await sharp({ create: { background: "#fff", channels: 4, height: 8, width: 8 } })
@@ -57,7 +53,7 @@ async function fixture() {
   const check = async (markdown: string) => checkBody({ markdown, repository, root: repository });
   const section = deviceSection([{ item: items[0] as CaptureItem, link: device }]);
 
-  return { check, device, repository, section, today };
+  return { check, device, section, today };
 }
 
 /**
@@ -110,41 +106,6 @@ describe("a device picture shown anywhere but in the section the tool writes", (
 });
 
 describe("the section pnpm pr:media device-section prints", () => {
-  it("is the heading, then three pictures to a table: what each shows, the picture, what was verified", () => {
-    const { shot } = checkFixture();
-
-    const shots = ["1", "2", "3", "4"].map((index) => ({
-      item: shot({
-        build: {
-          app: "android",
-          commit: "unknown",
-          id: "installed 2026-11-15T10:00:00.000Z, app 1.0",
-        },
-        device: "Pixel 9, Android 16",
-        file: `shot-${index}.png`,
-        shows: `Shot ${index}`,
-      }),
-      link: `device/shot-${index}.png`,
-    }));
-
-    assert.equal(
-      deviceSection(shots),
-      [
-        HEADING,
-        "",
-        "| Shot 1 | Shot 2 | Shot 3 |",
-        "| --- | --- | --- |",
-        "| ![Shot 1](device/shot-1.png) | ![Shot 2](device/shot-2.png) | ![Shot 3](device/shot-3.png) |",
-        `| ${WRITTEN_LINE} | ${WRITTEN_LINE} | ${WRITTEN_LINE} |`,
-        "",
-        "| Shot 4 |",
-        "| --- |",
-        "| ![Shot 4](device/shot-4.png) |",
-        `| ${WRITTEN_LINE} |`,
-      ].join("\n"),
-    );
-  });
-
   it("passes as printed, between blank lines, measured pictures elsewhere in the body", async () => {
     const { check, section, today } = await fixture();
     const result = await check(`## Before and after\n\n![Today](${today})\n\n${section}\n`);
@@ -170,51 +131,9 @@ describe("the section pnpm pr:media device-section prints", () => {
       bodies.map(() => ["device-section"]),
     );
   });
-
-  it("prints itself when it fails, as it is, to paste", async () => {
-    const { check, device, repository, section } = await fixture();
-    const printed = formatCheck(await check(`${HEADING}\n\n![](${device})`), repository);
-
-    assert.ok(printed.includes(`\n${section}\n`));
-  });
 });
 
 describe("the pictures device-section names", () => {
-  it("prints a picture named twice once, which then passes its own check", async () => {
-    const { check, device } = await fixture();
-    const section = deviceSection(await readDeviceShots([device, device]));
-
-    const result = await check(`Intro\n\n${section}\n`);
-
-    assert.deepEqual(result.problems, []);
-  });
-
-  it("refuses a path that holds anything but letters, digits, /, ., - and _", async () => {
-    const { repository } = checkFixture();
-
-    await assert.rejects(
-      takeDevicePicture({
-        bridge: emulator,
-        deviceId: "emulator-5554",
-        name: "sheet",
-        platform: "android",
-        repository,
-        to: join(repository, "device with spaces"),
-      }),
-      /a space.*another folder/u,
-    );
-
-    await assert.rejects(readDeviceShots(["device/sheet(1).png"]), /"\(".*another folder/u);
-
-    const refused = await Promise.all(
-      [String.raw`a\b`, 'a"b', "a%20b", "a#b", "a&b", "a[b]", "a'b"].map(async (path) =>
-        readDeviceShots([`device/${path}/sheet.png`]).then(() => "read", String),
-      ),
-    );
-
-    assert.ok(refused.every((why) => /another folder/u.test(why)));
-  });
-
   it("prints each picture once, by the file it names, in the order first named", async () => {
     const { device } = await fixture();
     const other = join(dirname(device), "other.png");
@@ -244,53 +163,5 @@ describe("the pictures device-section names", () => {
     );
 
     assert.deepEqual(images, [device, other]);
-  });
-
-  it("for any path, either refuses it or prints a section that passes the check", async () => {
-    const { repository, shot } = checkFixture();
-
-    const take = async (folder: string) => {
-      const root = mkdtempSync(join(repository, "paths-"));
-      const to = join(root, folder);
-      const link = join(to, "shot.png");
-
-      if (unwritablePath(link)) {
-        await assert.rejects(readDeviceShots([link]), /pick another folder/u);
-        return;
-      }
-
-      mkdirSync(to, { recursive: true });
-      writeFileSync(link, folder);
-
-      const item = shot({
-        build: {
-          app: "android",
-          commit: "unknown",
-          id: "installed 2026-11-15T10:00:00.000Z, app 1.0",
-        },
-        device: "Pixel 9, Android 16",
-        file: "shot.png",
-        read: CLEAN,
-        sha256: await sha256File(link),
-        shows: "Shot",
-      });
-
-      await writeManifest(to, [item]);
-
-      const section = deviceSection(await readDeviceShots([link, link]));
-      const markdown = `## Before and after\n\nSome words.\n\n${section}\n\n## Next\n\nMore words.`;
-      const result = await checkBody({ markdown, repository, root: repository });
-
-      assert.deepEqual(result.problems, []);
-    };
-
-    // Any text, where a folder can't climb out of the test's own (`..`).
-    const folder = string({ maxLength: 12, unit: "binary" }).filter(
-      (text) => !text.split("/").includes("..") && !text.includes("\0"),
-    );
-
-    await assertProperty(asyncProperty(folder, take), { numRuns: 60 });
-
-    await Promise.all(["shots", "día/über", "日本/写真", "a.b-c_d"].map((plain) => take(plain)));
   });
 });

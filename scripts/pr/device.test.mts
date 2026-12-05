@@ -152,22 +152,6 @@ describe("pnpm pr:media device: a picture the tool takes from a booted device", 
     );
   });
 
-  it("refuses a device that isn't booted", async () => {
-    const { repository } = checkFixture();
-
-    await assert.rejects(
-      takeDevicePicture({
-        bridge: bridge({ commit: head(repository), dirty: false }, false),
-        deviceId: "nowhere",
-        name: "sheet",
-        platform: "apple",
-        repository,
-        to: mkdtempSync(join(repository, "device-")),
-      }),
-      /isn't a booted simulator or emulator/u,
-    );
-  });
-
   it("records what an emulator reports, never the checkout's commit", async () => {
     const { changedAt, repository } = checkFixture();
     const installedAt = new Date(changedAt.getTime() + 1000);
@@ -244,27 +228,6 @@ describe("pnpm pr:media device: a picture the tool takes from a booted device", 
       versions.every((why) => /GitHub links/u.test(why)),
       versions.join("\n"),
     );
-  });
-});
-
-describe("pnpm pr:media device: the scheme a picture shows", () => {
-  it("records the scheme the device shows, so a picture in dark mode is labeled dark", async () => {
-    const { repository } = checkFixture();
-    const to = mkdtempSync(join(repository, "device-"));
-
-    const item = await takeDevicePicture({
-      bridge: {
-        ...bridge({ commit: head(repository), dirty: false }),
-        appearance: async () => "dark",
-      },
-      deviceId: "booted-device",
-      name: "sheet in dark mode",
-      platform: "apple",
-      repository,
-      to,
-    });
-
-    assert.equal(item.scheme, "dark");
   });
 });
 

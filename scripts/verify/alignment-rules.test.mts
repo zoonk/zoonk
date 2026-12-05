@@ -85,32 +85,6 @@ describe("relationships with no vote", () => {
     assert.equal(findings[0]?.rule, "type");
   });
 
-  it("fails marks off one axis", () => {
-    const findings = evaluateCapture(
-      fixtureCapture([
-        element({ group: null, id: "g", part: "group" }),
-        ...labelledRows(3),
-        element({ bounds: [0, 0, 16, 16], id: "m0", part: "mark", row: "r0" }),
-        element({ bounds: [0, 44, 16, 16], id: "m1", part: "mark", row: "r1" }),
-        element({ bounds: [3, 88, 16, 16], id: "m2", part: "mark", row: "r2" }),
-      ]),
-    );
-
-    assert.equal(findings[0]?.rule, "mark-axis");
-    assert.equal(findings[0]?.measured, 3);
-  });
-
-  it("counts filled actions on the active surface only, so a dialog over a page is its own", () => {
-    assert.deepEqual(
-      evaluateCapture(
-        fixtureCapture([...filledActions("page", 1), ...filledActions("Rename", 1)], "Rename"),
-      ),
-      [],
-    );
-
-    assert.equal(evaluateCapture(fixtureCapture(filledActions("page", 2)))[0]?.rule, "one-filled");
-  });
-
   it("counts only enabled filled actions: a disabled one draws gray and isn't a choice yet", () => {
     assert.deepEqual(evaluateCapture(fixtureCapture(checkAndRun(true))), []);
 

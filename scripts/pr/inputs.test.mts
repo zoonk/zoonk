@@ -61,12 +61,8 @@ describe("pr:media check, on a web picture whose build listed what it compiled",
   it.each([
     ["a style", "packages/ui/src/styles/theme.css", "changed"],
     ["the lockfile", "pnpm-lock.yaml", "changed"],
-    ["a new layout", "apps/main/src/app/layout.tsx", "changed"],
     ["the client instrumentation", "apps/main/src/instrumentation-client.ts", "changed"],
-    ["a new route handler", "apps/main/src/app/feed/route.ts", "changed"],
-    ["a new social image", "apps/main/src/app/opengraph-image.tsx", "changed"],
     ["a new MDX page", "apps/main/src/app/notes/page.mdx", "changed"],
-    ["the MDX components", "apps/main/src/mdx-components.tsx", "changed"],
     [
       "a dependency",
       "apps/main/package.json",

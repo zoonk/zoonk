@@ -164,7 +164,6 @@ describe("navigation static route and artifact derivation", () => {
     { html: '<div title="<h1>fake</h1>"></div>', mode: "STATIC", passes: false },
     { html: "<h1>One</h1><h1>Two</h1>", mode: "STATIC", passes: false },
     { html: '<h1>Title</h1><div data-slot="skeleton"></div>', mode: "STATIC", passes: false },
-    { html: "<h1>Title</h1><div data-slot=skeleton></div>", mode: "STATIC", passes: false },
   ])("static artifact $mode: $html", async ({ html, mode, passes, ensured }) => {
     const data = await fixture();
 

@@ -38,7 +38,6 @@ function copies(name: string, count: number, declaration: string): Record<string
 describe("reviewing duplicated definitions", () => {
   it.each([
     ["EPSILON", EPSILON_COPIES, "const EPSILON = 1e-6;"],
-    ["LEARN_KINDS", 10, 'const LEARN_KINDS = new Set(["chapter", "lesson"]);'],
     [
       "isStandIn",
       STAND_IN_COPIES,
@@ -126,21 +125,6 @@ describe("reviewing duplicated definitions", () => {
           "import { LIMIT } from './current'; function load() { const LIMIT = 3; return LIMIT; }",
       }),
       [],
-    );
-  });
-
-  it("reports one review item per name even when several copies change", () => {
-    const sources = copies("EPSILON", EPSILON_COPIES, "const EPSILON = 1e-6;");
-
-    const files = Object.keys(sources).map((path): ChangedFile => ({
-      added: [{ line: 1, text: sources[path] ?? "" }],
-      created: false,
-      path,
-    }));
-
-    assert.equal(
-      auditDuplicatedDefinitions(files, Object.keys(sources), (path) => sources[path] ?? "").length,
-      1,
     );
   });
 

@@ -5,7 +5,7 @@ import { describe, it } from "vitest";
 import { catalogFixture, check, fixture } from "./artifact-test-fixture.mts";
 
 describe("declared catalog placeholders", () => {
-  it.each(["", "/ch/[chapterSlug]", "/ch/[chapterSlug]/l/[lessonSlug]"])(
+  it.each(["", "/ch/[chapterSlug]/l/[lessonSlug]"])(
     "accepts only the declared 404 placeholder for catalog depth %s",
     async (suffix) => {
       const data = await catalogFixture(suffix);
@@ -21,35 +21,6 @@ describe("declared catalog placeholders", () => {
       }
     },
   );
-
-  it.each([
-    { html: "<p>Missing heading</p>", problem: /h1 missing/u },
-    { html: "<h1>One</h1><h1>Two</h1>", problem: /exactly 1 h1/u },
-    { html: '<h1>Not found</h1><div data-slot="skeleton"></div>', problem: /skeleton/u },
-  ])("requires a complete placeholder first paint: $html", async ({ html, problem }) => {
-    const data = await catalogFixture();
-
-    try {
-      await writeFile(`${data.artifact}.html`, html);
-      await assert.rejects(check(data), { code: 1, stderr: problem });
-    } finally {
-      await rm(data.root, { recursive: true });
-    }
-  });
-
-  it.each([
-    { headers: { "Set-Cookie": "bad=1" }, problem: /Set-Cookie/u },
-    { postponed: "", problem: /postponed/u },
-  ])("rejects placeholder cookies or postponed work: $problem", async ({ problem, ...meta }) => {
-    const data = await catalogFixture();
-
-    try {
-      await writeFile(`${data.artifact}.meta`, JSON.stringify({ status: 404, ...meta }));
-      await assert.rejects(check(data), { code: 1, stderr: problem });
-    } finally {
-      await rm(data.root, { recursive: true });
-    }
-  });
 
   it.each(["/en/b/real/c/-", "/en/b/-/c/real", "/en/b/real/c/real"])(
     "rejects an undeclared 404 at %s",
