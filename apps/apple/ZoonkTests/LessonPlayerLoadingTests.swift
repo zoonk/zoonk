@@ -791,6 +791,28 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(operations.last, "createLibraryLessonCompletion")
   }
 
+  func testARunRestoresATakeDisputedEarlierAsNotCounted() async throws {
+    let disputed = #"""
+      {"stepId":"spoken","isCorrect":false,"answeredAt":"2026-11-07T08:01:00.000Z","answer":null,
+       "result":{"answerText":"Bonsoir","checked":false,"correctAnswer":"Bonjour","corrections":[],
+       "disputed":true,"expected":null,"feedback":null,"isCorrect":false,"keyPoints":null,
+       "savedMistake":false,"score":null,"spelling":null}}
+      """#
+    let answers = String(runAnswers(["one"]).dropLast()) + "," + disputed + "]"
+    let transport = OpeningStartTransport(holds: false, runAnswers: answers)
+    let store = try openingPlayer(
+      checkLesson(["one", "spoken", "two"], spoken: ["spoken"]), transport: transport)
+
+    await store.load()
+
+    XCTAssertEqual(store.state?.currentStep?.id, "two")
+    XCTAssertEqual(store.state?.firstVerdicts, ["one": true])
+    let result = try XCTUnwrap(store.state?.results["spoken"])
+    XCTAssertTrue(result.isDisputed)
+    XCTAssertNil(result.correctAnswer, "no answer line under “Not counted”")
+    XCTAssertEqual(result.answerText, "Bonsoir")
+  }
+
   func testCanvasWorkMadeBeforeTheRunSurvivesItStarting() async throws {
     let transport = OpeningStartTransport(holds: true)
     let store = try openingPlayer(checkLesson(["one", "two"]), transport: transport)
