@@ -3926,6 +3926,7 @@ describe(goalContentWorkflow, () => {
     expect(generateWarmUpCards).toHaveBeenCalledOnce();
 
     await backgroundTaskWorkflow(task);
+
     expect(generateWarmUpCards).toHaveBeenCalledOnce();
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({

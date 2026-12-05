@@ -433,6 +433,7 @@ describe("shared warm-up writing", () => {
     };
 
     const newId = await writeDeck({ ...current, claim: await claimWarmUp(current) });
+
     expect(newId).not.toBe(oldId);
 
     await expect(

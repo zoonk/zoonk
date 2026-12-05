@@ -222,7 +222,7 @@ describe(followUpsWorkflow, () => {
     expect(getStartMock()).toHaveBeenCalledWith(
       backgroundTaskWorkflow,
       [expect.objectContaining({ id: owed.id, kind: "prepareGoalWarmUp", revision: 1 })],
-      { experimental_hook: { token: `prepareGoalWarmUp:${user.id}:${goal.id}:${owed.id}:1` } },
+      { hook: { token: `prepareGoalWarmUp:${user.id}:${goal.id}:${owed.id}:1` } },
     );
   });
 
