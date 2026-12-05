@@ -13,6 +13,7 @@ import {
   answerDontKnow,
   answerSeededQuestion,
   createMappedGoal,
+  loadSeededPlacementKeys,
   questionOnScreen,
   solvePlacementEquation,
   sortSteps,
@@ -30,6 +31,7 @@ async function createLearnGoal(userId: string, { onboarding = false } = {}) {
       data: {
         details: { answered: [...ANSWERED, "placement"], subject: "algebra" },
         planRevealedAt: new Date(),
+        timezone: "UTC",
       },
       where: { id: goal.id },
     });
@@ -91,20 +93,23 @@ async function readResultStops(page: Page) {
   return { count: await line.count(), name: await title.innerText() };
 }
 
-/** The Plan draws the same stops as the result: as many, and the result's start is its current one. */
+/** The Plan's path draws the same stops as the result: as many, and the result's start is where the learner is. */
 async function expectPlanStops(page: Page, stops: { count: number; name: string }) {
   await page.goto("/plan");
 
-  // From two stops the Plan draws them as its band of phases; one stop is only on its path.
-  const path =
-    stops.count > 1
-      ? page.getByRole("region", { name: "Phases" }).getByRole("list")
-      : page.getByRole("list", { name: "Your path" });
+  // A plan with modules lists them on the page and keeps its path in a sheet behind the meter.
+  const path = page.getByRole("list", { name: "Your path" });
+  const openPath = page.getByRole("button", { name: /^Your path/u });
+  await expect(path.or(openPath).first()).toBeVisible();
+
+  if (await openPath.isVisible()) {
+    await openPath.click();
+  }
 
   const planStops = path.locator(':scope > li:not([data-state="finish"])');
   await expect(planStops).toHaveCount(stops.count);
 
-  await expect(planStops.filter({ hasText: ", you are here" })).toContainText(stops.name, {
+  await expect(path.locator(':scope > li[aria-current="step"]')).toContainText(stops.name, {
     useInnerText: true,
   });
 }
@@ -270,7 +275,7 @@ test.describe("Testing what you know from the plan", () => {
     await page.goto("/plan");
 
     await expect(
-      page.getByRole("button", { name: /English level Reading B1–B2\s*Listening A2–B1/u }),
+      page.getByRole("button", { name: /^Reading B1–B2 · Listening A2–B1$/u }),
     ).toBeVisible();
 
     await page.goto("/level-test");
@@ -351,7 +356,7 @@ test.describe("Testing what you know from the plan", () => {
     await page.goto("/plan");
 
     await expect(
-      page.getByRole("link", { name: /Test what you know.*In progress.*Question 2 of \d+/u }),
+      page.getByRole("link", { name: /Test what you know.*Question 2 of \d+/u }),
     ).toBeVisible();
 
     await page.goto("/placement-test");
@@ -506,7 +511,7 @@ test("the Plan's row opens the last test's result, and a new test can be taken f
   await expect(page.getByText(/^\d+ lessons$/u)).toBeHidden();
 
   await page.goto("/plan");
-  await page.getByRole("link", { name: /Test what you know.*No lessons skipped/u }).click();
+  await page.getByRole("link", { name: /Test what you know.*Result/u }).click();
 
   await expect(page.getByText("You start here", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { exact: true, name: "Done" })).toBeVisible();
@@ -543,7 +548,7 @@ test("the Plan's row opens the last test's result when no test is left to start"
   await page.getByRole("button", { exact: true, name: "Done" }).click();
 
   // The test started the learner in the course's last topic, so there is nothing left to test.
-  await page.getByRole("link", { name: /Test what you know.*\d+ lessons? skipped/u }).click();
+  await page.getByRole("link", { name: /Test what you know.*Result/u }).click();
 
   await expect(page.getByText("You start here", { exact: true })).toBeVisible();
   await expect(page.getByText(/^\d+ lessons? skipped$/u)).toBeVisible();
@@ -642,7 +647,10 @@ test("the seeded course's test goes from onboarding's offer to where the learner
     await expect(page.getByRole("radio", { name: /^Test/u })).toBeChecked();
     await expect(page.getByText(/^Up to \d+ questions$/u)).toBeVisible();
 
-    await finishTest(page, answerSeededQuestion);
+    const keys = await test.step("Load the plan's answer keys", () =>
+      loadSeededPlacementKeys(user.goalId));
+
+    await finishTest(page, (question) => answerSeededQuestion({ keys, page: question }));
 
     await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).not.toBeEmpty();
     await expect(page.getByText(/^\d+ lessons? skipped$/u)).toBeVisible();

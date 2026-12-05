@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   experimental: {
     authInterrupts: true,
+    instantInsights: { validationLevel: "experimental-error" },
+    prerenderEarlyExit: false,
     serverActions: { bodySizeLimit: "10mb" },
     turbopackRustReactCompiler: true,
     typedEnv: true,
@@ -23,6 +25,10 @@ const nextConfig: NextConfig = {
   },
   partialPrefetching: true,
   reactCompiler: true,
+  // Stats has no page of its own; answering here spares a render that only redirects.
+  redirects: async () => [
+    { destination: "/stats/engagement?view=active-learners", permanent: false, source: "/stats" },
+  ],
   turbopack: {
     resolveAlias: databaseUrlAlias(),
     rules: { ...tailwindRules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },

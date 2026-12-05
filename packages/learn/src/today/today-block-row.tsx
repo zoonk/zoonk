@@ -2,41 +2,47 @@
 
 import { Badge } from "@zoonk/ui/components/badge";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ListChecksIcon, Loader2Icon } from "lucide-react";
+import { Loader2Icon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { KindMark } from "../_components/kind-tile";
-import { TestOutStartLink } from "../_components/test-out-start-link";
-import { TITLE_ROW_CLASS, TRUNCATED_TITLE_CLASS } from "../_components/title-row";
+import { TITLE_ROW_CLASS } from "../_components/title-row";
 import { useFormatDuration } from "../_utils/time-format";
-import { type MissionView } from "../missions/mission-links";
 import { isAlreadyFixed } from "../session/block-kind";
-import { BlockMark } from "../session/block-mark";
 import { type DayStep } from "../session/session-types";
-import { useBlockTitle, useRemedialLine } from "../session/use-block-copy";
+import { useBlockTitle } from "../session/use-block-copy";
 import { TodayBlockOptions } from "./today-block-options";
 import { useTodayScreen } from "./today-context";
 import { NEXT_TITLE_ID } from "./today-ids";
+import { NextLine } from "./today-next-line";
 import { getLessonAgainId, isFinished } from "./today-queue";
+import { ROW_MARK_CLASS, RowMark } from "./today-row-mark";
 import { LessonAgainLink, ROW_OPEN_CLASS, RowOpen } from "./today-row-open";
-import { useBlockSubject, useStepLabel } from "./use-row-label";
-import { useStepGettingReady } from "./use-today-copy";
+import {
+  type BackAgain,
+  BackAgainMark,
+  DraftMark,
+  useBackAgain,
+  useDraftSaved,
+} from "./today-title-marks";
+
+const ROW_HIGHLIGHT_CLASS =
+  "before:pointer-events-none before:absolute before:-inset-x-bleed before:inset-y-0.5 before:-z-10 before:rounded-lg before:transition-colors";
 
 export function getRowClass({ isNext }: { isNext: boolean }): string {
   return cn(
     "group/row relative isolate flex min-h-11 items-center gap-3 border-b py-2.75 last:border-b-0 has-[+[aria-current=step]]:border-b-0",
-    "before:pointer-events-none before:absolute before:-inset-x-2.5 before:inset-y-0.5 before:-z-10 before:rounded-lg before:transition-colors",
+    ROW_HIGHLIGHT_CLASS,
     isNext
       ? "before:bg-muted border-b-0"
       : "[@media(hover:hover)]:has-[[data-slot=today-row-open]:hover]:before:bg-muted/70",
   );
 }
 
-/**
- * A row's mark is centered beside a title and one line, and sits on the title's line once two or
- * more lines are under it (craft E5); the time stays on the row's center.
- */
-export const ROW_MARK_CLASS =
-  "flex h-5 w-4 shrink-0 items-center justify-center group-has-[[data-slot=today-row-lines]>:nth-child(3)]/row:self-start";
+/** The next block grows: its title a size up, its subject and its test on a line of their own. */
+const NEXT_ROW_CLASS = cn(
+  "group/row before:bg-muted relative isolate flex flex-col gap-2.5 py-3.5 [&+li]:border-t-0",
+  "before:-inset-x-bleed before:pointer-events-none before:absolute before:inset-y-0 before:-z-10 before:rounded-xl",
+);
 
 /** The row's own open replaces its time with a spinner, leaving the test offer independent. */
 function RowTime({ minutes }: { minutes: number }) {
@@ -55,104 +61,57 @@ function RowTime({ minutes }: { minutes: number }) {
   );
 }
 
-function opensStep(opens: MissionView["opens"], step: DayStep): boolean {
-  if (opens?.kind !== "block") {
-    return false;
-  }
-
-  return "blockId" in opens
-    ? "id" in step && opens.blockId === step.id
-    : opens.ref.position === step.position;
-}
-
-/** A step still to do that one of today's open missions asks for. */
-function useCountsTowardMission() {
-  const { missions } = useTodayScreen();
-
-  return (step: DayStep): boolean =>
-    Boolean(
-      !missions?.fullMeal.earned &&
-      !isFinished(step) &&
-      missions?.missions.some(
-        (mission) =>
-          mission.status === "todo" && !mission.waitReason && opensStep(mission.opens, step),
-      ),
-    );
-}
-
-function useRowStatus(status: DayStep["status"]): string {
+function useRowStatus(block: DayStep, capped: boolean): string {
   const t = useExtracted();
 
-  if (status === "completed") {
+  if (block.status === "completed") {
     return t(", done");
   }
 
-  return status === "skipped" ? t(", skipped") : "";
+  if (block.status === "skipped") {
+    return t(", skipped");
+  }
+
+  return capped ? t(", locked until more free lessons come back") : "";
+}
+
+/** Whether the row can't start today: a lesson past the free ones, or writing whose grade comes back first. */
+function useIsLocked() {
+  const { capped } = useTodayScreen();
+
+  return (block: DayStep): boolean =>
+    capped.has(block.position) || block.writingAvailability?.status === "tomorrow";
 }
 
 function RowName({
   block,
   isNext,
+  reason,
   status,
   title,
 }: {
   block: DayStep;
   isNext: boolean;
+  reason: BackAgain | null;
   status: string;
   title: string;
 }) {
-  const t = useExtracted();
-  const countsTowardMission = useCountsTowardMission()(block);
+  const locked = useIsLocked()(block);
 
   return (
     <span
       className={cn(
-        "text-sm leading-5 font-medium text-balance",
-        isFinished(block) && "text-muted-foreground",
+        "text-balance",
+        isNext ? "text-lg leading-6 font-semibold tracking-tight" : "text-sm leading-5 font-medium",
+        (isFinished(block) || locked) && "text-muted-foreground",
       )}
       id={isNext ? NEXT_TITLE_ID : undefined}
     >
       {title}
+      {reason && <BackAgainMark isNext={isNext} reason={reason} />}
+      {block.hasWritingDraft && <DraftMark isNext={isNext} />}
       {status && <span className="sr-only">{status}</span>}
-      {countsTowardMission && <span className="sr-only">{t(", counts toward a mission")}</span>}
     </span>
-  );
-}
-
-const ROW_LINE_CLASS = cn(TRUNCATED_TITLE_CLASS, "text-muted-foreground text-xs leading-4");
-
-/** Why the plan added a row is a sentence: cut short at large text, it would lose its point. */
-const WHY_LINE_CLASS = "text-muted-foreground text-xs leading-4 text-pretty";
-
-function RowLines({
-  block,
-  isNext,
-  showSubject,
-}: {
-  block: DayStep;
-  isNext: boolean;
-  showSubject: boolean;
-}) {
-  const t = useExtracted();
-  const { actions } = useTodayScreen();
-  const isGettingReady = useStepGettingReady();
-  const stepLabel = useStepLabel({ includeSubject: false });
-  const remedialLine = useRemedialLine();
-  const subject = useBlockSubject()(block);
-  const line = isGettingReady(block) ? t("Getting ready…") : stepLabel(block);
-  const lineClass = line === remedialLine(block) ? WHY_LINE_CLASS : ROW_LINE_CLASS;
-
-  return (
-    <>
-      {(showSubject || block.subjectExtra) && subject && (
-        <span className={ROW_LINE_CLASS}>{subject}</span>
-      )}
-      {(block.maps || !isFinished(block)) && line && <span className={lineClass}>{line}</span>}
-
-      {isNext && block.canTestOut && block.chapterId && (
-        <TestOutStartLink compact onStart={() => actions.startTestOut(block.chapterId ?? "")} />
-      )}
-    </>
   );
 }
 
@@ -168,13 +127,20 @@ function RowTarget({
   opens: boolean;
 }) {
   const title = useBlockTitle()(block);
-  const status = useRowStatus(block.status);
+  const { capped } = useTodayScreen();
+  const draftSaved = useDraftSaved()(block);
+  const status = `${draftSaved}${useRowStatus(block, capped.has(block.position))}`;
+  const reason = useBackAgain(block);
   const label = `${title}${status}`;
-  const name = <RowName block={block} isNext={isNext} status={status} title={title} />;
+  const describedBy = reason?.id;
+
+  const name = (
+    <RowName block={block} isNext={isNext} reason={reason} status={status} title={title} />
+  );
 
   if (lessonAgainId) {
     return (
-      <LessonAgainLink label={label} lessonId={lessonAgainId}>
+      <LessonAgainLink describedBy={describedBy} label={label} lessonId={lessonAgainId}>
         {name}
       </LessonAgainLink>
     );
@@ -182,12 +148,18 @@ function RowTarget({
 
   const readsAgain = block.status === "completed" && Boolean(block.maps);
 
-  if ((isFinished(block) && !readsAgain) || block.waitReason || block.preparing || !opens) {
+  if (
+    (isFinished(block) && !readsAgain) ||
+    block.waitReason ||
+    block.preparing ||
+    capped.has(block.position) ||
+    !opens
+  ) {
     return name;
   }
 
   return (
-    <RowOpen block={block} isNext={isNext} label={label}>
+    <RowOpen block={block} describedBy={describedBy} isNext={isNext} label={label}>
       {name}
     </RowOpen>
   );
@@ -208,9 +180,61 @@ function ExtraTag() {
   );
 }
 
+/** The minutes a block takes, a lock where it can't start today, nothing once it's done. */
+function RowEnd({ block, isNext }: { block: DayStep; isNext: boolean }) {
+  const locked = useIsLocked()(block);
+  const finished = isFinished(block);
+
+  if (!block.extra && finished) {
+    return null;
+  }
+
+  return (
+    <span
+      className={cn(
+        "text-muted-foreground flex shrink-0 items-center gap-1.5 font-mono text-xs tabular-nums",
+        isNext ? "h-6" : "h-5",
+      )}
+    >
+      {block.extra && <ExtraTag />}
+      {locked && <LockIcon aria-hidden="true" className="size-4" data-slot="today-row-lock" />}
+      {!locked && !finished && !isAlreadyFixed(block) && (
+        <RowTime minutes={block.estimatedMinutes} />
+      )}
+    </span>
+  );
+}
+
+function RowOptions({
+  block,
+  isNext,
+  onSkipChange,
+}: Pick<BlockRowProps, "block" | "isNext" | "onSkipChange">) {
+  return (
+    <div
+      className={cn(
+        "relative z-1 flex w-11 shrink-0 items-center justify-end pointer-fine:w-9",
+        isNext ? "-my-2.5" : "-my-2.75",
+      )}
+      data-slot="today-row-options"
+    >
+      <TodayBlockOptions block={block} onSkipChange={onSkipChange} />
+    </div>
+  );
+}
+
+type BlockRowProps = {
+  block: DayStep;
+  isNext: boolean;
+  /** Called as the learner skips the row or puts it back, before the day reads again. */
+  onSkipChange?: (block: DayStep) => void;
+  opens?: boolean;
+  showSubject: boolean;
+};
+
 /**
- * A finished row shows no minutes: they were the plan's estimate, and "✓ Reviews 8 min" above "2
- * min studied" read as time studied.
+ * One line per block: its kind's mark, its title, its minutes and "…". The next block grows. A
+ * finished row shows no minutes: they were the plan's estimate, not time studied.
  */
 export function BlockRow({
   block,
@@ -218,60 +242,43 @@ export function BlockRow({
   onSkipChange,
   opens = true,
   showSubject,
-}: {
-  block: DayStep;
-  isNext: boolean;
-  /** Called as the learner skips the row or puts it back, before the day reads again. */
-  onSkipChange?: (block: DayStep) => void;
-  opens?: boolean;
-  showSubject: boolean;
-}) {
-  const finished = isFinished(block);
-  const countsTowardMission = useCountsTowardMission()(block);
+}: BlockRowProps) {
   const lessonAgainId = getLessonAgainId(block);
+
+  const line = (
+    <>
+      <RowMark block={block} isNext={isNext} />
+      <div className={cn(TITLE_ROW_CLASS, "min-w-0 flex-1")}>
+        <RowTarget block={block} isNext={isNext} lessonAgainId={lessonAgainId} opens={opens} />
+        <RowEnd block={block} isNext={isNext} />
+      </div>
+      <RowOptions block={block} isNext={isNext} onSkipChange={onSkipChange} />
+    </>
+  );
+
+  if (isNext) {
+    return (
+      <li
+        aria-current="step"
+        className={NEXT_ROW_CLASS}
+        data-position={block.position}
+        data-slot="today-next"
+      >
+        <div className="flex items-center gap-3">{line}</div>
+        <NextLine block={block} showSubject={showSubject} />
+      </li>
+    );
+  }
 
   return (
     <li
-      aria-current={isNext ? "step" : undefined}
       className={cn(
-        getRowClass({ isNext }),
+        getRowClass({ isNext: false }),
         lessonAgainId && "[@media(hover:hover)]:has-[a:hover]:before:bg-muted/70",
       )}
       data-position={block.position}
-      data-slot={isNext ? "today-next" : undefined}
     >
-      <span className={ROW_MARK_CLASS}>
-        <BlockMark block={block} />
-      </span>
-
-      <div className={cn(TITLE_ROW_CLASS, "min-w-0 flex-1")}>
-        <div className="flex flex-col gap-px" data-slot="today-row-lines">
-          <RowTarget block={block} isNext={isNext} lessonAgainId={lessonAgainId} opens={opens} />
-
-          <RowLines block={block} isNext={isNext} showSubject={showSubject} />
-        </div>
-
-        {(block.extra || !finished) && (
-          <span className="text-muted-foreground flex h-5 shrink-0 items-center gap-1.5 font-mono text-xs tabular-nums">
-            {block.extra && <ExtraTag />}
-            {countsTowardMission && (
-              <ListChecksIcon
-                aria-hidden="true"
-                className="text-brain size-3.5"
-                data-slot="mission-row-mark"
-              />
-            )}
-            {!finished && !isAlreadyFixed(block) && <RowTime minutes={block.estimatedMinutes} />}
-          </span>
-        )}
-      </div>
-
-      <div
-        className="relative z-1 -my-2.75 flex w-11 shrink-0 justify-end pointer-fine:w-9"
-        data-slot="today-row-options"
-      >
-        <TodayBlockOptions block={block} onSkipChange={onSkipChange} />
-      </div>
+      {line}
     </li>
   );
 }

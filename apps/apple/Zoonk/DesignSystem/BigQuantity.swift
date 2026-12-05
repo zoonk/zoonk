@@ -4,20 +4,25 @@ import SwiftUI
 /// figures and its words ("min left", "/ 5 hr") smaller and medium in the secondary color.
 struct BigQuantity: View {
   let text: String
+  /// `.momentReadout` for the number a result leads with; its words grow with it.
+  var style = TypeStyle.readout
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibilityWeight
 
-  init(_ text: String) {
+  init(_ text: String, style: TypeStyle = .readout) {
     self.text = text
+    self.style = style
   }
 
   var body: some View {
     Self.text(
       text,
-      unitFont: Self.unitFont(dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight)
+      unitFont: Self.unitFont(
+        dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight,
+        beside: style)
     )
-    .typeStyle(.readout)
+    .typeStyle(style)
     .foregroundStyle(Color(.foreground))
   }
 
@@ -28,27 +33,38 @@ struct BigQuantity: View {
       part.isNumber
         ? Text("\(line)\(Text(verbatim: part.text))")
         : Text(
-          "\(line)\(Text(verbatim: part.text).font(unitFont).foregroundStyle(.mutedForeground))")
+          "\(line)\(Text(verbatim: part.text).font(unitFont).tracking(0).foregroundStyle(.mutedForeground))"
+        )
     }
   }
 
-  /// Main's `max(0.45em, 0.8125rem)` medium words beside a 24pt readout, Bold Text included.
-  static func unitFont(dynamicTypeSize: DynamicTypeSize, legibilityWeight: LegibilityWeight?)
-    -> Font
-  {
+  /// Main's `max(0.45em, 0.8125rem)` medium words beside the readout, Bold Text included.
+  static func unitFont(
+    dynamicTypeSize: DynamicTypeSize, legibilityWeight: LegibilityWeight?,
+    beside readout: TypeStyle = .readout
+  ) -> Font {
     var environment = EnvironmentValues()
     environment.dynamicTypeSize = dynamicTypeSize
     environment.legibilityWeight = legibilityWeight
-    return TypeStyle.smallButton.font(in: environment)
+    let words = TypeStyle(
+      size: (readout.size * 0.45).rounded(), relativeTo: readout.relativeTo, weight: .medium)
+    return (words.size > TypeStyle.smallButton.size ? words : .smallButton).font(in: environment)
   }
 
   /// Main's `splitQuantity`: a number keeps its sign, its separators and a percent sign, or a
-  /// plus after it ("10+").
+  /// plus after it ("10+"). A range's en dash joins its ends ("450–570").
   nonisolated static func parts(_ text: String) -> [(text: String, isNumber: Bool)] {
     var parts: [(text: String, isNumber: Bool)] = []
     var rest = Substring(text)
 
-    while let match = rest.firstMatch(of: /[~≈+\-−]?\d[\d.,:]*(?:[\u{00A0}\u{202F}]?%|\+)?/) {
+    while let match = rest.firstMatch(
+      of:
+        #/
+        [~≈+\-−]?\d[\d.,:]*
+        (?:–\d[\d.,:]*)?
+        (?:[\u{00A0}\u{202F}]?%|\+)?
+        /#
+    ) {
       if match.range.lowerBound > rest.startIndex {
         parts.append((String(rest[..<match.range.lowerBound]), false))
       }
@@ -62,5 +78,32 @@ struct BigQuantity: View {
     }
 
     return parts
+  }
+}
+
+/// A readout whose one `lead` is large and the rest of the line small, as main's readouts set
+/// "Tuesday best day" or "4 of 11 answered", where a second number is part of the words.
+struct LeadReadout: View {
+  let text: String
+  let lead: String
+
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibilityWeight
+
+  var body: some View {
+    let unitFont = BigQuantity.unitFont(
+      dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight)
+
+    Group {
+      if let range = text.range(of: lead) {
+        Text(
+          "\(Text(verbatim: String(text[..<range.lowerBound])).font(unitFont).foregroundStyle(.mutedForeground))\(Text(verbatim: lead))\(Text(verbatim: String(text[range.upperBound...])).font(unitFont).foregroundStyle(.mutedForeground))"
+        )
+      } else {
+        BigQuantity.text(text, unitFont: unitFont)
+      }
+    }
+    .typeStyle(.readout)
+    .foregroundStyle(Color(.foreground))
   }
 }

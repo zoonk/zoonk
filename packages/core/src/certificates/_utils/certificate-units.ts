@@ -16,6 +16,7 @@ export type CertifiableItem = Pick<
 > & {
   /** The chapter a learn item counts in: its own, or its lesson's home chapter. */
   chapterId: string | null;
+  id?: string;
   /** That chapter's level in the primary course, or a stand-in's skill level. */
   level: CourseLevel | null;
 };

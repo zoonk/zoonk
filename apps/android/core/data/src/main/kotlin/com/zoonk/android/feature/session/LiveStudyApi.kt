@@ -14,6 +14,7 @@ import com.zoonk.api.models.StudyBlockOpeningInput
 import com.zoonk.api.models.StudyBlockOpeningTarget
 import com.zoonk.api.models.StudyBlockSkipInput
 import com.zoonk.api.models.StudyBlockSkipResult
+import com.zoonk.api.models.StudyCompletionStory
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionSummary
 import com.zoonk.api.models.StudySessionSummaryVisitInput
@@ -57,6 +58,12 @@ class LiveStudyApi(
         timeZone: String,
     ): StudySession = perform { api.clients(session).studySessions.getStudySession(sessionId, timeZone) }
 
+    override suspend fun blockStory(
+        session: AuthenticatedSession,
+        sessionId: UUID,
+        blockId: UUID,
+    ): StudyCompletionStory = perform { api.clients(session).studySessions.getStudyBlockStory(sessionId, blockId) }
+
     override suspend fun summary(
         session: AuthenticatedSession,
         sessionId: UUID,
@@ -67,9 +74,10 @@ class LiveStudyApi(
         session: AuthenticatedSession,
         sessionId: UUID,
         visitId: UUID,
+        kind: StudySessionSummaryVisitInput.Kind,
     ): Boolean =
         perform {
-            api.clients(session).studySessions.createStudySessionSummaryVisit(sessionId, StudySessionSummaryVisitInput(visitId))
+            api.clients(session).studySessions.createStudySessionSummaryVisit(sessionId, StudySessionSummaryVisitInput(visitId, kind))
         }.first
 
     override suspend fun addExtraBlock(

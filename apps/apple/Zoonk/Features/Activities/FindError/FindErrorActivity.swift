@@ -3,10 +3,14 @@ import SwiftUI
 extension ActivityRenderer {
   static let findError = ActivityRenderer(
     template: "findError",
-    grade: ActivityExpectedAnswer.grader(FindErrorFields.self) { .selection([$0.errorStepId]) }
-  ) { context, fields in
-    FindErrorCanvas(fields: fields, context: context)
-  }
+    grade: ActivityExpectedAnswer.grader(FindErrorFields.self) { .selection([$0.errorStepId]) },
+    explain: { (checked: ActivityChecked, fields: FindErrorFields) in
+      AnyView(FindErrorExplain(fields: fields, isCorrect: checked.isCorrect))
+    },
+    canvas: { context, fields in
+      FindErrorCanvas(fields: fields, context: context)
+    }
+  )
 }
 
 struct FindErrorFields: Decodable, Hashable, Sendable {
@@ -75,24 +79,6 @@ private struct FindErrorCanvas: View {
           stepButton(step, index: index)
         }
       }
-
-      if isChecked {
-        VStack(alignment: .leading, spacing: 4) {
-          if pickedId != fields.errorStepId,
-            let errorIndex = fields.steps.firstIndex(where: { $0.id == fields.errorStepId })
-          {
-            Text(
-              "The wrong step is step \(errorIndex + 1).", tableName: "Activities",
-              comment: "After a missed pick: which step of a worked answer was wrong"
-            )
-            .typeWeight(.semibold)
-          }
-
-          LessonRichText(fields.why)
-            .foregroundStyle(.mutedForeground)
-        }
-        .typeStyle(.note)
-      }
     }
   }
 
@@ -107,16 +93,9 @@ private struct FindErrorCanvas: View {
           .typeStyle(.note.weight(.semibold).monospaced())
           .foregroundStyle(.mutedForeground)
 
-        VStack(alignment: .leading, spacing: 4) {
-          LessonRichText(step.text)
-            .strikethrough(mark == .right)
-            .foregroundStyle(mark == .right ? .mutedForeground : .primary)
-
-          if mark == .right {
-            LessonRichText(fields.correction)
-              .typeWeight(.semibold)
-          }
-        }
+        // The wrong step is struck through in its row; what it should say is in Explain.
+        LessonRichText(step.text)
+          .strikethrough(mark == .right)
       }
     }
     .buttonStyle(ActivityTileStyle(mark: mark))
@@ -147,8 +126,8 @@ private struct FindErrorCanvas: View {
     switch mark {
     case .right:
       Text(
-        "The wrong step. \(LessonRichText.spoken(fields.correction))", tableName: "Activities",
-        comment: "VoiceOver after the check: the step that was wrong, then its correction")
+        "The wrong step", tableName: "Activities",
+        comment: "VoiceOver after the check: the step of a worked answer that was wrong")
     case .wrong:
       Text(
         "Your pick", tableName: "Activities",
@@ -156,5 +135,43 @@ private struct FindErrorCanvas: View {
     default:
       Text(verbatim: "")
     }
+  }
+}
+
+/// Main's `FindErrorExplain`: which step is wrong, what it should say, and why.
+private struct FindErrorExplain: View {
+  let fields: FindErrorFields
+  let isCorrect: Bool
+
+  var body: some View {
+    let errorIndex = fields.steps.firstIndex { $0.id == fields.errorStepId }
+
+    VStack(alignment: .leading, spacing: 8) {
+      if !isCorrect, let errorIndex {
+        Text(
+          "The wrong step is step \(errorIndex + 1).", tableName: "Activities",
+          comment: "After a missed pick: which step of a worked answer was wrong")
+      }
+
+      if let errorIndex {
+        VStack(alignment: .leading, spacing: 2) {
+          LessonRichText(fields.steps[errorIndex].text)
+            .strikethrough()
+            .foregroundStyle(.mutedForeground)
+          LessonRichText(fields.correction)
+            .typeWeight(.medium)
+            .foregroundStyle(.successText)
+            .accessibilityLabel(
+              Text(
+                "Corrected: \(LessonRichText.spoken(fields.correction))", tableName: "Activities",
+                comment: "VoiceOver in Explain: what the wrong step of a worked answer should say"))
+        }
+      }
+
+      LessonRichText(fields.why)
+        .foregroundStyle(.mutedForeground)
+    }
+    .typeStyle(.body)
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }

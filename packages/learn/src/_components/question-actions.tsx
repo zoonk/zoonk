@@ -23,7 +23,8 @@ export type QuestionAction =
   | "nextStep"
   | "seeAnswer"
   | "seeResult"
-  | "start";
+  | "start"
+  | "tryAgain";
 
 function useActionLabel(action: QuestionAction): string {
   const t = useExtracted();
@@ -38,6 +39,11 @@ function useActionLabel(action: QuestionAction): string {
     seeAnswer: t("See answer"),
     seeResult: t("See result"),
     start: t("Start"),
+    tryAgain: t({
+      description:
+        "Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.",
+      message: "Try again",
+    }),
   };
 
   return labels[action];
@@ -46,7 +52,7 @@ function useActionLabel(action: QuestionAction): string {
 /**
  * The row a question is answered from, for a frame's pinned bar (`TaskFrame`'s `footer`,
  * `TaskActionBar`, onboarding's `bar`): the way back with "I don't know yet"
- * (`BackWithSecondAction`), the main action, then the screen's own extras. Focus lost with a control that left moves to the main action.
+ * (`BackWithSecondAction`), the main action, then the buddy (`ask`). Focus lost with a control that left moves to the main action.
  *
  * On a phone the main action is never the smaller answer: it joins "I don't know yet"'s line only
  * while it's at least as wide (`--question-dont-know`) with the buddy's ask (`question-ask`) still
@@ -70,7 +76,7 @@ export function QuestionActions({ className, ...props }: React.ComponentProps<ty
       className={cn(
         "has-data-[slot=question-back]:*:data-[slot=question-dont-know]:max-lg:basis-full",
         "max-lg:*:data-enter:min-w-[min(var(--question-dont-know),100%-3.25rem)]",
-        "max-lg:*:data-enter:has-[+[data-slot=question-ask]]:me-13 max-lg:*:data-enter:has-[+[data-slot=question-ask]]:max-w-[calc(100%-3.25rem)] max-lg:*:data-[slot=question-ask]:-ms-13",
+        "max-lg:*:data-enter:has-[+[data-slot=bottom-bar-ask]>[data-slot=question-ask]]:me-13 max-lg:*:data-enter:has-[+[data-slot=bottom-bar-ask]>[data-slot=question-ask]]:max-w-[calc(100%-3.25rem)] max-lg:[&>[data-slot=bottom-bar-ask]>[data-slot=question-ask]]:-ms-13",
         className,
       )}
       data-slot="question-actions"
@@ -131,6 +137,30 @@ export function BackWithSecondAction({
       {children}
       <div className="contents lg:hidden">{back}</div>
     </>
+  );
+}
+
+/**
+ * A step's quiet second choice, in the bar before the main action: an outline button with a word or
+ * two ("Review", "View"), so nothing a step offers sits as a text link under the bar. Where the screen
+ * is too narrow for its words on one line, they wrap.
+ */
+export function QuestionSecondAction({
+  className,
+  ...props
+}: Omit<React.ComponentProps<typeof Button>, "size" | "variant">) {
+  return (
+    <Button
+      className={cn(
+        "max-w-full shrink-0 max-lg:px-4",
+        "[@media(width<20em)]:h-auto [@media(width<20em)]:min-h-11 [@media(width<20em)]:shrink [@media(width<20em)]:py-2 [@media(width<20em)]:whitespace-normal",
+        className,
+      )}
+      data-slot="question-second-action"
+      size="xl"
+      variant="outline"
+      {...props}
+    />
   );
 }
 

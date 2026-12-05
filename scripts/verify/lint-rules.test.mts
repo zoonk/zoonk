@@ -24,6 +24,46 @@ type Fixture = {
 const FIXTURES: Fixture[] = [
   {
     bad: [
+      "export const A = <QuestionActions><QuestionMainAction /><TutorAskButton /></QuestionActions>;",
+      "export const B = <BottomBarActions>{shown && <AskTutorEntry size='task' />}</BottomBarActions>;",
+      "export const C = <header><MainAskTutor target={target} /></header>;",
+      "export const D = <TaskActions><>{open ? <AskBuddy /> : null}</></TaskActions>;",
+    ],
+    good: [
+      "export const A = <QuestionActions ask={<TutorAskButton />}><QuestionMainAction /></QuestionActions>;",
+      "export const B = <BottomBarActions ask={shown && <AskTutorEntry size='task' />} />;",
+      "export const C = { button: <TutorAskButton /> };",
+      "export function D() { return <AskTutor target={target} tutor={tutor} />; }",
+      "export const E = <ul><AskTutorEntry appearance='row' /></ul>;",
+    ],
+    rule: "buddy-in-ask",
+    skipped: { "fixture.test.tsx": "export const A = <div><AskTutorEntry /></div>;" },
+  },
+  {
+    bad: [
+      "export const A = <p className='transition-opacity duration-300' />;",
+      "export const B = cn('transition-transform', 'duration-[420ms] ease-[cubic-bezier(0.2,0,0,1)]');",
+      `export const C = \`animate-pulse ${VALUE}\`;`,
+      "export const D = 'animate-[wiggle_1s_ease-in-out_infinite]';",
+      "bar.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });",
+    ],
+    good: [
+      "export const A = <p className='transition-opacity duration-quick' />;",
+      "export const B = cn('transition-transform', 'motion-safe:duration-300 motion-reduce:transition-none');",
+      "export const C = cn('transition-transform duration-500', still && 'motion-reduce:transition-none');",
+      "export const D = 'animate-pop';",
+      "export const E = 'size-4 animate-spin';",
+      "export const F = 'data-swiping:duration-base';",
+    ],
+    rule: "motion-reduced-form",
+    skipped: {
+      "fixture.test.tsx": "export const A = 'duration-300';",
+      "timed.tsx":
+        "export function play(bar) { bar.animate([{ opacity: 0 }], { duration: readDuration(bar, 'fill') }); }",
+    },
+  },
+  {
+    bad: [
       "export const ensureStatic = 'navigation';",
       "export const instant = { unstable_disableValidation: true };",
       "namespace Plain { export const instant = false; }",
@@ -42,6 +82,46 @@ const FIXTURES: Fixture[] = [
       "navigation/page.tsx":
         "export const ensureStatic = 'navigation';\nexport const instant = { unstable_disableValidation: true };",
     },
+  },
+  {
+    bad: [
+      "export const A = new Audio('/sounds/right.wav');",
+      "export const B = new AudioContext();",
+      "navigator.vibrate(10);",
+      "export function C() { globalThis.navigator.vibrate([10, 70, 18]); }",
+    ],
+    good: [
+      "playSound('right', { silent: !soundsEnabled });",
+      "export const A = <audio src={url} />;",
+      "export const B = context.createBufferSource();",
+    ],
+    rule: "one-sound-player",
+    skipped: { "fixture.test.tsx": "export const A = new AudioContext();" },
+  },
+  {
+    bad: [
+      "export const A = <Stage><StageObject /><StageObject /><StageTitle /></Stage>;",
+      "export const B = <><StageObject /><StageTitle /><StageTitle /></>;",
+      "export const C = <Stage><StageTitle /><StageLabel /><StageReadouts /></Stage>;",
+      "export const D = <StageReadouts><Readout /><Readout /><Readout /><Readout /></StageReadouts>;",
+      "export const E = <><StageTitle /><StageLabel />{earned && <StageReadouts />}</>;",
+    ],
+    good: [
+      "export const A = <Stage><StageObject /><StageTitle /><StageReadouts><Readout /><Readout /><Readout /></StageReadouts></Stage>;",
+      "export const B = <><StageObject /><StageTitle />{earned ? <StageReadouts /> : <StageLabel />}</>;",
+      "export const C = <Stage><StageKicker /><StageObject /><StageTitle /><StageLabel /></Stage>;",
+      "export const D = <><StageTitle />{waiting && <StageLabel />}{failed && <StageLabel />}</>;",
+    ],
+    rule: "one-stage",
+  },
+  {
+    bad: ['import { Dialog, DialogContent } from "@zoonk/ui/components/dialog";'],
+    good: [
+      'import { AlertDialog } from "@zoonk/ui/components/alert-dialog";',
+      'import { DetailsDrawer } from "@zoonk/learn/_components/details-drawer";',
+    ],
+    rule: "story-not-dialog",
+    skipped: { "fixture.test.tsx": 'import { Dialog } from "@zoonk/ui/components/dialog";' },
   },
   {
     bad: [

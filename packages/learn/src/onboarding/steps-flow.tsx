@@ -13,6 +13,7 @@ import { type ReactNode, useEffect, useRef, useState, useTransition } from "reac
 import { ChangeSaveError } from "../_components/save-error";
 import { useFormatDuration } from "../_utils/time-format";
 import { usePoll } from "../_utils/use-poll";
+import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationRun } from "../generation/generation-run";
 import { type PlanActions } from "../plan/plan-context";
 import {
@@ -64,6 +65,8 @@ function StepSaveError({ dayTooShort }: Pick<Failed, "dayTooShort">) {
 
 type StepsFlowProps = {
   actions: OnboardingActions;
+  /** The learner's buddy, to cheer on the plan; `null` is the default one, `undefined` not known yet. */
+  buddy?: LearnBuddy | null;
   generation?: GenerationRun | null;
   initialPlan: RevealedPlan | null;
   isGuest: boolean;
@@ -148,6 +151,7 @@ function StepsFlowFrame({
 
 export function StepsFlow({
   actions,
+  buddy,
   generation = null,
   initialPlan,
   isGuest,
@@ -302,7 +306,7 @@ export function StepsFlow({
             pending={
               isPending && sending !== null && (sending.open || sending.step === state.current)
             }
-            plan={{ initialPlan: pagePlan, planActions }}
+            plan={{ buddy, initialPlan: pagePlan, planActions }}
             profile={profile}
             routes={routes}
             run={generation}

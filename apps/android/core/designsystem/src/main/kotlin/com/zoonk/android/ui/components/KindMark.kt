@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.theme.zoonk
@@ -73,13 +74,27 @@ fun KindMark(
     modifier: Modifier = Modifier,
     @DrawableRes icon: Int = kind.icon,
 ) {
+    PlaceMark(icon, modifier, tint = kind.color)
+}
+
+/** A row's place [icon] at a kind mark's size, so a list mixing kinds and places draws one size of mark. */
+@Composable
+fun PlaceMark(
+    @DrawableRes icon: Int,
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
     Icon(
         painter = painterResource(icon),
         contentDescription = null,
-        modifier = modifier.centerGlyphInk(icon).size(markSize() * ICON_SHARE),
-        tint = kind.color,
+        modifier = modifier.centerGlyphInk(icon).size(rowMarkSize()),
+        tint = tint,
     )
 }
+
+/** How large a row's kind or place mark is drawn: three quarters of a line, growing with the text. */
+@Composable
+fun rowMarkSize(): Dp = markSize() * ICON_SHARE
 
 @Composable
 fun KindDot(

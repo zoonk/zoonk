@@ -4,8 +4,26 @@
   "certificates": [],
   "correct": 1,
   "hasMorePractice": false,
+  "queue": null,
   "missionMoment": null,
   "reached": { "energy": null, "level": null },
   "seconds": 40,
-  "total": 2
+  "total": 2,
+  "story": {
+    "beats": [
+      {
+        "brainPower": 12,
+        "correct": 1,
+        "id": "done:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4aff",
+        "kind": "done",
+        "mistakesFixed": 1,
+        "netScore": null,
+        "seconds": 40,
+        "taskKind": "practice",
+        "total": 2
+      }
+    ],
+    "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4aff",
+    "version": 1
+  }
 }

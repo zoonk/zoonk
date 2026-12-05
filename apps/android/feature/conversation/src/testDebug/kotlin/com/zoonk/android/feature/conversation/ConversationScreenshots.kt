@@ -2,6 +2,8 @@ package com.zoonk.android.feature.conversation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -223,7 +225,12 @@ class ConversationScreenshots {
         var step = 0
         while (harness.closed == 0) {
             shot("result-$step-$name")
-            compose.onNodeWithText("Continue").tapForRender()
+            // Continue names the step it opens, as main's does.
+            val next =
+                listOf("What went well", "To improve", "Continue")
+                    .map { hasText(it) and hasClickAction() }
+                    .first { compose.onAllNodes(it).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNode(next).tapForRender()
             step++
         }
     }

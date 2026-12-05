@@ -15,7 +15,7 @@ const PERCENT = 100;
 
 export function QuestionBlockClose({ href }: { href: string }) {
   const t = useExtracted();
-  return <TaskClose href={href} label={t("Leave. Your answers are saved.")} prefetch={false} />;
+  return <TaskClose href={href} label={t("Leave. Your answers are saved.")} />;
 }
 
 export function QuestionBlockHeader({

@@ -191,6 +191,7 @@ filter:
     - getSpeakingPaper
     - getStripeSubscriptionCancellation
     - getStudyBlock
+    - getStudyBlockStory
     - getStudySession
     - getStudySessionSummary
     - getSubjectQuestionThread

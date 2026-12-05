@@ -10,6 +10,7 @@ import {
   expectVerdict,
   focusOn,
   openActivity,
+  openExplain,
   press,
   pressOnPage,
   sortCard,
@@ -177,14 +178,81 @@ describe("reasoning activities", () => {
   });
 
   it("categorize: a misplaced item says where it belongs and why", async () => {
-    openActivity({ template: "categorize" });
-    await sortCard({ group: "Same substance", item: "Melting ice" });
-    await sortCard({ group: "New substance", item: "Rusting iron" });
-    await sortCard({ group: "Same substance", item: "Burning wood" });
-    await checkActivity();
-    await expectVerdict("Not quite");
-    await expect.element(page.getByText("Burning wood belongs in New substance.")).toBeVisible();
-    await expect.element(page.getByText("Ash and gas form.")).toBeVisible();
+    await atViewport({ height: 844, width: 390 }, async () => {
+      const fixture = activityContentFixtures.categorize;
+      const longGroup = "New substance made through a chemical reaction";
+
+      openActivity({
+        content: {
+          ...fixture,
+          fields: {
+            ...fixture.fields,
+            groups: fixture.fields.groups.map((group) =>
+              group.id === "chemical" ? { ...group, label: longGroup } : group,
+            ),
+          },
+        },
+        template: "categorize",
+      });
+
+      await sortCard({ group: "Same substance", item: "Melting ice" });
+      await sortCard({ group: longGroup, item: "Rusting iron" });
+      await sortCard({ group: "Same substance", item: "Burning wood" });
+
+      const board = page.getByRole("figure");
+      const cards = board.getByRole("listitem");
+
+      const rows = () => {
+        const boardTop = board.element().getBoundingClientRect().top;
+
+        return cards
+          .elements()
+          .map((row) => row.getBoundingClientRect())
+          .map(({ height, top }) => ({ height, top: top - boardTop }));
+      };
+
+      const before = rows();
+
+      const reserves = cards
+        .elements()
+        .map((row) =>
+          row.querySelector('[data-slot="categorize-correction"]')?.getBoundingClientRect(),
+        );
+
+      expect(reserves).toHaveLength(3);
+      expect(reserves[0]?.height).toBeGreaterThan(0);
+      expect(new Set(reserves.map((reserve) => reserve?.height)).size).toBe(1);
+
+      await checkActivity();
+      await expectVerdict("Not quite");
+
+      const missed = page
+        .getByRole("region", { name: "Same substance" })
+        .getByRole("listitem")
+        .filter({ hasText: "Burning wood" });
+
+      const label = missed.getByText(longGroup, { exact: true });
+      await expect.element(label).toBeVisible();
+
+      const lines = document.createRange();
+      lines.selectNodeContents(label.element());
+      expect(lines.getClientRects()).toHaveLength(2);
+
+      await expect
+        .element(missed.getByText(`, belongs in ${longGroup}`, { exact: true }))
+        .toBeInTheDocument();
+
+      expect(rows()).toStrictEqual(before);
+
+      await openExplain();
+      const explain = page.getByRole("dialog", { name: "Explain" });
+
+      await expect
+        .element(explain.getByText(`Burning wood belongs in ${longGroup}.`, { exact: true }))
+        .toBeVisible();
+
+      await expect.element(explain.getByText("Ash and gas form.")).toBeVisible();
+    });
   });
 
   it("categorize: math cards and groups are heard in words and drawn as math, never LaTeX", async () => {
@@ -226,7 +294,8 @@ describe("reasoning activities", () => {
     await checkActivity();
     await expectVerdict("Not quite");
 
-    const reason = page.getByRole("listitem").filter({ hasText: /belongs in/u });
+    const explain = await openExplain();
+    const reason = explain.getByRole("listitem").filter({ hasText: /belongs in/u });
 
     const formulas = reason.getByRole("math");
 
@@ -303,7 +372,7 @@ describe("reasoning activities", () => {
     );
   });
 
-  it("match pairs: after a wrong pair the first card stays picked, and the result names the miss under a board that marks its pair", async () => {
+  it("match pairs: after a wrong pair the first card stays picked, and Explain names the miss beside a board that marks its pair", async () => {
     openActivity({ template: "matchPairs" });
     await matchCards("embarazada", "success");
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeDisabled();
@@ -317,6 +386,7 @@ describe("reasoning activities", () => {
     await matchCards("éxito", "success");
     await matchCards("librería", "bookstore");
     await expectVerdict("Not quite");
+    await page.getByRole("button", { name: "Explain" }).click();
 
     await expect.element(page.getByText("embarazada → success", { exact: true })).toBeVisible();
 
@@ -417,7 +487,8 @@ describe("reasoning activities", () => {
     await page.getByRole("button", { name: /Use as reasoning: Juliet herself/u }).click();
     await checkActivity();
     await expectVerdict("Correct!");
-    await expect.element(page.getByText("It names the speed.")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("It names the speed.")).toBeVisible();
   });
 
   it("argument builder: a weak quote names the stronger one", async () => {
@@ -428,8 +499,9 @@ describe("reasoning activities", () => {
     await page.getByRole("button", { name: /Use as reasoning: Juliet herself/u }).click();
     await checkActivity();
     await expectVerdict("Not quite");
-    await expect.element(page.getByText("Stronger evidence")).toBeVisible();
-    await expect.element(page.getByText("It is about Rosaline.")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("Stronger evidence")).toBeVisible();
+    await expect.element(explain.getByText("It is about Rosaline.")).toBeVisible();
   });
 
   it("find the error: tapping the wrong step shows its fix", async () => {
@@ -437,7 +509,8 @@ describe("reasoning activities", () => {
     await page.getByRole("radio", { name: /Step 2: Down 20%/u }).click();
     await checkActivity();
     await expectVerdict("Correct!");
-    await expect.element(page.getByText("120 × 0.8 = 96, not 100.")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("120 × 0.8 = 96, not 100.")).toBeVisible();
   });
 
   it("find the error: another step points to the wrong one", async () => {
@@ -445,7 +518,8 @@ describe("reasoning activities", () => {
     await page.getByRole("radio", { name: /Step 3: So the price/u }).click();
     await checkActivity();
     await expectVerdict("Not quite");
-    await expect.element(page.getByText("The wrong step is step 2.")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("The wrong step is step 2.")).toBeVisible();
   });
 
   it("spot the AI's mistake: the answer is labeled as an AI assistant's", async () => {

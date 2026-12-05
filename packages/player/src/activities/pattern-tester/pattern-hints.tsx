@@ -8,22 +8,34 @@ import { useState } from "react";
 
 type Hint = { hint: string; mistake: string };
 
-/** `reveal` shows every hint: a checked answer that still fails an example gets them all. */
+export function PatternHint({ hint, literalNumbers }: { hint: Hint; literalNumbers: boolean }) {
+  return (
+    <li className="flex gap-2.5 text-sm leading-snug">
+      <Lightbulb aria-hidden="true" className="text-viz-highlight mt-0.5 size-4 shrink-0" />
+      <p>
+        <span className="font-semibold after:content-[':_']">
+          <LessonRichText literalNumbers={literalNumbers} text={hint.mistake} />
+        </span>
+        <LessonRichText literalNumbers={literalNumbers} text={hint.hint} />
+      </p>
+    </li>
+  );
+}
+
+/** The hints a learner asked for stay through a check; the rest are in Explain. */
 export function PatternHints({
   hints,
   isChecked,
   literalNumbers,
-  reveal,
 }: {
   hints: readonly Hint[];
   isChecked: boolean;
   literalNumbers: boolean;
-  reveal: boolean;
 }) {
   const t = useExtracted();
   const [shown, setShown] = useState(0);
-  const visible = reveal ? hints : hints.slice(0, shown);
-  const hasMore = !reveal && shown < hints.length;
+  const visible = hints.slice(0, shown);
+  const hasMore = shown < hints.length;
 
   if (visible.length === 0 && !hasMore) {
     return null;
@@ -34,15 +46,7 @@ export function PatternHints({
       {visible.length > 0 && (
         <ul aria-live="polite" className="flex flex-col gap-2">
           {visible.map((item) => (
-            <li className="flex gap-2.5 text-sm leading-snug" key={item.mistake}>
-              <Lightbulb aria-hidden="true" className="text-viz-highlight mt-0.5 size-4 shrink-0" />
-              <p>
-                <span className="font-semibold after:content-[':_']">
-                  <LessonRichText literalNumbers={literalNumbers} text={item.mistake} />
-                </span>
-                <LessonRichText literalNumbers={literalNumbers} text={item.hint} />
-              </p>
-            </li>
+            <PatternHint hint={item} key={item.mistake} literalNumbers={literalNumbers} />
           ))}
         </ul>
       )}

@@ -15,11 +15,7 @@ import { LESSON_LIMIT_PARAM, toLessonLimitParam } from "./lesson-limit-param";
 import { SESSION_BLOCK_PARAM } from "./session-block-param";
 import { SESSION_GOAL_PARAM } from "./session-goal-param";
 import { SESSION_STOPPED_HREF, SESSION_STOPPED_PARAM } from "./session-stopped-param";
-import {
-  addExtraStudyBlockAction,
-  openStudyBlockAction,
-  stopStudySessionAction,
-} from "./study-session-actions";
+import { openStudyBlockAction, stopStudySessionAction } from "./study-session-actions";
 import { answerHere, openingHere } from "./tap-answer";
 
 export const SESSION_PATH = "/session";
@@ -294,7 +290,6 @@ export function useStudyNavigation(sessionId: string, { goalId }: { goalId?: str
   const input = useCallback(() => ({ sessionId, timeZone: getLocalTimeZone() }), [sessionId]);
 
   return {
-    addExtraTime: () => navigate(() => addExtraStudyBlockAction(input())),
     continueSession: () =>
       navigate(() =>
         openStudyBlockAction({ target: { kind: "next", sessionId }, timeZone: getLocalTimeZone() }),

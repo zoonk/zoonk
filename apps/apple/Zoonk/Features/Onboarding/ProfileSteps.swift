@@ -2,8 +2,6 @@ import SwiftUI
 
 /// What an About you screen shows beyond its answer, from where it's opened.
 struct ProfileScreenContext {
-  /// Onboarding's "About you".
-  var eyebrow: String?
   /// What helps: rows were checked for the conditions just picked.
   var prechecked = false
   /// Work: the job came from the goal's current-role answer.
@@ -34,7 +32,7 @@ struct ProfileQuestionSections: View {
 
   var body: some View {
     StepHeader(
-      subject: context.eyebrow, title: ProfileCopy.title(view.id),
+      title: ProfileCopy.title(view.id),
       description: ProfileCopy.description(view.id, inSettings: context.inSettings))
 
     Group {
@@ -470,8 +468,8 @@ enum ProfileCopy {
     case .conditions:
       inSettings
         ? Text(
-          "Optional. We use what you pick to adapt the content to your needs. You can remove it anytime.",
-          tableName: "AboutYou")
+          "Optional. Your lessons adapt to what you pick.", tableName: "AboutYou",
+          comment: "Under the conditions question in About you settings")
         : Text(
           "Optional. We use what you pick to adapt the content to your needs. You can remove it anytime in Settings.",
           tableName: "AboutYou", comment: "Under the conditions question")

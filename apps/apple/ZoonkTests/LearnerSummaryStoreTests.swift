@@ -104,6 +104,7 @@ final class LearnerSummaryStoreTests: XCTestCase {
     await store.summary.load()
 
     XCTAssertEqual(store.summary.state, .idle)
+    XCTAssertEqual(store.buddyTabName, BuddyKind.zu.name)
     let requestCount = await api.requestCount
     XCTAssertEqual(requestCount, 0)
   }

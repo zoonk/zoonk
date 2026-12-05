@@ -84,6 +84,17 @@ function UnsavedAnswers() {
   );
 }
 
+/** What the lesson's header ends with on every screen, the story's header at its end included. */
+export function LessonHeaderEnd({ saves }: { saves: LessonSaves | null }) {
+  return (
+    <>
+      <UnsavedAnswers />
+      {saves && <LessonBookmark saves={saves} />}
+      <LessonScreenMenu />
+    </>
+  );
+}
+
 function LessonBookmark({ saves }: { saves: LessonSaves }) {
   const { lesson, saved } = useLessonPlayerConfig();
   const { state } = useLessonPlayer();
@@ -170,9 +181,7 @@ export function LessonPlayerHeader({ saves }: { saves: LessonSaves | null }) {
         <TaskHeaderTitle spoken={endShowsTitle} title={lesson.title} />
 
         <TaskHeaderSide align="end">
-          <UnsavedAnswers />
-          {saves && <LessonBookmark saves={saves} />}
-          <LessonScreenMenu />
+          <LessonHeaderEnd saves={saves} />
         </TaskHeaderSide>
       </TaskHeaderBar>
 

@@ -1,6 +1,9 @@
 package com.zoonk.android.feature.player.language
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -9,13 +12,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpeechState
@@ -49,12 +56,30 @@ class PromptAudio internal constructor(
 ) {
     val state: SpeechState get() = audio.state
 
-    fun toggle(url: String) {
+    var slow by mutableStateOf(false)
+        private set
+
+    fun toggle(url: String) = toggle(url, slowly = false)
+
+    fun toggleSlow(url: String) = toggle(url, slowly = true)
+
+    private fun toggle(
+        url: String,
+        slowly: Boolean,
+    ) {
         onToggle()
-        if (audio.isBusy) audio.cancel() else play(url)
+        val busy = audio.isBusy
+        if (busy) audio.cancel()
+        if (!busy || slow != slowly) {
+            slow = slowly
+            play(url, if (slowly) SpeechPlayer.SLOW_RATE else 1f)
+        }
     }
 
-    private fun play(url: String) = audio.speak(listOf(SpokenText(null, recording = url)))
+    private fun play(
+        url: String,
+        rate: Float = 1f,
+    ) = audio.speak(listOf(SpokenText(null, recording = url)), rate)
 
     internal fun cancel() = audio.cancel()
 
@@ -64,6 +89,7 @@ class PromptAudio internal constructor(
     ) {
         if (autoplayed.value == stepId) return
         autoplayed.value = stepId
+        slow = false
         play(url)
     }
 
@@ -153,22 +179,95 @@ fun PromptAudioBarButton(
     }
 }
 
-/** A quieter copy of the action bar's button, at the word where learners look first; the bar's stays for the thumb. */
+/**
+ * A question asked by ear, at its top (main's `PromptAudioControls`): the sound again, large, and the same sound slowed
+ * down. The bar's own button holds the sound key, so these answer a press only.
+ */
+@Composable
+internal fun PromptAudioControls(
+    url: String,
+    prompt: PromptAudio,
+) {
+    val playing = prompt.state == SpeechState.Playing || prompt.state == SpeechState.Loading
+    val normalLabel =
+        if (playing &&
+            !prompt.slow
+        ) {
+            stringResource(R.string.audio_stop)
+        } else {
+            stringResource(R.string.player_language_play_again)
+        }
+    val slowLabel =
+        if (playing &&
+            prompt.slow
+        ) {
+            stringResource(R.string.audio_stop)
+        } else {
+            stringResource(R.string.player_language_play_slowly)
+        }
+
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedIconButton(
+            onClick = { prompt.toggle(url) },
+            modifier = Modifier.size(PLAY_SIZE).semantics { contentDescription = normalLabel },
+            shape = CircleShape,
+        ) {
+            Icon(
+                painterResource(if (playing && !prompt.slow) R.drawable.ic_pause else R.drawable.ic_volume_up),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+        OutlinedIconButton(
+            onClick = { prompt.toggleSlow(url) },
+            modifier = Modifier.size(PLAY_SIZE).semantics { contentDescription = slowLabel },
+            shape = CircleShape,
+        ) {
+            Icon(
+                painterResource(if (playing && prompt.slow) R.drawable.ic_pause else R.drawable.ic_snail),
+                contentDescription = null,
+                modifier = Modifier.size(buttonIconSize()),
+            )
+        }
+    }
+}
+
+private val PLAY_SIZE = 56.dp
+
+/**
+ * A word or a letter read aloud (main's `PromptAudioInline`): a quieter copy of the action bar's button at the word, where
+ * learners look first, and the same sound slowed down beside it. The bar's button stays for the thumb.
+ */
 @Composable
 internal fun PromptAudioInlineButton(
     url: String,
     prompt: PromptAudio,
 ) {
-    val label = pronunciationLabel(prompt.state)
-    val color = if (prompt.state == SpeechState.Playing) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+    val normal = prompt.state.takeUnless { prompt.slow } ?: SpeechState.Idle
+    val slow = prompt.state.takeIf { prompt.slow } ?: SpeechState.Idle
+    val label = pronunciationLabel(normal)
+    val slowLabel = speechActionLabel(slow, stringResource(R.string.player_language_play_slowly))
     IconButton(
         onClick = { prompt.toggle(url) },
         modifier = Modifier.semantics { contentDescription = label },
-        colors = IconButtonDefaults.iconButtonColors(contentColor = color),
+        colors = IconButtonDefaults.iconButtonColors(contentColor = soundColor(normal)),
     ) {
-        SpeechStatusIcon(prompt.state) { PlayIcon() }
+        SpeechStatusIcon(normal) { PlayIcon() }
+    }
+    IconButton(
+        onClick = { prompt.toggleSlow(url) },
+        modifier = Modifier.semantics { contentDescription = slowLabel },
+        colors = IconButtonDefaults.iconButtonColors(contentColor = soundColor(slow)),
+    ) {
+        SpeechStatusIcon(slow) {
+            Icon(painterResource(R.drawable.ic_snail), contentDescription = null, modifier = Modifier.size(buttonIconSize()))
+        }
     }
 }
+
+@Composable
+private fun soundColor(state: SpeechState) =
+    if (state == SpeechState.Playing) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
 
 @Composable
 private fun pronunciationLabel(state: SpeechState) = speechActionLabel(state, stringResource(R.string.player_language_play_pronunciation))

@@ -62,7 +62,7 @@ type CloseLinkProps = {
   className?: string;
   href: string;
   onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
-  prefetch?: boolean;
+  prefetch?: "auto";
   ref?: React.Ref<HTMLAnchorElement>;
 };
 
@@ -77,7 +77,8 @@ const CLOSE_CLASS = "shrink-0";
  * A full-screen task's ✕, and Esc with it: the key presses the ✕, so both ask the same question
  * first (`confirm`), wait for the same saves (`beforeExit`) and land on the same page. It goes back
  * in history when the page before is the one it names, so the browser's own back button doesn't
- * return to a task the learner left.
+ * return to a task the learner left. It never prefetches that page in full: the task's own writes
+ * change it, and a copy read as the task opened would be shown in their place.
  */
 export function TaskClose({
   ask,
@@ -91,7 +92,6 @@ export function TaskClose({
   label,
   link: Link = LearnLink,
   onPress,
-  prefetch,
   toApp = false,
 }: {
   /** The task's own ways out, which the ✕ and Esc open in place of leaving; it reads `useTaskExitAsk`. */
@@ -114,7 +114,6 @@ export function TaskClose({
   link?: React.ComponentType<CloseLinkProps> | ((props: CloseLinkProps) => React.ReactNode);
   /** Ends the task itself instead of going to a page. */
   onPress?: () => void;
-  prefetch?: boolean;
   /** Goes back to the app page the learner came from, wherever that was. */
   toApp?: boolean;
 }) {
@@ -247,7 +246,7 @@ export function TaskClose({
           )}
           href={href}
           onClick={onLinkClick}
-          prefetch={prefetch}
+          prefetch="auto"
           ref={linkRef}
         >
           {content}

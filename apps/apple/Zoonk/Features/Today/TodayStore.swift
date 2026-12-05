@@ -13,6 +13,7 @@ enum StudyDestination: Hashable, Sendable {
   case questionBlock(blockID: String)
   case instantLesson(lessonID: String, sessionID: String?, opening: LessonOpening)
   case session
+  case blockStory(CompletedStudyBlock)
   case lessonWait(blockID: String, writing: LessonWriting)
   case today
   /// What the learner saw changed, so nothing opened: the screen reads again.
@@ -249,10 +250,31 @@ final class TodayStore {
 
   /// A mission link from outside Today.
   func open(blockID: String) async -> MutationResult<StudyDestination> {
-    await openStep(for: day.map(OpenedSession.Day.init)) { token in
+    guard let owner = cache.session.authenticatedSession else { return .obsolete }
+    await today.load()
+    guard !Task.isCancelled, owner == cache.session.authenticatedSession else { return .obsolete }
+
+    if let finished = completedBlock(id: blockID) {
+      return .done(.blockStory(finished))
+    }
+
+    let opening = await openStep(for: day.map(OpenedSession.Day.init)) { token in
       .block(
         try await self.openBlock(.mission(.init(blockId: blockID, kind: .mission)), token: token))
     }
+
+    guard case .done(.changed) = opening else { return opening }
+    await today.load()
+    guard !Task.isCancelled, owner == cache.session.authenticatedSession else { return .obsolete }
+    return completedBlock(id: blockID).map { .done(.blockStory($0)) } ?? opening
+  }
+
+  private func completedBlock(id: String) -> CompletedStudyBlock? {
+    guard let day = freshDay?.session, day.current, let sessionID = day.id,
+      day.blocks.contains(where: { $0.id == id && $0.status == .completed })
+    else { return nil }
+
+    return CompletedStudyBlock(sessionID: sessionID, blockID: id)
   }
 
   func open(_ block: StudyBlock, as tap: StudyTap, sessionID: String) async -> MutationResult<

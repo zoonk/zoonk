@@ -1,13 +1,7 @@
-import { beltColorClasses } from "@zoonk/ui/components/belt-indicator";
-import { Meter, MeterFill, MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 
-const LEVELS_PER_BELT = 10;
-
 const DEMO_LEVEL = 4;
-export const ENERGY_NOW = 60;
-const PERCENT = 100;
 
 const MISSION_FILLS = [1, 1, 0] as const;
 const JUST_DONE = 1;
@@ -17,11 +11,7 @@ export function plus(value: number): string {
   return `+${value}`;
 }
 
-export function percent(value: number): string {
-  return `${value}%`;
-}
-
-export function beat(delayMs: number): React.CSSProperties {
+function beat(delayMs: number): React.CSSProperties {
   return { animationDelay: `${delayMs}ms` };
 }
 
@@ -31,49 +21,13 @@ export function LevelBadge({ delayMs = 0 }: { delayMs?: number }) {
       aria-hidden="true"
       className={cn(
         "animate-settle flex size-10 shrink-0 items-center justify-center rounded-full text-base font-semibold tabular-nums ring-1 ring-black/10 ring-inset",
-        beltColorClasses.orange,
+        "bg-belt-orange",
         "text-black/80",
       )}
       style={beat(delayMs)}
     >
       {DEMO_LEVEL}
     </span>
-  );
-}
-
-export function BeltTicks({ delayMs = 0 }: { delayMs?: number }) {
-  return (
-    <MeterParts as="span">
-      {Array.from({ length: LEVELS_PER_BELT }, (_, index) => {
-        const fills = index === DEMO_LEVEL - 1;
-
-        return (
-          <MeterPart
-            as="span"
-            className={cn(
-              index < DEMO_LEVEL && !fills && beltColorClasses.orange,
-              fills && "relative overflow-hidden",
-            )}
-            key={index}
-          >
-            {fills && (
-              <span
-                className={cn("animate-fill absolute inset-0 origin-left", beltColorClasses.orange)}
-                style={beat(delayMs)}
-              />
-            )}
-          </MeterPart>
-        );
-      })}
-    </MeterParts>
-  );
-}
-
-export function EnergyMeter() {
-  return (
-    <Meter>
-      <MeterFill className="bg-energy" share={ENERGY_NOW / PERCENT} />
-    </Meter>
   );
 }
 

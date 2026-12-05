@@ -9,7 +9,6 @@ import { type MockDraft } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { createContext, use } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type ContentWriting } from "../generation/writing-wait";
-import { type MomentCeremony } from "../session/moment-ceremony";
 import { type DraftSaveStatus } from "./draft-save-queue";
 import { type SectionMoves } from "./section-moves";
 
@@ -89,7 +88,6 @@ type MockScreenValue = {
   ask?: React.ReactNode;
   buddy?: LearnBuddy | null;
   hrefs: MockHrefs;
-  renderCeremony?: MomentCeremony;
   runner: MockRunner;
 };
 

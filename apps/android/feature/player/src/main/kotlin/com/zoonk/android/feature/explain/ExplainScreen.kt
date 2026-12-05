@@ -46,8 +46,6 @@ import com.zoonk.android.data.LiveGenerationSource
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
-import com.zoonk.android.feature.ceremonies.MomentBuddy
-import com.zoonk.android.feature.ceremonies.momentBuddy
 import com.zoonk.android.feature.player.LessonColumnBeforeFold
 import com.zoonk.android.feature.player.LessonEndSlot
 import com.zoonk.android.feature.player.LessonPlayerExits
@@ -57,7 +55,8 @@ import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.PlayableLesson
-import com.zoonk.android.feature.session.DayMoment
+import com.zoonk.android.feature.story.MomentBuddy
+import com.zoonk.android.feature.story.momentBuddy
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -171,7 +170,7 @@ private fun ExplanationView(
             exits = exits,
             endSlot =
                 LessonEndSlot(
-                    body = { state -> ExplainEnding(explanation, state, momentBuddy(app), navigator, readAgain) },
+                    body = { state -> ExplainEnding(explanation, state, navigator, readAgain) },
                     done = { finish(explanation, navigator) },
                 ),
         )
@@ -418,19 +417,17 @@ private val SECTION_GAP = 8.dp
 internal fun ExplainEnding(
     explanation: Explanation,
     state: LessonPlayerState,
-    buddy: MomentBuddy,
     navigator: AppNavigator,
     readAgain: suspend () -> Unit,
 ) {
     val saving = state.completion?.status == CompletionStatus.Saving
-    val result = state.completion?.result
     val locale = currentLocale()
 
     // The course to go further is linked a few seconds after the explanation can be read.
     LaunchedEffect(Unit) { if (explanation.goFurther.course == null) readAgain() }
 
     ResultPages(
-        withMoment = !saving,
+        withMoment = false,
         columnModifier = Modifier.taskColumn(),
         done = {
             ExplainHeading(stringResource(R.string.explain_now_you_know), subtitle = explanation.title, eyebrow = {})
@@ -440,8 +437,6 @@ internal fun ExplainEnding(
             } else {
                 LessonReadouts(state, withFacts = false)
             }
-
-            if (!saving && result != null) DayMoment(result, buddy.look, buddy.name)
 
             if (!saving && explanation.recap.isNotEmpty()) {
                 Column(Modifier.padding(top = SECTION_GAP), verticalArrangement = Arrangement.spacedBy(4.dp)) {

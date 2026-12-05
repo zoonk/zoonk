@@ -7,11 +7,11 @@
   "mindmaps_as_text": "63ec156151cc2d86d81d84d0f35b799cf0e3adc611ab4c0005a1ce13e6d0984f",
   "mindmaps_as_text_note": "dc496ef57ea8f06f5f4150b970060e78a0285c277322173433e0b3a41426100d",
   "mindmaps_being_made": "1007f76304fa886580128f3abbdabb86a07de67f4b5d7874d2f1c87a569b91d3",
-  "mindmaps_can_make_more": "340128105cc7c0c45148018f9ae03283f3f5682293c2153a8492e86077cd1e80",
   "mindmaps_chapter_count": "659d692a8bef30000c5c6a174c862e95c05cf908aec4b595bcfb4b6fc5ef7c91",
   "mindmaps_chapter_finished": "d202febd66892a9c5161226ce876eba5ef12b9ada8c4ab027bd5ce26598f7ffd",
   "mindmaps_chapter_map": "8c6a917a3c15b123ab44c5588bfe8412ace2951ca3b1c3348fb5932e39513ed0",
   "mindmaps_chapter_number": "88f66f8334224abb9ba90a434570380461fe279255fb4b449f3609eb5073d51d",
+  "mindmaps_chapters_with_no_map": "9bc37bf98ca20220a276c3c02ee8efe90fdd875d3fa059149b6f8a678c994aa7",
   "mindmaps_count": "f3c1c4c6e6f375f76236472c4e2c1796bf4b6dcdf2dcc85679ddf80749a2f074",
   "mindmaps_create": "f2197ba6a2dd540a535203bb23992f3c302705c9c90715a9f95593a9b5883781",
   "mindmaps_create_all": "7aed6ed81b114ab2ef4c40d8bfbbc84d7ab90eb31745f7fe9f4b2373b59e66db",
@@ -26,6 +26,7 @@
   "mindmaps_finish_review": "6e20edb637d92bd9729743e39eb168db0971c7ec9e627c2b854bb4051b61d195",
   "mindmaps_fit": "3f91b91c817f76ae407b94fc49afcc196ad499e9cf544af3a271f1ef5e0fc18b",
   "mindmaps_in_short": "e2d3882f2bac2ce645ffcb2c96f779d79ca2d2f6c8fbf1e207187dd96c007c18",
+  "mindmaps_left_today": "fad8ab5982582e3361d875bfd3573965191bf6a9653485dd729d621b11c2db51",
   "mindmaps_lesson_map": "730e16bdacfb718e3edcefa69f5950b9d6008aacc139c446c895080e88da42e3",
   "mindmaps_lesson_maps": "f00f2b5b8bdb1971c821ee220a9bcb306a0cae53f7fde0bfa097ff6fbe139680",
   "mindmaps_lessons_count_free": "ecbf6ad97cbaf6f7806d446e424c45a76d020c3299d6d86bb6aa6bb570e39f1f",
@@ -50,7 +51,6 @@
   "mindmaps_review_empty": "d63faf8b2c05f23284fbdf7db22cc279bf7d507d097276ee3cd832a4b20c08b7",
   "mindmaps_review_offer": "3ff67bd0e00e5d4c90cababefe0a07c52da13975c916a4c189324b71bc697964",
   "mindmaps_review_progress": "659cdfc6e17aaa330ad75e8725ef134f391c093397d4a4a2f88dfba42dc6e236",
-  "mindmaps_row_description": "443d623d0605411026499d81dce5bdd697ba69bf13f1550d27e2e641c54d54f3",
   "mindmaps_row_description_finish": "729a2ad945578edcaa26ddea344723e9c14993fdac0f75082c984b8ab8ff5eab",
   "mindmaps_row_title": "9646c5603d66f99b8c793ae7c246bd115d30af4ffdb4af7259231cf12d14ac88",
   "mindmaps_save": "4abdff6818189cf654674ff11057a0d6d4a0f68cf5afe20a1ffed5fe2a30bc27",
@@ -118,8 +118,6 @@
     <string name="mindmaps_as_text">En texte</string>
     <!-- The title of a chapter's mind map row on the chapter's page. -->
     <string name="mindmaps_row_title">Carte mentale</string>
-    <!-- A mind map that can be made, or that's ready, on the chapter's page. -->
-    <string name="mindmaps_row_description">Ses idées principales en une image</string>
     <!-- Under a finished chapter's name at a lesson's end. -->
     <string name="mindmaps_row_description_finish">Une carte mentale de ses idées principales</string>
     <!-- A mind map whose picture failed, so it opens as text. -->
@@ -217,11 +215,17 @@
         <item quantity="many">%1$s en préparation. Tu peux quitter la page en attendant.</item>
         <item quantity="other">%1$s en préparation. Tu peux quitter la page en attendant.</item>
     </plurals>
-    <!-- Under the Create button, when the learner's allowance covers fewer chapter maps than are ready to make. %1$s is how many it starts. -->
-    <plurals name="mindmaps_can_make_more">
-        <item quantity="one">Tu peux créer %1$s carte mentale de plus dès maintenant.</item>
-        <item quantity="many">Tu peux créer %1$s cartes mentales de plus dès maintenant.</item>
-        <item quantity="other">Tu peux créer %1$s cartes mentales de plus dès maintenant.</item>
+    <!-- Beside the cells of new mind maps a free learner has left today, as in "2 left today". -->
+    <plurals name="mindmaps_left_today">
+        <item quantity="one">%1$s restante aujourd’hui</item>
+        <item quantity="many">%1$s restantes aujourd’hui</item>
+        <item quantity="other">%1$s restantes aujourd’hui</item>
+    </plurals>
+    <!-- At the cap on new mind maps: the row the chapters without a map fold behind. %1$d is how many. -->
+    <plurals name="mindmaps_chapters_with_no_map">
+        <item quantity="one">%1$d chapitre sans carte mentale</item>
+        <item quantity="many">%1$d chapitres sans carte mentale</item>
+        <item quantity="other">%1$d chapitres sans carte mentale</item>
     </plurals>
     <!-- Saves a map to study again. -->
     <string name="mindmaps_save">Enregistrer</string>

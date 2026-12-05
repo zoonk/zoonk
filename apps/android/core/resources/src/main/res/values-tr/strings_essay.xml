@@ -63,7 +63,6 @@
   "essay_not_saved": "126c77d55f0e94ca6f7c344704fcedb635959a2584674cae6642adca369b6d60",
   "essay_nothing_left": "de0de240a1b85e9b48b3ff63b7be81c74e0663904fa65195fe39361d37c601dc",
   "essay_nothing_lost": "8d1f38e4ad5fa175529f112cdb489476f19b31dda5a9ba95e19e58c22d375ddf",
-  "essay_of_max": "156c8c1ec72e2a130838cd7c4ebb4f24555ae096ce3931feb782092b0a37a4ae",
   "essay_part_minimum": "9f31c924267eda524f19fc8d8c0d847609e910c2e93bc2512ff69ee27b6358b8",
   "essay_part_minimum_points": "187bde9f512fe828a4ae25dcc19f4285ab8af61155b99c2cf043bd163cd409c6",
   "essay_part_minimum_total": "674ac868510a8cc4a074b0c39e215cb6b5ca6d9c167dfd2569a69e45ef03a4b7",
@@ -160,8 +159,8 @@
     <string name="essay_your_answer">Cevabın</string>
     <!-- A score's range, such as "610–680". -->
     <string name="essay_range">%1$s–%2$s</string>
+    <!-- Estimated points, like “54–61 of 100”: %1$s is the range, which a readout draws large wherever the sentence puts it. -->
     <string name="essay_points_of">%1$s / %2$s</string>
-    <string name="essay_of_max">%1$s üzerinden</string>
     <!-- A criterion's score, such as "7.13 of 9.5". -->
     <string name="essay_score_of">%1$s / %2$s</string>
     <string name="essay_not_measured">Henüz ölçülmedi</string>

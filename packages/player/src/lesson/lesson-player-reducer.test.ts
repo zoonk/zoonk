@@ -309,7 +309,7 @@ describe(lessonPlayerReducer, () => {
     expect(getLessonScreen(back).canGoBack).toBe(true);
   });
 
-  it("brings a pending self-correction back with its notice after the learner goes back", () => {
+  it("brings a first miss back ready to check again after the learner goes back", () => {
     const wrong: LessonPlayerAction = {
       counts: true,
       result: stepResult(false),
@@ -324,15 +324,15 @@ describe(lessonPlayerReducer, () => {
       [{ type: "continue" }, { answer: built, stepId: "order", type: "selectAnswer" }, wrong],
     );
 
-    expect(firstTry.notice).toBe("selfCorrect");
+    expect(getLessonScreen(firstTry).primary).toMatchObject({ action: "tryAgain" });
 
     const back = lessonPlayerReducer(firstTry, { direction: "prev", type: "navigate" });
-    expect(back.notice).toBeNull();
     expect(getLessonScreen(back).segments).toStrictEqual(["current", "wrong"]);
 
     const again = lessonPlayerReducer(back, { type: "continue" });
 
-    expect([again.notice, again.answers.order]).toStrictEqual(["selfCorrect", built]);
+    expect([again.missedTry, again.answers.order]).toStrictEqual([null, built]);
+    expect(getLessonScreen(again).primary).toMatchObject({ action: "check" });
   });
 
   it("goes on with a challenge left halfway when the learner comes back to it", () => {
@@ -669,7 +669,7 @@ describe(lessonPlayerReducer, () => {
     });
   });
 
-  it("lets a language answer self-correct once before the answer shows, counting the first try", () => {
+  it("gives a language answer's first miss back on Try again, then shows the answer on the second", () => {
     const wrong: LessonPlayerAction = {
       counts: true,
       result: stepResult(false),
@@ -679,13 +679,83 @@ describe(lessonPlayerReducer, () => {
 
     const firstTry = play([fillBlankStep("order"), summaryStep("end")], [wrong]);
 
-    expect(firstTry).toMatchObject({ notice: "selfCorrect", phase: "playing", results: {} });
+    expect(firstTry).toMatchObject({
+      missedTry: { isCorrect: false },
+      phase: "playing",
+      results: {},
+    });
 
-    const secondTry = lessonPlayerReducer(firstTry, wrong);
+    expect(lessonPlayerReducer(firstTry, { stepId: "order", type: "checkStarted" })).toBe(firstTry);
 
-    expect(secondTry).toMatchObject({ notice: null, phase: "feedback" });
+    const unlocked = lessonPlayerReducer(firstTry, { type: "tryAgain" });
+    expect(unlocked.missedTry).toBeNull();
+
+    const secondTry = lessonPlayerReducer(unlocked, wrong);
+
+    expect(secondTry).toMatchObject({ missedTry: null, phase: "feedback" });
     expect(secondTry.results.order?.correctAnswer).toBe("Right");
     expect(secondTry.firstVerdicts).toStrictEqual({ order: false });
+  });
+
+  it("takes a first miss's verdict away with the learner's first change, as Try again does", () => {
+    const wrong: LessonPlayerAction = {
+      counts: true,
+      result: stepResult(false),
+      stepId: "order",
+      type: "checkResolved",
+    };
+
+    const firstTry = play([fillBlankStep("order"), summaryStep("end")], [wrong]);
+    const other: LessonPlayerAnswer = { kind: "fillBlank", userAnswers: ["Other"] };
+
+    const changed = lessonPlayerReducer(firstTry, {
+      answer: other,
+      stepId: "order",
+      type: "selectAnswer",
+    });
+
+    expect([changed.missedTry, changed.answers.order]).toStrictEqual([null, other]);
+    expect(getLessonScreen(changed).primary).toMatchObject({ action: "check", disabled: false });
+
+    const cleared = lessonPlayerReducer(firstTry, {
+      answer: null,
+      stepId: "order",
+      type: "selectAnswer",
+    });
+
+    expect([cleared.missedTry, cleared.answers.order]).toStrictEqual([null, undefined]);
+    expect(getLessonScreen(cleared).primary).toMatchObject({ action: "check", disabled: true });
+  });
+
+  it("draws a missed question's return as its own segment and marks it as asked again", () => {
+    const missed = play([checkStep("quiz"), summaryStep("end")], answerCheck("quiz", false));
+
+    expect(getLessonScreen(missed)).toMatchObject({
+      progress: { current: 1, total: 3 },
+      secondTry: false,
+      segments: ["wrong", "ahead", "returns"],
+    });
+
+    const back = playOn(missed, [{ type: "continue" }, { type: "continue" }]);
+
+    expect(getLessonScreen(back)).toMatchObject({
+      secondTry: true,
+      segments: ["wrong", "read", "current"],
+      step: { id: "quiz" },
+    });
+  });
+
+  it("marks a part-right miss apart from a wrong one", () => {
+    const partRight: LessonPlayerAction = {
+      counts: true,
+      result: { ...stepResult(false), score: 0.5 },
+      stepId: "write",
+      type: "checkResolved",
+    };
+
+    const state = play([typedAnswerStep("write"), summaryStep("end")], [partRight]);
+
+    expect(getLessonScreen(state).segments).toStrictEqual(["almost", "ahead"]);
   });
 
   it("shows a missed check's answer at once outside language practice", () => {
@@ -1004,7 +1074,10 @@ describe(lessonPlayerReducer, () => {
     const again = lessonPlayerReducer(back, { type: "continue" });
     expect([getCurrentStep(again)?.id, again.notice]).toStrictEqual(["q1", "answerNotSaved"]);
 
-    const answered = playOn(again, [...answerCheck("q1", false), { type: "continue" }]);
+    const checked = playOn(again, answerCheck("q1", false));
+    expect([checked.phase, checked.notice]).toStrictEqual(["feedback", "answerNotSaved"]);
+
+    const answered = lessonPlayerReducer(checked, { type: "continue" });
 
     expect([getCurrentStep(answered)?.id, answered.notice]).toStrictEqual([
       "pictured",
@@ -1070,7 +1143,7 @@ describe(lessonPlayerReducer, () => {
 
     expect(getLessonScreen(recovered)).toMatchObject({
       progress: { current: 6, total: 8 },
-      segments: ["read", "right", "read", "current", "read", "wrong", "read", "ahead"],
+      segments: ["read", "right", "read", "current", "read", "wrong", "read", "returns"],
     });
 
     const retry = playOn(recovered, [...answerCheck("q2", true), { type: "continue" }]);

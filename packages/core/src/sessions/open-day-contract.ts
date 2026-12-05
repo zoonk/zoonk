@@ -4,6 +4,7 @@ import { answerTimeZoneSchema } from "../learner/contract";
 import { type StudyBlockView, type StudySessionView } from "./_utils/session-view";
 import { dayBlockRefSchema } from "./day-block";
 import { type StudyBlockOpening } from "./open-block-contract";
+import { type LessonBlockRefusal } from "./start-study-block";
 
 export const openStudyDayInputSchema = z
   .object({
@@ -44,6 +45,7 @@ export type OpenStudyDayResult =
       created: boolean;
       goalId: string;
       localDate: Date;
+      lessonRefusal?: LessonBlockRefusal;
       opening: StudyBlockOpening | null;
       session: StudySessionView;
       sessionId: string;

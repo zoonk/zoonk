@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.toggleable
@@ -200,12 +201,15 @@ private fun Key(
                     )
                 }
 
+                // In a mark's box, so the name stays where it is when a check marks its key.
                 key.midi % MusicNotes.OCTAVE == 0 -> {
-                    Text(
-                        name,
-                        color = colors.label,
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                    )
+                    Box(Modifier.size(with(LocalDensity.current) { NOTE_MARK_SIZE.toDp() }), contentAlignment = Alignment.Center) {
+                        Text(
+                            name,
+                            color = colors.label,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                        )
+                    }
                 }
             }
         }

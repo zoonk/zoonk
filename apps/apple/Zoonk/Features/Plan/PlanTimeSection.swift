@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Main's plan editor time: the time question's whole answer, read while the editor shows and again
+/// Main's plan editor time, `DailyMinutes`: the time a day as a stepper, then the time question's whole answer, read while the editor shows and again
 /// after each change, never when the plan page loads, since it plans the goal at many times.
 struct PlanTimeSection: View {
   @Environment(PlanStore.self) private var store
@@ -17,35 +17,23 @@ struct PlanTimeSection: View {
     let suggested = ScheduleTime.suggestedMinutes(found)
 
     Section {
-      DailyTimeRow(
-        finish: finish, aim: plan.languageAim?.aimAhead,
-        reservesFinish: plan.schedule.targetDate == nil && goal.status != .paused,
-        updating: editor.isSaving
-      ) {
-        DailyTimeMenu(
-          minutes: current,
-          times: ScheduleTime.dailyTimes(plan.schedule.dailyTimes, with: current, suggested),
-          suggested: suggested
-        ) { minutes in
-          guard minutes != current else {
-            return
-          }
-
-          editor.run { await setMinutes(minutes) }
+      DailyTimeStepper(
+        minutes: current,
+        times: ScheduleTime.dailyTimes(plan.schedule.dailyTimes, with: current, suggested),
+        suggested: suggested, updating: editor.isSaving
+      ) { minutes in
+        guard minutes != current else {
+          return
         }
+
+        editor.run { await setMinutes(minutes) }
       }
       .loads(
-        plan.schedule.targetDate == nil ? [] : [time], refreshable: false, retriesAFailure: true)
+        plan.schedule.targetDate == nil ? [] : [time], refreshable: false, retriesAFailure: true
+      )
+      .listRowSeparator(.hidden)
 
       timeLine(time: time, found: found, minutes: current)
-    } header: {
-      SectionTitle(Text("Daily study time", tableName: "Plan"))
-    } footer: {
-      SectionFooter {
-        Text(
-          "Your plan changes from today. Less time spreads your lessons over more days.",
-          tableName: "Plan", comment: "Explains what changing the time a day does")
-      }
     }
   }
 
@@ -86,23 +74,6 @@ struct PlanTimeSection: View {
     }
 
     return false
-  }
-
-  /// A plan without a date says when it finishes; a paused one has no pace to say it by. The end
-  /// is the saved schedule's last day, laid out again only by a change, so once it has passed it no
-  /// longer says that.
-  private var finish: PlanForecast? {
-    guard plan.schedule.targetDate == nil, plan.end == nil, goal.status != .paused,
-      let forecast = plan.estimate.forecast
-    else {
-      return nil
-    }
-
-    if let end = forecast.isoDate, end < plan.today {
-      return nil
-    }
-
-    return forecast
   }
 
   private func moveDate(to fittingDate: String) -> some View {

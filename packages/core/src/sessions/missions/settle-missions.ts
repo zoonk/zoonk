@@ -7,6 +7,7 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import { awardMilestones } from "../../milestones/award-milestones";
+import { GLASSES_TARGETS } from "../../milestones/milestone-rules";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { addSessionBrainPower } from "../_utils/session-ledger";
 import { applySessionProgress } from "../_utils/session-progress";
@@ -234,10 +235,20 @@ export async function settleMissions({
 
       const fullMealDue = isFullMeal(missions) && session.fullMealAt === null;
 
+      const completedMeals =
+        fullMealDue && blockId
+          ? await tx.studySession.count({
+              take: GLASSES_TARGETS.fullMeals,
+              where: { fullMealAt: { not: null }, userId },
+            })
+          : null;
+
       const settled = {
         blockResult: await keepBlockMissionResult(tx, {
           blockId,
           fullMealPaid: fullMealDue,
+          glasses: completedMeals === GLASSES_TARGETS.fullMeals - 1 ? ["catEye"] : [],
+          missions,
           newlyDone,
         }),
         missions,

@@ -1,6 +1,7 @@
 "use client";
 
 import { type MistakePatternView } from "@zoonk/core/language/patterns/pattern-contract";
+import { BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { BookOpenIcon } from "lucide-react";
@@ -14,7 +15,8 @@ import { TaskActions } from "../../_components/task-layout";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { usePracticeVerb } from "../../conversation/tutor-offer-card";
-import { MomentAfterCeremony, type MomentCeremony } from "../../session/moment-ceremony";
+import { ResultHeaderTitle, ResultStory } from "../../session/story/result-story";
+import { getEarnedBeats } from "../../session/story/story-beats";
 import {
   TaskStudyBlockSkipItem,
   TaskStudyBlockSkipMenu,
@@ -39,25 +41,16 @@ type LanguagePatternActions = {
 
 const PERCENT = 100;
 
-function ContinueAction({ href }: { href: string }) {
+/** Opened from a day's block (`continueHref`), the result goes on to the day's next stop. */
+function WayOn({ continueHref, exitHref }: { continueHref?: string; exitHref: string }) {
   const t = useExtracted();
 
-  return (
-    <TaskActions>
-      <TaskMainLink href={href}>{t("Continue")}</TaskMainLink>
-    </TaskActions>
-  );
-}
-
-function DoneAction({ exitHref }: { exitHref: string }) {
-  const t = useExtracted();
-
-  return (
-    <TaskActions>
-      <TaskMainLink href={exitHref} toApp>
-        {t("Done")}
-      </TaskMainLink>
-    </TaskActions>
+  return continueHref ? (
+    <TaskMainLink href={continueHref}>{t("Continue")}</TaskMainLink>
+  ) : (
+    <TaskMainLink href={exitHref} toApp>
+      {t("Done")}
+    </TaskMainLink>
   );
 }
 
@@ -80,7 +73,11 @@ function TyposPattern({
     <TaskFrame
       exitHref={exitHref}
       exitToApp
-      footer={<DoneAction exitHref={exitHref} />}
+      footer={
+        <TaskActions>
+          <WayOn exitHref={exitHref} />
+        </TaskActions>
+      }
       headerTitle={<TaskHeaderTitle title={t("Mistake pattern")} />}
     >
       <TyposNote pattern={pattern} />
@@ -123,21 +120,18 @@ function RuleMenu({ pattern }: { pattern: MistakePatternView }) {
   );
 }
 
-/** Opened from a day's block (`continueHref`), the result goes on to the day's next stop. */
 export function LanguagePatternScreen({
   actions,
   buddy,
   continueHref,
   exitHref,
   pattern,
-  renderCeremony,
 }: {
   actions: LanguagePatternActions;
   buddy?: LearnBuddy | null;
   continueHref?: string;
   exitHref: string;
   pattern: MistakePatternView;
-  renderCeremony?: MomentCeremony;
 }) {
   const t = useExtracted();
   const practice = usePracticeVerb();
@@ -150,23 +144,30 @@ export function LanguagePatternScreen({
   }
 
   if (step.kind === "result") {
+    const { result } = step;
+    const wayOn = <WayOn continueHref={continueHref} exitHref={exitHref} />;
+
+    const earned = getEarnedBeats({
+      ceremony: result.ceremony,
+      certificates: result.certificates,
+      id: pattern.id,
+      missions: result.missionMoment ?? null,
+      reached: result.reached,
+    });
+
     return (
-      <MomentAfterCeremony moments={step.result} render={renderCeremony}>
-        <TaskFrame
-          exitHref={exitHref}
-          exitToApp
-          footer={
-            continueHref ? (
-              <ContinueAction href={continueHref} />
-            ) : (
-              <DoneAction exitHref={exitHref} />
-            )
-          }
-          headerTitle={<TaskHeaderTitle title={pattern.title} />}
-        >
-          <PatternDrillResult buddy={buddy} result={step.result} />
-        </TaskFrame>
-      </MomentAfterCeremony>
+      <ResultStory buddy={buddy} earned={earned} exitHref={exitHref} wayOn={wayOn}>
+        {(page) => (
+          <TaskFrame
+            exitHref={exitHref}
+            exitToApp
+            footer={<TaskActions>{page.next ?? wayOn}</TaskActions>}
+            headerTitle={<ResultHeaderTitle page={page} title={pattern.title} />}
+          >
+            <PatternDrillResult result={result} />
+          </TaskFrame>
+        )}
+      </ResultStory>
     );
   }
 
@@ -197,57 +198,59 @@ export function LanguagePatternScreen({
   });
 
   return (
-    <TaskFrame
-      aside={{
-        children: (
+    <BottomBarBandSlot>
+      <TaskFrame
+        aside={{
+          children: (
+            <>
+              <PatternRule pattern={pattern} />
+              <PatternSlip pattern={pattern} />
+            </>
+          ),
+          label: t("The rule"),
+          title: t("The rule"),
+        }}
+        exitHref={exitHref}
+        exitToApp
+        footer={
           <>
-            <PatternRule pattern={pattern} />
-            <PatternSlip pattern={pattern} />
-          </>
-        ),
-        label: t("The rule"),
-        title: t("The rule"),
-      }}
-      exitHref={exitHref}
-      exitToApp
-      footer={
-        <>
-          {drill.failures > 0 && !drill.isSaving && (
-            <AnswersSaveError failures={drill.failures} onRetry={drill.retry} />
-          )}
-          <QuestionActions>
-            {checked ? (
-              <QuestionMainAction
-                action={isLast ? "seeResult" : "continue"}
-                busy={drill.isSaving}
-                onPress={drill.next}
-              />
-            ) : (
-              <QuestionMainAction
-                action="check"
-                disabled={drill.picked === null}
-                onPress={drill.check}
-              />
+            {drill.failures > 0 && !drill.isSaving && (
+              <AnswersSaveError failures={drill.failures} onRetry={drill.retry} />
             )}
-          </QuestionActions>
-        </>
-      }
-      headerEnd={<RuleMenu pattern={pattern} />}
-      headerTitle={<TaskHeaderTitle title={pattern.title} />}
-      progress={{
-        label: position,
-        segments: drill.segments,
-        value: ((drill.index + (checked ? 1 : 0)) / pattern.drill.length) * PERCENT,
-      }}
-    >
-      <PatternDrillQuestion
-        answer={drill.answer}
-        index={drill.index}
-        key={drill.index}
-        onPick={drill.pick}
-        picked={drill.picked}
-        question={drill.question}
-      />
-    </TaskFrame>
+            <QuestionActions>
+              {checked ? (
+                <QuestionMainAction
+                  action={isLast ? "seeResult" : "continue"}
+                  busy={drill.isSaving}
+                  onPress={drill.next}
+                />
+              ) : (
+                <QuestionMainAction
+                  action="check"
+                  disabled={drill.picked === null}
+                  onPress={drill.check}
+                />
+              )}
+            </QuestionActions>
+          </>
+        }
+        headerEnd={<RuleMenu pattern={pattern} />}
+        headerTitle={<TaskHeaderTitle title={pattern.title} />}
+        progress={{
+          label: position,
+          segments: drill.segments,
+          value: ((drill.index + (checked ? 1 : 0)) / pattern.drill.length) * PERCENT,
+        }}
+      >
+        <PatternDrillQuestion
+          answer={drill.answer}
+          index={drill.index}
+          key={drill.index}
+          onPick={drill.pick}
+          picked={drill.picked}
+          question={drill.question}
+        />
+      </TaskFrame>
+    </BottomBarBandSlot>
   );
 }

@@ -14,6 +14,7 @@ import com.zoonk.api.models.StudyExtraTime
 import com.zoonk.api.models.StudyMission
 import com.zoonk.api.models.StudyMissionDetail
 import com.zoonk.api.models.StudyMissionOpens
+import com.zoonk.api.models.StudyNextHold
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionCatchUpLater
 import com.zoonk.api.models.StudySessionExamAccess
@@ -44,6 +45,8 @@ data class DayView(
     val nextPosition: Long?,
     /** What to do while the next step's lesson is written; never the next step itself. */
     val alternativePosition: Long?,
+    /** The cap holding the step at [nextPosition], as the API says it. */
+    val held: StudyNextHold?,
     val state: StudySession.State,
     val missions: List<DayMission>,
     val fullMeal: StudySessionFullMeal,
@@ -269,6 +272,7 @@ fun StudySession.toDayView(): DayView =
         sessionBar = SessionBar(sessionBar.completed.toInt(), sessionBar.total.toInt()),
         nextPosition = nextPosition,
         alternativePosition = alternativePosition,
+        held = held,
         state = state,
         missions = missions.mapNotNull(StudyMission::toDayMission),
         fullMeal = fullMeal,
@@ -300,6 +304,7 @@ private fun UnstartedStudyDay.toDayView(): DayView =
         sessionBar = SessionBar(sessionBar.completed.toInt(), sessionBar.total.toInt()),
         nextPosition = nextPosition,
         alternativePosition = alternativePosition,
+        held = held,
         state = StudySession.State.entries.first { it.value == state.value },
         missions = missions.mapNotNull(UnstartedStudyDayMissionsInner::toDayMission),
         fullMeal = fullMeal,

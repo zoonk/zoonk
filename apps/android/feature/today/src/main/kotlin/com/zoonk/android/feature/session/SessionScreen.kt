@@ -39,6 +39,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AnalyticsEvent
+import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
@@ -47,13 +48,16 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.ceremonies.CertificateCeremony
-import com.zoonk.android.feature.ceremonies.SessionCeremony
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.player.LessonNotWrittenNotice
 import com.zoonk.android.feature.player.LessonWriting
 import com.zoonk.android.feature.player.LessonWritingProgress
 import com.zoonk.android.feature.player.lessonWaitWords
+import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.StoryDots
+import com.zoonk.android.feature.story.StoryEnd
+import com.zoonk.android.feature.story.beats
+import com.zoonk.android.feature.story.shownBeats
 import com.zoonk.android.feature.today.TodayRead
 import com.zoonk.android.feature.today.heldMinutes
 import com.zoonk.android.feature.today.stepsDone
@@ -73,16 +77,22 @@ import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.LoadFailedMessage
-import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.NextStopState
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.Stage
+import com.zoonk.android.ui.components.StageAlign
+import com.zoonk.android.ui.components.StageText
+import com.zoonk.android.ui.components.StageTitle
+import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.focusMoveTarget
+import com.zoonk.android.ui.components.reached
+import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.components.taskOption
@@ -100,6 +110,7 @@ import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyDay
 import com.zoonk.api.models.StudyReminderOffer
 import com.zoonk.api.models.StudySession
+import com.zoonk.api.models.StudySessionSummaryVisitInput
 import com.zoonk.api.models.TodayGoal
 import java.util.UUID
 
@@ -133,18 +144,7 @@ fun SessionScreen(
 
     val skips = viewModel(key = "next-stop-block-skip") { StudyBlockSkipViewModel(app) }
     StudyBlockSkipVisit(skips, app.snackbars)
-    ActOn(skips.completed) { id ->
-        val resource = app.studySessions.day[id]
-        val next =
-            resource.state.value.value
-                ?.nextBlockId
-        if (resource.freshState.value !is LoadState.Loaded || next == null) {
-            navigator.showRoot(AppTab.Today)
-        } else if (sessionId != id) {
-            navigator.closeTask()
-            navigator.open(AppRoute.Session(sessionId = id.toString()))
-        }
-    }
+    ActOn(skips.completed) { id -> navigator.afterNextStopSkip(app, id, shown = sessionId) }
 
     VisitOf(viewModel.visit)
     ActOn(viewModel.route) {
@@ -228,6 +228,8 @@ private fun SavedDay(
             val opened = session.opened(route.blockId)
             val step = opened ?: session.blocks.firstOrNull { it.id == session.nextBlockId }
             val summaryOfDoneDay = route.summaryRequested && opened == null && session.state == StudySession.State.DONE
+            // A Stop that settled the day shows the finished day's end, as main's `SessionSummary` does.
+            val stopped = route.stopped && (session.state != StudySession.State.DONE || session.nextBlockId != null)
             if (!route.stopped && !route.summaryRequested && step == null && (skips.busy || skips.completed.value != null)) {
                 SessionLoading(navigator::closeTask)
             } else if (route.stopped || summaryOfDoneDay || step == null) {
@@ -236,7 +238,7 @@ private fun SavedDay(
                     navigator,
                     viewModel,
                     session,
-                    stopped = route.stopped,
+                    stopped = stopped,
                     requested = route.summaryRequested && !route.stopped,
                     goalKind =
                         todayDay
@@ -246,19 +248,27 @@ private fun SavedDay(
                             ?.kind,
                 )
             } else {
-                NextStop(
-                    viewModel = viewModel,
-                    day = session.toDayView(),
-                    step = step.toDayStep(),
-                    goalId = session.goalId,
-                    notWritten = opened?.let { app.studyOpener.notWritten(it.id) },
-                    alternative = session.blocks.firstOrNull { it.position == session.alternativePosition }?.toDayStep(),
-                    refresh = { app.studySessions.day[sessionId].refresh() },
-                    onStop = if (session.sessionBar.completed > 0) ({ viewModel.stop(sessionId) }) else null,
+                SessionReadback(
+                    session = session,
+                    blockId = route.blockId,
+                    store = app.studySessions,
                     navigator = navigator,
-                    warmUps = app.warmUps,
-                    skips = skips,
-                )
+                ) { story ->
+                    NextStop(
+                        viewModel = viewModel,
+                        day = session.toDayView(),
+                        step = step.toDayStep(),
+                        goalId = session.goalId,
+                        notWritten = opened?.let { app.studyOpener.notWritten(it.id) },
+                        alternative = session.blocks.firstOrNull { it.position == session.alternativePosition }?.toDayStep(),
+                        refresh = { resource.refresh() },
+                        onStop = if (session.sessionBar.completed > 0) ({ viewModel.stop(sessionId) }) else null,
+                        navigator = navigator,
+                        warmUps = app.warmUps,
+                        skips = skips,
+                        story = story,
+                    )
+                }
             }
         }
 
@@ -287,6 +297,55 @@ private fun StudyDay.saved(): StudySession? =
 private fun StudySession.opened(blockId: String?): StudyBlock? = blocks.firstOrNull { it.id.toString() == blockId && it.status in OPEN }
 
 @Composable
+internal fun SessionReadback(
+    session: StudySession,
+    blockId: String?,
+    store: StudySessionStore,
+    navigator: AppNavigator,
+    next: @Composable (StoryEnd?) -> Unit,
+) {
+    val finished = session.blocks.firstOrNull { it.id.toString() == blockId && it.status == StudyBlock.Status.COMPLETED }
+    if (finished == null) {
+        next(null)
+        return
+    }
+
+    val resource = store.blockStories[CompletedStudyBlock(session.id, finished.id)]
+    val read by resource.collectShown()
+    when (val story = read) {
+        is LoadState.Loaded -> {
+            val beats = remember(story.value) { shownBeats(story.value.beats()) }
+            Story(
+                beats = beats,
+                live = false,
+                onClose = navigator::closeTask,
+                navigate = navigator::open,
+                goalId = session.goalId,
+                ending = next,
+            )
+        }
+
+        is LoadState.Failed -> {
+            if (story.error == ApiError.NotFound) {
+                next(null)
+            } else {
+                TaskScaffold(onClose = navigator::closeTask) { padding ->
+                    LoadFailedMessage(onRetry = resource::invalidate, modifier = Modifier.padding(padding))
+                }
+            }
+        }
+
+        LoadState.Empty -> {
+            next(null)
+        }
+
+        else -> {
+            SessionLoading(navigator::closeTask)
+        }
+    }
+}
+
+@Composable
 private fun SessionSummaryContent(
     app: AppContainer,
     navigator: AppNavigator,
@@ -301,7 +360,8 @@ private fun SessionSummaryContent(
         navigator.open(AppRoute.Today)
         if (reason == SummaryExit.DayChanged) app.today.today.invalidate()
     }
-    val visitId = rememberSaveable(session.id) { UUID.randomUUID() }
+    val kind = if (stopped) StudySessionSummaryVisitInput.Kind.STOPPED else StudySessionSummaryVisitInput.Kind.FINISHED
+    val visitId = rememberSaveable(session.id, kind) { UUID.randomUUID() }
     val resource = app.studySessions.summary[session.id]
     val read by resource.collectShown()
     val fresh by resource.freshState.collectAsStateWithLifecycle()
@@ -325,28 +385,14 @@ private fun SessionSummaryContent(
         return
     }
 
-    // A completion whose answer was lost brings its certificates back here, before the session's milestone.
-    val certificates = summary.certificates.map { it.naming }
-    var certificatesClosed by rememberSaveable(certificates.map { it.code }) { mutableStateOf(false) }
-    if (certificates.isNotEmpty() && !certificatesClosed) {
-        CertificateCeremony(app, certificates, { certificatesClosed = true }, { navigator.open(AppRoute.Subscription) }, app.timeSource)
-        return
-    }
-
-    viewModel.ceremony(summary.ceremony)?.let { milestone ->
-        LaunchedEffect(milestone) { viewModel.holdCeremony(milestone) }
-        SessionCeremony(app, milestone, viewModel::closeCeremony)
-        return
-    }
-
     val visit = viewModel.summaryVisit
     LaunchedEffect(visitId) {
-        if (viewModel.summaryVisit == null) viewModel.recordSummaryVisit(session.id, visitId, requested)
+        if (viewModel.summaryVisit == null) viewModel.recordSummaryVisit(session.id, visitId, kind, requested)
     }
     if (visit == SummaryVisit.Failed) {
         TaskScaffold(onClose = navigator::closeTask) { padding ->
             LoadFailedMessage(
-                onRetry = { viewModel.recordSummaryVisit(session.id, visitId, requested) },
+                onRetry = { viewModel.recordSummaryVisit(session.id, visitId, kind, requested) },
                 modifier = Modifier.padding(padding),
             )
         }
@@ -357,39 +403,41 @@ private fun SessionSummaryContent(
         return
     }
 
-    val learnerBuddy = learner.value?.buddy
-    val look = learnerBuddy?.look() ?: BuddyLook()
     val day = session.toDayView()
-    val goalId = session.goalId
     // Showing the offer claims it, so a re-read summary comes back without one; it stays for this visit.
     val offered = rememberSaveable(summary.sessionId) { summary.reminderOffer?.let { listOf(it.time, it.timeZone) }.orEmpty() }
     val reminderOffer = offered.takeIf { it.size == 2 }?.let { (time, zone) -> StudyReminderOffer(time = time, timeZone = zone) }
 
-    CelebrationScope(play = visit == SummaryVisit.First) {
-        SessionSummary(
+    if (stopped) {
+        DayStopped(
             summary = summary,
-            facts =
-                SummaryFacts(
-                    stopped = stopped,
-                    goalKind = goalKind,
-                    bonus = session.fullMeal.bonus,
-                    guest = learner.value?.identity?.isAnonymous == true,
-                ),
-            buddy = look,
-            buddyName = buddyName(look.kind, learnerBuddy?.name),
-            busy = viewModel.busy,
-            failed = viewModel.failed,
-            actions =
-                SummaryActions(
-                    keepGoing = { viewModel.keepGoing(session.id) },
-                    extraTime = { goalId?.let { viewModel.extraTime(day, it) } },
-                    seeMistakes = { navigator.open(AppRoute.Mistakes) },
-                    signUp = { navigator.open(AppRoute.Login) },
-                    finish = navigator::closeTask,
-                ),
-            reminderOffer = reminderOffer?.let { offer -> { ReminderOfferCard(app, offer) } },
+            day = day,
+            keepGoing = { viewModel.keepGoing(session.id) },
+            busy = viewModel.busy == SessionAction.KeepGoing,
+            failed = viewModel.failed == SessionAction.KeepGoing,
+            finish = navigator::closeTask,
         )
+        return
     }
+
+    DayEnd(
+        summary = summary,
+        facts =
+            SummaryFacts(
+                goalKind = goalKind,
+                guest = learner.value?.identity?.isAnonymous == true,
+                localDate = day.localDate,
+                week = summary.week?.days ?: day.week.days,
+            ),
+        firstVisit = visit == SummaryVisit.First,
+        actions =
+            SummaryActions(
+                seeMistakes = { navigator.open(AppRoute.Mistakes) },
+                signUp = { navigator.open(AppRoute.Login) },
+                finish = navigator::closeTask,
+            ),
+        reminder = reminderOffer?.let { offer -> { ReminderRow(app, offer) } },
+    )
 }
 
 /**
@@ -416,12 +464,14 @@ internal fun NextStop(
     navigator: AppNavigator,
     warmUps: WarmUpStore,
     skips: StudyBlockSkipViewModel? = null,
+    story: StoryEnd? = null,
 ) {
     ResultScreen {
-        val refused = notWritten?.takeIf { step.isUnwrittenLesson() }
+        val limit = day.held?.takeIf { step.position == day.nextPosition }?.reached()
+        val refused = notWritten?.takeIf { limit == null && step.isUnwrittenLesson() }
         val watched =
             step.lessonId?.takeIf {
-                refused == null && step.kind == StudyBlock.Kind.LEARN && step.screen != StudyBlock.Screen.LESSON
+                limit == null && refused == null && step.kind == StudyBlock.Kind.LEARN && step.screen != StudyBlock.Screen.LESSON
             }
         val known = viewModel.lesson?.takeIf { it.id == watched }
         val status = known?.status?.value ?: step.lesson?.status?.value
@@ -440,7 +490,7 @@ internal fun NextStop(
         val run by viewModel.run.collectAsStateWithLifecycle()
         val failed = lesson == NextStopLesson.Failed
         val busy = viewModel.busy != null || skips?.busy == true
-        val ready = lesson == NextStopLesson.Ready && refusal == null
+        val ready = lesson == NextStopLesson.Ready && refusal == null && limit == null
         val hold = rememberReadyHold(ready)
         val warmUpId = viewModel.lesson?.takeIf { it.id == step.lessonId && refusal == null && !hold.over }?.warmUpId
         val guessing = if (warmUpId != null) Modifier.watchTouches(hold) else Modifier
@@ -454,7 +504,7 @@ internal fun NextStop(
         val reviewStarts = rememberReviewStarts()
         val earlyReview = reviewStarts.isEarly(goalId)
         val opening = rememberWaitState(viewModel.busy == SessionAction.Start)
-        val instead = alternative?.takeIf { !ready && lesson != NextStopLesson.Unknown && goalId != null }
+        val instead = alternative?.takeIf { limit == null && !ready && lesson != NextStopLesson.Unknown && goalId != null }
 
         LaunchedEffect(step.position, waiting, step.screen) {
             when {
@@ -482,7 +532,7 @@ internal fun NextStop(
         TaskScaffold(
             onClose = { if (quiz.showingProgress && quiz.hasQuiz) quiz.back() else navigator.closeTask() },
             modifier = Modifier.onFocusChanged { screenFocused = it.hasFocus }.then(guessing),
-            title = { Text(stringResource(R.string.navigation_today), maxLines = 1, style = MaterialTheme.typography.titleSmall) },
+            title = { story?.let { StoryDots(it) } },
             actions = {
                 if (skips != null && goalId != null && step.skip == StudyBlock.Skip.OFFER) {
                     TaskBlockMenu(
@@ -494,8 +544,10 @@ internal fun NextStop(
             bottomBar =
                 if ((waiting && !failed && quiz.hasQuiz && (quiz.showingProgress || quiz.hasNext)) || startsFor != null ||
                     instead != null ||
+                    limit != null ||
                     onStop != null ||
-                    viewModel.failed != null
+                    viewModel.failed != null ||
+                    story?.back != null
                 ) {
                     {
                         TaskActionBar {
@@ -505,15 +557,16 @@ internal fun NextStop(
                                 else -> Unit
                             }
                             OpeningWaitLine(opening)
-                            TaskActions { main ->
+                            TaskActions(back = story?.back?.let { back -> { StepBackButton(onClick = back) } }) { main ->
                                 onStop?.let {
-                                    OutlinedButton(
+                                    StopForTodayButton(
                                         busy = viewModel.busy == SessionAction.Stop,
                                         onClick = it,
                                         enabled = !busy,
-                                        leadingIcon = { ButtonIcon(R.drawable.ic_stop_circle) },
-                                    ) { Text(stringResource(R.string.session_next_stop)) }
+                                        hasBack = story?.back != null,
+                                    )
                                 }
+                                if (limit != null) HeldSubscribe(navigator, main)
                                 startsFor?.let { goal ->
                                     LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
                                     Button(
@@ -554,166 +607,87 @@ internal fun NextStop(
                     null
                 },
         ) { padding ->
-            var span by remember { mutableStateOf<PageSpan?>(null) }
-
-            BoxWithConstraints(Modifier.padding(padding).fillMaxSize().onPageSpan { span = it }) {
-                val fold = spreadFold(maxWidth, span)
-
-                if (fold != null) {
-                    SessionSegments(
-                        day,
-                        step,
-                        Modifier.width(fold.start).padding(horizontal = 16.dp, vertical = 24.dp).semantics { isTraversalGroup = true },
-                        counted = true,
+            Stage(Modifier.padding(padding), align = StageAlign.Start) {
+                val state =
+                    when {
+                        limit != null -> NextStopState.Locked
+                        failed -> NextStopState.Failed
+                        waiting -> NextStopState.Waiting
+                        else -> NextStopState.Ready
+                    }
+                UpNextLine(day.steps, step.position, state)
+                if (limit != null) {
+                    HeldWords(step, limit, alternative) { other -> goalId?.let { start(other, it) } }
+                } else {
+                    UpNextKicker(step)
+                    StageTitle(blockTitle(step))
+                }
+                if (ready) reviewLine(step, earlyReview)?.let { StageText(it) }
+                if (ready) ReviewIntro(step, Modifier.padding(top = 24.dp))
+                if (written && !hold.holding) {
+                    Text(
+                        stringResource(R.string.session_next_lesson_ready),
+                        Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-                // What's next keeps its place in the composition, only padded past a fold, so folding keeps a guess on its card.
-                Column(
-                    Modifier.fillMaxSize().padding(start = fold?.end ?: 0.dp).semantics { isTraversalGroup = true },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    if (fold ==
-                        null
+                refusal?.let { reason ->
+                    Surface(
+                        Modifier.padding(top = 24.dp).fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = MaterialTheme.shapes.medium,
                     ) {
-                        SessionSegments(day, step, Modifier.taskColumn())
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            LessonNotWrittenNotice(
+                                reason,
+                                onRetry = { goalId?.let { viewModel.start(day, step, it) } },
+                                onOpen = navigator::open,
+                            )
+                        }
                     }
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .verticalScroll(rememberScrollState())
-                                .padding(vertical = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Column(Modifier.taskColumn(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Eyebrow(stringResource(R.string.session_next_eyebrow))
-                            Text(blockTitle(step), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-                            reviewLine(step, earlyReview)?.let {
-                                Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                            }
-                            StepFacts(step)
-                            ReviewIntro(step, Modifier.padding(top = 16.dp))
-                            if (written && !hold.holding) {
-                                Text(
-                                    stringResource(R.string.session_next_lesson_ready),
-                                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                            }
-                            refusal?.let { reason ->
-                                Surface(
-                                    Modifier.padding(top = 16.dp).fillMaxWidth(),
-                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    shape = MaterialTheme.shapes.medium,
-                                ) {
-                                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        LessonNotWrittenNotice(
-                                            reason,
-                                            onRetry = { goalId?.let { viewModel.start(day, step, it) } },
-                                            onOpen = navigator::open,
-                                        )
-                                    }
-                                }
-                            }
-                            if (failed) {
-                                GenerationFailureNotice(
-                                    GenerationFailure.Generation,
-                                    onRetry = { retry() },
-                                    modifier = Modifier.padding(top = 16.dp),
-                                )
-                            } else if (waiting || hold.holding) {
-                                // Only the lesson's readiness says whether its writing stopped.
-                                val shown =
-                                    when {
-                                        ready -> {
-                                            GenerationRun(status = GenerationRun.Status.Ready)
-                                        }
-
-                                        run.status == GenerationRun.Status.Failed -> {
-                                            run.copy(
-                                                status = GenerationRun.Status.Following,
-                                                failure = null,
-                                            )
-                                        }
-
-                                        else -> {
-                                            run
-                                        }
-                                    }
-                                quiz.open()
-                                val share =
-                                    com.zoonk.android.ui.components.rememberGenerationProgress(
-                                        waitKind,
-                                        shown,
-                                    )
-                                val words = lessonWaitWords(waitKind)
-                                WaitContent(
-                                    quiz,
-                                    hold,
-                                    AnalyticsEvent.WarmUpSurface.LessonWait,
-                                    waitKind,
-                                    shown,
-                                    stringResource(if (ready) words.ready else words.gettingReady),
-                                    goalId = goalId?.toString(),
-                                    progressShare = share,
-                                    onRetry = { retry() },
-                                ) {
-                                    LessonWritingProgress(
-                                        waitKind,
-                                        shown,
-                                        { retry() },
-                                        stringResource(R.string.session_next_writing_note).takeUnless { ready },
-                                        progressShare = share,
-                                    )
-                                }
-                            }
+                }
+                if (failed) {
+                    GenerationFailureNotice(
+                        GenerationFailure.Generation,
+                        onRetry = { retry() },
+                        modifier = Modifier.padding(top = 24.dp),
+                    )
+                } else if (waiting || hold.holding) {
+                    // Only the lesson's readiness says whether its writing stopped.
+                    val shown =
+                        when {
+                            ready -> GenerationRun(status = GenerationRun.Status.Ready)
+                            run.status == GenerationRun.Status.Failed -> run.copy(status = GenerationRun.Status.Following, failure = null)
+                            else -> run
+                        }
+                    quiz.open()
+                    val share = rememberGenerationProgress(waitKind, shown)
+                    val words = lessonWaitWords(waitKind)
+                    Column(Modifier.padding(top = 24.dp)) {
+                        WaitContent(
+                            quiz,
+                            hold,
+                            AnalyticsEvent.WarmUpSurface.LessonWait,
+                            waitKind,
+                            shown,
+                            stringResource(if (ready) words.ready else words.gettingReady),
+                            goalId = goalId?.toString(),
+                            progressShare = share,
+                            onRetry = { retry() },
+                        ) {
+                            LessonWritingProgress(
+                                waitKind,
+                                shown,
+                                { retry() },
+                                stringResource(R.string.session_next_writing_note).takeUnless { ready },
+                                progressShare = share,
+                            )
                         }
                     }
                 }
             }
         }
     }
-}
-
-/**
- * Main's session header bar. [counted] says how many are done above it, for a pane of its own; over
- * the next step only TalkBack reads the count, as main's header does.
- */
-@Composable
-private fun SessionSegments(
-    day: DayView,
-    step: DayStep,
-    modifier: Modifier,
-    counted: Boolean = false,
-) {
-    val parts = dayParts(day.steps, isNext = { it.position == step.position })
-    val held = day.heldMinutes > 0
-    if (parts.isEmpty() && !held) return
-    val progress = stepsDone(day.sessionBar)
-    val draws = drawsDayProgress(parts.size, held)
-
-    if (counted) {
-        Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(progress, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data)
-            if (draws) DayProgress(parts, held)
-        }
-    } else if (draws) {
-        DayProgress(parts, held, modifier, contentDescription = progress)
-    }
-}
-
-@Composable
-private fun StepFacts(step: DayStep) {
-    val facts =
-        listOfNotNull(
-            formatMinutes(step.estimatedMinutes.toInt(), currentLocale()),
-            stringResource(R.string.today_step_often_tested).takeIf { step.oftenTested },
-        )
-    Text(
-        facts.factsLine(),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.zoonkType.data,
-    )
 }
 
 @Composable

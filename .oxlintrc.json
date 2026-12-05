@@ -169,6 +169,7 @@
     "vitest/require-top-level-describe": "off",
     "vitest/valid-title": "off",
 
+    "zoonk/buddy-in-ask": "error",
     "zoonk/focus-visible-outline-style": "error",
     "zoonk/no-dynamic-translation-key": "error",
     "zoonk/no-get-extracted-in-promise": "error",
@@ -185,6 +186,7 @@
     "zoonk/one-answer-option": "error",
     "zoonk/one-glyph-button": "error",
     "zoonk/one-question-action-bar": "error",
+    "zoonk/one-stage": "error",
     "zoonk/shortcut-keys": "error",
     "zoonk/padding-around-multiline-statements": "error",
     "zoonk/tailwind-canonical-classes": "error"
@@ -297,6 +299,14 @@
         "import/no-namespace": "off",
         "react/jsx-no-literals": "off",
         "react/no-array-index-key": "off"
+      }
+    },
+    {
+      "files": ["packages/ui/src/lib/sound-score.ts", "scripts/sounds/synth.mts"],
+      "rules": {
+        "eslint/max-lines": "off",
+        "eslint/no-bitwise": "off",
+        "eslint/no-magic-numbers": "off"
       }
     },
     {
@@ -429,6 +439,37 @@
     {
       "files": ["packages/learn/src/_components/question-actions.tsx"],
       "rules": { "zoonk/one-question-action-bar": "off" }
+    },
+    {
+      "files": ["apps/main/src/**", "packages/learn/src/**", "packages/player/src/**"],
+      "rules": { "zoonk/motion-reduced-form": "error", "zoonk/story-not-dialog": "error" }
+    },
+    {
+      "files": ["packages/learn/src/mind-maps/mind-map-viewer.tsx"],
+      "rules": { "zoonk/story-not-dialog": "off" }
+    },
+    {
+      "files": [
+        "apps/main/src/**",
+        "apps/playground/src/**",
+        "packages/learn/src/**",
+        "packages/player/src/**",
+        "packages/ui/src/**"
+      ],
+      "rules": { "zoonk/one-sound-player": "error" }
+    },
+    {
+      "files": [
+        "packages/ui/src/lib/sounds.ts",
+        "packages/ui/src/lib/held-press-script.ts",
+        "packages/ui/src/hooks/use-voice-recorder.ts",
+        "packages/learn/src/speech/speech-player-provider.tsx",
+        "packages/learn/src/language/conversation/use-call-microphone.ts",
+        "packages/player/src/use-word-audio.ts",
+        "packages/player/src/activities/_utils/activity-audio.ts",
+        "packages/player/src/_test-utils/**"
+      ],
+      "rules": { "zoonk/one-sound-player": "off" }
     },
     {
       "files": ["**/setup-tests.ts", "**/browser-setup.ts"],

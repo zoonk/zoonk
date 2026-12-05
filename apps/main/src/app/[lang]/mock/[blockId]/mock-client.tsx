@@ -1,7 +1,6 @@
 "use client";
 
 import { MainAskTutor, type TutorViewer } from "@/components/learn/main-ask-tutor";
-import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { useRouter } from "@/i18n/navigation";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { useReadAgainAfterWrites } from "@/lib/http/use-read-again-after-writes";
@@ -73,9 +72,6 @@ function MockVisit({ againHref, continueHref, mock, tutor }: MockProps) {
       hrefs={hrefs}
       key={`${bfcacheId}:${mock.status === "expired"}`}
       mock={mock}
-      renderCeremony={(moments, onClose) => (
-        <SessionCeremony buddy={tutor.buddy} moments={moments} onClose={onClose} />
-      )}
     />
   );
 }

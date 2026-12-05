@@ -259,11 +259,12 @@ export function waitForLessonStart(page: Page, lessonId: string) {
 }
 
 const ARRIVED_TIMEOUT_MS = 2000;
+const SCREEN_CHANGE_TIMEOUT_MS = 5000;
 
 /**
- * A screen ignores presses in its first half second, as meant for the screen before it, so this
- * presses again until `arrived` shows, or with `visible: false` until it hides once it has shown,
- * since a press can't dismiss what isn't there yet.
+ * A press can land before the page that takes it has hydrated, so this presses again until
+ * `arrived` shows, or with `visible: false` until it hides once it has shown, since a press can't
+ * dismiss what isn't there yet.
  */
 export async function pressUntil(
   press: () => Promise<void>,
@@ -281,6 +282,34 @@ export async function pressUntil(
 
     await expect(arrived).toBeVisible({ timeout: ARRIVED_TIMEOUT_MS, visible });
   }).toPass({ timeout: 10_000 });
+}
+
+/**
+ * A finished task's story and the day's end show one screen per press, each under its own title, so
+ * this presses once per screen until `arrived` shows.
+ */
+export async function pressThrough(page: Page, press: () => Promise<void>, arrived: Locator) {
+  const title = page.getByRole("heading", { level: 1 }).first();
+
+  const hasMoved = async (before: string | null) => {
+    if (await arrived.isVisible()) {
+      return true;
+    }
+
+    const now = await title.textContent({ timeout: 1000 }).catch(() => null);
+    return now !== null && now !== before;
+  };
+
+  await expect(async () => {
+    if (await arrived.isVisible()) {
+      return;
+    }
+
+    const before = await title.textContent();
+    await press();
+    await expect.poll(() => hasMoved(before), { timeout: SCREEN_CHANGE_TIMEOUT_MS }).toBe(true);
+    await expect(arrived).toBeVisible({ timeout: 1 });
+  }).toPass({ intervals: [0], timeout: 20_000 });
 }
 
 export async function answerRight(page: Page, question: RegExp | string) {

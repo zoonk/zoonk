@@ -1,6 +1,5 @@
 "use client";
 
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { type SpokenAudioState } from "@zoonk/learn/speech/use-spoken-audio";
 import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
@@ -21,7 +20,6 @@ import { type ActivityRendererProps } from "../activity-renderer";
 type DialogueProps = ActivityRendererProps<"dialogueSimulator">;
 type DialogueFields = DialogueProps["content"]["fields"];
 type DialogueLine = DialogueFields["lines"][number];
-type DialogueReply = DialogueFields["replies"][number];
 
 function ChatLine({
   canSpeak,
@@ -71,32 +69,6 @@ function ChatLine({
   );
 }
 
-function ReplyContent({ isChecked, reply }: { isChecked: boolean; reply: DialogueReply }) {
-  const t = useExtracted();
-
-  return (
-    <span>
-      <PlayerChoiceSceneOptionText>{reply.text}</PlayerChoiceSceneOptionText>
-      {isChecked && (
-        <>
-          <br />
-          <span className="text-muted-foreground text-sm">{reply.translation}</span>
-          <br />
-        </>
-      )}
-      {isChecked && (
-        <span className="text-sm leading-snug font-normal">
-          {/* Every reply stays to say why, so the best one is named, whichever was picked. */}
-          {reply.isBest && (
-            <span className="text-success-text font-medium">{t("Best reply:")} </span>
-          )}
-          <LessonRichText text={reply.why} />
-        </span>
-      )}
-    </span>
-  );
-}
-
 export function DialogueSimulatorActivity({
   answer,
   content,
@@ -141,20 +113,22 @@ export function DialogueSimulatorActivity({
       <PlayerChoiceSceneOptions
         ariaLabel={t("Your reply")}
         isChecked={isChecked}
-        keepsEveryOption
         onSelect={(id) =>
           onAnswerChange(id === selectedId ? null : { ids: [id], kind: "selection" })
         }
         options={fields.replies.map((reply) => ({
-          content: <ReplyContent isChecked={isChecked} reply={reply} />,
+          content: <PlayerChoiceSceneOptionText>{reply.text}</PlayerChoiceSceneOptionText>,
           isCorrect: expectedIds.includes(reply.id),
           key: reply.id,
         }))}
         selectedKey={selectedId}
       />
 
-      {isChecked && canSpeak && best && (
-        <div className="flex items-center gap-2">
+      {canSpeak && best && (
+        <div
+          className={cn("flex items-center gap-2", !isChecked && "invisible")}
+          inert={!isChecked}
+        >
           <ActivitySpeakButton
             label={t("Hear the best reply")}
             onClick={() => speech.toggle("best", [best.text])}

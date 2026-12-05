@@ -1,51 +1,37 @@
 "use client";
 
 import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
-import { Button } from "@zoonk/ui/components/button";
+import { Switch } from "@zoonk/ui/components/switch";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
-import { BellIcon, CheckIcon } from "lucide-react";
+import { BellIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
+import { useCallback, useId, useRef, useState, useTransition } from "react";
 import { CreateAccountLink } from "../_components/create-account-link";
 import { useChangeSaveErrorMessage } from "../_components/save-error";
-import { useFormatTimeOfDay } from "../_utils/time-format";
-import { type StudyMomentView } from "../session/session-types";
 import { ReminderTimeSelect } from "./reminder-time";
 import { useOtherZoneName } from "./reminder-zone";
 
 export type ReminderOfferActions = {
   /** True only for the call that marked the offer shown. */
   claim: () => Promise<boolean>;
-  load: () => Promise<StudyReminderView | null>;
-  remindByEmail: (time: string) => Promise<boolean>;
+  setEmailReminder: (input: { on: boolean; time: string }) => Promise<boolean>;
   signUpHref: string;
 };
 
-/** The offer counts as shown once half the card is on screen; a learner who never scrolls to it keeps it. */
-const SEEN_SHARE = 0.5;
-
-function useLoadedReminder(load: ReminderOfferActions["load"]) {
-  const [reminder, setReminder] = useState<StudyReminderView | null>(null);
-
-  useEffect(() => {
-    void safeAsync(load).then(({ data }) => setReminder(data));
-  }, [load]);
-
-  return reminder;
-}
+type ReminderClaim = "claimed" | "failed" | "unclaimed";
 
 /**
- * Once per learner, and its answers only after the claim lands: an answer the server never heard
- * would be asked again after the next lesson. A claim that's refused (shown before, here or on
- * another device) or fails hides the card.
+ * Once per learner, and its answer only after the claim lands: an answer the server never heard
+ * would be asked again at the next day's end. A claim that's refused (shown before, here or on
+ * another device) or fails hides the row.
  */
-function useClaim(claim: ReminderOfferActions["claim"]) {
-  const [status, setStatus] = useState<"claimed" | "failed" | "unclaimed">("unclaimed");
+export function useReminderClaim(claim: ReminderOfferActions["claim"] | undefined) {
+  const [status, setStatus] = useState<ReminderClaim>("unclaimed");
   const started = useRef(false);
 
   const claimOnce = useCallback(() => {
-    if (started.current) {
+    if (started.current || !claim) {
       return;
     }
 
@@ -56,221 +42,144 @@ function useClaim(claim: ReminderOfferActions["claim"]) {
   return { claimOnce, status };
 }
 
-function useSeenRef(onSeen: () => void) {
-  return useCallback(
-    (node: HTMLElement | null) => {
-      if (!node) {
-        return;
-      }
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((entry) => entry.intersectionRatio >= SEEN_SHARE)) {
-            observer.disconnect();
-            onSeen();
-          }
-        },
-        { threshold: SEEN_SHARE },
-      );
-
-      observer.observe(node);
-      return () => observer.disconnect();
-    },
-    [onSeen],
-  );
-}
-
-function OfferFrame({
+function RowFrame({
   children,
-  claimed,
-  description,
-  onSeen,
-  title,
+  detail,
+  labelId,
 }: {
-  children?: React.ReactNode;
-  claimed: boolean;
-  description: React.ReactNode;
-  onSeen: () => void;
-  title: string;
-}) {
-  const titleId = useId();
-  const seenRef = useSeenRef(onSeen);
-
-  return (
-    <section
-      aria-labelledby={titleId}
-      className="border-border flex items-start gap-3 border-y py-2.75"
-      data-slot="reminder-offer"
-      ref={seenRef}
-    >
-      <BellIcon aria-hidden="true" className="text-muted-foreground mt-0.5 size-4 shrink-0" />
-
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <div className="flex flex-col gap-0.5">
-          <p className="text-sm font-medium" id={titleId} role="status">
-            {title}
-          </p>
-          <p className="text-muted-foreground text-xs leading-5 wrap-anywhere">{description}</p>
-        </div>
-
-        {/* Their room is there from the start, so nothing moves when the claim lands. */}
-        <div className={claimed ? "contents" : "invisible contents"} inert={!claimed}>
-          {children}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function GuestOffer({
-  claimed,
-  onClose,
-  onSeen,
-  signUpHref,
-  time,
-}: {
-  claimed: boolean;
-  onClose: () => void;
-  onSeen: () => void;
-  signUpHref: string;
-  time: string;
+  children: React.ReactNode;
+  detail: string;
+  labelId: string;
 }) {
   const t = useExtracted();
-  const formatTime = useFormatTimeOfDay();
 
   return (
-    <OfferFrame
-      claimed={claimed}
-      description={t("An email at {time} on your study days.", { time: formatTime(time) })}
-      onSeen={onSeen}
-      title={t("Want a study reminder?")}
+    <div
+      className="border-border flex w-full items-center gap-3 border-y py-3"
+      data-slot="reminder-row"
     >
-      <div className="flex flex-wrap gap-2">
-        <CreateAccountLink href={signUpHref} />
-        <Button onClick={onClose} size="sm" variant="ghost">
-          {t("No thanks")}
-        </Button>
+      <BellIcon aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="font-medium" id={labelId}>
+          {t("Remind me")}
+        </span>
+        <span className="text-muted-foreground text-xs leading-5 wrap-anywhere">{detail}</span>
       </div>
-    </OfferFrame>
+
+      {children}
+    </div>
   );
 }
 
-function EmailOffer({
-  address,
-  claimed,
-  onClose,
-  onSeen,
-  remindByEmail,
-  suggestedTime,
+export function useReminderAnswer({
+  actions,
+  time,
+}: {
+  actions: ReminderOfferActions | undefined;
+  time: string;
+}) {
+  const saveError = useChangeSaveErrorMessage();
+  const [saved, setSaved] = useState({ on: false, time });
+  const [asked, setAsked] = useState(saved);
+  const [isSaving, startSaving] = useTransition();
+
+  const save = (next: { on: boolean; time: string }) => {
+    if (!actions || isSaving) {
+      return;
+    }
+
+    setAsked(next);
+
+    // A time picked while the switch is off is only what turning it on would save.
+    if (!next.on && !saved.on) {
+      setSaved(next);
+      return;
+    }
+
+    startSaving(async () => {
+      const { data } = await safeAsync(() => actions.setEmailReminder(next));
+
+      if (data) {
+        setSaved(next);
+      } else {
+        setAsked(saved);
+        showErrorToast(saveError);
+      }
+    });
+  };
+
+  return { asked, isSaving, save };
+}
+
+function EmailRow({
+  answer,
   timeZone,
 }: {
-  address: string;
-  claimed: boolean;
-  onClose: () => void;
-  onSeen: () => void;
-  remindByEmail: ReminderOfferActions["remindByEmail"];
-  suggestedTime: string;
+  answer: ReturnType<typeof useReminderAnswer>;
   timeZone: string;
 }) {
   const t = useExtracted();
   const zone = useOtherZoneName(timeZone);
+  const labelId = useId();
   const selectId = useId();
-  const saveError = useChangeSaveErrorMessage();
-  const [time, setTime] = useState(suggestedTime);
-  const [isOn, setIsOn] = useState(false);
-  const [isSaving, startSaving] = useTransition();
+  const { asked, isSaving, save } = answer;
 
-  const remind = () =>
-    startSaving(async () => {
-      const { data: saved } = await safeAsync(() => remindByEmail(time));
-
-      if (saved) {
-        setIsOn(true);
-      } else {
-        showErrorToast(saveError);
-      }
-    });
-
-  // Turned on, the card keeps its rows and says so in them: a shorter card would move what's under it.
   return (
-    <OfferFrame
-      claimed={claimed}
-      description={t("An email to {address} on your study days.", { address })}
-      onSeen={onSeen}
-      title={isOn ? t("Email reminders are on.") : t("Want a study reminder?")}
+    <RowFrame
+      detail={
+        zone ??
+        t({
+          description: "Under “Remind me”: how the study reminder arrives and on which days.",
+          message: "By email, on your study days",
+        })
+      }
+      labelId={labelId}
     >
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <label className="sr-only" htmlFor={selectId}>
-          {t("Reminder time")}
-        </label>
-        <ReminderTimeSelect
-          disabled={isSaving || isOn}
-          id={selectId}
-          onChange={setTime}
-          time={time}
-        />
-        {zone && <span className="text-muted-foreground text-xs">{zone}</span>}
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        <Button
-          busy={isSaving}
-          disabled={isOn}
-          icon={isOn ? <CheckIcon aria-hidden="true" /> : undefined}
-          onClick={remind}
-          size="sm"
-          variant="outline"
-        >
-          {isOn ? t("Reminder set") : t("Remind me")}
-        </Button>
-        {!isOn && (
-          <Button disabled={isSaving} onClick={onClose} size="sm" variant="ghost">
-            {t("No thanks")}
-          </Button>
-        )}
-      </div>
-    </OfferFrame>
+      <label className="sr-only" htmlFor={selectId}>
+        {t("Reminder time")}
+      </label>
+      <ReminderTimeSelect
+        disabled={isSaving}
+        id={selectId}
+        onChange={(time) => save({ ...asked, time })}
+        time={asked.time}
+      />
+      <Switch
+        aria-busy={isSaving || undefined}
+        aria-labelledby={labelId}
+        checked={asked.on}
+        disabled={isSaving}
+        onCheckedChange={(on) => save({ ...asked, on })}
+      />
+    </RowFrame>
   );
 }
 
-function LoadedOffer({ actions, time }: { actions: ReminderOfferActions; time: string }) {
-  const reminder = useLoadedReminder(actions.load);
-  const { claimOnce, status } = useClaim(actions.claim);
-  const [closed, setClosed] = useState(false);
-  const close = () => setClosed(true);
-  const claimed = status === "claimed";
+/**
+ * The study reminder as one row with its time and a switch, answered where the day ends. A guest
+ * gets the way to an account in the switch's place. Nothing until the offer is claimed for this
+ * visit.
+ */
+export function ReminderRow({
+  actions,
+  answer,
+  reminder,
+}: {
+  actions: ReminderOfferActions;
+  answer: ReturnType<typeof useReminderAnswer>;
+  reminder: StudyReminderView;
+}) {
+  const t = useExtracted();
+  const labelId = useId();
 
-  if (!reminder || closed || status === "failed") {
-    return null;
+  if (reminder.email.address) {
+    return <EmailRow answer={answer} timeZone={reminder.timeZone} />;
   }
 
-  return reminder.email.address ? (
-    <EmailOffer
-      address={reminder.email.address}
-      claimed={claimed}
-      onClose={close}
-      onSeen={claimOnce}
-      remindByEmail={actions.remindByEmail}
-      suggestedTime={time}
-      timeZone={reminder.timeZone}
-    />
-  ) : (
-    <GuestOffer
-      claimed={claimed}
-      onClose={close}
-      onSeen={claimOnce}
-      signUpHref={actions.signUpHref}
-      time={time}
-    />
+  return (
+    <RowFrame detail={t("By email, on your study days")} labelId={labelId}>
+      <CreateAccountLink href={actions.signUpHref} />
+    </RowFrame>
   );
-}
-
-export function ReminderOffer({
-  actions,
-  offer,
-}: {
-  actions?: ReminderOfferActions;
-  offer: StudyMomentView["reminderOffer"];
-}) {
-  return actions && offer ? <LoadedOffer actions={actions} time={offer.time} /> : null;
 }

@@ -5,6 +5,38 @@ import XCTest
 @testable import Zoonk
 
 final class StudyAPITests: XCTestCase {
+  func testCompletionStoriesDecodeFromSharedFixtures() throws {
+    let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("../../../packages/core/fixtures/completion-stories.json")
+    let objects = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+
+    let practiceData = try JSONSerialization.data(
+      withJSONObject: XCTUnwrap(objects["mistake-practice"]))
+    let practice = try JSONDecoder().decode(
+      Components.Schemas.MistakePracticeCompletion.self, from: practiceData)
+    guard case .StudyStoryBeatDone(let done)? = practice.story.beats.first else {
+      return XCTFail("Expected a Done beat")
+    }
+    XCTAssertEqual(done.mistakesFixed, 1)
+    XCTAssertNil(practice.queue)
+
+    let dayData = try JSONSerialization.data(
+      withJSONObject: XCTUnwrap(objects["day-mistake-practice"]))
+    let dayPractice = try JSONDecoder().decode(
+      Components.Schemas.MistakePracticeCompletion.self, from: dayData)
+    XCTAssertEqual(dayPractice.queue?.value1.localDate, "2026-09-30")
+
+    let blockData = try JSONSerialization.data(withJSONObject: XCTUnwrap(objects["certificate"]))
+    let block = try JSONDecoder().decode(
+      Components.Schemas.StudyBlockCompletion.self, from: blockData)
+    XCTAssertEqual(block.localDate, "2026-09-30")
+    guard case .StudyStoryBeatCertificate(let beat)? = block.story?.value1.beats.last else {
+      return XCTFail("Expected a certificate beat")
+    }
+    XCTAssertEqual(beat.certificate.title, "Quantum physics from scratch")
+  }
+
   func testCheckpointRefsKeepTheirKindWhenTheServerAddsFields() throws {
     let decoder = JSONDecoder()
     let mock = try decoder.decode(
@@ -129,12 +161,12 @@ final class StudyAPITests: XCTestCase {
       let block = try JSONDecoder().decode(
         StudyBlock.self, from: JSONSerialization.data(withJSONObject: fixture))
 
-      XCTAssertEqual(block.label, expectedLine)
       XCTAssertEqual(block.detail, expectedLine)
     }
   }
 
-  /// A remedial row says only why it's in the day, in both of Today's places for a row's line.
+  /// A remedial row says why it's in the day: the reason its mark on Today names, and its line
+  /// where the block is told on its own.
   func testRemedialRowsSayWhyTheyAreInTheDay() throws {
     let base = try XCTUnwrap(
       JSONSerialization.jsonObject(with: Data(Self.block.utf8)) as? [String: Any])
@@ -165,7 +197,7 @@ final class StudyAPITests: XCTestCase {
         StudyBlock.self, from: JSONSerialization.data(withJSONObject: fixture))
 
       XCTAssertEqual(block.displayTitle, title)
-      XCTAssertEqual(block.label, line)
+      XCTAssertEqual(block.remedialLine, line)
       XCTAssertEqual(block.detail, line)
       XCTAssertEqual(block.learnKind, block.kind == .learn ? .lesson : .mistakes)
     }
@@ -189,7 +221,8 @@ final class StudyAPITests: XCTestCase {
 
     XCTAssertNil(block.returning)
     XCTAssertEqual(block.displayTitle, plain.displayTitle)
-    XCTAssertEqual(block.label, plain.label)
+    XCTAssertEqual(block.remedialLine, plain.remedialLine)
+    XCTAssertEqual(block.detail, plain.detail)
   }
 
   /// A day's mistakes all fixed elsewhere since it opened: the row says so, with no line, until
@@ -209,7 +242,7 @@ final class StudyAPITests: XCTestCase {
     let pending = try row(status: "pending")
     XCTAssertTrue(pending.isAlreadyFixed)
     XCTAssertEqual(pending.displayTitle, "Already fixed")
-    XCTAssertNil(pending.label)
+    XCTAssertNil(pending.remedialLine)
     XCTAssertNil(pending.detail)
 
     let done = try row(status: "completed")

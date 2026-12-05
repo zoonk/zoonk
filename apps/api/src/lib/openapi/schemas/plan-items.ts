@@ -1,6 +1,7 @@
 import { PlanItemKind, PlanItemStatus } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { weeklyActivitySchema } from "./checkpoint-evidence";
 
 const isoDateSchema = z.iso.date();
 
@@ -35,6 +36,7 @@ export const planItemSchema = z
         description:
           "The lesson's title; for a skill whose lessons are still being written, its course's (empty when unknown or for the goal's own course), or in a language plan the topic's own name",
       }),
+    weeklyActivity: weeklyActivitySchema.optional(),
     writing: z
       .boolean()
       .meta({

@@ -71,6 +71,7 @@ export type EnterLinkHostProps = {
   className?: string;
   href: string;
   onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
+  onKeyDown?: (event: React.KeyboardEvent<HTMLAnchorElement>) => void;
   ref?: React.Ref<HTMLAnchorElement>;
 };
 
@@ -104,6 +105,7 @@ export function EnterLink<Extra extends object>({
       aria-keyshortcuts={shortcutKeys("main")}
       className={cn(buttonVariants({ size }), className)}
       data-enter="bound"
+      onKeyDown={ignoreHeldEnter}
       ref={mergeRefs(enterRef, ref)}
     >
       <BusyContent keyHint={ENTER_HINT}>{children}</BusyContent>

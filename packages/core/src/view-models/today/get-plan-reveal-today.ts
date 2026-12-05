@@ -1,4 +1,5 @@
 import "server-only";
+import { withCappedNext } from "../../sessions/_utils/capped-next";
 import { readStudyDay } from "../../sessions/_utils/read-study-day";
 import { type DayView } from "../../sessions/day-view";
 import { admitToday } from "./_utils/admit-today";
@@ -43,6 +44,7 @@ export async function getPlanRevealToday(
   }
 
   const { session } = await readDaySession(day);
+  const { view } = await withCappedNext({ userId, view: session });
 
-  return { reveal: { today: session }, status: "ready" };
+  return { reveal: { today: view }, status: "ready" };
 }

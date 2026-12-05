@@ -113,6 +113,21 @@ class FeedbackViewModelTest {
         }
 
     @Test
+    fun thePickedHelpTopicIsSent() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            val form = FeedbackViewModel(sender, FeedbackTarget("support"), handle = SavedStateHandle(), topics = true)
+            assertEquals(FeedbackSubmissionContext.Topic.QUESTION, form.topic)
+            form.topic = FeedbackSubmissionContext.Topic.PROBLEM
+            form.messageField.setTextAndPlaceCursorAtEnd("The timer skips a second.")
+            form.send("account@example.com")
+            advanceUntilIdle()
+
+            assertEquals(FeedbackSubmissionContext.Topic.PROBLEM, sent.single().context?.topic)
+            assertNull(FeedbackViewModel(sender, FeedbackTarget("support"), handle = SavedStateHandle()).topic)
+        }
+
+    @Test
     fun anAccountEmailWithAnApostropheCanSendFeedback() {
         val form = FeedbackViewModel(sender, FeedbackTarget("support"), handle = SavedStateHandle())
         form.messageField.setTextAndPlaceCursorAtEnd("The timer skips a second.")

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +19,7 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.android.ui.theme.zoonkType
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -60,13 +62,17 @@ class LoadFailureScreenshots {
                         },
                 ) { padding ->
                     Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
-                        if (scenario == "tiles") {
-                            StatTiles(
-                                2,
-                                listOf(
-                                    { StatTile("Study time", "45 min", it, onClick = {}) },
-                                    { StatTile("Questions", "12", it, detail = "Answered today") },
-                                ),
+                        if (scenario == "rows") {
+                            ListRow(
+                                headline = { Text("Study time") },
+                                trailing = { Text("45 min", style = MaterialTheme.zoonkType.data) },
+                                onClick = {},
+                            )
+                            ListDivider()
+                            ListRow(
+                                headline = { Text("Questions") },
+                                trailing = { Text("12", style = MaterialTheme.zoonkType.data) },
+                                onClick = {},
                             )
                         } else {
                             LoadFailedMessage(onRetry = {})
@@ -75,7 +81,7 @@ class LoadFailureScreenshots {
                 }
             }
         }
-        listOf("page", "embedded", "tiles").forEach {
+        listOf("page", "embedded", "rows").forEach {
             scenario = it
             compose.waitForIdle()
             writeRender(File(folder, "$it-$size.png"), compose.onRoot().captureRender().asAndroidBitmap())

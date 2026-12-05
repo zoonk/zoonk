@@ -102,7 +102,7 @@ function useMeasureNote({ forExam, preparation }: { forExam: boolean; preparatio
         "Each subject counts as much as it's worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you take a mock exam.",
       )
     : t(
-        "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and weekly challenges show how well you know them.",
+        "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them.",
       );
 }
 
@@ -166,7 +166,7 @@ function StillNeededRow({ examHref, item }: { examHref: string | null; item: Sti
   if (item.key === "test" && item.kind === "mock" && examHref) {
     return (
       <LearnLink
-        className="hover:bg-muted/70 focus-visible:ring-ring/50 -mx-2.5 flex min-h-12 items-center gap-3 rounded-lg px-2.5 py-1.5 transition-colors outline-none focus-visible:ring-[3px]"
+        className="hover:bg-muted/70 focus-visible:ring-ring/50 -mx-bleed px-bleed flex min-h-12 items-center gap-3 rounded-lg py-1.5 transition-colors outline-none focus-visible:ring-[3px]"
         href={examHref}
       >
         {content}

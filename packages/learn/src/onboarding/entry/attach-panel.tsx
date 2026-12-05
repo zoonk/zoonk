@@ -6,11 +6,14 @@ import { Spinner } from "@zoonk/ui/components/spinner";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
-import { FileTextIcon, LinkIcon, UploadIcon } from "lucide-react";
+import { FileTextIcon, LinkIcon, PaperclipIcon, UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
+import { useLearnerAllowance } from "../../_components/allowance-context";
+import { findShownAllowance } from "../../_components/allowance-item";
 import { toHelpLimit } from "../../_components/comes-back-words";
 import { HelpLimitNotice } from "../../_components/help-limit-notice";
+import { type Allowance, AllowanceCells } from "../../_components/limit-row";
 import { SURFACE_CLASS } from "../../_components/surface";
 import { useLearnRoutes } from "../../learn-context";
 import { LearnLink } from "../../learn-link";
@@ -20,6 +23,9 @@ import {
   type GoalAttachActions,
 } from "../onboarding-actions";
 import { PasteLink } from "./paste-link";
+
+/** Every uploads limit draws what it limits, at the cap and on a refused add alike. */
+const UPLOADS_MARK = <PaperclipIcon aria-hidden="true" />;
 
 /** What the uploads route reads. */
 const ACCEPTED_FILES =
@@ -109,6 +115,25 @@ function PasteText({ onAdd, pending }: { onAdd: (text: string) => void; pending:
   );
 }
 
+/** The uploads left, from three, as cells with the count beside them. */
+function UploadsLeft({ allowance }: { allowance: Allowance }) {
+  const t = useExtracted();
+
+  return (
+    <p
+      className="text-muted-foreground flex items-center gap-3 font-mono text-xs tabular-nums"
+      data-slot="uploads-left"
+    >
+      <AllowanceCells allowance={allowance} />
+      {t({
+        description: "Beside the cells of uploads a free learner has left, as in “2 uploads left”.",
+        message: "{count, plural, one {# upload left} other {# uploads left}}",
+        values: { count: allowance.left },
+      })}
+    </p>
+  );
+}
+
 type AttachControlsProps = {
   attach: GoalAttachActions;
   autoFocus?: boolean;
@@ -116,10 +141,17 @@ type AttachControlsProps = {
   onAttached: (source: AttachedSource) => void;
 };
 
+/** A free learner's uploads, once three or fewer are left, and the limit once none are. */
+export function useShownUploads() {
+  return findShownAllowance({ allowance: useLearnerAllowance(), kind: "upload" });
+}
+
+/** From three uploads left the controls draw them, and at none the limit takes their place. */
 export function AttachControls({ attach, autoFocus, language, onAttached }: AttachControlsProps) {
   const t = useExtracted();
   const errorFor = useAttachError();
   const routes = useLearnRoutes();
+  const uploads = useShownUploads();
   const [pasting, setPasting] = useState<"link" | "text" | null>(null);
   const [failure, setFailure] = useState<NotAttached | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -143,8 +175,23 @@ export function AttachControls({ attach, autoFocus, language, onAttached }: Atta
       setFailure(outcome);
     });
 
+  if (uploads?.limit) {
+    return (
+      <HelpLimitNotice
+        allowance={uploads.allowance}
+        kind="uploads"
+        limit={uploads.limit}
+        linkComponent={LearnLink}
+        mark={UPLOADS_MARK}
+        routes={routes}
+      />
+    );
+  }
+
   return (
     <>
+      {uploads && <UploadsLeft allowance={uploads.allowance} />}
+
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <FileButton
           accept={ACCEPTED_FILES}
@@ -216,6 +263,7 @@ export function AttachControls({ attach, autoFocus, language, onAttached }: Atta
             kind="uploads"
             limit={toHelpLimit(failure)}
             linkComponent={LearnLink}
+            mark={UPLOADS_MARK}
             routes={routes}
           />
         </div>
@@ -230,14 +278,18 @@ export function AttachControls({ attach, autoFocus, language, onAttached }: Atta
   );
 }
 
+/** At the upload limit the panel is only its title and the limit's row, with no card around them. */
 export function AttachPanel(props: AttachControlsProps) {
   const t = useExtracted();
+  const capped = Boolean(useShownUploads()?.limit);
 
   return (
-    <div className={PANEL_CLASS}>
+    <div className={capped ? "flex flex-col gap-1" : PANEL_CLASS}>
       <div className="flex flex-col gap-1">
         <p className="font-medium">{t("Study your own material")}</p>
-        <p className="text-muted-foreground text-sm">{t("Your plan and lessons will use it.")}</p>
+        {!capped && (
+          <p className="text-muted-foreground text-sm">{t("Your plan and lessons will use it.")}</p>
+        )}
       </div>
 
       <AttachControls {...props} />

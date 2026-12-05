@@ -19,6 +19,7 @@ import { ANSWER_TONE } from "@zoonk/learn/_components/answer-tone";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useCallback, useId, useMemo, useState } from "react";
+import { usePlayerAnswerFeel } from "../player-context";
 import { type StepResult } from "../step-answer";
 import { removeKeepingFocus } from "./_utils/word-bank-focus";
 import { RomanizationText } from "./romanization-text";
@@ -133,6 +134,7 @@ export function ArrangeWordsAnswerArea({
 }) {
   const t = useExtracted();
   const dndId = useId();
+  const { arrives } = usePlayerAnswerFeel();
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const sensors = useSensors(
@@ -176,6 +178,7 @@ export function ArrangeWordsAnswerArea({
         <div
           aria-label={t("Your answer")}
           className="border-border flex min-h-16 flex-wrap items-start gap-2 border-b pb-3"
+          data-arrives={arrives ? "" : undefined}
           data-slot="word-answer"
           role="group"
         >

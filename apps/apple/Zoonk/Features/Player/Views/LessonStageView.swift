@@ -6,6 +6,7 @@ struct LessonStageView: View {
   @Environment(\.lessonAudio) private var audio
   @Environment(\.spokenAnswerRecording) private var recording
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.activityRenderers) private var activityRenderers
   @State private var isCheckSlow = false
   /// A spoken answer's Record button is the bar's main action, where Check is on other steps, with
   /// what to do with it right over the bar.
@@ -19,8 +20,6 @@ struct LessonStageView: View {
     let url: URL?
   }
 
-  private static let verdictId = "verdict"
-  private static let selfCorrectId = "self-correct"
   private static let turnId = "turn"
   private static let screenId = "screen"
 
@@ -53,13 +52,12 @@ struct LessonStageView: View {
     }
   }
 
-  /// Main's verdict is a live status region: VoiceOver says it as it arrives, wherever focus is.
-  private func announceVerdict() {
-    guard let step = state.currentStep, let result = state.currentResult, !step.showsOwnResult
-    else { return }
-
+  private func announce(_ shown: ShownVerdict, step: LessonStep) {
     var announcement = AttributedString(
-      String(localized: LessonVerdict.of(result, step: step).title))
+      LessonBarVerdict.announcement(
+        shown, language: store.lesson?.language,
+        answersOnCanvas: shown.answersOnCanvas(activityRenderers),
+        comesBack: state.queue.lastIndex(of: step.id).map { $0 > state.position } ?? false))
     announcement.accessibilitySpeechAnnouncementPriority = .high
     AccessibilityNotification.Announcement(announcement).post()
   }
@@ -100,6 +98,30 @@ struct LessonStageView: View {
       })
   }
 
+  private func band(_ shown: ShownVerdict?, step: LessonStep, explains: Bool) -> BarBand? {
+    guard let shown else { return nil }
+
+    let save: VerdictSave? =
+      shown.result.map { $0.savedMistake && !$0.isCorrect ? .saved : nil } ?? nil
+
+    return BarBand(tone: shown.verdict.tone, arrives: !state.reviewing) {
+      LessonBarVerdict(
+        shown: shown, language: store.lesson?.language, save: save,
+        streak: state.hyperdriveStreak(for: step.id),
+        explain: explains ? { openExplain(shown, step: step) } : nil)
+    }
+  }
+
+  private func openExplain(_ shown: ShownVerdict, step: LessonStep) {
+    store.explain(visit(step))
+
+    if let lessonId = store.lesson?.id {
+      UsageAnalytics.track(
+        .answerExplained(
+          lessonID: lessonId, stepKind: step.kind.rawValue, verdict: shown.verdict.name))
+    }
+  }
+
   var body: some View {
     if let step = state.currentStep {
       let spokenMode = step.spokenAnswerMode(
@@ -110,14 +132,20 @@ struct LessonStageView: View {
       let prompt = ShownPrompt(
         stepId: step.id,
         url: step.shownPromptAudio(spokenMode: spokenMode, cantListen: store.cantListenToday))
+      let shown = ShownVerdict(state)
+      let work = store.work(for: step.id, round: state.rounds[step.id] ?? 0)
+      let explains =
+        shown.map { store.explains($0, renderers: activityRenderers, work: work) } ?? false
+      let isExplaining = explains && store.explaining == visit(step)
+      let isChecked = state.phase == .feedback
       // A reader, so a wide screen never shows the one-column version first.
       GeometryReader { proxy in
         let space = PaneSpace(proxy)
         let pages = space.panes(primaryShare: 0.5, stacked: isStacked)
-        // While asking on a spread, the screen shows whole in one column on the leading page, so the
-        // learner sees what they're asking about, and the buddy has the trailing page.
-        let isAskingBeside = pages != nil && store.isAsking
-        let spread = isAskingBeside ? nil : pages
+        let isExplainingBeside = pages != nil && isExplaining
+        let isAskingBeside = pages != nil && store.isAsking && !isExplainingBeside
+        let isPanelBeside = isAskingBeside || isExplainingBeside
+        let spread = isPanelBeside ? nil : pages
         // Help that's always beside a teaching screen leaves its pause nothing to offer.
         let offersHelp =
           spread != nil && step.teachesInText && tutor.panel != nil && !store.isGuest
@@ -127,13 +155,7 @@ struct LessonStageView: View {
         let offersDidntGetIt = store.lesson?.offersDidntGetIt(on: step) == true
         let opensWithMap = step.opensLesson && map != nil
         let isUnsupported = step.kind == .unsupported
-        let place = step.checkAddedPlace(isOneColumn: spread == nil, spokenMode: spokenMode)
-        let isWithBank = place != .underScreen
-        let bankAtBottom = place == .aboveBank
-        let added = LessonCheckAdded(
-          step: step, state: state, store: store, includesSelfCorrect: isWithBank
-        )
-        .id(Self.verdictId)
+        let bankAtBottom = spread == nil && step.keepsBankAtBottom(spokenMode: spokenMode)
 
         HStack(spacing: 0) {
           if let pages = spread {
@@ -144,7 +166,7 @@ struct LessonStageView: View {
                 VStack(alignment: .leading, spacing: 20) {
                   LessonIdeaHeader(step: step, map: map)
                   LessonStepView(step: step, state: state, store: store, part: .screen)
-                  LessonStepNotes(step: step, store: store)
+                  LessonStepNotes(step: step, store: store, isChecked: isChecked)
                 }
                 .id(Self.screenId)
 
@@ -188,7 +210,6 @@ struct LessonStageView: View {
                 // One container, so the id names the whole turn rather than each of its views.
                 VStack(alignment: .leading, spacing: 20) {
                   LessonStepView(step: step, state: state, store: store, part: .turn)
-                    .wordBankAdded(added, at: place)
 
                   if offersHelp {
                     LessonScreenHelp(store: store)
@@ -197,17 +218,14 @@ struct LessonStageView: View {
                 .id(Self.turnId)
 
                 if spread == nil {
-                  LessonStepNotes(step: step, store: store)
+                  LessonStepNotes(step: step, store: store, isChecked: isChecked)
                 }
               }
 
-              if !isWithBank, state.notice == .selfCorrect {
-                SelfCorrectLine()
-                  .id(Self.selfCorrectId)
-              }
-
-              if !isWithBank {
-                added
+              if isChecked, case .spokenAnswer(let content, _) = step.content,
+                let heard = state.currentResult?.heard
+              {
+                LessonSpokenWordsView(heard: heard, language: content.language)
               }
 
               if spread == nil, offersDidntGetIt {
@@ -216,26 +234,15 @@ struct LessonStageView: View {
                 LessonPauseOffer(step: step, store: store)
               }
 
-              if spread == nil, let recap {
+              if spread == nil, !isChecked, let recap {
                 recapView(recap, on: step)
               }
             }
-            // The server's verdict can add lines to the device's ("Saved to your mistakes"), so
-            // every change of the result scrolls the verdict whole into view again.
-            .onChange(of: state.currentResult) { old, result in
-              guard result != nil else {
-                return
-              }
+            .onChange(of: shown) { old, shown in
+              guard let shown else { return }
 
-              scroll.scrollTo(Self.verdictId, anchor: .bottom)
-
-              if old == nil {
-                announceVerdict()
-              }
-            }
-            .onChange(of: state.notice == .selfCorrect) { _, isShown in
-              if isShown {
-                scroll.scrollTo(isWithBank ? Self.verdictId : Self.selfCorrectId, anchor: .bottom)
+              if old?.verdict.name != shown.verdict.name || old?.step.id != shown.step.id {
+                announce(shown, step: step)
               }
             }
             // A worked example's newest step is its last. A challenge's turn is its newest
@@ -262,23 +269,32 @@ struct LessonStageView: View {
               }
             }
           }
-          .bottomBar(note: checkNote ?? recordInBar.note) {
-            LessonActionBar(
-              store: store, state: state, step: step, promptAudio: prompt.url,
-              showsOwnAsk: offersHelp || offersDidntGetIt)
+          .bottomBar(
+            note: checkNote ?? recordInBar.note,
+            band: band(shown, step: step, explains: explains)
+          ) {
+            LessonActionBar(store: store, state: state, step: step, promptAudio: prompt.url)
           }
           .environment(recordInBar)
           // The hinge is the trailing page's safe area, so its content and the action bar stay
           // clear of the crease. One column keeps to the page before it, as `PaneSplit`'s does.
           .safeAreaPadding(.leading, spread?.gap ?? 0)
           .safeAreaPadding(.trailing, pages == nil ? space.lonePageInset : 0)
-          .frame(width: isAskingBeside ? pages?.primary : nil)
-          .frame(maxWidth: isAskingBeside ? nil : .infinity, maxHeight: .infinity, alignment: .top)
+          .frame(width: isPanelBeside ? pages?.primary : nil)
+          .frame(maxWidth: isPanelBeside ? nil : .infinity, maxHeight: .infinity, alignment: .top)
 
-          if isAskingBeside, let pages {
-            LessonAskPanel(store: store, isBeside: true)
-              .safeAreaPadding(.leading, pages.gap)
-              .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+          if let pages, isPanelBeside {
+            Group {
+              if isExplainingBeside, let shown {
+                VerdictExplainPane(close: store.closeExplain) {
+                  LessonExplainView(shown: shown, store: store, recap: state.recap)
+                }
+              } else {
+                LessonAskPanel(store: store, isBeside: true)
+              }
+            }
+            .safeAreaPadding(.leading, pages.gap)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
           }
         }
         .background {
@@ -287,13 +303,15 @@ struct LessonStageView: View {
           }
         }
         .paneSplit(spread != nil)
-        .environment(\.isLessonStepChecked, state.phase == .feedback)
+        .environment(\.isLessonStepChecked, isChecked)
+        .environment(\.answerArrives, !state.reviewing)
         .environment(
           \.lessonScreenHeight,
           proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
         )
         .environment(\.lessonPageHeight, proxy.size.height)
         .environment(store.promptAudio)
+        .environment(work)
         .onChange(of: pages != nil, initial: true) { _, isSpread in
           store.isSpread = isSpread
         }
@@ -301,7 +319,15 @@ struct LessonStageView: View {
       // A screen whose answer starts over (a missed question coming straight back) is made anew,
       // as another screen would be, so its canvas starts over too.
       .id(visit(step))
-      .announcesBuddyOffer(.misses, isShown: state.struggleOffer != nil && !step.showsOwnResult)
+      .announcesBuddyOffer(.misses, isShown: store.showsStruggleOffer && !step.showsOwnResult)
+      // A first miss's verdict leaves when the learner presses Try again or changes the answer,
+      // which VoiceOver can't see: it hears this once, and Check is back.
+      .announcesStatus(
+        state.phase == .playing && !state.isSelfCorrecting
+          && state.selfCorrected.contains(step.id)
+          ? String(localized: "Change your answer, then check it again.", table: "Player")
+          : nil
+      )
       .onChange(of: prompt, initial: true) { _, shown in
         store.promptAudio.enter(prompt: shown.url, audio: audio)
       }
@@ -313,13 +339,14 @@ struct LessonStageView: View {
       .slowCheck(state.phase == .checking, isSlow: $isCheckSlow)
       .simultaneousGesture(TapGesture().onEnded { store.touches += 1 })
       .scrollDismissesKeyboard(.interactively)
-      .sensoryFeedback(trigger: state.countedVerdict(step.id)) {
-        [reviewing = state.reviewing] _, isCorrect in
-        reviewing ? nil : isCorrect.map { $0 ? .success : .error }
+      .onChange(of: state.countedVerdict(step.id)) { _, isCorrect in
+        if let isCorrect, !state.reviewing {
+          Sounds.shared.play(isCorrect ? .right : .miss, silent: !store.soundsEnabled)
+        }
       }
-      .onChange(of: state.currentResult?.isCorrect) { _, isCorrect in
-        if isCorrect == true, store.soundsEnabled, !state.reviewing {
-          LessonSounds.shared.play(.correct)
+      .onChange(of: shown?.fixing == true) { _, isFixing in
+        if isFixing, !state.reviewing {
+          Sounds.shared.play(.miss, silent: !store.soundsEnabled)
         }
       }
     }
@@ -357,68 +384,25 @@ private struct LessonIdeaHeader: View {
   }
 }
 
-/// Last, so a line arriving after the screen shows moves nothing.
+/// Last, so a line arriving after the screen shows moves nothing. After a check the source is
+/// Explain's.
 private struct LessonStepNotes: View {
   let step: LessonStep
   let store: LessonPlayerStore
+  let isChecked: Bool
 
   var body: some View {
     LessonExampleLine(line: store.exampleLines[step.id])
 
-    if let citation = step.citation {
+    if let citation = step.citation, !(isChecked && !step.isLanguageStep) {
       LessonCitationView(citation: citation)
     }
-  }
-}
-
-/// What a check adds: the verdict, and "fix it yourself" on a word bank's step.
-private struct LessonCheckAdded: View {
-  let step: LessonStep
-  let state: LessonPlayerState
-  let store: LessonPlayerStore
-  let includesSelfCorrect: Bool
-
-  var body: some View {
-    if includesSelfCorrect, state.notice == .selfCorrect {
-      SelfCorrectLine()
-    }
-
-    if let result = state.currentResult, state.phase == .feedback, !step.showsOwnResult {
-      VStack(alignment: .leading, spacing: 24) {
-        LessonVerdictView(
-          step: step, answer: state.currentAnswer, result: result, store: store,
-          willReturn: state.queue.lastIndex(of: step.id).map { $0 > state.position } ?? false,
-          hyperdriveStreak: state.hyperdriveStreak(for: step.id)
-        )
-        .environment(store.work(for: step.id, round: state.rounds[step.id] ?? 0))
-
-        if state.struggleOffer != nil {
-          LessonAskBuddyOffer(reason: .misses, store: store)
-        }
-      }
-    }
-  }
-}
-
-private struct SelfCorrectLine: View {
-  var body: some View {
-    Label {
-      Text(LessonPlayerState.Notice.selfCorrect.line)
-    } icon: {
-      Image(systemName: "pencil")
-    }
-    .typeStyle(.body.weight(.medium))
-    .foregroundStyle(.destructiveText)
   }
 }
 
 extension LessonPlayerState.Notice {
   var line: String {
     switch self {
-    case .selfCorrect:
-      String(
-        localized: "Not quite. Look again and fix it yourself, then check.", table: "Player",
-        comment: "A wrong language answer the learner can fix once")
     case .answerNotSaved:
       String(
         localized: "Your answer here didn't save. Answer it again to finish the lesson.",
@@ -445,7 +429,13 @@ extension LessonPlayerState.Notice {
 extension LessonPlayerState {
   /// What the stage's notice says; a quick check shows its progress there instead.
   var noticeLine: String? {
-    quickCheckProgress == nil ? notice?.line : nil
+    guard quickCheckProgress == nil else { return nil }
+
+    return isSelfCorrecting
+      ? String(
+        localized: "Not quite. Look again and fix it yourself, then check.", table: "Player",
+        comment: "A wrong language answer the learner can fix once")
+      : notice?.line
   }
 }
 
@@ -456,7 +446,7 @@ struct LessonActionBar: View {
   /// Nil on the lesson map, which is read like a screen.
   let step: LessonStep?
   var promptAudio: URL? = nil
-  var showsOwnAsk = false
+  var isInExplain = false
 
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.lessonTutor) private var tutor
@@ -471,9 +461,14 @@ struct LessonActionBar: View {
         label: Text(
           "Previous screen", tableName: "Player", comment: "Goes back one screen in the lesson")
       ) {
-        store.goBack()
+        if store.explaining != nil {
+          store.closeExplain()
+        } else {
+          store.goBack()
+        }
       }
-      .disabled(!state.canGoBack || recordInBar?.isChecking == true)
+      .disabled(
+        store.explaining == nil && (!state.canGoBack || recordInBar?.isChecking == true))
 
       if step?.kind == .unsupported {
         UpdateAppButton { title, isBusy, open in
@@ -503,7 +498,7 @@ struct LessonActionBar: View {
       }
 
       Group {
-        if state.phase == .playing, let record = recordInBar?.button,
+        if state.phase == .playing, !state.isSelfCorrecting, let record = recordInBar?.button,
           recordInBar?.isChecking == false
         {
           record
@@ -514,11 +509,7 @@ struct LessonActionBar: View {
       .barMainAction()
 
       // The buddy can't see a screen this build can't show, so there's nothing to ask about.
-      if step?.kind != .unsupported,
-        showsLessonAsk(
-          isExplanation: step?.kind == .explanation, hasPanel: tutor.panel != nil,
-          hasOwnAsk: showsOwnAsk)
-      {
+      if step?.kind != .unsupported, tutor.panel != nil {
         askButton
       }
     }
@@ -534,6 +525,8 @@ struct LessonActionBar: View {
         store.continueLesson()
       case .dontKnow:
         store.dontKnow()
+      case .tryAgain:
+        store.tryAgain()
       }
     } label: {
       Text(primary.title)
@@ -544,18 +537,31 @@ struct LessonActionBar: View {
   }
 
   private var askButton: some View {
-    Button {
+    let offers = store.showsStruggleOffer
+
+    return Button {
       // Beside the lesson, Ask also closes the panel, as an inspector's button does; elsewhere it
       // opens it, including one left open beside the lesson before iPhone Duo closed.
-      if store.isAsking, store.isSpread {
+      if isInExplain {
+        store.askFromExplain()
+      } else if store.isAsking, store.isSpread {
         store.isAsking = false
       } else {
-        store.ask()
+        store.ask(suggestionId: offers ? "simpler" : nil)
       }
     } label: {
-      TutorAskLabel()
+      TutorAskLabel(offers: offers)
     }
     .tutorAskIcon()
+    .overlay(alignment: .topTrailing) {
+      if offers {
+        Circle()
+          .fill(Color(.foreground))
+          .frame(width: 8, height: 8)
+          .padding(4)
+          .accessibilityHidden(true)
+      }
+    }
   }
 
   /// A written answer's way to see a good answer, left of Check, when "Explain first" isn't offered.
@@ -572,7 +578,7 @@ struct LessonActionBar: View {
   }
 
   private enum PrimaryKind {
-    case check, continueLesson, dontKnow
+    case check, continueLesson, dontKnow, tryAgain
   }
 
   /// Main's `EnterButton`: Return presses it, so its label stands alone.
@@ -590,6 +596,16 @@ struct LessonActionBar: View {
 
     if state.phase == .playing, recordInBar?.isChecking == true {
       return PrimaryAction(action: .check, title: checkTitle(step), isBusy: true)
+    }
+
+    if state.phase == .playing, state.isSelfCorrecting {
+      return PrimaryAction(
+        action: .tryAgain,
+        title: LocalizedStringResource(
+          "Try again", table: "Player",
+          comment:
+            "Button under a missed answer the learner gets to fix themselves: gives the answer back to change it."
+        ))
     }
 
     switch state.phase {
@@ -718,30 +734,19 @@ extension LessonStep {
     }
   }
 
-  fileprivate var hasWordBank: Bool {
+  /// One column gives a word bank's turn the page's spare height, so the bank waits at its
+  /// bottom, under the thumb, and holds still while the answer grows.
+  func keepsBankAtBottom(spokenMode: SpokenAnswerMode? = nil) -> Bool {
+    if spokenMode == .listen {
+      return true
+    }
+
     guard case .language(let exercise, _) = content else {
       return false
     }
 
     return [.reading, .listening, .fillBlank].contains(exercise.kind)
   }
-
-  /// Where what a check adds goes. One column gives the turn spare height and its word bank waits
-  /// at the bottom, so the feedback takes the room above the bank and the bank holds still under the
-  /// thumb; a spread puts it under the bank; a screen without a bank has it under the screen.
-  func checkAddedPlace(
-    isOneColumn: Bool, spokenMode: SpokenAnswerMode? = nil
-  ) -> CheckAddedPlace {
-    guard hasWordBank || spokenMode == .listen else {
-      return .underScreen
-    }
-
-    return isOneColumn ? .aboveBank : .underBank
-  }
-}
-
-enum CheckAddedPlace: Equatable {
-  case underScreen, aboveBank, underBank
 }
 
 private struct LessonNotice: View {
@@ -755,6 +760,14 @@ private struct LessonNotice: View {
           "Quick check\u{00A0}· \(quickCheck.current) of \(quickCheck.total)", tableName: "Player",
           comment: "While \"I already know this\" asks the lesson's checks"),
         systemImage: "bolt")
+    } else if state.isSecondTry {
+      Chip(
+        Text(
+          "Again", tableName: "Player",
+          comment:
+            "Chip over a lesson question the learner missed earlier, now asked again at the lesson's end."
+        ),
+        systemImage: "arrow.counterclockwise")
     } else {
       switch state.notice {
       case .answerNotSaved:
@@ -765,6 +778,7 @@ private struct LessonNotice: View {
         }
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
+        .waitsForAnswer(state.phase == .playing)
       case .pictureReady:
         Label {
           Text(LessonPlayerState.Notice.pictureReady.line)
@@ -773,11 +787,12 @@ private struct LessonNotice: View {
         }
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
+        .waitsForAnswer(state.phase == .playing)
       case .writingSkipped:
         skipped(.writingSkipped, systemImage: "pencil.slash")
       case .speakingSkipped:
         skipped(.speakingSkipped, systemImage: "mic.slash")
-      case .selfCorrect, nil:
+      case nil:
         EmptyView()
       }
     }
@@ -794,7 +809,9 @@ private struct LessonNotice: View {
 
       Spacer(minLength: 8)
 
-      if state.skipRestore != nil, state.phase == .playing {
+      if state.skipRestore != nil {
+        let canRestore = state.phase == .playing
+
         Button {
           store.restoreSkipped()
         } label: {
@@ -805,12 +822,19 @@ private struct LessonNotice: View {
           )
         }
         .buttonStyle(.ghost.onEdge(.trailing))
+        .opacity(canRestore ? 1 : 0)
+        .disabled(!canRestore)
+        .accessibilityHidden(!canRestore)
       }
     }
     .typeStyle(.note)
   }
 }
 
-func showsLessonAsk(isExplanation: Bool, hasPanel: Bool, hasOwnAsk: Bool) -> Bool {
-  hasPanel && !(isExplanation && hasOwnAsk)
+extension View {
+  /// A line that asks for an answer is over once the answer is checked: it goes clear and keeps its
+  /// room, so nothing under it moves.
+  fileprivate func waitsForAnswer(_ isWaiting: Bool) -> some View {
+    opacity(isWaiting ? 1 : 0).accessibilityHidden(!isWaiting)
+  }
 }

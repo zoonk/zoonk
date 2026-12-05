@@ -63,6 +63,7 @@ function conversationView(lang: Lang, met: readonly number[]): Conversation {
   const { call, language, objectives, place, role } = callParts(lang);
 
   return {
+    challenge: null,
     character: { name: call.character, place, role },
     exam: null,
     examTask: null,

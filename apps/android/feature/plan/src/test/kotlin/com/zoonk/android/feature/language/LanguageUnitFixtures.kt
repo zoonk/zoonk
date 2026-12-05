@@ -36,7 +36,7 @@ internal fun languageUnit(): LanguageUnit {
          "pattern":{"id":"$PATTERN","kind":"pattern","title":"Ser and estar"},
          "pronunciation":{"count":2,"words":["leche","cuenta"]},
          "summaries":[{"ideas":["Quisiera asks politely."],"lessonId":"00000000-0000-4000-8000-0000000000e3","title":"Greet the waiter"}],
-         "unit":{"chapterId":"$CHAPTER","description":"At a café","levelRange":"A1–A2","objectives":["Order food and drinks"],"position":3,"title":"At the café"},
+         "unit":{"chapterId":"$CHAPTER","description":"At a café","levelRange":"A1–A2","nextChapterId":null,"objectives":["Order food and drinks"],"position":3,"title":"At the café"},
          "words":{"count":12,"sample":["hola","gracias"]}}
         """.trimIndent(),
     )

@@ -5,7 +5,7 @@ import { markPlanItemsTestedOut } from "../../learner/_utils/known-skills";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { loadMockPlanOffers } from "./_utils/mock-adapt";
 import { findOwnedMock } from "./_utils/owned-mock";
-import { type MockPlanOfferInput, mockResultSchema } from "./mock-contract";
+import { type MockPlanOfferInput, readStoredMockResult } from "./mock-contract";
 
 export type AdaptPlanFromMockResult =
   | { changeId: string | null; lessonsSkipped: number; status: "applied" }
@@ -34,7 +34,7 @@ export async function adaptPlanFromMock({
     blueprint,
     goal,
     purpose: mock.conditions.purpose,
-    result: mockResultSchema.safeParse(mock.result).data ?? null,
+    result: readStoredMockResult(mock.result),
   });
 
   if (!offers) {

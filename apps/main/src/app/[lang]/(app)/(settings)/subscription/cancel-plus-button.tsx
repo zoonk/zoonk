@@ -20,13 +20,18 @@ import { useState, useTransition } from "react";
 import { type CancelPlusResult, cancelPlusAction } from "./cancel-plus-action";
 import { renderPlanDate } from "./plan-date";
 
-/** `paidUntil` is when the paid period ends; without it the dialog says it in words. */
+/**
+ * `paidUntil` is when the paid period ends; without it the dialog says it in words. In a row it's
+ * the row's small action.
+ */
 export function CancelPlusButton({
   endsNow = false,
   paidUntil,
+  size = "lg",
 }: {
   endsNow?: boolean;
   paidUntil?: Date;
+  size?: "default" | "lg";
 }) {
   const t = useExtracted();
   const formatDate = useFormatMomentDate();
@@ -58,7 +63,7 @@ export function CancelPlusButton({
 
   return (
     <AlertDialog onOpenChange={setOpen} open={open}>
-      <AlertDialogTrigger render={<Button size="lg" variant="outline" />}>
+      <AlertDialogTrigger render={<Button size={size} variant="outline" />}>
         {t("Cancel Plus")}
       </AlertDialogTrigger>
       <AlertDialogContent>

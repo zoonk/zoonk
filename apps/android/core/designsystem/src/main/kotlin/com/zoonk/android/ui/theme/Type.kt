@@ -121,7 +121,7 @@ data class ZoonkTypography(
     val data: TextStyle,
     /** `PageEyebrow`, uppercase (the `Eyebrow` composable writes it so), in `faint`. */
     val eyebrow: TextStyle,
-    /** `text-label`: a panel's or a stat's label, uppercase (`StatTile` writes it so), in `faint`. */
+    /** Matches web's `text-label` for catalog metadata and panel labels outside Material controls. */
     val label: TextStyle,
     /** `text-lead`, in `onSurfaceVariant`. */
     val lead: TextStyle,
@@ -137,8 +137,7 @@ data class ZoonkTypography(
     val sheetText: TextStyle,
     /** `text-compact`: a suggestion line's words under its summary. */
     val compact: TextStyle,
-    /** A checked answer's verdict (`FeedbackVerdict`), in its tone's word color. */
-    val verdict: TextStyle,
+    val verdictLabel: TextStyle,
     /** The word on a checked answer option (`ANSWER_TAG_CLASS`). */
     val tag: TextStyle,
     /** A key's digits (`Kbd`) and a match pair's number: mono, with Geist Mono's plain zero (`ss09`) so a 0 never reads as Ø. */
@@ -163,7 +162,7 @@ internal val ZoonkTypeRoles =
             sheetTitle = titleMedium.role(18f, 600, 22.5f).balanced(),
             sheetText = bodyLarge.role(15f, 400, 22.5f),
             compact = bodyMedium.role(13f, 400, 18f),
-            verdict = labelLarge.role(15f, 550, 24f),
+            verdictLabel = labelLarge.role(14f, 500, 20f),
             tag = labelSmall.role(11.5f, 550, 16f),
             key = labelSmall.role(11.5f, 500, 16f, 0f, family = GeistMono).copy(fontFeatureSettings = "ss09"),
             message = bodyLarge.role(15f, 400, 23.25f),
@@ -285,7 +284,7 @@ internal fun ZoonkTypography.startingOn(direction: LayoutDirection): ZoonkTypogr
         lessonText = lessonText.startingOn(direction),
         context = context.startingOn(direction),
         question = question.startingOn(direction),
-        verdict = verdict.startingOn(direction),
+        verdictLabel = verdictLabel.startingOn(direction),
         tag = tag.startingOn(direction),
         message = message.startingOn(direction),
     )

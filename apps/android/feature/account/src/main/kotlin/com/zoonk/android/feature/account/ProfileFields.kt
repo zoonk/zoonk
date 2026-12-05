@@ -64,8 +64,7 @@ fun ProfileFields(
         when {
             form.showNameRequired -> R.string.account_name_required
             form.isNameTooLong -> R.string.account_name_too_long
-            isSetup -> null
-            else -> R.string.account_name_description
+            else -> null
         }
 
     LaunchedEffect(Unit) { if (isSetup) nameFocus.requestFocus() }

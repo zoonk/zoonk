@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { loadCourseOutline } from "../../goals/_utils/course-outline";
 import { type CourseOutlineChapter } from "../../goals/_utils/course-plan-graph";
@@ -22,17 +22,19 @@ import { goalUsesTools } from "./plan-tools";
 import { type SkillCourses, getSkillCourses, pickSkillPlaces } from "./skill-courses";
 
 async function loadLessons({
+  db,
   skillCourses,
   skillIds,
   userId,
   withToolChapters,
 }: {
+  db: TransactionClient;
   skillCourses: SkillCourses;
   skillIds: string[];
   userId: string | null;
   withToolChapters: boolean;
 }): Promise<CourseOrderedLesson[]> {
-  const rows = await prisma.lessonSkill.findMany({
+  const rows = await db.lessonSkill.findMany({
     select: {
       lesson: {
         select: {
@@ -128,21 +130,24 @@ async function loadLessons({
 }
 
 export async function loadSkillLessons({
+  db = prisma,
   goal,
   skillCourses = new Map(),
   skillIds,
   userId,
 }: {
+  db?: TransactionClient;
   goal: Pick<Goal, "examBlueprintId" | "kind">;
   skillCourses?: SkillCourses;
   skillIds: string[];
   userId: string | null;
 }): Promise<PlannerLesson[]> {
-  const withToolChapters = await goalUsesTools(goal);
+  const withToolChapters = await goalUsesTools(goal, undefined, db);
 
   const [taught, chapterTaught] = await Promise.all([
-    loadLessons({ skillCourses, skillIds, userId, withToolChapters }),
+    loadLessons({ db, skillCourses, skillIds, userId, withToolChapters }),
     loadChapterTaughtLessons({
+      db,
       skillCourses,
       skillIds,
       userId,
@@ -155,11 +160,13 @@ export async function loadSkillLessons({
 }
 
 async function withGoalCourse({
+  db,
   primaryCourseId,
   skillCourses,
   skillIds,
   userId,
 }: {
+  db: TransactionClient;
   primaryCourseId: string | null;
   skillCourses: SkillCourses;
   skillIds: string[];
@@ -175,7 +182,7 @@ async function withGoalCourse({
   const inCourse = { ...visible, courses: { some: { courseId: primaryCourseId } } };
 
   const [byLesson, byChapter] = await Promise.all([
-    prisma.lessonSkill.findMany({
+    db.lessonSkill.findMany({
       distinct: ["skillId"],
       select: { skillId: true },
       where: {
@@ -183,7 +190,7 @@ async function withGoalCourse({
         skillId: { in: unlisted },
       },
     }),
-    prisma.chapterSkill.findMany({
+    db.chapterSkill.findMany({
       distinct: ["skillId"],
       select: { skillId: true },
       where: { chapter: inCourse, skillId: { in: unlisted } },
@@ -200,11 +207,13 @@ async function withGoalCourse({
 
 export async function loadGoalPlannerLessons({
   courseChapters,
+  db = prisma,
   goal,
   graph,
   userId,
 }: {
   courseChapters?: readonly CourseOutlineChapter[];
+  db?: TransactionClient;
   goal: Pick<Goal, "examBlueprintId" | "kind" | "primaryCourseId"> & Partial<Pick<Goal, "details">>;
   graph: PlanGraph;
   userId: string | null;
@@ -212,13 +221,14 @@ export async function loadGoalPlannerLessons({
   const skillIds = graph.skills.map((skill) => skill.skillId);
 
   const skillCourses = await withGoalCourse({
+    db,
     primaryCourseId: goal.primaryCourseId,
     skillCourses: getSkillCourses(graph),
     skillIds,
     userId,
   });
 
-  const lessons = await loadSkillLessons({ goal, skillCourses, skillIds, userId });
+  const lessons = await loadSkillLessons({ db, goal, skillCourses, skillIds, userId });
   const start = readCourseStart(isJsonObject(goal.details) ? goal.details : {});
 
   const source = graph.courseOutline;
@@ -238,7 +248,7 @@ export async function loadGoalPlannerLessons({
 
   const chapters =
     courseChapters ??
-    (sourceCourseId ? await loadCourseOutline({ courseId: sourceCourseId, userId }) : []);
+    (sourceCourseId ? await loadCourseOutline({ courseId: sourceCourseId, userId }, db) : []);
 
   return withCourseLessonOrder({
     chapters,

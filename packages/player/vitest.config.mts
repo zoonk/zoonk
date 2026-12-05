@@ -200,7 +200,10 @@ export default defineConfig({
     ],
     reporters: [
       ...configDefaults.reporters,
-      stalledRunReporter({ quietMs: STALLED_RUN_TIMEOUT_MS }),
+      stalledRunReporter({
+        quietMs: STALLED_RUN_TIMEOUT_MS,
+        stacksFolder: fileURLToPath(new URL(".vitest/stalled-run", import.meta.url)),
+      }),
     ],
   },
 });

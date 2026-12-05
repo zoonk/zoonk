@@ -1,5 +1,5 @@
 import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
-import { type LessonPlayerState, getCurrentStep, isSkipNotice } from "../lesson-player-state";
+import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { getChallengeProgress } from "./challenge-progress";
 import { hasAttemptAt } from "./lesson-attempts";
@@ -44,10 +44,6 @@ function startsOver(state: LessonPlayerState, position: number): boolean {
 }
 
 function getEntryNotice(state: LessonPlayerState, id: string): LessonPlayerState["notice"] {
-  if (state.selfCorrected.includes(id)) {
-    return "selfCorrect";
-  }
-
   return id in state.firstVerdicts ? null : (state.missing[id] ?? null);
 }
 
@@ -59,6 +55,7 @@ export function showPosition(state: LessonPlayerState, position: number): Lesson
     ...state,
     checkFailed: false,
     checkIssue: null,
+    missedTry: null,
     notice: reviewing ? null : getEntryNotice(state, id),
     phase: reviewing ? "feedback" : "playing",
     position,
@@ -230,10 +227,12 @@ export function continueChallenge(state: LessonPlayerState): LessonPlayerState {
 
 function offerSelfCorrection({
   isFirst,
+  result,
   state,
   stepId,
 }: {
   isFirst: boolean;
+  result: LessonStepResult;
   state: LessonPlayerState;
   stepId: string;
 }): LessonPlayerState {
@@ -241,7 +240,7 @@ function offerSelfCorrection({
     ...state,
     checkFailed: false,
     firstVerdicts: isFirst ? { ...state.firstVerdicts, [stepId]: false } : state.firstVerdicts,
-    notice: "selfCorrect",
+    missedTry: result,
     phase: "playing",
     selfCorrected: [...state.selfCorrected, stepId],
   };
@@ -280,7 +279,7 @@ export function resolveCheck(
     !state.quickCheck &&
     !state.selfCorrected.includes(stepId)
   ) {
-    return offerSelfCorrection({ isFirst, state, stepId });
+    return offerSelfCorrection({ isFirst, result, state, stepId });
   }
 
   const willRetry =
@@ -296,8 +295,8 @@ export function resolveCheck(
     firstVerdicts: isFirst
       ? { ...state.firstVerdicts, [stepId]: result.isCorrect }
       : state.firstVerdicts,
+    missedTry: null,
     misses: getMisses({ counts, isCorrect: result.isCorrect, state, step }),
-    notice: isSkipNotice(state.notice) ? state.notice : null,
     phase: "feedback",
     queue: willRetry ? [...state.queue, stepId] : state.queue,
     quickCheck:

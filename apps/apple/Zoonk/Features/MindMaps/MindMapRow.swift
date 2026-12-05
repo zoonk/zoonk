@@ -98,6 +98,7 @@ struct MindMapRow: View {
           action
         }
       }
+      .layoutRow(.listGroup)
     } else {
       markedRow(now)
     }
@@ -106,6 +107,7 @@ struct MindMapRow: View {
   private func markedRow(_ now: Date) -> some View {
     MarkedRow(alignment: place.isMindMapsPage ? .center : .firstTextBaseline) {
       slot
+        .layoutPart(.mark, words: false)
     } content: {
       words
     } end: {
@@ -122,6 +124,7 @@ struct MindMapRow: View {
         }
       }
     }
+    .layoutRow(.listGroup)
   }
 
   private var shown: Shown {
@@ -171,6 +174,7 @@ struct MindMapRow: View {
   private var words: some View {
     VStack(alignment: .leading, spacing: 2) {
       title
+        .layoutPart(.label, text: title)
         .typeStyle(.rowTitle)
         .foregroundStyle(Color(.foreground))
 
@@ -181,6 +185,7 @@ struct MindMapRow: View {
           ForEach(lines, id: \.self) { Text($0) }
         }
       }
+      .layoutPart(.note)
       .typeStyle(.meta)
       .foregroundStyle(.mutedForeground)
     }
@@ -204,7 +209,8 @@ struct MindMapRow: View {
   private var lines: [String] {
     switch place {
     case .chapter:
-      return [waitDetail ?? stateLine(ready: Self.mainIdeas)].compactMap(\.self)
+      // Main's chapter row says no more than its name until there's a cost or a wait to tell.
+      return [waitDetail ?? stateLine(ready: nil)].compactMap(\.self)
     case .finish:
       if let waitLine, let waitDetail {
         return [waitLine, waitDetail]
@@ -252,8 +258,7 @@ struct MindMapRow: View {
     case .create:
       if map.lessonsToWrite == 0 {
         return place == .finish
-          ? String(localized: "A mind map of its main ideas", table: "MindMaps")
-          : Self.mainIdeas
+          ? String(localized: "A mind map of its main ideas", table: "MindMaps") : nil
       }
 
       return isPlus
@@ -318,10 +323,6 @@ struct MindMapRow: View {
   }
 
   private var isPlus: Bool { learner.summary.value?.tier == .plus }
-
-  private static let mainIdeas = String(
-    localized: "Its main ideas in one picture", table: "MindMaps",
-    comment: "What a chapter's mind map is")
 
   @ViewBuilder
   private var action: some View {
@@ -448,49 +449,6 @@ extension MindMapLimit {
     case .chapterLessons: limit.mapLessonsWords(now: now)
     case .lessons: limit.words(.lessons, now: now)
     case .mindMap: limit.words(.mindMaps, now: now)
-    }
-  }
-}
-
-/// Main's finish moment: once a write finished a chapter, "Chapter finished" and the row of its map,
-/// after the day's moment. Continue never waits for it.
-struct FinishedChapterSection: View {
-  @Environment(MindMapsStore.self) private var store
-
-  let chapter: Components.Schemas.FinishedChapter
-
-  var body: some View {
-    MindMapRowSection(
-      goalId: chapter.goalId, map: store.map(goalId: chapter.goalId, chapterId: chapter.chapterId),
-      place: .finish, placeholder: Text(chapter.title), loadsMap: true
-    ) {
-      SectionLabel(
-        Text(
-          "Chapter finished", tableName: "MindMaps",
-          comment: "Over the map of the chapter the learner just finished"))
-    }
-  }
-}
-
-/// A chapter's map row read on its own, as where the chapter ends. Its title and slot hold its
-/// place while it loads, so nothing under it moves; a chapter that gets no map leaves no row.
-struct MindMapRowSection<Header: View>: View {
-  let goalId: String
-  let map: Resource<ChapterMindMap>
-  let place: MindMapRow.Place
-  let placeholder: Text
-  /// Where the screen doesn't load the map itself.
-  var loadsMap = false
-  @ViewBuilder let header: Header
-
-  var body: some View {
-    if map.value?.status != .unavailable {
-      Section {
-        MindMapRowContent(
-          goalId: goalId, map: map, place: place, placeholder: placeholder, loadsMap: loadsMap)
-      } header: {
-        header
-      }
     }
   }
 }

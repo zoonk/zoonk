@@ -1,4 +1,5 @@
 import { AuthGatePage } from "@/components/auth-gate";
+import { CertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
 import { listCurrentUserCertificates } from "@zoonk/core/certificates/list-certificates";
 import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
@@ -30,12 +31,24 @@ function toUpNext(goals: GoalView[]): CertificateUpNext[] {
   return goals
     .filter((goal) => goal.status === "active" && CERTIFIED_GOAL_KINDS.has(goal.kind))
     .filter((goal) => goal.kind === "language" || goal.plan?.lessonsTotal)
-    .map(({ displayName, id, kind, languageFlag, plan, targetLanguage, targetRegion }) => ({
-      goal: { displayName, languageFlag, targetLanguage, targetRegion },
-      id,
-      progress:
-        kind === "language" || !plan?.lessonsTotal ? null : plan.lessonsDone / plan.lessonsTotal,
-    }));
+    .map(
+      ({
+        displayName,
+        id,
+        kind,
+        languageFlag,
+        plan,
+        targetDate,
+        targetLanguage,
+        targetRegion,
+      }) => ({
+        endDate: targetDate ?? plan?.endDate ?? null,
+        goal: { displayName, languageFlag, targetLanguage, targetRegion },
+        id,
+        progress:
+          kind === "language" || !plan?.lessonsTotal ? null : plan.lessonsDone / plan.lessonsTotal,
+      }),
+    );
 }
 
 async function CertificatesContent() {
@@ -64,15 +77,18 @@ async function CertificatesContent() {
   const origin = getBaseUrl();
 
   return (
-    <CertificatesScreen
-      back={BACK_HREF}
-      certificates={result.certificates.map((facts) => ({
-        facts,
-        links: facts.locked ? null : getCertificateLinks({ ...facts, origin }),
-      }))}
-      continueHref={BACK_HREF}
-      upNext={result.certificates.length > 0 ? [] : toUpNext(goals?.goals ?? [])}
-    />
+    <>
+      <CertificateClaimArrival destination="/certificates" />
+      <CertificatesScreen
+        back={BACK_HREF}
+        certificates={result.certificates.map((facts) => ({
+          facts,
+          links: facts.locked ? null : getCertificateLinks({ ...facts, origin }),
+        }))}
+        continueHref={BACK_HREF}
+        upNext={result.certificates.length > 0 ? [] : toUpNext(goals?.goals ?? [])}
+      />
+    </>
   );
 }
 

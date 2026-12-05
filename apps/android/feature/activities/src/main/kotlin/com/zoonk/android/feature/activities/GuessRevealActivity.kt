@@ -31,6 +31,7 @@ val guessRevealRenderer =
         badge = { ActivityBadge(R.string.activities_badge_estimate_first, R.drawable.ic_target) },
         canvas = { GuessRevealActivity(it) },
         showsData = { (it as GuessRevealContent).value.fields.truth is CitedTruth },
+        explain = ActivityExplain { GuessRevealExplain(it) },
     )
 
 @Composable
@@ -44,7 +45,18 @@ private fun GuessRevealActivity(props: ActivityProps) {
         actual = props.expected.numericValue,
         props = props,
         onGuessChange = { props.onAnswerChange(numericAnswer(it)) },
-    ) {
+    )
+}
+
+/** How far the guess was, how the real value is worked out, and what to take from it. */
+@Composable
+private fun GuessRevealExplain(checked: ActivityChecked) {
+    val fields = (checked.content as GuessRevealContent).value.fields
+    val actual = checked.expected.numericValue
+    val guess = checked.answer.numericValue
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (actual != null && guess != null) ActivityGuessComparison(actual, guess, checked.isCorrect, fields.unit)
         (fields.truth as? ComputedTruth)?.let { GuessWorkings(it.value.workings) }
         fields.comparison?.let { RichText(it, style = MaterialTheme.typography.bodyMedium) }
         ActivityTakeaway(fields.takeaway)

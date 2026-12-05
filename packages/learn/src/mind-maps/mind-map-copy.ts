@@ -5,11 +5,11 @@ import { useExtracted } from "next-intl";
 import { type MindMapShown } from "./use-mind-map-request";
 
 /**
- * Where the row sits changes only its words: the chapter page names it "Mind map", the moment a
- * chapter ends and the Mind maps page name the chapter. The Mind maps page (`library`) uses the
- * row only for maps not made yet.
+ * Where the row sits changes only its words: the chapter page and a chapter's end name it "Mind
+ * map" and say no more until there's a cost or a wait to tell; the Mind maps page (`library`)
+ * names the chapter, and uses the row only for maps not made yet.
  */
-export type MindMapRowPlace = "chapter" | "finish" | "library";
+export type MindMapRowPlace = "chapter" | "library";
 
 /**
  * The Mind maps page says once, above its rows, what writing the lessons costs (`NotMadeYet`), and
@@ -39,13 +39,7 @@ function useAvailableLine({ place, plus, view }: MindMapCopyInput): string | nul
         );
   }
 
-  if (place === "library") {
-    return null;
-  }
-
-  return place === "finish"
-    ? t("A mind map of its main ideas")
-    : t("Its main ideas in one picture");
+  return null;
 }
 
 export type MindMapCopyInput = {
@@ -55,18 +49,9 @@ export type MindMapCopyInput = {
   view: ChapterMindMapView;
 };
 
-function useReadyLine({ place, view }: MindMapCopyInput): string | null {
+function useReadyLine({ view }: MindMapCopyInput): string | null {
   const t = useExtracted();
-
-  if (!view.image) {
-    return t("Shown as text");
-  }
-
-  if (place === "finish") {
-    return t("Mind map ready");
-  }
-
-  return place === "chapter" ? t("Its main ideas in one picture") : null;
+  return view.image ? null : t("Shown as text");
 }
 
 export function useStateLines(input: MindMapCopyInput): {

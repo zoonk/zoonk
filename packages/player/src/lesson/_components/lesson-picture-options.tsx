@@ -8,6 +8,7 @@ import {
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { cn } from "@zoonk/ui/lib/utils";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   PlayerChoiceSceneOptionText,
   PlayerChoiceSceneOptions,
@@ -40,6 +41,87 @@ const OPTION_DESCRIPTION_STYLE = {
 
 const PENDING_PICTURE_STYLE = pictureBoxStyle(DRAWN_PICTURE_SIZE.option);
 
+/** Where a picture's name lands at the check: on the picture's foot. */
+const NAME_BOX_CLASS =
+  "absolute inset-x-1 bottom-1 rounded-sm px-1.5 py-1 text-center text-sm leading-snug font-medium";
+
+/** The name's box, empty and unseen from the start, so the options know its room before the check. */
+function NameRoom() {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(NAME_BOX_CLASS, "invisible h-0")}
+      data-picture-name-room=""
+    />
+  );
+}
+
+function widestWord(names: readonly string[], font: string): number {
+  const context = document.createElement("canvas").getContext("2d");
+
+  if (!context) {
+    return 0;
+  }
+
+  context.font = font;
+  const words = names.flatMap((name) => name.split(/\s+/u));
+  return Math.max(0, ...words.map((word) => context.measureText(word).width));
+}
+
+function pixels(value: string): number {
+  return Number(value.replace("px", "")) || 0;
+}
+
+function fitsTwoColumns(group: HTMLElement, names: readonly string[]): boolean {
+  const option = group.querySelector<HTMLElement>("[data-slot=answer-option]");
+  const grid = option?.parentElement;
+  const nameBox = group.querySelector<HTMLElement>("[data-picture-name-room]");
+
+  if (!grid || !option || !nameBox) {
+    return true;
+  }
+
+  const box = getComputedStyle(nameBox);
+  const padding = pixels(box.paddingLeft) + pixels(box.paddingRight);
+  const chrome = option.getBoundingClientRect().width - (nameBox.clientWidth - padding);
+  const gap = pixels(getComputedStyle(grid).columnGap);
+  const roomInTwo = (grid.clientWidth - gap) / 2 - chrome;
+
+  const font = `${box.fontStyle} ${box.fontWeight} ${box.fontSize} ${box.fontFamily}`;
+
+  return widestWord(names, font) <= roomInTwo;
+}
+
+/** Two columns unless a name's longest word can't fit one, measured on the learner's text size. */
+function usePictureColumns(names: readonly string[]) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [columns, setColumns] = useState<1 | 2>(2);
+  const key = names.join("\n");
+
+  useLayoutEffect(() => {
+    const group = ref.current;
+
+    if (!group) {
+      return;
+    }
+
+    const measure = () => setColumns(fitsTwoColumns(group, key.split("\n")) ? 2 : 1);
+    measure();
+    void document.fonts.ready.then(measure);
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(group);
+
+    for (const nameBox of group.querySelectorAll("[data-picture-name-room]")) {
+      observer.observe(nameBox);
+    }
+
+    return () => observer.disconnect();
+  }, [key]);
+
+  return { columns, ref };
+}
+
 function PictureOptionContent({
   isChecked,
   option,
@@ -55,7 +137,7 @@ function PictureOptionContent({
 
   return (
     <div className="@container flex w-full flex-col gap-2">
-      <div className="grid grid-cols-1">
+      <div className="relative grid grid-cols-1">
         {(startedPending || pending) && (
           <LessonPicturePending
             aria-hidden={!pending || undefined}
@@ -94,15 +176,18 @@ function PictureOptionContent({
             kind="option"
           />
         )}
-      </div>
 
-      {isChecked && (
-        <PlayerChoiceSceneOptionText>
-          <span className="block px-1 pb-1 text-center font-medium">
-            <LessonRichText text={option.text} />
-          </span>
-        </PlayerChoiceSceneOptionText>
-      )}
+        <NameRoom />
+
+        {/* The name lands on the picture it names, so a check changes no option's size. */}
+        {isChecked && (
+          <PlayerChoiceSceneOptionText>
+            <span className={cn(NAME_BOX_CLASS, "bg-background/90")}>
+              <LessonRichText text={option.text} />
+            </span>
+          </PlayerChoiceSceneOptionText>
+        )}
+      </div>
     </div>
   );
 }
@@ -122,18 +207,23 @@ export function LessonPictureOptions({
   selectedId: string | null;
   step: PlayableLibraryStep;
 }) {
+  const { columns, ref } = usePictureColumns(options.map((option) => option.text));
+
   return (
-    <PlayerChoiceSceneOptions
-      isChecked={isChecked}
-      isLocked={isLocked}
-      layout="grid"
-      onSelect={(id) => onSelect(id === selectedId ? null : id)}
-      options={options.map((option) => ({
-        content: <PictureOptionContent isChecked={isChecked} option={option} step={step} />,
-        isCorrect: option.isCorrect,
-        key: option.id,
-      }))}
-      selectedKey={selectedId}
-    />
+    <div ref={ref}>
+      <PlayerChoiceSceneOptions
+        columns={columns}
+        isChecked={isChecked}
+        isLocked={isLocked}
+        layout="grid"
+        onSelect={(id) => onSelect(id === selectedId ? null : id)}
+        options={options.map((option) => ({
+          content: <PictureOptionContent isChecked={isChecked} option={option} step={step} />,
+          isCorrect: option.isCorrect,
+          key: option.id,
+        }))}
+        selectedKey={selectedId}
+      />
+    </div>
   );
 }

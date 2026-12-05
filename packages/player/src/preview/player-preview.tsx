@@ -1,5 +1,6 @@
 "use client";
 
+import { type LessonStepCheckResult } from "@zoonk/core/lesson-player/contract";
 import { SpeechPlayerProvider, type VoiceText } from "@zoonk/learn/speech/speech-player-provider";
 import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { useLessonPlayer } from "../lesson/lesson-player-context";
@@ -10,7 +11,7 @@ import {
   type PlayableLibraryLesson,
 } from "../lesson/lesson-player-types";
 import { type PlayerLinkComponent } from "../player-context";
-import { rightAnswer } from "./preview-answers";
+import { missedAnswer, rightAnswer } from "./preview-answers";
 import { type PreviewState } from "./preview-catalog";
 import { PREVIEW_LEARNER_ID, localAdapters } from "./preview-lesson";
 
@@ -51,7 +52,38 @@ const ROUTES = {
   upgrade: "/",
 } as const;
 
-function previewAdapters(lesson: PlayableLibraryLesson): LessonPlayerAdapters {
+const WRITTEN_RIGHT: LessonStepCheckResult = {
+  checked: true,
+  correctAnswer: null,
+  corrections: [],
+  expected: null,
+  feedback: null,
+  isCorrect: true,
+  keyPoints: null,
+  savedMistake: false,
+  score: 1,
+  spelling: null,
+};
+
+function writtenMiss(keyPoints: string[], sampleAnswer: string): LessonStepCheckResult {
+  return {
+    ...WRITTEN_RIGHT,
+    correctAnswer: sampleAnswer,
+    feedback: "You named the effect but not what causes it.",
+    isCorrect: false,
+    keyPoints: keyPoints.map((text, index) => ({ met: index > 0, text })),
+    savedMistake: true,
+    score: 0.5,
+  };
+}
+
+function previewAdapters({
+  lesson,
+  missed,
+}: {
+  lesson: PlayableLibraryLesson;
+  missed: boolean;
+}): LessonPlayerAdapters {
   const local = localAdapters(lesson);
 
   return {
@@ -64,18 +96,9 @@ function previewAdapters(lesson: PlayableLibraryLesson): LessonPlayerAdapters {
       }
 
       return Promise.resolve({
-        result: {
-          checked: true,
-          correctAnswer: null,
-          corrections: [],
-          expected: null,
-          feedback: null,
-          isCorrect: true,
-          keyPoints: null,
-          savedMistake: false,
-          score: 1,
-          spelling: null,
-        },
+        result: missed
+          ? writtenMiss(step.content.keyPoints, step.content.sampleAnswer)
+          : WRITTEN_RIGHT,
         status: "checked",
       });
     },
@@ -124,25 +147,30 @@ export function PlayerPreview({
   lesson: PlayableLibraryLesson;
   state: PreviewState;
 }) {
-  const adapters = useMemo(() => previewAdapters(lesson), [lesson]);
+  const missed = state === "missed";
+  const adapters = useMemo(() => previewAdapters({ lesson, missed }), [lesson, missed]);
+  const checks = state === "checked" || missed;
   const [first] = lesson.steps;
 
   if (!first) {
     return null;
   }
 
+  const shown = missed ? missedAnswer(first) : rightAnswer(first);
+  const firstAnswer = checks ? shown : null;
+
   return (
     <SpeechPlayerProvider voice={noVoice}>
       <LessonPlayerProvider
         adapters={adapters}
-        firstAnswer={state === "checked" ? rightAnswer(first) : null}
+        firstAnswer={firstAnswer}
         key={`${lesson.id}:${state}`}
         lesson={lesson}
         linkComponent={PreviewLink}
         routes={ROUTES}
         viewer={{ learnerId: PREVIEW_LEARNER_ID }}
       >
-        <CheckPreviewAnswer enabled={state === "checked" && first.kind !== "hook"} />
+        <CheckPreviewAnswer enabled={checks && first.kind !== "hook"} />
         <LessonPlayerShell />
       </LessonPlayerProvider>
     </SpeechPlayerProvider>

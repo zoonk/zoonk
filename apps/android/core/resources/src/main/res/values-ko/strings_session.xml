@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "session_belt_step": "0543f6e3ab9b408327dbfe078f29f690d50072261ab79560fb17472a42c58ea8",
   "session_block_call": "7d00940da9d0a472dca137d102f64b7b667e518cf769fac984dd45dfdeebb4e4",
+  "session_block_conversation": "c2bd007bff659ab0bcc787e3c14b6719588ec4e394dca9bfedc3e1b303fc7062",
   "session_block_fix_mistakes": "a46422a62b8640c889270554b5e02da63b7dc90876519ee0795fcfb383348365",
   "session_block_full_review_questions": "c8d6a72f6ebb16724b9bdc167ef883cfb53698d5843ecaad9c69fa0fda797080",
   "session_block_mistakes_line": "80818c5d2ccf4fccc7ecae84fb03f23651f041a6d83a369d78f733c3c3ec3c11",
@@ -25,24 +25,20 @@
   "session_block_review_topics": "382178e839ccfe6618409366a15b4fb9c7534453c41df1625829f5a1a05dbc05",
   "session_block_weakest": "2f1e7d0f0d938fc3c542635802502ddc7d03c295201724ac3f562cd8af1c0aa7",
   "session_block_weekly_call": "03b7c3f6334b58b0cb09c9d4f9b122e9b54cd542d6fda4aca7ff0b29f16aed3a",
-  "session_block_weekly_challenge": "428cb49bf066815db87d79f3619e1d330e4f1af38a6bcec36a07d5259ed923d1",
   "session_block_what_you_know": "436e680ef117da403ee6e9272e3078a4c684c4bb575811d24af768e667a00dec",
   "session_block_writing_draft_saved": "72a3914047c9b15b2098b0f96fe748568b631b01db9a5762e135aa7f04e038da",
   "session_catch_up_to_go": "a7db382aeee3696b735945ceabd9c754e74f27e9ff81a072f3b23f8774877168",
   "session_caught_up_today": "92d3da28a40bb676ac6287918f83936e7dd7e3b8ed41c852fc99a08dd45966ab",
   "session_day_done": "a3e9aa6d51192381dca92372eefa913b4b43024e0eef2272783e3745dbdc3c42",
   "session_day_done_caption": "61fd46a63f292e9661188c52846faa086759e20fba66a4b9c669259eec3dd34f",
+  "session_day_done_today": "f3a80d7cb11cc34a633661fea1912065780e1fc06f6e2058367139341f18b849",
   "session_day_left": "9366a2b533af89a39c0e0be169e2e6473cf90e4fa08b385550398b3919a4503f",
   "session_day_more_coming": "49989127bce44b7588063db9aebce60bd5e711991d8d63d728e3f5dfa4ec0ccb",
   "session_day_open": "2fd46d048ad8b6b287cc19458f9066f7d532e2c639e5d32868d8160387fdb222",
-  "session_energy_at": "dca9a24b19bc3109e3839ddeee99b7f37b3e2b290bd7b4df4788a715d44f13f7",
-  "session_energy_detail": "5501eca9ed4d28c14be76ed4730f0deba072a4e9104ea0dc064901b084ebb2e7",
-  "session_energy_glowing": "318914c13384d13bd06ba1022d933543480117abfce96ada609d21fdb15aaa90",
-  "session_energy_glowing_brightest": "7f4bb76ad02c5ea1600bc961951a0d151eb2233a401f4d55b4bb857ddcda168b",
-  "session_energy_max": "2989a6614b8b626ed9361defeab1a1000ea2f5c7d0f39bdd2ebcd9ead6a793c9",
-  "session_next_belt": "f96ad377c0479f7adb226a7e3137a05e5d579e23841b088dad591438d8dc39a1",
+  "session_day_points_today": "04309d4805248f9f9fa0816e491ed4f6ba5f2d4e0290388041eef340c7449b96",
+  "session_day_studied": "9f8fefa7a60f1ffc9a030b98bc2781a09fa6ad8004e9611363fa641379e0e14b",
+  "session_day_time_left": "26a5edcff01bafa57082c102fee6accec75838ceeed79002770f4a39feb41252",
   "session_next_continue": "a5308726d6243d7d6f89b34ee3b7d858381eef6f42d2a9fe91bf4306cf5a2e5f",
-  "session_next_eyebrow": "5806dd98bbc4def222990ed89d32c1874410d3f350f46602ee8de898bb37c58e",
   "session_next_lesson_ready": "33fbd98216ad37d4342ee22ed126450634a737040aaf70c5931b2046d030c2ce",
   "session_next_practice_now": "1d70869f3147a087c9a74dc3838e9c91276b007a67b76dfba883047eeef99177",
   "session_next_review_now": "6f6690e71b300a99473b58949af9eee7359ed14e2691797d005edcfc94f24d3d",
@@ -65,34 +61,16 @@
   "session_review_intro_title": "3493ccc3bbe7d31c91d15c5c5b8f57a63e3e06d4c93cdf6bd9650c8d9ee10da8",
   "session_review_intro_weakest": "f4b371c5ec018cc70ab75c6cdb12ee5f318ecbc518e87e09475c64df39fe03a0",
   "session_review_intro_weakest_title": "0ba791eaebf8346c3c8411ae46c69bbd7fdd89ad96872820635a77b223fe9dd9",
-  "session_summary_brain_power": "89f7f72963b04922627746a0202c96a5f0726b72364869e0c3b9707063fac26d",
-  "session_summary_buddy_happy": "fcdc5ef09af23f6add015dbe503c9c53cf7d69ee73ee531663ef016fbaac401d",
   "session_summary_create_account": "7f6ea3fc111681c65f342dc71bdc6599df027b857bb9f3f1c76de52ae061a8b6",
   "session_summary_done_for_now": "d8d62528a0833843beb8f2ef3dba9c2248a5df2c843cdc041317cab747ceff83",
-  "session_summary_done_in": "bc73e767763a0bae9c1d78c6b904f36243efb4b3b21f70f6f32f6df0f057773f",
-  "session_summary_done_under_minute": "cf0b4821c40c72aee98fc4c3ad4c3ce39e3b5038ce67ead759a7b1d64fe6cf04",
-  "session_summary_down_from": "d3ec82b545ba8a434df51e9b3fb27f8406494911a067f251e7cff42065d9f1d7",
-  "session_summary_earned_today": "d0123601f1da4fa616574f00c258a12884095307a5c2f7fd706c4da24721e2b2",
-  "session_summary_eyebrow": "ec6155b401a98628e6746b7222952094ff34df44daff256c7bcf51666aaef034",
   "session_summary_finish": "0c6abd0b31fa64ed8f2c7e55d2a65adad32333d569e7ee969d31e8b11cd329b3",
-  "session_summary_keep_going": "38102d99854a629f45dd7eecfea19f04af89ae52bcdb3a780578fe6fcfcebf5a",
-  "session_summary_levels_gained": "06d77173ed46ff0889fe14cd5482d750df233580d5527535f3700e68137a2079",
-  "session_summary_mission_done": "2f09459de1490b117aee6f1583b9dc5c28286babd29293f08b1f9ccccae4a6d0",
-  "session_summary_missions_done": "617d15f691f26f537a172223a3c0bb5dda3aa1bdd77b29b4e79d7b44bd334c36",
-  "session_summary_net": "f47c545187d9024990dc447e7cf979b7db81328b80fa9404c0fe2c9844f0dcb3",
-  "session_summary_plus": "ab9594b16e8f3bfba11c80e84b8b20044951f8dce68f91d14491dbe1d073fc0c",
   "session_summary_preparation": "76a7dcbe744a206689bfced1bf12c67a36480fc681ad517a2726c18b53380472",
   "session_summary_progress": "8565284125f026d7e8faa688982b83c0fe5e27d24c74e92cffccc308df512262",
-  "session_summary_rewards": "9f0e82f7d76de689df45e0163a2f73cfdd32b557024a1c29043302eacaa94b9f",
-  "session_summary_right": "541dcbcefe998a2cc2f00e591247adad465d58999cd3b2cdccc3c3e75c483f32",
-  "session_summary_right_spoken": "ac8589fdc34e993ebca874ec53c7507b414a3e0304e146c7bc37e1021fb4e81b",
   "session_summary_save_note": "43fc0af6b5299edf52943a27399752427ed1c74eb069fb352724297f834e91f2",
   "session_summary_see_mistakes": "b0062c972569f8a37d52c04cb626466a16684922266f4221b3aaad41f40571cc",
-  "session_summary_skills_rose": "7557d963ae27986cfd07750c706baddd6406424ea1cb7de70be3173e8131ed8b",
-  "session_summary_so_far": "8599d602f917b1b76442431d775485d4e4f8ac0cfc4ca449f69232e8cc136c0a",
-  "session_summary_streak": "8bea2177058aa03cdb6f6454b16477c49ca3a68c720ae27c6d6d219608e1ae31",
   "session_summary_tomorrow": "5845b56f33287f1a6d377cbf843784306ecf5b646d544d6e6cc69a203c040956",
-  "session_summary_up_from": "67e35b1a324a9ff3903ddb5ff01b71f2abb91f0cd932bbc3d264a18178282507",
+  "session_test_out_next_chapter": "060b8636fa81c5eab839f26813676b7a6c5cae83a62acef31bf7df5649edc8dc",
+  "session_test_out_this_chapter": "568044a0dea59f6e3f2f74c2df847a34c37d94ea394146f6a3afe3723ce8f4bf",
   "session_topics_and_more": "fbffcf62379f9f6c97343928b6eec9f4e12cad49e4deb4ad6931de2242b49e6f",
   "today_step_practice_topics": "6558a8a0c08ca1752b2845adfeb277c3de590240163d7e21b039cf84cb31f466"
 }
@@ -104,8 +82,9 @@
     <!-- A language plan's live call with the Trickster. -->
     <string name="session_block_call">대화</string>
     <string name="session_block_mock_exam">모의고사</string>
-    <string name="session_block_weekly_challenge">주간 챌린지</string>
-    <!-- Under "Weekly challenge": this week's challenge is a live voice call in the language being learned, not questions. -->
+    <!-- The name of a study step: the week's live voice call in the language being learned. -->
+    <string name="session_block_conversation">대화</string>
+    <!-- Under "Conversation": this week's item is a live voice call in the language being learned, not questions. -->
     <string name="session_block_weekly_call">실시간 대화</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
     <string name="session_block_what_you_know">이미 아는 내용</string>
@@ -158,60 +137,22 @@
     </plurals>
     <string name="session_opening_slow">다음 단계를 열고 있어요…</string>
     <string name="session_opening_very_slow">평소보다 오래 걸리고 있어요. 자동으로 열리니 다시 누르지 않아도 돼요.</string>
-    <string name="session_belt_step">%1$s, 레벨 %2$s</string>
-    <!-- Under a level and its belt, such as "White belt, level 4": which belt comes next. {next} is a belt's name, such as "Yellow belt"; {count} is a belt's last level, 10. -->
-    <string name="session_next_belt">%1$s 승급은 레벨 %2$s 다음이에요</string>
-    <!-- %1$s is the learner's Energy as a share, such as 70%. -->
-    <string name="session_energy_at">에너지 %1$s</string>
-    <!-- %1$s is the learner's Energy as a share, such as 100%. -->
-    <string name="session_energy_max">최대 에너지: %1$s</string>
-    <!-- %1$s is the buddy's name. -->
-    <string name="session_energy_glowing_brightest">%1$s(이)가 가장 밝게 빛나고 있어요.</string>
-    <!-- %1$s is the buddy's name. -->
-    <string name="session_energy_glowing">%1$s(이)가 이제 빛나고 있어요.</string>
-    <string name="session_energy_detail">문제를 맞히면 올라가요. 하루 쉬면 조금 내려가요.</string>
-    <string name="session_summary_eyebrow">오늘의 학습</string>
     <string name="session_summary_done_for_now">일단 여기까지</string>
-    <string name="session_summary_done_under_minute">1분도 안 돼 끝냈어요</string>
-    <!-- %1$s is how long the session took, such as "13 min". -->
-    <string name="session_summary_done_in">%1$s 만에 완료</string>
-    <!-- After Stop for today; %1$s is the time studied, such as "13 min". -->
-    <string name="session_summary_so_far">지금까지 %1$s</string>
-    <string name="session_summary_right">정답</string>
-    <!-- What TalkBack says for "3/5" right answers. -->
-    <string name="session_summary_right_spoken">정답 %1$d개, 전체 %2$d개</string>
-    <!-- Right minus wrong on questions that take points off for a wrong answer. -->
-    <string name="session_summary_net">감점 후 %1$s</string>
     <string name="session_summary_preparation">준비도</string>
     <string name="session_summary_progress">진도</string>
-    <string name="session_summary_brain_power">두뇌력</string>
-    <!-- Points earned, such as "+120". -->
-    <string name="session_summary_plus">+%1$s</string>
-    <string name="session_summary_up_from">%1$s에서 상승</string>
-    <string name="session_summary_down_from">%1$s에서 하락</string>
-    <string name="session_summary_skills_rose">숙련도가 오른 스킬</string>
     <string name="session_summary_tomorrow">내일</string>
-    <string name="session_summary_earned_today">오늘 얻은 보상</string>
-    <string name="session_summary_rewards">보상</string>
-    <!-- The learner's study buddy, by name, as TalkBack describes the picture. -->
-    <string name="session_summary_buddy_happy">오늘 하루에 만족한 %1$s</string>
-    <!-- The day's only mission is done. -->
-    <string name="session_summary_mission_done">완료</string>
-    <plurals name="session_summary_missions_done">
-        <item quantity="other">%d개 모두 완료</item>
-    </plurals>
-    <plurals name="session_summary_levels_gained">
-        <item quantity="other">+%d레벨</item>
-    </plurals>
-    <!-- %1$s is how many questions in a row were right, such as "5". -->
-    <string name="session_summary_streak">%1$s문제 연속 정답</string>
     <string name="session_summary_see_mistakes">오답 보기</string>
-    <string name="session_summary_keep_going">계속하기</string>
     <string name="session_summary_finish">마치기</string>
+    <!-- The day's end: the title once the day's list is done. -->
+    <string name="session_day_done_today">오늘 학습 완료</string>
+    <!-- Under a duration such as "14 min": how long the learner studied today. -->
+    <string name="session_day_studied">학습함</string>
+    <!-- After an up arrow, under the goal's progress: how many percentage points today added. %1$s is a number. -->
+    <string name="session_day_points_today">오늘 %1$s포인트 증가</string>
+    <!-- Over "Done for now": how much of the day's study time is left, such as "11 min left". -->
+    <string name="session_day_time_left">%1$s 남음</string>
     <string name="session_summary_save_note">다음에도 볼 수 있도록 계획을 저장하세요.</string>
     <string name="session_summary_create_account">무료 계정 만들기</string>
-    <!-- Above the title of the session's next step. -->
-    <string name="session_next_eyebrow">다음 단계</string>
     <string name="session_next_start">시작하기</string>
     <string name="session_next_continue">계속하기</string>
     <string name="session_review_intro_title">복습 진행 방식</string>
@@ -228,12 +169,16 @@
     <string name="session_next_writing_note">레슨은 보통 몇 분 안에 준비돼요.</string>
     <string name="session_next_lesson_ready">레슨이 준비됐어요.</string>
     <string name="session_next_stop">오늘 학습 마치기</string>
+    <!-- Up next's offer to test out of the chapter a lesson just finished in. -->
+    <string name="session_test_out_this_chapter">이 챕터 내용을 이미 알고 있나요?</string>
+    <!-- Up next's offer to test out of the chapter the next lesson starts. -->
+    <string name="session_test_out_next_chapter">다음 챕터를 이미 알고 있나요?</string>
     <string name="session_next_stop_failed">학습을 중단하지 못했어요. 다시 시도해 보세요.</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
     <string name="session_next_review_now">지금 복습하기</string>
     <!-- A button on the session's next step that starts the day's practice instead, while its lesson is written or when it can't be. -->
     <string name="session_next_practice_now">지금 연습하기</string>
-    <!-- A button on the session's next step that starts one of the day's challenges instead: %1$s is its name, such as "Weekly challenge". -->
+    <!-- A button on the session's next step that starts one of the day's challenges instead: %1$s is its name, such as "The Trickster". -->
     <string name="session_next_start_title">%1$s 시작하기</string>
     <!-- A finished block's line about today's session. %1$s is how many of the day's blocks are done, shown larger; %2$s is how many the session has. A block can be a lesson, a review or practice, so no noun. -->
     <plurals name="session_day_done">

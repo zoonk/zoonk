@@ -55,7 +55,6 @@ internal fun ColumnScope.ProfileStep(
     StepForm(
         title = profileQuestionTitle(id),
         description = profileQuestionDescription(id),
-        subject = stringResource(R.string.profile_questions_title),
         pending = vm.isSaving,
         canContinue = valid,
         onContinue = { save() },

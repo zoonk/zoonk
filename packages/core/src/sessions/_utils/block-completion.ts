@@ -2,13 +2,17 @@ import "server-only";
 import { loadUnshownCertificates } from "../../certificates/_utils/unshown-certificates";
 import { awardMilestones } from "../../milestones/award-milestones";
 import { loadCeremony } from "../../milestones/load-ceremony";
+import { type BrainPowerReward } from "../../milestones/milestone-reward";
 import { getTrapHunterBadge } from "../../milestones/milestone-rules";
 import { type BlockPayload } from "../block-payload";
+import { isTricksterDuel } from "../brain-power";
 import { type StudyBlockCompletion } from "../completion-contract";
 import { getMissionBonus } from "../missions";
 import { type MissionCompletionSource } from "../missions/settle-missions";
 import { NOTHING_REACHED, getReached } from "../reached";
+import { basicStory, doneBeat } from "../story-facts";
 import { loadCompletionQueue } from "./completion-queue";
+import { keepBlockStory, withLiveAwards } from "./completion-story";
 import { type ProgressChange } from "./session-progress";
 import { settleSessionDay } from "./settle-session-day";
 
@@ -29,15 +33,24 @@ type BlockResult = Pick<
 type MilestoneReward = NonNullable<BlockPayload["milestoneReward"]>;
 
 export function getBlockMilestoneAwards({
+  bonusReward,
   payload,
   reward,
 }: {
-  payload: BlockPayload;
-  reward: MilestoneReward;
-}): Pick<Parameters<typeof awardMilestones>[0], "badges" | "brainPower"> {
+  bonusReward: BrainPowerReward | null;
+  payload: BlockPayload | null;
+  reward?: MilestoneReward | null;
+}): Omit<Parameters<typeof awardMilestones>[0], "userId"> {
+  const planItemId = payload?.planItemId;
+  const story = payload?.storyFacts;
+
   return {
-    badges: reward.bossWon && payload.planItemId ? [getTrapHunterBadge(payload.planItemId)] : [],
-    brainPower: reward.brainPower,
+    badges: reward?.bossWon && planItemId ? [getTrapHunterBadge(planItemId)] : [],
+    brainPower: reward?.brainPower ?? story?.brainPower ?? null,
+    brainPowerRewards: [
+      ...(story?.progress ?? []).map(({ brainPower }) => brainPower),
+      ...(bonusReward ? [bonusReward] : []),
+    ],
   };
 }
 
@@ -48,6 +61,7 @@ export async function completeBlockMoment({
   energy,
   payload,
   result,
+  seconds = null,
   sessionId,
   source,
   timeZone,
@@ -59,6 +73,7 @@ export async function completeBlockMoment({
   energy: ProgressChange | null;
   payload: BlockPayload;
   result: BlockResult;
+  seconds?: number | null;
   sessionId: string;
   source?: MissionCompletionSource;
   timeZone: string;
@@ -71,7 +86,7 @@ export async function completeBlockMoment({
   const fullMeal = missionResult.fullMealPaid ? bonus : 0;
 
   const bossWon =
-    result.checkpoint && result.checkpoint.kind !== "weekly" && result.checkpoint.passed;
+    result.checkpoint && isTricksterDuel(result.checkpoint) && result.checkpoint.passed;
 
   // Retries must award milestones from the original paid reward evidence.
   const reward = payload.milestoneReward ?? {
@@ -82,17 +97,30 @@ export async function completeBlockMoment({
   // The completion carries the settled queue, so its next step and aside never depend on an earlier lesson prefetch.
   const [milestones, queue] = await Promise.all([
     awardMilestones({
-      ...getBlockMilestoneAwards({ payload, reward }),
-      brainPowerRewards: settled.fullMealReward ? [settled.fullMealReward] : [],
+      ...getBlockMilestoneAwards({ bonusReward: settled.fullMealReward, payload, reward }),
       userId,
     }),
     loadCompletionQueue({ blockId, sessionId, timeZone, userId }),
   ]);
 
-  const [ceremony, certificates] = await Promise.all([
+  const [ceremony, certificates, { completedAt, story: stored }] = await Promise.all([
     loadCeremony(userId),
     loadUnshownCertificates(userId),
+    keepBlockStory({ blockId, userId }),
   ]);
+
+  const block = queue.blocks.find((candidate) => candidate.id === blockId);
+
+  const facts =
+    stored ??
+    (block &&
+      basicStory({
+        chapter: result.finishedChapter,
+        completionId: blockId,
+        opening: doneBeat({ ...result, completionId: blockId, seconds, taskKind: block.kind }),
+      }));
+
+  const story = facts ? await withLiveAwards({ completedAt, story: facts, userId }) : undefined;
 
   return {
     ...queue,
@@ -105,6 +133,7 @@ export async function completeBlockMoment({
     fullMeal: { bonus, paid: missionResult.fullMealPaid },
     milestones,
     missions: settled.missions,
+    ...(story && { story }),
     reached: energy
       ? getReached({
           brainPower: {

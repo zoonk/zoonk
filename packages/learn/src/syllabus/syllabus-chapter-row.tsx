@@ -1,8 +1,8 @@
 "use client";
 
 import { type SyllabusChapter } from "@zoonk/core/view-models/syllabus/syllabus-contract";
+import { Spinner } from "@zoonk/ui/components/spinner";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted } from "next-intl";
 import { ChapterMark } from "../_components/chapter-mark";
 import {
   CURRENT_ROW_CLASS,
@@ -11,10 +11,9 @@ import {
   ListRowButton,
   ListRowChevronSpace,
   ListRowContent,
-  ListRowDescription,
   ListRowLeading,
   ListRowLink,
-  ListRowNumberedTitle,
+  ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
 import { useFormatPlanDate } from "../plan/plan-date-text";
@@ -32,31 +31,25 @@ function ChapterMeta({ chapter }: { chapter: SyllabusChapter }) {
   return formatPlanDate(chapter.nextDate);
 }
 
-function ChapterLine({ chapter }: { chapter: SyllabusChapter }) {
-  const t = useExtracted();
+/**
+ * The row's mark says what a line once did: being written (a spinner, its line said aloud), skipped
+ * because the learner knows it, next, or how far into it.
+ */
+function ChapterRowMark({ chapter, isNext }: { chapter: SyllabusChapter; isNext: boolean }) {
   const writingLine = useWritingLine();
 
-  if (chapter.known) {
-    return <ListRowDescription>{t("Skipped · you already know it")}</ListRowDescription>;
-  }
-
-  if (chapter.writing) {
+  if (chapter.writing && !isNext) {
     const line = writingLine({ far: chapter.far, lessons: chapter.plannedLessons });
-    return line && <ListRowDescription>{line}</ListRowDescription>;
+
+    return (
+      <span className="flex size-4 items-center justify-center">
+        <Spinner className="text-muted-foreground size-3.5" />
+        {line && <span className="sr-only">{line}</span>}
+      </span>
+    );
   }
 
-  if (chapter.state !== "current") {
-    return null;
-  }
-
-  return (
-    <ListRowDescription>
-      {t(
-        "{total, plural, one {# lesson} other {# lessons}} · {done, plural, =0 {# done} one {# done} other {# done}}",
-        { done: chapter.lessonsDone, total: chapter.lessonsTotal },
-      )}
-    </ListRowDescription>
-  );
+  return <ChapterMark chapter={chapter} isNext={isNext} skipped={chapter.known} />;
 }
 
 export function SyllabusChapterRow({
@@ -74,20 +67,19 @@ export function SyllabusChapterRow({
   const content = (
     <>
       <ListRowLeading>
-        <ChapterMark chapter={chapter} isNext={isNext} skipped={chapter.known} />
+        <ChapterRowMark chapter={chapter} isNext={isNext} />
       </ListRowLeading>
       <ListRowBody>
         <ListRowContent>
-          <ListRowNumberedTitle
-            description={<ChapterLine chapter={chapter} />}
-            number={chapter.position}
-            textClassName={cn(
+          <ListRowTitle
+            className={cn(
               "line-clamp-2",
-              (chapter.state === "done" || (!href && !chapter.skillId)) && "text-muted-foreground",
+              (chapter.state === "done" || chapter.writing || (!href && !chapter.skillId)) &&
+                "text-muted-foreground",
             )}
           >
             {chapter.title}
-          </ListRowNumberedTitle>
+          </ListRowTitle>
         </ListRowContent>
         <ListRowTrailing>
           <ChapterMeta chapter={chapter} />

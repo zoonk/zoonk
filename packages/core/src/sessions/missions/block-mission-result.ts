@@ -1,6 +1,7 @@
 import "server-only";
 import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
 import { type BlockPayload, readBlockPayload } from "../block-payload";
+import { type Mission, getMissionBonus } from "../missions";
 import { type MissionPick } from "./catalog";
 
 export type BlockMissionResult = NonNullable<BlockPayload["missionResult"]>;
@@ -23,14 +24,33 @@ export async function keepBlockMissionResult(
   {
     blockId,
     fullMealPaid,
+    glasses,
+    missions,
     newlyDone,
-  }: { blockId: string | undefined; fullMealPaid: boolean; newlyDone: readonly MissionPick[] },
+  }: {
+    blockId: string | undefined;
+    fullMealPaid: boolean;
+    glasses: string[];
+    missions: Mission[];
+    newlyDone: readonly MissionPick[];
+  },
 ): Promise<BlockMissionResult | null> {
   if (!blockId) {
     return null;
   }
 
-  const result = { completed: newlyDone.map((pick) => pick.kind), fullMealPaid };
+  const completed = newlyDone.map((pick) => pick.kind);
+
+  const result = {
+    completed,
+    fullMealPaid,
+    glasses,
+    story: {
+      bonus: { amount: getMissionBonus(missions), paid: fullMealPaid },
+      completed,
+      offered: missions,
+    },
+  };
 
   await tx.$executeRaw`
     UPDATE study_session_blocks

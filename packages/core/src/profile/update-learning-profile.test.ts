@@ -350,6 +350,20 @@ describe(updateLearningProfile, () => {
     });
   });
 
+  it("wears earned glasses without overwriting a newer buddy choice", async () => {
+    const user = await useLearner();
+    await milestoneFixture({ key: "star", kind: "glasses", userId: user.id });
+    await updateLearningProfile({ buddy: { kind: "otto", name: "Otis" } });
+
+    await expect(updateLearningProfile({ buddyGlasses: "monocle" })).resolves.toStrictEqual({
+      status: "glassesNotEarned",
+    });
+
+    await expect(updateLearningProfile({ buddyGlasses: "star" })).resolves.toMatchObject({
+      profile: { buddy: { glasses: "star", kind: "otto", name: "Otis", picked: true } },
+    });
+  });
+
   it("only switches to the learner's own goals that aren't archived", async () => {
     const [user, stranger] = await Promise.all([useLearner(), userFixture()]);
 

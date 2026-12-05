@@ -25,6 +25,8 @@ import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.ApiJson
+import com.zoonk.api.models.CompletedLessonList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -84,12 +86,16 @@ class SavedLessonsScreenshots {
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
         val api = FakeSavedLessonsApi(if (empty) emptyList() else lessons(gone))
-        val store = SavedLessonsStore(api, cache, CompletedLessonsStore({ _, _, _, _ -> error("not read") }, cache, session))
+        val completed =
+            CompletedLessonsStore({ _, _, _, _ -> ApiJson.decodeFromString(CompletedLessonList.serializer(), COMPLETED) }, cache, session)
+        val store = SavedLessonsStore(api, cache, completed)
         rule.setContent {
             ZoonkTheme(darkTheme = dark) {
                 Surface {
                     PageScaffold(onBack = {}, title = { Text("Saved lessons") }) { padding ->
-                        Box(Modifier.fillMaxSize().padding(padding)) { SavedLessons(goalId, store, AppSnackbars()) {} }
+                        Box(
+                            Modifier.fillMaxSize().padding(padding),
+                        ) { SavedLessons(goalId, store, completed, AppSnackbars(), onCompleted = {}) {} }
                     }
                 }
             }
@@ -130,6 +136,10 @@ class SavedLessonsScreenshots {
     fun phoneEmpty() = show("phone-empty", empty = true)
 
     @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun phoneEmptyDark() = show("phone-empty-dark", dark = true, empty = true)
+
+    @Test
     @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
     fun phoneLargeFont() {
         RuntimeEnvironment.setFontScale(2f)
@@ -143,4 +153,10 @@ class SavedLessonsScreenshots {
     @Test
     @Config(qualifiers = "w852dp-h883dp-xhdpi")
     fun foldUnfolded() = show("fold", gone = true, fold = true)
+
+    private companion object {
+        /** One lesson done, so the empty page draws its title in the bar and counts it. */
+        const val COMPLETED =
+            """{"data":[{"available":true,"chapterTitle":"Ratios","finishedOn":"2026-11-01","group":null,"lessonId":"00000000-0000-4000-8000-000000000101","saved":false,"title":"The rule of three"}],"filter":null,"pagination":{"hasMore":false,"nextCursor":null}}"""
+    }
 }

@@ -1,34 +1,26 @@
 package com.zoonk.android.feature.plan
 
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.ui.components.DatePickerDialog
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.OutlinedTextField
-import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.readOnlyFieldState
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -38,114 +30,77 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /**
- * Main's `PlanDate`. A month the learner named stays a month until they pick its day, so the field
- * starts empty instead of showing a day they never chose.
+ * Main's `PlanDate`: when the plan ends, as a row that moves with the time and the days; it opens the date to set it
+ * instead. Its sheet stays open when turning the phone swaps the editor's frame.
  */
 @Composable
-internal fun PlanDateSection(
+internal fun PlanDateRow(
     page: PlanPageState,
     edits: PlanEdits,
     drafts: EditorDrafts,
     modifier: Modifier = Modifier,
 ) {
-    val schedule = page.plan.schedule
-    val target = schedule.targetDate?.toJavaLocalDate()
-    val namedMonth = schedule.targetDateNamedMonth && target != null
     val asked = edits.asked(PlanPart.Date).filterIsInstance<PlanOp.TargetDate>().firstOrNull()
-    val shown = if (asked != null) asked.date else target.takeUnless { namedMonth }
-    val locale = currentLocale()
 
-    fun setDate(date: LocalDate) = edits.change(PlanPart.Date, listOf(PlanOp.TargetDate(date)), null)
+    ListRow(
+        headline = { Text(stringResource(if (page.isExam) R.string.plan_exam_date else R.string.plan_finish_row)) },
+        modifier = modifier,
+        onClick = { drafts.datePicking = true },
+        busy = asked != null,
+        leading = { MarkIcon(R.drawable.ic_flag) },
+        meta = finishValue(page, asked?.date)?.let { { Text(it, color = MaterialTheme.colorScheme.onSurface) } },
+    )
 
-    val note =
-        when {
-            target != null && namedMonth -> stringResource(R.string.plan_named_month_note, formatDate(target, locale, DateStyle.Month))
-            target == null && !page.isExam -> stringResource(R.string.plan_no_deadline_note)
-            else -> null
-        }
-
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedTextField(
-            state = readOnlyFieldState(shown?.let { formatDate(it, locale, DateStyle.Long) }.orEmpty()),
-            modifier =
-                Modifier.fillMaxWidth().pointerInput(Unit) {
-                    awaitEachGesture {
-                        awaitFirstDown(pass = PointerEventPass.Initial)
-                        if (waitForUpOrCancellation(pass = PointerEventPass.Initial) != null) drafts.datePicking = true
-                    }
-                },
-            readOnly = true,
-            label = stringResource(if (page.isExam) R.string.plan_exam_date else R.string.plan_deadline),
-            trailingIcon = {
-                IconButton(onClick = { drafts.datePicking = true }) {
-                    Icon(painterResource(R.drawable.ic_calendar_month), contentDescription = stringResource(R.string.plan_pick_date))
-                }
-            },
-            supportingText = note?.let { { Text(it) } },
-            lineLimits = TextFieldLineLimits.SingleLine,
-        )
-
-        schedule.noticeDay?.let { day ->
-            Text(
-                text = noticeDayText(day.date.toJavaLocalDate(), day.estimated),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            OutlinedButton(onClick = { setDate(day.date.toJavaLocalDate()) }) {
-                Text(stringResource(R.string.plan_use_this_date))
+    if (drafts.datePicking) {
+        TitledSheet(
+            stringResource(if (page.isExam) R.string.plan_exam_date else R.string.plan_finish_by),
+            onDismiss = { drafts.datePicking = false },
+        ) {
+            DateForm(page) { date ->
+                drafts.datePicking = false
+                edits.change(PlanPart.Date, listOf(PlanOp.TargetDate(date)), null)
             }
         }
-
-        if (fullCourse(page)?.isExam == false) StudyEverythingAction(edits.studyEverything)
-
-        if (edits.hasFailed(PlanPart.Date)) SaveFailedText()
     }
 }
 
-/**
- * Its own window, kept above the editor's sheet or panel so turning a phone keeps the date being
- * picked. A new [layer] (the sheet or panel it's over) opens its window again, on top of the new one.
- */
+/** The row's value: the day the learner or the exam set, else the month the plan finishes. */
 @Composable
-internal fun PlanDateDialog(
+private fun finishValue(
     page: PlanPageState,
-    edits: PlanEdits,
-    layer: Any,
-    onClose: () -> Unit,
+    asked: LocalDate?,
+): String? {
+    val locale = currentLocale()
+    val schedule = page.plan.schedule
+    val target = asked ?: schedule.targetDate?.toJavaLocalDate()
+
+    if (target != null && (asked != null || !schedule.targetDateEstimated)) {
+        val month = schedule.targetDateNamedMonth && asked == null
+        return formatDate(target, locale, if (month) DateStyle.MonthShort else DateStyle.Short)
+    }
+    val finish = shownFinish(page) as? PlanForecast.On ?: return null
+    return formatDate(finish.date, locale, DateStyle.MonthShort)
+}
+
+/**
+ * The day itself, picked on the calendar and saved. A month the learner named stays a month until they pick its day,
+ * so nothing is picked at first instead of a day they never chose; the exam's official day is one tap away.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DateForm(
+    page: PlanPageState,
+    onPick: (LocalDate) -> Unit,
 ) {
     val schedule = page.plan.schedule
     val target = schedule.targetDate?.toJavaLocalDate()
     val namedMonth = schedule.targetDateNamedMonth && target != null
-    val asked = edits.asked(PlanPart.Date).filterIsInstance<PlanOp.TargetDate>().firstOrNull()
-
-    TargetDateDialog(
-        today = page.today,
-        shown = asked?.date ?: target,
-        canPick = { namedMonth || it != target },
-        onPick = {
-            onClose()
-            edits.change(PlanPart.Date, listOf(PlanOp.TargetDate(it)), null)
-        },
-        onDismiss = onClose,
-        layer = layer,
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TargetDateDialog(
-    today: LocalDate,
-    shown: LocalDate?,
-    canPick: (LocalDate) -> Boolean,
-    onPick: (LocalDate) -> Unit,
-    onDismiss: () -> Unit,
-    layer: Any,
-) {
-    val bounds = today.plusDays(1)..today.plusDays(MAX_PLAN_DAYS)
+    val locale = currentLocale()
+    val bounds = page.today.plusDays(1)..page.today.plusDays(MAX_PLAN_DAYS)
     val state =
         rememberDatePickerState(
-            initialSelectedDateMillis = shown?.takeIf { it in bounds }?.utcMillis,
-            initialDisplayedMonthMillis = (shown ?: bounds.start).utcMillis,
+            initialSelectedDateMillis = target?.takeIf { it in bounds && !namedMonth }?.utcMillis,
+            initialDisplayedMonthMillis = (target ?: bounds.start).utcMillis,
             yearRange = bounds.start.year..bounds.endInclusive.year,
             selectableDates =
                 object : SelectableDates {
@@ -154,17 +109,36 @@ private fun TargetDateDialog(
                     override fun isSelectableYear(year: Int) = year in bounds.start.year..bounds.endInclusive.year
                 },
         )
-    val chosen = state.selectedDateMillis?.let(::utcDate)?.takeIf { it in bounds && canPick(it) }
+    // A month's first day is a day of its own once the learner picks it.
+    val chosen = state.selectedDateMillis?.let(::utcDate)?.takeIf { it in bounds && (namedMonth || it != target) }
+    val note =
+        when {
+            namedMonth -> stringResource(R.string.plan_named_month_note, formatDate(target, locale, DateStyle.Month))
+            target == null && !page.isExam -> stringResource(R.string.plan_no_deadline_note)
+            else -> null
+        }
 
-    key(layer) {
-        DatePickerDialog(
-            onDismissRequest = onDismiss,
-            confirmButton = {
-                TextButton(onClick = { chosen?.let(onPick) }, enabled = chosen != null) { Text(stringResource(R.string.plan_save)) }
-            },
-            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.plan_cancel)) } },
-        ) {
-            DatePicker(state)
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        note?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
+        schedule.noticeDay?.let { day ->
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.Start) {
+                Text(
+                    noticeDayText(day.date.toJavaLocalDate(), day.estimated),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                OutlinedButton(onClick = { onPick(day.date.toJavaLocalDate()) }) { Text(stringResource(R.string.plan_use_this_date)) }
+            }
+        }
+        DatePicker(
+            state,
+            title = null,
+            headline = null,
+            showModeToggle = false,
+            colors = DatePickerDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        )
+        Button(onClick = { chosen?.let(onPick) }, modifier = Modifier.fillMaxWidth(), enabled = chosen != null) {
+            Text(stringResource(R.string.plan_save))
         }
     }
 }

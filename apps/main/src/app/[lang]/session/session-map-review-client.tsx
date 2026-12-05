@@ -1,6 +1,5 @@
 "use client";
 
-import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
@@ -49,7 +48,11 @@ export function SessionMapReviewClient({
   return (
     <TaskStudyBlockSkip
       block={block}
-      offer={toStudyBlockSkip(block, { goalId, localDate: session.localDate })}
+      offer={toStudyBlockSkip(block, {
+        goalId,
+        localDate: session.localDate,
+        sessionId: session.id,
+      })}
     >
       <MapReview
         actions={{
@@ -67,10 +70,8 @@ export function SessionMapReviewClient({
 
             return answered === "failed" ? { status: "failed" } : answered.answer;
           },
-          stop: navigation.stop,
         }}
         block={block}
-        blocks={session.blocks}
         buddy={buddy}
         deck={deck}
         exitHref={SESSION_EXIT_HREF}
@@ -78,9 +79,6 @@ export function SessionMapReviewClient({
         key={block.id}
         lessons={lessons}
         place={place}
-        renderCeremony={(moments, onClose) => (
-          <SessionCeremony buddy={buddy} moments={moments} onClose={onClose} />
-        )}
         saved={saved}
       />
     </TaskStudyBlockSkip>

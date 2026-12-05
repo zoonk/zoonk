@@ -71,6 +71,7 @@ import com.zoonk.api.models.StudyBlockSkipInput
 import com.zoonk.api.models.StudyBlockSkipResult
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionSummary
+import com.zoonk.api.models.StudySessionSummaryVisitInput
 import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.Today
 import kotlinx.coroutines.CompletableDeferred
@@ -355,40 +356,47 @@ class TodayFlowTest {
     @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun renderWeekDayPopoverOnAPhone() =
-        renderPopover("today-week-day-popover-phone", descriptionContaining("Monday:")) {
-            show("week" to studiedWeek(), todayFields = listOf("weeklyChallenge" to weeklyChallenge("2026-10-26")))
+        renderPopover("today-week-day-popover-phone", descriptionContaining("Monday:"), inWeek = true) {
+            show("week" to studiedWeek(), todayFields = listOf("weeklyActivities" to JsonArray(listOf(trickster("2026-10-26")))))
         }
 
     @Test
     @Config(qualifiers = "w411dp-h1400dp-night-xxhdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun renderStudiedWeekDayPopoverInDark() =
-        renderPopover("today-week-day-popover-phone-dark", descriptionContaining("Tuesday:")) {
+        renderPopover("today-week-day-popover-phone-dark", descriptionContaining("Tuesday:"), inWeek = true) {
             show("week" to studiedWeek())
         }
 
-    /** The screen with nothing open, then the popover its [anchor] opens. */
+    /** The screen with nothing open, then the popover its [anchor] opens; [inWeek], in the sheet the standing row opens. */
     private fun renderPopover(
         name: String,
         anchor: SemanticsMatcher,
+        inWeek: Boolean = false,
         shown: () -> Unit,
     ) {
         val folder = System.getProperty("zoonk.shots").orEmpty()
         shown()
         rule.waitForIdle()
         if (folder.isNotEmpty()) save(rule.onRoot(), File(folder, "$name-closed.png"))
+        if (inWeek) {
+            rule.onNode(descriptionContaining("studied this week") and hasClickAction()).performClick()
+            rule.waitForIdle()
+        }
         rule.onNode(anchor and hasClickAction()).tapForRender()
         rule.waitForIdle()
         val roots = rule.onAllNodes(isRoot())
-        assertTrue("The segment opens a popover window", roots.fetchSemanticsNodes().size > 1)
+        assertTrue("The tap opens a popover window", roots.fetchSemanticsNodes().size > if (inWeek) 2 else 1)
         if (folder.isEmpty()) return
         val bitmap = roots[0].captureRender().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, true)
-        // Robolectric's PixelCopy reads only the activity's window, so the popover's window is drawn over it.
-        val popup = (roots.onLast().fetchSemanticsNode().root as ViewRootForTest).view.rootView
-        val params = popup.layoutParams as WindowManager.LayoutParams
-        Canvas(bitmap).apply {
-            translate(params.x.toFloat(), params.y.toFloat())
-            popup.draw(this)
+        // Robolectric's PixelCopy reads only the activity's window, so the sheet's and the popover's windows are drawn over it.
+        roots.fetchSemanticsNodes().drop(1).forEach { node ->
+            val window = (node.root as ViewRootForTest).view.rootView
+            val params = window.layoutParams as WindowManager.LayoutParams
+            Canvas(bitmap).apply {
+                translate(params.x.toFloat(), params.y.toFloat())
+                window.draw(this)
+            }
         }
         writeRender(File(folder, "$name.png"), bitmap)
     }
@@ -399,6 +407,11 @@ class TodayFlowTest {
     ) {
         writeRender(file, node.captureRender().asAndroidBitmap())
     }
+
+    private val gettingReady =
+        SemanticsMatcher("getting ready") { node ->
+            node.config.getOrNull(SemanticsProperties.StateDescription)?.contains("Getting ready…") == true
+        }
 
     private fun descriptionContaining(text: String) =
         SemanticsMatcher("description containing: $text") { node ->
@@ -443,16 +456,15 @@ class TodayFlowTest {
         put("total", if (hitGoal) 1 else 0)
     }
 
-    private fun weeklyChallenge(date: String) =
+    private fun trickster(date: String) =
         buildJsonObject {
             put("access", "open")
-            put("call", false)
+            put("activity", "trickster")
             put("date", date)
-            put("kind", "mixed")
             put("planItemId", "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d51")
             put("questions", 20)
             put("timeLimitMinutes", JsonNull)
-            put("title", "Weekly challenge")
+            put("title", JsonNull)
         }
 
     private fun renderHeldTime(
@@ -555,7 +567,7 @@ class TodayFlowTest {
             )
         }
         show("blocks" to JsonArray(listOf(writing)))
-        rule.onNodeWithText("Getting ready…").assertExists()
+        rule.onNode(gettingReady).assertExists()
 
         rule.mainClock.advanceTimeBy(6.seconds.inWholeMilliseconds)
         assertEquals(listOf(UUID.fromString(lesson)), todayApi.readinessAsked)
@@ -690,6 +702,12 @@ class TodayFlowTest {
         /** Holds the block "Keep learning" adds, so its wait stays on screen. */
         val extraBlockGate = CompletableDeferred<Unit>()
 
+        override suspend fun blockStory(
+            session: AuthenticatedSession,
+            sessionId: UUID,
+            blockId: UUID,
+        ) = error("Not used")
+
         override suspend fun setBlockSkipped(
             session: AuthenticatedSession,
             goalId: UUID,
@@ -729,6 +747,7 @@ class TodayFlowTest {
             session: AuthenticatedSession,
             sessionId: UUID,
             visitId: UUID,
+            kind: StudySessionSummaryVisitInput.Kind,
         ): Boolean = error("Not used")
 
         override suspend fun addExtraBlock(
@@ -801,11 +820,6 @@ class TodayFlowTest {
             session: AuthenticatedSession,
             goalId: UUID,
         ): com.zoonk.api.models.LanguageToday = error("Not used")
-
-        override suspend fun resumePreview(
-            session: AuthenticatedSession,
-            goalId: UUID,
-        ) = false
 
         override suspend fun resume(
             session: AuthenticatedSession,

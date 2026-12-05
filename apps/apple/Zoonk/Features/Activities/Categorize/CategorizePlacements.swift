@@ -26,6 +26,11 @@ struct CategorizeFields: Decodable, Hashable, Sendable {
   var shuffledItems: [Item] {
     SeededShuffle.shuffled(items, seed: items.map(\.id).joined(separator: " "))
   }
+
+  func correction(for item: Item, placedIn groupId: String) -> String? {
+    guard item.groupId != groupId else { return nil }
+    return groups.first { $0.id == item.groupId }?.label
+  }
 }
 
 /// Where each card is, and the cards sorted while dealing (last one last) for Undo.

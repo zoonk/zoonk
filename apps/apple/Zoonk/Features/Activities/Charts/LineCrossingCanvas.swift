@@ -17,16 +17,14 @@ struct LineCrossingCanvas: View {
       wrappedValue: LineCrossingModel.restoredOffsets(fields, answer: context.answer), "offsets")
   }
 
-  private var axis: LineCrossingModel.Axis { LineCrossingModel.axis(of: fields.shift.direction) }
+  private var axis: LineCrossingModel.Axis { fields.axis }
 
   private var isChecked: Bool {
     if case .checked = context.phase { return true }
     return false
   }
 
-  private var realOffset: Double {
-    LineCrossingModel.offset(fields.shift.amount, toward: fields.shift.direction)
-  }
+  private var realOffset: Double { fields.realOffset }
 
   private func line(_ field: LineCrossingFields.Line, _ offsets: [String: Double])
     -> LineCrossingModel.Line
@@ -74,19 +72,6 @@ struct LineCrossingCanvas: View {
         dragHint
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
-      }
-
-      if showsAnswer, let shifted = fields.lines.first(where: { $0.id == fields.shift.line }) {
-        VStack(alignment: .leading, spacing: 4) {
-          Text(verbatim: movedText(shifted, offset: realOffset))
-            .typeStyle(.body.weight(.semibold))
-            .foregroundStyle(Color.successText)
-
-          if case .interaction = context.check, let feedback = wrongMoveFeedback {
-            LessonRichText(feedback)
-              .typeStyle(.body)
-          }
-        }
       }
     }
   }
@@ -304,44 +289,8 @@ struct LineCrossingCanvas: View {
     }
   }
 
-  private var wrongMoveFeedback: String? {
-    guard let moved = offsets.first(where: { $0.value != 0 }) else {
-      return fields.feedback.wrongLine
-    }
-
-    guard moved.key == fields.shift.line else {
-      return fields.feedback.wrongLine
-    }
-
-    return LineCrossingModel.direction(of: moved.value, axis: axis) == fields.shift.direction
-      ? nil : fields.feedback.wrongDirection
-  }
-
   private func movedText(_ line: LineCrossingFields.Line, offset: Double) -> String {
-    guard offset != 0 else {
-      return String(
-        localized: "\(line.label) hasn't moved.", table: "ActivitiesCharts",
-        comment: "A line on a two-line chart that wasn't moved")
-    }
-
-    switch LineCrossingModel.direction(of: offset, axis: axis) {
-    case .right:
-      return String(
-        localized: "\(line.label) moved right.", table: "ActivitiesCharts",
-        comment: "A line moved right on a chart")
-    case .left:
-      return String(
-        localized: "\(line.label) moved left.", table: "ActivitiesCharts",
-        comment: "A line moved left on a chart")
-    case .up:
-      return String(
-        localized: "\(line.label) moved up.", table: "ActivitiesCharts",
-        comment: "A line moved up on a chart")
-    case .down:
-      return String(
-        localized: "\(line.label) moved down.", table: "ActivitiesCharts",
-        comment: "A line moved down on a chart")
-    }
+    fields.movedText(line, offset: offset)
   }
 
   /// An axis's label is a name, not a sentence's subject, so each change is its label and a value.
@@ -476,5 +425,82 @@ private struct LineCrossingNamesLayout: Layout {
         at: CGPoint(x: bounds.minX + box.minX, y: bounds.minY + box.minY), anchor: .topLeading,
         proposal: ProposedViewSize(width: box.width, height: box.height))
     }
+  }
+}
+
+extension LineCrossingFields {
+  var axis: LineCrossingModel.Axis { LineCrossingModel.axis(of: shift.direction) }
+
+  var realOffset: Double {
+    LineCrossingModel.offset(shift.amount, toward: shift.direction)
+  }
+
+  /// Why a learner's move is wrong: the wrong line, or the right line moved the wrong way.
+  func wrongMoveFeedback(_ offsets: [String: Double]) -> String? {
+    guard let moved = offsets.first(where: { $0.value != 0 }) else {
+      return feedback.wrongLine
+    }
+
+    guard moved.key == shift.line else {
+      return feedback.wrongLine
+    }
+
+    return LineCrossingModel.direction(of: moved.value, axis: axis) == shift.direction
+      ? nil : feedback.wrongDirection
+  }
+
+  func movedText(_ line: LineCrossingFields.Line, offset: Double) -> String {
+    guard offset != 0 else {
+      return String(
+        localized: "\(line.label) hasn't moved.", table: "ActivitiesCharts",
+        comment: "A line on a two-line chart that wasn't moved")
+    }
+
+    switch LineCrossingModel.direction(of: offset, axis: axis) {
+    case .right:
+      return String(
+        localized: "\(line.label) moved right.", table: "ActivitiesCharts",
+        comment: "A line moved right on a chart")
+    case .left:
+      return String(
+        localized: "\(line.label) moved left.", table: "ActivitiesCharts",
+        comment: "A line moved left on a chart")
+    case .up:
+      return String(
+        localized: "\(line.label) moved up.", table: "ActivitiesCharts",
+        comment: "A line moved up on a chart")
+    case .down:
+      return String(
+        localized: "\(line.label) moved down.", table: "ActivitiesCharts",
+        comment: "A line moved down on a chart")
+    }
+  }
+}
+
+/// Main's `LineCrossingExplain`, after a miss: which line really moved and which way, and why the
+/// learner's move doesn't fit.
+struct LineCrossingExplain: View {
+  let fields: LineCrossingFields
+  let checked: ActivityChecked
+
+  var body: some View {
+    let offsets = LineCrossingModel.restoredOffsets(fields, answer: checked.answer)
+
+    VStack(alignment: .leading, spacing: 4) {
+      if let shifted = fields.lines.first(where: { $0.id == fields.shift.line }) {
+        Text(verbatim: fields.movedText(shifted, offset: fields.realOffset))
+          .typeStyle(.body.weight(.semibold))
+          .foregroundStyle(Color.successText)
+      }
+
+      if case .interaction = checked.content.check,
+        let feedback = fields.wrongMoveFeedback(offsets)
+      {
+        LessonRichText(feedback)
+          .typeStyle(.body)
+          .foregroundStyle(.mutedForeground)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }

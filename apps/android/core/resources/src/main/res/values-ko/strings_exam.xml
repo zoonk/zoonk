@@ -17,6 +17,9 @@
   "exam_checklist_route": "9e95a274630e617a34f8fee7e4862c3c7b9315e2f8de322cf7f9526de4e4deb2",
   "exam_checklist_sleep": "886eace7651e1ce937e44694f0dedaf4ecb2e9220e22bf858c9d4e57197e4050",
   "exam_checklist_title": "f302a25ffc23effad27792385169d7f1e4dda88146c1d25257b772e3520c9f7d",
+  "exam_coming_today": "ade6365cfe58a0ce2c7f7de4367e37e105b7eebae68a51401a068277d08c27c0",
+  "exam_coming_tomorrow": "7dffff978a8fbc6bfd5cff6caa2d29867088b88290a0135e8ab46782b5c98269",
+  "exam_continue": "d45d9017f9d96325dcddce518455e995282935f127108725f4c8e793475ac139",
   "exam_current": "08a96b9deaf6d5694db54727bb765548b952259a89c9c38d6713489ba93f42d4",
   "exam_cutoff_goal": "e74c7edc64e335a2f9a2ffcc8167d85b3c99ad108d19ed9c88fa9e94a4cabfac",
   "exam_cutoff_score": "520616049cc5e187bed87a896ea826a004427e04aad67bd16163f617ee7a442e",
@@ -28,7 +31,6 @@
   "exam_date_tag_estimated_detail": "d0cc01350c395576c083257fb1556eb3ea50a3c9f252bf80ffdcc4eb59e9e722",
   "exam_day_time": "23a2aeb28391966196e81bbd289b8d8bdd9f42ddb4785fc9e2118242d19f80a7",
   "exam_days": "e520e6e8f47dce5b00f2a390a068ce0c0e621416b2dbd388f5f3d72c0fd5e843",
-  "exam_days_left": "bf40613680398b98fcd1321a45e402e4c8b59b06de6b65c08a257830bcbfcfbc",
   "exam_did_you_pass": "b08c0b74f17fa2f714140d4779cc875a303d95f76b7e604df5632ac52e6fd15f",
   "exam_final_stretch": "167a53fca215d85381233ec5efd1f44747ce4b3c7a11e2a7be64129c35249598",
   "exam_final_stretch_detail": "a39f909781ea4cdfceb37f3056ba2d1f6f0c5bb44becadd9f1393c02f492b2f8",
@@ -37,13 +39,13 @@
   "exam_format_one_day": "d06cbd296299bf7fdf298845ba2de24d6e962ab167d39d240c63e4c86686675b",
   "exam_format_two_days": "cf2916e23876ea00498ce5a9e9aab15ed6c132d0cf40ca8d3ab8612c40fdf2b2",
   "exam_how_did_it_go": "f6f3f18cdeb0d892158feefe0e9a0040a1d5ac81f2ff8a1e2b3b1372c4eaac16",
-  "exam_mock_answered": "26de9bbe6b3b72c5beeecbb0902bdb8b9f993dedfadec28856f60fb463823d18",
-  "exam_mock_handed_in": "ac27cfc533ad71e28c9c083082fcd225e332004f0e85e7b5e4d906bdaffb16ed",
-  "exam_mock_time_left": "b113548b76c51db0b77eae0fc85e4794c2dc49ab0fa691893c2a6b8c5ca0ce84",
-  "exam_mock_time_up": "a606fa2a3e8a49889c0d357b8aef398a3712d98e845f147ecab019b6f3bc7d87",
+  "exam_mock_continue_label": "66543e1f695d42f7b32e85ce7c5306dc7126b76ecfa43c2e222b472fba817a3e",
   "exam_mocks": "f6daddd9ec1cdf4a7ead6b204ab24ce6afc56fb93c1a2c1fccfbe2e01986c8c8",
+  "exam_mocks_planned": "98d1579eb5574c4a86b9b25aefb08bbe57a5f841391e8b6c0e7a796f538402dc",
+  "exam_mocks_right_answers": "94cd1619cd740ed35e39264f04263647b076cfc8faa9cbc1af5d6ab2a6bbe609",
+  "exam_mocks_score": "891f505f1191f951566eab6b47422dfc8cb63591e0e7e2269bb3e21e77ca129c",
+  "exam_mocks_taken": "ab3fcd74014508f1cfa59076dbf2a4a2175eabff70188dea0cf9b4b44a0b5d7e",
   "exam_mocks_title": "1e3b092e0518d3267b049e728cd3cd52f4420b974b567423697a21b2447320e7",
-  "exam_net_score_in": "d677c3a5b7f069e2a932042191f4f387192cd642cda7863f821e797eeefa1114",
   "exam_next_mock": "e7d6005f910b211ab4ec17f0cb3a375c7a890f46879a37fca2f6b5f2198ac818",
   "exam_no_sitting_detail_one": "021b397b12d4ff75849a0bdbf324c3cf48028e0a7b30dfc90b1aa993d231a2c9",
   "exam_no_sitting_detail_several": "1dfdc8897e9b2767407f8b5442fb29b5fa1451dc7809ec543bcac58c504e3bf8",
@@ -54,18 +56,12 @@
   "exam_passed_unknown": "36960d68b5a5699f8d5e160a360eac91940f17126af8639bb93516e6f657b91e",
   "exam_passed_yes": "5b5d5e7ecd0e318f8c72a65e83070cc7426b37bf7a7149b4ef3ba72c5ddc553b",
   "exam_prepared": "ec45eb4a472be82cc68652be95cf64ee1b711c99702e06cb0a605a3bd5553754",
-  "exam_progress_better": "eccc8c3a66b674d2118344a6500ed76772552981d4f7cc657d29603f7b962033",
-  "exam_progress_better_and_needs_work": "1a785a5539271a79a8ee9d022fe245b11be2561b8b54cd8d6fa718fb67f49342",
-  "exam_progress_chart_label": "13c3a579e790d2f41aeb48795d8db4358671b378710430abe76ae5aa181e5f6a",
-  "exam_progress_needs_work": "d30493579f3288720f9f91eaf6e92ba6052ab281ff521b0f2fb4098b73a6041d",
-  "exam_progress_title": "423b13574234ddf32b006044468343d676caec8e0bd200e4a7ef51c4bd664853",
   "exam_questions": "e75a6a561d0c3997735d3b551545d1f4f909537425e80f3c150c11a43a6ad217",
   "exam_result_detail": "f6012796e1092147260052af8bae4daf242cefeac9a2547b2dafb2cbc6577c01",
   "exam_result_saved": "b3b57854af30b40e9b2210f442c2b8ea198e70cf67d4466dca92811b92e652ae",
   "exam_result_saved_score": "984f7c78173fd592939d09ff35633cf464a13e93d4b348be052ca7452fd25696",
-  "exam_right_answers_in": "e577c5bff9af57cac2c86e8bdffc6796231a9236b5c7865d7195a3fec6528cc8",
   "exam_rule_irt": "e8827ea59d0d66824c62055eafd294c0852249258db0c347b791744ea23aa1a6",
-  "exam_rule_irt_title": "439764ee69a3ff1241af02ad99025dbeb9d3ae0c26a9df381afb7be869b0dac2",
+  "exam_rule_irt_title": "7628f85de37dc0e62a527c754e8b157dda5cdc3db5044d951a9a5b275b9bb7a5",
   "exam_rule_net": "c8704baf235fe5f52bfb6e95e8fea83c327506b904723c5864274e09e62d344b",
   "exam_rule_net_cancels": "275b141629bae56e771d8947ac55406c30026e8a847bda9a5d76fe2304b5533d",
   "exam_rule_net_costs": "8509352a0368aec35897dc822bc6257be982bafc35402410099bde6bf7927c87",
@@ -85,8 +81,6 @@
   "exam_score_toefl": "ff8319267b66ccf6bda9ed3f4d282405faedb0f1b55ce814e811dc32277923a0",
   "exam_scoring_title": "539ba0ee3bc3c08a91285aed7c78f17d2657028a05bb3513d87f94a22d9acb7e",
   "exam_see_exam": "8e41ca0b74b9c693d97db1a42c3aaa00a58f90d765728020759e76cde5db9418",
-  "exam_since_first": "4bb703df52cc1ba087be2dc2401bd52c33563e20d0233aebc11a984f2d0e592e",
-  "exam_since_first_mock": "b827598189ad21245aef55c014ab5e73a78a4431093b72db5e268bbc468d5ab3",
   "exam_to_pass": "a7c86c96f10e0477ee50273ae87b44b10fb4e3c85a65bcbcac374b293e66a310",
   "exam_today": "3594f082e552c060144c588b3bd5c7e695750d4e3f361174914e1b0705ef298b",
   "exam_tomorrow": "69eff264ff8c4ffafeb0aa47b690233b41722dddc9962b2153075d4063a2088c",
@@ -133,10 +127,6 @@
     <string name="exam_tools_title">사용 가능한 도구</string>
     <string name="exam_see_exam">시험 정보 보기</string>
     <string name="exam_add_result">결과 입력하기</string>
-    <!-- Beside the exam's dates under its title: "Nov 8 and Nov 15 · 24 days left". -->
-    <plurals name="exam_days_left">
-        <item quantity="other">%d일 남음</item>
-    </plurals>
     <!-- A tappable label under the exam's dates; tapping it shows exam_date_tag_estimated_detail. -->
     <string name="exam_date_tag_estimated">예상 일정</string>
     <string name="exam_date_tag_estimated_detail">지난 시험 일정을 바탕으로 예상했어요. 공식 일정이 나오면 알려 드릴게요.</string>
@@ -171,33 +161,11 @@
     <string name="exam_save_result">내 결과 저장하기</string>
     <string name="exam_mocks_title">모의고사</string>
     <string name="exam_next_mock">다음 모의고사</string>
-    <!-- How far into a running mock: "12 of 45 answered". -->
-    <string name="exam_mock_answered">%1$s/%2$s문제 풀이 완료</string>
-    <!-- A running mock's status on the exam page once every part of it is handed in. -->
-    <string name="exam_mock_handed_in">모든 파트 제출 완료</string>
-    <string name="exam_mock_time_up">시간이 다 됐어요</string>
-    <!-- %1$s is a duration, such as "1 hr 20 min". -->
-    <string name="exam_mock_time_left">%1$s 남음</string>
     <!-- The number of questions in an exam or a mock exam. -->
     <plurals name="exam_questions">
         <item quantity="other">%d문제</item>
     </plurals>
-    <string name="exam_progress_title">내 진도</string>
-    <!-- %1$s names the mock, such as "Mock exam 3". -->
-    <string name="exam_net_score_in">%1$s 점수</string>
-    <!-- %1$s names the mock, such as "Mock exam 3". -->
-    <string name="exam_right_answers_in">%1$s의 정답 수</string>
-    <!-- %1$s is a change in percentage points, such as +12. -->
-    <string name="exam_since_first">첫 응시 대비 %1$s</string>
-    <!-- %1$s and %2$s are the first and latest scores, such as 45%. -->
-    <string name="exam_progress_chart_label">내 모의고사 점수: %1$s에서 %2$s까지</string>
     <string name="exam_by_subject">과목별</string>
-    <!-- Read before a subject's change in percentage points, such as "+12". -->
-    <string name="exam_since_first_mock">첫 모의고사 대비: %1$s</string>
-    <!-- %1$s and %2$s are lists of subjects. -->
-    <string name="exam_progress_better_and_needs_work">%1$s 성적이 올랐어요. %2$s에 더 집중해 보세요.</string>
-    <string name="exam_progress_better">%1$s에서 점수가 올랐어요.</string>
-    <string name="exam_progress_needs_work">%1$s에 더 집중해 보세요.</string>
     <string name="exam_format_one_day">시험 당일</string>
     <string name="exam_format_two_days">이틀간의 시험</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->
@@ -214,7 +182,7 @@
     <string name="exam_rule_net_costs">오답 하나당 정답 점수의 %1$s 감점</string>
     <!-- %1$s is a share, such as 50%. -->
     <string name="exam_rule_net">정답일 가능성이 %1$s보다 높다고 생각할 때만 답하세요.</string>
-    <string name="exam_rule_irt_title">쉬운 문제를 맞히는 게 점수에 더 도움이 돼요</string>
+    <string name="exam_rule_irt_title">쉬운 문제의 점수가 더 높아요</string>
     <string name="exam_rule_irt">어려운 문제보다 쉬운 문제를 틀렸을 때 감점이 더 크니, 쉬운 문제부터 푸세요.</string>
     <string name="exam_rule_raw_title">정답 하나당 1점이에요</string>
     <string name="exam_rule_raw">모든 문제에 답하세요.</string>
@@ -240,4 +208,25 @@
     <string name="exam_cutoff_source">%1$s, 출처: %2$s</string>
     <!-- %1$s is the learner's goal, such as "Medicine at USP". -->
     <string name="exam_cutoff_goal">내 목표: %1$s</string>
+    <!-- Over the mock exams' columns on the exam page, when each column is the share of right answers. -->
+    <string name="exam_mocks_right_answers">정답</string>
+    <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
+    <string name="exam_mocks_score">점수</string>
+    <plurals name="exam_mocks_planned">
+        <item quantity="other">시험 전 모의고사 %d회 더 예정</item>
+    </plurals>
+    <!-- What TalkBack reads on a running mock's column. %1$s is the mock, like "Mock exam 3"; %2$d and %3$d are questions. -->
+    <plurals name="exam_mock_continue_label">
+        <item quantity="other">%1$s 계속하기: %2$d/%3$d개 답변 완료</item>
+    </plurals>
+    <!-- Under a running mock's column on the exam page. -->
+    <string name="exam_continue">계속하기</string>
+    <!-- How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
+    <plurals name="exam_mocks_taken">
+        <item quantity="other">%d회 응시</item>
+    </plurals>
+    <!-- Beside the exam day's calendar leaf, the day before it. -->
+    <string name="exam_coming_tomorrow">내일</string>
+    <!-- Beside the exam day's calendar leaf, on the day. -->
+    <string name="exam_coming_today">오늘</string>
 </resources>

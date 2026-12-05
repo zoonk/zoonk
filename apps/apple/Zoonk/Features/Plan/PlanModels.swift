@@ -503,6 +503,8 @@ struct PlanPhase: Decodable, Equatable, Identifiable, Sendable {
   let mocks: Mocks
   /// Exam phases come without a name; see `PlanPhase.title`.
   let name: String?
+  /// Its study time, which sizes it beside the others while it has no dates.
+  var hours: Double?
   /// How finely its end is known: a phase years away names only its year.
   let precision: PlanForecast.Precision?
   let startDate: String?
@@ -543,6 +545,15 @@ struct PlanPhase: Decodable, Equatable, Identifiable, Sendable {
     }
 
     return lessonsTotal > 0 ? min(1, Double(lessonsDone) / Double(lessonsTotal)) : 0
+  }
+
+  /// Main's `orderPhaseEvents`: the Trickster comes before the next mock once it's won, or when
+  /// it's due on an earlier day.
+  var tricksterBeforeMock: Bool {
+    guard let checkpoint, let mockDay = mocks.nextDate else { return false }
+    if checkpoint.state == .done { return true }
+    guard let day = checkpoint.date else { return false }
+    return day < mockDay
   }
 }
 
@@ -1024,14 +1035,14 @@ enum PlanDate {
     text(isoDate, today: today, grain: month ? .month : .day, weekday: weekday)
   }
 
-  /// "Nov 20", "Nov" or "2031", with the year when it isn't this year's: an estimate names only
-  /// what it can tell.
+  /// "Nov 20", "Nov 2027" or "2031", a day with its year when it isn't this year's (main's
+  /// `useFormatPlanDate`): an estimate names only what it can tell.
   static func text(
     _ isoDate: String, today: String, grain: DateGrain, weekday: Bool = false
   ) -> String {
     switch grain {
     case .day: format(isoDate, .row, today: today, weekday: weekday)
-    case .month: format(isoDate, .rowMonth, today: today)
+    case .month: format(isoDate, .rowMonth, today: today, year: .always)
     case .year: format(isoDate, .year, today: today, year: .never)
     }
   }
@@ -1151,8 +1162,8 @@ enum PlanDate {
   }
 
   /// A month and its year, for a screen that sets the year apart (main's `getMonthYearParts`): "Jul
-  /// 2027", with the year as the language writes it alone ("2027", "2027년", "2027年") and the gap
-  /// beside it as `year`.
+  /// 2027", with the year as the language writes it alone ("2027", "2027년", "2027年"), its gap,
+  /// and any word that joins the month to it ("dez. de 2027") as `year`.
   static func monthAndYear(_ isoDate: String, locale: Locale = .appLanguage) -> (
     text: String, year: Range<String.Index>?
   ) {
@@ -1160,7 +1171,8 @@ enum PlanDate {
       return (isoDate, nil)
     }
 
-    let text = date.formatted(DateRole.rowMonth.style(weekday: false, locale: locale).year())
+    let monthStyle = DateRole.rowMonth.style(weekday: false, locale: locale)
+    let text = date.formatted(monthStyle.year())
     let year = date.formatted(DateRole.year.style(weekday: false, locale: locale))
 
     guard let found = text.range(of: year) else {
@@ -1176,6 +1188,18 @@ enum PlanDate {
 
     while end < text.endIndex, text[end].isWhitespace {
       end = text.index(after: end)
+    }
+
+    let month = date.formatted(monthStyle)
+    let beforeYear = text[..<start]
+
+    if beforeYear.hasPrefix(month) {
+      let joining = beforeYear.dropFirst(month.count)
+      let word = joining.drop(while: \.isWhitespace)
+
+      if joining.first?.isWhitespace == true, !word.isEmpty, word.allSatisfy(\.isLetter) {
+        start = joining.startIndex
+      }
     }
 
     return (text, start..<end)
@@ -1261,6 +1285,27 @@ enum PlanDate {
   static func weekday(_ isoDate: String) -> String {
     date(isoDate)?
       .formatted(Date.FormatStyle(locale: .appLanguage, timeZone: .gmt).weekday(.abbreviated)) ?? ""
+  }
+
+  static func leaf(
+    _ isoDate: String, today: String? = nil
+  ) -> (month: String, day: String, weekday: String, year: String?) {
+    guard let date = date(isoDate) else {
+      return ("", "", "", nil)
+    }
+
+    let style = Date.FormatStyle(locale: .appLanguage, timeZone: .gmt)
+    return (
+      date.formatted(style.month(.abbreviated)).uppercased(),
+      date.formatted(style.day()),
+      date.formatted(style.weekday(.abbreviated)),
+      today.flatMap { inAnotherYear(isoDate, today: $0) ? date.formatted(style.year()) : nil }
+    )
+  }
+
+  /// "2027": the year of a moment, in the learner's time zone.
+  static func year(_ moment: Date) -> String {
+    moment.formatted(.dateTime.year().locale(.appLanguage))
   }
 }
 

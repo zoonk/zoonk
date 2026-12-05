@@ -18,12 +18,18 @@ import { MomentReadouts } from "../_components/moment-readouts";
 import { PAGE_SECTION_TITLE_CLASS, PageSectionTitle } from "../_components/page";
 import { TaskActionBar, TaskActions, TaskAsideContent, TaskBody } from "../_components/task-layout";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { DayMoment } from "../session/day-moment";
-import { type LessonCelebration } from "../session/lesson-celebration";
 import { MomentHeader, MomentSaving, PendingMainAction } from "../session/moment-header";
+import { ResultStory } from "../session/story/result-story";
+import { type StoryBeat } from "../session/story/story-beats";
 import { useQuickExplanationLabel } from "./quick-explanation-label";
 
-type ExplainResult = { answered: number; celebration: LessonCelebration | null; correct: number };
+type ExplainResult = {
+  answered: number;
+  brainPower: number;
+  correct: number;
+  /** What the explanation earned, one screen each after this one. */
+  earned: readonly StoryBeat[];
+};
 
 function DoneLink({ href, saving }: { href: string; saving: boolean }) {
   const t = useExtracted();
@@ -115,33 +121,55 @@ export function ExplainEnding({
   result: ExplainResult;
   saving?: boolean;
 }) {
+  const wayOn = <DoneLink href={doneHref} saving={saving} />;
+
+  return (
+    <ResultStory buddy={buddy} earned={result.earned} exitHref={doneHref} headless wayOn={wayOn}>
+      {(page) => (
+        <ExplainPage
+          action={page.next ?? wayOn}
+          deeper={deeper}
+          explanation={explanation}
+          questionHref={questionHref}
+          result={result}
+          saving={saving}
+        />
+      )}
+    </ResultStory>
+  );
+}
+
+function ExplainPage({
+  action,
+  deeper,
+  explanation,
+  questionHref,
+  result,
+  saving,
+}: {
+  action: React.ReactNode;
+  deeper: React.ReactNode;
+  explanation: Pick<ExplanationView, "goFurther" | "recap" | "title">;
+  questionHref: (question: string) => string;
+  result: ExplainResult;
+  saving: boolean;
+}) {
   const t = useExtracted();
   const { questions } = explanation.goFurther;
 
   return (
     <>
       <TaskBody className="gap-7" data-slot="explain-ending">
-        <div className="flex flex-col gap-6">
-          <MomentHeader detail={explanation.title} title={t("Now you know")}>
-            {saving ? (
-              <MomentSaving />
-            ) : (
-              <MomentReadouts
-                brainPower={result.celebration?.brainPower ?? 0}
-                score={{ answered: result.answered, correct: result.correct }}
-              />
-            )}
-          </MomentHeader>
-
-          {result.celebration && (
-            <DayMoment
-              buddy={buddy}
-              ceremony={result.celebration.ceremony}
-              missionMoment={result.celebration.missionMoment}
-              reached={result.celebration.reached}
+        <MomentHeader detail={explanation.title} title={t("Now you know")}>
+          {saving ? (
+            <MomentSaving />
+          ) : (
+            <MomentReadouts
+              brainPower={result.brainPower}
+              score={{ answered: result.answered, correct: result.correct }}
             />
           )}
-        </div>
+        </MomentHeader>
 
         <ExplainRecap className={cn(saving && "without-aside:hidden")} recap={explanation.recap} />
 
@@ -163,9 +191,7 @@ export function ExplainEnding({
       </TaskBody>
 
       <TaskActionBar>
-        <TaskActions>
-          <DoneLink href={doneHref} saving={saving} />
-        </TaskActions>
+        <TaskActions>{action}</TaskActions>
       </TaskActionBar>
     </>
   );

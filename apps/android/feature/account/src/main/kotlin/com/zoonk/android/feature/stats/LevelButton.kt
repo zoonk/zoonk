@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.stats
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -7,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.LocalNavigationSuiteType
@@ -32,6 +34,7 @@ fun LevelButton(
 
     TextButton(
         onClick = open,
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
         modifier =
             Modifier.semantics {
                 onClick(label = action) {

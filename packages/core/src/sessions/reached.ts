@@ -10,7 +10,14 @@ export const reachedSchema = z.object({
     .nullable()
     .meta({ description: "The tenth of Energy its answers reached going up (60, 80, 100)" }),
   level: z
-    .object({ color: z.enum(BELT_COLORS_ORDER), level: z.int().min(0) })
+    .object({
+      brainPower: z
+        .int()
+        .nonnegative()
+        .meta({ description: "Total Brain Power at this level crossing" }),
+      color: z.enum(BELT_COLORS_ORDER),
+      level: z.int().min(0),
+    })
     .nullable()
     .meta({ description: "The belt level its Brain Power reached, the day's bonus included" }),
 });
@@ -29,7 +36,7 @@ function getLevelReached({ after, before }: Change): Reached["level"] {
     return null;
   }
 
-  return { color: to.color, level: to.level };
+  return { brainPower: after, color: to.color, level: to.level };
 }
 
 function getEnergyReached({ after, before }: Change): Reached["energy"] {

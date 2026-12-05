@@ -1,25 +1,8 @@
 import { instant } from "@next/playwright";
 import { expectHydrated } from "@zoonk/e2e/hydration";
-import { type Page, expect, test } from "./fixtures";
+import { expect, test } from "./fixtures";
+import { waitForFullPrefetch } from "./full-prefetch";
 import { createStudyDay, openAs } from "./study-day";
-
-/**
- * `instant()` assumes the link's prefetch already finished, and Next.js starts a link's full prefetch
- * after its segments, so a tap that only waits for hydration can come first and get the shell alone.
- */
-async function waitForFullPrefetch(page: Page, pathname: string) {
-  const response = await page.waitForResponse((candidate) => {
-    const headers = candidate.request().headers();
-
-    return (
-      new URL(candidate.url()).pathname === pathname &&
-      Boolean(headers["next-router-prefetch"]) &&
-      !headers["next-router-segment-prefetch"]
-    );
-  });
-
-  await response.finished();
-}
 
 /**
  * Under `instant()` nothing the server reads at tap time arrives, so a read that drops out of the

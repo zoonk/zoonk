@@ -125,6 +125,9 @@ final class LessonPlayerStore {
   /// The screen and answer round whose "From the lesson" is open, so a fold keeps it open and the
   /// screen's next round starts it folded.
   var openRecap: String?
+  private(set) var explaining: String?
+  private var askAfterExplain: String??
+  private(set) var struggleSeen: String?
   /// Any touch or scroll on the screen: a learner who touches it isn't stuck.
   var touches = 0
   var isAsking = false
@@ -137,6 +140,10 @@ final class LessonPlayerStore {
       if isSpread {
         isAskingInSheet = false
       }
+
+      if isSpread != oldValue {
+        explaining = nil
+      }
     }
   }
   /// Ask was opened where it's a sheet over the lesson. Only such a tap shows the sheet: closing
@@ -147,6 +154,7 @@ final class LessonPlayerStore {
   private let api: LessonPlayerAPI
   private let cache: AppCache
   private let preferences: Resource<LearningPreferences>
+  private let saveSounds: @MainActor (Bool) async -> Bool
   private let lessonResource: Resource<LessonLoad>
   private var session: SessionStore { cache.session }
   private let choices: LessonTodayChoices
@@ -186,6 +194,7 @@ final class LessonPlayerStore {
     onOpened: @escaping @MainActor (StudyBlockOpening) -> Void = { _ in }, api: LessonPlayerAPI,
     cache: AppCache,
     preferences: Resource<LearningPreferences>,
+    saveSounds: @escaping @MainActor (Bool) async -> Bool = { _ in false },
     lessonResource: Resource<LessonLoad>,
     choices: LessonTodayChoices = .standard,
     canRecord: Bool = true,
@@ -205,6 +214,7 @@ final class LessonPlayerStore {
     self.api = api
     self.cache = cache
     self.preferences = preferences
+    self.saveSounds = saveSounds
     self.lessonResource = lessonResource
     self.choices = choices
     self.canRecord = canRecord
@@ -251,6 +261,10 @@ final class LessonPlayerStore {
   }
 
   func ask(suggestionId: String? = nil, sendsAtOnce: Bool = false) {
+    if state?.struggleOffer != nil {
+      struggleSeen = state?.currentStep?.id
+    }
+
     askingOffer = lesson?.tutorSuggestions.first { $0.id.rawValue == suggestionId }.map {
       LessonTutorOffer(suggestion: $0, stepId: state?.currentStep?.id, sendsAtOnce: sendsAtOnce)
     }
@@ -779,11 +793,68 @@ final class LessonPlayerStore {
     guard let stepId = state?.currentStep?.id else { return }
     act()
     workedHere.insert(stepId)
+
+    if answer.map(Self.isPick) == true, state?.phase == .playing, state?.answers[stepId] != answer {
+      Sounds.shared.play(.select, silent: !soundsEnabled)
+    }
+
     state?.select(answer, for: stepId)
+  }
+
+  private static func isPick(_ answer: LessonAnswer) -> Bool {
+    switch answer {
+    case .typedAnswer, .spokenAnswer, .challenge: false
+    default: true
+    }
+  }
+
+  func tryAgain() {
+    act()
+    state?.tryAgain()
+  }
+
+  func explain(_ visit: String) {
+    isAsking = false
+    explaining = visit
+  }
+
+  func closeExplain() {
+    explaining = nil
+  }
+
+  func askFromExplain() {
+    let suggestion = showsStruggleOffer ? "simpler" : nil
+    explaining = nil
+
+    if isSpread {
+      ask(suggestionId: suggestion)
+    } else {
+      askAfterExplain = .some(suggestion)
+    }
+  }
+
+  func explainSheetClosed() {
+    guard let suggestion = askAfterExplain else { return }
+    askAfterExplain = nil
+    ask(suggestionId: suggestion)
+  }
+
+  func setSoundsEnabled(_ enabled: Bool) {
+    soundsEnabled = enabled
+
+    guard !isGuest else { return }
+    let save = saveSounds
+    Task { _ = await save(enabled) }
+  }
+
+  var showsStruggleOffer: Bool {
+    guard let state, state.struggleOffer != nil else { return false }
+    return struggleSeen != state.currentStep?.id
   }
 
   func continueLesson() {
     act()
+    explaining = nil
     writeExampleLinesOnce()
     sendUnsaved()
     state?.continueLesson()
@@ -792,6 +863,7 @@ final class LessonPlayerStore {
 
   func goBack() {
     act()
+    explaining = nil
     state?.goBack()
   }
 
@@ -1182,6 +1254,7 @@ extension LessonAnswer {
   var text: String? {
     switch self {
     case .typedAnswer(let text), .spokenAnswer(let text): text
+    case .reading(let words), .listening(let words): words.joined(separator: " ")
     default: nil
     }
   }

@@ -14,6 +14,7 @@ import {
   focusOn,
   openActivity,
   openActivityToResume,
+  openExplain,
   press,
   pressOnSlider,
   valueInput,
@@ -218,8 +219,9 @@ describe("money and society activities", () => {
     await pressOnSlider("Move the line Demand", "ArrowRight", 2);
     await checkActivity();
     await expectVerdict("Not quite");
-    await expect.element(page.getByText("People didn't want more eggs.")).toBeVisible();
-    await expect.element(page.getByText("Supply moved left.")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("People didn't want more eggs.")).toBeVisible();
+    await expect.element(explain.getByText("Supply moved left.")).toBeVisible();
   });
 
   it("line crossing: moving the cost line up gives the new break-even", async () => {
@@ -238,14 +240,14 @@ describe("money and society activities", () => {
     await expectVerdict("Correct!");
   });
 
-  it("line crossing: the drag hint goes once the answer is checked", async () => {
+  it("line crossing: the drag hint clears once the answer is checked", async () => {
     openActivity({ content: breakEven, template: "lineCrossing" });
     const hint = page.getByText("Drag a line up or down by its handle, or use the arrow keys.");
     await expect.element(hint).toBeVisible();
     await valueInput().fill("250");
     await checkActivity();
     await expectVerdict("Correct!");
-    await expect.element(hint).not.toBeInTheDocument();
+    await expect.element(hint).not.toBeVisible();
   });
 
   it("timeline: events placed in order are right, and the real gaps show", async () => {
@@ -261,8 +263,9 @@ describe("money and society activities", () => {
 
     await checkActivity();
     await expectVerdict("Correct!");
-    await expect.element(page.getByText("about 2,000 years", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("about 2,500 years", { exact: true })).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("about 2,000 years", { exact: true })).toBeVisible();
+    await expect.element(explain.getByText("about 2,500 years", { exact: true })).toBeVisible();
   });
 
   it("timeline: events in the wrong order are wrong, with the real dates", async () => {
@@ -490,7 +493,8 @@ describe("money and society activities", () => {
       .element(page.getByText("Linked: Years of drought led to Dust storms."))
       .not.toBeVisible();
 
-    await expect.element(page.getByText("Bare soil blew away.")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("Bare soil blew away.")).toBeVisible();
   });
 
   it("cause and effect: Check keeps the board in place without a link notice", async () => {
@@ -530,8 +534,9 @@ describe("money and society activities", () => {
     await chainNode("1920 Prairie plowed for wheat").click();
     await checkActivity();
     await expectVerdict("Not quite");
-    await expect.element(page.getByText("Not a link in this story")).toBeVisible();
-    await expectCount(page.getByText("Missed link"), 2);
+    const explain = await openExplain();
+    await expect.element(explain.getByText("Not a link in this story")).toBeVisible();
+    await expectCount(explain.getByText("Missed link"), 2);
   });
 
   it("cause and effect: with a question, each link is confirmed at once", async () => {
@@ -766,7 +771,6 @@ describe("money and society activities reopened from their saved answer", () => 
     const chain = page.getByRole("list", { name: "How they connect" });
     await expect.element(chain).toBeVisible();
     await expectCount(chain.getByRole("listitem"), 2);
-    await expect.element(page.getByText("Missed link")).not.toBeInTheDocument();
   });
 
   it("source comparison: the marked passages are still marked", async () => {
@@ -799,7 +803,6 @@ describe("money and society activities reopened from their saved answer", () => 
     await reopenSaved();
 
     await expect.element(page.getByText("2 of 2 links")).toBeVisible();
-    await expect.element(page.getByText("Missed link")).not.toBeInTheDocument();
   });
 
   it("line crossing break-even: the line comes back where the answer was read", async () => {
@@ -881,14 +884,17 @@ describe("causal explanation clarity", () => {
     await chainNode("1934 Dust storms").click();
     await checkActivity();
     await expectVerdict("Correct!");
-    await expect.element(page.getByText("Bare soil blew away.")).toBeVisible();
-    await expect.element(page.getByText("Dry soil lifted.")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("Bare soil blew away.")).toBeVisible();
+    await expect.element(explain.getByText("Dry soil lifted.")).toBeVisible();
     const feedback = page.getByRole("region", { name: "Answer feedback" });
 
     await expect
       .element(feedback.getByText(fixtures.causeEffectChain.check.explanation))
       .toBeVisible();
 
-    expect(page.getByText(fixtures.causeEffectChain.check.explanation).elements()).toHaveLength(1);
+    expect(explain.getByText(fixtures.causeEffectChain.check.explanation).elements()).toHaveLength(
+      1,
+    );
   });
 });

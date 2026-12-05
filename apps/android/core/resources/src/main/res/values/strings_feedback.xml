@@ -8,11 +8,29 @@
     <string name="feedback_send">Send message</string>
     <string name="feedback_sent">Message sent! We\'ll get back to you soon.</string>
     <string name="feedback_failed">We couldn\'t send your message. Try again, or email us at hello@zoonk.com.</string>
-    <string name="feedback_follow_us">Follow us</string>
+    <!-- Under the Help page's title; the Question, Problem and Idea choices under it say what a message can be about. -->
+    <string name="feedback_help_by_email">We answer by email.</string>
+    <!-- A row on the Help page that opens the list of Zoonk's blog and social media profiles. -->
+    <string name="feedback_follow_zoonk">Follow Zoonk</string>
+    <!-- At the end of the Follow Zoonk row on the Help page: how many blog and social media profiles it lists. -->
+    <plurals name="feedback_follow_places">
+        <item quantity="one">%1$s place</item>
+        <item quantity="other">%1$s places</item>
+    </plurals>
     <string name="feedback_report_problem">Report a problem</string>
     <string name="feedback_send_feedback">Send feedback</string>
     <string name="feedback_thanks">Thanks! We got your message.</string>
     <string name="feedback_more">More options</string>
     <string name="feedback_save_failure_message">I couldn\'t save my answers.</string>
     <string name="feedback_email_optional">Your email, if you\'d like a reply</string>
+    <!-- Names the Question, Problem and Idea choices on the Help page. -->
+    <string name="feedback_topics">What\'s your message about?</string>
+    <!-- A kind of message on the Help page: a question about Zoonk. -->
+    <string name="feedback_topic_question">Question</string>
+    <!-- A kind of message on the Help page: something in Zoonk that went wrong. -->
+    <string name="feedback_topic_problem">Problem</string>
+    <!-- A kind of message on the Help page: an idea for Zoonk. -->
+    <string name="feedback_topic_idea">Idea</string>
+    <string name="feedback_placeholder_problem">What went wrong, and what were you doing?</string>
+    <string name="feedback_placeholder_idea">What would make Zoonk better for you?</string>
 </resources>

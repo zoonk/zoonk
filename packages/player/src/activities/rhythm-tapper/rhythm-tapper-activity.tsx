@@ -5,6 +5,7 @@ import {
   rhythmStepMs,
   rhythmTapTimes,
 } from "@zoonk/core/library/activities/templates/_utils/music";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { ActivityBarAction } from "../_components/activity-bar-action";
@@ -75,10 +76,12 @@ function RhythmTapperRun({
   });
 
   const isRunning = run.phase === "countIn" || run.phase === "tapping";
-  const answeredTaps = answer?.kind === "rhythm" ? answer.tapTimesMs : null;
-  const taps = run.phase === "idle" || run.phase === "done" ? answeredTaps : null;
+  const isBusy = isRunning || run.phase === "listening";
+  const saved = (run.phase === "idle" || run.phase === "done") && answer?.kind === "rhythm";
 
-  const results = taps ? tapResults({ deviceDelayMs, expected, fields, taps }) : null;
+  const results = saved
+    ? tapResults({ deviceDelayMs: answer.deviceDelayMs, expected, fields, taps: answer.tapTimesMs })
+    : null;
 
   useSpaceToTap({ enabled: isRunning && !isChecked, onTap: run.tap });
 
@@ -106,34 +109,34 @@ function RhythmTapperRun({
         stepsPerBeat={fields.stepsPerBeat}
       />
 
-      {!isChecked && (
+      <div className="min-h-10">
+        {results && <RhythmFeedback extraTaps={results.extraTaps} hits={results.hits} />}
+      </div>
+
+      {/* Checked, the pad and what's under it keep their room, so the count above them holds still. */}
+      <div className={cn("flex flex-col gap-4", isChecked && "invisible")} inert={isChecked}>
         <RhythmTapPad
           isActive={isRunning}
           isCountingIn={run.phase === "countIn"}
           onTap={run.tap}
           ref={padRef}
         />
-      )}
+
+        <div className={cn(isBusy && "invisible")} inert={isBusy}>
+          <RhythmControls
+            hasTried={saved}
+            onCalibrate={onCalibrate}
+            onListen={() => void run.start("listen")}
+            onStart={() => void startTapping()}
+          />
+        </div>
+      </div>
 
       {!isChecked && answer === null && (
-        <ActivityBarAction
-          disabled={isRunning || run.phase === "listening"}
-          onPress={() => void startTapping()}
-        >
+        <ActivityBarAction disabled={isBusy} onPress={() => void startTapping()}>
           {t("Start tapping")}
         </ActivityBarAction>
       )}
-
-      {!isChecked && !isRunning && run.phase !== "listening" && (
-        <RhythmControls
-          hasTried={taps !== null}
-          onCalibrate={onCalibrate}
-          onListen={() => void run.start("listen")}
-          onStart={() => void startTapping()}
-        />
-      )}
-
-      {results && <RhythmFeedback extraTaps={results.extraTaps} hits={results.hits} />}
 
       <ActivityTextAlternative>
         {t(
@@ -153,8 +156,9 @@ export function RhythmTapperActivity(props: RhythmTapperProps) {
   const device = useDeviceDelay();
   const [isCalibrating, setIsCalibrating] = useState(false);
   const isChecked = props.phase === "checked";
+  const needsFirstCalibration = device.delay.status === "unset" && props.answer?.kind !== "rhythm";
 
-  if (!isChecked && (device.delay.status === "unset" || isCalibrating)) {
+  if (!isChecked && (isCalibrating || needsFirstCalibration)) {
     return (
       <ActivityCanvas className="gap-4" labelId={props.labelId}>
         <RhythmDelayCalibration

@@ -31,8 +31,7 @@ final class PlacementTestContractTests: XCTestCase {
     XCTAssertEqual(result.course?.chapters.map(\.done), [0, 1])
     XCTAssertEqual(result.nextLesson?.estimatedMinutes, 5)
     XCTAssertEqual(
-      plainFacts(PlacementTestCopy.planLine(test)).first, "4 lessons skipped",
-      "The plan's row says what the last test found")
+      PlacementTestCopy.rowEnd(test), "Result", "The plan's row opens what the last test found")
   }
 
   func testAResultFromBeforeThePlanHasNoCourseToDraw() throws {
@@ -122,7 +121,7 @@ final class PlacementTestContractTests: XCTestCase {
       """#)
 
     XCTAssertEqual(test.attempt?.questions, 8)
-    XCTAssertEqual(PlacementTestCopy.planLine(test), ["In progress", "Question 4 of 8"])
+    XCTAssertEqual(PlacementTestCopy.rowEnd(test), "Question 4 of 8")
 
     let atTheCeiling = try planTest(
       #"""
@@ -131,25 +130,22 @@ final class PlacementTestContractTests: XCTestCase {
                   "id":"c367d72f-4d87-408a-ba10-6bbcddca31ba","length":"quick","part":1,
                   "partComplete":false,"questions":8}}
       """#)
-    XCTAssertEqual(
-      PlacementTestCopy.planLine(atTheCeiling), ["In progress"],
-      "With no question left to ask, the row names none")
+    XCTAssertNil(
+      PlacementTestCopy.rowEnd(atTheCeiling), "With no question left to ask, the row names none")
 
     let languageAtTheCeiling = try planTest(
       #"""
       {"answered":12,"attempt":null,"estimatedMinutes":6,"kind":"language",
        "nextTestOutLevel":null,"result":null,"state":"continue","total":12}
       """#)
-    XCTAssertEqual(PlacementTestCopy.planLine(languageAtTheCeiling), ["In progress"])
+    XCTAssertNil(PlacementTestCopy.rowEnd(languageAtTheCeiling))
 
     let fresh = try planTest(
       #"""
       {"estimatedMinutes":4,"kind":"learn","offer":{"estimatedMinutes":4,"questions":8},
        "result":null,"state":"start","attempt":null}
       """#)
-    XCTAssertEqual(
-      plainFacts(PlacementTestCopy.planLine(fresh)),
-      ["Skip lessons you already know", "About 4 min"])
+    XCTAssertNil(PlacementTestCopy.rowEnd(fresh), "A test not taken ends its row with nothing")
   }
 
   func testACourseRowShowsOnlyWithATestOrAResultToOpen() throws {
@@ -179,6 +175,8 @@ final class PlacementTestContractTests: XCTestCase {
 
     XCTAssertEqual(FocusTestCopy.planLine(try summary(2)), ["In progress", "Question 3 of 6"])
     XCTAssertEqual(FocusTestCopy.planLine(try summary(6)), ["In progress"])
+    XCTAssertEqual(FocusTestCopy.rowEnd(try summary(2)), "Question 3 of 6")
+    XCTAssertNil(FocusTestCopy.rowEnd(try summary(6)))
   }
 
   func testAnOnboardingTestStepReadsItsModeAndItsOffer() throws {

@@ -1,11 +1,12 @@
 "use client";
 
 import { MainActionSlotProvider } from "@zoonk/learn/_components/main-action-slot";
-import { OwnFeedbackReveal } from "@zoonk/learn/_components/reveal-when-shown";
 import { getTaskAsideRootProps } from "@zoonk/learn/_components/task-layout";
-import { type SaveLesson, useLessonSaves } from "@zoonk/learn/saved-lessons/use-lesson-saves";
-import { getLessonCelebration } from "@zoonk/learn/session/lesson-celebration";
-import { MomentAfterCeremony } from "@zoonk/learn/session/moment-ceremony";
+import {
+  type LessonSaves,
+  type SaveLesson,
+  useLessonSaves,
+} from "@zoonk/learn/saved-lessons/use-lesson-saves";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Activity, useRef, useState } from "react";
@@ -26,14 +27,12 @@ import {
   useLessonPlayer,
   useLessonPlayerConfig,
 } from "./lesson-player-context";
-import { LessonPlayerHeader } from "./lesson-player-header";
+import { LessonHeaderEnd, LessonPlayerHeader } from "./lesson-player-header";
 import { type PlayableLibraryStep } from "./lesson-player-types";
-import { LessonScreenMenu } from "./lesson-screen-menu";
 import { LessonSounds } from "./lesson-sounds";
 import { LessonStage } from "./lesson-stage";
 import { getScreenRef, useKeptScreens } from "./use-kept-screens";
 import { useLessonKeyboard } from "./use-lesson-keyboard";
-import { useRevealFeedback } from "./use-reveal-feedback";
 import { useScreenTurn, useScreenTurns } from "./use-screen-turns";
 import { useSkipUnanswerableSteps } from "./use-skip-unanswerable-steps";
 import { useSwipeNavigation } from "./use-swipe-navigation";
@@ -44,8 +43,8 @@ function usePromptAudioUrl(step: PlayableLibraryStep): string | null {
   return isLanguageStep(step) && !isQuiet ? getPlayerStepAudioUrl(step.exercise) : null;
 }
 
-function LessonCompletion() {
-  const { slots } = useLessonPlayerConfig();
+function LessonCompletion({ saves }: { saves: LessonSaves | null }) {
+  const { slots, soundsEnabled } = useLessonPlayerConfig();
   const { actions, state } = useLessonPlayer();
   const props = useCompletionProps();
 
@@ -57,35 +56,29 @@ function LessonCompletion() {
     return null;
   }
 
-  return (
-    <MomentAfterCeremony
-      moments={props.completion.result ? getLessonCelebration(props.completion.result) : null}
-      render={slots.ceremony}
-    >
-      {slots.completion ? slots.completion(props) : <LessonCompletionMoment {...props} />}
-    </MomentAfterCeremony>
-  );
+  const end = { ...props, menu: <LessonHeaderEnd saves={saves} />, soundsEnabled };
+
+  if (slots.completion) {
+    return slots.completion(end);
+  }
+
+  const story = <LessonCompletionMoment {...end} />;
+  return slots.completionProviders ? slots.completionProviders(story, soundsEnabled) : story;
 }
 
 const cannotSave: SaveLesson = async () => null;
 
-/**
- * The lesson's saves last as long as the lesson, past a host's header over its end, so a save that
- * fails after the bookmark is gone still says so.
- */
-function LessonHeader() {
-  const { adapters, slots } = useLessonPlayerConfig();
+/** A saved lesson's end tells its story, which draws the header with the story's dots. */
+function useStoryHeader(): boolean {
+  const { slots } = useLessonPlayerConfig();
   const props = useCompletionProps();
-  const saves = useLessonSaves(adapters.saveLesson ?? cannotSave);
 
-  const completionHeader = props
-    ? slots.completionHeader?.({ ...props, menu: <LessonScreenMenu /> })
-    : null;
-
-  return completionHeader ?? <LessonPlayerHeader saves={adapters.saveLesson ? saves : null} />;
+  return Boolean(
+    !slots.completionKeepsHeader && props?.completion.status === "saved" && props.completion.result,
+  );
 }
 
-function LessonContent() {
+function LessonContent({ saves }: { saves: LessonSaves | null }) {
   const { played, screen, state } = useLessonPlayer();
   const turn = useScreenTurn(state);
   const shown = screen.step && getScreenRef(state, screen.step.id);
@@ -96,7 +89,7 @@ function LessonContent() {
   }
 
   if (state.phase === "completed") {
-    return <LessonCompletion />;
+    return <LessonCompletion saves={saves} />;
   }
 
   const screens = [...(shown ? [shown] : []), ...kept].map(({ key, stepId }) => {
@@ -141,6 +134,7 @@ function LessonScreen({
 }) {
   const runtime = useLessonPlayer();
   const [left, setLeft] = useState(runtime);
+  const [boardMisses, setBoardMisses] = useState<React.ReactNode>(null);
   const audioUrl = usePromptAudioUrl(step);
 
   if (isShown && left !== runtime) {
@@ -153,9 +147,14 @@ function LessonScreen({
         <PlayerAudioProvider audioUrl={audioUrl}>
           <MainActionSlotProvider>
             <div className="flex flex-1 flex-col" data-screen={screenKey}>
-              <LessonStage isShown={isShown} step={step} turn={turn} />
+              <LessonStage
+                isShown={isShown}
+                onBoardMisses={setBoardMisses}
+                step={step}
+                turn={turn}
+              />
             </div>
-            {isShown && <LessonActionBar />}
+            {isShown && <LessonActionBar boardMisses={boardMisses} />}
           </MainActionSlotProvider>
         </PlayerAudioProvider>
       </LessonPlayerRuntimeContext>
@@ -189,16 +188,24 @@ function useDotPaper(): boolean {
 
 function LessonPlayerFrame() {
   const t = useExtracted();
+  const { adapters, slots } = useLessonPlayerConfig();
   const { actions, state } = useLessonPlayer();
   const dotPaper = useDotPaper();
+  // The lesson's saves last as long as the lesson, past its end's own header, so a save that fails
+  // after the bookmark is gone still says so.
+  const lessonSaves = useLessonSaves(adapters.saveLesson ?? cannotSave);
+  const saves = adapters.saveLesson ? lessonSaves : null;
+  const storyHeader = useStoryHeader();
   const mainRef = useRef<HTMLElement>(null);
-  const asideRoot = state.run.status === "refused" ? undefined : getTaskAsideRootProps();
+  const hostDrawsEnd = state.phase === "completed" && Boolean(slots.completion);
+
+  const asideRoot =
+    state.run.status === "refused" || hostDrawsEnd ? undefined : getTaskAsideRootProps();
 
   const turns = useScreenTurns();
 
   useLessonKeyboard();
   useSkipUnanswerableSteps();
-  useRevealFeedback(mainRef);
   useSwipeNavigation({ onBack: turns.back, onForward: turns.forward, ref: mainRef });
 
   return (
@@ -211,7 +218,7 @@ function LessonPlayerFrame() {
       data-phase={state.phase}
       data-slot="lesson-player"
     >
-      <LessonHeader />
+      {!storyHeader && <LessonPlayerHeader saves={saves} />}
       <LessonSounds />
 
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The lesson observes input after its controls handle it. */}
@@ -236,9 +243,7 @@ function LessonPlayerFrame() {
         tabIndex={-1}
       >
         <div className="flex min-h-full flex-col">
-          <OwnFeedbackReveal>
-            <LessonContent />
-          </OwnFeedbackReveal>
+          <LessonContent saves={saves} />
         </div>
       </main>
 

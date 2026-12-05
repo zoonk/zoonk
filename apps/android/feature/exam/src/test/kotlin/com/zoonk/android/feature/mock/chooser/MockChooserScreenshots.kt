@@ -296,6 +296,7 @@ class MockChooserScreenshots {
     private companion object {
         val TWO_TESTS =
             """
+            "areaColors":{"Public administration":"business"},
             "examName":"CGU",
             "options":[
              {"area":null,"areas":["Public administration"],"covers":null,"day":null,"estimatedMinutes":300,"kind":"objective","leftOut":[],
@@ -322,6 +323,7 @@ class MockChooserScreenshots {
 
         val OPTIONS =
             """
+            "areaColors":{"Human Sciences":"history","Languages":"languages","Mathematics":"math","Natural Sciences":"health"},
             "examName":"ENEM",
             "options":[{"area":null,"day":1,"kind":"full","areas":["Languages","Human Sciences"],"covers":null,"estimatedMinutes":330,"leftOut":[],
               "minutes":330,"objectiveOnly":false,"questions":90,"written":["Essay"]},

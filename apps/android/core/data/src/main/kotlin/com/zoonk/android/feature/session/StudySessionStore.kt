@@ -10,9 +10,16 @@ import com.zoonk.api.models.StudyBlockSkipInput
 import com.zoonk.api.models.StudyBlockSkipInputTarget
 import com.zoonk.api.models.StudyBlockSkipTargetBlock
 import com.zoonk.api.models.StudyBlockSkipTargetRef
+import com.zoonk.api.models.StudyCompletionStory
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionSummary
+import com.zoonk.api.models.StudySessionSummaryVisitInput
 import java.util.UUID
+
+data class CompletedStudyBlock(
+    val sessionId: UUID,
+    val blockId: UUID,
+)
 
 class StudySessionStore(
     private val api: StudyApi,
@@ -25,10 +32,16 @@ class StudySessionStore(
     val summary: KeyedResources<UUID, StudySessionSummary> =
         cache.keyed(Audience.SignedIn, DOMAINS) { session, sessionId -> session?.let { api.summary(it, sessionId, timeZone()) } }
 
+    val blockStories: KeyedResources<CompletedStudyBlock, StudyCompletionStory> =
+        cache.keyed(Audience.SignedIn, DOMAINS) { session, block ->
+            session?.let { api.blockStory(it, block.sessionId, block.blockId) }
+        }
+
     suspend fun recordSummaryVisit(
         sessionId: UUID,
         visitId: UUID,
-    ) = cache.mutate { api.recordSummaryVisit(it, sessionId, visitId) }
+        kind: StudySessionSummaryVisitInput.Kind,
+    ) = cache.mutate { api.recordSummaryVisit(it, sessionId, visitId, kind) }
 
     suspend fun setBlockSkipped(
         goalId: UUID,

@@ -8,6 +8,12 @@ enum AnswerTone {
   case guess
   case right
   case wrong
+  /// A piece the check had to move into its right place: a dashed ring in the right color.
+  case missed
+}
+
+extension EnvironmentValues {
+  @Entry var answerArrives = false
 }
 
 extension View {
@@ -35,13 +41,48 @@ private struct AnswerSurface: ViewModifier {
 
     content
       .background(fill(tone, isPressed: isPressed), in: shape)
-      .overlay(shape.strokeBorder(line, lineWidth: lineWidth(tone)))
+      .overlay(
+        shape.strokeBorder(
+          line,
+          style: StrokeStyle(lineWidth: lineWidth(tone), dash: tone == .missed ? [5, 4] : []))
+      )
       .contentShape(shape)
+      .dipsOnMiss(tone == .wrong)
   }
 
   /// A pick's line comes back only when the device asks for more contrast.
   private var line: Color {
     tone == .picked && contrast != .increased ? .clear : stroke(tone)
+  }
+}
+
+extension View {
+  func dipsOnMiss(_ isMiss: Bool) -> some View {
+    modifier(MissDip(isMiss: isMiss))
+  }
+}
+
+private struct MissDip: ViewModifier {
+  let isMiss: Bool
+
+  @Environment(\.answerArrives) private var arrives
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var isDipping = false
+
+  func body(content: Content) -> some View {
+    content
+      .scaleEffect(isDipping ? 0.98 : 1)
+      .onChange(of: isMiss, initial: true) { _, isMiss in
+        guard isMiss, arrives, !reduceMotion else { return }
+
+        withAnimation(.easeOut(duration: 0.08)) {
+          isDipping = true
+        } completion: {
+          withAnimation(.easeOut(duration: 0.12)) {
+            isDipping = false
+          }
+        }
+      }
   }
 }
 
@@ -52,6 +93,7 @@ private func fill(_ tone: AnswerTone, isPressed: Bool) -> Color {
   case .guess: .clear
   case .right: Color.success.opacity(0.09)
   case .wrong: Color.destructive.opacity(0.09)
+  case .missed: .clear
   }
 }
 
@@ -62,6 +104,7 @@ private func stroke(_ tone: AnswerTone) -> Color {
   case .guess: Color(.foreground).opacity(0.4)
   case .right: .success
   case .wrong: .destructive
+  case .missed: .success
   }
 }
 
@@ -69,5 +112,6 @@ private func lineWidth(_ tone: AnswerTone) -> CGFloat {
   switch tone {
   case .idle, .picked: 1
   case .guess, .right, .wrong: 1.5
+  case .missed: 2
   }
 }

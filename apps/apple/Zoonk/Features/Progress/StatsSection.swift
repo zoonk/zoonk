@@ -22,8 +22,7 @@ enum StatsSection: Hashable {
         comment: "Title of the stat with the learner's study days, lessons and time")
     case .score:
       LocalizedStringResource(
-        "Score", table: "Progress",
-        comment: "Title of the stat with the learner's right answers over 90 days")
+        "Right answers", table: "Progress", comment: "Statistics row: the share of answers right")
     case .patterns:
       LocalizedStringResource(
         "Patterns", table: "Progress",

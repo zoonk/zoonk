@@ -9,12 +9,13 @@
   "player_action_see_answer": "485ccd0cff40786259da59a1faf1eeaa86870214c4d669e61610e3da18e2b629",
   "player_action_see_how_it_went": "004d76c606569168c93cf2fe678917fbe6670839cb782d39eea9e826b8f0b16e",
   "player_action_start": "8495c3d527f196ac1a748b6845650bd9af39a334edbd360c7f56fef2fd54fa3d",
+  "player_action_try_again": "578a550633bc51ce61da4a20c97a6544e77b609e6e4b467bdfdfd26140a0d9cd",
   "player_activity_example_data": "4a1551cb79238578b39dd6b09986edb6065e876677d5539c5e7f1fdd44de5334",
   "player_activity_source": "b5c57a4759eeac95789e36df1137bde0b75b317d641ce22687bc49e818abe7e1",
+  "player_again": "9747056bf3c8592e408a4544302a143234e02b1ede503b7d7fec01a838a036b4",
   "player_ai_note": "cd01ff87751678570bc62ad6bc4a493b08863c63bd74a399a9b53129f150ccc7",
   "player_already_knew": "13b16b7ca1c0e932323b68af29575037d01907cbfdcbdd4568bc02bce9aef8a1",
   "player_also_correct_label": "9c65f3791bb98adc1228590db01310e6b66e75ef06e652aa2dbdc58ea5c75264",
-  "player_answer_feedback": "ba76899e60461334de1626f9d8467f163d7948f725f08a44a11317e4d59a7b5e",
   "player_answer_options": "c4a43467dd7bf64a092970d9e9b1c13588b39bb5434d2a7d6e1750c1e6cc7530",
   "player_ask_something_else": "81b9250d4c8cec4d7c1715d0e5324538b38da3d55aa6c7b18b3bdeff056188f0",
   "player_back": "2cd980caf4c032575f9bdaeae3c55e77e04951cee34db17aa52873ccd2ac1915",
@@ -83,7 +84,6 @@
   "player_guest_limit_description": "1509cb85384b949f358b60194e28d2c7798fc29526263d9da0498154a8f60016",
   "player_guest_save_note": "0492c1126c85faf2a6634e30de7a2e223d61a19a5b57c824ba3de7c2e6feb972",
   "player_how_to_say": "33f4bfe8545f50fdf06a9351451a83ce8f43b9cf67d06f177b30ca7fd61910ce",
-  "player_hyperdrive_streak": "2900c3e097de5ebb4055d84c0eed4f7c67015a2f4b68ed54d5514e45af8c04fa",
   "player_idea_position": "2dbc67faf679b2bcdadae13c977f21f211d38a6235baf6b16e83af505d4c4c54",
   "player_in_your_own_words": "cf363329efd586e3992676e7e7c69f6a636e7af349209169863cebd20035ba97",
   "player_keep_writing": "44fedfb2b108a1db6cbfdec2a18cb9506f2682e94f6ad57d20262d3c985dea53",
@@ -109,12 +109,10 @@
   "player_nothing_left_title": "cd5a43c688ba84f5574408f45474afa79f2f9d190e2f3ae762c81f71420e31c0",
   "player_notice_answer_not_saved": "0ffd1d6cd13fbe924920c7562e9119fe551379a7d7b1f224a088167bfa7bbd21",
   "player_notice_picture_ready": "e2744f86b16f67cdda997321755b3f1a6293ba025bce9780c28cc1667a490a9c",
-  "player_notice_self_correct": "d08469d66c3b513c6fe960c753432dfbf754ead98de2f49403a0f36e11181ba3",
   "player_notice_speaking_skipped": "703895ff86d2b8e67adaa3f655d826a338a373dea04d494305f90650b628e747",
   "player_notice_writing_skipped": "b1dc441e6101af7aa7f269d81dfbd13d60623e1349ddf6ee7b69d75542933aa0",
   "player_offer_no_thanks": "d50e32202f9f5fdf68061c891218e537ac4a79178cf934c9b2d617a089751a85",
   "player_offer_taking_time": "4a6de29f676afed36c365f1636f0d1bf4797a7f62c0d4a57ea401fbca06941f0",
-  "player_offer_tricky": "18011757acce053c6d478c95a2ae70ed192e1f1c95f1b67fe2508d8c4be285ff",
   "player_open_failed": "67b8e1a6af4847e3c5cbcd7340b22f59e869ef969953f6a40aee80603bea93aa",
   "player_opening_lesson": "04ddffca306d4c6571540ace77d879be63759dd8c85179534b86b96662ab557f",
   "player_opening_map_hint": "ad461cf9b70fb83f822466580e5948624bc1da59c52b0daf532ea736bc37fb89",
@@ -139,8 +137,6 @@
   "player_ready_now": "8cc7197e1faab3210ff9fd30afc8219e7d24179d3b1805b461abc620b92e5b00",
   "player_review_ideas": "4c5b1dbf33866dae3202445182fa371cb2770ccd2b646d1cb00efbc075259cdd",
   "player_save_failed": "b19bb443c7dba08cd658c06faa0e5eb3c9c6178bce3d6238ba66ccb1ff86c289",
-  "player_saved_to_mistakes": "75b2650f784a5618fedec34029e44cb5cb46e6bdcdfe97bc65f792d5380aaded",
-  "player_saved_to_mistakes_back_at_end": "86590eb884d7a60511d1b4ad6585d91b4757345c4ff83edf85da16a18522e5bf",
   "player_saving_progress": "88aa09188d40416edd4df3de80fd49db4cb8c2a8bb13ba2499afa5fbb231b67a",
   "player_screen_options": "fa549e3ce14d23736e7d5d8fed84e3ddcde2bfab8c8746f39dabc95eca54ae3a",
   "player_set_aside_description": "e92946b831186dcaf14e5b88c5e4f717cf090b3c070a08f832d21f790b2ebb3b",
@@ -157,13 +153,12 @@
   "player_start_this_challenge": "c5efbb5e452481b661a43f8926351a4e7b992925902806ac76542b5af0ef2997",
   "player_start_this_lesson": "c8079ef598906c297d4de2f1a8e0bf0461c95253839781170c3a65283ac712a8",
   "player_stop_failed": "bacf92739ba6d6ce5820f7a347860fc437c77c6c30ae5128c0d9fa66f03e1c14",
-  "player_stop_for_today": "497ad2132602f69e16d525b4ea84bd24d2fa495fcd70fa25a960bbc5c306073e",
   "player_summary": "76a023fcd9a571d3cc608a04bbd9aa6f9dd224f566fd949dfc65770d3da51b42",
   "player_summary_ideas": "700167b879504ae64f8a16e5bf850e683e52569debcc1788134b30b29f4afa5b",
   "player_time_studied": "4d571ba2220429c1d0df3f856481726e0a01b0208f8046f7c14d644b3588c135",
   "player_try_again": "0bd2ae7a08f67176343ff4e2853fe6a81616d3f4229b321f43771a7023092587",
   "player_turn_back_on": "bee1439f7155b036a5d33645db2f840ef3146d042065a7685b33c1bc7417b45d",
-  "player_unchecked_compare": "2bb62e285434df49d57a0511f0a6733cb8a7e373c64041ec5b9e8ef2d9ae04b0",
+  "player_unchecked_already_checked": "87e072d6f5eb8e20a9572c51ccec5a4536ec6f2ab03dafed0eb970743e26a3f8",
   "player_unchecked_updated": "9c34e7f5fc735231fbff489b2524686fed914d0c474511a4c1d36b145a5e162c",
   "player_unsupported_description": "14a24d2d939d265c1df1dd5abd6dc31ce55f06bf73ccfeb968925bca9f442834",
   "player_unsupported_title": "4622f91fff8f1a654b14de6ea88243b53d41973239a7c869fd4f581f76941e29",
@@ -224,10 +219,12 @@
     <string name="player_action_see_answer">Cevabı gör</string>
     <string name="player_action_see_how_it_went">Sonucu gör</string>
     <string name="player_action_start">Başla</string>
+    <!-- The bar's main action after a first miss the learner can fix: the verdict goes and they change their answer. -->
+    <string name="player_action_try_again">Tekrar dene</string>
+    <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
+    <string name="player_again">Tekrar</string>
     <string name="player_previous_screen">Önceki ekrana dön</string>
     <string name="player_quick_check">Hızlı kontrol · %1$s/%2$s</string>
-    <!-- Shown on a wrong answer the learner can still fix right away. "Not quite" means "that isn't right", not "better luck next time". -->
-    <string name="player_notice_self_correct">Doğru değil. Tekrar bakıp kendin düzelt, sonra kontrol et.</string>
     <string name="player_notice_answer_not_saved">Bu soruya verdiğin cevap kaydedilmedi. Dersi bitirmek için tekrar cevapla.</string>
     <string name="player_notice_picture_ready">Bu soru için görsel bekleniyordu. Dersi bitirmek için soruyu cevapla.</string>
     <string name="player_notice_writing_skipped">Yazma soruları bugün kapalı.</string>
@@ -246,7 +243,6 @@
     <string name="player_verdict_unchecked">Bu kez kontrol edilmedi</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->
     <string name="player_unchecked_updated">Bu soru sen başladıktan sonra güncellendi, bu yüzden bu cevap sayılmıyor.</string>
-    <string name="player_answer_feedback">Cevap değerlendirmesi</string>
     <string name="player_spelled">Yazılışı:</string>
     <!-- After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too. -->
     <string name="player_also_correct_label">Bu da doğru:</string>
@@ -255,12 +251,12 @@
     <string name="player_explain_answer_title">Bu cevap neden doğru değil</string>
     <!-- Heading of the panel that recaps the lesson, not a button. -->
     <string name="player_from_the_lesson">Dersten</string>
-    <string name="player_offer_tricky">Bu soru biraz zor. %1$s farklı bir şekilde anlatabilir.</string>
     <string name="player_offer_taking_time">Biraz daha zamana mı ihtiyacın var? %1$s farklı bir şekilde anlatabilir.</string>
     <string name="player_offer_no_thanks">Hayır, teşekkürler</string>
     <!-- Beside a teaching screen, after the buddy's suggestions: opens the buddy to ask in the learner's own words. -->
     <string name="player_ask_something_else">Başka bir şey sor</string>
-    <string name="player_unchecked_compare">Bu soru bugün birkaç kez kontrol edildiği için bu cevap sayılmıyor. Şu cevapla karşılaştır:</string>
+    <!-- Under "Not checked this time": the learner already checked this question a few times today, so their answer isn't graded either way. -->
+    <string name="player_unchecked_already_checked">Bu soru bugün birkaç kez kontrol edildiği için bu cevap sayılmıyor.</string>
     <plurals name="player_key_points">
         <item quantity="one">%1$s / %2$s temel nokta</item>
         <item quantity="other">%1$s / %2$s temel nokta</item>
@@ -269,10 +265,7 @@
     <string name="player_key_point_missing">Eksik: %1$s</string>
     <string name="player_correction_yours">Cevabın</string>
     <string name="player_correction_right">Doğru cevap</string>
-    <string name="player_hyperdrive_streak">Üst üste %1$s doğru</string>
     <string name="player_comes_back_at_end">Bu soru dersin sonunda yeniden karşına çıkacak</string>
-    <string name="player_saved_to_mistakes">Yanlış defterine kaydedildi</string>
-    <string name="player_saved_to_mistakes_back_at_end">Yanlış defterine kaydedildi · bu dersin sonunda karşına çıkacak</string>
     <!-- Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored. -->
     <string name="player_guess_chip">Sadece bir tahmin, puanlanmaz</string>
     <string name="player_answer_options">Cevap seçenekleri</string>
@@ -415,7 +408,6 @@
     <!-- At a finished lesson's end: the study time it counted. %1$s is a duration, such as "4 min". -->
     <string name="player_time_studied">%1$s çalıştın</string>
     <string name="player_next_lesson">Sonraki derse geç</string>
-    <string name="player_stop_for_today">Bugünlük bitir</string>
     <string name="player_next_step_failed">Sonraki adımı açamadık. Tekrar dene.</string>
     <string name="player_stop_failed">Çalışmayı durduramadık. Tekrar dene.</string>
     <string name="player_back_to_chapter">Üniteye dön</string>

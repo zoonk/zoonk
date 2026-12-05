@@ -9,6 +9,9 @@ export const LESSON_PRIMARY_ID = "lesson-primary-action";
 
 export const LESSON_BACK_ID = "lesson-back-action";
 
+/** The main action again, as the foot of Explain's sheet draws it over the bar's. */
+export const LESSON_EXPLAIN_PRIMARY_ID = "lesson-explain-primary-action";
+
 function isRendered(element: Element): boolean {
   return element.getClientRects().length > 0;
 }

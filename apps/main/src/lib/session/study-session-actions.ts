@@ -112,9 +112,10 @@ export async function finishStudyBlockAction(input: BlockInput): Promise<StudyFi
 export async function claimSummaryVisitAction(
   sessionId: string,
   visitId: string,
+  kind: "finished" | "stopped",
 ): Promise<boolean | "unavailable" | null> {
   const id = uuidSchema().safeParse(sessionId);
-  const input = studySessionSummaryVisitInputSchema.safeParse({ visitId });
+  const input = studySessionSummaryVisitInputSchema.safeParse({ kind, visitId });
 
   if (!id.success || !input.success) {
     return null;

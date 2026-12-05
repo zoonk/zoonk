@@ -237,7 +237,7 @@
     }
 
     private var title: some View {
-      PageHeader(Text(verbatim: content.template))
+      PageHeader(content.template)
     }
 
     private var modePicker: some View {

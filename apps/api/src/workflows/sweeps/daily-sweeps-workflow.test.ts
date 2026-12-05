@@ -19,6 +19,7 @@ import {
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
+import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import {
   brandFixture,
@@ -32,6 +33,7 @@ import {
   unnoticedSourceChangeFixture,
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { sentenceFixture, wordFixture } from "@zoonk/testing/fixtures/words";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { assert, describe, expect, it } from "vitest";
 import { start } from "workflow/api";
@@ -42,6 +44,7 @@ import { freshnessWorkflow } from "../freshness/freshness-workflow";
 import { pictureChecksWorkflow } from "../images/picture-checks-workflow";
 import { levelTestBankCheckWorkflow } from "../language/level-test-bank-check-workflow";
 import { sentenceOrdersWorkflow } from "../language/sentence-orders-workflow";
+import { SILENT_AUDIO_TOKEN, silentAudioWorkflow } from "../language/silent-audio-workflow";
 import { skillLevelsWorkflow } from "../language/skill-levels-workflow";
 import { getMemberCheckToken, memberCheckWorkflow } from "../plans/member-check-workflow";
 import { courseReleaseWorkflow } from "../products/course-release-workflow";
@@ -343,6 +346,29 @@ describe(dailySweepsWorkflow, () => {
 
     expect(result.levelTestQuestionsRemoved).toBeGreaterThanOrEqual(1);
     expect(JSON.stringify(bank.content)).not.toContain('"reading-B1-0"');
+  });
+
+  it("starts voicing every silent word and sentence a voice can speak, even one no lesson links", async () => {
+    const organization = await organizationFixture();
+
+    const [tile, sentence] = await Promise.all([
+      wordFixture({ organizationId: organization.id, targetLanguage: "fr" }),
+      sentenceFixture({ organizationId: organization.id, targetLanguage: "es" }),
+    ]);
+
+    const result = await dailySweepsWorkflow(scheduledRun());
+    assert(result.status === "swept");
+
+    const run = getStartMock().mock.calls.find(([workflow]) => workflow === silentAudioWorkflow);
+    assert(run);
+
+    const [, args, options] = run;
+    const [{ items }] = args as [{ items: { id: string; kind: string }[] }];
+
+    expect(items).toContainEqual({ id: tile.id, kind: "word" });
+    expect(items).toContainEqual({ id: sentence.id, kind: "sentence" });
+    expect(result.silentAudio).toBe(items.length);
+    expect(options).toStrictEqual({ experimental_hook: { token: SILENT_AUDIO_TOKEN } });
   });
 
   it("starts a separate token-owned run for each lesson still owing word orders", async () => {

@@ -12,7 +12,9 @@
   "player_language_move_earlier": "2ed35e4e64e19ce5c7d7cc2e90712e4a2591fd08ba8fc9f2b48b1e26b23a84d4",
   "player_language_move_later": "349f0d723bee88389032e43db84b3753c84c4ea46b58ea06cedb12e3f014fd5b",
   "player_language_pick_words": "e31a2a278eb7423f2c2ae8a9e15204443d4b298c24e228305419e479931d8cdf",
+  "player_language_play_again": "991e717a382b4e26ad15743cd5d3b00676a7c3f03990c7f955a11bc219165055",
   "player_language_play_pronunciation": "eba3f83b4097837079be37dac39ca89e79581a87d7f4d09e039e3577ae7dc1ae",
+  "player_language_play_slowly": "b6e36ac7200865e0c5e84ff01d35e17e61b31c05e6d08c156e2c1fe7206414a7",
   "player_language_position": "aabe8c14447a6f8992c2c2c744dca733c99d584389a256b1191667550d04ed6b",
   "player_language_pronunciation_tip": "4580e077ee459ba62d355f696c87d2c38b8d13bcd776b8d9cab9b396b31aecbf",
   "player_language_remove": "14ff913326249a3c362be8bb0d8e33406004a23f670d76887dad57722f3941e3",
@@ -32,6 +34,10 @@
     <string name="player_language_which_means_this">Co oznacza to słowo?</string>
     <string name="player_language_what_do_you_hear">Co słyszysz?</string>
     <string name="player_language_play_pronunciation">Odtwórz wymowę</string>
+    <!-- Screen reader name of the button that plays a word, letter or sentence again at a slower pace. -->
+    <string name="player_language_play_slowly">Odtwórz wolniej</string>
+    <!-- Screen reader name of the large button at the top of a question asked by ear, which plays its sentence again. -->
+    <string name="player_language_play_again">Odtwórz ponownie</string>
     <!-- Screen reader name of a vocabulary screen; %1$s is the word. -->
     <string name="player_language_vocabulary">Słownictwo: %1$s</string>
     <!-- Screen reader name of an alphabet screen; %1$s is the letter. -->

@@ -146,12 +146,18 @@ function result(lang: Lang): NonNullable<Mock["result"]> {
   const rights = lang === "pt" ? [24, 28] : [15, 16];
   const low = mock.low;
   const high = mock.high;
+  const areaScale = lang === "pt" ? { max: 1000, min: 0 } : { max: 800, min: 200 };
 
   return {
     areas: mock.areas.map(([name, areaLow, areaHigh], index) => ({
       correct: rights[index] ?? 0,
       name,
-      score: { high: areaHigh, low: areaLow, score: Math.round((areaLow + areaHigh) / 2) },
+      score: {
+        high: areaHigh,
+        low: areaLow,
+        scale: areaScale,
+        score: Math.round((areaLow + areaHigh) / 2),
+      },
       secondsPerQuestion: lang === "pt" ? 175 : 92,
       targetSecondsPerQuestion: lang === "pt" ? 180 : 95,
       total: half,
@@ -160,7 +166,14 @@ function result(lang: Lang): NonNullable<Mock["result"]> {
     calibration: null,
     coherence: null,
     correct: mock.right,
-    irt: { high, low, score: Math.round((low + high) / 2), se: 25, theta: 0.4 },
+    irt: {
+      high,
+      low,
+      scale: lang === "pt" ? { max: 1000, min: 0 } : { max: 1600, min: 400 },
+      score: Math.round((low + high) / 2),
+      se: 25,
+      theta: 0.4,
+    },
     minutesUsed: lang === "pt" ? 271 : 61,
     net: null,
     plannedMinutes: lang === "pt" ? 300 : 67,

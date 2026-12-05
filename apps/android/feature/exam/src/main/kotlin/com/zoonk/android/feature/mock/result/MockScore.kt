@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -19,6 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -30,7 +34,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.mock.mockTitle
-import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.Readout
@@ -39,6 +42,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockResult
 import kotlin.math.roundToInt
@@ -51,7 +55,6 @@ import kotlin.math.roundToInt
 internal fun ScoreStep(
     view: MockExam,
     result: MockResult,
-    dayMoment: @Composable () -> Unit,
     summary: (@Composable () -> Unit)?,
     review: (@Composable () -> Unit)?,
 ) {
@@ -61,8 +64,6 @@ internal fun ScoreStep(
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         ScoreHeader(view, result, missed)
         verdict?.let { Text(it, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium) }
-        // A miss's headline isn't followed by a celebration; the day's summary still shows the belt.
-        if (missed == null) dayMoment()
     }
     summary?.invoke()
     review?.invoke()
@@ -113,9 +114,9 @@ private fun verdict(
     }
 }
 
-/** A [range] reads as one number, so its dash keeps the numbers' size; a raw score's [lead] is its number, the rest its unit. */
+/** A [range] reads as one number with "estimated" as its unit; a raw score's [lead] is its number, the rest its unit. */
 private data class Score(
-    val label: String,
+    val label: String?,
     val value: String,
     val range: Boolean = false,
     val lead: String? = null,
@@ -130,7 +131,6 @@ private fun score(
     val points = result.points
     val irt = result.irt
     val net = result.net
-    val exam = view.examName
 
     return when {
         points != null -> {
@@ -143,12 +143,7 @@ private fun score(
         }
 
         irt != null -> {
-            Score(
-                exam?.let { stringResource(R.string.mock_result_estimated_exam_score, it) }
-                    ?: stringResource(R.string.mock_result_estimated_score),
-                scoreRange(irt.low, irt.high),
-                range = true,
-            )
+            Score(null, stringResource(R.string.mock_result_range_estimated, scoreRange(irt.low, irt.high)), range = true)
         }
 
         net != null -> {
@@ -201,10 +196,18 @@ private fun ScoreHeader(
     missed: MissedMinimum?,
 ) {
     val score = score(view, result)
+    val title = mockTitle(view.number)
+    val shown = missed?.title ?: score.value
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Eyebrow(mockTitle(view.number))
+        // The mock's name is the top bar's, so TalkBack reads it with the number the heading shows.
+        Column(
+            Modifier
+                .clearAndSetSemantics {
+                    heading()
+                    contentDescription = "$title, $shown"
+                }.stepHeading(),
+        ) {
             when {
                 missed != null -> {
                     Text(
@@ -215,7 +218,7 @@ private fun ScoreHeader(
                 }
 
                 score.range -> {
-                    ScoreRange(score.value)
+                    Readout(score.value, style = MaterialTheme.typography.displayMedium)
                 }
 
                 score.lead != null -> {
@@ -227,7 +230,12 @@ private fun ScoreHeader(
                 }
             }
         }
-        Text(missed?.line ?: score.label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        result.irt?.takeIf { missed == null }?.let { irt ->
+            BandScale(irt.low, irt.high, irt.scale.min, irt.scale.max, Modifier.fillMaxWidth().padding(vertical = 8.dp), page = true)
+        }
+        (missed?.line ?: score.label)?.let {
+            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        }
         if (missed == null) Delta(result)
     }
 }
@@ -323,10 +331,10 @@ internal fun AnswerMeter(result: MockResult) {
         counts?.let {
             val parts =
                 listOfNotNull(
-                    AnswerPart(R.string.mock_result_right, it.right, right),
-                    AnswerPart(R.string.mock_result_wrong, it.wrong, wrong),
-                    AnswerPart(R.string.mock_result_partly_right, it.partial.toDouble(), quiet).takeIf { part -> part.count > 0 },
-                    AnswerPart(R.string.mock_result_blank, it.blank.toDouble(), null),
+                    AnswerPart(R.string.mock_result_count_right, it.right, right),
+                    AnswerPart(R.string.mock_result_count_wrong, it.wrong, wrong),
+                    AnswerPart(R.string.mock_result_count_partly_right, it.partial.toDouble(), quiet).takeIf { part -> part.count > 0 },
+                    AnswerPart(R.string.mock_result_count_blank, it.blank.toDouble(), null).takeIf { part -> part.count > 0 },
                 )
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 MeterParts(
@@ -334,7 +342,7 @@ internal fun AnswerMeter(result: MockResult) {
                         MeterPart(part.color?.let { color -> MeterPart.Fill.Solid(color) } ?: MeterPart.Fill.Track, part.count.toFloat())
                     },
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     parts.forEach { part -> AnswerLegendItem(part, formatNumber(part.count, locale), quiet) }
                 }
             }
@@ -362,12 +370,12 @@ private fun AnswerLegendItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(6.dp).then(
+            Modifier.size(8.dp).then(
                 part.color?.let { Modifier.background(it, CircleShape) } ?: Modifier.border(1.dp, ring, CircleShape),
             ),
         )
-        Text(stringResource(part.label), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
-        Text(value, style = MaterialTheme.typography.labelMedium.withTabularFigures())
+        Text(value, style = MaterialTheme.zoonkType.data)
+        Text(stringResource(part.label), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

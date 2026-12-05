@@ -208,7 +208,7 @@ function useEventConsequence() {
             })
           : t({
               description: '{day} is a weekday, like "Monday".',
-              message: "Your weekly challenge will be on {day}.",
+              message: "The Trickster will be on {day}.",
               values: { day },
             }),
       whole: true,

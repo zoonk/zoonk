@@ -2,7 +2,6 @@
 
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { CantListenSwitch } from "../../components/cant-listen-switch";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ActivitySoundNote } from "../_components/activity-sound-button";
 import { type NoteMarkKind } from "../_components/note-mark";
@@ -15,8 +14,8 @@ import { GuitarMirror } from "./guitar-mirror";
 import { GuitarOnlyBoard } from "./guitar-only-board";
 import {
   KeyboardFretboardHeader,
-  KeyboardFretboardInstruction,
   KeyboardHalfStepHint,
+  KeyboardSoundName,
 } from "./keyboard-fretboard-header";
 import {
   KEYBOARD_FROM,
@@ -30,10 +29,9 @@ import {
   pitchesToNotes,
   targetPitches,
   targetSound,
-  targetSpelling,
   togglePitch,
 } from "./keyboard-fretboard-notes";
-import { SoundAsText, useKeyboardListening } from "./sound-as-text";
+import { useKeyboardListening } from "./use-keyboard-listening";
 
 type KeyboardFretboardProps = ActivityRendererProps<"keyboardFretboard">;
 
@@ -79,6 +77,7 @@ function PianoBoard(props: KeyboardFretboardProps) {
     byEar: fields.byEar,
     onPlay: () => void piano.play(targetSound(fields.target)),
     phase,
+    target: fields.target,
     unavailable: piano.status === "unavailable",
   });
 
@@ -119,17 +118,26 @@ function PianoBoard(props: KeyboardFretboardProps) {
           />
         )}
 
-        {listening.showText && <SoundAsText notes={targetSpelling(fields.target)} />}
+        {showKeyboard && listening.soundAsText}
 
         {showKeyboard && fields.instruments.includes("guitar") && (
           <GuitarMirror
+            className="border-border border-t pt-3"
             kindOf={(pitch) => marks.get(KEYBOARD_FROM + pitch) ?? "new"}
             pitches={shown}
             spell={spell}
           />
         )}
 
-        {listening.showInstruction && <KeyboardFretboardInstruction />}
+        {showKeyboard && listening.instruction}
+
+        {!showKeyboard && (
+          <KeyboardSoundName isChecked={isChecked} target={fields.target}>
+            {listening.soundAsText}
+            {listening.instruction}
+          </KeyboardSoundName>
+        )}
+
         <KeyboardHalfStepHint start={start} target={target} />
         <ActivitySoundNote status={piano.status} />
 
@@ -142,9 +150,7 @@ function PianoBoard(props: KeyboardFretboardProps) {
         )}
       </ActivityCanvas>
 
-      {listening.offersWayOut && (
-        <CantListenSwitch cantListen={listening.cantListen} onChange={listening.setCantListen} />
-      )}
+      {listening.wayOut}
     </>
   );
 }

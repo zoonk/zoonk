@@ -5,6 +5,7 @@ import {
   getOnboardingDraftsCacheTag,
 } from "@zoonk/core/cache/tags";
 import { findGoalStartLimit } from "@zoonk/core/entitlements/find-goal-start-limit";
+import { getAllowance } from "@zoonk/core/entitlements/get-allowance";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
@@ -34,10 +35,16 @@ export async function loadStartView(draftId: string | null) {
     );
   }
 
-  const [draft, goalLimit] = await Promise.all([loadDraft(draftId), findGoalStartLimit()]);
+  const [draft, goalLimit, allowance] = await Promise.all([
+    loadDraft(draftId),
+    findGoalStartLimit(),
+    session ? getAllowance() : null,
+  ]);
+
   const isGuestLimit = goalLimit?.tier === "guest";
 
   return {
+    allowance,
     canAttach: Boolean(session && !session.user.isAnonymous),
     draft,
     goalLimit: goalLimit && !isGuestLimit ? getGoalLimit(goalLimit) : null,

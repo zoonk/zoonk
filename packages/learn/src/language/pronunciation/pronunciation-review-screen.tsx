@@ -5,25 +5,38 @@ import {
   type PronunciationReviewsView,
   type PronunciationRoundResult,
 } from "@zoonk/core/language/pronunciation/pronunciation-contract";
+import { BottomBarBand, BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
 import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@zoonk/ui/components/empty";
 import { RotateCcwIcon, SkipForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { FeedbackVerdict } from "../../_components/feedback-panel";
 import { MomentReadouts } from "../../_components/moment-readouts";
 import { AnswersSaveError } from "../../_components/save-error";
 import { TaskHeaderMenu, TaskHeaderTitle } from "../../_components/task-header";
 import { TaskActions } from "../../_components/task-layout";
+import {
+  VerdictBar,
+  VerdictBarAnswer,
+  VerdictBarFix,
+  VerdictBarHeader,
+  VerdictBarStruck,
+  VerdictBarVerdict,
+} from "../../_components/verdict-bar";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
-import { DayMoment } from "../../session/day-moment";
-import { MomentAfterCeremony, type MomentCeremony } from "../../session/moment-ceremony";
 import { MomentHeader } from "../../session/moment-header";
+import { ResultHeaderTitle, ResultStory } from "../../session/story/result-story";
+import { getEarnedBeats } from "../../session/story/story-beats";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "../../shell/task-frame";
 import { RecordButton } from "../../speech/record-button";
 import { RecordCue } from "../../speech/record-cue";
 import { type RecordProblem, useRecordNote } from "../../speech/record-note";
-import { PronunciationSentence, useWordRecorder } from "./pronunciation-word-card";
+import { PronunciationReviewEmpty } from "./pronunciation-review-empty";
+import {
+  PronunciationSentence,
+  SentenceReplayButton,
+  useSentenceListen,
+  useWordRecorder,
+} from "./pronunciation-word-card";
 import { type PronunciationRoundActions, usePronunciationRound } from "./use-pronunciation-round";
 
 export type {
@@ -33,54 +46,50 @@ export type {
 
 const PERCENT = 100;
 
-function GradeNote({ grade, word }: { grade: PronunciationAnswerGrade; word: string }) {
+/**
+ * A take's verdict, placed in the bar as a lesson's is. On a miss its one line is what we heard,
+ * struck, beside the word, or the word alone when we didn't hear it.
+ */
+function GradeVerdict({ grade, word }: { grade: PronunciationAnswerGrade; word: string }) {
   const t = useExtracted();
+  const tone = grade.isCorrect ? "right" : "wrong";
   const miss = grade.pieces.find((piece) => piece.status && piece.status !== "correct");
 
   return (
-    <div aria-live="polite" className="flex flex-col items-start gap-1" role="status">
-      {!miss && <FeedbackVerdict tone="right">{t("That sounded right")}</FeedbackVerdict>}
+    <BottomBarBand arrives tone={tone}>
+      <VerdictBar aria-label={t("Answer feedback")} tone={tone}>
+        <VerdictBarHeader>
+          <VerdictBarVerdict verdict={grade.isCorrect ? "correct" : "incorrect"} />
+        </VerdictBarHeader>
 
-      {miss?.heard && (
-        <p className="font-semibold">{t("We heard “{heard}”", { heard: miss.heard })}</p>
-      )}
+        {miss?.heard && (
+          <>
+            <VerdictBarAnswer>
+              <VerdictBarStruck>{miss.heard}</VerdictBarStruck>{" "}
+              <VerdictBarFix>{word}</VerdictBarFix>
+            </VerdictBarAnswer>
+            <p className="sr-only">{t("We heard “{heard}”", { heard: miss.heard })}</p>
+          </>
+        )}
 
-      {miss && !miss.heard && (
-        <p className="font-semibold">{t("We didn't hear “{word}”", { word })}</p>
-      )}
-    </div>
+        {miss && !miss.heard && <VerdictBarAnswer missing>{word}</VerdictBarAnswer>}
+      </VerdictBar>
+    </BottomBarBand>
   );
 }
 
-function RoundResult({
-  buddy,
-  result,
-}: {
-  buddy?: LearnBuddy | null;
-  result: PronunciationRoundResult | null;
-}) {
+function RoundResult({ result }: { result: PronunciationRoundResult | null }) {
   const t = useExtracted();
 
   return (
-    <>
-      <MomentHeader title={result ? t("Practice done") : t("Nothing said this time")}>
-        {result && (
-          <MomentReadouts
-            brainPower={result.brainPower}
-            score={{ answered: result.total, correct: result.correct, spoken: true }}
-          />
-        )}
-      </MomentHeader>
-
+    <MomentHeader title={result ? t("Practice done") : t("Nothing said this time")}>
       {result && (
-        <DayMoment
-          buddy={buddy}
-          ceremony={result.ceremony}
-          missionMoment={result.missionMoment}
-          reached={result.reached}
+        <MomentReadouts
+          brainPower={result.brainPower}
+          score={{ answered: result.total, correct: result.correct, spoken: true }}
         />
       )}
-    </>
+    </MomentHeader>
   );
 }
 
@@ -137,13 +146,11 @@ export function PronunciationReviewScreen({
   actions,
   buddy,
   exitHref,
-  renderCeremony,
   reviews,
 }: {
   actions: PronunciationRoundActions;
   buddy?: LearnBuddy | null;
   exitHref: string;
-  renderCeremony?: MomentCeremony;
   reviews: PronunciationReviewsView;
 }) {
   const t = useExtracted();
@@ -154,37 +161,48 @@ export function PronunciationReviewScreen({
   const ready = step.kind === "word" && step.word.kind === "ready" ? step.word : null;
   const take = useWordTake({ mic, pending: round.isPending, ready });
 
+  const listen = useSentenceListen({
+    language: reviews.language,
+    recording: take.on,
+    sentence: current ?? null,
+  });
+
   if (step.kind === "result" || !current) {
     const result = step.kind === "result" ? step.result : null;
 
+    const wayOn = (
+      <TaskMainLink href={exitHref} toApp>
+        {total === 0 ? t("Continue studying") : t("Done")}
+      </TaskMainLink>
+    );
+
+    const earned = result
+      ? getEarnedBeats({
+          ceremony: result.ceremony,
+          certificates: result.certificates,
+          id: "pronunciation",
+          missions: result.missionMoment,
+          reached: result.reached,
+        })
+      : [];
+
     return (
-      <MomentAfterCeremony moments={result ?? null} render={renderCeremony}>
-        <TaskFrame
-          exitHref={exitHref}
-          exitToApp
-          footer={
-            <TaskActions>
-              <TaskMainLink href={exitHref} toApp>
-                {total === 0 ? t("Today") : t("Done")}
-              </TaskMainLink>
-            </TaskActions>
-          }
-          headerTitle={<TaskHeaderTitle title={t("Say it again")} />}
-        >
-          {total === 0 ? (
-            <Empty className="py-6" role="status">
-              <EmptyHeader>
-                <EmptyTitle>{t("No words to say again today")}</EmptyTitle>
-                <EmptyDescription>
-                  {t("Words that were hard to say come back here to practice.")}
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          ) : (
-            <RoundResult buddy={buddy} result={result} />
-          )}
-        </TaskFrame>
-      </MomentAfterCeremony>
+      <ResultStory buddy={buddy} earned={earned} exitHref={exitHref} wayOn={wayOn}>
+        {(page) => (
+          <TaskFrame
+            exitHref={exitHref}
+            exitToApp
+            footer={<TaskActions>{page.next ?? wayOn}</TaskActions>}
+            headerTitle={<ResultHeaderTitle page={page} title={t("Say it again")} />}
+          >
+            {total === 0 ? (
+              <PronunciationReviewEmpty nextDay={reviews.nextDay} />
+            ) : (
+              <RoundResult result={result} />
+            )}
+          </TaskFrame>
+        )}
+      </ResultStory>
     );
   }
 
@@ -197,45 +215,48 @@ export function PronunciationReviewScreen({
   });
 
   return (
-    <TaskFrame
-      exitHref={exitHref}
-      exitToApp
-      footer={
-        <>
-          {round.failures > 0 && !round.isPending && (
-            <AnswersSaveError failures={round.failures} onRetry={round.retryFinish} />
-          )}
-          <WordActions
-            available={mic.available}
-            graded={graded}
-            isLast={isLast}
-            mic={mic.recorder}
-            round={round}
-          />
-        </>
-      }
-      footerNote={ready && take.note}
-      headerEnd={
-        !graded &&
-        mic.available && <WordMenu disabled={round.isPending || take.on} onSkip={round.next} />
-      }
-      headerTitle={<TaskHeaderTitle title={t("Say it again")} />}
-      progress={{
-        label: position,
-        segments: round.segments,
-        value: ((round.index + (graded ? 1 : 0)) / total) * PERCENT,
-      }}
-    >
-      <PronunciationSentence
-        cue={take.cue}
-        grade={graded}
-        key={current.id}
-        language={reviews.language}
-        recording={take.on}
-        sentence={current}
-      />
-      {graded && <GradeNote grade={graded} word={current.word} />}
-    </TaskFrame>
+    <BottomBarBandSlot>
+      <TaskFrame
+        exitHref={exitHref}
+        exitToApp
+        footer={
+          <>
+            {round.failures > 0 && !round.isPending && (
+              <AnswersSaveError failures={round.failures} onRetry={round.retryFinish} />
+            )}
+            <WordActions
+              available={mic.available}
+              graded={graded}
+              isLast={isLast}
+              mic={mic.recorder}
+              replay={<SentenceReplayButton listen={listen} />}
+              round={round}
+            />
+          </>
+        }
+        footerNote={ready && take.note}
+        headerEnd={
+          !graded &&
+          mic.available && <WordMenu disabled={round.isPending || take.on} onSkip={round.next} />
+        }
+        headerTitle={<TaskHeaderTitle title={t("Say it again")} />}
+        progress={{
+          label: position,
+          segments: round.segments,
+          value: ((round.index + (graded ? 1 : 0)) / total) * PERCENT,
+        }}
+      >
+        <PronunciationSentence
+          cue={take.cue}
+          grade={graded}
+          key={current.id}
+          language={reviews.language}
+          listen={listen}
+          sentence={current}
+        />
+        {graded && <GradeVerdict grade={graded} word={current.word} />}
+      </TaskFrame>
+    </BottomBarBandSlot>
   );
 }
 
@@ -244,12 +265,14 @@ function WordActions({
   graded,
   isLast,
   mic,
+  replay,
   round,
 }: {
   available: boolean;
   graded: PronunciationAnswerGrade | null;
   isLast: boolean;
   mic: ReturnType<typeof useWordRecorder>["recorder"];
+  replay: React.ReactNode;
   round: ReturnType<typeof usePronunciationRound>;
 }) {
   const t = useExtracted();
@@ -257,6 +280,7 @@ function WordActions({
   if (graded) {
     return (
       <TaskActions>
+        {replay}
         {!graded.isCorrect && (
           <Button className="shrink-0" onClick={round.tryAgain} size="lg" variant="outline">
             <RotateCcwIcon aria-hidden="true" />
@@ -282,6 +306,7 @@ function WordActions({
 
   return (
     <TaskActions>
+      {replay}
       <RecordButton
         busy={mic.status === "acquiring" || round.isPending}
         disabled={round.isPending}

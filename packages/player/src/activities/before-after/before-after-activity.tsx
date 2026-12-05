@@ -51,14 +51,12 @@ export function BeforeAfterActivity({ content, labelId, phase }: BeforeAfterProp
     return () => cancelAnimationFrame(frame);
   }, [isRevealed]);
 
-  const ratios = isChecked
-    ? Object.fromEntries(
-        fields.before.facts.map((fact) => [
-          fact.id,
-          computeActivityValue(content, { output: fact.id }),
-        ]),
-      )
-    : null;
+  const ratios = Object.fromEntries(
+    fields.before.facts.map((fact) => [
+      fact.id,
+      computeActivityValue(content, { output: fact.id }),
+    ]),
+  );
 
   return (
     <ActivityCanvas labelId={labelId}>
@@ -71,26 +69,31 @@ export function BeforeAfterActivity({ content, labelId, phase }: BeforeAfterProp
         </p>
       </div>
 
-      {showsAfter ? (
+      {/* The after state holds its room from the start, so showing it or checking moves nothing. */}
+      <div className="relative">
         <BeforeAfterState
           isAfter
+          isHidden={!showsAfter}
           other={fields.before}
           ratios={ratios}
           ref={afterRef}
+          showsChange={isChecked}
           state={fields.after}
         />
-      ) : (
-        <button
-          className="border-viz-accent/40 text-viz-accent hover:bg-viz-accent-soft focus-visible:ring-ring/50 flex min-h-24 items-center justify-center gap-2 rounded-xl border border-dashed px-4 text-sm font-semibold transition-colors outline-none select-none focus-visible:ring-[3px]"
-          onClick={() => setIsRevealed(true)}
-          type="button"
-        >
-          <BusyIcon>
-            <Eye aria-hidden="true" className="size-4" />
-          </BusyIcon>
-          {t("Show after: {label}", { label: fields.after.label })}
-        </button>
-      )}
+
+        {!showsAfter && (
+          <button
+            className="border-viz-accent/40 text-viz-accent hover:bg-viz-accent-soft focus-visible:ring-ring/50 absolute inset-0 flex items-center justify-center gap-2 rounded-xl border border-dashed px-4 text-sm font-semibold transition-colors outline-none select-none focus-visible:ring-[3px]"
+            onClick={() => setIsRevealed(true)}
+            type="button"
+          >
+            <BusyIcon>
+              <Eye aria-hidden="true" className="size-4" />
+            </BusyIcon>
+            {t("Show after: {label}", { label: fields.after.label })}
+          </button>
+        )}
+      </div>
 
       <ActivityTextAlternative>
         {describe(fields.before)} {spoken.inline(fields.change)}{" "}

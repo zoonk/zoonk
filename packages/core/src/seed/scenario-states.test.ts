@@ -2,11 +2,15 @@ import { prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { libraryIds } from "../../../db/src/prisma/seed/library/library-ids";
 import { mockSession } from "../_test-utils/mock-session";
+import { getChallenge } from "../checkpoints/get-challenge";
 import { findReachedUsageLimit } from "../entitlements/_utils/reached-usage-limit";
+import { finishMock } from "../exams/mocks/finish-mock";
 import { getMock } from "../exams/mocks/get-mock";
+import { getLanguageConversation } from "../language/conversations/get-language-conversation";
 import { getLessonWaitingState } from "../lookahead/get-lesson-waiting-state";
 import { getOnboarding } from "../view-models/onboarding/get-onboarding";
 import { getTodayView } from "../view-models/today/get-today-view";
+import { SEEDED_MOCK_RUN_ID } from "./persona-run-id";
 import { seedPersonaCopy } from "./seed";
 
 async function seedPedro(state: "day-done" | "rest-day" | "onboarding-level") {
@@ -119,6 +123,63 @@ describe("a persona's copy in a named scenario state", () => {
     });
 
     await expect(prisma.item.count({ where: drawable })).resolves.toBe(before);
+  });
+
+  it("leaves Ana's mock ready to start, on questions the start draws", async () => {
+    const { opening, userId } = await seedPersonaCopy({
+      copyKey: crypto.randomUUID().slice(0, 8),
+      email: `mock-${crypto.randomUUID()}@zoonk.test`,
+      persona: "exam",
+      state: "mock-ready",
+    });
+
+    mockSession(userId);
+
+    await expect(getChallenge({ input: {}, planItemId: opening?.id ?? "" })).resolves.toMatchObject(
+      { challenge: { access: "open", mock: true, status: "ready" }, status: "ready" },
+    );
+
+    await prisma.item.deleteMany({ where: { mockUses: { none: {} }, runId: SEEDED_MOCK_RUN_ID } });
+  });
+
+  it("answers Ana's running mock right, so handing it in offers to skip what she knows", async () => {
+    const { opening, userId } = await seedPersonaCopy({
+      copyKey: crypto.randomUUID().slice(0, 8),
+      email: `mock-${crypto.randomUUID()}@zoonk.test`,
+      persona: "exam",
+      state: "mock-answered",
+    });
+
+    const blockId = opening?.id ?? "";
+    mockSession(userId);
+
+    await expect(getMock(blockId)).resolves.toMatchObject({ mock: { status: "running" } });
+    await expect(finishMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "finished" });
+
+    const finished = await getMock(blockId);
+
+    expect(finished).toMatchObject({ mock: { status: "finished" }, status: "ready" });
+
+    const adapt = finished.status === "ready" ? finished.mock.adapt : null;
+    expect(adapt?.skip.lessons).toBeGreaterThan(0);
+    expect(adapt?.skip.topics.length).toBeGreaterThan(0);
+  });
+
+  it("opens Marcos's last finished call on its result, with what it earned", async () => {
+    const { opening, userId } = await seedPersonaCopy({
+      copyKey: crypto.randomUUID().slice(0, 8),
+      email: `call-${crypto.randomUUID()}@zoonk.test`,
+      persona: "language",
+      state: "call-result",
+    });
+
+    mockSession(userId);
+    const call = await getLanguageConversation(opening?.id ?? "");
+    const result = call.status === "ready" ? call.conversation.result : null;
+
+    expect(result?.stars).toBeGreaterThan(0);
+    expect(result?.brainPower).toBeGreaterThan(0);
+    expect(result?.feedback).toMatchObject({ kind: "call" });
   });
 
   it("lands on Today with a rest day", async () => {

@@ -3,6 +3,7 @@ import { type APIRequestContext, request } from "@playwright/test";
 import { MAX_MATCH_MISSES } from "@zoonk/core/sessions/answer-limits";
 import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
 import { studyBlockCompletionSchema } from "@zoonk/core/sessions/completion-contract";
+import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import { studyBlockOpeningSchema } from "@zoonk/core/sessions/open-block-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
@@ -10,11 +11,13 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { milestoneListResponseSchema } from "../src/lib/openapi/schemas/milestones";
@@ -108,7 +111,9 @@ async function expectEarlierFirst({
   expect(after).toStrictEqual(before);
 }
 
-async function createGoal(userId: string) {
+async function createGoal(userId: string, { written = false } = {}) {
+  const ratios = { canDo: "You'll compare ratios", title: "Ratios" };
+
   const [goal, skills, lessons] = await Promise.all([
     goalFixture({
       createdAt: new Date(Date.now() - 30 * MS_PER_DAY),
@@ -119,7 +124,9 @@ async function createGoal(userId: string) {
     Promise.all([skillFixture({ name: "Discounts" }), skillFixture({ name: "Ratios" })]),
     Promise.all([
       libraryLessonFixture({ canDo: "You'll work out a discount", title: "Discounts" }),
-      libraryLessonFixture({ canDo: "You'll compare ratios", title: "Ratios" }),
+      written
+        ? playableLessonFixture({ lesson: ratios }).then(({ lesson }) => lesson)
+        : libraryLessonFixture(ratios),
     ]),
   ]);
 
@@ -367,7 +374,21 @@ test.describe("Study sessions API", () => {
     const [review, learn, practice] = today.blocks;
     const reviewDone = await playBlock({ api, blockId: review?.id ?? "", sessionId: today.id });
 
-    expect(reviewDone).toMatchObject({ capsulesOpened: 1, sessionCompleted: false });
+    expect(reviewDone).toMatchObject({
+      alternativePosition: practice?.position,
+      capsulesOpened: 1,
+      localDate: today.localDate,
+      nextBlockId: learn?.id,
+      sessionCompleted: false,
+    });
+
+    const afterReview = await readBody({
+      response: await api.get(`/v1/study-sessions/${today.id}`),
+      schema: studySessionResponseSchema,
+    });
+
+    expect(afterReview.alternativePosition).toBe(reviewDone.alternativePosition);
+
     expect(reviewDone.brainPower).toBeGreaterThan(0);
 
     const learnPath = `/v1/study-sessions/${today.id}/blocks/${learn?.id}`;
@@ -390,6 +411,10 @@ test.describe("Study sessions API", () => {
 
     expect(lessonDone.sessionCompleted).toBe(false);
 
+    expect(lessonDone.story).toMatchObject({
+      beats: [{ brainPower: 20, kind: "done", seconds: expect.any(Number) }],
+    });
+
     const thread = await prisma.lessonQuestionThread.create({
       data: { goalId: goal.id, kind: "plan", userId },
     });
@@ -407,7 +432,21 @@ test.describe("Study sessions API", () => {
     });
 
     const practiceDone = await playBlock({ api, blockId: practice?.id ?? "", sessionId: today.id });
-    expect(practiceDone).toMatchObject({ fullMeal: { paid: true }, sessionCompleted: true });
+
+    expect(practiceDone).toMatchObject({
+      alternativePosition: null,
+      fullMeal: { paid: true },
+      sessionCompleted: true,
+    });
+
+    const replayed = await readBody({
+      response: await api.get(
+        `/v1/study-sessions/${today.id}/blocks/${practiceDone.blockId}/completions`,
+      ),
+      schema: completionStorySchema,
+    });
+
+    expect(replayed).toStrictEqual(practiceDone.story);
     expect([reviewDone, lessonDone].some(({ fullMeal }) => fullMeal.paid)).toBe(false);
 
     const summary = await readBody({
@@ -417,6 +456,12 @@ test.describe("Study sessions API", () => {
 
     expect(summary).toMatchObject({ fullMeal: true, status: "completed", tomorrow: null });
     expect(summary.questions).toBeGreaterThan(0);
+    expect(summary.week?.days).toHaveLength(7);
+
+    expect(summary.week?.days.find(({ isToday }) => isToday)).toMatchObject({
+      date: today.localDate,
+      hitGoal: true,
+    });
 
     await learnerSkillFixture({ reps: 1, skillId: skills[1]?.id ?? "", state: "learning", userId });
 
@@ -429,6 +474,102 @@ test.describe("Study sessions API", () => {
     });
 
     expect(extra).toMatchObject({ extra: true, kind: "practice", status: "pending" });
+  });
+
+  test("returns the same next-lesson hold before a tap and in a completion queue", async () => {
+    const { api, userId } = await createBearerLearner({ baseURL, prefix: "held-lesson" });
+    const { goal } = await createGoal(userId, { written: true });
+    const day = await openStudyDay({ api, goalId: goal.id });
+    const [review, lesson, practice] = day.blocks;
+
+    if (!review || !lesson || !practice) {
+      throw new Error("Expected the review, lesson, and practice");
+    }
+
+    await Promise.all([
+      usageRecordsFixture({ count: 20, kind: "lessonStart", userId }),
+      prisma.studySessionBlock.update({ data: { status: "skipped" }, where: { id: practice.id } }),
+    ]);
+
+    const getDay = async () =>
+      readBody({
+        response: await api.get(`/v1/study-sessions/${day.id}`),
+        schema: studySessionResponseSchema,
+      });
+
+    await expect(getDay()).resolves.toMatchObject({ held: null, nextBlockId: review.id });
+
+    const finished = await playBlock({ api, blockId: review.id, sessionId: day.id });
+
+    expect(finished).toMatchObject({
+      alternativePosition: null,
+      held: {
+        limit: {
+          availableAt: expect.any(String),
+          limit: 20,
+          period: "rolling30Days",
+          resource: "lessonStart",
+          tier: "free",
+        },
+        status: "limitReached",
+      },
+      nextBlockId: lesson.id,
+    });
+
+    expect(finished.held).toEqual(finished.next?.availability);
+
+    await expect(getDay()).resolves.toMatchObject({
+      alternativePosition: null,
+      held: finished.held,
+      nextBlockId: lesson.id,
+    });
+
+    const stopped = await api.post(`/v1/study-sessions/${day.id}/stops`, { data: {} });
+    expect(stopped.ok()).toBe(true);
+
+    const continueDay = () =>
+      api.post("/v1/study-block-openings", {
+        data: { target: { kind: "next", sessionId: day.id } },
+      });
+
+    const attempts = await Promise.all([continueDay(), continueDay()]);
+
+    expect(attempts.map((attempt) => attempt.status())).toStrictEqual([200, 200]);
+
+    await expect(Promise.all(attempts.map((attempt) => attempt.json()))).resolves.toStrictEqual([
+      { blockId: lesson.id, kind: "session", sessionId: day.id },
+      { blockId: lesson.id, kind: "session", sessionId: day.id },
+    ]);
+
+    await expect(getDay()).resolves.toMatchObject({
+      blocks: expect.arrayContaining([
+        expect.objectContaining({ id: lesson.id, status: "pending" }),
+      ]),
+      held: finished.held,
+    });
+
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: lesson.id } }),
+    ).resolves.toMatchObject({ startedAt: null, status: "pending" });
+
+    const directStart = await api.post(`/v1/study-sessions/${day.id}/blocks/${lesson.id}/starts`, {
+      data: {},
+    });
+
+    expect(directStart.status()).toBe(402);
+
+    await expect(directStart.json()).resolves.toMatchObject({
+      error: { code: "USAGE_LIMIT_REACHED", details: { limit: finished.held?.limit } },
+    });
+
+    await prisma.studySessionBlock.update({
+      data: { startedAt: new Date(), status: "active" },
+      where: { id: lesson.id },
+    });
+
+    await expect(getDay()).resolves.toMatchObject({ held: finished.held });
+
+    await api.dispose();
   });
 
   test("opens a later saved block while remedial work stays pending", async () => {

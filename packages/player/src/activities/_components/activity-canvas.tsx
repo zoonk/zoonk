@@ -31,11 +31,13 @@ export const ACTIVITY_FIELD_CLASS = cn(
 export const ACTIVITY_EMPTY_CLASS = "border-dashed bg-transparent";
 
 /**
- * A box's 2px line: the one the learner is working in, and the right and wrong ones once checked.
- * It is drawn inside the box, so the box and everything around it stay where they were.
+ * A box's 2px line: the one the learner is working in, and the right and wrong ones once checked,
+ * with the dashed one for a right answer the learner didn't give. It is drawn inside the box, so
+ * the box and everything around it stay where they were.
  */
 export const ACTIVITY_LINE_CLASS = {
   active: ACTIVITY_COLOR.working.box,
+  missed: "outline-success border-transparent outline-2 -outline-offset-2 outline-dashed",
   right: ACTIVITY_COLOR.right.box,
   wrong: ACTIVITY_COLOR.wrong.box,
 };

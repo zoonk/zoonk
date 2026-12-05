@@ -1,11 +1,16 @@
 package com.zoonk.android.feature.questions
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -14,14 +19,21 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.DiffKind
 import com.zoonk.android.ui.components.DiffLine
 import com.zoonk.android.ui.components.DiffLines
-import com.zoonk.android.ui.components.FeedbackNote
-import com.zoonk.android.ui.components.FeedbackPanel
 import com.zoonk.android.ui.components.FeedbackTone
-import com.zoonk.android.ui.components.FeedbackVerdict
+import com.zoonk.android.ui.components.VerdictAnswer
+import com.zoonk.android.ui.components.VerdictBar
+import com.zoonk.android.ui.components.VerdictExplainRow
+import com.zoonk.android.ui.components.VerdictHeader
+import com.zoonk.android.ui.components.VerdictReason
+import com.zoonk.android.ui.components.VerdictSave
+import com.zoonk.android.ui.components.VerdictSaveMark
+import com.zoonk.android.ui.components.VerdictStreak
+import com.zoonk.android.ui.components.verdictReason
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMathAnswer
 import com.zoonk.android.ui.richtext.RichTextLine
@@ -29,43 +41,118 @@ import com.zoonk.android.ui.richtext.SpokenText
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 
+/** A checked question, as the session's block, the notebook's practice and a duel's review hold it. */
+@Immutable
+data class CheckedQuestion(
+    val question: Question,
+    val answer: Answer,
+    val feedback: AnswerFeedback,
+    val words: TrueFalseWords,
+)
+
 /**
- * What a checked question got (main's `QuestionFeedback`): the verdict and any streak, the right
- * answer where the controls don't mark it, the explanation, the worked steps of a miss, the source,
- * a drill's [notes], and whether the mistake was saved or fixed.
+ * The right answer after a miss. A board checked pair by pair lays out its own pairs, so it has none; an order or a set of
+ * pairs is a list, which Explain shows whole ([RightAnswer.listed]) while the bar keeps its one line for an option, a
+ * number or a word.
+ */
+private data class RightAnswer(
+    val answer: Answer?,
+    val listed: Boolean,
+)
+
+private fun CheckedQuestion.rightAnswer(): RightAnswer {
+    val answer = feedback.correctAnswer.takeUnless { feedback.isCorrect || question.key != null }
+    return RightAnswer(answer, answer is Answer.Order || answer is Answer.Matches)
+}
+
+private fun CheckedQuestion.hasMatchMisses(): Boolean = (answer as? Answer.Matches)?.misses?.isNotEmpty() == true && question.key != null
+
+/** Worked steps are for a miss: a right answer already took them. */
+private val CheckedQuestion.workedSteps: List<String> get() = if (feedback.isCorrect) emptyList() else feedback.workedSteps
+
+@Composable
+fun CheckedQuestion.verdict(): Verdict = verdict(feedback.isCorrect, blank = feedback.blank, notSure = answer == Answer.DontKnow)
+
+/** Main's `useQuestionExplains`: whether Explain has anything the bar doesn't already say. [notes] is what the screen adds to it. */
+@Composable
+fun questionExplains(
+    checked: CheckedQuestion?,
+    notes: Boolean = false,
+): Boolean {
+    checked ?: return false
+    val more = verdictReason(checked.feedback.explanation, currentLocale().toLanguageTag()).more
+    return more || checked.rightAnswer().listed || checked.hasMatchMisses() || checked.workedSteps.isNotEmpty() ||
+        checked.question.citation != null || notes
+}
+
+/**
+ * A checked question's verdict for the bottom bar's band (main's `QuestionVerdict`): the small label with [end] closing its
+ * line (a streak, the notebook's mark), the right answer on a miss as its heaviest line, one reason, and the row that opens
+ * everything else ([onExplain]), which takes focus back when Explain closes ([explainFocus]).
  */
 @Composable
-fun QuestionFeedback(
-    question: Question,
-    answer: Answer,
-    feedback: AnswerFeedback,
-    words: TrueFalseWords,
-    modifier: Modifier = Modifier,
-    notes: @Composable ColumnScope.() -> Unit = {},
+fun QuestionVerdict(
+    checked: CheckedQuestion,
+    onExplain: (() -> Unit)?,
+    explainFocus: FocusRequester? = null,
+    end: @Composable RowScope.() -> Unit = { QuestionVerdictEnd(checked.feedback) },
 ) {
-    val verdict = verdict(feedback.isCorrect, blank = feedback.blank, notSure = answer == Answer.DontKnow)
-    val streak = if (feedback.isCorrect) feedback.hyperdrive?.streak ?: 0 else 0
-    val explanation = MaterialTheme.typography.bodyMedium
+    val verdict = checked.verdict()
+    val right = checked.rightAnswer()
+    val line = if (right.listed) null else answerText(right.answer, checked.question, checked.words)
+    val reason = verdictReason(checked.feedback.explanation, currentLocale().toLanguageTag()).reason
 
-    FeedbackPanel(label = stringResource(R.string.questions_feedback_label), modifier = modifier) {
-        FeedbackVerdict(
-            text = verdict.label,
-            tone = verdict.tone,
-            end = if (streak >= SHOWN_STREAK) pluralStringResource(R.plurals.questions_streak, streak, streak) else null,
-        )
-
-        MatchFirstTries(question, answer)
-
-        if (!feedback.isCorrect && question.showsRightAnswer) {
-            AnswerLine(R.string.questions_right_answer, feedback.correctAnswer, question, words, explanation)
-        }
-
-        feedback.explanation?.let { ItemText(it, style = explanation) }
-        if (!feedback.isCorrect) WorkedSteps(feedback.workedSteps)
-        question.citation?.let { ItemCitationNote(it) }
-        notes()
-        MistakeNote(feedback)
+    VerdictBar(verdict.tone) {
+        VerdictHeader(word = verdict.label, end = end)
+        line?.let { VerdictAnswer(it) }
+        reason?.let { VerdictReason(it, inExplain = onExplain != null) }
+        onExplain?.let { VerdictExplainRow(it, if (explainFocus == null) Modifier else Modifier.focusRequester(explainFocus)) }
     }
+}
+
+/** What ends a question's verdict line: what the answer did to the notebook, or a streak worth showing. */
+@Composable
+fun QuestionVerdictEnd(feedback: AnswerFeedback) {
+    val streak = feedback.hyperdrive?.streak ?: 0
+    when {
+        feedback.fixedCount > 0 -> VerdictSaveMark(VerdictSave.Fixed)
+        feedback.savedToNotebook -> VerdictSaveMark(VerdictSave.Saved)
+        feedback.isCorrect && streak >= SHOWN_STREAK -> VerdictStreak(streak)
+    }
+}
+
+/**
+ * Everything a question's verdict leaves out of the bar, for Explain (main's `QuestionExplain`): a listed answer, the pairs
+ * first confused, the whole explanation, the worked steps, the source, and what the screen adds ([notes]).
+ */
+@Composable
+fun QuestionExplain(
+    checked: CheckedQuestion,
+    notes: @Composable () -> Unit = {},
+) {
+    val reading = MaterialTheme.typography.bodyLarge
+    val right = checked.rightAnswer()
+
+    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        if (right.listed) AnswerLine(R.string.questions_right_answer, right.answer, checked.question, checked.words, reading)
+        MatchFirstTries(checked.question, checked.answer)
+        checked.feedback.explanation?.let { ItemText(it, style = reading) }
+        WorkedSteps(checked.workedSteps)
+        checked.question.citation?.let { ItemCitationNote(it) }
+        notes()
+    }
+}
+
+/** What a notebook answer did, for Explain: the mistakes it fixed, or the later day it waits for. */
+@Composable
+fun MistakeNote(feedback: AnswerFeedback) {
+    val text =
+        when {
+            feedback.fixedCount > 1 -> pluralStringResource(R.plurals.questions_mistakes_fixed, feedback.fixedCount, feedback.fixedCount)
+            feedback.requiresLaterDay -> stringResource(R.string.mistakes_practice_later_day)
+            else -> return
+        }
+    Text(text, style = MaterialTheme.typography.bodyLarge)
 }
 
 data class Verdict(
@@ -124,7 +211,7 @@ private const val ANSWER_MARK = "\uE000"
 
 /** An answer in words: an option's, steps in their order, pairs, a number with its unit. */
 @Composable
-private fun answerText(
+internal fun answerText(
     answer: Answer?,
     question: Question,
     words: TrueFalseWords,
@@ -191,20 +278,6 @@ fun WorkedSteps(
     }
 }
 
-/** Whether a checked answer fixed mistakes in the notebook, waits for another day to fix one, or saved one to it. */
-@Composable
-fun MistakeNote(feedback: AnswerFeedback) {
-    val text =
-        when {
-            feedback.fixedCount == 1 -> stringResource(R.string.questions_mistake_fixed)
-            feedback.fixedCount > 1 -> pluralStringResource(R.plurals.questions_mistakes_fixed, feedback.fixedCount, feedback.fixedCount)
-            feedback.requiresLaterDay -> stringResource(R.string.mistakes_practice_later_day)
-            feedback.savedToNotebook -> stringResource(R.string.questions_saved)
-            else -> return
-        }
-    FeedbackNote(text)
-}
-
 /** A learning match's board ends with every pair right, so its result says which pairs the learner first confused. */
 @Composable
 private fun MatchFirstTries(
@@ -218,9 +291,5 @@ private fun MatchFirstTries(
         itemLine((if (side == MatchSide.Left) left else right).getOrElse(index) { "" })
     }
 }
-
-/** Choices, statements and a learning match's solved board mark the right answer themselves. */
-private val Question.showsRightAnswer: Boolean
-    get() = format != QuestionFormat.MultipleChoice && format != QuestionFormat.TrueFalse && key == null
 
 private const val SHOWN_STREAK = 3

@@ -42,6 +42,7 @@
     <string name="search_profile">Profile</string>
     <string name="search_memory">Memory</string>
     <string name="search_subscription">Subscription</string>
+    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="search_preferences">Preferences</string>
     <string name="search_appearance">Appearance</string>
     <string name="search_language">Language</string>

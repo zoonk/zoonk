@@ -3,6 +3,7 @@ package com.zoonk.android.feature.session
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockLesson
 import com.zoonk.api.models.StudyExtraTime
+import com.zoonk.api.models.StudyNextHold
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionExamAccess
 import com.zoonk.api.models.StudySessionFullMeal
@@ -64,6 +65,7 @@ fun day(
     nextPosition: Long? = steps.firstOrNull { !it.isFinished }?.position,
     dailyGoal: Double = 20.0,
     saved: Boolean = true,
+    held: StudyNextHold? = null,
 ): DayView =
     DayView(
         sessionId = if (saved) SESSION else null,
@@ -77,6 +79,7 @@ fun day(
             ),
         nextPosition = nextPosition,
         alternativePosition = null,
+        held = held,
         state = StudySession.State.UNDERWAY,
         missions = emptyList(),
         fullMeal = StudySessionFullMeal(bonus = 0, earned = false, ready = false),

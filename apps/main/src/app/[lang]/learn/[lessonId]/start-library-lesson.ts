@@ -9,7 +9,7 @@ import {
 } from "@zoonk/core/sessions/open-block-contract";
 import { type LessonStartOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { safeAsync } from "@zoonk/utils/error";
-import { getString, isJsonObject } from "@zoonk/utils/json";
+import { getNumber, getString, isJsonObject } from "@zoonk/utils/json";
 import { logError } from "@zoonk/utils/logger";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 
@@ -26,6 +26,7 @@ function readLimit(body: unknown): LimitRefusal {
       period,
       reason: "limitReached",
       tier: "free",
+      total: getNumber(limit, "limit") ?? null,
     };
   }
 

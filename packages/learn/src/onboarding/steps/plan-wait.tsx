@@ -5,6 +5,7 @@ import { type OnboardingLibraryCourse } from "@zoonk/core/view-models/onboarding
 import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { useExtracted } from "next-intl";
 import { use, useState } from "react";
+import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import {
   type GenerationFirstLesson,
   type GenerationRun,
@@ -44,6 +45,8 @@ type Notice = { document: ExamDocument; lastNotice: boolean; stopped: WaitStop |
 export type LibraryCourseLink = { course: OnboardingLibraryCourse; href: string };
 
 type PlanWaitProps = {
+  /** The learner's buddy, thinking over a build that stopped; `undefined` while it isn't known. */
+  buddy?: LearnBuddy | null;
   children: React.ReactNode;
   /** A learn goal's first lesson, written alongside its plan; null for the other goals. */
   firstLesson: GenerationFirstLesson | null;
@@ -129,7 +132,11 @@ function PlanWaitBar({
   lessonHref,
   library,
   next,
-}: Pick<PlanWaitProps, "firstLesson" | "lessonHref" | "library" | "next"> & { holding: boolean }) {
+  retry,
+}: Pick<PlanWaitProps, "firstLesson" | "lessonHref" | "library" | "next"> & {
+  holding: boolean;
+  retry: (() => void) | null;
+}) {
   const t = useExtracted();
   const { release, slotShown, view } = useWaitScreen();
   const lessonReady = !holding && firstLesson?.status === "ready";
@@ -159,6 +166,14 @@ function PlanWaitBar({
     );
   }
 
+  if (retry) {
+    return (
+      <WaitBar>
+        <OnboardingPrimaryButton onClick={retry}>{t("Try again")}</OnboardingPrimaryButton>
+      </WaitBar>
+    );
+  }
+
   if (!library && !slotShown) {
     return null;
   }
@@ -171,6 +186,7 @@ function PlanWaitBar({
 }
 
 function PlanWaitPage({
+  buddy,
   firstLesson,
   holding,
   lessonHref,
@@ -189,6 +205,12 @@ function PlanWaitPage({
   // "Start" is the bar's main action then.
   const barHasMainAction = firstLesson?.status === "ready";
 
+  // The build's bar takes Try again unless Start holds it; a lost connection keeps its own notice.
+  const retry =
+    !notice && !barHasMainAction && stop && stop.failure !== "connection"
+      ? (stop.retry ?? null)
+      : null;
+
   const progress = notice ? (
     <NoticeReading
       {...notice}
@@ -200,9 +222,11 @@ function PlanWaitPage({
   ) : (
     <PlanBuilding
       barHasMainAction={barHasMainAction}
+      buddy={buddy}
       firstLesson={firstLesson}
       holding={holding}
       next={next}
+      retryInBar={retry !== null}
       run={run}
       since={since}
     />
@@ -240,6 +264,7 @@ function PlanWaitPage({
                 lessonHref={lessonHref}
                 library={library}
                 next={next}
+                retry={retry}
               />
             }
             rail={

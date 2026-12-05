@@ -195,12 +195,14 @@ fun LanguageStepView(
             exercise.sentence?.let { sentence ->
                 val url = listeningAudioUrl(sentence, actions.cantListen)
                 val offersCantListen = !locked && sentence.audioUrl != null
-                // Its sentence plays from the bar's sound button. A sentence that is its own answer is never shown in place of
-                // its sound: a lesson leaves it out while the learner can't listen, and mistake practice offers "I don't know yet".
+                // Its sentence plays from the top of the question, with a slower take beside it, and again from the bar's sound
+                // button, before and after the check. A sentence that is its own answer is never shown in place of its sound: a
+                // lesson leaves it out while the learner can't listen, and mistake practice offers "I don't know yet".
                 val listen = @Composable {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         if ((url != null && prompt != null) || sentence.readsItself) {
                             QuestionText(stringResource(R.string.player_language_what_do_you_hear))
+                            if (url != null && prompt != null) PromptAudioControls(url, prompt)
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Eyebrow(stringResource(R.string.player_language_translate), icon = R.drawable.ic_translate)

@@ -16,6 +16,7 @@ import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.player.language.alphabet
 import com.zoonk.android.feature.player.language.reading
 import com.zoonk.android.feature.player.language.vocabulary
+import com.zoonk.android.feature.player.model.ExplanationStepContent
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepImage
@@ -65,6 +66,7 @@ class LessonSpreadScreenshots {
         open: Boolean = true,
         layoutDirection: LayoutDirection? = null,
         withTutor: Boolean = false,
+        tutorAsIcon: Boolean = false,
         then: () -> Unit = {},
     ) {
         harness.play(
@@ -72,6 +74,7 @@ class LessonSpreadScreenshots {
             pictures = loadingPictures(),
             layoutDirection = layoutDirection,
             withTutor = withTutor,
+            tutorAsIcon = tutorAsIcon,
             withSpeech = true,
         )
         if (open) rule.unfoldBook(folds)
@@ -213,8 +216,14 @@ class LessonSpreadScreenshots {
     fun bookTextOnlyWithTheBuddyAtLargeFont() = capture("book-text-only-buddy-font175", explanationStep("idea"), withTutor = true)
 
     @Test
-    @Config(qualifiers = PHONE)
-    fun phoneTextOnlyWithTheBuddy() = capture("phone-text-only-buddy", explanationStep("idea"), open = false, withTutor = true)
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun phoneTextOnlyWithTheBuddy() =
+        capture("phone-text-only-buddy", shadowExplanation(), open = false, withTutor = true, tutorAsIcon = true)
+
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-night-xxhdpi", fontScale = 2f)
+    fun phoneTextOnlyWithTheBuddyAtLargeFont() =
+        capture("phone-text-only-buddy-dark-font200", shadowExplanation(), open = false, withTutor = true, tutorAsIcon = true)
 
     @Test
     @Config(qualifiers = BOOK)
@@ -300,6 +309,21 @@ class LessonSpreadScreenshots {
 
     private fun picturedExplanation() =
         explanationStep("idea").copy(image = StepImage("cloud", "https://blob.zoonk.test/cloud.png", "A cloud over a hill", 1024, 1280))
+
+    private fun shadowExplanation() =
+        LessonStep(
+            id = "shadow",
+            skillId = null,
+            content =
+                StepContent.Explanation(
+                    ExplanationStepContent(
+                        text =
+                            "A shadow forms where an object blocks light. " +
+                                "As the Sun moves across the sky, the shadow points in a different direction.",
+                        title = "Why shadows move",
+                    ),
+                ),
+        )
 
     private companion object {
         const val SOUND = "https://cdn.zoonk.test/sound.mp3"

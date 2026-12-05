@@ -2,12 +2,14 @@ package com.zoonk.android.ui.components
 
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.MutationResult
+import com.zoonk.api.models.StudyNextHold
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import java.time.Instant
+import kotlin.time.toJavaInstant
 
 enum class LimitTier { Guest, Free, Plus }
 
@@ -112,6 +114,15 @@ sealed interface Limit {
  */
 fun Limit.Reached.received(now: Instant = Instant.now()): Limit.Reached =
     if (availableAt?.isAfter(now) == false) copy(availableAt = null) else this
+
+/** The lesson-start cap the API says holds the day's selected next stop. */
+fun StudyNextHold.reached(): Limit.Reached =
+    Limit
+        .Reached(
+            tier = LimitTier.entries.named(limit.tier.value) ?: LimitTier.Free,
+            period = LimitPeriod.entries.named(limit.period.value),
+            availableAt = limit.availableAt?.toJavaInstant(),
+        ).received()
 
 private const val DEFAULT_RETRY_SECONDS = 60
 

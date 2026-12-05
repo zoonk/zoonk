@@ -12,7 +12,9 @@
   "player_language_move_earlier": "5befccd1c6ab49e9898c15fdf6b8a66bf1aca85afecf8d8ee6a32f69ba6abee9",
   "player_language_move_later": "9c854455b90b7004d23758761255ea7fc7fb3a5afd2d474a5e51df2ea7d7282c",
   "player_language_pick_words": "d1188ced69b8a30beeedb53edbc449f346bd57d1bf6afb128472479eafb6f641",
+  "player_language_play_again": "19f5adbcf7fef7a18138656257ec9d090599e0639309dc5d755b63d8d9ae2230",
   "player_language_play_pronunciation": "28b5ab81ea11edc02ffd1338e75f78738b9a6ab8568b7d2d01bcc53ef4b255a9",
+  "player_language_play_slowly": "099c9b4216e813cadfc8dca393189a6118a7d44e32ed43d67216b98c6a86b6e4",
   "player_language_position": "f7b6ca01e7dafa2a304edc6a47314d4369ea5393edd1e3e97e844425ecd680fb",
   "player_language_pronunciation_tip": "3e585b139f8a1297dd5d84491870d9444af32b621b8342be60ef52f3901ebd6b",
   "player_language_remove": "30032ab536c44c33fcc3905e0549ed60537fce9782a9d92c920f39230e564931",
@@ -32,6 +34,10 @@
     <string name="player_language_which_means_this">Qual tem esse significado?</string>
     <string name="player_language_what_do_you_hear">O que você ouve?</string>
     <string name="player_language_play_pronunciation">Ouvir pronúncia</string>
+    <!-- Screen reader name of the button that plays a word, letter or sentence again at a slower pace. -->
+    <string name="player_language_play_slowly">Tocar devagar</string>
+    <!-- Screen reader name of the large button at the top of a question asked by ear, which plays its sentence again. -->
+    <string name="player_language_play_again">Tocar de novo</string>
     <!-- Screen reader name of a vocabulary screen; %1$s is the word. -->
     <string name="player_language_vocabulary">Vocabulário: %1$s</string>
     <!-- Screen reader name of an alphabet screen; %1$s is the letter. -->

@@ -6,12 +6,13 @@
   "profile_questions_activities_title": "476e9670979bb098f4706c3837fe42947f57703706c66fe5f1811bcc9980120c",
   "profile_questions_add": "ae2c0b9b21af3e9609b5f63ae611574edf0b81603c06fb0fa19f715f6704c66e",
   "profile_questions_address_title": "3d2bcb096439c110d24c108e436ec0f7c84e2beb9041236105d9fdd1cfcc75b9",
+  "profile_questions_answered_of": "3df6a7061512390675b1943702c88192f4237e94f12e001b378fa9eaddda818e",
   "profile_questions_condition_note": "76522f184770230755d7be3f40717040041a18d1cae99186f43c8b4e1c7bc537",
   "profile_questions_conditions_description": "349fe0e5532c43a3815ccca94762305d8c60aa01fcbd2c2f0ae6b7692b057e61",
-  "profile_questions_conditions_description_settings": "8abe097b9debf16ceca455ac93c1f634f7be15480e3cfd30345fd83a095c26a4",
+  "profile_questions_conditions_description_settings": "5e79d41aa6abef77f65d224234df46ef07959fcf8c20f43f11b4564bd9bc5f4b",
   "profile_questions_conditions_saved": "400e40d4888a672ae7c1e95a4c34bbd9ba42e608c3c376470484b2d70355c8e2",
   "profile_questions_conditions_title": "a2b418c6612ea166df3b50804cee5532aa7f1908f6bf2f82b2dc90ed20a8dd76",
-  "profile_questions_description": "1b35972a0f366e0e038105620f01f5c437b71fc3101985b54db8badac6d4950b",
+  "profile_questions_description": "0d5cd69d75a0cac5ff69bf8083d12967c6e3ad13c3365549cd475a16ff98deb9",
   "profile_questions_earlier_answer": "db03489c94dcc62d96cbceebcb1284bf4038f88319bc14e7c1eb6714ed8e2535",
   "profile_questions_for_fun": "7610c12486196101942815f86379413f320c213a5a2da2b61dc588b06c41b145",
   "profile_questions_how_learn": "df88b54eccdd3bab95ce98be35cff23866e90e2e776f3ae7004f732b1754070b",
@@ -34,16 +35,16 @@
   "profile_questions_read_placeholder": "be347631712ab28402540922b4cb2c29b2ec4341549a2c272a36828661703a5a",
   "profile_questions_read_title": "77932b0b3d35f6a3bd41e7cfe61a8b0c1837311341ad43f49f0fac30bae14850",
   "profile_questions_remove_tool": "094f3aac8f990fc00836ee97e914acd1390ebcd65e989a8bb8941838ddf8715e",
-  "profile_questions_row_activities": "8794ee4c4fb92c2318704af82127fff0b9efef07d1106e69f47fb070311a0a5e",
+  "profile_questions_row_activities": "94a3d819f7b967bd9330b3dee178c85711f18cd8b6f2a5a9bb501081e3bd440c",
   "profile_questions_row_address": "f3de4ef0e4c938314dfca257d10a9cfb87a12cec94d91c3308b03b5997964582",
   "profile_questions_row_conditions": "a1e17b7483a4aac5f2f5aa58db0dbd34794f1ea1f417c74a836dc67059ba73c4",
-  "profile_questions_row_listen": "8b610f7ba0e66521a009570b2324b3b75e4d798a03e161a875592a451d5f974f",
-  "profile_questions_row_play": "1f895cf90556248d4f79acbac68af178abecfc763fb159052c0d7e23bcfcd4b7",
-  "profile_questions_row_read": "6f01884100938cef021e2a4df7f47cc7cd755b53ac44a87abd6e0408fdf34f7e",
+  "profile_questions_row_listen": "22bdb88fabb2b04da48b98345b8fc2a3b82a025606d920e080c18942cb420031",
+  "profile_questions_row_play": "796841767c779046c9a351dd3918c56e33559219b3e2c2ad58d77f4293f09141",
+  "profile_questions_row_read": "ceec1b3be4d737e901bec8451cd911c009f3d17e3263bef6b659df4c8f498063",
   "profile_questions_row_studies": "498b4c2d1e72f6532e7e84fa935f8be6ba5cd555cfcee931c5bc617e8fdfcc4c",
   "profile_questions_row_support": "8d5755614c8bb2ac11fe9135a00cb0ac7f96357220a6312845e5903296f46166",
   "profile_questions_row_tools": "8b5b4d904972e926d93db4c52d179a25c3603cc3c930ee1be7aff3545ed85627",
-  "profile_questions_row_watch": "a2cb4568ff21b783ff6bfc3e08a3c62b368733554d0434a097693cd1699b0ded",
+  "profile_questions_row_watch": "79fe7349237e6a41c9e1810095f5608836d13d1c948fc3f730eb584f8444caac",
   "profile_questions_row_work": "e28c63c9d1cced48d134dff469166e72f2adae028557d3ffd0935efef21d019a",
   "profile_questions_save_start_lesson": "4f4520b6119b0b866c2b7a9f6f546347df009afc0464105a0523b02d2a5dcce2",
   "profile_questions_saved": "a49e94dcc5cf50e054b200760dfb81d510846957147f981cb33a0df5854a7960",
@@ -78,7 +79,7 @@
 -->
 <resources>
     <string name="profile_questions_title">Sobre você</string>
-    <string name="profile_questions_description">O que você conta aqui ajuda a personalizar seus exemplos e seu colega. Tudo é opcional.</string>
+    <string name="profile_questions_description">Suas respostas ajudam a moldar seus exemplos e seu colega.</string>
     <string name="profile_questions_skip_all">Pular tudo</string>
     <string name="profile_questions_skip_all_label">Pular o resto das perguntas sobre você</string>
     <string name="profile_questions_never_ask">Não me faça essas perguntas de novo</string>
@@ -114,7 +115,7 @@
     <string name="profile_questions_activities_placeholder">Ex.: fazer pão, carros, astronomia</string>
     <string name="profile_questions_conditions_title">Alguma dessas opções se aplica a você?</string>
     <string name="profile_questions_conditions_description">Opcional. A gente usa suas escolhas para adaptar o conteúdo às suas necessidades. Você pode remover essas informações quando quiser nas Configurações.</string>
-    <string name="profile_questions_conditions_description_settings">Opcional. A gente usa suas escolhas para adaptar o conteúdo às suas necessidades. Você pode remover isso quando quiser.</string>
+    <string name="profile_questions_conditions_description_settings">Opcional. Suas aulas se adaptam ao que você escolher.</string>
     <string name="profile_questions_condition_note">O que a gente deve saber?</string>
     <string name="profile_questions_support_title">O que te ajuda a aprender?</string>
     <string name="profile_questions_support_description">Escolha tudo o que te ajuda. Não precisa de rótulo nem diagnóstico.</string>
@@ -135,16 +136,17 @@
     <string name="profile_questions_row_work">O que você faz hoje</string>
     <string name="profile_questions_row_tools">Aplicativos e ferramentas</string>
     <string name="profile_questions_row_studies">O que você estudou</string>
-    <!-- About you row: what the learner likes to watch. A category heading, not a playback control. -->
-    <string name="profile_questions_row_watch">Assistir</string>
-    <!-- About you row: what the learner likes to listen to. A category heading, not a pronunciation playback button. -->
-    <string name="profile_questions_row_listen">Ouvir</string>
-    <!-- About you row: sports and games the learner likes to play, not playing audio or video. -->
-    <string name="profile_questions_row_play">Jogar</string>
-    <!-- About you row: what the learner likes to read. A category heading. -->
-    <string name="profile_questions_row_read">Ler</string>
-    <!-- About you row: what the learner likes to do. A category heading for hobbies and activities. -->
-    <string name="profile_questions_row_activities">Fazer</string>
+    <!-- What the learner likes to watch. -->
+    <string name="profile_questions_row_watch">O que você assiste</string>
+    <!-- What the learner likes to listen to. -->
+    <string name="profile_questions_row_listen">O que você ouve</string>
+    <!-- What the learner likes to play. -->
+    <string name="profile_questions_row_play">O que você joga</string>
+    <!-- What the learner likes to read. -->
+    <string name="profile_questions_row_read">O que você lê</string>
+    <!-- What the learner likes to do for fun. -->
+    <string name="profile_questions_row_activities">O que você faz por diversão</string>
+    <!-- Health conditions or disabilities the learner chose to save. -->
     <string name="profile_questions_row_conditions">Condições</string>
     <string name="profile_questions_row_support">O que te ajuda a aprender</string>
     <!-- Which grammatical forms (feminine, masculine or neutral wording) the app uses for words about the learner. -->
@@ -163,4 +165,10 @@
     </plurals>
     <string name="profile_questions_memory_off">A Memória está desativada, então o Zoonk não usa informações sobre seu dia ou o que você faz por diversão. Ative esse recurso em Memória para mudar essas informações.</string>
     <string name="profile_questions_you_told_us">Você contou para a gente</string>
+    <!-- About you's readout: how many of its questions the learner answered, such as “4 of 10 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total. -->
+    <plurals name="profile_questions_answered_of">
+        <item quantity="one">%1$s de %2$s respondidas</item>
+        <item quantity="many">%1$s de %2$s respondidas</item>
+        <item quantity="other">%1$s de %2$s respondidas</item>
+    </plurals>
 </resources>

@@ -5,6 +5,7 @@ import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary
 import { learningProfileUpdateSchema } from "@zoonk/core/profile/learning-profile-contract";
 import { updateLearningProfile } from "@zoonk/core/profile/update-learning-profile";
 import { type AppearanceBuddy } from "@zoonk/learn/appearance/appearance-screen";
+import { type BuddyGlasses } from "@zoonk/utils/buddy";
 
 async function saveProfile(input: unknown): Promise<boolean> {
   const parsed = learningProfileUpdateSchema.safeParse(input);
@@ -19,6 +20,10 @@ async function saveProfile(input: unknown): Promise<boolean> {
 
 export async function saveBuddyAction(buddy: AppearanceBuddy): Promise<boolean> {
   return saveProfile({ buddy });
+}
+
+export async function wearBuddyGlassesAction(buddyGlasses: BuddyGlasses): Promise<boolean> {
+  return saveProfile({ buddyGlasses });
 }
 
 export async function setSoundsEnabledAction(soundsEnabled: boolean): Promise<boolean> {

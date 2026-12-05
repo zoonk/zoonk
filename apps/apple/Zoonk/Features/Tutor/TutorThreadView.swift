@@ -51,6 +51,7 @@ private struct TutorConversationView<Header: View>: View {
   let composerFocus: Int
   let header: Header
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var position = ScrollPosition(idType: String.self)
   @State private var pendingAsk: Task<Void, Never>?
 
@@ -58,6 +59,10 @@ private struct TutorConversationView<Header: View>: View {
     ScrollView {
       LazyVStack(alignment: .leading, spacing: 20) {
         header
+
+        if canTalk, suggestionsFollowGreeting {
+          TutorSuggestionChips(conversation: conversation, suggestions: suggestions)
+        }
 
         if canTalk {
           thread
@@ -79,7 +84,8 @@ private struct TutorConversationView<Header: View>: View {
     .safeAreaBar(edge: .bottom) {
       TutorComposerBar(
         conversation: conversation, canTalk: canTalk, buddyName: buddyName,
-        suggestions: suggestions, placeholder: placeholder, focusRequest: composerFocus)
+        suggestions: suggestions, placeholder: placeholder, focusRequest: composerFocus,
+        showsSuggestions: !suggestionsFollowGreeting)
     }
     .modifier(LoadsThread(thread: conversation.thread, isActive: canTalk))
     // An offer is its step's: once the learner moves on, the draft goes or changes, and an offer
@@ -114,6 +120,10 @@ private struct TutorConversationView<Header: View>: View {
     }
     .announcesStatus(conversation.missionMoment.map(TutorMissionMoment.said))
   }
+
+  /// At accessibility text sizes the suggestions are taller than the room over the composer, so
+  /// they follow the greeting in the scroll instead of covering it.
+  private var suggestionsFollowGreeting: Bool { dynamicTypeSize.isAccessibilitySize }
 
   /// A question just sent moves to the top, so its answer has the room to come in under it.
   private func reveal(_ id: String?) {

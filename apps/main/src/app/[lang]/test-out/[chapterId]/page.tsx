@@ -2,6 +2,7 @@ import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainFinishedChapterMaps } from "@/components/learn/main-finished-chapter-map";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
+import { StoryHostView } from "@/components/session/story-host-view";
 import { redirect } from "@/i18n/navigation";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
@@ -61,6 +62,22 @@ async function loadTestOut({
   return getChapterTestOut({ chapterId, goalId });
 }
 
+type RecordedTestOut = Extract<
+  Awaited<ReturnType<typeof getRecordedTestOut>>,
+  { status: "ready" }
+>["result"];
+
+function toRecord(recorded: RecordedTestOut) {
+  return {
+    changeId: recorded.canUndo ? recorded.changeId : null,
+    correct: recorded.correct,
+    passed: recorded.passed,
+    skippedLessons: recorded.lessonsSkipped,
+    total: recorded.total,
+    undone: recorded.undone,
+  };
+}
+
 async function TestOutBody({ params, searchParams }: Props) {
   const t = await getExtracted();
 
@@ -107,28 +124,7 @@ async function TestOutBody({ params, searchParams }: Props) {
     goalId: goal.id,
   };
 
-  if (result.status === "recorded") {
-    const { recorded } = result;
-
-    return (
-      <TestOutClient
-        buddy={buddy}
-        lessonsLeft={chapter?.lessonsLeft ?? null}
-        page={page}
-        recorded={{
-          changeId: recorded.canUndo ? recorded.changeId : null,
-          correct: recorded.correct,
-          passed: recorded.passed,
-          skippedLessons: recorded.lessonsSkipped,
-          total: recorded.total,
-          undone: recorded.undone,
-        }}
-        test={null}
-      />
-    );
-  }
-
-  if (result.testOut.questions.length === 0) {
+  if (result.status === "ready" && result.testOut.questions.length === 0) {
     const run = query[TEST_OUT_RUN_PARAM];
 
     return (
@@ -136,19 +132,27 @@ async function TestOutBody({ params, searchParams }: Props) {
     );
   }
 
+  // Sending the answers reads this page again as their recorded result. One tree for both keeps
+  // the run mounted, so the result it just got back still tells what the test earned.
   return (
-    <DrawnMath content={result.testOut.questions}>
-      <TestOutClient
-        buddy={buddy}
-        lessonsLeft={chapter?.lessonsLeft ?? null}
-        page={page}
-        recorded={null}
-        test={{
-          passMark: result.testOut.passMark,
-          questions: result.testOut.questions,
-          trueFalseLabels: result.testOut.trueFalseLabels,
-        }}
-      />
+    <DrawnMath content={result.status === "ready" ? result.testOut.questions : null}>
+      <StoryHostView>
+        <TestOutClient
+          buddy={buddy}
+          lessonsLeft={chapter?.lessonsLeft ?? null}
+          page={page}
+          recorded={result.status === "recorded" ? toRecord(result.recorded) : null}
+          test={
+            result.status === "ready"
+              ? {
+                  passMark: result.testOut.passMark,
+                  questions: result.testOut.questions,
+                  trueFalseLabels: result.testOut.trueFalseLabels,
+                }
+              : null
+          }
+        />
+      </StoryHostView>
     </DrawnMath>
   );
 }

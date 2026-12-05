@@ -1,42 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "planlink_about": "ba22986e9e69d67aca3c6fe811c003bdb8f433d9311c11074386d5ce40226e93",
-  "planlink_eyebrow": "9bff81464cc09570b52f70a3cb6a8e1c0534f16aeffac81a5870d8af19ca6200",
-  "planlink_facts": "d2cb35ab3919b8e10927218dd539663bf7bb134799041bb59a8c5ed6cdae1d3f",
+  "planlink_eyebrow": "cdf987ad44df289cdeadcfbe1a216c604b92dd390f7c24dca9ae611173f067d6",
   "planlink_failed": "f37e3bc145e7d8b9cda478aa144e530ded4507a635d9658f65bcdcf8cf5abf2a",
-  "planlink_make_it_yours": "f4a57cc62a6de8fa636de875f5d14c2314b6fb04684376e611f062dc6b077a40",
+  "planlink_goals_held": "a86b9e80679b7365093271ff34f407a16df9b9bb45d6c6e589d9aae72461e022",
+  "planlink_hours_of_study": "bd377c13a78ac56033fc46bd603e37d4863504d2f38af6827ba21c4ae54229d6",
+  "planlink_make_it_yours": "a9cc8a6c80f60607ece1dc9d94b3d542eaa3c65e6dc671164921506cccca6f9c",
+  "planlink_make_room": "ba4154d360211876382fcd3568edbd1e31c2d435bfedbeb96581b8bde4887d28",
   "planlink_minutes_label": "bccf9c84f430472820a1b48d9f8f5a60d0525a62f615a94627da528db31ada6c",
+  "planlink_minutes_of_study": "9a582576a8bcf3c20d08d36636872bd38edbf588f0b4fdb9936629ceb8729ca8",
   "planlink_phases": "5d5677ae64667800561865916b9380f56c0b4a36178dca9b4cbc73cffae991df",
   "planlink_refused": "2c2d5d1320e01f491793d779c91c861b7cc469a9823e103905aa03f9dfc95647",
-  "planlink_skills": "87075e8def564692d09dd0bd76427067e820a29c648b037212b75cdd1059f328",
+  "planlink_signed_out": "5027068b50775a3e74e0400e3afc4abee8d83479bfe7af3a59e1b7367785b296",
   "planlink_start": "bddb3a211709d75c78f41c3494f98c59975ce4f88a4db9c4b399c9c1a9075b7c",
-  "planlink_study_plan": "a01c56d17256841130a1ce6a93c19b710acffc4d6bcb6d947f5b4a20a04edbf2"
+  "planlink_study_plan": "a01c56d17256841130a1ce6a93c19b710acffc4d6bcb6d947f5b4a20a04edbf2",
+  "planlink_this_plan": "ddc6edf3e23b3df6ccf833a6a9d1f02f4936263c216e133fe893dffe5cbc7448",
+  "planlink_whats_in_it": "dd1709760dd08931a1bcd6bfaa8cd223bda6421fe8ef8c0bf96718928d362d8f"
 }
 -->
 <resources>
-    <!-- Above a shared plan's subject. -->
-    <string name="planlink_eyebrow">Qualcuno ha condiviso con te il suo piano</string>
-    <!-- A shared plan without a subject, and the title over its phases. -->
+    <!-- Over the title of a study plan someone else shared with the reader. -->
+    <string name="planlink_eyebrow">Piano condiviso</string>
+    <!-- A shared plan without a subject. -->
     <string name="planlink_study_plan">Un piano di studio</string>
     <string name="planlink_minutes_label">Quanto tempo al giorno?</string>
     <!-- Starts the learner's own plan from a shared one. -->
     <string name="planlink_start">Inizia un piano tutto tuo</string>
-    <string name="planlink_make_it_yours">Ricevi un piano tutto tuo per la stessa materia. Parte da quello che sai già.</string>
+    <string name="planlink_make_it_yours">Avrai un piano tutto tuo per lo stesso obiettivo. Partirà da ciò che sai già.</string>
+    <!-- Under a shared plan, for a reader who isn't signed in. -->
+    <string name="planlink_signed_out">Creiamo un piano di studio tutto tuo per lo stesso obiettivo, in base al tempo che hai ogni giorno. Inizia gratis, senza bisogno di un account.</string>
     <string name="planlink_refused">Al momento non puoi iniziare un altro obiettivo. Prima completane uno o mettilo in pausa.</string>
     <string name="planlink_failed">Non ha funzionato. Riprova tra poco.</string>
-    <!-- A shared plan's size: %1$s is its study time, such as "40 hr"; %2$s its phases, such as "5 phases"; %3$s its skills, such as "24 skills". -->
-    <string name="planlink_facts">~%1$s di studio · %2$s · %3$s</string>
+    <!-- A shared plan's size under an hour, its number big: "45 min of study". -->
+    <string name="planlink_minutes_of_study">%1$s min di studio</string>
+    <!-- A shared plan's size in whole hours, its number big: "40 hr of study". -->
+    <string name="planlink_hours_of_study">%1$s h di studio</string>
     <plurals name="planlink_phases">
         <item quantity="one">%d fase</item>
         <item quantity="many">%d fasi</item>
         <item quantity="other">%d fasi</item>
     </plurals>
-    <plurals name="planlink_skills">
-        <item quantity="one">%d abilità</item>
-        <item quantity="many">%d abilità</item>
-        <item quantity="other">%d abilità</item>
-    </plurals>
-    <!-- A phase's approximate study time. %1$s is a duration, such as "2 hr". -->
-    <string name="planlink_about">~%1$s</string>
+    <!-- Heading over the list of a shared study plan's parts. "it" is the plan. -->
+    <string name="planlink_whats_in_it">Cosa comprende</string>
+    <!-- Beside "Your goals" on a shared plan when the learner's goals fill every slot: how many they hold of how many they can, as in "3 of 3". -->
+    <string name="planlink_goals_held">%1$s su %2$s</string>
+    <!-- Under the dashed slot for the shared plan that doesn't fit beside the learner's goals. -->
+    <string name="planlink_this_plan">Questo piano</string>
+    <!-- Opens the sheet where the learner pauses one of their goals to start this shared plan. -->
+    <string name="planlink_make_room">Fai spazio</string>
 </resources>

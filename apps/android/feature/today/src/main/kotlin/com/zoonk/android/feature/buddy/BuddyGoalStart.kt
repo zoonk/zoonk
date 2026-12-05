@@ -62,7 +62,7 @@ internal fun BuddyGoalStart(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                    BuddyHeader(look, face = null, name = name, status = status)
+                    BuddyHeader(look, talked = false) { BuddyName(name) }
                     TutorGreeting(stringResource(R.string.buddy_page_goal_greeting, name))
                 }
                 val examplesLabel = stringResource(R.string.goal_box_examples)

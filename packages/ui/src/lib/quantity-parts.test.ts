@@ -40,4 +40,11 @@ describe(splitQuantity, () => {
       { numeric: false, text: " years" },
     ]);
   });
+
+  it("keeps a range whole, its en dash joining the ends", () => {
+    expect(splitQuantity("450–570 estimated")).toStrictEqual([
+      { numeric: true, text: "450–570" },
+      { numeric: false, text: " estimated" },
+    ]);
+  });
 });

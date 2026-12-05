@@ -35,7 +35,7 @@
           "paused":false,"plusMinutes":[],"limit":null},
          "goalId":"g","grammarTips":[],"lessons":[\(lessons.joined(separator: ","))],
          "mistakes":[],"pattern":null,"pronunciation":null,"summaries":[],
-         "unit":{"chapterId":"c","description":null,"levelRange":"A2","objectives":[],"position":6,
+         "unit":{"chapterId":"c","description":null,"levelRange":"A2","nextChapterId":null,"objectives":[],"position":6,
            "title":"Running costs beyond rent"},
          "words":null}
         """

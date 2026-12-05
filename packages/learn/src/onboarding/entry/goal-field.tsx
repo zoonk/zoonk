@@ -7,7 +7,16 @@ import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { EnterButton } from "../../_components/enter-button";
 
-const GOAL_FIELD_TEXT_CLASS = "py-2.5 text-lg leading-6";
+/** A line as tall as the button beside it, so one line of words and the button share a center. */
+const GOAL_FIELD_TEXT_CLASS = "py-[calc((var(--control-height)-1.5rem)/2)] text-lg leading-6";
+
+/**
+ * For a box whose filled button sits under the words: their line already carries room above and
+ * below it, so the top and the gap give that much less, and the words and the button get the same
+ * room on every side.
+ */
+export const GOAL_FIELD_STACKED_CLASS =
+  "gap-0 px-4 pt-[calc(--spacing(3)-(var(--control-height)-1.5rem)/2)] pb-4";
 
 const GOAL_FIELD = "goal";
 
@@ -76,11 +85,7 @@ export const GOAL_PANEL_CLASS =
 export function GoalField({ className, ...props }: React.ComponentProps<"form">) {
   return (
     <form
-      className={cn(
-        GOAL_PANEL_CLASS,
-        "flex min-h-14 items-end gap-2 px-3 py-2 text-left",
-        className,
-      )}
+      className={cn(GOAL_PANEL_CLASS, "flex items-end gap-2 p-3 text-left", className)}
       data-slot="goal-field"
       {...props}
     />
@@ -175,7 +180,7 @@ export function GoalFieldText({
       autoComplete="off"
       className={cn(
         GOAL_FIELD_TEXT_CLASS,
-        "placeholder:text-muted-foreground field-sizing-content max-h-48 min-h-11 w-full min-w-0 resize-none bg-transparent outline-none",
+        "placeholder:text-muted-foreground min-h-control field-sizing-content max-h-48 w-full min-w-0 resize-none bg-transparent outline-none",
         className,
       )}
       enterKeyHint="go"

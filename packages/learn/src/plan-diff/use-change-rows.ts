@@ -192,7 +192,7 @@ function useEventRows() {
               after: toLabelCase(weekdayName(weekly.after)),
               before: toLabelCase(weekdayName(weekly.before)),
               key: "weekly",
-              label: weekly.kind === "mock" ? t("Mock exams") : t("Weekly challenge"),
+              label: weekly.kind === "mock" ? t("Mock exams") : t("The Trickster"),
             },
           ]
         : []),

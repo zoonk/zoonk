@@ -1,6 +1,5 @@
 "use client";
 
-import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { useRouter } from "@/i18n/navigation";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { useReadAgainAfterWrites } from "@/lib/http/use-read-again-after-writes";
@@ -16,9 +15,14 @@ import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
 import { CheckpointSkeleton } from "./checkpoint-skeleton";
 
-type CheckpointProps = { buddy: LearnBuddy; checkpoint: CheckpointView; continueHref: string };
+type CheckpointProps = {
+  buddy: LearnBuddy;
+  checkpoint: CheckpointView;
+  continueHref: string;
+  soundsEnabled: boolean;
+};
 
-function CheckpointVisit({ buddy, checkpoint, continueHref }: CheckpointProps) {
+function CheckpointVisit({ buddy, checkpoint, continueHref, soundsEnabled }: CheckpointProps) {
   const { blockId, sessionId } = checkpoint;
   const router = useRouter();
 
@@ -65,9 +69,7 @@ function CheckpointVisit({ buddy, checkpoint, continueHref }: CheckpointProps) {
       buddy={buddy}
       checkpoint={checkpoint}
       hrefs={hrefs}
-      renderCeremony={(moments, onClose) => (
-        <SessionCeremony buddy={buddy} moments={moments} onClose={onClose} />
-      )}
+      soundsEnabled={soundsEnabled}
       key={`${router.bfcacheId}:${checkpoint.questions.map((question) => question.itemId).join(",")}`}
     />
   );

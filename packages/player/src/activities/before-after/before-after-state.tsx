@@ -5,7 +5,6 @@ import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useEffect, useState } from "react";
 import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
 import { type FactChange, barShares, describeChange } from "./fact-change";
 
@@ -34,34 +33,26 @@ function useChangeLabel() {
   };
 }
 
-function useSettled(): boolean {
-  const [isSettled, setIsSettled] = useState(false);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setIsSettled(true));
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
-  return isSettled;
-}
-
 function FactRow({
   change,
   fact,
   isAfter,
+  isHidden,
   other,
+  showsChange,
 }: {
   change: FactChange | null;
   fact: Fact;
   isAfter: boolean;
+  isHidden: boolean;
   other: Fact | undefined;
+  showsChange: boolean;
 }) {
   const format = useFormatNumber();
   const changeLabel = useChangeLabel();
-  const isSettled = useSettled();
   const otherValue = other?.value ?? 0;
   const shares = isAfter ? barShares(otherValue, fact.value) : barShares(fact.value, otherValue);
-  const share = isAfter && isSettled ? shares.after : shares.before;
+  const share = isAfter && !isHidden ? shares.after : shares.before;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -91,6 +82,7 @@ function FactRow({
         <span
           className={cn(
             "w-fit rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums",
+            !showsChange && "invisible",
             isAfter ? "bg-viz-accent/10 text-viz-accent" : "bg-background text-foreground",
           )}
         >
@@ -101,17 +93,25 @@ function FactRow({
   );
 }
 
+/**
+ * `isHidden` keeps the state's room while it waits to be shown, and `showsChange` keeps each
+ * fact's change in its place until a check says it.
+ */
 export function BeforeAfterState({
   isAfter,
+  isHidden = false,
   other,
   ratios,
   ref,
+  showsChange = false,
   state,
 }: {
   isAfter: boolean;
+  isHidden?: boolean;
   other: State;
   ratios: Record<string, number | null> | null;
   ref?: React.Ref<HTMLElement>;
+  showsChange?: boolean;
   state: State;
 }) {
   return (
@@ -122,8 +122,9 @@ export function BeforeAfterState({
       className={cn(
         "flex flex-col gap-3 p-4 outline-none",
         isAfter
-          ? "bg-viz-accent-soft motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 rounded-xl"
+          ? "bg-viz-accent-soft motion-safe:duration-base rounded-xl motion-safe:transition-opacity"
           : ACTIVITY_BOX_CLASS,
+        isHidden && "invisible opacity-0",
       )}
     >
       <p
@@ -143,8 +144,10 @@ export function BeforeAfterState({
             change={ratio === null ? null : describeChange(ratio)}
             fact={fact}
             isAfter={isAfter}
+            isHidden={isHidden}
             key={fact.id}
             other={other.facts.find((item) => item.id === fact.id)}
+            showsChange={showsChange}
           />
         );
       })}

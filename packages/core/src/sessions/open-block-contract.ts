@@ -1,6 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { answerTimeZoneSchema } from "../learner/contract";
+import { type LessonBlockRefusal } from "./start-study-block";
 
 const studyBlockOpeningTargetSchema = z
   .discriminatedUnion("kind", [
@@ -172,5 +173,5 @@ export const studyBlockOpeningSchema = z
 export type StudyBlockOpening = z.infer<typeof studyBlockOpeningSchema>;
 
 export type OpenStudyBlockResult =
-  | { opening: StudyBlockOpening; status: "ready" }
+  | { lessonRefusal?: LessonBlockRefusal; opening: StudyBlockOpening; status: "ready" }
   | { status: "goalNotActive" | "notFound" | "retryable" | "unauthorized" };

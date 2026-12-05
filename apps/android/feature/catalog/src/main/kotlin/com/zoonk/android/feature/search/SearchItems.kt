@@ -208,7 +208,7 @@ private fun learnerGroups(
                 "mock",
                 stringResource(R.string.search_take_mock),
                 SearchAction.Open(AppRoute.MockChooser),
-                R.drawable.ic_timer,
+                PlaceIcon.MockExam.icon,
                 stringResource(R.string.search_take_mock_detail),
             ).takeIf { places?.exam == true },
             SearchItem(

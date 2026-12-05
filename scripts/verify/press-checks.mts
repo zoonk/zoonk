@@ -283,7 +283,9 @@ export type Overlap = {
  * cross by more than `OVERLAP_PX` each way. A menu, dialog, popover or tooltip floats over the page
  * by design, and a pinned bar over what scrolls under it, so a pair counts only in one layer: both
  * in the page's flow, both in the same floating layer, or in two pinned boxes (two panels drawn
- * over each other). Each pair of elements is reported once, by its largest overlap.
+ * over each other). Texts in one decorative pile (`data-overlap="pile"`, hidden from screen
+ * readers) are drawn over each other on purpose, so they don't count against each other. Each pair
+ * of elements is reported once, by its largest overlap.
  */
 export function findOverlaps(lines: TextLine[]): Overlap[] {
   const sorted = lines.toSorted((first, second) => first.top - second.top);
@@ -326,6 +328,7 @@ export function findOverlaps(lines: TextLine[]): Overlap[] {
         width > OVERLAP_PX &&
         height > OVERLAP_PX &&
         first.element !== second.element &&
+        (first.pile === null || first.pile !== second.pile) &&
         !first.within.includes(second.element) &&
         !second.within.includes(first.element);
 

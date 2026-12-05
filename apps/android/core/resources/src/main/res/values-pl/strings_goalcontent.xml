@@ -11,24 +11,22 @@
   "goalcontent_chapters": "19e9ebd2aa0bb3143ed186eddfe969ec79c695ff03cd72f85b9f089fd8835630",
   "goalcontent_chapters_done": "78ec0ac50947d83edc1b4d99ae05a4b3f4d536f101713a693c65dba5c4830980",
   "goalcontent_chapters_known_after_done": "9de07a97f40d8039c60f3702f448f7c8d736a7c1cefd586a5844e9f086ea8dcb",
-  "goalcontent_chapters_progress": "27b39b4b0f5cfe4d599490e836eafb2cd0d9fcbffaae987c6fb48e43116cb42d",
   "goalcontent_continue": "12a2071b8479b84bbfbd137305ec27491a6450b25a4ac0b6fe317a0333ac8cc5",
-  "goalcontent_count_of": "93334f933e703508257e74fd25f8a6d96ed6e4c2fccdd99c7384af68579987f9",
   "goalcontent_course_weights_even": "ae3dc2f238105839a209e132044cd37214887ad5f440dbfc38281aa2ec0d7901",
   "goalcontent_course_weights_heavier": "d03410a6551c8223b421bc1dcc84aa9515e329ce061e9bcae05876aa23d373b8",
   "goalcontent_covers": "c427684b643b891c1f9de393f745bb8fb3cec55ec66c6c6564bd1b3e12ffbe10",
   "goalcontent_details": "501ea86c539a285933a01a5ad3a89cae03664325570cd824865709c9424934a8",
   "goalcontent_done_and_known": "0be6e22796eb4cda52ab2c3f6e979701809ad93771f846cb75fc8d111a3e414d",
+  "goalcontent_exam_asks": "81b0d0748f9f3964f9429f5739eb091edd770efe198009cf784d9b40a224c2da",
   "goalcontent_for_reference": "a575f055c88324dee9cfa2325ee458abe9a5a945fb45c131b3b657dc2b373592",
   "goalcontent_frequency_source": "33ac86fcd50236af83eead3ffe8a44ebc45880cf7a99b58282d14d44bd843d27",
   "goalcontent_from_material": "3977145aaf96ffd8ba75d3cb80a26462e93a28e45bc16b95d33c9ddc8faaceee",
   "goalcontent_known": "c9627aa8e498c728a8acbe5654541d32640e14640447c31d2a5279afe46d5b69",
   "goalcontent_known_before": "c06392f9dd2b78bd2c6c93f53885968fcd9b8c5b85b0cd71cba48486da58b414",
   "goalcontent_left_out_why": "9a7274917fd9a13c438747525ec73cf1ca1ba27b65efb53e286e65e67a04625f",
-  "goalcontent_lesson_count": "0b43f272132d0e6331ab622e61da9b8f9934b0f28685f44b50a0d905ea3dc5b2",
-  "goalcontent_lessons_done": "a2f4f8236c5c05063c28b1209e3a978315a6aaab137ec05ab32e020aff1edd6a",
   "goalcontent_lessons_known_skipped": "c4ed0a817aff351e82fbdb6cf96b31da030ca06c624cb655881e220d3bf0dcda",
   "goalcontent_lessons_skipped": "7c87d0a1c6847d0f64256cc9456f64bdb58e4bfe789807f1f7b9b00a1e0ad098",
+  "goalcontent_material_covers": "2ace13963b5058237cda9eff9c782ec020c496746b704694a5bd8be81e42444f",
   "goalcontent_matrix_title": "5779db7d2667d2cd91b0b95fb9f39ddb3e8a0faa434f796925e8655156f3a9f4",
   "goalcontent_module_missing": "236adf52a5f2ba2f6fcaed0738780873d9655940005152bdc74a41b730142039",
   "goalcontent_module_skipped": "a4ff72486578c2fcb4e689e5041ea0756b9269527bd76890d2f978e94045b0e8",
@@ -36,23 +34,22 @@
   "goalcontent_modules": "60351aa7028ab47b9e2b45dec0eda3624fc43a1a2774f4f421a34b241107b635",
   "goalcontent_more_chapters": "edaf607cf82fae658b2e9dd9d58fedf028f944ad23a81cb20e2de07c61475dee",
   "goalcontent_new": "10fa623205a2d8e5d710343fed2b7cd7412ffeb4d22adb9f8578464687d0df73",
+  "goalcontent_next_chapter": "3991c82a7fac964731f816ab3481d7476b9af3c26641d720b7f4ba8a60e2bd44",
   "goalcontent_next_date": "23040a95fd357fb2be9a638bd891182867b3c07b3d51655a4eb39c1d14bd8891",
+  "goalcontent_next_unit": "4f5a2118816e56fb2cef0602540eec97eb4e64e8d76e3916fcc60225af83ac32",
   "goalcontent_not_in_guide": "52ce8d9fc1db5d18a17743f0056fc17af6520dc44c8ed9a0947a8c02537273fb",
   "goalcontent_not_in_notice": "3ab8426471306a3a724d22131b20e687f6a0dc349dae3fed4e44ada5f5c51c80",
   "goalcontent_not_in_plan": "3cf47c53befe2200350fcaa65e6c94d2c60742acaa00685da8fd78bf6490e474",
-  "goalcontent_on_the_exam": "d03b41724e5d1a118e824d82914ffa433d9262d6dc063510069d2d5a130f6d25",
   "goalcontent_optional_study": "5b117a875622a820b4549584a3e00599cf8977a9711724ee2b5067c51bdac61a",
-  "goalcontent_percent_done": "bd00151084cd741f4912681f88d199455e7d7e41c16aaf0256637aef7d1a3aa5",
   "goalcontent_practice": "b5f0f6d2b7f090c1a1852e656e8d0e95b2d65cf9454cf2546b5f867a2afab909",
   "goalcontent_practice_chapter": "ff902d0377f051e4a92966f22820cfcb8781a7114aebc7cb225e751b6deaeeec",
   "goalcontent_practice_failed": "bf0c54f9be504b1cb224f2dbde8fd02975d3db38bcd1383dedd3a5fa5acf8111",
   "goalcontent_practice_nothing": "68bd04897cf03d813d81e9574a09cf03478e507bd349dfb5073f0a55f9ada2ed",
-  "goalcontent_preparation": "52a287d152973486431d72a4e2c551eb024e7995c2e3597fe2f4b6804b562312",
-  "goalcontent_progress": "229dbf4adb2ec74e9d41fe614b6a554f1cba6c0c1aa5d1d12ba5cc5900270e43",
   "goalcontent_question_count": "984711d2f4b5bff8ad5407c5f460982a756bde28909d6ae50e7dfbb430d46e2e",
   "goalcontent_questions": "511bf9a9bdb309e9e9a7ab02492722c98e36db28c27d4fe128763d0f4288eee7",
   "goalcontent_questions_source_edition": "737201664d210b3c6bab408117576b8b5031c2dbe3c5c6fac23f31c37f75eab6",
   "goalcontent_questions_source_latest": "581a7c216e7819b466d1399d7f802246d62c6ac23c25dee95fa193fa84d5de69",
+  "goalcontent_right_of_answered": "8a570532a185aca4656d0db1b08ce80c6033c6029e1f823888bc916df754c5d8",
   "goalcontent_save_failed": "194e5f52f60f698a2fb1d1e25e1b8e132cc842adac3b48af8b0c44ddb8fde73b",
   "goalcontent_see_all": "ca8eefefce494fc1df1943a659e56d4faac532d686db681e6ab823c0b0d232fd",
   "goalcontent_share_of_exam": "335c7493dec17ac97922251983cedd865c0ef9c276ebc42d1bf4d0cb869651ff",
@@ -75,9 +72,6 @@
   "goalcontent_topic_in_progress": "3f4c85ea2af608c27c463432fffae46f31ed9b0babfc5b83515cff6165207e6b",
   "goalcontent_topic_known": "b7f203ddbc039bb0daeb717b4b7fee5162351d45cc5d03d272c34e563b1dfe3f",
   "goalcontent_topic_to_study": "a560a0e82e1cd2470378644ec23a9db459a3cc02f421cb197b89c45be7161c8b",
-  "goalcontent_topics_in_guide": "de84e0b7c043ea78c0c49107ecbd564396e624e4f08904c9c3dddb56b855e578",
-  "goalcontent_topics_in_material": "bf26c69c9ea7e36f40fa7ecca91cda67b153ebf41faff20f66ff5b735898c038",
-  "goalcontent_topics_in_notice": "a9a79b6ef0abad57c7a60c50ae8c7e3b957a557234008b927dcd5d967446c62e",
   "goalcontent_topics_known_skipped": "32ce53706e0a2389e2b3867eb59a3a0c639fae0ac4f0de182d0bcc9c4fbfb1f1",
   "goalcontent_topics_studied_of": "f08aaca96376686fcfd77f311b65123c15662c2a89d2120dc4e89475fc732548",
   "goalcontent_topics_studied_spoken": "e2c715bbd47a96b637721ed0b3fa1a2c54dd1ad9fe282c658818c33b576c15d1",
@@ -108,12 +102,6 @@
         <item quantity="many">%d tematów</item>
         <item quantity="other">%d tematu</item>
     </plurals>
-    <plurals name="goalcontent_lesson_count">
-        <item quantity="one">%d lekcja</item>
-        <item quantity="few">%d lekcje</item>
-        <item quantity="many">%d lekcji</item>
-        <item quantity="other">%d lekcji</item>
-    </plurals>
     <!-- The number of questions in an exam or a mock exam. -->
     <plurals name="goalcontent_question_count">
         <item quantity="one">%d pytanie</item>
@@ -127,8 +115,6 @@
         <item quantity="many">%d umiejętności</item>
         <item quantity="other">%d umiejętności</item>
     </plurals>
-    <!-- Progress in words: "3 of 12". -->
-    <string name="goalcontent_count_of">%1$s z %2$s</string>
     <!-- A subject's topics studied of all its topics: "3 of 12 topics". -->
     <plurals name="goalcontent_topics_studied_of">
         <item quantity="one">%1$s z %2$d tematu</item>
@@ -143,16 +129,10 @@
         <item quantity="many">Przerobiono %1$s z %2$d tematów</item>
         <item quantity="other">Przerobiono %1$s z %2$d tematów</item>
     </plurals>
-    <!-- The share of something done: "35% done". -->
-    <string name="goalcontent_percent_done">Ukończono %1$d%%</string>
     <!-- Legend of a progress bar's parts. -->
     <string name="goalcontent_studied">Przerobione</string>
     <string name="goalcontent_known">Już znane</string>
     <string name="goalcontent_new">Nowe</string>
-    <!-- An exam subject's estimated readiness. -->
-    <string name="goalcontent_preparation">Przygotowanie</string>
-    <!-- Heads the column of how many questions each subject has on the exam, like "45 questions". -->
-    <string name="goalcontent_on_the_exam">Na egzaminie</string>
     <string name="goalcontent_not_in_plan">Poza twoim planem</string>
     <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
     <string name="goalcontent_not_in_notice">Poza oficjalnym ogłoszeniem</string>
@@ -209,9 +189,12 @@
     <string name="goalcontent_continue">Kontynuuj</string>
     <!-- Opens the first chapter or lesson. -->
     <string name="goalcontent_start">Zacznij</string>
-    <string name="goalcontent_topics_in_material">Tematy z twoich materiałów</string>
-    <string name="goalcontent_topics_in_notice">Tematy na egzaminie</string>
-    <string name="goalcontent_topics_in_guide">Tematy z oficjalnego informatora</string>
+    <!-- Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right". -->
+    <string name="goalcontent_right_of_answered">%1$s z %2$s poprawnie</string>
+    <!-- A subject's row that opens the topics the exam asks about it. -->
+    <string name="goalcontent_exam_asks">Czego wymaga egzamin</string>
+    <!-- A subject's row that opens the topics the learner's own material covers. -->
+    <string name="goalcontent_material_covers">Co obejmują twoje materiały</string>
     <string name="goalcontent_details">Szczegóły</string>
     <!-- Labels the number of questions in an exam or a mock exam. -->
     <string name="goalcontent_questions">Pytania</string>
@@ -264,8 +247,6 @@
         <item quantity="many">Jeszcze %d rozdziałów</item>
         <item quantity="other">Jeszcze %d rozdziałów</item>
     </plurals>
-    <!-- A chapter's lessons and those done: "6 lessons · 2 done". -->
-    <string name="goalcontent_lessons_done">%1$s · ukończono %2$s</string>
     <!-- A topic's state for screen readers. -->
     <string name="goalcontent_topic_known">Już to znasz</string>
     <string name="goalcontent_topic_in_progress">W trakcie nauki</string>
@@ -278,8 +259,11 @@
     <string name="goalcontent_matrix_title">Co sprawdzają pytania</string>
     <string name="goalcontent_see_all">Zobacz wszystkie %1$s</string>
     <string name="goalcontent_chapter_number">Rozdział %1$s</string>
-    <string name="goalcontent_progress">Postępy</string>
     <string name="goalcontent_practice">Ćwicz</string>
+    <!-- A finished chapter's main action: opens the chapter the plan teaches after it. -->
+    <string name="goalcontent_next_chapter">Następny rozdział</string>
+    <!-- A finished language unit's main action: opens the unit the plan teaches after it. -->
+    <string name="goalcontent_next_unit">Następny dział</string>
     <string name="goalcontent_practice_chapter">Przećwicz ten rozdział</string>
     <string name="goalcontent_practice_nothing">W tym rozdziale nie ma jeszcze nic do przećwiczenia.</string>
     <string name="goalcontent_practice_failed">Nie udało się. Spróbuj ponownie za chwilę.</string>
@@ -292,7 +276,6 @@
     <string name="goalcontent_skill_learning">W trakcie nauki</string>
     <string name="goalcontent_skill_solid">Utrwalone</string>
     <string name="goalcontent_skill_mastered">Opanowane</string>
-    <string name="goalcontent_chapters_progress">%1$s z %2$s</string>
     <string name="goalcontent_written_estimated">Szacowany wynik</string>
     <string name="goalcontent_written_minimum">Minimum do zaliczenia: %1$s</string>
     <string name="goalcontent_written_minimum_of">Minimum do zaliczenia: %1$s z %2$s</string>

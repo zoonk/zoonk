@@ -9,7 +9,7 @@ import {
 } from "./checkpoint-fixtures";
 import { expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
-import { openAs, pressUntil } from "./study-day";
+import { openAs, pressThrough } from "./study-day";
 
 const question = (number: number) => `Question ${number} of ${CHECKPOINT_QUESTIONS}`;
 
@@ -31,30 +31,40 @@ test.describe("A checkpoint from today's session", () => {
 
     await playDuel(page);
 
-    // The plan's last challenge finishes the course: its certificate plays before the glasses.
-    const certificate = page.getByRole("dialog", { name: "Course complete!" });
-    await expect(certificate.getByRole("button", { name: /^Continue/u })).toBeFocused();
-    await pressUntil(() => page.keyboard.press("Enter"), certificate, { visible: false });
-
-    const ceremony = page.getByRole("dialog", { name: "Star glasses!" });
-    await expect(ceremony.getByRole("button", { name: "Wear them" })).toBeFocused();
-    await pressUntil(() => page.keyboard.press("Enter"), ceremony, { visible: false });
-
     await expect(
       page.getByRole("heading", { level: 1, name: "You beat the Trickster!" }),
-    ).toBeFocused();
+    ).toBeVisible();
 
-    await expect(page.getByRole("link", { name: "Continue" })).toHaveAttribute("href", "/session");
+    const enter = () => page.keyboard.press("Enter");
 
-    await pressUntil(
-      () => page.keyboard.press("Enter"),
-      page.getByRole("heading", { level: 1, name: /^Done in /u }),
+    // What the fight earned follows the showdown one screen at a time: the first win's glasses,
+    // then the certificate of the course the plan's last challenge finished.
+    await pressThrough(page, enter, page.getByRole("heading", { level: 1, name: "Star glasses!" }));
+    await expect(page.getByRole("button", { name: /^Wear them/u })).toBeVisible();
+
+    await pressThrough(
+      page,
+      enter,
+      page.getByRole("heading", { level: 1, name: "Course complete!" }),
+    );
+
+    await expect(page.getByRole("link", { name: /^Continue/u })).toHaveAttribute(
+      "href",
+      "/session",
+    );
+
+    await pressThrough(
+      page,
+      enter,
+      page.getByRole("heading", { level: 1, name: "Done for today" }),
     );
 
     // The summary's address may name its goal once it's read (`?goal=`), so only its path counts.
     await expect(page).toHaveURL((url) => url.pathname === "/session");
-    await expect(ceremony).toBeHidden();
-    await expect(page.getByRole("link", { name: "Finish" })).toBeVisible();
+
+    // The day's end shows its screens one at a time, and the last one holds Finish.
+    await pressThrough(page, enter, page.getByRole("link", { name: "Finish" }));
+
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/today$/u);
 
@@ -68,12 +78,12 @@ test.describe("A checkpoint from today's session", () => {
     const page = await openAs(browser, user);
 
     await page.goto("/challenge/0f3a9c1e-5b7d-4e2a-9c61-7d8e4b2a1f30");
-    await expect(page.getByRole("heading", { name: "We couldn't find this page" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This page isn't here" })).toBeVisible();
 
     await page.context().close();
   });
 
-  test("Back from the checkpoint its challenge opened finds the challenge ready to start", async ({
+  test("Back from a duel just started continues it from the first question", async ({
     browser,
   }) => {
     const { block, boss, user } = await createCheckpointLearner();
@@ -85,9 +95,10 @@ test.describe("A checkpoint from today's session", () => {
     await expect(page).toHaveURL(checkpointUrl);
     await expect(page.getByRole("progressbar", { name: question(1) })).toBeAttached();
 
+    // Start began the duel, so the intro, read again, picks it up even before an answer.
     await page.goBack();
     await expect(page).toHaveURL(new RegExp(`/challenge/${boss.id}$`, "u"));
-    await page.getByRole("button", { name: "Start" }).click();
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
     await expect(page).toHaveURL(checkpointUrl);
     await expect(page.getByRole("progressbar", { name: question(1) })).toBeAttached();
 
@@ -131,9 +142,9 @@ test.describe("A checkpoint from today's session", () => {
     await checkDuelQuestion(page, CHECKPOINT_PASS_MARK);
 
     await holdActionAnswer(page, `/checkpoint/${block.id}`, {
-      start: () => page.getByRole("button", { name: /^See result/u }).click(),
+      start: () => page.getByRole("button", { name: /^Continue/u }).click(),
       whileHeld: async () => {
-        await expect(page.getByRole("status")).toHaveText(/^Correct!/u);
+        await expect(page.getByRole("status")).toHaveText(/^Hit!.*Shield broken$/u);
         await expect(page.getByRole("radio", { name: "Right answer" })).toBeVisible();
 
         await expect(
@@ -142,8 +153,9 @@ test.describe("A checkpoint from today's session", () => {
       },
     });
 
-    // The plan's last challenge finishes the course, so its certificate plays first.
-    await expect(page.getByRole("dialog", { name: "Course complete!" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "You beat the Trickster!" }),
+    ).toBeVisible();
 
     await page.context().close();
   });

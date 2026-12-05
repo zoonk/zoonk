@@ -50,7 +50,7 @@ fun mockOptions(extra: String): MockOptions {
         ApiJson
             .parseToJsonElement(
                 """
-                {"access":"open","examDocument":"notice","examName":"ENEM","goalId":"$GOAL","lastMock":null,
+                {"access":"open","areaColors":{},"examDocument":"notice","examName":"ENEM","goalId":"$GOAL","lastMock":null,
                  "options":[{"area":null,"day":1,"kind":"full","areas":[],"covers":null,"estimatedMinutes":300,"leftOut":[],
                   "minutes":330,"objectiveOnly":false,"questions":90,"written":[]}],
                  "placement":null,"requested":null,"running":null,"sizeSource":{"formats":null,"material":false,"pastEdition":null,"questions":"notice","subjects":null,"time":"notice"}}

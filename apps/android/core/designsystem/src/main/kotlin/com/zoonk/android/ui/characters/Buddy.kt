@@ -1,13 +1,30 @@
 package com.zoonk.android.ui.characters
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.color
 
 typealias BuddyActorState = ActorState<BuddyExpression, BuddyAct>
+
+internal val BuddyActing =
+    CharacterActs(
+        act = BuddyActs::act,
+        blink = BuddyAct.Blink,
+        openEyes =
+            setOf(
+                BuddyExpression.Happy,
+                BuddyExpression.Kind,
+                BuddyExpression.Neutral,
+                BuddyExpression.Think,
+                BuddyExpression.Wow,
+            ),
+        expressions = BuddyExpression.entries,
+    )
 
 @Composable
 fun rememberBuddyActorState(): BuddyActorState = rememberActorState(BuddyActing)
@@ -49,6 +66,20 @@ fun StandingBuddy(
         BuddyActor(look, frame, expression, crop = BuddyCrop.Ink, reaction = reaction, label = label)
     }
 }
+
+/**
+ * Main's `TitleBuddy`: the learner's buddy over a title, asleep on a day off, while a goal is paused and at the free
+ * lessons' gate, awake on a return with no goal, cheering over a plan that's ready.
+ */
+@Composable
+fun TitleBuddy(
+    buddy: BuddyLook,
+    expression: BuddyExpression = buddy.everydayExpression,
+) {
+    StandingBuddy(buddy, TITLE_BUDDY_HEIGHT, Modifier.padding(bottom = 4.dp), expression = expression)
+}
+
+private val TITLE_BUDDY_HEIGHT = 120.dp
 
 /**
  * The buddy where something happened: `reaction` plays once as the moment plays (a mission done, the

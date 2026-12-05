@@ -1,5 +1,5 @@
 import "server-only";
-import { CourseLevel, prisma } from "@zoonk/db";
+import { CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
 import { type SkillCourses, pickSkillPlaces } from "../../plans/_utils/skill-courses";
 import { type PlannerLesson } from "../../plans/planner/plan-units";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
@@ -32,12 +32,14 @@ export type CourseOrderedLesson = PlannerLesson & { order: CourseOrder };
 type ChapterTaughtLesson = CourseOrderedLesson & { chapterId: string };
 
 export async function loadChapterTaughtLessons({
+  db = prisma,
   skillCourses = new Map(),
   skillIds,
   userId,
   withChallenges,
   withToolChapters,
 }: {
+  db?: TransactionClient;
   skillCourses?: SkillCourses;
   skillIds: readonly string[];
   userId: string | null;
@@ -46,7 +48,7 @@ export async function loadChapterTaughtLessons({
 }): Promise<ChapterTaughtLesson[]> {
   const visible = libraryRowsVisibleTo(userId);
 
-  const rows = await prisma.chapterSkill.findMany({
+  const rows = await db.chapterSkill.findMany({
     select: {
       chapter: {
         select: {

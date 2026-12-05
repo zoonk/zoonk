@@ -54,18 +54,23 @@ struct LessonAudioButton: View {
 
   let url: URL?
   let style: Style
+  /// The same recording slower. Each button shows Pause only for the sound it started.
+  var slow = false
 
   var body: some View {
     if let url {
-      let isPlaying = prompt.playing == url
+      let isPlaying = prompt.isPlaying(url, slow: slow)
+      let icon = slow ? "tortoise" : "speaker.wave.2"
       let button = Button {
-        prompt.toggle(url, audio: audio)
+        prompt.toggle(url, slow: slow, audio: audio)
       } label: {
         Label {
           if isPlaying {
             Text(
               "Pause pronunciation", tableName: "Player",
               comment: "Pauses a word's or sentence's sound")
+          } else if slow {
+            Text("Play slowly", tableName: "Player")
           } else {
             Text(
               "Play pronunciation", tableName: "Player",
@@ -76,8 +81,8 @@ struct LessonAudioButton: View {
           // Pause is narrower than the speaker, so keeping the speaker's room leaves the word and
           // the bar where they are while it plays.
           ZStack {
-            Image(systemName: "speaker.wave.2").hidden()
-            Image(systemName: isPlaying ? "pause.fill" : "speaker.wave.2")
+            Image(systemName: icon).hidden()
+            Image(systemName: isPlaying ? "pause.fill" : icon)
           }
         }
         .labelStyle(.iconOnly)
@@ -117,6 +122,54 @@ struct LessonAudioButton: View {
   }
 }
 
+/// Play and "Play slowly" right after a word or a letter read aloud.
+private struct LessonInlineAudio: View {
+  let url: URL?
+
+  var body: some View {
+    HStack(spacing: 0) {
+      LessonAudioButton(url: url, style: .inline)
+      LessonAudioButton(url: url, style: .inline, slow: true)
+    }
+  }
+}
+
+/// The bar's own button holds the P key, so these answer a press only.
+struct LessonPromptControls: View {
+  @Environment(\.lessonAudio) private var audio
+  @Environment(LessonPromptAudio.self) private var prompt
+
+  let url: URL
+
+  var body: some View {
+    let normal = prompt.isPlaying(url, slow: false)
+    let slow = prompt.isPlaying(url, slow: true)
+
+    HStack(spacing: 12) {
+      Button {
+        prompt.toggle(url, slow: false, audio: audio)
+      } label: {
+        Image(systemName: normal ? "pause.fill" : "speaker.wave.2")
+          .imageScale(.large)
+      }
+      .accessibilityLabel(normal ? Self.pause : Text("Play again", tableName: "Player"))
+
+      Button {
+        prompt.toggle(url, slow: true, audio: audio)
+      } label: {
+        Image(systemName: slow ? "pause.fill" : "tortoise")
+      }
+      .accessibilityLabel(slow ? Self.pause : Text("Play slowly", tableName: "Player"))
+    }
+    .buttonStyle(.outline.round)
+    .controlSize(.extraLarge)
+  }
+
+  private static var pause: Text {
+    Text("Pause", tableName: "Player")
+  }
+}
+
 extension LanguageExercise {
   /// A learner who can't listen today reads a listening sentence, so it stays quiet.
   func promptAudio(cantListen: Bool) -> URL? {
@@ -143,24 +196,31 @@ extension LanguageExercise {
 @Observable
 final class LessonPromptAudio {
   private(set) var playing: URL?
+  private(set) var isSlow = false
+  private(set) var prompt: URL?
   @ObservationIgnored private var task: Task<Void, Never>?
 
   /// The screen in view, or the prompt it shows, changed: the last prompt stops and this one plays
   /// once, on its own.
   func enter(prompt: URL?, audio: LessonAudio) {
     stop(audio: audio)
+    self.prompt = prompt
 
     if let prompt {
       play(prompt, audio: audio, autoplay: true)
     }
   }
 
-  func toggle(_ url: URL, audio: LessonAudio) {
-    if playing == url {
+  func toggle(_ url: URL, slow: Bool? = nil, audio: LessonAudio) {
+    if isPlaying(url, slow: slow) {
       stop(audio: audio)
     } else {
-      play(url, audio: audio, autoplay: false)
+      play(url, audio: audio, autoplay: false, slow: slow ?? false)
     }
+  }
+
+  func isPlaying(_ url: URL, slow: Bool? = nil) -> Bool {
+    playing == url && (slow == nil || slow == isSlow)
   }
 
   private func stop(audio: LessonAudio) {
@@ -171,12 +231,13 @@ final class LessonPromptAudio {
     audio.stop()
   }
 
-  private func play(_ url: URL, audio: LessonAudio, autoplay: Bool) {
+  private func play(_ url: URL, audio: LessonAudio, autoplay: Bool, slow: Bool = false) {
     task?.cancel()
     playing = url
+    isSlow = slow
     task = Task {
       guard !Task.isCancelled else { return }
-      await audio.play(url, autoplay: autoplay)
+      await audio.play(url, rate: slow ? LessonAudio.slowRate : 1, autoplay: autoplay)
 
       if !Task.isCancelled {
         playing = nil
@@ -203,7 +264,7 @@ private struct VocabularyView: View {
           AccessibilityStack(spacing: 8) {
             Text(word.word)
               .typeStyle(.heroTitle)
-            LessonAudioButton(url: exercise.promptAudio, style: .inline)
+            LessonInlineAudio(url: exercise.promptAudio)
           }
           if let romanization = word.romanization {
             Text(romanization).foregroundStyle(.mutedForeground)
@@ -282,7 +343,7 @@ private struct AlphabetView: View {
             Text(pronunciation).foregroundStyle(.mutedForeground)
           }
         }
-        LessonAudioButton(url: exercise.promptAudio, style: .inline)
+        LessonInlineAudio(url: exercise.promptAudio)
       }
     }
 
@@ -385,66 +446,19 @@ extension LessonAudio {
   }
 }
 
-/// What a check adds to a word bank's step. Where the bank waits at the bottom it goes right above
-/// the bank, in the room the bank leaves, so the bank holds still; elsewhere it goes under the bank.
-struct WordBankAdded {
-  let view: AnyView
-  let isAbove: Bool
-}
-
-extension EnvironmentValues {
-  @Entry var wordBankAdded: WordBankAdded?
-}
-
-extension View {
-  /// Puts what a check adds into this turn's word bank, where `place` has it with the bank.
-  func wordBankAdded(_ added: some View, at place: CheckAddedPlace) -> some View {
-    environment(
-      \.wordBankAdded,
-      place == .underScreen
-        ? nil : WordBankAdded(view: AnyView(added), isAbove: place == .aboveBank)
-    )
-  }
-}
-
 /// Where the stage gives the turn spare height (one column), the bank sits at its bottom, so it
 /// stays put while the answer grows.
 struct LessonWordBank<Tiles: View>: View {
-  @Environment(\.wordBankAdded) private var added
-
   @ViewBuilder let tiles: Tiles
 
-  private enum Part {
-    case added, tiles
-  }
-
-  /// One keyed list, so the added part only changes place when the page changes shape (the ask
-  /// panel opening beside the lesson): what the learner did in it, such as a dismissed offer, stays.
-  private var parts: [Part] {
-    guard let added else {
-      return [.tiles]
-    }
-
-    return added.isAbove ? [.added, .tiles] : [.tiles, .added]
-  }
-
   var body: some View {
-    VStack(alignment: .leading, spacing: 24) {
-      ForEach(parts, id: \.self) { part in
-        switch part {
-        case .added:
-          added?.view
-        case .tiles:
-          FlowLayout(spacing: 8) {
-            tiles
-          }
-          .accessibilityElement(children: .contain)
-          .accessibilityLabel(
-            Text("Word bank", tableName: "Player", comment: "The words to build an answer from")
-          )
-        }
-      }
+    FlowLayout(spacing: 8) {
+      tiles
     }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(
+      Text("Word bank", tableName: "Player", comment: "The words to build an answer from")
+    )
     .frame(maxHeight: .infinity, alignment: .bottom)
   }
 }
@@ -498,13 +512,14 @@ private struct FillBlankView: View {
   @ViewBuilder
   private func blank(_ index: Int) -> some View {
     let word = blanks[index]
-
-    if context.result != nil {
-      let isRight =
-        (exercise.content.answers ?? []).indices.contains(index)
+    let isRight = context.result.map { _ in
+      (exercise.content.answers ?? []).indices.contains(index)
         && exercise.content.answers?[index].lowercased() == word.lowercased()
+    }
 
+    if let isRight, context.isLocked {
       blankWord(word, line: isRight ? .success : .destructive)
+        .dipsOnMiss(!isRight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
           Text(
@@ -518,16 +533,19 @@ private struct FillBlankView: View {
         answers[index] = ""
         context.select(answers.allSatisfy(\.isEmpty) ? nil : .fillBlank(userAnswers: answers))
       } label: {
-        blankWord(word, line: .mutedForeground)
+        blankWord(word, line: isRight.map { $0 ? .success : .destructive } ?? .mutedForeground)
       }
       .buttonStyle(.plain)
+      .dipsOnMiss(isRight == false)
       .disabled(context.isLocked || word.isEmpty)
       .accessibilityLabel(
         word.isEmpty
           ? Text("Blank \(index + 1)", tableName: "Player", comment: "An empty blank in a sentence")
           : Text(
             "Blank \(index + 1): \(word). Tap to remove.", tableName: "Player",
-            comment: "A filled blank in a sentence"))
+            comment: "A filled blank in a sentence")
+      )
+      .accessibilityValue(isRight.map { CheckedWord.verdict(isRight: $0) } ?? Text(verbatim: ""))
     }
   }
 
@@ -611,6 +629,10 @@ struct ArrangeWordsView<WayOut: View>: View {
           )
           .typeStyle(.question)
           .accessibilityAddTraits(.isHeader)
+
+          if let url = exercise.promptAudio(cantListen: cantListen) {
+            LessonPromptControls(url: url)
+          }
         } else {
           VStack(alignment: .leading, spacing: 8) {
             Chip(
@@ -654,8 +676,16 @@ struct ArrangeWordsView<WayOut: View>: View {
       ForEach(Array(arranged.enumerated()), id: \.element) { position, index in
         let word = exercise.wordBankOptions[index].word
 
-        if let marks {
+        if let marks, context.isLocked {
           CheckedWord(word: word, isRight: marks[position])
+        } else if let marks {
+          Button {
+            remove(at: position)
+          } label: {
+            CheckedWord(word: word, isRight: marks[position])
+          }
+          .buttonStyle(.plain)
+          .accessibilityFocused($focus, equals: .placed(index))
         } else {
           Button {
             remove(at: position)

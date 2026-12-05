@@ -115,9 +115,7 @@ struct AccountSheet: View {
     .presentationDetents([.large])
     .presentationDragIndicator(requiresProfileSetup ? .hidden : .visible)
     .presentationSizing(.page)
-    .feedbackSheet(
-      isPresented: $isFeedbackPresented, context: FeedbackContext(screen: "account-menu")
-    )
+    .helpSheet(isPresented: $isFeedbackPresented)
     .task {
       await session.reconcileSynchronizedCredential()
     }
@@ -355,7 +353,9 @@ private struct SettingsHubView: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
   @Environment(StudyRemindersStore.self) private var reminders
-  @ScaledMetric(relativeTo: .body) private var avatarSize = 36.0
+  @Environment(SettingsStore.self) private var settings
+  @ScaledMetric(relativeTo: .body) private var avatarSize = 56.0
+  @ScaledMetric(relativeTo: .body) private var buddySize = 28.0
 
   let account: CurrentAccount
   let sectionOpen: AccountSectionOpen?
@@ -367,7 +367,8 @@ private struct SettingsHubView: View {
         Section {
           AccountSectionLink(destination: .profile, sectionOpen: sectionOpen) {
             ListRow(
-              Text(account.user.preferredName), description: Text(account.user.email),
+              Text(account.user.preferredName).fontWeight(.semibold),
+              description: Text(account.user.email),
               stackedLeadingSpacing: 8
             ) {
               AccountAvatar(user: account.user, size: avatarSize)
@@ -380,59 +381,85 @@ private struct SettingsHubView: View {
       Section {
         AccountSectionLink(destination: .certificates, sectionOpen: sectionOpen) {
           ListRow(
-            Text(
-              "Certificates", tableName: "Account",
-              comment: "Settings row for the learner's certificates"))
+            LocalizedStringResource(
+              "Certificates", table: "Account",
+              comment: "Settings row for the learner's certificates")
+          ) {
+            RowSymbol("rosette")
+          } trailing: {
+            EmptyView()
+          }
         }
       }
 
       Section {
         AccountSectionLink(destination: .preferences, sectionOpen: sectionOpen) {
           ListRow(
-            Text(
-              "Preferences", tableName: "Account",
+            LocalizedStringResource(
+              "Preferences", table: "Account",
               comment:
                 "A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”."
-            ))
+            )
+          ) {
+            RowSymbol("slider.horizontal.3")
+          } trailing: {
+            if let buddy = learner.summary.value?.buddy {
+              BuddyFace(kind: buddy.kind, glasses: buddy.glasses)
+                .frame(width: buddySize, height: buddySize)
+            }
+          }
         }
 
         AccountSectionLink(destination: .reminders, sectionOpen: sectionOpen) {
           ListRow(
-            Text("Reminders", tableName: "Account", comment: "Settings row for study reminders")
+            LocalizedStringResource(
+              "Reminders", table: "Account", comment: "Settings row for study reminders")
           ) {
-            EmptyView()
+            RowSymbol("bell")
           } trailing: {
-            Group {
-              if let reminder = reminders.reminder.value {
-                if reminder.emailOn || reminder.pushOn {
-                  Text(ReminderTime.formatted(reminder.time))
-                } else {
-                  Text(
-                    "Off", tableName: "Account",
-                    comment:
-                      "Study reminders are off: the value beside the Reminders row in Settings")
-                }
-              }
+            if let reminder = reminders.reminder.value {
+              RemindersValue(isOn: reminder.emailOn || reminder.pushOn, time: reminder.time)
             }
-            .typeStyle(.meta)
           }
         }
 
         AccountSectionLink(destination: .aboutYou, sectionOpen: sectionOpen) {
           ListRow(
-            Text(
-              "About you", tableName: "Account",
-              comment: "Settings row for what the learner told Zoonk about themselves"))
+            LocalizedStringResource(
+              "About you", table: "Account",
+              comment: "Settings row for what the learner told Zoonk about themselves")
+          ) {
+            RowSymbol("person")
+          } trailing: {
+            if let profile = settings.profileQuestions.value {
+              AboutYouValue(profile: profile)
+            }
+          }
         }
 
         AccountSectionLink(destination: .memory, sectionOpen: sectionOpen) {
           ListRow(
-            Text("Memory", tableName: "Account", comment: "Settings row for what Zoonk remembers"))
+            LocalizedStringResource(
+              "Memory", table: "Account", comment: "Settings row for what Zoonk remembers")
+          ) {
+            RowSymbol("brain")
+          } trailing: {
+            if let count = settings.memory.value?.facts.count, count > 0 {
+              Text(count, format: .number.locale(.appLanguage))
+                .typeStyle(.data)
+            }
+          }
         }
 
         AccountSectionLink(destination: .privacy, sectionOpen: sectionOpen) {
           ListRow(
-            Text("Privacy", tableName: "Settings", comment: "Settings row for the Privacy page"))
+            LocalizedStringResource(
+              "Privacy", table: "Settings", comment: "Settings row for the Privacy page")
+          ) {
+            RowSymbol("shield")
+          } trailing: {
+            EmptyView()
+          }
         }
       }
 
@@ -442,21 +469,16 @@ private struct SettingsHubView: View {
           appAccountToken: UUID(uuidString: account.user.id),
           sectionOpen: sectionOpen)
 
-        Link(destination: AccountLinks.support) {
-          ListRow(
-            Text(
-              "Help", tableName: "Account", comment: "Settings row that opens Zoonk's help pages")
-          )
-          .disclosureChevron()
-        }
-        .foregroundStyle(.primary)
-
         Button(action: sendFeedback) {
           ListRow(
-            Text(
-              "Send feedback", tableName: "Account",
+            LocalizedStringResource(
+              "Help", table: "Account",
               comment: "Settings row that opens the form to write to Zoonk")
-          )
+          ) {
+            RowSymbol("lifepreserver")
+          } trailing: {
+            EmptyView()
+          }
           .disclosureChevron()
         }
         .foregroundStyle(.primary)
@@ -466,8 +488,8 @@ private struct SettingsHubView: View {
         if isGuest {
           AccountSectionLink(destination: .createAccount, sectionOpen: sectionOpen) {
             ListRow(
-              Text(
-                "Create a free account", tableName: "Account"))
+              LocalizedStringResource(
+                "Create a free account", table: "Account"))
           }
         } else {
           BusyButton(isBusy: session.isWorking, isRow: true) {
@@ -475,7 +497,14 @@ private struct SettingsHubView: View {
               await session.signOut()
             }
           } label: {
-            ListRow(Text("Log out", tableName: "Account", comment: "Account log-out action"))
+            ListRow(
+              LocalizedStringResource(
+                "Log out", table: "Account", comment: "Account log-out action")
+            ) {
+              RowSymbol("rectangle.portrait.and.arrow.right")
+            } trailing: {
+              EmptyView()
+            }
           }
           .foregroundStyle(.primary)
         }
@@ -488,10 +517,66 @@ private struct SettingsHubView: View {
       }
     }
     .loads(reminders.reminder, refreshable: false)
+    .loads(settings.profileQuestions, refreshable: false)
+    .loads(settings.memory, refreshable: false)
   }
 
   private var isGuest: Bool {
     learner.summary.value?.identity.isAnonymous == true
+  }
+}
+
+/// On, the reminder's time beside a switch drawn on; off, the switch drawn off. The row opens
+/// Reminders.
+private struct RemindersValue: View {
+  let isOn: Bool
+  let time: String
+
+  var body: some View {
+    HStack(spacing: 8) {
+      if isOn {
+        Text(ReminderTime.formatted(time))
+          .typeStyle(.data)
+      }
+
+      SwitchMark(isOn: isOn)
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(
+      isOn
+        ? Text(ReminderTime.formatted(time))
+        : Text(
+          "Off", tableName: "Account",
+          comment: "Study reminders are off: the value beside the Reminders row in Settings"))
+  }
+}
+
+/// How many of the About you questions have an answer, as a ring and "4 of 11".
+private struct AboutYouValue: View {
+  let profile: ProfileQuestions
+
+  @ScaledMetric(relativeTo: .body) private var ring = 16.0
+
+  var body: some View {
+    let listed = ProfileQuestion.aboutYouOrder.compactMap { question in
+      profile.questions.first { $0.id == question }
+    }
+    let answered = listed.count { $0.status == .answered }
+
+    if !listed.isEmpty {
+      HStack(spacing: 8) {
+        GoalRing(share: Double(answered) / Double(listed.count), size: ring) {
+          EmptyView()
+        }
+
+        Text(
+          "\(answered) of \(listed.count)", tableName: "Account",
+          comment:
+            "Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”."
+        )
+        .typeStyle(.data)
+      }
+    }
   }
 }
 
@@ -543,9 +628,10 @@ private struct AccountSubscriptionRow: View {
   var body: some View {
     AccountSectionLink(destination: destination, sectionOpen: sectionOpen) {
       ListRow(
-        Text("Subscription", tableName: "Account", comment: "Account option for subscription")
+        LocalizedStringResource(
+          "Subscription", table: "Account", comment: "Account option for subscription")
       ) {
-        EmptyView()
+        RowSymbol("sparkles")
       } trailing: {
         if access.subscription != nil {
           Text(

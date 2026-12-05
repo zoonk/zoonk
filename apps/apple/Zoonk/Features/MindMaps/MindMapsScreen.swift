@@ -55,8 +55,8 @@ private struct MindMapsPage: View {
     }
   }
 
-  private var title: Text {
-    Text("Mind maps", tableName: "MindMaps", comment: "Title of the mind maps page")
+  private var title: LocalizedStringResource {
+    LocalizedStringResource("Mind maps", table: "MindMaps", comment: "Title of the mind maps page")
   }
 
   @ViewBuilder
@@ -87,6 +87,7 @@ private struct MindMapsPage: View {
                 Text("Maps", tableName: "MindMaps", comment: "Picks which maps the page lists")
               }
               .pickerStyle(.segmented)
+              .layoutCellControl("segmented")
               .listRowSeparator(.hidden)
             }
 
@@ -231,13 +232,16 @@ private struct MindMapChaptersTab: View {
 }
 
 /// Main's `NotMadeYet`: the chapters without a map, the next few first and the rest folded by
-/// subject, or behind one row when the goal has none, with one line for where they stand.
+/// subject, or behind one row when the goal has none, with one line for where they stand. At the
+/// cap nothing here can start, so the limit leads and the chapters fold behind one row; a map on its
+/// way or one that didn't finish stays in sight.
 private struct MindMapCreateSection: View {
+  private static let foldedKey = "noMap"
+
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(MindMapsStore.self) private var store
+  @Environment(SettingsStore.self) private var settings
   @State private var unfolded: Set<String> = []
-  /// The block stays for the visit once it has shown the stop, so its held slot outlives the line.
-  @State private var showedStop = false
 
   let goalId: String
   let maps: GoalMindMaps
@@ -248,6 +252,7 @@ private struct MindMapCreateSection: View {
     let stop = store.shownStop(goalId: goalId)
 
     section(stop: stop, canStart: stop == nil)
+      .loads(settings.allowance, refreshable: false)
   }
 
   /// A failed map's row keeps its Try again, whose retry is free.
@@ -270,39 +275,16 @@ private struct MindMapCreateSection: View {
         .listRowSeparator(.hidden)
       }
 
-      ForEach(order.next) { row($0, canStart: canStart) }
+      if isStopped, let line {
+        lineView(line)
+          .listRowSeparator(.hidden)
+          .announcesStatus(note(line))
 
-      ForEach(order.restGroups, id: \.key) { group in
-        FoldRow(isUnfolded: $unfolded.contains(group.key)) {
-          HStack {
-            Group {
-              if let name = group.name {
-                Text(name)
-              } else if unfolded.contains(group.key) {
-                Text(
-                  "Show fewer chapters", tableName: "Plan",
-                  comment: "Folds a phase's chapters back to the ones around the next")
-              } else {
-                Text(
-                  "\(group.chapters.count) more chapters", tableName: "Plan",
-                  comment: "Shows the phase's chapters left out around the next one")
-              }
-            }
-            .typeStyle(group.name == nil ? .body : .rowTitle)
-            .foregroundStyle(group.name == nil ? .mutedForeground : Color(.foreground))
+        foldedRows
+      } else {
+        ForEach(order.next) { row($0, canStart: canStart) }
 
-            if group.name != nil {
-              Spacer(minLength: 8)
-              Text(verbatim: group.chapters.count.formatted(.number.locale(.appLanguage)))
-                .typeStyle(.data)
-                .foregroundStyle(.mutedForeground)
-            }
-          }
-        }
-
-        if unfolded.contains(group.key) {
-          ForEach(group.chapters) { row($0, canStart: canStart) }
-        }
+        restRows(order.restGroups, canStart: canStart)
       }
     } header: {
       SectionTitle(
@@ -310,43 +292,129 @@ private struct MindMapCreateSection: View {
           "No map yet", tableName: "MindMaps",
           comment: "Heading over the chapters whose mind map hasn't been made yet.")
       ) {
-        Text(verbatim: notMade.count.formatted(.number.locale(.appLanguage)))
+        if let left = mapsLeft(offer, stop: stop) {
+          MapsLeft(allowance: left)
+        } else {
+          Text(verbatim: notMade.count.formatted(.number.locale(.appLanguage)))
+        }
       }
     }
 
     // A stop the page holds takes "Create all" too: each map it would start is refused.
     let offersAll = offer.startable > 1 && canStart
 
-    if offersAll || line != nil || showedStop {
+    // Under the rows, so a line that appears moves nothing the learner is about to tap.
+    if offersAll || (line != nil && !isStopped) {
       Section {
-        HeldSlot(gated: isStopped) {
-          VStack(alignment: .leading, spacing: 12) {
-            if offersAll {
-              BusyButton(isBusy: store.creatingAll.contains(goalId), icon: .create) {
-                Task { await store.createAll(goalId: goalId) }
-              } label: {
-                Text(
-                  "Create all", tableName: "MindMaps",
-                  comment: "Makes every chapter map one tap can start now")
-              }
-              .buttonStyle(.outline)
-              .controlSize(.large)
+        VStack(alignment: .leading, spacing: 12) {
+          if offersAll {
+            BusyButton(isBusy: store.creatingAll.contains(goalId), icon: .create) {
+              Task { await store.createAll(goalId: goalId) }
+            } label: {
+              Text(
+                "Create all", tableName: "MindMaps",
+                comment: "Makes every chapter map one tap can start now")
             }
-
-            if let line {
-              lineView(line)
-            }
+            .buttonStyle(.outline)
+            .controlSize(.large)
           }
-        }
-        .onChange(of: isStopped, initial: true) { _, stopped in
-          if stopped {
-            showedStop = true
+
+          if let line {
+            lineView(line)
           }
         }
         .listRowSeparator(.hidden)
         .announcesStatus(note(line))
       }
     }
+  }
+
+  @ViewBuilder
+  private var foldedRows: some View {
+    let inSight = notMade.filter(\.needsAttention)
+    let away = notMade.filter { !$0.needsAttention }
+
+    ForEach(inSight) { row($0, canStart: false) }
+
+    if !away.isEmpty {
+      MoreRowsFold(
+        words: unfolded.contains(Self.foldedKey)
+          ? Text(
+            "Show fewer chapters", tableName: "Plan",
+            comment: "Folds a phase's chapters back to the ones around the next")
+          : Text(
+            "\(away.count) chapters with no map", tableName: "MindMaps",
+            comment:
+              "The one row the chapters without a map fold behind once no new map can start"),
+        isUnfolded: $unfolded.contains(Self.foldedKey))
+
+      if unfolded.contains(Self.foldedKey) {
+        ForEach(away) { row($0, canStart: false) }
+      }
+    }
+  }
+
+  @ViewBuilder
+  private func restRows(_ groups: [NotMadeOrder.Group], canStart: Bool) -> some View {
+    ForEach(groups, id: \.key) { group in
+      FoldRow(isUnfolded: $unfolded.contains(group.key)) {
+        HStack {
+          Group {
+            if let name = group.name {
+              Text(name)
+            } else if unfolded.contains(group.key) {
+              Text(
+                "Show fewer chapters", tableName: "Plan",
+                comment: "Folds a phase's chapters back to the ones around the next")
+            } else {
+              Text(
+                "\(group.chapters.count) more chapters", tableName: "Plan",
+                comment: "Shows the phase's chapters left out around the next one")
+            }
+          }
+          .typeStyle(group.name == nil ? .body : .rowTitle)
+          .foregroundStyle(group.name == nil ? .mutedForeground : Color(.foreground))
+
+          if group.name != nil {
+            Spacer(minLength: 8)
+            Text(verbatim: group.chapters.count.formatted(.number.locale(.appLanguage)))
+              .typeStyle(.data)
+              .foregroundStyle(.mutedForeground)
+          }
+        }
+      }
+
+      if unfolded.contains(group.key) {
+        ForEach(group.chapters) { row($0, canStart: canStart) }
+      }
+    }
+  }
+
+  private var mapsItem: LearnerAllowance.Item? {
+    settings.allowance.value?.items?.items.first { $0.kind == "mindMap" }
+  }
+
+  /// Main's `useMapsLeft`: a free learner's maps for the day, from three left, while fewer can
+  /// start than are ready to make.
+  private func mapsLeft(_ offer: MindMapCreateOffer, stop: MindMapAllowanceStop?) -> Allowance? {
+    guard learner.summary.value?.tier == .free, offer.stop == nil, stop == nil,
+      let total = mapsItem?.dailyLimit, offer.startable < offer.eligible,
+      offer.startable <= LearnerAllowance.showsFrom
+    else {
+      return nil
+    }
+
+    return Allowance(left: offer.startable, total: total)
+  }
+
+  /// Main's `getStopAllowance`: the day's maps or the month's, as the cells a stop draws.
+  private func stopAllowance(_ limit: MindMapLimit) -> Allowance? {
+    guard limit.resource == .mindMap, let item = mapsItem else {
+      return nil
+    }
+
+    let total = if case .usedUp = limit.limit { item.rollingLimit } else { item.dailyLimit }
+    return total.map { Allowance(left: 0, total: $0) }
   }
 
   private func line(_ offer: MindMapCreateOffer, stop: MindMapAllowanceStop?, canStart: Bool)
@@ -366,6 +434,8 @@ private struct MindMapCreateSection: View {
         message: LocalizedStringResource(
           "We couldn't reach the server. Check your connection.", table: "MindMaps",
           comment: "Asking for a map didn't reach the server"))
+    case .stopped(let limit) where limit.resource == .mindMap:
+      LimitNotice(limit: limit.limit, kind: .mindMaps, allowance: stopAllowance(limit))
     case .stopped(let limit):
       LimitNotice(limit: limit.limit, words: limit.words(now:))
     case .onTheWay, .fewer:
@@ -456,18 +526,9 @@ private struct LessonGroupRow: View {
           goalId: goalId, tab: .lessons, start: MindMapPosition(chapterId: item.group.chapterId)))
     } label: {
       // Main's row has no square: a lesson map has no picture to show in one.
-      VStack(alignment: .leading, spacing: 2) {
-        Text(item.chapter.title)
-          .typeStyle(.rowTitle)
-          .foregroundStyle(Color(.foreground))
-
-        FactSegments(facts)
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .accessibilityElement(children: .combine)
-      .disclosureChevron()
+      ListRow(Text(item.chapter.title), descriptionFacts: facts)
+        .accessibilityElement(children: .combine)
+        .disclosureChevron()
     }
   }
 
@@ -582,13 +643,16 @@ private struct SavedRow: View {
             Image(systemName: save.kind == .lesson ? LessonMapView.symbol : "map")
               .foregroundStyle(.mutedForeground)
           }
+          .layoutPart(.mark, words: false)
         } content: {
           VStack(alignment: .leading, spacing: 2) {
             Text(save.title)
+              .layoutPart(.label, text: Text(save.title))
               .typeStyle(.rowTitle)
               .foregroundStyle(Color(.foreground))
 
             SavedKind(kind: save.kind)
+              .layoutPart(.note)
           }
           .accessibilityElement(children: .combine)
         } end: {
@@ -608,6 +672,7 @@ private struct SavedRow: View {
         toggle(isSaved)
       }
     }
+    .layoutRow(.listGroup)
     .savesFromRow(
       isSaved: isSaved, save: MindMapSaveWords.save,
       remove: Text(
@@ -666,6 +731,7 @@ private struct EmptyTab<Title: View, Description: View>: View {
           .typeStyle(.body)
           .foregroundStyle(.mutedForeground)
       }
+      .layoutBlock(.heading, text: title as? Text)
       .listRowSeparator(.hidden)
     }
   }
@@ -798,6 +864,23 @@ enum MindMapsCreateLine: Equatable {
       self = .fewer(offer.startable)
     } else {
       return nil
+    }
+  }
+}
+
+/// Main's `MapsLeft`: what's left of a free learner's maps today, as cells with the count beside them.
+private struct MapsLeft: View {
+  let allowance: Allowance
+
+  var body: some View {
+    HStack(spacing: 12) {
+      AllowanceCells(allowance: allowance)
+
+      Text(
+        "\(allowance.left) left today", tableName: "MindMaps",
+        comment:
+          "Beside the cells of mind maps a free learner can still start today, as in “2 left today”."
+      )
     }
   }
 }

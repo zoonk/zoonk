@@ -34,11 +34,13 @@
     <string name="player_action_see_answer">See answer</string>
     <string name="player_action_see_how_it_went">See result</string>
     <string name="player_action_start">Start</string>
+    <!-- The bar's main action after a first miss the learner can fix: the verdict goes and they change their answer. -->
+    <string name="player_action_try_again">Try again</string>
+    <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
+    <string name="player_again">Again</string>
     <string name="player_previous_screen">Previous screen</string>
 
     <string name="player_quick_check">Quick check · %1$s of %2$s</string>
-    <!-- Shown on a wrong answer the learner can still fix right away. "Not quite" means "that isn't right", not "better luck next time". -->
-    <string name="player_notice_self_correct">Not quite. Look again and fix it yourself, then check.</string>
     <string name="player_notice_answer_not_saved">Your answer here didn\'t save. Answer it again to finish the lesson.</string>
     <string name="player_notice_picture_ready">This question was waiting for its picture. Answer it to finish the lesson.</string>
     <string name="player_notice_writing_skipped">Writing is off for today.</string>
@@ -58,7 +60,6 @@
     <string name="player_verdict_unchecked">Not checked this time</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->
     <string name="player_unchecked_updated">This question was updated after you started, so this answer doesn\'t count.</string>
-    <string name="player_answer_feedback">Answer feedback</string>
     <string name="player_spelled">Spelled:</string>
     <!-- After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too. -->
     <string name="player_also_correct_label">Also correct:</string>
@@ -67,12 +68,12 @@
     <string name="player_explain_answer_title">Why that answer misses</string>
     <!-- Heading of the panel that recaps the lesson, not a button. -->
     <string name="player_from_the_lesson">From the lesson</string>
-    <string name="player_offer_tricky">This one is tricky. %1$s can explain it another way.</string>
     <string name="player_offer_taking_time">Taking your time? %1$s can explain it another way.</string>
     <string name="player_offer_no_thanks">No thanks</string>
     <!-- Beside a teaching screen, after the buddy's suggestions: opens the buddy to ask in the learner's own words. -->
     <string name="player_ask_something_else">Ask something else</string>
-    <string name="player_unchecked_compare">This question was already checked a few times today, so this answer doesn\'t count. Compare it with this one:</string>
+    <!-- Under "Not checked this time": the learner already checked this question a few times today, so their answer isn't graded either way. -->
+    <string name="player_unchecked_already_checked">This question was already checked a few times today, so this answer doesn\'t count.</string>
     <plurals name="player_key_points">
         <item quantity="one">%1$s of %2$s key point</item>
         <item quantity="other">%1$s of %2$s key points</item>
@@ -81,10 +82,7 @@
     <string name="player_key_point_missing">Missing: %1$s</string>
     <string name="player_correction_yours">Your answer</string>
     <string name="player_correction_right">Correct answer</string>
-    <string name="player_hyperdrive_streak">%1$s right in a row</string>
     <string name="player_comes_back_at_end">This question comes back at the end of the lesson</string>
-    <string name="player_saved_to_mistakes">Saved to your mistakes</string>
-    <string name="player_saved_to_mistakes_back_at_end">Saved to your mistakes · back at the end of this lesson</string>
 
     <!-- Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored. -->
     <string name="player_guess_chip">Just a guess, it doesn\'t count</string>
@@ -231,7 +229,6 @@
     <!-- At a finished lesson's end: the study time it counted. %1$s is a duration, such as "4 min". -->
     <string name="player_time_studied">%1$s studied</string>
     <string name="player_next_lesson">Next lesson</string>
-    <string name="player_stop_for_today">Stop for today</string>
     <string name="player_next_step_failed">We couldn\'t open the next step. Try again.</string>
     <string name="player_stop_failed">We couldn\'t stop the session. Try again.</string>
     <string name="player_back_to_chapter">Back to chapter</string>

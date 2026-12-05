@@ -31,10 +31,9 @@ function openBar({ dontKnow, main }: { dontKnow: string; main: string }) {
       ITEM,
       <main className="flex min-h-dvh flex-col justify-end">
         <TaskActionBar>
-          <QuestionActions>
+          <QuestionActions ask={TUTOR.button}>
             <QuestionDontKnow onPress={() => {}}>{dontKnow}</QuestionDontKnow>
             <QuestionMainAction action="check">{main}</QuestionMainAction>
-            {TUTOR.button}
           </QuestionActions>
         </TaskActionBar>
       </main>,

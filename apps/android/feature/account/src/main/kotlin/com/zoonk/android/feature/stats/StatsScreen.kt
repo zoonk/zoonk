@@ -43,6 +43,8 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.hasContent
+import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -51,11 +53,14 @@ import com.zoonk.android.ui.components.ChartInspector
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.TaskActionBar
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.holdsChartTooltips
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.pageDirective
 import com.zoonk.android.ui.scaffold.pageListMargin
 import com.zoonk.android.ui.scaffold.pagePadding
+import com.zoonk.api.models.CurrentUserActivityResponseActivity
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -100,7 +105,22 @@ fun StatsScreen(
 ) {
     val inspector = remember { ChartInspector() }
 
-    PageScaffold(onBack = { navigator.back() }, title = { Text(stringResource(page.title)) }) { padding ->
+    val empty = statsEmpty(page, stats)
+
+    PageScaffold(
+        onBack = { navigator.back() },
+        title = { Text(stringResource(page.title)) },
+        bottomBar =
+            empty?.let { label ->
+                {
+                    TaskActionBar {
+                        TaskActions { main ->
+                            Button(onClick = { navigator.showRoot(AppTab.Today) }, modifier = main) { Text(stringResource(label)) }
+                        }
+                    }
+                }
+            },
+    ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding).holdsChartTooltips(inspector)) {
             val directive = pageDirective(maxWidth, panesTouch = true)
             val listBeside = directive.maxHorizontalPartitions > 1
@@ -232,9 +252,9 @@ private fun StatsNavList(
     }
 }
 
-/** A learner who hasn't studied yet: main's empty state, which leads to Today. */
+/** A learner who hasn't studied yet: main's empty state, whose bar leads to Today. */
 @Composable
-internal fun StatsEmpty(context: StatsContext) {
+internal fun StatsEmpty() {
     Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Icon(painterResource(R.drawable.ic_bar_chart), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -245,7 +265,41 @@ internal fun StatsEmpty(context: StatsContext) {
             )
             StatsLine(stringResource(R.string.stats_empty_line))
         }
-        Button(onClick = { context.navigator.showRoot(AppTab.Today) }) { Text(stringResource(R.string.stats_go_to_today)) }
+    }
+}
+
+/**
+ * The bar's way to Today when [page] has nothing to show yet: the overview still draws its empty
+ * readouts and asks for a first lesson; a page with no read of its own says so and offers Today.
+ */
+@Composable
+private fun statsEmpty(
+    page: StatsPage,
+    stats: StatsStore,
+): Int? {
+    val progress by stats.progress.collectShown()
+    val shown =
+        when (page) {
+            StatsPage.Overview, StatsPage.Level -> progress
+            StatsPage.Energy -> stats.energy.collectShown().value
+            StatsPage.Activity -> stats.activity.collectShown().value
+            StatsPage.Score -> stats.score.collectShown().value
+            StatsPage.Patterns -> stats.patterns.collectShown().value
+        }
+    if (!shown.hasContent) return null
+    val value = shown.value
+
+    val empty =
+        when (page) {
+            StatsPage.Overview -> !progress.value.studied()
+            StatsPage.Level -> progress.value?.level == null
+            StatsPage.Activity -> ((value as? CurrentUserActivityResponseActivity)?.learningDays ?: 0L) == 0L
+            else -> value == null
+        }
+    return when {
+        !empty -> null
+        page == StatsPage.Overview -> R.string.stats_start_lesson
+        else -> R.string.stats_go_to_today
     }
 }
 

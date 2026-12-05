@@ -40,7 +40,7 @@ export async function AboutYouList() {
   return (
     <Page>
       <SectionPageHeader
-        description={t("Your answers shape your examples and your buddy. Everything is optional.")}
+        description={t("Your answers shape your examples and your buddy.")}
         title={t("About you")}
       />
 

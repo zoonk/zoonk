@@ -22,7 +22,6 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.audio.previewSpeech
-import com.zoonk.android.feature.ceremonies.SessionCeremony
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
@@ -31,11 +30,13 @@ import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PronunciationAnswerGrade
 import com.zoonk.api.models.PronunciationReviews
+import com.zoonk.api.models.PronunciationReviewsNextDay
 import com.zoonk.api.models.PronunciationRoundResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -141,6 +142,7 @@ class PronunciationScreenshots {
             State("practice-done-belt", listOf(grade(isCorrect = true, of = hola)), skips = 2, result = BELT),
             State("nothing-said", skips = 2),
             State("no-words", reviews = reviews()),
+            State("next-words", reviews = reviews(nextDay = PronunciationReviewsNextDay(count = 3, day = LocalDate(2026, 12, 8)))),
         )
 
     private inner class State(
@@ -179,7 +181,6 @@ class PronunciationScreenshots {
                 }
             }
 
-        val app = AppContainer.preview(compose.activity)
         compose.setContent {
             val model = models[index]
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
@@ -194,7 +195,6 @@ class PronunciationScreenshots {
                             previewSpeech(),
                             rememberAppNavigator(),
                             buddy = null,
-                            ceremony = { milestone, onClose -> SessionCeremony(app, milestone, onClose) },
                         )
                     }
                 }
@@ -204,9 +204,7 @@ class PronunciationScreenshots {
         states.indices.forEach { screen ->
             index = screen
             compose.waitForIdle()
-            // A milestone's ceremony opens in a dialog's window, which onRoot() doesn't capture.
-            val shown = if (compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()) compose.onRoot() else compose.onNode(isDialog())
-            write("${states[screen].name}-$name", shown.captureRender().asAndroidBitmap())
+            write("${states[screen].name}-$name", compose.onRoot().captureRender().asAndroidBitmap())
         }
     }
 
@@ -226,7 +224,7 @@ class PronunciationScreenshots {
             ApiJson.decodeFromString(
                 PronunciationRoundResult.serializer(),
                 """
-                {"brainPower":2,"certificates":[],"correct":1,"total":1,"missionMoment":null,"reached":{"energy":null,"level":{"color":"yellow","level":1}},
+                {"brainPower":2,"certificates":[],"correct":1,"total":1,"missionMoment":null,"reached":{"energy":null,"level":{"brainPower":2502,"color":"yellow","level":1}},
                  "ceremony":{"beltStartBrainPower":2500,"earnedAt":"2026-11-04T12:00:00Z","id":"00000000-0000-4000-8000-000000000077",
                   "key":"yellow","kind":"belt","shownAt":null}}
                 """.trimIndent(),

@@ -2056,13 +2056,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: w dół"
+            "value" : "%@: spadek"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: para baixo"
+            "value" : "%@: diminuiu"
           }
         },
         "tr" : {
@@ -2172,13 +2172,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: w górę"
+            "value" : "%@: wzrost"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: para cima"
+            "value" : "%@: aumentou"
           }
         },
         "tr" : {

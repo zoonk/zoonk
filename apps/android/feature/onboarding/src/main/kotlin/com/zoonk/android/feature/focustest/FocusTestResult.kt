@@ -2,27 +2,14 @@ package com.zoonk.android.feature.focustest
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.paneTitle
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.setup.FinishFailed
 import com.zoonk.android.feature.onboarding.setup.SetupContent
@@ -32,16 +19,17 @@ import com.zoonk.android.feature.plan.PlanEffectDiff
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.FocusTest
 import com.zoonk.api.models.FocusTestFocus
 import com.zoonk.api.models.FocusTestFocusRow
@@ -80,32 +68,33 @@ internal fun ColumnScope.FocusTestCheckpoint(
     val focus = checkpoint.focus?.takeIf { it.rows.isNotEmpty() }
     val proposal = focus?.waitingProposal(plan)
     if (plan != null && focus != null && proposal != null) {
-        FocusProposal(focus.rows, proposal, plan)
+        FocusProposal(focus.rows, test.subjects, proposal, plan)
         return
     }
 
     val lessons = checkpoint.lessonsSkipped.toInt()
     val answer = plan?.answer
     SetupContent {
-        TestHeader(
-            title = stringResource(if (focus != null) R.string.focustest_result_title else R.string.focustest_starting_point_title),
-            description = answer?.let { outcomeLine(it) } ?: resultLine(focus, lessons, onPlan = plan != null),
-            announced = answer != null,
-        )
+        TestHeader(title = resultTitle(focus, lessons), description = answer?.let { outcomeLine(it) }, announced = answer != null)
         if (plan != null && answer != null) Undo(answer, plan)
         if (focus != null) {
-            FocusRows(focus.rows)
+            FocusSubjects(focus.rows, test.subjects)
             if (lessons > 0) Note(pluralStringResource(R.plurals.focustest_also_skips, lessons, lessons))
         }
-        if (plan != null) PlanRows(test, plan, changesFocus = focus != null && focus.state != FocusTestFocus.State.IF_TIME_SHORT)
+        OtherSubjects(focus?.rows?.map { it.subject.key }.orEmpty(), test.subjects)
+        if (plan != null) {
+            PlanRows(
+                test,
+                plan,
+                focus?.takeIf { it.state != FocusTestFocus.State.IF_TIME_SHORT },
+                sitsNow = canContinue,
+                pressed = pressed,
+                onContinueTest = onContinueTest,
+            )
+        }
         OnboardingActions {
             FinishFailed(failed || plan?.failed == true)
             TaskActions { main ->
-                if (plan != null && canContinue) {
-                    OutlinedButton(busy = pressed == Pressed.Other, onClick = onContinueTest, enabled = pressed != Pressed.Main) {
-                        Text(stringResource(R.string.focustest_answer_more))
-                    }
-                }
                 Button(busy = pressed == Pressed.Main, onClick = onDone, modifier = main, enabled = pressed != Pressed.Other) {
                     Text(stringResource(if (plan == null) R.string.focustest_continue else R.string.focustest_done))
                 }
@@ -114,53 +103,72 @@ internal fun ColumnScope.FocusTestCheckpoint(
     }
 }
 
-/** One line under the headline: why these subjects, or what the plan already does with them. */
+/** Main's `useResultWords().title`: the headline is the result; a plan that doesn't follow the focus only hears the test's suggestion. */
 @Composable
-private fun resultLine(
+private fun resultTitle(
     focus: FocusTestFocus?,
     lessons: Int,
-    onPlan: Boolean,
-): String =
-    when {
-        focus == null && lessons > 0 -> pluralStringResource(R.plurals.focustest_lessons_skipped, lessons, lessons)
-        focus == null -> stringResource(R.string.focustest_from_basics)
-        onPlan && focus.state == FocusTestFocus.State.CURRENT -> stringResource(R.string.focustest_result_current)
-        onPlan && focus.state == FocusTestFocus.State.HAND_PICKED -> stringResource(R.string.focustest_result_hand_picked)
-        onPlan && focus.state == FocusTestFocus.State.DECLINED -> stringResource(R.string.focustest_result_declined)
-        else -> stringResource(R.string.focustest_result_description)
-    }
-
-/** The subjects that need the most time, most needed first. */
-@Composable
-private fun FocusRows(rows: List<FocusTestFocusRow>) {
-    Column(Modifier.bleed(LIST_ITEM_INSET)) {
-        rows.forEachIndexed { index, row ->
-            if (index > 0) ListDivider()
-            ListRow(
-                headline = { Text(row.subject.name) },
-                lead = {
-                    Text(
-                        "${index + 1}",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.zoonkType.data,
-                    )
-                },
-            )
+): String {
+    if (focus == null) {
+        return if (lessons > 0) {
+            pluralStringResource(R.plurals.focustest_title_skips, lessons, lessons)
+        } else {
+            stringResource(R.string.focustest_title_basics)
         }
     }
+    val count = focus.rows.size
+    val suggested = focus.state == FocusTestFocus.State.HAND_PICKED || focus.state == FocusTestFocus.State.DECLINED
+    return pluralStringResource(if (suggested) R.plurals.focustest_title_suggests else R.plurals.focustest_title_focus, count, count)
 }
+
+/** What the plan already does with the focus, in its row's sheet; a focus the plan hasn't taken has nothing to say. */
+@Composable
+private fun planLine(state: FocusTestFocus.State): String? =
+    when (state) {
+        FocusTestFocus.State.CURRENT -> stringResource(R.string.focustest_result_current)
+        FocusTestFocus.State.HAND_PICKED -> stringResource(R.string.focustest_result_hand_picked)
+        FocusTestFocus.State.DECLINED -> stringResource(R.string.focustest_result_declined)
+        else -> null
+    }
+
+/** Main's `usePlanFocusChip`: what the plan's focus is now, beside its row. */
+@Composable
+private fun planChip(focus: FocusTestFocus): String? =
+    when (focus.state) {
+        FocusTestFocus.State.CURRENT -> {
+            val count = focus.rows.size
+            if (count == 1) {
+                stringResource(R.string.focustest_chip_current_single)
+            } else {
+                pluralStringResource(R.plurals.focustest_chip_current, count, count)
+            }
+        }
+
+        FocusTestFocus.State.HAND_PICKED -> {
+            stringResource(R.string.focustest_chip_hand_picked)
+        }
+
+        FocusTestFocus.State.DECLINED -> {
+            stringResource(R.string.focustest_chip_declined)
+        }
+
+        else -> {
+            null
+        }
+    }
 
 /** The test asking before it changes a plan the learner already has; the diff says what "Update my plan" does. */
 @Composable
 private fun ColumnScope.FocusProposal(
     rows: List<FocusTestFocusRow>,
+    subjects: List<FocusTestSubject>,
     proposal: PlanChange,
     plan: PlanControls,
 ) {
     val pending = plan.deciding != null
     SetupContent {
         TestHeader(stringResource(R.string.focustest_proposal_title), stringResource(R.string.focustest_proposal_picked))
-        FocusRows(rows)
+        FocusSubjects(rows, subjects)
         PlanEffectDiff(proposal.effect, dateKind = GoalDateKind.Exam, repriced = plan.repriced != null)
         OnboardingActions {
             FinishFailed(plan.failed)
@@ -212,72 +220,87 @@ private fun Undo(
     }
 }
 
-/** The learner's choices about the result on their plan. The pause shows while sessions still have questions to ask. */
+/** The learner's choices about the result on their plan, each a row that opens a sheet. */
 @Composable
 private fun PlanRows(
     test: FocusTest,
     plan: PlanControls,
-    changesFocus: Boolean,
+    focus: FocusTestFocus?,
+    sitsNow: Boolean,
+    pressed: Pressed?,
+    onContinueTest: () -> Unit,
 ) {
-    var subjects by rememberSaveable { mutableStateOf(false) }
     val questions = plan.questions.shown(test)
+    val asks = questions != FocusTestSessionQuestions.OFF
+
+    Column(Modifier.bleed(LIST_ITEM_INSET)) {
+        focus?.let {
+            SheetRow(
+                R.drawable.ic_target,
+                stringResource(R.string.focustest_plan_focus),
+                trailing = planChip(it)?.let { chip -> { Eyebrow(chip) } },
+            ) {
+                planLine(it.state)?.let { line -> Note(line) }
+                OutlinedButton(onClick = plan.onChangeFocus, modifier = Modifier.fillMaxWidth(), size = ButtonSize.Large) {
+                    Text(stringResource(R.string.focustest_change_focus))
+                }
+            }
+        }
+        if (asks || sitsNow) {
+            if (focus != null) ListDivider()
+            val count = test.offer?.questions?.takeIf { sitsNow && it > 0 }
+            SheetRow(
+                R.drawable.ic_playlist_add,
+                stringResource(R.string.focustest_more_questions),
+                trailing = count?.let { { Text(it.toString()) } },
+            ) {
+                if (asks) SessionQuestionsSwitch(test, plan, questions)
+                if (sitsNow) {
+                    OutlinedButton(
+                        busy = pressed == Pressed.Other,
+                        onClick = onContinueTest,
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = pressed != Pressed.Main,
+                        size = ButtonSize.Large,
+                    ) { Text(stringResource(R.string.focustest_answer_more)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SessionQuestionsSwitch(
+    test: FocusTest,
+    plan: PlanControls,
+    questions: FocusTestSessionQuestions,
+) {
+    val on = questions != FocusTestSessionQuestions.PAUSED
 
     Column {
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
-            if (changesFocus) {
-                ListRow(headline = { Text(stringResource(R.string.focustest_change_focus)) }, onClick = plan.onChangeFocus)
-                ListDivider()
-            }
-            ListRow(headline = { Text(stringResource(R.string.focustest_see_all_subjects)) }, onClick = { subjects = true })
-            if (questions != FocusTestSessionQuestions.OFF) {
-                val on = questions != FocusTestSessionQuestions.PAUSED
-                ListDivider()
-                ListRow(
-                    headline = { Text(stringResource(R.string.focustest_session_questions)) },
-                    modifier =
-                        Modifier.toggleable(
-                            value = on,
-                            enabled = !plan.questions.saving,
-                            role = Role.Switch,
-                            onValueChange = { plan.questions.set(test, it) },
-                        ),
-                    supporting = { Text(stringResource(R.string.focustest_session_questions_when)) },
-                    trailing = { Switch(checked = on, onCheckedChange = null, enabled = !plan.questions.saving) },
-                )
-            }
+            ListRow(
+                headline = { Text(stringResource(R.string.focustest_session_questions)) },
+                modifier =
+                    Modifier.toggleable(
+                        value = on,
+                        enabled = !plan.questions.saving,
+                        role = Role.Switch,
+                        onValueChange = { plan.questions.set(test, it) },
+                    ),
+                supporting = { Text(stringResource(R.string.focustest_session_questions_when)) },
+                trailing = { Switch(checked = on, onCheckedChange = null, enabled = !plan.questions.saving) },
+            )
         }
         FinishFailed(plan.questions.failed(test))
     }
-
-    if (subjects) {
-        FocusTestSheet(stringResource(R.string.focustest_subjects), onDismiss = { subjects = false }) { SubjectsList(test.subjects) }
-    }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Every subject, in the notice's order, as TalkBack hears what the test found on it so far. */
 @Composable
-private fun FocusTestSheet(
-    title: String,
-    onDismiss: () -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.semantics { paneTitle = title }) {
-        Text(
-            title,
-            Modifier.padding(horizontal = SHEET_MARGIN).semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
-        )
-        Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(start = SHEET_MARGIN, end = SHEET_MARGIN, top = 8.dp, bottom = 24.dp),
-            content = content,
-        )
-    }
-}
-
-@Composable
-private fun subjectState(subject: FocusTestSubject): String? =
+internal fun subjectStateText(subject: FocusTestSubject): String? =
     when (subject.state) {
-        FocusTestSubject.State.UNKNOWN_DEFAULT_OPEN_API -> {
+        FocusTestSubject.State.UNKNOWN_DEFAULT_OPEN_API, FocusTestSubject.State.NOT_ASKED -> {
             null
         }
 
@@ -288,10 +311,6 @@ private fun subjectState(subject: FocusTestSubject): String? =
             } else {
                 pluralStringResource(R.plurals.focustest_subject_right, subject.right.toInt(), subject.right.toInt(), chosen)
             }
-        }
-
-        FocusTestSubject.State.NOT_ASKED -> {
-            stringResource(R.string.focustest_not_known_yet)
         }
 
         FocusTestSubject.State.NOT_CHECKED -> {
@@ -306,19 +325,3 @@ private fun subjectState(subject: FocusTestSubject): String? =
             )
         }
     }
-
-/** Every subject, in the notice's order, with what the test found on it so far. */
-@Composable
-internal fun SubjectsList(subjects: List<FocusTestSubject>) {
-    Column(Modifier.bleed(LIST_ITEM_INSET)) {
-        subjects.forEachIndexed { index, subject ->
-            if (index > 0) ListDivider()
-            ListRow(
-                headline = { Text(subject.name) },
-                meta = subjectState(subject)?.let { state -> { Text(state, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
-            )
-        }
-    }
-}
-
-private val SHEET_MARGIN = 24.dp

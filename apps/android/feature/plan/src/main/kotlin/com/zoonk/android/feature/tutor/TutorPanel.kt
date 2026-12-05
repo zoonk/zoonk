@@ -60,6 +60,7 @@ import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
+import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.api.models.LessonTutorSuggestion
 import kotlinx.coroutines.launch
 
@@ -173,11 +174,13 @@ fun TutorPanel(
             LaunchedEffect(remote) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.followRemote(remote) } }
         }
 
-        TutorThreadView(vm, thread, state, identity, suggestions, routes, Modifier.weight(1f), page)
+        // At large text the suggestions would cover the greeting, so they follow it in the scroll and the bar keeps the composer.
+        val suggestionsInScroll = page != null && isLargeText()
+        TutorThreadView(vm, thread, state, identity, suggestions, routes, Modifier.weight(1f), page, suggestionsInScroll)
         if (page != null) {
             TurnSignals(turns, page)
             val empty = thread.value?.let(state::isEmpty) == true
-            if (empty && state.offersSuggestions) {
+            if (empty && state.offersSuggestions && !suggestionsInScroll) {
                 Suggestions(
                     suggestions,
                     enabled = state.canAsk(turns.orEmpty()),
@@ -199,7 +202,7 @@ fun TutorPanel(
 }
 
 @Composable
-private fun Suggestions(
+internal fun Suggestions(
     suggestions: List<TutorSuggestion>,
     enabled: Boolean,
     onSend: (TutorSuggestion) -> Unit,

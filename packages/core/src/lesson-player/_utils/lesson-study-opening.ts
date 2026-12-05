@@ -6,6 +6,7 @@ import { STUDY_SESSION_INCLUDE } from "../../sessions/_utils/study-session-acces
 import { openStudyBlock } from "../../sessions/open-block";
 import { type StudyBlockOpening } from "../../sessions/open-block-contract";
 import { openStudyDay } from "../../sessions/open-study-day";
+import { type LessonBlockRefusal } from "../../sessions/start-study-block";
 import { type LibraryLessonStartInput } from "../contract";
 
 type LessonOpening = NonNullable<LibraryLessonStartInput["opening"]>;
@@ -13,6 +14,7 @@ type LessonOpening = NonNullable<LibraryLessonStartInput["opening"]>;
 type ResolvedOpening =
   | { sessionId: string; status: "admitted" }
   | { opening: StudyBlockOpening; status: "opened" }
+  | LessonBlockRefusal
   | { status: "retryable" | "unauthorized" };
 
 export async function resolveLessonStudyOpening({
@@ -29,7 +31,10 @@ export async function resolveLessonStudyOpening({
   userId: string;
 }): Promise<ResolvedOpening> {
   if ("goalId" in opening) {
-    const result = await openStudyDay({ ...opening, timeZone: timeZone ?? opening.timeZone }, now);
+    const result = await openStudyDay(
+      { ...opening, expectedLessonId: lessonId, timeZone: timeZone ?? opening.timeZone },
+      now,
+    );
 
     if (result.status === "retryable" || result.status === "unauthorized") {
       return { status: result.status };
@@ -41,6 +46,10 @@ export async function resolveLessonStudyOpening({
 
     if (result.targetStatus === "otherDay") {
       return { opening: { kind: "today" }, status: "opened" };
+    }
+
+    if (result.lessonRefusal) {
+      return result.lessonRefusal;
     }
 
     return resolveDestination({
@@ -72,14 +81,18 @@ export async function resolveLessonStudyOpening({
     return { opening: { kind: "today" }, status: "opened" };
   }
 
-  const result = await openStudyBlock({ ...opening, timeZone: timeZone ?? opening.timeZone });
+  const result = await openStudyBlock({
+    ...opening,
+    expectedLessonId: lessonId,
+    timeZone: timeZone ?? opening.timeZone,
+  });
 
   if (result.status === "retryable" || result.status === "unauthorized") {
     return { status: result.status };
   }
 
   return result.status === "ready"
-    ? resolveDestination({ lessonId, opening: result.opening })
+    ? (result.lessonRefusal ?? resolveDestination({ lessonId, opening: result.opening }))
     : { opening: { kind: "today" }, status: "opened" };
 }
 

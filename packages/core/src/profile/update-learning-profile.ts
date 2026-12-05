@@ -39,6 +39,7 @@ function getProfileData(input: LearningProfileUpdateInput) {
     ...(input.soundsEnabled !== undefined && { soundsEnabled: input.soundsEnabled }),
     ...(input.shareUsageData !== undefined && { shareUsageData: input.shareUsageData }),
     ...getBuddyData(input.buddy),
+    ...(input.buddyGlasses !== undefined && { buddyGlasses: input.buddyGlasses }),
   };
 }
 
@@ -99,7 +100,7 @@ async function findInvalidField({
   input: LearningProfileUpdateInput;
   userId: string;
 }): Promise<"glassesNotEarned" | "goalNotFound" | null> {
-  const glasses = input.buddy?.glasses;
+  const glasses = input.buddyGlasses ?? input.buddy?.glasses;
   const goalId = input.activeGoalId;
 
   const [glassesAllowed, goalAllowed] = await Promise.all([

@@ -57,7 +57,7 @@ export function ActivitySelectGridItem({
         resultState === "correct" &&
           "border-success/60 bg-success/10 text-success-text font-medium",
         resultState === "incorrect" &&
-          "border-destructive/60 bg-destructive/10 text-destructive-text",
+          "border-destructive/60 bg-destructive/10 text-destructive-text in-data-arrives:animate-dip",
         disabled && "pointer-events-none",
         className,
       )}
@@ -70,9 +70,12 @@ export function ActivitySelectGridItem({
         {resultState && (
           <LineMarker>
             {resultState === "correct" ? (
-              <Check aria-hidden="true" className="size-4" />
+              <Check
+                aria-hidden="true"
+                className="in-data-arrives:animate-draw size-4 [--draw-from:-24]"
+              />
             ) : (
-              <X aria-hidden="true" className="size-4" />
+              <X aria-hidden="true" className="in-data-arrives:animate-draw size-4" />
             )}
           </LineMarker>
         )}

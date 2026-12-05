@@ -8,7 +8,7 @@ import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { RadioGroup, RadioGroupItem, RadioGroupOption } from "@zoonk/ui/components/radio-group";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, CircleCheckIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { useId, useState } from "react";
 import { PAGE_SECTION_TITLE_CLASS } from "../_components/page";
 import { ChangeSaveError } from "../_components/save-error";
@@ -56,6 +56,7 @@ function useScoreField(scale: NonNullable<ExamResultInput["scale"]>): ScoreField
 }
 
 function ReportedResult() {
+  const format = useFormatter();
   const t = useExtracted();
   const { exam } = useExamScreen();
   const { result } = exam;
@@ -71,7 +72,9 @@ function ReportedResult() {
       </LineMarker>
       {result.score === null
         ? t("Result saved. Thank you for telling us.")
-        : t("Result saved: {score}. Thank you for telling us.", { score: String(result.score) })}
+        : t("Result saved: {score}. Thank you for telling us.", {
+            score: format.number(result.score),
+          })}
     </p>
   );
 }

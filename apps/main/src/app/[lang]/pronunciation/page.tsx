@@ -2,6 +2,7 @@ import { AuthGateScreen } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
+import { StoryHostView } from "@/components/session/story-host-view";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { withQuery } from "@/lib/with-query";
 import { getPronunciationReviews } from "@zoonk/core/language/pronunciation/get-pronunciation-reviews";
@@ -58,7 +59,9 @@ async function PronunciationContent({ searchParams }: Pick<Props, "searchParams"
 
   return (
     <MainLearnProvider>
-      <PronunciationClient buddy={buddy} reviews={result.reviews} />
+      <StoryHostView>
+        <PronunciationClient buddy={buddy} reviews={result.reviews} />
+      </StoryHostView>
     </MainLearnProvider>
   );
 }

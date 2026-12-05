@@ -34,14 +34,6 @@ export function ArgumentText({ citation, text }: { citation?: string; text: stri
   );
 }
 
-export function ArgumentWhy({ text }: { text: string }) {
-  return (
-    <p className="text-muted-foreground text-sm leading-snug">
-      <LessonRichText text={text} />
-    </p>
-  );
-}
-
 export function ArgumentCandidate({
   citation,
   disabled,
@@ -134,7 +126,8 @@ export function ArgumentSlot({
         isOver && "border-viz-accent bg-viz-accent-soft",
         isFilled && "bg-background border-solid",
         result === "strong" && cn("border-success", ACTIVITY_COLOR.right.soft),
-        result === "weak" && cn("border-destructive", ACTIVITY_COLOR.wrong.soft),
+        result === "weak" &&
+          cn("border-destructive in-data-arrives:animate-dip", ACTIVITY_COLOR.wrong.soft),
       )}
       data-slot="argument-slot"
       ref={dropRef}
@@ -156,7 +149,10 @@ export function ArgumentSlot({
               "flex items-center gap-1 text-xs font-semibold",
             )}
           >
-            <Check aria-hidden="true" className="size-3.5" />
+            <Check
+              aria-hidden="true"
+              className="in-data-arrives:animate-draw size-3.5 [--draw-from:-24]"
+            />
             {t("Strong")}
           </span>
         )}
@@ -168,7 +164,7 @@ export function ArgumentSlot({
               "flex items-center gap-1 text-xs font-semibold",
             )}
           >
-            <X aria-hidden="true" className="size-3.5" />
+            <X aria-hidden="true" className="in-data-arrives:animate-draw size-3.5" />
             {t("Weak")}
           </span>
         )}

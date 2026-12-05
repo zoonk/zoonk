@@ -87,7 +87,8 @@ private func makeCertificateUpNext(_ goals: [Components.Schemas.Goal]) -> [Certi
 
       return CertificateUpNext(
         id: goal.id, displayName: goal.displayName,
-        progress: Double(plan.lessonsDone) / Double(plan.lessonsTotal))
+        progress: Double(plan.lessonsDone) / Double(plan.lessonsTotal),
+        endDate: goal.targetDate ?? plan.endDate)
     case .explain:
       return nil
     }

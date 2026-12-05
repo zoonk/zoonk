@@ -3,20 +3,29 @@ import SwiftUI
 extension ActivityRenderer {
   static let timeline = ActivityRenderer(
     template: "timeline",
-    grade: ActivityExpectedAnswer.grader(TimelineFields.self) { $0.expected }
-  ) { context, fields in
-    TimelineCanvas(fields: fields, context: context)
-  }
+    grade: ActivityExpectedAnswer.grader(TimelineFields.self) { $0.expected },
+    explain: { (_: ActivityChecked, fields: TimelineFields) in
+      AnyView(TimelineGaps(fields: fields))
+    },
+    canvas: { context, fields in
+      TimelineCanvas(fields: fields, context: context)
+    }
+  )
 }
 
 private struct TimelineCanvas: View {
   let fields: TimelineFields
   let context: ActivityCanvasContext
 
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
-  @ActivityState("placements") private var placements: [TimelineScale.Placement] = []
+  @ActivityState private var placements: [TimelineScale.Placement]
   @ActivityState("isRevealed") private var isRevealed = false
+
+  init(fields: TimelineFields, context: ActivityCanvasContext) {
+    self.fields = fields
+    self.context = context
+    _placements = ActivityState(
+      wrappedValue: TimelineScale.restoredPlacements(fields, answer: context.answer), "placements")
+  }
 
   private var isChecked: Bool {
     if case .checked = context.phase { true } else { false }
@@ -37,12 +46,14 @@ private struct TimelineCanvas: View {
 
       if !isExploring {
         VStack(spacing: 8) {
-          ForEach(track) { item in
+          ForEach(track.filter { item in placements.contains { $0.id == item.event.id } }) {
+            item in
             eventRow(item)
           }
         }
 
-        if !isChecked, let next = unplaced.first {
+        // Checked, what was under the line keeps its room, so the line and the page hold still.
+        if let next = unplaced.first {
           VStack(alignment: .leading, spacing: 8) {
             ActivityCaption(
               Text(
@@ -69,9 +80,13 @@ private struct TimelineCanvas: View {
             }
             .buttonStyle(ActivityTileStyle(mark: .plain))
           }
+          .opacity(isChecked ? 0 : 1)
+          .disabled(isChecked)
+          .accessibilityHidden(isChecked)
         }
 
-        if case .choice = context.check, !showsTruth, unplaced.isEmpty {
+        // Its room stays once the dates show, so a check moves nothing under it.
+        if case .choice = context.check, unplaced.isEmpty {
           Button {
             isRevealed = true
           } label: {
@@ -80,14 +95,18 @@ private struct TimelineCanvas: View {
               comment: "Reveals the real years on a timeline")
           }
           .buttonStyle(.outline)
+          .opacity(showsTruth ? 0 : 1)
+          .disabled(showsTruth)
+          .accessibilityHidden(showsTruth)
         }
       }
 
-      if showsTruth {
-        gaps
+      // The learner's own reveal shows the gaps here; a check's are in Explain.
+      if isRevealed || isExploring {
+        TimelineGaps(fields: fields)
       }
     }
-    .announcesStatus(showsTruth ? datedPairs.map(spokenGap).joined(separator: ". ") : nil)
+    .announcesStatus(isRevealed ? TimelineGaps(fields: fields).spoken : nil)
   }
 
   private var track: [TimelineFields.TrackEvent] {
@@ -104,47 +123,55 @@ private struct TimelineCanvas: View {
         LessonRichText(event.label)
           .typeWeight(.medium)
         Spacer(minLength: 8)
-        if let symbol = mark.symbol {
-          Image(systemName: symbol)
-            .foregroundStyle(mark == .right ? Color.success : Color.destructive)
-            .accessibilityHidden(true)
-        }
+        // The mark's room is kept before the check, so the label doesn't wrap again when it shows.
+        Image(systemName: mark.symbol ?? "xmark")
+          .foregroundStyle(mark == .right ? Color.success : Color.destructive)
+          .opacity(mark.symbol == nil ? 0 : 1)
+          .accessibilityHidden(true)
       }
 
-      if showsTruth {
-        Group {
-          if item.showsGuess {
-            Text(
-              "\(formatYear(event.year)). Your guess: \(formatYear(guess))",
-              tableName: "Activities",
-              comment: "An event's real year, then where the learner placed it")
-          } else {
-            Text(verbatim: formatYear(event.year))
+      // The slider's room stays once the real year shows, so the row keeps its size.
+      ZStack(alignment: .topLeading) {
+        VStack(alignment: .leading, spacing: 6) {
+          Slider(
+            value: Binding(
+              get: { Double(guess) },
+              set: {
+                move(event.id, to: TimelineScale.snapYear($0, start: fields.start, end: fields.end))
+              }),
+            // Years snap in the binding rather than with a step, which would draw a tick per year
+            // under the track.
+            in: Double(fields.start)...Double(fields.end)
+          ) {
+            Text(verbatim: LessonRichText.spoken(event.label))
           }
-        }
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
-      } else {
-        Slider(
-          value: Binding(
-            get: { Double(guess) },
-            set: {
-              move(event.id, to: TimelineScale.snapYear($0, start: fields.start, end: fields.end))
-            }),
-          // Years snap in the binding rather than with a step, which would draw a tick per year
-          // under the track.
-          in: Double(fields.start)...Double(fields.end)
-        ) {
-          Text(verbatim: LessonRichText.spoken(event.label))
-        }
-        .accessibilityValue(Text(verbatim: formatYear(guess)))
+          .accessibilityValue(Text(verbatim: formatYear(guess)))
 
-        ChartsSliderScale(
-          min: formatYear(fields.start), max: formatYear(fields.end))
+          ChartsSliderScale(
+            min: formatYear(fields.start), max: formatYear(fields.end))
 
-        Text(formatYear(guess))
-          .typeStyle(.body.weight(.semibold).monospaced())
-          .accessibilityHidden(true)
+          Text(formatYear(guess))
+            .typeStyle(.body.weight(.semibold).monospaced())
+            .accessibilityHidden(true)
+        }
+        .opacity(showsTruth ? 0 : 1)
+        .disabled(showsTruth)
+        .accessibilityHidden(showsTruth)
+
+        if showsTruth {
+          Group {
+            if item.showsGuess {
+              Text(
+                "\(formatYear(event.year)). Your guess: \(formatYear(guess))",
+                tableName: "Activities",
+                comment: "An event's real year, then where the learner placed it")
+            } else {
+              Text(verbatim: formatYear(event.year))
+            }
+          }
+          .typeStyle(.data)
+          .foregroundStyle(.mutedForeground)
+        }
       }
     }
     .padding(12)
@@ -207,77 +234,8 @@ private struct TimelineCanvas: View {
       tableName: "Activities", comment: "VoiceOver: a timeline's range, then each date on it")
   }
 
-  private var datedPairs: [(earlier: (String, Int), later: (String, Int))] {
-    let dated =
-      (fields.anchors.map { ($0.label, $0.year) } + fields.events.map { ($0.label, $0.year) })
-      .sorted { $0.1 < $1.1 }
-
-    return zip(dated, dated.dropFirst()).map { (earlier: $0, later: $1) }
-  }
-
-  private var gaps: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      ForEach(Array(datedPairs.enumerated()), id: \.offset) { index, pair in
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-          Circle()
-            .fill(index.isMultiple(of: 2) ? Color.vizHighlight : Color.vizSecondary)
-            .frame(width: 8, height: 8)
-            .accessibilityHidden(true)
-
-          gap(from: pair.earlier, to: pair.later)
-            .accessibilityLabel(spokenGap(pair))
-        }
-        .typeStyle(.body)
-      }
-    }
-  }
-
-  private func gap(from earlier: (String, Int), to later: (String, Int)) -> Text {
-    let years = TimelineScale.yearsBetween(earlier.1, later.1)
-    let from = LessonRichText.typeset(earlier.0).quoted(
-      spoken: false, legibility: legibilityWeight)
-    let to = LessonRichText.typeset(later.0).quoted(spoken: false, legibility: legibilityWeight)
-
-    return Text(
-      "\(Text(gapText(years)).typeWeight(.semibold, legibility: legibilityWeight)) from \(from) (\(formatYear(earlier.1))) to \(to) (\(formatYear(later.1)))",
-      tableName: "Activities", comment: "The time between two dates of a timeline")
-  }
-
-  private func spokenGap(_ pair: (earlier: (String, Int), later: (String, Int))) -> String {
-    let years = TimelineScale.yearsBetween(pair.earlier.1, pair.later.1)
-
-    return String(
-      localized:
-        "\(gapText(years)) from \(LessonRichText.spoken(pair.earlier.0)) (\(formatYear(pair.earlier.1))) to \(LessonRichText.spoken(pair.later.0)) (\(formatYear(pair.later.1)))",
-      table: "Activities", comment: "The time between two dates of a timeline")
-  }
-
-  private func gapText(_ years: Int) -> String {
-    let rounded = TimelineScale.roundedGap(years)
-
-    return rounded == years
-      ? String(
-        localized: "\(years) years", table: "Activities",
-        locale: .appLanguage, comment: "A number of years between two dates")
-      : String(
-        localized: "about \(rounded) years", table: "Activities",
-        locale: .appLanguage, comment: "A rounded number of years between two dates")
-  }
-
   private func formatYear(_ year: Int) -> String {
-    let (era, value) = TimelineScale.era(of: year, start: fields.start)
-    let number = value.formatted(.number.grouping(.never).locale(.appLanguage))
-
-    switch era {
-    case .bce:
-      return String(
-        localized: "\(number) BCE", table: "Activities", comment: "A year before the common era")
-    case .ce:
-      return String(
-        localized: "\(number) CE", table: "Activities", comment: "A year of the common era")
-    case .none:
-      return number
-    }
+    fields.formatYear(year)
   }
 }
 
@@ -389,5 +347,92 @@ private struct TimelineAxis: View {
     } else {
       context.stroke(Path(ellipseIn: rect), with: .color(color), lineWidth: 2)
     }
+  }
+}
+
+extension TimelineFields {
+  func formatYear(_ year: Int) -> String {
+    let (era, value) = TimelineScale.era(of: year, start: start)
+    let number = value.formatted(.number.grouping(.never).locale(.appLanguage))
+
+    switch era {
+    case .bce:
+      return String(
+        localized: "\(number) BCE", table: "Activities", comment: "A year before the common era")
+    case .ce:
+      return String(
+        localized: "\(number) CE", table: "Activities", comment: "A year of the common era")
+    case .none:
+      return number
+    }
+  }
+}
+
+/// The time between the real dates: under a timeline the learner revealed, and in Explain after a
+/// check, which no longer writes them under the line.
+private struct TimelineGaps: View {
+  let fields: TimelineFields
+
+  @Environment(\.legibilityWeight) private var legibilityWeight
+
+  var spoken: String {
+    datedPairs.map(spokenGap).joined(separator: ". ")
+  }
+
+  private var datedPairs: [(earlier: (String, Int), later: (String, Int))] {
+    let dated =
+      (fields.anchors.map { ($0.label, $0.year) } + fields.events.map { ($0.label, $0.year) })
+      .sorted { $0.1 < $1.1 }
+
+    return zip(dated, dated.dropFirst()).map { (earlier: $0, later: $1) }
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      ForEach(Array(datedPairs.enumerated()), id: \.offset) { index, pair in
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+          Circle()
+            .fill(index.isMultiple(of: 2) ? Color.vizHighlight : Color.vizSecondary)
+            .frame(width: 8, height: 8)
+            .accessibilityHidden(true)
+
+          gap(from: pair.earlier, to: pair.later)
+            .accessibilityLabel(spokenGap(pair))
+        }
+        .typeStyle(.body)
+      }
+    }
+  }
+
+  private func gap(from earlier: (String, Int), to later: (String, Int)) -> Text {
+    let years = TimelineScale.yearsBetween(earlier.1, later.1)
+    let from = LessonRichText.typeset(earlier.0).quoted(
+      spoken: false, legibility: legibilityWeight)
+    let to = LessonRichText.typeset(later.0).quoted(spoken: false, legibility: legibilityWeight)
+
+    return Text(
+      "\(Text(gapText(years)).typeWeight(.semibold, legibility: legibilityWeight)) from \(from) (\(fields.formatYear(earlier.1))) to \(to) (\(fields.formatYear(later.1)))",
+      tableName: "Activities", comment: "The time between two dates of a timeline")
+  }
+
+  private func spokenGap(_ pair: (earlier: (String, Int), later: (String, Int))) -> String {
+    let years = TimelineScale.yearsBetween(pair.earlier.1, pair.later.1)
+
+    return String(
+      localized:
+        "\(gapText(years)) from \(LessonRichText.spoken(pair.earlier.0)) (\(fields.formatYear(pair.earlier.1))) to \(LessonRichText.spoken(pair.later.0)) (\(fields.formatYear(pair.later.1)))",
+      table: "Activities", comment: "The time between two dates of a timeline")
+  }
+
+  private func gapText(_ years: Int) -> String {
+    let rounded = TimelineScale.roundedGap(years)
+
+    return rounded == years
+      ? String(
+        localized: "\(years) years", table: "Activities",
+        locale: .appLanguage, comment: "A number of years between two dates")
+      : String(
+        localized: "about \(rounded) years", table: "Activities",
+        locale: .appLanguage, comment: "A rounded number of years between two dates")
   }
 }

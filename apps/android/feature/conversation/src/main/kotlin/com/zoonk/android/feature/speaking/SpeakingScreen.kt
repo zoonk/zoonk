@@ -80,6 +80,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SectionHeader
@@ -493,7 +494,6 @@ private fun TaskRow(
 /** Main's row into the exam's speaking paper, whose [title] names the exam and level ("DELE B2"). */
 @Composable
 fun SpeakingPracticeRow(
-    title: String,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -501,7 +501,6 @@ fun SpeakingPracticeRow(
         headline = { Text(stringResource(R.string.speaking_eyebrow)) },
         modifier = modifier,
         onClick = onOpen,
-        leading = { KindDot(LearnKind.Conversation) },
-        supporting = { Text(stringResource(R.string.speaking_row, title)) },
+        leading = { MarkIcon(R.drawable.ic_mic) },
     )
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { StatSkeleton } from "@zoonk/ui/components/stat";
 import { useExtracted } from "next-intl";
 import { useEffect } from "react";
 import { StepCard, StepHeader } from "../_components/step-card";
@@ -15,7 +14,14 @@ import {
   type WeeklyRecapView,
   useLogbook,
 } from "./logbook-context";
-import { WeekHeader, WeekRings, WeekRingsSkeleton, WeekRows, WeekTiles } from "./logbook-sections";
+import {
+  WeekHeader,
+  WeekReadouts,
+  WeekRings,
+  WeekRingsSkeleton,
+  WeekRows,
+  WeekUpNext,
+} from "./logbook-sections";
 
 function useWeekRange(): string {
   const formatRange = useFormatIsoRange();
@@ -34,15 +40,17 @@ function WeeklySummary() {
       exitHref={hrefs.close}
       footer={
         <TaskActions>
-          <TaskMainLink href={hrefs.start}>{t("Done")}</TaskMainLink>
+          <TaskMainLink href={hrefs.start}>{t("Start")}</TaskMainLink>
         </TaskActions>
       }
+      headerTitle={<span className="font-medium">{range}</span>}
     >
       <StepCard>
         <WeekRings />
-        <WeekHeader range={range} />
-        {studied && <WeekTiles />}
+        <WeekHeader />
+        {studied && <WeekReadouts />}
         {studied && <WeekRows />}
+        <WeekUpNext />
       </StepCard>
     </TaskFrame>
   );
@@ -54,13 +62,12 @@ export function LogbookSkeleton() {
     <StepCard aria-hidden="true">
       <WeekRingsSkeleton />
       <StepHeader className="w-full">
-        <Skeleton className="h-5.5 w-40 rounded-sm" data-slot="eyebrow" />
         <Skeleton className="text-title w-2/3">{"\u00A0"}</Skeleton>
         <Skeleton className="w-1/2">{"\u00A0"}</Skeleton>
       </StepHeader>
-      <div className="grid w-full grid-cols-2 gap-2">
-        <StatSkeleton />
-        <StatSkeleton />
+      <div className="flex w-full gap-10">
+        <Skeleton className="h-10 w-32" />
+        <Skeleton className="h-10 w-32" />
       </div>
       <div className="flex w-full flex-col gap-6 py-3">
         <Skeleton className="h-5 w-full" />

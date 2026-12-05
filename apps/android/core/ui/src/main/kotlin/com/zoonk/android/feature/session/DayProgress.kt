@@ -29,6 +29,7 @@ import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.celebrates
 import com.zoonk.android.ui.format.FACT_SEPARATOR
+import com.zoonk.android.ui.format.WORDS_MARK
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
@@ -72,7 +73,8 @@ fun dayParts(
  * Today's session as one equal part per block, so the bar, the count and the percent agree. [held]
  * adds a part for time the day keeps for lessons not on the list yet, so the bar never looks full
  * while it waits for them. The done part whose block is [fillingId] fills in from empty. [segment]
- * lays a control over each part, the held one last, as `MeterParts` does.
+ * lays a control over each part, the held one last, as `MeterParts` does. A [capped] part, which the learner can't
+ * start (a lesson past the free ones), is hatched.
  */
 @Composable
 fun DayProgress(
@@ -81,6 +83,7 @@ fun DayProgress(
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
     fillingId: UUID? = null,
+    capped: (DayStep) -> Boolean = { false },
     segment: (@Composable (index: Int) -> Unit)? = null,
 ) {
     val filling = remember { Animatable(if (fillingId == null) 1f else 0f) }
@@ -98,7 +101,8 @@ fun DayProgress(
         }
 
     MeterParts(
-        fills.map { MeterPart(it) } + listOfNotNull(MeterPart(MeterPart.Fill.Track).takeIf { held }),
+        fills.mapIndexed { index, fill -> MeterPart(fill, hatched = capped(parts[index].step)) } +
+            listOfNotNull(MeterPart(MeterPart.Fill.Track).takeIf { held }),
         modifier,
         contentDescription = contentDescription,
         part = segment,
@@ -234,18 +238,18 @@ private fun leadLine(
 
             StudyDayProgress.Lead.LEFT -> {
                 val left = total - completed
-                left to pluralStringResource(R.plurals.session_day_left, left, MARK)
+                left to pluralStringResource(R.plurals.session_day_left, left, WORDS_MARK)
             }
 
             StudyDayProgress.Lead.OPEN -> {
-                completed to pluralStringResource(R.plurals.session_day_open, completed, MARK)
+                completed to pluralStringResource(R.plurals.session_day_open, completed, WORDS_MARK)
             }
 
             StudyDayProgress.Lead.DONE, StudyDayProgress.Lead.COMPLETE -> {
-                completed to pluralStringResource(R.plurals.session_day_done, completed, MARK, formatNumber(total.toDouble(), locale))
+                completed to pluralStringResource(R.plurals.session_day_done, completed, WORDS_MARK, formatNumber(total.toDouble(), locale))
             }
         }
-    val (before, after) = sentence.split(MARK, limit = 2).let { it.first() to it.getOrElse(1) { "" } }
+    val (before, after) = sentence.split(WORDS_MARK, limit = 2).let { it.first() to it.getOrElse(1) { "" } }
     val emphasis = MaterialTheme.typography.bodyLarge.withTabularFigures()
 
     return buildAnnotatedString {
@@ -263,5 +267,4 @@ private fun leadLine(
     }
 }
 
-private const val MARK = "⁣"
 private const val PERCENT = 100.0
