@@ -91,8 +91,29 @@ export async function reviewLanguageLessonDraft(
 }
 
 /**
+ * A recap that still quotes a sentence the fix replaced tells the learner they practiced something
+ * the lesson no longer has.
+ */
+function quotesReplacedSentence({
+  after,
+  before,
+}: {
+  after: LanguageLessonContent;
+  before: LanguageLessonContent;
+}): boolean {
+  const kept = after.sentences.flatMap(({ sentence, translation }) => [sentence, translation]);
+
+  const replaced = before.sentences
+    .flatMap(({ sentence, translation }) => [sentence, translation])
+    .filter((text) => text && !kept.some((current) => current.includes(text)));
+
+  return after.summary.some((line) => replaced.some((text) => line.includes(text)));
+}
+
+/**
  * Internal workflow bridge: the lesson's writer fixes what `problems` name. It may leave the lesson
- * unchanged when it finds them wrong; its answer is final.
+ * unchanged when it finds them wrong; its answer is final. A fix code can't use, or one whose recap
+ * quotes a sentence it replaced, is `unfixed`.
  */
 export async function fixLanguageLessonDraft({
   problems,
@@ -114,7 +135,7 @@ export async function fixLanguageLessonDraft({
 
   const lesson = cleanWrittenLanguageLesson({ content: data, inputs: draft.inputs });
 
-  if (!lesson) {
+  if (!lesson || quotesReplacedSentence({ after: lesson, before: draft.lesson })) {
     return { status: "unfixed" };
   }
 

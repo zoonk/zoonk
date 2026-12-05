@@ -385,6 +385,27 @@ describe("a language lesson's review", () => {
     );
   });
 
+  it("holds the lesson back when its fix replaces a sentence the recap still quotes", async () => {
+    vi.mocked(checkLanguageLesson).mockResolvedValue(
+      review([{ problem: "The sentence asks about the wrong thing.", screen: null }]),
+    );
+
+    fixWith((lesson) => ({
+      ...lesson,
+      sentences: lesson.sentences.map((sentence, index) =>
+        index === 0 ? { ...sentence, sentence: "How much is the deposit?" } : sentence,
+      ),
+    }));
+
+    const { lessonId, result } = await writeLanguageLesson();
+
+    expect(result.status).toBe("heldBack");
+
+    const held = await readLesson(lessonId);
+
+    expect(held.contentStatus).not.toBe("completed");
+  });
+
   it("records both first reviews when a language lesson needs a redraft", async () => {
     const flagged = { problem: "The option is right too.", screen: FIRST_WORD_CHOICE };
 
