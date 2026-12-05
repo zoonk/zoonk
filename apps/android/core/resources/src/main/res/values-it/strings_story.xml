@@ -9,7 +9,7 @@
   "story_kind_mind_maps": "f1c07d3fcbc2313202d75c1fd0259098201fd63e86ba544c3e649ac8d3538cdf",
   "story_kind_mistakes": "8f40c56505dbfbfcdfe226a0315dc98ce9b75b5cc50522816d83e09cabf591c3",
   "story_kind_mock": "3d646e43cf9ac04674db2bc3b69511b687945fa967a898d8fff24fda6192ddc2",
-  "story_kind_practice": "02eafd8bcbe3b3b5fa3f619fd25ee0597f74a9ab18b4e0daa56cd0427b8a4c6f",
+  "story_kind_practice": "9afd0c2fd5e1f5535cb102b660115f4da6d82c8d15639d85d33cc330976f2fc8",
   "story_kind_review": "6dba6def2321e07728cbf262d3be0274fce42cdccf6ecfb18cd97a31dbdf63aa",
   "story_kind_writing": "91d52ef773b31aab5a6d19c29060aad3fad8ad8d1727ab65a71fedc711d40c23",
   "story_level_brain_power": "ca2dd3a5c071d9c226cd738b2242aa65546f2988df2aaf6e4b83b1a7486d735e",
@@ -26,11 +26,8 @@
 }
 -->
 <resources>
-    <!-- A screen's title after a finished review of earlier lessons. -->
     <string name="story_review_complete">Ripasso completato</string>
-    <!-- A screen's title after a finished practice. -->
     <string name="story_practice_complete">Esercitazione completata</string>
-    <!-- A screen's title after a finished writing task. -->
     <string name="story_writing_complete">Scrittura completata</string>
     <!-- Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers. -->
     <plurals name="story_answers_right">
@@ -42,7 +39,7 @@
     <string name="story_score">Punteggio</string>
     <!-- Under a duration such as "6 min": how long the task just finished took. -->
     <string name="story_time">Tempo</string>
-    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <!-- Under a new level's title: the Brain Power the learner has now reached. -->
     <string name="story_level_brain_power">%1$s punti di Potenza Mentale</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
@@ -50,7 +47,6 @@
         <item quantity="many">%d errori corretti</item>
         <item quantity="other">%d errori corretti</item>
     </plurals>
-    <!-- A screen's title when a task finished the last of today's missions. -->
     <string name="story_missions_all_done">Missioni di oggi completate</string>
     <!-- A story screen's title: the task just finished one mission. -->
     <string name="story_mission_done">Missione completata</string>
@@ -67,7 +63,7 @@
     <!-- The kind of the day's next stop, as a small chip over its title. -->
     <string name="story_kind_lesson">Lezione</string>
     <string name="story_kind_review">Ripassa</string>
-    <string name="story_kind_practice">Esercitazione</string>
+    <string name="story_kind_practice">Esercizi</string>
     <string name="story_kind_mistakes">Errori</string>
     <string name="story_kind_mock">Simulazione d’esame</string>
     <string name="story_kind_challenge">Sfida</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_code_badge_step_through": "4f08682f65375cc8d0d0e7a0a283077bafcdce8a082655d7240d8a818a01c5e5",
+  "activities_code_badge_step_through": "63663a664d5e00dc81ff79b813ff2d052bdefbd4235f695a986d0abbe90e9a2d",
   "activities_code_before_first_line": "71dd353268702befb9a977d379233f0ce63b569c56bc390656c5eed496d5f882",
   "activities_code_changed_code": "4524d190ac7171a5796996e18e1eb6cee5c72d4f3547cb6afa5637bdc1406454",
   "activities_code_changed_query": "2cdec5f889bd37eb600cf38e8cd8ee382c21fcb39923b95d9d8f92029a7dda24",
@@ -23,17 +23,17 @@
   "activities_code_formula_unknown_name": "b49e15684e8cfff409ec6605bb955eeddf4999a6de59dcf2a1ee6802fa99307a",
   "activities_code_formula_unreadable": "055b52655cbd60975bb7bcdfae59a0dd4ad0b1c65210b71d00ced25e9c1130a8",
   "activities_code_hint_mistake": "e2a229e416b4f6ab10adb5e001b8454192269fb65b9bf689c4d686bbafd7e203",
-  "activities_code_line_yours": "29996614760b966c8d833266dda0a71d2d932574768d73aab3f6517937a4e313",
+  "activities_code_line_yours": "62544d0b13888d7c0a71fdf2f9ef75cb6c0eb8b876065c142f7ed9aba054729d",
   "activities_code_no_table": "1d7ee5ebdb0acd7ac37609924d4bc6446fcf20a482e788939988a3d82ee21a32",
   "activities_code_not_set": "6a2751276d243703612abebeceb1e0cad567f35cda685b02143ea379833917f8",
-  "activities_code_nothing_printed": "38fede57cb8618bd8c7d1dfc6db62889460433f394cfe9dabf5ea13a37edd1bf",
+  "activities_code_nothing_printed": "f88cbed90c8630889cf3c77a3629e6975678d2515f84890d0fa5b0b0d642fe6b",
   "activities_code_output": "d548170eb49c9a0c017088807387956ecf8b7f5a493e629a532eb51287840697",
   "activities_code_pass_count": "3a44e7385f8675554d298fe3250cee93d18e8ea176ef18739af87655b509b4f5",
   "activities_code_pattern_that_works": "0bb7c5e9d527997c02783c45f2e299cef3356e047ec3a7fc501db4bbbabf6857",
   "activities_code_phase_compiling": "73a162ad76c5b47939fcdef56cdc7ff033754fcda81f606ef99e0cac272fd982",
   "activities_code_phase_running": "07bbbd9d4ea6701e45cff1a060de4843ce881b8f15064c39c8d03905ed9f0d80",
   "activities_code_phase_starting": "97d24822c242b286f75ce2d01682645e67ad7fe987b52e28109c5c1ee56676cd",
-  "activities_code_predict_ahead": "686be035b964adc1f2279674baf5e81769e89c8196b9f809612ddc0af2ea894a",
+  "activities_code_predict_ahead": "ac2f18b93a5f21a9c265ef3e4d2b82504b286f49a4c7b82977436aba01df98fe",
   "activities_code_predict_first": "76cdbff41a57741352756a95730fbf5f75120ca7ae51860e1253e425e73f87ce",
   "activities_code_query": "ec322ce8cb684a69f130bff439fedab755e21beeb6d54435f0b0216aa2cd69c5",
   "activities_code_query_that_works": "09ef36c29172964a02794cacbda31f7aff825e8690e960351f1dbf97bcdc6d35",
@@ -43,21 +43,21 @@
   "activities_code_repeating_group": "29490b709cc68bca7b332c2a2c4dc9f33d71b54a1e696c34818ceff45bdeb3e6",
   "activities_code_result_no_rows": "ece63917e3ea7bae767db0ba7134242884d3d6d1a71cc96797817ea7d2d7c34f",
   "activities_code_results_as_you_type": "6188208382281efc5eaee21ee418751c092a0d463a487db5b10fcf935a855f44",
-  "activities_code_row_extra": "c624d7633200a157005dff1b4ceb5c2898d4c61147af136f18ce6218a083d8b8",
-  "activities_code_row_missing": "177b455da2e3ba4dc93e33505f38be9219d6f6d4625dcbc6f578d64dc28752b6",
+  "activities_code_row_extra": "2afefe611efb12c31dd4072cb955579166418553e92b380bdcacf2aecfd7c7d9",
+  "activities_code_row_missing": "e50c8dcb539971fbc66127562ebc2b4c20f4f1092332aa162c70c8f25de26c63",
   "activities_code_run": "b624643dc4b03998eba1704f157113b5e1213324d47812d676f75943f8366a5d",
-  "activities_code_run_again": "0360bfe01e6006d4f3aa7535c337073bf32f5e8d4b1c5decf220f630a53c7e51",
+  "activities_code_run_again": "9568e608a0a96a0d18169965fde33904406888735f4a5a6bccfc501343eef09d",
   "activities_code_run_failed": "4ccae1ab6aa204bcd925100c192c0128a82e9b6686c94ad79cc51f2ba77ab344",
   "activities_code_run_offline": "88fb68e20df2248b00ebc437ee9f7516d018d68484c948584f6f4aa64a3eff5d",
   "activities_code_run_to_see": "2e1290bc2c742bea1681ecc2402240e02bed2e5911d43fe3c31e58aebad90fe6",
   "activities_code_runner_explore_summary": "a097f9926b217ef9f1967f732dcb5bc46096a78c4fd6f5ef30cfb09b50b93520",
   "activities_code_runner_summary": "25fb67576c2a5c70c9f113d3db7d58bd229c2cc72efacf1e36fcb9773d255bc4",
-  "activities_code_runtime_failed": "ce52b75ac6bf6ac784bfa077edada8cf516616722c09c407ea1a53560504a608",
-  "activities_code_sample_doesnt_match": "b7df0137c34c430853fa5cb0eddc0811005b385900bb666ea2044eee0d2b1e7f",
+  "activities_code_runtime_failed": "8485de933fe2c1ddce76ed3f205c04630c740306c13d4163b983cf427e27be87",
+  "activities_code_sample_doesnt_match": "2bc1de8d75ebfd3c705b039bd3f019698eacf9b6c7a9a92ab53d47af64bbe25a",
   "activities_code_sample_matched": "9088137794671b705647c783454e6ecf12e5c1904ee04b96c6162d19c89c741c",
-  "activities_code_sample_matches": "6e0635fd62399dec457291263057a6ce5066eee29d0561af1bc1001bd52333b8",
-  "activities_code_sample_no_match": "c48c78404b6f543d6c32d25d986f7ca0ffa85801b892185fe1864d807bf144af",
-  "activities_code_should_give": "9a4cfcd6b69a64ae2a570b459474cfc6026f5b972494a605291610b49be6c9e3",
+  "activities_code_sample_matches": "9cebb5f514b04f333a1f0fad68036ba0531f1c972a63c3098f6807b2ef6d1b60",
+  "activities_code_sample_no_match": "23237da461a026fbf24e9ce97986b6bc02d6bd036da7650ce6da60392570a418",
+  "activities_code_should_give": "ed1d05a9bb3b4e74f211f0a2d6c25481958906d8304541c246937118942bccf4",
   "activities_code_should_match": "9b8ac2a54c88ea738bd6e88847cca2cbe9d3502af72554d7a597f3d02974fa31",
   "activities_code_should_not_match": "66edbf1e8a1482a4078215323c38d00539e96bca12d1a0cb8bdc593f9b880147",
   "activities_code_show_another_hint": "02f843af5007e61d638009a7c162b58d27e202624c9c7de83b7e894c4d474952",
@@ -65,26 +65,26 @@
   "activities_code_show_working": "83997a2f0b87ab12dd80fb4c88fcb89f5695c60b73e9c96c3bff09fa89f437ae",
   "activities_code_show_yours": "3e66271a098bdc91f3e5041bdc9077f1f5f8665bfea7456ac783ed731c9626f6",
   "activities_code_snippet_any": "5262a00261db4290756796f438af8e290c0f1cdb6745aa7bdbc29b023bf6204b",
-  "activities_code_snippet_digit": "a09454a9b9b3625e4253e78e5448bfbac94f511aeb1b44ca4bff9dac496503d7",
+  "activities_code_snippet_digit": "7188d3d8dd1e213553bb5194a9e0b834f3dc80b9040334e2dde12d1807172b71",
   "activities_code_snippet_divided_by": "ea7cc41446834bacd90b5d49c2de269bf92f889f85c40e64109459ae834e2980",
-  "activities_code_snippet_end": "dfad868a28f8dd0949aff7e6d18fe27b31456000cb80195904072a221629c423",
+  "activities_code_snippet_end": "94f6e7171f41034ff2b436d1bf7eb1a4aa3d260b43f8106d33076263e71d05a5",
   "activities_code_snippet_group": "b472b9cbe5973c0e063256a48b8990437039235161ef2040972a8f20e50c34c6",
   "activities_code_snippet_minus": "12d6eb51759542f1202345d0128666ae859026150efacc0da8d5d4610f4aeef5",
-  "activities_code_snippet_one_of": "895a9250120a48bb5c042666e848b1c98f3f315cb3d1f0e985ea58bf8308310c",
-  "activities_code_snippet_one_or_more": "a4da7e84702668e1d0b2a10c6d595a75fc0fd434fb4bb9cbc0e99a1e11354ad7",
+  "activities_code_snippet_one_of": "95a1cb076301d2e38e541c410a1b4db4ce1130788fcaf1a44062400d277eec91",
+  "activities_code_snippet_one_or_more": "a5f8adf999f658bb88c250a2d00266b481f84dc7a76135ea5f641324d0f2ac1f",
   "activities_code_snippet_optional": "ab90a270104c1466a32237a4037e2941b9a3db7f503320587954eeb0db76a098",
   "activities_code_snippet_or": "83c08b752c9f6c437b4a0705e471544410994f895e75307d0148b9c5becce984",
   "activities_code_snippet_parentheses": "b3cf440e91dcf69f190295dbb77df4f2c926deed1295b12546a0bc9b2a512b91",
   "activities_code_snippet_plus": "a7e4f70f07b664ce72bb9498b751bc18f31c4807a4e1bf3b4dfcd12b3bd2662e",
   "activities_code_snippet_power": "6e43c32816d4793ea25b58ce455567ae83ea89933dc4a1bcd8e9821f96d9b1fa",
-  "activities_code_snippet_repeat": "96586bc9a69dd9b0114fbaa1a3fe4534702b76449135808673fed35124a4ac5f",
-  "activities_code_snippet_space": "34ae8422a2f66fe2d4e4e0dd6b56fd6bffc7cdc21e7ccca6cca4b715ee031abf",
-  "activities_code_snippet_start": "200f9ea3a85adfaf1af646ef2bf7bda6448abfcba112b519b0271e05a310171f",
+  "activities_code_snippet_repeat": "4738999f2feb562f8cceed587ed28e954c89a7d24f5ef92de2651449a4c73bf8",
+  "activities_code_snippet_space": "981927ce3d70ab61ef5d3a5fb6cc45a5066b062057acca2de3e216694efdca36",
+  "activities_code_snippet_start": "9a02287da488053f3a56df7c70248efb463b81aa377b14883328e4a22ced7fed",
   "activities_code_snippet_times": "d8cde66aa706419844f0c5818106afeafc0f821915e1c1acb331ec4fd120b950",
-  "activities_code_snippet_word": "a5d9a2cca42671026c99d8a86e4db28d73a9eebb264144b3de72efc5e6e09bc2",
-  "activities_code_snippet_zero_or_more": "bd34e23fc27ea0a666f5976195e3ac40c7cc62e8c78a80b13508787baa2d4dd4",
+  "activities_code_snippet_word": "82a1791ae9ed105c46c4a1e2287ce2c93d86533c5c00b7f0ba2221c3859a88c3",
+  "activities_code_snippet_zero_or_more": "118a8937de5f9f2c516c65ebe6782d267cd3e15688ff64580e5e1507518429d0",
   "activities_code_spreadsheet_alternative": "180c8eb98893021ccbca114bddc7cf4f71129c683289997c30634e6f31e72817",
-  "activities_code_sql_words": "e41a1a020242bee0cf6765c38bf794f2bd092611460db5d429886fb010fd2b2d",
+  "activities_code_sql_words": "cccf51a1308b26b44f2ffb95c60cbef6806625ff04854a49540363118fb22d5a",
   "activities_code_start_over": "9a3a4aa6bf205003b5a8332a983a76e5e3ebede7467fab5b71febc49078f12e9",
   "activities_code_step_back": "4eee94b4cec06ed4af6711baeb16b7764b674ab5958c57750e53df71de1e38a0",
   "activities_code_step_forward": "b32d2e0a6db63f13ae467f59a32390d9fba0ea7ad24d4d5ba53dfe1bda9f9d10",
@@ -93,7 +93,7 @@
   "activities_code_stopped_after": "c29e21f3d9112973feb73b22efc68e7939262769f1c9622c2caa1e194cbfc505",
   "activities_code_symbols": "f50c37253c0f2908b6cd3a2c2473127497ff0ef8d5c963fcc91d8c727d92b0fb",
   "activities_code_syntax_hint": "6d0deb945eabb2a1d7c8710b52d833320b43974e1a8b69c97cc1f076599dd85d",
-  "activities_code_table_named": "5c4e90bafbb29747af6cb8e4b3331ca8f315d472a8857c1ee9e9700db07caf32",
+  "activities_code_table_named": "7f476488b736bc40f8cacf31cb62db1266f232305ecb6fec3c0e3035b1e8d739",
   "activities_code_table_rows": "646df18c8be60a053b8e65eafcab2a706394ba391f9a60a508d2ce836511f788",
   "activities_code_too_long": "3601f6eeb65abd215b49f7bcead5822e61f7aa2a04efc0c6d4352fdbec2ceb98",
   "activities_code_too_much_output": "75a8f2a38d1a53a5b9f5b3d574ec58f776d48fdd2efae864a4b1c83bf682d3fc",
@@ -102,20 +102,19 @@
   "activities_code_variables": "59772e3028afe10390bb01e0c51f21fd1c20d983833608a960aa2cef895733c7",
   "activities_code_whole_run": "4d5eab0b24df7b56d0e0c2107fb756dfff692e7b38ebc420e8727086e67bf22d",
   "activities_code_whole_run_explored": "fadb41c935081da7b7b7aceace411e5aab438fb20ff0b51c72fc96964df27f83",
-  "activities_code_you_said_right": "d701247a2ab14bf1b0c6e4f5c49062ffa17c35055cfd1da879d5f626862723e4",
-  "activities_code_you_said_wrong": "a01dfac8d913c71ff908f2689b5638db8ec5e64b325175ae05cfbabc24e7c789",
+  "activities_code_you_said_right": "90fac3a20cf2a2fb1374cf9870102993264f0d6599cdad0e8feacf9c6ea126d7",
+  "activities_code_you_said_wrong": "18c73981bfe02892dfb0aa5833edb8ab104888bfa4cdf1e3ac9b72ef575ee748",
   "activities_code_your_formula": "d15bca4a058f9c3fe858999fd724f50c3e7450da6422f8efa51e69c355e527be",
-  "activities_code_your_pattern": "74da8fb8db6320a6e9a5f8cb73d898d38444ba772de225825623a81b5abb0376",
+  "activities_code_your_pattern": "49f831b02ea5d9c00188b7ae3915a59f9e59e42e129bb15f6da81ca7c171a1fe",
   "activities_code_your_predictions": "ac8ea5e6e3e2556f8f17da6179f9fbd816c433a042b9ef56b660c67f76ac599a",
   "activities_code_your_result": "71d484720be1d16be4e932c14ab4b145d8f2ed5e03d0901d5a89f18f00fbe75f",
   "activities_code_your_result_rows": "24a73b19e4094024f45ebcf7efe4a669bffe69ba05409f159af3b8f2ac6fe95c"
 }
 -->
 <resources>
-    <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
-    <string name="activities_code_runtime_failed">%1$s 실행 환경을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요.</string>
+    <string name="activities_code_runtime_failed">%1$s을(를) 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요.</string>
     <string name="activities_code_run">실행</string>
-    <string name="activities_code_run_again">다시 실행하기</string>
+    <string name="activities_code_run_again">다시 실행</string>
     <string name="activities_code_start_over">처음부터 다시 시작하기</string>
     <!-- In a code exercise's output box while the program is being started. -->
     <string name="activities_code_phase_starting">시작하고 있어요…</string>
@@ -126,20 +125,16 @@
     <string name="activities_code_run_offline">%1$s 코드를 실행하려면 연결이 필요해요.</string>
     <string name="activities_code_run_failed">코드를 실행하지 못했어요.</string>
     <string name="activities_code_too_long">이 프로그램은 실행하기에 너무 길어요. 줄인 다음 다시 시도해 보세요.</string>
-    <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">코드</string>
     <!-- The lines of a program the learner may edit; %1$s lists their numbers, like "2 and 3". -->
     <plurals name="activities_code_edit_lines">
         <item quantity="other">%1$s번 줄 수정</item>
     </plurals>
-    <!-- A line of code the learner may edit, for TalkBack. -->
-    <string name="activities_code_line_yours">%1$d번 줄, 직접 수정할 수 있어요</string>
-    <!-- What a program printed. -->
+    <string name="activities_code_line_yours">직접 수정할 수 있는 %1$d번 줄</string>
     <string name="activities_code_output">출력</string>
-    <!-- The output the program should print. -->
     <string name="activities_code_expected">예상 출력</string>
     <string name="activities_code_run_to_see">출력 결과를 보려면 코드를 실행하세요</string>
-    <string name="activities_code_nothing_printed">출력 없음</string>
+    <string name="activities_code_nothing_printed">출력된 내용이 없어요</string>
     <string name="activities_code_changed_code">코드를 수정했어요. 새 출력 결과를 보려면 다시 실행하세요.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->
     <string name="activities_code_error_line">%1$d번 줄: %2$s</string>
@@ -151,62 +146,36 @@
     </plurals>
     <string name="activities_code_took_too_long">너무 오래 걸려서 실행이 중지됐어요. 끝나지 않는 반복문이 있나요?</string>
     <string name="activities_code_too_much_output">출력이 너무 많아 실행을 멈췄어요. 끝나지 않는 반복문이 있나요?</string>
-    <!-- The field for a regular expression, for TalkBack. -->
-    <string name="activities_code_your_pattern">내 정규식</string>
+    <string name="activities_code_your_pattern">내 패턴</string>
     <string name="activities_code_your_formula">내 수식</string>
-    <!-- The row of buttons that type regular expression or formula symbols, for TalkBack. -->
     <string name="activities_code_symbols">기호</string>
-    <!-- What the regular expression symbol ^ means, for TalkBack. -->
-    <string name="activities_code_snippet_start">텍스트 시작</string>
-    <!-- What the regular expression symbol $ means, for TalkBack. -->
-    <string name="activities_code_snippet_end">텍스트 끝</string>
-    <!-- What the regular expression symbol \d means, for TalkBack. -->
-    <string name="activities_code_snippet_digit">숫자 하나</string>
-    <!-- What the regular expression symbol \w means, for TalkBack. -->
-    <string name="activities_code_snippet_word">글자, 숫자 또는 밑줄 하나</string>
-    <!-- What the regular expression symbol \s means, for TalkBack. -->
-    <string name="activities_code_snippet_space">공백 문자 하나</string>
-    <!-- What the regular expression symbol . means, for TalkBack. -->
+    <string name="activities_code_snippet_start">텍스트의 시작</string>
+    <string name="activities_code_snippet_end">텍스트의 끝</string>
+    <string name="activities_code_snippet_digit">숫자 한 자리</string>
+    <string name="activities_code_snippet_word">영문자, 숫자 또는 밑줄</string>
+    <string name="activities_code_snippet_space">공백 문자</string>
     <string name="activities_code_snippet_any">문자 하나</string>
-    <!-- What the regular expression brackets [ ] mean, for TalkBack. -->
-    <string name="activities_code_snippet_one_of">이 문자들 중 하나</string>
-    <!-- What the regular expression braces { } mean, for TalkBack. -->
-    <string name="activities_code_snippet_repeat">지정한 횟수만큼 반복</string>
-    <!-- What the regular expression parentheses ( ) mean, for TalkBack. -->
+    <string name="activities_code_snippet_one_of">이 문자 중 하나</string>
+    <string name="activities_code_snippet_repeat">정해진 횟수만큼 반복</string>
+    <!-- A noun on a palette of pattern parts: a group of characters. -->
     <string name="activities_code_snippet_group">그룹</string>
-    <!-- What the regular expression symbol ? means, for TalkBack. -->
     <string name="activities_code_snippet_optional">생략 가능</string>
-    <!-- What the regular expression symbol + means, for TalkBack. -->
-    <string name="activities_code_snippet_one_or_more">한 번 이상 반복</string>
-    <!-- What the regular expression symbol * means, for TalkBack. -->
-    <string name="activities_code_snippet_zero_or_more">0번 이상 반복</string>
-    <!-- What the regular expression symbol | means, for TalkBack. -->
+    <string name="activities_code_snippet_one_or_more">1회 이상</string>
+    <string name="activities_code_snippet_zero_or_more">0회 이상</string>
     <string name="activities_code_snippet_or">또는</string>
-    <!-- The + sign in a formula, for TalkBack. Not "Plus", the subscription's name. -->
     <string name="activities_code_snippet_plus">더하기 기호</string>
-    <!-- The − sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_minus">빼기</string>
-    <!-- The × sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_times">곱하기</string>
-    <!-- The ÷ sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_divided_by">나누기</string>
-    <!-- The ^ sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_power">거듭제곱</string>
-    <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">괄호</string>
-    <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">일치해야 하는 예시</string>
     <string name="activities_code_finish_pattern">패턴을 완성하세요</string>
     <string name="activities_code_repeating_group">반복 그룹을 다시 반복하지 마세요</string>
-    <!-- Example texts the regular expression should not match. -->
     <string name="activities_code_should_not_match">일치하면 안 되는 예시</string>
-    <!-- An example text the pattern matches, as it should. -->
-    <string name="activities_code_sample_matches">일치</string>
-    <!-- An example text the pattern doesn't match, as it should. -->
-    <string name="activities_code_sample_doesnt_match">일치하지 않음</string>
-    <!-- An example text the pattern should match but doesn't. -->
-    <string name="activities_code_sample_no_match">일치 항목 없음</string>
-    <!-- An example text the pattern shouldn't match but does. -->
+    <string name="activities_code_sample_matches">일치해요</string>
+    <string name="activities_code_sample_doesnt_match">일치하지 않아요</string>
+    <string name="activities_code_sample_no_match">일치하지 않음</string>
     <string name="activities_code_sample_matched">일치함</string>
     <!-- How many examples of a list pass, like "1 of 3 pass". -->
     <plurals name="activities_code_pass_count">
@@ -227,7 +196,7 @@
     <string name="activities_code_spreadsheet_alternative">스프레드시트 수식 입력란이에요. 예시 셀로 입력한 수식을 실시간으로 확인해요.</string>
     <string name="activities_code_regex_alternative">정규 표현식 입력란이에요. 일치해야 하는 예시와 일치하면 안 되는 예시로 입력 내용을 실시간으로 확인해요.</string>
     <string name="activities_code_formula_examples">내 수식에 넣어 볼 예시</string>
-    <string name="activities_code_should_give">예상 결과</string>
+    <string name="activities_code_should_give">나와야 할 결과</string>
     <string name="activities_code_your_result">내 결과</string>
     <string name="activities_code_show_hint">힌트 보기</string>
     <string name="activities_code_show_another_hint">힌트 더 보기</string>
@@ -235,24 +204,18 @@
     <string name="activities_code_hint_mistake">%1$s:</string>
     <string name="activities_code_pattern_that_works">조건에 맞는 패턴</string>
     <string name="activities_code_formula_that_works">조건에 맞는 수식</string>
-    <!-- Above the SQL query and its field. -->
     <string name="activities_code_query">쿼리</string>
-    <!-- The row of buttons that type SQL words and the tables' names, for TalkBack. -->
-    <string name="activities_code_sql_words">SQL 키워드, 테이블과 열</string>
+    <string name="activities_code_sql_words">SQL 키워드, 테이블, 열</string>
     <plurals name="activities_code_query_timeout">
         <item quantity="other">쿼리 실행 시간이 %d초를 넘어 중단됐어요.</item>
     </plurals>
-    <!-- A query that returned more rows than a lesson's small tables could need, most often by joining tables without saying how they match. -->
     <string name="activities_code_query_too_many_rows">쿼리 결과에 행이 너무 많아요. 조인 조건이 빠졌나요?</string>
     <plurals name="activities_code_table_rows">
         <item quantity="other">행 %d개</item>
     </plurals>
-    <!-- A database table's name, for TalkBack, like "Table countries". -->
-    <string name="activities_code_table_named">테이블 %1$s</string>
-    <!-- A row of the learner's result that the expected result doesn't have, for TalkBack. -->
-    <string name="activities_code_row_extra">예상 결과에 없음</string>
-    <!-- A row of the expected result that the learner's result doesn't have, for TalkBack. -->
-    <string name="activities_code_row_missing">내 결과에 없음</string>
+    <string name="activities_code_table_named">%1$s 테이블</string>
+    <string name="activities_code_row_extra">예상 결과에 없는 행</string>
+    <string name="activities_code_row_missing">내 결과에서 빠진 행</string>
     <string name="activities_code_no_table">쿼리는 실행됐지만 결과 테이블이 없어요. SELECT로 행을 조회하세요.</string>
     <string name="activities_code_result_no_rows">내 결과에 행이 없어요</string>
     <plurals name="activities_code_your_result_rows">
@@ -262,34 +225,25 @@
     <string name="activities_code_expected_result">예상 결과</string>
     <string name="activities_code_expected_result_in_order">예상 결과(이 순서대로)</string>
     <string name="activities_code_query_that_works">올바른 쿼리 예시</string>
-    <string name="activities_code_badge_step_through">한 단계씩 실행하기</string>
+    <string name="activities_code_badge_step_through">단계별로 실행하기</string>
     <string name="activities_code_step_back">이전 단계</string>
     <string name="activities_code_step_forward">다음 단계</string>
-    <!-- Where a code trace stands before any line ran. -->
     <string name="activities_code_before_first_line">첫 줄 실행 전</string>
-    <!-- Where a code trace stands, like "Step 2 of 4". -->
     <string name="activities_code_step_of">%1$d/%2$d단계</string>
     <!-- The line of code that just ran, for TalkBack. -->
     <string name="activities_code_current_line">방금 실행한 줄</string>
-    <!-- The variables a code trace watches, for TalkBack. -->
     <string name="activities_code_variables">변수</string>
     <!-- A variable's value before the step that changed it, shown before its new value, like "3 →". -->
     <string name="activities_code_value_was">%1$s →</string>
-    <!-- A variable with no value yet. -->
     <string name="activities_code_not_set">값 없음</string>
     <string name="activities_code_predict_first">먼저 예상해 보세요. 그다음 단계로 넘어가 결과를 확인하세요.</string>
     <string name="activities_code_step_to_see">다음 단계로 넘어가 예상이 맞는지 확인하세요.</string>
-    <!-- Under a code trace whose predictions aren't all made yet. -->
-    <string name="activities_code_predict_ahead">값을 예측할 수 있도록 잠시 멈출게요.</string>
+    <string name="activities_code_predict_ahead">값을 예상해 볼 수 있도록 잠시 멈출게요.</string>
     <string name="activities_code_whole_run">실행이 모두 끝났어요. 준비가 되면 예상이 맞는지 확인하세요.</string>
-    <!-- At the last step of a code trace shown to explore, with nothing to predict. -->
     <string name="activities_code_whole_run_explored">실행이 모두 끝났어요.</string>
-    <!-- The learner's predictions of a code trace's values, for TalkBack. -->
     <string name="activities_code_your_predictions">내 예상</string>
-    <!-- A right prediction, like "You said 6, and it was." -->
-    <string name="activities_code_you_said_right">예상대로 %1$s(이)가 나왔어요.</string>
-    <!-- A wrong prediction and the real value, like "You said 5; it was 6." -->
-    <string name="activities_code_you_said_wrong">%1$s(으)로 예상했지만, 실제로는 %2$s(이)가 나왔어요.</string>
+    <string name="activities_code_you_said_right">예상대로 %1$s 값이 나왔어요.</string>
+    <string name="activities_code_you_said_wrong">예상은 %1$s, 실제로는 %2$s 값이 나왔어요.</string>
     <plurals name="activities_code_runner_explore_summary">
         <item quantity="other">%1$s 프로그램은 %2$d줄로 되어 있어요. 실행해서 무엇이 출력되는지 확인해 보세요.</item>
     </plurals>

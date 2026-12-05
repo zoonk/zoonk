@@ -5,7 +5,7 @@
   "pattern_done": "99ee4c687268fa7862de86504fbe6d05860fff1838df53771f6100cef030be49",
   "pattern_got_it": "823afbcb4c49592734ddbae097db6d606182bb28f40cf7f3682c157ff7db2800",
   "pattern_just_typos": "da7f10a196beacaab4eca6078c3d6f7a086ce144b176d83fde6d8180418923d4",
-  "pattern_practice": "e967d197689f2103baa7cbd3e6b63378a3c04a6db8d725349c4655cf9ba079e3",
+  "pattern_practice": "6324afcbf5f03c380748820a6a71ce39b130a2fea1d689e38e383b817a5c995d",
   "pattern_rule": "f1cb71f6a8b54e3a20f2f4709d1311bf3e77dcc1e109c481f33bcf872fb759b8",
   "pattern_see_how_it_went": "5d36335f980aa980e3078e199563de6edd14e50946b0751ba2d63afda99cf58c",
   "pattern_see_rule": "40635e6d8ee063902ec6a91c061c9cee521d36c2782317bb932821b00dc308ff",
@@ -17,7 +17,6 @@
 }
 -->
 <resources>
-    <!-- A rule the learner keeps getting wrong, found in their recent answers. -->
     <string name="pattern_title">Erreur récurrente</string>
     <!-- %d is how many times the mistake came up. Every form shows the number as %d; English says “once” only because it reads better. -->
     <plurals name="pattern_seen_times">
@@ -27,17 +26,13 @@
     </plurals>
     <!-- A small badge beside a mistake pattern's title: how many times it came up, such as “2×”. %1$s is the number. -->
     <string name="pattern_times">%1$s×</string>
-    <string name="pattern_practice">S’entraîner</string>
+    <string name="pattern_practice">Entraînement</string>
     <string name="pattern_rule">La règle</string>
-    <!-- Read aloud before the learner's own wrong sentence. -->
     <string name="pattern_you_said">Tu as dit</string>
-    <!-- Read aloud before the corrected sentence. -->
     <string name="pattern_correct_version">Version correcte</string>
     <string name="pattern_see_rule">Voir la règle</string>
-    <!-- After the practice's last question, opens its result. -->
     <string name="pattern_see_how_it_went">Voir le résultat</string>
     <string name="pattern_got_it">Tu maîtrises cette règle.</string>
-    <!-- The button that closes the practice result or the typos note and leaves the screen. -->
     <string name="pattern_done">Terminé</string>
     <string name="pattern_just_typos">De simples fautes de frappe</string>
     <string name="pattern_typos_detail">Tes dernières erreurs venaient de fautes de frappe, pas d’une règle mal comprise. Tu n’as rien à travailler.</string>

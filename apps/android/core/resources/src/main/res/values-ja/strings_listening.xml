@@ -25,7 +25,6 @@
     <string name="listening_play_again">もう一度再生する</string>
     <string name="listening_playing">再生中</string>
     <string name="listening_stop">停止</string>
-    <!-- How far the recording played: "0:42 of 2:10". -->
     <string name="listening_elapsed">%1$s / %2$s</string>
     <string name="listening_note_free">何度でも聞き直せます。</string>
     <string name="listening_note_restarted">音声が途中で止まったため、もう一度最初から再生できます。</string>

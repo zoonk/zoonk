@@ -19,7 +19,7 @@
   "mistakes_practice_already_fixed": "069f077addb5552eb125c02275776391b2801ed3409049d6ae3408cd6936383f",
   "mistakes_practice_count": "6b99c1c75ab1b7b626b6800faa76db5e9c34e9903b6dd14acb38db16149645a5",
   "mistakes_practice_done": "e2a452f7d62af3b7f8e0a655a63be44bd8e3c34418a8240372cf5cc2614f536f",
-  "mistakes_practice_end": "a27bec73363f70467fa32b7fa584fbe5d558c120f31fa2f889154b222c44f8e4",
+  "mistakes_practice_end": "566ce78c524c571907abf624985a686c226af2db4f6542899ec4a24ee7ac4609",
   "mistakes_practice_later_day": "09c9a03ef25e6e668a2bc65b70ab0a41ccbaea361b0ee4c67e578dadba4f6a4a",
   "mistakes_practice_not_marked": "9c69f32e498ef34dee23dec8b15c9797b1fbac82becb83fea7df667d0341835b",
   "mistakes_practice_not_saved": "d3ee024be662a521fe4041d669f9cd8d1b3f88e9eb982086e105f46f1a762e0a",
@@ -37,8 +37,7 @@
 -->
 <resources>
     <string name="mistakes_practice_title">間違えたところの練習</string>
-    <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
-    <string name="mistakes_practice_end">練習を終了する。答えた分は記録されます。</string>
+    <string name="mistakes_practice_end">中断する。ここまでの回答は反映されます。</string>
     <string name="mistakes_nothing_title">練習する問題はありません</string>
     <string name="mistakes_notebook_title">間違いノート</string>
     <string name="mistakes_practice">間違えたところの練習</string>
@@ -50,29 +49,30 @@
     <string name="mistakes_to_fix_count">修正するミス：%1$s個</string>
     <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
     <string name="mistakes_fixed_count">修正済み：%1$s個</string>
-    <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">未克服</string>
-    <!-- The notebook's tab of mistakes the learner fixed in practice. -->
+    <!-- One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">克服済み</string>
-    <!-- Mistakes on questions that aren't tied to a skill. -->
     <string name="mistakes_other_questions">その他の問題</string>
     <string name="mistakes_empty_open">今は未克服の問題はありません。レッスンや復習で間違えた問題がここに表示されます。</string>
     <string name="mistakes_empty_fixed">練習で克服した問題がここに表示されます。</string>
+    <!-- A button under a list that loads more of its rows. -->
     <string name="mistakes_show_more">もっと見る</string>
     <string name="mistakes_more_failed">読み込めませんでした。もう一度試してください。</string>
     <!-- Why the learner got a question wrong: they didn't know the content yet. Not missing course content. -->
     <string name="mistakes_cause_gap">知らなかった</string>
     <!-- Why the learner got a question wrong: they misread the question. -->
     <string name="mistakes_cause_misread">問題の読み違い</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question. -->
     <string name="mistakes_cause_trap">ひっかけに引っかかりました</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time. -->
     <string name="mistakes_cause_time">時間が足りませんでした</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they guessed. -->
     <string name="mistakes_cause_guess">予想で答えました</string>
     <string name="mistakes_practice_topic">このトピックを練習する</string>
     <!-- After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day. -->
     <string name="mistakes_practice_later_day">定着を確認するため、この問題は別の日にもう一度出てきます。</string>
     <!-- Beside Done at the end of a practice of mistakes: starts another round right away. -->
     <string name="mistakes_practice_again">もう一度練習する</string>
-    <!-- The button that leaves a finished practice of mistakes. -->
     <string name="mistakes_practice_done">完了</string>
     <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
     <string name="mistakes_practice_unsupported_title_one">このミスには最新のZoonkが必要です</string>

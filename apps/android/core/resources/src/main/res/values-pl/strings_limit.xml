@@ -15,7 +15,7 @@
   "limit_label_early_lessons": "e64b00ea84ea8079f83f7d0a562ed789f7e10e0d418e96dc36523bf983751bbb",
   "limit_label_explanations": "d7233179a79e99b6617cdc1cfb1779af3d2a30d17c1a3bd84bc3d904e53e205b",
   "limit_label_limit": "6c9b443232c9b189f05938a62c94439763565d68e9e29c10e915e7d6b5b65bba",
-  "limit_label_maps": "a2e3534da4ee8da2366e9e8b4fd9c11874c87c20c939e060b9f0c7bd34737aef",
+  "limit_label_maps": "0fd761122d097ef4b0d06841b709f54c7a03b67019dfabe361b3a0d9e705f4f8",
   "limit_label_messages": "135abd7190b5a05c9051ee2cb05fa85ec4e9a66e42b6d606c3516b2a9fb22b18",
   "limit_label_new_lessons": "ab315d56ea675d21eba4f6735c9ee95673b15739013b9aacf931afd0566199c0",
   "limit_label_questions": "8eaafd797d9e3911759ee473b7142548c5504042c4f30c5f69a99671e951ec17",
@@ -31,7 +31,7 @@
   "limit_map_enough_today": "0f0a803507eadba966e779eb3d9bcabc4e842b8400acf992ab163660262ba2ae",
   "limit_map_enough_tomorrow": "9d4ef10f282475cd60fafbe92aa26e07ee6fa1c94e7748df5ca3d12671f6d7dd",
   "limit_map_needs_subscription": "c70073c524b99fd47aab2223bab92839e9a483b1b9a2c689a69d1a292db23986",
-  "limit_map_needs_subscription_line": "c6ac388ac6407747befd6f9373efc2b46160ec2dc00dad7476bfec6c1c290825",
+  "limit_map_needs_subscription_line": "643c9e3fde3691554a507e825642bd8bde3c3237ad47793ada343185472f3172",
   "limit_map_not_enough": "5495cc523d61786ce2b1e65977fa004a1e6661da3a363592f47ff6459800643e",
   "limit_map_ready": "02cc4a99741668655c18b6b81e9c46aa069d279c48f1d5dc1c8726f8dada7ace",
   "limit_messages_day": "f685ac42c7263fc7a4933dff47ffad0f35a91e9fe430468dcfafb99de197788d",
@@ -43,7 +43,7 @@
   "limit_more_later_today_or_subscribe": "e0881e436ac2a26df9623d90a9942e739d5c7ec8583c0b62822e6eca14384d76",
   "limit_more_on": "f6af874e3df51dd5a1089ce801cb9c1eb8bf1571190bef5d76e9656877805201",
   "limit_more_on_or_subscribe": "3fabea9566e0e8af5c1d7e35a46a58ff163d54961411e8e6e519a78048f7c13d",
-  "limit_more_tomorrow": "d8f5015ce1e1f9b7385107234a9e0a69bf1289dcdd48c27ded430916fa783f80",
+  "limit_more_tomorrow": "f90b13cbc65d9a7eed823add24db63f492e52523ddb124cb8602b8d428e06794",
   "limit_more_tomorrow_or_subscribe": "b33ac3e0b35db2ef735f0bf20654adf13869a85fc83d70c687de0a6f362135e1",
   "limit_outlines_day": "f64f5a3469a7bc191f6e11f49630c28c404dea332f460e7b154486cc52ad171d",
   "limit_outlines_guest": "269e9e94db002c4f757fa403aaa5221369ab7c57d40a904f78e481d1e6b6cbfd",
@@ -87,7 +87,9 @@
         <item quantity="other">Zrób krótką przerwę. Spróbuj ponownie za %1$s minuty.</item>
     </plurals>
     <string name="limit_sign_up_required">Potrzebujesz bezpłatnego konta</string>
-    <string name="limit_more_tomorrow">Więcej jutro.</string>
+    <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
+    <string name="limit_more_tomorrow">Możesz kontynuować jutro.</string>
+    <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_tomorrow_or_subscribe">Możesz kontynuować jutro lub już teraz, jeśli wykupisz subskrypcję.</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_later_today">Możesz kontynuować później dzisiaj.</string>
@@ -134,7 +136,7 @@
     <string name="limit_map_ready">Możesz już utworzyć tę mapę</string>
     <string name="limit_map_needs_subscription">Ta mapa wymaga subskrypcji</string>
     <!-- Under the title of a notice on a chapter's mind map: making the map needs every lesson of its chapter, and this chapter has more lessons than a free learner can start. -->
-    <string name="limit_map_needs_subscription_line">Ten rozdział ma więcej lekcji, niż możesz rozpocząć bezpłatnie.</string>
+    <string name="limit_map_needs_subscription_line">Ten dział ma więcej lekcji, niż możesz rozpocząć za darmo.</string>
     <string name="limit_mind_maps_guest">Do kolejnych map myśli potrzebujesz konta</string>
     <string name="limit_mind_maps_day">To już wszystkie nowe mapy myśli na dziś</string>
     <string name="limit_mind_maps_used">Wykorzystano limit map myśli</string>
@@ -175,8 +177,8 @@
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_uploads">Wysłane pliki</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
-    <string name="limit_label_maps">Nowe mapy</string>
-    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_maps">Nowe mapy myśli</string>
+    <!-- On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_call_time">Czas rozmów</string>
     <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
     <string name="limit_label_early_lessons">Lekcje z wyprzedzeniem</string>

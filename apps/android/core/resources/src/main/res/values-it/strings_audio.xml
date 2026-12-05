@@ -10,7 +10,7 @@
   "audio_microphone_blocked": "45387b99100290eced90e6957dd52060cb821c329f44103916d4604e5fe3df2d",
   "audio_microphone_getting_ready": "d07d88ebb9807bd127bd759a9f3237cbbf4260f4519739af130426795e4962d3",
   "audio_microphone_off_title": "31d9a5396e04209c3ec3aeb69813158053c536ebd83cd781396c89ba2232b016",
-  "audio_microphone_unavailable": "cec9704c21c84989a6c5823857d8947897617ff0c3639c75c2178f0e6521a9ef",
+  "audio_microphone_unavailable": "1d3153654738871b9bf7b2216d08a4fa9ca68e29d3937884be0fd4023f875b23",
   "audio_missed_start": "850f90593ce7640b70b9f25351f509ce951d799a4c029b3398437ca9d44233cb",
   "audio_no_speech": "edbb064c72e192a31655fe945e0accac9da3e0716a94f033c7ab40eede025e34",
   "audio_open_settings": "2455c82d9d0ca9677bc1ca41098608b541a8879899e9fc342c18624603680dbc",
@@ -31,8 +31,9 @@
     <!-- %1$s is why the audio didn't play; the text it says follows on its own line. -->
     <string name="audio_here_is_what_it_says">%1$s Ecco cosa dice:</string>
     <string name="audio_try_again">Riprova</string>
+    <!-- Starts a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record">Registra</string>
-    <!-- Button that stops recording the learner, a short label like a media player's Stop. -->
+    <!-- Stops a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record_stop">Interrompi</string>
     <string name="audio_checking_slow">Stiamo ancora controllando. Ci stiamo mettendo più del solito.</string>
     <string name="audio_no_speech">Non abbiamo sentito nessuna parola. Riprova.</string>
@@ -49,6 +50,12 @@
     <!-- The learner refused the microphone for the app. “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_blocked">Consenti l’accesso al microfono nelle Impostazioni, poi tocca Registra.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_unavailable">Non possiamo usare il tuo microfono. Controllalo, poi tocca Registra.</string>
+    <string name="audio_microphone_unavailable">Non riusciamo a usare il microfono. Controlla il microfono, poi tocca Registra.</string>
     <string name="audio_open_settings">Apri Impostazioni</string>
+    <!-- A small action beside a wrong verdict on something the learner said out loud: they say the verdict is wrong because they said it right. -->
+    <!-- The verdict after the learner said they said it right: this answer counts neither way. -->
+    <!-- Under "Not counted": asks whether to send the recording of what the learner just said, with a "Send recording" button. -->
+    <!-- Button that sends the learner's recording to Zoonk's team. -->
+    <!-- Replaces the "Send recording" button once the recording was sent. -->
+    <!-- On the "Send recording" button after sending the recording failed. -->
 </resources>

@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "pattern_correct_version": "d652af13e82af7ee347c4ef3486c1ad9af99f480cb7a85417a6ae5f8006e0043",
-  "pattern_done": "776f334291b29a12d13595a49f98b534f64f778e5645216f5ba283a73439962d",
+  "pattern_done": "e458ceb34e61d2e7ff7828af99a7c20c9740c3454309ccd0c7afee7a46c8dec7",
   "pattern_got_it": "28918db36d36fb91e70a7bc86028ab58ba0870a6261546bcee58786627dc096e",
   "pattern_just_typos": "fa30cd3de497833bff80496f5cdbe0815d119691277593ab5b2a86587e9a794c",
   "pattern_practice": "f2a25bcdbeab12fb3dbdbf2d7e97fcc6de87e9cf4c6904ce7f7ef73fbba6adfd",
@@ -13,11 +13,10 @@
   "pattern_times": "c761086c618e866cc1939139bd69771bd06c9e11df9dea5b62344758bbff7989",
   "pattern_title": "406b4d66677f34ad43c943e204c028a3fc2cca91bb0fca46f1e6923ea74fb1ab",
   "pattern_typos_detail": "cc7425fc94e8b87649fe7608f1de0ce58d6ea653c00e651d3c47284ba5083adc",
-  "pattern_you_said": "7657e844203434bc15e4662fb17401029eba9016f2baa2b350d9e4b359b569e1"
+  "pattern_you_said": "87717f41684d1a2d3f6b473cd184b94e848f8f7daf09d317eb3dcaca9621d2e8"
 }
 -->
 <resources>
-    <!-- A rule the learner keeps getting wrong, found in their recent answers. -->
     <string name="pattern_title">Tekrarlayan hata</string>
     <!-- %d is how many times the mistake came up. Every form shows the number as %d; English says “once” only because it reads better. -->
     <plurals name="pattern_seen_times">
@@ -28,16 +27,12 @@
     <string name="pattern_times">%1$s×</string>
     <string name="pattern_practice">Alıştırma</string>
     <string name="pattern_rule">Kural</string>
-    <!-- Read aloud before the learner's own wrong sentence. -->
-    <string name="pattern_you_said">Şöyle dedin</string>
-    <!-- Read aloud before the corrected sentence. -->
+    <string name="pattern_you_said">Söylediğin</string>
     <string name="pattern_correct_version">Doğru hâli</string>
     <string name="pattern_see_rule">Kuralı gör</string>
-    <!-- After the practice's last question, opens its result. -->
     <string name="pattern_see_how_it_went">Sonucu gör</string>
     <string name="pattern_got_it">Bu kuralı öğrendin.</string>
-    <!-- The button that closes the practice result or the typos note and leaves the screen. -->
-    <string name="pattern_done">Kapat</string>
+    <string name="pattern_done">Tamamlandı</string>
     <string name="pattern_just_typos">Sadece yazım hataları</string>
     <string name="pattern_typos_detail">Son yaptığın hatalar bilmediğin bir kuraldan değil, yazım yanlışlarından kaynaklanıyordu. Alıştırma yapmana gerek yok.</string>
 </resources>

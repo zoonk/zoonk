@@ -10,7 +10,7 @@
   "audio_microphone_blocked": "2c3c48032952420f7f532b39b80a9b9998e23c0e7ac1a95a612ea6cf2b1cd5ca",
   "audio_microphone_getting_ready": "83427f739e4417b9531f570521ad7f5d28626e73fc4c3a341dea4df967a6d428",
   "audio_microphone_off_title": "8bbbfa02fa1e291c64c1536ad2b82d940365a279e298e90354db96aaab291f39",
-  "audio_microphone_unavailable": "a545f0548a4cf4f4b0efddec6a58cf25972d40ca9d76f3f4af8ccade2fef2738",
+  "audio_microphone_unavailable": "d9284deb7eb6a13347ea96ef0d318df9a5ce2afea0a1e902480c9794311d1d0d",
   "audio_missed_start": "e03856193f20ca92e8b149647640ed0abc90d3f799ba147eede5d7e4fa89f26d",
   "audio_no_speech": "0bd0f847da0e1aaca98415ed733588e8598fe58fd1c5da2c4b34acbfdf0555dc",
   "audio_open_settings": "eea75fb9dbe49ddac9b9946d4e166e152c92eba47c6cccb7f2af796986284eb4",
@@ -31,8 +31,9 @@
     <!-- %1$s is why the audio didn't play; the text it says follows on its own line. -->
     <string name="audio_here_is_what_it_says">%1$s 음성 내용은 다음과 같아요:</string>
     <string name="audio_try_again">다시 시도</string>
+    <!-- Starts a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record">녹음</string>
-    <!-- Button that stops recording the learner, a short label like a media player's Stop. -->
+    <!-- Stops a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record_stop">중지</string>
     <string name="audio_checking_slow">아직 확인하고 있어요. 평소보다 시간이 더 걸리고 있어요.</string>
     <string name="audio_no_speech">말소리가 들리지 않았어요. 다시 시도해 보세요.</string>
@@ -49,6 +50,12 @@
     <!-- The learner refused the microphone for the app. “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_blocked">설정에서 마이크를 허용한 다음 녹음을 누르세요.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_unavailable">마이크를 사용할 수 없어요. 마이크를 확인한 다음 녹음을 누르세요.</string>
+    <string name="audio_microphone_unavailable">마이크를 사용할 수 없어요. 마이크를 확인한 다음 녹음 버튼을 눌러 보세요.</string>
     <string name="audio_open_settings">설정 열기</string>
+    <!-- A small action beside a wrong verdict on something the learner said out loud: they say the verdict is wrong because they said it right. -->
+    <!-- The verdict after the learner said they said it right: this answer counts neither way. -->
+    <!-- Under "Not counted": asks whether to send the recording of what the learner just said, with a "Send recording" button. -->
+    <!-- Button that sends the learner's recording to Zoonk's team. -->
+    <!-- Replaces the "Send recording" button once the recording was sent. -->
+    <!-- On the "Send recording" button after sending the recording failed. -->
 </resources>

@@ -30,6 +30,7 @@
     <string name="savedlessons_remove">Kaldır</string>
     <!-- What screen readers say for Remove, naming the lesson. -->
     <string name="savedlessons_remove_spoken">%1$s adlı dersi kaydedilen derslerden kaldır</string>
+    <!-- A button under a list that loads more of its rows. -->
     <string name="savedlessons_show_more">Daha fazla göster</string>
     <string name="savedlessons_save_failed">Bu ders kaydedilemedi. Tekrar dene.</string>
     <!-- Taking the lesson out of the saved lessons didn't work, so it's still saved. -->

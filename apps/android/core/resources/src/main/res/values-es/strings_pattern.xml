@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "pattern_correct_version": "8d760aa4b837310fc2ced13dcb7dc517ff8707a4582c06e153cd418350f716b9",
-  "pattern_done": "4bc2e8cefe394e4eaf52d8ed60108b21bc18cf994b675d0b24d6e7e0589847a9",
+  "pattern_done": "dad1b19d01366ded8041c5546a1f6b298fe62a1b1768b89fcc9dada61532b8d6",
   "pattern_got_it": "1cdb3ba4e13fb0c86b9260617a2d5f4670cf341ea5442e2bc7613fe82d8f9a38",
   "pattern_just_typos": "49554b07222503021994a8c2d785b26ecbcac6ce37d51fcdc9e94fcc069ba217",
   "pattern_practice": "52a2b1a07c7f27d1e6219976ab56c388b6b507ec9ca90babf944733a336925fe",
@@ -11,14 +11,13 @@
   "pattern_see_rule": "172e87c00506c075ed7359d752af9fdf3eb245b9c0c79c321f35e887e7c6030f",
   "pattern_seen_times": "c9d98fedc6456001ab08c81b1cc381df07cdfbb7fd42385742f52556f10d277d",
   "pattern_times": "6b7effbad2534f02138de4e63800f904cf6c6e380939065500818e7bf7273c3a",
-  "pattern_title": "2e7bcb1457390cd31670879f6e506b7a6e08e94cb31d8e69b60036259864f6cb",
+  "pattern_title": "d1c1c4cd0f4872076bfe2513b7c731e00ab4421c26128e8e111078cb69a96c50",
   "pattern_typos_detail": "329d34580cd81f73636777350df9ec3228e0a16ae8e27341099597afa068152e",
   "pattern_you_said": "2ed2a3809e64047721cada29479dc754acb266de5c1b9bb06d99eaa8d3e6cd5d"
 }
 -->
 <resources>
-    <!-- A rule the learner keeps getting wrong, found in their recent answers. -->
-    <string name="pattern_title">Error recurrente</string>
+    <string name="pattern_title">Patrón de errores</string>
     <!-- %d is how many times the mistake came up. Every form shows the number as %d; English says “once” only because it reads better. -->
     <plurals name="pattern_seen_times">
         <item quantity="one">Apareció %d vez en tus respuestas recientes.</item>
@@ -29,16 +28,12 @@
     <string name="pattern_times">%1$s×</string>
     <string name="pattern_practice">Práctica</string>
     <string name="pattern_rule">La regla</string>
-    <!-- Read aloud before the learner's own wrong sentence. -->
     <string name="pattern_you_said">Dijiste</string>
-    <!-- Read aloud before the corrected sentence. -->
     <string name="pattern_correct_version">Versión correcta</string>
     <string name="pattern_see_rule">Ver la regla</string>
-    <!-- After the practice's last question, opens its result. -->
     <string name="pattern_see_how_it_went">Ver resultado</string>
     <string name="pattern_got_it">Ya tienes clara esta regla.</string>
-    <!-- The button that closes the practice result or the typos note and leaves the screen. -->
-    <string name="pattern_done">Cerrar</string>
+    <string name="pattern_done">Listo</string>
     <string name="pattern_just_typos">Solo errores al teclear</string>
     <string name="pattern_typos_detail">Tus últimos errores fueron al teclear, no por desconocer una regla. No hay nada que practicar.</string>
 </resources>

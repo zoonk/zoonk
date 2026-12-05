@@ -19,7 +19,7 @@
   "mistakes_practice_already_fixed": "00cb49176daf11504bbb147eb8a9824b0e1f8eaaa1fc951ea88d86b8ae37d433",
   "mistakes_practice_count": "ca5e28dedbbba7998247bb0b413fbbfdb1cd258854de650ebedef9858afa1c2a",
   "mistakes_practice_done": "0a29443494aecc664a156bd82a5bb5ca4f6d4d8384ec9f3e04a7946069d87e20",
-  "mistakes_practice_end": "fffe220e6f6e1f41f6380ffead980c4bc9829f9107048eba8b29cce4135dc95b",
+  "mistakes_practice_end": "f60ab50d60b60c392239f6564677c720c76882ad917ee725b05b94ab6ce81ef3",
   "mistakes_practice_later_day": "bde3665e203c9306c734fbe26851a4af6e36a81c4d0af8ccecec0df4c9f928c8",
   "mistakes_practice_not_marked": "cd93db29a4409ebdc6ac9f4d6a68933c64f795ee890f2446a93f092ad9dad167",
   "mistakes_practice_not_saved": "a52d055ce3a2cea5d2bb98cb9ec0f4bb4918ae95c3a18b935e6ef728f57ff7bd",
@@ -37,8 +37,7 @@
 -->
 <resources>
     <string name="mistakes_practice_title">틀린 문제 연습</string>
-    <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
-    <string name="mistakes_practice_end">나가기. 지금까지 답한 내용은 반영돼요.</string>
+    <string name="mistakes_practice_end">나가기. 지금까지 푼 문제는 반영돼요.</string>
     <string name="mistakes_nothing_title">연습할 문제가 없어요</string>
     <string name="mistakes_notebook_title">오답 노트</string>
     <string name="mistakes_practice">틀린 문제 연습</string>
@@ -50,29 +49,30 @@
     <string name="mistakes_to_fix_count">고칠 문제 %1$s개</string>
     <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
     <string name="mistakes_fixed_count">고친 문제 %1$s개</string>
-    <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">고칠 문제</string>
-    <!-- The notebook's tab of mistakes the learner fixed in practice. -->
+    <!-- One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">고친 문제</string>
-    <!-- Mistakes on questions that aren't tied to a skill. -->
     <string name="mistakes_other_questions">기타 문제</string>
     <string name="mistakes_empty_open">지금은 고칠 문제가 없어요. 레슨과 복습에서 틀린 문제가 여기에 표시돼요.</string>
     <string name="mistakes_empty_fixed">연습해서 고친 문제는 여기에 표시돼요.</string>
+    <!-- A button under a list that loads more of its rows. -->
     <string name="mistakes_show_more">더 보기</string>
     <string name="mistakes_more_failed">불러오지 못했어요. 다시 시도해 보세요.</string>
     <!-- Why the learner got a question wrong: they didn't know the content yet. Not missing course content. -->
     <string name="mistakes_cause_gap">모르는 내용이었어요</string>
     <!-- Why the learner got a question wrong: they misread the question. -->
     <string name="mistakes_cause_misread">문제를 잘못 읽음</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question. -->
     <string name="mistakes_cause_trap">함정에 빠짐</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time. -->
     <string name="mistakes_cause_time">시간 부족</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they guessed. -->
     <string name="mistakes_cause_guess">찍어서 고름</string>
     <string name="mistakes_practice_topic">이 주제 연습하기</string>
     <!-- After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day. -->
     <string name="mistakes_practice_later_day">확실히 익힐 수 있도록 이 문제는 다른 날 다시 나와요.</string>
     <!-- Beside Done at the end of a practice of mistakes: starts another round right away. -->
     <string name="mistakes_practice_again">다시 연습하기</string>
-    <!-- The button that leaves a finished practice of mistakes. -->
     <string name="mistakes_practice_done">완료</string>
     <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
     <string name="mistakes_practice_unsupported_title_one">이 오답을 연습하려면 최신 Zoonk가 필요해요</string>

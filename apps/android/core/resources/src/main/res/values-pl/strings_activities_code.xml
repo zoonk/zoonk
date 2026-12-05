@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "activities_code_badge_step_through": "2504e9c9c308bf6c4588a5a82f80db619c669fa08e52957a106a6cf7ff45f400",
-  "activities_code_before_first_line": "1a67ea5408a3efea446f7f16f5de51cfce6908a8613c3a89cbd347b0c59aadd9",
+  "activities_code_before_first_line": "28bbcbf494d2c39525739a5b503cebc2a048e125a913b8c7af11c46c9fb3eda4",
   "activities_code_changed_code": "098b6446d36da74c43a523306be85e6a241c232a1f8197f22e692e2ef14e6d9c",
   "activities_code_changed_query": "8d3e8be4a2bc978f1084d7b4c0d31ff3c450fa24e43ca3872447585a4f51f20f",
   "activities_code_code": "7b240b5fc8a7892b17098687d548084188a6f841c2162b8eb1171405edd948e5",
@@ -23,9 +23,9 @@
   "activities_code_formula_unknown_name": "ac9be1fcd08bd4dfcbd3e0b205c3256e579839060d5b8a953f940c6906ce2746",
   "activities_code_formula_unreadable": "44468e7895bf1855ab17cfe32e8d36b5c6976cab3a9498a49b9c6cca60194d11",
   "activities_code_hint_mistake": "f60d59ecde8dd7b7e05f5e4f1dd747792dd6c39afbfaaae612ce7d56335b586d",
-  "activities_code_line_yours": "0fd603bd1a31e952b654058eaff947892812f84a3db4c2c78462220abe5cc61a",
+  "activities_code_line_yours": "2e4efa57247518498c48a3a67cb847d71fdc51ab6bd946eff0ed043b991af8eb",
   "activities_code_no_table": "8aab4fec4bd3c07ce931f4351f99b60362af64bb5f38e118b6fc304ad080b4de",
-  "activities_code_not_set": "66464d2bc60dd8e3cee482136b57960e39d5aea1e15089c5c941a3afab67d330",
+  "activities_code_not_set": "8c45b06a5b99d6d957a0d70e5bbd1e10d357b1aafd2f6adedc699f2d0bb0cd16",
   "activities_code_nothing_printed": "eb19b1d8a9b71fc54ed015ccd1347054ede5e0db80538b2fced617089023cc2c",
   "activities_code_output": "ba08250c0df648ace32237811403be56f35e692c15cc740f4027dd43182a07bf",
   "activities_code_pass_count": "73ab016dc82382a8e1e2a695f868a65ed86095b20bf0629c89bb54daa0288578",
@@ -33,17 +33,17 @@
   "activities_code_phase_compiling": "c058017d0be4310c278b9518bb084b3437e08af97739361a1a3eb0de3b875aa2",
   "activities_code_phase_running": "b59e25d28bc77029a89782e81f91fb66cd06a27f32cfd87fe5a65845d5db92ba",
   "activities_code_phase_starting": "f08c84a574c778705e98e875ca6a3b3005ab1c0c7028f6923d7b77dbbdfb74bd",
-  "activities_code_predict_ahead": "e058c12bce91126968e6e2c3f67d4e8950386f3b4f7e0cf2c6191ed39d9b038f",
+  "activities_code_predict_ahead": "3b7afd2f3506168e78b4577d1f788668e4e448fbd6b38054a7624904b7b30f62",
   "activities_code_predict_first": "1707e03ce4b872d9821f7330499c7223fa72603c1a331f3a751234100bb5ff7e",
   "activities_code_query": "4b488a8b5dbc842e43500f483190d89c65774a2b7d4ad6594aa2182b85c5e772",
   "activities_code_query_that_works": "b40fe14e05c06faea148aa57ea1d51609ade82d5525505f367c5267c2bd0097f",
   "activities_code_query_timeout": "b065755aee8b9ff7a0e793b3f1c1f7685a3bb042ed344b84c72564a903824ef5",
-  "activities_code_query_too_many_rows": "0fbe4548ce3207f432f2f0b2476b5ac69ae9064cd58b97f17aca529589ffd8e1",
+  "activities_code_query_too_many_rows": "e2e965fd82d277243002630335e6dd21aa12de13bd3a6567ca37c0dd4984c9dd",
   "activities_code_regex_alternative": "3e357ceed30b10fd21a3eface33f3d434021b0be8dd8668fec3e24e6346f6139",
   "activities_code_repeating_group": "a2fb2375eceee6c823ac9cf587cd32b920240f5f2461923bb1b6d6bdb1db0390",
   "activities_code_result_no_rows": "0fb2f8b8be95f23d5602a41a807408fba9e9bc9938aae5784463150237f258ea",
   "activities_code_results_as_you_type": "1517c02a26cd3f1599d609ed6ea47efc836679fa59e5a3d7f575aa55466ff42b",
-  "activities_code_row_extra": "fb1f803230c9d2b122c6abd3db6f619afdca7edf65c0b9da1117857e84d51488",
+  "activities_code_row_extra": "cef7bb00f8c6753eab85a2892c25b3f80ec34201a0536827aa846ab362a63aad",
   "activities_code_row_missing": "bf33471ddc056baa99b1e132c4f49a7a77f961f62d2e648f1dcee5d19a415747",
   "activities_code_run": "aa3a090ba8d1f6af260ea9aa456995f7af55431880da074fe8fcd5e5d93f0a8f",
   "activities_code_run_again": "1ae0d645e124964666dfb3e51f58574b2c48a027f970091eb79d1e83538d8ab6",
@@ -52,7 +52,7 @@
   "activities_code_run_to_see": "7da7bcc932180e9d1f9beee4a1ca02c4c09870e6911b1689662aee3150ccf166",
   "activities_code_runner_explore_summary": "b7af48e33cc8e3b86be72eb55a09a97ca1c13cee5a8ffddf36a0b9391f4f40cf",
   "activities_code_runner_summary": "2dae37f908c9f033db7e1eda92463b8934bc1e1e94db3cfac842ca53f2527878",
-  "activities_code_runtime_failed": "af64ec94702f76ad419be1baadc92faaf5ff78fd90b185a45da5b1bc815586de",
+  "activities_code_runtime_failed": "ee88d3f8d9438637a98ba41d47f0cd9ab04843ad152be6a5a5ba77530add7efd",
   "activities_code_sample_doesnt_match": "be4fa21b4649965e89e221e86bca638b5082855a80b01fb76438af31fab8e318",
   "activities_code_sample_matched": "ef89d1f3e768b0b01a69c9353f5f174c550fdd71146daa6f492181711df6de4e",
   "activities_code_sample_matches": "dc4dac06fb6c1db8278ba81cebe1e1f9eb63aa4598d3b8c9b07246dff5717159",
@@ -66,22 +66,22 @@
   "activities_code_show_yours": "2e1d779ffdd210936582362a231ec19f0ac72503f6bb745cafb9fc3433465cad",
   "activities_code_snippet_any": "19be6b2a36d3ca2c3eb4d7375d9bca985e702a593d4cd2e5d78f23ce37082411",
   "activities_code_snippet_digit": "a3d419b87addc3fd929c14cf84b3d9b0408f6dac7111f120acaaf9d5b11d7552",
-  "activities_code_snippet_divided_by": "02bb4492cd56d8e17de6bc762d2cd67aa0696a1e534e2d7fb8bd9b7a15b31adc",
+  "activities_code_snippet_divided_by": "c721ebeb42830e3c825cc1c2865ce95289993562ac36b3c1472ad55180d374ef",
   "activities_code_snippet_end": "efc21e606ab8a0657617931126744601919897930c4cb1ffb33ac66ac63941da",
   "activities_code_snippet_group": "ed223ca35e9878f7be1215257e9a535b2b556d658408e0bafe53af22857c1864",
   "activities_code_snippet_minus": "213e6a154eaca8c2a681b0eb1a945f3386707b0b9a86037e0e4949f7cee046f9",
   "activities_code_snippet_one_of": "db8e19799e5f6421cd34802a6ade3229ff17161b9b9eac16c002a4342f345d1d",
   "activities_code_snippet_one_or_more": "9b8423c579c5cdd2c2fd3a6d0cd98fa9d4034deb183bc222147736330d6e4f4f",
-  "activities_code_snippet_optional": "be96cef1c99d5c937c15bdfbd7853c9968990d8eaf0a0e5d18b9a4071f189479",
+  "activities_code_snippet_optional": "ea3b7fec84afebd1ddeba185af360f5541be80e61246341e698b0193dd62b05f",
   "activities_code_snippet_or": "ad2d795f0d3ffd29b7d5f994ed0fdae193604da4c16c398955c2dab8111b57a2",
-  "activities_code_snippet_parentheses": "79ea54f4af3ff70459f6c18f5b71bd75274bde2d89acabd2476213b5535357c7",
+  "activities_code_snippet_parentheses": "2c0ef3938cbd379f9232e54918ec352f825b69b47104227702b14c52a141df2c",
   "activities_code_snippet_plus": "2575414158e7053beada27d8e9b52e1f0e1000a7540f11e0ae08b7d4d82b8003",
   "activities_code_snippet_power": "eb28ea0c43990bb945dc58d7aedb0347e7d0f2c1fd892c93be1ada4a64e48bbc",
   "activities_code_snippet_repeat": "db2abc806b89dd4026b3194fc3b5eacaa6bdbf70f7903e571e8c79a21f880140",
-  "activities_code_snippet_space": "2e3a98bb577d49edd6e5d0721df65a00cf6375cf11bf9e8671a26f9da8e00d14",
+  "activities_code_snippet_space": "b796cd360b982e2fc07ddc831149d49f84ce9e1bd18f34c44ac2e6e48b6e2a82",
   "activities_code_snippet_start": "4180beb8c7d23ab9b15c48e48a007fef10f0e2d5342789582a7f3c41b012712f",
   "activities_code_snippet_times": "2472831cb75f5160b9e669d803c498f796bcd299d623e7ee909693bacb42ce35",
-  "activities_code_snippet_word": "857d7f1ddf9d763aa2c677482f7175013f809c1647613763ecfbef345e9dbcfc",
+  "activities_code_snippet_word": "6bdd36d9417af6eab38067057bdd3f26256b069adb67719e90a1c902d53e1c11",
   "activities_code_snippet_zero_or_more": "91f666f55e1ffcb95a76c5c3b3fedebeb7cad43e8f9bf28d8716a379ac3d1eb6",
   "activities_code_spreadsheet_alternative": "bbd59467c35b9895530b54b9fb398e77df60ed5bcc63b917af528be9dd9fc0df",
   "activities_code_sql_words": "e6878329c3be82b409f84c4c0e99da9bc6c04ad5fb8557829874af08b7d539ae",
@@ -101,9 +101,9 @@
   "activities_code_value_was": "71ddd4b993334ce824620c40dd1e9a2df6c3ea7ed9f98a80361a40850682e8ac",
   "activities_code_variables": "9b8145212514ecc5f65062ad2944d8731de8061c99ea23d988752b26e4113376",
   "activities_code_whole_run": "496c7861cdb214b59a720b686c194b1040c341260aa9b9b29a01b72079a9bd56",
-  "activities_code_whole_run_explored": "e92675482dd2b6592ce81a183bbd4209aec04fcb048ee8d2e9ec65e2888c10b9",
-  "activities_code_you_said_right": "8ece0ed7581c9824474f5a0104ea74e933bc1b16a1c975bb770fc005832a6715",
-  "activities_code_you_said_wrong": "8773cef39c72583fd98495cc22d554c398d9e088798bf8a081539bb24238425f",
+  "activities_code_whole_run_explored": "8d2695b3b3b10bfa90eb14a2f9d88720c858f22c85bdc478c56619e0b0ef43bb",
+  "activities_code_you_said_right": "0d53468f4977edffb68645c10b28c7eee6dd81318f642abd6d320161d6145092",
+  "activities_code_you_said_wrong": "d93c8ecd53757fdeed5e05630b90d0089c1a9dc30fc7536f582e399a59f52d52",
   "activities_code_your_formula": "239d2b451a842fb5ea3e39b3b50136e7cc5b92e8f2ae2c2377e618f0048cd96b",
   "activities_code_your_pattern": "da78ea2412de2eb6275f0719188281ff11747639be76420f8a45b189e2d672dd",
   "activities_code_your_predictions": "9488a03458565b355d633e94bc1b5c0b44cec7d4b89bdefc3c5084ace7dd9896",
@@ -112,8 +112,7 @@
 }
 -->
 <resources>
-    <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
-    <string name="activities_code_runtime_failed">Nie udało się wczytać: %1$s. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="activities_code_runtime_failed">Nie udało się wczytać środowiska: %1$s. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="activities_code_run">Uruchom</string>
     <string name="activities_code_run_again">Uruchom ponownie</string>
     <string name="activities_code_start_over">Zacznij od nowa</string>
@@ -126,7 +125,6 @@
     <string name="activities_code_run_offline">Do uruchomienia kodu w %1$s potrzebujesz połączenia.</string>
     <string name="activities_code_run_failed">Nie udało się uruchomić twojego kodu.</string>
     <string name="activities_code_too_long">Ten program jest zbyt długi, żeby go uruchomić. Skróć go i spróbuj ponownie.</string>
-    <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">Kod</string>
     <!-- The lines of a program the learner may edit; %1$s lists their numbers, like "2 and 3". -->
     <plurals name="activities_code_edit_lines">
@@ -135,11 +133,8 @@
         <item quantity="many">Edytuj linii %1$s</item>
         <item quantity="other">Edytuj linii %1$s</item>
     </plurals>
-    <!-- A line of code the learner may edit, for TalkBack. -->
-    <string name="activities_code_line_yours">Wiersz %1$d, możesz go edytować</string>
-    <!-- What a program printed. -->
+    <string name="activities_code_line_yours">Wiersz %1$d do edycji</string>
     <string name="activities_code_output">Wynik</string>
-    <!-- The output the program should print. -->
     <string name="activities_code_expected">Oczekiwany wynik</string>
     <string name="activities_code_run_to_see">Uruchom kod, aby zobaczyć wynik</string>
     <string name="activities_code_nothing_printed">Nic nie wypisano</string>
@@ -157,62 +152,36 @@
     </plurals>
     <string name="activities_code_took_too_long">Program został zatrzymany, bo działał zbyt długo. Czy w kodzie jest pętla, która nigdy się nie kończy?</string>
     <string name="activities_code_too_much_output">Zatrzymano, bo program wyświetlił za dużo tekstu. Czy w kodzie jest pętla, która nigdy się nie kończy?</string>
-    <!-- The field for a regular expression, for TalkBack. -->
     <string name="activities_code_your_pattern">Twój wzorzec</string>
     <string name="activities_code_your_formula">Twoja formuła</string>
-    <!-- The row of buttons that type regular expression or formula symbols, for TalkBack. -->
     <string name="activities_code_symbols">Symbole</string>
-    <!-- What the regular expression symbol ^ means, for TalkBack. -->
     <string name="activities_code_snippet_start">Początek tekstu</string>
-    <!-- What the regular expression symbol $ means, for TalkBack. -->
     <string name="activities_code_snippet_end">Koniec tekstu</string>
-    <!-- What the regular expression symbol \d means, for TalkBack. -->
     <string name="activities_code_snippet_digit">Dowolna cyfra</string>
-    <!-- What the regular expression symbol \w means, for TalkBack. -->
-    <string name="activities_code_snippet_word">Dowolna litera, cyfra lub znak podkreślenia</string>
-    <!-- What the regular expression symbol \s means, for TalkBack. -->
-    <string name="activities_code_snippet_space">Dowolny biały znak</string>
-    <!-- What the regular expression symbol . means, for TalkBack. -->
+    <string name="activities_code_snippet_word">Dowolna litera, cyfra lub podkreślenie</string>
+    <string name="activities_code_snippet_space">Dowolny odstęp</string>
     <string name="activities_code_snippet_any">Dowolny znak</string>
-    <!-- What the regular expression brackets [ ] mean, for TalkBack. -->
     <string name="activities_code_snippet_one_of">Jeden z tych znaków</string>
-    <!-- What the regular expression braces { } mean, for TalkBack. -->
     <string name="activities_code_snippet_repeat">Powtórz określoną liczbę razy</string>
-    <!-- What the regular expression parentheses ( ) mean, for TalkBack. -->
+    <!-- A noun on a palette of pattern parts: a group of characters. -->
     <string name="activities_code_snippet_group">Grupa</string>
-    <!-- What the regular expression symbol ? means, for TalkBack. -->
-    <string name="activities_code_snippet_optional">Opcjonalnie</string>
-    <!-- What the regular expression symbol + means, for TalkBack. -->
+    <string name="activities_code_snippet_optional">Opcjonalny element</string>
     <string name="activities_code_snippet_one_or_more">Co najmniej raz</string>
-    <!-- What the regular expression symbol * means, for TalkBack. -->
     <string name="activities_code_snippet_zero_or_more">Zero lub więcej razy</string>
-    <!-- What the regular expression symbol | means, for TalkBack. -->
     <string name="activities_code_snippet_or">Lub</string>
-    <!-- The + sign in a formula, for TalkBack. Not "Plus", the subscription's name. -->
     <string name="activities_code_snippet_plus">Znak plus</string>
-    <!-- The − sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_minus">Minus</string>
-    <!-- The × sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_times">Razy</string>
-    <!-- The ÷ sign in a formula, for TalkBack. -->
-    <string name="activities_code_snippet_divided_by">Podzielone przez</string>
-    <!-- The ^ sign in a formula, for TalkBack. -->
+    <string name="activities_code_snippet_divided_by">Dzielone przez</string>
     <string name="activities_code_snippet_power">Do potęgi</string>
-    <!-- Parentheses in a formula, for TalkBack. -->
-    <string name="activities_code_snippet_parentheses">Nawiasy</string>
-    <!-- Example texts the regular expression should match. -->
+    <string name="activities_code_snippet_parentheses">Nawiasy okrągłe</string>
     <string name="activities_code_should_match">Powinny pasować</string>
     <string name="activities_code_finish_pattern">Dokończ wzorzec</string>
     <string name="activities_code_repeating_group">Nie powtarzaj grupy z kwantyfikatorem</string>
-    <!-- Example texts the regular expression should not match. -->
     <string name="activities_code_should_not_match">Nie powinny pasować</string>
-    <!-- An example text the pattern matches, as it should. -->
     <string name="activities_code_sample_matches">pasuje</string>
-    <!-- An example text the pattern doesn't match, as it should. -->
     <string name="activities_code_sample_doesnt_match">nie pasuje</string>
-    <!-- An example text the pattern should match but doesn't. -->
     <string name="activities_code_sample_no_match">brak dopasowania</string>
-    <!-- An example text the pattern shouldn't match but does. -->
     <string name="activities_code_sample_matched">dopasowano</string>
     <!-- How many examples of a list pass, like "1 of 3 pass". -->
     <plurals name="activities_code_pass_count">
@@ -247,9 +216,7 @@
     <string name="activities_code_hint_mistake">%1$s:</string>
     <string name="activities_code_pattern_that_works">Działający wzorzec</string>
     <string name="activities_code_formula_that_works">Działająca formuła</string>
-    <!-- Above the SQL query and its field. -->
     <string name="activities_code_query">Zapytanie</string>
-    <!-- The row of buttons that type SQL words and the tables' names, for TalkBack. -->
     <string name="activities_code_sql_words">Słowa kluczowe SQL, tabele i kolumny</string>
     <plurals name="activities_code_query_timeout">
         <item quantity="one">Zapytanie trwało ponad %d sekundę i zostało przerwane.</item>
@@ -257,19 +224,15 @@
         <item quantity="many">Zapytanie trwało ponad %d sekund i zostało przerwane.</item>
         <item quantity="other">Zapytanie trwało ponad %d sekundy i zostało przerwane.</item>
     </plurals>
-    <!-- A query that returned more rows than a lesson's small tables could need, most often by joining tables without saying how they match. -->
-    <string name="activities_code_query_too_many_rows">Zapytanie zwróciło zbyt wiele wierszy. Czy przy łączeniu tabel brakuje warunku?</string>
+    <string name="activities_code_query_too_many_rows">Zapytanie zwróciło zbyt wiele wierszy. Czy w złączeniu brakuje warunku?</string>
     <plurals name="activities_code_table_rows">
         <item quantity="one">%d wiersz</item>
         <item quantity="few">%d wiersze</item>
         <item quantity="many">%d wierszy</item>
         <item quantity="other">%d wiersza</item>
     </plurals>
-    <!-- A database table's name, for TalkBack, like "Table countries". -->
     <string name="activities_code_table_named">Tabela %1$s</string>
-    <!-- A row of the learner's result that the expected result doesn't have, for TalkBack. -->
-    <string name="activities_code_row_extra">nieoczekiwany</string>
-    <!-- A row of the expected result that the learner's result doesn't have, for TalkBack. -->
+    <string name="activities_code_row_extra">nieoczekiwany wiersz</string>
     <string name="activities_code_row_missing">brak w twoim wyniku</string>
     <string name="activities_code_no_table">Zapytanie zostało wykonane, ale nie zwróciło tabeli. Użyj SELECT, aby pobrać wiersze.</string>
     <string name="activities_code_result_no_rows">Twój wynik nie zawiera wierszy</string>
@@ -286,31 +249,22 @@
     <string name="activities_code_badge_step_through">Przejdź krok po kroku</string>
     <string name="activities_code_step_back">Cofnij o krok</string>
     <string name="activities_code_step_forward">Przejdź o krok dalej</string>
-    <!-- Where a code trace stands before any line ran. -->
-    <string name="activities_code_before_first_line">Przed pierwszą linią</string>
-    <!-- Where a code trace stands, like "Step 2 of 4". -->
+    <string name="activities_code_before_first_line">Przed pierwszym wierszem</string>
     <string name="activities_code_step_of">Krok %1$d z %2$d</string>
     <!-- The line of code that just ran, for TalkBack. -->
     <string name="activities_code_current_line">Bieżąca linia</string>
-    <!-- The variables a code trace watches, for TalkBack. -->
     <string name="activities_code_variables">Zmienne</string>
     <!-- A variable's value before the step that changed it, shown before its new value, like "3 →". -->
     <string name="activities_code_value_was">%1$s →</string>
-    <!-- A variable with no value yet. -->
-    <string name="activities_code_not_set">brak wartości</string>
+    <string name="activities_code_not_set">nie ustawiono</string>
     <string name="activities_code_predict_first">Najpierw przewidź wynik. Potem przejdź o krok dalej, aby zobaczyć, co się stanie.</string>
     <string name="activities_code_step_to_see">Przejdź o krok dalej, aby sprawdzić, czy masz rację.</string>
-    <!-- Under a code trace whose predictions aren't all made yet. -->
-    <string name="activities_code_predict_ahead">Zatrzymamy się, żeby umożliwić ci przewidzenie wartości.</string>
+    <string name="activities_code_predict_ahead">Zatrzymamy się, by dać ci czas na przewidzenie wartości.</string>
     <string name="activities_code_whole_run">Kod został wykonany do końca. Sprawdź swoje przewidywania, gdy zechcesz.</string>
-    <!-- At the last step of a code trace shown to explore, with nothing to predict. -->
-    <string name="activities_code_whole_run_explored">To cały przebieg programu.</string>
-    <!-- The learner's predictions of a code trace's values, for TalkBack. -->
+    <string name="activities_code_whole_run_explored">Kod został wykonany do końca.</string>
     <string name="activities_code_your_predictions">Twoje przewidywania</string>
-    <!-- A right prediction, like "You said 6, and it was." -->
-    <string name="activities_code_you_said_right">Twoja odpowiedź to %1$s i to się zgadza.</string>
-    <!-- A wrong prediction and the real value, like "You said 5; it was 6." -->
-    <string name="activities_code_you_said_wrong">Twoja odpowiedź to %1$s; wynik to %2$s.</string>
+    <string name="activities_code_you_said_right">Twoje przewidywanie: %1$s. Tak właśnie było.</string>
+    <string name="activities_code_you_said_wrong">Twoje przewidywanie: %1$s; faktyczna wartość to %2$s.</string>
     <plurals name="activities_code_runner_explore_summary">
         <item quantity="one">Program w języku %1$s ma %2$d wiersz. Uruchom go, aby zobaczyć, co wyświetli.</item>
         <item quantity="few">Program w języku %1$s ma %2$d wiersze. Uruchom go, aby zobaczyć, co wyświetli.</item>

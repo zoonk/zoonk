@@ -7,8 +7,9 @@
     <!-- %1$s is why the audio didn't play; the text it says follows on its own line. -->
     <string name="audio_here_is_what_it_says">%1$s Here\'s what it says:</string>
     <string name="audio_try_again">Try again</string>
+    <!-- Starts a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record">Record</string>
-    <!-- Button that stops recording the learner, a short label like a media player's Stop. -->
+    <!-- Stops a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record_stop">Stop</string>
     <string name="audio_checking_slow">Still checking. This is taking longer than usual.</string>
     <string name="audio_no_speech">We couldn\'t hear any words. Try again.</string>
