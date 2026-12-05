@@ -71,6 +71,7 @@ export function ResultStory({
   goalId = null,
   headless = false,
   moment,
+  openingSound = true,
   wayOn,
 }: {
   buddy: LearnBuddy | null | undefined;
@@ -81,13 +82,15 @@ export function ResultStory({
   /** Under a header the host keeps, the earned screens draw none of their own. */
   headless?: boolean;
   moment?: StudyMomentView;
+  /** False where the task already played Done's sound as it finished. */
+  openingSound?: boolean;
   wayOn: ReactNode;
 }) {
   const { track } = useLearnAnalytics();
 
   const renderOpening = ({ after, next, returned }: StoryOpening) => (
     <CelebrationScope play={!returned}>
-      <DoneSound />
+      {openingSound && <DoneSound />}
       {children({
         after,
         next: next ? <EarnedContinue next={next} /> : null,
