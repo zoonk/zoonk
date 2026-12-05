@@ -111,6 +111,13 @@ fun TodayScreen(
 ) {
     val access by app.learnerAccess.collectAsStateWithLifecycle()
     val viewModel = viewModel { TodayViewModel(app.studyOpener, app.today, app.plans, app.focusTests) }
+    // A visitor's send signs a guest in, which would swap the welcome out while the words are read: its send belongs to
+    // Today, and the welcome stays until goal setup opens from it or its failure shows under its box.
+    val welcome = viewModel(key = "visitor-welcome") { GoalSenderViewModel(app.onboarding, app.analytics) }
+    val welcomeWords = rememberTextFieldState()
+    SentGoalOpens(welcome, welcomeWords, navigator)
+    val shownAccess = if (welcome.isSending || welcome.error != null) LearnerAccess.Visitor else access
+    val language = currentLocale().language
 
     // A suggestion answered off the day (no goal yet) ends its visit here, where no day does.
     OnVisitEnd(viewModel, onEnd = viewModel::endVisit)
@@ -122,10 +129,17 @@ fun TodayScreen(
     }
 
     TabRootScaffold { padding ->
-        when (access) {
+        when (shownAccess) {
             LearnerAccess.Visitor -> {
                 TrackShown(AnalyticsEvent.HomeViewed)
-                VisitorWelcome(app, navigator, padding)
+                VisitorWelcome(
+                    goal = welcomeWords,
+                    navigator = navigator,
+                    contentPadding = padding,
+                    isSending = welcome.isSending,
+                    error = welcome.error,
+                    onSend = { words -> welcome.send(words, language) },
+                )
             }
 
             LearnerAccess.SessionEnded -> {
