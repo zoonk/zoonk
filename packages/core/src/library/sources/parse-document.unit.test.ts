@@ -1,8 +1,10 @@
 import { readFile } from "node:fs/promises";
+import { zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { hashDocument, isCutText, parseDocument } from "./parse-document";
 import {
   DOCX_CONTENT_TYPE,
+  MAX_SOURCE_UPLOAD_BYTES,
   PAGE_BREAK,
   PDF_CONTENT_TYPE,
   PPTX_CONTENT_TYPE,
@@ -10,6 +12,42 @@ import {
 
 function readFixture(name: string) {
   return readFile(new URL(`_test-fixtures/${name}`, import.meta.url));
+}
+
+async function zipFixtures(names: string[]): Promise<Uint8Array> {
+  const files = await Promise.all(
+    names.map(async (name) => [name, new Uint8Array(await readFixture(name))] as const),
+  );
+
+  return zipSync(Object.fromEntries(files));
+}
+
+function findOffsets({ bytes, pattern }: { bytes: Uint8Array; pattern: Uint8Array }): number[] {
+  return Array.from({ length: bytes.length - pattern.length + 1 }, (_, offset) => offset).filter(
+    (offset) => pattern.every((byte, index) => bytes[offset + index] === byte),
+  );
+}
+
+const CENTRAL_HEADER = new TextEncoder().encode("PK\u0001\u0002");
+
+/** Overwrites the uncompressed size each member declares, as a forged archive would. */
+function declareSizes({ sizes, zip }: { sizes: number[]; zip: Uint8Array }): Uint8Array {
+  const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+
+  findOffsets({ bytes: zip, pattern: CENTRAL_HEADER }).forEach((offset, index) => {
+    view.setUint32(offset + 24, sizes[index] ?? 0, true);
+  });
+
+  return zip;
+}
+
+/** Rewrites a member's name bytes without the UTF-8 flag, as Russian archives write CP866. */
+function rewriteName({ from, to, zip }: { from: string; to: number[]; zip: Uint8Array }) {
+  findOffsets({ bytes: zip, pattern: new TextEncoder().encode(from) }).forEach((offset) => {
+    zip.set(to, offset);
+  });
+
+  return zip;
 }
 
 describe(parseDocument, () => {
@@ -161,6 +199,99 @@ describe(parseDocument, () => {
     await expect(
       parseDocument({ bytes: new Uint8Array([1, 2]), contentType: "application/zip" }),
     ).rejects.toThrow("Unsupported document type: application/zip");
+  });
+});
+
+describe("parseDocument with a ZIP archive", () => {
+  it("reads each readable file in archive order under its name, keeping page breaks", async () => {
+    const zip = await zipFixtures(["two-pages.pdf", "notice.pdf", "notes.md"]);
+
+    const parsed = await parseDocument({ bytes: zip, contentType: "application/zip" });
+
+    expect(parsed.text?.split(PAGE_BREAK)).toStrictEqual([
+      "two-pages.pdf\nPage one: enzymes lower activation energy.",
+      "Page two: glycolysis yields 2 ATP.",
+      "notice.pdf\nENEM 2026: 180 questoes objetivas e uma redacao.",
+      "notes.md\n# Biochemistry notes\n\nEnzymes lower the activation energy of a reaction.",
+    ]);
+
+    expect(parsed.pages).toBe(4);
+  });
+
+  it("recognizes an archive by its bytes when the server calls it octet-stream", async () => {
+    const zip = await zipFixtures(["notice.pdf"]);
+
+    const parsed = await parseDocument({ bytes: zip, contentType: "application/octet-stream" });
+
+    expect(parsed.text).toBe("notice.pdf\nENEM 2026: 180 questoes objetivas e uma redacao.");
+  });
+
+  it("skips images, nested archives, folders and files that fail to read", async () => {
+    const notice = new Uint8Array(await readFixture("notice.pdf"));
+
+    const zip = zipSync({
+      "broken.pdf": new TextEncoder().encode("not a PDF"),
+      "diagram.png": new Uint8Array(await readFixture("diagram.png")),
+      "papers.zip": zipSync({ "inner.pdf": notice }),
+      scans: {},
+      spec: { "notice.pdf": notice },
+    });
+
+    const parsed = await parseDocument({ bytes: zip, contentType: "application/zip" });
+
+    expect(parsed.text).toBe("spec/notice.pdf\nENEM 2026: 180 questoes objetivas e uma redacao.");
+  });
+
+  it("reads an archive with nothing readable as no text", async () => {
+    const zip = await zipFixtures(["diagram.png"]);
+
+    const parsed = await parseDocument({ bytes: zip, contentType: "application/zip" });
+
+    expect(parsed).toStrictEqual({ images: [], pages: null, text: null });
+  });
+
+  it("names a member written in CP866 in its own alphabet", async () => {
+    const notice = new Uint8Array(await readFixture("notice.pdf"));
+
+    const zip = rewriteName({
+      from: "XXXX",
+      to: [145, 143, 133, 150],
+      zip: zipSync({ "XXXX.pdf": notice }),
+    });
+
+    const parsed = await parseDocument({ bytes: zip, contentType: "application/zip" });
+
+    expect(parsed.text?.split("\n")[0]).toBe("СПЕЦ.pdf");
+  });
+
+  it("leaves out members past the size limits, whatever size they declare", async () => {
+    const zip = declareSizes({
+      sizes: [
+        MAX_SOURCE_UPLOAD_BYTES + 1,
+        MAX_SOURCE_UPLOAD_BYTES * 0.75,
+        MAX_SOURCE_UPLOAD_BYTES * 0.75,
+      ],
+      zip: await zipFixtures(["notice.pdf", "two-pages.pdf", "typed-with-blank.pdf"]),
+    });
+
+    const parsed = await parseDocument({ bytes: zip, contentType: "application/zip" });
+
+    expect(parsed.text?.split(PAGE_BREAK)).toStrictEqual([
+      "two-pages.pdf\nPage one: enzymes lower activation energy.",
+      "Page two: glycolysis yields 2 ATP.",
+    ]);
+  });
+
+  it("refuses an archive with too many entries", async () => {
+    const zip = zipSync(
+      Object.fromEntries(
+        Array.from({ length: 1001 }, (_, index) => [`${index}.txt`, new TextEncoder().encode("a")]),
+      ),
+    );
+
+    await expect(parseDocument({ bytes: zip, contentType: "application/zip" })).rejects.toThrow(
+      "more than 1000 entries",
+    );
   });
 });
 

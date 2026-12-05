@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeContentType } from "@zoonk/utils/upload";
 import {
@@ -8,6 +9,7 @@ import {
   type SupportedFileType,
   parseOffice,
 } from "officeparser";
+import { type ArchiveMember, isZipArchive, readArchiveMembers } from "./_utils/archive-members";
 import { decodePage } from "./decode-page";
 import { findPdfImagePages } from "./pdf-image-pages";
 import {
@@ -213,6 +215,39 @@ type DocumentBytes = {
   contentType: string;
 };
 
+async function readArchiveMember({
+  member,
+  reading,
+}: {
+  member: ArchiveMember;
+  reading: Reading;
+}): Promise<string | null> {
+  const { data } = await safeAsync(() =>
+    readDocument({ bytes: member.bytes, contentType: member.contentType, reading }),
+  );
+
+  return data && hasWords(data.text) ? `${member.name}\n${data.text}` : null;
+}
+
+async function readArchive({
+  bytes,
+  reading,
+}: {
+  bytes: Uint8Array;
+  reading: Reading;
+}): Promise<ParsedDocument> {
+  const members = await Promise.all(
+    readArchiveMembers(bytes).map((member) => readArchiveMember({ member, reading })),
+  );
+
+  const text = members
+    .filter((member) => member !== null)
+    .join(PAGE_BREAK)
+    .slice(0, reading.maxLength);
+
+  return { images: [], pages: text ? text.split(PAGE_BREAK).length : null, text: text || null };
+}
+
 async function readDocument({
   bytes,
   charset,
@@ -244,6 +279,10 @@ async function readDocument({
 
   if (MODEL_IMAGE_TYPES.has(type)) {
     return { images: [], pages: null, text: null, ...(reading.forUpload && { visualPages: [0] }) };
+  }
+
+  if (isZipArchive(bytes)) {
+    return readArchive({ bytes, reading });
   }
 
   throw new Error(`Unsupported document type: ${type}`);
