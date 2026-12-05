@@ -57,6 +57,35 @@ final class UnderstoodRowsTests: XCTestCase {
     XCTAssertEqual(date.note, "10 days left", "Kiritimati is already on October 29")
   }
 
+  func testAnAlphabetTheLearnerNamedGetsItsOwnRow() throws {
+    let english = Locale(identifier: "en_US")
+
+    for draft: [String: Any] in [
+      ["targetLanguage": "sr-Latn"], ["targetLanguage": "sr", "readingScript": "Latn"],
+    ] {
+      let goal = try understoodGoal(
+        draft: draft.merging([
+          "kind": "language", "language": "en", "prompt": "Serbian in Latin letters",
+          "title": "Learn Serbian", "displayName": "Talk with my family",
+        ]) { named, _ in named })
+
+      let rows = UnderstoodRows.rows(for: goal, today: today, locale: english)
+
+      XCTAssertEqual(rows.first { $0.id == "targetLanguage" }?.value, "Serbian")
+      XCTAssertEqual(rows.first { $0.id == "readingScript" }?.value, "Latin")
+    }
+
+    let unnamed = try understoodGoal(draft: [
+      "kind": "language", "language": "en", "prompt": "learn Serbian", "title": "Learn Serbian",
+      "displayName": "Talk with my family", "targetLanguage": "sr",
+    ])
+
+    XCTAssertNil(
+      UnderstoodRows.rows(for: unnamed, today: today, locale: english).first {
+        $0.id == "readingScript"
+      })
+  }
+
   private func examDay(_ date: String) -> [String: Any] {
     [
       "date": date, "estimated": false, "label": "", "registrationClosed": false,

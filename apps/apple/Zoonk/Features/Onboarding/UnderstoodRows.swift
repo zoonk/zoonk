@@ -380,7 +380,7 @@ enum UnderstoodRows {
             "Alphabet", table: "Onboarding",
             comment:
               "Row with the alphabet a language goal is shown in, such as Latin for Serbian"),
-          value: name))
+          value: name.labelCased(locale)))
     }
 
     rows.append(
