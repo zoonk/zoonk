@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { findNamesInDocument, findQuotedEntries, isPassageInDocument } from "./passage-check";
+import {
+  findNamesInDocument,
+  findQuotedEntries,
+  isPassageInDocument,
+  statesNumber,
+} from "./passage-check";
 
 const NOTICE = `4.1 As provas objetivas serão aplicadas em 8 e 15 de novembro de 2026.
 4.2 A prova de Linguagens, Códigos e suas Tecnologias terá 45 (quarenta e cinco) ques-
@@ -128,5 +133,18 @@ describe(findQuotedEntries, () => {
   it("finds nothing when a word is missing or out of order", () => {
     expect(entries("Algebra … 20%")).toStrictEqual([]);
     expect(entries("50% … Problem-Solving")).toStrictEqual([]);
+  });
+});
+
+describe(statesNumber, () => {
+  it("reads a number written with a decimal comma or cents", () => {
+    expect(statesNumber({ passage: "nota de 0 a 28,00 pontos", value: 28 })).toBe(true);
+    expect(statesNumber({ passage: "valendo 2,5 pontos", value: 2.5 })).toBe(true);
+  });
+
+  it("never reads a number inside a longer one", () => {
+    expect(statesNumber({ passage: "1.000 pontos", value: 1 })).toBe(false);
+    expect(statesNumber({ passage: "141313", value: 14 })).toBe(false);
+    expect(statesNumber({ passage: "28,5 pontos", value: 28 })).toBe(false);
   });
 });

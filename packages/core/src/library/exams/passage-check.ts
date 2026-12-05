@@ -235,18 +235,70 @@ export function findQuotedEntries({
   passage: string;
   text: string;
 }): { entry: string; name: string }[] {
+  return findQuotedStretches({ names, passage, text }).flatMap((stretch) =>
+    stretch.entries.map(({ entry, name }) => ({ entry, name })),
+  );
+}
+
+/** `line` is the page line the entry starts on. */
+type QuotedEntry = { entry: string; lead: string; line: number; name: string };
+
+/**
+ * The text before an entry on its own line, inside the stretch, when no other entry starts there:
+ * where "12 questões de Linguagens" writes a name's number before it.
+ */
+function findLead({ entry, page, span }: { entry: Span; page: string; span: Span }): string {
+  const lineStart = page.lastIndexOf("\n", entry.start - 1) + 1;
+  return page.slice(Math.max(span.start, lineStart), entry.start);
+}
+
+function countLines(text: string): number {
+  return text.split("\n").length;
+}
+
+/**
+ * Each stretch of the page that holds the passage, with its entries as `findQuotedEntries` reads
+ * them, each with its `lead`, and the names the page holds before it, nearest last, so a table row
+ * is read under the heading or title it sits under.
+ */
+export function findQuotedStretches({
+  names,
+  passage,
+  text,
+}: {
+  names: readonly string[];
+  passage: string;
+  text: string;
+}): { before: string[]; entries: QuotedEntry[] }[] {
   const page = joinHyphenatedWords(text);
   const spans = findPassageSpans({ page, passage });
   const entries = spans.length > 0 ? splitAtNames({ names, page }) : [];
 
-  return spans.flatMap((span) =>
-    entries
-      .filter((entry) => span.start <= entry.start && entry.start < span.end)
-      .map((entry) => ({
-        entry: page.slice(entry.start, Math.min(entry.end, span.end)),
-        name: entry.name,
-      })),
-  );
+  return spans.map((span) => {
+    const inside = entries.filter((entry) => span.start <= entry.start && entry.start < span.end);
+
+    return {
+      before: entries.filter((entry) => entry.start < span.start).map((entry) => entry.name),
+      entries: inside.map((entry, index) => {
+        const lead = findLead({ entry, page, span });
+        const previous = inside[index - 1];
+        const isFirstOnLine = !previous || previous.start < entry.start - lead.length;
+
+        return {
+          entry: page.slice(entry.start, Math.min(entry.end, span.end)),
+          lead: isFirstOnLine ? lead : "",
+          line: countLines(page.slice(0, entry.start)),
+          name: entry.name,
+        };
+      }),
+    };
+  });
+}
+
+/** The page writes the number on its own, maybe with a decimal comma or cents ("28,00" for 28, never "1.000" for 1). */
+export function statesNumber({ passage, value }: { passage: string; value: number }): boolean {
+  const written = String(value).replace(".", "[.,]");
+  return new RegExp(`(?<![\\d.,])${written}(?:[.,]00?)?(?![\\d]|[.,]\\d)`, "u").test(passage);
 }
 
 /**
