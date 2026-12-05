@@ -150,29 +150,26 @@ jobs:
           path: ${{ runner.temp }}/first-load-js/main.json
           key: first-load-js-${{ inputs.ref || github.sha }}
 
-      # Falls back to main's newest measurement while the base commit's run is still going.
-      - name: Restore main's measurement
+      # Only the base commit's own measurement: a newer one would count other merged changes here.
+      - name: Restore the base commit's measurement
         id: main-first-load
         if: github.event_name == 'pull_request'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ runner.temp }}/first-load-js/main.json
           key: first-load-js-${{ github.event.pull_request.base.sha }}
-          restore-keys: first-load-js-
 
       - name: Compare the JavaScript each Main page loads first with main
         id: first-load
-        if: steps.main-first-load.outputs.cache-matched-key != ''
+        if: steps.main-first-load.outputs.cache-hit == 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          MATCHED_KEY: ${{ steps.main-first-load.outputs.cache-matched-key }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           directory="$RUNNER_TEMP/first-load-js"
-          measured="${MATCHED_KEY#first-load-js-}"
           node scripts/perf/first-load-js.mts compare --base "$directory/main.json" \
-            --head "$directory/head.json" --base-commit "${measured:0:10}" \
-            $([ "$measured" = "$BASE_SHA" ] || echo --stale) \
-            --out "$directory/report.md" >> "$GITHUB_OUTPUT"
+            --head "$directory/head.json" --base-commit "${BASE_SHA:0:10}" \
+            --head-commit "${HEAD_SHA:0:10}" --out "$directory/report.md" >> "$GITHUB_OUTPUT"
           cat "$directory/report.md" >> "$GITHUB_STEP_SUMMARY"
           { echo "report<<FIRST_LOAD_REPORT"; cat "$directory/report.md"; echo "FIRST_LOAD_REPORT"; } >> "$GITHUB_OUTPUT"
 

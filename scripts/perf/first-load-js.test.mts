@@ -91,6 +91,8 @@ describe("first-load JavaScript report", () => {
         head,
         "--base-commit",
         "abc1234",
+        "--head-commit",
+        "def5678",
         "--out",
         out,
       ]);

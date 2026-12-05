@@ -98,28 +98,14 @@ function changesTable(changes: PageChange[]) {
     .join("\n");
 }
 
-type Baseline = { commit: string; stale: boolean };
+type Commits = { base: string; head: string };
 
-function comparedWith({ commit, stale }: Baseline) {
-  const compared = `Main's E2E build, gzipped, compared with \`main\` at ${commit}.`;
-
-  return stale
-    ? `${compared} Newer commits on \`main\` aren't measured yet, so their changes count here too.`
-    : compared;
-}
-
-function formatReport({
-  baseline,
-  changes,
-}: {
-  baseline: Baseline;
-  changes: PageChange[];
-}): string {
-  const heading = "### JavaScript a page loads before it works";
-  const compared = comparedWith(baseline);
+function formatReport({ changes, commits }: { changes: PageChange[]; commits: Commits }): string {
+  const heading = "### First-load JavaScript per page";
+  const measured = `Gzipped JavaScript each Main page loads up front, from the E2E build of ${commits.head} compared with \`main\` at ${commits.base}.`;
 
   if (changes.length === 0) {
-    return [COMMENT_MARKER, heading, `No page changes by ${NOTICEABLE} or more. ${compared}`].join(
+    return [COMMENT_MARKER, heading, `${measured} No page changes by ${NOTICEABLE} or more.`].join(
       "\n\n",
     );
   }
@@ -127,9 +113,9 @@ function formatReport({
   return [
     COMMENT_MARKER,
     heading,
-    `This pull request changes what a page sends before a tap works by ${NOTICEABLE} or more. ${compared}`,
+    `${measured} These pages change by ${NOTICEABLE} or more:`,
     changesTable(changes),
-    "A phone downloads, parses and runs all of it before the page responds. Keep growth only for what the first screen needs and say why in the pull request; load the rest when it's used. To see what grew, run `pnpm --filter main analyze --output --snapshot before` on `main` and `--snapshot after` here, then follow the [bundle optimizer](https://github.com/zoonk/zoonk/blob/main/.agents/skills/next-bundle-optimizer/SKILL.md).",
+    "Keep growth only for what a page's first screen needs, and say why in the pull request; load the rest when it's used. To see what grew, run `pnpm --filter main analyze --output --snapshot before` on `main` and `--snapshot after` here, then follow the [bundle optimizer](https://github.com/zoonk/zoonk/blob/main/.agents/skills/next-bundle-optimizer/SKILL.md).",
   ].join("\n\n");
 }
 
@@ -139,18 +125,18 @@ async function readReport(path: string) {
 
 async function compare({
   base,
-  baseline,
+  commits,
   head,
   out,
 }: {
   base: string;
-  baseline: Baseline;
+  commits: Commits;
   head: string;
   out: string;
 }) {
   const changes = noticeableChanges({ base: await readReport(base), head: await readReport(head) });
 
-  await writeFile(out, `${formatReport({ baseline, changes })}\n`);
+  await writeFile(out, `${formatReport({ changes, commits })}\n`);
   console.log(`changed=${changes.length > 0}`);
 }
 
@@ -163,8 +149,8 @@ async function main() {
       "base-commit": { type: "string" },
       "dist-dir": { default: ".next-e2e", type: "string" },
       head: { type: "string" },
+      "head-commit": { type: "string" },
       out: { type: "string" },
-      stale: { default: false, type: "boolean" },
     },
   });
 
@@ -176,10 +162,20 @@ async function main() {
     return;
   }
 
-  if (command === "compare" && values.base && values.head && values["base-commit"] && values.out) {
+  const baseCommit = values["base-commit"];
+  const headCommit = values["head-commit"];
+
+  if (
+    command === "compare" &&
+    values.base &&
+    values.head &&
+    baseCommit &&
+    headCommit &&
+    values.out
+  ) {
     await compare({
       base: values.base,
-      baseline: { commit: values["base-commit"], stale: values.stale },
+      commits: { base: baseCommit, head: headCommit },
       head: values.head,
       out: values.out,
     });
@@ -189,7 +185,7 @@ async function main() {
 
   throw new Error(
     "Usage: first-load-js.mts measure --out <file> [--app <dir>] [--dist-dir <dir>]\n" +
-      "       first-load-js.mts compare --base <file> --head <file> --base-commit <sha> [--stale] --out <file>",
+      "       first-load-js.mts compare --base <file> --head <file> --base-commit <sha> --head-commit <sha> --out <file>",
   );
 }
 
