@@ -7237,6 +7237,65 @@
         }
       }
     },
+    "Send again" : {
+      "comment" : "Button that sends the learner's recording to our team again, after the first send failed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch einmal senden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar de nuevo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renvoyer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia di nuovo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再送信する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 보내기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyślij ponownie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar de novo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar gönder"
+          }
+        }
+      }
+    },
     "Send recording" : {
       "comment" : "Button that sends the recording of the learner's spoken answer to our team.",
       "localizations" : {
@@ -9814,7 +9873,7 @@
       }
     },
     "Try again" : {
-      "comment" : "Button after sending the learner's recording to our team failed.\nCalls again\nRetries saving a call\nRetries saving the round\nSays the same word again\nStarts the same exam task again with a new card",
+      "comment" : "Calls again\nRetries saving a call\nRetries saving the round\nSays the same word again\nStarts the same exam task again with a new card",
       "localizations" : {
         "de" : {
           "stringUnit" : {
