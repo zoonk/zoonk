@@ -1259,11 +1259,11 @@ msgctxt "--l7ni"
 msgid "Not quite"
 msgstr "少し違います"
 
-#. Verdict once the learner said their spoken answer was right: that recording counts neither as right nor as wrong.
+#. Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score.
 #: src/_components/verdict-bar.tsx
 msgctxt "jL04fm"
 msgid "Not counted"
-msgstr "カウント対象外"
+msgstr "スコアに加算されません"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "pWC3pf"
@@ -13201,11 +13201,11 @@ msgctxt "CiCYxA"
 msgid "I said it right"
 msgstr "正しく言えたと思う"
 
-#. After the learner tapped “I said it right” on a spoken answer that had already been recorded, so it still counts as it was checked.
+#. After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer.
 #: src/speech/spoken-dispute.tsx
 msgctxt "PJ3QMW"
 msgid "This answer already counted."
-msgstr ""
+msgstr "この答えはすでに不正解として扱われています。"
 
 #. After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer.
 #: src/speech/spoken-dispute.tsx

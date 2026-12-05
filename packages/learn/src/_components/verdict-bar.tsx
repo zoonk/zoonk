@@ -56,7 +56,7 @@ function useVerdictWord(verdict: Verdict): string {
     }),
     notCounted: t({
       description:
-        "Verdict once the learner said their spoken answer was right: that recording counts neither as right nor as wrong.",
+        "Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score.",
       message: "Not counted",
     }),
     notSure: t("I don't know yet"),

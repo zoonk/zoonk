@@ -1259,7 +1259,7 @@ msgctxt "--l7ni"
 msgid "Not quite"
 msgstr "Not quite"
 
-#. Verdict once the learner said their spoken answer was right: that recording counts neither as right nor as wrong.
+#. Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score.
 #: src/_components/verdict-bar.tsx
 msgctxt "jL04fm"
 msgid "Not counted"
@@ -13201,7 +13201,7 @@ msgctxt "CiCYxA"
 msgid "I said it right"
 msgstr "I said it right"
 
-#. After the learner tapped “I said it right” on a spoken answer that had already been recorded, so it still counts as it was checked.
+#. After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer.
 #: src/speech/spoken-dispute.tsx
 msgctxt "PJ3QMW"
 msgid "This answer already counted."

@@ -164,7 +164,7 @@ export function useSpokenDisputeNote(dispute: SpokenDispute | null | undefined):
       <p className="text-muted-foreground">
         {t({
           description:
-            "After the learner tapped “I said it right” on a spoken answer that had already been recorded, so it still counts as it was checked.",
+            "After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer.",
           message: "This answer already counted.",
         })}
       </p>
