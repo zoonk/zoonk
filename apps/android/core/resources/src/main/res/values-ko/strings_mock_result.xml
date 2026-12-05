@@ -75,6 +75,7 @@
   "mock_result_question": "612373a2f9b3afcb26d48885579cee2c87f527e4150f9c0a7845ed5b44602c5d",
   "mock_result_range": "0c50739762ddd0ea0ceef662d990212eebd03a9c271d9f36bf9c721364378493",
   "mock_result_range_estimated": "e69e45aba6ac36cc7d566693abf79e6cd1799ccce572d7191320ecfc48d29f7d",
+  "mock_result_raw_points": "11d3814383ce63ee8d6a2f63c8a92f567efa38ba10fd2df906ab73764a8b4a0c",
   "mock_result_reached_percent": "713a0d96ec188901219b93c1c57c5ba300d85de2eca530c1f17255c6485b05a3",
   "mock_result_reached_points": "6e51b2a3b163811eeb6e3f482e2736d10157bed31d036d8d4727078143c8e979",
   "mock_result_reached_points_decimal": "572f5d9458a3bb1e21eeb49ad64695bb8ecb41cbe8ff611e579962387c15db84",
@@ -91,6 +92,8 @@
   "mock_result_see_feedback": "8d2f0ee4e40b1e56f888e7f35d153296efb65acd8006b14813171420622241e5",
   "mock_result_short_points": "944fa042b0374aa0b31f22f3949939ba6a55ce4a2d2f99d0e4b54e0941d07292",
   "mock_result_short_points_decimal": "6788b42a165221c230c38085d2e8741ccfe1b1ebbdb2f753ddeb6ca87a95fe54",
+  "mock_result_shows_points": "d74b51723e7024a1564d1abfdea2ae87ec0c9d7dfe57ebe26a9944e88a8fd486",
+  "mock_result_shows_raw_points": "98aa79133dc8496aa18d24cd1b215d92c5756579cc7034dc922b7b15d2975a6e",
   "mock_result_shows_right": "1c8cb2a1ee8751b95eabe0e95452aead38078bc3d464fde5f55ce63e2ad6faa6",
   "mock_result_size_guide": "6cae207a51a4483662330ab3e8380b27f32fa369a031e3e1b0f59460e336cd45",
   "mock_result_size_material": "8723dc81167abcf08aac3b473aa87cae1d9c11afc53b2786ac8e5796602b67a3",
@@ -175,6 +178,8 @@
     <string name="mock_result_notice_scoring">실제 시험의 채점 방식: %1$s</string>
     <string name="mock_result_relative">실제 시험에서는 다른 응시자와 비교해 순위가 매겨져요.</string>
     <string name="mock_result_shows_right">이 모의고사는 몇 문제를 맞혔는지 보여 줘요.</string>
+    <string name="mock_result_shows_points">이 모의고사는 점수를 보여 줘요.</string>
+    <string name="mock_result_shows_raw_points">이 모의고사는 실제 시험에서 환산하기 전 원점수를 보여 줘요.</string>
     <string name="mock_result_left_out_written_in_full">전체 분량의 모의고사에만 %1$s 파트가 포함돼요.</string>
     <!-- %1$s is a part of the exam no mock exam has yet, such as "Listening" or "Essay". -->
     <string name="mock_result_left_out_named">모의고사에는 아직 %1$s 파트가 없어요.</string>
@@ -202,6 +207,8 @@
     </plurals>
     <!-- The label under a mock's score when it's counted in the exam's own points. -->
     <string name="mock_result_points">점수</string>
+    <!-- Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score). -->
+    <string name="mock_result_raw_points">원점수</string>
     <!-- Points earned of the points possible, such as "182 of 260"; either can be a decimal. -->
     <string name="mock_result_points_of">%1$s / %2$s</string>
     <!-- A section of a mock's result: one row for each test of the exam, with its points and the least it must reach. -->

@@ -75,6 +75,7 @@
   "mock_result_question": "824f18f4ba50d37ae948d20c6a795a915def874b1639e0705b8429ca06bd5ba1",
   "mock_result_range": "01ad869a7062268e7a2ab77e3ac72b2ffe786f7fa5c50d97e4303e20aa2b1e3d",
   "mock_result_range_estimated": "110b95795e320ec13a7976763784f7bb87d0bd80dd26bfd4abda40d75f2750ae",
+  "mock_result_raw_points": "c780f856f1029c1802d0368ced7709e4b5dd4fbe095ba772660a1fbc04ad2870",
   "mock_result_reached_percent": "6e7a04b3e6b89251fab0040d505c958fb9045924a07be5487e8f76fc7ce9f59c",
   "mock_result_reached_points": "bddd386446f6bdccaf0fb94eae67d57b3439f75dac5b8d126d143e6bd58d85ef",
   "mock_result_reached_points_decimal": "35b513dfba0f5447f5bcb45bc20a231db98f0d4f74cf1ef86921fb82054c2e44",
@@ -91,6 +92,8 @@
   "mock_result_see_feedback": "81e4d2f4db02ab69cc91b86040866b581f084af3c4ba494aefef019eeb24c542",
   "mock_result_short_points": "f9ebd72f2073aab1507c25cd37b01b90c7adf04898c314c8ce7fbd0a22e303bd",
   "mock_result_short_points_decimal": "35e9d62ad38c43033e2a9b54fddc49b35cdf9e0b10a5b4321757ea65f2303c3d",
+  "mock_result_shows_points": "601b81ba88db4de6ed270abbc5e26c5e5ca6ff74744f500ba4fcf090964ae236",
+  "mock_result_shows_raw_points": "ea32f7b444d07670f692c05a1332d2e10d5e0a284e723fa809eb07f7b28b8bfb",
   "mock_result_shows_right": "6d6b1ac70f37d09723c2be9c950520233cd49c4fdf025844f41e87d279116bc5",
   "mock_result_size_guide": "4fc23aa419c092c3c0acc30797126a6da1a93d37b54dc010f4e5ed526788e8d7",
   "mock_result_size_material": "608540ea436c935ef765b6f2c1fc6150ee5505d27df5dc93c8d1d6c503618b6f",
@@ -175,6 +178,8 @@
     <string name="mock_result_notice_scoring">Gerçek sınavdaki puanlama: %1$s</string>
     <string name="mock_result_relative">Asıl sınavda diğer adaylara göre sıralanırsın.</string>
     <string name="mock_result_shows_right">Bu deneme sınavı kaç doğru yaptığını gösterir.</string>
+    <string name="mock_result_shows_points">Bu deneme sınavı puanlarını gösterir.</string>
+    <string name="mock_result_shows_raw_points">Bu deneme sınavı, gerçek sınav bunları dönüştürmeden önceki ham puanlarını gösterir.</string>
     <string name="mock_result_left_out_written_in_full">%1$s yalnızca tam deneme sınavlarında yer alır.</string>
     <!-- %1$s is a part of the exam no mock exam has yet, such as "Listening" or "Essay". -->
     <string name="mock_result_left_out_named">%1$s henüz deneme sınavlarında yok.</string>
@@ -206,6 +211,8 @@
     </plurals>
     <!-- The label under a mock's score when it's counted in the exam's own points. -->
     <string name="mock_result_points">Puan</string>
+    <!-- Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score). -->
+    <string name="mock_result_raw_points">Ham puanlar</string>
     <!-- Points earned of the points possible, such as "182 of 260"; either can be a decimal. -->
     <string name="mock_result_points_of">%1$s / %2$s</string>
     <!-- A section of a mock's result: one row for each test of the exam, with its points and the least it must reach. -->

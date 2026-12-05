@@ -8151,6 +8151,21 @@ msgid "About {score} on the exam's scale, from {min} to {max}."
 msgstr "Około {score} w skali egzaminu, od {min} do {max}."
 
 #: src/mock/mock-notes.tsx
+msgctxt "zJm9WG"
+msgid "This mock exam shows your points."
+msgstr "Ten egzamin próbny pokazuje liczbę zdobytych punktów."
+
+#: src/mock/mock-notes.tsx
+msgctxt "uZdZvD"
+msgid "This mock exam shows your raw points, before the real exam converts them."
+msgstr "Ten egzamin próbny pokazuje liczbę zdobytych punktów przed przeliczeniem ich przez właściwy egzamin na inną skalę."
+
+#: src/mock/mock-notes.tsx
+msgctxt "ICvZGI"
+msgid "This mock exam shows how many you got right."
+msgstr "Ten egzamin próbny pokazuje liczbę poprawnych odpowiedzi."
+
+#: src/mock/mock-notes.tsx
 msgctxt "mghA1j"
 msgid "How the real exam scores it: {rule}"
 msgstr "Punktacja na właściwym egzaminie: {rule}"
@@ -8159,11 +8174,6 @@ msgstr "Punktacja na właściwym egzaminie: {rule}"
 msgctxt "VKsBvN"
 msgid "The real exam ranks you against the other candidates."
 msgstr "Na prawdziwym egzaminie twój wynik określa miejsce w rankingu zdających."
-
-#: src/mock/mock-notes.tsx
-msgctxt "ICvZGI"
-msgid "This mock exam shows how many you got right."
-msgstr "Ten egzamin próbny pokazuje liczbę poprawnych odpowiedzi."
 
 #: src/mock/mock-notes.tsx
 msgctxt "zzfogS"
@@ -8532,6 +8542,12 @@ msgstr "Spadek z {before}"
 msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "Wzrost z {before}"
+
+#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
+#: src/mock/mock-result-score.tsx
+msgctxt "9qJc_n"
+msgid "Raw points"
+msgstr "Punkty surowe"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"

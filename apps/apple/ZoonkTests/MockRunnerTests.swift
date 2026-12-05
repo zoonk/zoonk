@@ -706,7 +706,7 @@ private actor MockTransport: ClientTransport {
         "practiceAvailable": false,
         "planItemId": null, "purpose": "practice", "questions": \(itemIds.count),
         "reached": {"energy": null, "level": null}, "result": null, "reusedQuestions": 0,
-        "review": [], "scoreNotes": {"noticeScoring": null, "relative": false, "scale": null},
+        "review": [], "scoreNotes": {"counts": "rightAnswers", "noticeScoring": null, "relative": false, "scale": null},
         "scoring": "raw", "scoringNote": null,
         "sections": [
           {

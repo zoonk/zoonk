@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { getMockScoring, getScoreNotes } from "./mock-scoring";
+import { type MockResult } from "../mocks/mock-contract";
+import { getMockScoring, getScaleShare, getScoreNotes } from "./mock-scoring";
 
 function scoredBy(method: NonNullable<ExamStructure["mock"]>["scoring"]["method"]): ExamStructure {
   return {
@@ -67,11 +68,17 @@ describe(getScoreNotes, () => {
     expect(
       getScoreNotes({
         ...NAMES,
+        marked: false,
         scoring: "raw",
         share: null,
         structure: { ...structure, mock: relative },
       }),
-    ).toStrictEqual({ noticeScoring: "Nota padronizada: 500 + 100z", relative: true, scale: null });
+    ).toStrictEqual({
+      counts: "rightAnswers",
+      noticeScoring: "Nota padronizada: 500 + 100z",
+      relative: true,
+      scale: null,
+    });
   });
 
   it("gives the notice's own sentence where a mock can't score the exam its way", () => {
@@ -88,11 +95,13 @@ describe(getScoreNotes, () => {
     expect(
       getScoreNotes({
         ...NAMES,
+        marked: false,
         scoring: "raw",
         share: 0.5,
         structure: { ...saber, mock: described },
       }),
     ).toStrictEqual({
+      counts: "rightAnswers",
       noticeScoring: "Puntaje de 0 a 100 por prueba con TRI",
       relative: false,
       scale: null,
@@ -101,20 +110,22 @@ describe(getScoreNotes, () => {
     expect(
       getScoreNotes({
         ...NAMES,
+        marked: false,
         scoring: "irt",
         share: 0.5,
         structure: { ...saber, mock: described },
       }),
-    ).toStrictEqual({ noticeScoring: null, relative: false, scale: null });
+    ).toStrictEqual({ counts: "rightAnswers", noticeScoring: null, relative: false, scale: null });
 
     expect(
       getScoreNotes({
         ...NAMES,
+        marked: false,
         scoring: "net",
         share: 0.5,
         structure: scoredBy("wrongCancelsRight"),
       }),
-    ).toStrictEqual({ noticeScoring: null, relative: false, scale: null });
+    ).toStrictEqual({ counts: "rightAnswers", noticeScoring: null, relative: false, scale: null });
   });
 
   it("puts the right answers on the notice's scale where it publishes the map, else says the range", () => {
@@ -144,24 +155,154 @@ describe(getScoreNotes, () => {
     expect(
       getScoreNotes({
         ...NAMES,
+        marked: false,
         scoring: "raw",
         share: 0.62,
         structure: scaled({ base: 700, perPercent: 6 }),
       }),
-    ).toStrictEqual({ noticeScoring: null, relative: false, scale: { ...scale, score: 1072 } });
+    ).toStrictEqual({
+      counts: "rightAnswers",
+      noticeScoring: null,
+      relative: false,
+      scale: { ...scale, score: 1072 },
+    });
 
     expect(
-      getScoreNotes({ ...NAMES, scoring: "raw", share: 0.62, structure: scaled(null) }),
-    ).toStrictEqual({ noticeScoring: null, relative: false, scale: { ...scale, score: null } });
+      getScoreNotes({
+        ...NAMES,
+        marked: false,
+        scoring: "raw",
+        share: 0.62,
+        structure: scaled(null),
+      }),
+    ).toStrictEqual({
+      counts: "rightAnswers",
+      noticeScoring: null,
+      relative: false,
+      scale: { ...scale, score: null },
+    });
 
     expect(
       getScoreNotes({
         blueprint: { identityKey: "sat", name: "SAT" },
         goal: null,
+        marked: false,
         scoring: "raw",
         share: 0.75,
         structure: scoredBy("scaled"),
       }).scale,
     ).toStrictEqual({ max: 1600, min: 400, name: null, passScore: null, score: 1300 });
+  });
+
+  it("says the mock counts raw points where the notice states them and converts them to a scale", () => {
+    const ege = scoredBy("scaled");
+
+    const structure = {
+      ...ege,
+      mock: ege.mock && {
+        ...ege.mock,
+        scoring: {
+          description: "Первичные баллы переводятся в тестовые",
+          method: "scaled" as const,
+          scale: { fromPercent: null, max: 100, min: 0, name: null, passScore: null, step: null },
+        },
+      },
+    };
+
+    expect(
+      getScoreNotes({ ...NAMES, marked: true, scoring: "raw", share: 0.6, structure }).counts,
+    ).toBe("rawPoints");
+
+    expect(
+      getScoreNotes({ ...NAMES, marked: true, scoring: "raw", share: 0.6, structure: ege }),
+    ).toStrictEqual({ counts: "points", noticeScoring: null, relative: false, scale: null });
+  });
+});
+
+function result(overrides: Partial<MockResult>): MockResult {
+  return {
+    areas: [],
+    blank: 0,
+    calibration: null,
+    coherence: null,
+    correct: 8,
+    irt: null,
+    minutesUsed: 60,
+    net: null,
+    plannedMinutes: 60,
+    points: null,
+    preparation: null,
+    previous: null,
+    scoring: "raw",
+    topics: [],
+    total: 20,
+    unansweredAtTimeout: 0,
+    ...overrides,
+  };
+}
+
+const POINTS = {
+  asked: 28,
+  earned: 16,
+  max: 28,
+  met: null,
+  minimum: null,
+  parts: [],
+  projected: null,
+  short: null,
+  unjudged: [],
+};
+
+function writtenPart(range: { high: number; low: number } | null) {
+  return { max: 17, minimum: null, name: "Часть 2", range, standing: null, tasks: [] };
+}
+
+describe(getScaleShare, () => {
+  it("takes the share of the points, not of the right answers", () => {
+    expect(
+      getScaleShare({ leftOut: [], result: result({ points: POINTS }), wholeExam: true }),
+    ).toBe(16 / 28);
+  });
+
+  it("adds the written part's estimate to convert the whole exam's points", () => {
+    const points = { ...POINTS, written: [writtenPart({ high: 12, low: 8 })] };
+
+    expect(getScaleShare({ leftOut: [], result: result({ points }), wholeExam: true })).toBe(
+      26 / 45,
+    );
+  });
+
+  it("converts nothing while the written part has no estimate yet", () => {
+    const points = { ...POINTS, written: [writtenPart(null)] };
+
+    expect(getScaleShare({ leftOut: [], result: result({ points }), wholeExam: true })).toBeNull();
+  });
+
+  it("converts nothing from a mock that left out a part the scale counts", () => {
+    const leftOut = [{ name: "Часть 2", part: "writtenInFull" as const }];
+
+    expect(
+      getScaleShare({ leftOut, result: result({ points: POINTS }), wholeExam: true }),
+    ).toBeNull();
+
+    expect(
+      getScaleShare({ leftOut: [], result: result({ points: POINTS }), wholeExam: false }),
+    ).toBeNull();
+  });
+
+  it("projects a shorter mock's points onto the whole test", () => {
+    const points = { ...POINTS, asked: 14, earned: 7, projected: 14 };
+
+    expect(getScaleShare({ leftOut: [], result: result({ points }), wholeExam: true })).toBe(0.5);
+  });
+
+  it("converts nothing from part of a test it can't project", () => {
+    const points = { ...POINTS, asked: 14, earned: 7 };
+
+    expect(getScaleShare({ leftOut: [], result: result({ points }), wholeExam: true })).toBeNull();
+  });
+
+  it("keeps the right answers' share where the mock counts no points", () => {
+    expect(getScaleShare({ leftOut: [], result: result({}), wholeExam: true })).toBe(0.4);
   });
 });

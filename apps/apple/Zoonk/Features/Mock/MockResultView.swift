@@ -610,7 +610,13 @@ private struct MockScoreSections: View {
   private var score: (label: String, value: String) {
     if let points = result.points {
       return (
-        String(localized: "Points", table: "Mock", comment: "Label of a mock's score in points"),
+        view.scoreNotes.counts == .rawPoints
+          ? String(
+            localized: "Raw points", table: "Mock",
+            comment:
+              "Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score)."
+          )
+          : String(localized: "Points", table: "Mock", comment: "Label of a mock's score in points"),
         MockLabels.points(points.earned, of: points.asked)
       )
     }
@@ -705,13 +711,26 @@ private struct MockScoreSections: View {
         String(
           localized: "The real exam ranks you against the other candidates.",
           table: "Mock", comment: "A relative exam score"))
-      lines.append(
-        String(
-          localized: "This mock exam shows how many you got right.", table: "Mock",
-          comment: "What a mock of a relative exam shows"))
+    }
+
+    if notes.noticeScoring != nil || notes.relative || notes.scale.map({ $0.score == nil }) == true {
+      lines.append(countsLine(notes.counts))
     }
 
     return lines.isEmpty ? nil : lines.joinedSentences()
+  }
+
+  private func countsLine(_ counts: MockScoreNotes.Counts) -> String {
+    switch counts {
+    case .points:
+      String(localized: "This mock exam shows your points.", table: "Mock")
+    case .rawPoints:
+      String(
+        localized: "This mock exam shows your raw points, before the real exam converts them.",
+        table: "Mock")
+    case .rightAnswers:
+      String(localized: "This mock exam shows how many you got right.", table: "Mock")
+    }
   }
 }
 

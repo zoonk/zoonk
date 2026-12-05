@@ -75,6 +75,7 @@
   "mock_result_question": "f4656bc925827e27795ab38659520e49d2d0a022df00028a95355dd877a74b29",
   "mock_result_range": "8f36ee05597f0fa726cd0d40f04d04d2db81a51e5beef083613d08e57cfb7c0e",
   "mock_result_range_estimated": "7d89dc6ef35d325afe6b144bbc72b73d9649a48e9e55c75f44f305e3cf078662",
+  "mock_result_raw_points": "c7044fd8ea85317395179d5bd48bac713f8648c64320bfaf9a7a9e1b9d7094b6",
   "mock_result_reached_percent": "a64173e389a7fc2a852c9b7249186359333665c474eba12f4f9ffa16f32e20a5",
   "mock_result_reached_points": "d68a717bf4d4bb834ca60b5c1ab77b5997cd04c5fc5cc3374053176e13970282",
   "mock_result_reached_points_decimal": "c1a37bb371b38a71724d5655abd18d55a9af0502069c201f5a067cbe1b862640",
@@ -91,6 +92,8 @@
   "mock_result_see_feedback": "47e27b23383619f0da5711a5da246f76ccb0676b36d16a312bbd35bf45f62b6b",
   "mock_result_short_points": "c95a0630a9eaa912d9341d1114b85e756f69de80f850949409689430467c5f20",
   "mock_result_short_points_decimal": "2f0d986f48bd80e19d133b5965d7aa8c4492d79340dc70e1af1e9c05b4fe34c4",
+  "mock_result_shows_points": "a4b66fcfef91e27defd05cd1137b1fc881423b509b825ac568699e8a5ab50956",
+  "mock_result_shows_raw_points": "b904c81ad166e2973c8a634516476391bc936455d6d5658e3dec0fdbdd0498b1",
   "mock_result_shows_right": "c6e8e76e304c42c20fa129af21956ccd07f0e92ae748d6569e5b5cfaefebd4d3",
   "mock_result_size_guide": "2d32e9c84bfddb8c55a03b5ee05374a02dd008dd01be3aa9bba170a10ca04fce",
   "mock_result_size_material": "53dfb5963a1065a8f79f11dd2dae8b9ca692d702d9cc980c972bdd5b2b59ac53",
@@ -175,6 +178,8 @@
     <string name="mock_result_notice_scoring">So wird es in der echten Prüfung bewertet: %1$s</string>
     <string name="mock_result_relative">In der echten Prüfung zählt, wie du im Vergleich zu den anderen Teilnehmenden abschneidest.</string>
     <string name="mock_result_shows_right">Diese Probeprüfung zeigt, wie viele Fragen du richtig beantwortet hast.</string>
+    <string name="mock_result_shows_points">Diese Probeprüfung zeigt deine Punkte.</string>
+    <string name="mock_result_shows_raw_points">Diese Probeprüfung zeigt deine Rohpunkte, bevor sie bei der echten Prüfung umgerechnet werden.</string>
     <string name="mock_result_left_out_written_in_full">%1$s gibt es nur in vollständigen Probeprüfungen.</string>
     <!-- %1$s is a part of the exam no mock exam has yet, such as "Listening" or "Essay". -->
     <string name="mock_result_left_out_named">%1$s ist noch nicht in Probeprüfungen enthalten.</string>
@@ -206,6 +211,8 @@
     </plurals>
     <!-- The label under a mock's score when it's counted in the exam's own points. -->
     <string name="mock_result_points">Punkte</string>
+    <!-- Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score). -->
+    <string name="mock_result_raw_points">Rohpunkte</string>
     <!-- Points earned of the points possible, such as "182 of 260"; either can be a decimal. -->
     <string name="mock_result_points_of">%1$s von %2$s</string>
     <!-- A section of a mock's result: one row for each test of the exam, with its points and the least it must reach. -->

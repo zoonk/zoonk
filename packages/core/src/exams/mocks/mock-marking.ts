@@ -236,7 +236,17 @@ function getTotalMaxPoints({
   return max !== null && max > 0 ? max : null;
 }
 
-/** Only exams scored by right answers or by net points get points; IRT and scaled ones keep theirs. */
+/**
+ * Exams scored by right answers or by net points get points, and so does a scaled exam whose notice
+ * states each question's points, since it converts those to its scale. IRT exams keep theirs.
+ */
+function marksInPoints(scoring: Scoring): boolean {
+  return (
+    POINTS_METHODS.has(scoring.method) ||
+    (scoring.method === "scaled" && (scoring.marking?.length ?? 0) > 0)
+  );
+}
+
 function toMockMarking({
   items,
   structure,
@@ -246,7 +256,7 @@ function toMockMarking({
 }): MockMarking | null {
   const scoring = structure?.mock?.scoring;
 
-  if (!structure || !scoring || !POINTS_METHODS.has(scoring.method)) {
+  if (!structure || !scoring || !marksInPoints(scoring)) {
     return null;
   }
 

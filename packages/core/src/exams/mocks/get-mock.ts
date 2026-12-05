@@ -18,7 +18,8 @@ import { NOTHING_REACHED, reachedSchema } from "../../sessions/reached";
 import { colorExamAreas, getExamAreaColor } from "../exam-area-colors";
 import { getExamDocument } from "../exam-document";
 import { formatExamName } from "../exam-name";
-import { getScoreNotes } from "../scoring/mock-scoring";
+import { getPointsScope } from "../scoring/mock-points";
+import { getScaleShare, getScoreNotes } from "../scoring/mock-scoring";
 import { loadMockPlanOffers } from "./_utils/mock-adapt";
 import { loadExamPlanAreas } from "./_utils/mock-candidates";
 import { previewMockConditions } from "./_utils/mock-conditions";
@@ -186,19 +187,25 @@ function describeOwner({
   result: MockResult | null;
   typed: readonly MockTypedPart[];
 }) {
+  const leftOut = listSatMockLeftOut({ conditions, structure: owned.structure, typed });
+
+  const wholeExam =
+    getPointsScope(conditions) !== "none" && getMockDays(owned.structure).length === 1;
+
   return {
     date: toIsoDate(owned.sessionDate),
     examDocument: owned.goal ? getExamDocument(owned.goal) : "notice",
     examName: owned.blueprint ? formatExamName(owned.blueprint) : (owned.goal?.title ?? null),
     goalId: owned.goal?.id ?? null,
-    leftOut: listSatMockLeftOut({ conditions, structure: owned.structure, typed }),
+    leftOut,
     mockId: getSittingId(owned),
     passMarks: getMockPassMarks({ conditions, owned }),
     scoreNotes: getScoreNotes({
       blueprint: owned.blueprint,
       goal: owned.goal,
+      marked: Boolean(conditions.marking),
       scoring: conditions.scoring,
-      share: result && result.total > 0 ? result.correct / result.total : null,
+      share: getScaleShare({ leftOut, result, wholeExam }),
       structure: owned.structure,
     }),
     scoringNote: owned.structure?.mock?.scoring.description ?? null,

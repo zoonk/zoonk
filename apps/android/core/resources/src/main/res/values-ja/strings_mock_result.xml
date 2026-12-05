@@ -75,6 +75,7 @@
   "mock_result_question": "8c02c5d1d1759bc65218f0d27b6b2983ed74f9cbab461089c83c30fc648ad263",
   "mock_result_range": "45d35bdf1114052dddaaa5ab5044a5e1484514e3f89225a41273cfe52d73dfa9",
   "mock_result_range_estimated": "b821587734da0c84b51e25a66e55c24eadd0dbf6001f85a4ebd532a7940aece0",
+  "mock_result_raw_points": "6cf8cd6877f7e4f2ee961b617213ea8dc19bb691adcdc37e8cc02b6b6c55e98e",
   "mock_result_reached_percent": "2713b1189fde98c4a2d6ca1a0a3df389728e9ab671fb2306c5955753f6922d4a",
   "mock_result_reached_points": "41e4336ff1079e710ebfe29120699d141a345f4e32b1f55b1ef06bef02358d15",
   "mock_result_reached_points_decimal": "8e9024ece93a044c929238aec5dd2d01999b8e72828498f710aa72ef0ad90069",
@@ -91,6 +92,8 @@
   "mock_result_see_feedback": "c7bfac73db08170b9bdc26a8b8972961f5a3618b8b8a1da68e96b4fda06af0f7",
   "mock_result_short_points": "b46b15d7a777333d9414d082b38f286f01939f6859c3e833a42b2f60da2d4c20",
   "mock_result_short_points_decimal": "d34261c33a0f531f4bb8a6d86129993fc676f1c2eca202c389f3a49f5849a03e",
+  "mock_result_shows_points": "b407fe7a530353f3b09acdc423f869f28bdd7361661912572394ab1d9ded6acc",
+  "mock_result_shows_raw_points": "ffa983096c7f31471c987de71b6f50f999452f013630ee5cfeedc385bd11723b",
   "mock_result_shows_right": "c4446eca05dd134874b1ef0b3a000710689015558a2301651022a0ccecadf218",
   "mock_result_size_guide": "7ddcd9cfa3f45b06958e91521349cdb6bb8ba2688af6beaeb4d341c45c37653d",
   "mock_result_size_material": "44a3afe401da719360e9b428a0f6e103df4f347e756e38e71b8b761669015592",
@@ -175,6 +178,8 @@
     <string name="mock_result_notice_scoring">本試験の採点方法：%1$s</string>
     <string name="mock_result_relative">本試験では、ほかの受験者との比較で順位が決まります。</string>
     <string name="mock_result_shows_right">この模試では、正解した問題数がわかります。</string>
+    <string name="mock_result_shows_points">この模試では得点が表示されます。</string>
+    <string name="mock_result_shows_raw_points">この模試では、本番の試験で換算される前の素点が表示されます。</string>
     <string name="mock_result_left_out_written_in_full">%1$sは全体を通した模試にのみ含まれます。</string>
     <!-- %1$s is a part of the exam no mock exam has yet, such as "Listening" or "Essay". -->
     <string name="mock_result_left_out_named">%1$sはまだ模試に含まれていません。</string>
@@ -202,6 +207,8 @@
     </plurals>
     <!-- The label under a mock's score when it's counted in the exam's own points. -->
     <string name="mock_result_points">点</string>
+    <!-- Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score). -->
+    <string name="mock_result_raw_points">素点</string>
     <!-- Points earned of the points possible, such as "182 of 260"; either can be a decimal. -->
     <string name="mock_result_points_of">%1$s / %2$s</string>
     <!-- A section of a mock's result: one row for each test of the exam, with its points and the least it must reach. -->

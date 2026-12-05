@@ -409,6 +409,12 @@ struct MockAdapt: Hashable, Decodable, Sendable {
 }
 
 struct MockScoreNotes: Hashable, Decodable, Sendable {
+  enum Counts: String, Decodable, Sendable {
+    case points
+    case rawPoints
+    case rightAnswers
+  }
+
   struct Scale: Hashable, Decodable, Sendable {
     var max: Double
     var min: Double
@@ -417,6 +423,7 @@ struct MockScoreNotes: Hashable, Decodable, Sendable {
     var score: Double?
   }
 
+  var counts: Counts
   var noticeScoring: String?
   var relative: Bool
   var scale: Scale?

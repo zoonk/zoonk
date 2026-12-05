@@ -75,6 +75,7 @@
   "mock_result_question": "06fec1e7941f1a8f738a61d1af1f890e64d60efd4b86fd548ace776fda280154",
   "mock_result_range": "dcbe6f27be1483a8d3f5c8d62f24d4a185d966f1d1fcd4f1c88144eb0c4c166c",
   "mock_result_range_estimated": "3d66390f263b5152fe374a28b5bca44c430f36307e0ccbc4afd676de2c99dbf4",
+  "mock_result_raw_points": "388ea7583755fbde9b7d3be4edb5c7a93fc93d2e907cceb42cfd86f0e13b043b",
   "mock_result_reached_percent": "090fe13f32591fbe60cea3b33c0b4f5399bf92652bbc27c646a1a14c863b2ad3",
   "mock_result_reached_points": "12b35a443287f874b1a31f1fc3e442137769baef7049958e7e1b2e52fabbb61b",
   "mock_result_reached_points_decimal": "2ff6d40d580ebfcc32b902ad3a4f53b5b7bb4944b1ac08900a1f647f14c3a7de",
@@ -91,6 +92,8 @@
   "mock_result_see_feedback": "6eea99d8d6dffba4231a09cfb285db2ecc1e72d102503f4d60a80dae1c29fa75",
   "mock_result_short_points": "592b1e1bdedf5c8485442223ab9c302a038f03b8c0259ccbfb23fef9daf692f3",
   "mock_result_short_points_decimal": "036d356db3814e5e57723685ebbd7aeb7d60f8b2678a525c19ac42dc854df2ba",
+  "mock_result_shows_points": "e54f2cb8cdc0e1a2dc3b5c943eab0279eaa6a5e293fc1b99a258b6708bcc556a",
+  "mock_result_shows_raw_points": "a00ef91088bac896dbad393d96a5ab33a8f75d5e1ce7b24be81785b4b6255aa2",
   "mock_result_shows_right": "1e1666a625df2a8941d30fd93e21779aaf6123b6efb6c7bdc11067e50cf086a1",
   "mock_result_size_guide": "64b0f609912b7b9b9e6aa875f916373e774769486c8a1fbea6d2500d3ae0e8a2",
   "mock_result_size_material": "3d8965f9dae51a68df73b13355f5261d5a6f769c012190164c21309438786e11",
@@ -175,6 +178,8 @@
     <string name="mock_result_notice_scoring">Cómo se calcula el puntaje en el examen real: %1$s</string>
     <string name="mock_result_relative">El examen real determina tu posición entre los demás aspirantes.</string>
     <string name="mock_result_shows_right">Este simulacro muestra cuántos aciertos tuviste.</string>
+    <string name="mock_result_shows_points">Este simulacro muestra tu puntaje.</string>
+    <string name="mock_result_shows_raw_points">Este simulacro muestra tu puntaje bruto, antes de que el examen real lo convierta.</string>
     <string name="mock_result_left_out_written_in_full">%1$s solo se incluye en los simulacros completos.</string>
     <!-- %1$s is a part of the exam no mock exam has yet, such as "Listening" or "Essay". -->
     <string name="mock_result_left_out_named">%1$s aún no se incluye en los simulacros.</string>
@@ -210,6 +215,8 @@
     </plurals>
     <!-- The label under a mock's score when it's counted in the exam's own points. -->
     <string name="mock_result_points">Puntos</string>
+    <!-- Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score). -->
+    <string name="mock_result_raw_points">Puntaje bruto</string>
     <!-- Points earned of the points possible, such as "182 of 260"; either can be a decimal. -->
     <string name="mock_result_points_of">%1$s de %2$s</string>
     <!-- A section of a mock's result: one row for each test of the exam, with its points and the least it must reach. -->

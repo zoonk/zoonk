@@ -45,6 +45,7 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockResult
+import com.zoonk.api.models.MockScoreNotes
 import kotlin.math.roundToInt
 
 /**
@@ -136,7 +137,15 @@ private fun score(
         points != null -> {
             val earned = formatNumber(points.earned, locale)
             Score(
-                stringResource(R.string.mock_result_points),
+                stringResource(
+                    if (view.scoreNotes.counts ==
+                        MockScoreNotes.Counts.RAW_POINTS
+                    ) {
+                        R.string.mock_result_raw_points
+                    } else {
+                        R.string.mock_result_points
+                    },
+                ),
                 stringResource(R.string.mock_result_points_of, earned, formatNumber(points.asked, locale)),
                 lead = earned,
             )
@@ -151,9 +160,8 @@ private fun score(
         }
 
         else -> {
-            // Part of a point on some questions makes the count points, as the exam page's row says.
             Score(
-                stringResource(if (result.correct % 1.0 == 0.0) R.string.mock_result_right_answers else R.string.mock_result_points),
+                stringResource(R.string.mock_result_right_answers),
                 rightOf(result.correct, result.total),
                 lead = formatNumber(result.correct, locale),
             )
