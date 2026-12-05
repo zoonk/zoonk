@@ -7,6 +7,7 @@ import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../cache/tags";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import {
   type ProfileQuestionState,
   getStateProfileSteps,
@@ -15,6 +16,7 @@ import {
 } from "../../profile/questions/_utils/profile-question-state";
 import { PROFILE_CONTENT } from "../../profile/questions/profile-options";
 import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";
+import { getPlacementPreparation } from "./_utils/placement-preparation";
 import { isLevelNoneOpen, readBackgroundVerdict } from "./placement-contract";
 
 const SOURCE_LENGTH = 16;
@@ -112,30 +114,26 @@ function withVerdict(details: unknown, verdict: { covers: boolean | null; source
  * Claims the check under its source before any model call, so a repeated or concurrent request
  * follows the first one, and a failed call isn't paid for again for the same background.
  */
-async function claimCheck(goal: Goal): Promise<Extract<Due, { evidence: Evidence }> | null> {
+async function claimCheck({ due, goal }: { due: Due; goal: Goal }): Promise<boolean> {
   return writeLearnerChange({ goalIds: [goal.id], userId: goal.userId }, async (tx) => {
-    const [current, state] = await Promise.all([
-      tx.goal.findUnique({ where: { id: goal.id } }),
-      loadProfileQuestionState({ client: tx, userId: goal.userId }),
-    ]);
+    const current = await tx.goal.findUnique({ where: { id: goal.id } });
+    const verdict = current ? readBackgroundVerdict(current.details) : null;
 
-    const due = current ? readDue({ goal: current, state }) : null;
-
-    if (!current || !due) {
-      return unchanged(null);
+    if (!current || !isLevelNoneOpen(current) || verdict?.source === (due.source ?? undefined)) {
+      return unchanged(false);
     }
 
     await tx.goal.update({
       data: {
         details: withVerdict(
           current.details,
-          due.evidence ? { covers: null, source: due.source } : null,
+          due.source === null ? null : { covers: null, source: due.source },
         ),
       },
       where: { id: goal.id },
     });
 
-    return due.evidence ? due : null;
+    return due.source !== null;
   });
 }
 
@@ -151,17 +149,21 @@ async function saveVerdict({
   return writeLearnerChange(
     { goalIds: [goal.id], planInputs: covers, userId: goal.userId },
     async (tx) => {
-      const current = await tx.goal.findUnique({ where: { id: goal.id } });
+      const current = await tx.goal.findUnique({ include: { plan: true }, where: { id: goal.id } });
 
       if (!current || readBackgroundVerdict(current.details)?.source !== source) {
         return unchanged(false);
       }
 
-      await tx.goal.update({
-        data: { details: withVerdict(current.details, { covers, source }) },
-        where: { id: goal.id },
-      });
+      const details = withVerdict(current.details, { covers, source });
+      await tx.goal.update({ data: { details }, where: { id: goal.id } });
 
+      // Questions were skipped while "nothing yet" skipped placement, so they're written now.
+      const preparation = covers
+        ? await getPlacementPreparation({ goal: { ...current, details }, plan: current.plan, tx })
+        : [];
+
+      await oweFollowUps({ db: tx, followUps: preparation, userId: goal.userId });
       return true;
     },
   );
@@ -174,15 +176,16 @@ async function saveVerdict({
  */
 export async function settleBackgroundPlacement(goalId: string): Promise<void> {
   const goal = await prisma.goal.findUnique({ where: { id: goalId } });
-  const claimed = goal ? await claimCheck(goal) : null;
+  const state = goal ? await loadProfileQuestionState({ userId: goal.userId }) : null;
+  const due = goal && state ? readDue({ goal, state }) : null;
 
-  if (!goal || !claimed) {
+  if (!goal || !due || !(await claimCheck({ due, goal })) || !due.evidence) {
     return;
   }
 
   const verdict = await safeAsync(() =>
     judgeBackgroundPlacement({
-      ...claimed.evidence,
+      ...due.evidence,
       analytics: { contentScope: "personal", distinctId: goal.userId, goalId },
       goal: toGoalWords(goal),
       goalKind: goal.kind === "exam" ? "exam" : "learn",
@@ -192,7 +195,7 @@ export async function settleBackgroundPlacement(goalId: string): Promise<void> {
 
   if (
     verdict.data &&
-    (await saveVerdict({ covers: verdict.data.data.covers, goal, source: claimed.source }))
+    (await saveVerdict({ covers: verdict.data.data.covers, goal, source: due.source }))
   ) {
     revalidateCacheTags([getGoalsCacheTag(goal.userId)]);
   }

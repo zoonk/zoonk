@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { judgeBackgroundPlacement } from "@zoonk/ai/tasks/profile/background-placement";
 import { prisma } from "@zoonk/db";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { getProfileQuestions } from "../../profile/questions/get-profile-questions";
@@ -188,6 +191,45 @@ describe("a background in the goal's field", () => {
 
     expect(judgeBackgroundPlacement).toHaveBeenCalledOnce();
     expect(isPlacementSkipped(goal)).toBe(true);
+  });
+
+  it('writes the placement questions that "nothing yet" had skipped once the background covers the goal', async () => {
+    mockVerdict(true);
+    const user = await userFixture();
+    mockSession(user.id);
+
+    const goal = await goalFixture({
+      details: { answered: ["level"], level: "none" },
+      kind: "exam",
+      planRevealedAt: null,
+      userId: user.id,
+    });
+
+    await planFixture({
+      goalId: goal.id,
+      graph: {
+        phases: [{ milestone: null, name: "Foundations" }],
+        skills: plannedSkills([await skillFixture()]),
+      },
+      placementPreparedAt: new Date(),
+    });
+
+    await answer(goal.id, {
+      answer: { declined: false, studies: [{ field: "health", subject: "Nursing" }] },
+      question: "studies",
+    });
+
+    await answer(goal.id, { forever: false, question: "skipProfile" });
+
+    await expect(listOwed(user.id)).resolves.toContainEqual({
+      input: { goalId: goal.id, waitsForNotice: true },
+      key: goal.id,
+      kind: "preparePlacementItems",
+    });
+
+    await expect(
+      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+    ).resolves.toMatchObject({ placementPreparedAt: null });
   });
 
   it("reads a subject a learner in school names as background", async () => {
