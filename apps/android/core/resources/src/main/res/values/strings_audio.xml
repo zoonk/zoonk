@@ -40,8 +40,7 @@
     <string name="audio_recording_sent">Recording sent</string>
     <!-- Button after sending the learner's recording to our team failed. -->
     <string name="audio_send_recording_again">Try again</string>
-    <!-- Over the bar after "I said it right" didn't reach our servers; the learner can tap it again. -->
-    <string name="audio_dispute_failed">We couldn\'t reach Zoonk. Try again.</string>
-    <!-- Over the bar after "I said it right": the learner's spoken answer had already counted, so its verdict stays. -->
+    <string name="audio_dispute_failed">That didn\'t go through. Try again in a moment.</string>
+    <!-- After the learner tapped “I said it right” on a spoken answer that had already been recorded, so it still counts as it was checked. -->
     <string name="audio_dispute_counted">This answer already counted.</string>
 </resources>
