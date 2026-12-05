@@ -78,6 +78,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.ui.code.CodeColors
@@ -100,6 +101,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SecondaryButton
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.focusRing
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -348,6 +350,7 @@ internal fun SnippetBar(
  * appearing after it moves nothing. Runs wait for the runtime, so Run works while it loads. A checked board keeps both, locked
  * ([canRun], [canReset]), so the bar keeps its rows. What a run does and why one didn't happen read under the bar, where its
  * result appears; a run that didn't happen through no fault of the program's puts Try again ([onRetry]) in Run's place.
+ * [swap] takes Start over's place once [isSwapped], as the working code's toggle does after a miss.
  */
 @Composable
 internal fun SandboxRunBar(
@@ -360,6 +363,8 @@ internal fun SandboxRunBar(
     canReset: Boolean = true,
     onRetry: (() -> Unit)? = null,
     canRetry: Boolean = true,
+    swap: (@Composable () -> Unit)? = null,
+    isSwapped: Boolean = false,
 ) {
     // Start over wraps under Run when the row can't hold both, as at the largest text sizes.
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -372,25 +377,36 @@ internal fun SandboxRunBar(
             ) {
                 Text(stringResource(R.string.load_failed_try_again))
             }
-            return@FlowRow
-        }
-        OutlinedButton(
-            onClick = onRun,
-            enabled = canRun,
-            busy = isRunning,
-            leadingIcon = { ButtonIcon(R.drawable.ic_play_arrow) },
-            size = ButtonSize.Large,
-        ) {
-            Text(stringResource(if (isExploring && hasRun) R.string.activities_code_run_again else R.string.activities_code_run))
-        }
-        if (onReset != null) {
+        } else {
             OutlinedButton(
-                onClick = onReset,
-                enabled = canReset && !isRunning,
-                leadingIcon = { ButtonIcon(R.drawable.ic_replay) },
+                onClick = onRun,
+                enabled = canRun,
+                busy = isRunning,
+                leadingIcon = { ButtonIcon(R.drawable.ic_play_arrow) },
                 size = ButtonSize.Large,
             ) {
-                Text(stringResource(R.string.activities_code_start_over))
+                Text(stringResource(if (isExploring && hasRun) R.string.activities_code_run_again else R.string.activities_code_run))
+            }
+        }
+        if (onReset != null || isSwapped) {
+            // Start over and what takes its place both hold their room, so the place keeps the taller one's size and nothing
+            // moves when they trade. The one shown lies on top, so a tap reaches it and never the held one under it.
+            Box {
+                if (onReset != null) {
+                    Box(if (isSwapped) Modifier.reservesRoom() else Modifier.zIndex(1f)) {
+                        OutlinedButton(
+                            onClick = onReset,
+                            enabled = canReset && !isRunning && !isSwapped,
+                            leadingIcon = { ButtonIcon(R.drawable.ic_replay) },
+                            size = ButtonSize.Large,
+                        ) {
+                            Text(stringResource(R.string.activities_code_start_over))
+                        }
+                    }
+                }
+                if (swap != null) {
+                    Box(if (isSwapped) Modifier.zIndex(1f) else Modifier.reservesRoom()) { swap() }
+                }
             }
         }
     }

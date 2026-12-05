@@ -47,7 +47,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityCanvas
@@ -68,6 +67,7 @@ import com.zoonk.android.ui.code.currentCodeLanguages
 import com.zoonk.android.ui.code.highlightCode
 import com.zoonk.android.ui.code.rememberCodeScanner
 import com.zoonk.android.ui.code.rememberSpokenCode
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
@@ -239,49 +239,29 @@ private fun CodeRunnerActivity(props: ActivityProps) {
         Box {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (canRevealSolution || limit?.hasWayOn != true) {
-                    // After a miss, the working code's toggle takes the bar's place. Each holds its room in both states, so
-                    // whichever is taller at the learner's text size keeps the output below in place. The one shown lies on top,
-                    // so a tap reaches it and never the held one under it.
-                    Box {
-                        Box(if (canRevealSolution) Modifier.reservesRoom() else Modifier.zIndex(1f)) {
-                            SandboxRunBar(
-                                hasRun = run != null,
-                                isExploring = props.isExploring,
-                                isRunning = isRunning,
-                                onRun = ::runProgram,
-                                onReset = if (program == original && run == null) null else ::reset,
-                                canRun = !props.isLocked && limit == null,
-                                canReset = !props.isLocked,
-                                onRetry =
-                                    when {
-                                        issue == ServerRunIssue.Offline || issue == ServerRunIssue.Unavailable -> ::runProgram
-                                        runtimeFailed -> runtime::retry
-                                        else -> null
-                                    },
-                                canRetry = !props.isLocked,
-                            )
-                        }
-                        if (!props.isExploring) {
-                            OutlinedButton(
-                                onClick = { showsSolution = !showsSolution },
-                                modifier = if (canRevealSolution) Modifier.zIndex(1f) else Modifier.reservesRoom(),
-                                enabled = canRevealSolution,
-                                size = ButtonSize.Large,
-                            ) {
-                                // Both labels hold their room, so switching between them never changes the toggle's height.
-                                Box(contentAlignment = Alignment.Center) {
-                                    Text(
-                                        stringResource(R.string.activities_code_show_working),
-                                        if (showsWorkingCode) Modifier.reservesRoom() else Modifier,
-                                    )
-                                    Text(
-                                        stringResource(R.string.activities_code_show_yours),
-                                        if (showsWorkingCode) Modifier else Modifier.reservesRoom(),
-                                    )
-                                }
-                            }
-                        }
-                    }
+                    SandboxRunBar(
+                        hasRun = run != null,
+                        isExploring = props.isExploring,
+                        isRunning = isRunning,
+                        onRun = ::runProgram,
+                        onReset = if (program == original && run == null) null else ::reset,
+                        canRun = !props.isLocked && limit == null,
+                        canReset = !props.isLocked,
+                        onRetry =
+                            when {
+                                issue == ServerRunIssue.Offline || issue == ServerRunIssue.Unavailable -> ::runProgram
+                                runtimeFailed -> runtime::retry
+                                else -> null
+                            },
+                        canRetry = !props.isLocked,
+                        swap =
+                            if (props.isExploring) {
+                                null
+                            } else {
+                                { SolutionToggle(showsWorkingCode, enabled = canRevealSolution) { showsSolution = !showsSolution } }
+                            },
+                        isSwapped = canRevealSolution,
+                    )
                 }
                 if (limit != null && !props.isChecked) {
                     LimitNotice(
@@ -310,6 +290,26 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             status,
             problem,
         )
+    }
+}
+
+/** Start over's place after a miss, holding the room of both its labels so switching never changes its height. */
+@Composable
+private fun SolutionToggle(
+    showsWorkingCode: Boolean,
+    enabled: Boolean,
+    onToggle: () -> Unit,
+) {
+    OutlinedButton(
+        onClick = onToggle,
+        enabled = enabled,
+        leadingIcon = { ButtonIcon(R.drawable.ic_code) },
+        size = ButtonSize.Large,
+    ) {
+        Box(contentAlignment = Alignment.CenterStart) {
+            Text(stringResource(R.string.activities_code_show_working), if (showsWorkingCode) Modifier.reservesRoom() else Modifier)
+            Text(stringResource(R.string.activities_code_show_yours), if (showsWorkingCode) Modifier else Modifier.reservesRoom())
+        }
     }
 }
 

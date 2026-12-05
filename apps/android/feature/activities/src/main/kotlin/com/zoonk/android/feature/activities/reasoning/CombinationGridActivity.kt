@@ -74,6 +74,7 @@ import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ActivityCheck
@@ -469,7 +470,7 @@ private fun RowScope.CheckedCell(
         }
     val fill =
         when {
-            counted -> MaterialTheme.zoonk.vizHighlight.copy(alpha = SOFT)
+            counted -> colors.tertiaryContainer
             wrong -> colors.errorContainer.copy(alpha = WRONG_ALPHA)
             else -> colors.surface
         }
@@ -616,15 +617,17 @@ private fun GridCaption(
     text: String?,
     room: List<String>,
 ) {
-    val style = MaterialTheme.typography.bodyMedium.withTabularFigures()
+    val style =
+        MaterialTheme.typography.bodyMedium
+            .withTabularFigures()
+            .balanced()
     Box(Modifier.fillMaxWidth()) {
-        room.forEach { Text(it, Modifier.fillMaxWidth().reservesRoom(), textAlign = TextAlign.Center, style = style) }
+        room.forEach { Text(it, Modifier.fillMaxWidth().reservesRoom(), style = style) }
         text?.let {
             Text(
                 it,
                 Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
                 style = style,
             )
         }
@@ -683,5 +686,4 @@ private val UNDERLINE = 2.dp
 private const val RING_ALPHA = 0.25f
 private const val MARK_ALPHA = 0.6f
 private const val WRONG_ALPHA = 0.4f
-private const val SOFT = 0.16f
 private const val DISABLED_ALPHA = 0.6f
