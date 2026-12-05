@@ -17,7 +17,7 @@ type PlacementItemsCase = Pick<
 >;
 
 /** Cases written for learning: their quick questions read at a glance, with no tell in their options. */
-export type PlacementItemsExpected = { readsAtAGlance: true };
+type PlacementItemsExpected = { readsAtAGlance: true };
 
 const TAP_FORMATS = new Set<GeneratedItem["format"]>(["matchPairs", "multipleChoice", "order"]);
 
