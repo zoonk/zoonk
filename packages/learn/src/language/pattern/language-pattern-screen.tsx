@@ -247,10 +247,8 @@ export function LanguagePatternScreen({
         <AnswerFeelContext value={feel}>
           <PatternDrillQuestion
             answer={drill.answer}
-            index={drill.index}
             key={drill.index}
             onPick={drill.pick}
-            picked={drill.picked}
             question={drill.question}
           />
         </AnswerFeelContext>

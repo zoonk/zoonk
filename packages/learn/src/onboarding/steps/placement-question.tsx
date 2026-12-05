@@ -13,8 +13,12 @@ import { useScreenAtTop } from "../../_utils/use-screen-at-top";
 import { getSentDurationMs } from "../../mistakes/drill/drill-types";
 import { initialOrderAnswer } from "../../questions/initial-order-answer";
 import { ItemSupport } from "../../questions/item-text";
-import { QuestionInputs, drawsOwnTitle } from "../../session/question-block/question-view";
-import { type StudyQuestionAnswer } from "../../session/session-types";
+import {
+  QuestionInputs,
+  drawsOwnTitle,
+  toTestAnswer,
+  toTestInputs,
+} from "../../session/question-block/question-view";
 import { type PlacementAnswer, type PlacementQuestion } from "../onboarding-actions";
 import {
   OnboardingBottomBar,
@@ -23,10 +27,6 @@ import {
   OnboardingScreenTop,
 } from "../onboarding-frame";
 import { OnboardingTestQuestion } from "../onboarding-host";
-
-function toPlacementAnswer(answer: StudyQuestionAnswer): PlacementAnswer | null {
-  return "number" in answer || "text" in answer ? null : answer;
-}
 
 type PlacementControl = "confirm" | "dontKnow" | "stop";
 
@@ -212,18 +212,9 @@ export function PlacementQuestionScreen({
           order={value && "order" in value ? value.order : undefined}
           allowBlank={false}
           disabled={pending}
-          onChange={(answer) => setValue(answer && toPlacementAnswer(answer))}
+          onChange={(answer) => setValue(answer && toTestAnswer(answer))}
           onSubmit={confirm}
-          question={{
-            entry: null,
-            format: question.format,
-            left: question.left ?? null,
-            options: question.options,
-            question: question.question,
-            right: question.right ?? null,
-            select: question.select ?? null,
-            unit: null,
-          }}
+          question={toTestInputs(question)}
           result={null}
           title={titleProps}
           trueFalseLabels={trueFalseLabels}

@@ -1,66 +1,100 @@
 "use client";
 
+import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useExtracted } from "next-intl";
+import { useId } from "react";
 import { MomentReadouts } from "../../_components/moment-readouts";
-import { ChoiceQuestion, type ChoiceQuestionView } from "../../questions/choice-question";
+import { QuestionTitle } from "../../_components/question-title";
+import {
+  VerdictBar,
+  VerdictBarAnswer,
+  VerdictBarHeader,
+  VerdictBarReason,
+  VerdictBarVerdict,
+} from "../../_components/verdict-bar";
+import { ItemLine } from "../../questions/item-text";
 import { MomentHeader } from "../../session/moment-header";
-import { type DrillQuestion, toDrillFeedback } from "./pattern-drill-feedback";
+import { ChoiceQuestion } from "../../session/question-block/choice-question";
+import { type DrillFeedback, type DrillQuestion, toDrillFeedback } from "./pattern-drill-feedback";
 import { type PatternPracticeResult } from "./use-pattern-drill";
 
 /**
- * Not a bank item: the question reads only its format, options and text, so the ids just name the
- * sentence.
+ * The check's verdict, placed in the host's bar as a lesson's is: the right option on a miss, then
+ * the explanation whole, since a drill has no Explain to hold the rest.
  */
-function toChoiceQuestion({
-  index,
-  question,
-}: {
-  index: number;
-  question: DrillQuestion;
-}): ChoiceQuestionView {
-  return {
-    context: null,
-    format: "multipleChoice",
-    image: null,
-    itemId: `pattern-drill-${index}`,
-    options: question.options,
-    question: question.sentence,
-    select: 1,
-    skillId: "",
-    visual: null,
-  };
+function DrillGrade({ feedback, right }: { feedback: DrillFeedback; right: string }) {
+  const t = useExtracted();
+  const tone = feedback.isCorrect ? "right" : "wrong";
+
+  return (
+    <BottomBarBand arrives tone={tone}>
+      <VerdictBar aria-label={t("Answer feedback")} tone={tone}>
+        <VerdictBarHeader>
+          <VerdictBarVerdict verdict={feedback.isCorrect ? "correct" : "incorrect"} />
+        </VerdictBarHeader>
+
+        {!feedback.isCorrect && right && (
+          <VerdictBarAnswer>
+            <ItemLine text={right} />
+          </VerdictBarAnswer>
+        )}
+
+        {feedback.explanation && (
+          <VerdictBarReason className="line-clamp-none">
+            <ItemLine text={feedback.explanation} />
+          </VerdictBarReason>
+        )}
+      </VerdictBar>
+    </BottomBarBand>
+  );
 }
 
+/** `translation` is the sentence in the learner's language, read under it. */
 export function PatternDrillQuestion({
   answer,
-  index,
   onPick,
-  picked,
   question,
 }: {
   answer: string | null;
-  index: number;
-  onPick: (option: string) => void;
-  picked: string | null;
+  onPick: (option: string | null) => void;
   question: DrillQuestion;
 }) {
-  const selectedIndex = picked === null ? -1 : question.options.indexOf(picked);
+  const translationId = useId();
+  const feedback = toDrillFeedback({ answer, question });
+  const right = feedback?.correctAnswer.selectedIndex ?? -1;
 
   return (
-    <ChoiceQuestion
-      feedback={toDrillFeedback({ answer, question })}
-      onSelect={(choice) => {
-        const option =
-          choice && "selectedIndex" in choice ? question.options[choice.selectedIndex] : null;
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <QuestionTitle tabIndex={-1} text={question.sentence} />
+        {question.translation && (
+          <p className="text-muted-foreground" id={translationId}>
+            {question.translation}
+          </p>
+        )}
+      </div>
 
-        if (option !== undefined && option !== null) {
-          onPick(option);
+      <ChoiceQuestion
+        describedBy={question.translation ? translationId : undefined}
+        disabled={false}
+        onChange={(choice) =>
+          onPick(
+            choice && "selectedIndex" in choice
+              ? (question.options[choice.selectedIndex] ?? null)
+              : null,
+          )
         }
-      }}
-      question={toChoiceQuestion({ index, question })}
-      selected={selectedIndex === -1 ? null : { selectedIndex }}
-      translation={question.translation}
-    />
+        options={question.options}
+        result={
+          feedback && answer !== null
+            ? { correct: [right], picked: [question.options.indexOf(answer)] }
+            : null
+        }
+        select={1}
+      />
+
+      {feedback && <DrillGrade feedback={feedback} right={question.options[right] ?? ""} />}
+    </div>
   );
 }
 

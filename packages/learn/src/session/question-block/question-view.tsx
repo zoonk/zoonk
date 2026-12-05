@@ -139,6 +139,42 @@ export function drawsOwnTitle(format: StudyQuestion["format"]): boolean {
   return format === "trueFalse";
 }
 
+type TestQuestion = {
+  format: "matchPairs" | "multipleChoice" | "order" | "trueFalse";
+  left?: string[] | null;
+  options: string[] | null;
+  question: string;
+  right?: string[] | null;
+  select?: StudyQuestion["select"];
+};
+
+/** A question a test grades later, as the inputs draw it: answered by tapping, never typed. */
+export function toTestInputs(question: TestQuestion): QuestionInputsQuestion {
+  return {
+    entry: null,
+    format: question.format,
+    left: question.left ?? null,
+    options: question.options,
+    question: question.question,
+    right: question.right ?? null,
+    select: question.select ?? null,
+    unit: null,
+  };
+}
+
+/** What a test takes from the inputs: a typed answer never comes from a tapped question. */
+export function toTestAnswer(
+  answer: StudyQuestionAnswer,
+): Exclude<StudyQuestionAnswer, { number: unknown } | { text: unknown }> | null {
+  return "number" in answer || "text" in answer ? null : answer;
+}
+
+type QuestionInputsQuestion = Pick<
+  StudyQuestion,
+  "format" | "entry" | "unit" | "options" | "left" | "right" | "question" | "select"
+> &
+  Partial<Pick<StudyQuestion, "key">>;
+
 export function QuestionInputs({
   allowBlank,
   disabled,
@@ -156,11 +192,7 @@ export function QuestionInputs({
   onSubmit: (answer: StudyQuestionAnswer) => void;
   order?: readonly number[];
   /** `key` only on a learning match, which checks each pair as it's made. */
-  question: Pick<
-    StudyQuestion,
-    "format" | "entry" | "unit" | "options" | "left" | "right" | "question" | "select"
-  > &
-    Partial<Pick<StudyQuestion, "key">>;
+  question: QuestionInputsQuestion;
   result: QuestionResult | null;
   /** The title the inputs draw themselves (`drawsOwnTitle`), as the host's heading. */
   title?: QuestionTitleProps;

@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { type ChoiceAnswer } from "../../questions/choice-question";
 import { getSentDurationMs } from "./drill-types";
 
 describe(getSentDurationMs, () => {
-  const failed: { answer: ChoiceAnswer; durationMs: number } = {
+  const failed: { answer: { dontKnow: true } | { selectedIndex: number }; durationMs: number } = {
     answer: { selectedIndex: 0 },
     durationMs: 30_000,
   };

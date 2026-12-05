@@ -23,18 +23,30 @@ import {
   skillPrerequisiteFixture,
 } from "@zoonk/testing/fixtures/skills";
 import { type Page, expect, test } from "./fixtures";
+import { sortSteps } from "./onboarding-fixtures";
 import { openAs, pressThrough } from "./study-day";
 
 const CHAPTERS = ["Percent basics", "Discounts"];
 const QUESTION = "What is 10% of 50?";
-const PICK_ALL = ["first", "second", "third"];
-const QUESTIONS = 1 + PICK_ALL.length;
+const PICK_ALL = "Pick the two that are right.";
 const RIGHT_PICKS = ["Right one", "Also right"];
+const ORDER = "Put the steps of a discount in order.";
+const ORDER_STEPS = ["Read the price", "Find the percent off", "Subtract it", "Check the total"];
+const MATCH = "Match each share with its percent.";
+
+const PAIRS = [
+  { left: "A tenth", right: "Ten percent" },
+  { left: "A quarter", right: "Twenty-five percent" },
+  { left: "A half", right: "Fifty percent" },
+  { left: "The whole", right: "One hundred percent" },
+];
+
+const QUESTIONS = 4;
 
 /**
  * A two-chapter plan whose first chapter has one topic with all a test asks of it: a quick question
- * and three a guess rarely gets right. The learner's Energy sits just under 60, so the test's right
- * answers earn a screen of their own.
+ * and one of each kind a guess rarely gets right (put in order, matching, pick all). The learner's
+ * Energy sits just under 60, so the test's right answers earn a screen of their own.
  */
 async function createTestOutLearner() {
   const user = await createE2EUser(getBaseURL());
@@ -82,55 +94,80 @@ async function createTestOutLearner() {
 
   const [tested] = skills;
 
+  const skillId = tested?.id ?? "";
+
   await Promise.all([
-    itemFixture({ content: choiceItemContent(QUESTION), skillId: tested?.id ?? "" }),
-    ...PICK_ALL.map((copy) =>
-      itemFixture({
-        content: {
-          ...choiceItemContent(`Pick the ${copy} two that are right.`),
-          options: [
-            ...RIGHT_PICKS.map((text) => ({
-              isCorrect: true,
-              misconception: null,
-              reason: "It follows the rule.",
-              text,
-            })),
-            ...["Backwards", "A step short", "Another rule"].map((text) => ({
-              isCorrect: false,
-              misconception: text,
-              reason: "It breaks the rule.",
-              text,
-            })),
-          ],
-          select: "all",
-        },
-        skillId: tested?.id ?? "",
-      }),
-    ),
+    itemFixture({ content: choiceItemContent(QUESTION), skillId }),
+    itemFixture({
+      content: { question: ORDER, reason: "In order.", steps: ORDER_STEPS },
+      format: "order",
+      skillId,
+    }),
+    itemFixture({
+      content: { pairs: PAIRS, question: MATCH, reason: "Each share is its percent." },
+      format: "matchPairs",
+      skillId,
+    }),
+    itemFixture({
+      content: {
+        ...choiceItemContent(PICK_ALL),
+        options: [
+          ...RIGHT_PICKS.map((text) => ({
+            isCorrect: true,
+            misconception: null,
+            reason: "It follows the rule.",
+            text,
+          })),
+          ...["Backwards", "A step short", "Another rule"].map((text) => ({
+            isCorrect: false,
+            misconception: text,
+            reason: "It breaks the rule.",
+            text,
+          })),
+        ],
+        select: "all",
+      },
+      skillId,
+    }),
   ]);
 
   return { chapterId: chapters[0]?.id ?? "", goal, user };
 }
 
+/** Each kind of question takes its own answer: a pick, picks, an order or pairs. */
 async function answerRight(page: Page) {
-  const quick = page.getByRole("radio", { exact: true, name: "Right answer" });
-  const first = page.getByRole("checkbox", { exact: true, name: RIGHT_PICKS[0] });
+  const title = (text: string) => page.getByRole("heading", { exact: true, level: 2, name: text });
 
-  await expect(quick.or(first)).toBeVisible();
+  await expect(title(QUESTION).or(title(PICK_ALL)).or(title(ORDER)).or(title(MATCH))).toBeVisible();
 
-  if (await quick.isVisible()) {
-    await quick.click();
+  if (await title(QUESTION).isVisible()) {
+    await page.getByRole("radio", { exact: true, name: "Right answer" }).click();
+    return;
+  }
+
+  if (await title(ORDER).isVisible()) {
+    await sortSteps(page, ORDER_STEPS);
+    return;
+  }
+
+  /* oxlint-disable no-await-in-loop -- One tap at a time. */
+  if (await title(MATCH).isVisible()) {
+    for (const pair of PAIRS) {
+      await page.getByRole("button", { exact: true, name: pair.left }).click();
+      await page.getByRole("button", { exact: true, name: pair.right }).click();
+    }
+
     return;
   }
 
   for (const name of RIGHT_PICKS) {
-    // oxlint-disable-next-line no-await-in-loop -- One pick at a time.
     await page.getByRole("checkbox", { exact: true, name }).click();
   }
+  /* oxlint-enable no-await-in-loop */
 }
 
 test.describe("A chapter's test", () => {
-  test("tells a passed test on its own page, then what it earned, and Enter goes back to the chapter", async ({
+  test("passes with every kind of question answered right, tells it on its own page, then what it earned, and Enter goes back to the chapter", async ({
     browser,
   }) => {
     const { chapterId, goal, user } = await createTestOutLearner();
@@ -147,8 +184,12 @@ test.describe("A chapter's test", () => {
 
       // oxlint-disable-next-line no-await-in-loop -- Questions come one at a time.
       await answerRight(page);
+
+      // The drag sensor suppresses clicks for 50 ms after pointer release.
       // oxlint-disable-next-line no-await-in-loop -- Questions come one at a time.
-      await page.keyboard.press("Enter");
+      await page
+        .getByRole("button", { exact: true, name: asked === QUESTIONS ? "Finish" : "Next" })
+        .click({ delay: 80 });
     }
 
     await expect(
