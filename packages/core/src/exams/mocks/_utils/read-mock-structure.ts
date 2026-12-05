@@ -4,6 +4,7 @@ import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 import { readBlueprintContent } from "../../../library/exams/save-exam-blueprint";
 import { getGoalDayMinutes } from "../../../sessions/_utils/day-minutes";
 import { type ExamPicks, readExamPicks, toChosenStructure } from "../../choices/exam-choices";
+import { formatExamName } from "../../exam-name";
 import { getMockSizeSource } from "../mock-size-source";
 import { toMockStructure } from "../mock-structure";
 import { type UnpickedChoice, listUnpickedChoices } from "../mock-unpicked";
@@ -78,7 +79,7 @@ export function readMockSizeSource(blueprint: ExamBlueprint | null): MockSizeSou
   const { edition, structure } = readBlueprintContent(blueprint);
 
   return getMockSizeSource({
-    examName: blueprint.name,
+    examName: formatExamName(blueprint),
     noticeQuestions: edition.questionCount,
     ownerId: blueprint.ownerId,
     structure,

@@ -10,6 +10,7 @@ import { getPastQuestionsSource, getSubjectQuestions } from "../../library/exams
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { type ExamPicks, toChosenStructure } from "../choices/exam-choices";
 import { loadExamPicks } from "../choices/load-exam-choices";
+import { formatExamName } from "../exam-name";
 import { getExamEditionDays, readExamMonth, readExamYear } from "./exam-edition-days";
 import { findLearnerSitting } from "./exam-sittings";
 
@@ -93,7 +94,7 @@ function toFacts({
     days: days.map((day) => ({ date: day.date, label: day.label })),
     formats: structure.formats.slice(0, MAX_FORMATS).map((format) => shorten(format.description)),
     fromMaterial,
-    name: blueprint.name,
+    name: formatExamName(blueprint),
     official: days.length > 0 && !estimated && !fromMaterial,
     otherDates: estimated ? [] : getOtherDates(content),
     questionCount: edition.questionCount ?? structure.mock?.totalQuestions ?? null,
@@ -101,7 +102,7 @@ function toFacts({
     scoring: structure.mock?.scoring.description ?? null,
     source: edition.noticeUrl,
     subjects: structure.subjects.map((subject) => toSubject({ structure, subject })),
-    ...toQuestionsSource({ examName: blueprint.name, structure }),
+    ...toQuestionsSource({ examName: formatExamName(blueprint), structure }),
   };
 }
 

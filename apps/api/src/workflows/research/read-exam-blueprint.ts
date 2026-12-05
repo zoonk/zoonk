@@ -1,3 +1,4 @@
+import { formatExamName } from "@zoonk/core/exams/exam-name";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { reconcileExamNotice } from "../freshness/reconcile-exam-notice";
 import {
@@ -46,7 +47,7 @@ export async function reconcileReadExamBlueprint({
 }
 
 export function describeExam(identity: ExamIdentity): string {
-  return identity.role ? `${identity.name}, ${identity.role}` : identity.name;
+  return formatExamName(identity);
 }
 
 export async function updateExamNoticePlans({

@@ -17,6 +17,7 @@ import { BRAIN_POWER_BONUS } from "../../sessions/brain-power";
 import { NOTHING_REACHED, reachedSchema } from "../../sessions/reached";
 import { colorExamAreas, getExamAreaColor } from "../exam-area-colors";
 import { getExamDocument } from "../exam-document";
+import { formatExamName } from "../exam-name";
 import { getScoreNotes } from "../scoring/mock-scoring";
 import { loadMockPlanOffers } from "./_utils/mock-adapt";
 import { loadExamPlanAreas } from "./_utils/mock-candidates";
@@ -188,7 +189,7 @@ function describeOwner({
   return {
     date: toIsoDate(owned.sessionDate),
     examDocument: owned.goal ? getExamDocument(owned.goal) : "notice",
-    examName: owned.blueprint?.name ?? owned.goal?.title ?? null,
+    examName: owned.blueprint ? formatExamName(owned.blueprint) : (owned.goal?.title ?? null),
     goalId: owned.goal?.id ?? null,
     leftOut: listSatMockLeftOut({ conditions, structure: owned.structure, typed }),
     mockId: getSittingId(owned),

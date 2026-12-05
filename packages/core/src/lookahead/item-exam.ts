@@ -1,5 +1,6 @@
 import "server-only";
 import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
+import { formatExamName } from "../exams/exam-name";
 import { toListeningExam } from "../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../exams/listening/listening-skills";
 import { type MockQuickChoice } from "../exams/mocks/mock-format-mix";
@@ -72,7 +73,7 @@ export function toItemExam(blueprint: ExamBlueprint): PlacementItemExam & { name
 
   return {
     blueprintId: blueprint.id,
-    name: blueprint.role ? `${blueprint.name}, ${blueprint.role}` : blueprint.name,
+    name: formatExamName(blueprint),
     optionCount: toOptionCount(structure),
     style: toExamStyle({
       formats: getExamFormats(structure),

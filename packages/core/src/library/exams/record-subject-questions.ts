@@ -1,7 +1,8 @@
 import "server-only";
-import { type ExamBlueprint, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
+import { formatExamName } from "../../exams/exam-name";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { type ExamStructure, examEditionSchema, examStructureSchema } from "./blueprint-contract";
 import { needsPastQuestions } from "./subject-questions";
@@ -12,10 +13,6 @@ export type SubjectQuestionsLookup = {
   subjects: string[];
   total: number | null;
 };
-
-function describeExam(blueprint: Pick<ExamBlueprint, "name" | "role">): string {
-  return blueprint.role ? `${blueprint.name}, ${blueprint.role}` : blueprint.name;
-}
 
 /** Internal workflow bridge: the blueprint must come from the research run that linked it. */
 export async function findSubjectQuestionsLookup({
@@ -37,7 +34,7 @@ export async function findSubjectQuestionsLookup({
 
   return {
     board: blueprint.board,
-    exam: describeExam(blueprint),
+    exam: formatExamName(blueprint),
     subjects: structure.subjects.map((subject) => subject.name),
     total:
       structure.mock?.totalQuestions ??
