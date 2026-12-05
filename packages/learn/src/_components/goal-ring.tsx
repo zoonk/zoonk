@@ -24,12 +24,15 @@ const SIZE = {
 export function GoalRing({
   children,
   className,
+  quiet = false,
   share,
   size = "day",
   track = "default",
 }: {
   children?: React.ReactNode;
   className?: string;
+  /** Beside a stronger ring, as a chart's bars beside its best. */
+  quiet?: boolean;
   /** Between 0 and 1. */
   share: number;
   size?: keyof typeof SIZE;
@@ -61,7 +64,7 @@ export function GoalRing({
         />
         {share > 0 && (
           <circle
-            className="stroke-success"
+            className={quiet ? "stroke-success/45" : "stroke-success"}
             cx={CENTER}
             cy={CENTER}
             fill="none"

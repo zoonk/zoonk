@@ -1,8 +1,9 @@
 import { getAppLocale } from "@/i18n/locale";
 import { type ScorePatternsData } from "@zoonk/core/progress/get-score-patterns";
-import { MIN_PATTERN_ANSWERS } from "@zoonk/core/progress/score-performance";
+import { type ScorePerformance } from "@zoonk/core/progress/score-performance";
+import { GoalRing } from "@zoonk/learn/_components/goal-ring";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { ProgressRing } from "@zoonk/learn/_components/progress-ring";
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import {
   ChartInspector,
   ChartInspectorPoint,
@@ -11,9 +12,10 @@ import {
   type ChartPointDetail,
 } from "@zoonk/ui/components/chart-inspector";
 import { cn } from "@zoonk/ui/lib/utils";
-import { getExtracted, getFormatter } from "next-intl/server";
+import { getExtracted } from "next-intl/server";
 import { PROGRESS_CONTENT_SELECTOR } from "../_components/progress-content";
 import { getScoreTimePeriodRange } from "./_utils/time-period";
+import { PATTERN_DASH, type PatternState, getPatternState, getPatternTexts } from "./pattern-chart";
 import { getTimePeriodNames } from "./pattern-names";
 import { TimePeriodIcon } from "./time-period-icon";
 
@@ -23,17 +25,30 @@ const TITLE_ID = "time-rings-title";
 /** Core counts periods from midnight; a learner's day runs from the morning to the night after it. */
 const DAY_ORDER = [1, 2, 3, 0] as const;
 
-const RING_CLASS = "size-12";
+const EMPTY_PERFORMANCE: ScorePerformance = {
+  correctAnswers: 0,
+  incorrectAnswers: 0,
+  score: 0,
+  totalAnswers: 0,
+};
 
-function TimeRing({ counted, period, score }: { counted: boolean; period: number; score: number }) {
-  if (!counted) {
+/** The ring and the icon it holds, which `GoalRing` draws at a week row's size. */
+const RING_CLASS = "size-14 [&>svg:not(:first-child)]:size-5";
+
+function TimeRing({
+  period,
+  score,
+  state,
+}: {
+  period: number;
+  score: number;
+  state: PatternState;
+}) {
+  if (state === "empty") {
     return (
       <span
         aria-hidden="true"
-        className={cn(
-          RING_CLASS,
-          "border-faint text-muted-foreground flex items-center justify-center rounded-full border-[1.5px] border-dashed [&>svg]:size-4",
-        )}
+        className="border-faint text-muted-foreground flex size-14 items-center justify-center rounded-full border-[1.5px] border-dashed [&>svg]:size-5"
       >
         <TimePeriodIcon period={period} />
       </span>
@@ -41,15 +56,80 @@ function TimeRing({ counted, period, score }: { counted: boolean; period: number
   }
 
   return (
-    <ProgressRing className={RING_CLASS} share={score / PERCENT}>
-      <span className="font-mono text-xs font-medium tabular-nums">{Math.round(score)}</span>
-    </ProgressRing>
+    <GoalRing
+      className={cn(RING_CLASS, state === "best" ? "text-foreground" : "text-muted-foreground")}
+      quiet={state !== "best"}
+      share={score / PERCENT}
+    >
+      <TimePeriodIcon period={period} />
+    </GoalRing>
+  );
+}
+
+type TimeView = {
+  label: string;
+  name: string;
+  note?: string;
+  period: number;
+  range: string;
+  score: number;
+  state: PatternState;
+  value: string;
+};
+
+function TimeColumn({
+  bestLabel,
+  index,
+  time,
+}: {
+  bestLabel: string;
+  index: number;
+  time: TimeView;
+}) {
+  const best = time.state === "best";
+
+  return (
+    <ChartInspectorPoint
+      className="data-active:bg-muted flex min-w-0 flex-col items-center rounded-lg py-2"
+      index={index}
+      render={<li />}
+    >
+      <span className="sr-only">
+        {[best && bestLabel, time.label, time.value, time.note].filter(Boolean).join(", ")}
+      </span>
+
+      <TimeRing period={time.period} score={time.score} state={time.state} />
+
+      <span aria-hidden="true" className="mt-3 flex">
+        <BigQuantity className="text-2xl">
+          {time.state === "empty" ? PATTERN_DASH : time.value}
+        </BigQuantity>
+      </span>
+
+      <span
+        aria-hidden="true"
+        className={cn(
+          "mt-1 max-w-full truncate px-0.5 text-xs leading-4",
+          best ? "text-foreground font-medium" : "text-muted-foreground",
+        )}
+      >
+        {time.name}
+      </span>
+
+      <span
+        aria-hidden="true"
+        className="text-faint font-mono text-xs leading-4 whitespace-nowrap tabular-nums"
+      >
+        {time.range}
+      </span>
+    </ChartInspectorPoint>
   );
 }
 
 /**
- * One ring per time of day, filled to its share right. A time without enough answers is a dashed
- * circle with its icon; its hours and answers show on a tap.
+ * One ring per time of day, filled to its share right around the time's icon: solid for the best
+ * time and quieter for the others, as the bars are. A time without enough answers is a dashed
+ * circle; its answers show on a tap.
  */
 export async function TimeRings({
   patterns,
@@ -58,37 +138,32 @@ export async function TimeRings({
   patterns: ScorePatternsData["times"];
   verdict: ScorePatternsData["timeVerdict"];
 }) {
-  const [t, format, locale, names] = await Promise.all([
+  const [t, locale, names] = await Promise.all([
     getExtracted(),
-    getFormatter(),
     getAppLocale(),
     getTimePeriodNames(),
   ]);
 
   const best = verdict.kind === "best" ? verdict.best.period : null;
 
-  const times = DAY_ORDER.map((period) => {
-    const pattern = patterns.find((item) => item.period === period);
-    const answers = pattern?.totalAnswers ?? 0;
+  const times = await Promise.all(
+    DAY_ORDER.map(async (period): Promise<TimeView> => {
+      const pattern = patterns.find((item) => item.period === period) ?? EMPTY_PERFORMANCE;
+      const range = getScoreTimePeriodRange({ locale, period });
 
-    return {
-      answers,
-      counted: answers >= MIN_PATTERN_ANSWERS,
-      name: names.at(period) ?? "",
-      pattern,
-      period,
-      range: getScoreTimePeriodRange({ locale, period }),
-      score: pattern?.score ?? 0,
-    };
-  });
+      return {
+        ...(await getPatternTexts(pattern)),
+        label: `${names.at(period) ?? ""} · ${range}`,
+        name: names.at(period) ?? "",
+        period,
+        range,
+        score: pattern.score,
+        state: getPatternState({ best: period === best, pattern }),
+      };
+    }),
+  );
 
-  const details = times.map((time): ChartPointDetail => [
-    `${time.name} · ${time.range}`,
-    time.counted
-      ? format.number(time.score / PERCENT, { maximumFractionDigits: 0, style: "percent" })
-      : t("Not enough answers yet"),
-    t("{count, plural, =0 {No answers} one {# answer} other {# answers}}", { count: time.answers }),
-  ]);
+  const details = times.map((time): ChartPointDetail => [time.label, time.value, time.note]);
 
   return (
     <PageSection aria-labelledby={TITLE_ID}>
@@ -99,31 +174,14 @@ export async function TimeRings({
       <ChartInspector
         defaultIndex={Math.max(
           0,
-          times.findIndex((time) => time.period === best),
+          times.findIndex((time) => time.state === "best"),
         )}
         details={details}
       >
         <ChartInspectorPoints aria-labelledby={TITLE_ID}>
           <ul className="grid grid-cols-4">
             {times.map((time, index) => (
-              <ChartInspectorPoint
-                className="data-active:bg-muted flex min-w-0 flex-col items-center gap-2 rounded-lg py-2"
-                index={index}
-                key={time.period}
-                render={<li />}
-              >
-                <span className="sr-only">{details[index]?.join(", ")}</span>
-                <TimeRing counted={time.counted} period={time.period} score={time.score} />
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "max-w-full truncate px-0.5 text-xs leading-4",
-                    time.period === best ? "text-foreground font-medium" : "text-muted-foreground",
-                  )}
-                >
-                  {time.name}
-                </span>
-              </ChartInspectorPoint>
+              <TimeColumn bestLabel={t("Best time")} index={index} key={time.period} time={time} />
             ))}
           </ul>
         </ChartInspectorPoints>
