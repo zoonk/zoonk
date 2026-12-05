@@ -158,7 +158,7 @@ export function findWholeExamSubjects(content: BlueprintContent): ReadingProblem
  * Counts that don't add up to the exam's questions, or already outnumber them before the unknown
  * ones: a reading that contradicts itself, such as specialties read as tests every candidate sits.
  */
-export function findCountsOffTotal(content: BlueprintContent): ReadingProblem | null {
+function findCountsOffTotal(content: BlueprintContent): ReadingProblem | null {
   const { edition, structure } = content;
   const total = structure.mock?.totalQuestions ?? edition.questionCount;
   const counts = listObjectiveCounts(structure).map((subject) => subject.questions);
