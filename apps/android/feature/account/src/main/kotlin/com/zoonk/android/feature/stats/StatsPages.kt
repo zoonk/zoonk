@@ -903,9 +903,6 @@ internal fun PatternsPage(context: StatsContext) {
                 }
             }
         }
-        if (patterns.weekdays.any { it.totalAnswers < patterns.minimumAnswers }) {
-            StatsLine("$PATTERN_DASH ${stringResource(R.string.stats_not_enough_answers)}")
-        }
     }
 }
 

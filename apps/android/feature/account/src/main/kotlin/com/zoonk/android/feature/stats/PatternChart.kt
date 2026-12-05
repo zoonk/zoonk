@@ -134,6 +134,10 @@ internal fun PatternChart(
                 }
             }
         }
+
+        if (drawing is PatternDrawing.Bars && columns.any { it.state == PatternState.Empty }) {
+            StatsLine("$PATTERN_DASH ${stringResource(R.string.stats_not_enough_answers)}")
+        }
     }
 }
 
