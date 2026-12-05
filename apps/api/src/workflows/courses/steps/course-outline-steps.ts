@@ -49,6 +49,7 @@ import {
   type BandPlan,
   type OutlineProvenance,
   pickChapters,
+  toBandAnchors,
   toOutlineParams,
 } from "./band-outline";
 import { type BandOutline, writeWaitedBand } from "./waited-band-outline";
@@ -253,9 +254,7 @@ async function coverBandSkills({
   const untaught = plan.skills.filter((skill) => !taught.has(skill.id));
 
   return {
-    anchors: Object.fromEntries(
-      untaught.map((skill) => [skill.key, chapterAt(answers.get(skill.key)?.after ?? null)]),
-    ),
+    anchors: toBandAnchors({ answers, chapters, keys: untaught.map((skill) => skill.key) }),
     plan: {
       ...plan,
       extensions: plan.extensions.filter((extension) => !taught.has(extension.skill.id)),

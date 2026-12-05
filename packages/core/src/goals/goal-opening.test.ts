@@ -162,7 +162,7 @@ describe(findOpeningLesson, () => {
 });
 
 describe(saveGoalOpening, () => {
-  it("keeps the first lesson saved when runs save at once", async () => {
+  it("keeps the first lesson and skill saved when runs save at once", async () => {
     const user = await userFixture();
 
     const [goal, first, second, firstCourse, secondCourse, firstSkill, secondSkill] =
@@ -196,7 +196,7 @@ describe(saveGoalOpening, () => {
 
     const [kept] = saved;
 
-    expect([first.id, second.id]).toContain(kept?.id);
+    expect([first.id, second.id]).toContain(kept?.lesson.id);
     expect(saved).toStrictEqual([kept, kept]);
 
     await expect(
@@ -209,8 +209,8 @@ describe(saveGoalOpening, () => {
     ).resolves.toStrictEqual(kept);
 
     await expect(readSavedGoalOpening(goal.id, null)).resolves.toStrictEqual({
-      lesson: kept,
-      skill: kept?.id === first.id ? firstOpening : secondOpening,
+      lesson: kept?.lesson,
+      skill: kept?.lesson.id === first.id ? firstOpening : secondOpening,
     });
   });
 });

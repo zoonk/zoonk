@@ -557,7 +557,46 @@ describe("a learn goal's opening", () => {
     ).resolves.toMatchObject({ buildFailedAt: null });
   });
 
-  it("doesn't open on another skill's lesson when the opening's chapter is one the course has", async () => {
+  it("opens a subject another learner started on its band's first chapter, and plans from its skill", async () => {
+    const first = await newGoal();
+    await goalContentWorkflow({ goalId: first.goal.id });
+
+    const started = await prisma.goal.findUniqueOrThrow({ where: { id: first.goal.id } });
+
+    const course = await prisma.course.findFirstOrThrow({
+      where: { title: opening.graph.courses[0]?.title },
+    });
+
+    const chapters = await prisma.courseChapter.count({ where: { courseId: course.id } });
+    const token = crypto.randomUUID().slice(0, 8);
+    const [skill] = opening.graph.skills;
+    const later = { ...skill!, key: `later-skill-${token}`, name: `A later skill ${token}` };
+
+    vi.mocked(generateGoalOpening).mockResolvedValue(
+      taskResult({
+        chapter: { ...opening.chapter, skillKeys: [later.key], title: `A later chapter ${token}` },
+        graph: { ...opening.graph, skills: [later] },
+        skill: later,
+      }),
+    );
+
+    const second = await newGoal();
+    await goalContentWorkflow({ goalId: second.goal.id });
+
+    await expect(
+      prisma.goal.findUniqueOrThrow({ where: { id: second.goal.id } }),
+    ).resolves.toMatchObject({ openingLessonId: started.openingLessonId });
+
+    await expect(prisma.courseChapter.count({ where: { courseId: course.id } })).resolves.toBe(
+      chapters,
+    );
+
+    expect(vi.mocked(generateWholeSkillGraph).mock.calls.at(-1)?.[0].firstSkill).toMatchObject({
+      name: opening.skill.name,
+    });
+  });
+
+  it("doesn't open a narrow ask on another skill's lesson when the opening's chapter is one the course has", async () => {
     const token = crypto.randomUUID().slice(0, 8);
     const title = `Cellular respiration ${token}`;
 
@@ -603,6 +642,7 @@ describe("a learn goal's opening", () => {
       },
       provenance: taskResult(opening).provenance,
       scope: { generalGoal: null, language: "en", ownerId: null, targetLanguage: null },
+      startsSubject: false,
       userId: user.id,
       workflowRunId: `opening-run-${token}`,
     });

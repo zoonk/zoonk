@@ -35,10 +35,28 @@ export function pickChapters({ outline, plan }: { outline: CourseOutline; plan: 
   return selectOutlineChapters({ chapters: outline.chapters, plan });
 }
 
-/** Where each skill no band chapter teaches gets its chapter: after a band chapter, or first. */
+/** The band chapter each skill no band chapter teaches gets its chapter after, if the band has one. */
 export type BandAnchors = Record<string, string | null>;
 
-type ChapterMove = { afterChapterId: string | null; chapterId: string };
+/** Learners' plans start on the band's first chapter, so a new chapter goes after it at the earliest. */
+export function toBandAnchors({
+  answers,
+  chapters,
+  keys,
+}: {
+  answers: ReadonlyMap<string, { after: number }>;
+  chapters: readonly { chapterId: string }[];
+  keys: readonly string[];
+}): BandAnchors {
+  return Object.fromEntries(
+    keys.map((key) => {
+      const after = Math.min(Math.max(answers.get(key)?.after ?? 1, 1), chapters.length);
+      return [key, chapters[after - 1]?.chapterId ?? null];
+    }),
+  );
+}
+
+type ChapterMove = { afterChapterId: string; chapterId: string };
 
 export function toChapterMoves({
   anchors,
@@ -56,8 +74,8 @@ export function toChapterMoves({
       return [{ afterChapterId: extension.afterChapterId, chapterId }];
     }
 
-    const key = skillKeys.find((item) => Object.hasOwn(anchors, item));
-    return key === undefined ? [] : [{ afterChapterId: anchors[key] ?? null, chapterId }];
+    const afterChapterId = skillKeys.map((item) => anchors[item]).find(Boolean);
+    return afterChapterId ? [{ afterChapterId, chapterId }] : [];
   });
 }
 

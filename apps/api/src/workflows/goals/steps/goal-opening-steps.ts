@@ -5,8 +5,9 @@ import {
   collectCourseContentTags,
 } from "@zoonk/core/cache/revalidate-course-content";
 import {
+  type OpeningStart,
   type SavedGoalOpening,
-  findOpeningLesson,
+  findOpeningStart,
   readSavedGoalOpening,
   saveGoalOpening,
 } from "@zoonk/core/goals/goal-opening";
@@ -54,19 +55,19 @@ export async function writeGoalOpeningStep({
   });
 }
 
-export async function findOpeningLessonStep(input: {
-  courseId: string;
-  skillId: string;
+export async function findOpeningStartStep(input: {
+  opening: GoalOpeningSkill;
+  startsSubject: boolean;
   userId: string;
-}): Promise<string | null> {
+}): Promise<OpeningStart | null> {
   "use step";
 
-  return findOpeningLesson(input);
+  return findOpeningStart(input);
 }
 
 /**
- * The caller holds the course's outline claim. A run the claim waited on may have taught the skill
- * meanwhile, so its first lesson is taken before a chapter is written into the skill's band.
+ * The caller holds the course's outline claim. A run the claim waited on may have started the band
+ * or taught the skill meanwhile, so that start is taken before a chapter is written into the band.
  */
 export async function saveOpeningChapterStep({
   analytics,
@@ -75,6 +76,7 @@ export async function saveOpeningChapterStep({
   provenance,
   scope,
   serviceTier,
+  startsSubject,
   userId,
   workflowRunId,
 }: RunScope & {
@@ -83,17 +85,18 @@ export async function saveOpeningChapterStep({
   provenance: WrittenOpening["provenance"];
   scope: CurriculumScope;
   serviceTier?: ServiceTier;
+  startsSubject: boolean;
   userId: string;
-}): Promise<CourseContentWrite<string | null>> {
+}): Promise<CourseContentWrite<OpeningStart | null>> {
   "use step";
 
   const { course, skill } = opening;
 
   return collectCourseContentTags(async () => {
-    const taught = await findOpeningLesson({ courseId: course.id, skillId: skill.id, userId });
+    const started = await findOpeningStart({ opening, startsSubject, userId });
 
-    if (taught) {
-      return taught;
+    if (started) {
+      return started;
     }
 
     const band = await getCourseBandContext({ courseId: course.id, level: skill.level });
@@ -112,7 +115,7 @@ export async function saveOpeningChapterStep({
     });
 
     // The chapter can resolve to one the course already has, whose first lesson may teach another skill.
-    return findOpeningLesson({ courseId: course.id, skillId: skill.id, userId });
+    return findOpeningStart({ opening, startsSubject: false, userId });
   });
 }
 
@@ -121,7 +124,7 @@ export async function saveGoalOpeningStep(input: {
   goalId: string;
   lessonId: string;
   opening: GoalOpeningSkill;
-}): Promise<OpeningLesson | null> {
+}): Promise<SavedGoalOpening | null> {
   "use step";
 
   return saveGoalOpening(input);

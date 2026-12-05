@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { toSlug } from "@zoonk/utils/string";
 import { hasFinishedLesson } from "../lesson-player/_utils/lesson-runs";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { type GoalOpeningSkill, goalOpeningSkillSchema } from "../library/curriculum/opening-graph";
@@ -109,8 +110,14 @@ export async function readSavedGoalOpening(
   goalId: string,
   country: string | null,
 ): Promise<SavedGoalOpening | null> {
-  const { saved } = await findSavedOpening(goalId, country);
-  return saved;
+  const goal = await prisma.goal.findUniqueOrThrow({
+    select: { openingLesson: { select: { id: true, title: true } }, openingSkill: true },
+    where: { id: goalId },
+  });
+
+  return goal.openingLesson
+    ? { lesson: goal.openingLesson, skill: goalOpeningSkillSchema.parse(goal.openingSkill) }
+    : null;
 }
 
 type TaggedChapter = {
@@ -183,10 +190,108 @@ export async function findOpeningLesson({
   );
 }
 
+/** Where a new goal's first lesson is, and the skill its graph starts with. */
+export type OpeningStart = { lessonId: string; opening: GoalOpeningSkill };
+
+async function findBandStart({
+  opening,
+  userId,
+}: {
+  opening: GoalOpeningSkill;
+  userId: string;
+}): Promise<OpeningStart | null> {
+  const visible = libraryRowsVisibleTo(userId);
+  const { course, skill } = opening;
+
+  const placement = await prisma.courseChapter.findFirst({
+    orderBy: { position: "asc" },
+    select: {
+      area: true,
+      chapter: {
+        select: {
+          goalSkills: {
+            orderBy: { createdAt: "asc" },
+            select: { skill: { select: { description: true, id: true, name: true } } },
+            where: { skill: visible },
+          },
+          lessons: {
+            orderBy: { position: "asc" },
+            select: { lesson: { select: { id: true, skills: { select: { skillId: true } } } } },
+            where: { lesson: { ...visible, setAsideAt: null } },
+          },
+          outlineStatus: true,
+        },
+      },
+    },
+    where: { chapter: visible, courseId: course.id, level: skill.level },
+  });
+
+  const chapter = placement?.chapter;
+  const [first] = chapter?.lessons ?? [];
+
+  if (!placement || !chapter || !first || chapter.outlineStatus !== "completed") {
+    return null;
+  }
+
+  const linked = new Set(first.lesson.skills.map((tag) => tag.skillId));
+  const tags = chapter.goalSkills.map((tag) => tag.skill);
+  const taught = tags.find((tag) => linked.has(tag.id)) ?? tags[0];
+
+  if (!taught) {
+    return null;
+  }
+
+  return {
+    lessonId: first.lesson.id,
+    opening: {
+      course,
+      skill: {
+        area: placement.area ?? skill.area,
+        description: taught.description,
+        estimatedLessons: chapter.lessons.length,
+        id: taught.id,
+        key: taught.id === skill.id ? skill.key : toSlug(taught.name) || taught.id,
+        level: skill.level,
+        name: taught.name,
+      },
+    },
+  };
+}
+
 /**
- * Internal workflow bridge: `goalId` must come from the goal's own run. The first lesson saved for
- * the country stays the goal's, so a retried or repeated run opens the same one; one saved for
- * another country is replaced.
+ * Internal workflow bridge: a subject starts where its band's first chapter does, since every
+ * learner of the course shares the band, so a goal that starts the subject opens there once the
+ * band has chapters, and its graph starts with that chapter's skill. Otherwise the first lesson
+ * that teaches the opening's own skill. Null when the opening's chapter must be written.
+ */
+export async function findOpeningStart({
+  opening,
+  startsSubject,
+  userId,
+}: {
+  opening: GoalOpeningSkill;
+  startsSubject: boolean;
+  userId: string;
+}): Promise<OpeningStart | null> {
+  const bandStart = startsSubject ? await findBandStart({ opening, userId }) : null;
+
+  if (bandStart) {
+    return bandStart;
+  }
+
+  const lessonId = await findOpeningLesson({
+    courseId: opening.course.id,
+    skillId: opening.skill.id,
+    userId,
+  });
+
+  return lessonId ? { lessonId, opening } : null;
+}
+
+/**
+ * Internal workflow bridge: `goalId` must come from the goal's own run. The first lesson and skill
+ * saved for the country stay the goal's, so a retried or repeated run opens the same ones; ones
+ * saved for another country are replaced.
  */
 export async function saveGoalOpening({
   country,
@@ -198,11 +303,11 @@ export async function saveGoalOpening({
   goalId: string;
   lessonId: string;
   opening: GoalOpeningSkill;
-}): Promise<OpeningLesson | null> {
+}): Promise<SavedGoalOpening | null> {
   const found = await findSavedOpening(goalId, country);
 
   if (found.saved) {
-    return found.saved.lesson;
+    return found.saved;
   }
 
   await prisma.goal.updateMany({
@@ -211,9 +316,11 @@ export async function saveGoalOpening({
   });
 
   const goal = await prisma.goal.findUniqueOrThrow({
-    select: { openingLesson: { select: { id: true, title: true } } },
+    select: { openingLesson: { select: { id: true, title: true } }, openingSkill: true },
     where: { id: goalId },
   });
 
-  return goal.openingLesson;
+  return goal.openingLesson
+    ? { lesson: goal.openingLesson, skill: goalOpeningSkillSchema.parse(goal.openingSkill) }
+    : null;
 }
