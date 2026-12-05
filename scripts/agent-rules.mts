@@ -42,7 +42,7 @@ function syncNextRules(appDir: string) {
 function appsWithoutAgentFeedback(): string[] {
   return NEXT_APPS.filter(
     (appDir) =>
-      !/\bagentFeedback: true\b/u.test(readOptional(join(appDir, "next.config.ts")) ?? ""),
+      !/^\s*agentFeedback: true,/mu.test(readOptional(join(appDir, "next.config.ts")) ?? ""),
   ).map((appDir) => relative(ROOT, appDir));
 }
 
