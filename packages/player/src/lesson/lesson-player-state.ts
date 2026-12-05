@@ -137,6 +137,8 @@ export type LessonPlayerAction =
       type: "runResynced";
     }
   | { issue?: CheckIssue; stepId: string; type: "checkFailed" }
+  /** The same screens written again, such as after the learner picked another script. */
+  | { steps: PlayableLibraryStep[]; type: "stepsRewritten" }
   | { stepId: string; type: "checkStarted" }
   | { type: "allSaved" }
   | { type: "completionFailed" }

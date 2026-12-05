@@ -10,6 +10,7 @@ import {
   startQuickCheck,
 } from "./_utils/lesson-flow";
 import { isReadStep } from "./_utils/lesson-steps";
+import { rewriteSteps } from "./_utils/rewritten-steps";
 import { placeUnsent, restartChanged, resyncRun, startRun } from "./_utils/run-placement";
 import { restoreSkipped, skipSpeaking, skipWriting } from "./_utils/today-skips";
 import {
@@ -147,6 +148,7 @@ const SERVER_ACTION_TYPES = [
   "runStarted",
   "runStarting",
   "saveFailed",
+  "stepsRewritten",
   "unsentPlaced",
 ] as const;
 
@@ -168,6 +170,8 @@ function reduceServerAction(state: LessonPlayerState, action: ServerAction): Les
       return { ...state, run: { refusal: action.refusal, status: "refused" } };
     case "unsentPlaced":
       return restartChanged(state, placeUnsent(state, action));
+    case "stepsRewritten":
+      return rewriteSteps(state, action.steps);
     case "saveFailed":
       return state.unsavedAnswers ? state : { ...state, unsavedAnswers: true };
     case "allSaved":

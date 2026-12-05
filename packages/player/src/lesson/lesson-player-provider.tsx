@@ -3,6 +3,7 @@
 import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { usePreloadMath } from "@zoonk/learn/rich-text/use-preload-math";
+import { type ScriptChoice } from "@zoonk/utils/reading-script";
 import { useCallback, useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "react";
 import { type PlayerLinkComponent } from "../player-context";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
@@ -20,6 +21,7 @@ import { type LessonPlayerState, createInitialState } from "./lesson-player-stat
 import {
   type LessonPlayerAdapters,
   type LessonPlayerAnswer,
+  type LessonPlayerLessonInput,
   type LessonPlayerRoutes,
   type LessonRunAnswers,
   type PlayableLibraryLesson,
@@ -108,7 +110,7 @@ export type LessonPlayerProviderProps = {
   /** Only a hook reveals `firstAnswer` immediately; graded screens still require Check. */
   firstAnswer?: LessonPlayerAnswer | string | null;
   goalId?: string | null;
-  lesson: PlayableLibraryLesson;
+  lesson: LessonPlayerLessonInput;
   linkComponent: PlayerLinkComponent;
   outline?: boolean;
   resume?: LessonRunAnswers;
@@ -128,6 +130,7 @@ function noTracking() {
 
 const NO_SLOTS: LessonPlayerSlots = {};
 const NO_ANSWERS: LessonRunAnswers = [];
+const NO_SCRIPT_CHOICES: ScriptChoice[] = [];
 
 export function LessonPlayerProvider({
   adapters,
@@ -153,6 +156,16 @@ export function LessonPlayerProvider({
     { firstAnswer, lesson, resume },
     createStartingState,
   );
+
+  const readingScript = lesson.readingScript ?? null;
+  const [shownScript, setShownScript] = useState(readingScript);
+
+  // The host passes the lesson again in the script the learner switched to; the screens follow it
+  // in place, so the learner stays where they are.
+  if (shownScript !== readingScript) {
+    setShownScript(readingScript);
+    dispatch({ steps: lesson.steps, type: "stepsRewritten" });
+  }
 
   const exampleLines = useExampleLines({ adapters, steps: lesson.steps });
   useFirstSceneClock({ goalId, lessonId: lesson.id, state, track });
@@ -217,6 +230,8 @@ export function LessonPlayerProvider({
         estimatedMinutes: lesson.estimatedMinutes,
         id: lesson.id,
         language: lesson.language,
+        readingScript,
+        scriptChoices: lesson.scriptChoices ?? NO_SCRIPT_CHOICES,
         summary: lesson.summary,
         targetLanguage: lesson.targetLanguage,
         title: lesson.title,
@@ -238,6 +253,7 @@ export function LessonPlayerProvider({
       lesson,
       linkComponent,
       outline,
+      readingScript,
       saved,
       routes,
       setSoundsEnabled,

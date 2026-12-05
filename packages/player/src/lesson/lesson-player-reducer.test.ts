@@ -108,6 +108,24 @@ function answerCheck(
   ];
 }
 
+function blank(id: string, words: { answer: string; sentence: string }) {
+  const step = fillBlankStep(id);
+
+  return {
+    ...step,
+    exercise: {
+      ...step.exercise,
+      content: {
+        answers: [words.answer],
+        distractors: [],
+        feedback: words.sentence,
+        question: "Fill in the blank",
+        template: "[BLANK]",
+      },
+    },
+  };
+}
+
 describe(lessonPlayerReducer, () => {
   it("shows the sample answer of an open answer the learner doesn't know, without a verdict", () => {
     const steps = [typedAnswerStep("first"), explanationStep("tip"), typedAnswerStep("last")];
@@ -1939,5 +1957,55 @@ describe(lessonPlayerReducer, () => {
     ]);
 
     expect(lessonPlayerReducer(done, { type: "completionFailed" }).completion?.failures).toBe(2);
+  });
+
+  it("rewrites the screens in another script in place: answers kept, the open one clean", () => {
+    const cyrillic = [
+      blank("love", { answer: "љубав", sentence: "Волим љубав." }),
+      blank("peace", { answer: "мир", sentence: "Волим мир." }),
+    ];
+
+    const latin = [
+      blank("love", { answer: "ljubav", sentence: "Volim ljubav." }),
+      blank("peace", { answer: "mir", sentence: "Volim mir." }),
+    ];
+
+    const answered = play(cyrillic, [
+      {
+        answer: { kind: "fillBlank", userAnswers: ["љубав"] },
+        stepId: "love",
+        type: "selectAnswer",
+      },
+      {
+        counts: true,
+        result: { ...stepResult(true), answerText: "љубав", feedback: "Волим љубав." },
+        stepId: "love",
+        type: "checkResolved",
+      },
+      { type: "continue" },
+      {
+        answer: { kind: "fillBlank", userAnswers: ["мир"] },
+        stepId: "peace",
+        type: "selectAnswer",
+      },
+    ]);
+
+    const rewritten = lessonPlayerReducer(answered, { steps: latin, type: "stepsRewritten" });
+
+    expect(getCurrentStep(rewritten)).toStrictEqual(latin[1]);
+
+    expect([
+      rewritten.answers,
+      rewritten.results.love?.answerText,
+      rewritten.results.love?.feedback,
+    ]).toStrictEqual([
+      { love: { kind: "fillBlank", userAnswers: ["ljubav"] } },
+      "ljubav",
+      "Volim ljubav.",
+    ]);
+
+    expect(lessonPlayerReducer(rewritten, { steps: latin, type: "stepsRewritten" })).toBe(
+      rewritten,
+    );
   });
 });

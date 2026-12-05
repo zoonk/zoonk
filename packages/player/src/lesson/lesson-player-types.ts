@@ -1,3 +1,4 @@
+import { type ReaderScriptView } from "@zoonk/core/language/reading-script/reading-script-contract";
 import {
   type LessonStepAnswer,
   type LessonStepCheckResult,
@@ -18,6 +19,7 @@ import {
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { type SaveLesson } from "@zoonk/learn/saved-lessons/use-lesson-saves";
+import { type ReadingScript } from "@zoonk/utils/reading-script";
 
 export type {
   PlayableLanguageStep,
@@ -28,6 +30,9 @@ export type {
 } from "@zoonk/core/lesson-player/playable-lesson";
 
 export type { LessonTutorConfig } from "./tutor/lesson-tutor-context";
+
+/** The lesson as the host reads it for the learner, with the script they read its language in. */
+export type LessonPlayerLessonInput = PlayableLibraryLesson & Partial<ReaderScriptView>;
 
 export type LessonPlayerAnswer = LessonStepAnswer | { kind: "hook"; optionId: string };
 
@@ -175,6 +180,11 @@ export type LessonPlayerAdapters = {
   saveLesson?: SaveLesson;
   /** Keeps the learner's Sounds preference; without it, the menu's switch holds for this lesson only. */
   saveSounds?: (enabled: boolean) => Promise<unknown>;
+  /**
+   * Saves the script the learner reads the lesson's language in and resolves once the host passes
+   * the lesson again, written in it; false when it didn't save. Without it, the menu has no switch.
+   */
+  setReadingScript?: (script: ReadingScript) => Promise<boolean>;
   startLesson: (input?: { runId: string }) => Promise<LessonStartOutcome>;
   /**
    * Must outlive the page, since a pause goes out as it hides. Resolves `null` when the
