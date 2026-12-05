@@ -9,6 +9,7 @@ const STEP_ID = "019c9bd7-bf11-73cb-9cc8-fe371298190b";
 
 const GRADE = {
   attemptId: "019c9bd7-bf11-73cb-9cc8-fe371298190c",
+  disputeId: null,
   explanation: null,
   isCorrect: true,
   score: 1,

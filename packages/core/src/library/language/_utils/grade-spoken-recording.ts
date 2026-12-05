@@ -27,7 +27,7 @@ export async function gradeSpokenRecording({
   };
   userId: string;
 }): Promise<
-  | { grade: Omit<SpokenAnswerGrade, "attemptId" | "practice">; status: "graded" }
+  | { grade: Omit<SpokenAnswerGrade, "attemptId" | "disputeId" | "practice">; status: "graded" }
   | Extract<GradeSpokenAnswerResult, { status: "missedStart" | "noSpeech" }>
 > {
   const { match, transcript } = await hearSpokenSentence({
