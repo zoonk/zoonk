@@ -110,6 +110,42 @@ export const TEST_CASES: TestCase<ResearchPlanExpected, ExamResearchPlanParams>[
   },
   {
     expected: {
+      country: "RU",
+      domains: ["fipi.ru", "obrnadzor.gov.ru"],
+      language: "ru",
+      nameIncludes: ["егэ", "единый государственный"],
+      roleIncludes: "физик",
+    },
+    id: "ege-physics-paper",
+    language: "en",
+    userInput: { details: '{"contentCountry":"RU","examYear":2027}', goal: "ЕГЭ по физике" },
+  },
+  {
+    expected: {
+      country: "RU",
+      domains: ["fipi.ru", "obrnadzor.gov.ru"],
+      language: "ru",
+      nameIncludes: ["егэ", "единый государственный", "ege"],
+      roleIncludes: "физик",
+    },
+    id: "ege-physics-paper-named-in-english",
+    language: "en",
+    userInput: { details: '{"contentCountry":"RU"}', goal: "EGE Physics" },
+  },
+  {
+    expected: {
+      country: "PL",
+      domains: ["cke.gov.pl"],
+      language: "pl",
+      nameIncludes: ["matur"],
+      roleIncludes: "matematyk",
+    },
+    id: "matura-extended-math-paper",
+    language: "pl",
+    userInput: { goal: "matura z matematyki rozszerzonej 2027" },
+  },
+  {
+    expected: {
       classTest: true,
       country: "BR",
       domains: [],

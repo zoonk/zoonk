@@ -25,6 +25,27 @@ const exam = (
 
 export const TEST_CASES: TestCase<ExamIdentityExpected, ExamIdentityInput>[] = [
   pair(
+    "ege-physics-paper-is-not-the-whole-ege",
+    "ru",
+    exam("ЕГЭ", "RU", "ФИПИ", "Физика"),
+    exam("ЕГЭ", "RU", "Рособрнадзор"),
+    false,
+  ),
+  pair(
+    "ege-physics-paper-is-not-the-math-paper",
+    "ru",
+    exam("ЕГЭ", "RU", null, "Физика"),
+    exam("ЕГЭ", "RU", "ФИПИ", "Математика профильного уровня"),
+    false,
+  ),
+  pair(
+    "ege-physics-paper-by-its-full-name",
+    "ru",
+    exam("Единый государственный экзамен", "RU", null, "Физика"),
+    exam("ЕГЭ", "RU", "ФИПИ", "Физика"),
+    true,
+  ),
+  pair(
     "faa-certificate-named-by-a-canadian",
     "en",
     exam("FAA Private Pilot Certificate", "CA"),
