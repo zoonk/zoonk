@@ -23,6 +23,7 @@ async function PrivateLayoutContent({ children }: React.PropsWithChildren) {
   const counts = {
     accountDeletions: count("accountDeletions"),
     contentFixes: count("contentFixes"),
+    disputedRecordings: count("disputedRecordings"),
     feedback: count("feedback"),
     sourceChanges: count("sourceChanges"),
   };

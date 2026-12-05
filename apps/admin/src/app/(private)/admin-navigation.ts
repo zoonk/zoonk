@@ -16,6 +16,7 @@ import {
   type LucideIcon,
   MessageSquareTextIcon,
   MessagesSquareIcon,
+  MicIcon,
   MicOffIcon,
   TargetIcon,
   TerminalIcon,
@@ -46,6 +47,12 @@ export const adminNavigation: { items: AdminNavItem[]; label?: string }[] = [
         label: "Feedback",
         queue: "feedback",
         url: "/feedback/messages",
+      },
+      {
+        icon: MicIcon,
+        label: "Disputed recordings",
+        queue: "disputedRecordings",
+        url: "/feedback/recordings",
       },
       {
         icon: FilePenLineIcon,
