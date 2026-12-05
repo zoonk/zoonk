@@ -7,7 +7,10 @@ import {
   loadLanguageStepEvidence,
   writeLanguageStepEvidence,
 } from "../../language/levels/record-language-evidence";
-import { schedulePronunciationReviews } from "../../language/pronunciation/schedule-pronunciation-reviews";
+import {
+  findPronunciationReviewWords,
+  schedulePronunciationReviews,
+} from "../../language/pronunciation/schedule-pronunciation-reviews";
 import { SPOKEN_EVIDENCE_SCORE } from "../../library/language/_utils/grade-spoken-recording";
 import { NOTHING_REACHED } from "../../sessions/reached";
 import { HELD_TAKE_GONE, claimHeldTake } from "../../spoken-takes/_utils/held-takes";
@@ -66,20 +69,29 @@ export async function recordSpokenPracticeAnswer({
   const { lesson } = answer;
   const { step } = lesson;
 
-  const evidence = await loadLanguageStepEvidence({
-    isCorrect: answer.score >= SPOKEN_EVIDENCE_SCORE,
-    lesson: { level: lesson.level, targetLanguage: lesson.targetLanguage },
-    step: { kind: "spokenAnswer", wordId: null },
-    userId,
-  });
-
   const snapshot = readMistakeSnapshot(mistake.snapshot);
   const targetText = step.kind === "spokenAnswer" ? step.content.targetText : null;
 
   const targetLanguage =
     step.kind === "spokenAnswer" ? step.content.language : lesson.targetLanguage;
 
-  const outcome = await recordPracticeAnswer({
+  const [evidence, reviewWords] = await Promise.all([
+    loadLanguageStepEvidence({
+      isCorrect: answer.score >= SPOKEN_EVIDENCE_SCORE,
+      lesson: { level: lesson.level, targetLanguage: lesson.targetLanguage },
+      step: { kind: "spokenAnswer", wordId: null },
+      userId,
+    }),
+    targetLanguage
+      ? findPronunciationReviewWords({
+          missedIn: targetText,
+          targetLanguage,
+          words: answer.wordsToPractice,
+        })
+      : null,
+  ]);
+
+  return recordPracticeAnswer({
     answer: {
       answer: {
         kind: "spoken",
@@ -116,32 +128,26 @@ export async function recordSpokenPracticeAnswer({
     mistakeId: mistake.id,
     platform,
     run: answer.practiceBlockId ? { blockId: answer.practiceBlockId } : undefined,
-    withAnswer: evidence
-      ? async (transaction, attempt) => {
-          if (attempt.evidence === "replay") {
-            await writeLanguageStepEvidence(transaction, evidence);
-          }
-        }
-      : undefined,
+    withAnswer: async (transaction, attempt) => {
+      if (attempt.evidence !== "replay") {
+        return;
+      }
+
+      if (evidence) {
+        await writeLanguageStepEvidence(transaction, evidence);
+      }
+
+      if (reviewWords) {
+        await schedulePronunciationReviews(transaction, {
+          found: reviewWords,
+          now: new Date(answer.answeredAt),
+          timeZone: answer.timeZone,
+          userId,
+          userLanguage: lesson.language,
+        });
+      }
+    },
   });
-
-  if (
-    outcome.status === "recorded" &&
-    outcome.recorded.attempt.evidence === "replay" &&
-    targetLanguage
-  ) {
-    await schedulePronunciationReviews({
-      missedIn: targetText,
-      now: new Date(answer.answeredAt),
-      targetLanguage,
-      timeZone: answer.timeZone,
-      userId,
-      userLanguage: lesson.language,
-      words: answer.wordsToPractice,
-    });
-  }
-
-  return outcome;
 }
 
 /**

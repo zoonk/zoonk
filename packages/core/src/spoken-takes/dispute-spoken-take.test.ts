@@ -348,4 +348,25 @@ describe(disputeSpokenTake, () => {
       prisma.attempt.count({ where: { id: held.attemptId, userId: user.id } }),
     ).resolves.toBe(0);
   });
+
+  it("keeps a held replay take until the write that counts it also schedules its word's review", async () => {
+    const user = await userFixture();
+    const { mistake, step } = await spokenMistake(user.id);
+    const held = await sayInReplay({ heard: MISSED, mistakeId: mistake.id, stepId: step.id });
+
+    const finish = () =>
+      finishMistakePractice({ answerIds: [held.attemptId], timeZone: TIME_ZONE });
+
+    // The database drops the request while it reads the sentence the word was missed in.
+    vi.spyOn(prisma.sentence, "findFirst").mockRejectedValueOnce(new Error("Connection lost"));
+
+    await expect(finish()).rejects.toThrow("Connection lost");
+
+    await expect(finish()).resolves.toMatchObject({
+      result: { correct: 0, total: 1 },
+      status: "ready",
+    });
+
+    await expect(prisma.pronunciationReview.count({ where: { userId: user.id } })).resolves.toBe(1);
+  });
 });

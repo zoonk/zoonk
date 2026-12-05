@@ -23,10 +23,44 @@ import { getLanguageTodayView } from "../../view-models/language/get-language-to
 import { answerPronunciationReview } from "./answer-pronunciation-review";
 import { finishPronunciationRound } from "./finish-pronunciation-round";
 import { getPronunciationReviews } from "./get-pronunciation-reviews";
-import { schedulePronunciationReviews } from "./schedule-pronunciation-reviews";
+import {
+  findPronunciationReviewWords,
+  schedulePronunciationReviews,
+} from "./schedule-pronunciation-reviews";
 
 const AUDIO = { bytes: ONE_SECOND_RECORDING, mediaType: "audio/webm;codecs=opus" };
 const TIME_ZONE = "America/Sao_Paulo";
+
+/** Schedules a miss's reviews as the write that counts the miss does, in its transaction. */
+async function scheduleReviews({
+  missedIn,
+  targetLanguage,
+  timeZone,
+  userId,
+  userLanguage,
+  words,
+}: {
+  missedIn: string | null;
+  targetLanguage: string;
+  timeZone: string;
+  userId: string;
+  userLanguage: string;
+  words: string[];
+}) {
+  const found = await findPronunciationReviewWords({ missedIn, targetLanguage, words });
+
+  return found
+    ? prisma.$transaction((tx) =>
+        schedulePronunciationReviews(tx, {
+          found,
+          now: new Date(),
+          timeZone,
+          userId,
+          userLanguage,
+        }),
+      )
+    : [];
+}
 
 /** Queues what the transcriber writes, then what the no-speech check hears. */
 function mockTranscripts(...texts: string[]) {
@@ -105,7 +139,7 @@ describe(schedulePronunciationReviews, () => {
 
     vi.useFakeTimers({ now: new Date("2026-09-28T00:30:00.000Z"), toFake: ["Date"] });
 
-    const ids = await schedulePronunciationReviews({
+    const ids = await scheduleReviews({
       missedIn,
       targetLanguage: "en",
       timeZone: TIME_ZONE,
@@ -173,7 +207,7 @@ describe(schedulePronunciationReviews, () => {
       sentenceId: sentence.id,
     });
 
-    const ids = await schedulePronunciationReviews({
+    const ids = await scheduleReviews({
       missedIn: sentence.sentence,
       targetLanguage: "tr",
       timeZone: TIME_ZONE,
@@ -195,7 +229,7 @@ describe(schedulePronunciationReviews, () => {
     await spokenStep({ organizationId: word.organizationId, sentence: `${word.word}!` });
 
     const schedule = (missedIn: string | null) =>
-      schedulePronunciationReviews({
+      scheduleReviews({
         missedIn,
         targetLanguage: "en",
         timeZone: TIME_ZONE,
@@ -219,7 +253,7 @@ describe(schedulePronunciationReviews, () => {
     });
 
     const schedule = () =>
-      schedulePronunciationReviews({
+      scheduleReviews({
         missedIn: `We paid the ${word.word} early.`,
         targetLanguage: "en",
         timeZone: TIME_ZONE,
@@ -254,7 +288,7 @@ describe("pronunciation review writes", () => {
     await spokenStep({ organizationId: word.organizationId, sentence: sentenceOf(word.word) });
 
     const schedule = () =>
-      schedulePronunciationReviews({
+      scheduleReviews({
         missedIn: sentenceOf(word.word),
         targetLanguage: "en",
         timeZone: TIME_ZONE,

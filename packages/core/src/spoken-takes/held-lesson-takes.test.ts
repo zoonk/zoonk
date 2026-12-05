@@ -179,6 +179,29 @@ describe("held lesson takes", () => {
     ).resolves.toBe(0);
   });
 
+  it("keeps a held take until the write that counts it also schedules its word's review", async () => {
+    const { learner, run, steps } = await learnerInLesson(2);
+    const [first, second] = steps;
+    assert(first && second);
+
+    const held = await sayInLesson({ heard: MISSED, stepId: first.id });
+
+    // The database drops the request while it reads the sentence the word was missed in.
+    vi.spyOn(prisma.sentence, "findFirst").mockRejectedValueOnce(new Error("Connection lost"));
+
+    await expect(typeRightAnswer({ runId: run.id, stepId: second.id })).rejects.toThrow(
+      "Connection lost",
+    );
+
+    await typeRightAnswer({ runId: run.id, stepId: second.id });
+
+    const { attempts, reviews, takes } = await learnerRows(learner.id);
+
+    expect(takes).toStrictEqual([]);
+    expect(attempts.map((attempt) => attempt.id)).toContain(held.attemptId);
+    expect(reviews).toHaveLength(1);
+  });
+
   it("counts no take held after a retried take first arrived", async () => {
     const { steps } = await learnerInLesson(2);
     const [first, second] = steps;
