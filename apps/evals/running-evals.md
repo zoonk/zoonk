@@ -1,18 +1,12 @@
 # Running evals
 
-The commands and options for the evals app and its command-line tools. What decides a model is in [AGENTS.md](AGENTS.md#choosing-a-model).
+The commands and options for evals. What decides a model is in [AGENTS.md](AGENTS.md#choosing-a-model).
 
 Costs use the AI Gateway's price list, including cached input and reasoning tokens, plus what the gateway charges on top, such as its search fees. Judge and reader calls are priced too.
 
-## Running the App
+## The commands
 
-From the root directory of the repository, run:
-
-```bash
-pnpm evals
-```
-
-This builds the evals app and starts it at `http://localhost:3201`. From there you can run evals for any model and task, read a task's comparisons and do your own blind reads.
+`pnpm evals` from the repository root lists every command. Each runs from the root as `pnpm --filter evals <command>`.
 
 ## Adding a New Task
 
@@ -79,7 +73,7 @@ import { yourNewTask } from "./your-task/task";
 export const TASKS = [courseRequestRoutingTask, yourNewTask];
 ```
 
-That's it! Your task will automatically appear in the dashboard.
+That's it: `eval:run` and `eval:compare` take it by its id.
 
 ## Supported Models
 
@@ -88,7 +82,7 @@ Models are configured in [src/lib/models.ts](./src/lib/models.ts). Each one has 
 - `generation` models run the task's own prompt through `generate`.
 - `evaluation` models run the task's `evaluate` route through the AI SDK's `experimental_decide`: the gateway's decision models (Jev, GPT-6 Luna Decisions) natively, and Luna, Flash Lite and Haiku through the SDK's language-model decision adapter (their ids end in `/evaluation`). They only appear for tasks with an `evaluate` route.
 
-A model whose provider has announced its shutdown, or that the AI Gateway no longer serves, stays in the list with a `retired` reason, so its saved outputs and scores stay readable. It can't start new runs: the app hides its Generate button and leaves it off the models to run, and `eval:run` and `eval:compare` refuse to generate with it or read with it, a comparison frozen before it retired included. Check each listed model against the gateway's catalog (`https://ai-gateway.vercel.sh/v1/models`) and its provider's deprecations page when you add one.
+A model whose provider has announced its shutdown, or that the AI Gateway no longer serves, stays in the list with a `retired` reason, so its saved outputs and scores stay readable. It can't start new runs: `eval:run` and `eval:compare` refuse to generate with it or read with it, a comparison frozen before it retired included. Check each listed model against the gateway's catalog (`https://ai-gateway.vercel.sh/v1/models`) and its provider's deprecations page when you add one.
 
 Prices come from the same list the apps price every AI call with: the AI Gateway's model list, saved in `packages/ai/src/pricing/gateway-prices.json` with the time it was fetched. Refresh it after adding a model or when prices change:
 
@@ -100,7 +94,7 @@ Eval runs use the apps' default provider too, so Anthropic and OpenAI models rea
 
 ## Running Evals From the Command Line
 
-`eval:run` runs tasks for several models one after another and prints a table per task with accuracy per label, the English and Portuguese results apart (accuracy for classifiers, the average score otherwise, with the case count), p50 and p95 latency, whether each model meets the task's latency budget, and cost. Outputs and scores are saved in `eval-results` like dashboard runs.
+`eval:run` runs tasks for several models one after another and prints a table per task with accuracy per label, the English and Portuguese results apart (accuracy for classifiers, the average score otherwise, with the case count), p50 and p95 latency, whether each model meets the task's latency budget, and cost. Outputs and scores are saved in `eval-results`.
 
 ```bash
 pnpm --filter evals eval:run --task course-intent --model typesafe-ai/jev --model openai/gpt-6-luna --limit 40 --fresh
@@ -110,7 +104,7 @@ pnpm --filter evals eval:run --task course-intent --model typesafe-ai/jev --mode
 - `--language` keeps only cases in those languages, such as `--language en --language pt`.
 - `--case` keeps only cases whose id contains one of the given texts, such as `--case :parallel` for the production search tool in `find-official-sources`.
 - `--fresh` regenerates the sampled cases even if saved outputs exist, so every model's latency is measured the same way. Without it, only cases with no saved output are generated.
-- `--saved` prints the same table from saved results without calling any model.
+- `--saved` prints the same table from saved results without calling any model. Without `--model` it reports every model with saved outputs for the task, without `--task` it lists every task with how many models have scores, and with `--case` it adds each sampled case's score and the judge's notes. The last column names the results file that holds every case's details.
 - `--runs <n>` runs each sampled case `n` times and counts every run in the table, so a failure that only happens sometimes shows up. Model comparisons use it: a miss in 1 call out of 5 often passes a single run.
 - `live-conversation` runs on the GPT-Live models (`openai/gpt-live-1.1` in production). It plays each case's practice call over GPT-Live's server WebSocket with the production instructions and cues: a text model plays the learner from the case's plan and sends each line as the app's typed reply, and the production objective check runs after each answer. When a check finds a new goal met, its note for the character goes out with the learner's next line, as the app sends it, and anything the character says while the learner is still writing fails a code check. `google/gemini-4-live` plays the same call over Gemini Live's server WebSocket, with each GPT-Live cue mapped to its closest Gemini message (`gemini-live-call.ts` lists the mapping). Each output records the milliseconds from every cue to the character's first transcript. GPT-Live bills per second of session and Gemini Live per token, with the whole context billed again on every turn, so "Cost / 1k runs" is the voice alone, and "Spent" adds the learner's model, the objective checks and the judge. Cases with a `learnerNote` (`--case=-memory-`) also score how the character used the learner's note.
 
@@ -177,15 +171,55 @@ pnpm --filter evals eval:compare --task lesson-spec --id gpt-6-2-sol --packet <i
 
 Run either without `--packet` to list the packets you can choose. The export holds the packet, the reader instructions, the response schema and any images. An import must match that schema; `--cost-usd` records what a model's read cost. The owner's packet (one pair per case, no controls) can be exported and imported the same way.
 
-### Reading a comparison in the app
+### Reading a comparison
 
-Each task's page lists its comparisons, newest first, with their current outcome. A comparison's page shows the outcome and its reason, the decision table, what the task values, and the cases, unresolved ones first. Open a case to see both outputs side by side, every reader's verdict and the problems they quoted, and whether each was verified.
+`eval:comparison` reads a sealed comparison without calling a model:
 
-For shared content, read the decisive cases yourself before a switch. On the comparison page, start the blind read: one pair per case, as A and B, with the model names hidden and pictures you can open full screen and flip between. Say which serves the learner better and why, and note any problem you see. After you save, the page reveals which side was which and how the readers voted.
+```bash
+pnpm --filter evals eval:comparison list --task lesson-spec
+pnpm --filter evals eval:comparison report --task lesson-spec --id gpt-6-2-sol
+pnpm --filter evals eval:comparison case --task lesson-spec --id gpt-6-2-sol --case <case id>
+```
 
-- Your blind read settles a case the readers left unresolved.
-- A problem you mark as major counts right away on that side, without a verifier.
-- Read blind first. If the readers left the case unresolved, you can then give a ruling with the names shown. The ruling takes precedence and closes the blind read for that case. Reader agreement still uses your blind read.
+- `list`: the task's comparisons, newest first, with their outcome. It names the models, so never show it to the owner before a reveal.
+- `report`: the decision as it stands now, saved to `decision.json`. Run it after the owner's read or ruling instead of rerunning `eval:compare`, which can start paid reads.
+- `case`: each run of one case: where both outputs are saved, failed checks, every reader's verdict and the problems they quoted, and whether a verifier upheld them.
+
+### The owner's blind read
+
+For shared content, the owner reads the decisive cases blind before a switch. They read from another device through T3 Code, so the read is a page an agent shows in the thread:
+
+```bash
+pnpm --filter evals eval:comparison page --task lesson-writer --id <id>
+```
+
+It writes `page-1.html` and `page-1.png` for every page in a new temporary folder (`--out` to choose one; `--case` to pick cases), unresolved cases first, and only cases the owner hasn't read. Show the page by passing the contents of `page-N.html` to T3 Code's `html_render`; preview it first to set the frame's height. The HTML is under 2 KB: T3 Code inlines a picture given by absolute path but no script, style or other file, so the page itself (text, style, script, pictures) travels inside the PNG, lossless, and the HTML unpacks it and checks it arrived whole. `page-N-portable.html` is the same page in one file, for any browser.
+
+- Nothing on the page names a model, the comparison or which side is which: the cases are A and B in the order sealed for the owner, and the copied result carries only packet and pair ids.
+- Each task draws its output the way its reader meets it: a lesson screen by screen as production stores it after its repairs, with the key marked, each option's feedback and calculation steps; level tests grouped by level; language lessons after production's cleanup; pictures to enlarge and flip between A and B. Other tasks show their fields. The renderers are in `src/lib/read-page/`.
+- The owner picks A, about the same or B, may say why, and flags problems on the part where they saw them (serious or small, and what it's about). At the end they copy the result and paste it in the thread.
+
+Record it, then reveal once every page is back:
+
+```bash
+pnpm --filter evals eval:comparison import --task lesson-writer --id <id> --result <file or ->
+pnpm --filter evals eval:comparison reveal --task lesson-writer --id <id>
+pnpm --filter evals eval:comparison rule --task lesson-writer --id <id> --case <case id> --direction incumbent --reason "<why>"
+```
+
+- `import` takes the paste as it came, text around it included, and records each case once: a case already read is skipped by name, and of two imports racing on one case the second is refused.
+- The owner's blind read settles a case the readers left unresolved, and a problem they mark serious counts right away on that side, without a verifier.
+- `reveal` prints who wrote A and B in each case they read, their choice, the readers' votes and which cases they can still rule on. It waits until no case is unread, so a later page is never read knowing an earlier one; `--now` reveals when the owner is done reading early.
+- A ruling, with names shown, is only for a case the model readers left unresolved after a blind read. It takes precedence and closes the case; reader agreement still uses the blind read.
+
+### Listening to audio
+
+```bash
+pnpm --filter evals eval:listen --case en-word --case pt-sentence
+pnpm --filter evals eval:listen --text "Bom dia" --language pt --model google/gemini-3.8-flash-tts --model microsoft/mai-voice-2.1-flash
+```
+
+It writes a page of clips to show the same way: each text read by every saved `language-audio` model (`--model` to pick), in a random order per text, with the models named in a fold at the end. `--text` generates the clips now instead, a fraction of a cent each.
 
 ## What scores are still for
 

@@ -48,7 +48,7 @@ Send to a verifier from another family only the observations that would change t
 
 The decision weighs quality against cost and latency by the task's `priorities` (in its `task.ts`): which criteria disqualify, which count toward the trade, and the trade the task accepts. What may decide, and what may not, is in `apps/evals/AGENTS.md`. When the outcome is insufficient evidence, the incumbent stays: say what evidence is missing and don't argue around it with scores or single reads.
 
-- Shared content (Library lessons, items, courses): before a switch, the owner reads the decisive cases blind in the evals app's comparison page. Send them the page and wait. Their blind read settles a case the readers left unresolved; a ruling they give afterward overrides it.
+- Shared content (Library lessons, items, courses): before a switch, the owner reads the decisive cases blind. Write the page with `eval:comparison page`, show it in the thread, wait for their pasted result, then import it and reveal ([the owner's blind read](../../../apps/evals/running-evals.md#the-owners-blind-read)). Their blind read settles a case the readers left unresolved; a ruling they give afterward overrides it.
 - Private content (one learner's own): take the cheaper variant on shown practical equivalence without waiting.
 
 The comment beside the production model cites the comparison.
