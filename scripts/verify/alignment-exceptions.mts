@@ -218,5 +218,15 @@ export const EXCEPTIONS: AlignmentException[] = [
     relation: "line",
     scenario: "exam.detail",
   },
+  {
+    configuration: "phone touch pt text ×2",
+    issue: 2331,
+    maxMeasured: 36,
+    piece: "page",
+    reason:
+      "At twice the text size the lesson bar's Continuar wraps and outgrows the buddy button, on main too",
+    relation: "one-height",
+    scenario: "/pt/learn/01a24649-c995-7002-a010-245b2e770dd6",
+  },
   ...androidExceptions(),
 ];
