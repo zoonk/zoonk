@@ -99,8 +99,8 @@ export function codexReviewOf(
   comments: string,
   headSha: string,
 ): { started: boolean; working: boolean } {
-  const marker = [...comments.matchAll(/codex-review-state:v1 (?<state>\{.*?\}) -->/gu)].at(-1)
-    ?.groups?.state;
+  const markers = [...comments.matchAll(/codex-review-state:v1 (?<state>\{.*?\}) -->/gu)];
+  const marker = markers.at(-1)?.groups?.state;
   const state = codexStateSchema.safeParse(marker ? jsonOrNull(marker) : null);
 
   if (!state.success) {
