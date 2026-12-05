@@ -31,9 +31,12 @@ function readAnswer<T>(take: SpokenTake, schema: ZodType<T>): T | null {
   return parsed.success ? parsed.data : null;
 }
 
-/** A refusal other than losing the take, such as a screen another answer closed, counts nothing. */
-async function dropRefused(take: SpokenTake, outcome: { status: string; refusal?: string }) {
-  if (outcome.status === "refused" && outcome.refusal !== HELD_TAKE_GONE) {
+/**
+ * A held take still in place after counting can't count: a screen another answer closed, or an
+ * attempt that already holds its id. Only a take another write took is left to that write.
+ */
+async function dropUncounted(take: SpokenTake, outcome: { status: string; refusal?: string }) {
+  if (outcome.status !== "refused" || outcome.refusal !== HELD_TAKE_GONE) {
     await dropHeldTake(take.id);
   }
 }
@@ -53,7 +56,7 @@ async function countLessonTake({ platform, take }: Counting) {
     userId: take.userId,
   });
 
-  return dropRefused(take, outcome);
+  return dropUncounted(take, outcome);
 }
 
 async function countReplayTake({ platform, take }: Counting) {
@@ -76,7 +79,7 @@ async function countReplayTake({ platform, take }: Counting) {
     userId: take.userId,
   });
 
-  return dropRefused(take, outcome);
+  return dropUncounted(take, outcome);
 }
 
 async function countReviewTake({ platform, take }: Counting) {
