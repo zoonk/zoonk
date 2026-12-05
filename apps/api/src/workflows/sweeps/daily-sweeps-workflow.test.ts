@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
-import { getSpeechClipKey } from "@zoonk/core/audio/speech-clip-key";
 import { recordSourceChangeNotice } from "@zoonk/core/library/sources/source-change-notices";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -15,9 +14,7 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import {
   levelTestBankFixture,
-  levelTestQuestions,
   recordedLevelTestsFixture,
-  storeLevelTestBankFixture,
 } from "@zoonk/testing/fixtures/level-tests";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -45,6 +42,7 @@ import { getStartMock } from "../_test-utils/start-mock";
 import { followUpsWorkflow } from "../follow-ups/follow-ups-workflow";
 import { freshnessWorkflow } from "../freshness/freshness-workflow";
 import { pictureChecksWorkflow } from "../images/picture-checks-workflow";
+import { levelTestAudioWorkflow } from "../language/level-test-audio-workflow";
 import { levelTestBankCheckWorkflow } from "../language/level-test-bank-check-workflow";
 import { sentenceOrdersWorkflow } from "../language/sentence-orders-workflow";
 import { SILENT_AUDIO_TOKEN, silentAudioWorkflow } from "../language/silent-audio-workflow";
@@ -322,6 +320,38 @@ describe(dailySweepsWorkflow, () => {
     ]);
   });
 
+  it("starts a token-owned voicing run for each bank still owing audio, up to its third failed run", async () => {
+    const [owed, voiced, exhausted] = [
+      { ...bankRow(new Date()), audioOwedAt: new Date() },
+      { ...bankRow(new Date()), audioOwedAt: null },
+      { ...bankRow(new Date()), audioFailures: 3, audioOwedAt: new Date() },
+    ];
+
+    await prisma.languageLevelTest.createMany({ data: [owed, voiced, exhausted] });
+
+    const result = await dailySweepsWorkflow(scheduledRun());
+    assert(result.status === "swept");
+
+    const runs = getStartMock().mock.calls.filter(
+      ([workflow]) => workflow === levelTestAudioWorkflow,
+    );
+
+    const started = runs.map(
+      ([, args]) => (args as [{ pair: { language: string } }])[0].pair.language,
+    );
+
+    expect(started).toContain(owed.language);
+    expect(started).not.toContain(voiced.language);
+    expect(started).not.toContain(exhausted.language);
+    expect(result.levelTestAudio).toBe(started.length);
+
+    expect(runs.find(([, args]) => JSON.stringify(args).includes(owed.language))).toStrictEqual([
+      levelTestAudioWorkflow,
+      [{ pair: { language: owed.language, targetLanguage: "es" } }],
+      { hook: { token: `level-test-audio:${owed.language}:es` } },
+    ]);
+  });
+
   it("removes the placement questions learners' answers show to be wrong", async () => {
     const { pair, runId } = await levelTestBankFixture({ levels: LEVEL_TEST_LEVELS });
 
@@ -351,27 +381,12 @@ describe(dailySweepsWorkflow, () => {
     expect(JSON.stringify(bank.content)).not.toContain('"reading-B1-0"');
   });
 
-  it("starts voicing every silent word, sentence and placement passage a voice can speak", async () => {
+  it("starts voicing every silent word and sentence a voice can speak, even one no lesson links", async () => {
     const organization = await organizationFixture();
-    const silentPassage = `silent ${randomUUID()}`;
-    const voicedPassage = `voiced ${randomUUID()}`;
-
-    const questions = levelTestQuestions(["B1"]).map((question, index) => ({
-      ...question,
-      passage: index === 2 ? silentPassage : voicedPassage,
-    }));
 
     const [tile, sentence] = await Promise.all([
       wordFixture({ organizationId: organization.id, targetLanguage: "fr" }),
       sentenceFixture({ organizationId: organization.id, targetLanguage: "es" }),
-      storeLevelTestBankFixture({
-        content: { questions, speaking: [] },
-        pair: { language: `x${randomUUID().slice(0, 8)}`, targetLanguage: "ja" },
-      }),
-      mediaAssetFixture({
-        kind: "audio",
-        reuseKey: getSpeechClipKey({ language: "ja", text: voicedPassage }),
-      }),
     ]);
 
     const result = await dailySweepsWorkflow(scheduledRun());
@@ -381,16 +396,11 @@ describe(dailySweepsWorkflow, () => {
     assert(run);
 
     const [, args, options] = run;
-
-    const [{ items, passages }] = args as [
-      { items: { id: string; kind: string }[]; passages: { language: string; text: string }[] },
-    ];
+    const [{ items }] = args as [{ items: { id: string; kind: string }[] }];
 
     expect(items).toContainEqual({ id: tile.id, kind: "word" });
     expect(items).toContainEqual({ id: sentence.id, kind: "sentence" });
-    expect(passages).toContainEqual({ language: "ja", text: silentPassage });
-    expect(passages).not.toContainEqual({ language: "ja", text: voicedPassage });
-    expect(result.silentAudio).toBe(items.length + passages.length);
+    expect(result.silentAudio).toBe(items.length);
     expect(options).toStrictEqual({ hook: { token: SILENT_AUDIO_TOKEN } });
   });
 

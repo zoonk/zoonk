@@ -10,36 +10,6 @@ import {
   findBankRow,
   readBank,
 } from "./_utils/level-test-bank";
-import { type LevelTestBank } from "./level-test-contract";
-
-/** The same limit the daily sweep puts on silent words, so one day never voices a whole backlog. */
-const SILENT_PASSAGES_PER_SWEEP = 500;
-
-export type SilentLevelTestPassage = { language: string; text: string };
-
-function listListeningPassages(bank: LevelTestBank): string[] {
-  return [...bank.questions, ...(bank.confirmations ?? [])]
-    .filter((question) => question.skill === "listening")
-    .map((question) => normalizeSpeechText(question.passage));
-}
-
-async function findPassagesWithoutClips(
-  passages: readonly SilentLevelTestPassage[],
-): Promise<SilentLevelTestPassage[]> {
-  const keys = new Map(passages.map((passage) => [getSpeechClipKey(passage), passage]));
-
-  if (keys.size === 0) {
-    return [];
-  }
-
-  const stored = await prisma.mediaAsset.findMany({
-    select: { reuseKey: true },
-    where: { reuseKey: { in: [...keys.keys()] } },
-  });
-
-  const voiced = new Set(stored.map((clip) => clip.reuseKey));
-  return [...keys].flatMap(([key, passage]) => (voiced.has(key) ? [] : [passage]));
-}
 
 /** System workflow capability without a learner session; never call from a render or GET. */
 export async function listLevelTestPassagesToVoice(pair: LanguagePair): Promise<string[]> {
@@ -55,33 +25,70 @@ export async function listLevelTestPassagesToVoice(pair: LanguagePair): Promise<
     throw new Error("The placement question bank is not ready");
   }
 
-  const passages = listListeningPassages(bank).map((text) => ({ language, text }));
-  const silent = await findPassagesWithoutClips(passages);
+  const passages = [
+    ...new Set(
+      [...bank.questions, ...(bank.confirmations ?? [])]
+        .filter((question) => question.skill === "listening")
+        .map((question) => normalizeSpeechText(question.passage)),
+    ),
+  ];
 
-  return silent.map((passage) => passage.text);
+  const keys = new Map(passages.map((text) => [getSpeechClipKey({ language, text }), text]));
+
+  const stored = await prisma.mediaAsset.findMany({
+    select: { reuseKey: true },
+    where: { reuseKey: { in: [...keys.keys()] } },
+  });
+
+  const voiced = new Set(stored.map((clip) => clip.reuseKey));
+  return [...keys].flatMap(([key, text]) => (voiced.has(key) ? [] : [text]));
+}
+
+/** A run that ends with a passage still silent counts one; three, and the bank owes no more tries. */
+const AUDIO_FAILURES = 3;
+
+const OWED_AUDIO_PER_SWEEP = 100;
+
+const owesAudio = { audioFailures: { lt: AUDIO_FAILURES }, audioOwedAt: { not: null } };
+
+/** Internal bridge for the daily sweep: banks with a passage a run couldn't voice. */
+export async function listOwedLevelTestAudio(): Promise<LanguagePair[]> {
+  return prisma.languageLevelTest.findMany({
+    orderBy: { audioOwedAt: "asc" },
+    select: { language: true, targetLanguage: true },
+    take: OWED_AUDIO_PER_SWEEP,
+    where: owesAudio,
+  });
+}
+
+/** Internal workflow bridge: null when the bank owes no audio, so a run voices nothing. */
+export function findOwedLevelTestAudio(
+  pair: LanguagePair,
+): Promise<{ audioFailures: number } | null> {
+  return prisma.languageLevelTest.findFirst({
+    select: { audioFailures: true },
+    where: { ...owesAudio, ...pair },
+  });
 }
 
 /**
- * Internal bridge for the daily sweep: every stored bank's listening passages that still have no
- * clip, such as one whose voicing failed while the bank was written.
+ * Internal workflow bridge, after a run voiced the bank's passages: clears what the bank owes once
+ * every passage has a clip, or counts the run as failed. The count moves on from the one the run
+ * read, so a retry of this write counts the failure once.
  */
-export async function listSilentLevelTestPassages(): Promise<SilentLevelTestPassage[]> {
-  const rows = await prisma.languageLevelTest.findMany({
-    select: { content: true, targetLanguage: true },
+export async function settleLevelTestAudio({
+  audioFailures,
+  pair,
+}: {
+  audioFailures: number;
+  pair: LanguagePair;
+}): Promise<void> {
+  const silent = await listLevelTestPassagesToVoice(pair);
+
+  await prisma.languageLevelTest.updateMany({
+    data: silent.length === 0 ? { audioOwedAt: null } : { audioFailures: audioFailures + 1 },
+    where: { ...pair, audioFailures },
   });
-
-  const passages = rows.flatMap((row) => {
-    const bank = readBank(row);
-
-    if (!bank || !isTTSSupportedLanguage(row.targetLanguage)) {
-      return [];
-    }
-
-    return listListeningPassages(bank).map((text) => ({ language: row.targetLanguage, text }));
-  });
-
-  const silent = await findPassagesWithoutClips(passages);
-  return silent.slice(0, SILENT_PASSAGES_PER_SWEEP);
 }
 
 /** System workflow capability; throws when the clip couldn't be made, so its step retries it. */

@@ -13,7 +13,7 @@ import {
 import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
 import { prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
-import { assert, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { useGuestOutOfHelp } from "../../_test-utils/guest-out-of-help";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -33,8 +33,10 @@ import { getLanguageLevelTest } from "./get-language-level-test";
 import { LANGUAGE_LEVEL_TEST_OFFER, levelTestBankSchema } from "./level-test-contract";
 import { prepareLanguageLevelTest } from "./prepare-language-level-test";
 import {
+  findOwedLevelTestAudio,
   listLevelTestPassagesToVoice,
-  listSilentLevelTestPassages,
+  listOwedLevelTestAudio,
+  settleLevelTestAudio,
   voiceLevelTestPassage,
 } from "./prepare-level-test-audio";
 import {
@@ -607,10 +609,9 @@ describe("placement listening audio", () => {
     expect(generateLanguageAudio).toHaveBeenCalledTimes(TEST_LEVELS.length + 1);
   });
 
-  it("lists every bank's passages still without a clip for the daily sweep", async () => {
+  it("owes a bank's audio until every passage has a clip, and stops after three failed runs", async () => {
     const pair = freshPair();
-    const passage = crypto.randomUUID();
-    mockWriter(passage);
+    mockWriter(crypto.randomUUID());
 
     vi.mocked(generateLanguageAudio).mockResolvedValueOnce({
       data: null,
@@ -618,21 +619,33 @@ describe("placement listening audio", () => {
     });
 
     await writeLevelTestBank({ pair });
+
+    await expect(findOwedLevelTestAudio(pair)).resolves.toStrictEqual({ audioFailures: 0 });
+
     await voiceBank(pair);
+    await settleLevelTestAudio({ audioFailures: 0, pair });
+    await settleLevelTestAudio({ audioFailures: 0, pair });
 
-    const [silent] = await listLevelTestPassagesToVoice(pair);
-    assert(silent);
+    await expect(findOwedLevelTestAudio(pair)).resolves.toStrictEqual({ audioFailures: 1 });
+    await expect(listOwedLevelTestAudio()).resolves.toContainEqual(pair);
 
-    const sweepList = await listSilentLevelTestPassages();
-    const owed = sweepList.filter((owedPassage) => owedPassage.text.startsWith(passage));
+    await voiceBank(pair);
+    await settleLevelTestAudio({ audioFailures: 1, pair });
 
-    const owedPassage = { language: pair.targetLanguage, text: silent };
+    await expect(findOwedLevelTestAudio(pair)).resolves.toBeNull();
+    await expect(listOwedLevelTestAudio()).resolves.not.toContainEqual(pair);
 
-    expect(owed).toStrictEqual([owedPassage]);
+    const failing = freshPair();
+    mockWriter(crypto.randomUUID());
+    await writeLevelTestBank({ pair: failing });
 
-    await voiceLevelTestPassage(owedPassage);
+    for (const audioFailures of [0, 1, 2]) {
+      // oxlint-disable-next-line no-await-in-loop -- Each run counts on from the last.
+      await settleLevelTestAudio({ audioFailures, pair: failing });
+    }
 
-    await expect(listSilentLevelTestPassages()).resolves.not.toContainEqual(owedPassage);
+    await expect(findOwedLevelTestAudio(failing)).resolves.toBeNull();
+    await expect(listOwedLevelTestAudio()).resolves.not.toContainEqual(failing);
   });
 
   it("prepares an existing text bank without rewriting it, including long advanced passages", async () => {

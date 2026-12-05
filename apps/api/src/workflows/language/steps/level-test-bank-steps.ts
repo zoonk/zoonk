@@ -9,7 +9,9 @@ import {
 } from "@zoonk/core/language/level-test/check-level-test-bank";
 import { type LevelTestQuestion } from "@zoonk/core/language/level-test/level-test-contract";
 import {
+  findOwedLevelTestAudio,
   listLevelTestPassagesToVoice,
+  settleLevelTestAudio,
   voiceLevelTestPassage,
 } from "@zoonk/core/language/level-test/prepare-level-test-audio";
 import {
@@ -119,6 +121,23 @@ export async function keepCheckedLevelTestQuestionsStep(input: {
   "use step";
 
   return keepCheckedLevelTestQuestions(input);
+}
+
+export async function findOwedLevelTestAudioStep(
+  pair: LanguagePair,
+): Promise<{ audioFailures: number } | null> {
+  "use step";
+
+  return findOwedLevelTestAudio(pair);
+}
+
+export async function settleLevelTestAudioStep(input: {
+  audioFailures: number;
+  pair: LanguagePair;
+}): Promise<void> {
+  "use step";
+
+  await settleLevelTestAudio(input);
 }
 
 export async function listLevelTestPassagesStep(pair: LanguagePair): Promise<string[]> {

@@ -10,6 +10,10 @@ import { listDueMockGoalsStep } from "../goals/steps/mock-question-steps";
 import { listNoticeRepairBlueprintsStep } from "../goals/steps/notice-steps";
 import { startPictureChecks } from "../images/start-picture-checks";
 import {
+  getLevelTestAudioToken,
+  levelTestAudioWorkflow,
+} from "../language/level-test-audio-workflow";
+import {
   getLevelTestBankCheckToken,
   levelTestBankCheckWorkflow,
 } from "../language/level-test-bank-check-workflow";
@@ -19,10 +23,7 @@ import {
 } from "../language/sentence-orders-workflow";
 import { SILENT_AUDIO_TOKEN, silentAudioWorkflow } from "../language/silent-audio-workflow";
 import { getSkillLevelsToken, skillLevelsWorkflow } from "../language/skill-levels-workflow";
-import {
-  listSilentAudioStep,
-  listSilentLevelTestPassagesStep,
-} from "../language/steps/silent-audio-steps";
+import { listSilentAudioStep } from "../language/steps/silent-audio-steps";
 import { startOwedMindMapRedraws } from "../mind-maps/start-owed-mind-map-redraws";
 import { checkOwedPlanMembers } from "../plans/member-check-workflow";
 import { updateCoursesBehind } from "../products/product-releases";
@@ -37,6 +38,7 @@ import {
   deleteInactiveGuestsStep,
   deleteRetiredStepsStep,
   listDueFreshnessTargetsStep,
+  listOwedLevelTestAudioStep,
   listOwedLevelTestBankChecksStep,
   listOwedPictureChecksStep,
   listOwedSentenceOrdersStep,
@@ -60,6 +62,7 @@ type SweepCounts = {
   freshnessChecks: number;
   guestsDeleted: number;
   itemsRecalibrated: number;
+  levelTestAudio: number;
   levelTestBankChecks: number;
   levelTestQuestionsRemoved: number;
   memberChecks: number;
@@ -118,6 +121,19 @@ async function checkOwedLevelTestBanks(): Promise<number> {
   return pairs.length;
 }
 
+/** A bank whose listening passages a run couldn't all voice gets another try each day, up to three. */
+async function voiceOwedLevelTestAudio(): Promise<number> {
+  const pairs = await listOwedLevelTestAudioStep();
+
+  await Promise.all(
+    pairs.map((pair) =>
+      startOnce(levelTestAudioWorkflow, [{ pair }], getLevelTestAudioToken(pair)),
+    ),
+  );
+
+  return pairs.length;
+}
+
 async function writeOwedSentenceOrders(): Promise<number> {
   const lessonIds = await listOwedSentenceOrdersStep();
 
@@ -134,21 +150,15 @@ async function writeOwedSentenceOrders(): Promise<number> {
   return lessonIds.length;
 }
 
-/**
- * A word, sentence or placement passage its write couldn't voice gets another try each day until it
- * has one.
- */
+/** A word or sentence the lesson write couldn't voice gets another try each day until it has one. */
 async function voiceSilentAudio(): Promise<number> {
-  const [items, passages] = await Promise.all([
-    listSilentAudioStep(),
-    listSilentLevelTestPassagesStep(),
-  ]);
+  const items = await listSilentAudioStep();
 
-  if (items.length + passages.length > 0) {
-    await startOnce(silentAudioWorkflow, [{ items, passages }], SILENT_AUDIO_TOKEN);
+  if (items.length > 0) {
+    await startOnce(silentAudioWorkflow, [{ items }], SILENT_AUDIO_TOKEN);
   }
 
-  return items.length + passages.length;
+  return items.length;
 }
 
 /** Also tags the content written before skills had levels. */
@@ -228,6 +238,7 @@ async function sweep(): Promise<SweepCounts> {
     courseReleases,
     pictures,
     levelTestBanks,
+    levelTestAudio,
     levelTestAnswers,
     sentenceOrders,
     skillLevels,
@@ -248,6 +259,7 @@ async function sweep(): Promise<SweepCounts> {
     updateCoursesBehind(),
     checkOwedPictures(),
     checkOwedLevelTestBanks(),
+    voiceOwedLevelTestAudio(),
     checkLevelTestAnswersStep(),
     writeOwedSentenceOrders(),
     tagOwedSkillLevels(),
@@ -267,6 +279,7 @@ async function sweep(): Promise<SweepCounts> {
     freshnessChecks: countOf(checks),
     guestsDeleted: countOf(guests),
     itemsRecalibrated: countOf(items),
+    levelTestAudio: countOf(levelTestAudio),
     levelTestBankChecks: countOf(levelTestBanks),
     levelTestQuestionsRemoved: countOf(levelTestAnswers),
     memberChecks: countOf(memberChecks),
