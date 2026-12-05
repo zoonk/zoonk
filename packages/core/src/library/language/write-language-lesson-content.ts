@@ -84,7 +84,9 @@ export function cleanWrittenLanguageLesson({
   inputs,
 }: {
   content: LanguageLessonContent;
-  inputs: LanguageLessonInputs;
+  inputs: Pick<LanguageLessonInputs, "learnerLanguage" | "targetLanguage"> & {
+    writerInput: Pick<LanguageLessonInputs["writerInput"], "knownWords">;
+  };
 }): LanguageLessonContent | null {
   const cleaned = cleanLanguageLesson({
     content,

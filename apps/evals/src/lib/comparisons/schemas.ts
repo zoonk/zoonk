@@ -68,8 +68,11 @@ const verdictSchema = z.object({
   pairId: text,
 });
 export const responseSchema = z.object({ verdicts: z.array(verdictSchema) });
+/** The owner may skip the per-point choices, the reason and what a problem costs the learner. */
 const ownerVerdictSchema = verdictSchema.extend({
   criteria: z.array(preferenceSchema.extend({ criterion: text, reason: text.optional() })),
+  observations: z.array(observationSchema.extend({ learnerCost: text.optional() })),
+  overall: preferenceSchema.extend({ reason: text.optional() }).nullable(),
 });
 export const ownerResponseSchema = z.object({ verdicts: z.array(ownerVerdictSchema) });
 export const verificationSchema = z.object({
