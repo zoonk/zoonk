@@ -4,6 +4,7 @@ import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-label
 import { BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { AnswerFeelContext, useQuestionRunFeel } from "../_components/answer-feel";
 import { useCheckNote } from "../_components/check-note";
 import { MainActionSlotProvider, usePlacedMainActionNote } from "../_components/main-action-slot";
 import { QuestionActions } from "../_components/question-actions";
@@ -141,6 +142,18 @@ function PracticeBar({
   );
 }
 
+/** A check's sound and a pick's, once each as it lands; "I'm not sure" and a read screen are quiet. */
+function usePracticeFeel(run: Run) {
+  const { phase, verdicts } = run.state;
+  const check = phase.kind === "feedback" ? phase : null;
+  const verdict = check ? verdicts.at(-1) : undefined;
+
+  return useQuestionRunFeel({
+    check,
+    isCorrect: verdict === "right" || verdict === "wrong" ? verdict === "right" : null,
+  });
+}
+
 /** A question's own phases (answering, checking, feedback) are one screen. */
 function getScreen(kind: Run["state"]["phase"]["kind"]) {
   return kind === "idea" || isOver(kind) ? kind : "question";
@@ -264,6 +277,7 @@ export function MistakePracticeRun({
 }) {
   const t = useExtracted();
   const run = useMistakePractice({ actions, dayBlock, practice });
+  const feel = usePracticeFeel(run);
   const { phase } = run.state;
   usePreloadMath(run.state.steps);
 
@@ -296,15 +310,17 @@ export function MistakePracticeRun({
         total={isOver(phase.kind) ? 0 : run.steps.length}
       />
 
-      <PracticeBody
-        askButton={tutor?.button}
-        doneHref={doneHref ?? backHref}
-        dayBlock={dayBlock}
-        lessonHref={lessonHref}
-        renderLesson={renderLesson}
-        run={run}
-        trueFalseLabels={trueFalseLabels}
-      />
+      <AnswerFeelContext value={feel}>
+        <PracticeBody
+          askButton={tutor?.button}
+          doneHref={doneHref ?? backHref}
+          dayBlock={dayBlock}
+          lessonHref={lessonHref}
+          renderLesson={renderLesson}
+          run={run}
+          trueFalseLabels={trueFalseLabels}
+        />
+      </AnswerFeelContext>
 
       {tutor && asking && (
         <TaskAside label={t("Help with this question")} meta={tutor.asideMeta(null)}>
