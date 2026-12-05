@@ -24,18 +24,14 @@ struct PatternsStatsView: View {
         StatsColumns(minimumWidth: 760) {
           WeekPatterns(patterns: patterns)
             .frame(maxWidth: .infinity, alignment: .topLeading)
-          TimeRings(patterns: patterns)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
+          TimeRings(
+            patterns: patterns, showsLegend: patterns.timesHaveDash && !patterns.weekHasDash
+          )
+          .frame(maxWidth: .infinity, alignment: .topLeading)
         }
 
-        if patterns.hasGroupWithTooFewAnswers {
-          let notEnough = String(
-            localized: "Not enough answers yet", table: "Progress",
-            comment: "A time of day with too few answers to count")
-
-          Text(verbatim: "– \(notEnough)")
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
+        if patterns.weekHasDash {
+          PatternLegend()
         }
       }
     }
@@ -44,10 +40,26 @@ struct PatternsStatsView: View {
 }
 
 extension ScorePatterns {
-  fileprivate var hasGroupWithTooFewAnswers: Bool {
-    (weekdays.map(\.performance) + dayparts.map(\.performance)).contains {
-      $0.totalAnswers < minimumAnswers
-    }
+  fileprivate var weekHasDash: Bool {
+    weekdays.contains { $0.performance.totalAnswers < minimumAnswers }
+  }
+
+  fileprivate var timesHaveDash: Bool {
+    dayparts.contains { $0.performance.totalAnswers < minimumAnswers }
+  }
+}
+
+/// What a dash stands for: under both charts when a weekday has one, and under the times when only
+/// they do, so it never sits beside a chart without a dash.
+private struct PatternLegend: View {
+  var body: some View {
+    let notEnough = String(
+      localized: "Not enough answers yet", table: "Progress",
+      comment: "A time of day with too few answers to count")
+
+    Text(verbatim: "– \(notEnough)")
+      .typeStyle(.meta)
+      .foregroundStyle(.mutedForeground)
   }
 }
 
@@ -345,6 +357,7 @@ private struct PatternsFinding: View {
 /// circle; its answers show on a tap.
 private struct TimeRings: View {
   let patterns: ScorePatterns
+  let showsLegend: Bool
 
   @Environment(ChartInspection.self) private var inspection
   @Namespace private var chart
@@ -387,39 +400,45 @@ private struct TimeRings: View {
         "By time of day", tableName: "Progress",
         comment: "Title of the patterns rings by time of day")
     ) {
-      LazyVGrid(
-        columns: Array(
-          repeating: GridItem(.flexible(), spacing: 0, alignment: .top), count: perRow),
-        spacing: 8
-      ) {
-        ForEach(Array(columns.enumerated()), id: \.element.id) { index, column in
-          TimeRingColumn(
-            column: column, symbolName: times[index].daypart.symbolName,
-            value: details[index].value, ring: ring
-          )
-          .padding(.vertical, 8)
-          .frame(maxWidth: .infinity)
-          .background(
-            inspected == index ? Color.muted : .clear,
-            in: .rect(cornerRadius: Radius.lg, style: .continuous)
-          )
-          .contentShape(.rect)
-          .onTapGesture { inspection.inspect(index, in: chart) }
-          .accessibilityElement(children: .ignore)
-          .accessibilityLabel(column.spoken(details[index], bestLabel: bestLabel))
+      VStack(alignment: .leading, spacing: 12) {
+        LazyVGrid(
+          columns: Array(
+            repeating: GridItem(.flexible(), spacing: 0, alignment: .top), count: perRow),
+          spacing: 8
+        ) {
+          ForEach(Array(columns.enumerated()), id: \.element.id) { index, column in
+            TimeRingColumn(
+              column: column, symbolName: times[index].daypart.symbolName,
+              value: details[index].value, ring: ring
+            )
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity)
+            .background(
+              inspected == index ? Color.muted : .clear,
+              in: .rect(cornerRadius: Radius.lg, style: .continuous)
+            )
+            .contentShape(.rect)
+            .onTapGesture { inspection.inspect(index, in: chart) }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(column.spoken(details[index], bestLabel: bestLabel))
+          }
         }
-      }
-      .onGeometryChange(for: CGSize.self) {
-        $0.size
-      } action: {
-        size = $0
-      }
-      .chartTooltip(inspected.map { details[$0] }, at: cell(inspected ?? 0))
-      .chartPointKeys(
-        [.leftArrow, .rightArrow], in: chart,
-        from: columns.firstIndex { $0.state == .best } ?? 0
-      ) { index, key in
-        min(max(index + (key == .leftArrow ? -1 : 1), 0), columns.count - 1)
+        .onGeometryChange(for: CGSize.self) {
+          $0.size
+        } action: {
+          size = $0
+        }
+        .chartTooltip(inspected.map { details[$0] }, at: cell(inspected ?? 0))
+        .chartPointKeys(
+          [.leftArrow, .rightArrow], in: chart,
+          from: columns.firstIndex { $0.state == .best } ?? 0
+        ) { index, key in
+          min(max(index + (key == .leftArrow ? -1 : 1), 0), columns.count - 1)
+        }
+
+        if showsLegend {
+          PatternLegend()
+        }
       }
     }
   }
