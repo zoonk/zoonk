@@ -1,6 +1,7 @@
 import "server-only";
 import { type MistakeCause, prisma } from "@zoonk/db";
 import { isStillAsked } from "../../../library/items/item-image";
+import { mockMistakeWhere } from "../../../mistakes/_utils/mock-practice";
 import { visibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
 import { getPickOutcome } from "../../scoring/partial-credit";
 import { type MockConditions } from "../mock-contract";
@@ -148,11 +149,7 @@ export async function loadMockReview({
 
   const mistakes = await prisma.mistake.findMany({
     select: { cause: true },
-    where: {
-      ...visibleMistakeWhere,
-      attemptId: { in: attempts.map((attempt) => attempt.id) },
-      userId,
-    },
+    where: { ...visibleMistakeWhere, ...(await mockMistakeWhere({ mockId: mockExamId, userId })) },
   });
 
   const causes = [...new Set(mistakes.map((mistake) => mistake.cause))];
