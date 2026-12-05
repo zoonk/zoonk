@@ -129,7 +129,9 @@ private struct PronunciationRoundView: View {
   private func roundView(_ round: PronunciationRound) -> some View {
     switch round.step {
     case .result(let result):
-      PronunciationResultView(isEmpty: round.words.isEmpty, result: result) {
+      PronunciationResultView(
+        isEmpty: round.words.isEmpty, nextDay: reviews.nextDay, result: result
+      ) {
         dismiss()
       }
     case .word(_, let state):
@@ -429,6 +431,7 @@ extension PronunciationRound.Grade {
 
 private struct PronunciationResultView: View {
   let isEmpty: Bool
+  let nextDay: Components.Schemas.PronunciationReviews.NextDayPayload?
   let result: PronunciationRound.Result?
   let done: () -> Void
 
@@ -438,7 +441,7 @@ private struct PronunciationResultView: View {
 
   var body: some View {
     if isEmpty {
-      PronunciationEmpty()
+      PronunciationEmpty(nextDay: nextDay)
         .bottomBar { doneButton }
         .lonePage()
     } else {
@@ -528,43 +531,77 @@ private struct PronunciationResultView: View {
   }
 }
 
-/// Main's `PronunciationReviewEmpty`: the mic, what comes here, and where a hard word would wait,
-/// drawn empty.
+/// Main's `PronunciationReviewEmpty`: with words scheduled, the day they come back is the screen's
+/// one thing; with none, the mic, what comes here, and where a hard word would wait, drawn empty.
 private struct PronunciationEmpty: View {
   @ScaledMetric(relativeTo: .largeTitle) private var circle = 80.0
+
+  var nextDay: Components.Schemas.PronunciationReviews.NextDayPayload?
 
   var body: some View {
     ZoonkList {
       Section {
-        VStack(alignment: .leading, spacing: 24) {
-          Image(systemName: "mic")
-            .typeStyle(.readout)
-            .foregroundStyle(.success)
-            .frame(width: circle, height: circle)
-            .background(Color.success.opacity(0.1), in: .circle)
-            .accessibilityHidden(true)
-
-          VStack(alignment: .leading, spacing: 8) {
-            Text("No words to say again today", tableName: "Voice")
-              .typeStyle(.pageTitle)
-              .foregroundStyle(Color(.foreground))
-              .accessibilityAddTraits(.isHeader)
-
-            Text("Words that were hard to say come back here.", tableName: "Voice")
-              .typeStyle(.reading)
-              .foregroundStyle(.mutedForeground)
-          }
-
-          VStack(spacing: 12) {
-            ForEach(0..<3, id: \.self) { _ in
-              GhostWord()
-            }
-          }
-          .accessibilityHidden(true)
+        if let nextDay {
+          nextWords(nextDay)
+        } else {
+          nothingScheduled
         }
-        .listRowBackground(Color.clear)
       }
     }
+  }
+
+  private func nextWords(_ nextDay: Components.Schemas.PronunciationReviews.NextDayPayload)
+    -> some View
+  {
+    VStack(alignment: .leading, spacing: 24) {
+      DateLeaf(isoDate: nextDay.day, size: .page)
+
+      VStack(alignment: .leading, spacing: 8) {
+        Text(
+          "\(nextDay.count) words come back", tableName: "Voice",
+          comment:
+            "Under the date the learner's hard words come back to the Say it again practice: how many come back that day."
+        )
+        .typeStyle(.pageTitle)
+        .foregroundStyle(Color(.foreground))
+        .accessibilityAddTraits(.isHeader)
+
+        Text("Nothing to say again today.", tableName: "Voice")
+          .typeStyle(.reading)
+          .foregroundStyle(.mutedForeground)
+      }
+    }
+    .listRowBackground(Color.clear)
+  }
+
+  private var nothingScheduled: some View {
+    VStack(alignment: .leading, spacing: 24) {
+      Image(systemName: "mic")
+        .typeStyle(.readout)
+        .foregroundStyle(.success)
+        .frame(width: circle, height: circle)
+        .background(Color.success.opacity(0.1), in: .circle)
+        .accessibilityHidden(true)
+
+      VStack(alignment: .leading, spacing: 8) {
+        Text("No words to say again today", tableName: "Voice")
+          .typeStyle(.pageTitle)
+          .foregroundStyle(Color(.foreground))
+          .accessibilityAddTraits(.isHeader)
+
+        Text("Words that were hard to say come back here.", tableName: "Voice")
+          .typeStyle(.reading)
+          .foregroundStyle(.mutedForeground)
+      }
+
+      VStack(spacing: 12) {
+        ForEach(0..<3, id: \.self) { _ in
+          GhostWord()
+        }
+      }
+      .accessibilityHidden(true)
+    }
+    .listRowBackground(Color.clear)
   }
 }
 
