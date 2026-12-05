@@ -120,8 +120,7 @@ private struct PronunciationRoundView: View {
     switch round.step {
     case .result(let result):
       PronunciationResultView(
-        isEmpty: round.sentences.isEmpty, nextDay: reviews.nextDay, result: result,
-        said: round.said
+        isEmpty: round.sentences.isEmpty, nextDay: reviews.nextDay, result: result
       ) {
         dismiss()
       }
@@ -131,7 +130,8 @@ private struct PronunciationRoundView: View {
         let listen = self.listen(sentence)
 
         QuestionSpread(
-          readableWidth: PracticeLayout.readableWidth, spacing: 24, note: note(state)?.note,
+          readableWidth: PracticeLayout.readableWidth, spacing: 24,
+          note: note(state)?.note ?? round.dispute?.barNote,
           band: band(state, word: sentence.word, dispute: round.dispute), usesPracticeBar: true
         ) {
           EmptyView()
@@ -173,6 +173,9 @@ private struct PronunciationRoundView: View {
         .announcesStatus(announcement(state, word: sentence.word))
         .slowCheck(round.isPending, isSlow: $isSlow)
         .onChange(of: round.index) { recorder.clearStartFailure() }
+        .onChange(of: round.isClosed) { _, isClosed in
+          if isClosed { dismiss() }
+        }
       }
     }
   }
@@ -233,7 +236,9 @@ private struct PronunciationRoundView: View {
     let verdict = PracticeVerdict(isCorrect: grade.isCorrect)
     let take = grade.isCorrect ? nil : dispute
 
-    return BarBand(tone: take?.tone(otherwise: verdict.tone) ?? verdict.tone, arrives: true) {
+    return BarBand(
+      tone: take?.tone(otherwise: verdict.tone) ?? verdict.tone, arrives: true, dispute: take
+    ) {
       if let take, take.isDisputed {
         SpokenDisputedVerdict(dispute: take)
       } else {
@@ -323,10 +328,12 @@ private struct PronunciationRoundView: View {
         BusyButton(isBusy: round.isPending) {
           Task { await round.next() }
         } label: {
-          if round.isLast {
-            Text("See result", tableName: "Voice")
-          } else {
+          if !round.isLast {
             Text("Continue", tableName: "Voice", comment: "Goes on to the next word")
+          } else if round.countsNothing {
+            Text("Done", tableName: "Voice", comment: "Closes the finished round")
+          } else {
+            Text("See result", tableName: "Voice")
           }
         }
         .buttonStyle(.mainAction)
@@ -498,8 +505,6 @@ private struct PronunciationResultView: View {
   let isEmpty: Bool
   let nextDay: Components.Schemas.PronunciationReviews.NextDayPayload?
   let result: PronunciationRound.Result?
-  /// A round whose every take "I said it right" took back is done, with nothing to score.
-  let said: Bool
   let done: () -> Void
 
   private var day: DayResult? {
@@ -548,15 +553,8 @@ private struct PronunciationResultView: View {
   @ViewBuilder private var summary: some View {
     Section {
       VStack(alignment: .leading, spacing: 8) {
-        Group {
-          if result == nil, !said {
-            Text(
-              "Nothing said this time", tableName: "Voice")
-          } else {
-            Text("Practice done", tableName: "Voice")
-          }
-        }
-        .typeStyle(.section)
+        Text("Practice done", tableName: "Voice")
+          .typeStyle(.section)
       }
       .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)

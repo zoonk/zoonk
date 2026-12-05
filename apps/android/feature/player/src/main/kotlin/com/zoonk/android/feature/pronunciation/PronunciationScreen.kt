@@ -60,6 +60,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -89,6 +90,7 @@ import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceRecorder
 import com.zoonk.android.feature.audio.buttonIconSize
+import com.zoonk.android.feature.audio.disputeNote
 import com.zoonk.android.feature.audio.disputeVerdictFocus
 import com.zoonk.android.feature.audio.heardWordLabel
 import com.zoonk.android.feature.audio.heardWordStyle
@@ -109,6 +111,7 @@ import com.zoonk.android.feature.story.earnedBeats
 import com.zoonk.android.feature.story.storyMissions
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.AnswerDiffKind
 import com.zoonk.android.ui.components.AnswerDiffPart
@@ -130,6 +133,7 @@ import com.zoonk.android.ui.components.VerdictAnswer
 import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.taskColumn
+import com.zoonk.android.ui.components.wrappingTaskAction
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.drawWordBox
@@ -243,6 +247,7 @@ internal fun PronunciationRoundScreen(
     onReportSaveFailure: () -> Unit = {},
 ) {
     VisitOf(round.visit)
+    ActOn(round.ended) { navigator.closeTask() }
     when (val step = round.step) {
         is RoundStep.Result -> {
             RoundStory(round, step.result, navigator)
@@ -288,7 +293,7 @@ private fun SentenceStep(
     val note =
         when {
             step.grade != null -> {
-                null
+                disputeNote(round.dispute)
             }
 
             model.microphoneOff -> {
@@ -749,12 +754,13 @@ private fun SentenceActions(
                 if (!grade.isCorrect) {
                     OutlinedButton(
                         onClick = round::tryAgain,
+                        modifier = Modifier.wrappingTaskAction(),
                         enabled = !round.pending,
                         contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                     ) {
                         Icon(painterResource(R.drawable.ic_replay), contentDescription = null, modifier = Modifier.size(buttonIconSize()))
                         Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                        Text(stringResource(R.string.pronunciation_try_again))
+                        Text(stringResource(R.string.pronunciation_try_again), textAlign = TextAlign.Center)
                     }
                 }
                 Button(
@@ -764,12 +770,10 @@ private fun SentenceActions(
                 ) {
                     Text(
                         stringResource(
-                            if (round.index + 1 ==
-                                round.sentences.size
-                            ) {
-                                R.string.pronunciation_see_how
-                            } else {
-                                R.string.pronunciation_continue
+                            when {
+                                round.index + 1 < round.sentences.size -> R.string.pronunciation_continue
+                                round.countsNothing -> R.string.pronunciation_done
+                                else -> R.string.pronunciation_see_how
                             },
                         ),
                     )
@@ -849,8 +853,6 @@ private fun RoundEnd(
     val main = { page.next?.invoke(1) ?: onDone() }
     ResultScreen {
         val noWords = round.sentences.isEmpty()
-        // A round whose every take the learner said they said right was said, but nothing of it counts.
-        val title = if (result == null && !round.said) R.string.pronunciation_nothing_said else R.string.pronunciation_practice_done
 
         TaskScaffold(
             onClose = onDone,
@@ -883,7 +885,7 @@ private fun RoundEnd(
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
-                                    stringResource(title),
+                                    stringResource(R.string.pronunciation_practice_done),
                                     Modifier.semantics { heading() },
                                     style = MaterialTheme.typography.headlineSmall,
                                 )

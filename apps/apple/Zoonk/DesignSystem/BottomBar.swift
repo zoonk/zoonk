@@ -13,11 +13,22 @@ struct BarBand {
   let tone: VerdictTone
   var arrives = false
   let content: AnyView
+  /// A button the band's words ask for, on its own line under them: it stays in reach while the
+  /// words scroll.
+  var foot: AnyView?
 
   init(tone: VerdictTone, arrives: Bool = false, @ViewBuilder content: () -> some View) {
     self.tone = tone
     self.arrives = arrives
     self.content = AnyView(content())
+  }
+
+  init(
+    tone: VerdictTone, arrives: Bool = false, @ViewBuilder content: () -> some View,
+    @ViewBuilder foot: () -> some View
+  ) {
+    self.init(tone: tone, arrives: arrives, content: content)
+    self.foot = AnyView(foot())
   }
 }
 
@@ -28,11 +39,15 @@ struct BarBandView: View {
   @ScaledMetric(relativeTo: .body) private var em = 16.0
 
   var body: some View {
-    ViewThatFits(in: .vertical) {
-      content
-      BandScroll {
+    VStack(alignment: .leading, spacing: 0) {
+      ViewThatFits(in: .vertical) {
         content
+        BandScroll {
+          content
+        }
       }
+
+      band.foot
     }
     .transition(.move(edge: .bottom).combined(with: .opacity))
   }

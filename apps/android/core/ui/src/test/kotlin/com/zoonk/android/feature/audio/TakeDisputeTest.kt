@@ -14,6 +14,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.UUID
@@ -61,18 +62,24 @@ class TakeDisputeTest {
             assertFalse(take.dispute(takes))
 
             assertEquals(DisputeStep.Counted, take.step)
+            assertEquals(DisputeNotice.Counted, take.notice)
             assertFalse(take.holdsRecording)
         }
 
     @Test
-    fun aDisputeThatDidNotGetThroughGivesTheActionBack() =
+    fun aDisputeThatDidNotGetThroughGivesTheActionBackAndSaysSoUntilItIsTappedAgain() =
         runTest(dispatcher) {
             api.dispute = { throw ApiException(ApiError.Network) }
 
             assertFalse(take.dispute(takes))
 
             assertEquals(DisputeStep.Open, take.step)
+            assertEquals(DisputeNotice.Failed, take.notice)
             assertTrue(take.holdsRecording)
+
+            api.dispute = { DisputeAnswer.Disputed(recordingWanted = true) }
+            assertTrue(take.dispute(takes))
+            assertNull(take.notice)
         }
 
     @Test

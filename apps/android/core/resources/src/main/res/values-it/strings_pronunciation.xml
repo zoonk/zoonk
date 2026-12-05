@@ -14,7 +14,6 @@
   "pronunciation_no_speech": "5b57f8907695c2576ee00bb3981e4a93e6363a0dc331849a6cdbfc7ff4527c2d",
   "pronunciation_no_words": "f0360612887d79bf35a1af564d387881ed343deb57dec634a10692b19db679b1",
   "pronunciation_no_words_detail": "949f12c33f658ed4324bb826ae1aa42ac929e40ea30cac834bbc679dd024bdb3",
-  "pronunciation_nothing_said": "4542b34a46e5c6eb19107fcdfcddbe1fcd84ac027ab7392933ef5ec8d7543d00",
   "pronunciation_nothing_today": "1c2be0ecac1a36029c8c6a69bf7d4b363a70fe677f4f2b84881dc6293e80c5f7",
   "pronunciation_options": "f032b3ce2e117c66b418c2faf79356e143ef1f3e099d132a9edeb6778d2b8b87",
   "pronunciation_position": "826a38b8bc4fe7e1fa41a40aa58f4462ddbc44ba7db3e3d816a3dd268231c204",
@@ -60,6 +59,5 @@
     <string name="pronunciation_nothing_today">Oggi non c’è niente da ripetere.</string>
     <string name="pronunciation_continue_studying">Continua a studiare</string>
     <string name="pronunciation_practice_done">Esercitazione completata</string>
-    <string name="pronunciation_nothing_said">Questa volta non hai parlato</string>
     <string name="pronunciation_done">Fatto</string>
 </resources>

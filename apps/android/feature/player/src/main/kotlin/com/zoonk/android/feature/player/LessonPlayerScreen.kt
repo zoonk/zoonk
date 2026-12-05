@@ -94,6 +94,7 @@ import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.feature.audio.VoiceRecording
+import com.zoonk.android.feature.audio.disputeNote
 import com.zoonk.android.feature.feedback.FeedbackSheet
 import com.zoonk.android.feature.feedback.ReportProblemItem
 import com.zoonk.android.feature.player.engine.CompletionStatus
@@ -540,7 +541,9 @@ fun LessonPlayer(
                         null
                     }
                 },
-            note = state?.takeIf { screen?.primary != null }?.let { lessonBarNote(screen?.step, it, actions) },
+            note =
+                state?.takeIf { screen?.primary != null }?.let { lessonBarNote(screen?.step, it, actions) }
+                    ?: disputeNote(shown?.let { viewModel.disputeFor(it.step.id) }),
             barBand =
                 shown?.let { verdict ->
                     {

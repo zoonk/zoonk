@@ -22,7 +22,7 @@ final class PronunciationRound {
 
   enum Step: Equatable {
     case sentence(index: Int, state: SentenceState)
-    /// The round's end: what it earned, or nil when nothing was said.
+    /// The round's end: what it earned, or nil when no sentence was due.
     case result(Result?)
   }
 
@@ -55,12 +55,12 @@ final class PronunciationRound {
   private(set) var outcomes: [Int: Outcome] = [:]
   private(set) var isPending = false
   private(set) var finishFailures = 0
-  /// A take was graded, even if none of them counts.
-  private(set) var said = false
+  /// The round ended with nothing that counts, so it has no result: its screen closes.
+  private(set) var isClosed = false
   /// The graded take in view, when "I said it right" can take it back.
   private(set) var dispute: SpokenTakeDispute?
   /// Takes that count, which the round's end needs at least one of.
-  @ObservationIgnored private var answered = 0
+  private var answered = 0
   @ObservationIgnored private var disputes: [SpokenTakeDispute] = []
   /// The take each sentence's mark came from, when that take can be disputed.
   @ObservationIgnored private var markedTakes: [Int: String] = [:]
@@ -90,6 +90,11 @@ final class PronunciationRound {
     index + 1 == sentences.count
   }
 
+  /// Nothing said so far counts, so the round's end has no result to show.
+  var countsNothing: Bool {
+    answered == 0
+  }
+
   func record(_ recording: VoiceRecording) async {
     guard case .sentence(let index, _) = step, let sentence = current else {
       return
@@ -106,7 +111,6 @@ final class PronunciationRound {
 
     switch await actions.answer(sentence.id, roundId, recording) {
     case .graded(let grade):
-      said = true
       answered += 1
       outcomes[index] = grade.isCorrect ? .right : .wrong
       markedTakes[index] = grade.disputeId
@@ -163,7 +167,7 @@ final class PronunciationRound {
     }
 
     guard answered > 0 else {
-      step = .result(nil)
+      isClosed = true
       return
     }
 

@@ -27,6 +27,7 @@ import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceRecording
+import com.zoonk.android.feature.audio.disputeNote
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.player.HeardWords
 import com.zoonk.android.feature.player.LessonExplain
@@ -214,7 +215,12 @@ internal fun MistakeLessonQuestion(
         mainAction = actions::runPrimary,
         report = null,
         progress = { MistakeSegments(state) },
-        note = if (ideas || checked) null else lessonBarNote(task.step, lesson, actions),
+        note =
+            when {
+                ideas -> null
+                checked -> disputeNote(state.dispute)
+                else -> lessonBarNote(task.step, lesson, actions)
+            },
         // As in the lesson, a number key picks what the screen shows while the learner answers.
         onNumberKey = { index ->
             !ideas && !checked && lesson.phase == LessonPhase.Playing && stepKeys.press(task.step, index, lesson, actions::select)

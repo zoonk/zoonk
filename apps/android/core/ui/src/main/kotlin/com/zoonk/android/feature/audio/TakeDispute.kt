@@ -16,7 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -32,6 +32,7 @@ import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.VerdictHeaderAction
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.rememberPressFocus
+import com.zoonk.android.ui.scaffold.BarBandFoot
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -51,6 +52,15 @@ sealed interface DisputeStep {
 
     /** The take had counted already: its verdict stays, without the action. */
     data object Counted : DisputeStep
+}
+
+/** Why "I said it right" didn't take the take back, said in the bar's note until the verdict goes. */
+enum class DisputeNotice {
+    /** The request didn't get through; the action is back to tap again. */
+    Failed,
+
+    /** The take had counted already, so its verdict stands. */
+    Counted,
 }
 
 /** The bar's one ask after a dispute: send the take's recording so the team can listen to it. */
@@ -76,10 +86,15 @@ class TakeDispute(
     var step: DisputeStep by mutableStateOf(DisputeStep.Open)
         private set
 
+    /** What the bar's note says about the last "I said it right" that didn't take the take back. */
+    var notice: DisputeNotice? by mutableStateOf(null)
+        private set
+
     /** True when the take no longer counts, so the screen takes back what it counted. Asks once at a time. */
     suspend fun dispute(takes: SpokenTakes): Boolean {
         if (step != DisputeStep.Open) return false
         step = DisputeStep.Asking
+        notice = null
         val answer = withContext(NonCancellable) { takes.dispute(takeId) }
         val disputed = (answer as? MutationResult.Done)?.value
         step =
@@ -91,11 +106,13 @@ class TakeDispute(
 
                 DisputeAnswer.Counted -> {
                     recording = null
+                    notice = DisputeNotice.Counted
                     DisputeStep.Counted
                 }
 
-                // A failure gives the action back; a session that ended has nothing to show.
+                // A failure gives the action back and says so; a session that ended has nothing to show.
                 null -> {
+                    if (answer is MutationResult.Failed) notice = DisputeNotice.Failed
                     DisputeStep.Open
                 }
             }
@@ -199,8 +216,9 @@ fun Modifier.disputeVerdictFocus(
 
 /**
  * The bar after "I said it right" (main's): neutral, the dot and "Not counted", without the answer, the reason or what we
- * heard; its one free line asks for the take's recording with one button, which Continue declines. With no ask
- * ([RecordingAsk.Absent], or no [dispute] on a verdict looked at again), "Not counted" stands alone.
+ * heard; its one free line asks for the take's recording, with one button on its own line under it, which Continue declines.
+ * The button is the band's foot, so it stays in reach when the band's words scroll. With no ask ([RecordingAsk.Absent], or
+ * no [dispute] on a verdict looked at again), "Not counted" stands alone.
  */
 @Composable
 fun DisputedVerdict(
@@ -213,9 +231,33 @@ fun DisputedVerdict(
         VerdictHeader(stringResource(R.string.audio_not_counted), Modifier.disputeVerdictFocus(dispute, focus))
         when (ask) {
             RecordingAsk.Offered, RecordingAsk.Sending, RecordingAsk.Failed -> {
-                RecordingAskRow(ask, focus) {
-                    focus?.recording?.press()
-                    onSend()
+                Text(
+                    stringResource(R.string.audio_recording_ask),
+                    Modifier.padding(top = 12.dp),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Paragraph),
+                )
+                BarBandFoot {
+                    OutlinedButton(
+                        onClick = {
+                            focus?.recording?.press()
+                            onSend()
+                        },
+                        modifier = if (focus == null) Modifier else Modifier.focusMoveTarget(focus.recording.requester),
+                        busy = ask == RecordingAsk.Sending,
+                    ) {
+                        Text(
+                            stringResource(
+                                if (ask ==
+                                    RecordingAsk.Failed
+                                ) {
+                                    R.string.audio_send_recording_again
+                                } else {
+                                    R.string.audio_send_recording
+                                },
+                            ),
+                        )
+                    }
                 }
             }
 
@@ -228,66 +270,25 @@ fun DisputedVerdict(
     }
 }
 
-/** The ask and its button side by side, the button under the ask once it would leave the ask too narrow a column. */
-@Composable
-private fun RecordingAskRow(
-    ask: RecordingAsk,
-    focus: DisputeFocus?,
-    onSend: () -> Unit,
-) {
-    Layout(
-        modifier = Modifier.padding(top = 12.dp),
-        content = {
-            Text(
-                stringResource(R.string.audio_recording_ask),
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Paragraph),
-            )
-            OutlinedButton(
-                onClick = onSend,
-                modifier = if (focus == null) Modifier else Modifier.focusMoveTarget(focus.recording.requester),
-                busy = ask == RecordingAsk.Sending,
-            ) {
-                Text(stringResource(if (ask == RecordingAsk.Failed) R.string.audio_send_recording_again else R.string.audio_send_recording))
-            }
-        },
-    ) { measurables, constraints ->
-        val gap = ASK_GAP.roundToPx()
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val button = measurables[1].measure(loose)
-        val besideWidth = constraints.maxWidth - button.width - gap
-        val beside = besideWidth >= constraints.maxWidth * MIN_ASK_SHARE
-        val text = measurables[0].measure(loose.copy(maxWidth = if (beside) besideWidth else constraints.maxWidth))
-        if (beside) {
-            val height = maxOf(text.height, button.height)
-            layout(constraints.maxWidth, height) {
-                text.placeRelative(0, (height - text.height) / 2)
-                button.placeRelative(constraints.maxWidth - button.width, (height - button.height) / 2)
-            }
-        } else {
-            layout(constraints.maxWidth, text.height + ASK_STACK_GAP.roundToPx() + button.height) {
-                text.placeRelative(0, 0)
-                button.placeRelative(0, text.height + ASK_STACK_GAP.roundToPx())
-            }
-        }
+/** The bar's note for the last "I said it right" that didn't take the take back: a failure to try again, or a take that counted. */
+fun disputeNote(dispute: TakeDispute?): (@Composable () -> Unit)? =
+    when (dispute?.notice) {
+        DisputeNotice.Failed -> ({ NoteLine(stringResource(R.string.audio_dispute_failed), wrong = true) })
+        DisputeNotice.Counted -> ({ NoteLine(stringResource(R.string.audio_dispute_counted)) })
+        null -> null
     }
-}
 
 @Composable
 private fun RecordingSent(modifier: Modifier) {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val style = MaterialTheme.typography.bodyLarge
     Row(
         modifier.padding(top = 12.dp).semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(16.dp), tint = color)
-        Text(stringResource(R.string.audio_recording_sent), color = color, style = MaterialTheme.typography.bodyLarge)
+        val size = with(LocalDensity.current) { style.fontSize.toDp() }
+        Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(size), tint = color)
+        Text(stringResource(R.string.audio_recording_sent), color = color, style = style)
     }
 }
-
-private val ASK_GAP = 12.dp
-private val ASK_STACK_GAP = 8.dp
-
-/** Below this share of the bar, the ask reads a word or two a line, so the button goes under it. */
-private const val MIN_ASK_SHARE = 0.55f

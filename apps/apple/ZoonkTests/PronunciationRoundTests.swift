@@ -36,7 +36,7 @@ final class PronunciationRoundTests: XCTestCase {
     XCTAssertEqual(round.outcomes, [0: .right])
   }
 
-  func testNothingSaidEndsWithoutCountingTheRound() async {
+  func testNothingSaidClosesTheRoundWithoutAResult() async {
     let server = Server(grades: [])
     let round = PronunciationRound(
       sentences: [.fixture("a"), .fixture("b")], actions: server.actions)
@@ -44,7 +44,8 @@ final class PronunciationRoundTests: XCTestCase {
     await round.next()
     await round.next()
 
-    XCTAssertEqual(round.step, .result(nil))
+    XCTAssertTrue(round.isClosed)
+    XCTAssertEqual(round.step, .sentence(index: 1, state: .ready(nil)))
     XCTAssertEqual(round.outcomes, [0: .skipped, 1: .skipped])
     XCTAssertTrue(server.finished.isEmpty)
   }
@@ -134,13 +135,14 @@ final class PronunciationRoundTests: XCTestCase {
     let dispute = round.dispute
     XCTAssertEqual(dispute?.audio, recording.audio, "kept while its bar shows")
 
+    XCTAssertFalse(round.countsNothing, "its last button shows the result")
     dispute?.dispute()
     await dispute?.settled()
     XCTAssertEqual(round.outcomes, [0: .notCounted])
+    XCTAssertTrue(round.countsNothing, "its last button reads Done")
 
     await round.next()
-    XCTAssertEqual(round.step, .result(nil), "nothing counted, so the round isn't sent")
-    XCTAssertTrue(round.said, "it ends as done, not as nothing said")
+    XCTAssertTrue(round.isClosed, "nothing counted, so the round closes without a result")
     XCTAssertTrue(server.finished.isEmpty)
     XCTAssertNil(dispute?.audio, "Continue took the bar and its audio away")
   }

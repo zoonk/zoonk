@@ -40,9 +40,9 @@ sealed interface RoundStep {
 }
 
 /**
- * Main's `usePronunciationRound`. The round is counted once, at the end, and only when a sentence was
- * said and still counts: one the learner said they said right doesn't. It keeps the sentences it started with, even if
- * grading changes what's due.
+ * Main's `usePronunciationRound`. The round is counted once, at the end, and only when a take still counts: one the learner
+ * said they said right doesn't. A round with none ends without a result, back where it was opened ([ended]). It keeps the
+ * sentences it started with, even if grading changes what's due.
  */
 @Stable
 class PronunciationRound(
@@ -70,11 +70,10 @@ class PronunciationRound(
         private set
 
     /** Takes that count, a wrong one the learner didn't dispute included. */
-    private var counted = 0
+    private var counted by mutableIntStateOf(0)
 
-    /** A take was said this round, counted or not. */
-    var said by mutableStateOf(false)
-        private set
+    /** Nothing said so far counts, so the round's end has no result to show. */
+    val countsNothing: Boolean get() = counted == 0
 
     /** The wrong take in view, while it can still be disputed, with its recording. */
     var dispute by mutableStateOf<TakeDispute?>(null)
@@ -97,6 +96,9 @@ class PronunciationRound(
     val visit = Visit()
 
     private val takeIssue = visit.outcome<VoiceIssue>()
+
+    /** The round ended with nothing that counts: its screen closes, back where it was opened. */
+    val ended = visit.outcome<Unit>()
 
     /** Why the take in view couldn't be graded. */
     val issue: VoiceIssue? get() = takeIssue.value
@@ -128,7 +130,6 @@ class PronunciationRound(
                 when (val outcome = answer(sentences[index].id.toString(), roundId, sent)) {
                     is GradeOutcome.Graded -> {
                         counted++
-                        said = true
                         outcomes = outcomes + (index to if (outcome.value.isCorrect) TaskSegment.Right else TaskSegment.Wrong)
                         dispute =
                             outcome.value.disputeId
@@ -218,9 +219,10 @@ class PronunciationRound(
     }
 
     suspend fun finish() {
+        val started = visit.number
         disputes.withLock {}
         if (counted == 0) {
-            step = RoundStep.Result(null)
+            ended.send(started, Unit)
             return
         }
         pending = true

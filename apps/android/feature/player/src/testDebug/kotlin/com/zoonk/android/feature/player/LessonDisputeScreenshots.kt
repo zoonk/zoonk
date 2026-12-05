@@ -5,6 +5,9 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.ApiException
+import com.zoonk.android.feature.audio.DisputeAnswer
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SpokenAnswerStepContent
@@ -54,6 +57,17 @@ class LessonDisputeScreenshots {
     fun english() = capture("phone-en")
 
     @Test
+    @Config(qualifiers = "pt-rBR-w320dp-h640dp-xhdpi")
+    fun narrowPortuguese() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("320-200-pt", pt = true)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w411dp-h891dp-xxhdpi")
+    fun counted() = capture("phone", pt = true, counted = true)
+
+    @Test
     @Config(qualifiers = "en-w411dp-h891dp-xxhdpi")
     fun largestText() {
         RuntimeEnvironment.setFontScale(2f)
@@ -100,14 +114,23 @@ class LessonDisputeScreenshots {
     private fun capture(
         name: String,
         pt: Boolean = false,
+        counted: Boolean = false,
     ) {
         val step = step(pt)
         val wrongGrade = wrongGrade(pt)
         harness.play(listOf(step, summaryStep("end")), withSpeech = true) { spokenGrade = { wrongGrade } }
         runBlocking { harness.viewModel.gradeSpoken(step.id, VoiceRecording(byteArrayOf(1, 2, 3), 1_800)) }
         rule.waitForIdle()
-        shoot("lesson-spoken-wrong-$name")
+        if (!counted) shoot("lesson-spoken-wrong-$name")
 
+        harness.takesApi.dispute = if (counted) ({ DisputeAnswer.Counted }) else ({ throw ApiException(ApiError.Network) })
+        harness.viewModel.disputeTake()
+        rule.waitUntil { harness.viewModel.disputeFor(step.id)?.notice != null }
+        rule.waitForIdle()
+        shoot(if (counted) "lesson-spoken-dispute-counted-$name" else "lesson-spoken-dispute-failed-$name")
+        if (counted) return
+
+        harness.takesApi.dispute = { DisputeAnswer.Disputed(recordingWanted = true) }
         harness.viewModel.disputeTake()
         rule.waitUntil {
             harness.viewModel.state.value

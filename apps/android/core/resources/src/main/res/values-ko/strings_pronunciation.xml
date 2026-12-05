@@ -14,7 +14,6 @@
   "pronunciation_no_speech": "307766419435864c4488d21838910044c6477154bf231cd2f64b6ff6d2cc36ac",
   "pronunciation_no_words": "3bfd95cf0a7d825f888cffa1817d2da35b07813f83f6c497805eb32231b94343",
   "pronunciation_no_words_detail": "91c5ce64c4441cf3a6bdef9923796f12652e74368302d421f2ad72ad3f0a0f96",
-  "pronunciation_nothing_said": "5437b96fa7f12d0cbeb759bb6424d321b64fde744852e0179297e0266f7addb1",
   "pronunciation_nothing_today": "45894d49d0fd1451aa9c5e7a5f47a18e4b68a2b54b17065fc52e47949b46fb14",
   "pronunciation_options": "ba81112a7962e0ad6c0c2c595dee2b9719609614013d51cb4539339eef4b722d",
   "pronunciation_position": "56a85ea8f2c4da29ee37b293d9433e252142cdb8e28dce66247179976c49b37f",
@@ -58,6 +57,5 @@
     <string name="pronunciation_nothing_today">오늘 다시 연습할 단어가 없어요.</string>
     <string name="pronunciation_continue_studying">학습 계속하기</string>
     <string name="pronunciation_practice_done">연습 완료</string>
-    <string name="pronunciation_nothing_said">이번에는 말한 단어가 없어요</string>
     <string name="pronunciation_done">완료</string>
 </resources>
