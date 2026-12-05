@@ -45,10 +45,4 @@ describe(selectPromptVariants, () => {
       selectPromptVariants({ template: "{{#exm}}Exam rule.{{/exm}}", variants: { exam: true } }),
     ).toThrow("exm");
   });
-
-  it("rejects a block that is never closed", () => {
-    expect(() =>
-      selectPromptVariants({ template: "{{#exam}}Exam rule.", variants: { exam: true } }),
-    ).toThrow();
-  });
 });

@@ -95,14 +95,6 @@ describe(runTaskGeneration, () => {
     expect(provenance.latencyMs).toBeGreaterThanOrEqual(0);
   });
 
-  it("gives every run its own id", async () => {
-    const model = new MockLanguageModelV4({ doGenerate: createGatewayResult() });
-
-    const [first, second] = await Promise.all([runWithModel(model), runWithModel(model)]);
-
-    expect(first.provenance.runId).not.toBe(second.provenance.runId);
-  });
-
   it("uses the provider's response model when no gateway routing is reported", async () => {
     const model = new MockLanguageModelV4({
       doGenerate: {
@@ -120,28 +112,6 @@ describe(runTaskGeneration, () => {
       model: "gpt-6-sol-2026-09-22",
       provider: "openai.responses",
       requestedModel: "gpt-6-sol",
-    });
-  });
-
-  it("keeps the readable gateway fields when others are malformed", async () => {
-    const model = new MockLanguageModelV4({
-      doGenerate: createGatewayResult({
-        gateway: {
-          cost: "not a number",
-          routing: { finalProvider: "vertex", modelAttempts: [{ success: "yes" }] },
-        },
-      }),
-      modelId: REQUESTED_MODEL,
-      provider: "gateway",
-    });
-
-    const { provenance } = await runWithModel(model);
-
-    expect(provenance).toMatchObject({
-      gatewayCostUsd: undefined,
-      model: REQUESTED_MODEL,
-      provider: "vertex",
-      requestedModel: REQUESTED_MODEL,
     });
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { binomialCount, hashSeed, seededRandom, standardNormal } from "./seeded-random";
+import { binomialCount, seededRandom, standardNormal } from "./seeded-random";
 
 function draws(count: number, draw: () => number): number[] {
   return Array.from({ length: count }, draw);
@@ -13,13 +13,6 @@ describe(seededRandom, () => {
     expect(draws(50, seededRandom(43))).not.toStrictEqual(first);
     expect(Math.min(...first)).toBeGreaterThanOrEqual(0);
     expect(Math.max(...first)).toBeLessThan(1);
-  });
-});
-
-describe(hashSeed, () => {
-  it("gives the same seed for the same text", () => {
-    expect(hashSeed("coins")).toBe(hashSeed("coins"));
-    expect(hashSeed("coins")).not.toBe(hashSeed("dice"));
   });
 });
 

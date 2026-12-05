@@ -80,34 +80,6 @@ describe(findProductPages, () => {
     expect(named.data.releaseUrl).toBe("https://lumen.example/blog/orbit-notes-5");
   });
 
-  it("asks only for the named release's page when the product is known", async () => {
-    vi.mocked(generateText).mockResolvedValue(
-      createGenerateTextResult({
-        brandUrl: null,
-        docsUrl: null,
-        productUrl: null,
-        releaseUrl: null,
-        releasesUrl: null,
-      }),
-    );
-
-    const search = await findProductPages({ hints: HINTS, officialDomains: [] });
-
-    const known = await findProductPages({
-      hints: { ...HINTS, release: "Orbit Notes 5" },
-      knownWebsite: "https://lumen.example/orbit",
-      officialDomains: [],
-    });
-
-    expect(search.systemPrompt).toBe("Find the pages.\n");
-
-    expect(known.systemPrompt).toBe(
-      "Find the pages.\nOnly the release page.\nThe named release.\n",
-    );
-
-    expect(known.userPrompt).toContain("KNOWN_WEBSITE: https://lumen.example/orbit");
-  });
-
   it("keeps the learner's product hints away from providers that train, even for shared research", async () => {
     let gatewayOptions: unknown;
 

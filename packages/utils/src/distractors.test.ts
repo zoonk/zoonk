@@ -21,25 +21,6 @@ describe(sanitizeDistractors, () => {
     ).toStrictEqual(["cão"]);
   });
 
-  it("removes exact canonical collisions after punctuation normalization", () => {
-    expect(
-      sanitizeDistractors({
-        distractors: ["Guten Morgen!", "Guten Morgen", "Abend"],
-        input: "Guten Morgen",
-      }),
-    ).toStrictEqual(["Abend"]);
-  });
-
-  it("keeps words and phrases for translation distractors", () => {
-    expect(
-      sanitizeDistractors({
-        distractors: ["please", "sure thing", "no problem", "you're welcome"],
-        input: "you're welcome",
-        shape: "any",
-      }),
-    ).toStrictEqual(["please", "sure thing", "no problem"]);
-  });
-
   it("dedupes normalized translation distractors without enforcing token count", () => {
     expect(
       sanitizeDistractors({

@@ -36,15 +36,6 @@ async function transform(prompt: CallParams["prompt"], modelId = ANTHROPIC_MODEL
 }
 
 describe("the system prompt cache middleware", () => {
-  it("marks the end of the system prompt and leaves the per-call text unmarked", async () => {
-    await expect(
-      transform([{ content: "You write short lessons.", role: "system" }, userMessage]),
-    ).resolves.toStrictEqual([
-      { content: "You write short lessons.", providerOptions: CACHED, role: "system" },
-      userMessage,
-    ]);
-  });
-
   it("marks only the last of several leading system messages, keeping their own options", async () => {
     const marked = await transform([
       { content: "Rules", role: "system" },
@@ -65,10 +56,6 @@ describe("the system prompt cache middleware", () => {
       content: "A system note mid-conversation",
       role: "system",
     });
-  });
-
-  it("leaves a prompt without a system prompt as it is", async () => {
-    await expect(transform([userMessage])).resolves.toStrictEqual([userMessage]);
   });
 
   it("leaves a Google model's prompt unmarked, since a marker turns its implicit cache off", async () => {

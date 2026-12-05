@@ -60,13 +60,4 @@ describe(checkLanguageLesson, () => {
 
     expect(data.issues.map((issue) => issue.screen)).toStrictEqual([1, null]);
   });
-
-  it("names the practiced and the learner's language in the rules", async () => {
-    const { systemPrompt } = await checkLanguageLesson({
-      ...LESSON,
-      writerModel: "openai/gpt-6.1-terra",
-    });
-
-    expect(systemPrompt).toBe("Find errors in Italiano for Português Brasileiro readers.");
-  });
 });

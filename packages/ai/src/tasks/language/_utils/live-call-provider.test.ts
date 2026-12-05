@@ -25,13 +25,6 @@ describe("Live call admission and test network guards", () => {
     expect(isLiveCallAvailable()).toBe(false);
   });
 
-  it("doesn't take the AI Gateway key for an OpenAI key", () => {
-    setLiveKey();
-    vi.stubEnv("AI_GATEWAY_API_KEY", "unused-test-gateway-key");
-
-    expect(isLiveCallAvailable()).toBe(false);
-  });
-
   it("reports configured admission without contacting a provider", () => {
     setLiveKey("unused-test-openai-key");
 

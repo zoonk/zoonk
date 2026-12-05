@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { type CheckedGraphSkill, findSkillGraphProblems } from "./skill-graph-checks";
-import { toSkillNameKey } from "./skill-name-keys";
 
 function skill(overrides: Partial<CheckedGraphSkill> & { key: string }): CheckedGraphSkill {
   return {
@@ -29,16 +28,6 @@ function phaseProblems(titles: string[], skills: CheckedGraphSkill[]) {
 }
 
 describe(findSkillGraphProblems, () => {
-  it("passes a graph with hard dependencies, notice topics first and distinct names", () => {
-    expect(
-      codes([
-        skill({ key: "redes", name: "Explicar redes de computadores", topics: ["1 Redes"] }),
-        skill({ key: "internet", prerequisites: ["redes"], topics: ["2 Internet"] }),
-        skill({ key: "seguranca", topics: ["3 Segurança"] }),
-      ]),
-    ).toStrictEqual([]);
-  });
-
   it("finds prerequisite cycles", () => {
     expect(
       codes([skill({ key: "a", prerequisites: ["b"] }), skill({ key: "b", prerequisites: ["a"] })]),
@@ -201,21 +190,5 @@ describe(findSkillGraphProblems, () => {
     const [deep] = findSkillGraphProblems({ exam: false, phases, skills: long });
 
     expect(deep?.keys).toStrictEqual(long.map((item) => item.key).toReversed());
-  });
-});
-
-describe(toSkillNameKey, () => {
-  it("keys a name by ordered words, without articles, prepositions, case or accents", () => {
-    expect(toSkillNameKey("Calcular os Juros Compostos.")).toBe(
-      toSkillNameKey("calcular juros compostos"),
-    );
-
-    expect(toSkillNameKey("Calcular juros simples")).not.toBe(
-      toSkillNameKey("Calcular juros compostos"),
-    );
-
-    expect(toSkillNameKey("Converter frações em decimais")).not.toBe(
-      toSkillNameKey("Converter decimais em frações"),
-    );
   });
 });

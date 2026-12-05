@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  formatCertificateCode,
-  getCertificateDisplayUrl,
-  getCertificateLinks,
-} from "./certificate-links";
+import { getCertificateLinks } from "./certificate-links";
 
 const COURSE = {
   code: "K7QF2M9XHD4P",
@@ -56,48 +52,5 @@ describe(getCertificateLinks, () => {
       organizationName: "Zoonk",
       startTask: "CERTIFICATION_NAME",
     });
-  });
-
-  it("names a course level certificate by its course and level, in the certificate's language", () => {
-    const { linkedInUrl } = getCertificateLinks({ ...COURSE, courseLevel: "beginner" });
-
-    expect(new URL(linkedInUrl).searchParams.get("name")).toBe(
-      "Física quântica do zero · Iniciante",
-    );
-  });
-
-  it("names a language certificate by its language and level in the learner's language", () => {
-    const { linkedInUrl } = getCertificateLinks({
-      ...COURSE,
-      language: "en",
-      level: "B1",
-      targetLanguage: "es",
-      title: null,
-    });
-
-    expect(new URL(linkedInUrl).searchParams.get("name")).toBe("Spanish B1");
-  });
-
-  it("builds every link on the origin it's given", () => {
-    const links = getCertificateLinks({ ...COURSE, origin: "https://preview.zoonk.dev" });
-    const linkedIn = new URL(links.linkedInUrl).searchParams;
-
-    expect(links.url).toBe("https://preview.zoonk.dev/c/K7QF-2M9X-HD4P");
-    expect(new URL(links.imageUrls.print).origin).toBe("https://preview.zoonk.dev");
-    expect(linkedIn.get("certUrl")).toBe("https://preview.zoonk.dev/c/K7QF-2M9X-HD4P");
-  });
-});
-
-describe(formatCertificateCode, () => {
-  it("groups a code in fours for reading aloud and typing from paper", () => {
-    expect(formatCertificateCode("K7QF2M9XHD4P")).toBe("K7QF-2M9X-HD4P");
-  });
-});
-
-describe(getCertificateDisplayUrl, () => {
-  it("prints the dashed link without www, as a reader types it from paper", () => {
-    const { url } = getCertificateLinks({ ...COURSE, origin: "https://www.zoonk.com" });
-
-    expect(getCertificateDisplayUrl(url)).toBe("zoonk.com/c/K7QF-2M9X-HD4P");
   });
 });

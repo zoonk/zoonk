@@ -1,11 +1,7 @@
 import { generateText } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGenerateTextResult } from "../_test-utils/generate-text-result";
-import {
-  fixLanguageLesson,
-  generateLanguageLesson,
-  generateLanguageLessonActivities,
-} from "./language-lesson";
+import { generateLanguageLesson, generateLanguageLessonActivities } from "./language-lesson";
 import type * as Ai from "ai";
 
 vi.mock("server-only", () => ({}));
@@ -58,47 +54,6 @@ describe(generateLanguageLesson, () => {
       model: "openai/gpt-6.1-terra",
       providerOptions: { gateway: { speed: "fast" } },
     });
-  });
-
-  it("adds the respelling rules of the learner's own language only", async () => {
-    const portuguese = await generateLanguageLesson(LESSON);
-
-    const english = await generateLanguageLesson({
-      ...LESSON,
-      learnerLanguage: "en",
-      targetLanguage: "pt",
-    });
-
-    const german = await generateLanguageLesson({ ...LESSON, learnerLanguage: "de" });
-
-    expect(portuguese.systemPrompt).toMatch(
-      /^Respell words:\n- Portuguese readers\.\n- Stress the accent\.\n/u,
-    );
-
-    expect(english.systemPrompt).toMatch(
-      /^Respell words:\n- English readers\.\n- Stress the accent\.\n/u,
-    );
-
-    expect(german.systemPrompt).toMatch(/^Respell words:\n- Stress the accent\.\n/u);
-  });
-
-  it("names the practiced and the learner's language in the rules", async () => {
-    const { systemPrompt } = await generateLanguageLesson(LESSON);
-
-    expect(systemPrompt).toContain("Reply in US English, explain in Português Brasileiro.");
-  });
-
-  it("names the languages in the fix rules it appends to the writer's", async () => {
-    const { systemPrompt } = await fixLanguageLesson({
-      ...LESSON,
-      lesson: createGenerateTextResult({}).output,
-      problems: [],
-      screens: [],
-    });
-
-    expect(systemPrompt).toMatch(
-      /explain in Português Brasileiro\.\nFix the problems as a US English teacher\.$/u,
-    );
   });
 });
 

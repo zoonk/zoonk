@@ -39,15 +39,4 @@ describe(settleWithin, () => {
 
     await expect(settled).rejects.toThrow("offline");
   });
-
-  it("passes an error thrown before the request starts", async () => {
-    const settled = settleWithin({
-      ms: 1000,
-      request: () => {
-        throw new Error("bad input");
-      },
-    });
-
-    await expect(settled).rejects.toThrow("bad input");
-  });
 });

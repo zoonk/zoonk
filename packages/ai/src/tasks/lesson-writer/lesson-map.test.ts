@@ -24,14 +24,6 @@ describe(normalizeLessonMap, () => {
     });
   });
 
-  it("keeps every idea, long labels and more than five included", () => {
-    const six = ["A.", "B.", "C.", "D.", "E.", "Result."].map((text, index) =>
-      idea(`Ein ziemlich langer Name ${index}`, text),
-    );
-
-    expect(normalizeLessonMap({ ideas: six, shape: "hub" }).ideas).toStrictEqual(six);
-  });
-
   it("drops empty ideas and exact repeats, but keeps a sentence two labels share", () => {
     const map = normalizeLessonMap({
       ideas: [

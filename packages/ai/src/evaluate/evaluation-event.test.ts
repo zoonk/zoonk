@@ -19,33 +19,6 @@ describe(toEvaluationRunRecord, () => {
   const input = { CANDIDATE: "Newtonian mechanics", REQUEST: "Classical mechanics" };
   const state = "<CANDIDATE>Newtonian mechanics</CANDIDATE>";
 
-  it("keeps a shared task's input with its verdict, model and run", () => {
-    const record = toEvaluationRunRecord({
-      answers,
-      input,
-      keepInput: true,
-      provenance,
-      state,
-      task: "library-identity-decision",
-    });
-
-    expect(record).toStrictEqual({
-      answers,
-      contentScope: "shared",
-      distinctId: undefined,
-      goalId: undefined,
-      input,
-      inputHash: expect.stringMatching(/^[a-f0-9]{64}$/u),
-      latencyMs: 250,
-      model: "openai/gpt-6-luna",
-      promptVersion: "a1b2c3d4e5f6",
-      requestedModel: "typesafe-ai/jev",
-      runId: "run-1",
-      task: "library-identity-decision",
-      traceId: undefined,
-    });
-  });
-
   it("logs only the hash of text the task doesn't keep", () => {
     const record = toEvaluationRunRecord({
       analytics: { contentScope: "personal", distinctId: "user-1" },

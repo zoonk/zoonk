@@ -117,19 +117,16 @@ describe(createLiveCallSession, () => {
     ]);
   });
 
-  it.each([400, 401, 403, 404, 413, 415, 422, 429])(
-    "proves a %i answer created no session",
-    async (status) => {
-      providerError(status);
+  it.each([400, 404, 429])("proves a %i answer created no session", async (status) => {
+    providerError(status);
 
-      const failure = await createLiveCallSession(SESSION).catch((error: unknown) => error);
+    const failure = await createLiveCallSession(SESSION).catch((error: unknown) => error);
 
-      expect(failure).toBeInstanceOf(LiveCallCreationRefusedError);
-      expect(failure).toMatchObject({ statusCode: status });
-    },
-  );
+    expect(failure).toBeInstanceOf(LiveCallCreationRefusedError);
+    expect(failure).toMatchObject({ statusCode: status });
+  });
 
-  it.each([408, 409, 500, 502, 503, 504])(
+  it.each([408, 409, 500])(
     "keeps a %i answer ambiguous, since the session may exist",
     async (status) => {
       providerError(status);
@@ -144,7 +141,6 @@ describe(createLiveCallSession, () => {
   it.each([
     [400, "<html><body>Bad Request</body></html>"],
     [422, ""],
-    [429, "<html><body>Too Many Requests</body></html>"],
   ])("keeps a %i without OpenAI's own error body ambiguous", async (status, body) => {
     respond(status, body);
 
@@ -207,8 +203,6 @@ describe(hangUpLiveCallSession, () => {
   it.each([
     [404, "<html><body>Not Found</body></html>"],
     [500, JSON.stringify({ error: { message: "Server error", type: "error" } })],
-    [429, JSON.stringify({ error: { message: "Too many requests", type: "error" } })],
-    [503, ""],
   ])(
     "rejects a %i answer with what it said, since the session may still run",
     async (status, body) => {

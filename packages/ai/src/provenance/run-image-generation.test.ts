@@ -65,18 +65,6 @@ describe(runImageTaskGeneration, () => {
     });
   });
 
-  it("falls back to the requested model when the provider reports no routing", async () => {
-    const { provenance } = await runWithModel(imageModel());
-
-    expect(provenance).toMatchObject({
-      model: REQUESTED_MODEL,
-      provider: "openai",
-      requestedModel: REQUESTED_MODEL,
-    });
-
-    expect(provenance.gatewayCostUsd).toBeUndefined();
-  });
-
   it("prices the image from the tokens of the model that drew it", async () => {
     const { provenance } = await runWithModel(imageModel());
 

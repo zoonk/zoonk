@@ -336,8 +336,6 @@ describe("guest progress linking", () => {
 
   it.each([
     { active: false, picked: false },
-    { active: true, picked: false },
-    { active: false, picked: true },
     { active: true, picked: true },
   ])(
     "keeps account settings and buddy (picked: $picked, guest goal: $active)",

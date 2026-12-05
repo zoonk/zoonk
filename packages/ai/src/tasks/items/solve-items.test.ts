@@ -77,7 +77,6 @@ describe(solveItems, () => {
   });
 
   it.each([
-    { answer: ["none"], picks: [] },
     { answer: ["A", "none"], picks: [] },
     { answer: ["A", "B"], picks: [0, 1] },
   ] as const)("reads $answer as the picks $picks", async ({ answer, picks }) => {

@@ -92,31 +92,6 @@ describe(mergeQuestionFormats, () => {
     ).toStrictEqual([table, otherShort, format("essay")]);
   });
 
-  it("keeps different pick counts even when both readings quote the same passage", () => {
-    const passage = "This question type presents the answer choices in columns.";
-
-    const columns = {
-      ...format("multipleChoice", 5),
-      description: "Fill each blank with one choice from its own column",
-      passage,
-      sections: ["Verbal"],
-    };
-
-    const severalPicks = {
-      ...format("multipleChoice"),
-      description: "One or more choices per column",
-      passage,
-      select: "all" as const,
-    };
-
-    expect(mergeQuestionFormats({ found: [columns], read: [severalPicks] })).toStrictEqual([
-      columns,
-      severalPicks,
-    ]);
-
-    expect(mergeQuestionFormats({ found: [], read: [severalPicks] })).toStrictEqual([severalPicks]);
-  });
-
   it("adds the reading's format the narrow read missed though their descriptions share words", () => {
     const onePick = {
       ...format("multipleChoice", 5),

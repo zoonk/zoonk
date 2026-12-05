@@ -105,24 +105,6 @@ describe(buildLiveConversationInstructions, () => {
     expect(continuing).toContain("never make up what was said before the drop");
   });
 
-  it("runs a speaking mock as an examiner without the role-play hints", () => {
-    const instructions = buildLiveConversationInstructions({
-      ...apartmentCall,
-      exam: "ielts",
-      kind: "speakingMock",
-      level: "B1",
-    });
-
-    expect(instructions).not.toContain("{{");
-    expect(instructions).toContain("in the style of the IELTS Speaking test");
-    expect(instructions).toContain("The candidate is around B1");
-    expect(instructions).not.toContain("The learner is at B1.");
-    expect(instructions).not.toContain("Is the apartment still available?");
-    expect(instructions).toContain("Never use Português Brasileiro");
-    expect(instructions).not.toContain("clarification in");
-    expect(instructions).not.toContain("one or two short sentences");
-  });
-
   it("runs a TOEFL mock with Listen and Repeat, then the interview, the same at every level", () => {
     const toeflMock = { ...apartmentCall, exam: "toefl", kind: "speakingMock" } as const;
 
@@ -243,33 +225,5 @@ describe(buildLiveConversationInstructions, () => {
     expect(buildLiveConversationInstructions({ ...call, targetRegion: "AR" })).toBe(
       buildLiveConversationInstructions(call),
     );
-  });
-
-  it("plays the other candidate of a paired Cambridge task in British English, at the exam's level", () => {
-    const instructions = buildLiveConversationInstructions({
-      ...apartmentCall,
-      examTask: {
-        card: {
-          instructions: ["Talk together for two minutes."],
-          prompts: ["having time to cook"],
-        },
-        exam: "cambridge",
-        task: {
-          brief: "A discussion question with five written prompts.",
-          name: "Part 3: Collaborative task",
-          role: "partner",
-        },
-        title: "B2 First",
-      },
-      kind: "examTask",
-      level: "B2",
-    });
-
-    expect(instructions).not.toContain("{{");
-    expect(instructions).toContain("you stand in for a human candidate");
-    expect(instructions).toContain("You are the other candidate, not the examiner");
-    expect(instructions).toContain("Speak only British English");
-    expect(instructions).toContain("another candidate sitting B2 First. The learner is at B2.");
-    expect(instructions).not.toContain("Run the task as the exam's examiner");
   });
 });

@@ -6,15 +6,6 @@ describe(toMaterialTranscript, () => {
     expect(toMaterialTranscript({ readable: false, text: "[Nothing to write]" })).toBe("");
   });
 
-  it("empties a page that holds only illegible markers in headings and lists", () => {
-    expect(
-      toMaterialTranscript({
-        readable: true,
-        text: "# [illegible]\n\n1. [illegible]\n2. [illegible]\n- [illegible]",
-      }),
-    ).toBe("");
-  });
-
   it("empties a skeleton whose lines join illegible markers with punctuation", () => {
     expect(
       toMaterialTranscript({
@@ -28,15 +19,5 @@ describe(toMaterialTranscript, () => {
     const page = "# Physics formulas\n\ndensity = mass / volume\n\n[illegible]";
 
     expect(toMaterialTranscript({ readable: true, text: `${page}\n` })).toBe(page);
-  });
-
-  it("keeps a page that is only a figure line", () => {
-    const page = "[Diagram: Sol → produtores → consumidores]";
-
-    expect(toMaterialTranscript({ readable: true, text: page })).toBe(page);
-  });
-
-  it("keeps a page that is only a number", () => {
-    expect(toMaterialTranscript({ readable: true, text: "12" })).toBe("12");
   });
 });

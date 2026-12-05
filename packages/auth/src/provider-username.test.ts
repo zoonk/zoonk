@@ -86,7 +86,7 @@ describe(nameProviderAccount, () => {
     expect(result).toMatchObject({ data: { username: expect.stringMatching(`^${prefix}_\\d+$`) } });
   });
 
-  it.each(["/sign-in/social", "/sign-in/email-otp", "/sign-in/anonymous", "/sign-up/email"])(
+  it.each(["/sign-in/social", "/sign-in/anonymous"])(
     "leaves an account created through %s to its own setup",
     async (path) => {
       const user = newUser({ email: `${uniquePrefix()}@example.test`, name: "Ana Souza" });

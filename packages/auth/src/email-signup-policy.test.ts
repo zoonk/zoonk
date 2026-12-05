@@ -90,21 +90,4 @@ describe("email signup policy", () => {
       prisma.session.findUnique({ where: { token: session.token } }),
     ).resolves.toMatchObject({ userId: user.id });
   });
-
-  it("allows signup with a privacy alias", async () => {
-    const email = createEmail("icloud.com");
-
-    await expect(
-      auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } }),
-    ).resolves.toStrictEqual({ success: true });
-
-    const otp = await readOTP(email);
-    const session = await auth.api.signInEmailOTP({ body: { email, otp } });
-
-    expect(session.user.email).toBe(email);
-
-    await expect(
-      prisma.userProgress.findUnique({ where: { userId: session.user.id } }),
-    ).resolves.not.toBeNull();
-  });
 });

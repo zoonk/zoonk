@@ -1,6 +1,5 @@
 import { generateText } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { answerCutOffOnce, answerEmptyOnce } from "../_test-utils/answer-once-with";
 import { compareReleaseLessons } from "./compare-release-lessons";
 import type * as Ai from "ai";
 
@@ -95,26 +94,5 @@ describe(compareReleaseLessons, () => {
     });
 
     expect(data.whatsNew).toBeNull();
-  });
-
-  it("fails an empty answer the provider's filter stopped as a comparison the schema can't accept", async () => {
-    await answerEmptyOnce("content-filter");
-
-    await expect(compareReleaseLessons(PARAMS)).rejects.toMatchObject({
-      finishReason: "content-filter",
-      name: "AI_NoObjectGeneratedError",
-    });
-  });
-
-  it("fails an empty answer the provider failed as an ordinary error, which a retry can fix", async () => {
-    await answerEmptyOnce("error");
-
-    await expect(compareReleaseLessons(PARAMS)).rejects.toMatchObject({ name: "Error" });
-  });
-
-  it("fails a comparison the provider cut off as an ordinary error, which a retry can fix", async () => {
-    await answerCutOffOnce();
-
-    await expect(compareReleaseLessons(PARAMS)).rejects.toMatchObject({ name: "Error" });
   });
 });

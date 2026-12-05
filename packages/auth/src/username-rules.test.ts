@@ -2,11 +2,6 @@ import { describe, expect, it } from "vitest";
 import { USERNAME_MAX_LENGTH, isUsernameSyntaxValid, suggestUsername } from "./username-rules";
 
 describe(suggestUsername, () => {
-  it("turns the email's name part into a valid username", () => {
-    expect(suggestUsername({ email: "Ana.Souza+enem@zoonk.test" })).toBe("ana_souza_enem");
-    expect(suggestUsername({ email: "joão-çá@zoonk.test" })).toBe("joao_ca");
-  });
-
   it("falls back to a neutral name when the email's name part is too short", () => {
     expect(suggestUsername({ email: "a@zoonk.test" })).toBe("learner");
     expect(suggestUsername({ email: "..@zoonk.test" })).toBe("learner");

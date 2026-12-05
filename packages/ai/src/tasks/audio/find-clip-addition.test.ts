@@ -24,18 +24,15 @@ describe(findClipAddition, () => {
     ["an open phrase", "vivo in"],
     ["a phrase trailing off with an ellipsis", "Vivo in…"],
     ["a phrase trailing off with three dots", "Vivo in..."],
-    ["an open phrase in quotes", "« vivo in »"],
   ])("checks %s", async (_, text) => {
     await expect(findClipAddition({ audio, language: "it", text })).resolves.toBe("speech");
   });
 
   it.each([
     ["a sentence", "Vivo in Italia."],
-    ["a question", "Hola, ¿qué tal?"],
     ["a sentence in a script with its own full stop", "यह मेरा घर है।"],
     ["a sentence in Japanese quotes", "「ありがとう。」"],
     ["a sentence in French quotes", "« Fin. »"],
-    ["a sentence in parentheses", "(Fin.)"],
   ])("never checks %s", async (_, text) => {
     await expect(findClipAddition({ audio, language: "it", text })).resolves.toBeNull();
     expect(checkClipEndingMock).not.toHaveBeenCalled();

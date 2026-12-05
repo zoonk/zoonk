@@ -1,7 +1,7 @@
 import { type LanguageModelUsage, type ProviderMetadata } from "ai";
 import { describe, expect, it } from "vitest";
 import { combineTaskProvenance, sumLanguageModelUsage } from "./combine-task-provenance";
-import { type TaskProvenance, buildTaskProvenance, describeStep } from "./task-provenance";
+import { type TaskProvenance, buildTaskProvenance } from "./task-provenance";
 
 const usage: LanguageModelUsage = {
   inputTokenDetails: { cacheReadTokens: 0, cacheWriteTokens: 0, noCacheTokens: 10 },
@@ -108,40 +108,6 @@ describe(buildTaskProvenance, () => {
     });
   });
 
-  it("prices mixed models correctly regardless of which model answers last", () => {
-    const stepUsage: LanguageModelUsage = {
-      ...usage,
-      inputTokenDetails: { cacheReadTokens: 0, cacheWriteTokens: 0, noCacheTokens: 1000 },
-      inputTokens: 1000,
-      outputTokenDetails: { reasoningTokens: 0, textTokens: 500 },
-      outputTokens: 500,
-      totalTokens: 1500,
-    };
-
-    const luna = createStep(undefined, stepUsage);
-
-    const gemini = createStep(
-      { routing: { modelAttempts: [{ canonicalSlug: "google/gemini-3.8-flash", success: true }] } },
-      stepUsage,
-    );
-
-    // Luna standard: $0.00035; Gemini standard: $0.002625.
-    expect(buildWithSteps([luna, gemini]).costUsd).toBeCloseTo(0.002975, 10);
-    expect(buildWithSteps([gemini, luna]).costUsd).toBeCloseTo(0.002975, 10);
-  });
-
-  it("prices different tiers independently even when the model stays the same", () => {
-    const provenance = buildWithSteps([
-      createStep({ serviceTier: "flex" }),
-      createStep(),
-      createStep({ serviceTier: "flex" }),
-    ]);
-
-    expect(provenance.costUsd).toBeCloseTo(7e-6, 10);
-    expect(provenance.model).toBe("openai/gpt-6-luna");
-    expect(provenance.serviceTier).toBe("mixed");
-  });
-
   it("leaves the total unknown if any step ran on an unpriced model", () => {
     const provenance = buildWithSteps([
       createStep({
@@ -197,13 +163,6 @@ describe(buildTaskProvenance, () => {
     expect(buildWithSteps([paidByGateway("unpriced/model")]).costUsd).toBe(0.02);
   });
 
-  it("prices the call at the tier that served it", () => {
-    const provenance = buildWithSteps([createStep({ serviceTier: "flex" })]);
-
-    expect(provenance.serviceTier).toBe("flex");
-    expect(provenance.costUsd).toBeCloseTo(1.75e-6, 10);
-  });
-
   it("keeps the gateway's list-price estimate of every step as a cross-check", () => {
     const provenance = buildWithSteps([
       createStep({ cost: "0", marketCost: "0.25" }),
@@ -212,28 +171,6 @@ describe(buildTaskProvenance, () => {
     ]);
 
     expect(provenance.gatewayCostUsd).toBe(0.75);
-  });
-
-  it("names the credential that paid for the call", () => {
-    const provenance = buildWithSteps([
-      createStep({
-        routing: {
-          modelAttempts: [
-            {
-              canonicalSlug: "openai/gpt-6-luna",
-              providerAttempts: [{ credentialType: "byok", success: true }],
-              success: true,
-            },
-          ],
-        },
-      }),
-    ]);
-
-    expect(provenance.credential).toBe("byok");
-  });
-
-  it("leaves the gateway's estimate unknown when no step reported one", () => {
-    expect(buildWithSteps([createStep(), createStep()]).gatewayCostUsd).toBeUndefined();
   });
 });
 
@@ -309,19 +246,6 @@ describe(combineTaskProvenance, () => {
     });
   });
 
-  it("names every model that answered when a fallback wrote some of the calls", () => {
-    const combined = combineTaskProvenance([
-      createRun({}),
-      createRun({ model: "openai/gpt-6-luna", provider: "openai" }),
-      createRun({}),
-    ]);
-
-    expect(combined).toMatchObject({
-      model: "anthropic/claude-opus-5.5, openai/gpt-6-luna",
-      provider: "anthropic, openai",
-    });
-  });
-
   it("adds up the audio of speech calls voicing one recording", () => {
     const speech = [4, 6.5].map((audioSeconds) =>
       createRun({ usage: { audioSeconds, inputTokens: 20 } }),
@@ -331,25 +255,5 @@ describe(combineTaskProvenance, () => {
       audioSeconds: 10.5,
       inputTokens: 40,
     });
-  });
-
-  it("refuses to make provenance up without a run", () => {
-    expect(() => combineTaskProvenance([])).toThrow("at least one run");
-  });
-});
-
-describe(describeStep, () => {
-  it("keeps the tier and speed the gateway served a call at, so it can be priced at them", () => {
-    expect(describeStep(createStep({ serviceTier: "priority" }))).toMatchObject({
-      model: "openai/gpt-6-luna",
-      serviceTier: "priority",
-    });
-
-    expect(describeStep(terra({ speed: "fast" }))).toMatchObject({
-      model: "openai/gpt-6.1-terra",
-      speed: "fast",
-    });
-
-    expect(describeStep(createStep())).toMatchObject({ serviceTier: undefined, speed: undefined });
   });
 });

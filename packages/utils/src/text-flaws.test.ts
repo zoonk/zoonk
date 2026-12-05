@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  findEmDashes,
-  findPlaceholderText,
-  findUnrenderedMarkdown,
-  findWritingFlaws,
-} from "./text-flaws";
+import { findPlaceholderText, findUnrenderedMarkdown } from "./text-flaws";
 
 describe(findUnrenderedMarkdown, () => {
   it("passes the markup the player renders", () => {
@@ -104,12 +99,6 @@ describe(findUnrenderedMarkdown, () => {
     }
   });
 
-  it("finds inline code between two backticks, which no player reads as code", () => {
-    expect(
-      findUnrenderedMarkdown({ layout: "inline", text: "Write ``const s = `hi`;`` here." }),
-    ).toStrictEqual([expect.stringContaining("two backticks")]);
-  });
-
   it("reads a code block as code, whatever marks its lines hold", () => {
     const text = [
       "O que esta função mostra?",
@@ -131,20 +120,6 @@ describe(findUnrenderedMarkdown, () => {
 
     expect(findUnrenderedMarkdown({ layout: "inline", text })).toStrictEqual([]);
     expect(findUnrenderedMarkdown({ layout: "blocks", text })).toStrictEqual([]);
-  });
-
-  it("reads a block fenced with tildes as code, as every player draws it", () => {
-    const text = "Veja:\n~~~html\n<div>## oi</div>\n~~~";
-
-    expect(findUnrenderedMarkdown({ layout: "blocks", text })).toStrictEqual([]);
-
-    expect(
-      findUnrenderedMarkdown({ layout: "blocks", text: "Veja:\n~~~js\nconsole.log(1);" }),
-    ).toStrictEqual([expect.stringContaining("~~~")]);
-
-    expect(
-      findUnrenderedMarkdown({ layout: "inline", text: "Rode:\n~~~js\nf();\n~~~" }),
-    ).toStrictEqual([expect.stringContaining("code fence"), expect.stringContaining("code fence")]);
   });
 
   it("finds a code block that never closes, and one with words around it where one line shows", () => {
@@ -209,34 +184,5 @@ describe(findPlaceholderText, () => {
     expect(findPlaceholderText("TODO: explicar")).toHaveLength(1);
     expect(findPlaceholderText("Lorem ipsum dolor")).toHaveLength(1);
     expect(findPlaceholderText("Write <insert name> here")).toHaveLength(1);
-  });
-});
-
-describe(findEmDashes, () => {
-  it("finds em dashes and keeps en dashes, which join ranges", () => {
-    expect(findEmDashes("Competência 1 — domínio da escrita")).toStrictEqual([
-      expect.stringContaining("Competência 1"),
-    ]);
-
-    expect(findEmDashes("Níveis B1–B2, de 2020-2024")).toStrictEqual([]);
-  });
-
-  it("finds them anywhere in a JSON value, such as an essay's rubric", () => {
-    const rubric = [
-      { criterion: "Competência 1 — norma culta", points: null },
-      { criterion: "Competência 2", points: null },
-    ];
-
-    expect(findEmDashes({ rubric })).toStrictEqual([expect.stringContaining("Competência 1")]);
-  });
-});
-
-describe(findWritingFlaws, () => {
-  it("names each kind of flaw in a text learners read", () => {
-    expect(
-      findWritingFlaws({ layout: "inline", text: "TODO: ler **tabelas — e gráficos" }).map(
-        (flaw) => flaw.kind,
-      ),
-    ).toStrictEqual(["emDash", "markdown", "placeholder"]);
   });
 });

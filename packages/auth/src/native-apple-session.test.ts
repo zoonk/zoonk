@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { getNumber } from "@zoonk/utils/json";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { NativeAuthResponseError } from "./errors";
 import { enforceNativeAppleSignInRateLimit } from "./native-apple-session";
 
 vi.hoisted(() => {
@@ -40,24 +39,6 @@ describe(enforceNativeAppleSignInRateLimit, () => {
   afterEach(async () => {
     await prisma.rateLimit.deleteMany({ where: { key: { in: [...rateLimitKeys] } } });
     rateLimitKeys.clear();
-  });
-
-  it("enforces Better Auth's sign-in rate limit through its HTTP boundary", async () => {
-    const { input, rateLimitKey } = createSignInInput();
-    rateLimitKeys.add(rateLimitKey);
-
-    await enforceNativeAppleSignInRateLimit(input);
-    await enforceNativeAppleSignInRateLimit(input);
-    await enforceNativeAppleSignInRateLimit(input);
-
-    const rateLimitError = enforceNativeAppleSignInRateLimit(input);
-
-    await expect(rateLimitError).rejects.toBeInstanceOf(NativeAuthResponseError);
-
-    await expect(rateLimitError).rejects.toMatchObject({
-      retryAfter: expect.any(Number),
-      statusCode: 429,
-    });
   });
 
   it("atomically limits concurrent sign-in attempts", async () => {

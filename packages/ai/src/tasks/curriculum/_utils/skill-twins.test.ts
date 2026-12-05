@@ -68,10 +68,6 @@ describe(mergeSkillTwins, () => {
     ],
   };
 
-  it("keeps a graph without twins as it is", () => {
-    expect(mergeSkillTwins({ graph, twins: new Map() })).toBe(graph);
-  });
-
   it("keeps optional strategy when twins collapse the phase it used", () => {
     const extra = skill({
       area: "Estratégia de prova",

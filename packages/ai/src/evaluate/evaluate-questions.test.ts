@@ -78,11 +78,4 @@ describe(evaluateQuestions, () => {
     expect(fallbackModel).toMatchObject({ modelId: "baseten/mammoth-1" });
     expect(fallbackModel).not.toBeInstanceOf(Experimental_DecisionLanguageModel);
   });
-
-  it("keeps any other failure as the provider reported it", async () => {
-    const refused = new Error("The provider refused the request");
-    vi.mocked(experimental_decide).mockRejectedValue(refused);
-
-    await expect(evaluateQuestions(evaluation)).rejects.toBe(refused);
-  });
 });

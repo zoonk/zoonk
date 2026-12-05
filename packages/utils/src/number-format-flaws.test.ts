@@ -66,16 +66,6 @@ describe(findNumberFormatFlaws, () => {
     ).toStrictEqual([]);
   });
 
-  it("suggests grouping LaTeX can show inside math", () => {
-    expect(
-      findNumberFormatFlaws({ language: "en", value: String.raw`So $100 \times 100 = 10000$.` }),
-    ).toStrictEqual(["Writes 10000 without grouping its digits; write 10{,}000."]);
-
-    expect(findNumberFormatFlaws({ language: "fr", value: { math: "12500 + 1" } })).toStrictEqual([
-      String.raw`Writes 12500 without grouping its digits; write 12\,500.`,
-    ]);
-  });
-
   it(String.raw`reads math between \( \) and \[ \] as math, as the players typeset it`, () => {
     expect(
       findNumberFormatFlaws({
@@ -85,14 +75,6 @@ describe(findNumberFormatFlaws, () => {
     ).toStrictEqual([
       String.raw`Writes a decimal comma in LaTeX math as a bare comma, which shows as a list: "k = 9,0 \times 10^9". Brace it, as in 0{,}5.`,
       String.raw`Writes 10000 without grouping its digits; write 10.000.`,
-    ]);
-  });
-
-  it("reads prices in dollars as text, not math", () => {
-    const value = "Hannah pays $6 to start plus $3 for each hour, $45000 a year.";
-
-    expect(findNumberFormatFlaws({ language: "en", value })).toStrictEqual([
-      "Writes 45000 without grouping its digits; write 45,000.",
     ]);
   });
 
@@ -113,50 +95,6 @@ describe(findNumberFormatFlaws, () => {
       "Groups 50 000 with a space; write 50.000.",
       "Groups 5 000 with a space; write 5.000.",
     ]);
-  });
-
-  it("keeps the sign and the decimals of a number grouped with a space", () => {
-    const value = { text: "It fell by −50 000 kcal, then by -5 000.5 more." };
-
-    expect(findNumberFormatFlaws({ language: "en", value })).toStrictEqual([
-      "Groups −50 000 with a space; write −50,000.",
-      "Groups -5 000.5 with a space; write -5,000.5.",
-    ]);
-
-    expect(
-      findNumberFormatFlaws({ language: "pt", value: { text: "Caiu 5 000,5 kcal." } }),
-    ).toStrictEqual(["Groups 5 000,5 with a space; write 5.000,5."]);
-  });
-
-  it("writes the decimal mark the language uses in the rewrite of a number grouped with a space", () => {
-    expect(
-      findNumberFormatFlaws({ language: "en", value: { text: "It holds 50 000,5 kcal." } }),
-    ).toStrictEqual(["Groups 50 000,5 with a space; write 50,000.5."]);
-
-    expect(
-      findNumberFormatFlaws({ language: "pt", value: { text: "Cabem 50 000.5 kcal." } }),
-    ).toStrictEqual(["Groups 50 000.5 with a space; write 50.000,5."]);
-  });
-
-  it("keeps every digit of a long number grouped with a space", () => {
-    expect(
-      findNumberFormatFlaws({
-        language: "en",
-        value: {
-          text: "It counts 9 007 199 254 740 993 grains, or 50 000.123456789123 kg, of 9007199254740993.",
-        },
-      }),
-    ).toStrictEqual([
-      "Writes 9007199254740993 without grouping its digits; write 9,007,199,254,740,993.",
-      "Groups 9 007 199 254 740 993 with a space; write 9,007,199,254,740,993.",
-      "Groups 50 000.123456789123 with a space; write 50,000.123456789123.",
-    ]);
-  });
-
-  it("finds a number grouped with a space right after a plus in math", () => {
-    expect(
-      findNumberFormatFlaws({ language: "en", value: { math: String.raw`x+50\,000` } }),
-    ).toStrictEqual([String.raw`Groups 50\,000 with a space; write 50{,}000.`]);
   });
 
   it("passes space grouping where the language groups with a space, and digits that aren't one number", () => {

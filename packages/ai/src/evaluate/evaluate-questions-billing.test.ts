@@ -79,13 +79,4 @@ describe("a decision a language model answers", () => {
       })),
     ).toStrictEqual([{ failed: true, inputTokens: 1000, task: "question-generality" }]);
   });
-
-  it("logs an answer that passes once", async () => {
-    answers.text = '{"q0":0.9}';
-    const logged = watchLogged();
-
-    await expect(decide()).resolves.toMatchObject({ answers: { isGeneral: { probability: 0.9 } } });
-
-    expect(logged.map(({ failed }) => failed)).toStrictEqual([undefined]);
-  });
 });

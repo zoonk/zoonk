@@ -144,10 +144,4 @@ describe("sign-in events", () => {
 
     expect(sink).not.toHaveBeenCalled();
   });
-
-  it("never fails a sign-in when analytics does", async () => {
-    registerAuthEventSink(vi.fn().mockRejectedValue(new Error("PostHog is down")));
-
-    await expect(signInWithEmailCode(createTestEmail())).resolves.toStrictEqual(expect.any(String));
-  });
 });

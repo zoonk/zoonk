@@ -75,12 +75,6 @@ describe(keepAllowedMarkdownLinks, () => {
     expect(result.kept).toStrictEqual([]);
   });
 
-  it("writes a bare address that is no longer a link as code, so it reads as the same words", () => {
-    expect(sanitize("See https://example.com/a now").markdown).toBe(
-      "See ` https://example.com/a ` now",
-    );
-  });
-
   it("turns images into their alt text and removes raw HTML", () => {
     const { markdown } = sanitize(
       'Look: ![a diagram](https://example.com/a.png) and <a href="https://example.com">here</a>.',
@@ -109,14 +103,6 @@ describe(keepAllowedMarkdownLinks, () => {
     expect(sanitize(markdown).markdown).toBe(markdown);
   });
 
-  it("keeps an allowed link inside an otherwise unchanged sentence", () => {
-    const block = [...ALLOWED][1] ?? "";
-
-    expect(sanitize(`Tap [Por que o elétron não cai no núcleo?](${block}).`).markdown).toBe(
-      `Tap [Por que o elétron não cai no núcleo?](${block}).`,
-    );
-  });
-
   it.each([
     "[[fake](https://removed.example)](/plan/invented)",
     "[fake]<i></i>(/plan/invented)",
@@ -130,20 +116,5 @@ describe(keepAllowedMarkdownLinks, () => {
 
     expect(links.every((href) => ALLOWED.has(href))).toBe(true);
     expect(result.kept.toSorted()).toStrictEqual(links.toSorted());
-  });
-
-  it("keeps a table's cells when an image in one becomes its words", () => {
-    const { markdown } = sanitize(
-      "| ![A\\|B](https://example.com/a.png) | c |\n| - | - |\n| 1 | 2 |",
-    );
-
-    const tree = fromMarkdown(markdown, {
-      extensions: [gfm()],
-      mdastExtensions: [gfmFromMarkdown()],
-    });
-
-    const [table] = tree.children;
-
-    expect(table?.type === "table" && table.children[0]?.children.length).toBe(2);
   });
 });

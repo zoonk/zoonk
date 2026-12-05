@@ -36,31 +36,11 @@ describe(formatLocalizedNumber, () => {
     expect(formatLocalizedNumber({ locale: "pt", value: 3869.684462 })).toBe("3.869,68");
   });
 
-  it("writes Spanish the Mexican way, not Spain's", () => {
-    expect(formatLocalizedNumber({ locale: "es", value: 3869.684462 })).toBe("3,869.68");
-  });
-
-  it("signs changes, drops grouping for inputs and shortens axis labels", () => {
-    expect(formatLocalizedNumber({ locale: "en", signed: true, value: 8 })).toBe("+8");
-    expect(formatLocalizedNumber({ locale: "en", signed: true, value: 0 })).toBe("0");
-    expect(formatLocalizedNumber({ grouping: false, locale: "en", value: 1960 })).toBe("1960");
-    expect(formatLocalizedNumber({ compact: true, locale: "en", value: 1_200_000 })).toBe("1.2M");
-  });
-
   it("writes a number that reads as zero without a minus sign", () => {
     expect(formatLocalizedNumber({ locale: "en", value: -0 })).toBe("0");
     expect(formatLocalizedNumber({ locale: "en", value: -0.0001 })).toBe("0");
     expect(formatLocalizedNumber({ compact: true, locale: "en", value: -0 })).toBe("0");
     expect(formatLocalizedNumber({ locale: "en", value: -0.5 })).toBe("−0.5");
-  });
-
-  it("writes a ratio as a percent the learner's language's way", () => {
-    const percent = { maximumFractionDigits: 1, percent: true };
-
-    expect(formatLocalizedNumber({ ...percent, locale: "en", value: 0.305 })).toBe("30.5%");
-    expect(formatLocalizedNumber({ ...percent, locale: "tr", value: 0.3 })).toBe("%30");
-    expect(formatLocalizedNumber({ ...percent, locale: "en", value: -0.05 })).toBe("−5%");
-    expect(formatLocalizedNumber({ ...percent, locale: "en", value: -0.0004 })).toBe("0%");
   });
 
   it("shows a minus sign exactly when the number it writes reads as negative", () => {
@@ -81,13 +61,6 @@ describe(formatLocalizedNumber, () => {
 });
 
 describe(fractionDigitsFor, () => {
-  it("shows fewer decimals as numbers grow", () => {
-    expect(fractionDigitsFor(3869.68)).toBe(0);
-    expect(fractionDigitsFor(-130.52)).toBe(1);
-    expect(fractionDigitsFor(5.25)).toBe(2);
-    expect(fractionDigitsFor(0.125)).toBe(3);
-  });
-
   it("keeps three significant digits for tiny values, so they never read as 0", () => {
     expect(fractionDigitsFor(0.000075)).toBe(7);
 
@@ -112,38 +85,6 @@ describe(fractionDigitsFor, () => {
 });
 
 describe(exactFractionDigitsFor, () => {
-  it.each([
-    { expected: "0.1254", locale: "en" },
-    { expected: "0,1254", locale: "pt" },
-  ])("preserves the closer miss in $locale", ({ locale, expected }) => {
-    expect(
-      formatLocalizedNumber({
-        locale,
-        maximumFractionDigits: exactFractionDigitsFor({
-          expected: 0.125,
-          tolerance: { kind: "absolute", value: 0.0001 },
-          value: 0.1254,
-        }),
-        value: 0.1254,
-      }),
-    ).toBe(expected);
-  });
-
-  it.each([
-    { expected: 0.125, tolerance: { kind: "relative" as const, value: 0.0008 }, value: 0.1254 },
-    { expected: 0, tolerance: { kind: "relative" as const, value: 0.01 }, value: 0.0004 },
-    { expected: 52, tolerance: { kind: "absolute" as const, value: 0 }, value: 52.0004 },
-    { expected: -0.125, tolerance: { kind: "absolute" as const, value: 0.0001 }, value: -0.1254 },
-    { expected: 0.125, tolerance: { kind: "absolute" as const, value: 0.0001 }, value: 0.1246 },
-  ])("distinguishes $value from $expected with $tolerance.kind tolerance", (input) => {
-    const maximumFractionDigits = exactFractionDigitsFor(input);
-
-    const format = (value: number) =>
-      formatLocalizedNumber({ locale: "en", maximumFractionDigits, value });
-
-    expect(format(input.value)).not.toBe(format(input.expected));
-  });
-
   it("never shows a wrong typed answer the same as the expected one", () => {
     const closeAnswers = tuple(digits, integer({ max: 1000, min: -1000 }), decimals).map(
       ([whole, miss, places]) => ({

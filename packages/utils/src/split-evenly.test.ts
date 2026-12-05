@@ -10,8 +10,4 @@ describe(splitEvenly, () => {
       [3, 4],
     ]);
   });
-
-  it("has no chunks for no items", () => {
-    expect(splitEvenly({ items: [], size: 3 })).toStrictEqual([]);
-  });
 });

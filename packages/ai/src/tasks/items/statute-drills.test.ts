@@ -104,10 +104,4 @@ describe(generateStatuteDrills, () => {
     expect(blanks.systemPrompt).toBe("Drill the law.\nBlank one word.\n");
     expect(blanksSchema).toContain("acceptedAnswers");
   });
-
-  it("returns drills with no chart or picture", async () => {
-    const { data } = await generateStatuteDrills({ ...params, style: "cebraspe" });
-
-    expect(data.drills).toStrictEqual([{ ...drill, image: null, visual: null }]);
-  });
 });

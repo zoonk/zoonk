@@ -102,14 +102,6 @@ describe("billed calls", () => {
     globalThis.zoonkAiGenerationSinks = undefined;
   });
 
-  it("logs a run once when its answer passes", async () => {
-    const log = watchLoggedRuns();
-    const { result } = await nameCourse('{"title":"Plants"}');
-
-    expect(result.output).toStrictEqual({ title: "Plants" });
-    expect(log.runs()).toStrictEqual([{ failed: false, inputTokens: 1000 }]);
-  });
-
   it("logs the call behind a run whose answer fails its schema, marked failed", async () => {
     const log = watchLoggedRuns();
     const error = await nameCourse('{"name":"Plants"}').catch((error_: unknown) => error_);

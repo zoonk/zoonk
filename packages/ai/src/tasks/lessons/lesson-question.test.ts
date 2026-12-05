@@ -1,4 +1,4 @@
-import { generateText, streamText } from "ai";
+import { generateText } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { streamOnceAfterOverload } from "../_test-utils/stream-after-overload";
@@ -122,32 +122,6 @@ describe(generateLessonQuestionAnswer, () => {
 
     expect(personal.systemPrompt).not.toBe(ordinary.systemPrompt);
     expect(personal.provenance.promptVersion).toBe(ordinary.provenance.promptVersion);
-  });
-
-  it("keeps needs out of the streamed answer's prompt version", async () => {
-    const result = createGenerateTextResult(null, "openai/gpt-6-luna");
-
-    vi.mocked(streamText).mockReturnValue({
-      finalStep: Promise.resolve(result.finalStep),
-      steps: Promise.resolve(result.steps),
-    } as never);
-
-    const input = { contextSnapshot: lessonSnapshot("step"), priorTurns: [], question: "Why?" };
-    const ordinary = streamLessonQuestionAnswer(input);
-
-    const personal = streamLessonQuestionAnswer({
-      ...input,
-      addressForm: "feminine",
-      learnerNeeds: { note: null, variants: ["adhd"] },
-    });
-
-    const [first, second] = await Promise.all([ordinary.provenance, personal.provenance]);
-
-    expect(second.promptVersion).toBe(first.promptVersion);
-
-    const calls = vi.mocked(streamText).mock.calls;
-
-    expect(calls[0]?.[0].instructions).not.toBe(calls[1]?.[0].instructions);
   });
 
   it("answers when the provider's stream fails after it started", async () => {

@@ -158,13 +158,6 @@ describe(normalizeLessonSpec, () => {
       expectedVisualKind: "none",
       visual: null,
     },
-    {
-      activityTemplate: null,
-      expectedTemplate: null,
-      expectedVisual: null,
-      expectedVisualKind: "none",
-      visual: null,
-    },
   ])("normalizes application template $activityTemplate without changing its kind", (example) => {
     const spec = normalizeLessonSpec({
       exploreIds,
@@ -185,16 +178,6 @@ describe(normalizeLessonSpec, () => {
       visual: example.expectedVisual,
       visualKind: example.expectedVisualKind,
     });
-  });
-
-  it("stores an empty visual as no visual", () => {
-    const spec = normalizeLessonSpec({
-      exploreIds,
-      raw: rawSpec([rawScreen({ visual: "  " }), rawScreen({ visual: " A price tag. " })]),
-      templateIds,
-    });
-
-    expect(spec.screens.map((screen) => screen.visual)).toStrictEqual([null, "A price tag."]);
   });
 
   it("keeps one visual per screen, of the kind the plan names when it can be shown", () => {

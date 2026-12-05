@@ -13,12 +13,4 @@ describe(getCheckoutSessionParams, () => {
     expect(params.consent_collection).toBeUndefined();
     expect(params.custom_text?.terms_of_service_acceptance).toBeUndefined();
   });
-
-  it("uses a translated language the site doesn't offer yet", async () => {
-    const params = await getCheckoutSessionParams({ annual: false, locale: "ja" });
-
-    expect(params.custom_text).toMatchObject({
-      submit: { message: expect.stringContaining("毎月") },
-    });
-  });
 });

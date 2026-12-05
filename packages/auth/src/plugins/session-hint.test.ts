@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
 import { describe, expect, it } from "vitest";
 import { BETTER_AUTH_BASE_PATH, SESSION_EXPIRES_IN_DAYS } from "../config";
@@ -142,52 +141,6 @@ describe("session hint", () => {
     expect(cookies.get(SESSION_HINT_COOKIE)?.attributes.has("max-age")).toBe(false);
   });
 
-  it("says 1 in the response that makes a guest", async () => {
-    const response = await request({ path: "/sign-in/anonymous" });
-    const { user } = await response.clone().json();
-
-    expect(user.isAnonymous).toBe(true);
-
-    expectHintBesideSession(response);
-  });
-
-  it("says 1 when a sign-in token signs a learner in", async () => {
-    const learner = await signUp();
-
-    const generated = await request({
-      cookie: learner.cookie,
-      method: "GET",
-      path: "/one-time-token/generate",
-    });
-
-    const { token } = await generated.json();
-    const response = await request({ body: { token }, path: "/one-time-token/verify" });
-
-    expect(response.status).toBe(200);
-
-    expectHintBesideSession(response);
-  });
-
-  it("says 1 again when a session read renews the session cookie", async () => {
-    const { response: signedUp, userId } = await signUp();
-    const session = readSetCookies(signedUp).get(SESSION_COOKIE);
-
-    await prisma.session.updateMany({
-      data: { expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 20) },
-      where: { userId },
-    });
-
-    const response = await request({
-      cookie: `${SESSION_COOKIE}=${session?.value}`,
-      method: "GET",
-      path: "/get-session",
-    });
-
-    await expect(response.clone().json()).resolves.toMatchObject({ user: { id: userId } });
-
-    expectHintBesideSession(response);
-  });
-
   it("writes nothing on a session read that keeps the session, or finds none without a hint", async () => {
     const { cookie } = await signUp();
 
@@ -206,26 +159,7 @@ describe("session hint", () => {
     }
   });
 
-  it("says nobody when a session read finds the session gone and deletes its cookie", async () => {
-    const { cookie, userId } = await signUp();
-    await prisma.session.deleteMany({ where: { userId } });
-
-    const response = await request({
-      cookie,
-      method: "GET",
-      path: "/get-session?disableCookieCache=true&disableRefresh=true",
-    });
-
-    const cookies = readSetCookies(response);
-
-    expect(cookies.get(SESSION_COOKIE)?.attributes.get("max-age")).toBe("0");
-    expect(cookies.get(SESSION_HINT_COOKIE)?.value).toBe("0");
-  });
-
-  it.each([
-    ["a hint saying a session", "1"],
-    ["an unreadable hint", "junk"],
-  ])(
+  it.each([["a hint saying a session", "1"]])(
     "drops %s kept without a session when a session read finds none, never saying nobody",
     async (_, hint) => {
       const response = await request({

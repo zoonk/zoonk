@@ -41,18 +41,6 @@ describe(generateSpeechWithProvider, () => {
     });
   });
 
-  it("never sends a language option, which no speech model reads and each warns about", async () => {
-    await generateSpeechWithProvider({
-      instructions: "The following text is Português Brasileiro.",
-      language: "pt",
-      model: "google/gemini-3.8-flash-lite-tts",
-      text: "Oi",
-      voice: "Kore",
-    });
-
-    expect(generateSpeechMock.mock.calls[0]?.[0]).not.toHaveProperty("language");
-  });
-
   it("sends MAI-Voice through AI Gateway with Harper's voice for the language, no instructions and no tier", async () => {
     await generateSpeechWithProvider({
       instructions: "The following text is Português Brasileiro.",

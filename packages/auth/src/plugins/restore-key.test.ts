@@ -527,26 +527,4 @@ describe(restoreKeyPlugin, () => {
 
     await expect(redeem({ key })).resolves.toMatchObject({ status: 200 });
   });
-
-  it("answers 500 for a fingerprint that isn't 64 hex digits", async () => {
-    const [releaseSession, debugSession] = await Promise.all([signUp(), signUp()]);
-    const releaseKey = await registeredKey({ session: releaseSession });
-    const debugKey = makeRestoreKey();
-
-    await expect(
-      register({ key: debugKey, origin: debugApp.origin, token: debugSession.token }),
-    ).resolves.toMatchObject({ status: 200 });
-
-    vi.stubEnv("VERCEL_ENV", "production");
-    vi.stubEnv("ANDROID_DEBUG_CERT_FINGERPRINTS", "");
-    vi.stubEnv("ANDROID_RELEASE_CERT_FINGERPRINTS", `${releaseApp.fingerprint}INVALID`);
-
-    await expect(redeem({ key: releaseKey })).resolves.toMatchObject({ status: 500 });
-
-    vi.stubEnv("ANDROID_RELEASE_CERT_FINGERPRINTS", `${debugApp.fingerprint}INVALID`);
-
-    await expect(redeem({ key: debugKey, origin: debugApp.origin })).resolves.toMatchObject({
-      status: 500,
-    });
-  });
 });

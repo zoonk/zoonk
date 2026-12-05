@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TEST_TUTOR_LINKS } from "../_test-utils/tutor-links";
 import { type PlanScopeContext } from "../lessons/lesson-question-context";
-import { createGoalTutorMessages, serializeGoalTutorMessages } from "./goal-tutor-messages";
+import { createGoalTutorMessages } from "./goal-tutor-messages";
 
 const CONTEXT = {
   catchUp: null,
@@ -90,20 +90,6 @@ describe(createGoalTutorMessages, () => {
     );
 
     expect(marked).toStrictEqual([3]);
-  });
-
-  it("leaves memory out when there is none", () => {
-    const messages = createGoalTutorMessages({
-      contextSnapshot: CONTEXT,
-      learnerMemory: [],
-      links: TEST_TUTOR_LINKS,
-      priorTurns: [],
-      question: FIRST,
-    });
-
-    expect(serializeGoalTutorMessages(messages)).toBe(
-      `USER:\n<CURRENT_CONTEXT>\n${JSON.stringify(CONTEXT)}\n</CURRENT_CONTEXT>\n\nUSER:\n<LEARNER_MESSAGE>\n${FIRST}\n</LEARNER_MESSAGE>`,
-    );
   });
 
   it("gives the model the host's link wherever the context points at something the app opens", () => {

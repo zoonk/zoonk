@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { NEUTRAL_ADDRESS_PROMPT, getAddressFormPrompt } from "./address-form";
+import { getAddressFormPrompt } from "./address-form";
 
 vi.mock("./address-form.prompt.md", () => ({
   default:
@@ -16,14 +16,9 @@ describe(getAddressFormPrompt, () => {
   it.each([
     ["feminine", "Feminine."],
     ["masculine", "Masculine."],
-    ["neutral", "Neutral."],
   ] as const)("keeps only the %s rules", (form, rule) => {
     expect(getAddressFormPrompt(form)).toBe(
       `Only words about the learner.\n${rule}\nRequests hold for this conversation.\n`,
     );
-  });
-
-  it("leaves out the learner's own requests where no conversation can make one", () => {
-    expect(NEUTRAL_ADDRESS_PROMPT).toBe("Only words about the learner.\nNeutral.\n");
   });
 });

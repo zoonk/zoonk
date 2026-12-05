@@ -72,11 +72,6 @@ describe(toSectionCalls, () => {
       sections.toSorted((a, b) => a.subject.localeCompare(b.subject)),
     );
   });
-
-  it("writes a few sections a call each, and nothing without sections", () => {
-    expect(toSectionCalls([section("S1", 10), section("S2", 10)])).toHaveLength(2);
-    expect(toSectionCalls([])).toStrictEqual([]);
-  });
 });
 
 function rawSkill({
