@@ -58,6 +58,29 @@ const topicGroupSchema = z.object({
 
 export type BlueprintTopicGroup = z.infer<typeof topicGroupSchema>;
 
+const partNumbersSchema = z.object({
+  citation: citationSchema,
+  maxPoints: z
+    .number()
+    .positive()
+    .nullable()
+    .meta({
+      description: "The most the subject can earn in the part; null when the notice doesn't say",
+    }),
+  part: z.string().min(1).meta({ description: "One of the subject's `group` or `otherGroups`" }),
+  questions: z
+    .number()
+    .int()
+    .min(1)
+    .nullable()
+    .meta({
+      description:
+        "The subject's questions in the part; null when the notice doesn't say, and in the part its `questions` counts",
+    }),
+});
+
+export type PartNumbers = z.infer<typeof partNumbersSchema>;
+
 const blueprintSubjectSchema = z.object({
   choiceGroup: z.string().nullable().optional(),
   citation: citationSchema,
@@ -65,6 +88,14 @@ const blueprintSubjectSchema = z.object({
   matrix: z.array(z.string()).optional(),
   name: z.string(),
   otherGroups: z.array(z.string().min(1)).min(1).optional(),
+  partNumbers: z
+    .array(partNumbersSchema)
+    .min(1)
+    .optional()
+    .meta({
+      description:
+        "What the notice states for the subject in each counted part it sits in, one entry per part",
+    }),
   partOf: z.string().nullable().optional(),
   questions: z.number().int().nullable(),
   shortName: z.string().nullable().optional(),
