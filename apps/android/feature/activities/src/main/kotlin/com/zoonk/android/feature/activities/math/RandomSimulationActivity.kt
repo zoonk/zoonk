@@ -190,17 +190,16 @@ private fun ChanceSimulation(
         }
 
     ActivityCanvas(description = description) {
-        ActivityCanvasHeader(
-            readout = {
-                ActivityReadout(
-                    if (shown.isEmpty()) "–" else percent(share),
-                    Modifier.clearAndSetSemantics {},
-                    color = MaterialTheme.zoonk.vizAccent,
-                )
-            },
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(runsLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-            ActivityCanvasLabel(fields.hitLabel)
+            Row {
+                ActivityCanvasLabel(fields.hitLabel, Modifier.weight(1f).alignByBaseline().padding(end = 12.dp))
+                // As wide as the widest share, so the run filling it in never rewraps the label beside it.
+                Box(Modifier.alignByBaseline().clearAndSetSemantics {}, contentAlignment = Alignment.CenterEnd) {
+                    ActivityReadout(percent(1.0), Modifier.reservesRoom())
+                    ActivityReadout(if (shown.isEmpty()) "–" else percent(share), color = MaterialTheme.zoonk.vizHighlight)
+                }
+            }
             if (isChoice) {
                 Text(
                     guessLabel ?: stringResource(R.string.activities_math_chance_your_guess, "–"),

@@ -103,26 +103,28 @@ private struct ChanceSimulationView: View {
       comment: "How many times a random trial runs, like 1,000 runs of 10 flips")
 
     ChartsCanvas {
-      HStack(alignment: .top) {
-        VStack(alignment: .leading, spacing: 2) {
-          Text(verbatim: runsLabel).typeStyle(.note).foregroundStyle(.mutedForeground)
-          ChartsCaption(fields.hitLabel)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(verbatim: runsLabel).typeStyle(.note).foregroundStyle(.mutedForeground)
 
-          // Held from the start, so the guess the learner picks shows without moving anything.
+        HStack(alignment: .firstTextBaseline) {
+          ChartsCaption(fields.hitLabel)
+          Spacer()
+
+          // As wide as the widest share, so the run filling it in never rewraps the label beside it.
+          ZStack(alignment: .trailing) {
+            ChartsReadout(text: percentText(1)).hidden()
+            ChartsReadout(text: shown.isEmpty ? "–" : percentText(share), style: .vizHighlight)
+          }
+          .accessibilityHidden(true)
+        }
+
+        if case .choice = context.check, context.phase != .explore {
           Text(
-            "Your guess: \(percentText(guess ?? 0))", tableName: "ActivitiesCharts",
+            "Your guess: \(guess.map(percentText) ?? "–")", tableName: "ActivitiesCharts",
             comment: "The learner's guess next to a simulation"
           )
           .typeStyle(.note.weight(.medium))
-          .opacity(guess == nil ? 0 : 1)
-          .accessibilityHidden(guess == nil)
         }
-
-        Spacer()
-
-        ChartsReadout(text: percentText(share))
-          .opacity(isRunning ? 1 : 0)
-          .accessibilityHidden(true)
       }
 
       // The chart's room is held under the hint, so the check runs it where the hint was.
@@ -151,12 +153,12 @@ private struct ChanceSimulationView: View {
 
       ViewThatFits(in: .horizontal) {
         HStack {
-          Text(doneSummary(share: share)).typeStyle(.body.monospaced())
+          Text(verbatim: exactChance).typeStyle(.note.monospacedDigit())
           Spacer()
           runAgain
         }
         VStack(alignment: .leading, spacing: 12) {
-          Text(doneSummary(share: share)).typeStyle(.body.monospaced())
+          Text(verbatim: exactChance).typeStyle(.note.monospacedDigit())
           runAgain
         }
       }
@@ -166,7 +168,7 @@ private struct ChanceSimulationView: View {
     }
     // An explored simulation plays its first run as the screen opens.
     .announcesStatus(
-      isDone && (runIndex > 0 || context.phase != .explore) ? doneSummary(share: share) : nil
+      isDone && (runIndex > 0 || context.phase != .explore) ? exactChance : nil
     )
     .task(id: isRunning ? seed : nil) {
       guard isRunning, simulated?.seed != self.seed else {
@@ -194,13 +196,10 @@ private struct ChanceSimulationView: View {
         : Text(verbatim: runsLabel))
   }
 
-  private func doneSummary(share: Double) -> String {
-    let exact = percentText(ChanceModel.exactChance(fields.model))
-
-    return String(
-      localized:
-        "\(fields.hitLabel) in \(percentText(share)) of the runs. The exact chance is \(exact).",
-      table: "ActivitiesCharts", comment: "What a simulation found, next to the exact chance")
+  private var exactChance: String {
+    String(
+      localized: "The exact chance is \(percentText(ChanceModel.exactChance(fields.model))).",
+      table: "ActivitiesCharts")
   }
 
   private var runAgain: some View {
