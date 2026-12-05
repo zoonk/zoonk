@@ -331,6 +331,7 @@ describe("word bank order", () => {
       expect(anyOrder(bank)).toStrictEqual(
         anyOrder(["田中さん、", "おはようございます", "こんばんは"]),
       );
+
       expect(answer).not.toStrictEqual(["田中さん、", "おはようございます"]);
     },
   );

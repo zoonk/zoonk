@@ -129,6 +129,26 @@ function writeOrdersOf(lessonId: string) {
   return sentenceOrdersWorkflow({ lessonId, wait: "later" });
 }
 
+async function owedJapaneseLesson(sentence = "昨日ご飯を食べませんでした") {
+  const owed = await owedLessonFixture();
+
+  await prisma.sentence.update({
+    data: { sentence, targetLanguage: "ja" },
+    where: { id: owed.sentenceId },
+  });
+
+  await prisma.lesson.update({ data: { targetLanguage: "ja" }, where: { id: owed.lessonId } });
+
+  return owed;
+}
+
+function readTileWords() {
+  return prisma.word.findMany({
+    select: { audioUrl: true, word: true },
+    where: { targetLanguage: "ja", word: { in: ["食べませんでした", "ご飯"] } },
+  });
+}
+
 describe(sentenceOrdersWorkflow, () => {
   beforeEach(() => {
     mockVoice();
@@ -266,26 +286,6 @@ describe(sentenceOrdersWorkflow, () => {
       ordersOwedAt: owed.owedAt,
     });
   });
-
-  async function owedJapaneseLesson(sentence = "昨日ご飯を食べませんでした") {
-    const owed = await owedLessonFixture();
-
-    await prisma.sentence.update({
-      data: { sentence, targetLanguage: "ja" },
-      where: { id: owed.sentenceId },
-    });
-
-    await prisma.lesson.update({ data: { targetLanguage: "ja" }, where: { id: owed.lessonId } });
-
-    return owed;
-  }
-
-  function readTileWords() {
-    return prisma.word.findMany({
-      select: { audioUrl: true, word: true },
-      where: { targetLanguage: "ja", word: { in: ["食べませんでした", "ご飯"] } },
-    });
-  }
 
   it("voices the tiles a lesson's sentence now splits into before publishing its new version", async () => {
     const owed = await owedJapaneseLesson();
