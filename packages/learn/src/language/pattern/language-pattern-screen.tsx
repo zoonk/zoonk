@@ -7,6 +7,7 @@ import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { BookOpenIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
+import { AnswerFeelContext, useQuestionRunFeel } from "../../_components/answer-feel";
 import { QuestionActions, QuestionMainAction } from "../../_components/question-actions";
 import { AnswersSaveError } from "../../_components/save-error";
 import { SheetHeader } from "../../_components/sheet-header";
@@ -137,6 +138,7 @@ export function LanguagePatternScreen({
   const practice = usePracticeVerb();
   const drill = usePatternDrill({ drill: pattern.drill, practice: actions.practice });
   const { step } = drill;
+  const feel = useQuestionRunFeel({ check: drill.checked, isCorrect: drill.isCorrect });
   useScreenAtTop(`${step.kind}:${drill.index}`);
 
   if (pattern.kind === "typos" || pattern.drill.length === 0) {
@@ -242,14 +244,16 @@ export function LanguagePatternScreen({
           value: ((drill.index + (checked ? 1 : 0)) / pattern.drill.length) * PERCENT,
         }}
       >
-        <PatternDrillQuestion
-          answer={drill.answer}
-          index={drill.index}
-          key={drill.index}
-          onPick={drill.pick}
-          picked={drill.picked}
-          question={drill.question}
-        />
+        <AnswerFeelContext value={feel}>
+          <PatternDrillQuestion
+            answer={drill.answer}
+            index={drill.index}
+            key={drill.index}
+            onPick={drill.pick}
+            picked={drill.picked}
+            question={drill.question}
+          />
+        </AnswerFeelContext>
       </TaskFrame>
     </BottomBarBandSlot>
   );

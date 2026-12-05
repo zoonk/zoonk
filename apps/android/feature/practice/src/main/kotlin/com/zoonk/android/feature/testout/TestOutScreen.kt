@@ -39,6 +39,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.mindmaps.FinishedChapterMoment
 import com.zoonk.android.feature.plan.restoredLessonsLine
 import com.zoonk.android.feature.player.LessonTitle
@@ -408,6 +409,7 @@ internal fun TestOutResult(
     Story(
         beats = earned,
         live = ui.celebrate,
+        openingSound = SoundCue.Done,
         onClose = onClose,
         navigate = navigate,
         goalId = outcome.finishedChapter?.goalId,

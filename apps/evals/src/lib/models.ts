@@ -26,7 +26,7 @@ export function generationModelSettings(model: ModelConfig) {
   return { model: model.gatewayModelId, reasoning: model.reasoning ?? DEFAULT_REASONING };
 }
 
-export const REASONING_OPTIONS = [
+const REASONING_OPTIONS = [
   { label: "Provider default", value: DEFAULT_REASONING },
   { label: "None", value: "none" },
   { label: "Minimal", value: "minimal" },
@@ -152,7 +152,7 @@ const REALTIME_MODELS: ListedModel[] = [
   { id: "google/gemini-4-live", name: "gemini-4-live" },
 ];
 
-export const EVAL_MODELS: ModelConfig[] = [
+const EVAL_MODELS: ModelConfig[] = [
   ...GENERATION_MODELS.map((model) => ({
     ...model,
     gatewayModelId: model.id,
@@ -204,10 +204,6 @@ export function supportsModel(task: RegisteredTask, model: ModelConfig): boolean
   return model.kind === "generation" || Boolean(task.evaluate);
 }
 
-export function getModelFamily(model: Pick<ModelConfig, "gatewayModelId">): string {
-  return model.gatewayModelId.split("/")[0] ?? model.gatewayModelId;
-}
-
 export function getReasoningLabel(reasoning: Reasoning = DEFAULT_REASONING): string {
   return REASONING_OPTIONS.find((option) => option.value === reasoning)?.label ?? reasoning;
 }
@@ -251,15 +247,4 @@ export function getModelById(modelId: string): ModelConfig | null {
   }
 
   return variant.reasoning ? { ...model, id: modelId, reasoning: variant.reasoning } : model;
-}
-
-export function getModelVariantId({
-  modelId,
-  reasoning,
-}: {
-  modelId: string;
-  reasoning: Reasoning;
-}): string {
-  const configuredModelId = parseReasoningVariantId(modelId)?.configuredModelId ?? modelId;
-  return reasoning === DEFAULT_REASONING ? configuredModelId : `${configuredModelId}:${reasoning}`;
 }

@@ -1,7 +1,8 @@
 "use client";
 
+import { preloadSounds } from "@zoonk/ui/lib/sounds";
 import { type BuddyGlasses } from "@zoonk/utils/buddy";
-import { type ReactNode, createContext, use } from "react";
+import { type ReactNode, createContext, use, useEffect } from "react";
 import { type StoryMoment } from "../session-types";
 import { type StoryEnd } from "./story";
 
@@ -38,6 +39,11 @@ export function StoryHostProvider({
   children: React.ReactNode;
   host: StoryHost;
 }) {
+  // Every task this page runs ends on Done, which plays the moment its screen opens.
+  useEffect(() => {
+    preloadSounds(["done"]);
+  }, []);
+
   return <StoryHostContext value={host}>{children}</StoryHostContext>;
 }
 
