@@ -114,6 +114,7 @@ These hold on every capture, declared pieces or not, and fail like a relationshi
 
 - **Whether the change does what it should.** It loads pages; it doesn't use them. Section 3 of the skill does.
 - **Responsiveness to a real tap (INP), re-renders and Suspense boundaries.** Drive the interaction, then use `agent-browser` (`vitals`, `react renders start|stop`, `react suspense`) or a DevTools performance trace.
+- **Where one request's server time goes,** on a page or an API route. On `pnpm dev`, load it twice (the first load compiles), then from the app's folder run `TURBOPACK=1 pnpm exec next experimental-request-insights list --route /plan` and `get <id>` (Next 16.5's CLI reads the config as webpack's without it), or call `get_request_insights` on `/_next/mcp`. It times the proxy, loading, metadata, rendering and each `fetch`, but no database read: a gap before the shell is data, which `--queries` names. Judge the fix with this report on `pnpm start`.
 - **What a press that saves would show,** and **screens behind a tap** (a lesson's end, a result after an answer): walk them on your own persona copy, or reach them with a [scenario](#scenarios).
 - **Taste.** It measures some of craft at load in the first color scheme, plus X3's walk; you look at every screenshot, and an agent that didn't build the screen does the [craft read](../../zoonk-design/references/checks.md#the-craft-read).
 - **Field data.** These are lab numbers on this machine: compare before and after on the same setup.
