@@ -71,6 +71,7 @@ async function answerAsNurse(goalId: string) {
   await answer(goalId, { purpose: "deep", question: "purpose" });
   await answer(goalId, { level: "none", question: "level" });
   await answer(goalId, { question: "targetDate", targetDate: null });
+
   await answer(goalId, {
     answer: { declined: false, job: "ICU nurse", status: "work" },
     question: "work",
@@ -135,14 +136,17 @@ describe("a background in the goal's field", () => {
 
     await answer(goalId, { purpose: "deep", question: "purpose" });
     await answer(goalId, { level: "none", question: "level" });
+
     await answer(goalId, {
       answer: { declined: false, job: null, status: "student" },
       question: "work",
     });
+
     await answer(goalId, {
       answer: { declined: false, studies: [{ field: "school", subject: null }] },
       question: "studies",
     });
+
     await answer(goalId, { forever: false, question: "skipProfile" });
 
     const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
@@ -297,6 +301,7 @@ describe("the work answer a goal already gave", () => {
       answer: { declined: false, job: null, status: "neither" },
       question: "work",
     });
+
     await answer(own.goalId, { purpose: "work", question: "purpose" });
     await answer(own.goalId, { question: "role", role: "Pharmacist" });
 
