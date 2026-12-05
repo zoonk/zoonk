@@ -207,9 +207,9 @@ pnpm --filter evals eval:comparison reveal --task lesson-writer --id <id>
 pnpm --filter evals eval:comparison rule --task lesson-writer --id <id> --case <case id> --direction incumbent --reason "<why>"
 ```
 
-- `import` takes the paste as it came, text around it included, and records each case once; a case already read is skipped by name.
+- `import` takes the paste as it came, text around it included, and records each case once: a case already read is skipped by name, and of two imports racing on one case the second is refused.
 - The owner's blind read settles a case the readers left unresolved, and a problem they mark serious counts right away on that side, without a verifier.
-- `reveal` prints who wrote A and B in each case they read, their choice, the readers' votes and which cases they can still rule on.
+- `reveal` prints who wrote A and B in each case they read, their choice, the readers' votes and which cases they can still rule on. It waits until no case is unread, so a later page is never read knowing an earlier one; `--now` reveals when the owner is done reading early.
 - A ruling, with names shown, is only for a case the model readers left unresolved after a blind read. It takes precedence and closes the case; reader agreement still uses the blind read.
 
 ### Listening to audio

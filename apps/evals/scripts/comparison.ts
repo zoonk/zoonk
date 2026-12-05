@@ -44,9 +44,13 @@ eval:compare runs a comparison; this shows what it found.
   import   Record the result the owner pasted back
              --result <file|->   The pasted text, from a file or stdin
   reveal   Print who wrote A and B in each case the owner read, the readers' votes and the outcome
+             Waits until no case is unread; --now reveals anyway
   rule     Record the owner's ruling, names shown, on a case the readers left unresolved
              --case <id> --direction incumbent|challenger|tie --reason "<why>"
 `;
+
+/** One fixed record per owner read, so two imports of one case can't both land: the second is refused. */
+const OWNER_ATTEMPT = "owner";
 
 const { positionals, values: options } = parseArgs({
   allowPositionals: true,
@@ -55,6 +59,7 @@ const { positionals, values: options } = parseArgs({
     direction: { type: "string" },
     help: { type: "boolean" },
     id: { type: "string" },
+    now: { type: "boolean" },
     out: { type: "string" },
     reason: { type: "string" },
     result: { type: "string" },
@@ -182,6 +187,11 @@ async function readPasted(source: string) {
   return Buffer.concat(chunks).toString("utf8");
 }
 
+/** The owner's record for a case already exists: written by a concurrent import. */
+function isTaken(error: unknown): boolean {
+  return error instanceof Error && "code" in error && error.code === "EEXIST";
+}
+
 async function importResult(taskId: string, id: string) {
   if (!options.result) {
     throw new Error("Pass the pasted result with --result <file|->.");
@@ -209,22 +219,33 @@ async function importResult(taskId: string, id: string) {
     print(`Skipped ${entry.caseId}: the owner already read it.`);
   }
 
-  await Promise.all(
+  const saved = await Promise.all(
     fresh.map(({ entry, response }) =>
       importVerdicts({
-        attempt: `owner-${Date.now()}`,
+        attempt: OWNER_ATTEMPT,
         id,
         packetId: entry.packet.id,
         response,
         taskId,
-      }),
+      }).then(
+        () => true,
+        (error: unknown) => {
+          if (!isTaken(error)) {
+            throw error;
+          }
+
+          print(`Skipped ${entry.caseId}: another import recorded it at the same moment.`);
+          return false;
+        },
+      ),
     ),
   );
 
+  const recorded = saved.filter(Boolean).length;
   const { comparison: updated, decision } = await saveDecision(taskId, id);
   const left = ownerReads(updated).filter((entry) => !entry.read).length;
 
-  print(`Recorded ${fresh.length} case${fresh.length === 1 ? "" : "s"}. ${left} left unread.`);
+  print(`Recorded ${recorded} case${recorded === 1 ? "" : "s"}. ${left} left unread.`);
   print(`Outcome now: ${OUTCOME_LABELS[decision.outcome]}. ${decision.reason}`);
 }
 
@@ -259,6 +280,15 @@ function ownerChoice({
 
 async function reveal(taskId: string, id: string) {
   const { comparison, decision } = await saveDecision(taskId, id);
+  const unread = ownerReads(comparison).filter((entry) => !entry.read).length;
+
+  if (unread > 0 && !options.now) {
+    print(
+      `${unread} case${unread === 1 ? " is" : "s are"} still unread. Reveal once the owner has sent every page, or pass --now if they're done reading.`,
+    );
+
+    return;
+  }
 
   for (const entry of ownerReads(comparison).filter((item) => item.read && item.attempt)) {
     const verdict = entry.attempt?.response.verdicts[0];

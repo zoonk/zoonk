@@ -47,26 +47,50 @@ function levelOrder(level: string): number {
   return (CEFR_LEVELS as readonly string[]).indexOf(level);
 }
 
-function readQuestions(output: string): Question[] {
-  const parsed = JSON.parse(output) as { confirmations?: Question[]; questions?: Question[] };
-  return parsed.questions ?? parsed.confirmations ?? [];
+type Speaking = { level: string; sentence: string; translation: string };
+
+type LevelTestOutput = {
+  confirmations?: Question[];
+  questions?: Question[];
+  speaking?: Speaking[];
+};
+
+function speakingCard(item: Speaking): Html {
+  return html`<div class="item">
+    <p class="tag">Speaking: the learner reads this aloud</p>
+    <p class="title">${item.sentence}</p>
+    <p class="meta">${item.translation}</p>
+  </div>`;
 }
 
-/** Questions grouped by CEFR level, so A's B2 sits beside B's B2 even when counts differ. */
-function sections({ output }: { output: string }): Section[] {
-  const questions = readQuestions(output);
+function count(total: number, one: string): string {
+  return `${total} ${one}${total === 1 ? "" : "s"}`;
+}
 
-  const levels = [...new Set(questions.map((question) => question.level))].toSorted(
+/** Questions and speaking sentences grouped by CEFR level, so A's B2 sits beside B's B2. */
+function sections({ output }: { output: string }): Section[] {
+  const parsed = JSON.parse(output) as LevelTestOutput;
+  const questions = parsed.questions ?? parsed.confirmations ?? [];
+  const speaking = parsed.speaking ?? [];
+
+  const levels = [...new Set([...questions, ...speaking].map((item) => item.level))].toSorted(
     (left, right) => levelOrder(left) - levelOrder(right),
   );
 
   return levels.map((level) => {
-    const group = questions.filter((question) => question.level === level);
+    const asked = questions.filter((question) => question.level === level);
+    const said = speaking.filter((item) => item.level === level);
 
     return {
-      body: html`${group.map((question) => questionCard(question))}`,
+      body: html`${asked.map((question) => questionCard(question))}${said.map((item) => speakingCard(item))}`,
       key: level,
-      label: `${level} · ${group.length} ${group.length === 1 ? "question" : "questions"}`,
+      label: [
+        level,
+        count(asked.length, "question"),
+        said.length > 0 && count(said.length, "sentence"),
+      ]
+        .filter(Boolean)
+        .join(" · "),
     };
   });
 }

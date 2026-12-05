@@ -119,9 +119,12 @@ function voteView({ audit, last }: { audit: boolean; last: boolean }): Html {
               ><button type="button" data-choice="tie">About the same</button
               ><button type="button" data-choice="B">B is better</button>
             </div>`
-    }<label class="why-label"
-      >Why? <span class="meta">Optional</span><textarea class="why" rows="2"></textarea>
-    </label>
+    }${
+      !audit &&
+      html`<label class="why-label"
+        >Why? <span class="meta">Optional</span><textarea class="why" rows="2"></textarea>
+      </label>`
+    }
     <ul class="flags"></ul>
     <p class="meta hint">To note a problem, press Flag on the part where you saw it.</p>
     <button type="button" class="next primary">${last ? "See my result" : "Next case"}</button>

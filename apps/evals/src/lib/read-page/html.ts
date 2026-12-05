@@ -1,5 +1,14 @@
-/** Markup that is already escaped, so `html` inserts it as is. */
-export type Html = { readonly markup: string };
+/**
+ * Markup that is already escaped, so `html` inserts it as is. Only `raw` and `html` make one, so no
+ * value parsed from a model's output can pass as trusted markup.
+ */
+export class Html {
+  readonly markup: string;
+
+  constructor(markup: string) {
+    this.markup = markup;
+  }
+}
 
 type Value = Html | string | number | false | null | undefined | readonly Value[];
 
@@ -15,32 +24,25 @@ function escapeHtml(text: string): string {
   return text.replaceAll(/["&'<>]/gu, (character) => ESCAPES[character] ?? character);
 }
 
-function isHtml(value: Value): value is Html {
-  return typeof value === "object" && value !== null && "markup" in value;
-}
-
-function toMarkup(value: Value): string {
+/** Anything else a renderer was handed, such as an object where a model wrote the wrong shape, is shown as escaped JSON. */
+function toMarkup(value: unknown): string {
   if (value === false || value === null || value === undefined) {
     return "";
   }
 
-  if (typeof value === "string") {
-    return escapeHtml(value);
-  }
-
-  if (typeof value === "number") {
-    return String(value);
-  }
-
-  if (isHtml(value)) {
+  if (value instanceof Html) {
     return value.markup;
   }
 
-  return value.map((item: Value) => toMarkup(item)).join("");
+  if (Array.isArray(value)) {
+    return value.map((item: unknown) => toMarkup(item)).join("");
+  }
+
+  return escapeHtml(typeof value === "string" ? value : JSON.stringify(value));
 }
 
 export function raw(markup: string): Html {
-  return { markup };
+  return new Html(markup);
 }
 
 /**

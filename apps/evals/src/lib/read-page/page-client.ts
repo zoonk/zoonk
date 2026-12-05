@@ -313,7 +313,14 @@ function onClick(state: State, event: MouseEvent) {
   const target = event.target instanceof Element ? event.target : null;
 
   if (target instanceof HTMLImageElement && target.classList.contains("picture")) {
-    target.closest("section.case")?.classList.toggle("zoom");
+    const section = target.closest<HTMLElement>("section.case");
+    const side = target.closest<HTMLElement>("article.side")?.dataset.side;
+
+    if (section && side && !section.classList.contains("zoom")) {
+      section.dataset.show = side;
+    }
+
+    section?.classList.toggle("zoom");
     return;
   }
 
