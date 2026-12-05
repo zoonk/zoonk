@@ -95,11 +95,12 @@ function resolveExamCountry({
   const chosen = draft.contentCountry === undefined ? saved : draft.contentCountry;
   const country = isChosenCountry(chosen) ? chosen : null;
   const card = isJsonObject(understood) && isJsonObject(understood.draft) ? understood.draft : {};
+  const examCountries = country ? [] : readExamCountries(card.details);
 
   return {
     contentCountry: country,
     countryDependent,
-    examCountries: country ? [] : readExamCountries(card.details),
+    ...(examCountries.length > 0 && { examCountries }),
     source: country ? requestedCountrySource({ country, understood }) : "default",
   };
 }
