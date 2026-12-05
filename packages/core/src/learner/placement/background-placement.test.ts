@@ -184,7 +184,7 @@ describe("a background in the goal's field", () => {
     expect(isPlacementSkipped(goal)).toBe(true);
   });
 
-  it("checks a returning learner's known background when a new goal starts from nothing", async () => {
+  it("checks a returning learner's known background on a new goal once About you is behind them", async () => {
     mockVerdict(true);
     const { goalId, user } = await startGoal();
     await answerAsNurse(goalId);
@@ -196,6 +196,11 @@ describe("a background in the goal's field", () => {
     });
 
     const nextId = next.status === "created" ? (next.goals[0]?.id ?? "") : "";
+
+    expect(judgeBackgroundPlacement).not.toHaveBeenCalled();
+
+    await answer(nextId, { forever: false, question: "skipProfile" });
+
     const goal = await prisma.goal.findUniqueOrThrow({ where: { id: nextId } });
 
     expect(goal.userId).toBe(user.id);
