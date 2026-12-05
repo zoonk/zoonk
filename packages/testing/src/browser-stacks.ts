@@ -63,8 +63,8 @@ function processType(args: string) {
   return /--type=(?<type>[\w-]+)/u.exec(args)?.groups?.type ?? "browser";
 }
 
-function threadsOf(pid: number) {
-  return run("sudo", ["-n", "sh", "-c", THREADS_SCRIPT, "sh", String(pid)]);
+function threadsOf(pid: number, timeout: number) {
+  return run("sudo", ["-n", "sh", "-c", THREADS_SCRIPT, "sh", String(pid)], timeout);
 }
 
 function hasGdb() {
@@ -115,6 +115,8 @@ export function writeBrowserStacks(folder: string) {
   }
 
   const deadline = Date.now() + BUDGET_MS;
+  /** `execFileSync` reads a timeout of 0 as none, so the last step still gets 1 ms. */
+  const left = () => Math.max(1, Math.min(COMMAND_TIMEOUT_MS, deadline - Date.now()));
   mkdirSync(folder, { recursive: true });
 
   const browsers = descendantsOf(process.pid)
@@ -152,37 +154,41 @@ export function writeBrowserStacks(folder: string) {
       args,
       readProc(`/proc/${pid}/status`),
       "# Executable mappings",
-      run("sudo", ["-n", "cat", `/proc/${pid}/maps`])
+      run("sudo", ["-n", "cat", `/proc/${pid}/maps`], left())
         .split("\n")
         .filter((line) => / r-xp .*\//u.test(line))
         .join("\n"),
       "# Kernel stacks",
-      threadsOf(pid),
+      threadsOf(pid, left()),
     ];
 
-    if (type === "renderer") {
+    if (type === "renderer" && Date.now() < deadline) {
       parts.push(
         "# gdb",
         installed,
-        run("sudo", [
-          "-n",
-          "gdb",
-          "--batch",
-          "-nx",
-          "-p",
-          String(pid),
-          "-ex",
-          "set pagination off",
-          "-ex",
-          "info threads",
-          "-ex",
-          "thread apply all bt 60",
-          // Chrome's frames don't unwind, so the main thread's raw stack keeps its return addresses.
-          "-ex",
-          "thread apply 1 x/1024gx $sp",
-          "-ex",
-          "info sharedlibrary",
-        ]),
+        run(
+          "sudo",
+          [
+            "-n",
+            "gdb",
+            "--batch",
+            "-nx",
+            "-p",
+            String(pid),
+            "-ex",
+            "set pagination off",
+            "-ex",
+            "info threads",
+            "-ex",
+            "thread apply all bt 60",
+            // Chrome's frames don't unwind, so the main thread's raw stack keeps its return addresses.
+            "-ex",
+            "thread apply 1 x/1024gx $sp",
+            "-ex",
+            "info sharedlibrary",
+          ],
+          left(),
+        ),
       );
     }
 
