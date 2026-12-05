@@ -17,6 +17,7 @@ import coil3.request.ImageResult
 import com.zoonk.android.data.PrivateImages
 import com.zoonk.android.feature.player.model.StepImage
 import com.zoonk.android.ui.components.PrivatePictures
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
