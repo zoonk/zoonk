@@ -6,6 +6,7 @@ import {
   type PlacementSkillItems,
 } from "@zoonk/ai/tasks/items/placement-items";
 import { checkItem, findOwnEmDashes, toCheckedItem } from "@zoonk/core/library/items/item-checks";
+import { findReadingTells } from "@zoonk/core/library/items/item-reading";
 import { isTapWorthStoring } from "@zoonk/core/lookahead/placement-item-skills";
 import { findNumberFormatFlaws } from "@zoonk/utils/number-format-flaws";
 import { GENERATE_ITEMS_SCORE_CATEGORIES } from "../generate-items/score-categories";
@@ -100,14 +101,16 @@ export const checkPlacementItems: TaskCodeChecks = ({ output, testCase }) => {
     const roles = [
       checkRole({
         ...shared,
-        check: (item) =>
-          checkItem({
+        check: (item) => [
+          ...checkItem({
             expectedFormat: input.quickFormat,
             item,
             language: input.language,
             optionCount,
             optionLanguage: input.targetLanguage,
           }),
+          ...findReadingTells({ content: item, forLearning: !input.examFormat?.name }),
+        ],
         itemPath: `skills[${index}].quick`,
         items: written.quick,
         label: `${skill.name}, quick`,
