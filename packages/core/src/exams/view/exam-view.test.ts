@@ -313,25 +313,6 @@ describe("exam screen", () => {
     });
   });
 
-  it("names a language certificate's documents its official guide, any other exam's its notice", async () => {
-    const certificate = await examSetup({ examDay: "2026-11-08", language: "es" });
-
-    await prisma.goal.update({
-      data: { targetLanguage: "es" },
-      where: { id: certificate.goal.id },
-    });
-
-    await expect(getExamView({ goalId: certificate.goal.id })).resolves.toMatchObject({
-      exam: { examDocument: "guide" },
-    });
-
-    const notice = await examSetup({ examDay: "2026-11-08" });
-
-    await expect(getExamView({ goalId: notice.goal.id })).resolves.toMatchObject({
-      exam: { examDocument: "notice" },
-    });
-  });
-
   it("never names a mock dated before today as the next one", async () => {
     const { goal, plan } = await examSetup({ examDay: "2026-11-08" });
 

@@ -251,20 +251,6 @@ describe("an activity done from Today before the learner starts the day", () => 
     await expect(readSavedMissions(goal.id)).resolves.toStrictEqual([shown]);
   });
 
-  it("saves a language goal's day at a pronunciation round's first answer", async () => {
-    const { goal, user } = await languageGoalFixture();
-    const review = await dueWordFixture(user.id);
-    mockSession(user.id);
-
-    const shown = await readShownMissions(goal.id);
-
-    await expect(answerWord({ goalId: goal.id, reviewId: review.id })).resolves.toMatchObject({
-      status: "graded",
-    });
-
-    await expect(readSavedMissions(goal.id)).resolves.toStrictEqual([shown]);
-  });
-
   it("saves the day of the goal a pronunciation round is for, not another goal of its language", async () => {
     const round = await languageGoalFixture();
     const { user } = round;

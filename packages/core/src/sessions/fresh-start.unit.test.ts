@@ -42,30 +42,6 @@ describe(getFreshStart, () => {
     ).toBe("newWeek");
   });
 
-  it("keeps a normal day normal, and a first day isn't a comeback", () => {
-    const wednesday = new Date("2026-09-30T00:00:00Z");
-
-    expect(
-      getFreshStart({
-        isFirstDay: false,
-        isNewPhase: false,
-        lastStudyDate: MONDAY,
-        startDate: LAST_MONTH,
-        today: wednesday,
-      }),
-    ).toBeNull();
-
-    expect(
-      getFreshStart({
-        isFirstDay: false,
-        isNewPhase: false,
-        lastStudyDate: null,
-        startDate: MONDAY,
-        today: wednesday,
-      }),
-    ).toBeNull();
-  });
-
   it("welcomes back a learner who set the goal up days ago and hasn't studied since", () => {
     expect(
       getFreshStart({

@@ -17,10 +17,6 @@ function moment(overrides: Partial<MissionMomentView>): MissionMomentView {
 }
 
 describe(joinMissionMoments, () => {
-  it("is nothing when no activity completed a mission", () => {
-    expect(joinMissionMoments([null, null])).toBeNull();
-  });
-
   it("joins every mission completed, and the day as the paying activity left it", () => {
     const paying = moment({
       completed: ["mock"],

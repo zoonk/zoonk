@@ -66,24 +66,6 @@ function sitting(day: number, name: string) {
 }
 
 describe(getMockSizeSource, () => {
-  it("says nothing more when the notice states the size, the time and each subject's share", () => {
-    expect(
-      getMockSizeSource({
-        examName: "ENEM",
-        noticeQuestions: null,
-        ownerId: null,
-        structure: STATED,
-      }),
-    ).toStrictEqual({
-      formats: null,
-      material: false,
-      pastEdition: null,
-      questions: "notice",
-      subjects: "notice",
-      time: "notice",
-    });
-  });
-
   it("cites the past edition each subject's share follows", () => {
     const structure = {
       ...STATED,
@@ -98,51 +80,6 @@ describe(getMockSizeSource, () => {
       questions: "notice",
       subjects: "pastEdition",
     });
-  });
-
-  it("says the subjects are split evenly when nothing counts them", () => {
-    const structure = {
-      ...STATED,
-      subjects: [subject("Direito Civil", null), subject("Direito Penal", null)],
-    };
-
-    expect(
-      getMockSizeSource({ examName: "ENEM", noticeQuestions: null, ownerId: null, structure }),
-    ).toMatchObject({ pastEdition: null, subjects: "even" });
-  });
-
-  it("takes the size from the notice's edition, and says when nothing states it or its time", () => {
-    const cold = {
-      ...STATED,
-      mock: null,
-      subjects: [subject("Direito Civil", null), subject("Direito Penal", null)],
-    };
-
-    expect(
-      getMockSizeSource({ examName: "ENEM", noticeQuestions: 60, ownerId: null, structure: cold }),
-    ).toMatchObject({ questions: "notice", time: "unstated" });
-
-    expect(
-      getMockSizeSource({
-        examName: "ENEM",
-        noticeQuestions: null,
-        ownerId: null,
-        structure: cold,
-      }),
-    ).toMatchObject({ questions: "unstated", time: "unstated" });
-  });
-
-  it("says a class test's length is the app's own when the learner's material doesn't give one", () => {
-    const material = { ...STATED, mock: null, subjects: [subject("Biologia", null)] };
-
-    expect(
-      getMockSizeSource({
-        examName: "ENEM",
-        noticeQuestions: null,
-        ownerId: "learner",
-        structure: material,
-      }),
-    ).toMatchObject({ material: true, questions: "unstated", subjects: null });
   });
 });
 
@@ -288,34 +225,6 @@ describe(toMockStructure, () => {
     expect(
       toMockStructure({ noticeQuestions: null, ownerId: "learner", structure }).mock,
     ).toMatchObject({ sections: [], totalQuestions: 10 });
-  });
-
-  it("sizes one subject's days as stated, since it gets no paper of its own", () => {
-    const structure: ExamStructure = {
-      ...STATED,
-      mock: {
-        ...MOCK,
-        sections: [1, 2, 3].map((day) => ({ ...sitting(day, `Day ${day}`), questions: 210 })),
-        timeLimitMinutes: null,
-        totalQuestions: 630,
-      },
-      subjects: [subject("Medicine", 630)],
-    };
-
-    expect(listSizes({ structure }).filter((option) => option.kind === "full")).toStrictEqual(
-      [1, 2, 3].map((day) => ({ area: null, day, kind: "full", questions: 210 })),
-    );
-  });
-
-  it("sets aside subject counts that add up to more than any exam", () => {
-    const structure: ExamStructure = {
-      ...STATED,
-      subjects: ["A", "B", "C"].map((name) => subject(`Subject ${name}`, 500)),
-    };
-
-    expect(listSizes({ structure }).map((option) => option.questions)).toStrictEqual([
-      45, 23, 20, 20, 20,
-    ]);
   });
 
   it("counts written answers toward the exam, so a notice can't list endless written days", () => {

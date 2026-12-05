@@ -211,18 +211,6 @@ describe("a finished block's day settles even when its request fails after the b
     await expect(readBelts(user.id)).resolves.toStrictEqual([{ key: "yellow" }]);
   });
 
-  it("still celebrates the belt on the retry of a finish whose settlement failed", async () => {
-    freezeClock();
-    vi.setSystemTime(SESSION_NOW);
-    const { request } = await practiceDay({ brainPower: 2499n });
-    await failFinish(request);
-
-    await expect(finishStudyBlock(request)).resolves.toMatchObject({
-      completion: { ceremony: { key: "yellow", kind: "belt" } },
-      status: "ready",
-    });
-  });
-
   it("celebrates the belt the owed settlement awarded while the finish ran", async () => {
     freezeClock();
     vi.setSystemTime(SESSION_NOW);

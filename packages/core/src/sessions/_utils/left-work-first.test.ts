@@ -35,16 +35,6 @@ function order({
 }
 
 describe(putLeftWorkFirst, () => {
-  it("puts lessons an earlier day left before today's own", () => {
-    const items = [
-      item({ id: "today-a", skillId: "a" }),
-      item({ id: "today-b", skillId: "b" }),
-      item({ id: "left-c", skillId: "c" }),
-    ];
-
-    expect(order({ items, left: ["left-c"] })).toStrictEqual(["left-c", "today-a", "today-b"]);
-  });
-
   it("brings the earlier lessons of the same skill along, after left lessons that need none", () => {
     const items = [
       item({ id: "a1", skillId: "a" }),

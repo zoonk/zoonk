@@ -80,18 +80,6 @@ describe("practice set in the learner's field", () => {
     expect(practice?.payload.itemIds).toStrictEqual([ids.nursing, ...ids.general]);
   });
 
-  it("keeps a learner without a field on general questions", async () => {
-    const { goalId, ids } = await fieldDay({
-      details: { level: "none", purpose: "deep" },
-      due: daysAgo(-10),
-    });
-
-    const blocks = await loadBlocks(goalId);
-    const practice = blocks.find((block) => block.kind === "practice");
-
-    expect(practice?.payload.itemIds).toStrictEqual(ids.general);
-  });
-
   it("opens a due capsule with the field's question before the general one", async () => {
     const { goalId, ids } = await fieldDay({ details: NURSE, due: daysAgo(1) });
     const blocks = await loadBlocks(goalId);

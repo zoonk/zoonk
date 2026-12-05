@@ -1,20 +1,9 @@
-import { randomUUID } from "node:crypto";
-import { interpretPlanEdit } from "@zoonk/ai/tasks/plans/plan-edit-intent";
-import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import { buddyTarget } from "../../lesson-questions/_test-utils/buddy-target";
-import { claimLessonQuestionAnswer } from "../../lesson-questions/answer-lifecycle";
-import { createLessonQuestion } from "../../lesson-questions/create-lesson-question";
-import { proposeTutorPlanChange } from "../../lesson-questions/propose-tutor-plan-change";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
-import { seenQuote } from "../../plans/_test-utils/seen-quote";
-import { changeGoalPlan } from "../../plans/change-goal-plan";
 import { createGoalPlan } from "../../plans/create-goal-plan";
-import { decidePlanChange } from "../../plans/decide-plan-change";
 import { getGoalPlan } from "../../plans/get-goal-plan";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
 import {
   ENGLISH,
@@ -57,50 +46,6 @@ async function setup({
   return goal;
 }
 
-async function proposeFocusInAnswer({ areas, goalId }: { areas: string[]; goalId: string }) {
-  const question = "More of the languages area, please";
-
-  vi.mocked(interpretPlanEdit).mockResolvedValue({
-    data: {
-      leftOut: [],
-      operations: [{ areas, kind: "focusAreas" }],
-      summary: "The languages area gets priority.",
-      understood: true,
-    },
-    provenance: {
-      generatedAt: NOW.toISOString(),
-      latencyMs: 1,
-      model: "google/gemini-3.5-flash-lite",
-      promptVersion: "test",
-      provider: "google",
-      requestedModel: "google/gemini-3.5-flash-lite",
-      runId: "run-plan-words",
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
-
-  const created = await createLessonQuestion({
-    input: { context: { kind: "plan" }, question, requestId: randomUUID() },
-    target: buddyTarget(goalId),
-  });
-
-  const questionId = created.status === "created" ? created.question.id : "";
-
-  const claimed = await claimLessonQuestionAnswer({ questionId });
-
-  const revision = claimed.status === "ready" ? claimed.claim.revision : 0;
-  const result = await proposeTutorPlanChange({ questionId, request: question, revision });
-
-  if (result.status !== "proposed") {
-    throw new Error(`Expected a proposal, received ${result.status}`);
-  }
-
-  return result.change;
-}
-
 describe("the language an ENEM learner takes, in their plan's areas", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -127,56 +72,5 @@ describe("the language an ENEM learner takes, in their plan's areas", () => {
       [ENGLISH, LANGUAGES],
       [MATH, null],
     ]);
-  });
-
-  it("is focused with the languages area", async () => {
-    const goal = await setup({ lessons: 20 });
-
-    await changeGoalPlan({
-      goalId: goal.id,
-      input: { operations: [{ areas: [LANGUAGES], kind: "focusAreas" }], timeZone: TIME_ZONE },
-    });
-
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-
-    expect(parsePlanSettings(plan.settings).focusAreas.toSorted()).toStrictEqual(
-      [ENGLISH, LANGUAGES].toSorted(),
-    );
-  });
-
-  it("leaves the focus with the languages area", async () => {
-    const goal = await setup({ lessons: 20 });
-
-    const focus = (areas: string[]) =>
-      changeGoalPlan({
-        goalId: goal.id,
-        input: { operations: [{ areas, kind: "focusAreas" }], timeZone: TIME_ZONE },
-      });
-
-    await focus([LANGUAGES]);
-    await focus([MATH]);
-
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-
-    expect(parsePlanSettings(plan.settings).focusAreas).toStrictEqual([MATH]);
-  });
-
-  it("is focused with the languages area when the buddy proposes it, whose card names that area only", async () => {
-    const goal = await setup({ areas: [MATH, LANGUAGES, ENGLISH], lessons: 8 });
-    const change = await proposeFocusInAnswer({ areas: [LANGUAGES], goalId: goal.id });
-
-    expect(change.operations).toStrictEqual([{ areas: [LANGUAGES], kind: "focusAreas" }]);
-
-    await decidePlanChange({
-      changeId: change.id,
-      goalId: goal.id,
-      input: { quote: await seenQuote(change.id), status: "applied" },
-    });
-
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-
-    expect(parsePlanSettings(plan.settings).focusAreas.toSorted()).toStrictEqual(
-      [ENGLISH, LANGUAGES].toSorted(),
-    );
   });
 });

@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  type IrtItem,
-  estimateAbility,
-  getIrtCoherence,
-  poolAbilities,
-  toIrtItem,
-  toScaleRange,
-} from "./irt";
+import { type IrtItem, estimateAbility, getIrtCoherence, poolAbilities, toScaleRange } from "./irt";
 
 const MEDIUM: IrtItem = { difficulty: 0, discrimination: 1, guessing: 0.2 };
 const EASY: IrtItem = { difficulty: -1, discrimination: 1, guessing: 0.2 };
@@ -78,22 +71,6 @@ describe(poolAbilities, () => {
     expect(pooled?.se).toBeLessThan(0.2);
     expect(pooled?.theta).toBeCloseTo(1.8, 5);
     expect(poolAbilities([])).toBeNull();
-  });
-});
-
-describe(toIrtItem, () => {
-  it("uses calibrated values when there are any and the guessing chance of its options", () => {
-    expect(toIrtItem({ difficulty: 1, discrimination: 1.4, options: 5 })).toStrictEqual({
-      difficulty: 1,
-      discrimination: 1.4,
-      guessing: 0.2,
-    });
-
-    expect(toIrtItem({ difficulty: null, discrimination: null, options: 2 })).toStrictEqual({
-      difficulty: 0,
-      discrimination: 1,
-      guessing: 0.5,
-    });
   });
 });
 

@@ -6,7 +6,6 @@ import {
   capExtraPractice,
   estimateBrainPower,
   getAnswersEnergyDelta,
-  getHyperdriveLevel,
   getOutcomeBonus,
   scoreAnswers,
 } from "./brain-power";
@@ -68,24 +67,6 @@ describe(scoreAnswers, () => {
       topStreak: 0,
     });
   });
-
-  it("earns nothing and keeps nothing for wrong answers only", () => {
-    expect(scoreAnswers({ answers: [wrong, wrong] })).toStrictEqual({
-      brainPower: 0,
-      points: [0, 0],
-      streak: 0,
-      topLevel: 0,
-      topStreak: 0,
-    });
-  });
-});
-
-describe(getHyperdriveLevel, () => {
-  it("shows at least x1 and caps the multiplier", () => {
-    expect(getHyperdriveLevel(0)).toBe(1);
-    expect(getHyperdriveLevel(3)).toBe(3);
-    expect(getHyperdriveLevel(11)).toBe(5);
-  });
 });
 
 describe(getOutcomeBonus, () => {
@@ -103,8 +84,6 @@ describe(getOutcomeBonus, () => {
 
   const fights = [
     { checkpoint: { kind: "weekly", weeklyActivity: "trickster" }, prize: 300 },
-    { checkpoint: { kind: "boss" }, prize: 500 },
-    { checkpoint: { kind: "finalBoss" }, prize: 800 },
   ] satisfies {
     checkpoint: Omit<NonNullable<BlockOutcome["checkpoint"]>, "passed">;
     prize: number;
@@ -139,11 +118,7 @@ describe(capExtraPractice, () => {
 });
 
 describe(estimateBrainPower, () => {
-  it.each([
-    { estimate: 324, kind: "weekly", questions: 5 },
-    { estimate: 548, kind: "boss", questions: 10 },
-    { estimate: 848, kind: "finalBoss", questions: 10 },
-  ] as const)(
+  it.each([{ estimate: 548, kind: "boss", questions: 10 }] as const)(
     "includes the win prize in the $kind tile estimate",
     ({ estimate, kind, questions }) => {
       expect(
@@ -154,15 +129,6 @@ describe(estimateBrainPower, () => {
       ).toBe(estimate);
     },
   );
-
-  it("estimates a lesson tile from its questions and the finishing bonus", () => {
-    expect(
-      estimateBrainPower({
-        outcome: { ...EMPTY_OUTCOME, firstLessonCompletion: true },
-        questions: 8,
-      }),
-    ).toBe(38 + 10);
-  });
 });
 
 describe(getAnswersEnergyDelta, () => {

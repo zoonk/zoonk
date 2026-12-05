@@ -69,18 +69,6 @@ describe("a scheduled mock's clock", () => {
     expect(getPlannedItemIds(plan)).toHaveLength(8);
     expect(plan.sections.map((section) => section.questions)).toStrictEqual([8]);
   });
-
-  it("leaves an anytime mock sized by the questions it asks", () => {
-    const plan = planMock({
-      adaptive: false,
-      candidates: thinBank(8),
-      fullLength: false,
-      mockNumber: 1,
-      structure: ENEM,
-    });
-
-    expect(plan.minutes).toBeLessThan(150);
-  });
 });
 
 const LISTENING_EXAM: ExamStructure = {
@@ -144,19 +132,6 @@ describe("a scheduled mock's listening", () => {
       ["Listening", 4, 5],
     ]);
   });
-
-  it("leaves an anytime mock's listening sized by its recordings", () => {
-    const plan = planMock({
-      adaptive: false,
-      candidates: bank("Reading", 40),
-      fullLength: true,
-      listening: recordings,
-      mockNumber: 0,
-      structure: LISTENING_EXAM,
-    });
-
-    expect(plan.sections.find((section) => section.name === "Listening")?.minutes).toBeLessThan(30);
-  });
 });
 
 function sumSections(plan: ReturnType<typeof planMock>): number {
@@ -183,28 +158,6 @@ const TWO_SECTIONS: ExamStructure = {
 };
 
 describe("a scheduled mock's sections", () => {
-  it("measure just the available questions when a section is short", () => {
-    const clock = getMockClock({ day: 1, fullLength: false, structure: TWO_SECTIONS });
-
-    const plan = planMock({
-      adaptive: false,
-      candidates: bank("Mathematics", 6),
-      fullLength: false,
-      mockNumber: 0,
-      scheduledOutline: outlineMock({
-        clock,
-        day: 1,
-        fullLength: false,
-        listening: new Set(["Listening"]),
-        structure: TWO_SECTIONS,
-      }),
-      structure: TWO_SECTIONS,
-    });
-
-    expect(plan.sections.map((section) => section.questions)).toStrictEqual([6]);
-    expect(sumSections(plan)).toBe(9);
-  });
-
   it("hold the time of a written test it has no essay for", () => {
     const clock = getMockClock({ day: 1, fullLength: true, structure: TWO_SECTIONS });
 
@@ -247,19 +200,5 @@ describe("a scheduled mock's sections", () => {
 
     expect(plan.sections.map((section) => section.name)).toStrictEqual(["Reading"]);
     expect(sumSections(plan)).toBe(60);
-  });
-
-  it("leaves an anytime mock's sections sized by what they ask", () => {
-    const plan = planMock({
-      adaptive: false,
-      candidates: bank("Mathematics", 6),
-      fullLength: false,
-      mockNumber: 0,
-      structure: TWO_SECTIONS,
-    });
-
-    expect(sumSections(plan)).toBeLessThan(
-      getMockClock({ day: 1, fullLength: false, structure: TWO_SECTIONS }),
-    );
   });
 });

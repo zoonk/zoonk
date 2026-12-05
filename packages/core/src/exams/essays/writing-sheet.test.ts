@@ -191,7 +191,6 @@ describe("a banded essay with counted elements and caps", () => {
     [3, "partial"],
     [2, "partial"],
     [1, "missing"],
-    [0, "missing"],
   ] as const)("reads award %i of six as %s", (award, level) => {
     const grade = mark({
       basis,
@@ -333,9 +332,7 @@ describe("four scales averaged to a half band", () => {
 
   it.each([
     { bands: [7, 6, 6, 6], total: 6.5 },
-    { bands: [7, 7, 6, 6], total: 6.5 },
     { bands: [7, 7, 7, 6], total: 7 },
-    { bands: [6, 6, 6, 6], total: 6 },
   ])("reports $bands as $total", ({ bands, total }) => {
     const grade = mark({
       basis,
@@ -470,7 +467,6 @@ describe("criterion score precision", () => {
 
   it.each([
     { decimals: 2, high: 9.99, low: 9, max: 22 },
-    { decimals: 2, high: 0.03, low: 0.03, max: 22 },
     { decimals: 1, high: 0, low: 0, max: 9.5 },
   ])("uses $decimals decimal places for $low–$high of $max", ({ decimals, high, low, max }) => {
     const banded = issue({

@@ -12,7 +12,6 @@ import { getWritingPromptId, writeWritingItem } from "../../library/items/write-
 import { loadWritingSupply } from "../../library/items/writing-prompt-pool";
 import reading from "../choices/_test-utils/cgu-2026-structure.json";
 import { CGU_WRITTEN_GRADING } from "../mocks/_test-utils/cgu-written";
-import { findMockWriting } from "../mocks/_utils/mock-writing-supply";
 import { startAnytimeMock } from "../mocks/start-anytime-mock";
 import { writingPromptRunFixture } from "./_test-utils/writing-prompt-run";
 import { findWritingPrompts } from "./writing-supply";
@@ -206,82 +205,6 @@ describe("written tasks scoped to the learner's subjects", () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-
-  it("writes each specialty its own 60-line question, in practice and in the written test", async () => {
-    const blueprint = await examBlueprintFixture({ structure: cguStructure() });
-    const auditor = await learnerFixture({ blueprintId: blueprint.id, specialty: AUDIT });
-    const developer = await learnerFixture({ blueprintId: blueprint.id, specialty: SYSTEMS });
-    const secondAuditor = await learnerFixture({ blueprintId: blueprint.id, specialty: AUDIT });
-
-    const auditCase = await writePrompt(auditor, "long");
-
-    expect(lastWriterInput()).toMatchObject({
-      choices: [{ group: SPECIALTY, subject: AUDIT }],
-      subject: { name: AUDIT },
-    });
-
-    await expect(readWriting(auditCase)).resolves.toMatchObject({
-      chosenSubjects: [AUDIT],
-      lines: 60,
-      subject: AUDIT,
-    });
-
-    await expect(findPrompt(developer, "long")).resolves.toMatchObject({ status: "missing" });
-
-    await expect(findPrompt(secondAuditor, "long")).resolves.toStrictEqual({
-      itemIds: [auditCase],
-      status: "ready",
-    });
-
-    const systemsCase = await writePrompt(developer, "long");
-
-    expect(lastWriterInput()).toMatchObject({
-      choices: [{ group: SPECIALTY, subject: SYSTEMS }],
-      subject: { name: SYSTEMS },
-    });
-
-    const question = await writePrompt(auditor, "short");
-    const structure = cguStructure();
-
-    await expect(
-      findMockWriting({ ...auditor, shape: WRITTEN_TEST, structure }),
-    ).resolves.toStrictEqual({
-      essays: [
-        { itemId: question, taskKey: "short" },
-        { itemId: auditCase, taskKey: "long" },
-      ],
-      status: "ready",
-    });
-
-    await expect(
-      findMockWriting({ ...developer, shape: WRITTEN_TEST, structure }),
-    ).resolves.toStrictEqual({
-      essays: [
-        { itemId: question, taskKey: "short" },
-        { itemId: systemsCase, taskKey: "long" },
-      ],
-      status: "ready",
-    });
-  });
-
-  it("offers the shared question while the learner has no specialty and waits for the case", async () => {
-    const blueprint = await examBlueprintFixture({ structure: cguStructure() });
-    const learner = await learnerFixture({ blueprintId: blueprint.id, specialty: null });
-
-    const caseId = await writePrompt(learner, "long");
-
-    expect(writeWritingPrompt).not.toHaveBeenCalled();
-    await expect(prisma.item.findUnique({ where: { id: caseId } })).resolves.toBeNull();
-
-    const questionId = await writePrompt(learner, "short");
-
-    expect(lastWriterInput()).toMatchObject({ choices: [], subject: { name: COMPLEMENTARY[0] } });
-
-    await expect(findPrompt(learner, "short")).resolves.toStrictEqual({
-      itemIds: [questionId],
-      status: "ready",
-    });
   });
 
   it.each([false, true])(

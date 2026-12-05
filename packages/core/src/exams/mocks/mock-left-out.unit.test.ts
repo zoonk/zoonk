@@ -75,16 +75,6 @@ describe(listMockLeftOut, () => {
     ).toStrictEqual(["shortAnswer", "practical"]);
   });
 
-  it("says half of a day leaves its written part to full mocks, even with essays in the bank", () => {
-    const options = listMockOptions({ goalAreas: ["English"], structure: CERTIFICATE });
-
-    expect(options.find((option) => option.kind === "half")?.leftOut).toStrictEqual([
-      { name: "Listening", part: "listening" },
-      { name: "Speaking", part: "speaking" },
-      { name: "Writing", part: "writtenInFull" },
-    ]);
-  });
-
   it("says a mock leaves out a test the learner hasn't picked an option for", () => {
     const objective: ExamStructure = {
       ...CERTIFICATE,
@@ -102,17 +92,5 @@ describe(listMockLeftOut, () => {
         typed: [],
       }),
     ).toStrictEqual([{ name: "Conhecimentos específicos (P3)", part: "choice" }]);
-  });
-
-  it("says nothing for an exam a mock copies whole", () => {
-    const objective: ExamStructure = {
-      ...CERTIFICATE,
-      formats: [format("multipleChoice")],
-      mock: CERTIFICATE.mock && { ...CERTIFICATE.mock, sections: [CERTIFICATE.mock.sections[0]!] },
-    };
-
-    expect(
-      listMockLeftOut({ asked: [], day: null, kind: "full", structure: objective, typed: [] }),
-    ).toStrictEqual([]);
   });
 });

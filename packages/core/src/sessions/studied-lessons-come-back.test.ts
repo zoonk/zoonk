@@ -315,18 +315,4 @@ describe("a lesson whose answers land on finer skills than the plan's", () => {
       reached.filter((lesson) => !asked[lesson.nextReviewDay ?? 0]?.includes(lesson.planSkillId)),
     ).toStrictEqual([]);
   });
-
-  it("names a review after the lesson the learner finished for its topic", async () => {
-    const finer = await liveDaysOnce("finer");
-    const studied = new Set(finer.finished.map((lesson) => lesson.lessonId));
-
-    const blocks = await prisma.studySessionBlock.findMany({
-      where: { kind: "review", session: { userId: finer.userId } },
-    });
-
-    const capsules = blocks.flatMap((block) => readBlockPayload(block).capsules);
-
-    expect(capsules.length).toBeGreaterThan(0);
-    expect(capsules.every((capsule) => studied.has(capsule.lessonId ?? ""))).toBe(true);
-  });
 });

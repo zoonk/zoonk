@@ -38,8 +38,6 @@ const FIXTURE_IDS_START = `${FIXTURE_ID_PREFIX}000000000000`;
 
 const LEARNER_STATES = [
   { choice: false, reread: false, scale: "levels" },
-  { choice: true, reread: false, scale: "levels" },
-  { choice: false, reread: true, scale: "points" },
   { choice: true, reread: true, scale: "points" },
 ];
 

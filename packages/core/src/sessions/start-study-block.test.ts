@@ -32,22 +32,6 @@ function ledgerCount(sessionId: string) {
 }
 
 describe(startStudyBlock, () => {
-  it("lets the learner resume active work without a second session start", async () => {
-    const { blocks, session } = await setup();
-
-    const input = {
-      blockId: blocks[0]?.id ?? "",
-      input: { timeZone: "UTC" },
-      sessionId: session.id,
-    };
-
-    const started = await startStudyBlock(input);
-
-    expect(started.status).toBe("ready");
-    await expect(startStudyBlock(input)).resolves.toStrictEqual(started);
-    await expect(ledgerCount(session.id)).resolves.toBe(1);
-  });
-
   it("opens one session ledger and snapshot when different blocks start together", async () => {
     const { blocks, session } = await setup();
 

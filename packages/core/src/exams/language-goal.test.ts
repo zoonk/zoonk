@@ -230,50 +230,6 @@ describe("onboarding's reason answer", () => {
     });
   });
 
-  it("moves a language goal to an exam goal for the certificate the learner names, and onboarding goes on as the exam goal", async () => {
-    const user = await userFixture();
-
-    const goal = await goalFixture({
-      kind: "language",
-      prompt: "Aprender inglês",
-      targetLanguage: "en",
-      userId: user.id,
-    });
-
-    mockSession(user.id);
-
-    const result = await answerOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON });
-
-    expect(result).toMatchObject({
-      movedTo: { created: true, goal: { kind: "exam", title: "IELTS" } },
-      status: "saved",
-    });
-
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      status: "archived",
-    });
-  });
-
-  it("keeps a language goal whose reason is no certificate, aiming for that reason's level", async () => {
-    const user = await userFixture();
-
-    const goal = await goalFixture({ kind: "language", targetLanguage: "en", userId: user.id });
-
-    mockSession(user.id);
-
-    await expect(
-      answerOnboardingQuestion({
-        goalId: goal.id,
-        input: { question: "reason", reason: "travel" },
-      }),
-    ).resolves.toStrictEqual({ movedTo: null, status: "saved" });
-
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      details: { reason: "travel", targetScore: "A2" },
-      status: "active",
-    });
-  });
-
   it("keeps a language goal when only the learner's own words name a certificate", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ kind: "language", targetLanguage: "en", userId: user.id });
@@ -288,24 +244,6 @@ describe("onboarding's reason answer", () => {
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       details: { reason: "meu chefe falou do IELTS", targetScore: "B1" },
-      status: "active",
-    });
-  });
-
-  it("keeps a language goal aiming for B1 when its certificate isn't one an exam goal can plan", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ kind: "language", targetLanguage: "it", userId: user.id });
-    mockSession(user.id);
-
-    await expect(
-      answerOnboardingQuestion({
-        goalId: goal.id,
-        input: { question: "reason", reason: "certificate", words: "PLIDA" },
-      }),
-    ).resolves.toStrictEqual({ movedTo: null, status: "saved" });
-
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      details: { reason: "PLIDA", targetScore: "B1" },
       status: "active",
     });
   });

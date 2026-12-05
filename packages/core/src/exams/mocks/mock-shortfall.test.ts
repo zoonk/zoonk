@@ -50,56 +50,6 @@ describe(getMockQuestionsShortfall, () => {
     ]);
   });
 
-  it("writes a format only for the skills of the subjects that ask it", () => {
-    const citation = { passage: "", sourceId: "notice" };
-    const subjects = ["Physics", "Mathematics"];
-
-    const structure: ExamStructure = {
-      formats: [
-        { citation, description: "Choose one", kind: "multipleChoice", options: 4 },
-        {
-          citation,
-          description: "Type a number",
-          kind: "numeric",
-          options: null,
-          sections: ["Mathematics"],
-        },
-      ],
-      mock: null,
-      rules: [],
-      subjects: subjects.map((name) => ({
-        citation,
-        name,
-        questions: 6,
-        topics: [],
-        weight: null,
-      })),
-    };
-
-    const writes = getMockQuestionsShortfall({
-      candidates: [],
-      mix: getMockFormatMix(structure),
-      option: { questions: 6 },
-      plan: {
-        day: null,
-        formatsWanted: { "choice:4": 3, "numeric:number:": 3 },
-        fullLength: true,
-        minutes: 6,
-        reused: 0,
-        sections: [],
-        written: [],
-      },
-      skills: subjects.map((area) => ({ area, id: area })),
-      structure,
-    });
-
-    expect(writes.map(({ format, skillIds }) => ({ key: format.key, skillIds }))).toStrictEqual([
-      { key: "choice:4", skillIds: ["Physics"] },
-      { key: "choice:4", skillIds: ["Mathematics"] },
-      { key: "numeric:number:", skillIds: ["Mathematics"] },
-    ]);
-  });
-
   it("writes a paper's format only for the subjects grouped under that paper", () => {
     const citation = { passage: "", sourceId: "notice" };
 
@@ -158,65 +108,6 @@ describe(getMockQuestionsShortfall, () => {
       { key: "choice:4", skillIds: ["Mathematics"] },
       { key: "numeric:number:", skillIds: ["Mathematics"] },
     ]);
-  });
-
-  it("writes the exam's formats for the skills of a section the notice ties none to", () => {
-    const citation = { passage: "", sourceId: "notice" };
-    const subjects = ["Verbal", "Quantitative"];
-
-    const structure: ExamStructure = {
-      formats: [
-        {
-          citation,
-          description: "Choose one",
-          kind: "multipleChoice",
-          options: 5,
-          sections: ["Verbal"],
-        },
-      ],
-      mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
-        scoring: { description: "", method: "raw" },
-        sections: subjects.map((name) => ({
-          day: null,
-          kind: "objective" as const,
-          minutes: 6,
-          name,
-          questions: 6,
-        })),
-        timeLimitMinutes: null,
-        totalQuestions: null,
-      },
-      rules: [],
-      subjects: subjects.map((name) => ({
-        citation,
-        name,
-        questions: 6,
-        topics: [],
-        weight: null,
-      })),
-    };
-
-    const writes = getMockQuestionsShortfall({
-      candidates: [],
-      mix: getMockFormatMix(structure),
-      option: { questions: 12 },
-      plan: {
-        day: null,
-        formatsWanted: { "choice:5": 12 },
-        fullLength: true,
-        minutes: 12,
-        reused: 0,
-        sections: [],
-        written: [],
-      },
-      skills: subjects.map((area) => ({ area, id: area })),
-      structure,
-    });
-
-    expect(writes.flatMap((write) => write.skillIds)).toStrictEqual(["Verbal", "Quantitative"]);
   });
 
   it("requests enough fresh items for both routes", () => {

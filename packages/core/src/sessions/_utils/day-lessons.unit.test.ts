@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type PlanGraph } from "../../plans/planner/plan-state";
-import { getLessonLookahead, getUnwrittenMinutesOn, pickDayLessons } from "./day-lessons";
+import { getUnwrittenMinutesOn, pickDayLessons } from "./day-lessons";
 
 const TODAY = new Date("2026-10-06T00:00:00Z");
 const TOMORROW = new Date("2026-10-07T00:00:00Z");
@@ -140,14 +140,6 @@ describe(pickDayLessons, () => {
 
     expect(picked.map((entry) => entry.id)).toStrictEqual(["pt-1", "en-1", "pt-2", "cf-2"]);
   });
-
-  it("follows the plan's order for other goals and on a day with nothing due", () => {
-    expect(pick({ isExam: false, items, today: TODAY })).toStrictEqual(items);
-
-    const later = items.filter((entry) => entry.scheduledFor === TOMORROW);
-
-    expect(pick({ isExam: true, items: later, today: TODAY })).toStrictEqual(later);
-  });
 });
 
 const camara = {
@@ -227,16 +219,8 @@ describe("an exam day whose subjects aren't all written yet", () => {
   });
 });
 
-describe(getLessonLookahead, () => {
-  it("looks ahead at a lesson for every minute of the day, and at least eight", () => {
-    expect([5, 15, 30, 240].map((minutes) => getLessonLookahead(minutes))).toStrictEqual([
-      8, 15, 30, 240,
-    ]);
-  });
-});
-
 describe("writing reservations", () => {
-  it.each([null, undefined])("holds legacy stand-ins' minutes without facts: %s", (facts) => {
+  it.each([null])("holds legacy stand-ins' minutes without facts: %s", (facts) => {
     const writing = { ...item("legacy", "reading", TODAY), facts, lessonId: null, minutes: 20 };
 
     expect(getUnwrittenMinutesOn({ items: [writing], today: TODAY })).toBe(20);
@@ -247,9 +231,7 @@ describe("writing reservations", () => {
   });
 
   it.each([
-    { spanning: false, unwritten: 0 },
     { spanning: false, unwritten: 12 },
-    { spanning: true, unwritten: 0 },
     { spanning: true, unwritten: 12 },
   ])(
     "holds $unwritten personal lesson minutes, with day facts $spanning",

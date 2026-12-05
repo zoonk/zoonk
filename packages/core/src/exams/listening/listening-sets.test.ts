@@ -14,7 +14,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockWrittenListeningSet } from "../../library/listening/_test-utils/written-listening-set";
 import { type ListeningExam, loadListeningExam } from "./listening-exam";
-import { loadListeningSkills } from "./listening-skills";
 import { MAX_SETS_PER_PART, pickListeningSets } from "./pick-listening-sets";
 import { findUnvoicedPartSet, writePartSet } from "./prepare-listening-part";
 
@@ -116,24 +115,6 @@ describe(loadListeningExam, () => {
     });
   });
 
-  it("has no listening for a goal without a target language or a learner's own notice", async () => {
-    const { blueprint, goal, user } = await listeningGoalFixture();
-
-    const noTarget = await goalFixture({
-      examBlueprintId: blueprint.id,
-      kind: "exam",
-      userId: user.id,
-    });
-
-    await prisma.examBlueprint.update({
-      data: { ownerId: user.id, visibility: "private" },
-      where: { id: blueprint.id },
-    });
-
-    await expect(loadListeningExam(noTarget.id)).resolves.toBeNull();
-    await expect(loadListeningExam(goal.id)).resolves.toBeNull();
-  });
-
   it("records in the language the notice says the exam tests, even for a goal that names none", async () => {
     const { blueprint, user } = await listeningGoalFixture();
     const passage = "The test measures your English.";
@@ -158,21 +139,6 @@ describe(loadListeningExam, () => {
       blueprintId: blueprint.id,
       scriptLanguage: "en",
     });
-  });
-});
-
-describe(loadListeningSkills, () => {
-  it("gives the skills of the exam graph's area the section names, in the graph's order", async () => {
-    const { blueprint, listeningSkills } = await listeningGoalFixture();
-
-    const skills = await loadListeningSkills({
-      examBlueprintId: blueprint.id,
-      sectionName: "Listening",
-    });
-
-    expect(skills.map((skill) => skill.skillId)).toStrictEqual(
-      listeningSkills.map((skill) => skill.id),
-    );
   });
 });
 

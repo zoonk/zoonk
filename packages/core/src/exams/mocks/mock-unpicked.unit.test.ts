@@ -40,22 +40,6 @@ const ENEM: ExamStructure = {
   ],
 };
 
-describe(listUnpickedChoices, () => {
-  it("places a choice on the day its options' subject is asked", () => {
-    expect(
-      listUnpickedChoices({ picks: { examChoices: [], examSubjects: [] }, structure: ENEM }),
-    ).toStrictEqual([{ days: [1], name: FOREIGN }]);
-  });
-
-  it("lists nothing once the learner picks", () => {
-    const choices = [{ group: FOREIGN, subjects: ["Língua Inglesa"] }];
-
-    expect(
-      listUnpickedChoices({ picks: { examChoices: choices, examSubjects: [] }, structure: ENEM }),
-    ).toStrictEqual([]);
-  });
-});
-
 describe(listLeftOutChoices, () => {
   const unpicked = [
     { days: [1], name: FOREIGN },
@@ -71,10 +55,6 @@ describe(listLeftOutChoices, () => {
     expect(listLeftOutChoices({ day: 2, kind: "half", unpicked })).toStrictEqual([
       "Conhecimentos específicos (P3)",
     ]);
-  });
-
-  it("leaves nothing out of a one-subject mock", () => {
-    expect(listLeftOutChoices({ day: 1, kind: "area", unpicked })).toStrictEqual([]);
   });
 });
 

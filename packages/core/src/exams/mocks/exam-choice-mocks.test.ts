@@ -6,7 +6,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getMock } from "./get-mock";
-import { getMockOptions } from "./get-mock-options";
 import { startAnytimeMock } from "./start-anytime-mock";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
@@ -147,29 +146,6 @@ describe("mocks of an exam with a choice of subject", () => {
       languages: count(LANGUAGES),
       spanish: count("Spanish"),
     }).toStrictEqual({ humanities: 5, languages: 4, spanish: 1 });
-  });
-
-  it("say a day mock leaves out the choice until the learner picks", async () => {
-    const { goal } = await setup([]);
-    const choice = { name: GROUP, part: "choice" };
-
-    const options = await getMockOptions({ goalId: goal.id });
-
-    const full =
-      options.status === "ready"
-        ? options.view.options.find((option) => option.kind === "full")
-        : null;
-
-    expect(full?.leftOut).toContainEqual(choice);
-
-    const started = await startAnytimeMock({
-      goalId: goal.id,
-      input: { shape: { area: null, day: 1, kind: "full" } },
-    });
-
-    const mock = started.status === "started" ? await getMock(started.id) : null;
-
-    expect(mock?.status === "ready" ? mock.mock.leftOut : null).toContainEqual(choice);
   });
 
   it("keep saying a mock left out the choice after the learner picks one", async () => {

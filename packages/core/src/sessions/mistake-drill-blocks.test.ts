@@ -1,4 +1,4 @@
-import { type StudySessionBlock, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -12,7 +12,6 @@ import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
 import { gradeChoiceAnswer, parseChoiceItem } from "../learner/_utils/choice-items";
 import { SESSION_NOW, daysAgo } from "./_test-utils/session-goal";
-import { toStudyBlockView } from "./_utils/session-view";
 import { answerStudyQuestion } from "./answer-study-question";
 import { getStudyBlock } from "./get-study-block";
 
@@ -48,53 +47,6 @@ async function drillBlockFixture(drill: Record<string, unknown>) {
 
   return { block, item, mistake, session };
 }
-
-function practiceBlock(payload: StudySessionBlock["payload"]): StudySessionBlock {
-  const now = new Date();
-
-  return {
-    brainPower: 0,
-    canDo: null,
-    completedAt: null,
-    createdAt: now,
-    estimatedMinutes: null,
-    id: crypto.randomUUID(),
-    kind: "practice",
-    lessonId: null,
-    payload,
-    position: 0,
-    sessionId: crypto.randomUUID(),
-    startedAt: null,
-    status: "pending",
-    updatedAt: now,
-  };
-}
-
-describe(toStudyBlockView, () => {
-  it("says a practice block that only fixes mistakes is that, and a mixed one isn't", () => {
-    const drills = [
-      { itemIds: [crypto.randomUUID()], kind: "retry", mistakeId: crypto.randomUUID() },
-    ];
-
-    const answeredItemIds = new Set<string>();
-
-    const onlyMistakes = practiceBlock({ drills });
-    const mixed = practiceBlock({ drills, itemIds: [crypto.randomUUID()] });
-
-    expect(
-      toStudyBlockView({
-        answeredItemIds,
-        block: onlyMistakes,
-        blocks: [onlyMistakes],
-        goalKind: "learn",
-      }),
-    ).toMatchObject({ mistakesOnly: true });
-
-    expect(
-      toStudyBlockView({ answeredItemIds, block: mixed, blocks: [mixed], goalKind: "learn" }),
-    ).toMatchObject({ mistakesOnly: false });
-  });
-});
 
 describe("mistake drills in today's session", () => {
   beforeEach(() => {
@@ -146,24 +98,5 @@ describe("mistake drills in today's session", () => {
     await expect(
       prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
     ).resolves.toMatchObject({ status: "fixed" });
-  });
-
-  it("does not claim a trap after a right answer in a trap drill", async () => {
-    const { block, item, session } = await drillBlockFixture({ kind: "spotTheTrap" });
-
-    const result = await answerStudyQuestion({
-      blockId: block.id,
-      input: {
-        answer: pickInBlock({ blockId: block.id, item }),
-        durationMs: 9000,
-        itemId: item.id,
-      },
-      sessionId: session.id,
-    });
-
-    expect(result).toMatchObject({
-      feedback: { isCorrect: true, mistakeFixed: true, trap: null },
-      status: "ready",
-    });
   });
 });

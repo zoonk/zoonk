@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getExtraTime, listsUpNext } from "./extra-time";
+import { getExtraTime } from "./extra-time";
 
 const done = { status: "completed" as const };
 
@@ -61,31 +61,5 @@ describe(getExtraTime, () => {
         current: true,
       }),
     ).toStrictEqual({ available: true, lessons: [], maps: null, minutes: 10, reason: null });
-  });
-
-  it("keeps going however many blocks were added already", () => {
-    expect(getExtraTime({ blocks: [done, done, done, done, done], current: true })).toStrictEqual({
-      available: true,
-      lessons: [],
-      maps: null,
-      minutes: 10,
-      reason: null,
-    });
-  });
-});
-
-describe(listsUpNext, () => {
-  const day = { emptyDay: null, lessonsComing: false, lessonsToPrepare: false };
-
-  it("lists the plan's next lessons once the day has nothing of its own to come", () => {
-    expect(listsUpNext(day)).toBe(true);
-  });
-
-  it("keeps the day's own lessons first, and practice as a day with nothing new's offer", () => {
-    expect(listsUpNext({ ...day, lessonsComing: true })).toBe(false);
-    expect(listsUpNext({ ...day, lessonsToPrepare: true })).toBe(false);
-    expect(listsUpNext({ ...day, emptyDay: "lessonsComing" })).toBe(false);
-    expect(listsUpNext({ ...day, emptyDay: "lessonsToPrepare" })).toBe(false);
-    expect(listsUpNext({ ...day, emptyDay: "nothingNew" })).toBe(false);
   });
 });

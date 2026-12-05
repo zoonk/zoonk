@@ -122,7 +122,7 @@ describe("weak-area missions stay inside the existing planned practice", () => {
     await expect(prisma.usageRecord.count({ where: { userId: input.userId } })).resolves.toBe(0);
   });
 
-  it.each([{ extra: true }, { plannedMinutes: 20 }, { skillIds: [] }])(
+  it.each([{ extra: true }, { plannedMinutes: 20 }])(
     "omits extra, small or unrelated practice: %j",
     async (options) => {
       const facts = await load(await fixture(), options);

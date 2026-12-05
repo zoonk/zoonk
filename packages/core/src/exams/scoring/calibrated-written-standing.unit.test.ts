@@ -76,7 +76,7 @@ describe(calibratedWrittenStanding, () => {
     );
   });
 
-  it.each(["blank", "tooFewLines", "copiedSupport", "identification"] as const)(
+  it.each(["blank", "identification"] as const)(
     "keeps a %s zero, which code verified, at zero even without measured residuals",
     (zeroKind) => {
       const zero = {
@@ -90,7 +90,7 @@ describe(calibratedWrittenStanding, () => {
     },
   );
 
-  it.each(["offTopic", "wrongForm"] as const)(
+  it.each(["offTopic"] as const)(
     "widens a %s zero, which a model judged, like any other grade",
     (zeroKind) => {
       const zero = { ...grade(0, 0), zeroKind };

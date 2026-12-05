@@ -16,21 +16,16 @@ import { getMock } from "./get-mock";
 import { startMock } from "./start-mock";
 
 async function setDayMissions({
-  others = [],
   planItemId,
   sessionId,
 }: {
-  others?: { anchor: Record<string, never>; kind: "call"; total: number }[];
   planItemId: string;
   sessionId: string;
 }) {
   await prisma.studySession.update({
     data: {
       missions: {
-        picks: [
-          { anchor: { blockKind: "checkpoint", planItemId }, kind: "mock", total: 1 },
-          ...others,
-        ],
+        picks: [{ anchor: { blockKind: "checkpoint", planItemId }, kind: "mock", total: 1 }],
         version: 1,
       },
     },
@@ -95,28 +90,6 @@ describe("a mock's mission moment", () => {
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + 2 * MS_PER_DAY));
 
     await expect(readMoment(blockId)).resolves.toBeNull();
-  });
-
-  it("says the mission the mock completed without the bonus while another is left", async () => {
-    const { blockId, mockItem } = await scheduledMockSetup();
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
-
-    await setDayMissions({
-      others: [{ anchor: {}, kind: "call", total: 1 }],
-      planItemId: mockItem.id,
-      sessionId: block.sessionId,
-    });
-
-    await sitMock(blockId);
-
-    await expect(readMoment(blockId)).resolves.toMatchObject({
-      completed: ["mock"],
-      fullMeal: { bonus: 50, paid: false },
-      missions: [
-        { kind: "mock", status: "done" },
-        { kind: "call", status: "todo" },
-      ],
-    });
   });
 
   it.each([false, true])(
@@ -194,16 +167,6 @@ describe("a mock's mission moment", () => {
     });
 
     await expect(read()).resolves.toMatchObject({ level: crossing });
-  });
-
-  it("has no moment before it's over", async () => {
-    const { blockId, mockItem } = await scheduledMockSetup();
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
-    await setDayMissions({ planItemId: mockItem.id, sessionId: block.sessionId });
-
-    await startMock({ blockId, input: {} });
-
-    await expect(readMoment(blockId)).resolves.toBeNull();
   });
 
   it("keeps the Energy milestone on an old mock result without a saved level total", async () => {

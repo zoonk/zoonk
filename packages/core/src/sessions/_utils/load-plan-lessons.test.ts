@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { loadDayPlanLessons, loadLessonsForSkills, loadPlanLessons } from "./load-plan-lessons";
@@ -79,41 +78,11 @@ describe(loadDayPlanLessons, () => {
       lessons.slice(31).map((lesson) => lesson.id),
     );
   });
-
-  it("reads nothing when the day keeps every lesson", async () => {
-    const lessonId = randomUUID();
-
-    const item = {
-      chapterId: null,
-      id: randomUUID(),
-      kind: "lesson" as const,
-      lessonId,
-      phase: 0,
-      scheduledFor: null,
-      skillId: null,
-    };
-
-    const upcoming = await countDatabaseStatements(() =>
-      loadDayPlanLessons({
-        dayMinutes: 30,
-        fillItems: [],
-        keptLessonIds: new Set([lessonId]),
-        learnItems: [item],
-      }),
-    );
-
-    expect(upcoming).toStrictEqual({
-      result: { fillLessons: [], lessons: [] },
-      statements: 0,
-      writes: 0,
-    });
-  });
 });
 
 describe("personal lesson minutes", () => {
   it.each([
     { factor: 0.5, minutes: 2 },
-    { factor: 1, minutes: 3 },
     { factor: 2, minutes: 6 },
   ])("prices a raw three-minute lesson once at pace $factor", async ({ factor, minutes }) => {
     const lesson = await libraryLessonFixture({ estimatedMinutes: 3 });

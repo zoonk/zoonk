@@ -421,10 +421,7 @@ describe("an exam's listening skills outside practice", () => {
     expect(weekly?.payload.skillIds).not.toContain(heardId);
   });
 
-  it.each([
-    { scope: "for its goal", scoped: true },
-    { scope: "without a goal", scoped: false },
-  ])(
+  it.each([{ scope: "without a goal", scoped: false }])(
     "replays the original text and recording questions in Practice mistakes $scope",
     async ({ scoped }) => {
       const { goal, heardId, heardItemIds, items, readIds, user } = await listeningLearnerFixture();

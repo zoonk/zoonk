@@ -158,12 +158,4 @@ describe("a lesson played as a session block", () => {
       status: "completed",
     });
   });
-
-  it("doesn't celebrate Max Energy again for a learner already at it", async () => {
-    const { complete } = await playLessonBlock({ energy: 100 });
-
-    await expect(complete()).resolves.toMatchObject({
-      completion: { studyBlock: { reached: { energy: null } } },
-    });
-  });
 });

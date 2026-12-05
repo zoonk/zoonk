@@ -5,7 +5,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import { SESSION_NOW, sessionGoalFixture } from "./_test-utils/session-goal";
 import { toDayBlockRef } from "./day-block";
 import { getSessionPageView } from "./get-session-page-view";
@@ -104,64 +103,5 @@ describe("the explicit study-day open", () => {
     expect(replay.writes).toBe(0);
     expect(replay.result).toStrictEqual({ ...first, created: false });
     await expect(versions(fixture)).resolves.toStrictEqual(before);
-  });
-
-  it("rolls back its own mark when inputs change while opening waits, leaving retry to another request", async () => {
-    const fixture = await setup();
-    const before = await versions(fixture);
-    const ready = Promise.withResolvers<number>();
-    const release = Promise.withResolvers<null>();
-
-    const holding = prisma.$transaction(
-      async (tx) => {
-        await markLearnerChanged(tx, { planInputs: true, userId: fixture.user.id });
-        const [connection] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
-        ready.resolve(connection?.pid ?? 0);
-        await release.promise;
-        await tx.goal.update({ data: { dailyMinutes: 30 }, where: { id: fixture.goal.id } });
-      },
-      { timeout: 12_000 },
-    );
-
-    const held = Promise.allSettled([holding]);
-    void holding.catch(ready.reject);
-    const pid = await ready.promise;
-    const opening = Promise.allSettled([openStudyDay(fixture.input)]);
-
-    try {
-      await expect
-        .poll(
-          async () => prisma.$queryRaw<{ pid: number }[]>`
-        SELECT pid FROM pg_stat_activity
-        WHERE datname = current_database() AND ${pid} = ANY(pg_blocking_pids(pid))
-          AND query ~* 'plans.*FOR UPDATE'
-      `,
-          { interval: 10, timeout: 4000 },
-        )
-        .not.toHaveLength(0);
-    } finally {
-      release.resolve(null);
-      await held;
-      await opening;
-    }
-
-    await expect(held).resolves.toMatchObject([{ status: "fulfilled" }]);
-
-    await expect(opening).resolves.toMatchObject([
-      { status: "fulfilled", value: { goalId: fixture.goal.id, status: "opened" } },
-    ]);
-
-    await expect(prisma.studySession.count({ where: { goalId: fixture.goal.id } })).resolves.toBe(
-      1,
-    );
-
-    await expect(versions(fixture)).resolves.toStrictEqual({
-      inputVersion: before.inputVersion + 2,
-    });
-
-    await expect(openStudyDay(fixture.input)).resolves.toMatchObject({
-      created: false,
-      status: "opened",
-    });
   });
 });

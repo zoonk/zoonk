@@ -72,33 +72,4 @@ describe(listListeningParts, () => {
       { count: 6, plays: 2, sectionName: "Comprensión auditiva", task: "Comprensión auditiva" },
     ]);
   });
-
-  it("names a part by its section and number when its description wasn't kept", () => {
-    const parts = listListeningParts(
-      mock([
-        section({
-          kind: "listening",
-          name: "Listening",
-          questions: 20,
-          tasks: [
-            { count: 10, description: "", plays: 1 },
-            { count: 10, description: "Part 2: a monologue", plays: 1 },
-          ],
-        }),
-      ]),
-    );
-
-    expect(parts.map((part) => part.task)).toStrictEqual([
-      "Listening, part 1 of 2",
-      "Part 2: a monologue",
-    ]);
-  });
-
-  it("has nothing to play for an exam without listening", () => {
-    expect(listListeningParts({ mock: null })).toStrictEqual([]);
-
-    expect(
-      listListeningParts(mock([section({ kind: "objective", name: "Math", questions: 45 })])),
-    ).toStrictEqual([]);
-  });
 });

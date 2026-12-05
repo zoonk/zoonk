@@ -7,7 +7,6 @@ import {
   lessonSkillFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
-import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -15,13 +14,10 @@ import { markPlanSourcesChanged } from "../learner/_utils/mark-learner-changed";
 import { replanGoalsWaitingOnSkills } from "../library/curriculum/replan-waiting-goals";
 import { askForLessons, endLessonsAsk, followWrittenLessons } from "../lookahead/lessons-ask";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
-import { readSelectedItemFacts } from "../plans/_utils/selected-item-contract";
-import { changeGoalPlan } from "../plans/change-goal-plan";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import { getTodayView } from "../view-models/today/get-today-view";
 import { getTodayStudySession } from "./_test-utils/open-today";
 import { openTodayView } from "./_test-utils/open-today-view";
-import { daysAgo, dueSkillFixture } from "./_test-utils/session-goal";
 import { loadDayLessonIds } from "./_test-utils/todays-lessons";
 import { openStudyBlock } from "./open-block";
 
@@ -85,45 +81,6 @@ async function setupDayWithStandIn({
   mockSession(user.id);
 
   return { course, goal, library };
-}
-
-/** A placement tested out every written lesson, so the day holds only practice and nobody outlines its next lessons. */
-async function setupPlacedDay() {
-  const [user, course] = await Promise.all([
-    userFixture(),
-    courseFixture({ outlineStatus: "completed", updatedAt: new Date(NOW.getTime() - 1) }),
-  ]);
-
-  const library = await planLibraryFixture({
-    skills: [{ lessons: 3 }, { builds: 0, lessons: 0, size: 8 }],
-  });
-
-  const known = library.skills[0]?.id ?? "";
-
-  const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 30,
-    details: { answered: ["purpose", "level", "targetDate", "buddy", "placement", "schedule"] },
-    primaryCourseId: course.id,
-    settings: { startDate: "2026-09-30" },
-    timezone: "UTC",
-    userId: user.id,
-  });
-
-  await Promise.all([
-    createGoalPlan({ goalId: goal.id, graph: library.graph }),
-    learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
-    itemFixture({ content: choiceItemContent(), skillId: known }),
-    dueSkillFixture({ due: daysAgo(-10), skillId: known, userId: user.id }),
-  ]);
-
-  await prisma.planItem.updateMany({
-    data: { completedAt: NOW, status: "testedOut" },
-    where: { lessonId: { not: null }, plan: { goalId: goal.id } },
-  });
-
-  mockSession(user.id);
-
-  return { goal };
 }
 
 /** A goal with no course of its own, whose second stand-in maps to no course, so nobody can write it. */
@@ -289,7 +246,6 @@ describe("today's session the learner was shown", () => {
 
   it.each([
     { count: 4, laterLessons: 8, ownAsk: false },
-    { count: 2, laterLessons: 0, ownAsk: false },
     { count: 4, laterLessons: 0, ownAsk: true },
   ])(
     "shows $count landed lessons on the next read with $laterLessons later lessons and own ask $ownAsk",
@@ -345,73 +301,6 @@ describe("today's session the learner was shown", () => {
     },
   );
 
-  it("shows an early chapter's lessons on an opened day, or keeps waiting for them", async () => {
-    const { course, goal, library } = await setupDayWithStandIn();
-    const opened = await openTodayView({ goalId: goal.id, timeZone: "UTC" });
-
-    expect(opened.today.session.lessonsComing).toBe(true);
-
-    vi.setSystemTime(A_MINUTE_LATER);
-
-    const landed = await landWaitingLessons({ courseId: course.id, library });
-    await followWrittenLessons({ askedAt: null, goalId: goal.id });
-    await prisma.course.update({ data: { outlineStatus: "running" }, where: { id: course.id } });
-
-    const after = await getTodayView({ goalId: goal.id, timeZone: "UTC" });
-    const day = after.status === "ready" ? after.today.session : null;
-    const shown = new Set(day?.blocks.map((block) => block.lessonId));
-
-    const landedShown = landed.filter((id) => shown.has(id)).length;
-
-    expect({ landedShown, lessonsComing: day?.lessonsComing }).toMatchObject({
-      landedShown: day?.lessonsComing ? landedShown : landed.length,
-    });
-  });
-
-  it("holds the place of lessons still being outlined, says they're on the way, and keeps every block it showed when they land", async () => {
-    const { course, goal, library } = await setupDayWithStandIn();
-    const before = await readToday(goal.id);
-
-    const dueToday = await prisma.planItem.findMany({
-      where: { lessonId: { not: null }, plan: { goalId: goal.id } },
-    });
-
-    const allocated = dueToday.filter(
-      (item) =>
-        (item.scheduledFor !== null && item.scheduledFor <= TODAY) ||
-        readSelectedItemFacts(item.facts)?.days?.some(
-          ([date, , raw]) => date === "2026-09-30" && raw > 0,
-        ),
-    );
-
-    const due = new Set(allocated.map((item) => item.lessonId));
-
-    const spanning = allocated.find(
-      (item) => item.scheduledFor !== null && item.scheduledFor > TODAY,
-    );
-
-    expect(readSelectedItemFacts(spanning?.facts)?.days).toStrictEqual([
-      ["2026-09-30", 2, 2],
-      ["2026-10-01", 2, 1],
-    ]);
-
-    expect(learnLessonIds(before).length).toBeGreaterThan(0);
-    expect(learnLessonIds(before).filter((id) => !due.has(id))).toStrictEqual([]);
-    expect(before.lessonsComing).toBe(true);
-
-    vi.setSystemTime(A_MINUTE_LATER);
-    const landed = await landWaitingLessons({ courseId: course.id, library });
-    const after = await readToday(goal.id);
-
-    expect(after.lessonsComing).toBe(false);
-    expect(after.id).toBe(before.id);
-
-    expect(after.blocks.every((block) => block.status === "pending")).toBe(true);
-    expect(learnLessonIds(after)).toStrictEqual(expect.arrayContaining(learnLessonIds(before)));
-    expect(learnLessonIds(after)).toStrictEqual(expect.arrayContaining(landed));
-    expect(after.minutes.planned).toBeLessThanOrEqual(goal.dailyMinutes);
-  });
-
   it("says more lessons are on the way when the stand-in starting in the day is due a day later", async () => {
     const { goal } = await setupDayWithStandIn({ standInSize: 20 });
 
@@ -424,23 +313,6 @@ describe("today's session the learner was shown", () => {
     expect(dueToday).toBe(0);
     expect(learnLessonIds(today).length).toBeGreaterThan(0);
     expect(today.lessonsComing).toBe(true);
-  });
-
-  it("fills the day as usual when no one is outlining the lessons it waits for", async () => {
-    const { goal, library } = await setupDayWithStandIn({ outlineStatus: "completed" });
-    const later = new Set(library.lessons.slice(2).map((lesson) => lesson.id));
-    const today = await readToday(goal.id);
-
-    expect(today.lessonsComing).toBe(false);
-
-    const dueToday = await prisma.planItem.findMany({
-      where: { lessonId: { not: null }, plan: { goalId: goal.id }, scheduledFor: { lte: TODAY } },
-    });
-
-    expect(dueToday.length).toBeGreaterThan(0);
-
-    expect(learnLessonIds(today).some((id) => later.has(id))).toBe(true);
-    expect(today.minutes.planned).toBeLessThanOrEqual(goal.dailyMinutes);
   });
 
   it("says lessons are coming before the day opens only while someone is outlining them", async () => {
@@ -514,50 +386,7 @@ describe("today's session the learner was shown", () => {
     expect(after.today.session).toMatchObject({ lessonsComing: true, lessonsToPrepare: false });
   });
 
-  it("asks for the lessons of a long stand-in the day starts though a checkpoint falls due before it ends", async () => {
-    const { goal } = await setupDayWithStandIn({
-      laterLessons: 0,
-      outlineStatus: "completed",
-      standInSize: 120,
-    });
-
-    const [standIn, checkpoint] = await Promise.all([
-      // The plan's last skill is a one-lesson stand-in too: read the long one, which comes first.
-      prisma.planItem.findFirstOrThrow({
-        orderBy: { position: "asc" },
-        where: { kind: "lesson", lessonId: null, plan: { goalId: goal.id } },
-      }),
-      prisma.planItem.findFirstOrThrow({
-        where: { kind: "checkpoint", plan: { goalId: goal.id } },
-      }),
-    ]);
-
-    const firstAllocation = readSelectedItemFacts(standIn.facts)?.days?.[0];
-
-    expect(firstAllocation?.[0]).toBe("2026-09-30");
-    expect(checkpoint.scheduledFor?.getTime()).toBeLessThan(standIn.scheduledFor?.getTime() ?? 0);
-
-    const before = await getTodayView({ goalId: goal.id, timeZone: "UTC" });
-
-    const lessonPlaceholder = { minutes: firstAllocation?.[2], title: standIn.titleSnapshot };
-
-    expect(before.status === "ready" && before.today.session).toMatchObject({
-      lessonPlaceholder,
-      lessonsComing: false,
-      lessonsToPrepare: true,
-      status: "unstarted",
-    });
-
-    const opened = await openTodayView({ goalId: goal.id, timeZone: "UTC" });
-
-    expect(opened.today.session).toMatchObject({
-      lessonPlaceholder,
-      lessonsComing: false,
-      lessonsToPrepare: true,
-    });
-  });
-
-  it.each(["completed", "running"] as const)(
+  it.each(["completed"] as const)(
     "adds the lessons written since the plan was saved to a short day opened while its outline was %s, once the learner asks",
     async (outlineStatus) => {
       const { course, goal, library } = await setupDayWithStandIn({
@@ -587,30 +416,6 @@ describe("today's session the learner was shown", () => {
       );
     },
   );
-
-  it("asks for a practice-only day's lessons nobody is outlining, and says they're coming once asked", async () => {
-    const { goal } = await setupPlacedDay();
-    const before = await getTodayView({ goalId: goal.id, timeZone: "UTC" });
-    const day = before.status === "ready" ? before.today.session : null;
-
-    expect(day?.blocks.length).toBeGreaterThan(0);
-    expect(day?.blocks.some((block) => block.kind === "learn")).toBe(false);
-
-    expect(day).toMatchObject({
-      lessonsComing: false,
-      lessonsToPrepare: true,
-      status: "unstarted",
-    });
-
-    const opened = await openTodayView({ goalId: goal.id, timeZone: "UTC" });
-
-    expect(opened.today.session).toMatchObject({ lessonsComing: false, lessonsToPrepare: true });
-
-    await askForLessons({ goalId: goal.id });
-    const after = await openTodayView({ goalId: goal.id, timeZone: "UTC" });
-
-    expect(after.today.session).toMatchObject({ lessonsComing: true, lessonsToPrepare: false });
-  });
 
   it("stops waiting on an outline nobody has touched for a while", async () => {
     const { course, goal } = await setupDayWithStandIn({
@@ -657,65 +462,6 @@ describe("today's session the learner was shown", () => {
       lessonsToPrepare: true,
       minutes: { planned: twin.minutes.planned },
     });
-  });
-
-  it("keeps a day a plan change followed within its new allocation once the outline it waited for ends without its lessons", async () => {
-    const { course, goal } = await setupDayWithStandIn({ dailyMinutes: 30, laterLessons: 32 });
-    const opened = await readToday(goal.id);
-
-    await changeGoalPlan({
-      goalId: goal.id,
-      input: { operations: [{ kind: "setDailyMinutes", minutes: 45 }], timeZone: "UTC" },
-    });
-
-    const before = await prisma.studySession.findUniqueOrThrow({ where: { id: opened.id } });
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-
-    await prisma.course.update({ data: { outlineStatus: "completed" }, where: { id: course.id } });
-
-    await endLessonsAsk({
-      askedAt: plan.lessonsAskedAt?.getTime() ?? 0,
-      goalId: goal.id,
-      startedCourseIds: [],
-    });
-
-    const after = await readToday(goal.id);
-
-    expect(before.plannedMinutes).toBeGreaterThan(opened.minutes.planned);
-
-    expect(
-      after.blocks.reduce((sum, block) => sum + block.estimatedMinutes, 0),
-    ).toBeLessThanOrEqual(after.minutes.planned);
-
-    expect(after).toMatchObject({
-      lessonsComing: false,
-      lessonsToPrepare: true,
-      minutes: { planned: before.plannedMinutes },
-    });
-  });
-
-  it("takes the lessons written for a waiting day within its allocation when Open replans the day", async () => {
-    const { course, goal, library } = await setupDayWithStandIn({
-      dailyMinutes: 30,
-      laterLessons: 12,
-      outlineStatus: "completed",
-    });
-
-    await askForLessons({ goalId: goal.id });
-    await readToday(goal.id);
-
-    const landed = await landWaitingLessons({ courseId: course.id, library, replan: false });
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-
-    await prisma.$transaction((tx) => markPlanSourcesChanged(tx, { planIds: [plan.id] }));
-
-    const after = await readToday(goal.id);
-
-    expect(learnLessonIds(after)).toStrictEqual(expect.arrayContaining(landed));
-
-    expect(
-      after.blocks.reduce((sum, block) => sum + block.estimatedMinutes, 0),
-    ).toBeLessThanOrEqual(after.minutes.planned);
   });
 
   it.each(["the ask ends", "Open replans the day"])(

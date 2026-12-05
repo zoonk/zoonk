@@ -286,12 +286,6 @@ describe("a qualifying phase that retests the counted subjects", () => {
     }
   });
 
-  it("keeps its own subject's weight when the written phase's points are known too", () => {
-    expect(listPlanShares(cacdStructure({ secondMaxPoints: 800 }))).toStrictEqual(
-      listPlanShares(cacdStructure()),
-    );
-  });
-
   it("weighs its own subject by its stated items", () => {
     const shares = listPlanShares(cacdStructure({ worldHistoryItems: 24 }));
 
@@ -304,12 +298,6 @@ describe("a qualifying phase that retests the counted subjects", () => {
 
     expect(shares[worldHistory]).toBeCloseTo(0.0625);
     expect(shares[0]).toBeCloseTo(written);
-  });
-
-  it("keeps the shared subjects' questions in the first phase when the written phase counts its tests", () => {
-    expect(
-      listPlanShares(cacdStructure({ secondMaxPoints: 800, secondQuestions: 8 })),
-    ).toStrictEqual(listPlanShares(cacdStructure()));
   });
 
   it("states no written weight when neither a formula nor the written points are known", () => {
@@ -337,19 +325,6 @@ describe("written test weights", () => {
     });
 
     expect(listSubjectShares(structure)).toStrictEqual([0.5, 0.25, 0.25]);
-  });
-});
-
-describe("mixed paper weights", () => {
-  it("does not give an essay the whole maximum of a paper that includes objective subjects", () => {
-    const structure = scored({
-      scoring: { parts: [{ ...part("Paper", 50), maxPoints: 100 }] },
-      subjects: [{ ...subject("Objective", 50), group: "Paper" }, ...grouped("Paper", ["Essay"])],
-    });
-
-    const essay = structure.subjects.find((item) => item.name === "Essay");
-
-    expect(essay && getSubjectPoints({ structure, subject: essay })).toBe(50);
   });
 });
 

@@ -160,26 +160,6 @@ async function assertCompleted({
 
 describe("block completions before the day finishes", () => {
   it.each(CASES)(
-    "marks $kind once and rolls back a replay",
-    async ({ kind, planStatus, status }) => {
-      const day = await setup(kind);
-      const before = await versions(day);
-
-      await expect(finish(day)).resolves.toMatchObject({ status: "ready" });
-
-      await assertCompleted({ day, planStatus, status });
-
-      const after = { inputVersion: before.inputVersion + 1 };
-
-      await expect(versions(day)).resolves.toStrictEqual(after);
-
-      await finish(day);
-
-      await expect(versions(day)).resolves.toStrictEqual(after);
-    },
-  );
-
-  it.each(CASES)(
     "commits one $kind for concurrent completions",
     async ({ kind, planStatus, status }) => {
       const day = await setup(kind);

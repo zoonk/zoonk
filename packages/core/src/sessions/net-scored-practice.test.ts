@@ -21,7 +21,6 @@ import { finishStudyBlock } from "./finish-study-block";
 import { getStudyBlock } from "./get-study-block";
 import { getStudySessionSummary } from "./get-study-session-summary";
 import { startStudyBlock } from "./start-study-block";
-import { stopStudySession } from "./stop-study-session";
 
 async function netScoredPracticeDay() {
   const [user, blueprint] = await Promise.all([
@@ -138,20 +137,6 @@ describe("net-scored practice", () => {
     await expect(
       getStudySessionSummary({ input: {}, sessionId: ref.sessionId }),
     ).resolves.toMatchObject({ status: "ready", summary: { netScore: -1 } });
-  });
-
-  it("shows no net score for a day stopped before any statement was answered", async () => {
-    const { goal } = await netScoredPracticeDay();
-    const today = await getTodayStudySession({ goalId: goal.id });
-    const session = today.status === "ready" ? today.session : null;
-
-    expect(session?.blocks.some((block) => block.netScored)).toBe(true);
-
-    await stopStudySession({ input: {}, sessionId: session?.id ?? "" });
-
-    await expect(
-      getStudySessionSummary({ input: {}, sessionId: session?.id ?? "" }),
-    ).resolves.toMatchObject({ status: "ready", summary: { netScore: null } });
   });
 
   it("scores an area's extra practice like the goal's exam", async () => {

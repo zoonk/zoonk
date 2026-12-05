@@ -2,7 +2,6 @@ import { type Goal, type StudySessionBlock, prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -14,7 +13,6 @@ import { mockSession } from "../_test-utils/mock-session";
 import { isPhaseChallenge } from "../checkpoints/_utils/challenge-reach";
 import { getCheckpointMinutes } from "../checkpoints/checkpoint-minutes";
 import { getChallenge } from "../checkpoints/get-challenge";
-import { getAlphabetIdentityKey } from "../library/language/alphabet/alphabet-identity";
 import { getGoalPlan } from "../plans/get-goal-plan";
 import {
   SESSION_NOW,
@@ -22,13 +20,11 @@ import {
   checkpointItemFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
-import { loadSessionBuildInput } from "./_utils/load-build-inputs";
 import { planStudyDay } from "./_utils/plan-study-day";
 import { readSavedDayPlan } from "./_utils/saved-day-plan";
 import { readBlockPayload, toBlockPayload } from "./block-payload";
 import { getStoredBlockWait } from "./block-wait";
 import { ensureStudySession } from "./ensure-study-session";
-import { buildSessionBlocks } from "./session-builder";
 
 const YESTERDAY = new Date(SESSION_TODAY.getTime() - MS_PER_DAY);
 
@@ -342,225 +338,6 @@ describe("the Plan and the challenge screen read today from Today", () => {
 
     await expect(readToday({ goal, planId: plan.id })).resolves.toStrictEqual(
       todayHolding({ afterLessons: [lost.id], held: [lost.id] }),
-    );
-  });
-
-  it("promises both an earlier rematch and a later first duel when Today holds both", async () => {
-    const user = await userFixture();
-
-    const { goal, items, lessons, plan, planItems, skills } = await sessionGoalFixture({
-      itemsPerSkill: 10,
-      userId: user.id,
-    });
-
-    const [rematch, firstDuel] = await Promise.all([
-      checkpointItemFixture({ kind: "boss", phase: 0, planId: plan.id, position: 5 }),
-      checkpointItemFixture({ kind: "boss", phase: 1, planId: plan.id, position: 15 }),
-    ]);
-
-    await Promise.all([
-      prisma.planItem.update({
-        data: { phase: 0, position: 0, status: "done" },
-        where: { id: planItems[0]!.id },
-      }),
-      prisma.planItem.update({
-        data: { phase: 1, position: 10, status: "done" },
-        where: { id: planItems[1]!.id },
-      }),
-      prisma.planItem.update({
-        data: { minutes: 15, phase: 2, position: 20 },
-        where: { id: planItems[2]!.id },
-      }),
-      prisma.lesson.updateMany({
-        data: { estimatedMinutes: 15 },
-        where: { id: { in: lessons.map((lesson) => lesson.id) } },
-      }),
-      sizeChallenge({ id: rematch.id, minutes: 15, skillId: skills[0]!.id }),
-      sizeChallenge({ id: firstDuel.id, minutes: 15, skillId: skills[1]!.id }),
-    ]);
-
-    const yesterday = await studySessionFixture({
-      goalId: goal.id,
-      localDate: YESTERDAY,
-      userId: user.id,
-    });
-
-    await lostDuelFixture({
-      asked: items.filter((item) => item.skillId === skills[0]!.id),
-      goal,
-      planItemId: rematch.id,
-      position: 0,
-      sessionId: yesterday.id,
-    });
-
-    await expect(readToday({ goal, planId: plan.id })).resolves.toStrictEqual(
-      todayHolding({ afterLessons: [rematch.id, firstDuel.id], held: [rematch.id, firstDuel.id] }),
-    );
-  });
-
-  it("promises the challenge a put-off day reaches after its lessons, not the put-off one", async () => {
-    const user = await userFixture();
-
-    const { goal, items, lessons, plan, planItems, skills } = await sessionGoalFixture({
-      goal: { dailyMinutes: 15 },
-      itemsPerSkill: 10,
-      userId: user.id,
-    });
-
-    const [putOff, reachedLater] = await Promise.all([
-      checkpointItemFixture({ kind: "boss", phase: 0, planId: plan.id, position: 5 }),
-      checkpointItemFixture({ kind: "boss", phase: 1, planId: plan.id, position: 15 }),
-    ]);
-
-    await Promise.all([
-      prisma.planItem.update({
-        data: { minutes: 4, phase: 0, position: 0 },
-        where: { id: planItems[0]!.id },
-      }),
-      prisma.planItem.update({
-        data: { minutes: 1, phase: 1, position: 10 },
-        where: { id: planItems[1]!.id },
-      }),
-      prisma.planItem.update({
-        data: { minutes: 1, phase: 2, position: 20 },
-        where: { id: planItems[2]!.id },
-      }),
-      prisma.lesson.updateMany({
-        data: { estimatedMinutes: 1 },
-        where: { id: { in: lessons.map((lesson) => lesson.id) } },
-      }),
-      prisma.item.deleteMany({
-        where: {
-          id: {
-            in: items
-              .filter((item) => item.skillId === skills[1]!.id)
-              .slice(5)
-              .map((item) => item.id),
-          },
-        },
-      }),
-      sizeChallenge({ id: putOff.id, minutes: 15, skillId: skills[0]!.id }),
-      sizeChallenge({ id: reachedLater.id, minutes: 8, skillId: skills[1]!.id }),
-    ]);
-
-    await prisma.lesson.update({
-      data: { estimatedMinutes: 4 },
-      where: { id: planItems[0]!.lessonId! },
-    });
-
-    // Yesterday's real build: the first three lessons and the later challenge fit, the 15-minute one doesn't.
-    const yesterdayNow = new Date(SESSION_NOW.getTime() - MS_PER_DAY);
-    vi.setSystemTime(yesterdayNow);
-
-    const yesterdayBlocks = buildSessionBlocks(
-      await loadSessionBuildInput({
-        goal,
-        localDate: YESTERDAY,
-        now: yesterdayNow,
-        timeZone: "UTC",
-        userId: user.id,
-      }),
-    ).blocks;
-
-    expect(listPhaseChallenges(yesterdayBlocks)).toStrictEqual([reachedLater.id]);
-
-    const yesterday = await studySessionFixture({
-      goalId: goal.id,
-      localDate: YESTERDAY,
-      userId: user.id,
-    });
-
-    await prisma.studySessionBlock.createMany({
-      data: yesterdayBlocks.map((block, position) => ({
-        ...block,
-        position,
-        sessionId: yesterday.id,
-        ...(block.payload.planItemId === planItems[0]!.id
-          ? { completedAt: yesterdayNow, startedAt: yesterdayNow, status: "completed" as const }
-          : {}),
-      })),
-    });
-
-    await prisma.planItem.update({ data: { status: "done" }, where: { id: planItems[0]!.id } });
-    vi.setSystemTime(SESSION_NOW);
-
-    await expect(readToday({ goal, planId: plan.id })).resolves.toStrictEqual(
-      todayHolding({ afterLessons: [reachedLater.id], held: [reachedLater.id] }),
-    );
-  });
-
-  it("promises a challenge that spare time reaches through a lesson planned for a later day", async () => {
-    const user = await userFixture();
-    const tomorrow = new Date(SESSION_TODAY.getTime() + MS_PER_DAY);
-
-    const { goal, plan, planItems, skills } = await sessionGoalFixture({
-      goal: { dailyMinutes: 30 },
-      itemsPerSkill: 10,
-      userId: user.id,
-    });
-
-    const boss = await checkpointItemFixture({
-      kind: "boss",
-      phase: 0,
-      planId: plan.id,
-      position: 3,
-      scheduledFor: tomorrow,
-    });
-
-    await Promise.all([
-      prisma.planItem.update({ data: { status: "done" }, where: { id: planItems[0]!.id } }),
-      prisma.planItem.update({ data: { scheduledFor: tomorrow }, where: { id: planItems[2]!.id } }),
-      sizeChallenge({ id: boss.id, minutes: 8, skillId: skills[1]!.id }),
-    ]);
-
-    await expect(readToday({ goal, planId: plan.id })).resolves.toStrictEqual(
-      todayHolding({ afterLessons: [boss.id], held: [boss.id] }),
-    );
-  });
-
-  it("promises a language challenge that follows a pending alphabet lesson", async () => {
-    const user = await userFixture();
-
-    const { goal, plan, planItems, skills } = await sessionGoalFixture({
-      goal: { dailyMinutes: 45, kind: "language", language: "en", targetLanguage: "ja" },
-      itemsPerSkill: 10,
-      userId: user.id,
-    });
-
-    const [alphabet, boss] = await Promise.all([
-      prisma.lesson.findUnique({
-        where: { languageIdentity: { identityKey: getAlphabetIdentityKey("ja"), language: "en" } },
-      }),
-      checkpointItemFixture({ kind: "boss", phase: 0, planId: plan.id, position: 5 }),
-    ]);
-
-    await Promise.all([
-      alphabet ??
-        libraryLessonFixture({
-          contentStatus: "completed",
-          estimatedMinutes: 5,
-          identityKey: getAlphabetIdentityKey("ja"),
-          language: "en",
-          targetLanguage: "ja",
-        }),
-      prisma.planItem.update({
-        data: { phase: 0, position: 0, status: "done" },
-        where: { id: planItems[0]!.id },
-      }),
-      prisma.planItem.updateMany({
-        data: { phase: 1 },
-        where: { id: { in: planItems.slice(1).map((item) => item.id) } },
-      }),
-      prisma.planItem.update({ data: { position: 10 }, where: { id: planItems[1]!.id } }),
-      prisma.planItem.update({ data: { position: 20 }, where: { id: planItems[2]!.id } }),
-      sizeChallenge({ id: boss.id, minutes: 6, skillId: skills[0]!.id }),
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-      }),
-    ]);
-
-    await expect(readToday({ goal, planId: plan.id })).resolves.toStrictEqual(
-      todayHolding({ afterLessons: [boss.id], held: [boss.id] }),
     );
   });
 

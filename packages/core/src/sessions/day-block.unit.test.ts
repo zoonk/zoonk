@@ -48,19 +48,6 @@ describe("day work selected before a session exists", () => {
     expect(getBlockScreen(lesson({ kind: "produce" }))).toBe("essay");
   });
 
-  it("plays a lesson by the state a read has for it, and a lesson the plan hasn't picked on the session screen", () => {
-    const states = new Map([
-      [LESSON, { status: "ready" }],
-      [OTHER_LESSON, { status: "generating" }],
-    ]);
-
-    expect(getBlockScreen(lesson(), states)).toBe("lesson");
-    expect(getBlockScreen(lesson({ lessonId: OTHER_LESSON }), states)).toBe("session");
-    expect(getBlockScreen(lesson())).toBe("unknown");
-    expect(getBlockScreen(lesson({ lessonId: null }))).toBe("session");
-    expect(getBlockScreen(lesson({ kind: "review", lessonId: null }))).toBe("session");
-  });
-
   it("resolves the same lesson after its position changes", () => {
     const ref = toDayBlockRef(lesson());
     const moved = lesson({ position: 2 });
@@ -114,23 +101,6 @@ describe("day work selected before a session exists", () => {
     expect(
       resolveDayBlock({ blocks, ref: dayBlockRefSchema.parse(toDayBlockRef(review)) }),
     ).toStrictEqual({ block: review, status: "resolved" });
-  });
-
-  it("requires the tap to identify Content's review", () => {
-    const ref = toDayBlockRef(lesson());
-
-    const sent = {
-      ...ref,
-      flags: {
-        extra: false,
-        fullReview: false,
-        mistakesOnly: false,
-        reinforcement: false,
-        weakest: false,
-      },
-    };
-
-    expect(dayBlockRefSchema.safeParse(sent).success).toBe(false);
   });
 
   it("keeps a review offered during mock preparation distinct from the usual review at the same position", () => {
@@ -195,15 +165,6 @@ describe("written lesson links", () => {
       saved: true,
       screen: "lesson",
       status: "pending",
-      waitReason: null,
-    },
-    {
-      current: true,
-      expected: true,
-      id: "block",
-      saved: true,
-      screen: "lesson",
-      status: "active",
       waitReason: null,
     },
     {

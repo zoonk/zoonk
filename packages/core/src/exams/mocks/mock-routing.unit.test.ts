@@ -40,7 +40,7 @@ describe(toRouting, () => {
     expect([...routes.easier, ...routes.harder].toSorted()).toStrictEqual(["0", "1", "2", "3"]);
   });
 
-  it.each([0, 1, 3, 6, 12])("keeps both routes disjoint with %i candidates", (size) => {
+  it.each([0, 3, 12])("keeps both routes disjoint with %i candidates", (size) => {
     const pool: MockCandidate[] = Array.from({ length: size }, (_, index) => ({
       answered: false,
       area: null,

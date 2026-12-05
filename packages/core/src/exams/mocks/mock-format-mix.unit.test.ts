@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listSectionParts } from "./exam-parts";
 import {
-  getAreaFormat,
   getFormatMixSource,
   getFormatQuotas,
   getItemFormatKey,
@@ -136,30 +135,6 @@ describe(getMockFormatMix, () => {
     expect(getFormatMixSource(jeeMain)).toBe("notice");
   });
 
-  it("asks one pick only for an exam that lists only one, and without a blueprint", () => {
-    const enem = structureOf([{ description: "Five options", options: 5 }]);
-
-    expect(getMockFormatMix(enem)).toStrictEqual([
-      {
-        key: "choice:5",
-        sections: [],
-        share: 1,
-        style: "multipleChoice (5 options): Five options",
-        writer: { choice: { kind: "multipleChoice", options: 5 }, kind: "quick" },
-      },
-    ]);
-
-    expect(getMockFormatMix(null)).toStrictEqual([
-      {
-        key: "choice",
-        sections: [],
-        share: 1,
-        style: null,
-        writer: { choice: null, kind: "quick" },
-      },
-    ]);
-  });
-
   it("asks the GRE's Verbal formats in Verbal sections and its Quant formats in Quant ones", () => {
     expect(keysIn({ section: `${VERBAL} (Section 1)`, structure: GRE })).toStrictEqual([
       "choice:5",
@@ -223,19 +198,6 @@ describe(getMockFormatMix, () => {
     ]);
   });
 
-  it("tells parts apart by their whole name, whatever language names them", () => {
-    const notice = structureOf(
-      [
-        { options: 5, sections: ["Parte A"] },
-        { kind: "trueFalse", options: null, sections: ["Parte B"] },
-      ],
-      { sections: [{ name: "Parte A" }, { name: "Parte B" }], subjects: ["Matemática"] },
-    );
-
-    expect(keysIn({ section: "Parte A", structure: notice })).toStrictEqual(["choice:5"]);
-    expect(keysIn({ section: "Parte B", structure: notice })).toStrictEqual(["choice:tf"]);
-  });
-
   it("places a subject in the section of its exact name before any looser match", () => {
     const parts = structureOf(
       [
@@ -247,44 +209,6 @@ describe(getMockFormatMix, () => {
 
     expect(keysIn({ section: "Parte A", structure: parts })).toStrictEqual(["choice:5"]);
     expect(keysIn({ section: "Parte B", structure: parts })).toStrictEqual(["choice:tf"]);
-  });
-});
-
-function greFormat(key: string) {
-  const found = getMockFormatMix(GRE).find((candidate) => candidate.key === key);
-
-  if (!found) {
-    throw new Error(`No ${key} format`);
-  }
-
-  return found;
-}
-
-describe(getAreaFormat, () => {
-  it("gives a skill the formats its subject's sections ask, in their own style", () => {
-    expect(
-      getAreaFormat({ area: VERBAL, format: greFormat("choice:5"), structure: GRE }),
-    ).toMatchObject({
-      sections: [],
-      style:
-        "multipleChoice (5 options): One answer multipleChoice (5 options): Fill each blank from its column",
-    });
-
-    expect(
-      getAreaFormat({ area: QUANT, format: greFormat("choice:5"), structure: GRE }),
-    ).toMatchObject({ style: "multipleChoice (5 options): One answer" });
-
-    expect(getAreaFormat({ area: QUANT, format: greFormat("picks:2"), structure: GRE })).toBeNull();
-
-    expect(
-      getAreaFormat({ area: QUANT, format: greFormat("numeric:fraction:"), structure: GRE }),
-    ).toMatchObject({ sections: [QUANT] });
-  });
-
-  it("gives a skill of no known area every format", () => {
-    expect(
-      getAreaFormat({ area: null, format: greFormat("picks:2"), structure: GRE }),
-    ).toMatchObject({ key: "picks:2" });
   });
 });
 

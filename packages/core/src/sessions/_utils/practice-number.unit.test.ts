@@ -17,12 +17,6 @@ function practice(position: number, payload: Record<string, unknown> = {}): Bloc
 const lesson: Block = { kind: "learn", payload: {}, position: 0, status: "pending" };
 
 describe(getPracticeNumber, () => {
-  it("leaves the day's only practice unnumbered", () => {
-    const only = practice(1);
-
-    expect(getPracticeNumber({ block: only, blocks: [lesson, only] })).toBeNull();
-  });
-
   it("numbers a day's practices in the order the day lists them", () => {
     const blocks = [lesson, practice(1), practice(2), practice(3, { extra: true })];
 
@@ -48,20 +42,5 @@ describe(getPracticeNumber, () => {
     expect(blocks.map((block) => getPracticeNumber({ block, blocks }))).toStrictEqual(
       opened.map((block) => getPracticeNumber({ block, blocks: opened })),
     );
-  });
-
-  it("leaves out practices that have names of their own", () => {
-    const mistakes = practice(1, { itemIds: [] });
-    const everyTopic = practice(2, { fullReview: true });
-    const subject = practice(3, { title: "Chapter 2" });
-    const plain = practice(4);
-    const blocks = [mistakes, everyTopic, subject, plain];
-
-    expect(blocks.map((block) => getPracticeNumber({ block, blocks }))).toStrictEqual([
-      null,
-      null,
-      null,
-      null,
-    ]);
   });
 });

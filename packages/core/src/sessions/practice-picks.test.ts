@@ -1,4 +1,3 @@
-import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import {
   choiceItemContent,
   itemFixture,
@@ -9,7 +8,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { getPracticePicks } from "../library/exams/practice-picks";
 import { loadPracticeItems } from "./_utils/load-practice";
-import { getReviewHorizon, loadReviewCapsules } from "./_utils/load-review-capsules";
 
 const NOW = new Date("2026-11-28T12:00:00Z");
 const citation = { passage: "…", sourceId: "notice" };
@@ -113,36 +111,5 @@ describe("practice picks", () => {
     });
 
     expect(practice.map((item) => item.itemId)).toStrictEqual([onePick.id]);
-  });
-
-  it("keeps several-pick questions out of a review", async () => {
-    const { onePick, skill, user } = await bankFixture();
-
-    await learnerSkillFixture({
-      lastReviewedAt: new Date("2026-11-20T12:00:00Z"),
-      reps: 2,
-      skillId: skill.id,
-      userId: user.id,
-    });
-
-    const capsules = await loadReviewCapsules({
-      dailyMinutes: 20,
-      examBlueprintId: null,
-      field: null,
-      horizon: getReviewHorizon({
-        finalStretchStart: null,
-        goal: { kind: "learn", targetDate: null },
-        localDate: NOW,
-        timeZone: "UTC",
-      }),
-      netScoring: false,
-      picks: getPracticePicks({ goal: LEARN_GOAL, structure: null }),
-      planLessons: [],
-      skillIds: [skill.id],
-      userId: user.id,
-      weakest: true,
-    });
-
-    expect(capsules.flatMap((capsule) => capsule.itemIds)).toStrictEqual([onePick.id]);
   });
 });

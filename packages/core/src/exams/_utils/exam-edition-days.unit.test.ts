@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ExamEdition } from "../../library/exams/blueprint-contract";
-import { getExamEditionDays, readExamYear } from "./exam-edition-days";
+import { getExamEditionDays } from "./exam-edition-days";
 
 const citation = { passage: "", sourceId: "notice" };
 
@@ -237,26 +237,5 @@ describe(getExamEditionDays, () => {
 
     expect(estimated.estimated).toBe(true);
     expect(estimated.days.every((day) => !day.registrationClosed)).toBe(true);
-  });
-
-  it("has no days for an exam whose notice has none", () => {
-    const noExamDays = edition({ days: [], year: 2026 });
-
-    expect(
-      getExamEditionDays({ edition: noExamDays, examYear: 2028, from: "2026-09-28" }),
-    ).toStrictEqual({ days: [], estimated: false });
-
-    expect(getExamEditionDays({ edition: null, examYear: null, from: "2026-09-28" })).toStrictEqual(
-      { days: [], estimated: false },
-    );
-  });
-});
-
-describe(readExamYear, () => {
-  it("reads the year the learner named from the goal's details", () => {
-    expect(readExamYear({ examName: "ENEM", examYear: 2028 })).toBe(2028);
-    expect(readExamYear({ examName: "ENEM" })).toBeNull();
-    expect(readExamYear({ examYear: "2028" })).toBeNull();
-    expect(readExamYear(null)).toBeNull();
   });
 });

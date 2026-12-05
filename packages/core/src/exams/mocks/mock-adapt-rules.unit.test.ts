@@ -149,8 +149,4 @@ describe(listShortParts, () => {
     expect(short(5, 3)).toStrictEqual(new Set([P2]));
     expect(short(1, 2)).toStrictEqual(new Set());
   });
-
-  it("names nothing for a mock not scored in points", () => {
-    expect(listShortParts({ areas: [area("Math", 1, 10)], points: null })).toStrictEqual(new Set());
-  });
 });

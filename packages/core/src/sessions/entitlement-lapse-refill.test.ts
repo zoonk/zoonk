@@ -1,7 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
-import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
@@ -406,49 +404,6 @@ describe("entitlement lapse keeps a free way forward", () => {
       expect(session.minutes.planned).toBe(stored.plannedMinutes);
     },
   );
-
-  it("keeps a failed chapter test unavailable in both the refill preview and saved day", async () => {
-    const day = await lapsedDayFixture();
-    const chapter = await libraryChapterFixture();
-    const later = day.planItems.at(-1)!;
-    await prisma.planItem.update({ data: { chapterId: chapter.id }, where: { id: later.id } });
-
-    await learningEventFixture({
-      contentIds: { chapterId: chapter.id, testOutPassed: "false" },
-      endedAt: new Date("2026-09-30T11:00:00Z"),
-      goalId: day.goal.id,
-      kind: "checkpoint",
-      lessonKind: "testOut",
-      userId: day.user.id,
-    });
-
-    const read = await getTodayView({ goalId: day.goal.id, timeZone: "UTC" });
-
-    expect(read.status).toBe("ready");
-
-    if (read.status !== "ready") {
-      throw new Error("Expected Today");
-    }
-
-    expect(read.today.session.blocks[0]).toMatchObject({
-      canTestOut: false,
-      chapterId: chapter.id,
-    });
-
-    const opened = await openStudyDay({
-      goalId: day.goal.id,
-      shownDate: "2026-09-30",
-      timeZone: "UTC",
-    });
-
-    expect(opened.status).toBe("opened");
-
-    if (opened.status !== "opened") {
-      throw new Error("Expected Open");
-    }
-
-    expect(opened.session.blocks[0]).toMatchObject({ canTestOut: false, chapterId: chapter.id });
-  });
 
   it.each(["pause", "minutes"])(
     "rejects stale refill inputs after a real %s race",

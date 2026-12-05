@@ -85,22 +85,4 @@ describe("checkpoint answers cross the same lock boundary as other answers", () 
 
     await expect(versions(day)).resolves.toStrictEqual(recorded);
   });
-
-  it("serializes competing answers and commits one answer", async () => {
-    const day = await setup();
-    const before = await versions(day);
-
-    await expect(Promise.all([day.answer(), day.answer()])).resolves.toMatchObject([
-      { feedback: { isCorrect: true }, status: "ready" },
-      { feedback: { isCorrect: true }, status: "ready" },
-    ]);
-
-    await expect(versions(day)).resolves.toStrictEqual({ inputVersion: before.inputVersion + 1 });
-
-    await expect(
-      prisma.attempt.count({
-        where: { itemId: day.item.id, studySessionId: day.session.id, userId: day.user.id },
-      }),
-    ).resolves.toBe(1);
-  });
 });

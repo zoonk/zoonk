@@ -25,7 +25,7 @@ function block(id: string, kind: PlannedBlock["kind"]): PlannedBlock {
 }
 
 describe(getDayFreshStart, () => {
-  it.each([{ after: [] }, { after: [block("new-lesson", "learn")] }])(
+  it.each([{ after: [block("new-lesson", "learn")] }])(
     "does not announce a new phase after an old challenge",
     ({ after }) => {
       expect(

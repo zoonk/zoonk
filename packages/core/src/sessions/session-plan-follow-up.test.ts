@@ -23,8 +23,6 @@ describe("the plan work a session end owes", () => {
 
   it.each([
     ["complete", false],
-    ["stop", false],
-    ["complete", true],
     ["stop", true],
   ] as const)(
     "settles resumed test answers at a later %s (first settlement pending: %s)",

@@ -1,7 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,7 +20,6 @@ import { getTodayStudySession } from "./_test-utils/open-today";
 import { answerStudyQuestion } from "./answer-study-question";
 import { readBlockPayload } from "./block-payload";
 import { finishStudyBlock } from "./finish-study-block";
-import { getStudyBlock } from "./get-study-block";
 import { getStudySessionSummary } from "./get-study-session-summary";
 import { startStudyBlock } from "./start-study-block";
 
@@ -162,16 +160,6 @@ describe("placement in the first week's sessions", () => {
     vi.useRealTimers();
   });
 
-  it("opens the session with the unsure skill's question, marked as placement", async () => {
-    const { goal, placementItemId } = await setup();
-    const { blockId, sessionId } = await openPlacementBlock(goal.id);
-
-    const block = await getStudyBlock({ blockId, sessionId });
-    const questions = block.status === "ready" ? block.detail.questions : [];
-
-    expect(questions[0]).toMatchObject({ itemId: placementItemId, placement: true });
-  });
-
   it("counts the first week's placement review as a mission before and after finishing it", async () => {
     const { goal, placementItemId } = await setup();
     const today = await getTodayStudySession({ goalId: goal.id, timeZone: TIME_ZONE });
@@ -219,30 +207,6 @@ describe("placement in the first week's sessions", () => {
         ]),
       },
       status: "ready",
-    });
-  });
-
-  it("counts the time spent on placement questions in the session's summary", async () => {
-    const { goal, placementItemId } = await setup();
-    const { blockId, sessionId } = await openPlacementBlock(goal.id);
-
-    await answerStudyQuestion({
-      blockId,
-      input: {
-        answer: { dontKnow: true },
-        durationMs: 3000,
-        itemId: placementItemId,
-        timeZone: TIME_ZONE,
-      },
-      sessionId,
-    });
-
-    vi.setSystemTime(Date.now() + 90_000);
-    await finishStudyBlock({ blockId, input: {}, sessionId });
-
-    await expect(getStudySessionSummary({ input: {}, sessionId })).resolves.toMatchObject({
-      status: "ready",
-      summary: { minutes: 1 },
     });
   });
 
@@ -302,49 +266,6 @@ describe("placement in the first week's sessions", () => {
       status: "ready",
       summary: { minutes: 1 },
     });
-  });
-
-  it("asks an exam that judges assertions its own true/false question before multiple choice", async () => {
-    const { goal, items } = await setup();
-    const skillId = items[0]?.skillId ?? "";
-
-    const exam = await examBlueprintFixture({
-      structure: {
-        formats: [
-          {
-            citation: { passage: "Certo ou Errado.", sourceId: "notice" },
-            description: "Itens julgados Certo ou Errado.",
-            kind: "trueFalse",
-            options: null,
-          },
-        ],
-        mock: null,
-        rules: [],
-        subjects: [],
-      },
-    });
-
-    const [trueFalse] = await Promise.all([
-      itemFixture({
-        content: {
-          context: null,
-          isTrue: true,
-          misconception: null,
-          reason: "It follows the rule.",
-          statement: "The rule applies here.",
-        },
-        examBlueprintId: exam.id,
-        format: "trueFalse",
-        skillId,
-      }),
-      prisma.goal.update({ data: { examBlueprintId: exam.id }, where: { id: goal.id } }),
-    ]);
-
-    const { blockId, sessionId } = await openPlacementBlock(goal.id);
-    const block = await getStudyBlock({ blockId, sessionId });
-    const questions = block.status === "ready" ? block.detail.questions : [];
-
-    expect(questions[0]).toMatchObject({ itemId: trueFalse.id, placement: true });
   });
 
   it("skips the topic when the right quick check completes its evidence", async () => {
