@@ -28,7 +28,6 @@ describe("country views", () => {
           code: "PT",
           editable: true,
           kind: "content",
-          lessonVariety: { language: "pt", region: "BR" },
           name: "Portugal",
           rebuild: "preparing",
           source: "picked",

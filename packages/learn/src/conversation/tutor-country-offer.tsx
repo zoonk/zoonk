@@ -3,7 +3,6 @@
 import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { MapPinIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useLessonLanguageLine } from "../country/use-country-lines";
 import { ApplyOfferCard, FlagTile } from "./tutor-apply-offer";
 
 type CountryOfferView = Extract<TutorToolOffer, { kind: "contentCountry" | "homeCountry" }>;
@@ -16,22 +15,11 @@ type CountryOfferProps = {
 
 export function ContentCountryOffer({ offer, onApply, saved }: CountryOfferProps) {
   const t = useExtracted();
-  const lessonLanguage = useLessonLanguageLine()(offer.lessonVariety);
 
   return (
     <ApplyOfferCard
       applyLabel={t("Change country")}
-      description={
-        <>
-          {t("We'll make a new plan for it. Finished lessons stay done.")}
-          {lessonLanguage && (
-            <>
-              <br />
-              {lessonLanguage}
-            </>
-          )}
-        </>
-      }
+      description={t("We'll make a new plan for it. Finished lessons stay done.")}
       onApply={onApply}
       saved={saved}
       savedText={t("Saved. Your new plan is getting ready, and you can keep studying.")}

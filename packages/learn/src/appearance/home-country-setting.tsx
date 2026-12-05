@@ -17,7 +17,7 @@ function withCurrentCountry(
     return suggested;
   }
 
-  return [{ ...value, lessonVariety: null, tag: null }, ...suggested];
+  return [{ ...value, tag: null }, ...suggested];
 }
 
 /**

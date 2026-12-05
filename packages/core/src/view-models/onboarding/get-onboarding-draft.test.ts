@@ -182,7 +182,6 @@ describe(getOnboardingDraft, () => {
               code: "CA",
               editable: false,
               kind: "exam",
-              lessonVariety: null,
               name: "Canada",
               rebuild: "none",
               source: "said",

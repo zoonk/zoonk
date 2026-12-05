@@ -15,7 +15,6 @@ import {
   type SuggestedCountry,
 } from "../../country/country-choice";
 import { CountryPicker } from "../../country/country-picker";
-import { useLessonLanguageLine } from "../../country/use-country-lines";
 import { type Choice, ChoiceList } from "../choice-list";
 import { StepForm } from "./step-form";
 
@@ -32,8 +31,7 @@ function getRows({
   const listed: CountryChoice[] = [...suggested];
 
   if (listed.length === 0 && defaultCountry) {
-    // The language's own country, where lessons read as they always do.
-    listed.push({ ...defaultCountry, lessonVariety: null });
+    listed.push(defaultCountry);
   }
 
   return other && !listed.some((country) => country.code === other.code)
@@ -72,7 +70,6 @@ export function CountryStep({
   const pickedInPicker = useRef(false);
   const rows = getRows({ defaultCountry, other, suggested });
   const picked = rows.find((country) => country.code === code) ?? null;
-  const lessonLanguage = useLessonLanguageLine()(picked?.lessonVariety ?? null);
 
   const choices: Choice<string>[] = rows.map((country) => ({
     label: country.name,
@@ -83,7 +80,6 @@ export function CountryStep({
     <StepForm
       canContinue={picked !== null}
       description={exam ? undefined : t("We use it for examples, money and units in your lessons.")}
-      notice={lessonLanguage && <p className="text-muted-foreground text-sm">{lessonLanguage}</p>}
       onContinue={() => picked && onAnswer({ country: picked.code, question: "contentCountry" })}
       onSkip={() => onAnswer({ country: null, question: "contentCountry" })}
       pending={pending}
