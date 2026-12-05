@@ -199,7 +199,7 @@ internal fun conversation(id: UUID): LanguageConversation =
 private val CALL_RESULT =
     """
     {"brainPower":12,"passed":true,"spokenSeconds":2,"stars":2,"feedback":{"kind":"call","encouragement":"You did well.",
-    "wentWell":["Un café, por favor"],"improve":{"said":"Un café","better":"Un café, por favor","why":"Add please."},"pronunciation":[]}}
+    "wentWell":["Un café, por favor"],"improve":{"said":"Un café","better":"Un café, por favor","why":"Add please."},"missedGoals":[],"pronunciation":[]}}
     """.trimIndent()
 
 private fun completed(conversation: LanguageConversation): CompletedLanguageConversation {
@@ -219,7 +219,7 @@ private fun conversationJson(
     {"character":{"name":"Lucía","place":"Café in Madrid","role":"Waiter"},"exam":null,"examTask":null,"goalId":null,
     "hints":["Quería un café"],"id":"$id","kind":"${kind.value}","level":"A2","locked":$locked,"minutes":3,
     "objectives":[{"description":"Say what you'd like","label":"Ask for a coffee","met":$met},{"description":"Ask what it costs","label":"Ask the price","met":false}],
-    "openingLine":"¡Hola!","result":$result,"situation":"You're at a café.","status":"${if (result == null) "ready" else "completed"}",
+    "openingLine":"¡Hola!","result":$result,"runningMockId":null,"situation":"You're at a café.","status":"${if (result == null) "ready" else "completed"}",
     "targetLanguage":"es","title":"Order at the café","unit":null}
     """.trimIndent()
 
@@ -260,7 +260,7 @@ internal fun examConversation(
         {"character":{"name":"Marta","place":"Instituto Cervantes","role":"Examiner"},"exam":null,
         "examTask":${com.zoonk.android.feature.speaking.EXAM_TASK},
         "goalId":"$EXAM_GOAL","hints":[],"id":"$id","kind":"examSpeaking","level":"B2","locked":false,"minutes":7,"objectives":[],
-        "openingLine":"Buenos días.","result":$result,"situation":"An exam room.","status":"completed",
+        "openingLine":"Buenos días.","result":$result,"runningMockId":null,"situation":"An exam room.","status":"completed",
         "targetLanguage":"es","title":"Valorar propuestas","unit":null}
         """.trimIndent(),
     )

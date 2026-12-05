@@ -1386,7 +1386,8 @@ extension LanguageConversation {
       hints: ["Is it available?"], id: "conversation-1", kind: .practice, level: .a2, locked: false,
       minutes: 2,
       objectives: [.init(description: "Ask if it's free", label: "Is it free?", met: false)],
-      openingLine: "Hello, how can I help?", result: nil, situation: "Renting a flat",
+      openingLine: "Hello, how can I help?", result: nil, runningMockId: nil,
+      situation: "Renting a flat",
       status: .ready, targetLanguage: "en", title: "Renting", unit: nil)
   }
 }
