@@ -24,7 +24,7 @@ const CALL = {
   objectivesMet: [],
   scenario: {
     characterName: "Sarah",
-    objectives: ["Ask about the rent"],
+    objectives: [{ description: "Ask how much the rent is", label: "Ask about the rent" }],
     situation: "Call the landlord.",
     title: "Call the landlord",
   },
