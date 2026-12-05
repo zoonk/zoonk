@@ -172,7 +172,6 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
     case "checkFactSensitivity":
     case "classifyMistakeCause":
     case "endWebPlusBesideStore":
-    case "prepareGoalWarmUp":
     case "rememberSession":
     case "settleSessionDay":
     case "prepareContentFixMedia":
@@ -184,6 +183,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
     // this ask. So each ask (a row at a revision) gets one run of its own, which waits its turn.
     case "checkDailyInsight":
     case "findMistakePattern":
+    case "prepareGoalWarmUp":
     case "rememberOnboarding":
     case "suggestProfileTools":
     case "updateLessonsShowing": {
