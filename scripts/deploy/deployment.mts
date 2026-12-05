@@ -236,7 +236,9 @@ async function deployApp({
     },
     method: "POST",
     path: "/v13/deployments",
-    query: { forceNew: "1", withCache: "1" },
+    // Without `withCache`, Vercel builds from scratch. A restored Turbopack cache from an older
+    // commit compiled the API in 24 minutes on 4 cores; with no cache it takes under one.
+    query: { forceNew: "1" },
   });
 
   const deployment = z.object({ id: z.string() }).parse(response);
