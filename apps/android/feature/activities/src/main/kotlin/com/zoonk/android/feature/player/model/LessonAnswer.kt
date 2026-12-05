@@ -253,7 +253,8 @@ data class SpokenHeard(
 /**
  * A screen's verdict. [checked] is false for a typed answer the server didn't grade (shown with the
  * sample answer, not as wrong); [attemptId] ties a verdict given on the device to the server's word
- * on it, which adds [savedMistake] later.
+ * on it, which adds [savedMistake] later. [disputeId] is set on a wrong spoken take that hasn't counted
+ * yet, which the learner can say they said right; once they did, it is [disputed] and counts neither way.
  */
 @Immutable
 data class StepResult(
@@ -270,6 +271,8 @@ data class StepResult(
     val spelling: String? = null,
     val attemptId: String? = null,
     val heard: SpokenHeard? = null,
+    val disputeId: String? = null,
+    val disputed: Boolean = false,
 )
 
 fun LessonStepCheckResult.toStepResult(answerText: String?): StepResult =
@@ -314,4 +317,5 @@ fun SpokenAnswerGrade.toStepResult(targetText: String): StepResult =
         score = score,
         attemptId = attemptId.toString(),
         heard = SpokenHeard(transcript, words, wordsToPractice),
+        disputeId = disputeId?.toString(),
     )

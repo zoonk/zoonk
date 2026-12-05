@@ -126,6 +126,28 @@ private fun VerdictMark(tone: FeedbackTone) {
     }
 }
 
+/**
+ * A quiet action at the end of the verdict's line (main's header end slot), such as "I said it right": small muted words,
+ * underlined. It keeps the line's height, since Compose answers a tap within the minimum touch target around a smaller
+ * control; at a large text size the line wraps it under the word and the bar grows. [busy] holds it while what it asked is out.
+ */
+@Composable
+fun VerdictHeaderAction(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    busy: Boolean = false,
+) {
+    BusyContent(busy) {
+        Text(
+            text = label,
+            modifier = modifier.busyClickable(busy, onClick = onClick),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium, textDecoration = TextDecoration.Underline),
+        )
+    }
+}
+
 @Composable
 fun VerdictCount(text: String) {
     Text(

@@ -59,6 +59,11 @@ sealed interface LessonAction {
         val issue: CheckIssue? = null,
     ) : LessonAction
 
+    /** The server took back a wrong spoken take the learner said they said right. */
+    data class TakeDisputed(
+        val stepId: String,
+    ) : LessonAction
+
     /** The server's word on an answer graded on the device, matched by [attemptId]. */
     data class CheckConfirmed(
         val stepId: String,
@@ -172,6 +177,10 @@ fun reduce(
 
         is LessonAction.CheckConfirmed -> {
             state.confirmCheck(action)
+        }
+
+        is LessonAction.TakeDisputed -> {
+            state.uncountTake(action.stepId)
         }
 
         is LessonAction.RunStarted -> {
