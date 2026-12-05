@@ -527,7 +527,7 @@ internal fun questionRunVerdict(
         }
     }
 
-    val graded = !checked.feedback.blank && checked.answer != Answer.DontKnow
+    val graded = !checked.feedback.blank && checked.answer != Answer.DontKnow && !checked.question.placement
     return RunVerdict(checked.verdict().tone, arrives, checked.feedback.isCorrect.takeIf { graded }) {
         QuestionVerdict(
             checked,
