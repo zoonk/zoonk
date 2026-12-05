@@ -26,11 +26,14 @@ const voiced = {
 };
 
 /** A Mandarin bank stored before its passages could be voiced, as the migration leaves one. */
-async function bankOwingAudio() {
+async function bankOwingAudio(levels: string[] = ["B1"]) {
   const pair = { language: `x${crypto.randomUUID().slice(0, 8)}`, targetLanguage: "zh" };
   const passage = `${crypto.randomUUID()}我们星期六下午两点在公园见面。`;
 
-  const questions = levelTestQuestions(["B1"]).map((question) => ({ ...question, passage }));
+  const questions = levelTestQuestions(levels).map((question) => ({
+    ...question,
+    passage: `${passage} ${question.level}`,
+  }));
 
   await prisma.languageLevelTest.create({
     data: {
@@ -70,7 +73,7 @@ describe(levelTestAudioWorkflow, () => {
 
     await expect(
       prisma.mediaAsset.findUnique({
-        where: { reuseKey: getSpeechClipKey({ language: "zh", text: passage }) },
+        where: { reuseKey: getSpeechClipKey({ language: "zh", text: `${passage} B1` }) },
       }),
     ).resolves.toMatchObject({ kind: "audio", ownerId: null });
 
@@ -92,5 +95,30 @@ describe(levelTestAudioWorkflow, () => {
       audioFailures: 1,
       audioOwedAt: expect.any(Date),
     });
+  });
+
+  it("keeps the clips that were voiced when another fails, and voices only the missing one next time", async () => {
+    const { pair, passage } = await bankOwingAudio(["A1", "A2"]);
+    const failing = `${passage} A2`;
+
+    vi.mocked(generateLanguageAudio).mockImplementation(async ({ text }) =>
+      text === failing ? { data: null, error: new Error("Voice unavailable") } : voiced,
+    );
+
+    await levelTestAudioWorkflow({ pair });
+
+    const clips = await prisma.mediaAsset.findMany({
+      select: { prompt: true },
+      where: { prompt: { startsWith: passage } },
+    });
+
+    expect(clips.map((clip) => clip.prompt)).toStrictEqual([`${passage} A1`]);
+
+    vi.mocked(generateLanguageAudio).mockClear();
+    await levelTestAudioWorkflow({ pair });
+
+    expect(vi.mocked(generateLanguageAudio).mock.calls.map(([input]) => input.text)).toStrictEqual([
+      failing,
+    ]);
   });
 });

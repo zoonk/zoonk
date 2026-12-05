@@ -16,7 +16,7 @@ export function getLevelTestAudioToken({ language, targetLanguage }: LanguagePai
  * Voices each silent listening passage of a bank that owes audio, one clip per step so a failed
  * clip retries alone and never fails the test, then settles what the bank owes.
  */
-export async function voiceLevelTestAudio({
+async function voiceLevelTestAudio({
   analytics,
   pair,
   workflowRunId,
@@ -39,13 +39,22 @@ export async function voiceLevelTestAudio({
     ),
   );
 
-  await settleLevelTestAudioStep({ audioFailures: owed.audioFailures, pair });
+  await settleLevelTestAudioStep({ owed, pair });
 }
 
-/** The daily sweep's try at a bank whose passages a run couldn't all voice. */
-export async function levelTestAudioWorkflow({ pair }: { pair: LanguagePair }): Promise<void> {
+/**
+ * Started with `getLevelTestAudioToken` by the bank's write, the level check refill and the daily
+ * sweep, so one run at a time voices a bank.
+ */
+export async function levelTestAudioWorkflow({
+  analytics,
+  pair,
+}: {
+  analytics?: ContentAnalytics;
+  pair: LanguagePair;
+}): Promise<void> {
   "use workflow";
 
   const { workflowRunId } = getWorkflowMetadata();
-  await voiceLevelTestAudio({ pair, workflowRunId });
+  await voiceLevelTestAudio({ analytics, pair, workflowRunId });
 }

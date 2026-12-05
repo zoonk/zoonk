@@ -61,33 +61,39 @@ export async function listOwedLevelTestAudio(): Promise<LanguagePair[]> {
   });
 }
 
+export type OwedLevelTestAudio = { audioFailures: number; audioOwedAt: Date };
+
 /** Internal workflow bridge: null when the bank owes no audio, so a run voices nothing. */
-export function findOwedLevelTestAudio(
+export async function findOwedLevelTestAudio(
   pair: LanguagePair,
-): Promise<{ audioFailures: number } | null> {
-  return prisma.languageLevelTest.findFirst({
-    select: { audioFailures: true },
+): Promise<OwedLevelTestAudio | null> {
+  const row = await prisma.languageLevelTest.findFirst({
+    select: { audioFailures: true, audioOwedAt: true },
     where: { ...owesAudio, ...pair },
   });
+
+  return row?.audioOwedAt
+    ? { audioFailures: row.audioFailures, audioOwedAt: row.audioOwedAt }
+    : null;
 }
 
 /**
  * Internal workflow bridge, after a run voiced the bank's passages: clears what the bank owes once
- * every passage has a clip, or counts the run as failed. The count moves on from the one the run
- * read, so a retry of this write counts the failure once.
+ * every passage has a clip, or counts the run as failed. It changes only the debt the run read, so a
+ * retry counts the failure once and passages a later write added stay owed.
  */
 export async function settleLevelTestAudio({
-  audioFailures,
+  owed,
   pair,
 }: {
-  audioFailures: number;
+  owed: OwedLevelTestAudio;
   pair: LanguagePair;
 }): Promise<void> {
   const silent = await listLevelTestPassagesToVoice(pair);
 
   await prisma.languageLevelTest.updateMany({
-    data: silent.length === 0 ? { audioOwedAt: null } : { audioFailures: audioFailures + 1 },
-    where: { ...pair, audioFailures },
+    data: silent.length === 0 ? { audioOwedAt: null } : { audioFailures: owed.audioFailures + 1 },
+    where: { ...pair, audioFailures: owed.audioFailures, audioOwedAt: owed.audioOwedAt },
   });
 }
 

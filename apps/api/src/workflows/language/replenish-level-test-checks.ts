@@ -5,8 +5,8 @@ import {
   writeLevelTestChecks,
 } from "@zoonk/core/language/level-test/replenish-level-test-checks";
 import { getWorkflowMetadata } from "workflow";
-import { acquireRunToken } from "../_shared/run-token";
-import { voiceLevelTestAudio } from "./level-test-audio-workflow";
+import { acquireRunToken, startOnce } from "../_shared/run-token";
+import { getLevelTestAudioToken, levelTestAudioWorkflow } from "./level-test-audio-workflow";
 
 async function readShortageStep(input: Replenishment & { userId: string }) {
   "use step";
@@ -68,5 +68,9 @@ export async function replenishLevelTestChecksWorkflow(
   const { workflowRunId } = getWorkflowMetadata();
   await prepareChecks({ ...input, runId: workflowRunId });
 
-  await voiceLevelTestAudio({ analytics: { distinctId: userId, goalId }, pair, workflowRunId });
+  await startOnce(
+    levelTestAudioWorkflow,
+    [{ analytics: { distinctId: userId, goalId }, pair }],
+    getLevelTestAudioToken(pair),
+  );
 }

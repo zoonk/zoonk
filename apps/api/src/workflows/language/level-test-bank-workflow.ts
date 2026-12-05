@@ -7,7 +7,8 @@ import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata, sleep } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
-import { voiceLevelTestAudio } from "./level-test-audio-workflow";
+import { startOnce } from "../_shared/run-token";
+import { getLevelTestAudioToken, levelTestAudioWorkflow } from "./level-test-audio-workflow";
 import {
   type LanguagePair,
   checkLevelTestBankQuestionsStep,
@@ -56,7 +57,11 @@ export async function levelTestBankWorkflow(
     return status;
   }
 
-  await voiceLevelTestAudio({ analytics: input.analytics, pair, workflowRunId });
+  await startOnce(
+    levelTestAudioWorkflow,
+    [{ analytics: input.analytics, pair }],
+    getLevelTestAudioToken(pair),
+  );
 
   return status;
 }
