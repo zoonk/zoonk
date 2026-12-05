@@ -1,4 +1,5 @@
 import { challengePlotFixture } from "@zoonk/testing/fixtures/challenge-written-case";
+import { brazilRegionsMapFixture } from "@zoonk/testing/fixtures/map-visuals";
 import { describe, expect, it } from "vitest";
 import { getChartProblems, getVisualProblems, pointsAtFigure } from "./visual-references";
 
@@ -18,6 +19,7 @@ const CHART = {
 const MISSING_PHRASES = [
   ["chart", "of kind chart"],
   ["image", "point at a picture"],
+  ["map", "point at a map"],
   ["panels", "numbered drawings"],
   ["table", "Markdown"],
   ["timeline", "of kind timeline"],
@@ -160,12 +162,10 @@ describe("what a screen's words point at", () => {
     expect(pointsAtFigure({ language: "pt", text: "Desenho 2: barras em pé." })).toBe(true);
   });
 
-  it("reads diagrams, maps, schemes and infographics as pictures, since only a picture shows them", () => {
+  it("reads diagrams, schemes and infographics as pictures, since only a picture shows them", () => {
     expect(pointedAt("pt", "No diagrama, a seta vai do coração ao pulmão.")).toStrictEqual([
       "image",
     ]);
-
-    expect(pointedAt("pt", "Observe o mapa: o rio corta a cidade.")).toStrictEqual(["image"]);
 
     expect(pointedAt("pt", "O esquema abaixo mostra as camadas da Terra.")).toStrictEqual([
       "image",
@@ -179,14 +179,46 @@ describe("what a screen's words point at", () => {
       pointedAt("en", "In the diagram, the arrow points from the heart to the lungs."),
     ).toStrictEqual(["image"]);
 
-    expect(pointedAt("en", "The map below shows the river.")).toStrictEqual(["image"]);
-    expect(pointedAt("es", "En el mapa, el río cruza la ciudad.")).toStrictEqual(["image"]);
-
     expect(
       pointedAt("pt", "O esquema vacinal tem três doses, e o bairro sumiu do mapa."),
     ).toStrictEqual([]);
 
     expect(pointedAt("en", "The festival put the town on the map.")).toStrictEqual([]);
+  });
+
+  it("reads a map as its own reference, shown by a drawn map, a picture or an explored map", () => {
+    expect(pointedAt("pt", "Observe o mapa: o Nordeste tem a maior taxa.")).toStrictEqual(["map"]);
+    expect(pointedAt("en", "The map below shows each state's share.")).toStrictEqual(["map"]);
+    expect(pointedAt("es", "En el mapa, el norte es más seco.")).toStrictEqual(["map"]);
+    expect(pointedAt("de", "Auf der Karte liegt Bayern im Süden.")).toStrictEqual(["map"]);
+    expect(pointedAt("ja", "下の地図を見てください。")).toStrictEqual(["map"]);
+    expect(pointsAtFigure({ language: "pt", text: "No mapa, o Sul é mais claro." })).toBe(true);
+
+    const texts = ["No mapa, o Nordeste aparece na faixa mais alta."];
+    const map = brazilRegionsMapFixture();
+
+    for (const shown of [
+      { hasImage: false, texts, visual: map },
+      { hasImage: true, texts, visual: null },
+      { explores: true, hasImage: false, texts, visual: null },
+    ]) {
+      expect(getVisualProblems({ language: "pt", shown })).toStrictEqual([]);
+    }
+
+    expect(
+      getVisualProblems({ language: "pt", shown: { hasImage: false, texts, visual: CHART } }),
+    ).toStrictEqual([expect.stringContaining("point at a map")]);
+
+    expect(
+      getVisualProblems({
+        language: "pt",
+        shown: { hasImage: false, texts: ["Na foto, o mapa mostra o Sul."], visual: map },
+      }),
+    ).toStrictEqual([expect.stringContaining("point at a picture")]);
+
+    expect(
+      getVisualProblems({ language: "pt", shown: { hasImage: true, texts, visual: map } }),
+    ).toStrictEqual([expect.stringContaining("both a picture and a chart, map or timeline")]);
   });
 
   it("ignores pictures that are part of a story, figures of speech and the periodic table", () => {
@@ -224,7 +256,7 @@ describe(getChartProblems, () => {
       yUnit: "m",
     };
 
-    expect(getChartProblems(plot)).toStrictEqual([]);
+    expect(getChartProblems({ language: "en", visual: plot })).toStrictEqual([]);
   });
 
   it("permits repeated x coordinates for scatter, while a line follows increasing x", () => {
@@ -237,30 +269,39 @@ describe(getChartProblems, () => {
 
     const series = { name: "Position", points };
 
-    expect(getChartProblems({ ...plot, series: [{ ...series, mark: "points" }] })).toStrictEqual(
-      [],
-    );
+    expect(
+      getChartProblems({
+        language: "en",
+        visual: { ...plot, series: [{ ...series, mark: "points" }] },
+      }),
+    ).toStrictEqual([]);
 
-    expect(getChartProblems({ ...plot, series: [{ ...series, mark: "line" }] })).toStrictEqual([
-      expect.stringContaining("strictly increasing x"),
-    ]);
+    expect(
+      getChartProblems({
+        language: "en",
+        visual: { ...plot, series: [{ ...series, mark: "line" }] },
+      }),
+    ).toStrictEqual([expect.stringContaining("strictly increasing x")]);
   });
 
   it("checks every series, point and reference even before a chart is stored", () => {
     const plot = challengePlotFixture();
 
-    expect(getChartProblems({ ...plot, series: [] })).toStrictEqual([
+    expect(getChartProblems({ language: "en", visual: { ...plot, series: [] } })).toStrictEqual([
       "The chart needs at least one series.",
     ]);
 
     const flaws = getChartProblems({
-      ...plot,
-      references: [{ label: "Control", y: Number.NaN }],
-      series: [
-        { mark: "line", name: "Assembly A", points: [{ label: "Peak", x: 1, y: Infinity }] },
-        { mark: "points", name: "assembly A", points: [{ label: "peak", x: 3, y: 4 }] },
-        { mark: "points", name: "Assembly B", points: [] },
-      ],
+      language: "en",
+      visual: {
+        ...plot,
+        references: [{ label: "Control", y: Number.NaN }],
+        series: [
+          { mark: "line", name: "Assembly A", points: [{ label: "Peak", x: 1, y: Infinity }] },
+          { mark: "points", name: "assembly A", points: [{ label: "peak", x: 3, y: 4 }] },
+          { mark: "points", name: "Assembly B", points: [] },
+        ],
+      },
     });
 
     expect(flaws).toStrictEqual([

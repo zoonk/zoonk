@@ -6,6 +6,8 @@ import {
 import { removeCode } from "@zoonk/utils/code-fence";
 import { findMarkdownTables, findRaggedTableRows } from "@zoonk/utils/markdown-table";
 import { normalizeString } from "@zoonk/utils/string";
+import { getMapProblems } from "../map-problems";
+import { normalizeMapVisual } from "../map-visuals";
 import { VISUAL_KINDS, type VisualKind, getVisualPatterns } from "./visual-reference-patterns";
 
 /** Only the words a learner reads point at something: code shows what a program does. */
@@ -39,14 +41,15 @@ export function pointsAtFigure({
   language,
   text,
 }: {
-  kind?: "chart";
+  kind?: "data";
   language: string;
   text: string;
 }): boolean {
-  if (kind === "chart") {
+  if (kind === "data") {
     const normalized = normalizeForPhrases(text);
+    const patterns = getVisualPatterns(language);
 
-    return getVisualPatterns(language).chart.some((pattern) => pattern.test(normalized));
+    return [...patterns.chart, ...patterns.map].some((pattern) => pattern.test(normalized));
   }
 
   const kinds = findVisualReferences({ language, text });
@@ -55,6 +58,7 @@ export function pointsAtFigure({
     kinds.has("image") ||
     kinds.has("panels") ||
     kinds.has("chart") ||
+    kinds.has("map") ||
     kinds.has("timeline") ||
     NUMBERED_PANELS.test(removeCode(text))
   );
@@ -71,6 +75,7 @@ const SHOWS: Readonly<Record<VisualKind, (shown: ShownVisuals) => boolean>> = {
   chart: ({ explores, hasImage, visual }) =>
     hasImage || explores === true || visual?.kind === "chart" || visual?.kind === "plot",
   image: (shown) => shown.hasImage || shown.explores === true,
+  map: (shown) => shown.hasImage || shown.explores === true || shown.visual?.kind === "map",
   panels: (shown) => shown.hasImage,
   table: (shown) =>
     shown.hasImage || shown.texts.some((text) => findMarkdownTables(text).length > 0),
@@ -82,7 +87,8 @@ const MISSING: Readonly<Record<VisualKind, string>> = {
   chart:
     "Its words point at a chart, but it shows none: give it a `visual` of kind chart or plot with the data, or an `image` of it when the app can't draw it (a pie chart).",
   image:
-    "Its words point at a picture (a scene, a diagram, a map or an illustration), but it shows none: give it an `image` whose `prompt` describes that picture with every label and detail the words use.",
+    "Its words point at a picture (a scene, a diagram or an illustration), but it shows none: give it an `image` whose `prompt` describes that picture with every label and detail the words use.",
+  map: "Its words point at a map, but it shows none: give it a `visual` of kind map when the map shows a value or class for each state, country or region, an `image` of any other map, or don't refer to a map.",
   panels:
     "Its words name numbered drawings or charts (Desenho 1, Gráfico 2) it doesn't show: put two side by side in one `image` labeled 1 and 2 (never more than two), or show one chart as a `visual` and ask about it without numbering charts.",
   table:
@@ -154,8 +160,18 @@ function getPlotProblems(visual: PlotVisual): string[] {
   ].filter((problem) => typeof problem === "string");
 }
 
-export function getChartProblems(visual: LessonVisual): string[] {
-  if (visual.kind === "timeline" || visual.kind === "map") {
+export function getChartProblems({
+  language,
+  visual,
+}: {
+  language: string;
+  visual: LessonVisual;
+}): string[] {
+  if (visual.kind === "map") {
+    return getMapProblems({ language, visual: normalizeMapVisual({ language, visual }) });
+  }
+
+  if (visual.kind === "timeline") {
     return [];
   }
 
@@ -194,12 +210,14 @@ export function getVisualProblems({
       (row) =>
         `This table row doesn't have one cell per column of its header: "${row.trim()}". Give every row the header's cells.`,
     ),
-    ...(shown.visual ? getChartProblems(shown.visual) : []),
+    ...(shown.visual ? getChartProblems({ language, visual: shown.visual }) : []),
     ...(shown.hasImage && shown.visual
-      ? ["It has both a picture and a chart or timeline: show one of them."]
+      ? ["It has both a picture and a chart, map or timeline: show one of them."]
       : []),
     ...(shown.explores === true && (shown.hasImage || shown.visual)
-      ? ["It shows a template to explore and a picture, chart or timeline too: show one of them."]
+      ? [
+          "It shows a template to explore and a picture, chart, map or timeline too: show one of them.",
+        ]
       : []),
     ...(shown.texts.some((text) => drawsWithCharacters(text))
       ? [
