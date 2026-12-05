@@ -500,6 +500,21 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     goal: "quiero aprender chino porque me mudo a Taipéi el próximo año",
     language: "es",
   }),
+  testCase("en-language-serbian", {
+    expected: { goals: [{ kind: "language", targetLanguage: "sr" }], route: "goals" },
+    goal: "I want to learn Serbian before my trip to Belgrade",
+    language: "en",
+  }),
+  testCase("pt-language-serbian-latin", {
+    expected: { goals: [{ kind: "language", targetLanguage: "sr-Latn" }], route: "goals" },
+    goal: "quero aprender sérvio, mas só no alfabeto latino, não consigo ler cirílico",
+    language: "pt",
+  }),
+  testCase("en-language-serbian-cyrillic", {
+    expected: { goals: [{ kind: "language", targetLanguage: "sr" }], route: "goals" },
+    goal: "learn Serbian and how to read Cyrillic",
+    language: "en",
+  }),
   testCase("en-language-cantonese", {
     expected: { goals: [{ kind: "language", targetLanguage: "yue" }], route: "goals" },
     goal: "I want to speak Cantonese with my grandparents in Hong Kong",

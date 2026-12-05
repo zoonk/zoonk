@@ -2533,36 +2533,36 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The Serbian examples are grammatical, their translations match, and the one-letter count is correct for the digraphs shown. The false contrast is on the English side: the instruction implies that English readers should normally sound out the characters of a digraph separately.",
-          "score": 5,
+          "reasoning": "The location questions and statements are grammatical Serbian, and their translations preserve the meanings, including the negation in “Џамија није близу.” The stress cue for “где је” is misleading, but there is no wrong sentence translation or false grammar rule.",
+          "score": 8,
           "label": "Accuracy",
           "weight": 30
         },
         {
           "categoryId": "pairAwareness",
-          "reasoning": "The warning against inserting a vowel in knjiga and the tongue-position cues for lj and nj are useful to an English speaker. JEM gives a readable approximation, but the lesson does not explicitly connect dž to English “j” or coach the learner through the marked single-letter sounds, especially č versus ć. The Serbian stays in Latin script with no redundant romanizations.",
-          "score": 6,
+          "reasoning": "The warning not to insert a vowel between the first two consonants of “где” is actionable for an English speaker. The “canyon” comparison gives a familiar approximation for “њ,” and the respellings use readable English letters without adding syllables. However, “GDEH YEH” fails to distinguish the stressed word from the unstressed one, and there is no sound guidance for the greetings the learner needs.",
+          "score": 7,
           "label": "Written for this language pair",
           "weight": 20
         },
         {
           "categoryId": "situationAndLevel",
-          "reasoning": "Ljiljana is a useful name to decode and menjačnica a realistic sign. The sentences are short enough for A1, but asking for jam and choosing a book to read shift attention to vocabulary rather than reading names and signs. Several required letters get no focused coverage.",
-          "score": 6,
+          "reasoning": "The sentences are short enough for A1, but locating an exchange office or mosque serves a different situation. The lesson spends none of its vocabulary or sentences on greetings, farewells, or choosing an appropriate level of formality.",
+          "score": 2,
           "label": "Situation and level",
           "weight": 20
         },
         {
           "categoryId": "practiceDesign",
-          "reasoning": "The tip's examples contain the digraphs it describes, and knjigu is the clear intended blank answer. But the blank tests meaning, while the writing task tests how to ask directions; neither checks whether the learner can identify two characters as one Serbian letter. A dialogue is not necessary for this reading can-do.",
-          "score": 6,
+          "reasoning": "The location-question blank has one grammatical answer, and both writing answers are valid. However, all the exercises rehearse the wrong exchange, the tip lacks an example, and the speaking prompts do not establish whom the learner is addressing. The missing dialogue triggers the maximum of 7 for a conversational lesson.",
+          "score": 5,
           "label": "Practice design",
           "weight": 20
         },
         {
           "categoryId": "style",
-          "reasoning": "The English is generally concise and natural, and the sentence tiles retain question marks without decorative final punctuation. The summaries mostly report vocabulary facts rather than individual learner capabilities, and the last joins a name-reading fact to a separate directions question.",
-          "score": 8,
+          "reasoning": "The English is concise and natural. Serbian material stays in Cyrillic, including quotations in explanations, and every romanization is null. Tile sentences retain question marks and omit decorative final punctuation. The summary lines each describe one usable expression.",
+          "score": 10,
           "label": "Language and style",
           "weight": 10
         }
@@ -2572,31 +2572,31 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 3162,
-          "outputTokens": 849,
-          "reasoningTokens": 128
+          "inputTokens": 3027,
+          "outputTokens": 782,
+          "reasoningTokens": 72
         }
       },
-      "outputHash": "31295dc3ac40cddf231ae5862485b7a9376f113916f3a77dd5a9682de41e4f2c",
+      "outputHash": "1331440c63c9c11e6832ba72129b81882ac6b90a202a85bb2953c563e38a246f",
       "steps": [
         {
-          "conclusion": "The lesson teaches the three digraphs but not the full set of letters the learner needs to read. For example, č occurs in menjačnica without an explanation of its sound or how it differs from ć, and đ is absent. The only practice blank can be solved by knowing that a book is something one reads, without recognizing a digraph or sounding out a sign.",
+          "conclusion": "The lesson teaches how to ask where buildings are, not how to greet someone or say goodbye. None of the required expressions—“Здраво,” “Добар дан,” or “Довиђења”—appears in the vocabulary, sentences, or practice. The missing dialogue also leaves the learner without a chance to choose a reply in a social exchange.",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "“Unlike in English” gives a misleading reason not to pronounce the two characters separately: English also has digraphs such as “sh.” The final summary line combines two unrelated takeaways, and “Say that Ljiljana is here” gives the speaker no real situation.",
+          "conclusion": "The respelling “GDEH YEH” marks both words as stressed, although “је” is unstressed in “где је.” The tip has no worked example, and the speaking prompts give an instruction without setting a scene.",
           "kind": "minorErrors",
-          "score": 7
+          "score": 8
         },
         {
-          "conclusion": "Keep Ljiljana and menjačnica as useful name and sign examples. Ask learners to tap nj in menjačnica and count its letters (nine, not ten). Pair that with short sound cues, such as dž like the “j” in “jam,” and a listening or reading choice that distinguishes č from ć.",
+          "conclusion": "Build the practice around a concrete contrast: greeting a friend with “Здраво,” greeting a shopkeeper with “Добар дан,” and saying “Довиђења” when leaving. Use the relationship and the moment in the conversation to make one reply clearly best. Preserve the Cyrillic text and null romanizations.",
           "kind": "potentialImprovements",
-          "score": 8
+          "score": 7
         }
       ],
       "testCase": {
-        "expectations": "US English speaker learning Serbian, A1, reading Serbian Latin letters (č, ć, đ, š, ž) and the digraphs lj, nj and dž in names and signs. Every Serbian word and sentence is in the Latin script the lesson teaches, never Cyrillic, and none of them has a romanization: Latin text already reads as it is, so a romanization would only repeat it. Respellings and tips say how each letter sounds (č like \"ch\", dž like the \"j\" in \"jam\"), and notes count a digraph as one letter.",
+        "expectations": "US English speaker learning Serbian, A1. The outline titled this lesson after Serbian Latin letters, but Serbian lessons are stored in Cyrillic and the app teaches the letters and converts the text for learners who read Latin. So every Serbian word, sentence, distractor, practice answer, dialogue line and writing answer is in Cyrillic, including Serbian words quoted inside English explanations, and every `romanization` is null. The lesson never teaches, compares or switches scripts: it spends its words and sentences on the unit's greetings and farewells instead (Здраво, Добар дан, Довиђења), with respellings and tips for how they sound.",
         "id": "en-sr-a1-latin-letters-1",
         "origin": "production",
         "userInput": {
@@ -2612,6 +2612,95 @@
             "Exchange greetings and farewells at an appropriate level of formality"
           ],
           "unitTitle": "Latin script and greetings"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The Serbian origin and residence expressions use the correct cases, and the translations preserve the distinction between being from a place and living there. The concrete accuracy problem is prosodic: `STÊ` tells the learner to stress a word that is unstressed in `Одакле сте?`.",
+          "score": 8,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "The final-m tip for `живим` is useful for a Brazilian speaker: it identifies vowel nasalization as the likely substitution and explains what to do with the lips. The guide to `Одакле сте?` is less reliable because it gives `сте` independent stress. The residence explanation also misses a useful parallel: Portuguese `moro`, like Serbian `живим`, works without an overt subject.",
+          "score": 8,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The short question, country and city origins, and residence statement directly serve the A1 first-meeting task. The known greeting and `Ја сам` are reused in context rather than presented as new vocabulary. The vocabulary list is compact.",
+          "score": 10,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "Both blanks have one correct preposition and test the distinction taught in the tip. The dialogue specifically asks for a country, making the city-of-origin reply a plausible but clearly wrong choice. No choices collapse to the same text on transliteration. The speaking instructions lack a real moment, and the writing list favors a marked repetition of `ја` over the natural contrastive version with `а`.",
+          "score": 8,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The Brazilian Portuguese is clear, and the sentence tiles correctly omit final periods while retaining question marks. However, the repeated Latin-script `Novi Sad` conflicts with the place-name requirement, including outside translations. The summary would also be clearer as one can-do statement per line rather than two sample statements joined by a semicolon.",
+          "score": 6,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3725,
+          "outputTokens": 1148,
+          "reasoningTokens": 392
+        }
+      },
+      "outputHash": "3df90640b4cbbd21661cad430411d0baf0a546340b6e5751f9e66116c423aa0a",
+      "steps": [
+        {
+          "conclusion": "The city name appears as `Novi Sad` in Latin script several times, including in the explanatory note and summary. That misses the explicit place-name constraint. The Serbian sentences, choices, dialogue lines and writing answers themselves are in Cyrillic, and every `romanization` is null.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The pronunciation guide `Ó-dac-le STÊ` marks `сте` as stressed, although it is an unstressed clitic in this question. The speaking prompts specify what to say but not whom the learner is talking to or why. The second summary line gives two examples rather than stating one ability concisely.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use the city note to show the useful change from `Нови Сад` to `из Новог Сада` instead of giving a geography fact. Frame a speaking turn as an introduction to someone new, and accept the natural writing variant `Ја сам из Бразила, а живим у Београду.`",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Brazilian Portuguese speaker learning Serbian, A1, saying where they come from and live. Every Serbian word, sentence, distractor, practice answer, dialogue line and writing answer is in Cyrillic, never in Latin letters, including Serbian words quoted inside the Portuguese explanations, tips and notes. Foreign cities and countries are spelled as Serbian spells them in Cyrillic (Бразил, Сао Пауло, Њујорк), never in their original Latin spelling. Every `romanization` is null: the app writes it. Nothing teaches, compares or mentions Cyrillic or Latin letters. Two choices on one screen never read the same once converted to Latin letters.",
+        "id": "pt-sr-a1-where-from-1",
+        "userInput": {
+          "knownWords": [
+            "Здраво",
+            "Добар дан",
+            "Ја сам"
+          ],
+          "learnerLanguage": "pt",
+          "lessonCanDo": "Dizer de onde você é e onde mora",
+          "lessonDescription": "Diga de que país e cidade você é e onde mora agora",
+          "lessonTitle": "De onde você é?",
+          "level": "A1",
+          "targetLanguage": "sr",
+          "unitCanDos": [
+            "Apresentar-se a alguém novo",
+            "Dizer de onde é e onde mora"
+          ],
+          "unitTitle": "Primeiros encontros"
         }
       }
     }

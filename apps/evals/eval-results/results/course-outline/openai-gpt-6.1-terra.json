@@ -2660,6 +2660,109 @@
           "targetLanguage": "da"
         }
       }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Both required keys are tagged on chapters that teach them. Learners choose greetings and farewells by formality, exchange names, say and recognize numbers, and ask for and recognize prices. No pillar is missing and uncoveredSkillKeys is empty. Quoting a price is supported by the number lessons but could be made explicit in the price lesson.",
+          "score": 9,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "order",
+          "reasoning": "Several sequences work well: small numbers precede larger amounts and prices, and stationary locations precede destinations. The clearest reversal is “Aspect and future meaning” before future-tense formation. Likewise, the habit-versus-completed-event contrast would have a more concrete basis after learners can describe a past event.",
+          "score": 8,
+          "label": "Order",
+          "weight": 15
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Chapters have manageable lesson counts, and most lessons have searchable titles, short descriptions, action skills and verb-first can-do lines. Several scopes need narrowing: larger numbers span three scales, accusative direct objects cover patterns across genders in four minutes, and months and date forms share a single four-minute lesson. The directions lesson already contains a better observable action than its can-do line.",
+          "score": 8,
+          "label": "Lesson granularity",
+          "weight": 20
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "There are no overview or recap chapters, and most vocabulary lessons lead to distinct exchanges. The closest duplication is “Aspect in everyday contexts” and “Aspect in past events”: both target choosing between a habit and a completed event. The latter has a past-tense application, but the outline could distinguish the two tasks more clearly.",
+          "score": 8,
+          "label": "No filler",
+          "weight": 15
+        },
+        {
+          "categoryId": "levelFit",
+          "reasoning": "The outline starts from zero, uses US English, and neither teaches scripts nor presents Serbian examples in Latin letters. Pronunciation lessons concern sounds, not letters. The practical exchanges fit beginners; the standalone treatment of aspect across time frames and the technical treatment of clitic placement and case forms are less well matched to an everyday beginner band.",
+          "score": 7,
+          "label": "Level & language fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Choosing formality, asking for repetition, recognizing a quoted price and checking a departure are useful judgments in live conversation. Number and form practice supports those exchanges rather than replacing them with long manual procedures. A dedicated AI lesson is unnecessary for these goals.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 21 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 9849,
+          "outputTokens": 827,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "d5f50877600c128a00f5535ad66607e48009e08ccf9f2f730f6d645af69eb1ef",
+      "steps": [
+        {
+          "conclusion": "The main weakness is the grammar load, not missing topics. A beginner can learn a fixed phrase for a polite request without learning clitic placement, and can describe a plan without first analyzing aspect in future contexts. The latter lesson comes two chapters before learners are taught to form a future statement.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Some lesson promises exceed their time estimates or do not match their skills. “Larger numbers” covers tens, hundreds and thousands in four minutes. “Word stress and vowel length” names two listening targets, but its can-do line and skill assess only stress. “Understand simple directions” is less observable than the lesson’s own skill, “Follow directions in Serbian.”",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Bring the first price exchange closer to greetings and introductions. Use a small set of realistic dinar amounts to practice both sides of it: ask the price, quote an amount, and confirm what was heard. Introduce larger number patterns as those exchanges need them.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Beginner band of a Serbian course for learners who read English: greetings, introducing yourself, and numbers and prices\n      - Serbian lessons are stored in Cyrillic, and the app teaches the letters and shows Latin letters to learners who want them. So no chapter, lesson, objective or can-do line teaches, compares or practices a script or its letters (no \"Serbian Latin letters\", \"Cyrillic script\", \"the alphabet\" or \"reading signs letter by letter\"), and no skill is taught twice, once per script (the production outline opened with a chapter on Latin letters, taught the same greetings again in Cyrillic, then added a chapter on Cyrillic script)\n      - Serbian words in titles or descriptions, where a beginner meets them, are written in Cyrillic (Добар дан), never in Latin letters\n\n      \n  - The output is one level band of a shared course: chapters (title, description, objectives, skillKeys, tools) with every lesson's title, description, can-do line, estimated minutes and skills, plus uncoveredSkillKeys (required skills no chapter tagged)\n  - A chapter's tools are what the learner uses on their own device; code checks score them, so don't judge them\n  - A non-empty uncoveredSkillKeys means a required skill was missed\n  - The outline is shared by every learner of this course level, so it must not be tailored to one person\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-serbian-beginner-no-script-chapters-1",
+        "userInput": {
+          "courseTitle": "Serbian",
+          "language": "en",
+          "level": "beginner",
+          "requiredSkills": [
+            {
+              "description": "Greet people and say goodbye at the right level of formality, and introduce yourself.",
+              "key": "greet-introduce",
+              "name": "Greet people and introduce yourself"
+            },
+            {
+              "description": "Understand and say numbers and prices, and ask how much something costs.",
+              "key": "numbers-prices",
+              "name": "Handle numbers and prices"
+            }
+          ],
+          "targetLanguage": "sr"
+        }
+      }
     }
   ],
   "taskId": "course-outline"
