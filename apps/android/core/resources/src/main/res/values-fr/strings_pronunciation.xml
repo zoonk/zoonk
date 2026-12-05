@@ -10,7 +10,7 @@
   "pronunciation_listen_slowly": "ae53e800370a536a48b82b4dba1a4bfc01e70c7e2845025a584e7eb337227dac",
   "pronunciation_microphone_off": "4ef2022e774c50287b2d625f58df67fb1eba4183563cb6667bd88c8505d228b9",
   "pronunciation_microphone_unavailable": "47f5233155630df8ace0f7294a4cc6a360a757899f24979ca0363bd06b50e27a",
-  "pronunciation_next_words": "fc19794ac2dc7c7bdfdfb6867b780bb629fb6b1eeefde8e8143d0021d68b8b74",
+  "pronunciation_next_words": "a66e81470f1f3caedffca640f2746e29a538097b402220b89e223cc0ba51f07b",
   "pronunciation_no_words": "21d743b601cbf8113cfb0a68e7fc91befdca16a871b669f88743ca71e5a1b7c6",
   "pronunciation_no_words_detail": "1730756247c355ae85083b230071ecfdf3515ca64c9cf33495e47dcb588fdb8e",
   "pronunciation_nothing_said": "75328401830129b179537e142e11fa1b1104ca8394fcb00a54e242e49762e6b4",
@@ -54,11 +54,11 @@
     <string name="pronunciation_save_retry">Réessayer</string>
     <string name="pronunciation_no_words">Aucun mot à dire à nouveau aujourd’hui</string>
     <string name="pronunciation_no_words_detail">Les mots difficiles à prononcer reviennent ici.</string>
-    <!-- Under the date the learner's hard words come back to the Say it again practice: how many come back that day (%1$d). -->
+    <!-- Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day (%1$d). -->
     <plurals name="pronunciation_next_words">
-        <item quantity="one">%1$d mot revient</item>
-        <item quantity="many">%1$d mots reviennent</item>
-        <item quantity="other">%1$d mots reviennent</item>
+        <item quantity="one">%1$d mot difficile à prononcer revient</item>
+        <item quantity="many">%1$d mots difficiles à prononcer reviennent</item>
+        <item quantity="other">%1$d mots difficiles à prononcer reviennent</item>
     </plurals>
     <string name="pronunciation_nothing_today">Rien à répéter aujourd’hui.</string>
     <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->

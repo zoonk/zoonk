@@ -10,7 +10,7 @@
   "pronunciation_listen_slowly": "f9c4a08cb595bee01aba31fa3d3cbcb1882badd0f931921169348204bcde065a",
   "pronunciation_microphone_off": "03670c712fd1b501c927d82e308ef8d4a02122973a704db8a923c1f6f29a0384",
   "pronunciation_microphone_unavailable": "e552433fb68fec32fcfa1572f1abe7c85b982462d0971d80300f86660cdd891f",
-  "pronunciation_next_words": "2c4a129a77efb13676ea8a4d8be6727464e721b5e80ec91b72dd5ea8ce72fafd",
+  "pronunciation_next_words": "5965ca9279a0256b651fe54b867e9d1b3d443bb9f019267612989eb58329c40a",
   "pronunciation_no_words": "38947de6dddd62c1848be6cfaf17952956507508d40a6decba4268de84467e95",
   "pronunciation_no_words_detail": "24bb533812062e5d469531419983ba0032f10781168aa3173ac382cbcd1b06b7",
   "pronunciation_nothing_said": "498114653c26ec712edac51c97bb31b0f668aa9ec80082fb94a98dec7d584071",
@@ -54,11 +54,11 @@
     <string name="pronunciation_save_retry">Tentar de novo</string>
     <string name="pronunciation_no_words">Nenhuma palavra para repetir hoje</string>
     <string name="pronunciation_no_words_detail">As palavras que foram difíceis de falar aparecem aqui.</string>
-    <!-- Under the date the learner's hard words come back to the Say it again practice: how many come back that day (%1$d). -->
+    <!-- Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day (%1$d). -->
     <plurals name="pronunciation_next_words">
-        <item quantity="one">%1$d palavra volta</item>
-        <item quantity="many">%1$d palavras voltam</item>
-        <item quantity="other">%1$d palavras voltam</item>
+        <item quantity="one">%1$d palavra difícil de falar volta</item>
+        <item quantity="many">%1$d palavras difíceis de falar voltam</item>
+        <item quantity="other">%1$d palavras difíceis de falar voltam</item>
     </plurals>
     <string name="pronunciation_nothing_today">Nada para repetir hoje.</string>
     <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->

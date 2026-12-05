@@ -10,7 +10,7 @@
   "pronunciation_listen_slowly": "254bfbb9b2e6c5fbee2a5baf92e798ca2feddf6619186b38187dd1c5cbef6f73",
   "pronunciation_microphone_off": "150f4365cae63d4fdd09ff15cef841a0d3d953f6ef7f2dbe6ddc8f5b66b48b46",
   "pronunciation_microphone_unavailable": "18c10814764e6f51ff6ce1b867a9ecf63aa2e33e66f3db959dce96456bfa143c",
-  "pronunciation_next_words": "1a541307693cd938d78b7678938a896c057ab5af4efda23eb7ecbfc2c6afce5a",
+  "pronunciation_next_words": "dc365e86ab580da9fdec1846ca1edf390c7c7e281c5f7f1a12e625b8ea5b0f1f",
   "pronunciation_no_words": "ffa22b809255546d55e33781476ab9768e622b060707863ae58680bdf0f310d9",
   "pronunciation_no_words_detail": "885bfce67b967de651d26ceef3f813c71b6b0251abf6150f1d4c9bb695ace34b",
   "pronunciation_nothing_said": "3b1992749193fa57ec2c4084365f6fbd2cfbbe2b6b4764ddc5d014996f8bb3fa",
@@ -54,10 +54,10 @@
     <string name="pronunciation_save_retry">Tekrar dene</string>
     <string name="pronunciation_no_words">Bugün tekrar söylemen gereken kelime yok</string>
     <string name="pronunciation_no_words_detail">Söylemesi zor gelen kelimeler burada yeniden karşına çıkar.</string>
-    <!-- Under the date the learner's hard words come back to the Say it again practice: how many come back that day (%1$d). -->
+    <!-- Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day (%1$d). -->
     <plurals name="pronunciation_next_words">
-        <item quantity="one">%1$d kelime tekrar geliyor</item>
-        <item quantity="other">%1$d kelime yeniden karşına çıkıyor</item>
+        <item quantity="one">%1$d zor kelime tekrar geliyor</item>
+        <item quantity="other">%1$d zor kelime tekrar geliyor</item>
     </plurals>
     <string name="pronunciation_nothing_today">Bugün tekrar söyleyecek bir şey yok.</string>
     <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->

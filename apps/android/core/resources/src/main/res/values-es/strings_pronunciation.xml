@@ -10,7 +10,7 @@
   "pronunciation_listen_slowly": "e25158e8d11666ef56743ba33e2636b088bfcd67074d319ac435c88369d83427",
   "pronunciation_microphone_off": "07a9cf63b755bc71d6ca5f8a2df2b4dc00724fc9a6befbe4dfc36292617e2a4a",
   "pronunciation_microphone_unavailable": "3f027215af802503c7c7d6ed531bb297e8caa06ecbfe30b5e5458dfdb0c26055",
-  "pronunciation_next_words": "15333103541971eedbd43edeeb0912e1ce955a408a1530e0fa7a732c9aac9f18",
+  "pronunciation_next_words": "62ffb3d407d68ff66327b9b6ca9e0a62a0a6f180ba810789effa250ffa4a4c2c",
   "pronunciation_no_words": "0d772c2b140d834a04aa7c94c4f2dcbbb0a787fb9d16334f3753d73825f5d2ee",
   "pronunciation_no_words_detail": "7acd7fb0322c6109444ac1deeeea6ebbe41b9845ee68178bf7fb87e29e9b17e7",
   "pronunciation_nothing_said": "6656cc3b5b7ef3b99e49819f736cce229c4d35a5b7031d0d06019859e8c110c2",
@@ -54,11 +54,11 @@
     <string name="pronunciation_save_retry">Volver a intentarlo</string>
     <string name="pronunciation_no_words">Hoy no hay palabras para repasar</string>
     <string name="pronunciation_no_words_detail">Aquí vuelven las palabras que te costó pronunciar.</string>
-    <!-- Under the date the learner's hard words come back to the Say it again practice: how many come back that day (%1$d). -->
+    <!-- Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day (%1$d). -->
     <plurals name="pronunciation_next_words">
-        <item quantity="one">Vuelve %1$d palabra</item>
-        <item quantity="many">Vuelven %1$d palabras</item>
-        <item quantity="other">Vuelven %1$d palabras</item>
+        <item quantity="one">Vuelve %1$d palabra difícil de pronunciar</item>
+        <item quantity="many">Vuelven %1$d palabras difíciles de pronunciar</item>
+        <item quantity="other">Vuelven %1$d palabras difíciles de pronunciar</item>
     </plurals>
     <string name="pronunciation_nothing_today">Nada que repetir hoy.</string>
     <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
