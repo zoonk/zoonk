@@ -16,8 +16,6 @@ import { getTodayStudySession } from "./_test-utils/open-today";
 
 const NOW = new Date("2026-10-18T04:12:18Z");
 
-const SATURDAY = new Date("2026-10-18T03:53:18Z");
-
 const REST_WEEKDAY = 2;
 const SESSION_INCLUDE = { blocks: { orderBy: { position: "asc" } } } as const;
 
@@ -197,16 +195,5 @@ describe("an unstarted day after a plan change", () => {
     expect(after.blocks).toStrictEqual([]);
     expect(after.plannedMinutes).toBe(0);
     expect(changed).toMatchObject({ change: { todaySession: "changed" }, status: "applied" });
-  });
-});
-
-describe("a started day after a plan change", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(SATURDAY);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 });
