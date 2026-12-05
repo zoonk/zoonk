@@ -3,6 +3,7 @@ import { z } from "zod";
 import { type LessonStepAnswer, type LibraryLessonRun, lessonStepAnswerSchema } from "../contract";
 import { type PlayableLibraryLesson, type PlayableLibraryStep } from "../playable-lesson";
 import { NOT_CHECKED, toCheckResult, toSavedVerdict } from "./check-results";
+import { type DisputedTake } from "./disputed-takes";
 import { type LessonAnswerVerdict, gradeLessonAnswer } from "./grade-lesson-answer";
 import { type ProgressAttempt } from "./lesson-runs";
 
@@ -96,49 +97,43 @@ async function restoreRunAnswer({
   };
 }
 
-/**
- * A spoken take the learner disputed is answered without a verdict, so the lesson goes on past it
- * instead of asking the sentence again.
- */
-export function restoreDisputedTakes({
-  stepIds,
-  takes,
-}: {
-  stepIds: ReadonlySet<string>;
-  takes: readonly { createdAt: Date; questionId: string; targetText: string; transcript: string }[];
-}): LibraryLessonRun["answers"] {
-  return takes
-    .filter((take) => stepIds.has(take.questionId))
-    .map((take) => {
-      const verdict = {
-        ...NOT_CHECKED,
-        answerText: take.transcript,
-        correctAnswer: take.targetText,
-      };
+/** A disputed take is answered without a verdict, so the lesson goes on past it instead of asking the sentence again. */
+function restoreDisputedTake(take: DisputedTake): LibraryLessonRun["answers"][number] {
+  const verdict = { ...NOT_CHECKED, answerText: take.transcript, correctAnswer: take.targetText };
 
-      return {
-        answer: null,
-        answeredAt: take.createdAt.toISOString(),
-        isCorrect: false,
-        result: {
-          ...toCheckResult({ savedMistake: false, verdict }),
-          answerText: verdict.answerText,
-          disputed: true,
-        },
-        stepId: take.questionId,
-      };
-    });
+  return {
+    answer: null,
+    answeredAt: take.createdAt.toISOString(),
+    isCorrect: false,
+    result: {
+      ...toCheckResult({ savedMistake: false, verdict }),
+      answerText: verdict.answerText,
+      disputed: true,
+    },
+    stepId: take.questionId,
+  };
 }
 
-/** Rebuilds each answer's result from what was saved, by code alone: no model call and no writes. */
-export function restoreRunAnswers({
+/**
+ * Rebuilds each answer's result from what was saved, by code alone: no model call and no writes.
+ * Disputed takes join them, oldest first.
+ */
+export async function restoreRunAnswers({
   attempts,
+  disputed,
   lesson,
   userId,
 }: {
   attempts: readonly ProgressAttempt[];
+  disputed: readonly DisputedTake[];
   lesson: RestoringLesson | null;
   userId: string;
 }): Promise<LibraryLessonRun["answers"]> {
-  return Promise.all(attempts.map((attempt) => restoreRunAnswer({ attempt, lesson, userId })));
+  const answers = await Promise.all(
+    attempts.map((attempt) => restoreRunAnswer({ attempt, lesson, userId })),
+  );
+
+  return [...answers, ...disputed.map((take) => restoreDisputedTake(take))].toSorted((a, b) =>
+    a.answeredAt.localeCompare(b.answeredAt),
+  );
 }

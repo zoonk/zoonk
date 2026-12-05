@@ -79,6 +79,7 @@ describe("screen option collections", () => {
             stepId: check.id,
           },
         ],
+        disputed: [],
         lesson: lessonView,
         userId: fix.id,
       }),

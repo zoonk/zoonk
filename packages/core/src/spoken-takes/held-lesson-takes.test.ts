@@ -2,13 +2,16 @@ import { createHash } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
+import { revalidateTag } from "next/cache";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession } from "../_test-utils/mock-session";
 import { trackServerEvent } from "../analytics/server";
+import { getUserProgressCacheTag } from "../cache/tags";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
 import { checkLessonStep } from "../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
+import { getLessonVisit, hasStartedLesson } from "../lesson-player/get-lesson-progress";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { AUDIO, SENTENCE, TIME_ZONE, sayInLesson, spokenLesson } from "./_test-utils/spoken-takes";
 import { disputeSpokenTake } from "./dispute-spoken-take";
@@ -242,6 +245,38 @@ describe("held lesson takes", () => {
     ]);
 
     expect(resumed.run.answers[1]?.result).not.toHaveProperty("disputed");
+  });
+
+  it("opens the lesson page past a disputed take, as resuming does, and offers to continue it", async () => {
+    const { learner, lesson, run, steps } = await learnerInLesson(2);
+    const [first] = steps;
+    assert(first);
+
+    const held = await sayInLesson({ heard: MISSED, stepId: first.id });
+
+    await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({ resume: [] });
+    await expect(hasStartedLesson({ lessonId: lesson.id })).resolves.toBe(false);
+
+    vi.mocked(revalidateTag).mockClear();
+    await disputeSpokenTake({ takeId: held.attemptId });
+
+    expect(revalidateTag).toHaveBeenCalledWith(getUserProgressCacheTag(learner.id), { expire: 0 });
+
+    const { resume } = await getLessonVisit({ lessonId: lesson.id });
+
+    expect(resume).toMatchObject([
+      { answer: null, isCorrect: false, result: { disputed: true }, stepId: first.id },
+    ]);
+
+    await expect(hasStartedLesson({ lessonId: lesson.id })).resolves.toBe(true);
+
+    const resumed = await startLibraryLesson({
+      input: { runId: run.id, timeZone: TIME_ZONE },
+      lessonId: lesson.id,
+    });
+
+    assert(resumed.status === "started", JSON.stringify(resumed));
+    expect(resumed.run.answers).toStrictEqual(resume);
   });
 
   it("leaves memory, the notebook, reviews, language evidence and the score as if the disputed take was never said", async () => {

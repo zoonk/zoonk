@@ -76,7 +76,7 @@ function hearing(heard: string) {
 /** A Portuguese speaker's English lesson with `count` speaking screens, all with the same skill. */
 export async function spokenLesson(count = 1) {
   const [lesson, skill, organization] = await Promise.all([
-    libraryLessonFixture({ language: "pt", targetLanguage: "en" }),
+    libraryLessonFixture({ contentStatus: "completed", language: "pt", targetLanguage: "en" }),
     skillFixture(),
     aiOrganizationFixture(),
   ]);
