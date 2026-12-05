@@ -9,8 +9,8 @@ import {
   type RecentCountries,
   getCountrySuggestions,
   loadRecentCountries,
-  readExamCountries,
 } from "./country-suggestions";
+import { readExamCountries } from "./goal-content-country";
 
 function getSource(details: Goal["details"]): GoalContentCountry["source"] {
   const source = isJsonObject(details) ? details.contentCountrySource : null;

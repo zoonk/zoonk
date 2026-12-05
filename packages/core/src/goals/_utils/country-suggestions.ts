@@ -40,15 +40,6 @@ function recentCountry(goal: RecentCountries[number]): string | null {
     : null;
 }
 
-/** The countries whose exam the reading said the goal's could be, when it asked whose it is. */
-export function readExamCountries(details: unknown): string[] {
-  const codes = isJsonObject(details) ? details.examCountries : undefined;
-
-  return Array.isArray(codes)
-    ? codes.filter((code): code is string => typeof code === "string" && isCountryCode(code))
-    : [];
-}
-
 /** An exam's own countries come first: its name says more about whose it is than the app's language. */
 export function getCountrySuggestions({
   examCountries = [],

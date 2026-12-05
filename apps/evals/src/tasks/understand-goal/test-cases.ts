@@ -153,7 +153,10 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     language: "en",
   }),
   testCase("en-polish-matura-names-its-country", {
-    expected: { goals: [{ asksCountry: false, kind: "exam" }], route: "goals" },
+    expected: {
+      goals: [{ contentCountry: "PL", countryDependent: true, kind: "exam" }],
+      route: "goals",
+    },
     goal: "Get ready for the Polish matura in biology",
     language: "en",
   }),

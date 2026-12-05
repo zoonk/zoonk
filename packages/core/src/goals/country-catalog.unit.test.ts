@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getCountrySuggestions, readExamCountries } from "./_utils/country-suggestions";
+import { getCountrySuggestions } from "./_utils/country-suggestions";
+import { readExamCountries } from "./_utils/goal-content-country";
 import { getCountryCatalog } from "./country-catalog";
 
 function recent(code: string, id: string) {

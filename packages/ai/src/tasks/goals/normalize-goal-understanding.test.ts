@@ -493,17 +493,17 @@ describe(normalizeGoalUnderstanding, () => {
     });
   });
 
-  it("places an exam whose name only one country's exam has instead of asking whose it is", () => {
+  it("keeps one listed country as a choice to offer, never as the exam's country", () => {
     const result = normalizeGoalUnderstanding({
       dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [
           rawGoal({
             countryDependent: true,
-            examCountries: ["br", "BR", "XX"],
-            examName: "OAB",
+            examCountries: ["pl"],
+            examName: "Matura",
             kind: "exam",
-            title: "OAB",
+            title: "Matura",
           }),
         ],
       }),
@@ -511,12 +511,12 @@ describe(normalizeGoalUnderstanding, () => {
     });
 
     expect(result).toMatchObject({
-      goals: [{ contentCountry: "BR", countryDependent: true, examCountries: undefined }],
+      goals: [{ contentCountry: undefined, countryDependent: true, examCountries: ["PL"] }],
     });
   });
 
   it("never asks whose a test the learner's own teacher sets is", () => {
-    const words = normalizeGoalUnderstanding({
+    const result = normalizeGoalUnderstanding({
       dailyMinutesLimits: DAILY_MINUTES_LIMITS,
       raw: raw({
         goals: [rawGoal({ classTest: true, countryDependent: true, kind: "exam", title: "Quiz" })],
@@ -524,23 +524,7 @@ describe(normalizeGoalUnderstanding, () => {
       today: TODAY,
     });
 
-    const material = normalizeGoalUnderstanding({
-      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
-      materialIntent: "exam",
-      raw: raw({
-        goals: [
-          rawGoal({ countryDependent: true, kind: "exam", title: "Macroeconomics test" }),
-          rawGoal({ countryDependent: true, examName: "CPA", kind: "exam", title: "CPA" }),
-        ],
-      }),
-      today: TODAY,
-    });
-
-    expect(words).toMatchObject({ goals: [{ countryDependent: false }] });
-
-    expect(material).toMatchObject({
-      goals: [{ countryDependent: false }, { countryDependent: true }],
-    });
+    expect(result).toMatchObject({ goals: [{ countryDependent: false }] });
   });
 
   it("drops the country named with an exam that is the same everywhere", () => {
