@@ -7,6 +7,15 @@ description: Use when designing, adding or debugging a Zoonk test of any kind (E
 
 Choose the cheapest boundary that exercises the behavior under investigation. A behavior change starts with a failing regression test when practical: it fails at the assertion the fix changes, not in its setup, and passes once the fix is in. Which checks to run, and when to repeat one, is in [checks for a change](../../guides/checks.md).
 
+## The keep bar
+
+Every test costs CI time and can flake, so a test stays only when it names a realistic bug a learner, our data, our money or our security would suffer, and no other test catches it.
+
+- **What clears it:** admission (limits, budgets, "once" claims, concurrent and forged requests), auth, permissions and one learner's data kept from another's, billing and AI spend, persistence, transactions, migrations and owed follow-ups, learner state that can be lost or corrupted (answers, progress, streaks, review scheduling, plans, calendar days), parsing external formats and the API contract, lesson player journeys, gates and deploy or cleanup scripts, and deterministic race fixes.
+- **Extend before you add:** when a test or table already covers the behavior, add a row or an assertion there.
+- **One layer:** test a behavior once, at the lowest layer that fails without the fix: not again in a wrapper, at each call site, or in Main, Apple and Android when core or the API decides it.
+- **A regression test proves a fix;** it stays only when it clears this bar. A one-off bug that can't realistically come back is proved, then left out of the commit.
+
 ## Choose coverage
 
 | Behavior                                                                                                                                                                                                                                            | Boundary                                                                                                                                | Guidance to load                                                                                                                                                                                                                                                                                                                                                  |
@@ -20,7 +29,7 @@ Choose the cheapest boundary that exercises the behavior under investigation. A 
 
 ## What not to test
 
-Do not write React component unit tests or add tests for `admin`, `evals`, or `blog`. Do not test static configuration against itself, CSS, copy, prompt wording, Zod internals, or framework behavior. Do not export implementation details solely to test them.
+Do not write React component unit tests or add tests for `admin`, `evals`, or `blog`. Do not test what types already guarantee, trivial mappers and wrappers, constants, static configuration against itself, CSS, copy, prompt wording, Zod internals, or framework behavior. No mock-call mirrors (asserting a mock got what the test gave it), smoke tests that only render or don't throw, table rows that hit a branch another row already hits, or inputs no learner or client sends. Do not export implementation details solely to test them.
 
 ## Data and external boundaries
 
