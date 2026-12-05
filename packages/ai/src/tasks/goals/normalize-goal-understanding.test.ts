@@ -14,6 +14,7 @@ function rawGoal(overrides: Partial<RawUnderstoodGoal> = {}): RawUnderstoodGoal 
     classTest: false,
     contentCountry: null,
     countryDependent: false,
+    examCountries: null,
     examDay: null,
     examMonth: null,
     examName: null,
@@ -454,6 +455,91 @@ describe(normalizeGoalUnderstanding, () => {
         { contentCountry: undefined, countryDependent: true },
         { contentCountry: "CA", countryDependent: true },
       ],
+    });
+  });
+
+  it("offers an exam's likely countries only while the app still asks whose it is", () => {
+    const result = normalizeGoalUnderstanding({
+      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
+      raw: raw({
+        goals: [
+          rawGoal({
+            countryDependent: true,
+            examCountries: [" pl", "AT", "pl", "ZZ"],
+            examName: "Matura",
+            kind: "exam",
+            title: "Matura",
+          }),
+          rawGoal({
+            contentCountry: "PL",
+            countryDependent: true,
+            examCountries: ["PL", "AT"],
+            examName: "Matura",
+            kind: "exam",
+            title: "Polish Matura",
+          }),
+          rawGoal({ countryDependent: true, examCountries: ["DE"], title: "Steuern" }),
+        ],
+      }),
+      today: TODAY,
+    });
+
+    expect(result).toMatchObject({
+      goals: [
+        { contentCountry: undefined, examCountries: ["PL", "AT"] },
+        { contentCountry: "PL", examCountries: undefined },
+        { contentCountry: undefined, examCountries: undefined },
+      ],
+    });
+  });
+
+  it("places an exam whose name only one country's exam has instead of asking whose it is", () => {
+    const result = normalizeGoalUnderstanding({
+      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
+      raw: raw({
+        goals: [
+          rawGoal({
+            countryDependent: true,
+            examCountries: ["br", "BR", "XX"],
+            examName: "OAB",
+            kind: "exam",
+            title: "OAB",
+          }),
+        ],
+      }),
+      today: TODAY,
+    });
+
+    expect(result).toMatchObject({
+      goals: [{ contentCountry: "BR", countryDependent: true, examCountries: undefined }],
+    });
+  });
+
+  it("never asks whose a test the learner's own teacher sets is", () => {
+    const words = normalizeGoalUnderstanding({
+      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
+      raw: raw({
+        goals: [rawGoal({ classTest: true, countryDependent: true, kind: "exam", title: "Quiz" })],
+      }),
+      today: TODAY,
+    });
+
+    const material = normalizeGoalUnderstanding({
+      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
+      materialIntent: "exam",
+      raw: raw({
+        goals: [
+          rawGoal({ countryDependent: true, kind: "exam", title: "Macroeconomics test" }),
+          rawGoal({ countryDependent: true, examName: "CPA", kind: "exam", title: "CPA" }),
+        ],
+      }),
+      today: TODAY,
+    });
+
+    expect(words).toMatchObject({ goals: [{ countryDependent: false }] });
+
+    expect(material).toMatchObject({
+      goals: [{ countryDependent: false }, { countryDependent: true }],
     });
   });
 

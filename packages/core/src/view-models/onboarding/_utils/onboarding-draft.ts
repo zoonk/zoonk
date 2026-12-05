@@ -18,6 +18,7 @@ import { toContentCountryView } from "../../../goals/_utils/content-country-view
 import {
   getCountrySuggestions,
   loadRecentCountries,
+  readExamCountries,
 } from "../../../goals/_utils/country-suggestions";
 import { defaultDisplayName } from "../../../goals/_utils/goal-display-name";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
@@ -152,6 +153,7 @@ async function withDraftCountries({
         ...goal,
         contentCountry: exam ?? goal.contentCountry ?? null,
         suggested: getCountrySuggestions({
+          examCountries: readExamCountries(goal.draft.details),
           homeCountry: profile?.homeCountry ?? null,
           language,
           recent,

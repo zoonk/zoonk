@@ -84,6 +84,28 @@ function cleanCountry(code: string | null): string | undefined {
   return upper && isCountryCode(upper) ? upper : undefined;
 }
 
+/**
+ * Only an exam the app will ask whose it is offers the countries its name could belong to. A name
+ * only one country's exam has already says whose it is, so that one is its country, never a question.
+ */
+function cleanExamCountry(
+  goal: RawUnderstoodGoal,
+): Pick<UnderstoodGoal, "contentCountry" | "examCountries"> {
+  const said = hasOwnCountry(goal) ? cleanCountry(goal.contentCountry) : undefined;
+
+  if (goal.kind !== "exam" || !goal.countryDependent || said) {
+    return { contentCountry: said, examCountries: undefined };
+  }
+
+  const codes = [
+    ...new Set((goal.examCountries ?? []).flatMap((code) => cleanCountry(code) ?? [])),
+  ];
+
+  return codes.length === 1
+    ? { contentCountry: codes[0], examCountries: undefined }
+    : { contentCountry: undefined, examCountries: codes.length > 0 ? codes : undefined };
+}
+
 function cleanTargetLanguage({
   code,
   kind,
@@ -177,13 +199,32 @@ function cleanExamFields({
   };
 }
 
-function normalizeGoal({
+/**
+ * A test the learner's own teacher sets has no notice to match, so its country never needs asking:
+ * a class test, or an exam on the learner's material that names no public exam.
+ */
+function isCountryDependent({
   goal,
+  onMaterial,
+}: {
+  goal: RawUnderstoodGoal;
+  onMaterial: boolean;
+}): boolean {
+  const ownTest = goal.classTest || (onMaterial && !cleanText(goal.examName));
+
+  return goal.countryDependent && (goal.kind === "learn" || (goal.kind === "exam" && !ownTest));
+}
+
+function normalizeGoal({
+  goal: read,
+  onMaterial,
   today,
 }: {
   goal: RawUnderstoodGoal;
+  onMaterial: boolean;
   today: string;
 }): UnderstoodGoal | null {
+  const goal = { ...read, countryDependent: isCountryDependent({ goal: read, onMaterial }) };
   const title = cleanText(goal.title.slice(0, MAX_TITLE_LENGTH));
 
   const { targetLanguage, targetRegion } = cleanTargetLanguage({
@@ -199,8 +240,8 @@ function normalizeGoal({
 
   return {
     breadth: goal.kind === "learn" ? (goal.breadth ?? undefined) : undefined,
-    contentCountry: hasOwnCountry(goal) ? cleanCountry(goal.contentCountry) : undefined,
-    countryDependent: (goal.kind === "learn" || goal.kind === "exam") && goal.countryDependent,
+    ...cleanExamCountry(goal),
+    countryDependent: goal.countryDependent,
     displayName: cleanText(goal.displayName ?? null),
     ...cleanExamFields({ goal, targetDate }),
     institution: cleanText(goal.institution),
@@ -253,7 +294,7 @@ function normalizeGoals({
   const kept = withChosenKind({ goals: raw.goals, materialIntent })
     .slice(0, MAX_GOALS)
     .flatMap((goal) => {
-      const normalized = normalizeGoal({ goal, today });
+      const normalized = normalizeGoal({ goal, onMaterial: materialIntent !== null, today });
       return normalized ? [{ followUps: goal.followUps, goal: normalized }] : [];
     });
 

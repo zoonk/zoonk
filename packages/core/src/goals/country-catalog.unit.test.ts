@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCountrySuggestions } from "./_utils/country-suggestions";
+import { getCountrySuggestions, readExamCountries } from "./_utils/country-suggestions";
 import { getCountryCatalog } from "./country-catalog";
 
 function recent(code: string, id: string) {
@@ -56,6 +56,24 @@ describe("country choices", () => {
     });
 
     expect(suggested.every((choice) => choice.tag === null)).toBe(true);
+    expect(suggested.length).toBeLessThanOrEqual(8);
+  });
+
+  it("leads an exam's question with the countries its name belongs to, before the app's language", () => {
+    const suggested = getCountrySuggestions({
+      examCountries: readExamCountries({ examCountries: ["PL", "AT", "XX", 7] }),
+      homeCountry: "US",
+      language: "en",
+      recent: [recent("GB", "earlier")],
+    });
+
+    expect(suggested.map((choice) => choice.code).slice(0, 4)).toStrictEqual([
+      "PL",
+      "AT",
+      "GB",
+      "US",
+    ]);
+
     expect(suggested.length).toBeLessThanOrEqual(8);
   });
 

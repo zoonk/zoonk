@@ -14,6 +14,7 @@ const understoodGoalFields = {
   contentCountry: z.string().optional(),
   countryDependent: z.boolean(),
   displayName: z.string().optional(),
+  examCountries: z.array(z.string()).optional(),
   examDay: z.enum(["booked", "official"]).optional(),
   examMonth: z.number().optional(),
   examName: z.string().optional(),

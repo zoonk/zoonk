@@ -9,6 +9,7 @@ import {
   type RecentCountries,
   getCountrySuggestions,
   loadRecentCountries,
+  readExamCountries,
 } from "./country-suggestions";
 
 function getSource(details: Goal["details"]): GoalContentCountry["source"] {
@@ -75,7 +76,13 @@ function toGoalCountries({
         ? toCountryChoice({ code: own, language })
         : null,
     languageCountry: toCountryChoice({ code: own, language }),
-    suggested: getCountrySuggestions({ goalId: goal.id, homeCountry, language, recent }),
+    suggested: getCountrySuggestions({
+      examCountries: goal.kind === "exam" ? readExamCountries(goal.details) : [],
+      goalId: goal.id,
+      homeCountry,
+      language,
+      recent,
+    }),
   };
 }
 

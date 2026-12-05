@@ -130,6 +130,7 @@ async function toGoalView({
   const details = compactDetails({
     answered: getGoalAnswered({ answered, goal }),
     classTest: goal.classTest,
+    examCountries: goal.examCountries,
     examDay: goal.examDay,
     examMonth: goal.examMonth,
     examName: goal.examName,
