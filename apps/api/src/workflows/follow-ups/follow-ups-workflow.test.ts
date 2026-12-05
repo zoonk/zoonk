@@ -15,6 +15,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
@@ -31,6 +32,10 @@ import {
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
+import {
+  examNoticePlansWorkflow,
+  getExamGraphFixPlansToken,
+} from "../research/exam-notice-plans-workflow";
 import { followUpsWorkflow } from "./follow-ups-workflow";
 
 // Force a competing plan write after core's quick retry without timing real database writers.
@@ -192,6 +197,31 @@ describe(followUpsWorkflow, () => {
       sentenceOrdersWorkflow,
       [{ lessonId: lesson.id, wait: "soon" }],
       { experimental_hook: { token: getSentenceOrdersToken(lesson.id) } },
+    );
+
+    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
+  it("starts an approved exam graph correction's plan repair under the fix's own token", async () => {
+    const [user, blueprint] = await Promise.all([userFixture(), examBlueprintFixture()]);
+    const fixId = randomUUID();
+    const removedSkillIds = [randomUUID()];
+
+    await prisma.followUp.create({
+      data: {
+        input: { examBlueprintId: blueprint.id, fixId, removedSkillIds },
+        key: fixId,
+        kind: "repairExamGraphPlans",
+        userId: user.id,
+      },
+    });
+
+    await followUpsWorkflow({ userId: user.id });
+
+    expect(getStartMock()).toHaveBeenCalledWith(
+      examNoticePlansWorkflow,
+      [{ droppedSkillIds: removedSkillIds, examBlueprintId: blueprint.id }],
+      { experimental_hook: { token: getExamGraphFixPlansToken(fixId) } },
     );
 
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);

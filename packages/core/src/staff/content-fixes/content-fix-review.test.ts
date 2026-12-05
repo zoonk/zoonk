@@ -12,7 +12,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { loadGoalPlannerLessons } from "../../plans/_utils/planner-lessons";
 import {
   approve,
@@ -181,6 +181,22 @@ describe("content fix regressions", () => {
       primaryCourseKept: true,
       updatedAtMoved: true,
     });
+
+    assert(inverse.status === "proposed");
+    const { key } = await signInApprover();
+    await approve({ fixId: inverse.fix.id, key });
+
+    const repairs = await prisma.followUp.findMany({
+      orderBy: { requestedAt: "asc" },
+      select: { input: true },
+      where: { key: { in: [fix.id, inverse.fix.id] }, kind: "repairExamGraphPlans" },
+    });
+
+    // Approving starts the active plans' repair; the revert also names the extra it removes.
+    expect(repairs.map((repair) => repair.input)).toStrictEqual([
+      { examBlueprintId: blueprint.id, fixId: fix.id, removedSkillIds: [] },
+      { examBlueprintId: blueprint.id, fixId: inverse.fix.id, removedSkillIds: [strategy.id] },
+    ]);
   });
 
   it("fixes and reverts a graph whose generated skill name differs from its Skill row", async () => {

@@ -22,6 +22,10 @@ import { type LessonContentInput, lessonContentWorkflow } from "../lessons/lesso
 import { getChapterMindMapToken, toChapterMindMapInput } from "../mind-maps/chapter-mind-map-input";
 import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
 import { alphabetReviewWorkflow } from "../quality/alphabet-review-workflow";
+import {
+  examNoticePlansWorkflow,
+  getExamGraphFixPlansToken,
+} from "../research/exam-notice-plans-workflow";
 import { startResearchUploadAnswer } from "../research/answer-research-upload-workflow";
 import { sourceVisibilityWorkflow } from "../research/source-visibility-workflow";
 import { startOrResumeResearch } from "../research/start-or-resume-research";
@@ -195,6 +199,17 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
     case "reviewAlphabetLesson": {
       const analytics = { distinctId: userId };
       await start(alphabetReviewWorkflow, [{ ...followUp.input, analytics }]);
+      return;
+    }
+    case "repairExamGraphPlans": {
+      const { examBlueprintId, fixId, removedSkillIds } = followUp.input;
+
+      await startOnce(
+        examNoticePlansWorkflow,
+        [{ droppedSkillIds: removedSkillIds, examBlueprintId }],
+        getExamGraphFixPlansToken(fixId),
+      );
+
       return;
     }
     case "answerResearchUpload":

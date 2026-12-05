@@ -166,12 +166,14 @@ export async function proposeNoticeChange(
 
 export async function repairNoticePlan({
   blueprintId,
+  droppedSkillIds,
   goalId,
   movesExamDays,
   notice,
   noticeId,
 }: Pick<NoticeChangeRequest, "goalId" | "noticeId"> & {
   blueprintId: string;
+  droppedSkillIds?: readonly string[];
   movesExamDays: boolean;
   notice: NonNullable<Parameters<typeof applyNoticeGraph>[0]["notice"]>;
 }): Promise<void> {
@@ -182,7 +184,14 @@ export async function repairNoticePlan({
       ? waiting.graph
       : undefined;
 
-  await applyNoticeGraph({ blueprintId, goalId, graph, legacy: Boolean(graph), notice });
+  await applyNoticeGraph({
+    blueprintId,
+    droppedSkillIds,
+    goalId,
+    graph,
+    legacy: Boolean(graph),
+    notice,
+  });
 
   if (movesExamDays || waiting) {
     await proposeForGoal({ goalId, noticeId });

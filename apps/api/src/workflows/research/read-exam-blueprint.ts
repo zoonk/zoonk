@@ -50,11 +50,13 @@ export function describeExam(identity: ExamIdentity): string {
 }
 
 export async function updateExamNoticePlans({
+  droppedSkillIds,
   examBlueprintId,
   exceptGoalId,
   movesExamDays,
   noticeId,
 }: {
+  droppedSkillIds?: string[];
   examBlueprintId: string;
   exceptGoalId: string | null;
   movesExamDays: boolean;
@@ -77,6 +79,7 @@ export async function updateExamNoticePlans({
         // oxlint-disable-next-line no-await-in-loop -- One replan per blueprint at a time.
         await repairNoticePlanStep({
           blueprintId: examBlueprintId,
+          droppedSkillIds,
           goalId,
           movesExamDays,
           notice,

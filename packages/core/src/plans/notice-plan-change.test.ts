@@ -591,6 +591,92 @@ describe(proposeNoticeChange, () => {
     ]);
   });
 
+  it("drops the skills a graph correction removed, except one the learner added, and says what left", async () => {
+    const { blueprint, goal, library } = await plannedExam({
+      days: ["2020-11-08"],
+      targetDate: "2020-12-20",
+      year: 2020,
+    });
+
+    const [budgets, taxes] = library.graph.skills;
+
+    if (!budgets || !taxes) {
+      throw new Error("The library needs two skills");
+    }
+
+    const setup = await skillFixture({ name: "Use the learner's setup" });
+
+    const setupSkill = {
+      ...budgets,
+      area: "Tools",
+      name: setup.name,
+      skillId: setup.id,
+      topics: [],
+    };
+
+    await prisma.examBlueprint.update({
+      data: {
+        structure: {
+          formats: [],
+          mock: null,
+          rules: [],
+          subjects: [
+            {
+              citation,
+              name: "Finance",
+              questions: 1,
+              topics: ["Budget laws", "Taxes"],
+              weight: 1,
+            },
+          ],
+        },
+      },
+      where: { id: blueprint.id },
+    });
+
+    await createGoalPlan({
+      goalId: goal.id,
+      graph: {
+        ...library.graph,
+        skills: [
+          { ...budgets, area: "Finance", topics: ["Budget laws"] },
+          { ...taxes, area: "Finance", topics: ["Taxes"] },
+          setupSkill,
+        ],
+      },
+    });
+
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+
+    await planChangeFixture({
+      payload: { operations: [{ kind: "addSkills", skills: [setupSkill] }], source: "learner" },
+      planId: plan.id,
+      status: "applied",
+    });
+
+    await expect(
+      applyNoticeGraph({
+        blueprintId: blueprint.id,
+        droppedSkillIds: [taxes.skillId, setup.id],
+        goalId: goal.id,
+      }),
+    ).resolves.toBe(true);
+
+    const after = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+
+    expect(parsePlanGraph(after.graph).skills.map((skill) => skill.skillId)).toStrictEqual([
+      budgets.skillId,
+      setup.id,
+    ]);
+
+    await expect(
+      prisma.planChange.findMany({
+        select: { payload: true },
+        where: { kind: "noticeChanged", planId: plan.id },
+      }),
+    ).resolves.toMatchObject([{ payload: { effect: { noticeRemoved: [taxes.name] } } }]);
+  });
+
   it("lands a waiting legacy graph before replacing it with the exam-day question", async () => {
     const library = await planLibraryFixture({
       skills: [

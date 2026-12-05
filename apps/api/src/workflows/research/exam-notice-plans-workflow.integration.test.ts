@@ -98,4 +98,50 @@ describe(examNoticePlansWorkflow, () => {
       await prisma.$executeRaw`ALTER TABLE plans DROP CONSTRAINT blocked_notice_repair`;
     }
   });
+
+  it("drops the skills an approved graph correction removed from every active plan", async () => {
+    const [blueprint, user, budgets, taxes] = await Promise.all([
+      examBlueprintFixture({
+        structure: {
+          formats: [],
+          mock: null,
+          rules: [],
+          subjects: [
+            {
+              citation: { passage: "", sourceId: "notice" },
+              name: "Finance",
+              questions: 1,
+              topics: ["Budgets", "Taxes"],
+              weight: 1,
+            },
+          ],
+        },
+      }),
+      userFixture(),
+      skillFixture(),
+      skillFixture(),
+    ]);
+
+    const goal = await goalFixture({ examBlueprintId: blueprint.id, kind: "exam", userId: user.id });
+    const [first, second] = plannedSkills([budgets, taxes]);
+    const kept = { ...first, area: "Finance", skillId: budgets.id, topics: ["Budgets"] };
+
+    const plan = await planFixture({
+      goalId: goal.id,
+      graph: {
+        phases: [{ milestone: null, name: "Exam" }],
+        skills: [kept, { ...second, area: "Finance", skillId: taxes.id, topics: ["Taxes"] }],
+      },
+    });
+
+    const run = await start(examNoticePlansWorkflow, [
+      { droppedSkillIds: [taxes.id], examBlueprintId: blueprint.id },
+    ]);
+
+    await expect(run.returnValue).resolves.toBeUndefined();
+
+    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+      graph: { skills: [kept] },
+    });
+  });
 });

@@ -90,6 +90,22 @@ function addSharedExtras(graph: PlanGraph, shared: readonly PlanGraphSkill[]): P
     : { ...graph, extraSkills: [...(graph.extraSkills ?? []), ...missing] };
 }
 
+function withoutSkills(graph: PlanGraph, removed: ReadonlySet<string>): PlanGraph {
+  const keep = (skill: { skillId: string }) => !removed.has(skill.skillId);
+  const all = [...graph.skills, ...(graph.optionSkills ?? []), ...(graph.extraSkills ?? [])];
+
+  if (all.every((skill) => keep(skill))) {
+    return graph;
+  }
+
+  return {
+    ...graph,
+    ...(graph.extraSkills && { extraSkills: graph.extraSkills.filter(keep) }),
+    ...(graph.optionSkills && { optionSkills: graph.optionSkills.filter(keep) }),
+    skills: graph.skills.filter(keep),
+  };
+}
+
 async function verifyNoticeInputs({
   addsShared,
   blueprintId,
@@ -183,13 +199,17 @@ async function checkNoticeGraph({
     subjects: checkedNotice.subjects,
   });
 
-  const dropped = new Set([
-    ...checked.dropped,
-    ...droppedSkillIds.filter((id) => !protectedIds?.has(id)),
-  ]);
+  const askedExtras = new Set(parsePlanSettings(saved.settings).extras);
+
+  // A skill the learner added or asked for as an extra stays theirs.
+  const removed = new Set(
+    droppedSkillIds.filter((id) => !protectedIds?.has(id) && !askedExtras.has(id)),
+  );
+
+  const dropped = new Set([...checked.dropped, ...removed]);
 
   const repaired = addSharedExtras(
-    addSharedNoticeSubjects(checked.graph, checkedNotice),
+    addSharedNoticeSubjects(withoutSkills(checked.graph, removed), checkedNotice),
     checkedNotice.extraSkills,
   );
 
