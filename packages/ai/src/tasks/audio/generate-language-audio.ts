@@ -64,7 +64,7 @@ type LookAlike = { [Key in keyof WordIpa]: NonNullable<WordIpa[Key]> };
  * same only goes to Gemini Flash: in the 8 Nov 2026 eval Flash Lite misread two such words and
  * MAI-Voice read three the English way.
  */
-function getSpeechModels({
+function chooseSpeechModels({
   lookAlike,
   language,
   model,
@@ -89,6 +89,16 @@ function getSpeechModels({
     ],
     language,
   });
+}
+
+/** A clip voiced again skips the model that added to it, unless no other model can voice it. */
+function getSpeechModels({
+  insteadOf,
+  ...input
+}: Parameters<typeof chooseSpeechModels>[0] & { insteadOf?: string }) {
+  const models = chooseSpeechModels(input);
+  const others = models.filter((model) => model !== insteadOf);
+  return others.length > 0 ? others : models;
 }
 
 /**
@@ -196,6 +206,7 @@ class AddedToClipError extends Error {
 
 type VoiceInput = {
   analytics?: AiGenerationContext;
+  checkEnding: boolean;
   language: string;
   lookAlike: LookAlike | null;
   requestedModel: SpeechModelName;
@@ -210,6 +221,7 @@ type VoiceInput = {
  */
 async function generateWithModel({
   analytics,
+  checkEnding,
   language,
   lookAlike,
   model,
@@ -245,7 +257,7 @@ async function generateWithModel({
   const { audio, durationSeconds } = await convertWavToMp3({ audio: wavAudio, maxSeconds, model });
 
   const [added] = await Promise.all([
-    findClipAddition({ analytics, audio, language, text }),
+    checkEnding ? findClipAddition({ analytics, audio, language, text }) : null,
     lookAlike
       ? assertNativeReading({ analytics, audio, language, lookAlike, model, text })
       : undefined,
@@ -305,10 +317,14 @@ async function generateWithFallback({
 
 /**
  * The result names the model that actually voiced it, after any fallback; every voicing it paid
- * for, kept or not, is recorded once.
+ * for, kept or not, is recorded once. A caller whose learner is waiting passes `checkEnding: false`
+ * and owes the clip its ending check (`isOpenPhrase`), which can take seconds. `insteadOf` names
+ * the model whose clip is being replaced.
  */
 export async function generateLanguageAudio({
   analytics,
+  checkEnding = true,
+  insteadOf,
   language,
   model,
   text,
@@ -316,6 +332,8 @@ export async function generateLanguageAudio({
   voice = DEFAULT_LANGUAGE_AUDIO_VOICE,
 }: {
   analytics?: AiGenerationContext;
+  checkEnding?: boolean;
+  insteadOf?: string;
   language: string;
   model?: SpeechModelName;
   text: string;
@@ -323,12 +341,15 @@ export async function generateLanguageAudio({
   voice?: TTSVoice;
 }): Promise<SafeReturn<AudioResult>> {
   const lookAlike = await findLookAlike({ analytics, language, text, usage });
-  const models = getSpeechModels({ language, lookAlike, ...(model ? { model } : {}) });
+
+  const models = getSpeechModels({ insteadOf, language, lookAlike, ...(model ? { model } : {}) });
+
   const [requestedModel = speechModels.geminiFlash] = models;
 
   return safeAsync(async () => {
     const voiced = await generateWithFallback({
       analytics,
+      checkEnding,
       language,
       lookAlike,
       models,

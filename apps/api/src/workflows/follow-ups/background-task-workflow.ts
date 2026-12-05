@@ -3,6 +3,7 @@ import { getWorkflowMetadata } from "workflow";
 import { rememberProposedMemory } from "../_shared/remember-memory";
 import { waitForRunToken } from "../_shared/run-token";
 import { prepareGoalWarmUp } from "../goals/goal-warm-up";
+import { checkSpeechClip } from "./check-speech-clip";
 import { prepareContentFixMedia } from "./content-fix-media";
 import {
   askToCancelSecondStorePlusStep,
@@ -107,6 +108,8 @@ async function runTask(task: BackgroundTask): Promise<void> {
       return settleSessionDayStep({ ...task.input, userId });
     case "voiceWord":
       return voiceWordStep(task.input);
+    case "checkSpeechClip":
+      return checkSpeechClip({ ...task.input, userId });
     case "updateLessonsShowing":
       return updateLessonsShowingStep(task.input);
     case "prepareContentFixMedia":

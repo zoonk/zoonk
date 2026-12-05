@@ -447,6 +447,10 @@ describe("placement listening audio", () => {
 
     expect(generateLanguageAudio).toHaveBeenCalledTimes(TEST_LEVELS.length);
 
+    expect(generateLanguageAudio).toHaveBeenCalledWith(
+      expect.objectContaining({ checkEnding: true }),
+    );
+
     await Promise.all(
       TEST_LEVELS.map((level) =>
         expect(

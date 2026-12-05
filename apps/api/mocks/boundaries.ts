@@ -10,6 +10,7 @@ export const nextServer = { after: vi.fn() };
  */
 export const boundaries = {
   "@vercel/blob": { del: vi.fn(), get: vi.fn(), head: vi.fn(), list: vi.fn(), put: vi.fn() },
+  "@zoonk/ai/tasks/audio/check-clip-ending": { checkClipEnding: vi.fn() },
   "@zoonk/ai/tasks/audio/generate-language-audio": { generateLanguageAudio: vi.fn() },
   "@zoonk/ai/tasks/challenge/challenge-fix": { fixChallengeCase: vi.fn() },
   "@zoonk/ai/tasks/challenge/challenge-plan": { generateChallengePlan: vi.fn() },

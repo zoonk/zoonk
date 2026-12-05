@@ -127,6 +127,7 @@ describe(requestSpeechClip, () => {
 
     expect(generateLanguageAudio).toHaveBeenCalledExactlyOnceWith({
       analytics: { contentScope: "shared", distinctId: learner.id },
+      checkEnding: false,
       language: "it",
       text,
     });
@@ -153,6 +154,47 @@ describe(requestSpeechClip, () => {
     });
 
     await expect(assistClaims(learner.id)).resolves.toBe(1);
+  });
+
+  it("plays a new open phrase at once and owes the learner its ending check", async () => {
+    const learner = await signIn();
+    const text = `Vivo in ${randomUUID()}`;
+    voiceSucceeds();
+
+    const result = await requestSpeechClip({ language: "it", text });
+
+    expect(result.status).toBe("ready");
+
+    expect(generateLanguageAudio).toHaveBeenCalledWith(
+      expect.objectContaining({ checkEnding: false, text }),
+    );
+
+    const clip = await prisma.mediaAsset.findUniqueOrThrow({
+      where: { reuseKey: getSpeechClipKey({ language: "it", text }) },
+    });
+
+    await expect(
+      prisma.followUp.findMany({
+        select: { input: true, key: true },
+        where: { userId: learner.id },
+      }),
+    ).resolves.toStrictEqual([{ input: { assetId: clip.id }, key: clip.id }]);
+
+    await requestSpeechClip({ language: "it", text });
+    const other = await signIn();
+    await requestSpeechClip({ language: "it", text });
+
+    await expect(prisma.followUp.count({ where: { userId: other.id } })).resolves.toBe(0);
+    await expect(prisma.followUp.count({ where: { userId: learner.id } })).resolves.toBe(1);
+  });
+
+  it("owes no check for a sentence, which ends where its text does", async () => {
+    const learner = await signIn();
+    voiceSucceeds();
+
+    await requestSpeechClip({ language: "it", text: uniqueSentence() });
+
+    await expect(prisma.followUp.count({ where: { userId: learner.id } })).resolves.toBe(0);
   });
 
   it("keeps a learner's own words in a private clip of theirs alone", async () => {

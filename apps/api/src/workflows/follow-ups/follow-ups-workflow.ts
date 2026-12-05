@@ -177,6 +177,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
     case "prepareContentFixMedia":
     case "voiceContentFix":
     case "voiceWord":
+    case "checkSpeechClip":
       await startOnce(backgroundTaskWorkflow, [followUp], getBackgroundTaskToken(followUp));
       return;
     // These read the state as of when they run, and a run that's working may have read it before

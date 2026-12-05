@@ -122,7 +122,6 @@ describe(generateLanguageAudio, () => {
     expect(requestedModels()).toStrictEqual([FLASH, FLASH_LITE]);
 
     expect(checkClipEndingMock).toHaveBeenCalledWith({
-      abortSignal: expect.any(AbortSignal),
       audio: mp3Audio,
       language: "it",
       mediaType: "audio/mpeg",
@@ -227,6 +226,40 @@ describe(generateLanguageAudio, () => {
     expect(geminiSentence.data?.provenance.promptVersion).not.toBe(
       sentence.data?.provenance.promptVersion,
     );
+  });
+
+  it("leaves the ending check to its caller when a learner waits on the clip", async () => {
+    const result = await generateLanguageAudio({
+      checkEnding: false,
+      language: "it",
+      text: "vivo in",
+    });
+
+    expect(result.data?.provenance.model).toBe(FLASH);
+    expect(checkClipEndingMock).not.toHaveBeenCalled();
+  });
+
+  it("voices a clip again with the other models, checking each one's ending", async () => {
+    checkClipEndingMock
+      .mockResolvedValueOnce(endingHeard("speech"))
+      .mockResolvedValue(endingHeard("none"));
+
+    const result = await generateLanguageAudio({
+      insteadOf: FLASH,
+      language: "it",
+      text: "vivo in",
+    });
+
+    expect(result.data?.provenance.model).toBe(MAI_VOICE);
+    expect(requestedModels()).toStrictEqual([FLASH_LITE, MAI_VOICE]);
+  });
+
+  it("voices a clip again with the same model when no other speaks its words", async () => {
+    writeWordIpaMock.mockResolvedValue(wordIpa({ englishIpa: "neɪm", ipa: "ˈnaːmə" }));
+
+    await generateLanguageAudio({ insteadOf: FLASH, language: "de", text: "Name" });
+
+    expect(requestedModels()).toStrictEqual([FLASH]);
   });
 
   it("keeps an open phrase's clip when the ending check can't run", async () => {
