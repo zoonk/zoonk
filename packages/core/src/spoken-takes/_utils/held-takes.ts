@@ -54,6 +54,11 @@ export type HeldTake = {
   /** Only these bytes can be sent as the take's recording. */
   recording: GradedRecording;
   roundId?: string | null;
+  /**
+   * When the take was said, on the server's clock like every answer's arrival: an answer moves past
+   * the takes held before it arrived.
+   */
+  saidAt: Date;
   surface: SpokenTakeSurface;
   targetText: string;
   transcript: string;
@@ -86,6 +91,7 @@ export async function holdSpokenTake(
     data: {
       audioSha256: take.recording.audioSha256,
       context: storedContextSchema.parse(JSON.parse(serialized)),
+      createdAt: take.saidAt,
       focusWord: take.focusWord ?? null,
       id: take.id,
       language: take.language,

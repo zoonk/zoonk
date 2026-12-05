@@ -198,6 +198,7 @@ async function recordOrHoldTake({
     questionId: review.id,
     recording: toGradedRecording(audio),
     roundId: fields.roundId,
+    saidAt: new Date(answer.answeredAt),
     surface: "review",
     targetText: sentence.sentence,
     transcript: take.transcript,
@@ -223,6 +224,7 @@ export async function answerPronunciationReview({
   fields: PronunciationAnswerFields;
   reviewId: string;
 }): Promise<AnswerPronunciationReviewResult> {
+  const receivedAt = new Date();
   const session = await getSession();
 
   if (!session) {
@@ -278,16 +280,22 @@ export async function answerPronunciationReview({
     return usage;
   }
 
-  // The learner moved past this review's earlier take by saying it again.
-  await countHeldTakes({
-    userId,
-    where: { id: { not: recordingId }, questionId: review.id, surface: "review" },
-  });
-
   const result = await runAnswerGrade({
     attemptId: recordingId,
     cacheWithoutModelClaim: true,
     grade: async (): Promise<JsonObject> => {
+      // Saying the word again moves past this review's takes held before it; a replayed grade
+      // moved past nothing new.
+      await countHeldTakes({
+        userId,
+        where: {
+          createdAt: { lt: receivedAt },
+          id: { not: recordingId },
+          questionId: review.id,
+          surface: "review",
+        },
+      });
+
       const take = await gradeTake({ audio, fields, pieces, review, sentence, userId });
 
       if (take.status !== "graded") {

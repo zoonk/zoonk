@@ -290,6 +290,7 @@ async function recordSpokenPractice({
       practiceBlockId: answer.practiceBlockId,
       questionId: mistake.id,
       recording,
+      saidAt: new Date(answer.answeredAt),
       surface: "replay",
       targetText: step.content.targetText,
       transcript: grade.transcript,

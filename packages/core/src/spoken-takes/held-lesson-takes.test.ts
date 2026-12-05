@@ -30,10 +30,19 @@ async function learnerInLesson(count = 1) {
   return { learner, lesson, run, skill, steps };
 }
 
-function typeRightAnswer({ runId, stepId }: { runId: string; stepId: string }) {
+function typeRightAnswer({
+  attemptId,
+  runId,
+  stepId,
+}: {
+  attemptId?: string;
+  runId: string;
+  stepId: string;
+}) {
   return checkLessonStep({
     input: {
       answer: { kind: "spokenAnswer", text: SENTENCE },
+      attemptId,
       durationMs: 2400,
       runId,
       timeZone: TIME_ZONE,
@@ -149,6 +158,46 @@ describe("held lesson takes", () => {
 
     expect(reviews).toHaveLength(1);
     expect(reviews[0]?.dueAt?.getTime()).toBeGreaterThan(take.createdAt.getTime());
+  });
+
+  it("counts no take held after an answer when that answer is sent again", async () => {
+    const { learner, run, steps } = await learnerInLesson(2);
+    const [first, second] = steps;
+    assert(first && second);
+    const attemptId = crypto.randomUUID();
+
+    await typeRightAnswer({ attemptId, runId: run.id, stepId: first.id });
+    const held = await sayInLesson({ heard: MISSED, stepId: second.id });
+    await typeRightAnswer({ attemptId, runId: run.id, stepId: first.id });
+
+    await expect(disputeSpokenTake({ takeId: held.attemptId })).resolves.toMatchObject({
+      status: "disputed",
+    });
+
+    await expect(
+      prisma.attempt.count({ where: { id: held.attemptId, userId: learner.id } }),
+    ).resolves.toBe(0);
+  });
+
+  it("counts no take held after a retried take first arrived", async () => {
+    const { steps } = await learnerInLesson(2);
+    const [first, second] = steps;
+    assert(first && second);
+    const attemptId = crypto.randomUUID();
+
+    // The database drops the first try after its grade is saved, before its take is held.
+    vi.spyOn(prisma.spokenTake, "createMany").mockRejectedValueOnce(new Error("Connection lost"));
+
+    await expect(sayInLesson({ attemptId, heard: MISSED, stepId: first.id })).rejects.toThrow(
+      "Connection lost",
+    );
+
+    const later = await sayInLesson({ heard: MISSED, stepId: second.id });
+    await sayInLesson({ attemptId, heard: MISSED, stepId: first.id });
+
+    await expect(disputeSpokenTake({ takeId: later.attemptId })).resolves.toMatchObject({
+      status: "disputed",
+    });
   });
 
   it("counts a held take before the next spoken take in the lesson", async () => {

@@ -245,7 +245,7 @@ function trackTipShown({
 /**
  * A right take counts at once. A wrong one is held, so the learner can say they said it right,
  * unless another answer already closed the screen and it wouldn't count anyway. The lesson's
- * earlier held takes count first, since the learner moved past them.
+ * takes held before this one arrived count first, since the learner moved past them.
  */
 async function countOrHold({
   durationMs,
@@ -261,7 +261,12 @@ async function countOrHold({
 > {
   await countHeldTakes({
     userId,
-    where: { id: { not: grade.attemptId }, lessonId: step.lessonId, surface: "lesson" },
+    where: {
+      createdAt: { lt: new Date(receivedAt) },
+      id: { not: grade.attemptId },
+      lessonId: step.lessonId,
+      surface: "lesson",
+    },
   });
 
   trackTipShown({ explanation: grade.explanation, step, userId });
@@ -314,6 +319,7 @@ async function countOrHold({
     lessonId: step.lessonId,
     questionId: step.id,
     recording,
+    saidAt: new Date(receivedAt),
     surface: "lesson",
     targetText: step.targetText,
     transcript: grade.transcript,

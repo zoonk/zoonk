@@ -186,11 +186,13 @@ export async function learnerWithReview({ stage = 1 }: { stage?: number } = {}) 
 
 /** Says a review's sentence with `heard` in the word's place. */
 export async function sayReview({
+  attemptId = crypto.randomUUID(),
   goalId,
   heard,
   reviewId,
   roundId,
 }: {
+  attemptId?: string;
   goalId: string;
   heard: string;
   reviewId: string;
@@ -200,13 +202,7 @@ export async function sayReview({
 
   const result = await answerPronunciationReview({
     audio: AUDIO,
-    fields: {
-      attemptId: crypto.randomUUID(),
-      durationMs: 900,
-      goalId,
-      roundId,
-      timeZone: TIME_ZONE,
-    },
+    fields: { attemptId, durationMs: 900, goalId, roundId, timeZone: TIME_ZONE },
     reviewId,
   });
 

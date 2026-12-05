@@ -330,4 +330,22 @@ describe(disputeSpokenTake, () => {
       prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
     ).resolves.toMatchObject({ stage: 0 });
   });
+
+  it("counts no review take said after a take that is sent again", async () => {
+    const { goal, review, user, word } = await learnerWithReview({ stage: 2 });
+    const said = { goalId: goal.id, reviewId: review.id, roundId: crypto.randomUUID() };
+    const attemptId = crypto.randomUUID();
+
+    await sayReview({ ...said, attemptId, heard: word.word });
+    const held = await sayReview({ ...said, heard: "hent" });
+    await sayReview({ ...said, attemptId, heard: word.word });
+
+    await expect(disputeSpokenTake({ takeId: held.attemptId })).resolves.toMatchObject({
+      status: "disputed",
+    });
+
+    await expect(
+      prisma.attempt.count({ where: { id: held.attemptId, userId: user.id } }),
+    ).resolves.toBe(0);
+  });
 });
