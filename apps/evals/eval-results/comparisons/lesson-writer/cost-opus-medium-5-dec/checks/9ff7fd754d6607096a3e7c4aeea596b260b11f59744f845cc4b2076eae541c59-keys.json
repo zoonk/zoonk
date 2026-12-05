@@ -1,0 +1,12 @@
+{
+  "caseId": "en-python-range-beginner",
+  "costUsd": 0.057752,
+  "name": "answer keys",
+  "passed": 2,
+  "problems": [
+    "{\"itemLocator\":\"screens[3]\",\"keyedAnswer\":\"Use `range(1, 6)`. The explanation says, “The stop is always one more than the last number you want.”\",\"kind\":\"factualError\",\"workedAnswer\":\"`range(1, 6)` correctly prints 1 through 5, one per line. The “one more” rule holds when counting up by one. In the countdown `range(10, 0, -1)`, the last number is 1 and the stop is 0, one less. The rule that holds in both cases is that the stop is excluded.\"}"
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 3
+}

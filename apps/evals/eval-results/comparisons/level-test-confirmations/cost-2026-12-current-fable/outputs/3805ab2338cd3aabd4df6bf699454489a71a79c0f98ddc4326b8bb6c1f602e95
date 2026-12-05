@@ -1,0 +1,75 @@
+{
+  "confirmations": [
+    {
+      "answerIndices": [
+        0,
+        1,
+        5
+      ],
+      "level": "B1",
+      "options": [
+        "Paid lessons are worth what they cost.",
+        "Videos alone turned out not to be enough.",
+        "Paid lessons cost more than they are worth.",
+        "Videos are all that a beginner really needs.",
+        "Beginners should practice alone for six months first.",
+        "Beginners should get a teacher sooner than the writer did."
+      ],
+      "passage": "Comecei a aprender violão há seis meses, sozinho, com vídeos da internet. No começo achei que seria suficiente, porém hoje vejo que me enganei: peguei vários vícios na mão direita e ninguém me corrigia. Por isso, mês passado procurei um professor. As aulas não são baratas, mas valem a pena. Para quem está começando, meu conselho é não esperar tanto quanto eu.",
+      "question": "What does the writer think about learning guitar?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        1,
+        2
+      ],
+      "level": "B1",
+      "options": [
+        "Most visitors choose to go at that hour.",
+        "There are few people around at that hour.",
+        "The heat is easier to handle at that hour.",
+        "Tour groups usually show up at that hour.",
+        "Parking spots are easier to find at that hour."
+      ],
+      "passage": "Muita gente visita o centro histórico de Salvador à tarde, mas recomendamos ir de manhã cedo. Nesse horário, o calor ainda é suportável e as ruas ficam quase vazias, já que os grupos de turistas só costumam aparecer depois do almoço. Além disso, deixe o carro no hotel: o centro tem ruas estreitas e quase não há onde estacionar. O melhor é ir de ônibus ou a pé.",
+      "question": "Why does the guide recommend visiting the historic center of Salvador early in the morning?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        0,
+        1
+      ],
+      "level": "B1",
+      "options": [
+        "The players have no reason to feel down.",
+        "The team played well even though it lost.",
+        "The team lost because the players got tired.",
+        "The coach left the game unhappy with the team.",
+        "The team has played this well many times before.",
+        "The final score shows how the team really played."
+      ],
+      "passage": "Pessoal, sobre o jogo de hoje: a gente perdeu por dois a um, é verdade, mas eu saí de lá contente. Vocês correram até o fim e, pela primeira vez, jogaram como um time de verdade. O resultado não mostra isso. Então, não quero ver ninguém triste. No treino de terça a gente trabalha os chutes a gol, que foi o que faltou.",
+      "question": "What is the coach's main message about today's game?",
+      "skill": "listening"
+    },
+    {
+      "answerIndices": [
+        2,
+        3
+      ],
+      "level": "B1",
+      "options": [
+        "The speaker gave too few examples from work.",
+        "The speaker spoke too calmly in the last interview.",
+        "The speaker's memorized answers sounded unnatural.",
+        "The speaker got stuck when a question was unexpected.",
+        "The speaker got exactly the questions that were expected."
+      ],
+      "passage": "Oi, Camila! Sobre a entrevista de amanhã: eu, no seu lugar, não decorava as respostas. Na minha última entrevista eu fiz isso e deu errado. Quando me fizeram uma pergunta diferente, fiquei sem saber o que dizer. E tudo o que eu falava parecia um texto lido. É melhor pensar em dois ou três exemplos do seu trabalho e contar com calma. Boa sorte!",
+      "question": "Why does the speaker tell Camila not to memorize her answers?",
+      "skill": "listening"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "confirmations": [
+    {
+      "answerIndices": [
+        1,
+        4
+      ],
+      "level": "B2",
+      "options": [
+        "A escolha dos apoios distribuídos reflete as perguntas dos moradores.",
+        "A visibilidade da ação pode esconder a falta de continuidade do trabalho.",
+        "A participação numerosa garante que o trabalho posterior seja concluído.",
+        "A principal dificuldade da organização é registrar a chegada das doações.",
+        "A apresentação dos resultados pode deixar de lado as necessidades dos moradores."
+      ],
+      "passage": "En las jornadas de voluntariado de mi colonia, la fotografía suele tomarse cuando llegan las cajas, no tres semanas después, cuando todavía hay que clasificarlas. Ese día casi nunca aparece en los informes, aunque quienes reciben los apoyos siguen esperando. También se celebra el número de personas que participaron, mientras las preguntas de los vecinos sobre lo que realmente necesitan se quedan fuera del reporte. Al final, la página de la organización está llena de imágenes; la mesa de trabajo, en cambio, suele tener pocas sillas ocupadas.",
+      "question": "O que o texto sugere sobre as jornadas de voluntariado?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        0,
+        2
+      ],
+      "level": "B2",
+      "options": [
+        "A pessoa sentiu falta de uma oportunidade para esclarecer dúvidas.",
+        "A pessoa considerou positivo que todos avançassem no mesmo ritmo.",
+        "A pessoa valorizou conhecimentos que conseguiu usar depois da aula.",
+        "A pessoa valorizou sobretudo o uso do relógio para preparar o molho.",
+        "A pessoa considerou os apontamentos insuficientes para mostrar o que aprendeu."
+      ],
+      "passage": "Tomé la clase de cocina en un mercado de Puebla. La chef explicó cómo reconocer el punto de una salsa sin depender del reloj, y desde entonces he preparado la receta dos veces en casa. El grupo era grande: mientras unos terminaban de cortar, otros ya estaban frente al comal. Varias preguntas quedaron para después, un después que nunca llegó. Aun así, cuando mi hermana me preguntó por la clase, saqué mis apuntes para enseñarle lo que había aprendido.",
+      "question": "O que a avaliação sugere sobre a experiência de quem fez a aula de culinária?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        3,
+        4
+      ],
+      "level": "B2",
+      "options": [
+        "A quantidade de passageiros prevista para o edifício.",
+        "O espaço disponível para circular dentro do edifício.",
+        "A qualidade visual da maquete mostrada nas apresentações.",
+        "Os custos de manter as ligações depois da abertura do aeroporto.",
+        "As ligações de transporte disponíveis para os moradores da região."
+      ],
+      "passage": "Cada vez que se presenta el nuevo aeropuerto, vemos la misma maqueta y escuchamos cuántos pasajeros podrán pasar por ahí. Pero los vecinos todavía no saben qué rutas de transporte llegarán hasta sus colonias. Y en los documentos públicos, el costo de mantener esas conexiones aparece como pendiente. La maqueta es muy bonita, sí; lo que aún no vemos es cómo se moverá la gente cuando salga del edificio, ni quién pagará por ello.",
+      "question": "O que o convidado sugere que merece mais atenção na apresentação do novo aeroporto?",
+      "skill": "listening"
+    },
+    {
+      "answerIndices": [
+        1,
+        3
+      ],
+      "level": "B2",
+      "options": [
+        "A visita cancelada teria permitido à família conversar com mais calma.",
+        "O excesso de atividades atrapalhou o descanso durante boa parte da viagem.",
+        "A mãe aproveitou a tarde na praia porque conseguiu acompanhar os horários.",
+        "O tempo sem programação permitiu que a família aproveitasse melhor a companhia.",
+        "As fotografias mostram com precisão como a família se sentiu durante toda a viagem."
+      ],
+      "passage": "Oye, ya volvimos de Veracruz. En las fotos todos sonreímos, pero entre el recorrido por el centro, el museo y el paseo en lancha, apenas tuvimos tiempo de sentarnos a comer. Llegábamos al hotel rendidos. El último día se canceló una visita y nos fuimos a la playa sin planear nada. Ahí sí platicamos con calma y hasta mi mamá dejó de mirar la hora. Qué distinta se sintió esa tarde.",
+      "question": "O que a mensagem sugere sobre as férias em Veracruz?",
+      "skill": "listening"
+    }
+  ]
+}

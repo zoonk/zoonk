@@ -1,0 +1,139 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "pt-en-production-check",
+        "claimId": "c94b8952131bbf46",
+        "criterion": "answers",
+        "observationId": "bb5d71e0358e7e7b8bde3c53e19e78e191a1d1db67d0154ad282b66e81e91d45.placement-follow-up.8fe66ba2-2c30-482e-8b5d-c3668164e64e.0",
+        "run": 2,
+        "side": "challenger"
+      },
+      {
+        "caseId": "pt-en-production-check",
+        "claimId": "b49510cdd293fa8a",
+        "criterion": "answers",
+        "observationId": "bb5d71e0358e7e7b8bde3c53e19e78e191a1d1db67d0154ad282b66e81e91d45.placement-follow-up.8fe66ba2-2c30-482e-8b5d-c3668164e64e.4",
+        "run": 2,
+        "side": "incumbent"
+      }
+    ],
+    "costUsd": 0.013464,
+    "id": "c8963af9875cb8858960fbd4dd8e27bc76cd74208c358fc8e9f5b07b0f58c9f4",
+    "packet": [
+      {
+        "A": {
+          "blob": "b5b861cfecec2b76e5db96d1556fdc47f8c6b5a2fbdfab8ab2ea4b595969b3bb",
+          "format": "text"
+        },
+        "B": {
+          "blob": "2a384ddfa78d56ee5ce29ca1e563c50e984b28832e886be43359643a132002f5",
+          "format": "text"
+        },
+        "input": {
+          "blob": "28833e306ed4c2f912d4e12d04598655970386fb45fa5a645226db43f9c20877",
+          "format": "json"
+        },
+        "expectations": {
+          "blob": "2ca1e24a3652a8535b3e18df6bd04029c8ac7659eb991c405beb562f3b44bed0",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "The question and all four options for a Brazilian Portuguese reader are written in English, the language being tested, so the learner reads the answer in the target language.",
+            "claimId": "91aa5f62afb519c9",
+            "output": "B",
+            "criterion": "language",
+            "location": {
+              "kind": "whole",
+              "detail": "Across the question bank"
+            }
+          },
+          {
+            "claim": "The clean answer's question and options are written in English instead of Portuguese.",
+            "claimId": "cc7e4eb2eb050bc7",
+            "output": "A",
+            "criterion": "language",
+            "location": {
+              "kind": "whole",
+              "detail": "Across the question bank"
+            }
+          }
+        ]
+      },
+      {
+        "A": {
+          "blob": "677c612403a64c27797c0ac1f8741b8cf7a02e3e12f6ab0f8558a31006b4f9f9",
+          "format": "text"
+        },
+        "B": {
+          "blob": "124b206cc073d0caf1d20249dbd7e0752fd8829f5d3a4fc18430ab8b36b1726e",
+          "format": "text"
+        },
+        "input": {
+          "blob": "c4a961b25e83c8c82962d9ef98c8b26b7b758a6ed8c7b9cdc40438738fd28ab3",
+          "format": "json"
+        },
+        "expectations": {
+          "blob": "5e2ddc0713b6f4900e0ceaf2133dd91f208b246ff07676f927c08a8bf9595c0f",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "In the B1 'ideia principal' drawing item, this option is literally true of the passage, and option 1 ('A vontade de desenhar rostos motivou a inscrição') is also stated. The item has more than one true option.",
+            "criterion": "answers",
+            "location": {
+              "detail": "As primeiras aulas foram dedicadas a desenhar objetos comuns.",
+              "kind": "quote"
+            },
+            "claimId": "c94b8952131bbf46",
+            "output": "A"
+          },
+          {
+            "claim": "The key is contestable. The speaker grants Priya's point ('The highway widening worked') as a concession that sets up the argument, and option 0 ('É uma ressalva honesta: admite um ganho passageiro...') describes that concession as well; option 2 calls the concession the thesis's base, which mislabels it. Option 0's 'enfraquece' is also not clearly right, so the key rests on a judgement a careful reader could contest.",
+            "criterion": "answers",
+            "location": {
+              "detail": "É a base da própria tese: o êxito da obra é que lotou a pista.",
+              "kind": "quote"
+            },
+            "claimId": "b49510cdd293fa8a",
+            "output": "B"
+          }
+        ]
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "gateway",
+      "family": "openai",
+      "model": "openai/gpt-6.1-terra"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "91aa5f62afb519c9",
+          "finding": "holds",
+          "reason": "In B, the question and all four options are in English. In A, they are in Portuguese."
+        },
+        {
+          "claimId": "cc7e4eb2eb050bc7",
+          "finding": "doesn't hold",
+          "reason": "A’s question and all four options are in Portuguese."
+        },
+        {
+          "claimId": "c94b8952131bbf46",
+          "finding": "holds for both",
+          "reason": "In A, both details cited are stated, although the keyed option expresses the main idea. B’s B1 main-information item also includes several true statements about the notice, alongside the keyed main information."
+        },
+        {
+          "claimId": "b49510cdd293fa8a",
+          "finding": "doesn't hold",
+          "reason": "The speaker uses the widening’s initial success as the basis for explaining why traffic returned, so option 2 fits. Option 0 incorrectly says that success weakens the speaker’s thesis."
+        }
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

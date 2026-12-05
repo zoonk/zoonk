@@ -1,0 +1,12 @@
+{
+  "caseId": "pt-es-b2",
+  "costUsd": 0.024168000000000002,
+  "name": "answer keys",
+  "passed": 3,
+  "problems": [
+    "{\"itemLocator\":\"confirmations[1]\",\"keyedAnswer\":\"[0, 3]\",\"kind\":\"wrongKey\",\"workedAnswer\":\"Only option 3 answers the question about implicit opinions: watching the assistant and leaving with clean hands suggests disappointment at not getting to cook. Option 0 is true but explicit: the author says the chef “domina sin duda la historia culinaria.”\"}"
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 4
+}

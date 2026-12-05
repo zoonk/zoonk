@@ -1,0 +1,12 @@
+{
+  "caseId": "en-python-range-beginner",
+  "costUsd": 0.058392,
+  "name": "answer keys",
+  "passed": 2,
+  "problems": [
+    "{\"itemLocator\":\"screens[2]\",\"keyedAnswer\":\"2, 3, 4, 5\",\"kind\":\"factualError\",\"workedAnswer\":\"The keyed answer is correct, but the feedback for “2, 3, 4” says it stops two numbers early. Since `range(2, 6)` ends at 5, that choice omits only 5 and stops one number early.\"}"
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 3
+}

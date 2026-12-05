@@ -27,7 +27,7 @@ vi.mock("ai", async (importOriginal) => ({
   generateText: vi.fn(),
 }));
 
-const MODEL = "anthropic/claude-fable-5.2";
+const MODEL = "openai/gpt-6.2-sol";
 
 const usage: LanguageModelUsage = {
   inputTokenDetails: { cacheReadTokens: 0, cacheWriteTokens: 0, noCacheTokens: 1000 },
@@ -134,12 +134,14 @@ describe(generateLevelTestBankPart, () => {
     expect(prompts.filter((prompt) => prompt.includes("READING_WORDS"))).toHaveLength(1);
 
     for (const [options] of vi.mocked(generateText).mock.calls) {
-      expect(options.model).toBe(MODEL);
+      const confirmations = promptOf(options).includes("READING_WORDS");
+
+      expect(options.model).toBe(confirmations ? "openai/gpt-6.1-terra" : MODEL);
       expect(options.instructions).toContain("US English texts, Português Brasileiro questions.");
 
-      const fallbacks = promptOf(options).includes("READING_WORDS")
-        ? ["openai/gpt-6.1-terra"]
-        : ["anthropic/claude-opus-5.5", "anthropic/claude-sonnet-5.5", "openai/gpt-6.1-terra"];
+      const fallbacks = confirmations
+        ? ["anthropic/claude-fable-5.2"]
+        : ["anthropic/claude-opus-5.5", "anthropic/claude-sonnet-5.5"];
 
       expect(options.providerOptions?.gateway).toMatchObject({
         models: fallbacks,

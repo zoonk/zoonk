@@ -1,0 +1,19 @@
+{
+  "caseId": "pt-regra-de-tres-intermediate",
+  "challenger": {
+    "costUsd": 0.28252720000000003,
+    "durationMs": 111357.13566599999,
+    "hash": "aa0b8432b09e35249ccfb4fc5b5a957f30a1b4c63d811bec13d80dbd1d39065e",
+    "systemPromptHash": "14eea4eace6baa4b4d86fed8e3b67493612d2d27cc3274c4e39741757838c535",
+    "userPromptHash": "22421365491a65bec010c120dbddf38357fe8ff9b69983d0ef19dcb6b4747e1b"
+  },
+  "failures": [],
+  "incumbent": {
+    "costUsd": 0.3030272,
+    "durationMs": 120792.93829199998,
+    "hash": "f319dafc72b989dea720a69c27526dd459c38dd712571430a2c02cc1661f6e38",
+    "systemPromptHash": "14eea4eace6baa4b4d86fed8e3b67493612d2d27cc3274c4e39741757838c535",
+    "userPromptHash": "22421365491a65bec010c120dbddf38357fe8ff9b69983d0ef19dcb6b4747e1b"
+  },
+  "run": 2
+}
