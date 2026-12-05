@@ -1,0 +1,117 @@
+{
+  "screens": [
+    {
+      "kind": "hookText",
+      "text": "Hannah writes a Python loop to print the numbers 1 to 5. She runs it, and the screen shows 1, 2, 3, 4. Then it stops.\n\n```python\nfor n in range(1, 5):\n    print(n)\n```\n\nWhere did the 5 go?",
+      "image": null,
+      "visual": null
+    },
+    {
+      "kind": "explanation",
+      "title": "The stop number is left out",
+      "text": "`range(1, 5)` starts counting at 1 and stops just before 5, so it gives 1, 2, 3, 4. To reach 5, you set the stop one higher: `range(1, 6)`. The amount of numbers you get is stop minus start, so 6 − 1 gives 5 numbers.",
+      "exampleLineIdea": "counting the days of a hotel stay, where the checkout day isn't a night you sleep there",
+      "image": {
+        "prompt": "A simple number line with the numbers 1, 2, 3, 4, 5, 6 in evenly spaced boxes. Boxes 1 to 4 are highlighted in bright green under a bracket labeled range(1, 5). Box 5 is gray with a small 'left out' label. Box 6 is plain. Clean flat style, white background.",
+        "alt": "The numbers 1 to 6 in a row, with 1 to 4 highlighted under range(1, 5) and 5 grayed out as left out."
+      },
+      "visual": null,
+      "explore": null
+    },
+    {
+      "kind": "check",
+      "context": "```python\nfor n in range(2, 6):\n    print(n)\n```",
+      "question": "What numbers does this loop print?",
+      "options": [
+        {
+          "text": "2, 3, 4, 5",
+          "isCorrect": true,
+          "reason": "The count starts at 2 and stops just before 6, so 5 is the last number printed.",
+          "picture": null
+        },
+        {
+          "text": "2, 3, 4, 5, 6",
+          "isCorrect": false,
+          "reason": "The stop number is never printed. It's tempting to read 6 as the end, but `range()` stops right before it.",
+          "picture": null
+        },
+        {
+          "text": "3, 4, 5",
+          "isCorrect": false,
+          "reason": "The start number is included. Only the stop is left out, so 2 is printed first.",
+          "picture": null
+        },
+        {
+          "text": "2, 3, 4",
+          "isCorrect": false,
+          "reason": "This stops two numbers early. Since the stop is 6, the loop still reaches 5.",
+          "picture": null
+        }
+      ],
+      "image": null,
+      "visual": null,
+      "basis": {
+        "screen": 2,
+        "quote": "`range(1, 5)` starts counting at 1 and stops just before 5, so it gives 1, 2, 3, 4."
+      },
+      "standsAlone": true
+    },
+    {
+      "kind": "activity",
+      "template": "codeRunner",
+      "content": "{\"template\":\"codeRunner\",\"prompt\":\"Fix the loop so it prints the numbers 1 to 5, one per line.\",\"fields\":{\"language\":\"python\",\"fileName\":\"count.py\",\"starterCode\":\"for n in range(1, 5):\\n    print(n)\\n\",\"editableLines\":[1],\"solution\":\"for n in range(1, 6):\\n    print(n)\\n\",\"expectedOutput\":\"1\\n2\\n3\\n4\\n5\\n\",\"mistakes\":[{\"output\":\"1\\n2\\n3\\n4\\n\",\"feedback\":\"The loop stops at 4 because `range()` leaves out the stop number. Raise the stop by one so 5 gets printed.\"},{\"output\":\"0\\n1\\n2\\n3\\n4\\n\",\"feedback\":\"Starting at 0 adds a 0 and still leaves out 5. Keep the start at 1 and set the stop one past 5.\"}]},\"check\":{\"kind\":\"interaction\",\"explanation\":\"`range(1, 6)` starts at 1 and stops just before 6, so it prints 1, 2, 3, 4 and 5. That's 6 − 1, which is 5 numbers.\"}}"
+    },
+    {
+      "kind": "check",
+      "context": "Darius builds a rocket-launch countdown for a game. A third number, -1, makes `range()` count down by one each time.\n\n```python\nfor n in range(10, 0, -1):\n    print(n)\n```",
+      "question": "What is the last number this countdown prints?",
+      "options": [
+        {
+          "text": "1",
+          "isCorrect": true,
+          "reason": "The stop is still left out when counting down. The loop goes 10, 9, 8 and so on, and stops just before 0.",
+          "picture": null
+        },
+        {
+          "text": "0",
+          "isCorrect": false,
+          "reason": "The stop number 0 is never printed. Counting down doesn't change that rule, even though a countdown usually ends at 0.",
+          "picture": null
+        },
+        {
+          "text": "10",
+          "isCorrect": false,
+          "reason": "10 is where the count starts, so it's printed first, not last.",
+          "picture": null
+        },
+        {
+          "text": "-1",
+          "isCorrect": false,
+          "reason": "The -1 sets how much each step changes the number. It isn't a number the loop prints.",
+          "picture": null
+        }
+      ],
+      "image": null,
+      "visual": null,
+      "basis": null,
+      "standsAlone": true
+    }
+  ],
+  "summary": {
+    "ideas": [
+      {
+        "label": "Stop is left out",
+        "text": "The loop `range(start, stop)` begins at start and ends just before stop, so `range(1, 5)` gives 1, 2, 3, 4."
+      },
+      {
+        "label": "Set stop one higher",
+        "text": "To include a last number in `range()`, set the stop one past it, as in `range(1, 6)` to reach 5."
+      },
+      {
+        "label": "Count is stop minus start",
+        "text": "The number of values `range(start, stop)` gives is stop minus start, so 6 − 1 gives 5 numbers."
+      }
+    ],
+    "shape": "hub"
+  }
+}

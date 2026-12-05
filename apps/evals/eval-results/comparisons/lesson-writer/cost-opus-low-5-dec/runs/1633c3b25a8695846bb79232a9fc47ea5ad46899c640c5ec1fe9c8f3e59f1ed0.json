@@ -1,0 +1,19 @@
+{
+  "caseId": "en-percent-change-beginner",
+  "challenger": {
+    "costUsd": 0.181987,
+    "durationMs": 30215.823207999994,
+    "hash": "04bc7c094302c379cb8d9ce192a544ae044b5d4f89327494e3ddb3ce5f251ed3",
+    "systemPromptHash": "c4423f8aaaad6ae221b959e16cc64d5c39658d6734fd33e64c5ccb5f797de594",
+    "userPromptHash": "1b0724cdbdf4ac8949ed207b35cfc9ea8b037ef7ee54bcc8ccd8c6e0784e06b2"
+  },
+  "failures": [],
+  "incumbent": {
+    "costUsd": 0.21487900000000001,
+    "durationMs": 81795.96516700007,
+    "hash": "1e9fab45a86312b82cc630276e57fd02436a78c5bf151afd8f4ed8b587d466a2",
+    "systemPromptHash": "c4423f8aaaad6ae221b959e16cc64d5c39658d6734fd33e64c5ccb5f797de594",
+    "userPromptHash": "1b0724cdbdf4ac8949ed207b35cfc9ea8b037ef7ee54bcc8ccd8c6e0784e06b2"
+  },
+  "run": 1
+}
