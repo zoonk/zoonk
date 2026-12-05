@@ -26927,6 +26927,9 @@
           }
         }
       }
+    },
+    "Alphabet" : {
+      "comment" : "Row with the alphabet a language goal is shown in, such as Latin for Serbian"
     }
   },
   "version" : "1.0"

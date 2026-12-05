@@ -16519,7 +16519,7 @@
       }
     },
     "Country" : {
-      "comment" : "Title of the sheet that picks a language goal's country, such as Argentina; the row that opens it says Language",
+      "comment" : "Setting: the country a goal's lessons and examples are about, such as Portugal\nTitle of the sheet that picks a language goal's country, such as Argentina; the row that opens it says Language",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -43833,6 +43833,12 @@
           }
         }
       }
+    },
+    "Alphabet" : {
+      "comment" : "Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin"
+    },
+    "Language" : {
+      "comment" : "Setting: the language a goal learns"
     }
   },
   "version" : "1.0"

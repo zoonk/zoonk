@@ -14221,6 +14221,15 @@
           }
         }
       }
+    },
+    "Check your connection and try again." : {
+      "comment" : "Explains a failed save"
+    },
+    "Couldn't save" : {
+      "comment" : "Title of an error saving a lesson setting"
+    },
+    "Latin letters" : {
+      "comment" : "In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic"
     }
   },
   "version" : "1.0"
