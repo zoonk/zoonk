@@ -221,7 +221,6 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val status = runStatus(isRunning, server?.phase ?: runtime?.status?.runPhase())
     val canRevealSolution = props.isChecked && props.isCorrect == false
     val showsWorkingCode = canRevealSolution && showsSolution
-    val toggleLabel = if (showsWorkingCode) R.string.activities_code_show_yours else R.string.activities_code_show_working
 
     ActivityCanvas(description = summary) {
         CodePanel(
@@ -269,7 +268,17 @@ private fun CodeRunnerActivity(props: ActivityProps) {
                                 enabled = canRevealSolution,
                                 size = ButtonSize.Large,
                             ) {
-                                Text(stringResource(toggleLabel))
+                                // Both labels hold their room, so switching between them never changes the toggle's height.
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        stringResource(R.string.activities_code_show_working),
+                                        if (showsWorkingCode) Modifier.reservesRoom() else Modifier,
+                                    )
+                                    Text(
+                                        stringResource(R.string.activities_code_show_yours),
+                                        if (showsWorkingCode) Modifier else Modifier.reservesRoom(),
+                                    )
+                                }
                             }
                         }
                     }
