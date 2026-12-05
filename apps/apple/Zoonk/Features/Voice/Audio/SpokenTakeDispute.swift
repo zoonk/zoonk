@@ -4,7 +4,7 @@ import SwiftUI
 /// take's audio until its bar goes, claims the dispute once, and sends the recording only when the
 /// learner says so. When the server takes the miss back (`disputed`), `onDisputed` takes it back on
 /// the screen too; when the take already counted (`counted`), the verdict stays and only the action
-/// goes; when the request fails, the action comes back.
+/// goes; when the request fails, the action comes back. Either way the bar's note says why.
 @MainActor
 @Observable
 final class SpokenTakeDispute {
@@ -12,6 +12,12 @@ final class SpokenTakeDispute {
     case open
     case disputing
     case disputed
+    case counted
+  }
+
+  /// Why the last "I said it right" didn't take the miss back, until the verdict goes.
+  enum Notice: Equatable {
+    case failed
     case counted
   }
 
@@ -38,6 +44,7 @@ final class SpokenTakeDispute {
   private(set) var status = Status.open
   /// Nil when there's nothing to ask: the server doesn't want the recording, or the audio is gone.
   private(set) var recording: Recording?
+  private(set) var notice: Notice?
   /// Runs once, when the server took the miss back.
   @ObservationIgnored var onDisputed: (@MainActor () -> Void)?
   @ObservationIgnored private(set) var audio: Data?
@@ -63,6 +70,7 @@ final class SpokenTakeDispute {
     }
 
     status = .disputing
+    notice = nil
     claim = Task { await claimDispute() }
   }
 
@@ -95,6 +103,7 @@ final class SpokenTakeDispute {
   func release() {
     isReleased = true
     audio = nil
+    notice = nil
 
     if recording == .asked || recording == .failed {
       recording = nil
@@ -120,8 +129,12 @@ final class SpokenTakeDispute {
       onDisputed?()
     case .done:
       audio = nil
+      notice = .counted
       status = .counted
-    case .failed, .obsolete:
+    case .failed:
+      notice = .failed
+      status = .open
+    case .obsolete:
       status = .open
     }
   }
@@ -172,6 +185,33 @@ extension SpokenTakeDispute {
 
   var isDisputed: Bool { status == .disputed }
 
+  /// The bar's note while the last "I said it right" didn't take the miss back.
+  var barNote: BarNote? {
+    switch notice {
+    case .failed:
+      BarNote(
+        LocalizedStringResource(
+          "We couldn't reach Zoonk. Try again.", table: "Voice",
+          comment:
+            "Over the bar after “I said it right” didn't reach our servers; the learner can tap it again."
+        ))
+    case .counted:
+      BarNote(
+        LocalizedStringResource(
+          "This answer already counted.", table: "Voice",
+          comment:
+            "Over the bar after “I said it right”: the learner's spoken answer had already counted, so its verdict stays."
+        ), tone: .status)
+    case nil:
+      nil
+    }
+  }
+
+  /// Whether the bar asks to send this take's recording, with its button under the ask.
+  var asksRecording: Bool {
+    isDisputed && [.asked, .sending, .failed].contains(recording)
+  }
+
   /// A wrong verdict's tone until the server takes the miss back.
   func tone(otherwise tone: VerdictTone) -> VerdictTone {
     isDisputed ? .neutral : tone
@@ -190,7 +230,8 @@ struct SpokenDisputeAction: View {
 }
 
 /// The verdict once the server took the miss back: "Not counted", and the bar's one line asks to
-/// send this take's recording, until it's sent. Focus moves to the new verdict once.
+/// send this take's recording, until it's sent. Its button is the band's foot
+/// (`SpokenRecordingButton`), on its own line under the ask. Focus moves to the new verdict once.
 struct SpokenDisputedVerdict: View {
   let dispute: SpokenTakeDispute
 
@@ -201,9 +242,20 @@ struct SpokenDisputedVerdict: View {
     VerdictBar(tone: .neutral) {
       VerdictBarHeader(Text(SpokenTakeDispute.notCounted), focus: $verdictFocus)
 
-      if let recording = dispute.recording {
-        ask(recording)
+      if dispute.recording == .sent {
+        sent
           .padding(.top, 12)
+      } else if dispute.asksRecording {
+        Text(
+          "Our team can listen to this recording and fix how we check speech.", tableName: "Voice",
+          comment:
+            "After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer."
+        )
+        .typeStyle(.reading)
+        .foregroundStyle(Color(.foreground))
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 12)
       }
     }
     .onAppear {
@@ -218,48 +270,59 @@ struct SpokenDisputedVerdict: View {
     }
   }
 
-  @ViewBuilder
-  private func ask(_ recording: SpokenTakeDispute.Recording) -> some View {
-    if recording == .sent {
-      Label {
-        Text(
-          "Recording sent", tableName: "Voice",
-          comment: "After the learner sent the recording of their spoken answer to our team.")
-      } icon: {
-        Image(systemName: "checkmark")
-      }
-      .typeStyle(.reading)
-      .foregroundStyle(.mutedForeground)
-      .accessibilityElement(children: .combine)
-      .accessibilityFocused($sentFocus)
-    } else {
-      AccessibilityStack(alignment: .center, spacing: 16, stackedSpacing: 12) {
-        Text(
-          "Our team can listen to this recording and fix how we check speech.", tableName: "Voice",
-          comment:
-            "After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer."
-        )
-        .typeStyle(.reading)
-        .foregroundStyle(Color(.foreground))
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
+  private var sent: some View {
+    HStack(alignment: .firstTextBaseline, spacing: 8) {
+      Image(systemName: "checkmark")
+      Text(
+        "Recording sent", tableName: "Voice",
+        comment: "After the learner sent the recording of their spoken answer to our team.")
+    }
+    .typeStyle(.reading)
+    .foregroundStyle(.mutedForeground)
+    .accessibilityElement(children: .combine)
+    .accessibilityFocused($sentFocus)
+  }
+}
 
-        BusyButton(isBusy: recording == .sending, action: dispute.sendRecording) {
-          if recording == .failed {
-            Text(
-              "Try again", tableName: "Voice",
-              comment: "Button after sending the learner's recording to our team failed.")
-          } else {
-            Text(
-              "Send recording", tableName: "Voice",
-              comment: "Button that sends the recording of the learner's spoken answer to our team."
-            )
-          }
+/// "Send recording" under a disputed verdict's ask, or its "Try again" after a failed send: the
+/// band's foot, so it stays in reach while the band's words scroll.
+struct SpokenRecordingButton: View {
+  let dispute: SpokenTakeDispute
+
+  var body: some View {
+    if dispute.asksRecording {
+      BusyButton(isBusy: dispute.recording == .sending, action: dispute.sendRecording) {
+        if dispute.recording == .failed {
+          Text(
+            "Try again", tableName: "Voice",
+            comment: "Button after sending the learner's recording to our team failed.")
+        } else {
+          Text(
+            "Send recording", tableName: "Voice",
+            comment: "Button that sends the recording of the learner's spoken answer to our team."
+          )
         }
-        .buttonStyle(.outline)
-        .controlSize(.regular)
-        .fixedSize()
       }
+      .buttonStyle(.outline)
+      .controlSize(.regular)
+      .fixedSize(horizontal: false, vertical: true)
+      .padding(.top, 12)
+    }
+  }
+}
+
+extension BarBand {
+  /// A wrong spoken verdict's band: once disputed, "Send recording" is its foot.
+  init(
+    tone: VerdictTone, arrives: Bool = false, dispute: SpokenTakeDispute?,
+    @ViewBuilder content: () -> some View
+  ) {
+    if let dispute {
+      self.init(tone: tone, arrives: arrives, content: content) {
+        SpokenRecordingButton(dispute: dispute)
+      }
+    } else {
+      self.init(tone: tone, arrives: arrives, content: content)
     }
   }
 }

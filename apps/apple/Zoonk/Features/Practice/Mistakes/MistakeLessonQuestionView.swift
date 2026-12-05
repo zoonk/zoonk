@@ -95,7 +95,7 @@ struct MistakeLessonQuestionView: View {
 
     let tone = dispute?.tone(otherwise: shown.verdict.tone) ?? shown.verdict.tone
 
-    return BarBand(tone: tone, arrives: true) {
+    return BarBand(tone: tone, arrives: true, dispute: dispute) {
       LessonBarVerdict(
         shown: shown, language: nil,
         save: grade?.fixedMistakeIds.isEmpty == false ? .fixed : nil, dispute: dispute,
@@ -163,7 +163,8 @@ struct MistakeLessonQuestionView: View {
     let promptURL = shownPrompt
 
     PracticeTaskLayout(
-      isSpread: !showsIdea, segments: segments, index: index, note: recordInBar.note,
+      isSpread: !showsIdea, segments: segments, index: index,
+      note: recordInBar.note ?? (showsIdea ? nil : dispute?.barNote),
       band: showsIdea ? nil : band, fillsHeight: !showsIdea && replay.step.keepsBankAtBottom()
     ) {
       if showsIdea, let lesson = entry.drill.lesson {

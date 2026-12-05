@@ -131,7 +131,8 @@ private struct PronunciationRoundView: View {
         let listen = self.listen(sentence)
 
         QuestionSpread(
-          readableWidth: PracticeLayout.readableWidth, spacing: 24, note: note(state)?.note,
+          readableWidth: PracticeLayout.readableWidth, spacing: 24,
+          note: note(state)?.note ?? round.dispute?.barNote,
           band: band(state, word: sentence.word, dispute: round.dispute), usesPracticeBar: true
         ) {
           EmptyView()
@@ -233,7 +234,9 @@ private struct PronunciationRoundView: View {
     let verdict = PracticeVerdict(isCorrect: grade.isCorrect)
     let take = grade.isCorrect ? nil : dispute
 
-    return BarBand(tone: take?.tone(otherwise: verdict.tone) ?? verdict.tone, arrives: true) {
+    return BarBand(
+      tone: take?.tone(otherwise: verdict.tone) ?? verdict.tone, arrives: true, dispute: take
+    ) {
       if let take, take.isDisputed {
         SpokenDisputedVerdict(dispute: take)
       } else {

@@ -57,13 +57,17 @@ final class SpokenTakeDisputeTests: XCTestCase {
     await dispute.settled()
 
     XCTAssertEqual(dispute.status, .counted)
+    XCTAssertEqual(dispute.notice, .counted, "the bar says the answer already counted")
     XCTAssertFalse(dispute.showsAction)
     XCTAssertNil(dispute.recording)
     XCTAssertNil(dispute.audio)
     XCTAssertEqual(disputed, 0)
+
+    dispute.release()
+    XCTAssertNil(dispute.notice, "the note goes with the verdict")
   }
 
-  func testAFailedDisputeGivesTheActionBack() async {
+  func testAFailedDisputeGivesTheActionBackAndSaysSoUntilItsTappedAgain() async {
     let server = DisputeServer(disputes: [
       .failed(.network), .done(.disputed(wantsRecording: true)),
     ])
@@ -72,10 +76,12 @@ final class SpokenTakeDisputeTests: XCTestCase {
     dispute.dispute()
     await dispute.settled()
     XCTAssertEqual(dispute.status, .open)
+    XCTAssertEqual(dispute.notice, .failed)
     XCTAssertTrue(dispute.showsAction)
     XCTAssertEqual(dispute.audio, audio)
 
     dispute.dispute()
+    XCTAssertNil(dispute.notice, "a new tap clears the old failure")
     await dispute.settled()
     XCTAssertEqual(server.disputed, ["take", "take"])
     XCTAssertEqual(dispute.status, .disputed)

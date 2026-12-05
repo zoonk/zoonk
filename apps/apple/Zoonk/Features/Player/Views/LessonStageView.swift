@@ -102,10 +102,12 @@ struct LessonStageView: View {
     let save: VerdictSave? =
       shown.result.map { $0.savedMistake && !$0.isCorrect ? .saved : nil } ?? nil
 
-    return BarBand(tone: shown.verdict.tone, arrives: !state.reviewing) {
+    let dispute = store.spokenDisputes[step.id]
+
+    return BarBand(tone: shown.verdict.tone, arrives: !state.reviewing, dispute: dispute) {
       LessonBarVerdict(
         shown: shown, language: store.lesson?.language, save: save,
-        streak: state.hyperdriveStreak(for: step.id), dispute: store.spokenDisputes[step.id],
+        streak: state.hyperdriveStreak(for: step.id), dispute: dispute,
         explain: explains ? { openExplain(shown, step: step) } : nil)
     }
   }
@@ -272,7 +274,8 @@ struct LessonStageView: View {
             }
           }
           .bottomBar(
-            note: checkNote ?? recordInBar.note,
+            note: checkNote ?? recordInBar.note
+              ?? (shown == nil ? nil : store.spokenDisputes[step.id]?.barNote),
             band: band(shown, step: step, explains: explains)
           ) {
             LessonActionBar(store: store, state: state, step: step, promptAudio: prompt.url)
