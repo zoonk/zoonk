@@ -20,6 +20,11 @@ private val SPACE_BEFORE_PUNCTUATION = Regex("""(?<!\s)\s+([!?.,;:。、！？؟
 
 fun normalizePunctuation(text: String): String = text.replace(SPACE_BEFORE_PUNCTUATION, "$1")
 
+private val NOT_A_WORD_CHARACTER = Regex("""[^\p{L}\p{M}\p{N}\s]""")
+
+/** Core's `normalizeArrangeWord`: punctuation and case never decide an arranged word. */
+fun arrangeWordKey(word: String): String = word.replace(NOT_A_WORD_CHARACTER, "").lowercase().trim()
+
 /**
  * A sentence's words, punctuation kept on the word it follows. Text without spaces (Japanese,
  * Chinese, Thai) splits at word boundaries, with connector-linked runs ("gato-123") kept whole.

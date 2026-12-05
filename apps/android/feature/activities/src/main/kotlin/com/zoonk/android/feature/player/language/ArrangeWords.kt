@@ -162,7 +162,8 @@ private fun tileMarks(
     correctWords: List<String>,
 ): List<AnswerResult> =
     placed.mapIndexed { index, word ->
-        if (result.isCorrect || correctWords.getOrNull(index) == word.word) AnswerResult.Right else AnswerResult.Wrong
+        val inPlace = correctWords.getOrNull(index)?.let { arrangeWordKey(it) == arrangeWordKey(word.word) } == true
+        if (result.isCorrect || inPlace) AnswerResult.Right else AnswerResult.Wrong
     }
 
 private fun initialPlacement(answer: LessonAnswer?): List<PlacedWord> {
