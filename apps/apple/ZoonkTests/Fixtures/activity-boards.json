@@ -830,6 +830,38 @@
     }
   },
   {
+    "id": "activity-codeRunner-starterRun",
+    "missed": { "answer": { "kind": "output", "output": "4950" }, "kind": "activity" },
+    "step": {
+      "citation": null,
+      "content": {
+        "check": {
+          "explanation": "range(1, 101) stops before 101, so the loop adds 1 through 100 and prints 5050.",
+          "kind": "interaction"
+        },
+        "fields": {
+          "editableLines": [2],
+          "expectedOutput": "5050",
+          "language": "python",
+          "mistakes": [{ "feedback": "range stops before its end.", "output": "4950" }],
+          "solution": "total = 0\nfor n in range(1, 101):\n    total += n\nprint(total)",
+          "starterCode": "total = 0\nfor n in range(1, 100):\n    total += n\nprint(total)"
+        },
+        "prompt": "Fix the loop so it adds every whole number from 1 to 100.",
+        "template": "codeRunner"
+      },
+      "id": "preview-activity-codeRunner",
+      "image": null,
+      "imagePending": false,
+      "kind": "activity",
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "minTolerance": null,
+      "roundedAnswer": null
+    }
+  },
+  {
     "id": "activity-codeTracer",
     "missed": { "answer": { "kind": "assignment", "pairs": { "0": "a" } }, "kind": "activity" },
     "step": {
@@ -1442,6 +1474,57 @@
   {
     "id": "activity-sourceComparison",
     "missed": { "answer": { "ids": ["p2"], "kind": "selection" }, "kind": "activity" },
+    "step": {
+      "citation": null,
+      "content": {
+        "check": {
+          "explanation": "Each writer says the other side fired first: the captain blames the regulars, the officer the rebels.",
+          "kind": "interaction"
+        },
+        "fields": {
+          "markPrompt": "Mark one phrase in each account.",
+          "sources": [
+            {
+              "author": "A colonial captain",
+              "citation": { "title": "Deposition of John Parker", "year": 1775 },
+              "date": "April 1775",
+              "excerpt": "The regulars fired on us without any provocation.",
+              "id": "parker",
+              "passages": [
+                { "id": "p1", "isTarget": true, "text": "The regulars fired on us" },
+                { "id": "p1b", "isTarget": false, "text": "without any provocation." }
+              ]
+            },
+            {
+              "author": "A British officer",
+              "citation": { "title": "Report of John Pitcairn", "year": 1775 },
+              "date": "April 1775",
+              "excerpt": "Some of the rebels fired first from behind a wall.",
+              "id": "pitcairn",
+              "passages": [
+                { "id": "p2", "isTarget": true, "text": "the rebels fired first" },
+                { "id": "p2b", "isTarget": false, "text": "from behind a wall." }
+              ]
+            }
+          ]
+        },
+        "prompt": "Mark who each eyewitness says fired first.",
+        "template": "sourceComparison"
+      },
+      "id": "preview-activity-sourceComparison",
+      "image": null,
+      "imagePending": false,
+      "kind": "activity",
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "minTolerance": null,
+      "roundedAnswer": null
+    }
+  },
+  {
+    "id": "activity-sourceComparison-wrongMark",
+    "missed": { "answer": { "ids": ["p2", "p1b"], "kind": "selection" }, "kind": "activity" },
     "step": {
       "citation": null,
       "content": {

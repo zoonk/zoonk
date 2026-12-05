@@ -27,12 +27,33 @@ function stableIds(board: unknown, boardId: string): unknown {
   });
 }
 
+/**
+ * Misses beside the preview's: the code runner's unedited program, which prints what its authored
+ * hint describes, and source comparison marks that use every key entry (a target and a passage
+ * that isn't one).
+ */
+const moreMisses: Record<string, { answer: Record<string, unknown>; suffix: string }> = {
+  "activity-codeRunner": { answer: { kind: "output", output: "4950" }, suffix: "starterRun" },
+  "activity-sourceComparison": {
+    answer: { ids: ["p2", "p1b"], kind: "selection" },
+    suffix: "wrongMark",
+  },
+};
+
 const boards = previewEntries
   .filter((entry) => entry.id.startsWith("activity-") || entry.id === "picture-options")
   .flatMap((entry) => {
     const step = entry.screen("missed");
     const missed = missedAnswer(step);
-    return missed ? [stableIds({ id: entry.id, missed, step }, entry.id)] : [];
+    const more = moreMisses[entry.id];
+    const id = more ? `${entry.id}-${more.suffix}` : null;
+
+    return [
+      ...(missed ? [stableIds({ id: entry.id, missed, step }, entry.id)] : []),
+      ...(more && id
+        ? [stableIds({ id, missed: { answer: more.answer, kind: "activity" }, step }, entry.id)]
+        : []),
+    ];
   });
 
 await writeFile(FILE, `${JSON.stringify(boards, null, 2)}\n`);

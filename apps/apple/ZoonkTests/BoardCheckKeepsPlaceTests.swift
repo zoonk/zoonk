@@ -10,6 +10,9 @@ import XCTest
 /// place when that miss is checked, and keeps its size. The board draws the right state on what is
 /// already there; the words a check adds go to the bar or to Explain.
 ///
+/// It runs at the default text size, at a large size on a narrow phone and at an accessibility
+/// size, with the preview's misses and a few more (`scripts/activity-boards.mts`).
+///
 /// Named exceptions, as on main: the process order's steps and the timeline's events move into
 /// place on purpose, and a pattern table's last column on a phone puts the right form beside a wrong
 /// one. The argument builder, the guitar chord, the molecule builder and the SQL playground keep
@@ -26,9 +29,24 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
     "activity-patternTable": { texts($0["rows"], "answer").union(texts($0["rows"], "form")) },
   ]
 
-  /// At the accessibility text sizes a labeled diagram's wrong spot can't hold the struck name and
-  /// the right one on one line, so its row grows to hold both.
-  private static let growsAtAccessibilitySizes: Set<String> = ["activity-labeledDiagram"]
+  /// A labeled diagram's wrong spot puts the right name beside the struck one, and where the two
+  /// don't fit on the spot's line, the row grows to hold both. Every spot is checked: a right one
+  /// keeps its size, a wrong one may only grow, and the rest moves down only by what the wrong rows
+  /// above it grew.
+  private static let rowsAtCheck: [String: (JSONValue, LessonAnswer) -> [Row]] = [
+    "activity-labeledDiagram": { fields, missed in
+      guard case .activity(let answer) = missed, case .array(let parts) = fields["parts"] else {
+        return []
+      }
+
+      let placed = answer.pairs ?? [:]
+      return parts.enumerated().map { index, part in
+        let key = String(index + 1)
+        let label: String? = if case .string(let text) = part["label"] { text } else { nil }
+        return Row(prefix: "Spot \(key):", mayGrow: placed[key] != label)
+      }
+    }
+  ]
 
   /// A cause-effect chain adds the links the learner missed under theirs, as dashed rows, so the
   /// board grows below what was on the screen and moves none of it.
@@ -47,20 +65,22 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
     UserDefaults.standard.set("skipped", forKey: delayKey)
     defer { UserDefaults.standard.set(storedDelay, forKey: delayKey) }
 
-    for size in [DynamicTypeSize.large, .accessibility3] {
+    let sizes: [(DynamicTypeSize, width: CGFloat?)] = [
+      (.large, nil), (.xxxLarge, 320), (.accessibility3, nil),
+    ]
+
+    for (size, width) in sizes {
       for board in boards {
-        failures += try await moves(board, size: size)
+        failures += try await moves(board, size: size, width: width)
       }
     }
 
     XCTAssert(failures.isEmpty, failures.joined(separator: "\n"))
   }
 
-  private func moves(_ board: Board, size: DynamicTypeSize) async throws -> [String] {
-    if size.isAccessibilitySize, Self.growsAtAccessibilitySizes.contains(board.id) {
-      return []
-    }
-
+  private func moves(_ board: Board, size: DynamicTypeSize, width: CGFloat?) async throws
+    -> [String]
+  {
     let fields: JSONValue?
     switch board.step.content {
     case .activity(let content):
@@ -74,7 +94,7 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
 
     let check = BoardCheck(answer: board.missed)
     let window = try show(
-      BoardScreen(step: board.step, check: check)
+      BoardScreen(step: board.step, check: check, width: width)
         .appDependencies(.hosted())
         .zoonkStyles()
         .dynamicTypeSize(size))
@@ -86,12 +106,50 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
     window.isHidden = true
 
     let onPurpose = fields.flatMap { Self.movesOnPurpose[board.id]?($0) } ?? []
-    let named = "\(board.id) at \(size)"
-    var moved = before.places.compactMap { place -> String? in
+    let named = "\(board.id) at \(size)\(width.map { ", \(Int($0))pt wide" } ?? "")"
+    let rows = fields.flatMap { Self.rowsAtCheck[board.id]?($0, board.missed) } ?? []
+    var moved: [String] = []
+    var grown: [(top: CGFloat, by: CGFloat)] = []
+
+    for row in rows {
+      guard let was = before.places.first(where: { $0.text.hasPrefix(row.prefix) }),
+        let now = after.places.first(where: { $0.text.hasPrefix(row.prefix) })
+      else {
+        moved.append("\(named): no row reads “\(row.prefix)”")
+        continue
+      }
+
+      let grew = now.height - was.height
+      if grew >= 1, row.mayGrow {
+        grown.append((was.top, grew))
+      } else if abs(grew) >= 1 {
+        moved.append(
+          "\(named): “\(row.prefix)” went from \(Int(was.height.rounded()))pt to \(Int(now.height.rounded()))pt"
+        )
+      }
+    }
+
+    let shift = { (top: CGFloat) in grown.filter { $0.top < top }.reduce(0) { $0 + $1.by } }
+
+    for row in rows {
+      guard let was = before.places.first(where: { $0.text.hasPrefix(row.prefix) }),
+        let now = after.places.first(where: { $0.text.hasPrefix(row.prefix) }),
+        abs(now.top - was.top - shift(was.top)) >= 1
+      else {
+        continue
+      }
+
+      moved.append(
+        "\(named): “\(row.prefix)” moved \(Int((now.top - was.top).rounded()))pt from \(Int(was.top.rounded()))"
+      )
+    }
+
+    moved += before.places.compactMap { place -> String? in
+      let expected = place.top + shift(place.top)
       guard !onPurpose.contains(place.text),
         let now = after.places.filter({ $0.text == place.text }).min(by: {
-          abs($0.top - place.top) < abs($1.top - place.top)
-        }), abs(now.top - place.top) >= 1
+          abs($0.top - expected) < abs($1.top - expected)
+        }), abs(now.top - expected) >= 1
       else {
         return nil
       }
@@ -100,7 +158,10 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
         "\(named): “\(place.text.prefix(48))” moved \(Int((now.top - place.top).rounded()))pt from \(Int(place.top.rounded()))"
     }
 
-    if abs(after.height - before.height) >= 1, !Self.growsBelowAtCheck.contains(board.id) {
+    let grewBy = grown.reduce(0) { $0 + $1.by }
+    if abs(after.height - before.height - grewBy) >= 1,
+      !Self.growsBelowAtCheck.contains(board.id)
+    {
       moved.append(
         "\(named): the board went from \(Int(before.height.rounded()))pt to \(Int(after.height.rounded()))pt"
       )
@@ -133,7 +194,9 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
         return nil
       }
 
-      return Place(text: label, top: element.accessibilityFrame.minY)
+      return Place(
+        text: label, top: element.accessibilityFrame.minY,
+        height: element.accessibilityFrame.height)
     }
 
     return Reading(places: places, height: check.height)
@@ -165,6 +228,13 @@ private struct Board: Decodable {
 private struct Place: Equatable {
   let text: String
   let top: CGFloat
+  let height: CGFloat
+}
+
+/// A row the check may redraw, found by how VoiceOver's label for it starts.
+private struct Row {
+  let prefix: String
+  let mayGrow: Bool
 }
 
 private struct Reading: Equatable {
@@ -193,6 +263,8 @@ private final class BoardCheck {
 private struct BoardScreen: View {
   let step: LessonStep
   let check: BoardCheck
+  /// A narrow phone's width; nil fills the window.
+  let width: CGFloat?
 
   @State private var work = ActivityWork()
 
@@ -205,6 +277,7 @@ private struct BoardScreen: View {
       .padding()
       .onGeometryChange(for: CGFloat.self, of: \.size.height) { check.height = $0 }
     }
+    .frame(width: width)
     .environment(work)
     .environment(\.activityRenderers, .app)
   }
