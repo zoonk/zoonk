@@ -5,7 +5,10 @@ import {
 } from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { warmUpFixture } from "@zoonk/testing/fixtures/warm-ups";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { cliTokenFixture } from "../../../auth/src/_test-utils/cli-tokens";
@@ -20,6 +23,7 @@ import {
   choiceBlueprintFixture,
   twoChoiceBlueprintFixture,
 } from "../exams/choices/_test-utils/choice-blueprint";
+import { loadExamPicks } from "../exams/choices/load-exam-choices";
 import { unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { parsePlanSettings } from "../plans/planner/plan-state";
 import { saveAnswerInputs } from "../view-models/onboarding/_utils/save-onboarding-answer";
@@ -77,6 +81,40 @@ async function choiceGoal(settings: object = {}) {
   });
 }
 
+const FAMILY = "ЕГЭ";
+const PAPER = "ЕГЭ по физике";
+
+async function familyGoal({
+  examName = FAMILY,
+  examSubjects = ["Физика"],
+}: { examName?: string; examSubjects?: string[] } = {}) {
+  const [user, blueprint, deck, lesson] = await Promise.all([
+    userFixture(),
+    examBlueprintFixture(),
+    warmUpFixture(),
+    libraryLessonFixture(),
+  ]);
+
+  const { goal, plan } = await unplannedGoalFixture({
+    details: { answered: [], examName },
+    examBlueprintId: blueprint.id,
+    kind: "exam",
+    openingLessonId: lesson.id,
+    openingSkill: { skill: { key: "russian" } },
+    settings: { examSubjects, startDate: "2026-09-01" },
+    userId: user.id,
+    warmUpId: deck.id,
+  });
+
+  const finished = await planItemFixture({
+    completedAt: new Date(),
+    planId: plan.id,
+    status: "done",
+  });
+
+  return { blueprint, finished, goal, plan };
+}
+
 async function loadChoices(planId: string) {
   const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
   return parsePlanSettings(plan.settings).examChoices;
@@ -130,8 +168,8 @@ describe(repairExamGoal, () => {
     await expect(
       repairExamGoal({ answer: { country: "CA" }, apply: false, goalId: goal.id }),
     ).resolves.toStrictEqual({
-      after: { contentCountry: "CA", examChoices: [] },
-      before: { contentCountry: null, examChoices: [] },
+      after: { contentCountry: "CA", examChoices: [], examName: null, examSubjects: [] },
+      before: { contentCountry: null, examChoices: [], examName: null, examSubjects: [] },
       status: "preview",
     });
 
@@ -305,6 +343,151 @@ describe(repairExamGoal, () => {
       before: { examChoices: [history] },
       status: "preview",
     });
+  });
+
+  it("previews a paper without writing anything", async () => {
+    await signInCli();
+
+    const { blueprint, goal, plan } = await familyGoal();
+
+    await expect(
+      repairExamGoal({ answer: { paper: PAPER }, apply: false, goalId: goal.id }),
+    ).resolves.toMatchObject({
+      after: { examName: PAPER, examSubjects: [] },
+      before: { examName: FAMILY, examSubjects: ["Физика"] },
+      status: "preview",
+    });
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      details: { examName: FAMILY },
+      examBlueprintId: blueprint.id,
+      warmUpId: goal.warmUpId,
+    });
+
+    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+      settings: { examSubjects: ["Физика"] },
+    });
+
+    await expect(owedFollowUps(goal.id)).resolves.toStrictEqual([]);
+  });
+
+  it("makes the one subject the learner named the goal's exam, re-researched and rebuilt for that paper", async () => {
+    await signInCli();
+
+    const { finished, goal, plan } = await familyGoal();
+
+    await expect(
+      repairExamGoal({ answer: { paper: PAPER }, apply: true, goalId: goal.id }),
+    ).resolves.toMatchObject({
+      after: { examName: PAPER, examSubjects: [] },
+      before: { examName: FAMILY, examSubjects: ["Физика"] },
+      status: "applied",
+    });
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      details: { answered: [], examName: PAPER },
+      displayName: goal.displayName,
+      examBlueprintId: null,
+      openingLessonId: null,
+      openingSkill: null,
+      title: goal.title,
+      warmUpId: null,
+    });
+
+    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+      settings: { startDate: "2026-09-01" },
+    });
+
+    await expect(loadExamPicks(goal.id)).resolves.toMatchObject({ examSubjects: [] });
+
+    await expect(owedFollowUps(goal.id)).resolves.toStrictEqual([
+      { kind: "rebuildGoalCurriculum" },
+      { kind: "researchGoal" },
+    ]);
+
+    await expect(
+      prisma.planItem.findUniqueOrThrow({ where: { id: finished.id } }),
+    ).resolves.toMatchObject({ status: "done" });
+  });
+
+  it("applies a paper once when applied again or at once", async () => {
+    await signInCli();
+
+    const { goal } = await familyGoal();
+
+    const apply = () => repairExamGoal({ answer: { paper: PAPER }, apply: true, goalId: goal.id });
+
+    const results = await Promise.all([apply(), apply(), apply()]);
+
+    expect(results.filter(({ status }) => status === "applied")).toHaveLength(1);
+    expect(results.filter(({ status }) => status === "unchanged")).toHaveLength(2);
+
+    await expect(apply()).resolves.toMatchObject({ status: "unchanged" });
+
+    await expect(
+      prisma.followUp.findMany({ select: { revision: true }, where: { key: goal.id } }),
+    ).resolves.toStrictEqual([{ revision: 0 }, { revision: 0 }]);
+  });
+
+  it("refuses a paper unless the learner named exactly one subject", async () => {
+    await signInCli();
+
+    const [none, two] = await Promise.all([
+      familyGoal({ examSubjects: [] }),
+      familyGoal({ examSubjects: ["Физика", "Математика"] }),
+    ]);
+
+    await Promise.all(
+      [none, two].map(({ goal }) =>
+        expect(
+          repairExamGoal({ answer: { paper: PAPER }, apply: true, goalId: goal.id }),
+        ).resolves.toStrictEqual({ status: "invalid" }),
+      ),
+    );
+
+    await expect(
+      prisma.goal.findMany({
+        select: { details: true },
+        where: { id: { in: [none.goal.id, two.goal.id] } },
+      }),
+    ).resolves.toStrictEqual([
+      { details: { answered: [], examName: FAMILY } },
+      { details: { answered: [], examName: FAMILY } },
+    ]);
+
+    await expect(owedFollowUps(two.goal.id)).resolves.toStrictEqual([]);
+  });
+
+  it("leaves a goal that already names the paper", async () => {
+    await signInCli();
+
+    const { blueprint, goal } = await familyGoal({ examName: PAPER, examSubjects: [] });
+
+    await expect(
+      repairExamGoal({ answer: { paper: PAPER }, apply: true, goalId: goal.id }),
+    ).resolves.toMatchObject({ after: { examName: PAPER }, status: "unchanged" });
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      examBlueprintId: blueprint.id,
+    });
+
+    await expect(owedFollowUps(goal.id)).resolves.toStrictEqual([]);
+  });
+
+  it("applies a paper only with the repair scope", async () => {
+    await signInCli({ scopes: [STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE] });
+
+    const { goal } = await familyGoal();
+
+    await expect(
+      repairExamGoal({ answer: { paper: PAPER }, apply: true, goalId: goal.id }),
+    ).resolves.toStrictEqual({ status: "missingScope" });
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      details: { examName: FAMILY },
+    });
+
+    await expect(owedFollowUps(goal.id)).resolves.toStrictEqual([]);
   });
 
   it("finds no goal that isn't an active exam", async () => {

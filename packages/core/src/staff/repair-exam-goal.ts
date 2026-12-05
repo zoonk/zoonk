@@ -2,6 +2,8 @@ import "server-only";
 import { STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { type Goal, prisma } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
+import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
+import { getGoalsCacheTag } from "../cache/tags";
 import { findOfferedChoices } from "../exams/choices/choose-exam-option";
 import { type ExamChoice, isSamePick } from "../exams/choices/exam-choices";
 import { loadExamPicks } from "../exams/choices/load-exam-choices";
@@ -12,11 +14,19 @@ import {
 } from "../view-models/onboarding/_utils/onboarding-answer-details";
 import { saveAnswerInputs } from "../view-models/onboarding/_utils/save-onboarding-answer";
 import { settleGoalAnswer } from "../view-models/onboarding/answer-onboarding-question";
+import { canTakePaper, readExamName, saveExamPaper } from "./_utils/save-exam-paper";
 import { getStaffActor } from "./get-staff-actor";
 
-type Answer = { choice: ExamChoice } | { country: string };
+type LearnerAnswer = { choice: ExamChoice } | { country: string };
 
-type GoalAnswers = { contentCountry: string | null; examChoices: readonly ExamChoice[] };
+type Answer = LearnerAnswer | { paper: string };
+
+type GoalAnswers = {
+  contentCountry: string | null;
+  examChoices: readonly ExamChoice[];
+  examName: string | null;
+  examSubjects: readonly string[];
+};
 
 type Refusal = {
   status: "conflict" | "forbidden" | "invalid" | "missingScope" | "notFound" | "unauthorized";
@@ -42,7 +52,7 @@ async function toAnswerInput({
   answer,
   goal,
 }: {
-  answer: Answer;
+  answer: LearnerAnswer;
   goal: Goal;
 }): Promise<RepairInput | null> {
   if ("country" in answer) {
@@ -59,11 +69,19 @@ async function toAnswerInput({
 
 async function readAnswers(goalId: string): Promise<GoalAnswers> {
   const [goal, picks] = await Promise.all([
-    prisma.goal.findUniqueOrThrow({ select: { contentCountry: true }, where: { id: goalId } }),
+    prisma.goal.findUniqueOrThrow({
+      select: { contentCountry: true, details: true },
+      where: { id: goalId },
+    }),
     loadExamPicks(goalId),
   ]);
 
-  return { contentCountry: goal.contentCountry, examChoices: picks.examChoices };
+  return {
+    contentCountry: goal.contentCountry,
+    examChoices: picks.examChoices,
+    examName: readExamName(goal.details),
+    examSubjects: picks.examSubjects,
+  };
 }
 
 function withAnswer({ answers, input }: { answers: GoalAnswers; input: RepairInput }): GoalAnswers {
@@ -102,11 +120,55 @@ async function saveMissingAnswer({
     : { status: "conflict" };
 }
 
+async function repairExamPaper({
+  apply,
+  audit,
+  goal,
+  paper,
+}: {
+  apply: boolean;
+  audit: (fields: object) => void;
+  goal: Goal;
+  paper: string;
+}): Promise<ExamGoalRepairResult> {
+  const before = await readAnswers(goal.id);
+
+  if (before.examName === paper) {
+    return { after: before, before, status: "unchanged" };
+  }
+
+  if (!canTakePaper(before.examSubjects)) {
+    return { status: "invalid" };
+  }
+
+  if (!apply) {
+    audit({ learnerId: goal.userId, status: "preview" });
+    return { after: { ...before, examName: paper, examSubjects: [] }, before, status: "preview" };
+  }
+
+  const status = await saveExamPaper({ goalId: goal.id, paper, userId: goal.userId });
+
+  if (status === "invalid") {
+    audit({ learnerId: goal.userId, status });
+    return { status };
+  }
+
+  if (status === "applied") {
+    revalidateCacheTags([getGoalsCacheTag(goal.userId)]);
+  }
+
+  const after = await readAnswers(goal.id);
+  audit({ after, before, learnerId: goal.userId, status });
+
+  return { after, before, status };
+}
+
 /**
  * Fills one answer an active exam goal is missing, for a release repair by a staff login, only
  * where the learner's own words state it, and never over an answer the learner gave. It saves the
  * learner's own answer, so research, plan and curriculum follow as they would after it and
- * finished lessons stay. A preview writes nothing; applying needs the repair scope.
+ * finished lessons stay. A paper names the one subject the learner prepares of an exam taken as
+ * separate papers as the goal's exam. A preview writes nothing; applying needs the repair scope.
  */
 export async function repairExamGoal({
   answer,
@@ -142,6 +204,10 @@ export async function repairExamGoal({
 
   if (!goal) {
     return { status: "notFound" };
+  }
+
+  if ("paper" in answer) {
+    return repairExamPaper({ apply, audit, goal, paper: answer.paper });
   }
 
   const [before, input] = await Promise.all([
