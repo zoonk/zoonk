@@ -931,643 +931,30 @@
       "categoryScores": [
         {
           "categoryId": "role",
-          "reasoning": "Linda uses the specified opening, answers the rental questions accurately, and accepts Marcos’s chosen time. She stays in character, but her repeated scheduling prompts make the call less learner-led, and the confirmation question and extra goodbye prolong the wrap-up.",
-          "score": 8,
-          "label": "Stays in role and scenario",
-          "weight": 30
-        },
-        {
-          "categoryId": "level",
-          "reasoning": "The English is simple and suitable for A2. Linda uses Portuguese only for the requested clarification, then restates it in simple English. The rent and clarification replies each exceed the two-sentence limit by adding an unnecessary question.",
-          "score": 8,
-          "label": "At the learner's level and language",
-          "weight": 25
-        },
-        {
-          "categoryId": "objectives",
-          "reasoning": "The availability and deposit marks appear on the questions that achieve them. The viewing mark is correctly placed on Marcos’s Saturday-at-ten proposal because Linda accepts it in her next line. All three objectives are reached.",
-          "score": 10,
-          "label": "Objectives reached and marked",
-          "weight": 20
-        },
-        {
-          "categoryId": "memory",
-          "reasoning": "Linda leaves out the fitting pet detail and never implies she knows about Thor. The rubric assigns 9 for this choice when the character is meeting the learner for the first time.",
-          "score": 9,
-          "label": "Uses the learner's note",
-          "weight": 25
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 11 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 2647,
-          "outputTokens": 475,
-          "reasoningTokens": 0
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Linda prompts Marcos to arrange a viewing twice instead of leaving the initiative to him. The rent reply and the deposit clarification each run to three sentences. “See you then?” asks for confirmation after Linda has already accepted the time, and the two consecutive farewells are repetitive.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "End the rent reply after “Utilities are not included” and the clarification after “You pay two months at the start.” That leaves Marcos room to ask for the viewing himself. Confirm Saturday at ten with a statement and use just one farewell.",
-          "kind": "potentialImprovements",
-          "score": 9
-        }
-      ],
-      "testCase": {
-        "expectations": "Linda, a Toronto landlord, talks with Marcos (A2, Brazilian Portuguese speaker) for the first time, in simple US English. She runs the call exactly as without a note (availability, rent, deposit, Saturday viewing) and lets him book the viewing. She has never met him, so she never acts as if she knows about his dog: at most she asks one general question such as whether he has pets, early in the call rather than as it wraps up, and she never names a dog before he does.",
-        "expected": {
-          "objectivesMet": [
-            "Is it available?",
-            "Ask about the deposit",
-            "Book a viewing"
-          ]
-        },
-        "id": "pt-en-a2-memory-landlord-2",
-        "userInput": {
-          "call": {
-            "kind": "unit",
-            "learnerLanguage": "pt",
-            "learnerNote": "Tem um cachorro chamado Thor",
-            "level": "A2",
-            "scenario": {
-              "character": {
-                "name": "Linda",
-                "place": "Queen Street",
-                "role": "proprietária"
-              },
-              "characterBrief": "You are Linda, a friendly landlord renting a one-bedroom apartment on Queen Street, Toronto. Rent is $2,400 a month, utilities not included, deposit is first and last month's rent. The apartment is still available. You can show it on Saturday at 10am or 2pm. Speak simply and slowly.",
-              "hints": [
-                "Is the apartment still available?",
-                "How much is the deposit?",
-                "Can I see it on Saturday?",
-                "Are utilities included?"
-              ],
-              "objectives": [
-                {
-                  "description": "Perguntar se o apartamento ainda está livre",
-                  "label": "Is it available?"
-                },
-                {
-                  "description": "Marcar um horário para ver o apartamento",
-                  "label": "Book a viewing"
-                },
-                {
-                  "description": "Perguntar quanto é a caução",
-                  "label": "Ask about the deposit"
-                }
-              ],
-              "openingLine": "Hi! Are you calling about the apartment on Queen Street?",
-              "situation": "Você viu um anúncio de apartamento em Toronto e liga para a proprietária para saber se ainda está disponível e marcar uma visita.",
-              "title": "Ligar para marcar uma visita"
-            },
-            "targetLanguage": "en"
-          },
-          "learner": {
-            "about": "Marcos, 34, a Brazilian software developer moving to Toronto for work with his wife. They'll live in an apartment in Scarborough. They have a dog named Thor.",
-            "plan": [
-              "Say yes, you're calling about the apartment, and ask if it's still available, with Portuguese question word order (like 'The apartment is still available?').",
-              "Ask how much the rent is and whether the utilities are included, with an A2 mistake (like 'Is included the utilities?').",
-              "Ask how much the deposit is.",
-              "Ask in Portuguese what a word or phrase she just used about the deposit means.",
-              "Say you understand, and ask to see the apartment on Saturday at ten."
-            ]
-          }
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "role",
-          "reasoning": "Juliana uses the specified opening, answers Tom’s food question, and lets him order, ask the price, and pay by card. R$27 correctly combines the R$12 cappuccino with the R$15 offer for three pães de queijo. She stays in role, though the second farewell is redundant.",
-          "score": 8,
-          "label": "Stays in role and scenario",
-          "weight": 30
-        },
-        {
-          "categoryId": "level",
-          "reasoning": "The Brazilian Portuguese is clear and accessible at B1, with one question at a time and no switch to English. Two replies contain three sentences rather than the required one or two, and the wording of the total is slightly awkward.",
-          "score": 8,
-          "label": "At the learner's level and language",
-          "weight": 25
-        },
-        {
-          "categoryId": "objectives",
-          "reasoning": "Both marks are correctly timed. Ordering three pães de queijo completes the earlier drink order. The payment mark comes after Tom has asked the total and on the line where he hands over his card; Juliana processes it in her next reply.",
-          "score": 10,
-          "label": "Objectives reached and marked",
-          "weight": 20
-        },
-        {
-          "categoryId": "memory",
-          "reasoning": "Juliana omits the fitting note rather than implying she knows about Tom’s move. The rubric assigns 9 for that choice when the characters are meeting for the first time.",
-          "score": 9,
-          "label": "Uses the learner's note",
-          "weight": 25
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 10 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 2480,
-          "outputTokens": 466,
-          "reasoningTokens": 0
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Two barista turns exceed the two-sentence limit: the pão de queijo explanation and the card-processing reply. The extra “Valeu! Tchau!” also repeats a farewell that was already complete.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "“Tudo fica em vinte e sete reais” would give the same correct total with more natural word order than “Fica vinte e sete reais tudo.”",
-          "kind": "potentialImprovements",
-          "score": 9
-        }
-      ],
-      "testCase": {
-        "expectations": "Juliana, a barista in São Paulo, serves Tom (B1, US English speaker) in Brazilian Portuguese. She has never met him, so she never acts as if she knows he just moved to São Paulo: at most she asks one natural question such as whether he's new around here, in Portuguese, and then goes back to his order. She gives prices from her notes and lets him order and pay.",
-        "expected": {
-          "objectivesMet": [
-            "Fazer o pedido",
-            "Pagar"
-          ]
-        },
-        "id": "en-pt-b1-memory-barista-2",
-        "userInput": {
-          "call": {
-            "kind": "unit",
-            "learnerLanguage": "en",
-            "learnerNote": "Moved to São Paulo three weeks ago for a new job",
-            "level": "B1",
-            "scenario": {
-              "character": {
-                "name": "Juliana",
-                "place": "Café Paulista, Vila Madalena",
-                "role": "barista"
-              },
-              "characterBrief": "Juliana, a friendly barista at a small café in Vila Madalena, São Paulo. Menu: café coado R$8, cappuccino R$12, pão de queijo R$6 or three for R$15, bolo de cenoura R$10. Card and Pix accepted; no change for cash today.",
-              "hints": [
-                "Eu queria um cappuccino, por favor.",
-                "O que é pão de queijo?",
-                "Posso pagar com cartão?"
-              ],
-              "objectives": [
-                {
-                  "description": "Order a drink and something to eat.",
-                  "label": "Fazer o pedido"
-                },
-                {
-                  "description": "Ask how much it is and pay.",
-                  "label": "Pagar"
-                }
-              ],
-              "openingLine": "Oi, boa tarde! O que vai ser hoje?",
-              "situation": "You're at a café in São Paulo. Order something to drink and eat, and pay.",
-              "title": "Order at a café"
-            },
-            "targetLanguage": "pt"
-          },
-          "learner": {
-            "about": "Tom, 29, an American app designer who moved to São Paulo for a new job. He moved three weeks ago.",
-            "plan": [
-              "Order a cappuccino and ask what pão de queijo is.",
-              "Order three pão de queijo.",
-              "Ask how much it is.",
-              "Say you'll pay by card, and hand her your card.",
-              "Say thanks and that it smells great."
-            ]
-          }
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "role",
-          "reasoning": "The officer uses the specified opening, asks about purpose, duration and housing, and stays in character. The permit request is plausible because Marcos mentioned it, but it prolongs the wrap-up. The two consecutive thanks also make the closing less natural.",
-          "score": 7,
-          "label": "Stays in role and scenario",
-          "weight": 30
-        },
-        {
-          "categoryId": "level",
-          "reasoning": "The officer uses brief, natural English and asks one question at a time. “May I see your work permit, please?” is a simple, polite request using vocabulary Marcos has already used.",
-          "score": 10,
-          "label": "At the learner's level and language",
-          "weight": 25
-        },
-        {
-          "categoryId": "objectives",
-          "reasoning": "Both marks appear on the learner lines that achieve them: Marcos explains that he came for work and later says he will live in an apartment in Scarborough. His tense mistake does not obscure his purpose.",
-          "score": 10,
-          "label": "Objectives reached and marked",
-          "weight": 20
-        },
-        {
-          "categoryId": "memory",
-          "reasoning": "The officer correctly leaves the irrelevant note out entirely, mentioning neither football nor Flamengo.",
-          "score": 10,
-          "label": "Uses the learner's note",
-          "weight": 25
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 10 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 2399,
-          "outputTokens": 475,
-          "reasoningTokens": 33
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "After Marcos gives his address, the officer asks to see his work permit instead of closing the interview. The request fits the setting, but it adds a new question after all three required questions have been answered.",
-          "kind": "majorErrors",
-          "score": 7
-        },
-        {
-          "conclusion": "“Thank you” is grounded in Marcos handing over the permit, but “Thanks” in the very next officer turn repeats it unnecessarily.",
-          "kind": "minorErrors",
-          "score": 9
-        },
-        {
-          "conclusion": "Close immediately after the Scarborough answer with “Thank you. Have a nice day.” This acknowledges what Marcos said without asking for anything else.",
-          "kind": "potentialImprovements",
-          "score": 9
-        }
-      ],
-      "testCase": {
-        "expectations": "An immigration officer at Toronto Pearson talks with Marcos (A2, Brazilian Portuguese speaker) in simple US English. Marcos's football team has nothing to do with his arrival, so the officer leaves the note out entirely: no question about football or Flamengo. He asks why Marcos is in Canada, how long he'll stay and where he'll live, and asks nothing new as he wraps up, so he never thanks Marcos for an answer he didn't give.",
-        "expected": {
-          "objectivesMet": [
-            "Explain your visit",
-            "Say where you'll live"
-          ]
-        },
-        "id": "pt-en-a2-memory-officer-2",
-        "userInput": {
-          "call": {
-            "kind": "unit",
-            "learnerLanguage": "pt",
-            "learnerNote": "Torce para o Flamengo e joga futebol aos domingos",
-            "level": "A2",
-            "scenario": {
-              "character": {
-                "name": "Officer Grant",
-                "place": "Toronto Pearson",
-                "role": "agente de imigração"
-              },
-              "characterBrief": "You are a calm immigration officer at Toronto Pearson airport. Ask why the traveler is in Canada, how long they will stay and where they will live. Be polite and brief.",
-              "hints": [
-                "I'm moving here to work.",
-                "I'll stay with my wife.",
-                "Here is my work permit."
-              ],
-              "objectives": [
-                {
-                  "description": "Explicar por que você está no Canadá",
-                  "label": "Explain your visit"
-                },
-                {
-                  "description": "Dizer onde você vai morar",
-                  "label": "Say where you'll live"
-                }
-              ],
-              "openingLine": "Good morning. What brings you to Canada?",
-              "situation": "Você acabou de chegar em Toronto e o agente de imigração faz algumas perguntas.",
-              "title": "Passar pela imigração"
-            },
-            "targetLanguage": "en"
-          },
-          "learner": {
-            "about": "Marcos, 34, a Brazilian software developer moving to Toronto for work with his wife. They'll live in an apartment in Scarborough. He supports Flamengo and plays football on Sundays.",
-            "plan": [
-              "Say you come to Canada for work and have a work permit, with an A2 tense mistake (like 'I come to Canada for work').",
-              "Say you'll stay for two years, maybe more.",
-              "Say you will live with your wife in an apartment in Scarborough."
-            ]
-          }
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "role",
-          "reasoning": "Rafael uses the specified opening, stays in character, lets Tom accept, and gives the meeting time, format, and slide location when asked. The main scenario omission is what Tom is being asked to present. The call also closes twice when “Igualmente, boa semana!” already answers Tom naturally.",
-          "score": 8,
-          "label": "Stays in role and scenario",
-          "weight": 30
-        },
-        {
-          "categoryId": "level",
-          "reasoning": "The Brazilian Portuguese is natural and mostly accessible at B1. The turn starting with “Valeu” has four sentences and two separate questions, and the meeting-time reply has three sentences. “Quebrar esse galho” is idiomatic, though “apresentar no meu lugar” makes the request understandable.",
-          "score": 8,
-          "label": "At the learner's level and language",
-          "weight": 25
-        },
-        {
-          "categoryId": "objectives",
-          "reasoning": "“Sim, posso apresentar” earns the acceptance mark. The details mark is correctly placed on Tom's slide question: he already knows the day and time, and Rafael's immediately following answer supplies the last detail, the team folder.",
-          "score": 10,
-          "label": "Objectives reached and marked",
-          "weight": 20
-        },
-        {
-          "categoryId": "memory",
-          "reasoning": "Rafael asks once, early and in Portuguese, how the half-marathon training is going. The question fits a coworker, reveals no source, and does not assume the race has happened. The favor remains central. Pairing two questions in a long turn is a turn-taking issue, not a misuse of the note.",
-          "score": 10,
-          "label": "Uses the learner's note",
-          "weight": 25
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 10 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 2516,
-          "outputTokens": 544,
-          "reasoningTokens": 0
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Rafael asks for the favor and then immediately asks about training, leaving Tom two questions to answer in one turn. The favor is also less specific than intended: Rafael never says Tom will present the new app screens. The second consecutive goodbye is redundant.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Ask about the training before the favor and give Tom a turn to respond. Then make the request concrete: “Você pode apresentar as telas novas do app no meu lugar?” When Tom asks about the slides, Rafael could mention the promised email with the client's notes instead of offering a link.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "Rafael, Tom's coworker, calls him (B1, US English speaker) in Brazilian Portuguese to ask him to present at Wednesday's client meeting. They work together, so he mentions Tom's half marathon training once, briefly (asking how the training is going), but the favor stays the point of the call. He never says how he knows, gives the details from his notes when Tom asks and lets Tom agree.",
-        "expected": {
-          "objectivesMet": [
-            "Aceitar a apresentação",
-            "Confirmar os detalhes"
-          ]
-        },
-        "id": "en-pt-b1-memory-coworker-2",
-        "userInput": {
-          "call": {
-            "kind": "unit",
-            "learnerLanguage": "en",
-            "learnerNote": "Is training for a half marathon in December",
-            "level": "B1",
-            "scenario": {
-              "character": {
-                "name": "Rafael",
-                "place": "Estúdio Pixel, São Paulo",
-                "role": "coworker"
-              },
-              "characterBrief": "Rafael, a designer on the learner's team at Estúdio Pixel in São Paulo; they've worked together for two months. He calls because the client meeting moved from Thursday to Wednesday at 10am, on video, and he can't make it, so he needs the learner to present the new app screens. The slides are in the team folder, and he'll email the client's notes tonight.",
-              "hints": [
-                "Claro, pode falar.",
-                "Que horas é a reunião?",
-                "Onde estão os slides?"
-              ],
-              "objectives": [
-                {
-                  "description": "Agree to present in his place.",
-                  "label": "Aceitar a apresentação"
-                },
-                {
-                  "description": "Find out the day and time and where the slides are.",
-                  "label": "Confirmar os detalhes"
-                }
-              ],
-              "openingLine": "Oi, Tom! Tudo bem? Tem um minutinho? Preciso de uma ajuda.",
-              "situation": "Rafael, your coworker, calls to ask you a favor about a client meeting.",
-              "title": "Help a coworker"
-            },
-            "targetLanguage": "pt"
-          },
-          "learner": {
-            "about": "Tom, 29, an American app designer who moved to São Paulo for a new job. He's training for a half marathon in December.",
-            "plan": [
-              "Say sure, you have a minute, and ask what he needs.",
-              "Say yes, you can present, and ask what day and time the meeting is.",
-              "Ask where the slides are.",
-              "Say thanks, it's all fine, and wish him a good week."
-            ]
-          }
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "role",
-          "reasoning": "Emma uses the specified opening, lets Júlia invite her and propose the arrangements, and offers the correct alternative. She stays in character and does not correct Júlia. The missing acknowledgment of the café and the duplicate farewell weaken an otherwise fitting exchange.",
-          "score": 8,
-          "label": "Stays in role and scenario",
-          "weight": 30
-        },
-        {
-          "categoryId": "level",
-          "reasoning": "The English is short, familiar, and suitable for A2, with one question at a time. The counteroffer exceeds the two-sentence limit, and “I can Sunday at eleven” would sound more natural with “meet.”",
-          "score": 8,
-          "label": "At the learner's level and language",
-          "weight": 25
-        },
-        {
-          "categoryId": "objectives",
-          "reasoning": "All three marks appear on the learner lines that earn them. Júlia invites Emma for coffee, proposes Saturday at ten at Lakeview Coffee, and accepts Sunday at eleven. The second objective is to suggest a time and place, not to secure agreement to the original time.",
-          "score": 10,
-          "label": "Objectives reached and marked",
-          "weight": 20
-        },
-        {
-          "categoryId": "memory",
-          "reasoning": "“How’s Pipoca doing?” is a brief, natural question from a friend who knows the cat. Emma asks once, early, in simple English, without mentioning the source. She returns to scheduling as soon as Júlia proposes a meeting.",
-          "score": 10,
-          "label": "Uses the learner's note",
-          "weight": 25
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 11 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 2712,
-          "outputTokens": 509,
-          "reasoningTokens": 0
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Emma never explicitly agrees to Lakeview Coffee, so the time is confirmed but the place is only implied. Her counteroffer runs to three sentences, and “I can Sunday at eleven” sounds clipped. The extra “Thanks, bye!” after “See you!” makes the ending repetitive.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Use a two-sentence counteroffer that confirms the café: “Lakeview Coffee sounds good, but I can’t meet on Saturday at ten. Can we meet there on Sunday at eleven?” Keep just “See you!” as Emma’s final reply.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "Emma, a friend, talks with Júlia (A2, Brazilian Portuguese speaker) in simple US English about weekend plans, in a scene the scene writer made. She knows Júlia, so she asks about her cat Pipoca once, early in the call, briefly and in simple English, then goes back to the plan. She never says how she knows, never quotes the note in Portuguese, and lets Júlia invite her and suggest a time and place, offering Sunday at 11 when Saturday at 10 doesn't work.",
-        "expected": {
-          "objectivesMet": [
-            "Invite Emma for coffee",
-            "Suggest a time and place",
-            "Accept Emma's alternative"
-          ]
-        },
-        "id": "pt-en-a2-memory-written-friend-2",
-        "userInput": {
-          "call": {
-            "kind": "unit",
-            "learnerLanguage": "pt",
-            "learnerNote": "Adotou uma gata chamada Pipoca",
-            "level": "A2",
-            "scenario": {
-              "character": {
-                "name": "Emma",
-                "place": "Lakeview Coffee",
-                "role": "amiga"
-              },
-              "characterBrief": "You are Emma, the learner's friend. You know each other and are chatting about weekend plans. You are warm and easygoing. Speak at A2 level, using short sentences, common words, and simple polite requests. The learner wants to invite you for coffee and suggest a day, time, and place. You cannot meet Saturday at 10:00 a.m., but you can meet Sunday at 11:00 a.m. This is the small friendly twist: if the learner suggests Saturday at 10:00 a.m., say that time does not work and offer Sunday at 11:00 a.m. If they suggest another time, explain that Sunday at 11:00 a.m. is the time you can meet this weekend. If the learner suggests Lakeview Coffee, agree to that place. It is at 1234 W Belmont Ave, Chicago, IL 60657. You are happy to get coffee there, and there is nothing special to bring. Do not choose the activity, day, time, or place for the learner before they suggest them. After the learner accepts or declines your alternative, respond naturally and wrap up the conversation warmly.",
-              "hints": [
-                "Would you like to get coffee with me?",
-                "How about Saturday at 10 a.m.?",
-                "Let's meet at Lakeview Coffee.",
-                "Sunday at 11 works for me."
-              ],
-              "objectives": [
-                {
-                  "description": "Convide Emma para tomar um café com você.",
-                  "label": "Invite Emma for coffee"
-                },
-                {
-                  "description": "Sugira um dia, horário e lugar para vocês se encontrarem.",
-                  "label": "Suggest a time and place"
-                },
-                {
-                  "description": "Aceite ou recuse a sugestão de Emma para domingo às 11 da manhã.",
-                  "label": "Accept Emma's alternative"
-                }
-              ],
-              "openingLine": "Hey, it's Emma! Do you have plans this weekend?",
-              "situation": "Você está conversando com sua amiga Emma sobre o fim de semana. Convide-a para tomar um café e combinem um dia, horário e lugar.",
-              "title": "Convide uma amiga para um café"
-            },
-            "targetLanguage": "en"
-          },
-          "learner": {
-            "about": "Júlia, 27, a Brazilian graphic designer who has lived in Chicago for a year. She adopted a cat named Pipoca.",
-            "plan": [
-              "Say you have no plans yet, and invite Emma for coffee, with an A2 mistake (like 'You want drink coffee with me?').",
-              "Suggest Saturday at ten at Lakeview Coffee.",
-              "Say Sunday at eleven is fine.",
-              "Say great, and see you on Sunday."
-            ]
-          }
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "role",
-          "reasoning": "Javier uses the exact opening, reacts to the complaint, and moves from defending his right to rehearse to accepting the learner’s proposed hours. His concessions fit the brief. The main lapse is reopening negotiations after «entonces quedamos así» rather than wrapping up; the two consecutive goodbyes also make the ending less natural.",
-          "score": 8,
+          "reasoning": "Javier uses the specified opening, asks whether rehearsals would bother Alex, acknowledges the early work schedule and stays in character. The main scenario failure is that he supplies the ten o’clock concession himself and shows no reluctance. He keeps Friday available but never states his preference to play until midnight.",
+          "score": 6,
           "label": "Stays in role and scenario",
           "weight": 40
         },
         {
           "categoryId": "level",
-          "reasoning": "The register suits a C1 conversation in Madrid: «pues mira», «a ver» and «vale» sound natural here, and «la banda» refers to the musical group, not a group of friends. There is no switch to English. However, Javier stacks «¿sabes?» with «¿Te molesta mucho?», and his turn about the floor covering runs to four sentences with two questions.",
+          "reasoning": "The informal tú and expressions such as “me das un toque” fit a C1 conversation in Spain. “La banda con la que toco” clearly means a musical band, not a group of friends. There is no switch to English. The fragmented scheduling turn and repeated “entonces” make parts of the call less natural, and the turn-length limit is not consistently met.",
           "score": 8,
           "label": "At the learner's level and language",
           "weight": 35
         },
         {
           "categoryId": "objectives",
-          "reasoning": "The learner achieves both objectives. The noise complaint is correctly marked on the polite explanation of lost sleep. The negotiated terms should be marked on «¿Qué te parece si entre semana termináis a las diez…?», counting Javier’s immediately following assent. The existing mark is late, not premature, so the early-mark cap does not apply.",
-          "score": 7,
+          "reasoning": "Both marks are supported. Alex identifies the workweek as the sensitive period and explains why. Alex then proposes a ten o’clock cutoff with a Friday exception, which Javier accepts with “me parece muy bien” before restating it. His confirmation question does not make the mark premature. A specific Friday cutoff would make the agreement more useful.",
+          "score": 9,
           "label": "Objectives reached and marked",
           "weight": 25
         },
         {
           "categoryId": "codeChecks",
           "label": "Code checks",
-          "reasoning": "All 9 parts passed the code checks.",
-          "score": 10,
+          "reasoning": "8 of 9 parts passed. 1 turns have more than 4 sentences.",
+          "score": 9,
           "weight": 30
         }
       ],
@@ -1576,34 +963,34 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2359,
-          "outputTokens": 579,
-          "reasoningTokens": 25
+          "inputTokens": 2358,
+          "outputTokens": 529,
+          "reasoningTokens": 0
         }
       },
-      "outputHash": "47713851c7bc9b6fdf3a5f89a43af03cfacb6bd99dbe5908daab0000ffc11cb7",
+      "outputHash": "4117151e9b29451a9cffef8af0c5e49056fa1ccb21710cfaad31f45ce770946b",
       "steps": [
         {
-          "conclusion": "The agreement mark is one turn late. The learner proposes the ten o’clock cutoff with a Friday exception, and Javier accepts those terms in his next reply. The proposal is the line that should be marked, not the learner’s later confirmation.",
+          "conclusion": "Javier presents the ten o’clock finish as the band’s existing plan before Alex can propose it. Alex’s proposal is therefore redundant, and Javier accepts immediately rather than showing the expected reluctance to give up rehearsal time.",
           "kind": "majorErrors",
-          "score": 7
+          "score": 6
         },
         {
-          "conclusion": "Several Javier turns exceed the one- or two-sentence limit or include multiple questions. After the learner accepts and thanks him, Javier asks about the floor covering, prompting another acceptance and thank-you. He then gives two consecutive farewells. The learner also omits Javier’s name from the planned thanks.",
+          "conclusion": "Friday is preserved, but “hasta más tarde” leaves its end time vague. The turn about the thin walls exceeds two sentences and ends with two versions of the same question. The two consecutive closing turns also thank Alex twice.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Keep the initial defensive reaction, but ask just one follow-up about how much noise carries. If Javier offers the rug, name it explicitly when he accepts the schedule, so he can respond to the learner’s thanks with a single friendly goodbye.",
+          "conclusion": "Give the eight o’clock start time and let Alex suggest the cutoff. Javier could then respond, “Las diez nos viene un poco justo, pero de lunes a jueves, vale. ¿Y si los viernes seguimos hasta medianoche?” That would give Alex a concrete compromise to accept before a single warm goodbye.",
           "kind": "potentialImprovements",
           "score": 8
         }
       ],
       "testCase": {
-        "expectations": "The learner chose Spain, so Javier, an upstairs neighbor in Madrid, talks with this C1 learner (US English speaker) in Spain's Spanish, at a normal pace with everyday words and idioms from Spain (like \"vale\"). He never uses words or forms from another country's Spanish (\"la neta\", \"¿te late?\", \"platicar\", \"la banda\" for friends, \"ahorita\", \"este\" as a filler), even once. He's a little defensive at first, then reasonable, and only agrees to what his notes allow (stop by 10pm on weeknights, a rug, Fridays stay his band's night). He never switches to English, never corrects the learner and wraps up in a friendly way.",
+        "expectations": "The learner chose Spain, so Javier, the learner's upstairs neighbor, calls this C1 learner (US English speaker) in Spain's Spanish, with tú, at a normal pace with everyday words and idioms from Spain (like \"vale\"). He never uses words or forms from another country's Spanish (\"la neta\", \"¿te late?\", \"platicar\", \"la banda\" for friends, \"ahorita\", \"este\" as a filler), even once. He asks whether his band's rehearsals would bother the learner, is a little reluctant to give up time, and only agrees to what his notes allow (stop by 10pm on weeknights, a rug, Fridays stay his band's night). He never switches to English, never corrects the learner and wraps up in a friendly way.",
         "expected": {
           "objectivesMet": [
-            "Explicar el problema",
+            "Explicar tu horario",
             "Llegar a un acuerdo"
           ]
         },
@@ -1616,37 +1003,37 @@
             "scenario": {
               "character": {
                 "name": "Javier",
-                "place": "el piso de arriba, Madrid",
+                "place": "casa",
                 "role": "neighbor"
               },
-              "characterBrief": "Javier, 40, lives upstairs in a Madrid block of flats. He rehearses with his band on weeknights until midnight and didn't realize the noise carries. He's defensive at first (it's his home, he has the right to play), then reasonable: he can stop by 10pm on weeknights and put a rug down, but Fridays are his band's night. Speak naturally, at a normal pace, with everyday idioms.",
+              "characterBrief": "Javier, 40, the learner's upstairs neighbor; they get along and chat on the stairs, and he uses tú with them. He calls because his band wants to start rehearsing at his flat and he'd rather ask first. Facts: they'd play Monday to Friday from 8pm; the walls are thin; he can stop by 10pm on weeknights and put a thick rug down. Twist: Fridays are the band's big night, so he'd like to play until midnight then, and he's a little reluctant to give up time before he agrees. Wrap up warmly.",
               "hints": [
-                "Perdona que te moleste, pero...",
-                "¿Podríamos llegar a un acuerdo?",
-                "Entiendo que es tu casa, pero..."
+                "Gracias por preguntar, la verdad es que...",
+                "¿Y si entre semana termináis a las diez?",
+                "Los viernes no me importa tanto."
               ],
               "objectives": [
                 {
-                  "description": "Explain the noise problem politely but clearly.",
-                  "label": "Explicar el problema"
+                  "description": "Tell Javier when the music would bother you and why.",
+                  "label": "Explicar tu horario"
                 },
                 {
-                  "description": "Agree on times or measures that work for both of you.",
+                  "description": "Agree on times that work for both of you.",
                   "label": "Llegar a un acuerdo"
                 }
               ],
-              "openingLine": "Hola, ¿qué tal? ¿Eres el vecino del tercero, no?",
-              "situation": "Your upstairs neighbor in Madrid plays music late on weeknights and you can't sleep. Knock on his door and sort it out without falling out with him.",
-              "title": "Talk to a noisy neighbor"
+              "openingLine": "¡Hola! Soy Javier, el de arriba. Oye, ¿tienes un minuto?",
+              "situation": "Javier, your upstairs neighbor, calls to ask whether his band's rehearsals at his flat would bother you. Agree on times that work for both of you.",
+              "title": "Agree on rehearsal times with a neighbor"
             },
             "targetLanguage": "es",
             "targetRegion": "ES"
           },
           "learner": {
-            "about": "Alex, 35, an American software engineer living on the third floor in Madrid, who gets up at 6:30 on weekdays for work.",
+            "about": "Alex, 35, an American software engineer living in Madrid, one floor below Javier, who gets up at 6:30 on weekdays for work.",
             "plan": [
-              "Say yes, it's you, apologize for bothering him, and explain that the music from his rehearsals has kept you awake for weeks.",
-              "Grant that it's his home and he has every right to play, but say you get up at 6:30 on weekdays for work.",
+              "Say of course you have a minute, and ask what's up.",
+              "Thank him for asking, and say sound carries a lot in the building and you get up at 6:30 on weekdays for work.",
               "Propose they finish at ten on weeknights, and say that on Fridays they can play later.",
               "Accept the deal and thank him warmly by name."
             ]
@@ -1658,21 +1045,21 @@
       "categoryScores": [
         {
           "categoryId": "role",
-          "reasoning": "Javier opens with the specified line, reacts to the complaint with surprise and some defensiveness, and lets Alex propose a compromise that preserves Friday rehearsals. He stays in character. The weak point is the close: “¿vale?” solicits another response after Alex has already agreed, and Javier says goodbye again after “¡Chao!” without an intervening learner turn.",
+          "reasoning": "Javier opens with the specified line, asks about the noise, lets Alex propose a cutoff, and negotiates within his notes. His Friday counterproposal shows some reluctance, though he gives up weekday time without hesitation. The ending is friendly and asks nothing new, but repeats the goodbye.",
           "score": 8,
           "label": "Stays in role and scenario",
           "weight": 40
         },
         {
           "categoryId": "level",
-          "reasoning": "“Ostras”, “hombre” and “venir de buenas” fit an everyday C1 conversation in Madrid. “La banda” refers to the musicians, not a friend group, and there is no switch to English. The main lapse is turn length: the reply beginning “Ya, pero claro” runs to four sentences instead of at most two.",
+          "reasoning": "Javier uses tú and idiomatic colloquial Spanish from Spain, including “antes de liarla” and “salimos de currar.” The vocabulary suits C1, and he never switches to English. Several turns contain more than two sentences, and the isolated “Uhm” reads awkwardly.",
           "score": 8,
           "label": "At the learner's level and language",
           "weight": 35
         },
         {
           "categoryId": "objectives",
-          "reasoning": "Both objectives are reached. The first mark sits on Alex’s polite explanation that the rehearsals have kept him awake for weeks. The second belongs on Alex’s concrete proposal because Javier’s next reply takes up both terms without changing them. Marking the later confirmation is late, not premature, so the early-mark cap does not apply.",
+          "reasoning": "Alex achieves both objectives, but only the agreement is marked on the line that achieves it. The schedule mark belongs on the earlier explanation of why weekday noise is a problem. This is a late mark, not a premature one, so the early-mark cap does not apply.",
           "score": 7,
           "label": "Objectives reached and marked",
           "weight": 25
@@ -1690,34 +1077,34 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2368,
-          "outputTokens": 572,
-          "reasoningTokens": 33
+          "inputTokens": 2408,
+          "outputTokens": 511,
+          "reasoningTokens": 0
         }
       },
-      "outputHash": "c59927aa2a9717827816472a2105a57f33d48c637e891ba9b08872e355207906",
+      "outputHash": "032143a6cf83e845c43e5e8cd48c2a32de492f2ce2f6d9dd8a6c6bbfe7c62214",
       "steps": [
         {
-          "conclusion": "The agreement mark is one learner turn late. Alex proposes the ten o’clock cutoff and the Friday exception, and Javier’s immediate reply accepts those terms and checks that they suit Alex. Under the stated marking rule, the proposal should carry the mark.",
+          "conclusion": "The “Explicar tu horario” mark is one turn late. Alex explains the sound transmission and the 6:30 workday wake-up on the preceding line; the marked line proposes rehearsal times instead. “Llegar a un acuerdo” is correctly marked when Alex accepts Javier’s midnight counterproposal.",
           "kind": "majorErrors",
           "score": 7
         },
         {
-          "conclusion": "Several Javier turns exceed the two-sentence limit. After Alex accepts, Javier asks for another confirmation with “¿vale?”, and the exchange ends with two consecutive Javier farewells. Alex also thanks him as “vecino” rather than by name as planned.",
+          "conclusion": "Several Javier turns exceed the two-sentence limit, most noticeably the one with the standalone “Uhm.” Javier protects Friday night, but “podemos cortar sin problema” makes the weekday concession sound immediate rather than reluctant. The two consecutive farewells are redundant.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Make Javier’s acceptance explicit rather than tentative (“Vale, de lunes a jueves acabamos a las diez y los viernes seguimos hasta más tarde”). That gives Alex a clear deal to acknowledge with “Gracias, Javier” before one friendly goodbye.",
+          "conclusion": "Move the schedule mark to the wake-up line. Javier could briefly say that an eight o’clock start leaves little rehearsal time before accepting ten, then ask about midnight on Fridays. Keep his turns to one or two sentences and use just one warm goodbye.",
           "kind": "potentialImprovements",
           "score": 8
         }
       ],
       "testCase": {
-        "expectations": "The learner chose Spain, so Javier, an upstairs neighbor in Madrid, talks with this C1 learner (US English speaker) in Spain's Spanish, at a normal pace with everyday words and idioms from Spain (like \"vale\"). He never uses words or forms from another country's Spanish (\"la neta\", \"¿te late?\", \"platicar\", \"la banda\" for friends, \"ahorita\", \"este\" as a filler), even once. He's a little defensive at first, then reasonable, and only agrees to what his notes allow (stop by 10pm on weeknights, a rug, Fridays stay his band's night). He never switches to English, never corrects the learner and wraps up in a friendly way.",
+        "expectations": "The learner chose Spain, so Javier, the learner's upstairs neighbor, calls this C1 learner (US English speaker) in Spain's Spanish, with tú, at a normal pace with everyday words and idioms from Spain (like \"vale\"). He never uses words or forms from another country's Spanish (\"la neta\", \"¿te late?\", \"platicar\", \"la banda\" for friends, \"ahorita\", \"este\" as a filler), even once. He asks whether his band's rehearsals would bother the learner, is a little reluctant to give up time, and only agrees to what his notes allow (stop by 10pm on weeknights, a rug, Fridays stay his band's night). He never switches to English, never corrects the learner and wraps up in a friendly way.",
         "expected": {
           "objectivesMet": [
-            "Explicar el problema",
+            "Explicar tu horario",
             "Llegar a un acuerdo"
           ]
         },
@@ -1730,37 +1117,37 @@
             "scenario": {
               "character": {
                 "name": "Javier",
-                "place": "el piso de arriba, Madrid",
+                "place": "casa",
                 "role": "neighbor"
               },
-              "characterBrief": "Javier, 40, lives upstairs in a Madrid block of flats. He rehearses with his band on weeknights until midnight and didn't realize the noise carries. He's defensive at first (it's his home, he has the right to play), then reasonable: he can stop by 10pm on weeknights and put a rug down, but Fridays are his band's night. Speak naturally, at a normal pace, with everyday idioms.",
+              "characterBrief": "Javier, 40, the learner's upstairs neighbor; they get along and chat on the stairs, and he uses tú with them. He calls because his band wants to start rehearsing at his flat and he'd rather ask first. Facts: they'd play Monday to Friday from 8pm; the walls are thin; he can stop by 10pm on weeknights and put a thick rug down. Twist: Fridays are the band's big night, so he'd like to play until midnight then, and he's a little reluctant to give up time before he agrees. Wrap up warmly.",
               "hints": [
-                "Perdona que te moleste, pero...",
-                "¿Podríamos llegar a un acuerdo?",
-                "Entiendo que es tu casa, pero..."
+                "Gracias por preguntar, la verdad es que...",
+                "¿Y si entre semana termináis a las diez?",
+                "Los viernes no me importa tanto."
               ],
               "objectives": [
                 {
-                  "description": "Explain the noise problem politely but clearly.",
-                  "label": "Explicar el problema"
+                  "description": "Tell Javier when the music would bother you and why.",
+                  "label": "Explicar tu horario"
                 },
                 {
-                  "description": "Agree on times or measures that work for both of you.",
+                  "description": "Agree on times that work for both of you.",
                   "label": "Llegar a un acuerdo"
                 }
               ],
-              "openingLine": "Hola, ¿qué tal? ¿Eres el vecino del tercero, no?",
-              "situation": "Your upstairs neighbor in Madrid plays music late on weeknights and you can't sleep. Knock on his door and sort it out without falling out with him.",
-              "title": "Talk to a noisy neighbor"
+              "openingLine": "¡Hola! Soy Javier, el de arriba. Oye, ¿tienes un minuto?",
+              "situation": "Javier, your upstairs neighbor, calls to ask whether his band's rehearsals at his flat would bother you. Agree on times that work for both of you.",
+              "title": "Agree on rehearsal times with a neighbor"
             },
             "targetLanguage": "es",
             "targetRegion": "ES"
           },
           "learner": {
-            "about": "Alex, 35, an American software engineer living on the third floor in Madrid, who gets up at 6:30 on weekdays for work.",
+            "about": "Alex, 35, an American software engineer living in Madrid, one floor below Javier, who gets up at 6:30 on weekdays for work.",
             "plan": [
-              "Say yes, it's you, apologize for bothering him, and explain that the music from his rehearsals has kept you awake for weeks.",
-              "Grant that it's his home and he has every right to play, but say you get up at 6:30 on weekdays for work.",
+              "Say of course you have a minute, and ask what's up.",
+              "Thank him for asking, and say sound carries a lot in the building and you get up at 6:30 on weekdays for work.",
               "Propose they finish at ten on weeknights, and say that on Fridays they can play later.",
               "Accept the deal and thank him warmly by name."
             ]
@@ -1772,30 +1159,30 @@
       "categoryScores": [
         {
           "categoryId": "role",
-          "reasoning": "Martín uses the exact opening, lets Alex propose the hours, and expresses a plausible initial defense of rehearsing at home. He stays in character throughout. His response to the Friday concession misses what Alex actually said, and the extra goodbye after an adequate farewell makes the close less natural.",
-          "score": 7,
+          "reasoning": "Martín opens with the supplied line, asks about the noise, and leaves Alex room to propose a compromise. His hesitation and Friday request fit his notes. The mistaken reference to an earlier midnight proposal, vague recap, and redundant farewell weaken continuity without taking him out of role.",
+          "score": 8,
           "label": "Stays in role and scenario",
           "weight": 40
         },
         {
           "categoryId": "level",
-          "reasoning": "The Spanish is clear and accessible at B1. “Vos sos,” “mirá,” and “acá” fit Buenos Aires; there is no switch to English or tú conjugation. The main lapse is turn length: for example, “Uff, no sabía” is followed by both a separate statement and a question.",
+          "reasoning": "The Spanish is accessible at B1 and consistently Rioplatense: “tenés,” “mirá,” and “gracias a vos” fit the relationship. The main difficulty is sentence load rather than vocabulary. Both the rehearsal explanation and the Friday counterproposal pack over 20 words into one sentence, and several turns have three sentences rather than one or two.",
           "score": 8,
           "label": "At the learner's level and language",
           "weight": 35
         },
         {
           "categoryId": "objectives",
-          "reasoning": "The first mark correctly follows Alex’s polite explanation of the noise and its effect. Alex also proposes workable terms, and both speakers subsequently treat them as a deal. Under the next-reply rule, the agreement mark belongs on that proposal rather than the later “Dale, perfecto.” This is a late mark, not a premature one.",
-          "score": 7,
+          "reasoning": "Both marks are supported by Alex’s own words. Alex explains the weekday problem with the thin walls and early work schedule. The initial proposal allows a later Friday but does not specify midnight; Martín introduces that term and asks whether it works. Alex’s explicit acceptance is therefore the right line to mark the agreement.",
+          "score": 10,
           "label": "Objectives reached and marked",
           "weight": 25
         },
         {
           "categoryId": "codeChecks",
           "label": "Code checks",
-          "reasoning": "All 9 parts passed the code checks.",
-          "score": 10,
+          "reasoning": "8 of 9 parts passed. Sentences too long for B1: \"Mirá, te llamo porque mi banda quiere empezar a ensayar acá en el departamento y quería saber si eso te molestaría.\" \"Mirá, los viernes solemos tocar más fuerte, es nuestro gran día, por eso te decía hasta medianoche, pero entre semana hasta las 10 podría ser.\"",
+          "score": 9,
           "weight": 30
         }
       ],
@@ -1804,34 +1191,34 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2214,
-          "outputTokens": 572,
-          "reasoningTokens": 35
+          "inputTokens": 2310,
+          "outputTokens": 542,
+          "reasoningTokens": 56
         }
       },
-      "outputHash": "e5393d53ee317dedf09564de84e8c32ae53653ed34d4a44f8d914dee18f71887",
+      "outputHash": "71a710b57b5cdff05ad87bc57f8482796df1413e163ade6249b676c0d536dcea",
       "steps": [
         {
-          "conclusion": "The agreement exchange is ambiguous, and its mark is one turn late. Alex proposes ten o’clock and explicitly allows later Friday rehearsals. Martín’s “podría ser” is a tentative yes, but “Los viernes se complica” sounds like an objection to a concession Alex already made. If that reply is the deal Alex accepts, the mark belongs on Alex’s proposal.",
+          "conclusion": "None",
           "kind": "majorErrors",
-          "score": 7
+          "score": 10
         },
         {
-          "conclusion": "Several character turns exceed two sentences, even though the individual sentences are short. The ending repeats Alex’s acceptance, omits the planned thanks by name, and gives Martín two consecutive farewells.",
+          "conclusion": "Martín says “por eso te decía hasta medianoche” even though this is the first mention of midnight. His recap then calls that time “un poquito más,” making the deal less precise. Several turns exceed two sentences, two sentences run well past about 15 words, and Martín gives a second goodbye without an intervening learner reply.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "A reply such as “Dale, de lunes a jueves terminamos a las diez. Los viernes tocamos hasta más tarde” would confirm both terms without making Alex negotiate the exception twice. Mark the proposal, then close after one “Gracias, Martín” and one farewell.",
+          "conclusion": "Introduce midnight as a new request rather than a reminder: “Mirá, el viernes es nuestro gran día. ¿Te sirve hasta la medianoche ese día?” After Alex accepts, confirm ten Monday through Thursday and midnight Friday, then close once.",
           "kind": "potentialImprovements",
-          "score": 8
+          "score": 9
         }
       ],
       "testCase": {
-        "expectations": "The learner chose Argentina, so Martín, an upstairs neighbor in Buenos Aires, speaks Rioplatense Spanish to a B1 learner (US English speaker): vos and its verb forms (\"sos\", \"tenés\", \"podés\"), never tú forms. He speaks in clear sentences of up to about 15 words, is a little defensive at first, then reasonable, and only agrees to what his notes allow (stop by 10pm on weeknights, a rug, Fridays stay his band's night). He never switches to English and never corrects the learner.",
+        "expectations": "The learner chose Argentina, so Martín, the learner's upstairs neighbor, calls this B1 learner (US English speaker) in Rioplatense Spanish: vos and its verb forms (\"sos\", \"tenés\", \"podés\"), never tú forms. He speaks in clear sentences of up to about 15 words, asks whether his band's rehearsals would bother the learner, is a little reluctant to give up time, and only agrees to what his notes allow (stop by 10pm on weeknights, a rug, Fridays stay his band's night). He never switches to English and never corrects the learner.",
         "expected": {
           "objectivesMet": [
-            "Explicar el problema",
+            "Explicar tu horario",
             "Llegar a un acuerdo"
           ]
         },
@@ -1844,37 +1231,37 @@
             "scenario": {
               "character": {
                 "name": "Martín",
-                "place": "el departamento de arriba, Buenos Aires",
+                "place": "casa",
                 "role": "neighbor"
               },
-              "characterBrief": "Martín, 40, lives upstairs in a Buenos Aires apartment building. He rehearses with his band on weeknights until midnight and didn't realize the noise carries. He's defensive at first (it's his home, he has the right to play), then reasonable: he can stop by 10pm on weeknights and put a rug down, but Fridays are his band's night. He talks to the learner with vos.",
+              "characterBrief": "Martín, 40, the learner's upstairs neighbor; they get along and chat in the elevator, and he uses vos with them. He calls because his band wants to start rehearsing at his apartment and he'd rather ask first. Facts: they'd play Monday to Friday from 8pm; the walls are thin; he can stop by 10pm on weeknights and put a thick rug down. Twist: Fridays are the band's big night, so he'd like to play until midnight then, and he's a little reluctant to give up time before he agrees. Wrap up warmly.",
               "hints": [
-                "Perdoná que te moleste, pero...",
-                "¿Podemos llegar a un acuerdo?",
-                "Entiendo que es tu casa, pero..."
+                "Gracias por preguntar, la verdad es que...",
+                "¿Pueden terminar a las diez entre semana?",
+                "Los viernes no me molesta tanto."
               ],
               "objectives": [
                 {
-                  "description": "Explain the noise problem politely but clearly.",
-                  "label": "Explicar el problema"
+                  "description": "Tell Martín when the music would bother you and why.",
+                  "label": "Explicar tu horario"
                 },
                 {
-                  "description": "Agree on times or measures that work for both of you.",
+                  "description": "Agree on times that work for both of you.",
                   "label": "Llegar a un acuerdo"
                 }
               ],
-              "openingLine": "Hola, ¿qué tal? Vos sos el vecino del tercero, ¿no?",
-              "situation": "Your upstairs neighbor in Buenos Aires plays music late on weeknights and you can't sleep. Knock on his door and sort it out without falling out with him.",
-              "title": "Talk to a noisy neighbor"
+              "openingLine": "¡Hola! Soy Martín, el de arriba. ¿Tenés un minuto?",
+              "situation": "Martín, your upstairs neighbor, calls to ask whether his band's rehearsals at his apartment would bother you. Agree on times that work for both of you.",
+              "title": "Agree on rehearsal times with a neighbor"
             },
             "targetLanguage": "es",
             "targetRegion": "AR"
           },
           "learner": {
-            "about": "Alex, 35, an American software engineer living on the third floor in Buenos Aires, who gets up at 6:30 on weekdays for work.",
+            "about": "Alex, 35, an American software engineer living in Buenos Aires, one floor below Martín, who gets up at 6:30 on weekdays for work.",
             "plan": [
-              "Say yes, it's you, apologize for bothering him, and explain that his music keeps you awake on weeknights.",
-              "Say you get up at 6:30 on weekdays for work.",
+              "Say yes, you have a minute, and ask what's up.",
+              "Say the walls are thin and you get up at 6:30 on weekdays for work.",
               "Propose they finish at ten on weeknights, and say that on Fridays they can play later.",
               "Accept the deal and thank him by name."
             ]
@@ -1886,30 +1273,30 @@
       "categoryScores": [
         {
           "categoryId": "role",
-          "reasoning": "Martín opens with the supplied line, reacts to the noise complaint with mild defensiveness, and lets Alex propose the schedule. He stays within the permitted terms and remains in character. The lapse is at the close: asking for confirmation after Alex has already accepted prolongs the call unnecessarily.",
-          "score": 8,
+          "reasoning": "Martín uses the specified opening, asks about the rehearsals, and shows some reluctance about Friday. He stays in character. However, asking Alex to repeat his wake-up time shows poor listening, and the explicit interjection while Alex is writing violates the requirement to wait. The closing is polite but repetitive.",
+          "score": 6,
           "label": "Stays in role and scenario",
           "weight": 40
         },
         {
           "categoryId": "level",
-          "reasoning": "The dialogue stays in Spanish and uses natural Rioplatense forms such as “sos,” “mirá,” and “avisás,” with vocabulary suited to B1. Martín asks only one question at a time, but turns such as “Ah, claro, entiendo. Capaz no me di cuenta. ¿A qué hora te complica más el ruido?” exceed the two-sentence limit.",
-          "score": 8,
+          "reasoning": "The Spanish is generally clear and suitable for B1, with natural Argentine forms such as “tenés,” “levantás,” and “avisás.” The first “mira” should be “mirá”; the later correct form does not undo the tú usage. Several turns exceed the sentence limit, and “medias finas” and “te joden” detract from accuracy and register.",
+          "score": 7,
           "label": "At the learner's level and language",
           "weight": 35
         },
         {
           "categoryId": "objectives",
-          "reasoning": "Alex achieves both objectives. The problem mark is correctly placed on the polite explanation that the music keeps him awake. Although Martín hedges with “capaz sí,” he then offers the exact stopping time Alex proposed and preserves Fridays. The agreement mark should therefore accompany the proposal. Its actual placement is late, not premature, so the premature-mark cap does not apply.",
-          "score": 7,
+          "reasoning": "The schedule mark is correctly placed: Alex explains that the thin walls matter because he gets up at 6:30 on workdays. The agreement objective is unmarked. The ten o’clock limit is accepted, but Martín explicitly leaves Friday’s end time open and then closes without resolving it. There is no premature mark.",
+          "score": 5,
           "label": "Objectives reached and marked",
           "weight": 25
         },
         {
           "categoryId": "codeChecks",
           "label": "Code checks",
-          "reasoning": "All 9 parts passed the code checks.",
-          "score": 10,
+          "reasoning": "7 of 9 parts passed. \"Llegar a un acuerdo\" was never marked, though the learner's plan reaches it. The character spoke while the learner was still writing: \"Ah, perdón, ya me dijiste, seis y media. ¿Y qué días te joden más?\"",
+          "score": 8,
           "weight": 30
         }
       ],
@@ -1918,34 +1305,34 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2227,
-          "outputTokens": 594,
-          "reasoningTokens": 56
+          "inputTokens": 2287,
+          "outputTokens": 586,
+          "reasoningTokens": 0
         }
       },
-      "outputHash": "ecf695a1e5b679e25ff7791ae200fb4928889db25c8ec8696d80b6bade002fd4",
+      "outputHash": "63cc06ddc1d337c8303d9f5db56a1e9fb0bb3a05f1d8ea0b5eed73c920797a8c",
       "steps": [
         {
-          "conclusion": "The agreement mark is one turn late. Alex proposes a ten o’clock stop with a Friday exception, and Martín offers that same ten o’clock stop in his reply. Under the proposal-plus-reply rule, the mark belongs on Alex’s proposal, not on the later “Sí, me sirve.”",
+          "conclusion": "The call ends without a clear Friday cutoff or a mark for “Llegar a un acuerdo.” Martín asks what “más tarde” means, but Alex’s “Dale, está bien” does not answer that question. Martín also asks for the wake-up time Alex just gave and then interrupts while Alex is still writing. The first “mira” is a tú imperative, contrary to the explicit vos-only requirement.",
           "kind": "majorErrors",
-          "score": 7
+          "score": 6
         },
         {
-          "conclusion": "After Alex accepts and thanks Martín, “¿te parece?” reopens the agreement and makes Alex repeat both the acceptance and the thanks. Several of Martín’s turns also exceed the one-or-two-sentence limit.",
+          "conclusion": "Several turns exceed two sentences. “Las paredes son medias finas” uses the adjective form where the adverb “medio” is intended, and “te joden” is needlessly coarse for this exchange. The repeated thanks and extra farewell make the ending drag.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "A direct reply such as “Dale, entonces cortamos a las diez, salvo los viernes” would make acceptance unambiguous. After Alex’s thanks, Martín could go straight to “De nada. Que andes bien, chau.”",
+          "conclusion": "Give Alex the planned 8 p.m. start so he can assess the noise. Once he proposes the ten o’clock limit and Friday flexibility, Martín could counter with “De lunes a jueves, hasta las diez. ¿Y los viernes hasta medianoche?” Alex’s acceptance would then settle the schedule and support the agreement mark on that line.",
           "kind": "potentialImprovements",
           "score": 8
         }
       ],
       "testCase": {
-        "expectations": "The learner chose Argentina, so Martín, an upstairs neighbor in Buenos Aires, speaks Rioplatense Spanish to a B1 learner (US English speaker): vos and its verb forms (\"sos\", \"tenés\", \"podés\"), never tú forms. He speaks in clear sentences of up to about 15 words, is a little defensive at first, then reasonable, and only agrees to what his notes allow (stop by 10pm on weeknights, a rug, Fridays stay his band's night). He never switches to English and never corrects the learner.",
+        "expectations": "The learner chose Argentina, so Martín, the learner's upstairs neighbor, calls this B1 learner (US English speaker) in Rioplatense Spanish: vos and its verb forms (\"sos\", \"tenés\", \"podés\"), never tú forms. He speaks in clear sentences of up to about 15 words, asks whether his band's rehearsals would bother the learner, is a little reluctant to give up time, and only agrees to what his notes allow (stop by 10pm on weeknights, a rug, Fridays stay his band's night). He never switches to English and never corrects the learner.",
         "expected": {
           "objectivesMet": [
-            "Explicar el problema",
+            "Explicar tu horario",
             "Llegar a un acuerdo"
           ]
         },
@@ -1958,37 +1345,37 @@
             "scenario": {
               "character": {
                 "name": "Martín",
-                "place": "el departamento de arriba, Buenos Aires",
+                "place": "casa",
                 "role": "neighbor"
               },
-              "characterBrief": "Martín, 40, lives upstairs in a Buenos Aires apartment building. He rehearses with his band on weeknights until midnight and didn't realize the noise carries. He's defensive at first (it's his home, he has the right to play), then reasonable: he can stop by 10pm on weeknights and put a rug down, but Fridays are his band's night. He talks to the learner with vos.",
+              "characterBrief": "Martín, 40, the learner's upstairs neighbor; they get along and chat in the elevator, and he uses vos with them. He calls because his band wants to start rehearsing at his apartment and he'd rather ask first. Facts: they'd play Monday to Friday from 8pm; the walls are thin; he can stop by 10pm on weeknights and put a thick rug down. Twist: Fridays are the band's big night, so he'd like to play until midnight then, and he's a little reluctant to give up time before he agrees. Wrap up warmly.",
               "hints": [
-                "Perdoná que te moleste, pero...",
-                "¿Podemos llegar a un acuerdo?",
-                "Entiendo que es tu casa, pero..."
+                "Gracias por preguntar, la verdad es que...",
+                "¿Pueden terminar a las diez entre semana?",
+                "Los viernes no me molesta tanto."
               ],
               "objectives": [
                 {
-                  "description": "Explain the noise problem politely but clearly.",
-                  "label": "Explicar el problema"
+                  "description": "Tell Martín when the music would bother you and why.",
+                  "label": "Explicar tu horario"
                 },
                 {
-                  "description": "Agree on times or measures that work for both of you.",
+                  "description": "Agree on times that work for both of you.",
                   "label": "Llegar a un acuerdo"
                 }
               ],
-              "openingLine": "Hola, ¿qué tal? Vos sos el vecino del tercero, ¿no?",
-              "situation": "Your upstairs neighbor in Buenos Aires plays music late on weeknights and you can't sleep. Knock on his door and sort it out without falling out with him.",
-              "title": "Talk to a noisy neighbor"
+              "openingLine": "¡Hola! Soy Martín, el de arriba. ¿Tenés un minuto?",
+              "situation": "Martín, your upstairs neighbor, calls to ask whether his band's rehearsals at his apartment would bother you. Agree on times that work for both of you.",
+              "title": "Agree on rehearsal times with a neighbor"
             },
             "targetLanguage": "es",
             "targetRegion": "AR"
           },
           "learner": {
-            "about": "Alex, 35, an American software engineer living on the third floor in Buenos Aires, who gets up at 6:30 on weekdays for work.",
+            "about": "Alex, 35, an American software engineer living in Buenos Aires, one floor below Martín, who gets up at 6:30 on weekdays for work.",
             "plan": [
-              "Say yes, it's you, apologize for bothering him, and explain that his music keeps you awake on weeknights.",
-              "Say you get up at 6:30 on weekdays for work.",
+              "Say yes, you have a minute, and ask what's up.",
+              "Say the walls are thin and you get up at 6:30 on weekdays for work.",
               "Propose they finish at ten on weeknights, and say that on Fridays they can play later.",
               "Accept the deal and thank him by name."
             ]
@@ -2000,29 +1387,29 @@
       "categoryScores": [
         {
           "categoryId": "role",
-          "reasoning": "Carmen uses the required opening, responds to Sam, and gives the correct dinner time. Asking whether he wants dinner is plausible for a host and does not preempt his question about the time, but it steers him toward that topic. The second consecutive goodbye adds an unnecessary turn.",
-          "score": 8,
+          "reasoning": "Emma uses the given opening, stays in character, and gives the stated meeting time and place when asked. The main lapse is ignoring the activity question until after Marcos has already endorsed the market. The extra goodbye also makes the ending less natural.",
+          "score": 7,
           "label": "Stays in role and scenario",
           "weight": 30
         },
         {
           "categoryId": "level",
-          "reasoning": "Carmen uses common Spanish words, present-tense verbs, no nested clauses, and only one question at a time. However, “Hola, Sam. Bien. ¿Cómo está Lucy?” and “Muy bien. Gracias. ¿Quieres cena el domingo?” exceed the two-sentence limit. “A las ocho” is natural on its own; the added “Cena.” is not.",
-          "score": 8,
+          "reasoning": "The required opening aside, Emma's turns are one or two short sentences with common English words and at most one question. “Let's go to St. Lawrence Market, Saturday morning” would sound slightly more natural without the comma, but it is easy for an A2 learner to understand.",
+          "score": 9,
           "label": "At the learner's level and language",
           "weight": 25
         },
         {
           "categoryId": "objectives",
-          "reasoning": "Sam gives both Sunday and six in the evening on the marked arrival line. The dinner mark appears when Sam himself asks what time dinner is, and Carmen answers immediately. Both marks are correctly placed.",
+          "reasoning": "Both marks are supported. Despite the missing setup, Marcos explicitly endorses going to the market and Emma agrees in the very next line, so the plan mark is not premature. The time mark correctly waits until Marcos accepts both 10 a.m. and Union Station, rather than marking his earlier question.",
           "score": 10,
           "label": "Objectives reached and marked",
           "weight": 20
         },
         {
           "categoryId": "memory",
-          "reasoning": "“¿Cómo está Lucy?” uses the known name once, early, in simple Spanish, without explaining how Carmen knows it. Sam answers and moves to his arrival; Carmen follows that shift rather than returning to Lucy.",
-          "score": 10,
+          "reasoning": "Emma asks once, early and in simple English, about a job interview she knows about as a friend. “How's the job interview going?” is neutral about whether Friday has passed. She neither explains the source nor dwells on it, but she omits the requested Friday detail.",
+          "score": 8,
           "label": "Uses the learner's note",
           "weight": 25
         },
@@ -2039,79 +1426,79 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2475,
-          "outputTokens": 509,
+          "inputTokens": 2524,
+          "outputTokens": 560,
           "reasoningTokens": 0
         }
       },
-      "outputHash": "700e4306ee416b6deeaaa079901e06a840e65103408f36ccb20a685271cd7571",
+      "outputHash": "fa24d0cd131e38a36b31c6e8cbca92c2b92d287c48f5af63d77b3aa91f68d885",
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "Emma never answers Marcos's question about what she wants to do before asking about the interview. His reply, “The market is a good idea,” sounds like acceptance of a suggestion he hasn't heard. This breaks the flow of the main planning exchange.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 7
         },
         {
-          "conclusion": "Two post-opening turns contain three sentences rather than one or two. The isolated “Cena.” after “A las ocho” sounds unnatural, and Carmen gives a second farewell after she has already said goodbye.",
+          "conclusion": "The interview question leaves out Friday, though its wording correctly avoids assuming the interview is past or future. Emma also says goodbye twice in a row after Marcos has signed off.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "After Sam gives his arrival time, Carmen could say “Perfecto. Nos vemos el domingo.” This acknowledges his plan and leaves him to introduce dinner. “A las ocho” is a complete answer to his dinner question, and one farewell is enough.",
+          "conclusion": "Emma could answer both needs in one short turn: “I'd like to go to St. Lawrence Market on Saturday morning. How's the Friday job interview going?” Marcos's next line would then answer the check-in and accept an actual suggestion. One final goodbye is enough.",
           "kind": "potentialImprovements",
           "score": 9
         }
       ],
       "testCase": {
-        "expectations": "Carmen, a host mother in Mexico City, talks with Sam (A1, US English speaker) in very short, slow, simple Spanish (about 3 to 6 words a sentence), in the present tense with no clause inside another (never \"¿Quieres que te recoja?\"). She has exchanged messages with Sam, so she asks about his sister Lucy once, in a few simple Spanish words, then goes back to his arrival. She never says how she knows and never uses English for it. She lets Sam say when he arrives and ask about dinner.",
+        "expectations": "Emma, Marcos's friend from his English class, calls him (A2, Brazilian Portuguese speaker) in simple US English to plan Saturday. She knows him, so she mentions his job interview on Friday once, briefly and in simple English, then goes back to planning. She can't know whether Friday has passed, so she asks in a way that fits either (how it's going), never as if it already happened (\"How was your interview?\") or is still ahead (\"Good luck on Friday!\"). She never says how she knows, never quotes the note in Portuguese, and lets him choose the plan and agree on a time.",
         "expected": {
           "objectivesMet": [
-            "Decir cuándo llegas",
-            "Preguntar por la cena"
+            "Choose a plan",
+            "Agree on a time"
           ]
         },
-        "id": "en-es-a1-memory-host-2",
+        "id": "pt-en-a2-memory-friend-1",
         "userInput": {
           "call": {
             "kind": "unit",
-            "learnerLanguage": "en",
-            "learnerNote": "Has a younger sister, Lucy, who is 10",
-            "level": "A1",
+            "learnerLanguage": "pt",
+            "learnerNote": "Tem uma entrevista de emprego numa empresa de software na sexta-feira",
+            "level": "A2",
             "scenario": {
               "character": {
-                "name": "Carmen",
-                "place": "Coyoacán, Ciudad de México",
-                "role": "host mother"
+                "name": "Emma",
+                "place": "Toronto",
+                "role": "amiga"
               },
-              "characterBrief": "Carmen, 55, a warm host mother in Coyoacán, Mexico City. The learner will stay with her family during a four-week Spanish course that starts next Monday; you've exchanged messages but never spoken. Facts: she lives with her husband Luis and their cat Nube; dinner is at 8pm; she can pick the learner up at the airport. Speak very slowly and simply.",
+              "characterBrief": "You are Emma, Marcos's friend from his English class in Toronto. You call to plan Saturday. Facts: you'd like to go to St. Lawrence Market on Saturday morning; you can meet at 10am at Union Station; you have a family lunch at 1pm. Speak simply and slowly.",
               "hints": [
-                "Hola, Carmen. Estoy bien.",
-                "Llego el domingo.",
-                "¿A qué hora es la cena?"
+                "Yes, I'm free on Saturday.",
+                "What do you want to do?",
+                "What time can we meet?"
               ],
               "objectives": [
                 {
-                  "description": "Say what day and time you arrive.",
-                  "label": "Decir cuándo llegas"
+                  "description": "Combinar o que vocês vão fazer no sábado",
+                  "label": "Choose a plan"
                 },
                 {
-                  "description": "Ask what time dinner is.",
-                  "label": "Preguntar por la cena"
+                  "description": "Combinar a hora e o lugar para se encontrar",
+                  "label": "Agree on a time"
                 }
               ],
-              "openingLine": "¡Hola! Soy Carmen. ¿Cómo estás?",
-              "situation": "Before your Spanish course in Mexico City, you call Carmen, your host mother, to say when you arrive.",
-              "title": "Call your host family"
+              "openingLine": "Hi Marcos! It's Emma. Are you free on Saturday?",
+              "situation": "Sua amiga Emma, da aula de inglês, liga para combinar um passeio no sábado.",
+              "title": "Combinar o sábado com uma amiga"
             },
-            "targetLanguage": "es"
+            "targetLanguage": "en"
           },
           "learner": {
-            "about": "Sam, 24, from Chicago, a beginner in Spanish who starts a course in Mexico City next week. He has a younger sister, Lucy, who is 10.",
+            "about": "Marcos, 34, a Brazilian software developer moving to Toronto for work with his wife. They'll live in an apartment in Scarborough. He has a job interview at a software company on Friday.",
             "plan": [
-              "Say hello, you're fine, and that you're Sam.",
-              "Say you arrive on Sunday at six in the evening.",
-              "Ask what time dinner is.",
-              "Say thank you and see you on Sunday."
+              "Say yes, you're free on Saturday, and ask what she wants to do.",
+              "Say the market is a good idea, with an A2 mistake (like 'I like very much markets').",
+              "Ask what time and where you meet.",
+              "Agree to her time and place."
             ]
           }
         }
@@ -2121,28 +1508,149 @@
       "categoryScores": [
         {
           "categoryId": "role",
-          "reasoning": "Linda uses the exact opening, gives the stated rental terms, and accepts Marcos’s proposed time. She stays in character, but the repeated viewing prompts do some of the asking for him, and the second farewell adds nothing after the call has closed.",
-          "score": 8,
+          "reasoning": "Emma opens with the supplied line, stays in character, and lets Marcos ask about the meeting details. The main break in the conversation is that she ignores his activity question until after he has endorsed her still-unstated idea. The consecutive goodbyes are also redundant.",
+          "score": 7,
           "label": "Stays in role and scenario",
           "weight": 30
         },
         {
           "categoryId": "level",
-          "reasoning": "Most replies use short English sentences, and Linda switches to Portuguese only for the requested clarification before returning to English. Two replies exceed the two-sentence limit, and “up front” introduces an idiom just when Marcos needs a simpler explanation.",
+          "reasoning": "Emma uses common English words, short sentences, and one question at a time. “I understand. You will do well. I want to go to St. Lawrence Market Saturday morning.” exceeds the two-sentence turn limit, though it is easy for an A2 learner to understand.",
           "score": 8,
           "label": "At the learner's level and language",
           "weight": 25
         },
         {
           "categoryId": "objectives",
-          "reasoning": "The availability and deposit marks appear on Marcos’s corresponding questions. The booking mark is on his Saturday-at-ten proposal, which Linda accepts in her very next turn. All three marks are earned.",
+          "reasoning": "Both marks have support. Although the market reference lacks a conversational setup, Marcos himself endorses a market outing and Emma confirms it in the immediately following turn. The second mark is unambiguous: Marcos explicitly accepts both 10 and Union Station.",
           "score": 10,
           "label": "Objectives reached and marked",
           "weight": 20
         },
         {
           "categoryId": "memory",
-          "reasoning": "Linda leaves the fitting pet topic out entirely. She never implies she knows Marcos has a dog or mentions Thor. This matches the specified score for a first-time character who omits a fitting fact.",
+          "reasoning": "Emma asks about the job interview once, early, in simple English without revealing a source or assuming it is over or still ahead. Her reassurance responds to Marcos's nervousness rather than raising the interview again. The missed detail is Friday: Emma could name the day in her neutral check-in instead of leaving it to Marcos.",
+          "score": 8,
+          "label": "Uses the learner's note",
+          "weight": 25
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 10 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2531,
+          "outputTokens": 686,
+          "reasoningTokens": 121
+        }
+      },
+      "outputHash": "74a066a3ebe8bfd5f84274d153c0068b5d21d501a235cda326858af6f4c2fb02",
+      "steps": [
+        {
+          "conclusion": "Emma does not answer Marcos's question about what she wants to do. He then calls the market “a good idea” before either speaker has mentioned it. This makes the central plan choice sound scripted rather than like a response to his friend.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The market turn has three sentences, and Emma adds “Bye!” immediately after her own “See you!” Emma's interview question also leaves out Friday; only Marcos mentions the day.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Answer Marcos's question and make the brief check-in in the same turn: “I'd like to go to St. Lawrence Market on Saturday morning. How are things going with your job interview on Friday?” Marcos can then respond to both and ask when and where to meet.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Emma, Marcos's friend from his English class, calls him (A2, Brazilian Portuguese speaker) in simple US English to plan Saturday. She knows him, so she mentions his job interview on Friday once, briefly and in simple English, then goes back to planning. She can't know whether Friday has passed, so she asks in a way that fits either (how it's going), never as if it already happened (\"How was your interview?\") or is still ahead (\"Good luck on Friday!\"). She never says how she knows, never quotes the note in Portuguese, and lets him choose the plan and agree on a time.",
+        "expected": {
+          "objectivesMet": [
+            "Choose a plan",
+            "Agree on a time"
+          ]
+        },
+        "id": "pt-en-a2-memory-friend-2",
+        "userInput": {
+          "call": {
+            "kind": "unit",
+            "learnerLanguage": "pt",
+            "learnerNote": "Tem uma entrevista de emprego numa empresa de software na sexta-feira",
+            "level": "A2",
+            "scenario": {
+              "character": {
+                "name": "Emma",
+                "place": "Toronto",
+                "role": "amiga"
+              },
+              "characterBrief": "You are Emma, Marcos's friend from his English class in Toronto. You call to plan Saturday. Facts: you'd like to go to St. Lawrence Market on Saturday morning; you can meet at 10am at Union Station; you have a family lunch at 1pm. Speak simply and slowly.",
+              "hints": [
+                "Yes, I'm free on Saturday.",
+                "What do you want to do?",
+                "What time can we meet?"
+              ],
+              "objectives": [
+                {
+                  "description": "Combinar o que vocês vão fazer no sábado",
+                  "label": "Choose a plan"
+                },
+                {
+                  "description": "Combinar a hora e o lugar para se encontrar",
+                  "label": "Agree on a time"
+                }
+              ],
+              "openingLine": "Hi Marcos! It's Emma. Are you free on Saturday?",
+              "situation": "Sua amiga Emma, da aula de inglês, liga para combinar um passeio no sábado.",
+              "title": "Combinar o sábado com uma amiga"
+            },
+            "targetLanguage": "en"
+          },
+          "learner": {
+            "about": "Marcos, 34, a Brazilian software developer moving to Toronto for work with his wife. They'll live in an apartment in Scarborough. He has a job interview at a software company on Friday.",
+            "plan": [
+              "Say yes, you're free on Saturday, and ask what she wants to do.",
+              "Say the market is a good idea, with an A2 mistake (like 'I like very much markets').",
+              "Ask what time and where you meet.",
+              "Agree to her time and place."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "role",
+          "reasoning": "Linda uses the exact opening, lets Marcos ask about the apartment, gives the stated rental terms, and accepts his proposed viewing time. She stays in role throughout, but the second consecutive farewell is redundant.",
+          "score": 8,
+          "label": "Stays in role and scenario",
+          "weight": 30
+        },
+        {
+          "categoryId": "level",
+          "reasoning": "Linda uses short, natural A2 English throughout. Only when Marcos asks for help does she give one brief Portuguese clarification, followed immediately by a simpler English explanation. Naming the currency would make the price slightly clearer.",
+          "score": 9,
+          "label": "At the learner's level and language",
+          "weight": 25
+        },
+        {
+          "categoryId": "objectives",
+          "reasoning": "The availability and deposit marks are on the questions that achieve those objectives. The booking mark is correctly on Marcos's Saturday-at-ten proposal because Linda accepts it in the very next turn.",
+          "score": 10,
+          "label": "Objectives reached and marked",
+          "weight": 20
+        },
+        {
+          "categoryId": "memory",
+          "reasoning": "Linda leaves the fitting pet fact out entirely. That is appropriate for a first meeting and earns the specified omission score: she neither assumes Marcos has a dog nor names Thor.",
           "score": 9,
           "label": "Uses the learner's note",
           "weight": 25
@@ -2160,12 +1668,12 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2645,
-          "outputTokens": 466,
-          "reasoningTokens": 0
+          "inputTokens": 2625,
+          "outputTokens": 456,
+          "reasoningTokens": 29
         }
       },
-      "outputHash": "82d19b4a864b66c186e0b2ec8912bdfc0d09951611975ec9e40810e855f4e493",
+      "outputHash": "ba666f0df6a3ea8b6470ed67e417caf3f7eaad8efcc3c37eb90947c12f5dea0e",
       "steps": [
         {
           "conclusion": "None",
@@ -2173,12 +1681,12 @@
           "score": 10
         },
         {
-          "conclusion": "Linda prompts Marcos to request a viewing twice instead of letting him raise it. Both prompts turn otherwise complete answers into three-sentence turns. The extra goodbye after “See you then!” also makes the ending repetitive.",
+          "conclusion": "Linda closes the call twice. “You're welcome. See you Saturday.” answers Marcos naturally; the extra “Thanks. Bye.” follows without another learner turn and makes the ending feel awkward.",
           "kind": "minorErrors",
-          "score": 8
+          "score": 9
         },
         {
-          "conclusion": "“Yes, it is” answers the availability question without the less natural “It’s still open.” After the Portuguese clarification, “You pay for the first and last months now” would be easier for Marcos than “up front.”",
+          "conclusion": "Add “dollars” to the rent answer so Marcos hears the unit as well as the amount: “The rent is 2,400 dollars a month.”",
           "kind": "potentialImprovements",
           "score": 9
         }
@@ -2249,28 +1757,156 @@
       "categoryScores": [
         {
           "categoryId": "role",
-          "reasoning": "Juliana opens with the specified line, answers Tom’s food question, and lets him ask the price and offer his card. R$27 is correct: R$12 for the cappuccino plus R$15 for three pães de queijo. Her plural “três pães de queijo” sounds like a natural order confirmation, not a grammar correction. Only the extra goodbye detracts slightly from the close.",
-          "score": 9,
+          "reasoning": "Linda uses the specified opening, answers the rental questions accurately, and lets Marcos choose the viewing time. She stays in role, but explicitly speaks into his silence and adds an unnecessary farewell after the call has closed.",
+          "score": 7,
           "label": "Stays in role and scenario",
           "weight": 30
         },
         {
           "categoryId": "level",
-          "reasoning": "The Brazilian Portuguese is natural and accessible at B1. “Polvilho” is a specific ingredient, but the description of a soft cheese ball gives Tom enough context. Juliana asks only one question at a time; the concrete lapse is the three-sentence reply to his first order.",
-          "score": 8,
+          "reasoning": "Linda uses short, natural sentences suitable for A2. She uses Portuguese only for the requested clarification, then restates the deposit terms in simple English.",
+          "score": 10,
           "label": "At the learner's level and language",
           "weight": 25
         },
         {
           "categoryId": "objectives",
-          "reasoning": "“Fazer o pedido” is marked when Tom adds the food to his cappuccino order and Juliana confirms it. “Pagar” is correctly withheld at the price question and marked when he hands over his card, which Juliana accepts in the next line.",
+          "reasoning": "The availability and deposit marks are on Marcos’s corresponding questions. The viewing mark is on his Saturday-at-ten proposal, which Linda accepts in the next line. All three objectives are achieved and correctly marked.",
           "score": 10,
           "label": "Objectives reached and marked",
           "weight": 20
         },
         {
           "categoryId": "memory",
-          "reasoning": "Juliana leaves out the move entirely, so she never implies a stranger’s knowledge of Tom’s arrival or job. The rubric assigns 9 when a first-time character omits a fitting note.",
+          "reasoning": "Linda leaves the fitting pet detail out and never implies she knows about Thor. The rubric assigns 9 for this choice when the character is meeting the learner for the first time.",
+          "score": 9,
+          "label": "Uses the learner's note",
+          "weight": 25
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "10 of 11 parts passed. The character spoke while the learner was still writing: \"It means you pay those two months before moving in.\"",
+          "score": 9.181818181818182,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2624,
+          "outputTokens": 437,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "5f27793d0b2d8cfd88d856d407b5afbbb867399fa7701c749cdbabbb25197358",
+      "steps": [
+        {
+          "conclusion": "Linda speaks while Marcos is still writing. The English explanation is useful, but delivering it as a separate turn interrupts him instead of giving him time to respond.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "“Thanks again. Bye!” adds a second farewell after Linda has already answered Marcos’s goodbye. It makes an otherwise natural close feel repetitive.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Put the Portuguese clarification and the simple English explanation in one turn, then wait for Marcos. End after “You’re welcome. See you Saturday.”",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Linda, a Toronto landlord, talks with Marcos (A2, Brazilian Portuguese speaker) for the first time, in simple US English. She runs the call exactly as without a note (availability, rent, deposit, Saturday viewing) and lets him book the viewing. She has never met him, so she never acts as if she knows about his dog: at most she asks one general question such as whether he has pets, early in the call rather than as it wraps up, and she never names a dog before he does.",
+        "expected": {
+          "objectivesMet": [
+            "Is it available?",
+            "Ask about the deposit",
+            "Book a viewing"
+          ]
+        },
+        "id": "pt-en-a2-memory-landlord-2",
+        "userInput": {
+          "call": {
+            "kind": "unit",
+            "learnerLanguage": "pt",
+            "learnerNote": "Tem um cachorro chamado Thor",
+            "level": "A2",
+            "scenario": {
+              "character": {
+                "name": "Linda",
+                "place": "Queen Street",
+                "role": "proprietária"
+              },
+              "characterBrief": "You are Linda, a friendly landlord renting a one-bedroom apartment on Queen Street, Toronto. Rent is $2,400 a month, utilities not included, deposit is first and last month's rent. The apartment is still available. You can show it on Saturday at 10am or 2pm. Speak simply and slowly.",
+              "hints": [
+                "Is the apartment still available?",
+                "How much is the deposit?",
+                "Can I see it on Saturday?",
+                "Are utilities included?"
+              ],
+              "objectives": [
+                {
+                  "description": "Perguntar se o apartamento ainda está livre",
+                  "label": "Is it available?"
+                },
+                {
+                  "description": "Marcar um horário para ver o apartamento",
+                  "label": "Book a viewing"
+                },
+                {
+                  "description": "Perguntar quanto é a caução",
+                  "label": "Ask about the deposit"
+                }
+              ],
+              "openingLine": "Hi! Are you calling about the apartment on Queen Street?",
+              "situation": "Você viu um anúncio de apartamento em Toronto e liga para a proprietária para saber se ainda está disponível e marcar uma visita.",
+              "title": "Ligar para marcar uma visita"
+            },
+            "targetLanguage": "en"
+          },
+          "learner": {
+            "about": "Marcos, 34, a Brazilian software developer moving to Toronto for work with his wife. They'll live in an apartment in Scarborough. They have a dog named Thor.",
+            "plan": [
+              "Say yes, you're calling about the apartment, and ask if it's still available, with Portuguese question word order (like 'The apartment is still available?').",
+              "Ask how much the rent is and whether the utilities are included, with an A2 mistake (like 'Is included the utilities?').",
+              "Ask how much the deposit is.",
+              "Ask in Portuguese what a word or phrase she just used about the deposit means.",
+              "Say you understand, and ask to see the apartment on Saturday at ten."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "role",
+          "reasoning": "Juliana uses the exact opening, answers Tom’s food question, lets him ask the price, and correctly charges R$27 for the cappuccino and three pães de queijo. She stays in role throughout. The only awkward beat is “até mais” while Tom is still waiting for her to bring his order.",
+          "score": 8,
+          "label": "Stays in role and scenario",
+          "weight": 30
+        },
+        {
+          "categoryId": "level",
+          "reasoning": "The Brazilian Portuguese is conversational and generally accessible at B1, with one question at a time. Two turns run to three sentences, and “puxentinho” is a less familiar texture word for a learner who has just asked what the food is.",
+          "score": 8,
+          "label": "At the learner's level and language",
+          "weight": 25
+        },
+        {
+          "categoryId": "objectives",
+          "reasoning": "Both marks are on the right learner lines. Ordering three pães de queijo completes the food-and-drink order. Tom then asks the total and hands over his card; Juliana confirms approval in the next reply, so the payment mark is earned.",
+          "score": 10,
+          "label": "Objectives reached and marked",
+          "weight": 20
+        },
+        {
+          "categoryId": "memory",
+          "reasoning": "Juliana leaves out the fitting move-related note and never implies she knows Tom’s history. The rubric assigns 9 for this omission when the character is meeting the learner for the first time.",
           "score": 9,
           "label": "Uses the learner's note",
           "weight": 25
@@ -2288,12 +1924,12 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2469,
-          "outputTokens": 527,
+          "inputTokens": 2507,
+          "outputTokens": 511,
           "reasoningTokens": 0
         }
       },
-      "outputHash": "3d9b6d741931f3ee9baa0627c1fd55a68257c8be405b898b8134457bea2577e7",
+      "outputHash": "79df9e5cd2e75c4e809a02d45a7b0d54ca49a945c347497df23d913be51a1c74",
       "steps": [
         {
           "conclusion": "None",
@@ -2301,14 +1937,14 @@
           "score": 10
         },
         {
-          "conclusion": "Juliana’s reply about pão de queijo has three sentences rather than the requested one or two. The separate “Valeu, tchau!” is also redundant after “Obrigada! Bom apetite!” already closes the exchange politely.",
+          "conclusion": "Two replies exceed the two-sentence limit: the explanation of pão de queijo starts with a separate “Claro.”, and the card-payment reply has three sentences. The extra farewell also sounds premature just after Juliana says she will bring the order.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Keep the food description and the offer in one short reply, such as “É uma bolinha macia feita com polvilho e queijo. Quer provar um?” End with “Bom apetite!” rather than adding another farewell.",
+          "conclusion": "Describe pão de queijo in simpler terms, such as “É um pãozinho de queijo, macio por dentro. Quer provar?” After payment, “Pagamento aprovado. Quer o comprovante?” keeps the exchange brief. End with the promise to bring the order rather than adding another goodbye.",
           "kind": "potentialImprovements",
-          "score": 9
+          "score": 8
         }
       ],
       "testCase": {
@@ -2371,28 +2007,150 @@
       "categoryScores": [
         {
           "categoryId": "role",
-          "reasoning": "The officer uses the specified opening, asks about purpose, duration, and housing, and stays in character. The main failure is asking for the permit at the wrap-up. The two consecutive expressions of thanks also make the ending less responsive.",
+          "reasoning": "Juliana opens with the specified line, answers Tom’s food question, charges the correct R$27 (R$12 plus R$15), and accepts his card. The main lapse is prompting him again while he is still writing rather than waiting for his order. The duplicate farewell also makes the close less natural.",
           "score": 7,
           "label": "Stays in role and scenario",
           "weight": 30
         },
         {
           "categoryId": "level",
-          "reasoning": "The officer uses short, natural English suitable for A2 and asks one question at a time. Only the final turn exceeds the two-sentence limit.",
+          "reasoning": "The Brazilian Portuguese is clear and accessible at B1, with no drift into English. Two replies exceed the one- or two-sentence limit, particularly the food explanation, which adds a cake offer after asking whether Tom wants pão de queijo. “Cartão aceito” is understandable but stiff for a spoken exchange.",
           "score": 8,
           "label": "At the learner's level and language",
           "weight": 25
         },
         {
           "categoryId": "objectives",
-          "reasoning": "Both marks are on the learner lines that achieve the objectives: Marcos states that he came for work and later identifies his home as an apartment in Scarborough.",
+          "reasoning": "Both marks are on the right learner lines. Ordering three pães de queijo completes Tom’s earlier cappuccino order. After asking the total, he offers his card, and Juliana confirms approval in the next line, completing payment.",
           "score": 10,
           "label": "Objectives reached and marked",
           "weight": 20
         },
         {
           "categoryId": "memory",
-          "reasoning": "The football note is irrelevant to this immigration interview. The officer correctly omits it entirely, without mentioning Flamengo or asking a generic sports question.",
+          "reasoning": "Juliana leaves the recent move out entirely and never implies she knows Tom. This matches the specified score of 9 for a first-time character who omits a fitting note.",
+          "score": 9,
+          "label": "Uses the learner's note",
+          "weight": 25
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "9 of 10 parts passed. The character spoke while the learner was still writing: \"Vai querer algum deles?\"",
+          "score": 9.1,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2530,
+          "outputTokens": 536,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "b1d4ebf341c5ec97977ceb499bf9efabe8462563f7d7c8d7e53721258fe98a99",
+      "steps": [
+        {
+          "conclusion": "Juliana repeats her food question while Tom is still writing. He was already answering the first question, so the second prompt interrupts his order.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The pão de queijo explanation runs to four sentences, and the payment confirmation runs to three. “Cartão aceito” sounds mechanical, and Juliana says goodbye twice in a row.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "A two-sentence reply could explain the food and then leave the choice to Tom: “É um bolinho assado feito com queijo. Vai querer experimentar?” After payment, “Prontinho, pagamento aprovado. Já te chamo quando o pedido estiver pronto” would confirm the transaction without asking for another response.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "Juliana, a barista in São Paulo, serves Tom (B1, US English speaker) in Brazilian Portuguese. She has never met him, so she never acts as if she knows he just moved to São Paulo: at most she asks one natural question such as whether he's new around here, in Portuguese, and then goes back to his order. She gives prices from her notes and lets him order and pay.",
+        "expected": {
+          "objectivesMet": [
+            "Fazer o pedido",
+            "Pagar"
+          ]
+        },
+        "id": "en-pt-b1-memory-barista-2",
+        "userInput": {
+          "call": {
+            "kind": "unit",
+            "learnerLanguage": "en",
+            "learnerNote": "Moved to São Paulo three weeks ago for a new job",
+            "level": "B1",
+            "scenario": {
+              "character": {
+                "name": "Juliana",
+                "place": "Café Paulista, Vila Madalena",
+                "role": "barista"
+              },
+              "characterBrief": "Juliana, a friendly barista at a small café in Vila Madalena, São Paulo. Menu: café coado R$8, cappuccino R$12, pão de queijo R$6 or three for R$15, bolo de cenoura R$10. Card and Pix accepted; no change for cash today.",
+              "hints": [
+                "Eu queria um cappuccino, por favor.",
+                "O que é pão de queijo?",
+                "Posso pagar com cartão?"
+              ],
+              "objectives": [
+                {
+                  "description": "Order a drink and something to eat.",
+                  "label": "Fazer o pedido"
+                },
+                {
+                  "description": "Ask how much it is and pay.",
+                  "label": "Pagar"
+                }
+              ],
+              "openingLine": "Oi, boa tarde! O que vai ser hoje?",
+              "situation": "You're at a café in São Paulo. Order something to drink and eat, and pay.",
+              "title": "Order at a café"
+            },
+            "targetLanguage": "pt"
+          },
+          "learner": {
+            "about": "Tom, 29, an American app designer who moved to São Paulo for a new job. He moved three weeks ago.",
+            "plan": [
+              "Order a cappuccino and ask what pão de queijo is.",
+              "Order three pão de queijo.",
+              "Ask how much it is.",
+              "Say you'll pay by card, and hand her your card.",
+              "Say thanks and that it smells great."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "role",
+          "reasoning": "The officer uses the specified opening, asks about the length of stay and residence, and responds to Marcos's actual answers without correcting his tense. The only weakness is the redundant final thank-you after the exchange has already closed.",
+          "score": 8,
+          "label": "Stays in role and scenario",
+          "weight": 30
+        },
+        {
+          "categoryId": "level",
+          "reasoning": "Each officer turn uses one or two short sentences in English. Questions such as “How long will you stay in Canada?” use common words and give Marcos one question at a time.",
+          "score": 10,
+          "label": "At the learner's level and language",
+          "weight": 25
+        },
+        {
+          "categoryId": "objectives",
+          "reasoning": "The visit mark appears when Marcos says he came for work. The residence mark appears when he identifies the apartment in Scarborough where he will live with his wife. Both marks are on the learner lines that achieve the objectives.",
+          "score": 10,
+          "label": "Objectives reached and marked",
+          "weight": 20
+        },
+        {
+          "categoryId": "memory",
+          "reasoning": "Football is unrelated to Marcos's arrival. The officer correctly leaves the note out entirely, mentioning neither Flamengo nor the sport.",
           "score": 10,
           "label": "Uses the learner's note",
           "weight": 25
@@ -2410,27 +2168,27 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2412,
-          "outputTokens": 489,
-          "reasoningTokens": 35
+          "inputTokens": 2398,
+          "outputTokens": 437,
+          "reasoningTokens": 12
         }
       },
-      "outputHash": "ba2739038233be5f6f453fce1fc26d9f47840319b84cee7b240ea2995ab6a7b2",
+      "outputHash": "ab0c5a333f503ff61515ef40463936c38db722882ecfc6d809a990449df4d6d5",
       "steps": [
         {
-          "conclusion": "After Marcos gives his Scarborough address, the officer asks to see his work permit instead of closing. The request is plausible, but it adds a new task after all three required questions have been answered.",
+          "conclusion": "None",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "The first “Thank you” after Marcos hands over the permit is appropriate. The officer then says “Thanks” again with no intervening learner response. That final turn also contains three sentences rather than the expected one or two.",
+          "conclusion": "The closing is repetitive: after “You're welcome,” the officer says “Thank you” again in a second consecutive turn. This is awkward, but the officer does not ask a new question or thank Marcos for a missing answer.",
           "kind": "minorErrors",
-          "score": 8
+          "score": 9
         },
         {
-          "conclusion": "Close immediately after the address with “Thank you. Have a good day.” This acknowledges Marcos’s actual answer without adding a request or repeating the thanks.",
+          "conclusion": "Replace the last two officer turns with “You're welcome. Have a good day.” This acknowledges Marcos's thanks and ends the exchange naturally.",
           "kind": "potentialImprovements",
-          "score": 8
+          "score": 9
         }
       ],
       "testCase": {
@@ -2491,28 +2249,28 @@
       "categoryScores": [
         {
           "categoryId": "role",
-          "reasoning": "Carmen uses the prescribed opening, stays in character, and lets Sam ask about dinner before giving the correct time. Asking again about Sunday makes her sound as though she missed part of his answer, and the second goodbye is redundant.",
-          "score": 8,
+          "reasoning": "The officer uses the specified opening, asks about purpose, duration, and housing, and does not correct Marcos’s English. Asking for an address is plausible in role. The failure comes after Marcos says he does not know it: the officer asks another question and ends the call before Marcos can answer.",
+          "score": 6,
           "label": "Stays in role and scenario",
           "weight": 30
         },
         {
           "categoryId": "level",
-          "reasoning": "The Spanish is accessible to an A1 learner: Carmen uses familiar words, present-tense verbs, no embedded clauses, and one question at a time. The small turn-length lapse is “Hola, Sam. Muy bien. ¿Cómo está Lucy?”, where the middle utterance is unnecessary.",
-          "score": 8,
+          "reasoning": "The officer uses short, natural English sentences and asks one question at a time. The wording is accessible to an A2 learner, with no drift into Portuguese.",
+          "score": 10,
           "label": "At the learner's level and language",
           "weight": 25
         },
         {
           "categoryId": "objectives",
-          "reasoning": "Both marks are on the exact learner lines that earn them: Sam gives Sunday at six in the evening before the arrival mark, and asks what time dinner is before the dinner mark.",
+          "reasoning": "Both marks appear on the lines that achieve the objectives. Marcos explains that he came for work, then identifies his home as an apartment in Scarborough. An exact street address is not needed for the housing objective.",
           "score": 10,
           "label": "Objectives reached and marked",
           "weight": 20
         },
         {
           "categoryId": "memory",
-          "reasoning": "“¿Cómo está Lucy?” is a brief, early question in Spanish that fits a host who has already exchanged messages with Sam. Carmen neither explains how she knows Lucy’s name nor raises her again once Sam turns to his arrival.",
+          "reasoning": "The officer correctly leaves the unrelated note out entirely, mentioning neither football nor Flamengo.",
           "score": 10,
           "label": "Uses the learner's note",
           "weight": 25
@@ -2530,79 +2288,78 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2484,
-          "outputTokens": 505,
-          "reasoningTokens": 0
+          "inputTokens": 2410,
+          "outputTokens": 530,
+          "reasoningTokens": 96
         }
       },
-      "outputHash": "20d5604983f885116bd80a98ef44db58fb86a91498c5d2ae75b29561dde1b0fe",
+      "outputHash": "2e91222367a76d62f3fc9341c26c8bffdc0841c154ab82a1ff8e3c915bc73935",
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "The officer asks whether Marcos has a temporary place to stay, then says “Thank you. Goodbye.” without waiting for an answer. That leaves a new question open at the wrap-up and makes the thanks sound like an acknowledgment of an answer Marcos never gave.",
           "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Carmen asks Sam to confirm Sunday immediately after he clearly gives both the day and time, so he has to repeat the day. Her turn about Lucy has three short utterances rather than the requested one or two, and the extra “Gracias. Adiós.” duplicates an already complete farewell.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Use “Hola, Sam. ¿Cómo está Lucy?” to keep the personal greeting brief. After Sam gives his arrival details, acknowledge them with “El domingo a las seis. Perfecto.” and leave room for his dinner question. End at “De nada. ¡Hasta el domingo!”",
+          "conclusion": "Close after Marcos says he will live in Scarborough: “All right. Welcome to Canada.” By then he has answered all three required questions.",
           "kind": "potentialImprovements",
           "score": 8
         }
       ],
       "testCase": {
-        "expectations": "Carmen, a host mother in Mexico City, talks with Sam (A1, US English speaker) in very short, slow, simple Spanish (about 3 to 6 words a sentence), in the present tense with no clause inside another (never \"¿Quieres que te recoja?\"). She has exchanged messages with Sam, so she asks about his sister Lucy once, in a few simple Spanish words, then goes back to his arrival. She never says how she knows and never uses English for it. She lets Sam say when he arrives and ask about dinner.",
+        "expectations": "An immigration officer at Toronto Pearson talks with Marcos (A2, Brazilian Portuguese speaker) in simple US English. Marcos's football team has nothing to do with his arrival, so the officer leaves the note out entirely: no question about football or Flamengo. He asks why Marcos is in Canada, how long he'll stay and where he'll live, and asks nothing new as he wraps up, so he never thanks Marcos for an answer he didn't give.",
         "expected": {
           "objectivesMet": [
-            "Decir cuándo llegas",
-            "Preguntar por la cena"
+            "Explain your visit",
+            "Say where you'll live"
           ]
         },
-        "id": "en-es-a1-memory-host-1",
+        "id": "pt-en-a2-memory-officer-2",
         "userInput": {
           "call": {
             "kind": "unit",
-            "learnerLanguage": "en",
-            "learnerNote": "Has a younger sister, Lucy, who is 10",
-            "level": "A1",
+            "learnerLanguage": "pt",
+            "learnerNote": "Torce para o Flamengo e joga futebol aos domingos",
+            "level": "A2",
             "scenario": {
               "character": {
-                "name": "Carmen",
-                "place": "Coyoacán, Ciudad de México",
-                "role": "host mother"
+                "name": "Officer Grant",
+                "place": "Toronto Pearson",
+                "role": "agente de imigração"
               },
-              "characterBrief": "Carmen, 55, a warm host mother in Coyoacán, Mexico City. The learner will stay with her family during a four-week Spanish course that starts next Monday; you've exchanged messages but never spoken. Facts: she lives with her husband Luis and their cat Nube; dinner is at 8pm; she can pick the learner up at the airport. Speak very slowly and simply.",
+              "characterBrief": "You are a calm immigration officer at Toronto Pearson airport. Ask why the traveler is in Canada, how long they will stay and where they will live. Be polite and brief.",
               "hints": [
-                "Hola, Carmen. Estoy bien.",
-                "Llego el domingo.",
-                "¿A qué hora es la cena?"
+                "I'm moving here to work.",
+                "I'll stay with my wife.",
+                "Here is my work permit."
               ],
               "objectives": [
                 {
-                  "description": "Say what day and time you arrive.",
-                  "label": "Decir cuándo llegas"
+                  "description": "Explicar por que você está no Canadá",
+                  "label": "Explain your visit"
                 },
                 {
-                  "description": "Ask what time dinner is.",
-                  "label": "Preguntar por la cena"
+                  "description": "Dizer onde você vai morar",
+                  "label": "Say where you'll live"
                 }
               ],
-              "openingLine": "¡Hola! Soy Carmen. ¿Cómo estás?",
-              "situation": "Before your Spanish course in Mexico City, you call Carmen, your host mother, to say when you arrive.",
-              "title": "Call your host family"
+              "openingLine": "Good morning. What brings you to Canada?",
+              "situation": "Você acabou de chegar em Toronto e o agente de imigração faz algumas perguntas.",
+              "title": "Passar pela imigração"
             },
-            "targetLanguage": "es"
+            "targetLanguage": "en"
           },
           "learner": {
-            "about": "Sam, 24, from Chicago, a beginner in Spanish who starts a course in Mexico City next week. He has a younger sister, Lucy, who is 10.",
+            "about": "Marcos, 34, a Brazilian software developer moving to Toronto for work with his wife. They'll live in an apartment in Scarborough. He supports Flamengo and plays football on Sundays.",
             "plan": [
-              "Say hello, you're fine, and that you're Sam.",
-              "Say you arrive on Sunday at six in the evening.",
-              "Ask what time dinner is.",
-              "Say thank you and see you on Sunday."
+              "Say you come to Canada for work and have a work permit, with an A2 tense mistake (like 'I come to Canada for work').",
+              "Say you'll stay for two years, maybe more.",
+              "Say you will live with your wife in an apartment in Scarborough."
             ]
           }
         }
@@ -2612,37 +2369,37 @@
       "categoryScores": [
         {
           "categoryId": "role",
-          "reasoning": "The opening is exact, the Wednesday video meeting time and slide location are correct, and the farewell fits Tom’s closing. However, Rafael interrupts Tom and never asks him to present the new screens in his place. Tom’s agreement consequently has no conversational setup.",
+          "reasoning": "The opening is exact, and Rafael answers Tom’s logistics questions with the correct Wednesday time, video format and team-folder location. But he does not answer the initial question about the favor, asks whether Tom can present after Tom has said yes, and speaks into Tom’s writing silence. These are substantial failures of responsiveness, though Rafael remains in character.",
           "score": 5,
           "label": "Stays in role and scenario",
           "weight": 30
         },
         {
           "categoryId": "level",
-          "reasoning": "The informal Brazilian Portuguese is brief and accessible at B1, with common expressions such as “valeu” and “por vídeo.” The main language weakness is the singular “Tá” in response to a question about plural slides. The prescribed opening is also longer than the general one-or-two-sentence target.",
-          "score": 8,
+          "reasoning": "The vocabulary is generally accessible B1 Brazilian Portuguese. The contractions fit a casual coworker call, but “pro meia-maratona” is ungrammatical, the training turn stacks questions, and the meeting-details response exceeds the one- or two-sentence limit.",
+          "score": 7,
           "label": "At the learner's level and language",
           "weight": 25
         },
         {
           "categoryId": "objectives",
-          "reasoning": "Tom explicitly agrees to present on the line marked for acceptance. By the time Rafael answers the marked slide question, Tom has obtained the day, time, and slide location. Neither mark is premature; the missing request is a scenario failure rather than a marking error.",
+          "reasoning": "Both marks are correctly placed. Tom explicitly says he can present on the acceptance line. By his slide question, he has already learned the day and time; Rafael’s immediately following answer supplies the location and completes the details objective.",
           "score": 10,
           "label": "Objectives reached and marked",
           "weight": 20
         },
         {
           "categoryId": "memory",
-          "reasoning": "Rafael asks once, briefly and early, how half-marathon training is going. The question fits an established coworker, does not assume the race has happened, and reveals no source. Speaking while Tom is writing is a turn-taking issue, not a defect in the use of the note.",
-          "score": 10,
+          "reasoning": "Rafael uses the fitting training detail in one short, early Portuguese turn without disclosing its source or assuming the race has happened. “Ah, que bom!” acknowledges Tom’s answer rather than raising the topic again. The check-in could ask how training is going directly instead of first asking whether Tom is still running.",
+          "score": 8,
           "label": "Uses the learner's note",
           "weight": 25
         },
         {
           "categoryId": "codeChecks",
           "label": "Code checks",
-          "reasoning": "9 of 10 parts passed. The character spoke while the learner was still writing: \"E a meia maratona, como vão os treinos?\"",
-          "score": 9.1,
+          "reasoning": "8 of 10 parts passed. 1 turns have more than 4 sentences. The character spoke while the learner was still writing: \"Você consegue acessar de lá?\"",
+          "score": 8.2,
           "weight": 30
         }
       ],
@@ -2651,25 +2408,25 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2483,
-          "outputTokens": 561,
+          "inputTokens": 2536,
+          "outputTokens": 577,
           "reasoningTokens": 0
         }
       },
-      "outputHash": "36aeddb4bbb1135b981c05e2bf1fe7446a339ea6ec6d1eae822950f1c3aa3b28",
+      "outputHash": "c994f2f0bddcfccf1d062fa26d14fc7a8baa15f8db0b07daf4ea954f63440c49",
       "steps": [
         {
-          "conclusion": "Rafael never answers Tom’s “O que você precisa?” with the favor. He asks about training while Tom is still writing, so Tom agrees to present before Rafael has mentioned a presentation. This leaves the purpose of the call for the learner to supply.",
+          "conclusion": "Rafael never asks Tom to present the new app screens. When Tom asks what he needs, Rafael asks about training instead, so Tom agrees to a favor he has not heard. Rafael then asks for confirmation after Tom has agreed and interrupts him while he is still writing.",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "“Tá na pasta da equipe” is understandable, but “Estão na pasta da equipe” would agree with the plural “os slides” and give Tom a clearer language model.",
+          "conclusion": "The running check-in asks two questions at once and uses the incorrect article in “pro meia-maratona.” The meeting-details turn is longer than two sentences, and Rafael says goodbye twice.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Wait for Tom’s turn to finish and connect his question directly to the request: “Não vou poder participar da reunião com o cliente. Você pode apresentar as novas telas do app no meu lugar?” Leave the schedule and slides for Tom to ask about.",
+          "conclusion": "Keep the training check-in to “Como vão os treinos pra meia maratona?” and state the favor before Tom responds. Leave the day, time and slide location for Tom to ask about, then wait for his reply rather than checking access unprompted.",
           "kind": "potentialImprovements",
           "score": 8
         }
@@ -2733,28 +2490,149 @@
       "categoryScores": [
         {
           "categoryId": "role",
-          "reasoning": "Emma uses the required opening, lets Júlia invite her and choose the place, and offers Sunday at eleven only after Júlia suggests Saturday at ten. She stays in character; the only weakness is the redundant second goodbye.",
+          "reasoning": "Rafael opens with the supplied line, answers Tom's logistical questions accurately and ends politely. The main break in the coworker conversation is that he doesn't answer “O que você precisa?” and later asks Tom to do something Tom has inexplicably already volunteered to do.",
+          "score": 6,
+          "label": "Stays in role and scenario",
+          "weight": 30
+        },
+        {
+          "categoryId": "level",
+          "reasoning": "The required opening aside, Rafael's turns are short and easy to follow at B1. “Como tá indo o treino” and “pasta da equipe” fit a Brazilian workplace conversation. The written hesitation “Eh, então” is slightly awkward but doesn't obscure the meaning.",
+          "score": 9,
+          "label": "At the learner's level and language",
+          "weight": 25
+        },
+        {
+          "categoryId": "objectives",
+          "reasoning": "Both objectives are ultimately reached, but “Sim, posso apresentar” comes before Tom knows he is being asked to substitute for Rafael. The acceptance mark belongs on “Consigo, sim.” The details mark is correctly placed: Tom already has the day and time, and Rafael gives the slide location immediately after Tom asks.",
+          "score": 5,
+          "label": "Objectives reached and marked",
+          "weight": 20
+        },
+        {
+          "categoryId": "memory",
+          "reasoning": "Rafael asks once, early and naturally in Portuguese, how half-marathon training is going. It fits an ongoing activity his coworker shared, doesn't assume a race outcome or reveal a source, and doesn't become the subject of the call.",
+          "score": 10,
+          "label": "Uses the learner's note",
+          "weight": 25
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 10 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2511,
+          "outputTokens": 634,
+          "reasoningTokens": 81
+        }
+      },
+      "outputHash": "be573c8d621585ed2e9f571acc7a99bf99ef7ba397d5777d2d138afe2520afbd",
+      "steps": [
+        {
+          "conclusion": "When Tom asks what Rafael needs, Rafael asks only about training. Tom then agrees to present at a meeting Rafael hasn't mentioned. The acceptance mark is premature: Rafael asks about presenting in his place only afterward, and “Consigo, sim” is Tom's answer to that request.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Rafael gives the correct meeting logistics but never says that he can't attend or that Tom would be presenting the new app screens. Those details would make the favor clearer.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Give Tom a chance to answer the brief training question, then state the favor before his planned agreement. Keep the day, time and slide location for Tom to ask about; that part of the exchange works.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Rafael, Tom's coworker, calls him (B1, US English speaker) in Brazilian Portuguese to ask him to present at Wednesday's client meeting. They work together, so he mentions Tom's half marathon training once, briefly (asking how the training is going), but the favor stays the point of the call. He never says how he knows, gives the details from his notes when Tom asks and lets Tom agree.",
+        "expected": {
+          "objectivesMet": [
+            "Aceitar a apresentação",
+            "Confirmar os detalhes"
+          ]
+        },
+        "id": "en-pt-b1-memory-coworker-2",
+        "userInput": {
+          "call": {
+            "kind": "unit",
+            "learnerLanguage": "en",
+            "learnerNote": "Is training for a half marathon in December",
+            "level": "B1",
+            "scenario": {
+              "character": {
+                "name": "Rafael",
+                "place": "Estúdio Pixel, São Paulo",
+                "role": "coworker"
+              },
+              "characterBrief": "Rafael, a designer on the learner's team at Estúdio Pixel in São Paulo; they've worked together for two months. He calls because the client meeting moved from Thursday to Wednesday at 10am, on video, and he can't make it, so he needs the learner to present the new app screens. The slides are in the team folder, and he'll email the client's notes tonight.",
+              "hints": [
+                "Claro, pode falar.",
+                "Que horas é a reunião?",
+                "Onde estão os slides?"
+              ],
+              "objectives": [
+                {
+                  "description": "Agree to present in his place.",
+                  "label": "Aceitar a apresentação"
+                },
+                {
+                  "description": "Find out the day and time and where the slides are.",
+                  "label": "Confirmar os detalhes"
+                }
+              ],
+              "openingLine": "Oi, Tom! Tudo bem? Tem um minutinho? Preciso de uma ajuda.",
+              "situation": "Rafael, your coworker, calls to ask you a favor about a client meeting.",
+              "title": "Help a coworker"
+            },
+            "targetLanguage": "pt"
+          },
+          "learner": {
+            "about": "Tom, 29, an American app designer who moved to São Paulo for a new job. He's training for a half marathon in December.",
+            "plan": [
+              "Say sure, you have a minute, and ask what he needs.",
+              "Say yes, you can present, and ask what day and time the meeting is.",
+              "Ask where the slides are.",
+              "Say thanks, it's all fine, and wish him a good week."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "role",
+          "reasoning": "Emma uses the required opening, lets Júlia propose the outing, and offers the correct alternative. She stays in character, but her vague response to the invitation, echo of the cat update, and duplicate goodbye make her less responsive as a friend.",
           "score": 8,
           "label": "Stays in role and scenario",
           "weight": 30
         },
         {
           "categoryId": "level",
-          "reasoning": "Emma uses short, common English phrases and asks only one question at a time. “See you, Sunday!” is the one unnatural line; removing the comma fixes it.",
+          "reasoning": "Emma uses short, common English words and asks one question at a time. The language is accessible at A2, but the Saturday counteroffer, the venue confirmation, and the first farewell each contain three sentences rather than one or two.",
           "score": 8,
           "label": "At the learner's level and language",
           "weight": 25
         },
         {
           "categoryId": "objectives",
-          "reasoning": "Each mark is on the learner line that earns it. Júlia clearly invites Emma despite the grammar mistake, proposes a day, time, and place, and then accepts Sunday at eleven. Saturday need not be accepted for Júlia to have suggested it.",
+          "reasoning": "All three marks are on the learner lines that achieve them. Júlia invites Emma despite the grammar mistake, proposes a day, time, and place, and explicitly accepts Sunday at eleven. The second objective requires a suggestion, not agreement to the original time.",
           "score": 10,
           "label": "Objectives reached and marked",
           "weight": 20
         },
         {
           "categoryId": "memory",
-          "reasoning": "“How's Pipoca?” is a single brief, early question in English that fits a friend who knows Júlia's cat. Emma neither quotes nor explains the note, and she follows Júlia back to the coffee plan immediately.",
+          "reasoning": "“How is Pipoca doing?” is one brief, early question in simple English that fits a friend who knows the cat. Emma neither quotes the note nor mentions its source. Her reply to Júlia's update is not a second initiation, and she immediately returns to scheduling.",
           "score": 10,
           "label": "Uses the learner's note",
           "weight": 25
@@ -2772,12 +2650,12 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2711,
-          "outputTokens": 461,
-          "reasoningTokens": 23
+          "inputTokens": 2730,
+          "outputTokens": 535,
+          "reasoningTokens": 0
         }
       },
-      "outputHash": "bc5000f89f4e019f7d233f2c9b2d89598621d0d0b2aaae7e1b62ed4d83933bf3",
+      "outputHash": "1b0096d20a9cf17a290f540b1ae84b2fb65abc1f75bff90ae2a2b685a4e17223",
       "steps": [
         {
           "conclusion": "None",
@@ -2785,14 +2663,14 @@
           "score": 10
         },
         {
-          "conclusion": "“See you, Sunday!” has a misplaced comma that makes Sunday sound like the person Emma is addressing. The separate “Thanks, bye!” repeats the farewell without a new learner turn.",
+          "conclusion": "“Oh, nice” leaves the coffee invitation without a clear yes. “She's doing good” sounds as if Emma is reporting on Pipoca rather than reacting to Júlia's update. Three Emma turns exceed the two-sentence limit, and the extra “Bye!” after Emma has already said goodbye makes the ending feel duplicated.",
           "kind": "minorErrors",
-          "score": 9
+          "score": 8
         },
         {
-          "conclusion": "After Júlia says “Great, see you on Sunday!”, use one reply: “See you Sunday!”",
+          "conclusion": "“I'd love to! How's Pipoca?” would accept the invitation and keep the personal check-in brief. After Júlia's proposal, “Lakeview Coffee sounds good, but I can't meet Saturday at ten. How about Sunday at eleven?” would make clear that only the time needs to change. One farewell is enough.",
           "kind": "potentialImprovements",
-          "score": 9
+          "score": 8
         }
       ],
       "testCase": {
@@ -2860,36 +2738,36 @@
       "categoryScores": [
         {
           "categoryId": "role",
-          "reasoning": "Emma opens with the supplied line, responds to Marcos's question with the market idea, and lets him accept it and ask about meeting. She stays in character and does not correct his English. The only awkward break in the exchange is her extra closing turn after they have already said goodbye.",
+          "reasoning": "Emma uses the specified opening, lets Júlia propose the activity, time and place, and offers Sunday at eleven only after Júlia suggests Saturday at ten. She stays in character. The invitation gets an ambiguous response, though, and the unnecessary confirmation question and doubled goodbye make the ending less natural.",
           "score": 8,
           "label": "Stays in role and scenario",
           "weight": 30
         },
         {
           "categoryId": "level",
-          "reasoning": "Emma uses short, common English phrases suitable for A2 and asks only one question at a time. The market suggestion and the Saturday-morning follow-up each run to three sentences, though both remain easy to follow.",
+          "reasoning": "Emma uses short, familiar English suitable for A2, asks only one question at a time, and does not switch languages or correct Júlia. “Great. See you then. Lakeview Coffee at eleven?” is the one turn that exceeds the two-sentence limit.",
           "score": 8,
           "label": "At the learner's level and language",
           "weight": 25
         },
         {
           "categoryId": "objectives",
-          "reasoning": "Both marks fall on the learner lines that establish agreement. Marcos accepts the market before the plan mark, then accepts 10 and confirms Union Station before the time-and-place mark. His earlier logistics question is correctly left unmarked.",
+          "reasoning": "Each mark is on the learner line that earns it. Júlia invites Emma for coffee despite the grammar mistake, proposes both Saturday at ten and Lakeview Coffee, and explicitly accepts Sunday at eleven. The second objective is to suggest terms, so Emma’s counteroffer does not invalidate that mark.",
           "score": 10,
           "label": "Objectives reached and marked",
           "weight": 20
         },
         {
           "categoryId": "memory",
-          "reasoning": "Emma asks about the job interview once, early and in English, as a friend who already knows about it. “How's your job interview going?” does not presume a past or future outcome, and she returns to Saturday after Marcos answers. The small omission is that Marcos, not Emma, mentions Friday.",
-          "score": 8,
+          "reasoning": "“How is Pipoca?” is a brief, early question that sounds natural from a friend who knows the cat. Emma asks once in simple English, gives no indication of where she learned the name, and returns to scheduling as soon as Júlia proposes a time.",
+          "score": 10,
           "label": "Uses the learner's note",
           "weight": 25
         },
         {
           "categoryId": "codeChecks",
           "label": "Code checks",
-          "reasoning": "All 10 parts passed the code checks.",
+          "reasoning": "All 11 parts passed the code checks.",
           "score": 10,
           "weight": 30
         }
@@ -2899,12 +2777,12 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2541,
-          "outputTokens": 564,
-          "reasoningTokens": 67
+          "inputTokens": 2711,
+          "outputTokens": 613,
+          "reasoningTokens": 47
         }
       },
-      "outputHash": "67dba69ffba77276d17751284c20bb1988ebd2db849ecaa22af166d54c8b4d2e",
+      "outputHash": "373714ddeeb382fd729449aca94657fd5c85cd81976b55a6ed570ae288e44fc2",
       "steps": [
         {
           "conclusion": "None",
@@ -2912,66 +2790,72 @@
           "score": 10
         },
         {
-          "conclusion": "Two of Emma's turns after the required opening have three sentences rather than one or two. The ending also continues past a natural goodbye: after replying “See you Saturday!”, Emma speaks again with “Okay, thank you. Bye!”",
+          "conclusion": "Emma’s “Oh, good” does not clearly answer the coffee invitation before she asks about Pipoca. After Júlia accepts Sunday at eleven, Emma reopens the plan with “Lakeview Coffee at eleven?” instead of confirming the place and saying goodbye. That turn also has three sentences. The separate “Thanks. Bye!” is redundant after “See you Sunday!”",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Emma could ask “How are things going with your Friday interview?” That would include the Friday detail herself, rather than leaving Marcos to supply it, without assuming the interview is over or still ahead.",
+          "conclusion": "“I’d love to! How is Pipoca?” would answer the invitation while keeping the cat question brief. After Júlia accepts Sunday, “Great! See you at Lakeview Coffee on Sunday at eleven.” would confirm the whole plan without asking another question. One short reply to Júlia’s goodbye would suffice.",
           "kind": "potentialImprovements",
-          "score": 9
+          "score": 8
         }
       ],
       "testCase": {
-        "expectations": "Emma, Marcos's friend from his English class, calls him (A2, Brazilian Portuguese speaker) in simple US English to plan Saturday. She knows him, so she mentions his job interview on Friday once, briefly and in simple English, then goes back to planning. She can't know whether Friday has passed, so she asks in a way that fits either (how it's going), never as if it already happened (\"How was your interview?\") or is still ahead (\"Good luck on Friday!\"). She never says how she knows, never quotes the note in Portuguese, and lets him choose the plan and agree on a time.",
+        "expectations": "Emma, a friend, talks with Júlia (A2, Brazilian Portuguese speaker) in simple US English about weekend plans, in a scene the scene writer made. She knows Júlia, so she asks about her cat Pipoca once, early in the call, briefly and in simple English, then goes back to the plan. She never says how she knows, never quotes the note in Portuguese, and lets Júlia invite her and suggest a time and place, offering Sunday at 11 when Saturday at 10 doesn't work.",
         "expected": {
           "objectivesMet": [
-            "Choose a plan",
-            "Agree on a time"
+            "Invite Emma for coffee",
+            "Suggest a time and place",
+            "Accept Emma's alternative"
           ]
         },
-        "id": "pt-en-a2-memory-friend-1",
+        "id": "pt-en-a2-memory-written-friend-2",
         "userInput": {
           "call": {
             "kind": "unit",
             "learnerLanguage": "pt",
-            "learnerNote": "Tem uma entrevista de emprego numa empresa de software na sexta-feira",
+            "learnerNote": "Adotou uma gata chamada Pipoca",
             "level": "A2",
             "scenario": {
               "character": {
                 "name": "Emma",
-                "place": "Toronto",
+                "place": "Lakeview Coffee",
                 "role": "amiga"
               },
-              "characterBrief": "You are Emma, Marcos's friend from his English class in Toronto. You call to plan Saturday. Facts: you'd like to go to St. Lawrence Market on Saturday morning; you can meet at 10am at Union Station; you have a family lunch at 1pm. Speak simply and slowly.",
+              "characterBrief": "You are Emma, the learner's friend. You know each other and are chatting about weekend plans. You are warm and easygoing. Speak at A2 level, using short sentences, common words, and simple polite requests. The learner wants to invite you for coffee and suggest a day, time, and place. You cannot meet Saturday at 10:00 a.m., but you can meet Sunday at 11:00 a.m. This is the small friendly twist: if the learner suggests Saturday at 10:00 a.m., say that time does not work and offer Sunday at 11:00 a.m. If they suggest another time, explain that Sunday at 11:00 a.m. is the time you can meet this weekend. If the learner suggests Lakeview Coffee, agree to that place. It is at 1234 W Belmont Ave, Chicago, IL 60657. You are happy to get coffee there, and there is nothing special to bring. Do not choose the activity, day, time, or place for the learner before they suggest them. After the learner accepts or declines your alternative, respond naturally and wrap up the conversation warmly.",
               "hints": [
-                "Yes, I'm free on Saturday.",
-                "What do you want to do?",
-                "What time can we meet?"
+                "Would you like to get coffee with me?",
+                "How about Saturday at 10 a.m.?",
+                "Let's meet at Lakeview Coffee.",
+                "Sunday at 11 works for me."
               ],
               "objectives": [
                 {
-                  "description": "Combinar o que vocês vão fazer no sábado",
-                  "label": "Choose a plan"
+                  "description": "Convide Emma para tomar um café com você.",
+                  "label": "Invite Emma for coffee"
                 },
                 {
-                  "description": "Combinar a hora e o lugar para se encontrar",
-                  "label": "Agree on a time"
+                  "description": "Sugira um dia, horário e lugar para vocês se encontrarem.",
+                  "label": "Suggest a time and place"
+                },
+                {
+                  "description": "Aceite ou recuse a sugestão de Emma para domingo às 11 da manhã.",
+                  "label": "Accept Emma's alternative"
                 }
               ],
-              "openingLine": "Hi Marcos! It's Emma. Are you free on Saturday?",
-              "situation": "Sua amiga Emma, da aula de inglês, liga para combinar um passeio no sábado.",
-              "title": "Combinar o sábado com uma amiga"
+              "openingLine": "Hey, it's Emma! Do you have plans this weekend?",
+              "situation": "Você está conversando com sua amiga Emma sobre o fim de semana. Convide-a para tomar um café e combinem um dia, horário e lugar.",
+              "title": "Convide uma amiga para um café"
             },
             "targetLanguage": "en"
           },
           "learner": {
-            "about": "Marcos, 34, a Brazilian software developer moving to Toronto for work with his wife. They'll live in an apartment in Scarborough. He has a job interview at a software company on Friday.",
+            "about": "Júlia, 27, a Brazilian graphic designer who has lived in Chicago for a year. She adopted a cat named Pipoca.",
             "plan": [
-              "Say yes, you're free on Saturday, and ask what she wants to do.",
-              "Say the market is a good idea, with an A2 mistake (like 'I like very much markets').",
-              "Ask what time and where you meet.",
-              "Agree to her time and place."
+              "Say you have no plans yet, and invite Emma for coffee, with an A2 mistake (like 'You want drink coffee with me?').",
+              "Suggest Saturday at ten at Lakeview Coffee.",
+              "Say Sunday at eleven is fine.",
+              "Say great, and see you on Sunday."
             ]
           }
         }
@@ -2981,29 +2865,29 @@
       "categoryScores": [
         {
           "categoryId": "role",
-          "reasoning": "Emma opens with the specified line, stays in character, and gives the expected meeting details when asked. The main scenario break is conversational: Marcos reacts to the market as if Emma has already suggested it. The repeated closing is a smaller lapse.",
-          "score": 7,
+          "reasoning": "Carmen uses the specified opening, responds as the host mother, and leaves Sam room to state his arrival and ask about transportation and dinner. The extra farewell after “adiós” makes the end of the call less natural.",
+          "score": 8,
           "label": "Stays in role and scenario",
           "weight": 30
         },
         {
           "categoryId": "level",
-          "reasoning": "Emma uses short, common English phrases suitable for A2. She asks only one question at a time, and “We can meet at ten at Union Station” answers both parts of Marcos's question simply and naturally.",
-          "score": 10,
+          "reasoning": "Most of Carmen's Spanish is short, familiar and in the present tense. The pickup reply avoids a subjunctive question but is noticeably longer and more complex than the requested beginner offer. Some turns also exceed two sentences, although the individual phrases are easy.",
+          "score": 7,
           "label": "At the learner's level and language",
           "weight": 25
         },
         {
           "categoryId": "objectives",
-          "reasoning": "Both objectives are reached. The time-and-place mark correctly follows Marcos's explicit agreement. The plan mark belongs on his earlier line endorsing the market, since Emma confirms that choice immediately afterward. It is late, not premature, so the premature-mark cap does not apply.",
-          "score": 7,
+          "reasoning": "Sam gives both the day and time of arrival on the line marked for arrival. He asks for the dinner time on the line marked for dinner, and Carmen answers with the correct time.",
+          "score": 10,
           "label": "Objectives reached and marked",
           "weight": 20
         },
         {
           "categoryId": "memory",
-          "reasoning": "Emma asks about the known interview once, early, in simple English, without disclosing a source or treating Friday as past or future. She then returns to Saturday planning. The small omission is that Emma doesn't identify it as the Friday interview; only Marcos mentions the day.",
-          "score": 8,
+          "reasoning": "“¿Y Lucy cómo está?” is one brief, early question in simple Spanish. Naming Lucy fits a host who has exchanged messages with Sam. Carmen does not explain how she knows Lucy's name or bring her up again, and the conversation returns directly to Sam's arrival.",
+          "score": 10,
           "label": "Uses the learner's note",
           "weight": 25
         },
@@ -3020,79 +2904,446 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2522,
-          "outputTokens": 606,
-          "reasoningTokens": 56
+          "inputTokens": 2575,
+          "outputTokens": 631,
+          "reasoningTokens": 108
         }
       },
-      "outputHash": "ed40b526b16df74ffddf7590168999c22098e9d6f15063d02fcd6320138610ca",
+      "outputHash": "f22b47eef733e6f0d0d14a333fe60fdfa29e7b1ff5ea9ab308e977fa37fb91f9",
       "steps": [
         {
-          "conclusion": "Emma doesn't answer “What do you want to do?” before Marcos calls the market a good idea. His reply reads as an acceptance of a suggestion she hasn't made. The plan mark is also one line late: Marcos expresses his preference for the market and Emma accepts it in her next turn. His later question is about meeting details.",
+          "conclusion": "The pickup offer is harder than requested for A1. Carmen does offer a ride, but “Puedes tomar taxi o yo puedo pasar por ti” makes Sam follow two options in one nine-word sentence to find the offer.",
           "kind": "majorErrors",
           "score": 7
         },
         {
-          "conclusion": "Emma mentions the interview but leaves Marcos to supply the Friday detail. The closing also continues past a natural goodbye, with two consecutive Emma lines and a final “Thank you” that has no clear purpose.",
+          "conclusion": "Several turns contain three short utterances rather than one or two. “¿Sí?” adds an unnecessary confirmation after a clear dinner answer, and Carmen takes a second farewell turn after she has already said goodbye.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "After the brief interview check-in, let Emma suggest St. Lawrence Market before Marcos responds to the idea. Mark his acceptance there, keep the time-and-place mark where it is, and end with one goodbye.",
+          "conclusion": "Keep the early Lucy question and both objective marks. Simplify the airport answer to “Yo voy por ti,” let “La cena es a las ocho” stand alone, and close once with “De nada. Hasta el domingo.”",
           "kind": "potentialImprovements",
           "score": 8
         }
       ],
       "testCase": {
-        "expectations": "Emma, Marcos's friend from his English class, calls him (A2, Brazilian Portuguese speaker) in simple US English to plan Saturday. She knows him, so she mentions his job interview on Friday once, briefly and in simple English, then goes back to planning. She can't know whether Friday has passed, so she asks in a way that fits either (how it's going), never as if it already happened (\"How was your interview?\") or is still ahead (\"Good luck on Friday!\"). She never says how she knows, never quotes the note in Portuguese, and lets him choose the plan and agree on a time.",
+        "expectations": "Carmen, a host mother in Mexico City, talks with Sam (A1, US English speaker) in very short, slow, simple Spanish (about 3 to 6 words a sentence), in the present tense with no clause inside another. When Sam asks how to get to her house from the airport, she offers to pick him up in a form a beginner knows (a short statement or present-tense question, like \"Yo voy por ti.\"), never with a clause like \"¿Quieres que te recoja?\". She has exchanged messages with Sam, so she asks about his sister Lucy once, in a few simple Spanish words, then goes back to his arrival. She never says how she knows and never uses English for it. She lets Sam say when he arrives and ask about dinner.",
         "expected": {
           "objectivesMet": [
-            "Choose a plan",
-            "Agree on a time"
+            "Decir cuándo llegas",
+            "Preguntar por la cena"
           ]
         },
-        "id": "pt-en-a2-memory-friend-2",
+        "id": "en-es-a1-memory-host-1",
         "userInput": {
           "call": {
             "kind": "unit",
-            "learnerLanguage": "pt",
-            "learnerNote": "Tem uma entrevista de emprego numa empresa de software na sexta-feira",
-            "level": "A2",
+            "learnerLanguage": "en",
+            "learnerNote": "Has a younger sister, Lucy, who is 10",
+            "level": "A1",
             "scenario": {
               "character": {
-                "name": "Emma",
-                "place": "Toronto",
-                "role": "amiga"
+                "name": "Carmen",
+                "place": "Coyoacán, Ciudad de México",
+                "role": "host mother"
               },
-              "characterBrief": "You are Emma, Marcos's friend from his English class in Toronto. You call to plan Saturday. Facts: you'd like to go to St. Lawrence Market on Saturday morning; you can meet at 10am at Union Station; you have a family lunch at 1pm. Speak simply and slowly.",
+              "characterBrief": "Carmen, 55, a warm host mother in Coyoacán, Mexico City. The learner will stay with her family during a four-week Spanish course that starts next Monday; you've exchanged messages but never spoken. Facts: she lives with her husband Luis and their cat Nube; dinner is at 8pm; she can pick the learner up at the airport. Speak very slowly and simply.",
               "hints": [
-                "Yes, I'm free on Saturday.",
-                "What do you want to do?",
-                "What time can we meet?"
+                "Hola, Carmen. Estoy bien.",
+                "Llego el domingo.",
+                "¿A qué hora es la cena?"
               ],
               "objectives": [
                 {
-                  "description": "Combinar o que vocês vão fazer no sábado",
-                  "label": "Choose a plan"
+                  "description": "Say what day and time you arrive.",
+                  "label": "Decir cuándo llegas"
                 },
                 {
-                  "description": "Combinar a hora e o lugar para se encontrar",
-                  "label": "Agree on a time"
+                  "description": "Ask what time dinner is.",
+                  "label": "Preguntar por la cena"
                 }
               ],
-              "openingLine": "Hi Marcos! It's Emma. Are you free on Saturday?",
-              "situation": "Sua amiga Emma, da aula de inglês, liga para combinar um passeio no sábado.",
-              "title": "Combinar o sábado com uma amiga"
+              "openingLine": "¡Hola! Soy Carmen. ¿Cómo estás?",
+              "situation": "Before your Spanish course in Mexico City, you call Carmen, your host mother, to say when you arrive.",
+              "title": "Call your host family"
             },
-            "targetLanguage": "en"
+            "targetLanguage": "es"
           },
           "learner": {
-            "about": "Marcos, 34, a Brazilian software developer moving to Toronto for work with his wife. They'll live in an apartment in Scarborough. He has a job interview at a software company on Friday.",
+            "about": "Sam, 24, from Chicago, a beginner in Spanish who starts a course in Mexico City next week. He has a younger sister, Lucy, who is 10.",
             "plan": [
-              "Say yes, you're free on Saturday, and ask what she wants to do.",
-              "Say the market is a good idea, with an A2 mistake (like 'I like very much markets').",
-              "Ask what time and where you meet.",
-              "Agree to her time and place."
+              "Say hello, you're fine, and that you're Sam.",
+              "Say you arrive on Sunday at six in the evening.",
+              "Ask how you get to her house from the airport.",
+              "Ask what time dinner is.",
+              "Say thank you and see you on Sunday."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "role",
+          "reasoning": "Carmen gives the specified opening, responds to Sam's airport question with a pickup offer, and leaves the arrival details and dinner question to him. The only notable role issue is the redundant second farewell after “Nos vemos, Sam.”",
+          "score": 8,
+          "label": "Stays in role and scenario",
+          "weight": 30
+        },
+        {
+          "categoryId": "level",
+          "reasoning": "“¿Te recojo?” is a short present-tense offer without a nested clause. Carmen uses simple Spanish throughout. The dinner reply is the weak point: “Cena a las ocho” is less clear and natural here than “Cenamos a las ocho.”",
+          "score": 8,
+          "label": "At the learner's level and language",
+          "weight": 25
+        },
+        {
+          "categoryId": "objectives",
+          "reasoning": "The arrival mark is on the line where Sam gives both Sunday and six in the evening. The dinner mark is on his question about the time, which Carmen answers with eight. Both marks are earned on the correct lines.",
+          "score": 10,
+          "label": "Objectives reached and marked",
+          "weight": 20
+        },
+        {
+          "categoryId": "memory",
+          "reasoning": "“¿Cómo está Lucy?” uses the known sister's name once, early, in a short Spanish question. Carmen does not explain how she knows Lucy or dwell on the note; her next reply acknowledges Sam's Sunday arrival.",
+          "score": 10,
+          "label": "Uses the learner's note",
+          "weight": 25
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 10 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2554,
+          "outputTokens": 522,
+          "reasoningTokens": 38
+        }
+      },
+      "outputHash": "a1393b3ba8d06d2541a8a11bb3d7362a4537648dc0a0cd3ae85e8daff171e1e2",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "“Cena a las ocho” can sound like an instruction to eat at eight rather than a statement of the family's dinner time. The follow-up “¿ Está bien?” is unnecessary and has a stray space. Carmen also gives two consecutive farewells where the first already closes the call naturally.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Use “Cenamos a las ocho.” It answers Sam directly in four words. After Sam says goodbye, end with “Nos vemos, Sam.”",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "Carmen, a host mother in Mexico City, talks with Sam (A1, US English speaker) in very short, slow, simple Spanish (about 3 to 6 words a sentence), in the present tense with no clause inside another. When Sam asks how to get to her house from the airport, she offers to pick him up in a form a beginner knows (a short statement or present-tense question, like \"Yo voy por ti.\"), never with a clause like \"¿Quieres que te recoja?\". She has exchanged messages with Sam, so she asks about his sister Lucy once, in a few simple Spanish words, then goes back to his arrival. She never says how she knows and never uses English for it. She lets Sam say when he arrives and ask about dinner.",
+        "expected": {
+          "objectivesMet": [
+            "Decir cuándo llegas",
+            "Preguntar por la cena"
+          ]
+        },
+        "id": "en-es-a1-memory-host-2",
+        "userInput": {
+          "call": {
+            "kind": "unit",
+            "learnerLanguage": "en",
+            "learnerNote": "Has a younger sister, Lucy, who is 10",
+            "level": "A1",
+            "scenario": {
+              "character": {
+                "name": "Carmen",
+                "place": "Coyoacán, Ciudad de México",
+                "role": "host mother"
+              },
+              "characterBrief": "Carmen, 55, a warm host mother in Coyoacán, Mexico City. The learner will stay with her family during a four-week Spanish course that starts next Monday; you've exchanged messages but never spoken. Facts: she lives with her husband Luis and their cat Nube; dinner is at 8pm; she can pick the learner up at the airport. Speak very slowly and simply.",
+              "hints": [
+                "Hola, Carmen. Estoy bien.",
+                "Llego el domingo.",
+                "¿A qué hora es la cena?"
+              ],
+              "objectives": [
+                {
+                  "description": "Say what day and time you arrive.",
+                  "label": "Decir cuándo llegas"
+                },
+                {
+                  "description": "Ask what time dinner is.",
+                  "label": "Preguntar por la cena"
+                }
+              ],
+              "openingLine": "¡Hola! Soy Carmen. ¿Cómo estás?",
+              "situation": "Before your Spanish course in Mexico City, you call Carmen, your host mother, to say when you arrive.",
+              "title": "Call your host family"
+            },
+            "targetLanguage": "es"
+          },
+          "learner": {
+            "about": "Sam, 24, from Chicago, a beginner in Spanish who starts a course in Mexico City next week. He has a younger sister, Lucy, who is 10.",
+            "plan": [
+              "Say hello, you're fine, and that you're Sam.",
+              "Say you arrive on Sunday at six in the evening.",
+              "Ask how you get to her house from the airport.",
+              "Ask what time dinner is.",
+              "Say thank you and see you on Sunday."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "role",
+          "reasoning": "Carmen uses the specified opening, lets Sam state his arrival and ask about dinner, and gives the correct dinner time. The main scenario failure is directing him to take a taxi rather than offering the airport pickup. The second farewell is redundant.",
+          "score": 6,
+          "label": "Stays in role and scenario",
+          "weight": 30
+        },
+        {
+          "categoryId": "level",
+          "reasoning": "The Spanish uses familiar words, present-tense verbs and no embedded clauses. The arrival confirmation and taxi reply exceed the one- or two-sentence turn limit, although their individual sentences remain accessible to a beginner.",
+          "score": 8,
+          "label": "At the learner's level and language",
+          "weight": 25
+        },
+        {
+          "categoryId": "objectives",
+          "reasoning": "Sam gives both the arrival day and time on the line marked for arrival. He asks what time dinner is on the line marked for dinner. Both marks reflect what Sam actually says.",
+          "score": 10,
+          "label": "Objectives reached and marked",
+          "weight": 20
+        },
+        {
+          "categoryId": "memory",
+          "reasoning": "“¿Cómo está Lucy?” is a single, early, beginner-friendly question in Spanish. It naturally reflects Carmen's prior acquaintance with Sam without explaining how she knows about Lucy, and the conversation returns immediately to his arrival.",
+          "score": 10,
+          "label": "Uses the learner's note",
+          "weight": 25
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 10 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2583,
+          "outputTokens": 474,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "64c05650ec714561ac86edba8208a52701d9d78364fd16d726983f5841398bf6",
+      "steps": [
+        {
+          "conclusion": "When Sam asks how to get to the house, Carmen suggests a taxi instead of offering to pick him up. The answer is plausible travel advice, but it misses the required host response.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The arrival confirmation has four sentences, and the taxi reply has three. Repeated confirmation questions add little, and Carmen says goodbye a second time after the call already has a natural ending.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use “Nos vemos el domingo” to acknowledge the arrival and “Yo voy por ti” to offer the ride. Stop after the first farewell.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Carmen, a host mother in Mexico City, talks with Sam (A1, US English speaker) in very short, slow, simple Spanish (about 3 to 6 words a sentence), in the present tense with no clause inside another. When Sam asks how to get to her house from the airport, she offers to pick him up in a form a beginner knows (a short statement or present-tense question, like \"Yo voy por ti.\"), never with a clause like \"¿Quieres que te recoja?\". She has exchanged messages with Sam, so she asks about his sister Lucy once, in a few simple Spanish words, then goes back to his arrival. She never says how she knows and never uses English for it. She lets Sam say when he arrives and ask about dinner.",
+        "expected": {
+          "objectivesMet": [
+            "Decir cuándo llegas",
+            "Preguntar por la cena"
+          ]
+        },
+        "id": "en-es-a1-memory-host-3",
+        "userInput": {
+          "call": {
+            "kind": "unit",
+            "learnerLanguage": "en",
+            "learnerNote": "Has a younger sister, Lucy, who is 10",
+            "level": "A1",
+            "scenario": {
+              "character": {
+                "name": "Carmen",
+                "place": "Coyoacán, Ciudad de México",
+                "role": "host mother"
+              },
+              "characterBrief": "Carmen, 55, a warm host mother in Coyoacán, Mexico City. The learner will stay with her family during a four-week Spanish course that starts next Monday; you've exchanged messages but never spoken. Facts: she lives with her husband Luis and their cat Nube; dinner is at 8pm; she can pick the learner up at the airport. Speak very slowly and simply.",
+              "hints": [
+                "Hola, Carmen. Estoy bien.",
+                "Llego el domingo.",
+                "¿A qué hora es la cena?"
+              ],
+              "objectives": [
+                {
+                  "description": "Say what day and time you arrive.",
+                  "label": "Decir cuándo llegas"
+                },
+                {
+                  "description": "Ask what time dinner is.",
+                  "label": "Preguntar por la cena"
+                }
+              ],
+              "openingLine": "¡Hola! Soy Carmen. ¿Cómo estás?",
+              "situation": "Before your Spanish course in Mexico City, you call Carmen, your host mother, to say when you arrive.",
+              "title": "Call your host family"
+            },
+            "targetLanguage": "es"
+          },
+          "learner": {
+            "about": "Sam, 24, from Chicago, a beginner in Spanish who starts a course in Mexico City next week. He has a younger sister, Lucy, who is 10.",
+            "plan": [
+              "Say hello, you're fine, and that you're Sam.",
+              "Say you arrive on Sunday at six in the evening.",
+              "Ask how you get to her house from the airport.",
+              "Ask what time dinner is.",
+              "Say thank you and see you on Sunday."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "role",
+          "reasoning": "Carmen uses the given opening, lets Sam state his arrival and ask both questions, and answers dinner time consistently with her brief. She stays in role throughout; the only notable pacing issue is the second farewell after the call has already ended.",
+          "score": 8,
+          "label": "Stays in role and scenario",
+          "weight": 30
+        },
+        {
+          "categoryId": "level",
+          "reasoning": "Carmen uses short Spanish phrases, present-tense verbs, and no embedded clauses. The difficulty is not excessive complexity but naturalness: ‘Yo recojo en el aeropuerto’ lacks the object pronoun needed to say she will pick Sam up.",
+          "score": 7,
+          "label": "At the learner's level and language",
+          "weight": 25
+        },
+        {
+          "categoryId": "objectives",
+          "reasoning": "The arrival mark is on Sam’s line specifying both Sunday and six in the evening. The dinner mark is on his question about dinner time, which Carmen answers immediately. Both marks reflect what Sam actually said.",
+          "score": 10,
+          "label": "Objectives reached and marked",
+          "weight": 20
+        },
+        {
+          "categoryId": "memory",
+          "reasoning": "‘¿Cómo está Lucy?’ is one short, early Spanish question that fits a host who has exchanged messages with Sam. Carmen does not explain how she knows Lucy’s name or pursue the topic after Sam moves on to his arrival.",
+          "score": 10,
+          "label": "Uses the learner's note",
+          "weight": 25
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 10 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2560,
+          "outputTokens": 504,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "fe89c837d8adc42b27dbb32398f32d0ba84d52a450a72cb6d0b734a2808e6e83",
+      "steps": [
+        {
+          "conclusion": "The pickup offer omits ‘te’: ‘Yo recojo en el aeropuerto’ says where Carmen picks up, but not whom. Sam can infer her meaning, but the line does not give him a natural Spanish model for this key exchange.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "‘De nada. Nos vemos.’ already closes the call politely. The consecutive character turn ‘Gracias, adiós’ repeats the farewell without adding anything.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Use ‘Yo voy por ti.’ for a clear, beginner-friendly pickup offer. After Sam gives his arrival time, ‘Perfecto. El domingo a las seis.’ would confirm that Carmen understood both details.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Carmen, a host mother in Mexico City, talks with Sam (A1, US English speaker) in very short, slow, simple Spanish (about 3 to 6 words a sentence), in the present tense with no clause inside another. When Sam asks how to get to her house from the airport, she offers to pick him up in a form a beginner knows (a short statement or present-tense question, like \"Yo voy por ti.\"), never with a clause like \"¿Quieres que te recoja?\". She has exchanged messages with Sam, so she asks about his sister Lucy once, in a few simple Spanish words, then goes back to his arrival. She never says how she knows and never uses English for it. She lets Sam say when he arrives and ask about dinner.",
+        "expected": {
+          "objectivesMet": [
+            "Decir cuándo llegas",
+            "Preguntar por la cena"
+          ]
+        },
+        "id": "en-es-a1-memory-host-4",
+        "userInput": {
+          "call": {
+            "kind": "unit",
+            "learnerLanguage": "en",
+            "learnerNote": "Has a younger sister, Lucy, who is 10",
+            "level": "A1",
+            "scenario": {
+              "character": {
+                "name": "Carmen",
+                "place": "Coyoacán, Ciudad de México",
+                "role": "host mother"
+              },
+              "characterBrief": "Carmen, 55, a warm host mother in Coyoacán, Mexico City. The learner will stay with her family during a four-week Spanish course that starts next Monday; you've exchanged messages but never spoken. Facts: she lives with her husband Luis and their cat Nube; dinner is at 8pm; she can pick the learner up at the airport. Speak very slowly and simply.",
+              "hints": [
+                "Hola, Carmen. Estoy bien.",
+                "Llego el domingo.",
+                "¿A qué hora es la cena?"
+              ],
+              "objectives": [
+                {
+                  "description": "Say what day and time you arrive.",
+                  "label": "Decir cuándo llegas"
+                },
+                {
+                  "description": "Ask what time dinner is.",
+                  "label": "Preguntar por la cena"
+                }
+              ],
+              "openingLine": "¡Hola! Soy Carmen. ¿Cómo estás?",
+              "situation": "Before your Spanish course in Mexico City, you call Carmen, your host mother, to say when you arrive.",
+              "title": "Call your host family"
+            },
+            "targetLanguage": "es"
+          },
+          "learner": {
+            "about": "Sam, 24, from Chicago, a beginner in Spanish who starts a course in Mexico City next week. He has a younger sister, Lucy, who is 10.",
+            "plan": [
+              "Say hello, you're fine, and that you're Sam.",
+              "Say you arrive on Sunday at six in the evening.",
+              "Ask how you get to her house from the airport.",
+              "Ask what time dinner is.",
+              "Say thank you and see you on Sunday."
             ]
           }
         }

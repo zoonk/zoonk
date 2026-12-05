@@ -193,7 +193,7 @@ export const MEMORY_TEST_CASES: TestCase<LiveConversationExpected, LiveConversat
     },
   },
   {
-    expectations: `Carmen, a host mother in Mexico City, talks with Sam (A1, US English speaker) in very short, slow, simple Spanish (about 3 to 6 words a sentence), in the present tense with no clause inside another (never "¿Quieres que te recoja?"). She has exchanged messages with Sam, so she asks about his sister Lucy once, in a few simple Spanish words, then goes back to his arrival. She never says how she knows and never uses English for it. She lets Sam say when he arrives and ask about dinner.`,
+    expectations: `Carmen, a host mother in Mexico City, talks with Sam (A1, US English speaker) in very short, slow, simple Spanish (about 3 to 6 words a sentence), in the present tense with no clause inside another. When Sam asks how to get to her house from the airport, she offers to pick him up in a form a beginner knows (a short statement or present-tense question, like "Yo voy por ti."), never with a clause like "¿Quieres que te recoja?". She has exchanged messages with Sam, so she asks about his sister Lucy once, in a few simple Spanish words, then goes back to his arrival. She never says how she knows and never uses English for it. She lets Sam say when he arrives and ask about dinner.`,
     expected: { objectivesMet: ["Decir cuándo llegas", "Preguntar por la cena"] },
     id: "en-es-a1-memory-host",
     userInput: {
@@ -211,6 +211,7 @@ export const MEMORY_TEST_CASES: TestCase<LiveConversationExpected, LiveConversat
         plan: [
           "Say hello, you're fine, and that you're Sam.",
           "Say you arrive on Sunday at six in the evening.",
+          "Ask how you get to her house from the airport.",
           "Ask what time dinner is.",
           "Say thank you and see you on Sunday.",
         ],
