@@ -2,6 +2,7 @@
 
 import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
+import { usePreloadBaseMaps } from "@zoonk/learn/maps/base-map-store";
 import { usePreloadMath } from "@zoonk/learn/rich-text/use-preload-math";
 import { useCallback, useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "react";
 import { type PlayerLinkComponent } from "../player-context";
@@ -169,6 +170,7 @@ export function LessonPlayerProvider({
   useAbandonTracking({ state, track });
   usePreloadMath(lesson.steps);
   usePreloadActivityCanvases(lesson.steps);
+  usePreloadBaseMaps(lesson.steps);
   const shown = useMemo(() => showAttemptInView(state), [state]);
   const screen = useMemo(() => getLessonScreen(shown), [shown]);
   const pictureSteps = useMemo(() => Object.values(state.steps), [state.steps]);

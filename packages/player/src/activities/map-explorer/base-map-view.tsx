@@ -4,9 +4,11 @@ import {
   type BaseMapDrawing,
   type BaseMapRegionTone,
 } from "@zoonk/core/library/activities/base-maps/base-map-drawing";
+import { MapShapes } from "@zoonk/learn/maps/map-shapes";
+import { type MapBox, type MapPoint } from "@zoonk/learn/maps/map-viewport";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type MapLabelPlacement, isMapLabelNamed, placeMapLabels } from "./map-labels";
-import { type MapBox, type MapPoint, strayRegions } from "./map-viewport";
+import { strayRegions } from "./map-viewport";
 import { useMapLabelSizes } from "./use-map-label-sizes";
 
 const REGION_CLASS: Record<BaseMapRegionTone, string> = {
@@ -41,7 +43,7 @@ type MapDrawingProps = {
   measureLabel: (index: number, element: SVGTextElement | null) => void;
 };
 
-function MapShapes({ drawing, labelSpots }: Pick<MapDrawingProps, "drawing" | "labelSpots">) {
+function ExplorerShapes({ drawing, labelSpots }: Pick<MapDrawingProps, "drawing" | "labelSpots">) {
   const stray = strayRegions({
     labels: drawing.labels,
     legendTones: drawing.legend.map((item) => item.tone),
@@ -50,23 +52,13 @@ function MapShapes({ drawing, labelSpots }: Pick<MapDrawingProps, "drawing" | "l
   });
 
   return (
-    <>
-      {drawing.sphere && <path className="fill-viz-secondary-soft" d={drawing.sphere} />}
-
-      <g className="stroke-viz-grid" strokeLinejoin="round">
-        {drawing.regions
-          .filter((region) => !stray.includes(region.id))
-          .map((region) => (
-            <path
-              className={REGION_CLASS[region.tone]}
-              d={region.path}
-              key={region.id}
-              strokeWidth={0.75}
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
-      </g>
-
+    <MapShapes
+      className="stroke-viz-grid"
+      drawing={drawing}
+      fill={(region) => (stray.includes(region.id) ? null : REGION_CLASS[region.tone])}
+      insetClassName="stroke-viz-grid"
+      seaClassName="fill-viz-secondary-soft"
+    >
       <g className="stroke-background fill-none" strokeLinecap="round">
         {drawing.streets.map((street) => (
           <path
@@ -78,20 +70,7 @@ function MapShapes({ drawing, labelSpots }: Pick<MapDrawingProps, "drawing" | "l
           />
         ))}
       </g>
-
-      {drawing.insets.map((inset) => (
-        <rect
-          className="stroke-viz-grid fill-none"
-          height={inset.height}
-          key={`${inset.x}-${inset.y}`}
-          strokeWidth={1}
-          vectorEffect="non-scaling-stroke"
-          width={inset.width}
-          x={inset.x}
-          y={inset.y}
-        />
-      ))}
-    </>
+    </MapShapes>
   );
 }
 
@@ -248,7 +227,7 @@ export function BaseMapView({
         viewBox={`${crop.x} ${crop.y} ${crop.width} ${crop.height}`}
         width={width}
       >
-        <MapShapes drawing={drawing} labelSpots={labelSpots} />
+        <ExplorerShapes drawing={drawing} labelSpots={labelSpots} />
 
         {pins.map((pin) => {
           const [spot, shown] = [toMap(pin.spot), toMap(pin.shown)];

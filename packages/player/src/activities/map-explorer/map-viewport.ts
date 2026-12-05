@@ -1,77 +1,7 @@
+import { type MapPoint } from "@zoonk/learn/maps/map-viewport";
 import { clamp } from "../_utils/snap-value";
 
-export type MapPoint = { x: number; y: number };
-export type MapBox = { height: number; width: number; x: number; y: number };
-
-const MIN_ASPECT = 0.62;
-export const MAP_MAX_ASPECT = 1.05;
-const SPREAD_PADDING = 0.6;
-const EDGE_PADDING = 0.06;
 const RELAX_ROUNDS = 40;
-
-function withAspect(
-  box: { height: number; width: number },
-  maxAspect: number,
-  wantedMinAspect = MIN_ASPECT,
-): { height: number; width: number } {
-  const aspect = box.height / box.width;
-  const minAspect = Math.min(wantedMinAspect, maxAspect);
-
-  if (aspect > maxAspect) {
-    return { height: box.height, width: box.height / maxAspect };
-  }
-
-  return aspect < minAspect ? { height: box.width * minAspect, width: box.width } : box;
-}
-
-export function fitViewport({
-  map,
-  maxAspect = MAP_MAX_ASPECT,
-  maxZoom,
-  minAspect,
-  points,
-}: {
-  map: { height: number; width: number };
-  maxAspect?: number;
-  maxZoom: number;
-  minAspect?: number;
-  points: readonly MapPoint[];
-}): MapBox {
-  if (points.length === 0) {
-    return { height: map.height, width: map.width, x: 0, y: 0 };
-  }
-
-  const xs = points.map((point) => point.x);
-  const ys = points.map((point) => point.y);
-
-  const [left, right, top, bottom] = [
-    Math.min(...xs),
-    Math.max(...xs),
-    Math.min(...ys),
-    Math.max(...ys),
-  ];
-
-  const edge = Math.max(map.width, map.height) * EDGE_PADDING;
-
-  const wanted = withAspect(
-    {
-      height: Math.max((bottom - top) * (1 + SPREAD_PADDING) + edge * 2, map.height / maxZoom),
-      width: Math.max((right - left) * (1 + SPREAD_PADDING) + edge * 2, map.width / maxZoom),
-    },
-    Math.min(maxAspect, MAP_MAX_ASPECT),
-    minAspect,
-  );
-
-  const [width, height] = [Math.min(wanted.width, map.width), Math.min(wanted.height, map.height)];
-  const [centerX, centerY] = [(left + right) / 2, (top + bottom) / 2];
-
-  return {
-    height,
-    width,
-    x: clamp(centerX - width / 2, 0, map.width - width),
-    y: clamp(centerY - height / 2, 0, map.height - height),
-  };
-}
 
 export function spreadPins({
   distance,

@@ -1,3 +1,4 @@
+import { type MapBox, type MapPoint } from "@zoonk/learn/maps/map-viewport";
 import { LABEL_CLEARANCE } from "../_utils/drawing-label";
 import { clamp } from "../_utils/snap-value";
 import {
@@ -7,7 +8,6 @@ import {
   labelProjection,
   streetCandidates,
 } from "./map-label-geometry";
-import { type MapBox, type MapPoint } from "./map-viewport";
 
 function clearOfLabel(label: MapLabelSpot, other: MapLabelSpot): boolean {
   return (

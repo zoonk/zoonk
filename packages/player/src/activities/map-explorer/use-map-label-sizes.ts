@@ -1,8 +1,8 @@
 "use client";
 
+import { type MapBox, type MapPoint } from "@zoonk/learn/maps/map-viewport";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { measureDrawingLabel } from "../_utils/drawing-label";
-import { type MapBox, type MapPoint } from "./map-viewport";
 
 type MapLabelSize = { height: number; offsetX: number; offsetY: number; width: number };
 
