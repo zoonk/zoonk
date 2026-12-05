@@ -10,6 +10,14 @@ import { lessonIssuesSchema, toLessonIssue } from "../quality/lesson-issues";
 import { type LanguageLessonInputs, formatLanguageLessonInputs } from "./language-lesson";
 import promptTemplate from "./language-lesson-check.prompt.md";
 
+/**
+ * At its default reasoning Opus 5.5 caught a planted "FRÉD-do" for "freddo" in 1 of 3 runs; at
+ * medium it caught all 42 slips of the review eval, at the same cost, and flagged 3 of 27 clean runs
+ * over arguable points (a final "m" a Brazilian reads as nasal). Low caught 7 of 12 Italian vowel
+ * slips (5 Dec 2026, #3835).
+ */
+const defaultReasoning: Reasoning = "medium";
+
 export type CheckLanguageLessonParams = LanguageLessonInputs & {
   /** Every screen as learners see it, in order. */
   screens: readonly { kind: string; content: unknown }[];
@@ -42,7 +50,14 @@ CHANGED_SCREENS: ${changed || "none"}
 }
 
 export async function checkLanguageLesson(params: CheckLanguageLessonParams) {
-  const { analytics, reasoning, screens, serviceTier, useFallback = true } = params;
+  const {
+    analytics,
+    reasoning = defaultReasoning,
+    screens,
+    serviceTier,
+    useFallback = true,
+  } = params;
+
   const reviewers = getLessonCheckModels({ kind: "language", writerModel: params.writerModel });
   const model = params.model ?? reviewers.model;
 
