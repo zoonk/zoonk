@@ -110,14 +110,8 @@ export async function readSavedGoalOpening(
   goalId: string,
   country: string | null,
 ): Promise<SavedGoalOpening | null> {
-  const goal = await prisma.goal.findUniqueOrThrow({
-    select: { openingLesson: { select: { id: true, title: true } }, openingSkill: true },
-    where: { id: goalId },
-  });
-
-  return goal.openingLesson
-    ? { lesson: goal.openingLesson, skill: goalOpeningSkillSchema.parse(goal.openingSkill) }
-    : null;
+  const { saved } = await findSavedOpening(goalId, country);
+  return saved;
 }
 
 type TaggedChapter = {
