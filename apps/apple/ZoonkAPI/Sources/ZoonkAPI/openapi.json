@@ -78479,6 +78479,22 @@
               "targetLanguage": {
                 "nullable": true,
                 "type": "string"
+              },
+              "readingScript": {
+                "nullable": true,
+                "description": "The script the learner reads the language in, which every text of the language they receive is written in; null for a language written one way",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ReadingScript"
+                  }
+                ]
+              },
+              "scriptChoices": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ScriptChoice"
+                },
+                "description": "The scripts the learner can read the language in (`PUT /me/reading-scripts/{language}`), the one lessons are written in first; empty for a language written one way"
               }
             },
             "required": [
@@ -78493,7 +78509,9 @@
               "skills",
               "steps",
               "summary",
-              "targetLanguage"
+              "targetLanguage",
+              "readingScript",
+              "scriptChoices"
             ]
           },
           "resume": {
