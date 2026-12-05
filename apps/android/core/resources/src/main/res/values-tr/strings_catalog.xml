@@ -32,6 +32,7 @@
   "catalog_expand": "af1fa2c715a6bd10d9f63e9f12aa12b18a77c9cef51e819f722f0b8c86996358",
   "catalog_go_to_chapter": "e9f4dbe9cbe98615196392b2859eaee01c5f76618913aa2ff8a0aa119ad6378b",
   "catalog_goal_example": "1e04b73b5675cd54c962e36b3aebaa12855f9a374ef626f9ea283dbef183aabe",
+  "catalog_goal_example_enem": "02ea9464f8e544e8c421bed666a4f8b1f2d2681b9dd7ca3362eb0d17f3b533ff",
   "catalog_guess_chip": "5cc405ec6ab43314d23e2a6e24b7704ccf2907c964c6bb45fb494732f0485663",
   "catalog_guess_note": "2e9b71899d2b6e8c220cdc11f86ca9471169620cab660d5f11f8adc93fe8553e",
   "catalog_ideas": "e758ae988b93c0ec40288cef0288ce6d512bb9cb239350cbf7e4ad5d3897c2fb",
@@ -113,6 +114,7 @@
     <string name="catalog_category_title">%1$s alanında kurslar</string>
     <!-- The goal box's example after "I want to", so it starts in lowercase. "Data analyst" is the job the learner wants. -->
     <string name="catalog_goal_example">hazirana kadar veri analisti olmak</string>
+    <string name="catalog_goal_example_enem">hazirandaki YKS’ye hazırlanmak</string>
     <string name="catalog_subtitle">Bir kursla başla ya da neye hazırlandığını Zoonk’a anlat.</string>
     <string name="catalog_all">Tümü</string>
     <string name="catalog_categories">Kurs kategorileri</string>

@@ -98,6 +98,7 @@
   "today_skipped_count": "c723f7724fafabdbab33dce1c747968aa07299ed6e913b933348292fdc653c7a",
   "today_standing_behind": "9cc5e9e040c210e20ed8a4fd9712d423072679b9b0978522dbe7ee93ae253b8e",
   "today_standing_first_day": "a0f296d638317aa61e840bd872803fe90374fe22b587847425270173fd61b323",
+  "today_start_goal": "6090197b603da2c8c69349ee5b0f87143c4a0760a8286253597caecd683801c6",
   "today_start_session": "2a3b88334d7df2356a1327399aeb984c8a8a40e2de853a16ad2fea57da5378b3",
   "today_step_being_written": "afd6dc53b6998cf96a740c087161b8f68f481507184d9eae7be33a393a4e93cf",
   "today_step_done": "4ed8a68cbf5bf611ad4dbf7bbd4891cbdfe6d42b35336971e27c7db2e66a6bfd",
@@ -235,6 +236,7 @@
     <string name="today_building_plan_detail">Bir iki dakika sürer. İlk günün hazır olur olmaz burada açılacak.</string>
     <string name="today_quick_explanation">Kısa açıklama</string>
     <string name="today_continue_draft">Devam et</string>
+    <string name="today_start_goal">Bir hedefe başla</string>
     <string name="today_week_title">Bu hafta</string>
     <!-- Read by TalkBack for each day of the week: "Monday: daily time met". -->
     <string name="today_week_day">%1$s: %2$s</string>

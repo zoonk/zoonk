@@ -98,6 +98,7 @@
   "today_skipped_count": "c3f7ffbe76e300619b7c12216ffa30b6fa89864a36c0e6b1bd63e6e9522d8b1b",
   "today_standing_behind": "a6ee8b5de31416651108312279c1d9552016d60e8482c2d71b9ff85b109c0fd1",
   "today_standing_first_day": "c011356b98bcaa5929af8d88cfa97129768948e89d060ee140e2bd019aad9f3e",
+  "today_start_goal": "ae236ceb9511990774fc6a695c2926fa86f9ff070bacc3dc7379dfa149be1688",
   "today_start_session": "33ee510ea8568a17c3ad6d7d0c5db95813966705a6b4e3f636aa4770f56c55dd",
   "today_step_being_written": "e9c2f2c06a3fc095271c07d11d6af4b45d9c0206497bed47961c548fae1f703c",
   "today_step_done": "b628edf558a56c50fcfad35ea000dbf7a77974a9a7c175d935a237fc6fa94b5b",
@@ -241,6 +242,7 @@
     <string name="today_building_plan_detail">Ci mettiamo un minuto o due. La tua prima giornata si aprirà qui appena sarà pronta.</string>
     <string name="today_quick_explanation">Spiegazione rapida</string>
     <string name="today_continue_draft">Continua</string>
+    <string name="today_start_goal">Inizia un obiettivo</string>
     <string name="today_week_title">Questa settimana</string>
     <!-- Read by TalkBack for each day of the week: "Monday: daily time met". -->
     <string name="today_week_day">%1$s: %2$s</string>
