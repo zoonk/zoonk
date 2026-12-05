@@ -42,81 +42,62 @@ struct TutorToolOfferCard: View {
   let offer: Components.Schemas.TutorToolOffer
 
   var body: some View {
-    if let content = offerContent { card(content) }
+    if let content = offerContent {
+      switch content.apply {
+      case .variety(let goalID, let region)?:
+        TutorVarietyApply(heading: content.heading, goalID: goalID, region: region)
+      case .contentCountry(let country, let goalID)?:
+        TutorContentCountryApply(heading: content.heading, goalID: goalID, country: country)
+      case .homeCountry(let country)?:
+        TutorHomeCountryApply(heading: content.heading, country: country)
+      case nil:
+        card(content)
+      }
+    }
   }
 
   private func card(_ content: Content) -> some View {
-    GroupBox {
-      VStack(alignment: .leading, spacing: 12) {
-        HStack(alignment: .firstTextBaseline, spacing: MarkColumnMetrics.gap) {
-          content.tile
-            .markColumn()
-
-          VStack(alignment: .leading, spacing: 2) {
-            content.title
-              .typeStyle(.rowTitle)
-              .accessibilityAddTraits(.isHeader)
-
-            if let description = content.description {
-              description
-                .typeStyle(.note)
-                .foregroundStyle(.mutedForeground)
+    TutorOfferCardFrame(heading: content.heading) {
+      if isGated, let gate = content.gate {
+        SubscribeGate(title: gate)
+      } else if let action = content.action {
+        switch action {
+        case .open(let label, let place):
+          Button {
+            if content.gate != nil {
+              isGated = true
+            } else {
+              places.open(place)
             }
+          } label: {
+            label
           }
-        }
-
-        if isGated, let gate = content.gate {
-          SubscribeGate(title: gate)
-        } else if let action = content.action {
-          switch action {
-          case .open(let label, let place):
-            Button {
-              if content.gate != nil {
-                isGated = true
-              } else {
-                places.open(place)
-              }
-            } label: {
-              label
+          .buttonStyle(.outline)
+        case .practiceCall(let label):
+          Button {
+            if case .TutorToolOfferConversationCall(let call) = offer {
+              places.open(.practiceCall(call))
             }
-            .buttonStyle(.outline)
-          case .practiceCall(let label):
-            Button {
-              if case .TutorToolOfferConversationCall(let call) = offer {
-                places.open(.practiceCall(call))
-              }
-            } label: {
-              label
-            }
-            .buttonStyle(.outline)
-          case .chooseVariety(let goalID, let region):
-            TutorVarietyApply(goalID: goalID, region: region)
-          case .chooseCountry(let country, let goalID):
-            TutorContentCountryApply(goalID: goalID, country: country)
-          case .setHomeCountry(let country, let name):
-            TutorHomeCountryApply(country: CountryChoice(code: country, name: name))
+          } label: {
+            label
           }
-        }
-
-        if let course = content.course {
-          TutorCatalogCourseRow(course: course)
+          .buttonStyle(.outline)
         }
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
+
+      if let course = content.course {
+        TutorCatalogCourseRow(course: course)
+      }
     }
-    .accessibilityElement(children: .contain)
   }
 
   private enum Action {
     case open(Text, TutorPlace)
     case practiceCall(Text)
-    case chooseVariety(goalID: String, region: String)
-    case chooseCountry(String, goalID: String)
-    case setHomeCountry(String, name: String)
   }
 
   /// Main's offer tile: a symbol, a kind's dot or a flag beside the title.
-  private enum Tile: View {
+  fileprivate enum Tile: View {
     case symbol(String, tint: Color = .mutedForeground)
     case kind(LearnKind)
     /// A flag, decorative: the title names what it shows.
@@ -141,14 +122,26 @@ struct TutorToolOfferCard: View {
     }
   }
 
+  /// A setting the card saves on its press.
+  private enum Apply {
+    case variety(goalID: String, region: String)
+    case contentCountry(String, goalID: String)
+    case homeCountry(CountryChoice)
+  }
+
   private struct Content {
     let tile: Tile
     let title: Text
     var description: Text?
-    let action: Action?
+    var action: Action?
+    var apply: Apply?
     /// What the gate says when the learner's plan doesn't include it.
     var gate: Text?
     var course: TutorCatalogCourse?
+
+    var heading: TutorOfferHeading {
+      TutorOfferHeading(tile: tile, title: title, description: description)
+    }
   }
 
   private var offerContent: Content? {
@@ -292,7 +285,7 @@ struct TutorToolOfferCard: View {
             comment:
               "The buddy offers the language as the country lessons already teach speaks it; the argument is like 'Spanish (Mexico)'"
           ),
-        action: .chooseVariety(goalID: variety.goalId, region: variety.targetRegion))
+        apply: .variety(goalID: variety.goalId, region: variety.targetRegion))
     case .TutorToolOfferCountry(let country):
       let variety = country.lessonVariety.flatMap {
         try? PracticeJSON.recode($0, as: LessonVariety.self)
@@ -302,17 +295,19 @@ struct TutorToolOfferCard: View {
       case .contentCountry:
         return Content(
           tile: .flag(country.languageFlag, fallback: "mappin"),
-          title: Text(contentCountryLine(country.countryName)),
+          title: Text(
+            "Country: \(country.countryName)", tableName: "Tutor",
+            comment:
+              "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
+          ),
           description: Text(
             [
               String(
-                localized:
-                  "Applying it rebuilds your plan for this country. The lessons you've finished stay done.",
-                table: "Tutor",
-                comment: "What applying the content country the buddy offered does"),
+                localized: "We'll make a new plan for it. Finished lessons stay done.",
+                table: "Tutor"),
               variety.map(lessonLanguageLine),
             ].compactMap(\.self).joined(separator: "\n")),
-          action: .chooseCountry(country.country, goalID: country.goalId))
+          apply: .contentCountry(country.country, goalID: country.goalId))
       case .homeCountry:
         return Content(
           tile: .flag(country.languageFlag, fallback: "mappin"),
@@ -324,7 +319,7 @@ struct TutorToolOfferCard: View {
           description: Text(
             "For new goals and your examples. It doesn't change the plans you already have.",
             tableName: "Tutor", comment: "What the country the learner lives in changes"),
-          action: .setHomeCountry(country.country, name: country.countryName))
+          apply: .homeCountry(CountryChoice(code: country.country, name: country.countryName)))
       }
     case .TutorToolOfferStats:
       return Content(
@@ -431,15 +426,67 @@ private struct TutorCatalogCourseRow: View {
   }
 }
 
+private struct TutorOfferHeading {
+  let tile: TutorToolOfferCard.Tile
+  let title: Text
+  let description: Text?
+}
+
+/// Main's `OfferCard`: the tile beside the title and what it says, then the card's action. `note`
+/// says how it went, in the description's place and type, once the card is used.
+private struct TutorOfferCardFrame<Note: View, Actions: View>: View {
+  let heading: TutorOfferHeading
+  var showsDescription = true
+  @ViewBuilder let note: Note
+  @ViewBuilder let actions: Actions
+
+  var body: some View {
+    GroupBox {
+      VStack(alignment: .leading, spacing: 12) {
+        HStack(alignment: .firstTextBaseline, spacing: MarkColumnMetrics.gap) {
+          heading.tile
+            .markColumn()
+
+          VStack(alignment: .leading, spacing: 2) {
+            heading.title
+              .typeStyle(.rowTitle)
+              .accessibilityAddTraits(.isHeader)
+
+            if showsDescription, let description = heading.description {
+              description
+                .typeStyle(.note)
+                .foregroundStyle(.mutedForeground)
+            }
+
+            note
+          }
+        }
+
+        actions
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .accessibilityElement(children: .contain)
+  }
+}
+
+extension TutorOfferCardFrame where Note == EmptyView {
+  init(heading: TutorOfferHeading, @ViewBuilder actions: () -> Actions) {
+    self.init(heading: heading, note: { EmptyView() }, actions: actions)
+  }
+}
+
 /// Applied once the goal has the country, so it stays applied when the thread opens again.
 private struct TutorVarietyApply: View {
   @Environment(LearnerSummaryStore.self) private var learner
 
+  let heading: TutorOfferHeading
   let goalID: String
   let region: String
 
   var body: some View {
-    TutorApplyButton(
+    TutorApplyCard(
+      heading: heading,
       isApplied: learner.summary.value?.goals.first { $0.id == goalID }?.variety?.region == region,
       label: Text("Apply", tableName: "Tutor", comment: "Applies a plan change the buddy proposed"),
       applied: Text(
@@ -451,19 +498,23 @@ private struct TutorVarietyApply: View {
   }
 }
 
-/// Applied once the goal has the country; the card already said what applying rebuilds, so it
+/// Applied once the goal has the country; the card already said what changing it does, so it
 /// doesn't ask again.
 private struct TutorContentCountryApply: View {
   @Environment(LearnerSummaryStore.self) private var learner
 
+  let heading: TutorOfferHeading
   let goalID: String
   let country: String
 
   var body: some View {
-    TutorApplyButton(
+    TutorApplyCard(
+      heading: heading,
       isApplied: learner.summary.value?.goals.first { $0.id == goalID }?.contentCountry?.code
         == country,
-      label: Text("Apply", tableName: "Tutor", comment: "Applies a plan change the buddy proposed"),
+      label: Text(
+        "Change country", tableName: "Tutor",
+        comment: "Moves the goal's lessons to the country the buddy offered"),
       applied: Text(
         "Saved. Your new plan is getting ready, and you can keep studying.",
         tableName: "Tutor",
@@ -481,10 +532,12 @@ private struct TutorHomeCountryApply: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SettingsStore.self) private var settings
 
+  let heading: TutorOfferHeading
   let country: CountryChoice
 
   var body: some View {
-    TutorApplyButton(
+    TutorApplyCard(
+      heading: heading,
       isApplied: learner.summary.value?.homeCountry == country.code,
       label: Text("Save", tableName: "Tutor", comment: "Saves what the buddy offered"),
       applied: Text(
@@ -502,8 +555,11 @@ private struct TutorHomeCountryApply: View {
   }
 }
 
-/// The button leaves once it's applied, and VoiceOver lands on what it did.
-private struct TutorApplyButton: View {
+/// Main's `ApplyOfferCard`: nothing is saved before the press. Once the setting has the card's
+/// value, the button and the description leave, what it did takes the description's place, and
+/// VoiceOver lands there.
+private struct TutorApplyCard: View {
+  let heading: TutorOfferHeading
   let isApplied: Bool
   let label: Text
   let applied: Text
@@ -515,16 +571,20 @@ private struct TutorApplyButton: View {
   @AccessibilityFocusState private var isResultFocused: Bool
 
   var body: some View {
-    if isApplied {
-      applied
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-        .accessibilityFocused($isResultFocused)
-    } else {
-      BusyButton(isBusy: isSaving, action: run) {
-        label
+    TutorOfferCardFrame(heading: heading, showsDescription: !isApplied) {
+      if isApplied {
+        applied
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+          .accessibilityFocused($isResultFocused)
       }
-      .buttonStyle(.outline)
+    } actions: {
+      if !isApplied {
+        BusyButton(isBusy: isSaving, action: run) {
+          label
+        }
+        .buttonStyle(.outline)
+      }
 
       if failed {
         FailureLine(
@@ -532,7 +592,7 @@ private struct TutorApplyButton: View {
             "That didn't save. Try again.", table: "Tutor",
             comment: "Applying the country the buddy offered failed")
         )
-        .typeStyle(.note)
+        .typeStyle(.body)
       }
     }
   }
