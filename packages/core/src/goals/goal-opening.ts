@@ -136,11 +136,10 @@ function getSkillStart(chapter: TaggedChapter, skillId: string): string | null {
 }
 
 /**
- * Internal workflow bridge: the first lesson the course already teaches the skill in, for a subject
- * other learners started, so the learner's first lesson is one the Library has. Null when no
- * chapter shows which of its lessons teaches the skill, so the opening's own chapter is written.
+ * The first lesson the course already teaches the skill in, so the learner's first lesson is one
+ * the Library has. Null when no chapter shows which of its lessons teaches the skill.
  */
-export async function findOpeningLesson({
+async function findOpeningLesson({
   courseId,
   skillId,
   userId,

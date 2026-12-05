@@ -15,7 +15,34 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { type GoalOpeningSkill } from "../library/curriculum/opening-graph";
-import { findOpeningLesson, readSavedGoalOpening, saveGoalOpening } from "./goal-opening";
+import { findOpeningStart, readSavedGoalOpening, saveGoalOpening } from "./goal-opening";
+
+/** A narrow ask's start: the first lesson the course teaches the opening's own skill in. */
+async function findOpeningLesson({
+  courseId,
+  skillId,
+  userId,
+}: {
+  courseId: string;
+  skillId: string;
+  userId: string;
+}): Promise<string | null> {
+  const opening: GoalOpeningSkill = {
+    course: { countrySpecific: false, id: courseId, key: "course", title: "Course" },
+    skill: {
+      area: "Area",
+      description: "Skill",
+      estimatedLessons: 1,
+      id: skillId,
+      key: "skill",
+      level: "beginner",
+      name: "Skill",
+    },
+  };
+
+  const start = await findOpeningStart({ opening, startsSubject: false, userId });
+  return start?.lessonId ?? null;
+}
 
 function openingFor({ course, skill }: { course: Course; skill: Skill }): GoalOpeningSkill {
   return {
@@ -75,7 +102,7 @@ async function sharedChapterCourse() {
   return { course, lessons: { opening: openingLesson, other: otherLesson }, opening, other };
 }
 
-describe(findOpeningLesson, () => {
+describe(findOpeningStart, () => {
   it("opens on the first lesson of the course's first chapter that teaches the skill", async () => {
     const [{ course, first, skill }, user] = await Promise.all([taughtCourse(), userFixture()]);
 
