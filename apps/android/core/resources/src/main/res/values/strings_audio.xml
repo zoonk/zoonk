@@ -38,8 +38,8 @@
     <string name="audio_send_recording">Send recording</string>
     <!-- After the learner sent the recording of their spoken answer to our team. -->
     <string name="audio_recording_sent">Recording sent</string>
-    <!-- Button after sending the learner's recording to our team failed. -->
-    <string name="audio_send_recording_again">Try again</string>
+    <!-- Button that sends the learner's recording to our team again, after the first send failed. -->
+    <string name="audio_send_recording_again">Send again</string>
     <string name="audio_dispute_failed">That didn\'t go through. Try again in a moment.</string>
     <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer. -->
     <string name="audio_dispute_counted">This answer already counted.</string>

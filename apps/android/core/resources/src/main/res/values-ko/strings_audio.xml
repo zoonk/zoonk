@@ -24,7 +24,7 @@
   "audio_said_it_right": "e15e93afa297e31590f8191e53af9cb9df2f4d8511b56906f5a7cd0b5e4405d4",
   "audio_say_when_cue_appears": "02848e8b0e1f33db1dc54c6b31464c4c2bd3513659089b8220edb7aa25c86534",
   "audio_send_recording": "6f5d146146d6e9c0e23ca1e6c6881304fa820420f8dd7611388bf645d0c69ea1",
-  "audio_send_recording_again": "3910926262d9a0e150af642081df92923e01f583979ecf334ac693d65d175b8e",
+  "audio_send_recording_again": "b71078d17d0ab79ba2de500ee7fdf3bd5fd0d90ce58ac4e3e73626ce1ef9c2c1",
   "audio_speak_now": "8e1f8ce7525794f552b6b8ff0b24831026b333df246a1d99e2a0a800f4cf27e6",
   "audio_stop": "d67e514aa54485349fb0493c4e742ce3b00cca0802bb2348ff6214e790233ae5",
   "audio_try_again": "0b419a9817a96e139104926a23074817aed1c19ff485be6c0f7d1cebb28b2b60",
@@ -70,8 +70,8 @@
     <string name="audio_send_recording">녹음 보내기</string>
     <!-- After the learner sent the recording of their spoken answer to our team. -->
     <string name="audio_recording_sent">녹음을 보냈어요</string>
-    <!-- Button after sending the learner's recording to our team failed. -->
-    <string name="audio_send_recording_again">다시 시도</string>
+    <!-- Button that sends the learner's recording to our team again, after the first send failed. -->
+    <string name="audio_send_recording_again">다시 보내기</string>
     <string name="audio_dispute_failed">처리하지 못했어요. 잠시 후에 다시 시도해 보세요.</string>
     <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer. -->
     <string name="audio_dispute_counted">이 답변은 이미 오답으로 처리됐어요.</string>

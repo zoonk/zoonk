@@ -24,7 +24,7 @@
   "audio_said_it_right": "8f1501f07d421f6307d6835fd8c9e500fde4b9fb096dde1e0432111955e92f83",
   "audio_say_when_cue_appears": "745f2119b897b500ce233fd9497a24181d8bf8e6ddb11ccf7231ed168c2eeac7",
   "audio_send_recording": "ca7a596feecb7588a6c82a878f6e543f015cc7c1982524f65ccffc2824fbe193",
-  "audio_send_recording_again": "6dfde39267c62ca21fa79cb4fad2043565e9619258c851bbd09de4bc20200d62",
+  "audio_send_recording_again": "fc4adf461c8b25e91ec173d16278579ea34a5a24e9fde5008de32bc1d0c86fd2",
   "audio_speak_now": "4bce411f6181a33aedc6993b1c4dbb08134eb3bc713f0d02328867e08c0dbc1f",
   "audio_stop": "67ff582a452558ae1c77c577b18cbf0624e31b6f9d6969c3201d7c143e52850c",
   "audio_try_again": "f0b8a4648895808bf6240d79cfa9b9625eec4916b22e6d01ac4a1b3a3b824a08",
@@ -70,8 +70,8 @@
     <string name="audio_send_recording">録音を送信する</string>
     <!-- After the learner sent the recording of their spoken answer to our team. -->
     <string name="audio_recording_sent">録音を送信しました</string>
-    <!-- Button after sending the learner's recording to our team failed. -->
-    <string name="audio_send_recording_again">もう一度試す</string>
+    <!-- Button that sends the learner's recording to our team again, after the first send failed. -->
+    <string name="audio_send_recording_again">再送信する</string>
     <string name="audio_dispute_failed">うまくいきませんでした。少し待ってからもう一度試してください。</string>
     <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer. -->
     <string name="audio_dispute_counted">この答えはすでに不正解として扱われています。</string>

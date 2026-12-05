@@ -119,7 +119,7 @@ class TakeDispute(
         return disputed is DisputeAnswer.Disputed
     }
 
-    /** "Send recording", or its "Try again": the same bytes that were graded. */
+    /** "Send recording", or its "Send again": the same bytes that were graded. */
     suspend fun sendRecording(takes: SpokenTakes) {
         val ask = (step as? DisputeStep.Disputed)?.recording
         if (ask != RecordingAsk.Offered && ask != RecordingAsk.Failed) return

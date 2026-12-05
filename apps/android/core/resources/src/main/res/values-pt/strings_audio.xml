@@ -24,7 +24,7 @@
   "audio_said_it_right": "8797f661d99e6622f7408c894f5269270f0aba6aae5d394c12cd43857694426f",
   "audio_say_when_cue_appears": "3e6c58c125d33a37bcb8bb9ec50b7bbb2fcf48a847228dc4bea563c8dc1b23cb",
   "audio_send_recording": "3b9311ec182710fd6c90b0e05f2d693e196d9708ddc9a3b8cefca50246c47837",
-  "audio_send_recording_again": "66aa220555e02871b5fbc448117391cf0295cef43a90936bdf3aa703fb242301",
+  "audio_send_recording_again": "7df2979c65c121897cbcf85ed4420786dc9a06bd37150ccb1582ede9c07a1d1c",
   "audio_speak_now": "1a76422900add7e8683943203d53b70157300673bf07199c0e5efc3bda283878",
   "audio_stop": "4b29d27a501a893aa5dd221c542786d282f25a1c7897303667cf0632237e0c76",
   "audio_try_again": "5863c1ab44298448b009cb0a5a3f70c435c7d31b6f7e2427944aa8540247e000",
@@ -70,8 +70,8 @@
     <string name="audio_send_recording">Enviar gravação</string>
     <!-- After the learner sent the recording of their spoken answer to our team. -->
     <string name="audio_recording_sent">Gravação enviada</string>
-    <!-- Button after sending the learner's recording to our team failed. -->
-    <string name="audio_send_recording_again">Tentar de novo</string>
+    <!-- Button that sends the learner's recording to our team again, after the first send failed. -->
+    <string name="audio_send_recording_again">Enviar de novo</string>
     <string name="audio_dispute_failed">Não foi possível concluir. Tente de novo em instantes.</string>
     <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer. -->
     <string name="audio_dispute_counted">Essa resposta já contou.</string>

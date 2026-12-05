@@ -24,7 +24,7 @@
   "audio_said_it_right": "644afcafcd09e293432fe60f13e95512c97146d15b61c9befd6b7399392ed7b6",
   "audio_say_when_cue_appears": "26672407a0a17b1ebf2c7a70ee5aa1d90bef6542db94282f489b94ebc801fb3d",
   "audio_send_recording": "cfa1a6b4f6cd31965b39def81746da5c1f868aba50761175d04d365f31db6f27",
-  "audio_send_recording_again": "37be31c1601f5810999158e2df7da7373bf9d74e673edffc72676750338c898e",
+  "audio_send_recording_again": "b88da4336db48b8b1070e7a066251bccec0f4727aee7be0a7f1c260e3e354788",
   "audio_speak_now": "ac10b4b56078b31135d9b57237f187e15082e608f229a3366d522887746d01ca",
   "audio_stop": "22284f62dee2722b23680d45a15b6062cee7f832483e4172a6b30243fb52afed",
   "audio_try_again": "48117bede2a6ff6f0e24834f5e3775ac17ea38e969cd769a512df77bf6d77f4a",
@@ -70,8 +70,8 @@
     <string name="audio_send_recording">Invia registrazione</string>
     <!-- After the learner sent the recording of their spoken answer to our team. -->
     <string name="audio_recording_sent">Registrazione inviata</string>
-    <!-- Button after sending the learner's recording to our team failed. -->
-    <string name="audio_send_recording_again">Riprova</string>
+    <!-- Button that sends the learner's recording to our team again, after the first send failed. -->
+    <string name="audio_send_recording_again">Invia di nuovo</string>
     <string name="audio_dispute_failed">Qualcosa non ha funzionato. Riprova tra un attimo.</string>
     <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer. -->
     <string name="audio_dispute_counted">Questa risposta è già stata conteggiata.</string>
