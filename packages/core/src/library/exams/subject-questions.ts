@@ -1,8 +1,13 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { listSubjectGroups } from "@zoonk/utils/exam-groups";
 import { normalizeString } from "@zoonk/utils/string";
 import { listCountedSubjects } from "../../exams/choices/choice-groups";
-import { getQuestionGroup, isWrittenOnly } from "../../exams/mocks/written-subject";
-import { type ExamStructure } from "./blueprint-contract";
+import {
+  getQuestionGroup,
+  isWrittenOnly,
+  isWrittenSubject,
+} from "../../exams/mocks/written-subject";
+import { type ExamStructure, type PartNumbers, type ScoredPart } from "./blueprint-contract";
 import { getPartQuestions } from "./part-questions";
 
 type Subject = ExamStructure["subjects"][number];
@@ -43,6 +48,42 @@ export function countsEverySubject({
   return subjects.every((subject) => findCount({ past, subject }));
 }
 
+export function listSubjectParts(
+  subject: Pick<Subject, "group" | "otherGroups">,
+): (string | null)[] {
+  const groups = listSubjectGroups(subject);
+  return groups.length > 0 ? groups : [null];
+}
+
+type SubjectPart = { part: string | null; structure: ExamStructure; subject: Subject };
+
+export function findQualifyingPlace({
+  part,
+  structure,
+  subject,
+}: SubjectPart): ScoredPart | undefined {
+  const home = listSubjectParts(subject)[0];
+
+  const qualifying = (name: string | null) =>
+    structure.mock?.scoring.parts?.find((entry) => entry.qualifying && entry.name === name);
+
+  return (part === home ? qualifying(subject.name) : undefined) ?? qualifying(part);
+}
+
+export function findSubjectPartNumbers({
+  part,
+  subject,
+}: Pick<SubjectPart, "part" | "subject">): PartNumbers | undefined {
+  return subject.partNumbers?.find((entry) => entry.part === part);
+}
+
+function getStatedSubjectQuestions({ part, structure, subject }: SubjectPart): number | null {
+  return (
+    findSubjectPartNumbers({ part, subject })?.questions ??
+    (part === getQuestionGroup({ structure, subject }) ? subject.questions : null)
+  );
+}
+
 export function getSubjectQuestions({
   structure,
   subject,
@@ -50,23 +91,48 @@ export function getSubjectQuestions({
   structure: ExamStructure;
   subject: Subject;
 }): number | null {
-  if (subject.questions !== null) {
-    return subject.questions;
+  const places = listSubjectParts(subject);
+
+  const counted = places.filter((part) => !findQualifyingPlace({ part, structure, subject }));
+
+  const counts = (counted.length > 0 ? counted : places).map((part) =>
+    getStatedSubjectQuestions({ part, structure, subject }),
+  );
+
+  if (counts.every((count) => count !== null)) {
+    return counts.reduce((sum, count) => sum + count, 0);
   }
 
-  return isWrittenOnly({ structure, subject })
-    ? null
-    : (findPastCount({ structure, subject })?.questions ?? null);
+  return places.length === 1 && !isWrittenOnly({ structure, subject })
+    ? (findPastCount({ structure, subject })?.questions ?? null)
+    : null;
 }
 
-function getNoticeQuestions({
-  structure,
-  subject,
-}: {
-  structure: ExamStructure;
-  subject: Subject;
-}) {
-  return subject.questions ?? getPartQuestions({ name: subject.name, structure });
+export function isWrittenTestInPart({ part, structure, subject }: SubjectPart): boolean {
+  const ownTest = isWrittenSubject({ structure, subject: { ...subject, group: null } });
+  const partQuestions = part === null ? null : getPartQuestions({ name: part, structure });
+  const stated = getStatedSubjectQuestions({ part, structure, subject });
+
+  if (ownTest) {
+    return part === null || part === subject.group || (partQuestions === null && stated === null);
+  }
+
+  return (
+    partQuestions === null &&
+    stated === null &&
+    isWrittenSubject({ structure, subject: { ...subject, group: part } })
+  );
+}
+
+function getNoticeQuestions(input: SubjectPart) {
+  const { part, structure, subject } = input;
+
+  return (
+    getStatedSubjectQuestions(input) ??
+    (part === listSubjectParts(subject)[0]
+      ? getPartQuestions({ name: subject.name, structure })
+      : null)
+  );
 }
 
 function isInsideAnother({ structure, subject }: { structure: ExamStructure; subject: Subject }) {
@@ -74,19 +140,12 @@ function isInsideAnother({ structure, subject }: { structure: ExamStructure; sub
 }
 
 /** A choice's options share one place: a candidate takes only one of them. */
-function splitPartQuestions({
-  structure,
-  subject,
-}: {
-  structure: ExamStructure;
-  subject: Subject;
-}): number | null {
-  const group = getQuestionGroup({ structure, subject });
-  const total = group ? getPartQuestions({ name: group, structure }) : null;
+function splitPartQuestions({ part, structure, subject }: SubjectPart): number | null {
+  const total = part === null ? null : getPartQuestions({ name: part, structure });
 
   if (
     total === null ||
-    isWrittenOnly({ structure, subject }) ||
+    isWrittenTestInPart({ part, structure, subject }) ||
     isInsideAnother({ structure, subject })
   ) {
     return null;
@@ -94,13 +153,13 @@ function splitPartQuestions({
 
   const siblings = structure.subjects.filter(
     (item) =>
-      getQuestionGroup({ structure, subject: item }) === group &&
-      !isWrittenOnly({ structure, subject: item }) &&
+      listSubjectParts(item).includes(part) &&
+      !isWrittenTestInPart({ part, structure, subject: item }) &&
       !isInsideAnother({ structure, subject: item }),
   );
 
   const places = listCountedSubjects({ choiceGroups: structure.choiceGroups, subjects: siblings });
-  const counts = places.map((item) => getNoticeQuestions({ structure, subject: item }));
+  const counts = places.map((item) => getNoticeQuestions({ part, structure, subject: item }));
 
   const open = counts.filter((count) => count === null).length;
   const left = total - counts.reduce<number>((sum, count) => sum + (count ?? 0), 0);
@@ -115,24 +174,30 @@ export function isCountedByNotice({
   structure: ExamStructure;
   subject: Subject;
 }): boolean {
-  return (
-    getNoticeQuestions({ structure, subject }) !== null ||
-    splitPartQuestions({ structure, subject }) !== null
-  );
+  return listSubjectParts(subject).some((part) => {
+    const input = { part, structure, subject };
+    return getNoticeQuestions(input) !== null || splitPartQuestions(input) !== null;
+  });
 }
 
 /** For planning: may be a fraction of its test's stated count, so never show it as the notice's. */
 export function getPlannedSubjectQuestions({
   structure,
   subject,
+  part = getQuestionGroup({ structure, subject }),
 }: {
+  part?: string | null;
   structure: ExamStructure;
   subject: Subject;
 }): number | null {
+  const input = { part, structure, subject };
+
   return (
-    getNoticeQuestions({ structure, subject }) ??
-    splitPartQuestions({ structure, subject }) ??
-    getSubjectQuestions({ structure, subject })
+    getNoticeQuestions(input) ??
+    splitPartQuestions(input) ??
+    (part === getQuestionGroup({ structure, subject }) && !isWrittenOnly({ structure, subject })
+      ? (findPastCount({ structure, subject })?.questions ?? null)
+      : null)
   );
 }
 
@@ -158,7 +223,11 @@ export function getPastQuestionsSource({
   const counted =
     past?.source &&
     structure.subjects.some(
-      (subject) => subject.questions === null && findPastCount({ structure, subject }),
+      (subject) =>
+        subject.questions === null &&
+        listSubjectParts(subject).length === 1 &&
+        !isWrittenOnly({ structure, subject }) &&
+        findPastCount({ structure, subject }),
     );
 
   if (!counted || !past.source) {

@@ -8,9 +8,10 @@ import {
 } from "./blueprint-contract";
 import { type KeptFacts, keptOr } from "./blueprint-kept";
 import { isPartialRow } from "./blueprint-points-facts";
-import { coversSubject } from "./final-share-cover";
+import { coversPlace } from "./final-share-cover";
 import { getMarkingPenalty } from "./marking-penalty";
 import { getPartMaxPoints } from "./part-points";
+import { listSubjectParts } from "./subject-questions";
 
 type Mock = NonNullable<BlueprintExtraction["mock"]>;
 type Scoring = Mock["scoring"];
@@ -206,7 +207,7 @@ function toTotalMinimum({ kept, scoring }: { kept: KeptFacts; scoring: Scoring }
   return { citation, unit: totalMinimum.unit, value: totalMinimum.value };
 }
 
-type PartSubject = Parameters<typeof coversSubject>[0]["subject"];
+type PartSubject = Parameters<typeof coversPlace>[0]["subject"];
 
 function toFinalShares({
   kept,
@@ -230,13 +231,16 @@ function toFinalShares({
       : [];
   });
 
-  const covered = subjects.map(
-    (subject) => shares.filter((share) => coversSubject({ parts: share.parts, subject })).length,
+  const hasOverlap = subjects.some((subject) =>
+    listSubjectParts(subject).some(
+      (part) =>
+        shares.filter((share) => coversPlace({ part, parts: share.parts, subject })).length > 1,
+    ),
   );
 
   const total = shares.reduce((sum, share) => sum + share.share, 0);
 
-  return covered.every((count) => count <= 1) && total <= MAX_SHARES_TOTAL ? shares : [];
+  return !hasOverlap && total <= MAX_SHARES_TOTAL ? shares : [];
 }
 
 /** A part is a test or block as a kept subject's `group` or `name` writes it. */

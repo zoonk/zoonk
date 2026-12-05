@@ -23,7 +23,7 @@ const examMapSubjectSchema = z.object({
     .nullable()
     .meta({
       description:
-        "The notice's group for the subject, such as its basic knowledge part (P1); null when the notice has none",
+        "Names of the notice's parts that test the subject, joined when there are several. Null when the notice has none.",
     }),
   level: examMapLevelSchema.nullable(),
   name: z.string(),

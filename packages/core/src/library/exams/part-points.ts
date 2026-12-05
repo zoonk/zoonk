@@ -1,6 +1,7 @@
-import { isWrittenSubject } from "../../exams/mocks/written-subject";
+import { isInPart } from "@zoonk/utils/exam-groups";
 import { type ExamStructure, type MarkingRow, type ScoredPart } from "./blueprint-contract";
 import { getPartQuestions } from "./part-questions";
+import { isWrittenTestInPart } from "./subject-questions";
 
 type Row = Pick<MarkingRow, "part" | "points" | "questions">;
 
@@ -67,11 +68,9 @@ export function getPartPointsPerQuestion({
   name: string;
   structure: ExamStructure;
 }): number | null {
-  const subjects = structure.subjects.filter(
-    (subject) => subject.name === name || subject.group === name,
-  );
+  const subjects = structure.subjects.filter((subject) => isInPart({ part: name, subject }));
 
-  if (subjects.some((subject) => isWrittenSubject({ structure, subject }))) {
+  if (subjects.some((subject) => isWrittenTestInPart({ part: name, structure, subject }))) {
     return null;
   }
 

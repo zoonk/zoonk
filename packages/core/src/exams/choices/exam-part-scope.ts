@@ -2,6 +2,7 @@ import { listSubjectGroups } from "@zoonk/utils/exam-groups";
 import { normalizeString } from "@zoonk/utils/string";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { namesMatch } from "../_utils/name-match";
+import { getQuestionGroup } from "../mocks/written-subject";
 
 function sumKnown(values: readonly (number | null)[]): number | null {
   return values.length > 0 && values.every((value) => value !== null)
@@ -29,18 +30,24 @@ type Subject = ExamStructure["subjects"][number];
 /** A subject of the kept parts names only those parts, so a part left out can't count it. */
 function keepPartGroups({
   parts,
+  structure,
   subject,
 }: {
   parts: readonly string[];
+  structure: ExamStructure;
   subject: Subject;
 }): Subject {
   const [group, ...others] = listSubjectGroups(subject).filter((name) => parts.includes(name));
-  const { otherGroups: _others, ...rest } = subject;
+  const { otherGroups: _others, partNumbers, ...rest } = subject;
+  const numbers = partNumbers?.filter(({ part }) => parts.includes(part));
+  const questionGroup = getQuestionGroup({ structure, subject });
 
   return {
     ...rest,
-    group: group ?? subject.group ?? null,
+    group: group ?? null,
+    questions: questionGroup === null || parts.includes(questionGroup) ? subject.questions : null,
     ...(others.length > 0 && { otherGroups: others }),
+    ...(numbers && numbers.length > 0 && { partNumbers: numbers }),
   };
 }
 
@@ -68,15 +75,34 @@ export function scopeToParts({
   }
 
   const { finalShares: _shares, ...scoring } = mock.scoring;
-  const scored = scoring.parts?.filter((part) => parts.includes(part.name));
+  const subjects = structure.subjects.filter((subject) => kept.has(subject.name));
+
+  const owned = subjects.flatMap((subject) =>
+    subject.group && parts.includes(subject.group) ? [subject.name] : [],
+  );
+
+  const scoreLabels = new Set([...parts, ...owned]);
+  const scored = scoring.parts?.filter((part) => scoreLabels.has(part.name));
 
   return {
     ...structure,
+    ...(structure.pastQuestions && {
+      pastQuestions: {
+        ...structure.pastQuestions,
+        subjects: structure.pastQuestions.subjects.filter(({ name }) =>
+          subjects.some(
+            (subject) =>
+              normalizeString(subject.name) === normalizeString(name) &&
+              listSubjectGroups(subject).every((part) => parts.includes(part)),
+          ),
+        ),
+      },
+    }),
     mock: {
       ...mock,
       scoring: {
         ...scoring,
-        marking: scoring.marking?.filter((row) => row.part === null || parts.includes(row.part)),
+        marking: scoring.marking?.filter((row) => row.part === null || scoreLabels.has(row.part)),
         parts: scored,
         totalMinimum: null,
       },
@@ -84,10 +110,10 @@ export function scopeToParts({
       timeLimitMinutes: sumKnown(sections.map((section) => section.minutes)),
       totalQuestions:
         sumKnown(sections.map((section) => section.questions)) ??
-        sumKnown((scored ?? []).map((part) => part.questions)),
+        sumKnown(
+          (scored ?? []).filter((part) => parts.includes(part.name)).map((part) => part.questions),
+        ),
     },
-    subjects: structure.subjects
-      .filter((subject) => kept.has(subject.name))
-      .map((subject) => keepPartGroups({ parts, subject })),
+    subjects: subjects.map((subject) => keepPartGroups({ parts, structure, subject })),
   };
 }
