@@ -11964,11 +11964,9 @@
       }
     },
     "This answer already counted." : {
-      "comment" : "Over the bar after “I said it right”: the learner's spoken answer had already counted, so its verdict stays."
+      "comment" : "After the learner tapped “I said it right” on a spoken answer that had already been recorded, so it still counts as it was checked."
     },
-    "We couldn't reach Zoonk. Try again." : {
-      "comment" : "Over the bar after “I said it right” didn't reach our servers; the learner can tap it again."
-    }
+    "That didn't go through. Try again in a moment." : {}
   },
   "version" : "1.0"
 }

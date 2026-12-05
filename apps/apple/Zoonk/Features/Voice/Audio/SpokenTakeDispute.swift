@@ -190,17 +190,13 @@ extension SpokenTakeDispute {
     switch notice {
     case .failed:
       BarNote(
-        LocalizedStringResource(
-          "We couldn't reach Zoonk. Try again.", table: "Voice",
-          comment:
-            "Over the bar after “I said it right” didn't reach our servers; the learner can tap it again."
-        ))
+        LocalizedStringResource("That didn't go through. Try again in a moment.", table: "Voice"))
     case .counted:
       BarNote(
         LocalizedStringResource(
           "This answer already counted.", table: "Voice",
           comment:
-            "Over the bar after “I said it right”: the learner's spoken answer had already counted, so its verdict stays."
+            "After the learner tapped “I said it right” on a spoken answer that had already been recorded, so it still counts as it was checked."
         ), tone: .status)
     case nil:
       nil
