@@ -13,7 +13,7 @@ import { useExtracted } from "next-intl";
 import { MomentReadouts } from "../../_components/moment-readouts";
 import { AnswersSaveError } from "../../_components/save-error";
 import { TaskHeaderMenu, TaskHeaderTitle } from "../../_components/task-header";
-import { TaskActions } from "../../_components/task-layout";
+import { TASK_WRAPPING_ACTION_CLASS, TaskActions } from "../../_components/task-layout";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { MomentHeader } from "../../session/moment-header";
 import { ResultHeaderTitle, ResultStory } from "../../session/story/result-story";
@@ -249,7 +249,12 @@ function WordActions({
       <TaskActions>
         {replay}
         {!graded.isCorrect && (
-          <Button className="shrink-0" onClick={round.tryAgain} size="lg" variant="outline">
+          <Button
+            className={TASK_WRAPPING_ACTION_CLASS}
+            onClick={round.tryAgain}
+            size="lg"
+            variant="outline"
+          >
             <RotateCcwIcon aria-hidden="true" />
             {t("Try again")}
           </Button>
