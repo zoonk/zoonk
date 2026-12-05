@@ -67,6 +67,24 @@ test("a comment that only mentions Codex doesn't ask for a review", () => {
   expect(codexRequestedAt({ comments, openedAt: READY, readyTimes: [] })).toBe(Date.parse(READY));
 });
 
+test("only Codex's summary comment shows it picked up a request, not another comment or account", () => {
+  const requestedAt = Date.parse(READY);
+  const later = "2026-12-05T13:31:00Z";
+
+  expect(
+    codexReviewOf(
+      [
+        comment("Here are some suggestions.", later, "chatgpt-codex-connector[bot]"),
+        {
+          ...summary({ code: "running", security: "running" }, later),
+          login: "chatgpt-codex-impostor",
+        },
+      ],
+      requestedAt,
+    ),
+  ).toStrictEqual({ started: false, working: false });
+});
+
 test("comments without a readable marker mean Codex hasn't started", () => {
   const requestedAt = Date.parse(READY);
 

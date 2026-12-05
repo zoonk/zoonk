@@ -84,7 +84,9 @@ const codexStateSchema = z.record(z.string(), z.object({ status: z.string() }));
 
 const CODEX_WORKING = new Set(["in_progress", "pending", "queued", "running"]);
 
-const CODEX_LOGIN = "chatgpt-codex";
+const CODEX_LOGIN = "chatgpt-codex-connector[bot]";
+
+const CODEX_STATE = /codex-review-state:v1 (?<state>\{.*?\}) -->/u;
 
 const CODEX_REQUEST = /(?:^|\s)@codex\s+(?:security\s+)?review\b/iu;
 
@@ -125,17 +127,15 @@ export function codexReviewOf(
   comments: IssueComment[],
   requestedAt: number,
 ): { started: boolean; working: boolean } {
-  const codexComments = comments.filter((comment) => comment.login.startsWith(CODEX_LOGIN));
+  const summaries = comments.filter(
+    (comment) => comment.login === CODEX_LOGIN && CODEX_STATE.test(comment.body),
+  );
 
-  const markers = codexComments.flatMap((comment) => [
-    ...comment.body.matchAll(/codex-review-state:v1 (?<state>\{.*?\}) -->/gu),
-  ]);
-
-  const marker = markers.at(-1)?.groups?.state;
+  const marker = summaries.at(-1)?.body.match(CODEX_STATE)?.groups?.state;
   const state = codexStateSchema.safeParse(marker ? jsonOrNull(marker) : null);
 
   return {
-    started: codexComments.some((comment) => Date.parse(comment.updatedAt) >= requestedAt),
+    started: summaries.some((comment) => Date.parse(comment.updatedAt) >= requestedAt),
     working:
       state.success && Object.values(state.data).some((review) => CODEX_WORKING.has(review.status)),
   };
@@ -219,7 +219,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
         `${issue}/comments`,
         "--paginate",
         "--jq",
-        ".[] | {body, createdAt: .created_at, login: .user.login, updatedAt: .updated_at}",
+        `.[] | select((.user.login == "${CODEX_LOGIN}" and (.body | contains("codex-review-state:v1"))) or (.body | test("@codex\\\\s+(security\\\\s+)?review"; "i"))) | {body, createdAt: .created_at, login: .user.login, updatedAt: .updated_at}`,
       ]),
       gh(["api", `${issue}/reactions`]),
       gh(unresolvedThreadsQuery(repository, view.number)),
@@ -255,9 +255,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
 
   const reviewersWorking =
     codex.working ||
-    reactions.some(
-      (reaction) => reaction.content === "eyes" && reaction.user.login.startsWith("chatgpt-codex"),
-    )
+    reactions.some((reaction) => reaction.content === "eyes" && reaction.user.login === CODEX_LOGIN)
       ? ["Codex"]
       : [];
 
