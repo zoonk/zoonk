@@ -13216,17 +13216,17 @@ msgctxt "Io44LE"
 msgid "Our team can listen to this recording and fix how we check speech."
 msgstr "Notre équipe peut écouter cet enregistrement et améliorer l’évaluation des réponses orales."
 
-#. Button that sends the recording of the learner's spoken answer to our team.
-#: src/speech/spoken-dispute.tsx
-msgctxt "4nDomF"
-msgid "Send recording"
-msgstr "Envoyer l’enregistrement"
-
 #. Button that sends the learner's recording to our team again, after the first send failed.
 #: src/speech/spoken-dispute.tsx
 msgctxt "_pgT1X"
 msgid "Try sending again"
 msgstr "Réessayer l’envoi"
+
+#. Button that sends the recording of the learner's spoken answer to our team.
+#: src/speech/spoken-dispute.tsx
+msgctxt "4nDomF"
+msgid "Send recording"
+msgstr "Envoyer l’enregistrement"
 
 #. After the learner sent the recording of their spoken answer to our team.
 #: src/speech/spoken-dispute.tsx

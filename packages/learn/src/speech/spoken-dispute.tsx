@@ -5,7 +5,6 @@ import { Button } from "@zoonk/ui/components/button";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
-import { SteadyLabel } from "../_components/steady-label";
 import { findNextBarControl, useFocusOnRemovedControl } from "../_components/suggestion-focus";
 import { TASK_WRAPPING_ACTION_CLASS } from "../_components/task-layout";
 import { VerdictBarHeader, VerdictBarVerdict } from "../_components/verdict-bar";
@@ -204,7 +203,7 @@ function AskLine() {
   );
 }
 
-/** As wide as its widest label, so "Try sending again" moves nothing; past the line's width it wraps. */
+/** Alone on its line, so a longer label after a failed send moves nothing else; past the line's width it wraps. */
 function SendButton({ onSend, send }: { onSend: () => void; send: RecordingSend }) {
   const t = useExtracted();
 
@@ -216,21 +215,17 @@ function SendButton({ onSend, send }: { onSend: () => void; send: RecordingSend 
       size="lg"
       variant="outline"
     >
-      <SteadyLabel
-        labels={[
-          t({
-            description:
-              "Button that sends the recording of the learner's spoken answer to our team.",
-            message: "Send recording",
-          }),
-          t({
+      {send === "failed"
+        ? t({
             description:
               "Button that sends the learner's recording to our team again, after the first send failed.",
             message: "Try sending again",
-          }),
-        ]}
-        shown={send === "failed" ? 1 : 0}
-      />
+          })
+        : t({
+            description:
+              "Button that sends the recording of the learner's spoken answer to our team.",
+            message: "Send recording",
+          })}
     </Button>
   );
 }
