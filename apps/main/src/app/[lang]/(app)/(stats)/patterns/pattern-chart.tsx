@@ -35,7 +35,6 @@ const NAME_CLASS = "max-w-full truncate px-0.5 text-xs leading-4";
 
 export const PATTERN_DASH = "–";
 
-/** What a dash stands for, under the chart that shows one. */
 export async function PatternLegend() {
   const t = await getExtracted();
 
@@ -86,7 +85,6 @@ function getBarHeight(score: number): string {
   return `calc(var(--pattern-bar) * ${Math.min(PERCENT, Math.max(0, score)) / PERCENT})`;
 }
 
-/** A group's share right and the tooltip line under it, the same for a weekday and a time of day. */
 export async function getPatternTexts(pattern: ScorePerformance) {
   const [t, format] = await Promise.all([getExtracted(), getFormatter()]);
 

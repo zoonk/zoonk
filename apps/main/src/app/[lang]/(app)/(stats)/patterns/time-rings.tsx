@@ -30,7 +30,6 @@ const TITLE_ID = "time-rings-title";
 /** Core counts periods from midnight; a learner's day runs from the morning to the night after it. */
 const DAY_ORDER = [1, 2, 3, 0] as const;
 
-/** The ring and the icon it holds, which `GoalRing` draws at a week row's size. */
 const RING_CLASS = "size-14 [&>svg:not(:first-child)]:size-5";
 
 function TimeRing({
@@ -136,7 +135,6 @@ export async function TimeRings({
   patterns,
   verdict,
 }: {
-  /** Says what a dash means here, when no weekday shows one. */
   legend: boolean;
   patterns: ScorePatternsData["times"];
   verdict: ScorePatternsData["timeVerdict"];
