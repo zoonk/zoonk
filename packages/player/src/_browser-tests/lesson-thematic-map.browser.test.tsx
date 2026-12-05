@@ -1,4 +1,5 @@
 import { loadBaseMap } from "@zoonk/core/library/activities/base-maps/load-base-map";
+import { preloadBaseMaps } from "@zoonk/learn/maps/base-map-store";
 import { LITERACY_MAP, TIME_ZONES_MAP } from "@zoonk/testing/fixtures/map-visuals";
 import { beforeAll, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
@@ -63,9 +64,12 @@ function tapRegion(id: string) {
   );
 }
 
-/** A lesson loads its maps' drawings when it opens; these lessons open on the map itself. */
+/**
+ * A lesson loads its maps' drawings when it opens, and these lessons open on the map itself; React's
+ * test `act` would hold back the redraw after a first suspend.
+ */
 async function loadDrawings() {
-  await Promise.all([loadBaseMap("brazil-states"), loadBaseMap("usa-states")]);
+  await preloadBaseMaps(["brazil-states", "usa-states"]);
 }
 
 describe("thematic maps", () => {

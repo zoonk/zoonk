@@ -36,16 +36,19 @@ function readBaseMap(id: string): Promise<Loaded> {
   return load;
 }
 
-function preloadBaseMaps(ids: Iterable<string>) {
-  for (const id of ids) {
-    if (failed.has(id)) {
-      failed.delete(id);
-      loads.delete(id);
-      settled.delete(id);
-    }
+/** Starts loading each drawing, asking again for one that failed before; resolves once all settle. */
+export function preloadBaseMaps(ids: Iterable<string>): Promise<Loaded[]> {
+  return Promise.all(
+    [...ids].map((id) => {
+      if (failed.has(id)) {
+        failed.delete(id);
+        loads.delete(id);
+        settled.delete(id);
+      }
 
-    void readBaseMap(id);
-  }
+      return readBaseMap(id);
+    }),
+  );
 }
 
 /** Every base map named anywhere in a lesson's, block's or mock's data: map visuals and map activities. */
@@ -73,7 +76,7 @@ export function findBaseMapIds(data: unknown, found = new Set<string>()): Set<st
  */
 export function usePreloadBaseMaps(data: unknown) {
   useEffect(() => {
-    preloadBaseMaps(findBaseMapIds(data));
+    void preloadBaseMaps(findBaseMapIds(data));
   }, [data]);
 }
 
