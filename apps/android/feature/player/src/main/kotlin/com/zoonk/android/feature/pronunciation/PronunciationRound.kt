@@ -115,7 +115,7 @@ class PronunciationRound(
                     }
 
                     GradeOutcome.MissedStart -> {
-                        missedStartAt = index
+                        if (visit.number == started) missedStartAt = index
                         VoiceIssue.MissedStart
                     }
 

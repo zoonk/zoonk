@@ -198,19 +198,22 @@ private fun Certificate(
 @Composable
 private fun CertificateGate(certificate: OwnedCertificate) {
     TrackShown(AnalyticsEvent.SubscriptionGateShown)
-    DetailColumn(rememberScrollState()) {
-        PageTitleRow(stringResource(R.string.certificates_gate_title))
-        BlankCertificate(certificate.naming, Modifier.padding(top = 24.dp).fillMaxWidth())
+    BeforeFold { beforeFold ->
+        DetailColumn(rememberScrollState(), beforeFold) {
+            PageTitleRow(stringResource(R.string.certificates_gate_title))
+            BlankCertificate(certificate.naming, Modifier.padding(top = 24.dp).fillMaxWidth())
+        }
     }
 }
 
 @Composable
 private fun DetailColumn(
     scroll: ScrollState,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
-        Modifier
+        modifier
             .verticalScroll(scroll)
             .centeredColumn(DETAIL_PAGE_WIDTH)
             .padding(pagePadding()),
@@ -221,16 +224,18 @@ private fun DetailColumn(
 /** Main's `CertificateNotFound`. */
 @Composable
 private fun CertificateNotFound(onGoHome: () -> Unit) {
-    DetailColumn(rememberScrollState()) {
-        Text(stringResource(R.string.certificates_not_found), Modifier.pageTitle(), style = MaterialTheme.typography.displaySmall)
-        Text(
-            stringResource(R.string.certificates_check_the_link, EXAMPLE_LINK),
-            Modifier.padding(top = 10.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.zoonkType.lead,
-        )
-        OutlinedButton(onClick = onGoHome, modifier = Modifier.padding(top = 24.dp).fillMaxWidth(), size = ButtonSize.Large) {
-            Text(stringResource(R.string.not_found_go_home))
+    BeforeFold { beforeFold ->
+        DetailColumn(rememberScrollState(), beforeFold) {
+            Text(stringResource(R.string.certificates_not_found), Modifier.pageTitle(), style = MaterialTheme.typography.displaySmall)
+            Text(
+                stringResource(R.string.certificates_check_the_link, EXAMPLE_LINK),
+                Modifier.padding(top = 10.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.zoonkType.lead,
+            )
+            OutlinedButton(onClick = onGoHome, modifier = Modifier.padding(top = 24.dp).fillMaxWidth(), size = ButtonSize.Large) {
+                Text(stringResource(R.string.not_found_go_home))
+            }
         }
     }
 }
