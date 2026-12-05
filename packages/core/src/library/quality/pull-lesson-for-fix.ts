@@ -3,8 +3,7 @@ import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
-import { markPlanSourcesChanged } from "../../learner/_utils/mark-learner-changed";
-import { resolvePlanInputDependents } from "../../plans/_utils/plan-input-dependencies";
+import { markPlansReadingLesson } from "../lessons/_utils/mark-lesson-plans";
 
 class LessonPullLostError extends Error {
   override name = "LessonPullLostError";
@@ -23,12 +22,7 @@ export async function pullLessonForFix(lessonId: string): Promise<boolean> {
         return false;
       }
 
-      const planIds = await resolvePlanInputDependents(tx, {
-        lessonIds: [lessonId],
-        skillIds: current.skills.map(({ skillId }) => skillId),
-      });
-
-      await markPlanSourcesChanged(tx, { planIds });
+      await markPlansReadingLesson(tx, current);
 
       const { count } = await tx.lesson.updateMany({
         data: { contentStatus: "failed" },

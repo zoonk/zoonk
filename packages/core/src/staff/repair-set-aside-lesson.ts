@@ -4,9 +4,8 @@ import { prisma } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLibraryLessonCacheTag } from "../cache/tags";
-import { markPlanSourcesChanged } from "../learner/_utils/mark-learner-changed";
 import { type HeldBackDraft, parseHeldBackDrafts } from "../library/generation/held-back-drafts";
-import { resolvePlanInputDependents } from "../plans/_utils/plan-input-dependencies";
+import { markPlansReadingLesson } from "../library/lessons/_utils/mark-lesson-plans";
 import { getStaffActor } from "./get-staff-actor";
 
 export type SetAsideLessonRepairResult =
@@ -77,12 +76,7 @@ export async function repairSetAsideLesson({
       return false;
     }
 
-    const planIds = await resolvePlanInputDependents(tx, {
-      lessonIds: [lessonId],
-      skillIds: current.skills.map(({ skillId }) => skillId),
-    });
-
-    await markPlanSourcesChanged(tx, { planIds });
+    await markPlansReadingLesson(tx, current);
 
     const { count } = await tx.lesson.updateMany({
       data: { contentRunId: null, contentStatus: "pending", heldBackDrafts: [], setAsideAt: null },
