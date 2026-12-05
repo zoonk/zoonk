@@ -5,6 +5,7 @@ import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sou
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { noticeSubjects } from "../library/curriculum/prune-notice-skills";
 import { listGoalChangeNotices } from "../library/sources/source-change-notices";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { readPlanScreen } from "./_test-utils/ahead-plan";
@@ -591,7 +592,7 @@ describe(proposeNoticeChange, () => {
     ]);
   });
 
-  it("drops the skills a graph correction removed, except one the learner added, and says what left", async () => {
+  it("drops the skills a graph correction removed, except one the learner added, even after a later fix, and says what left", async () => {
     const { blueprint, goal, library } = await plannedExam({
       days: ["2020-11-08"],
       targetDate: "2020-12-20",
@@ -654,11 +655,30 @@ describe(proposeNoticeChange, () => {
       status: "applied",
     });
 
+    // A later fix to the same exam changed the shared graph after this repair read it.
+    await prisma.examSkillGraph.create({
+      data: {
+        examBlueprintId: blueprint.id,
+        generatedAt: new Date(),
+        graph: { ...library.graph, skills: [budgets] },
+        model: "test",
+        promptVersion: "test",
+        runId: "test",
+      },
+    });
+
+    const { structure } = await prisma.examBlueprint.findUniqueOrThrow({
+      where: { id: blueprint.id },
+    });
+
+    const subjects = noticeSubjects(structure);
+
     await expect(
       applyNoticeGraph({
         blueprintId: blueprint.id,
         droppedSkillIds: [taxes.skillId, setup.id],
         goalId: goal.id,
+        notice: { extraSkills: [], skills: [], subjects },
       }),
     ).resolves.toBe(true);
 

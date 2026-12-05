@@ -83,7 +83,7 @@ function MissingAudioTable({
           </TableCell>
           <TableCell>{languageName(resource.targetLanguage)}</TableCell>
           <TableCell className="whitespace-normal">
-            <MissingAudioLessons resource={resource} />
+            <MissingAudioLessons kind={kind} resource={resource} />
           </TableCell>
         </AdminTableRow>
       ))}
@@ -91,11 +91,21 @@ function MissingAudioTable({
   );
 }
 
-function MissingAudioLessons({ resource }: { resource: MissingAudioResource }) {
+function MissingAudioLessons({
+  kind,
+  resource,
+}: {
+  kind: MissingAudioResourceKind;
+  resource: MissingAudioResource;
+}) {
   const hiddenCount = resource.lessonCount - resource.lessons.length;
 
   if (resource.lessons.length === 0) {
-    return <span className="text-muted-foreground text-sm">Word banks and answer choices</span>;
+    return (
+      <span className="text-muted-foreground text-sm">
+        {kind === "word" ? "Word banks and answer choices" : "Not in a lesson's list"}
+      </span>
+    );
   }
 
   return (

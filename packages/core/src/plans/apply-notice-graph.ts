@@ -208,12 +208,15 @@ async function checkNoticeGraph({
 
   const dropped = new Set([...checked.dropped, ...removed]);
 
+  const kept = withoutSkills(checked.graph, removed);
+
   const repaired = addSharedExtras(
-    addSharedNoticeSubjects(withoutSkills(checked.graph, removed), checkedNotice),
+    addSharedNoticeSubjects(kept, checkedNotice),
     checkedNotice.extraSkills,
   );
 
-  const addsShared = placed !== beforePlacement || repaired !== checked.graph;
+  // Only what the shared graph adds is checked against it, so a later fix can't undo a removal.
+  const addsShared = placed !== beforePlacement || repaired !== kept;
 
   if (!graph && dropped.size === 0 && !addsShared) {
     return null;
