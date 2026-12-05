@@ -1,11 +1,11 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { markLockedPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
-import { markPlansReadingLesson } from "./_utils/mark-lesson-plans";
+import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 
 export type SetAsideRedraftResult =
   | { status: "released" }
@@ -46,10 +46,9 @@ export async function releaseSetAsideLesson({
     return gate;
   }
 
-  const released = await prisma.$transaction(async (tx) => {
+  const released = await writePlanInputs(async (tx) => {
     const current = await tx.lesson.findFirst({
-      include: { skills: { select: { skillId: true } } },
-      omit: { spec: true, summary: true },
+      select: { id: true },
       where: redraftable(lessonId),
     });
 
@@ -57,7 +56,8 @@ export async function releaseSetAsideLesson({
       return false;
     }
 
-    await markPlansReadingLesson(tx, current);
+    const planIds = await lockPlanSourceWrite(tx, { lessonIds: [lessonId] });
+    await markLockedPlanInputsChanged(tx, { planIds });
 
     const { count } = await tx.lesson.updateMany({
       data: { contentRunId: null, contentStatus: "pending", heldBackDrafts: [], setAsideAt: null },
