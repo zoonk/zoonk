@@ -190,13 +190,18 @@ extension SpokenTakeDispute {
     switch notice {
     case .failed:
       BarNote(
-        LocalizedStringResource("That didn't go through. Try again in a moment.", table: "Voice"))
+        LocalizedStringResource(
+          "We couldn't take this answer back. Wait a moment and try “\(String(localized: VerdictBarDispute.label))” again.",
+          table: "Voice",
+          comment:
+            "After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label."
+        ))
     case .counted:
       BarNote(
         LocalizedStringResource(
-          "This answer already counted.", table: "Voice",
+          "This answer already counted as a mistake.", table: "Voice",
           comment:
-            "After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer."
+            "After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake."
         ), tone: .status)
     case nil:
       nil
@@ -233,6 +238,8 @@ struct SpokenDisputedVerdict: View {
 
   @AccessibilityFocusState private var verdictFocus: Bool
   @AccessibilityFocusState private var sentFocus: Bool
+  /// The verdict mark's size (`VerdictBarMark`), so the sent line's check shares its axis and its words their edge.
+  @ScaledMetric(relativeTo: .subheadline) private var markSize = 20.0
 
   var body: some View {
     VerdictBar(tone: .neutral) {
@@ -269,6 +276,7 @@ struct SpokenDisputedVerdict: View {
   private var sent: some View {
     HStack(alignment: .firstTextBaseline, spacing: 8) {
       Image(systemName: "checkmark")
+        .frame(width: markSize)
       Text(
         "Recording sent", tableName: "Voice",
         comment: "After the learner sent the recording of their spoken answer to our team.")

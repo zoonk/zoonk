@@ -158,7 +158,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .barNote(note) {
+      .barNote(note, overVerdict: band != nil) {
         $0.barNoteLines(isWide: isWide).barColumn(column, listMargins: listMargins, isTask: isTask)
       }
       .onPreferenceChange(ColumnMarginsKey.self) { columns = $0 }
@@ -212,10 +212,11 @@ extension View {
   }
 
   /// A bar note's own room and backing, under the hairline that moves above it: one distance from
-  /// the note to the buttons on every bar.
-  func barNoteBackdrop() -> some View {
+  /// the note to the buttons on every bar. Over a verdict, the same room under it as above, before
+  /// the verdict's line.
+  func barNoteBackdrop(overVerdict: Bool = false) -> some View {
     padding(.top, 12)
-      .padding(.bottom, 4)
+      .padding(.bottom, overVerdict ? 12 : 4)
       .background {
         Color(.background)
           .overlay(alignment: .top) { Divider() }
@@ -244,12 +245,13 @@ extension View {
   /// The page's bottom overlay ends at the bar and can receive taps on note actions.
   func barNote(
     _ note: BarNote?,
+    overVerdict: Bool = false,
     @ViewBuilder column: (BarNote) -> some View
   ) -> some View {
     overlay(alignment: .bottom) {
       if let note {
         column(note)
-          .barNoteBackdrop()
+          .barNoteBackdrop(overVerdict: overVerdict)
       }
     }
     .announcesStatus(note?.politeLine)

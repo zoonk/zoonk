@@ -230,20 +230,23 @@ private struct VerdictLineLayout: Layout {
 /// the verdict, pressed like any button though its words stay small. While the dispute is out a
 /// spinner covers it and it ignores taps.
 struct VerdictBarDispute: View {
+  /// Its label, which the note after a failed tap names too.
+  static let label = LocalizedStringResource(
+    "I said it right", table: "DesignSystem",
+    comment:
+      "Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them."
+  )
+
   let isBusy: Bool
   let action: () -> Void
 
   var body: some View {
     BusyButton(isBusy: isBusy, action: action) {
-      Text(
-        "I said it right", tableName: "DesignSystem",
-        comment:
-          "Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them."
-      )
-      .underline()
-      .multilineTextAlignment(.trailing)
-      .fixedSize(horizontal: false, vertical: true)
-      .contentShape(MinimumHitArea())
+      Text(Self.label)
+        .underline()
+        .multilineTextAlignment(.trailing)
+        .fixedSize(horizontal: false, vertical: true)
+        .contentShape(MinimumHitArea())
     }
     .buttonStyle(VerdictBarDisputeStyle())
   }

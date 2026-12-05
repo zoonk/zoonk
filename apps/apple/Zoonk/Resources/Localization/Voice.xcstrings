@@ -8592,64 +8592,6 @@
         }
       }
     },
-    "That didn't go through. Try again in a moment." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das hat nicht geklappt. Versuch es gleich noch einmal."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo completar. Inténtalo de nuevo en un momento."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ça n’a pas fonctionné. Réessaie dans un instant."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qualcosa non ha funzionato. Riprova tra un attimo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "うまくいきませんでした。少し待ってからもう一度試してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "처리하지 못했어요. 잠시 후에 다시 시도해 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się. Spróbuj ponownie za chwilę."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível concluir. Tente de novo em instantes."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İşlem tamamlanamadı. Birazdan tekrar dene."
-          }
-        }
-      }
-    },
     "The call didn't connect" : {
       "localizations" : {
         "de" : {
@@ -9291,37 +9233,37 @@
         }
       }
     },
-    "This answer already counted." : {
-      "comment" : "After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer.",
+    "This answer already counted as a mistake." : {
+      "comment" : "After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Antwort wurde bereits als falsch gewertet."
+            "value" : "Diese Antwort zählt bereits als Fehler."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta respuesta ya se contó."
+            "value" : "Esta respuesta ya cuenta como error."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette réponse a déjà été comptabilisée."
+            "value" : "Cette réponse a déjà été comptée comme une erreur."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questa risposta è già stata conteggiata."
+            "value" : "Questa risposta era già stata conteggiata come errore."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この答えはすでに不正解として扱われています。"
+            "value" : "この答えはすでに間違いとしてカウントされています。"
           }
         },
         "ko" : {
@@ -9333,19 +9275,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta odpowiedź nadal liczy się jako błędna."
+            "value" : "Ta odpowiedź została już zaliczona jako błąd."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Essa resposta já contou."
+            "value" : "Essa resposta já conta como erro."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu cevap zaten sayıldı."
+            "value" : "Bu cevap zaten hata olarak sayıldı."
           }
         }
       }
@@ -10974,6 +10916,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cevaplarını kaydedemedik."
+          }
+        }
+      }
+    },
+    "We couldn't take this answer back. Wait a moment and try “%@” again." : {
+      "comment" : "After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir konnten diese Antwort nicht zurücknehmen. Warte kurz und versuch es noch einmal mit „%@“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos cambiar esta respuesta. Espera un momento e intenta “%@” otra vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous n’avons pas pu annuler cette réponse. Attends un instant et réessaie « %@ »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non siamo riusciti a correggere questa risposta. Aspetta un momento e riprova con “%@”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この答えを取り消せませんでした。少し待ってから、もう一度「%@」を試してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 답변을 정정하지 못했어요. 잠시 기다렸다가 “%@”을(를) 다시 눌러 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się cofnąć tej odpowiedzi. Poczekaj chwilę i ponownie wybierz „%@”."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não deu para desfazer esta resposta. Espere um pouco e tente “%@” de novo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cevabı geri alamadık. Biraz bekle ve “%@” düğmesine tekrar dokun."
           }
         }
       }

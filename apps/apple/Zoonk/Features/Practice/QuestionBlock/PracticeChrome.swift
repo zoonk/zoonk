@@ -254,7 +254,7 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
       centersContent: centersContent, content: content
     )
     .pageHeader(header)
-    .barNote(note) {
+    .barNote(note, overVerdict: band != nil) {
       $0.barNoteLines(isWide: isWide)
         .frame(maxWidth: readableWidth)
         .scenePadding(.horizontal)
