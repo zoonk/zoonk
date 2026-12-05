@@ -11,6 +11,7 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { spokenTakeFixture } from "@zoonk/testing/fixtures/spoken-takes";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
@@ -229,24 +230,12 @@ describe(deleteInactiveGuests, () => {
       prisma.sourceUpload.create({
         data: { id: randomUUID(), sourceId: source.id, userId: uploader.id },
       }),
-      prisma.spokenTake.create({
-        data: {
-          audioSha256: "0".repeat(64),
-          context: {},
-          disputedAt: daysAgo(40),
-          id: takeId,
-          language: "en",
-          mediaType: "audio/webm",
-          questionId: randomUUID(),
-          recordingUrl,
-          sharedAt: daysAgo(40),
-          surface: "lesson",
-          targetText: "How much is the rent?",
-          transcript: "How much is the hent?",
-          userId: speaker.id,
-          userLanguage: "pt",
-          words: [],
-        },
+      spokenTakeFixture({
+        disputedAt: daysAgo(40),
+        id: takeId,
+        recordingUrl,
+        sharedAt: daysAgo(40),
+        userId: speaker.id,
       }),
     ]);
 
