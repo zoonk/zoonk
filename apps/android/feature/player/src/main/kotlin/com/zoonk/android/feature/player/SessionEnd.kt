@@ -39,10 +39,12 @@ class SessionMover(
     private val steps: SessionSteps?,
     private val scope: CoroutineScope,
 ) {
-    val visit = Visit()
+    private var pending by mutableStateOf<SessionStep?>(null)
+
+    /** Leaving ends the visit, and with it the wait on its request: the screen shown next starts free. */
+    val visit = Visit(onEnd = { pending = null })
     val route = visit.outcome<AppRoute>()
     private val failure = visit.outcome<SessionStep>()
-    private var pending by mutableStateOf<SessionStep?>(null)
 
     val move: SessionMove get() = SessionMove(pending, failure.value, pending != null || route.value != null)
 
@@ -74,7 +76,7 @@ class SessionMover(
                     MutationResult.Obsolete -> Unit
                 }
             } finally {
-                pending = null
+                if (started == visit.number) pending = null
             }
         }
     }
