@@ -137,7 +137,8 @@ function unresolvedThreadsQuery(repository: string, number: number): string[] {
     "-F",
     `name=${name}`,
     "-f",
-    "query=query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { reviewThreads(first: 100) { nodes { isResolved } } } } }",
+    "query=query($owner: String!, $name: String!, $number: Int!, $endCursor: String) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { reviewThreads(first: 100, after: $endCursor) { nodes { isResolved } pageInfo { hasNextPage endCursor } } } } }",
+    "--paginate",
     "--jq",
     "[.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not)] | length",
   ];
@@ -211,7 +212,10 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
     .array(z.object({ content: z.string(), user: z.object({ login: z.string() }) }))
     .parse(JSON.parse(reactionsOutput));
 
-  const unresolvedThreads = z.number().parse(JSON.parse(threadsOutput));
+  const unresolvedThreads = threadsOutput
+    .split("\n")
+    .filter(Boolean)
+    .reduce((total, page) => total + z.number().parse(JSON.parse(page)), 0);
 
   const reviewersWorking =
     codex.working ||
