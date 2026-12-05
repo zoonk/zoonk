@@ -47,11 +47,12 @@ export function toChoiceGroups({ extraction, kept }: { extraction: Extraction; k
 }
 
 /**
- * The choices the check confirmed: one whose count it kept, or one with an option it kept as part
- * of it. Every option the reading put in a confirmed choice stays in it, since the check judges
- * each option alone and can reject one on the same evidence it accepted for another, and an option
- * left out would be studied by every learner as if they sat all of them. A compulsory subject read
- * as an option breaks the exam's total, which reads the notice again.
+ * The choices the check confirmed: one whose count it kept, or a choice of one with an option it
+ * kept as part of it. Every kept option the reading put in a confirmed choice stays in it, since
+ * the check judges each option alone and can reject one on the same evidence it accepted for
+ * another, and an option left out would be studied by every learner as if they sat all of them. A
+ * choice of several needs its count, or a learner would study one option of the several they take.
+ * A compulsory subject read as an option breaks the exam's total, which reads the notice again.
  */
 export function findConfirmedChoices({
   extraction,
@@ -61,9 +62,14 @@ export function findConfirmedChoices({
   kept: KeptFacts;
 }): Set<string> {
   const counted = toChoiceGroups({ extraction, kept }).map((choice) => choice.name);
+  const several = new Set(extraction.choiceGroups.map((group) => group.name));
 
   const vouched = extraction.subjects.flatMap((subject, index) =>
-    subject.choiceGroup && kept.has(`subjects.${index}.choiceGroup`) ? [subject.choiceGroup] : [],
+    subject.choiceGroup &&
+    !several.has(subject.choiceGroup) &&
+    kept.has(`subjects.${index}.choiceGroup`)
+      ? [subject.choiceGroup]
+      : [],
   );
 
   return new Set([...counted, ...vouched]);

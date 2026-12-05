@@ -483,6 +483,13 @@ describe(toBlueprintContent, () => {
       description: "+4 por acerto e -1 por erro",
       method: "wrongCancelsRight",
     });
+
+    const methodRejected = readWith({ extraction, keep: (id) => id !== "mock.scoring" });
+
+    expect(methodRejected.structure.mock?.scoring).toMatchObject({
+      method: "wrongCancelsRight",
+      wrongPenalty: 0.25,
+    });
   });
 
   it("keeps a mock whose scoring wasn't kept with the scoring unknown, and none without conditions", () => {
@@ -834,7 +841,7 @@ describe(toBlueprintContent, () => {
 
     expect(
       dropped((id) => id !== "subjects.2.choiceGroup" && id !== "choiceGroups.0"),
-    ).toStrictEqual([null, "Módulos", "Módulos", "Módulos"]);
+    ).toStrictEqual([null, "Módulos", null, "Módulos"]);
 
     const two = read({ modules: ["Biología", "Química"] });
 

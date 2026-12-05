@@ -174,6 +174,18 @@ function toSections({
   }));
 }
 
+/**
+ * The method is one claim among the scoring's: the minimums, points and scale the check confirmed
+ * stay without it, and a confirmed penalty states the method itself.
+ */
+function toKeptMethod({ kept, mock }: { kept: KeptFacts; mock: NonNullable<Extraction["mock"]> }) {
+  if (kept.has("mock.scoring")) {
+    return mock.scoring.method;
+  }
+
+  return kept.has("mock.scoring.wrongPenalty") ? ("wrongCancelsRight" as const) : null;
+}
+
 function toScoring({
   kept,
   mock,
@@ -187,8 +199,7 @@ function toScoring({
 }) {
   const { description, relative, scale, wrongPenalty } = mock.scoring;
 
-  // The method is one claim among the scoring's: the minimums, points and scale it confirmed stay.
-  const method = kept.has("mock.scoring") ? mock.scoring.method : null;
+  const method = toKeptMethod({ kept, mock });
 
   const penalty =
     method === "wrongCancelsRight" && typeof wrongPenalty === "number"
