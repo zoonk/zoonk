@@ -17,6 +17,8 @@ struct GoalRing<Mark: View>: View {
   let size: CGFloat
   /// Main's `key` size: the ring as a mark in a row, with a heavier line.
   var isKey = false
+  /// Beside a stronger ring, as a chart's bars beside its best: main's `stroke-success/45`.
+  var isQuiet = false
   @ViewBuilder let mark: Mark
 
   var body: some View {
@@ -32,7 +34,10 @@ struct GoalRing<Mark: View>: View {
       if share > 0 {
         Circle()
           .trim(from: 0, to: min(1, share))
-          .stroke(.success, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+          .stroke(
+            Color.success.opacity(isQuiet ? 0.45 : 1),
+            style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
+          )
           .rotationEffect(.degrees(-90))
       }
 

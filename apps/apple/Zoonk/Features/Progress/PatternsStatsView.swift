@@ -27,47 +27,66 @@ struct PatternsStatsView: View {
       patterns in
       PatternsFinding(patterns: patterns)
 
-      StatsColumns(minimumWidth: 760) {
-        WeekPatterns(patterns: patterns)
-          .frame(maxWidth: .infinity, alignment: .topLeading)
-        TimeRings(patterns: patterns)
-          .frame(maxWidth: .infinity, alignment: .topLeading)
+      VStack(alignment: .leading, spacing: 12) {
+        StatsColumns(minimumWidth: 760) {
+          WeekPatterns(patterns: patterns)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+          TimeRings(patterns: patterns)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+
+        if patterns.hasGroupWithTooFewAnswers {
+          let notEnough = String(
+            localized: "Not enough answers yet", table: "Progress",
+            comment: "A time of day with too few answers to count")
+
+          Text(verbatim: "– \(notEnough)")
+            .typeStyle(.meta)
+            .foregroundStyle(.mutedForeground)
+        }
       }
     }
     .loads(progress.patterns)
   }
 }
 
+extension ScorePatterns {
+  fileprivate var hasGroupWithTooFewAnswers: Bool {
+    (weekdays.map(\.performance) + dayparts.map(\.performance)).contains {
+      $0.totalAnswers < minimumAnswers
+    }
+  }
+}
+
 private struct PatternColumn: Identifiable {
-  /// A group with too few answers to count is a hollow outline and one without answers has no bar,
-  /// so neither reads as a result.
+  /// A group with too few answers to count draws no result: a dash for its value.
   enum State {
     case best
     case counted
-    case few
-    case none
+    case empty
   }
 
   let id: String
   let name: String
   var shortName: String?
+  /// A time of day's hours, beside its name in the tooltip.
+  var hours: String?
   let performance: ScorePerformance
   let state: State
 
   init(
-    id: String, name: String, shortName: String? = nil, performance: ScorePerformance,
-    isBest: Bool, minimumAnswers: Int
+    id: String, name: String, shortName: String? = nil, hours: String? = nil,
+    performance: ScorePerformance, isBest: Bool, minimumAnswers: Int
   ) {
     self.id = id
     self.name = name
     self.shortName = shortName
+    self.hours = hours
     self.performance = performance
 
     state =
-      if performance.totalAnswers == 0 {
-        .none
-      } else if performance.totalAnswers < minimumAnswers {
-        .few
+      if performance.totalAnswers < minimumAnswers {
+        .empty
       } else {
         isBest ? .best : .counted
       }
@@ -75,31 +94,35 @@ private struct PatternColumn: Identifiable {
 
   /// A group without answers says so instead of reading as 0%.
   func detail(minimumAnswers: Int) -> ChartPointDetail {
-    let answers =
-      performance.totalAnswers == 0
-      ? String(
-        localized: "No answers", table: "Progress",
-        comment: "A day or part of the day without answers")
-      : String(
-        localized: "\(performance.totalAnswers) answers", table: "Progress",
-        locale: .appLanguage, comment: "A count of answers")
+    let label = [name, hours].compactMap(\.self).joinedFacts()
 
-    switch state {
-    case .none:
-      return ChartPointDetail(label: name, value: answers)
-    case .few:
+    if performance.totalAnswers == 0 {
       return ChartPointDetail(
-        label: name, value: wholePercent(performance.score),
-        note: String(
+        label: label,
+        value: String(
+          localized: "No answers", table: "Progress",
+          comment: "A day or part of the day without answers"))
+    }
+
+    return ChartPointDetail(
+      label: label, value: wholePercent(performance.score),
+      note: state == .empty
+        ? String(
           localized: "\(performance.totalAnswers) answers, needs \(minimumAnswers) to count",
           table: "Progress",
           locale: .appLanguage,
           comment:
             "A chart tooltip's last line for a weekday or a time of day with fewer answers than it needs before its score counts as a pattern, such as “7 answers, needs 10 to count”"
-        ))
-    case .best, .counted:
-      return ChartPointDetail(label: name, value: wholePercent(performance.score), note: answers)
-    }
+        )
+        : String(
+          localized: "\(performance.totalAnswers) answers", table: "Progress",
+          locale: .appLanguage, comment: "A count of answers"))
+  }
+
+  /// What VoiceOver reads for the column, the best one named first.
+  func spoken(_ detail: ChartPointDetail, bestLabel: String) -> String {
+    [state == .best ? bestLabel : nil, detail.label, detail.value, detail.note]
+      .compactMap(\.self).joined(separator: ", ")
   }
 }
 
@@ -136,7 +159,7 @@ private struct PatternChart: View {
             inspection.inspect(index, in: chart)
           }
           .accessibilityElement(children: .ignore)
-          .accessibilityLabel(spoken(column, detail: details[index]))
+          .accessibilityLabel(column.spoken(details[index], bestLabel: bestLabel))
         }
       }
       .chartsPlotText()
@@ -177,11 +200,6 @@ private struct PatternChart: View {
   private func columnFrame(_ index: Int) -> CGRect {
     CGRect(x: Double(index) * columnWidth, y: 0, width: columnWidth, height: size.height)
   }
-
-  private func spoken(_ column: PatternColumn, detail: ChartPointDetail) -> String {
-    [column.state == .best ? bestLabel : nil, column.name, detail.value, detail.note]
-      .compactMap(\.self).joined(separator: ", ")
-  }
 }
 
 private struct PatternColumnView: View {
@@ -191,7 +209,6 @@ private struct PatternColumnView: View {
   let isInspected: Bool
 
   @Environment(\.horizontalSizeClass) private var sizeClass
-  @Environment(\.colorSchemeContrast) private var contrast
   /// Room over a full bar for its value and the best column's crown.
   @ScaledMetric(relativeTo: .caption) private var headroom = 48.0
   @ScaledMetric(relativeTo: .caption) private var crownSize = 24.0
@@ -239,73 +256,20 @@ private struct PatternColumnView: View {
           .background(.success, in: .circle)
       }
 
-      Text(column.state == .none ? "–" : value)
+      Text(column.state == .empty ? "–" : value)
         .typeStyle(.data.weight(column.state == .best ? .semibold : .regular))
-        .foregroundStyle(valueColor)
+        .foregroundStyle(column.state == .empty ? Color.mutedForeground : Color(.foreground))
         .lineLimit(1)
         .minimumScaleFactor(0.7)
 
-      if column.state != .none {
-        bar
+      if column.state != .empty {
+        UnevenRoundedRectangle(topLeadingRadius: barCorner, topTrailingRadius: barCorner)
+          .fill(Color.success.opacity(column.state == .best ? 1 : 0.45))
           // Keeps a malformed stored share inside the plot while the number says what was stored.
           .frame(height: max(fullBar * min(max(column.performance.score, 0), 100) / 100, 2))
           .frame(maxWidth: barWidth)
       }
     }
-  }
-
-  @ViewBuilder
-  private var bar: some View {
-    let shape = UnevenRoundedRectangle(
-      topLeadingRadius: barCorner, topTrailingRadius: barCorner)
-
-    switch column.state {
-    case .best:
-      shape.fill(.success)
-    case .counted:
-      shape.fill(Color.success.opacity(0.45))
-    case .few:
-      OpenBarOutline(cornerRadius: barCorner)
-        .stroke(
-          Color(.foreground).opacity(contrast == .increased ? 1 : 0.3),
-          style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-    case .none:
-      EmptyView()
-    }
-  }
-
-  private var valueColor: Color {
-    switch column.state {
-    case .best, .counted:
-      Color(.foreground)
-    case .few, .none:
-      .mutedForeground
-    }
-  }
-}
-
-/// A bar's sides and top with nothing along the baseline, where a dashed line would sit on the
-/// chart's own.
-private struct OpenBarOutline: Shape {
-  let cornerRadius: Double
-
-  func path(in rect: CGRect) -> Path {
-    let line = rect.insetBy(dx: 0.5, dy: 0).offsetBy(dx: 0, dy: 0.5)
-    let radius = min(cornerRadius, line.width / 2, line.height)
-    var path = Path()
-
-    path.move(to: CGPoint(x: line.minX, y: rect.maxY))
-    path.addLine(to: CGPoint(x: line.minX, y: line.minY + radius))
-    path.addArc(
-      tangent1End: CGPoint(x: line.minX, y: line.minY),
-      tangent2End: CGPoint(x: line.minX + radius, y: line.minY), radius: radius)
-    path.addLine(to: CGPoint(x: line.maxX - radius, y: line.minY))
-    path.addArc(
-      tangent1End: CGPoint(x: line.maxX, y: line.minY),
-      tangent2End: CGPoint(x: line.maxX, y: line.minY + radius), radius: radius)
-    path.addLine(to: CGPoint(x: line.maxX, y: rect.maxY))
-
-    return path
   }
 }
 
@@ -383,20 +347,21 @@ private struct PatternsFinding: View {
   }
 }
 
-/// One ring per time of day, filled to its share right. A time without enough answers is a dashed
-/// circle with its symbol; its hours and answers show on a tap.
+/// One ring per time of day, filled to its share right around the time's symbol: solid for the best
+/// time and quieter for the others, as the bars are. A time without enough answers is a dashed
+/// circle; its answers show on a tap.
 private struct TimeRings: View {
   let patterns: ScorePatterns
 
   @Environment(ChartInspection.self) private var inspection
   @Namespace private var chart
-  @ScaledMetric(relativeTo: .body) private var ring = 48.0
+  @ScaledMetric(relativeTo: .body) private var ring = 56.0
   @State private var size = CGSize.zero
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   private var perRow: Int { dynamicTypeSize.isAccessibilitySize ? 2 : 4 }
 
-  private var rows: Int { (times.count + perRow - 1) / perRow }
+  private var rows: Int { (columns.count + perRow - 1) / perRow }
 
   /// The API counts parts of the day from midnight; a learner's day runs from the morning to the
   /// night after it.
@@ -406,10 +371,23 @@ private struct TimeRings: View {
     order.compactMap { daypart in patterns.dayparts.first { $0.daypart == daypart } }
   }
 
+  private var columns: [PatternColumn] {
+    times.map { time in
+      PatternColumn(
+        id: time.daypart.rawValue, name: String(localized: time.daypart.localizedTitle),
+        hours: time.daypart.localizedTimeRange(), performance: time.performance,
+        isBest: time.daypart == patterns.timeVerdict.best?.daypart,
+        minimumAnswers: patterns.minimumAnswers)
+    }
+  }
+
   var body: some View {
-    let details = times.map(detail)
-    let best = patterns.timeVerdict.best?.daypart
-    let inspected = inspection.index(in: chart).flatMap { times.indices.contains($0) ? $0 : nil }
+    let columns = columns
+    let details = columns.map { $0.detail(minimumAnswers: patterns.minimumAnswers) }
+    let inspected = inspection.index(in: chart).flatMap { columns.indices.contains($0) ? $0 : nil }
+    let bestLabel = String(
+      localized: "Best time", table: "Progress",
+      comment: "The time of day the learner answers best in")
 
     StatsBlock(
       title: Text(
@@ -419,17 +397,11 @@ private struct TimeRings: View {
       LazyVGrid(
         columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: perRow), spacing: 8
       ) {
-        ForEach(Array(times.enumerated()), id: \.element.id) { index, time in
-          VStack(spacing: 8) {
-            mark(time)
-              .frame(width: ring, height: ring)
-
-            Text(time.daypart.localizedTitle)
-              .typeStyle(.meta.weight(time.daypart == best ? .medium : .regular))
-              .foregroundStyle(time.daypart == best ? Color(.foreground) : .mutedForeground)
-              .lineLimit(1)
-              .minimumScaleFactor(0.7)
-          }
+        ForEach(Array(columns.enumerated()), id: \.element.id) { index, column in
+          TimeRingColumn(
+            column: column, symbolName: times[index].daypart.symbolName,
+            value: details[index].value, ring: ring
+          )
           .padding(.vertical, 8)
           .frame(maxWidth: .infinity)
           .background(
@@ -439,7 +411,7 @@ private struct TimeRings: View {
           .contentShape(.rect)
           .onTapGesture { inspection.inspect(index, in: chart) }
           .accessibilityElement(children: .ignore)
-          .accessibilityLabel(Text(details[index].spoken))
+          .accessibilityLabel(column.spoken(details[index], bestLabel: bestLabel))
         }
       }
       .onGeometryChange(for: CGSize.self) {
@@ -458,43 +430,59 @@ private struct TimeRings: View {
       x: Double(index % perRow) * width, y: Double(index / perRow) * height, width: width,
       height: height)
   }
+}
 
-  @ViewBuilder
-  private func mark(_ time: DaypartScorePattern) -> some View {
-    if time.performance.totalAnswers >= patterns.minimumAnswers {
-      GoalRing(share: time.performance.score / 100, size: ring) {
-        Text(verbatim: "\(Int(time.performance.score.rounded()))")
-          .typeStyle(.data.weight(.medium))
-      }
-    } else {
-      Circle()
-        .strokeBorder(.faint, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
-        .overlay {
-          Image(systemName: time.daypart.symbolName)
-            .typeStyle(.body)
-            .foregroundStyle(.mutedForeground)
+private struct TimeRingColumn: View {
+  let column: PatternColumn
+  let symbolName: String
+  /// Its share of right answers.
+  let value: String
+  let ring: Double
+
+  var body: some View {
+    VStack(spacing: 4) {
+      mark
+        .frame(width: ring, height: ring)
+        .padding(.bottom, 8)
+
+      BigQuantity(column.state == .empty ? "–" : value)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+
+      VStack(spacing: 0) {
+        Text(column.name)
+          .typeStyle(.meta.weight(column.state == .best ? .medium : .regular))
+          .foregroundStyle(column.state == .best ? Color(.foreground) : .mutedForeground)
+
+        if let hours = column.hours {
+          Text(hours)
+            .typeStyle(.data)
+            .foregroundStyle(.faint)
         }
+      }
+      .lineLimit(1)
+      .minimumScaleFactor(0.7)
     }
   }
 
-  private func detail(_ time: DaypartScorePattern) -> ChartPointDetail {
-    let answers =
-      time.performance.totalAnswers == 0
-      ? String(
-        localized: "No answers", table: "Progress",
-        comment: "A day or part of the day without answers")
-      : String(
-        localized: "\(time.performance.totalAnswers) answers", table: "Progress",
-        locale: .appLanguage, comment: "A count of answers")
+  private var symbol: some View {
+    Image(systemName: symbolName)
+      .typeStyle(.lead)
+      .foregroundStyle(column.state == .best ? Color(.foreground) : .mutedForeground)
+  }
 
-    return ChartPointDetail(
-      label: [String(localized: time.daypart.localizedTitle), time.daypart.localizedTimeRange()]
-        .joinedFacts(),
-      value: time.performance.totalAnswers >= patterns.minimumAnswers
-        ? wholePercent(time.performance.score)
-        : String(
-          localized: "Not enough answers yet", table: "Progress",
-          comment: "A time of day with too few answers to count"),
-      note: answers)
+  @ViewBuilder
+  private var mark: some View {
+    if column.state == .empty {
+      Circle()
+        .strokeBorder(.faint, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+        .overlay { symbol }
+    } else {
+      GoalRing(
+        share: column.performance.score / 100, size: ring, isQuiet: column.state != .best
+      ) {
+        symbol
+      }
+    }
   }
 }
