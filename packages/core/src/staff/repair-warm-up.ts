@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
-import { readReadyWarmUpId } from "../library/warm-ups/claim-warm-up";
+import { needsFirstLessonWarmUp } from "../library/warm-ups/claim-warm-up";
 import { parsePlanGraph } from "../plans/planner/plan-state";
 import { getGoalRepairActor } from "./_utils/goal-repair-actor";
 
@@ -19,7 +19,7 @@ export type WarmUpRepairResult = {
 
 async function findGoal(goalId: string) {
   const goal = await prisma.goal.findFirst({
-    select: { plan: { select: { graph: true } }, userId: true, warmUpId: true },
+    select: { plan: { select: { graph: true } }, userId: true },
     where: { id: goalId, kind: { not: "explain" }, status: "active" },
   });
 
@@ -28,21 +28,21 @@ async function findGoal(goalId: string) {
     return null;
   }
 
-  const [ready, owed] = await Promise.all([
-    readReadyWarmUpId(goal.warmUpId),
+  const [needed, owed] = await Promise.all([
+    needsFirstLessonWarmUp(goalId),
     prisma.followUp.count({
       where: { failedAt: null, key: goalId, kind: "prepareGoalWarmUp", userId: goal.userId },
     }),
   ]);
 
-  return { owed: owed > 0, ready: Boolean(ready), userId: goal.userId };
+  return { needed, owed: owed > 0, userId: goal.userId };
 }
 
 /**
  * Owes the warm-up deck of an active goal whose plan is built but whose deck a write cleared, for
- * a release repair by a staff login. The run reuses a ready deck for the goal's current exam or
- * subject and writes one only when none exists. A preview writes nothing; applying needs the
- * repair scope.
+ * a release repair by a staff login. A goal whose learner already finished a lesson never sees a
+ * deck, so it's left unchanged. The run reuses a ready deck for the goal's current exam or subject
+ * and writes one only when none exists. A preview writes nothing; applying needs the repair scope.
  */
 export async function repairWarmUp({
   apply,
@@ -68,8 +68,8 @@ export async function repairWarmUp({
     return { status: "notFound" };
   }
 
-  if (found.ready || found.owed) {
-    return { status: found.ready ? "unchanged" : "owed" };
+  if (!found.needed || found.owed) {
+    return { status: found.needed ? "owed" : "unchanged" };
   }
 
   if (!apply) {

@@ -4,6 +4,7 @@ import { type WarmUp, prisma } from "@zoonk/db";
 import { getContentCountryScope } from "../content-country";
 import { type CurriculumScope } from "../curriculum/curriculum-scope";
 import { examStructureSchema } from "../exams/blueprint-contract";
+import { NO_FINISHED_LESSON } from "./_utils/no-finished-lesson-sql";
 import { type GoalWarmUp } from "./warm-up-contract";
 import { getWarmUpKey } from "./warm-up-key";
 
@@ -138,10 +139,16 @@ export async function readWarmUpState(warmUpId: string | null): Promise<GoalWarm
   return { id: deck.id, status: deck.status };
 }
 
-/** Internal workflow bridge: whether a goal already links a deck its learner can be handed. */
-export async function hasReadyWarmUp(goalId: string): Promise<boolean> {
-  const goal = await prisma.goal.findUnique({ select: { warmUpId: true }, where: { id: goalId } });
-  return Boolean(await readReadyWarmUpId(goal?.warmUpId ?? null));
+/**
+ * Internal workflow bridge: a goal needs a deck while it links no ready one and its learner can
+ * still meet the first lesson wait that shows it.
+ */
+export async function needsFirstLessonWarmUp(goalId: string): Promise<boolean> {
+  const [goal] = await prisma.$queryRaw<{ warmUpId: string | null }[]>`
+    SELECT g.warm_up_id AS "warmUpId" FROM goals g
+    WHERE g.id = ${goalId}::uuid AND ${NO_FINISHED_LESSON}`;
+
+  return Boolean(goal) && !(await readReadyWarmUpId(goal?.warmUpId ?? null));
 }
 
 /** The one rule for which deck a learner is handed: only a ready one has its checked cards. */

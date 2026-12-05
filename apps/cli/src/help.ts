@@ -55,8 +55,9 @@ Language bands repair
 Warm-up deck repair
   staff repair-warm-up <goalId> [--apply]
                                            Preview whether an active goal with a built plan lacks
-                                           its warm-up deck. --apply prepares the deck for its
-                                           current exam or subject; a shared one is reused.
+                                           the warm-up deck its first lesson's wait shows. --apply
+                                           prepares the deck for its current exam or subject; a
+                                           shared one is reused.
 
 Shared clip audit
   staff audit-clips <words|sentences> --voiced-before <ISO date> --out <dir>

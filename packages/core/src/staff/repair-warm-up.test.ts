@@ -5,6 +5,7 @@ import {
 } from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { warmUpFixture } from "@zoonk/testing/fixtures/warm-ups";
@@ -102,6 +103,19 @@ describe(repairWarmUp, () => {
     });
 
     await expect(owedDecks(withReady.id)).resolves.toBe(0);
+  });
+
+  it("leaves a goal whose learner already finished a lesson, since no wait would show its deck", async () => {
+    await signInCli();
+    const goal = await builtGoal();
+
+    await learningEventFixture({ goalId: goal.id, lessonKind: "library", userId: goal.userId });
+
+    await expect(repairWarmUp({ apply: true, goalId: goal.id })).resolves.toStrictEqual({
+      status: "unchanged",
+    });
+
+    await expect(owedDecks(goal.id)).resolves.toBe(0);
   });
 
   it("finds no goal that is unbuilt, an explanation or not active", async () => {

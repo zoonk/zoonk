@@ -14,7 +14,7 @@ import {
   checkWarmUpStep,
   claimWarmUpStep,
   failWarmUpStep,
-  hasReadyWarmUpStep,
+  needsWarmUpStep,
   readWarmUpStatusStep,
   saveWarmUpStep,
   writeWarmUpStep,
@@ -105,7 +105,8 @@ async function getDeck({
 
 /**
  * A goal whose plan is built gets the deck for its current exam or subject, on a run no wait
- * follows. A goal that links a ready deck by then keeps it without deciding its scope again.
+ * follows. A goal that links a ready deck by then, or whose learner already finished a lesson,
+ * gets none, without deciding its scope again.
  */
 export async function prepareGoalWarmUp({
   goalId,
@@ -114,7 +115,7 @@ export async function prepareGoalWarmUp({
   goalId: string;
   workflowRunId: string;
 }): Promise<void> {
-  if (await hasReadyWarmUpStep(goalId)) {
+  if (!(await needsWarmUpStep(goalId))) {
     return;
   }
 
