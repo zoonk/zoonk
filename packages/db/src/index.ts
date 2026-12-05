@@ -10,8 +10,8 @@ declare global {
 
 const pool = createDatabasePool(databaseUrl());
 
-// Its cleanup runs only in a Vercel function, where the invocation has a deadline; anywhere else,
-// it reads Date.now() on every checkout, failing Cache Components prerenders (https://github.com/vercel/vercel/issues/17830).
+// attachDatabasePool cleans up only where both are set (a Vercel function); anywhere else it only
+// reads Date.now() on every checkout, failing Cache Components prerenders (https://github.com/vercel/vercel/issues/17830).
 if (process.env.VERCEL_URL && process.env.VERCEL_REGION) {
   attachDatabasePool(pool);
 }
