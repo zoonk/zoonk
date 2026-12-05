@@ -2,7 +2,7 @@ import "server-only";
 import { isBlockedTestCall } from "@zoonk/utils/blocked-test-call";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type SafeReturn, safeAsync } from "@zoonk/utils/error";
-import { type TTSVoice, getBaseLanguage, usesNonLatinScript } from "@zoonk/utils/languages";
+import { type TTSVoice, getBaseLanguage, isWrittenInLatin } from "@zoonk/utils/languages";
 import { logError } from "@zoonk/utils/logger";
 import { segmentWords } from "@zoonk/utils/string";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -105,7 +105,7 @@ async function findLookAlike({
   const canLookEnglish =
     !usage &&
     getBaseLanguage(language) !== "en" &&
-    !usesNonLatinScript(language) &&
+    isWrittenInLatin(text) &&
     segmentWords(text).length === 1;
 
   if (!canLookEnglish) {
