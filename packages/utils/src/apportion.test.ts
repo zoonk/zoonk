@@ -10,6 +10,7 @@ describe(apportion, () => {
 
   it("borrows from the largest share when every part can receive one", () => {
     const weights = [50, 30, 1, 1, 1];
+
     expect(apportion({ total: 20, weights })).toStrictEqual([12, 7, 1, 0, 0]);
 
     expect(apportion({ minimumOneIfPossible: true, total: 20, weights })).toStrictEqual([

@@ -56,6 +56,7 @@ describe(getProgressView, () => {
     const { goal } = await setup();
 
     mockSession(null);
+
     await expect(getProgressView()).resolves.toStrictEqual({ status: "unauthorized" });
 
     const other = await userFixture();

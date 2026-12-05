@@ -73,6 +73,7 @@ describe("country choices", () => {
 
   it("serves every country in localized name order, with no unknown-region entry", () => {
     const { countries } = getCountryCatalog("pt");
+
     expect(countries.length).toBeGreaterThan(240);
 
     expect(countries).toContainEqual({

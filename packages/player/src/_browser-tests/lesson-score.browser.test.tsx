@@ -66,6 +66,7 @@ describe("lesson score", () => {
 
         await answer(WRONG);
         await answer(retryRight ? RIGHT : WRONG);
+
         await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
         expect(document.querySelectorAll("[data-segment]")).toHaveLength(0);

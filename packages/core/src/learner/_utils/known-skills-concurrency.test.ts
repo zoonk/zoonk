@@ -94,6 +94,7 @@ describe("test-outs from the same read of the plan", () => {
     try {
       const runs = [run(), run()];
       await Promise.race(runs);
+
       await expect(isPlanSetupTaskOwed({ goalId, task: "placement" })).resolves.toBe(false);
 
       release();

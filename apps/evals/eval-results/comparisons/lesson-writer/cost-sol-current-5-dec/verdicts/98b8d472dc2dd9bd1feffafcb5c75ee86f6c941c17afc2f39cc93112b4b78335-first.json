@@ -1,0 +1,48 @@
+{
+  "attempt": "first",
+  "costUsd": 0,
+  "failures": [],
+  "packetId": "98b8d472dc2dd9bd1feffafcb5c75ee86f6c941c17afc2f39cc93112b4b78335",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "owner",
+    "family": "owner",
+    "model": "owner"
+  },
+  "recordedAt": "2026-12-05T16:11:22.164Z",
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "tie",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "tie",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "tie",
+            "criterion": "checks"
+          },
+          {
+            "preference": "tie",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [],
+        "overall": {
+          "preference": "tie",
+          "reason": "The owner gave an overall choice only, with no reason; the per-criterion entries repeat it."
+        },
+        "pairId": "5561ee8b-c95c-4856-9f10-92f4aa594338"
+      }
+    ]
+  }
+}

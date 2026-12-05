@@ -1,5 +1,5 @@
 {
-  "originHash" : "0cfd39f6363db447b6591eab5c4ce9d405cb7a0e17e2e0a6308db4eb05df3893",
+  "originHash" : "1ff35e5c250c983e3cb4370e341b5094213f13c6050620c8948064f06de75a88",
   "pins" : [
     {
       "identity" : "app-check",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/openid/AppAuth-iOS.git",
       "state" : {
-        "revision" : "a972daac82d449d58ab119e91c68153e29ddac33",
-        "version" : "3.0.0"
+        "revision" : "4f9e72bbebe597420d014e4a24ea154bc45adb77",
+        "version" : "3.1.0"
       }
     },
     {
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/google/GoogleUtilities.git",
       "state" : {
-        "revision" : "5459ee5603def3db0fe14ca522185f42c48d978e",
-        "version" : "8.1.5"
+        "revision" : "99383563de9881dab42b7e49b684f3a17eff7a8c",
+        "version" : "8.1.6"
       }
     },
     {
@@ -78,8 +78,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/PostHog/posthog-ios",
       "state" : {
-        "revision" : "cd5c5c4472ae090d4bcd3901647b49a88ef045c3",
-        "version" : "4.1.1"
+        "revision" : "d129c025b52c1d7eb0b25a1785aa96c17fa28956",
+        "version" : "4.2.9"
       }
     },
     {
@@ -87,8 +87,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/getsentry/sentry-cocoa",
       "state" : {
-        "revision" : "733cff2106f706dd2df19b1cc4937ed554f8fe71",
-        "version" : "9.36.0"
+        "revision" : "344d969872e431ccb9c5b4fc1d02fe6933436e9f",
+        "version" : "9.36.1"
       }
     },
     {
@@ -114,8 +114,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-collections",
       "state" : {
-        "revision" : "88754449ab766a739610b660e117762115fabc9c",
-        "version" : "1.7.6"
+        "revision" : "1fafba0208bc3daf47ecd707fc41d2f40c4337e7",
+        "version" : "1.7.7"
       }
     },
     {
@@ -177,8 +177,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpsim/Yams",
       "state" : {
-        "revision" : "a27b21e0c81c5bf42049b897a62aaf387e80f279",
-        "version" : "6.2.2"
+        "revision" : "a2bfbce1e81b25c497111762e8082d1062c9cee0",
+        "version" : "6.3.0"
       }
     }
   ],

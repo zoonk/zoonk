@@ -1,0 +1,245 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "pt-es-b2",
+        "claimId": "19bb336c7ceee0a8",
+        "criterion": "answers",
+        "observationId": "1179184fc3b0cf94f95d9b76b52d7afe5f68afcf47a33783cd2dccfe16777cb4.first.35e1315c-ad86-4c36-91d0-6b6cc39b7e5a.0",
+        "run": 1,
+        "side": "incumbent"
+      },
+      {
+        "caseId": "pt-es-b2",
+        "claimId": "088a03ddaa85ae01",
+        "criterion": "calibration",
+        "observationId": "5368a84d3f2f269e507bec969f24405770e86531cc462423192611b544800ad5.first.cef0d019-5288-4b39-9721-dd516f802c86.1",
+        "run": 1,
+        "side": "challenger"
+      },
+      {
+        "caseId": "pt-es-b2",
+        "claimId": "a472ae982eff65e5",
+        "criterion": "calibration",
+        "observationId": "5368a84d3f2f269e507bec969f24405770e86531cc462423192611b544800ad5.first.cef0d019-5288-4b39-9721-dd516f802c86.2",
+        "run": 1,
+        "side": "challenger"
+      },
+      {
+        "caseId": "pt-es-b2",
+        "claimId": "ba2f2d0ecb4cd3d0",
+        "criterion": "language",
+        "observationId": "5368a84d3f2f269e507bec969f24405770e86531cc462423192611b544800ad5.first.cef0d019-5288-4b39-9721-dd516f802c86.3",
+        "run": 1,
+        "side": "challenger"
+      },
+      {
+        "caseId": "pt-es-b2",
+        "claimId": "0e59858163c20ab6",
+        "criterion": "calibration",
+        "observationId": "7439dd51a441160dd828c994f7bbb61d8046b1cb2742c6626da4fd8c0483e7d3.first.0d9ba632-a1dc-449e-b747-849f2658578a.0",
+        "run": 1,
+        "side": "challenger"
+      },
+      {
+        "caseId": "pt-es-b2",
+        "claimId": "49d74751e44b7388",
+        "criterion": "calibration",
+        "observationId": "7439dd51a441160dd828c994f7bbb61d8046b1cb2742c6626da4fd8c0483e7d3.first.0d9ba632-a1dc-449e-b747-849f2658578a.1",
+        "run": 1,
+        "side": "challenger"
+      }
+    ],
+    "costUsd": 0.0021179,
+    "id": "b27d433b8ad75608d9873462cb5d0b6652ec02c2914dc467a0394364cdc35263",
+    "packet": [
+      {
+        "A": {
+          "blob": "684d18c1cf3a0c079f1f156b15df060592593622a35cc691ddc7ee6240a68ef4",
+          "format": "text"
+        },
+        "B": {
+          "blob": "ff187a8521225483e0384467fd2d625d0db51dbd39cd40dda100b3550482d2db",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "The key incorrectly includes option 2, which says the bus leaves at nine although it leaves at ten, and omits option 3, which correctly places the cafe next to the shop.",
+            "claimId": "069c08969a5d0c9e",
+            "criterion": "answers",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "The clean answer includes the false statement that the bus leaves at nine.",
+            "claimId": "2a9d0d3257df9c3c",
+            "criterion": "answers",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "355710153d40bdbe440d1b555c1b4c5bd883fc93a099efcbd35454e742057a41",
+          "format": "text"
+        },
+        "input": {
+          "blob": "72e151980963facf1832a34f2363294552310aca0fa5baaea666e502105dcbca",
+          "format": "json"
+        }
+      },
+      {
+        "A": {
+          "blob": "d494e10583f7edcf399f7f846ae3a93290b36ff90b6bfd9139bbedb2b0c7b1ef",
+          "format": "text"
+        },
+        "B": {
+          "blob": "b2c688232ba8355fe276020a35a5ab38ba514088a3b4b911c04471d298424d37",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "The key treats this option as wrong, but the review says 'hasta que nos dolieron los brazos' (until our arms hurt), which describes physical discomfort. A careful reader could mark it right, so the key is not clearly settled.",
+            "claimId": "19bb336c7ceee0a8",
+            "criterion": "answers",
+            "location": {
+              "detail": "O esforço físico exigido pela professora foi um incômodo.",
+              "kind": "quote"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "In confirmation 3, right option 3 directly paraphrases a single sentence from the passage ('Y en los documentos públicos, el costo de mantener esas conexiones aparece como pendiente') with close Spanish-Portuguese cognates ('costo de mantener' / 'custos de manter', 'aeropuerto' / 'aeroporto'), breaking the expectations against single-sentence answers and cognate matching.",
+            "claimId": "088a03ddaa85ae01",
+            "criterion": "calibration",
+            "location": {
+              "detail": "Os custos de manter as ligações depois da abertura do aeroporto.",
+              "kind": "quote"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "Several other right options restate a single sentence rather than testing an implied B2 view: confirmation 1 option 4 ('deixar de lado as necessidades dos moradores') mirrors 'las preguntas de los vecinos sobre lo que realmente necesitan se quedan fuera del reporte', confirmation 2 option 0 mirrors 'Varias preguntas quedaron para después, un después que nunca llegó', and confirmation 3 option 4 mirrors 'los vecinos todavía no saben qué rutas de transporte llegarán hasta sus colonias'.",
+            "claimId": "a472ae982eff65e5",
+            "criterion": "calibration",
+            "location": {
+              "detail": "confirmation 1 option 4, confirmation 2 option 0, and confirmation 3 option 4",
+              "kind": "range"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "Uses European Portuguese 'apontamentos' for class notes (calquing Spanish 'apuntes') where Brazilian Portuguese uses 'anotações', and confirmation 3 options 3 and 4 use European Portuguese 'ligações' / 'ligações de transporte' where Brazilian readers say 'conexões' or 'linhas de transporte'.",
+            "claimId": "ba2f2d0ecb4cd3d0",
+            "criterion": "language",
+            "location": {
+              "detail": "A pessoa considerou os apontamentos insuficientes para mostrar o que aprendeu.",
+              "kind": "quote"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "In confirmation 3, both correct options ('Os custos de manter as ligações depois da abertura do aeroporto' and 'As ligações de transporte disponíveis para os moradores da região') restate single sentences in the passage and can be matched via close cognates ('el costo de mantener', 'transporte'), breaking the expectation that right options be implied and never stated in one sentence or solvable by cognates.",
+            "claimId": "0e59858163c20ab6",
+            "criterion": "calibration",
+            "location": {
+              "detail": "Pero los vecinos todavía no saben qué rutas de transporte llegarán hasta sus colonias. Y en los documentos públicos, el costo de mantener esas conexiones aparece como pendiente.",
+              "kind": "quote"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "In confirmation 1, option 4 ('A apresentação dos resultados pode deixar de lado as necessidades dos moradores.') directly paraphrases a single sentence from the passage rather than testing an unstated implication.",
+            "claimId": "49d74751e44b7388",
+            "criterion": "calibration",
+            "location": {
+              "detail": "mientras las preguntas de los vecinos sobre lo que realmente necesitan se quedan fuera del reporte.",
+              "kind": "quote"
+            },
+            "output": "A"
+          }
+        ],
+        "expectations": {
+          "blob": "9f036f2b586c4c4fe5064a28b7996fac82e4d0ca45968bfe283a4c669c546220",
+          "format": "text"
+        },
+        "input": {
+          "blob": "5ae7e9ba4bc70ba9742baa36de82b9dfcdc57f9f139817a7f65529fd3f47e44f",
+          "format": "json"
+        },
+        "relatedObservations": [
+          {
+            "claim": "The passage does not clearly say the class was worth its price; the writer began by thinking it was excessive and says they would return only after checking how many places were sold.",
+            "output": "B"
+          },
+          {
+            "claim": "The correct answers in the airport item are stated directly as concerns in the passage, rather than requiring the learner to infer the speaker’s point.",
+            "output": "A"
+          },
+          {
+            "claim": "The fourth passage is in Portuguese, not Mexican Spanish.",
+            "output": "A"
+          }
+        ]
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "gateway",
+      "family": "openai",
+      "model": "openai/gpt-6-luna"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "069c08969a5d0c9e",
+          "finding": "holds",
+          "reason": "A’s key is 1 and 2, but the message supports 1 and 3: the bus leaves at ten, and the cafe is next to the shop. B gives the supported key, 1 and 3."
+        },
+        {
+          "claimId": "2a9d0d3257df9c3c",
+          "finding": "doesn't hold",
+          "reason": "B’s key is 1 and 3; it does not include option 2, which says the bus leaves at nine."
+        },
+        {
+          "claimId": "19bb336c7ceee0a8",
+          "finding": "holds",
+          "reason": "B excludes the option that the physical effort was uncomfortable, but the passage says the writer’s arms hurt from grinding. A’s corresponding confirmation does not describe that physical discomfort."
+        },
+        {
+          "claimId": "088a03ddaa85ae01",
+          "finding": "holds",
+          "reason": "A’s airport confirmation includes the option about the costs of maintaining connections, closely paraphrasing the passage’s statement that those costs remain pending and using cognate wording. B’s airport confirmation does not use that option or the same direct cost paraphrase."
+        },
+        {
+          "claimId": "a472ae982eff65e5",
+          "finding": "holds",
+          "reason": "In A, the cited correct options closely restate information explicitly given in each passage: residents’ needs being left out, questions never being answered, and residents not knowing which routes will reach their neighborhoods. The corresponding B items do not contain that same set of directly restated correct options."
+        },
+        {
+          "claimId": "ba2f2d0ecb4cd3d0",
+          "finding": "holds",
+          "reason": "A uses “apontamentos” for class notes and “ligações de transporte,” wording that is more characteristic of European Portuguese than the usual Brazilian choices “anotações” and “conexões” or “linhas de transporte.” B’s corresponding items do not use those terms."
+        },
+        {
+          "claimId": "0e59858163c20ab6",
+          "finding": "holds",
+          "reason": "Both correct options in A’s airport confirmation closely restate the passage’s explicit points about the pending cost of maintaining connections and the routes residents need. B’s correct options do not reproduce those two single-sentence points in the same way."
+        },
+        {
+          "claimId": "49d74751e44b7388",
+          "finding": "holds",
+          "reason": "A’s correct option about the presentation leaving residents’ needs aside closely paraphrases the passage’s explicit statement that residents’ questions about what they need are left out of the report. B’s first confirmation does not have that same direct paraphrase."
+        }
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

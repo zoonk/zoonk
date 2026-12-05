@@ -25,11 +25,10 @@ struct PlanRouteLink<Label: View>: View {
       Button {
         sheetOpen.open(route)
       } label: {
-        label
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .disclosureChevron()
+        row
       }
       .foregroundStyle(.primary)
+      .padsItselfAsDividedRow()
     } else if route.presentation == .push {
       PageLink(route: route) {
         label
@@ -38,11 +37,17 @@ struct PlanRouteLink<Label: View>: View {
       Button {
         router.open(route)
       } label: {
-        label
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .disclosureChevron()
+        row
       }
       .foregroundStyle(.primary)
+      .padsItselfAsDividedRow()
     }
+  }
+
+  private var row: some View {
+    label
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .disclosureChevron()
+      .paddedAsDividedRow()
   }
 }

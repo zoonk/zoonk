@@ -110,6 +110,7 @@ describe(formatPeriodLabel, () => {
     const start = new Date(Date.UTC(2026, 2, 1));
     const end = new Date(Date.UTC(2026, 2, 31));
     const result = formatPeriodLabel(start, end, "month", "en");
+
     expect(result).toBe("March 2026");
   });
 
@@ -117,6 +118,7 @@ describe(formatPeriodLabel, () => {
     const start = new Date(Date.UTC(2026, 0, 1));
     const end = new Date(Date.UTC(2026, 11, 31));
     const result = formatPeriodLabel(start, end, "year", "en");
+
     expect(result).toBe("2026");
   });
 
@@ -124,6 +126,7 @@ describe(formatPeriodLabel, () => {
     const start = new Date(Date.UTC(2025, 0, 1));
     const end = new Date(Date.UTC(2026, 11, 31));
     const result = formatPeriodLabel(start, end, "all", "en");
+
     expect(result).toBe("2025 - 2026");
   });
 });

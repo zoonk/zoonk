@@ -21,6 +21,7 @@ describe("explanation render reads", () => {
     await planItemFixture({ kind: "lesson", lessonId: lesson.id, planId: plan.id });
     mockSession(user.id);
     const counts = await countDatabaseStatements(() => getExplanation({ goalId: goal.id }));
+
     expect(counts.writes).toBe(0);
     expect(counts.result).toMatchObject({ explanation: { status: "ready" }, status: "ready" });
   });

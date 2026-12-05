@@ -146,10 +146,12 @@ describe(saveProductResearch, () => {
     expect(again.product.aliases).toHaveLength(2);
 
     const sixteen = again.releases.find((release) => release.version === "16");
+
     expect(sixteen?.releasedAt).toStrictEqual(new Date("2026-10-21"));
     expect(sixteen?.sourceId).toBe(first.releasesSourceId);
 
     const seventeen = again.releases.find((release) => release.version === "17");
+
     expect(again.newReleaseIds).toStrictEqual([seventeen?.id]);
   });
 
@@ -209,6 +211,7 @@ describe(saveProductResearch, () => {
 
     const user = await userFixture();
     await goalFixture({ productId: saved.product.id, userId: user.id });
+
     await expect(countActiveSourceGoals(docs.id)).resolves.toBe(1);
 
     await expect(

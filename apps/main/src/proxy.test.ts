@@ -375,6 +375,7 @@ describe("protected preview API proxy", () => {
     async (environment) => {
       vi.stubEnv("VERCEL_ENV", environment);
       const response = await proxy(new NextRequest("https://www.zoonk.com/v1/generations"));
+
       expect(response.status).toBe(404);
       expect(response.headers.get("x-middleware-rewrite")).toBeNull();
     },
@@ -384,6 +385,7 @@ describe("protected preview API proxy", () => {
     "keeps central auth path %s off the proxy",
     async (path) => {
       const response = await proxy(new NextRequest(`https://main.zoonk.dev${path}`));
+
       expect(response.status).toBe(404);
       expect(response.headers.get("x-middleware-rewrite")).toBeNull();
     },

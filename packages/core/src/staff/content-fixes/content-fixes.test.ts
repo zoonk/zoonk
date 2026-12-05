@@ -536,6 +536,7 @@ describe(approveContentFixes, () => {
     await expect(optionsFor(fix.id)).resolves.toStrictEqual({ status: "forbidden" });
 
     mockSession(null);
+
     await expect(rejectFix(fix.id)).resolves.toStrictEqual({ status: "unauthorized" });
   });
 

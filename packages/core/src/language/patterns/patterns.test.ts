@@ -362,6 +362,7 @@ describe("mistake patterns", () => {
     expect(result.result.brainPower).toBeGreaterThan(0);
 
     const completed = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+
     expect(completed).toMatchObject({ completedAt: expect.any(Date), status: "completed" });
 
     await settleOwedSessionDay({
@@ -471,10 +472,12 @@ describe("mistake patterns", () => {
     await expect(dismissMistakePattern(note.id)).resolves.toStrictEqual({ status: "dismissed" });
 
     const saved = await prisma.mistakePattern.findUniqueOrThrow({ where: { id: note.id } });
+
     expect(saved.dismissedAt).not.toBeNull();
 
     const stranger = await userFixture();
     mockSession(stranger.id);
+
     await expect(dismissMistakePattern(note.id)).resolves.toStrictEqual({ status: "notFound" });
   });
 

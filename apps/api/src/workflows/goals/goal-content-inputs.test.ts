@@ -63,6 +63,7 @@ describe(waitForGraphInputs, () => {
     });
 
     expect(sleep).toHaveBeenCalledTimes(59);
+
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
     await saveAnswerInputs({ goal: saved, input: { purpose: "deep", question: "purpose" } });
 

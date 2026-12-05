@@ -134,6 +134,7 @@ describe(updateGoal, () => {
     });
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(saved.inputVersion).toBeGreaterThan(plan.inputVersion);
 
     await expect(
@@ -164,6 +165,7 @@ describe(updateGoal, () => {
     });
 
     const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(stored.settings).toMatchObject({ weekdayMinutes: [0, 30, 30, 30, 30, 30, 0] });
 
     const weekend = await prisma.planItem.count({
@@ -185,6 +187,7 @@ describe(updateGoal, () => {
     ).resolves.toMatchObject({ status: "updated" });
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(saved.version).toBeGreaterThan(before.version);
 
     expect(saved.summary).toMatchObject({
@@ -197,6 +200,7 @@ describe(updateGoal, () => {
     const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
     await updateGoal({ goalId: goal.id, input: { details: { level: "advanced" } } });
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });
     expect(saved.inputsKey).not.toBe(before.inputsKey);
   });

@@ -134,6 +134,7 @@ describe(googlePlayRenewalWorkflow, () => {
     await waitForSleep(run);
 
     const duplicate = await start(googlePlayRenewalWorkflow, [subscription.id]);
+
     await expect(duplicate.returnValue).resolves.toBeNull();
     expect(google.reads).toStrictEqual([]);
 
@@ -155,6 +156,7 @@ describe(googlePlayRenewalWorkflow, () => {
     const retry = await wakeAndWaitForSuccessor(firstRun);
     assert(retry);
     const scheduledBySave = await start(googlePlayRenewalWorkflow, [subscription.id]);
+
     await expect(scheduledBySave.returnValue).resolves.toBeNull();
 
     const nextRetry = await wakeAndWaitForSuccessor(retry);

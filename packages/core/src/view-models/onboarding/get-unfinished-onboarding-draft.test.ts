@@ -42,6 +42,7 @@ function readLikeNextDev() {
 describe(getUnfinishedOnboardingDraft, () => {
   it("has nothing without a session", async () => {
     mockSession(null);
+
     await expect(getUnfinishedOnboardingDraft()).resolves.toBeNull();
   });
 
@@ -86,6 +87,7 @@ describe(getUnfinishedOnboardingDraft, () => {
     await expect(read()).resolves.toMatchObject({ draftId: older.id });
 
     const started = await startGoalUnderstanding({ goal: "learn Korean", language: "en" });
+
     expect(started.status).toBe("understanding");
 
     await expect(read()).resolves.toMatchObject({ prompt: "learn Korean" });

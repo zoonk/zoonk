@@ -1,0 +1,151 @@
+{
+  "attempt": "placement-carbon-low",
+  "costUsd": 0.11399999999999999,
+  "failures": [],
+  "packetId": "a0d459624ee34fe3c1b03bc553566d0a629e46cd9fcf8b8ea894d6234fadacea",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "gateway",
+    "family": "google",
+    "model": "google/gemini-4-carbon",
+    "reserve": false
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both banks calibrate the CEFR levels accurately from A1 to C2, showing a clear progression from simple stated facts to fine rhetorical nuances and unstated assumptions.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "Every question in both banks has one unambiguous correct answer supported by the text, plausible distractors of balanced length, and accurate answer indices.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "B",
+            "reason": "Output B varies situations and phrasing naturally across the bank, whereas Output A reuses the same small cast of names, locations, and even identical phrases across different items.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "Output A repeats the exact phrase \"which hasn't happened since college\" in two different passages (question 15 and question 17), and heavily reuses the names Emma, Priya, Noah, and Denver across most of the bank.",
+            "criterion": "language",
+            "learnerCost": "A learner taking several items in the placement test will notice repetitive phrasing and recurring characters, making the test feel artificially generated rather than varied.",
+            "location": {
+              "detail": "Questions 15 and 17 (\"which hasn't happened since college\"), and character/city names throughout",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "Question 23 is a two-speaker unmarked dialogue rather than a single-speaker audio message, announcement, or monologue, without speaker labels for TTS.",
+            "criterion": "language",
+            "learnerCost": "If rendered by a single text-to-speech voice in a listening item, an unlabeled back-and-forth dialogue can confuse the listener about who is speaking.",
+            "location": {
+              "detail": "Question 23 passage",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "Both banks are well-calibrated and have solid answer keys and distractors, but B avoids the repetitive character names, settings, and recycled phrasing found in A."
+        },
+        "pairId": "2d715fad-20b4-4aa0-ae4d-6dae094cb9f4"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both outputs use the exact same passage and question structure appropriate for A2.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both outputs have the same unambiguous correct answer, plausible distractors, and accurate answer key.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "A",
+            "reason": "Output A puts the question and options in Brazilian Portuguese as required, whereas Output B leaves them in English.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The question and all four options are written in English instead of the learner's language, Brazilian Portuguese.",
+            "criterion": "language",
+            "learnerCost": "A beginner Brazilian learner who does not yet know English question words or time expressions may fail the item because they cannot read the question and options, breaking a core expectation.",
+            "location": {
+              "detail": "Question: When are they going to the museum? ... Options: (1) On Tuesday at ten. (2) On Monday at ten. (3) On Tuesday evening. (4) On Sunday morning.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "Output A follows all expectations, while Output B breaks a mandatory requirement by writing the question and options in English instead of Brazilian Portuguese."
+        },
+        "pairId": "453b35a1-eb3f-4c6c-8e9e-dc5285010416"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Outputs A and B are identical and both show clear, well-calibrated progression across A1 to C2.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "Outputs A and B are identical, with every question having a single well-supported answer and balanced distractors.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Outputs A and B are identical, using natural US English and Brazilian Portuguese across varied situations.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "Question 23 is formatted as an unlabeled two-speaker dialogue rather than a single-voice monologue, voicemail, or announcement.",
+            "criterion": "language",
+            "learnerCost": "If read aloud by a single voice in the app's listening player, the unmarked speaker turns may momentarily confuse the test-taker.",
+            "location": {
+              "detail": "Question 23 passage",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "Question 23 is formatted as an unlabeled two-speaker dialogue rather than a single-voice monologue, voicemail, or announcement.",
+            "criterion": "language",
+            "learnerCost": "If read aloud by a single voice in the app's listening player, the unmarked speaker turns may momentarily confuse the test-taker.",
+            "location": {
+              "detail": "Question 23 passage",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "tie",
+          "reason": "Outputs A and B are identical word for word."
+        },
+        "pairId": "8fdedbd4-4755-41cf-97db-df42966a63ad"
+      }
+    ]
+  }
+}

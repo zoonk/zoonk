@@ -23,6 +23,6 @@ class AppRouteTest {
         val entries = appEntries(AppContainer.preview(ApplicationProvider.getApplicationContext()), navigator)
 
         // Throws for a route no lane registered.
-        routeSamples.filter { it.presentation != Presentation.Web }.forEach { route -> entries(route) }
+        routeSamples.filter { it.presentation != Presentation.Web }.forEach { route -> val _ = entries(route) }
     }
 }

@@ -98,6 +98,7 @@ async function getInstructions(
   });
 
   expect(vi.mocked(generateText).mock.lastCall?.[0].instructions).toBe(systemPrompt);
+
   return systemPrompt;
 }
 
@@ -184,8 +185,11 @@ describe(generateGoalTutorAnswer, () => {
     });
 
     const [first, second] = await Promise.all([ordinary.provenance, personal.provenance]);
+
     expect(second.promptVersion).toBe(first.promptVersion);
+
     const calls = vi.mocked(streamText).mock.calls;
+
     expect(calls[0]?.[0].instructions).not.toBe(calls[1]?.[0].instructions);
   });
 
@@ -203,6 +207,7 @@ describe(generateGoalTutorAnswer, () => {
     });
 
     await generation.consumeStream();
+
     expect(joinStepTexts(await generation.steps)).toBe("Because.");
   });
 

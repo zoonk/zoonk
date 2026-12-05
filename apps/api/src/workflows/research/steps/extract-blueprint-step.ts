@@ -123,7 +123,9 @@ async function extractBlueprintDraftStep({
     throw new FatalError("None of the research sources exist anymore.");
   }
 
-  const serviceTier = chooseServiceTier({ wait: background ? "later" : "learner" });
+  // A reading generates for minutes, so flex's queue can push it past the step's 800 seconds, and
+  // each retry is killed the same way.
+  const serviceTier = chooseServiceTier({ wait: background ? "soon" : "learner" });
 
   const extractionDocuments = documents.map((document) => ({
     sourceId: document.id,

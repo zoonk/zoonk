@@ -287,6 +287,7 @@ describe("course certificates", () => {
 
     await finishLesson(fixture, fixture.plan.items[0]);
     await finishLesson(fixture, fixture.plan.items[1]);
+
     await expect(listCertificates(fixture.user.id)).resolves.toHaveLength(0);
 
     const boss = fixture.plan.items[2]!;
@@ -510,6 +511,7 @@ describe("course certificates", () => {
     expect(replay.certificates).toStrictEqual(first.certificates);
 
     const code = first.certificates[0]?.code ?? "";
+
     await expect(markCertificateShown(code)).resolves.toStrictEqual({ status: "ready" });
 
     const [shown] = await listCertificates(fixture.user.id);
@@ -546,6 +548,7 @@ describe("level and plan certificates", () => {
       );
 
     await finishLesson(fixture, beginner);
+
     await expect(listCertificates(fixture.user.id)).resolves.toStrictEqual([]);
 
     await complete(firstChallenge?.id ?? "");
@@ -697,6 +700,7 @@ describe("certificates with and without Plus", () => {
     });
 
     await expect(markCertificateShown(code)).resolves.toStrictEqual({ status: "ready" });
+
     const [shown] = await listCertificates(fixture.user.id);
 
     await applePlus(fixture.user.id);
@@ -1314,6 +1318,7 @@ describe("a course level, its skills where its course teaches them", () => {
     });
 
     await finishWithItem(user.id, { id: "", lessonId: lessons[4]?.id ?? null });
+
     await expect(listCourseKeys(user.id)).resolves.toStrictEqual([]);
 
     const [lesson, challenge] = own;
@@ -1326,6 +1331,7 @@ describe("a course level, its skills where its course teaches them", () => {
     await expect(listCourseKeys(user.id)).resolves.toStrictEqual([]);
 
     await finishWithItem(user.id, { id: challenge?.id ?? "", lessonId: null });
+
     await expect(listCourseKeys(user.id)).resolves.toStrictEqual([`${course.id}:beginner`]);
   });
 });

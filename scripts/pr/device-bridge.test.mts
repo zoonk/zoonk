@@ -21,7 +21,9 @@ test.each([
   run.mockResolvedValueOnce({ stdout });
 
   const bridge = deviceBridge({ command: "bound-device", platform: "android" });
+
   await expect(bridge.scale("emulator-5554")).resolves.toBe(scale);
+
   await bridge.screenshot({ file: "/tmp/picture.png", id: "emulator-5554", scale });
 
   expect(run.mock.calls).toStrictEqual([

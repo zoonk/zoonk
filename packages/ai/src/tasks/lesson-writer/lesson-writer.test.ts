@@ -101,6 +101,7 @@ describe(getLessonWriterModel, () => {
     for (const reuse of REUSES) {
       for (const writerModel of [getLessonWriterModel({ reuse }), OPUS, TERRA, NEON]) {
         const { model } = getLessonCheckModels({ writerModel });
+
         expect(getModelFamily(model)).not.toBe(getModelFamily(writerModel));
       }
     }

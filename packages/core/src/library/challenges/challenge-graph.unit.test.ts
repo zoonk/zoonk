@@ -40,6 +40,7 @@ describe(walkChallenge, () => {
     expect(walkChallenge(content, []).status).toBe("deciding");
 
     const walk = walkChallenge(content, ["launch"]);
+
     expect(walk.status === "deciding" && walk.node.id).toBe("launched");
   });
 

@@ -13,6 +13,7 @@ const PHONE = { height: 812, width: 375 };
 
 describe("the buddy beside a lesson on a touch screen", () => {
   beforeEach(() => page.viewport(TABLET_LANDSCAPE.width, TABLET_LANDSCAPE.height));
+
   afterEach(() => page.viewport(PHONE.width, PHONE.height));
 
   it("answers a tapped suggestion without raising the keyboard", async () => {
@@ -26,6 +27,7 @@ describe("the buddy beside a lesson on a touch screen", () => {
     await tap(suggestions.getByRole("button", { name: "I want to go deeper" }));
 
     const conversation = page.getByRole("region", { name: "Questions to Pip" });
+
     await expect.element(conversation.getByText(TUTOR_ANSWER)).toBeVisible();
 
     await expect.element(aside.getByRole("textbox", { name: /^Ask .+ about /u })).not.toHaveFocus();

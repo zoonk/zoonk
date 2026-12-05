@@ -57,6 +57,7 @@ describe(fitViewport, () => {
 describe("fitViewport on wide screens", () => {
   it("keeps the map short enough for the screen", () => {
     const box = fitViewport({ map, maxAspect: 0.4, maxZoom: 4, points: [{ x: 500, y: 250 }] });
+
     expect(box.height / box.width).toBeLessThanOrEqual(0.4);
   });
 });
@@ -170,6 +171,7 @@ describe(placeMapLabels, () => {
       expect(spot).not.toBeNull();
       expect(Math.abs(spot!.y - 120)).toBeLessThanOrEqual(40);
       expect(Math.abs(spot!.y - 120)).toBeLessThan(Math.abs(spot!.y - 83));
+
       const scale = spot!.scale ?? 1;
 
       expect(
@@ -204,9 +206,11 @@ describe(placeMapLabels, () => {
     });
 
     expect(spot).not.toBeNull();
+
     const own = Math.abs(spot!.y - 90);
     const other = Math.min(Math.abs(spot!.y - 25), Math.abs(spot!.y - 105));
     const scale = spot!.scale ?? 1;
+
     expect(own < 0.01 || own + 12 * scale <= other).toBe(true);
 
     expect(
@@ -241,10 +245,13 @@ describe(placeMapLabels, () => {
 
     expect(spot).not.toBeNull();
     expect(spot?.y).toBe(100);
+
     const scale = spot?.scale ?? 1;
 
     expect(scale).toBeGreaterThanOrEqual(0.8);
+
     const halfWidth = (width / 2) * scale + 1.5;
+
     expect(spot!.x - halfWidth).toBeGreaterThanOrEqual(0);
     expect(spot!.x + halfWidth).toBeLessThanOrEqual(121);
   });
@@ -288,6 +295,7 @@ describe(placeMapLabels, () => {
     }));
 
     const spots = placeMapLabels({ frame: { height: 40, width: 200 }, labels, pins: [] });
+
     expect(spots.every(Boolean)).toBe(true);
 
     for (let i = 0; i < spots.length; i += 1) {
@@ -309,6 +317,7 @@ describe(placeMapLabels, () => {
     ];
 
     const spots = placeMapLabels({ frame: { height: 20, width: 100 }, labels, pins: [] });
+
     expect(spots[0]).toBeNull();
     expect(spots[1]).not.toBeNull();
     expect(spots[1]!.scale).toBeGreaterThanOrEqual(0.8);

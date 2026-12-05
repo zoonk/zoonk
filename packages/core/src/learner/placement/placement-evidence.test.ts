@@ -61,6 +61,7 @@ describe("diagnostic progress outside the recent model evidence window", () => {
     });
 
     const read = await loadEvidence({ skillIds: skills.map((skill) => skill.id), userId: user.id });
+
     expect(read.evidence).toHaveLength(1005);
     expect(read.placementAnswers).toHaveLength(5);
 
@@ -79,6 +80,7 @@ describe("diagnostic progress outside the recent model evidence window", () => {
     await finishGoalPlacement({ goalId: goal.id, input: {} });
 
     const continued = await startSitting(goal.id);
+
     expect(continued.complete).toBe(true);
     expect(continued.next).toBeNull();
 
@@ -162,6 +164,7 @@ describe("a finished Focus test after later study", () => {
     }
 
     const read = await getGoalPlacement({ goalId: goal.id });
+
     expect(read.status === "ready" && read.placement.complete).toBe(true);
     expect(read.status === "ready" && read.placement.knownSkillIds).toStrictEqual([skills[0]!.id]);
 

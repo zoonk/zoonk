@@ -888,10 +888,12 @@ describe(getPlayableLibraryLesson, () => {
     });
 
     mockSession(other.id);
+
     await expect(getPlayableLibraryLesson({ lessonId: lesson.id })).resolves.toBeNull();
 
     mockSession(owner.id);
     const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
+
     expect(result?.status).toBe("ready");
   });
 

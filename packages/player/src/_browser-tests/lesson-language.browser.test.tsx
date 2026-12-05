@@ -38,7 +38,9 @@ async function pickWords(words: string[]) {
 
 async function checkRightAndContinue() {
   await page.getByRole("button", { name: /^Check/u }).click();
+
   await expect.element(verdict("Correct!")).toBeVisible();
+
   await page.getByRole("button", { name: /^Continue/u }).click();
 }
 
@@ -125,8 +127,11 @@ describe("language lesson screens", () => {
 
     await expect.element(page.getByText("Translate", { exact: true })).toBeVisible();
     await expect.element(page.getByRole("button", { name: /^Check/u })).toBeDisabled();
+
     await pickWords(["How"]);
+
     await expect.element(page.getByRole("button", { name: /^Check/u })).toBeEnabled();
+
     await pickWords(["much", "is", "the", "rent?", "many"]);
 
     const answer = page.getByRole("group", { name: "Your answer" });
@@ -135,24 +140,29 @@ describe("language lesson screens", () => {
     await checkRightAndContinue();
 
     await expect.element(page.getByText(SENTENCE, { exact: true })).toBeVisible();
+
     await pickWords(["quanto", "é", "o", "aluguel?"]);
     await checkRightAndContinue();
 
     await expect.element(page.getByText("The electron is drawn as a")).toBeVisible();
+
     await pickWords(["orbit"]);
     await page.getByRole("button", { name: /^Check/u }).click();
 
     await expect.element(verdict("Not quite")).toBeVisible();
     await expect.element(page.getByRole("button", { name: /^Try again/u })).toBeVisible();
+
     await page.getByRole("button", { name: "Blank 1: orbit. Incorrect." }).click();
 
     await expect.element(verdict("Not quite")).not.toBeInTheDocument();
     await expect.element(verdict("Change your answer, then check it again.")).toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: /^Check/u })).toBeDisabled();
+
     await pickWords(["cloud"]);
     await page.getByRole("button", { name: /^Check/u }).click();
 
     const feedback = page.getByRole("region", { name: "Answer feedback" });
+
     await expect.element(feedback.getByText("Correct!")).toBeVisible();
 
     await expect
@@ -168,6 +178,7 @@ describe("language lesson screens", () => {
     await checkRightAndContinue();
 
     await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
+
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
@@ -184,6 +195,7 @@ describe("language lesson screens", () => {
     });
 
     await pickWords(["How", "much"]);
+
     expect(played).toStrictEqual([wordAudioUrl("How"), wordAudioUrl("much")]);
   });
 
@@ -250,6 +262,7 @@ describe("language lesson screens", () => {
 
     await expect.element(firstCard.getByText("a", { exact: true })).toBeVisible();
     await expect.element(firstCard.getByText("Como o a de casa.")).toBeVisible();
+
     await expectCount(firstCard.getByRole("button", { name: "Play pronunciation" }), 1);
     await expectCount(pronunciationButtons("Play"), 2);
     await next.click();
@@ -267,7 +280,9 @@ describe("language lesson screens", () => {
     }
 
     await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
+
     await next.click();
+
     await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
   });
 
@@ -307,6 +322,7 @@ describe("language lesson screens", () => {
   it("waits on Continue while the board is played, then names a first wrong try in Explain", async () => {
     renderLessonPlayer({ lesson: buildLesson([languageStep("matchColumns")]) });
     const next = page.getByRole("button", { name: /^Continue/u });
+
     await expect.element(next).toBeDisabled();
     await expect.element(page.getByRole("button", { name: /^Check/u })).not.toBeInTheDocument();
 
@@ -353,6 +369,7 @@ describe("language lesson screens", () => {
     const card = page.getByRole("region", { name: "Alphabet: あ" });
 
     await expectCount(pronunciationButtons("Pause"), 2);
+
     expect(new Set(played)).toStrictEqual(new Set([sound]));
 
     await card.getByRole("button", { name: "Pause pronunciation" }).click();
@@ -361,6 +378,7 @@ describe("language lesson screens", () => {
 
     await card.getByRole("button", { name: "Play pronunciation" }).click();
     await expectCount(pronunciationButtons("Pause"), 2);
+
     expect(played).toHaveLength(playedBeforeTap + 1);
   });
 
@@ -387,11 +405,15 @@ describe("language lesson screens", () => {
     await card.getByRole("button", { name: "Play slowly" }).click();
 
     await expect.element(card.getByRole("button", { exact: true, name: "Pause" })).toBeVisible();
+
     await expectCount(pronunciationButtons("Play"), 2);
+
     expect(rates.at(-1)).toBeLessThan(1);
 
     await card.getByRole("button", { exact: true, name: "Pause" }).click();
+
     await expect.element(card.getByRole("button", { name: "Play slowly" })).toBeVisible();
+
     await expectCount(pronunciationButtons("Play"), 2);
   });
 
@@ -408,6 +430,7 @@ describe("language lesson screens", () => {
     });
 
     await expect.poll(() => play.mock.calls.length).toBeGreaterThan(0);
+
     await expectCount(pronunciationButtons("Play"), 2);
 
     play.mockResolvedValue();
@@ -425,6 +448,7 @@ describe("language lesson screens", () => {
 
     await page.getByRole("radio", { name: "An orbit" }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(verdict("Not quite")).toBeVisible();
 
     expect(document.querySelector<HTMLElement>("[data-segment]")?.dataset.segment).toBe("wrong");
@@ -441,7 +465,9 @@ describe("language lesson screens", () => {
 
     await page.getByRole("radio", { name: /^rent/iu }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(verdict("Correct!")).toBeVisible();
+
     await expectCount(page.getByRole("radio"), 3);
 
     await expect

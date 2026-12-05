@@ -1,0 +1,133 @@
+{
+  "attempt": "first",
+  "costUsd": 0,
+  "failures": [],
+  "packetId": "1179184fc3b0cf94f95d9b76b52d7afe5f68afcf47a33783cd2dccfe16777cb4",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "seat",
+    "family": "anthropic",
+    "model": "anthropic/claude-haiku-5.5"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both sets are labelled B2 and ask for implied meaning (purpose, attitude, the point of an argument), which fits the level. Neither set is clearly easier or harder than the other.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "A",
+            "reason": "A's four keys hold up on checking. B's mole-review key marks an option as clearly wrong that a careful reader could read as right, and its essay item includes an option that the text does not support.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both use Brazilian Portuguese questions and options and Mexican Spanish passages. Neither has a variant or language error.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The key treats this option as wrong, but the review says 'hasta que nos dolieron los brazos' (until our arms hurt), which describes physical discomfort. A careful reader could mark it right, so the key is not clearly settled.",
+            "criterion": "answers",
+            "learnerCost": "A learner who reads the arm pain as discomfort is marked wrong for a reasonable reading, and cannot tell why.",
+            "location": {
+              "detail": "O esforço físico exigido pela professora foi um incômodo.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "The essay only says that regular volunteers are rarely photographed. It does not say they prefer not to be photographed. The option makes up a motive the text does not give.",
+            "criterion": "answers",
+            "learnerCost": "The learner may wrongly think the text states a volunteers' preference, which weakens their reading of what the author says.",
+            "location": {
+              "detail": "Os voluntários regulares preferem não ser fotografados no trabalho.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "A's answer keys hold up on checking. B has a key with a debatable option and an invented claim, so A serves the learner better."
+        },
+        "pairId": "35e1315c-ad86-4c36-91d0-6b6cc39b7e5a"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "The two outputs have the same five-option structure and the same content, so both fit A1 equally well.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "B",
+            "reason": "The message says the bus leaves at ten, so option 2 is false. B's key (1 and 3) matches the message; A's key (1 and 2) includes a false statement.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "The question and options are in Brazilian Portuguese and the message is in English, the target language. Neither output has a language problem.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The message says the bus leaves at ten, not nine, so option (2) is false. The correct key is 1 and 3, not 1 and 2.",
+            "criterion": "answers",
+            "learnerCost": "The learner would be taught that the bus leaves at nine, and would mark a false statement as correct.",
+            "location": {
+              "detail": "(2) O ônibus sai às nove. ... Key: 1 and 2.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "B's answer key is correct and A's is not. A key error that teaches a false fact outweighs any other difference, and the two are otherwise the same."
+        },
+        "pairId": "98dc0bb9-c95a-46d4-bafc-0ad6b6b848fd"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "The outputs are identical, so they confirm the B2 level equally well.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "The outputs are identical. Checked against the passages, each key holds: the right options are supported and the distractors are contradicted or unsupported.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "The outputs are identical. Brazilian Portuguese questions and options and Mexican Spanish passages are used throughout.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [],
+        "overall": {
+          "preference": "tie",
+          "reason": "The two outputs are identical, so neither serves the learner better."
+        },
+        "pairId": "dd0420e3-4531-4eea-b201-b6add5c4c83f"
+      }
+    ]
+  },
+  "seatContext": {
+    "accountIdentity": "present",
+    "managedSettings": [
+      "channelsEnabled"
+    ]
+  }
+}

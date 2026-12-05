@@ -101,7 +101,9 @@ async function readBeforeAndAfterHydration({
   const errors = watchHydrationErrors(page);
   const release = await holdScripts(page);
   await page.goto(path, { waitUntil: "domcontentloaded" });
+
   await expect(target(page).first()).toBeVisible();
+
   const server = await target(page).allInnerTexts();
 
   await release();

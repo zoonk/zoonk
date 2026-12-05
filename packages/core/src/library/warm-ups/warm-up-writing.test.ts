@@ -146,6 +146,7 @@ describe("shared warm-up writing", () => {
 
     await expect(saveWarmUp(input)).resolves.toBe(claim.id);
     await expect(saveWarmUp(input)).resolves.toBe(claim.id);
+
     await flush();
 
     expect(
@@ -167,6 +168,7 @@ describe("shared warm-up writing", () => {
     }));
 
     const claims = await Promise.all(requests.map((request) => claimWarmUp(request)));
+
     expect(claims.map(({ status }) => status).toSorted()).toStrictEqual(["claimed", "following"]);
 
     await expect(
@@ -175,9 +177,11 @@ describe("shared warm-up writing", () => {
 
     const owner = claims.findIndex(({ status }) => status === "claimed");
     const id = await writeDeck({ ...requests[owner]!, claim: claims[owner]! });
+
     expect(id).toBeTruthy();
 
     const linked = await prisma.goal.findMany({ where: { id: { in: [first.id, second.id] } } });
+
     expect(linked.map(({ warmUpId }) => warmUpId)).toStrictEqual([id, id]);
     expect(generateWarmUpCards).toHaveBeenCalledOnce();
     expect(checkWarmUpCards).toHaveBeenCalledOnce();
@@ -202,6 +206,7 @@ describe("shared warm-up writing", () => {
     vi.clearAllMocks();
 
     const reuse = { goalId: goals[1]!.id, scope, workflowRunId: crypto.randomUUID() };
+
     await expect(claimWarmUp(reuse)).resolves.toStrictEqual({ id, status: "ready" });
     await expect(claimWarmUp(reuse)).resolves.toStrictEqual({ id, status: "ready" });
 
@@ -240,6 +245,7 @@ describe("shared warm-up writing", () => {
       .map(({ id }) => ({ goalId: id, scope, workflowRunId: crypto.randomUUID() }));
 
     const claims = await Promise.all(requests.map((request) => claimWarmUp(request)));
+
     expect(claims.map(({ status }) => status).toSorted()).toStrictEqual(["claimed", "following"]);
 
     await expect(
@@ -323,6 +329,7 @@ describe("shared warm-up writing", () => {
     );
 
     const ids = decks.flat();
+
     expect(new Set(ids).size).toBe(ids.length);
   });
 
@@ -334,10 +341,12 @@ describe("shared warm-up writing", () => {
     await claimWarmUp(following);
 
     const id = "id" in claim ? claim.id : "";
+
     await expect(goalWarmUp(request.goalId)).resolves.toStrictEqual({ id, status: "writing" });
     await expect(goalWarmUp(following.goalId)).resolves.toStrictEqual({ id, status: "writing" });
 
     await writeDeck({ ...request, claim });
+
     await expect(goalWarmUp(request.goalId)).resolves.toStrictEqual({ id, status: "ready" });
   });
 
@@ -357,6 +366,7 @@ describe("shared warm-up writing", () => {
     expect(checkWarmUpCards).toHaveBeenCalledOnce();
 
     const goal = await prisma.goal.findUniqueOrThrow({ where: { id: request.goalId } });
+
     await expect(readWarmUpState(goal.warmUpId)).resolves.toBeNull();
   });
 
@@ -402,6 +412,7 @@ describe("shared warm-up writing", () => {
 
     const second = { goalId: goals[1]!.id, scope, workflowRunId: crypto.randomUUID() };
     const otherId = await writeDeck({ ...second, claim: await claimWarmUp(second) });
+
     expect(otherId).not.toBe(originalId);
 
     await expect(
@@ -422,6 +433,7 @@ describe("shared warm-up writing", () => {
     };
 
     const newId = await writeDeck({ ...current, claim: await claimWarmUp(current) });
+
     expect(newId).not.toBe(oldId);
 
     await expect(

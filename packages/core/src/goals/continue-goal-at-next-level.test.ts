@@ -37,6 +37,7 @@ describe(continueGoalAtNextLevel, () => {
 
     const other = await userFixture();
     mockSession(other.id);
+
     await expect(continueGoalAtNextLevel(goal.id)).resolves.toStrictEqual({ status: "notFound" });
   });
 
@@ -182,6 +183,7 @@ describe(continueGoalAtNextLevel, () => {
     });
 
     const unchanged = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(unchanged.status).toBe("active");
   });
 

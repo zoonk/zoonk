@@ -16,6 +16,7 @@ test.describe("Account data export API", () => {
     const response = await api.get("/v1/me/export");
 
     expect(response.status()).toBe(401);
+
     await api.dispose();
   });
 

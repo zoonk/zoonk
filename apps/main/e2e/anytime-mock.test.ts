@@ -56,8 +56,11 @@ test.describe("Mocks whenever the learner wants", () => {
 
     const exam = page.getByRole("radiogroup", { name: "Your exam has 2 tests" });
     await exam.getByText("Both tests", { exact: true }).click();
+
     await expect(exam.getByRole("radio", { name: /^Both tests/u })).toBeChecked();
+
     await page.getByRole("button", { name: "Start" }).click();
+
     await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
 
     await answerMockQuestions({ answers, knows: () => true, page });
@@ -77,6 +80,7 @@ test.describe("Mocks whenever the learner wants", () => {
 
     await answer.fill(essayText);
     await page.getByRole("button", { exact: true, name: "Not sure" }).click();
+
     await expect(page.getByText(/^about \d+ of 30 lines$/u)).toBeVisible();
 
     const resumeGrading = await failEssayGrading(page);
@@ -103,9 +107,11 @@ test.describe("Mocks whenever the learner wants", () => {
       .toMatchObject({ flagged: true });
 
     await continueToStep(page, "Controle externo");
+
     await expect(page.getByText("Not sure", { exact: true })).toBeVisible();
     await expect(page.getByText("That didn't go through. Try again in a moment.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Grade it" })).toBeEnabled();
+
     await resumeGrading();
 
     const essay = await prisma.item.findFirstOrThrow({
@@ -172,7 +178,9 @@ test.describe("Mocks whenever the learner wants", () => {
 
     await prisma.item.delete({ where: { id: essay.id } });
     await page.reload();
+
     await expect(page.getByRole("heading", { level: 1, name: /^Mock exam 1/u })).toBeVisible();
+
     await continueToStep(page, "Thesis");
 
     await expect(page.getByText("Controle externo", { exact: true })).toBeVisible();
@@ -195,6 +203,7 @@ test.describe("Mocks whenever the learner wants", () => {
       .click();
 
     await page.getByRole("button", { name: "Start" }).click();
+
     await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
 
     const knows = () => {
@@ -205,6 +214,7 @@ test.describe("Mocks whenever the learner wants", () => {
     const handIn = async () => {
       // Each section opens on its first question; the previous one's counter is gone by then.
       await expect(page.getByText(/^Question 1 of \d+/u)).toBeVisible();
+
       await answerMockQuestions({ answers, knows, page });
 
       await page
@@ -230,11 +240,13 @@ test.describe("Mocks whenever the learner wants", () => {
     await expect(practice).toBeVisible();
 
     await practice.click();
+
     await expect(page).toHaveURL(`/mistakes/practice?mockId=${mockId}&mockPage=${mockId}`);
     await expect(page.getByRole("radio").first()).toBeVisible();
 
     // The run goes back where it was opened from.
     await page.getByRole("link", { name: "Leave" }).click();
+
     await expect(page).toHaveURL(`/mock/${mockId}`);
 
     await page.context().close();
@@ -256,12 +268,15 @@ test.describe("Mocks whenever the learner wants", () => {
         .click();
 
       await page.getByRole("button", { name: "Start" }).click();
+
       await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
 
       const frame = page.locator('[data-slot="task-frame"]');
       const bar = frame.locator('[data-slot="bottom-bar"]');
       const height = () => bar.evaluate((element) => element.getBoundingClientRect().height);
+
       await expect(bar).toBeVisible();
+
       const before = await height();
 
       const emptyRows = await bar
@@ -321,6 +336,7 @@ test.describe("Mocks whenever the learner wants", () => {
 
     await expect(page.getByRole("button", { name: "Start" })).toBeHidden();
     await expect(prisma.mockExam.count({ where: { userId: user.id } })).resolves.toBe(0);
+
     await page.context().close();
   });
 
@@ -340,6 +356,7 @@ test.describe("Mocks whenever the learner wants", () => {
     const start = page.getByRole("button", { name: "Start" });
     const keepStudying = page.getByRole("link", { name: "Keep studying" });
     const exam = page.getByRole("radiogroup", { name: "The exam" });
+
     await expect(start).toBeEnabled();
 
     await exam.getByText("The full exam", { exact: true }).click();
@@ -361,10 +378,12 @@ test.describe("Mocks whenever the learner wants", () => {
     await expect(mocks()).resolves.toBe(0);
 
     await exam.getByText("Half the exam", { exact: true }).click();
+
     await expect(start).toBeEnabled();
     await expect(page.getByText("Getting this mock exam ready")).toBeHidden();
 
     await exam.getByText("The full exam", { exact: true }).click();
+
     await expect(keepStudying).toBeVisible();
 
     await Promise.all(
@@ -381,13 +400,16 @@ test.describe("Mocks whenever the learner wants", () => {
     );
 
     await page.clock.runFor(MOCK_READ_AGAIN_MS);
+
     await expect(start).toBeEnabled();
     await expect(keepStudying).toBeHidden();
     await expect(mocks()).resolves.toBe(0);
 
     await start.click();
+
     await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
     await expect.poll(mocks).toBe(1);
+
     await page.context().close();
   });
 
@@ -427,6 +449,7 @@ test.describe("Mocks whenever the learner wants", () => {
       await page.goto(`/challenge/${mock.id}`);
       await lookup;
       await page.clock.fastForward(60_000);
+
       await expect(page.getByRole("progressbar")).toBeVisible();
 
       const stream = page.waitForRequest(
@@ -437,9 +460,11 @@ test.describe("Mocks whenever the learner wants", () => {
 
       claimed = true;
       const request = await stream;
+
       expect(new URL(request.url()).searchParams.get("namespace")).toBe(namespace);
 
       const start = page.getByRole("button", { exact: true, name: "Start" });
+
       await expect(page.getByText(/Writing the questions · About/u)).toBeVisible();
       await expect(page.getByRole("link", { name: "Keep studying" })).toBeVisible();
       await expect(start).toBeHidden();
@@ -479,6 +504,7 @@ test.describe("Mocks whenever the learner wants", () => {
       start: () => page.getByRole("button", { name: "Start" }).click(),
       whileHeld: async () => {
         await page.getByRole("link", { exact: true, name: "Your exam" }).click();
+
         await expect(page).toHaveURL(/\/exam$/u);
       },
     });

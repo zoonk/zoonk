@@ -68,7 +68,9 @@ describe("saved mock funding and planner inputs", () => {
     await createGoalPlan({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(parsePlanSettings(saved.settings).mockFunding.length).toBeGreaterThan(0);
+
     const context = await loadPlanContext({ goal });
 
     if (!context) {
@@ -76,6 +78,7 @@ describe("saved mock funding and planner inputs", () => {
     }
 
     const next = await computePlan({ context, mode: "forced" });
+
     expect(next.inputsKey).toBe(saved.inputsKey);
 
     await expect(refreshGoalPlan({ goalId: goal.id })).resolves.toMatchObject({

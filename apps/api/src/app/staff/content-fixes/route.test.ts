@@ -86,12 +86,14 @@ describe("POST /staff/content-fixes", () => {
     const lesson = await libraryLessonFixture({ contentStatus: "completed" });
 
     sendStaffAuthorization();
+
     await expect(renameLesson(lesson.id, { check: true })).resolves.toHaveProperty("status", 401);
 
     await signIn({ role: "admin", scopes: [STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE] });
     const response = await renameLesson(lesson.id, { check: true });
 
     expect(response.status).toBe(200);
+
     const body: unknown = await response.json();
 
     expect(body).not.toHaveProperty("reviewUrl");
@@ -114,9 +116,11 @@ describe("POST /staff/content-fixes", () => {
     const lesson = await libraryLessonFixture({ contentStatus: "completed" });
 
     sendStaffAuthorization();
+
     await expect(renameLesson(lesson.id)).resolves.toHaveProperty("status", 401);
 
     await signIn({ scopes: [STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE] });
+
     await expect(renameLesson(lesson.id)).resolves.toHaveProperty("status", 403);
   });
 

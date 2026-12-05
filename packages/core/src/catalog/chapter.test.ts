@@ -90,6 +90,7 @@ describe(getCatalogChapter, () => {
     const chapter = chapters[0]!;
 
     mockSession(viewer.id);
+
     await expect(getCatalogChapter({ chapterId: chapter.id })).resolves.toBeNull();
 
     mockSession(owner.id);

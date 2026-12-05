@@ -86,6 +86,7 @@ async function settledLearner(
 describe("a language exam's listening basics at the learner's own level", () => {
   it("keeps the inferred starts as inputs when background marks win the layout save", async () => {
     const { marks, settings } = await settledLearner({ level: "intermediate" }, true);
+
     expect(marks).toBeGreaterThan(1);
     expect(settings.pastBasicsAreas).toStrictEqual(["Listening"]);
   });
@@ -123,6 +124,7 @@ describe("a language exam's listening basics at the learner's own level", () => 
 
   it("stay for a learner who knows only Reading well", async () => {
     const { settings } = await settledLearner({ knownSubjects: ["Reading"], level: null });
+
     expect(settings.pastBasicsAreas).toStrictEqual([]);
   });
 

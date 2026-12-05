@@ -44,6 +44,7 @@ describe(getSubjectQuestions, () => {
 
     const stated = { ...looked, subjects: [subject("Direito Civil", 10)] };
     const [own] = stated.subjects;
+
     expect(own && getSubjectQuestions({ structure: stated, subject: own })).toBe(10);
 
     expect(getPastQuestionsSource({ examName: "OAB", structure: looked })).toStrictEqual({

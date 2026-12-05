@@ -172,6 +172,7 @@ describe("placement Undo restores the plan", () => {
     mockSession(user.id);
 
     const [before, shown] = await Promise.all([readSchedule(goal.id), readPlanView(goal.id)]);
+
     expect(shown.phases.map(({ name }) => name)).toStrictEqual(PHASES.map(({ name }) => name));
     expect(shown.currentPhase).toBe(0);
     expect(shown.status).toBeNull();

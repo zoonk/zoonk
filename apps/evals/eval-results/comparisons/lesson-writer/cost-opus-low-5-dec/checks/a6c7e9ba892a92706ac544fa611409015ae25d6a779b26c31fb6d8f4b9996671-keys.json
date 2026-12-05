@@ -1,0 +1,13 @@
+{
+  "caseId": "pt-precisao-sensores",
+  "costUsd": 0.060864,
+  "name": "answer keys",
+  "passed": 4,
+  "problems": [
+    "{\"itemLocator\":\"screens[4]\",\"keyedAnswer\":\"P é mais preciso, e Q tem o resultado central mais exato.\",\"kind\":\"factualError\",\"workedAnswer\":\"The selection is correct, but the feedback gives P’s center as 5.30 V. Its midpoint is (5.30 + 5.31)/2 = 5.305 V. Q’s midpoint is exactly 5.00 V.\"}",
+    "{\"itemLocator\":\"screens[5]\",\"keyedAnswer\":\"O sensor D\",\"kind\":\"factualError\",\"workedAnswer\":\"D is correct: its readings span only 0.2 g, and their midpoint is 3.1 g above the reference. The quoted feedback incorrectly implies that readings on the same side of the reference establish precision. They can all be high and still be widely scattered.\"}"
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 6
+}

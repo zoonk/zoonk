@@ -34,6 +34,7 @@ describe(splitSpokenText, () => {
 
   it("splits languages written without spaces", () => {
     const sentence = "図書館は九時に開きます。";
+
     expect(splitSpokenText({ locale: "ja", text: sentence.repeat(60) }).length).toBeGreaterThan(1);
   });
 });

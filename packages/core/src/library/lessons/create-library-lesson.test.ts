@@ -185,6 +185,7 @@ describe(createHomeChapterLessons, () => {
     ).resolves.toMatchObject({ spec });
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(saved).toMatchObject({ inputVersion: plan.inputVersion, version: plan.version });
     expect(saved.sourceVersion).toBeGreaterThan(plan.sourceVersion);
   });

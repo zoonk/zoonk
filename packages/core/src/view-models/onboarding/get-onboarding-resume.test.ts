@@ -95,11 +95,13 @@ describe(getOnboardingResume, () => {
 
   it("needs a session", async () => {
     mockSession(null);
+
     await expect(getOnboardingResume()).resolves.toStrictEqual({ status: "unauthorized" });
   });
 
   it("has nothing to continue for a new visitor", async () => {
     await signedInGuest();
+
     await expect(getOnboardingResume()).resolves.toStrictEqual({ resume: null, status: "ready" });
   });
 
@@ -172,10 +174,13 @@ describe(getOnboardingResume, () => {
     });
 
     await signedInGuest();
+
     await expect(markPlanRevealed(goal.id)).resolves.toStrictEqual({ status: "notFound" });
 
     mockGuestSession(user.id);
+
     await expect(markPlanRevealed(goal.id)).resolves.toStrictEqual({ status: "ready" });
+
     const seen = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
 
     await expect(getOnboardingResume()).resolves.toStrictEqual({

@@ -202,6 +202,7 @@ describe("ending a session", () => {
     ).resolves.toMatchObject({ endedAt: null });
 
     const today = await getTodayStudySession({ goalId: session.goalId ?? "" });
+
     expect(today.status === "ready" && today.session.nextBlockId).toBe(second?.id);
 
     await expect(

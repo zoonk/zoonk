@@ -42,6 +42,7 @@ describe(getSitemapPageRowIds, () => {
 
       for (const row of rows) {
         const page = Number.parseInt(row.id.slice(-8), 16) % count;
+
         expect(pages.flat().filter((id) => id === row.id)).toStrictEqual([row.id]);
         expect(pages[page]).toContain(row.id);
       }
@@ -58,6 +59,7 @@ describe(getSitemapPageRowIds, () => {
       await Promise.all(
         rows.slice(1).map(async (row) => {
           const page = Number.parseInt(row.id.slice(-8), 16) % count;
+
           await expect(getSitemapPageRowIds({ page, resource })).resolves.toContain(row.id);
         }),
       );

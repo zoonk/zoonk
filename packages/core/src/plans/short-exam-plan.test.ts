@@ -232,6 +232,7 @@ describe("a class test days away", () => {
     expect(datesOf({ items, kind: "lesson" })).not.toContain(isoDay(2));
 
     const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(parsePlanSettings(stored.settings).shortMockMinutes).toBe(30);
 
     const view = await readPlanView(goal.id);

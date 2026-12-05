@@ -79,9 +79,11 @@ describe(repairLanguageBands, () => {
     await expect(repair(true)).resolves.toStrictEqual({ status: "missingScope" });
 
     await signInCli({ role: "user" });
+
     await expect(repair(false)).resolves.toStrictEqual({ status: "forbidden" });
 
     vi.mocked(headers).mockResolvedValue(new Headers());
+
     await expect(repair(true)).resolves.toStrictEqual({ status: "unauthorized" });
 
     await expect(owedRebuilds(goal.id)).resolves.toBe(0);

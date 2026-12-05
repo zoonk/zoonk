@@ -42,6 +42,7 @@ describe("test-out generation preconditions", () => {
     mockSession(user.id);
     const input = { chapterId: chapters[0]!.id, goalId: goal.id };
     const before = await getChapterTestOut(input);
+
     expect(before.status).toBe("ready");
 
     const added = await skillFixture();

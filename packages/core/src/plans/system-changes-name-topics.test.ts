@@ -176,6 +176,7 @@ describe("a change the learner didn't make names the topics it moves", () => {
     });
 
     const funding = parsePlanSettings(initial.settings).mockFunding;
+
     expect(funding).toHaveLength(1);
     expect(funding[0]).toMatchObject({ date: "2020-10-09", minutes: 15 });
 

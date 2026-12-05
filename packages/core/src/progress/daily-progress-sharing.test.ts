@@ -68,14 +68,17 @@ describe("shared daily progress on the statistics overview", () => {
     mockSession(learner.id);
 
     const [original, shared] = await Promise.all([readOverview(false), readOverview(true)]);
+
     expect(shared).toStrictEqual(original);
 
     const ledger = await countDatabaseStatements(() => readLifetimeDailyProgress(learner.id));
+
     expect(ledger.writes).toBe(0);
     expect(ledger.result).toHaveLength(402);
     expect(ledger.result.every((row) => row.userId === learner.id)).toBe(true);
 
     const history = await getScoreHistory({ locale: "en" });
+
     expect(history?.periodStart).toStrictEqual(new Date(TODAY.getTime() - 89 * MS_PER_DAY));
     expect(history?.periodEnd).toStrictEqual(TODAY);
     expect(history?.totalAnswers).toBeLessThan(1000);
@@ -87,6 +90,7 @@ describe("shared daily progress on the statistics overview", () => {
 
     const learner = await userFixture();
     mockSession(learner.id);
+
     await expect(readOverview(true)).resolves.toStrictEqual(await readOverview(false));
   });
 });

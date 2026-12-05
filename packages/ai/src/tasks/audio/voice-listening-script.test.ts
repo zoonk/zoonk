@@ -146,6 +146,7 @@ describe(voiceListeningPart, () => {
     expect(generateSpeechWithProviderMock).toHaveBeenCalledOnce();
 
     const recovered = await voiceListeningPart({ attempt: 2, language: "en", part });
+
     expect(recovered.audio).toBe(response.audio);
     expect(recovered.provenance).toMatchObject({ model: FLASH, requestedModel: FLASH_LITE });
 

@@ -181,6 +181,7 @@ describe("onboarding writes", () => {
 
     try {
       await waitForBlockedStatement(pid, LEARNER_LOCK);
+
       await expect(prisma.onboardingDraft.count({ where: { userId: user.id } })).resolves.toBe(0);
     } finally {
       holder.release();

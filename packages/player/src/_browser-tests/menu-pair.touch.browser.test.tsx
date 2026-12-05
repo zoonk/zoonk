@@ -40,6 +40,7 @@ describe("two entries' menus on a touch screen", () => {
     render(<ReviewEntries />);
 
     await tap(page.getByRole("button", { name: "Question 1 options" }));
+
     await expect.element(page.getByRole("menuitem", { name: "Report Question 1" })).toBeVisible();
 
     await tap(page.getByRole("button", { name: "Question 2 options" }));
@@ -52,6 +53,7 @@ describe("two entries' menus on a touch screen", () => {
     await expect.element(page.getByRole("menuitem", { name: "Report Question 2" })).toBeVisible();
 
     await press("Escape");
+
     await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Question 2 options" })).toHaveFocus();
   });

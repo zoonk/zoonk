@@ -100,6 +100,7 @@ describe("a persona's seeded day", () => {
     }
 
     const payload = readBlockPayload(review);
+
     expect(payload.placementItemIds).toHaveLength(1);
     expect(payload.capsules).toHaveLength(1);
 

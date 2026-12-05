@@ -194,7 +194,9 @@ describe(checkPublishedLesson, () => {
 
     expect(checkLessonQuality).toHaveBeenCalledOnce();
     expect(citeMaterial).not.toHaveBeenCalled();
+
     const steps = await listSteps(lesson.id);
+
     expect(steps.every((step) => step.version === 1 && !step.staged)).toBe(true);
   });
 
@@ -215,7 +217,9 @@ describe(checkPublishedLesson, () => {
     ).resolves.toMatchObject({ status: "republished" });
 
     expect(checkLessonQuality).toHaveBeenCalledTimes(2);
+
     const steps = await listSteps(lesson.id);
+
     expect(steps.some((step) => step.staged)).toBe(true);
   });
 
@@ -316,7 +320,9 @@ describe(checkPublishedLesson, () => {
     ).resolves.toStrictEqual({ status: "passed" });
 
     expect(checkLessonQuality).toHaveBeenCalledOnce();
+
     const steps = await listSteps(lesson.id);
+
     expect(steps.every((step) => !step.staged)).toBe(true);
   });
 
@@ -373,6 +379,7 @@ describe(checkPublishedLesson, () => {
     );
 
     expect(checkLessonQuality).toHaveBeenCalledOnce();
+
     mockReview([wrongRise]);
 
     if (fixed.status !== "fixed") {
@@ -487,6 +494,7 @@ describe(checkPublishedLesson, () => {
     ]);
 
     const steps = await listSteps(lesson.id);
+
     expect(steps.every((step) => step.version === 1 && step.retiredAt === null)).toBe(true);
   });
 
@@ -571,6 +579,7 @@ describe(checkPublishedLesson, () => {
     expect(checkLessonQuality).toHaveBeenCalledTimes(2);
 
     const steps = await listSteps(lesson.id);
+
     expect(steps.every((step) => step.version === 1 && step.retiredAt === null)).toBe(true);
   });
 
@@ -608,6 +617,7 @@ describe(checkPublishedLesson, () => {
     });
 
     await publishFixedVersion({ lessonId: lesson.id, version: 2 });
+
     await expect(check()).resolves.toStrictEqual({ status: "replaced" });
 
     expect(checkLessonQuality).toHaveBeenCalledTimes(2);
@@ -711,6 +721,7 @@ describe(redraftPublishedLesson, () => {
     expect(checkLessonQuality).toHaveBeenCalledOnce();
 
     const staged = await prisma.step.findMany({ where: { lessonId: lesson.id, staged: true } });
+
     expect(staged.every((step) => step.version === 2 && step.runId === redraft.runId)).toBe(true);
   });
 });
@@ -764,7 +775,9 @@ describe("published repair input changes", () => {
     }
 
     await expect(repair).resolves.toStrictEqual({ status: "replaced" });
+
     const steps = await listSteps(lesson.id);
+
     expect(steps.every((step) => !step.staged)).toBe(true);
 
     await expect(
@@ -805,7 +818,9 @@ describe("published repair input changes", () => {
     mockReview();
 
     await expect(settlePublishedDraft(reviewed)).resolves.toStrictEqual({ status: "replaced" });
+
     const steps = await listSteps(lesson.id);
+
     expect(steps.every((step) => step.version === plan.version)).toBe(true);
 
     await expect(
@@ -970,6 +985,7 @@ describe(setAsidePublishedLesson, () => {
     const { lesson, plan: check } = await publishLesson();
     const published = await listSteps(lesson.id);
     const asked = published.flatMap((step) => step.itemId ?? []);
+
     expect(asked).toHaveLength(2);
 
     const item = await planItemFixture({
@@ -1081,6 +1097,7 @@ describe("set-aside selection admission", () => {
 
   it("marks dependent plans once, and leaves rejected and repeated calls unchanged", async () => {
     const { lesson, plans } = await setAsideScope();
+
     await expect(setAsidePublishedLesson({ lessonId: lesson.id, version: 7 })).resolves.toBe(false);
     await expect(setAsidePublishedLesson({ lessonId: lesson.id, version: 1 })).resolves.toBe(true);
 
@@ -1153,6 +1170,7 @@ describe("set-aside selection admission", () => {
     }
 
     const outcomes = await calls;
+
     expect(outcomes.toSorted((a, b) => Number(a) - Number(b))).toStrictEqual([false, true]);
 
     await expect(

@@ -246,20 +246,20 @@ describe("a language lesson's review", () => {
     expect(checkLanguageLesson).toHaveBeenCalledOnce();
   });
 
-  it("publishes the writer's fix, without counting a finding the writer left unchanged", async () => {
-    const declined = { problem: "This option may be right too.", screen: SECOND_CARD };
-
-    vi.mocked(checkLanguageLesson)
-      .mockResolvedValueOnce(
-        review([{ problem: "“grand inava” isn't a word.", screen: FIRST_WORD_CHOICE }, declined]),
-      )
-      .mockResolvedValue(review([declined]));
+  it("publishes the writer's fix without reviewing it again", async () => {
+    vi.mocked(checkLanguageLesson).mockResolvedValue(
+      review([
+        { problem: "“grand inava” isn't a word.", screen: FIRST_WORD_CHOICE },
+        { problem: "This option may be right too.", screen: SECOND_CARD },
+      ]),
+    );
 
     fixWith((lesson) => withDistractors(lesson, 0, ["the salary", "the fee", "the bill"]));
 
     const { lessonId, result } = await writeLanguageLesson();
 
     expect(result).toStrictEqual({ lessonId, status: "ready" });
+    expect(checkLanguageLesson).toHaveBeenCalledOnce();
 
     expect(fixLanguageLesson).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
@@ -335,40 +335,6 @@ describe("a language lesson's review", () => {
     expect(generateLanguageLesson).toHaveBeenCalledOnce();
   });
 
-  it("publishes the fix when its review only questions a screen the fix left as it was", async () => {
-    const respelling = { problem: "Write “SÔT-to”.", screen: FIRST_CARD };
-    const reversed = { problem: "Write “SÓ-pra”.", screen: SECOND_CARD };
-
-    vi.mocked(checkLanguageLesson)
-      .mockResolvedValueOnce(review([respelling]))
-      .mockResolvedValue(review([reversed]));
-
-    fixWith((lesson) => ({
-      ...lesson,
-      words: lesson.words.map((word, index) =>
-        index === 0 ? { ...word, pronunciation: "SÔT-to" } : word,
-      ),
-    }));
-
-    const { lessonId, result } = await writeLanguageLesson();
-
-    expect(result).toStrictEqual({ lessonId, status: "ready" });
-    expect(generateLanguageLesson).toHaveBeenCalledOnce();
-
-    expect(vi.mocked(checkLanguageLesson).mock.calls[1]?.[0].earlierReview).toStrictEqual({
-      changedScreens: [FIRST_CARD],
-      problems: [
-        { problem: "Write “SÔT-to”. Fix: Use another form.", screen: FIRST_CARD, source: "review" },
-      ],
-    });
-
-    const saved = await readLesson(lessonId);
-
-    await expect(
-      prisma.wordPronunciation.findFirst({ where: { wordId: saved.words[0]?.wordId } }),
-    ).resolves.toMatchObject({ pronunciation: "SÔT-to" });
-  });
-
   it("writes a set-aside lesson again when a staff approval starts its run", async () => {
     vi.mocked(checkLanguageLesson).mockResolvedValue(review([]));
 
@@ -383,11 +349,11 @@ describe("a language lesson's review", () => {
     });
   });
 
-  it("holds the lesson back when the fix still has an error on a screen it changed", async () => {
+  it("holds the lesson back when its fix comes back without a usable lesson", async () => {
     const flagged = { problem: "The option is right too.", screen: FIRST_WORD_CHOICE };
 
     vi.mocked(checkLanguageLesson).mockResolvedValue(review([flagged]));
-    fixWith((lesson) => withDistractors(lesson, 0, ["the fee", "a rent", "the bill"]));
+    fixWith((lesson) => ({ ...lesson, words: [] }));
 
     const { lessonId, result } = await writeLanguageLesson();
 
@@ -419,15 +385,35 @@ describe("a language lesson's review", () => {
     );
   });
 
+  it("holds the lesson back when its fix replaces a sentence the recap still quotes", async () => {
+    vi.mocked(checkLanguageLesson).mockResolvedValue(
+      review([{ problem: "The sentence asks about the wrong thing.", screen: null }]),
+    );
+
+    fixWith((lesson) => ({
+      ...lesson,
+      sentences: lesson.sentences.map((sentence, index) =>
+        index === 0 ? { ...sentence, sentence: "How much is the deposit?" } : sentence,
+      ),
+    }));
+
+    const { lessonId, result } = await writeLanguageLesson();
+
+    expect(result.status).toBe("heldBack");
+
+    const held = await readLesson(lessonId);
+
+    expect(held.contentStatus).not.toBe("completed");
+  });
+
   it("records both first reviews when a language lesson needs a redraft", async () => {
     const flagged = { problem: "The option is right too.", screen: FIRST_WORD_CHOICE };
 
     vi.mocked(checkLanguageLesson)
       .mockResolvedValueOnce(review([flagged]))
-      .mockResolvedValueOnce(review([flagged]))
       .mockResolvedValueOnce(review([]));
 
-    fixWith((lesson) => withDistractors(lesson, 0, ["the fee", "a rent", "the bill"]));
+    fixWith((lesson) => ({ ...lesson, words: [] }));
 
     const first = taskResult(DRAFT, "openai/gpt-6.1-terra");
     const second = taskResult(DRAFT, "openai/gpt-6.1-terra");

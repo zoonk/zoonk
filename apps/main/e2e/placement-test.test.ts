@@ -58,6 +58,7 @@ async function answerRight(page: Page) {
 
   // The drag sensor suppresses clicks for 50 ms after pointer release.
   await page.getByRole("button", { exact: true, name: "Confirm" }).click({ delay: 80 });
+
   await expect(asked).toBeHidden();
 }
 
@@ -89,7 +90,9 @@ async function finishTest(page: Page, answer: (page: Page) => Promise<void> = an
 async function readResultStops(page: Page) {
   const title = page.getByRole("heading", { level: 1 }).filter({ visible: true });
   const line = page.locator('[data-slot="course-line"] > [data-slot="meter-part"]');
+
   await expect(line.first()).toBeVisible();
+
   return { count: await line.count(), name: await title.innerText() };
 }
 
@@ -100,6 +103,7 @@ async function expectPlanStops(page: Page, stops: { count: number; name: string 
   // A plan with modules lists them on the page and keeps its path in a sheet behind the meter.
   const path = page.getByRole("list", { name: "Your path" });
   const openPath = page.getByRole("button", { name: /^Your path/u });
+
   await expect(path.or(openPath).first()).toBeVisible();
 
   if (await openPath.isVisible()) {
@@ -107,6 +111,7 @@ async function expectPlanStops(page: Page, stops: { count: number; name: string 
   }
 
   const planStops = path.locator(':scope > li:not([data-state="finish"])');
+
   await expect(planStops).toHaveCount(stops.count);
 
   await expect(path.locator(':scope > li[aria-current="step"]')).toContainText(stops.name, {
@@ -143,15 +148,19 @@ test.describe("Testing what you know from the plan", () => {
     await expect(page.getByText(/^Up to \d+ questions$/u)).toBeVisible();
 
     await finishTest(page);
+
     await expect(page.getByText(/^\d+ lessons? skipped$/u)).toBeVisible();
     expect(await skippedLessons(goal.id)).toBeGreaterThan(0);
+
     await page.screenshot({ path: testInfo.outputPath("placement-result.png") });
 
     await page.getByRole("button", { exact: true, name: "Undo" }).click();
+
     await expect(page.getByRole("heading", { name: "No lessons skipped" })).toBeVisible();
     await expect(page.getByText(/^The lessons? (?:is|are) back in your plan\.$/u)).toBeVisible();
     await expect(page.getByRole("button", { exact: true, name: "Undo" })).toBeHidden();
     await expect(page.getByRole("button", { exact: true, name: "Done" })).toBeEnabled();
+
     await page.screenshot({ path: testInfo.outputPath("placement-undo.png") });
 
     await page.getByRole("button", { exact: true, name: "Done" }).click();
@@ -187,6 +196,7 @@ test.describe("Testing what you know from the plan", () => {
 
     await expect(page.getByText("Reading your goal", { exact: true })).toBeHidden();
     await expect(page.getByText("Choosing what to learn", { exact: true })).toBeHidden();
+
     await page.screenshot({ path: testInfo.outputPath("placement-plan-wait.png") });
   });
 
@@ -208,6 +218,7 @@ test.describe("Testing what you know from the plan", () => {
     await atQuestion(other, 2);
 
     await testLeave(page).click();
+
     await expect(page).toHaveURL(/\/plan$/u);
 
     await holdActionAnswer(page, "/placement-test", {
@@ -216,11 +227,13 @@ test.describe("Testing what you know from the plan", () => {
         // The question kept from the last visit stays on screen, but it can't be answered until
         // this visit has read where the test is.
         await atQuestion(page, 1);
+
         await expect(page.getByRole("button", { name: "I don't know yet" })).toBeDisabled();
       },
     });
 
     await atQuestion(page, 2);
+
     await expect(page.getByRole("button", { name: "I don't know yet" })).toBeEnabled();
   });
 
@@ -243,6 +256,7 @@ test.describe("Testing what you know from the plan", () => {
     await page.getByRole("button", { name: "I don't know yet" }).click();
 
     await atQuestion(page, 2);
+
     await expect(page.getByText("That didn't go through. Your answers are kept.")).toBeHidden();
   });
 
@@ -330,9 +344,13 @@ test.describe("Testing what you know from the plan", () => {
     await page.goto("/level-test");
     await page.getByRole("radio", { name: /Test out of B2/u }).click();
     await page.getByRole("button", { exact: true, name: "Start" }).click();
+
     await expect(page.getByRole("heading", { name: "Your answers are saved" })).toBeVisible();
+
     await page.getByRole("button", { name: "Continue" }).click();
+
     await expect(page.getByRole("heading", { name: "B2 stays in your plan" })).toBeVisible();
+
     const finished = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
 
     expect(finished.details).toMatchObject({
@@ -360,7 +378,9 @@ test.describe("Testing what you know from the plan", () => {
     ).toBeVisible();
 
     await page.goto("/placement-test");
+
     await expect(page.getByRole("button", { name: "I don't know yet" })).toBeVisible();
+
     await atQuestion(page, 2);
 
     await page.reload();
@@ -388,6 +408,7 @@ test.describe("Testing what you know from the plan", () => {
     await stopTest(page);
 
     await atQuestion(page, 3);
+
     await expect(page.getByText("You start here", { exact: true })).toBeHidden();
   });
 });
@@ -418,6 +439,7 @@ test("a long topic keeps the question's title on one line in the middle of the b
   expect(Math.abs(middleOf(box) - middleOf(barBox))).toBeLessThanOrEqual(1);
   // A task keeps the window's whole width, with no room kept for a scrollbar it doesn't have.
   expect(barBox?.width).toBe(390);
+
   await page.screenshot({ path: testInfo.outputPath("question-long-topic.png") });
 });
 
@@ -437,6 +459,7 @@ test("the ways out go back to the question by their own ✕, Esc or a press outs
 
   const backToTheQuestion = async (close: () => Promise<void>) => {
     await testLeave(page).click();
+
     await expect(waysOut.getByRole("button", { name: "Stop and use my answers" })).toBeVisible();
 
     await page.screenshot({
@@ -445,8 +468,11 @@ test("the ways out go back to the question by their own ✕, Esc or a press outs
     });
 
     await close();
+
     await expect(waysOut).toBeHidden();
+
     await atQuestion(page, 2);
+
     await expect(testLeave(page)).toBeFocused();
   };
 
@@ -461,7 +487,9 @@ test("the ways out go back to the question by their own ✕, Esc or a press outs
 
   // A one-line label keeps the set's control height, 36px with a mouse.
   expect(heights).toEqual([36, 36]);
+
   await page.keyboard.press("Escape");
+
   await expect(waysOut).toBeHidden();
 
   await backToTheQuestion(() => waysOut.getByRole("button", { name: "Close" }).click());
@@ -485,6 +513,7 @@ test("an answer to a test another device stopped shows that test's result", asyn
   await other.goto("/placement-test");
   await atQuestion(other, 2);
   await stopTest(other);
+
   await expect(other.getByText("You start here", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "I don't know yet" }).click();
@@ -516,6 +545,7 @@ test("the Plan's row opens the last test's result, and a new test can be taken f
   await expect(page.getByText("You start here", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { exact: true, name: "Done" })).toBeVisible();
   await expect(page.getByRole("button", { exact: true, name: "Undo" })).toBeHidden();
+
   const stops = await readResultStops(page);
   const retake = page.getByRole("button", { exact: true, name: "Take the test again" });
 
@@ -528,9 +558,11 @@ test("the Plan's row opens the last test's result, and a new test can be taken f
   });
 
   expect(reach).toBe(true);
+
   await retake.click();
 
   await expect(page.getByRole("heading", { name: "Skip what you already know" })).toBeVisible();
+
   await page.getByRole("button", { exact: true, name: "Start" }).click();
   await atQuestion(page, 1);
   await expectPlanStops(page, stops);
@@ -555,10 +587,13 @@ test("the Plan's row opens the last test's result when no test is left to start"
   await expect(page.getByRole("button", { exact: true, name: "Undo" })).toBeVisible();
   await expect(page.getByRole("button", { exact: true, name: "Take the test again" })).toBeHidden();
   expect(await skippedLessons(goal.id)).toBe(skipped);
+
   const stops = await readResultStops(page);
 
   await page.getByRole("button", { exact: true, name: "Done" }).click();
+
   await expect(page).toHaveURL(/\/plan$/u);
+
   await expectPlanStops(page, stops);
 });
 
@@ -573,15 +608,20 @@ test("a stop with no saved name is titled as the Plan names it", async ({
   await atQuestion(page, 1);
   await answerRight(page);
   await stopTest(page);
+
   await expect(page.getByText("You start here", { exact: true })).toBeVisible();
 
   // Older plans saved their stops without names.
   await nameStops(goal.id, "");
 
   await page.reload();
+
   await expect(page.getByText("You start here", { exact: true })).toBeVisible();
+
   const stops = await readResultStops(page);
+
   expect(stops.name).toMatch(/^Phase \d+$/u);
+
   await page.screenshot({ path: testInfo.outputPath("unnamed-stop-result.png") });
 
   await expectPlanStops(page, stops);
@@ -601,10 +641,13 @@ test("a test's skip appears on Plan and Today and can be undone from Today", asy
   const undo = card.getByRole("button", { name: "Undo" });
 
   await expect(undo).toBeVisible();
+
   await page.getByRole("link", { exact: true, name: "Today" }).filter({ visible: true }).click();
+
   await expect(page).toHaveURL(/\/today$/u);
   await expect(page.getByRole("heading", { exact: true, name: "Today" })).toBeVisible();
   await expect(undo).toBeVisible();
+
   await undo.click();
 
   await expect(card.getByText(/^The lessons? (?:is|are) back in your plan\.$/u)).toBeVisible();
@@ -618,9 +661,11 @@ test("onboarding's test ends on where the learner starts, which a reload keeps",
   const goal = await createLearnGoal(noProgressUser.id, { onboarding: true });
 
   await page.goto(`/start/${goal.id}`);
+
   await expect(page.getByRole("heading", { name: "Where would you like to start?" })).toBeVisible();
   await expect(page.getByRole("radio", { name: /^Test/u })).toBeChecked();
   await expect(page.getByRole("radio", { name: /^First lesson/u })).not.toBeChecked();
+
   await page.screenshot({ path: testInfo.outputPath("offer-cards.png") });
   await page.getByRole("button", { exact: true, name: "Start" }).click();
   await atQuestion(page, 1);
@@ -628,11 +673,15 @@ test("onboarding's test ends on where the learner starts, which a reload keeps",
 
   await stopTest(page);
   const result = page.getByRole("heading", { level: 1 }).filter({ visible: true });
+
   await expect(page.getByRole("button", { exact: true, name: "Continue" })).toBeVisible();
+
   const title = await result.innerText();
 
   await page.reload();
+
   await expect(result).toHaveText(title);
+
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
   await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
@@ -657,12 +706,15 @@ test("the seeded course's test goes from onboarding's offer to where the learner
     await expect(page.getByText("Up next", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { exact: true, name: "Undo" })).toBeVisible();
     expect(await skippedLessons(user.goalId)).toBeGreaterThan(0);
+
     await page.screenshot({ path: testInfo.outputPath("seeded-course-result.png") });
 
     const stops = await readResultStops(page);
 
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
     await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
+
     await expectPlanStops(page, stops);
   });
 });

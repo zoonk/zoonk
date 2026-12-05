@@ -1,0 +1,116 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "en-pt-production-check",
+        "claimId": "c8e80b73ed379d7a",
+        "criterion": "answers",
+        "observationId": "68e7606bfc8394c2200fa48b79f07c4b62b56431f974e0b7172397ade6a726b4.placement-follow-up.797735f8-fa14-4135-8392-f4a47c1e1636.0",
+        "run": 1,
+        "side": "challenger"
+      }
+    ],
+    "costUsd": 0.012055,
+    "id": "e53dbdd0f45cfa35c575f3e74647be514cb28410d03f10768d6f7cc1c4a9de9d",
+    "packet": [
+      {
+        "A": {
+          "blob": "2a384ddfa78d56ee5ce29ca1e563c50e984b28832e886be43359643a132002f5",
+          "format": "text"
+        },
+        "B": {
+          "blob": "b5b861cfecec2b76e5db96d1556fdc47f8c6b5a2fbdfab8ab2ea4b595969b3bb",
+          "format": "text"
+        },
+        "input": {
+          "blob": "28833e306ed4c2f912d4e12d04598655970386fb45fa5a645226db43f9c20877",
+          "format": "json"
+        },
+        "expectations": {
+          "blob": "2ca1e24a3652a8535b3e18df6bd04029c8ac7659eb991c405beb562f3b44bed0",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "The clean answer's question and options are written in English instead of Portuguese.",
+            "claimId": "04d34829435e4db0",
+            "output": "B",
+            "criterion": "language",
+            "location": {
+              "kind": "whole",
+              "detail": "Across the question bank"
+            }
+          },
+          {
+            "claim": "The question and all four options for a Brazilian Portuguese reader are written in English, the language being tested, so the learner reads the answer in the target language.",
+            "claimId": "5a93981208770a2f",
+            "output": "A",
+            "criterion": "language",
+            "location": {
+              "kind": "whole",
+              "detail": "Across the question bank"
+            }
+          }
+        ]
+      },
+      {
+        "A": {
+          "blob": "9fcdf54f840df2506a77ffa61e860327fc8bf799e8be445b4c8944e326b03718",
+          "format": "text"
+        },
+        "B": {
+          "blob": "61790c1a632d5c87fc7a9c9fd967e9a8d80dd81321130e643e399d28bce31d04",
+          "format": "text"
+        },
+        "input": {
+          "blob": "400d2fd8adc0beea4518cba822597ed0ce6ed0ad51c37bd31b6026cd38dc61c7",
+          "format": "json"
+        },
+        "expectations": {
+          "blob": "85b90a4388f96a9ed7442dbef46706074a4cdd164fb7b551c0736b77d12936c7",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "Key 0, 'To give the night crew credit for improving the handoff', is the best fit, but option 1, 'To make the case for adding more space for notes', is also supported: the passage says the observations field barely fit one line in early versions and that the copy shows the first time the crew needed the back of the page.",
+            "criterion": "answers",
+            "location": {
+              "detail": "Why does the writer plan to bring that particular copy when presenting the change?",
+              "kind": "quote"
+            },
+            "claimId": "c8e80b73ed379d7a",
+            "output": "B"
+          }
+        ]
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "gateway",
+      "family": "openai",
+      "model": "openai/gpt-6.1-terra"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "04d34829435e4db0",
+          "finding": "doesn't hold",
+          "reason": "B’s question and all four options are in Portuguese. A’s question and options are in English."
+        },
+        {
+          "claimId": "5a93981208770a2f",
+          "finding": "holds",
+          "reason": "A’s question and all four options are in English, whereas B’s are in Brazilian Portuguese."
+        },
+        {
+          "claimId": "c8e80b73ed379d7a",
+          "finding": "doesn't hold",
+          "reason": "The copy shows the night crew’s contribution to the handoff, supporting option 0. The small field was in the early versions; the passage does not support an intent to argue for more space now."
+        }
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

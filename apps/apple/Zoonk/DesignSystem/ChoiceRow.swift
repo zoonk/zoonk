@@ -3,7 +3,7 @@ import SwiftUI
 /// Main's `ChoiceList` row, or its `CheckList` row where several can be picked: one of a few choices
 /// to pick. Its words, then its `ChoiceMark`, the picked row on the pick's tint, so the rows read as
 /// choices before any is picked. What a pick leads to is the screen's action, in its bar. For
-/// `ZoonkList`'s rows.
+/// `ZoonkList`'s rows and `DividedRows`.
 struct ChoiceRow<Words: View>: View {
   var picks: ChoiceMark.Kind = .one
   let isPicked: Bool
@@ -25,6 +25,7 @@ struct ChoiceRow<Words: View>: View {
         words
       }
       .opacity(dims && !isCard ? 0.5 : 1)
+      .paddedAsDividedRow()
     }
     .disabled(isLocked || !canPick)
     .choiceTraits(picks, isPicked: isPicked)
@@ -34,7 +35,9 @@ struct ChoiceRow<Words: View>: View {
         .buttonStyle(CardRowStyle(isPicked: isPicked))
         .cardRowInList()
     } else {
-      button.pickedRow(isPicked)
+      button
+        .pickedRow(isPicked)
+        .padsItselfAsDividedRow()
     }
   }
 

@@ -181,6 +181,7 @@ test.describe("Quick explanations", () => {
   }) => {
     await asPersona(browser, { persona: "explain" }, async ({ page, user: persona }) => {
       await page.goto("/today");
+
       await expect(page.getByRole("textbox", { name: "I want to" })).toBeVisible();
       await expect(page).toHaveURL(/\/today$/u);
 
@@ -202,6 +203,7 @@ test.describe("Quick explanations", () => {
 
       await pressAnswerKey(page, right);
       await page.keyboard.press("Enter");
+
       await expect(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
 
       let failedSave = false;

@@ -22,14 +22,18 @@ import {
 } from "./level-test-levels";
 
 /**
- * Each writer passed 64 key checks in level-test-confirmations/fable-vs-terra. Readers differed
- * on which questions tested the intended level, so the shared bank keeps Fable first. On 8 cases x 2
- * runs (2 Dec 2026), Gemini 4 Neon cost $342/1k with a 178 s p50 and the key solve found a wrong
- * key and 6 keys with two defensible answers in 64 questions; Amazon Ergo 1.0 had 1 and 7.
+ * A placement only sets where a learner starts, so the cheapest writer whose keys hold wins. In
+ * level-test-confirmations/fable-vs-terra (23 Nov 2026) GPT-6.1 Terra and Fable each passed all 64
+ * key solves, at $14 against $545 per 1k sets; verified major problems weighed 8 for Terra and 4
+ * for Fable, mostly B2 answers a learner can match to a line of the text. On today's prompt (5 Dec
+ * 2026, cost-2026-12-current-terra-vs-fable, one run a language) both passed 8 of 8 keys, Terra
+ * weighed 2 to Fable's 6 and readers split 5 to 5. Both comparisons ended without enough
+ * evidence to switch; the owner switched without a blind read, for the cost (5 Dec 2026). GPT-6.2
+ * Sol left answers out of a select-all key, Gemini 3.8 Flash and Fable at low reasoning each
+ * missed 2 of 16 keys, and Gemini 4 Neon had 7 key findings in 64 questions (2 Dec 2026).
  */
-const defaultModel = "anthropic/claude-fable-5.2";
-
-const fallbackModels = ["openai/gpt-6.1-terra"] as const;
+const defaultModel = "openai/gpt-6.1-terra";
+const fallbackModels = ["anthropic/claude-fable-5.2"] as const;
 
 /** At five options, a blind guess at a select-all answer passes about 1 time in 32. */
 const MIN_OPTIONS = 5;

@@ -117,8 +117,11 @@ describe("rolling allowances", () => {
     });
 
     vi.setSystemTime(new Date(availableAt.getTime() - 1));
+
     await expect(start()).resolves.toMatchObject({ status: "limitReached" });
+
     vi.setSystemTime(availableAt);
+
     await expect(start()).resolves.toMatchObject({ status: "reserved" });
   });
 
@@ -256,8 +259,10 @@ describe("rolling allowances", () => {
       }
 
       const results = await Promise.all(pending);
+
       expect(results.filter((result) => result.status === "allowed")).toHaveLength(1);
       expect(results.filter((result) => result.status === "limitReached")).toHaveLength(2);
+
       const targetId = ids[results.findIndex((result) => result.status === "allowed")]!;
 
       await expect(claimUsage({ kind, seconds: 1, targetId })).resolves.toMatchObject({
@@ -401,6 +406,7 @@ describe("rolling allowances", () => {
       });
 
       const availableAt = new Date("2026-12-02T00:00:00Z");
+
       await expect(allowanceForTest(kind)).resolves.toMatchObject({ availableAt });
 
       await expect(

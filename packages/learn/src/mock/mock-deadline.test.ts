@@ -15,6 +15,7 @@ describe(isSavedQuestionExpired, () => {
 
   it("does not close questions without a clock or a running question", () => {
     const drafts = [{ durationMs: 20_000, itemId: "last" }];
+
     expect(isSavedQuestionExpired({ drafts, itemId: "last", seconds: null })).toBe(false);
     expect(isSavedQuestionExpired({ drafts, seconds: 3 })).toBe(false);
   });

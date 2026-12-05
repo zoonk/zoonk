@@ -392,6 +392,7 @@ describe(createGoalPlan, () => {
     expect(subjectsOf("2020-09-29")).toContain("Língua Inglesa");
 
     const week = [...days.keys()].slice(0, 6);
+
     expect(week.every((date) => subjectsOf(date).length === 2)).toBe(true);
     expect([...days.keys()].every((date) => subjectsOf(date).length <= 3)).toBe(true);
 
@@ -468,6 +469,7 @@ describe(createGoalPlan, () => {
     });
 
     const changed = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(changed.version).toBe(before.version + 1);
   });
 
@@ -704,10 +706,12 @@ describe(getGoalPlan, () => {
     const { goal } = await setup();
 
     mockSession(null);
+
     await expect(getGoalPlan(goal.id)).resolves.toStrictEqual({ status: "unauthorized" });
 
     const other = await userFixture();
     mockSession(other.id);
+
     await expect(getGoalPlan(goal.id)).resolves.toStrictEqual({ status: "notFound" });
   });
 
@@ -723,6 +727,7 @@ describe(getGoalPlan, () => {
     await createGoalPlan({ goalId: goal.id, graph: library.graph });
 
     const result = await getGoalPlan(goal.id);
+
     expect(result.status).toBe("ready");
 
     const plan = result.status === "ready" ? result.plan : null;

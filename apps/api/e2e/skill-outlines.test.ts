@@ -89,6 +89,7 @@ test.describe("Far topics' lesson plans API", () => {
     ]);
 
     expect(hidden.map((response) => response.status())).toStrictEqual([404, 404]);
+
     await Promise.all([anonymous.dispose(), apiContext.dispose()]);
   });
 
@@ -121,6 +122,7 @@ test.describe("Far topics' lesson plans API", () => {
     ).resolves.toStrictEqual({ chapters: [], status: "writing" });
 
     const again = await apiContext.post(`${path}/generations`);
+
     expect(again.status()).toBe(ACCEPTED);
 
     await expect(

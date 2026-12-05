@@ -94,6 +94,7 @@ describe(createDraftSaveQueue, () => {
     expect(statuses.at(-1)).toBe("retrying");
 
     queue.add({ answer: "D", itemId: "q2" });
+
     expect(requests).toHaveLength(1);
 
     vi.runOnlyPendingTimers();
@@ -120,14 +121,17 @@ describe(createDraftSaveQueue, () => {
     queue.add(answer);
     requests[0]?.fail();
     await flushPromises();
+
     expect(failed).toStrictEqual([answer]);
 
     queue.retryNow();
+
     expect(requests).toHaveLength(2);
     expect(stored).toStrictEqual([]);
 
     requests[1]?.store();
     await flushPromises();
+
     expect(failed).toStrictEqual([answer]);
     expect(stored).toStrictEqual([answer]);
   });
@@ -139,13 +143,17 @@ describe(createDraftSaveQueue, () => {
     requests[0]?.fail();
     await flushPromises();
     vi.advanceTimersByTime(999);
+
     expect(requests).toHaveLength(1);
+
     vi.advanceTimersByTime(1);
+
     expect(requests).toHaveLength(2);
 
     requests[1]?.fail();
     await flushPromises();
     vi.advanceTimersByTime(1999);
+
     expect(requests).toHaveLength(2);
 
     queue.retryNow();
@@ -239,6 +247,7 @@ describe(createDraftSaveQueue, () => {
 
     requests[0]?.fail();
     await flushPromises();
+
     expect(idle).toBe(false);
 
     vi.runOnlyPendingTimers();

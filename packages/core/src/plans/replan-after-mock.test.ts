@@ -437,6 +437,7 @@ describe(replanAfterMock, () => {
     const replan = { goalId: fixture.goal.id, mockId: mock.id, timeZone: UTC };
 
     await replanAfterMock({ ...replan, now: new Date() });
+
     await expect(replanAfterMock({ ...replan, now: new Date() })).resolves.toStrictEqual([]);
 
     const after = await readPlan(fixture.plan.id);
@@ -668,6 +669,7 @@ describe(catchUpMockReplan, () => {
     });
 
     await getTodayView({ goalId: fixture.goal.id, timeZone: UTC });
+
     await expect(readPlan(fixture.plan.id)).resolves.toMatchObject({ version: before.version });
 
     await openToday(fixture.goal);

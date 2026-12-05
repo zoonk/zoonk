@@ -250,6 +250,7 @@ describe("available scroll room", () => {
     });
 
     const applied = Math.min(delta, 700 + extraRoom);
+
     expect(part.top - applied >= visible.top || part.bottom - applied <= visible.top).toBe(true);
   });
 });

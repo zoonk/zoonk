@@ -94,6 +94,7 @@ describe("plans read the learner's goals and routine", () => {
     );
 
     const call = vi.mocked(fitPlanToRoutineFacts).mock.calls[0]?.[0];
+
     expect(call?.memory).not.toContain("Works as a nurse");
 
     const [stored, storedGoal, change] = await Promise.all([
@@ -161,6 +162,7 @@ describe("plans read the learner's goals and routine", () => {
     });
 
     const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(stored.settings).toMatchObject({ weekdayMinutes: null });
     expect(stored.setupTasks).not.toContain("routine");
 
@@ -184,6 +186,7 @@ describe("plans read the learner's goals and routine", () => {
 
     await createGoalPlan({ goalId: goal.id, graph: library.graph });
     await setUpPlanInSteps(goal.id);
+
     expect(fitPlanToRoutineFacts).not.toHaveBeenCalled();
   });
 

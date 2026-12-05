@@ -206,6 +206,7 @@ describe(runPlanSetupTask, () => {
     await createGoalPlan({ goalId: goal.id, graph: library.graph });
 
     const memory = await selectRoutineMemory(goal.id);
+
     expect(memory).toStrictEqual(["Travels the week of October 5"]);
 
     vi.mocked(fitPlanToRoutineFacts).mockRejectedValueOnce(new Error("The provider is overloaded"));
@@ -236,6 +237,7 @@ describe(runPlanSetupTask, () => {
     await createGoalPlan({ goalId: goal.id, graph: library.graph });
 
     vi.mocked(selectRelevantMemoryFacts).mockRejectedValueOnce(new Error("Gateway down"));
+
     await expect(selectRoutineMemory(goal.id)).rejects.toThrow("Gateway down");
 
     vi.mocked(selectRelevantMemoryFacts).mockImplementationOnce(async ({ facts }) =>
@@ -243,6 +245,7 @@ describe(runPlanSetupTask, () => {
     );
 
     const memory = await selectRoutineMemory(goal.id);
+
     expect(memory).toStrictEqual(["Travels the week of October 5"]);
 
     mockLightWeek();

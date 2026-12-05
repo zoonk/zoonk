@@ -290,7 +290,7 @@ private fun RewriteWords(
 ) {
     val valueField = rememberTextFieldState(words)
     val focus = remember { FocusRequester() }
-    val submit = {
+    val submit: () -> Unit = {
         valueField.text
             .trim()
             .toString()

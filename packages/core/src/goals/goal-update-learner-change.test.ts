@@ -37,8 +37,11 @@ describe("goal metadata plan marks", () => {
     });
 
     const expected = { inputVersion: before.inputVersion };
+
     await expect(versions(fixture)).resolves.toStrictEqual(expected);
+
     await updateGoal({ goalId: fixture.goal.id, input });
+
     await expect(versions(fixture)).resolves.toStrictEqual(expected);
   });
 

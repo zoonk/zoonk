@@ -136,13 +136,16 @@ describe(repairExamGoal, () => {
       repairExamGoal({ answer: { country: "CA" }, apply, goalId: goal.id });
 
     await signInCli({ scopes: [STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE] });
+
     await expect(repair(false)).resolves.toMatchObject({ status: "preview" });
     await expect(repair(true)).resolves.toStrictEqual({ status: "missingScope" });
 
     await signInCli({ role: "user" });
+
     await expect(repair(false)).resolves.toStrictEqual({ status: "forbidden" });
 
     vi.mocked(headers).mockResolvedValue(new Headers());
+
     await expect(repair(true)).resolves.toStrictEqual({ status: "unauthorized" });
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({

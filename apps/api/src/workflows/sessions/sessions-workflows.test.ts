@@ -612,7 +612,7 @@ describe(sessionPreparationWorkflow, () => {
           userId: user.id,
         },
       ],
-      { experimental_hook: { token: `scenario:${renting.id}:B1:` } },
+      { hook: { token: `scenario:${renting.id}:B1:` } },
     );
 
     expect(generateConversationScenario).not.toHaveBeenCalled();

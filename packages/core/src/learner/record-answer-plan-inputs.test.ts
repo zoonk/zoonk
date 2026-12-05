@@ -60,6 +60,7 @@ describe("answer input freshness", () => {
 
     for (const plan of after.plans) {
       const old = before.plans.find((row) => row.id === plan.id)!;
+
       expect(plan.inputVersion).toBe(old.inputVersion + (plan.goal.userId === user.id ? 1 : 0));
     }
   });
@@ -75,6 +76,7 @@ describe("answer input freshness", () => {
 
     for (const plan of after.plans) {
       const old = before.plans.find((row) => row.id === plan.id)!;
+
       expect(plan.inputVersion).toBe(old.inputVersion + (plan.goal.userId === user.id ? 3 : 0));
     }
 
@@ -126,6 +128,7 @@ describe("answer input freshness", () => {
 
     for (const plan of after.plans) {
       const old = before.plans.find((row) => row.id === plan.id)!;
+
       expect(plan.inputVersion).toBe(old.inputVersion + (plan.goal.userId === user.id ? 6 : 0));
     }
 

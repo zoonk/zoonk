@@ -56,10 +56,14 @@ test("Today's call link and the call's page write nothing until the learner star
 
   const title = page.getByRole("heading", { level: 1, name: RENTING_SCENARIO.title });
   await page.goto(href);
+
   await expect(title).toBeVisible();
+
   await page.reload();
+
   await expect(title).toBeVisible();
 
   await expect(readLearnerState(user.id)).resolves.toStrictEqual(before);
+
   await page.context().close();
 });

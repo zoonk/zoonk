@@ -22,10 +22,13 @@ test.describe("Language unit page", () => {
         .click();
 
       await expect(page).toHaveURL(/\/content\/units\/[\da-f-]{36}$/u);
+
       await page.getByRole("button", { name: "Practice a conversation" }).click();
       const call = page.getByRole("dialog", { name: "Practice a conversation" });
       await call.getByRole("button", { name: "Continue" }).click();
+
       await expect(page).toHaveURL(/\/conversation\/[\da-f-]{36}$/u);
+
       await page.getByRole("button", { name: /^Call /u }).click();
 
       await expect(
@@ -33,6 +36,7 @@ test.describe("Language unit page", () => {
       ).toBeVisible();
 
       await page.getByRole("button", { exact: true, name: "End" }).click();
+
       await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
 
       const conversation = await prisma.languageConversation.findFirstOrThrow({
@@ -56,6 +60,7 @@ test.describe("Language unit page", () => {
     await release();
 
     const call = page.getByRole("dialog", { name: "Practice a conversation" });
+
     await expect(call.getByRole("button", { name: "Continue" })).toBeVisible();
 
     await context.close();
@@ -69,6 +74,7 @@ test.describe("Language unit page", () => {
     await page.getByRole("button", { name: "Practice a conversation" }).click();
     const call = page.getByRole("dialog", { name: "Practice a conversation" });
     await call.getByText("1 min", { exact: true }).click();
+
     await expect(call.getByRole("radio", { exact: true, name: "1 min" })).toBeChecked();
 
     const followed = await holdActionAnswer(page, `/content/units/${learner.renting.id}`, {
@@ -76,6 +82,7 @@ test.describe("Language unit page", () => {
       start: () => call.getByRole("button", { name: "Continue" }).click(),
       whileHeld: async () => {
         await page.keyboard.press("Escape");
+
         await expect(call).toBeHidden();
 
         await page

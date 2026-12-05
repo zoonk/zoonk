@@ -8,9 +8,11 @@ test.describe("After an exam's date, with lessons left", () => {
   test("Keep studying puts the lessons back on the plan", async ({ browser }) => {
     const { goalId, setAside, user } = await createPastDateGoal("exam");
     const page = await openAs(browser, user);
+
     expect(setAside).toBeGreaterThan(0);
 
     await page.goto("/today");
+
     await expect(page.getByText("Keep studying them, or archive this goal?")).toBeVisible();
 
     const keepStudying = page.getByRole("button", { exact: true, name: "Keep studying" });
@@ -44,6 +46,7 @@ test.describe("After an exam's date, with lessons left", () => {
   }) => {
     const { goalId, setAside, user } = await createPastDateGoal("exam");
     const page = await openAs(browser, user);
+
     expect(setAside).toBeGreaterThan(0);
 
     await page.setViewportSize({ height: 844, width: 390 });
@@ -58,6 +61,7 @@ test.describe("After an exam's date, with lessons left", () => {
     await expect(line.getByRole("button")).toHaveCount(0);
 
     const bar = page.locator('[data-slot="bottom-bar"]');
+
     await expect(bar.getByRole("button", { exact: true, name: "Archive goal" })).toBeVisible();
 
     const keepStudying = bar.getByRole("button", { exact: true, name: "Keep studying" });

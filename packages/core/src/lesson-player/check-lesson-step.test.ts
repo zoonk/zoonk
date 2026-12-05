@@ -244,10 +244,12 @@ describe(checkLessonStep, () => {
 
       await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(1);
       await expect(prisma.mistake.count({ where: { userId: user.id } })).resolves.toBe(0);
+
       await prisma.learningEvent.update({ data: { endedAt: new Date() }, where: { id: next.id } });
       vi.setSystemTime(new Date(Date.now() + 3_600_000));
       const fresh = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
       await check({ answer, runId: fresh.id, stepId });
+
       await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(2);
     } finally {
       vi.useRealTimers();
@@ -766,8 +768,11 @@ describe(checkLessonStep, () => {
     await entered[1].promise;
 
     graders[0].resolve(null);
+
     await expect(earlier).resolves.toMatchObject({ result: { isCorrect: false } });
+
     graders[1].resolve(null);
+
     await expect(later).resolves.toMatchObject({ result: { isCorrect: true } });
 
     await expect(

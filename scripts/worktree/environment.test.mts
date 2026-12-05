@@ -73,6 +73,7 @@ describe(getLocalDatabaseUrl, () => {
 
     for (const mode of ["dev", "test", "e2e"] as const) {
       const expected = worktreeDatabaseName({ mode, worktree });
+
       expect(new URL(getLocalDatabaseUrl(mode, worktree)).pathname).toBe(`/${expected}`);
     }
   });

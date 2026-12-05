@@ -1,0 +1,235 @@
+{
+  "cases": [
+    {
+      "caseId": "en-pt-b1",
+      "language": "en",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {}
+    },
+    {
+      "caseId": "pt-es-b2",
+      "language": "pt",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {}
+    }
+  ],
+  "outcome": "retain",
+  "preferences": [],
+  "readers": [
+    {
+      "failedPackets": 0,
+      "family": "anthropic",
+      "model": "anthropic/claude-haiku-5.5",
+      "ownOpportunities": 0,
+      "ownWins": 0,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    },
+    {
+      "failedPackets": 0,
+      "family": "openai",
+      "model": "openai/gpt-6-luna",
+      "ownOpportunities": 0,
+      "ownWins": 0,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    },
+    {
+      "failedPackets": 0,
+      "family": "owner",
+      "model": "owner",
+      "ownOpportunities": 0,
+      "ownWins": 0,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    }
+  ],
+  "reason": "In en, the challenger adds 150 weighted major-affected runs per 100 matched. The trade allows 3.",
+  "rows": [
+    {
+      "attempted": 4,
+      "casesByLanguage": {
+        "en": 1,
+        "pt": 1
+      },
+      "costPer1000": 554.7361,
+      "date": "2026-12-05T12:23:45.105Z",
+      "deliveryByLanguage": {
+        "en": {
+          "costPer1000": 466.824,
+          "p50": 87.116751667,
+          "p95": 101.78555245800001,
+          "successful": 2
+        },
+        "pt": {
+          "costPer1000": 642.6482,
+          "p50": 132.20813225,
+          "p95": 143.94599141700002,
+          "successful": 2
+        }
+      },
+      "losses": 0,
+      "missingMatches": 0,
+      "p50": 101.78555245800001,
+      "p95": 143.94599141700002,
+      "quality": [
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "calibration",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "answers",
+          "language": "en",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "language",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "check": true,
+          "criterion": "answers",
+          "language": "en",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "calibration",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "answers",
+          "language": "pt",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "language",
+          "language": "pt",
+          "weight": 1
+        }
+      ],
+      "side": "incumbent",
+      "status": "eligible",
+      "succeeded": 4,
+      "ties": 0,
+      "unresolved": 2,
+      "weightedMajorsByLanguage": {
+        "en": 0,
+        "pt": 0
+      },
+      "wins": 0
+    },
+    {
+      "attempted": 4,
+      "casesByLanguage": {
+        "en": 1,
+        "pt": 1
+      },
+      "costPer1000": 216.9351,
+      "date": "2026-12-05T12:23:45.105Z",
+      "deliveryByLanguage": {
+        "en": {
+          "costPer1000": 116.86850000000001,
+          "p50": 20.050115042,
+          "p95": 23.222375958,
+          "successful": 2
+        },
+        "pt": {
+          "costPer1000": 317.00169999999997,
+          "p50": 60.327243499999994,
+          "p95": 62.683545958,
+          "successful": 2
+        }
+      },
+      "losses": 0,
+      "missingMatches": 0,
+      "p50": 23.222375958,
+      "p95": 62.683545958,
+      "quality": [
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "calibration",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "answers",
+          "language": "en",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "language",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "en-pt-b1",
+              "run": 1
+            }
+          ],
+          "both": [],
+          "check": true,
+          "criterion": "answers",
+          "language": "en",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "calibration",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "answers",
+          "language": "pt",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "language",
+          "language": "pt",
+          "weight": 1
+        }
+      ],
+      "side": "challenger",
+      "status": "trade",
+      "succeeded": 4,
+      "ties": 0,
+      "unresolved": 2,
+      "weightedMajorsByLanguage": {
+        "en": 3,
+        "pt": 0
+      },
+      "wins": 0
+    }
+  ]
+}

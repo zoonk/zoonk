@@ -125,6 +125,7 @@ describe("uploads that can't be read", () => {
     ).resolves.toStrictEqual({ status: "unsupported" });
 
     await expectNoSource({ userId: user.id });
+
     expect(setTtl).not.toHaveBeenCalled();
   });
 

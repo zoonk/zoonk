@@ -1,0 +1,19 @@
+{
+  "caseId": "pt-precisao-sensores",
+  "challenger": {
+    "costUsd": 0.353024,
+    "durationMs": 107636.971709,
+    "hash": "3a55d0d8a3040f48e5c5e2da638dd9f7b725b31f9df90a9bfa9a8f38d7e39429",
+    "systemPromptHash": "626a44762267ef6486b5b59a8bffa99f2c6ee848b21eea2ccb375c433c30f39f",
+    "userPromptHash": "f95456adfb118dc1050db5f54f4bfa58d32bc107a75559812d2ec35176995dc3"
+  },
+  "failures": [],
+  "incumbent": {
+    "costUsd": 0.3696440000000001,
+    "durationMs": 114422.53029199992,
+    "hash": "a22b0b2d28a0cd9cdadfb35c3e8afaa58336659583bf5f99cf6e0e8892ead401",
+    "systemPromptHash": "626a44762267ef6486b5b59a8bffa99f2c6ee848b21eea2ccb375c433c30f39f",
+    "userPromptHash": "f95456adfb118dc1050db5f54f4bfa58d32bc107a75559812d2ec35176995dc3"
+  },
+  "run": 1
+}

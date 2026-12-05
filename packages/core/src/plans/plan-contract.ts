@@ -324,7 +324,7 @@ export const planChangeInputSchema = z
   })
   .strict()
   .refine(hasShortPartNames, {
-    message: `A part's name is at most ${MAX_PART_NAME_LENGTH} characters`,
+    error: `A part's name is at most ${MAX_PART_NAME_LENGTH} characters`,
   })
   .meta({ id: "PlanChangeInput" });
 

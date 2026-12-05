@@ -135,6 +135,7 @@ describe("a persona's copy in a named scenario state", () => {
     });
 
     const deadline = sitting.status === "ready" ? sitting.mock.current?.deadline : undefined;
+
     expect(new Date(deadline ?? 0).getTime()).toBeGreaterThan(Date.now());
 
     await expect(getTodayView({ goalId })).resolves.toMatchObject({
@@ -180,6 +181,7 @@ describe("a persona's copy in a named scenario state", () => {
     expect(finished).toMatchObject({ mock: { status: "finished" }, status: "ready" });
 
     const adapt = finished.status === "ready" ? finished.mock.adapt : null;
+
     expect(adapt?.skip.lessons).toBeGreaterThan(0);
     expect(adapt?.skip.topics.length).toBeGreaterThan(0);
   });

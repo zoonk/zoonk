@@ -40,8 +40,11 @@ test("a Free learner can open the next lesson while the earlier call challenge s
   const page = await openAs(browser, user);
   await page.goto("/today");
   const today = page.getByRole("region", { name: "Today's lessons" });
+
   await expect(today.getByRole("link", { exact: true, name: nextLesson?.title })).toBeVisible();
+
   await page.getByRole("link", { name: /^Start$/u }).click();
+
   await expect(page).toHaveURL(new RegExp(`/learn/${nextLesson?.id}\\?session=`, "u"));
   await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
 
@@ -65,10 +68,12 @@ test("a Plus learner opens and finishes the week's Conversation independently of
   await answerLiveCalls(page, "answers");
 
   await page.goto(`/challenge/${trickster.id}`);
+
   await expect(page.getByText(/\bright to win, \d+ miss(?:es)? lose\b/u)).toBeVisible();
   await expect(page.getByRole("button", { name: "Call Linda" })).toBeHidden();
 
   await page.goto(`/challenge/${conversation.id}`);
+
   await expect(page).toHaveURL(new RegExp(`/checkpoint/${block.id}$`, "u"));
   await expect(page.getByRole("banner").getByText("Conversation", { exact: true })).toBeVisible();
   await expect(page.getByText(/to win/u)).toBeHidden();
@@ -78,8 +83,10 @@ test("a Plus learner opens and finishes the week's Conversation independently of
   await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
 
   await page.reload();
+
   await expect(page.getByRole("button", { name: "Call Linda" })).toBeVisible();
   await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(0);
+
   await page.getByRole("button", { name: "Call Linda" }).click();
 
   await expect(
@@ -89,6 +96,7 @@ test("a Plus learner opens and finishes the week's Conversation independently of
   await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(1);
 
   await page.getByRole("button", { exact: true, name: "End" }).click();
+
   await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
   await expect(page.getByRole("heading", { name: RENTING_SCENARIO.title })).toBeVisible();
   await expect(page.getByText("Conversation", { exact: true })).toBeVisible();
@@ -116,6 +124,7 @@ test("a Plus learner opens and finishes the week's Conversation independently of
   });
 
   await page.goto(`/checkpoint/${block.id}`);
+
   await expect(page).toHaveURL(/\/conversation\//u);
   await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
   await expect(page.getByText("Conversation", { exact: true })).toBeVisible();
@@ -129,6 +138,7 @@ test("leaving cancels a checkpoint Start resolved after returning", async ({ bro
   await answerLiveCalls(page, "answers");
   await watchMicrophone(page);
   await page.goto(`/checkpoint/${block.id}`);
+
   await expect(page.getByRole("button", { name: "Call Linda" })).toBeVisible();
 
   const held = Promise.withResolvers<Request>();
@@ -166,6 +176,7 @@ test("leaving cancels a checkpoint Start resolved after returning", async ({ bro
     await page.getByRole("button", { name: "Call Linda" }).click();
     await held.promise;
     await page.getByRole("link", { name: "Leave" }).click();
+
     await expect(page).toHaveURL(/\/today$/u);
 
     await expect
@@ -173,6 +184,7 @@ test("leaving cancels a checkpoint Start resolved after returning", async ({ bro
       .toStrictEqual([{ active: true, tracks: ["ended"] }]);
 
     await page.goBack();
+
     await expect(page.getByRole("button", { name: "Call Linda" })).toBeVisible();
 
     release.resolve(null);
@@ -180,7 +192,9 @@ test("leaving cancels a checkpoint Start resolved after returning", async ({ bro
 
     const heldStart = await held.promise;
     const answer = await heldStart.response();
+
     expect(answer, "the held start's answer reached the page").not.toBeNull();
+
     await answer?.body().catch(() => null);
 
     await expect(page).toHaveURL(new RegExp(`/checkpoint/${block.id}$`, "u"));
@@ -194,8 +208,10 @@ test("leaving cancels a checkpoint Start resolved after returning", async ({ bro
     await expect(prisma.liveCallConnection.count({ where: { userId: user.id } })).resolves.toBe(0);
 
     await expect(page.getByRole("button", { name: "Call Linda" })).toBeVisible();
+
     await page.getByRole("button", { name: "Call Linda" }).click();
     await secondStart.promise;
+
     expect(requests.starts).toBe(2);
 
     await expect(

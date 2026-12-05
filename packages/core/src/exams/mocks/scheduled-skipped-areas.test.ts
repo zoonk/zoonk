@@ -120,6 +120,7 @@ describe("a scheduled mock for a learner who took a subject out of the plan", ()
     });
 
     const supply = await listMockPrepWrites({ goalId: goal.id });
+
     expect(supply.urgentShort).toBe(true);
     await expect(checkMockSupply(goal.id)).resolves.toBe(false);
 
@@ -149,6 +150,7 @@ describe("a scheduled mock for a learner who took a subject out of the plan", ()
     });
 
     const removed = new Set(skills.slice(2).map((skill) => skill.id));
+
     expect(asked.filter(({ item }) => item && removed.has(item.skillId))).toHaveLength(4);
   });
 });

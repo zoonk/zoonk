@@ -70,8 +70,11 @@ test.describe("Study reminders", () => {
 
     await pressAnswerKey(page, right);
     await page.keyboard.press("Enter");
+
     await expect(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
+
     await page.keyboard.press("Enter");
+
     await expect(page.getByRole("heading", { level: 1, name: "Lesson complete" })).toBeVisible();
 
     const remind = page.getByRole("switch", { name: "Remind me" });
@@ -92,8 +95,11 @@ test.describe("Study reminders", () => {
     );
 
     await page.getByLabel("Reminder time").selectOption("20:30");
+
     await expect(page.getByText("By email, on your study days")).toBeVisible();
+
     await remind.click();
+
     await expect(remind).toBeChecked();
 
     await expect
@@ -101,8 +107,11 @@ test.describe("Study reminders", () => {
       .toMatchObject({ emailOn: true, offeredAt: expect.any(Date), time: "20:30" });
 
     await page.getByRole("button", { name: "Previous screen" }).click();
+
     await expect(remind).toHaveCount(0);
+
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect(remind).toBeChecked();
     await expect(page.getByLabel("Reminder time")).toHaveValue("20:30");
 
@@ -116,6 +125,7 @@ test.describe("Study reminders", () => {
 
     const email = page.getByRole("switch", { name: "Email reminders" });
     const time = page.getByLabel("Time", { exact: true });
+
     await expect(time).toBeDisabled();
 
     const guidance = page.getByText(
@@ -128,12 +138,14 @@ test.describe("Study reminders", () => {
     const topWhileOff = await guidanceTop();
 
     await email.click();
+
     await expect(email).toBeChecked();
     await expect(time).toBeEnabled();
     await expect.poll(guidanceTop).toBe(topWhileOff);
     await expect.poll(() => readReminder(user.id)).toMatchObject({ emailOn: true });
 
     await time.selectOption("07:15");
+
     await expect.poll(() => readReminder(user.id)).toMatchObject({ emailOn: true, time: "07:15" });
 
     await page.context().close();
@@ -153,9 +165,11 @@ test.describe("Study reminders", () => {
     await page.goto(`/study-reminders/unsubscribe?token=${signUnsubscribeToken(user.id)}`);
 
     const turnOff = page.getByRole("button", { name: "Turn off" });
+
     await expect(readReminder(user.id)).resolves.toMatchObject({ emailOn: true });
 
     await turnOff.click();
+
     await expect(page.getByRole("heading", { name: "Email reminders are off" })).toBeVisible();
     await expect(readReminder(user.id)).resolves.toMatchObject({ emailOn: false });
 
@@ -172,6 +186,7 @@ test.describe("Study reminders", () => {
     await page.goto(`/today?goal=${other.id}`);
 
     const switchGoal = page.getByRole("button", { exact: true, name: "Switch" });
+
     await expect(page.getByText(`Your study reminder was for ${other.title}.`)).toBeVisible();
     await expect(readActiveGoalId(day.user.id)).resolves.toBe(day.goal.id);
 
@@ -180,6 +195,7 @@ test.describe("Study reminders", () => {
     );
 
     await switchGoal.click();
+
     await expect(page).toHaveURL(/\/today$/u);
     await expect.poll(() => readActiveGoalId(day.user.id)).toBe(other.id);
     await expect(switchGoal).toBeHidden();
@@ -200,11 +216,13 @@ test.describe("Study reminders", () => {
       await page.goto(`/today?goal=${goalId}`);
       // oxlint-disable-next-line no-await-in-loop -- Waits for the page each link opened.
       await expectHydrated(page.getByRole("button", { name: /^(?:Start|Continue)/u }));
+
       // oxlint-disable-next-line no-await-in-loop -- Checks the page each link opened.
       await expect(page.getByRole("button", { exact: true, name: "Switch" })).toHaveCount(0);
     }
 
     await expect(readActiveGoalId(day.user.id)).resolves.toBe(day.goal.id);
+
     await page.context().close();
   });
 

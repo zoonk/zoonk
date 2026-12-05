@@ -134,6 +134,7 @@ describe(chooseExamOption, () => {
     });
 
     const lessonIds = items.flatMap((item) => item.lessonId ?? []);
+
     expect(lessonIds.length).toBeGreaterThan(0);
 
     const opened = await openStudyDay({
@@ -154,7 +155,9 @@ describe(chooseExamOption, () => {
       });
 
     await expect(pending()).resolves.toBeGreaterThan(0);
+
     await chooseExamOption({ goalId: goal.id, input: { ...spanish, subjects: [ENGLISH] } });
+
     await expect(pending()).resolves.toBe(0);
   });
 

@@ -114,6 +114,7 @@ describe("a finished plan", () => {
     });
 
     expect(reviews.length).toBeGreaterThan(0);
+
     await finish(plan.id, ["chapter", "lesson"]);
 
     await expect(readPlan()).resolves.toMatchObject({
@@ -182,6 +183,7 @@ describe("a finished plan", () => {
     });
 
     await expect(readPlan()).resolves.toMatchObject({ end: null });
+
     await finish(plan.id, ["mock"]);
 
     await expect(readPlan()).resolves.toMatchObject({ status: { kind: "finished" } });
@@ -225,6 +227,7 @@ describe("a finished plan", () => {
     await expect(readLessons()).resolves.toStrictEqual({ done: lessons, known: 0, total: lessons });
 
     const beforeDue = await readPlan();
+
     expect(beforeDue?.status).toStrictEqual({ challenges, kind: "challengesLeft" });
     expect(beforeDue?.end).toBeNull();
 
@@ -244,6 +247,7 @@ describe("a finished plan", () => {
     }
 
     await expect(readChallengeStatus(first.id)).resolves.toBe("ready");
+
     vi.setSystemTime(new Date(first.scheduledFor.getTime() + 12 * 60 * 60 * 1000));
 
     const view = await readPlan();

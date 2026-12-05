@@ -30,6 +30,7 @@ describe("staff record routes", () => {
   it("never exposes credential models in model discovery, get, list or count", async () => {
     await signInStaff();
     const response = await getModels();
+
     expect(response.status).toBe(200);
 
     const body = z
@@ -64,6 +65,7 @@ describe("staff record routes", () => {
     );
 
     const session = body.models.find((model) => model.name === "Session");
+
     expect(session?.fields.map((field) => field.name)).not.toContain("token");
 
     expect(body.models.find((model) => model.name === "FollowUp")?.fields).toContainEqual(
@@ -105,6 +107,7 @@ describe("staff record routes", () => {
     ]);
 
     expect(responses.map((response) => response.status)).toStrictEqual([200, 200, 200, 200]);
+
     const bodies: unknown[] = await Promise.all(responses.map((response) => response.json()));
     const text = JSON.stringify(bodies);
 
@@ -140,6 +143,7 @@ describe("staff record routes", () => {
           ]);
 
           expect(responses.map((response) => response.status)).toStrictEqual([400, 400, 400]);
+
           const bodies: unknown[] = await Promise.all(responses.map((response) => response.json()));
 
           for (const body of bodies) {
@@ -191,13 +195,18 @@ describe("staff record routes", () => {
 
     const firstPage = listResponse.parse(await first.json());
     const lastPage = listResponse.parse(await last.json());
+
     expect(firstPage.records).toHaveLength(100);
     expect(firstPage.hasMore).toBe(true);
     expect(lastPage.records).toHaveLength(1);
     expect(lastPage.hasMore).toBe(false);
+
     const records = [...firstPage.records, ...lastPage.records];
+
     expect(new Set(records.map((record) => record.id)).size).toBe(101);
+
     const emails = records.map((record) => z.string().parse(record.email));
+
     expect(emails).toStrictEqual(emails.toSorted().toReversed());
     expect(listResponse.parse(await defaultPage.json()).records).toHaveLength(20);
     await expect(total.json()).resolves.toStrictEqual({ count: 101 });
@@ -206,8 +215,11 @@ describe("staff record routes", () => {
   it("distinguishes missing rows and models requiring compound-key filters", async () => {
     await signInStaff();
     const missing = await get({ id: randomUUID(), model: "User" });
+
     expect(missing.status).toBe(404);
+
     const compound = await get({ id: "not-a-primary-key", model: "CourseChapter" });
+
     expect(compound.status).toBe(400);
 
     await expect(compound.json()).resolves.toMatchObject({
@@ -221,6 +233,7 @@ describe("staff record routes", () => {
     const input = { model: "User", where: [{ field: "id", op: "eq", value: user.id }] };
     const repeated = await Promise.all(Array.from({ length: 3 }, () => list(input)));
     const bodies = await Promise.all(repeated.map((response) => response.json()));
+
     expect(repeated.map((response) => response.status)).toStrictEqual([200, 200, 200]);
     expect(bodies).toStrictEqual([bodies[0], bodies[0], bodies[0]]);
 
@@ -236,7 +249,9 @@ describe("staff record routes", () => {
     ]);
 
     expect(forged.map((response) => response.status)).toStrictEqual([400, 400, 400, 400]);
+
     const retry = await list(input);
+
     expect(retry.status).toBe(200);
   });
 });

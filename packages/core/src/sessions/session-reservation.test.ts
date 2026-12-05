@@ -59,6 +59,7 @@ describe("the day's lesson reservation", () => {
     ]);
 
     const settle = () => settleSessionDay({ sessionId, timeZone: "UTC", userId: user.id });
+
     await expect(settle()).resolves.toMatchObject({ sessionCompleted: false });
 
     await expect(getTodayView({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({
@@ -99,6 +100,7 @@ describe("the day's lesson reservation", () => {
 
     await createGoalPlan({ goalId: goal.id, graph: library.graph });
     const ordinaryShare = await listPlanOutlineNeeds({ days: 14, goalId: goal.id });
+
     expect(firstDay).not.toHaveLength(0);
     expect(firstDay).toStrictEqual(ordinaryShare);
   });

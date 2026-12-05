@@ -48,6 +48,7 @@ describe("the mock result's topics", () => {
     render(<MockResultBreakdown result={RESULT} />);
 
     await page.getByRole("button", { name: "1 more topic" }).click();
+
     await expect.element(topicRow("Topic 6")).toBeVisible();
 
     const border = (name: string) => getComputedStyle(topicRow(name).element()).borderBottomWidth;

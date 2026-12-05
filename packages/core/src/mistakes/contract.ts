@@ -164,7 +164,7 @@ export const mistakePracticeFinishInputSchema = z
   .strict()
   .refine(hasOnePracticeScope, practiceScopeMessage)
   .refine(({ answerIds, blockId }) => answerIds.length > 0 || Boolean(blockId), {
-    message: "Send at least one answer or a practice block",
+    error: "Send at least one answer or a practice block",
     path: ["answerIds"],
   })
   .meta({ id: "MistakePracticeFinishInput" });

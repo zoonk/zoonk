@@ -146,6 +146,7 @@ test.describe("Exam date", () => {
       await page.goto("/exam");
 
       const card = page.locator(`time[datetime="${noticeDay}"]`);
+
       await expect(card.getByText(String(year), { exact: true })).toBeVisible();
       await expect(card.locator(".sr-only")).toHaveText(new RegExp(`November 14, ${year}$`, "u"));
 
@@ -191,19 +192,23 @@ test.describe("Exam date", () => {
       await expect(offer).toBeVisible();
 
       await editor.getByRole("button", { name: "Use this date" }).click();
+
       await expect(editor).toBeHidden({ timeout: REPLAN_TIMEOUT_MS });
       await expect.poll(() => readTargetDate(goal.id)).toBe(noticeDay);
 
       await dateRow.click();
+
       await expect(date).toHaveValue(noticeDay);
       await expect(offer).toBeHidden();
 
       await date.fill(laterDay);
       await editor.getByRole("button", { name: "Save" }).click();
+
       await expect(editor).toBeHidden({ timeout: REPLAN_TIMEOUT_MS });
       await expect.poll(() => readTargetDate(goal.id)).toBe(laterDay);
 
       await dateRow.click();
+
       await expect(offer).toBeVisible();
     } finally {
       await page.context().close();
@@ -227,15 +232,19 @@ test("a booked exam asks its date once, and not having booked yet moves on witho
   await page.goto(`/start/${goal.id}`);
 
   const question = page.getByRole("heading", { name: "When is your exam?" });
+
   await expect(question).toBeVisible();
+
   await page.getByRole("button", { name: "Not booked yet" }).click();
 
   await expect(page.getByRole("heading", { name: "How much do you already know?" })).toBeVisible();
 
   const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
   expect(saved.targetDate).toBeNull();
 
   await page.reload();
+
   await expect(page.getByRole("heading", { name: "How much do you already know?" })).toBeVisible();
   await expect(question).toBeHidden();
 });

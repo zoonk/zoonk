@@ -93,7 +93,9 @@ async function setupEve() {
 
 async function today(goalId: string, maps = true) {
   const response = await readToday(request(`/today?goalId=${goalId}&timeZone=UTC`, { maps }));
+
   expect(response.status).toBe(200);
+
   return todayResponseSchema.parse(await response.json());
 }
 
@@ -135,9 +137,11 @@ describe("exam eve mind map review", () => {
 
     await saveLesson(fixture, 1);
     const saved = await today(goal.id);
+
     expect(saved.session.blocks[0]).toMatchObject({ estimatedMinutes: 1, maps: [refs[1]] });
 
     const legacy = await today(goal.id, false);
+
     expect(legacy.session.blocks.every((block) => block.maps === null)).toBe(true);
     expect(legacy.session.examTomorrow).toBe(true);
   });
@@ -171,6 +175,7 @@ describe("exam eve mind map review", () => {
     assert(day.session.status !== "unstarted");
 
     const hidden = day.session.blocks.find((block) => block.maps !== null)!;
+
     expect(hidden).toMatchObject({ maps: refs, skip: "putBack", status: "skipped" });
     expect(day.session.nextPosition).not.toBe(hidden.position);
 
@@ -219,6 +224,7 @@ describe("exam eve mind map review", () => {
     );
 
     expect(opened.status).toBe(201);
+
     const day = openedStudyDayResponseSchema.parse(await opened.json());
     const [block] = day.session.blocks;
 
@@ -244,9 +250,12 @@ describe("exam eve mind map review", () => {
       );
 
     const started = await open();
+
     expect(started.status).toBe(200);
+
     await prisma.savedMindMap.deleteMany({ where: { userId: fixture.user.id } });
     const replay = await open();
+
     expect(replay.status).toBe(200);
 
     await expect(
@@ -269,6 +278,7 @@ describe("exam eve mind map review", () => {
     );
 
     const day = openedStudyDayResponseSchema.parse(await opened.json());
+
     expect(day.session.blocks.some((block) => block.maps)).toBe(true);
 
     const moved = await editGoal(
@@ -295,6 +305,7 @@ describe("exam eve mind map review", () => {
 
     const day = openedStudyDayResponseSchema.parse(await opened.json());
     const maps = day.session.blocks.flatMap((block) => (block.maps ? [block.maps] : []));
+
     expect(maps).toHaveLength(1);
 
     const moved = await editGoal(
@@ -305,6 +316,7 @@ describe("exam eve mind map review", () => {
     const { change } = z.object({ change: z.object({ id: z.string() }) }).parse(await moved.json());
 
     const rebuilt = await today(goal.id);
+
     expect(rebuilt.session.blocks.filter((block) => block.maps)).toStrictEqual([]);
 
     const { id: sessionId } = await prisma.studySession.findFirstOrThrow({
@@ -373,6 +385,7 @@ describe("exam eve mind map review", () => {
     });
 
     const legacy = await today(goal.id, false);
+
     expect(legacy.session.extraTime.maps).toBeNull();
 
     const append = () =>
@@ -394,6 +407,7 @@ describe("exam eve mind map review", () => {
     });
 
     const alreadyAdded = await today(goal.id);
+
     expect(alreadyAdded.session.extraTime.maps).toBeNull();
   });
 
@@ -438,8 +452,11 @@ describe("exam eve mind map review", () => {
         );
 
       const responses = await Promise.all([complete(), complete()]);
+
       expect(responses.some((response) => response.ok)).toBe(true);
+
       const replay = await complete();
+
       expect(replay.ok).toBe(true);
 
       await expect(

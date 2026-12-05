@@ -163,11 +163,13 @@ describe("a program run on our servers", () => {
 
   it("counts a stream that ends without a result as offline", async () => {
     respond(streamOf(frame("phase", { phase: "starting" })));
+
     await expect(run()).resolves.toMatchObject({ outcome: { status: "offline" } });
   });
 
   it("is offline when the request never reaches the server", async () => {
     api.response = null;
+
     await expect(run()).resolves.toStrictEqual({ outcome: { status: "offline" }, phases: [] });
   });
 
@@ -179,6 +181,7 @@ describe("a program run on our servers", () => {
 
   it("waits while another run of the learner's is going", async () => {
     refuse(409, { code: "ALREADY_RUNNING", message: "A program is already running" });
+
     await expect(run()).resolves.toMatchObject({ outcome: { status: "alreadyRunning" } });
   });
 
@@ -235,6 +238,7 @@ describe("a program run on our servers", () => {
     },
   ])("shows the refusal $error.code with $status", async ({ error, expected, status }) => {
     refuse(status, error);
+
     await expect(run()).resolves.toStrictEqual({ outcome: expected, phases: [] });
   });
 
@@ -243,6 +247,7 @@ describe("a program run on our servers", () => {
     { code: "UNAUTHORIZED", status: 401 },
   ])("can't run when the server refuses with $code", async ({ code, status }) => {
     refuse(status, { code, message: "No" });
+
     await expect(run()).resolves.toMatchObject({ outcome: { status: "unavailable" } });
   });
 
@@ -260,6 +265,7 @@ describe("a program run on our servers", () => {
     "counts a %i as a server error, since the request may still have run",
     async (status) => {
       respond("Bad Gateway", { status });
+
       await expect(run()).resolves.toMatchObject({ outcome: { status: "serverError" } });
     },
   );

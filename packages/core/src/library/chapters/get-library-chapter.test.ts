@@ -66,6 +66,7 @@ describe(getLibraryChapter, () => {
     await expect(getLibraryChapter({ chapterId: chapter.id })).resolves.toBeNull();
 
     mockSession(viewer.id);
+
     await expect(getLibraryChapter({ chapterId: chapter.id })).resolves.toBeNull();
 
     mockSession(owner.id);

@@ -41,6 +41,7 @@ describe("staff reads", () => {
   it("propagates Next.js control flow before recording a result", async () => {
     const { error } = await safeAsync(async () => notFound());
     actor.mockRejectedValueOnce(error);
+
     await expect(getStaffModels()).rejects.toBe(error);
     expect(logInfo).not.toHaveBeenCalled();
   });
@@ -53,6 +54,7 @@ describe("staff reads", () => {
     });
 
     await expect(getStaffModels()).resolves.toStrictEqual({ status: "forbidden" });
+
     const [line] = vi.mocked(logInfo).mock.calls[0] ?? [];
     const entry: unknown = JSON.parse(String(line));
 
@@ -95,6 +97,7 @@ describe("staff reads", () => {
     });
 
     const result = ready(await getStaffRecord({ id: account.id, model: "Account" }));
+
     expect(result.record).toMatchObject({ accountId: user.id, userId: user.id });
 
     for (const field of ["password", "accessToken", "refreshToken", "idToken", "user"]) {
@@ -179,6 +182,7 @@ describe("staff reads", () => {
 
     const where = [{ field: "name", op: "eq", value: name }];
     const first = ready(await listStaffRecords({ limit: 100, model: "User", where }));
+
     expect(first.records).toHaveLength(100);
     expect(first.hasMore).toBe(true);
 
@@ -383,8 +387,11 @@ describe("staff reads", () => {
     expect(log).toHaveBeenCalledOnce();
 
     expect(log).toHaveBeenLastCalledWith(expect.any(String));
+
     const [line] = log.mock.calls[0] ?? [];
+
     expect(line).not.toContain("\n");
+
     const entry: unknown = JSON.parse(String(line));
 
     expect(entry).toMatchObject({
@@ -397,6 +404,7 @@ describe("staff reads", () => {
 
     await findStaffUser({ query: user.email });
     await searchStaffUsers({ query: user.name });
+
     expect(log).toHaveBeenCalledTimes(3);
     expect(JSON.stringify(log.mock.calls)).not.toContain(user.email);
     expect(JSON.stringify(log.mock.calls)).not.toContain(user.name);

@@ -216,6 +216,7 @@ describe("GET request instant", () => {
     );
 
     expect(reads.writes).toBe(0);
+
     const [eastSchedule, westSchedule, progress] = reads.result;
 
     expect(

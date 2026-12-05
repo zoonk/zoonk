@@ -273,6 +273,7 @@ describe("session preparation records admission for its children", () => {
       const immediate = { lessonId: lesson.id };
       const afterOutline = { lessonId: first.id, wait: guest ? "learner" : "later" };
       const expected = [...(guest ? [] : [[immediate]]), ...(lands ? [[afterOutline]] : [])];
+
       expect(children.map(([, args]) => args)).toMatchObject(expected);
 
       await expect(
@@ -317,6 +318,7 @@ describe("session preparation records admission for its children", () => {
 
       const calls: readonly unknown[][] = vi.mocked(start).mock.calls;
       const started = calls.filter(([workflow]) => workflow === lessonContentWorkflow);
+
       expect(started.map(([, args]) => args)).toMatchObject(expected[writes]);
 
       await expect(
@@ -440,6 +442,7 @@ describe("session preparation records admission for its children", () => {
 
     vi.mocked(sleep).mockImplementation(async () => {
       heldWhileWaiting.push(held.has(`session-prep:${user.id}`));
+
       expect(start).not.toHaveBeenCalledWith(lessonContentWorkflow, expect.anything());
     });
 

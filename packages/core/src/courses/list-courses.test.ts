@@ -358,6 +358,7 @@ describe(listCourses, () => {
     ]);
 
     const minutes = [3, 3, 5, 5, 6];
+
     expect(listing).toMatchObject([{ estimatedMinutes: 22, lessonCount: 5 }]);
 
     expect(outline?.[0]?.chapter.lessons.map((lesson) => lesson.estimatedMinutes)).toStrictEqual(

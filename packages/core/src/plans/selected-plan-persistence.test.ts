@@ -108,6 +108,7 @@ describe("selected plan persistence", () => {
 
     for (const item of saved.items) {
       const itemFacts = readSelectedItemFacts(item.facts);
+
       expect(itemFacts).not.toBeNull();
       expect(itemFacts?.minutes).toBe(item.minutes);
 
@@ -139,7 +140,9 @@ describe("selected plan persistence", () => {
     });
 
     expect(saved.sourceVersion).toBeGreaterThan(context.plan.sourceVersion);
+
     const fresh = await loadPlanContext({ goal: saved.goal, now: NOW });
+
     expect(fresh).not.toBeNull();
 
     const today = await selectDayPlanFromContext({
@@ -149,6 +152,7 @@ describe("selected plan persistence", () => {
     });
 
     expect(today.computed ?? today.retained).toBeDefined();
+
     const selected = today.computed ?? today.retained;
 
     expect([...selected!.itemFacts.values()].some((facts) => facts.boss?.questions === 6)).toBe(
@@ -169,8 +173,11 @@ describe("selected plan persistence", () => {
     await prisma.planItem.deleteMany({ where: { lessonId: lesson.id, planId: plan.id } });
 
     const current = await loadPlanContext({ goal: context.goal, now: NOW });
+
     expect(current).not.toBeNull();
+
     const computed = await computePlan({ context: current!, mode: "automatic", now: NOW });
+
     expect(computed.built.items.map((item) => item.lessonId)).toContain(lesson.id);
 
     await expect(
@@ -183,8 +190,11 @@ describe("selected plan persistence", () => {
     ).resolves.toMatchObject({ setAside: true });
 
     const afterHold = await readSaved(plan.id);
+
     expect(afterHold.version).toBe(current!.plan.version);
+
     const firstSave = commitPlan({ change: null, computed, context: current! });
+
     await expect(firstSave).rejects.toBeInstanceOf(PlanConflictError);
 
     let attempts = 0;
@@ -197,7 +207,9 @@ describe("selected plan persistence", () => {
       }
 
       const fresh = await loadPlanContext({ goal: context.goal, now: NOW });
+
       expect(fresh).not.toBeNull();
+
       const replanned = await computePlan({ context: fresh!, mode: "automatic", now: NOW });
 
       const published = await createItems({
@@ -209,11 +221,13 @@ describe("selected plan persistence", () => {
       });
 
       expect(published.created).toHaveLength(1);
+
       return commitPlan({ change: null, computed: replanned, context: fresh! });
     });
 
     await expect(saving).resolves.toBeNull();
     expect(attempts).toBe(2);
+
     const saved = await readSaved(plan.id);
 
     expect(
@@ -224,6 +238,7 @@ describe("selected plan persistence", () => {
   it("recomputes the selected boss against a newly populated bank", async () => {
     const { context, library } = await setup();
     const boss = context.items.find((item) => item.kind === "boss");
+
     expect(boss).toBeDefined();
     expect(readSelectedItemFacts(boss?.facts)?.boss).toMatchObject({ minutes: 15 });
 

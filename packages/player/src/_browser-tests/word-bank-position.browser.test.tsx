@@ -44,25 +44,30 @@ describe("a word bank on a phone", () => {
       for (const word of ["How", "much", "is", "the", "rent?", "many", "are"]) {
         // oxlint-disable-next-line no-await-in-loop -- The words go in one at a time, in order.
         await bank().getByRole("button", { exact: true, name: word }).click();
+
         expect(bankTop()).toBe(top);
       }
 
       const verdict = page.getByRole("region", { name: "Answer feedback" });
 
       await check().click();
+
       await expect.element(verdict.getByText("Not quite")).toBeVisible();
       await expect.poll(roomUnderBank).toBe(room);
       await expect.element(bank()).toBeInViewport();
 
       await page.getByRole("button", { name: /^Try again/u }).click();
+
       await expect.element(verdict).not.toBeInTheDocument();
       await expect.poll(bankTop).toBe(top);
 
       await page.getByRole("button", { name: "Position 7: are. Tap to remove." }).click();
       await page.getByRole("button", { name: "Position 6: many. Tap to remove." }).click();
+
       expect(bankTop()).toBe(top);
 
       await check().click();
+
       await expect.element(verdict.getByText("Correct!")).toBeVisible();
       await expect.poll(roomUnderBank).toBe(room);
     });
