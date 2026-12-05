@@ -3414,6 +3414,138 @@
           "exam": "National Technical Certificate in Accounting"
         }
       }
+    },
+    {
+      "outputHash": "bc03d707d0d1e379e358c1f00bdad9622bb6b40bf461f31a66e079e2bae527b3",
+      "steps": [
+        {
+          "conclusion": "Facts kept 6/6 (read 6). passages found 65/65. problems left 1",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 6/6 (read 6). passages found 65/65. problems left 1",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 6/6 (read 6). passages found 65/65. problems left 1",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "subject",
+              "name": "Механика"
+            },
+            {
+              "kind": "subject",
+              "name": "Электродинамика"
+            },
+            {
+              "kind": "subject",
+              "name": "Квантовая физика"
+            },
+            {
+              "kind": "topic",
+              "subject": "Механика",
+              "topic": "1.1.2 Материальная точка"
+            },
+            {
+              "kind": "questionCount",
+              "value": 26
+            },
+            {
+              "kind": "timeLimit",
+              "minutes": 235
+            }
+          ]
+        },
+        "id": "ege-physics-paper-2027-1",
+        "language": "ru",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Документы, определяющие структуру и содержание КИМ ЕГЭ 2027 года по физике",
+              "url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip"
+            },
+            {
+              "title": "Демоверсии, спецификации, кодификаторы ЕГЭ 2027 года",
+              "url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+            }
+          ],
+          "exam": "ЕГЭ, Физика"
+        }
+      }
+    },
+    {
+      "outputHash": "99d47192c741b2e9d25d615b9775c8e9aaf15276fbda6e79a1754fe13f28598b",
+      "steps": [
+        {
+          "conclusion": "Facts kept 6/6 (read 6). passages found 72/72. problems left 1",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 6/6 (read 6). passages found 72/72. problems left 1",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 6/6 (read 6). passages found 72/72. problems left 1",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "subject",
+              "name": "Механика"
+            },
+            {
+              "kind": "subject",
+              "name": "Электродинамика"
+            },
+            {
+              "kind": "subject",
+              "name": "Квантовая физика"
+            },
+            {
+              "kind": "topic",
+              "subject": "Механика",
+              "topic": "1.1.2 Материальная точка"
+            },
+            {
+              "kind": "questionCount",
+              "value": 26
+            },
+            {
+              "kind": "timeLimit",
+              "minutes": 235
+            }
+          ]
+        },
+        "id": "ege-physics-paper-2027-2",
+        "language": "ru",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Документы, определяющие структуру и содержание КИМ ЕГЭ 2027 года по физике",
+              "url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip"
+            },
+            {
+              "title": "Демоверсии, спецификации, кодификаторы ЕГЭ 2027 года",
+              "url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+            }
+          ],
+          "exam": "ЕГЭ, Физика"
+        }
+      }
     }
   ],
   "taskId": "extract-exam-blueprint"
