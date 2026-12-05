@@ -1,9 +1,25 @@
 import SwiftUI
 import XCTest
+import ZoonkAPI
 
 @testable import Zoonk
 
 final class PhaseEndTests: XCTestCase {
+  func testAnUnknownFutureReasonSurvivesTheGeneratedDecoder() throws {
+    let json = phase(0, kind: "learn", state: "leftOut", end: nil)
+      .replacingOccurrences(
+        of: "\"notPlannedReason\":null", with: "\"notPlannedReason\":\"futureReason\""
+      )
+      .replacingOccurrences(
+        of: "\"name\": null",
+        with:
+          "\"name\": \"Science\", \"chapterCount\":0, \"hours\":1, \"milestone\":null, \"short\":null"
+      )
+    let decoded = try JSONDecoder().decode(Components.Schemas.PlanPhase.self, from: Data(json.utf8))
+    let recoded = try PracticeJSON.recode(decoded) as PlanPhase
+    XCTAssertEqual(recoded.notPlannedReason, "futureReason")
+  }
+
   func testALearningPhaseEndsOnAnEstimateWhileItsChallengeIsAhead() throws {
     let plan = try plan(phases: [
       phase(0, kind: "learn", state: "current", end: "2027-01-20", challenge: "2027-01-22"),

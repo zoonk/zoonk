@@ -1516,6 +1516,39 @@ describe(goalContentWorkflow, () => {
     ]);
   });
 
+  it("writes the first lesson of each phase placement may start the learner in", async () => {
+    const { goal } = await newGoal({ details: { level: "basic", purpose: "overview" } });
+    const [phase] = graph.phases;
+
+    vi.mocked(generateWholeSkillGraph).mockResolvedValue(
+      graphResult({
+        ...graph,
+        phases: phase ? [phase, { ...phase, title: `${phase.title} 2` }] : [],
+        skills: graph.skills.map((skill, index) => (index < 8 ? skill : { ...skill, phase: 2 })),
+      }),
+    );
+
+    runOutlinesInline();
+    await goalContentWorkflow({ goalId: goal.id });
+
+    const items = await loadPlanLessons(goal.id);
+
+    const phaseStarts = [...new Set(items.map((item) => item.phase))].map(
+      (planPhase) => items.find((item) => item.phase === planPhase)?.lessonId,
+    );
+
+    const startedLessons = getStartMock()
+      .mock.calls.flatMap(([workflow, args]) =>
+        workflow === lessonContentWorkflow
+          ? (args as Parameters<typeof lessonContentWorkflow>)
+          : [],
+      )
+      .map((input) => input.lessonId);
+
+    expect(phaseStarts).toHaveLength(2);
+    expect(startedLessons).toStrictEqual(phaseStarts);
+  });
+
   it("starts the plan's first lesson once other runs' writes stop moving the plan", async () => {
     const { goal, user } = await newGoal();
     runOutlinesInline();
@@ -1653,6 +1686,38 @@ describe(goalContentWorkflow, () => {
     expect(
       getStartMock().mock.calls.filter(([workflow]) => workflow === lessonContentWorkflow),
     ).toHaveLength(2);
+  });
+
+  it("starts a guest's first lesson when an outline publication wakes its opening", async () => {
+    const { goal, user } = await newGoal();
+    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+
+    vi.mocked(sleep).mockImplementationOnce(async () => {
+      const outlines = getStartMock().mock.calls.flatMap(([workflow, args]) =>
+        workflow === courseOutlineWorkflow
+          ? (args as Parameters<typeof courseOutlineWorkflow>)
+          : [],
+      );
+
+      const [first] = outlines;
+
+      expect(first).toBeDefined();
+
+      if (first) {
+        await courseOutlineWorkflow(first);
+      }
+    });
+
+    const result = await goalContentWorkflow({ goalId: goal.id });
+    const [first] = await loadPlanLessons(goal.id);
+
+    expect(first?.lessonId).toStrictEqual(expect.any(String));
+    expect(result).toMatchObject({ speculativeLessonIds: [first?.lessonId], status: "built" });
+    expect(countSleepsBeforeFirstLesson()).toBe(1);
+
+    await expect(
+      prisma.planItem.count({ where: { lessonId: { not: null }, plan: { goalId: goal.id } } }),
+    ).resolves.toBe(0);
   });
 
   it("writes only the plan's first lesson ahead for a guest", async () => {

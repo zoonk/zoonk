@@ -48,4 +48,19 @@ describe("endLearnerSession", () => {
     expect(tab.announced).toStrictEqual([null]);
     expect(tab.reported).toStrictEqual([analyticsFailure]);
   });
+
+  it("tells the other tabs when ending the session fails", async () => {
+    const tab = stubTab();
+    const { endLearnerSession } = await loadHelper();
+    const signOutFailure = new Error("sign-out failed");
+
+    await expect(
+      endLearnerSession(async () => {
+        throw signOutFailure;
+      }),
+    ).rejects.toBe(signOutFailure);
+
+    expect(tab.announced).toStrictEqual([null]);
+    expect(tab.reported).toStrictEqual([]);
+  });
 });

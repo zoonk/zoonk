@@ -45,4 +45,19 @@ describe("course cache notifications", () => {
     expect(revalidateTag).toHaveBeenCalledWith("course-curriculum:abc", { expire: 0 });
     expect(revalidateTag).toHaveBeenCalledWith("library-lesson:abc", { expire: 0 });
   });
+
+  it.each(["user-progress:abc"])("rejects %s", async (tag) => {
+    vi.stubEnv("APP_CACHE_SECRET", "expected");
+
+    const response = await postCacheTags(
+      new Request("http://main/api/cache/tags", {
+        body: JSON.stringify({ tags: [tag] }),
+        headers: { "x-app-cache-secret": "expected" },
+        method: "POST",
+      }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(revalidateTag).not.toHaveBeenCalled();
+  });
 });

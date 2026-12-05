@@ -136,6 +136,26 @@ async function dropFirstAnswerResponse(page: Page) {
   });
 }
 
+/** The completion never reaches the server, while every placement read still does. Returns what lifts it. */
+async function rejectCompletion(page: Page) {
+  const anyRequest = "**/*";
+
+  await page.route(anyRequest, async (route) => {
+    const request = route.request();
+    const isAction = request.method() === "POST" && request.headers()["next-action"];
+    const isCompletion = (request.postData() ?? "").includes('"fromScratch"');
+
+    if (isAction && isCompletion) {
+      await route.abort();
+      return;
+    }
+
+    await route.fallback();
+  });
+
+  return () => page.unroute(anyRequest);
+}
+
 const question = testQuestion;
 
 async function loadSaved({ goalId, userId }: { goalId: string; userId: string }) {
@@ -229,4 +249,41 @@ test("a start that doesn't go through once the questions are written offers Try 
   await page.getByRole("button", { exact: true, name: "Try again" }).click();
 
   await expect(question(page, 1)).toBeVisible();
+});
+
+test("a skip that doesn't save says so on the wait for questions, and the same button retries it", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const runId = `e2e-focus-test-${randomUUID()}`;
+  const goal = await createExamGoalAtFocusTest(noProgressUser.id, { writingRunId: runId });
+
+  await followRun({
+    events: [
+      { entityId: goal.id, status: "started", step: "preparePlacement" },
+      { entityId: goal.id, reason: "aiGenerationFailed", status: "error", step: "workflowError" },
+    ],
+    page,
+    runId,
+  });
+
+  const allowCompletion = await rejectCompletion(page);
+  await page.goto(`/start/${goal.id}`);
+
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Something went wrong on our side" }),
+  ).toBeVisible();
+
+  const skip = page.getByRole("button", { exact: true, name: "Skip" });
+  await skip.click();
+
+  await expect(page.getByRole("alert").filter({ hasText: "That didn't save." })).toBeVisible();
+  await expect(skip).toBeEnabled();
+
+  await allowCompletion();
+  await skip.click();
+
+  await expect(
+    page.getByRole("heading", { name: "How much time can you study each day?" }),
+  ).toBeVisible();
 });

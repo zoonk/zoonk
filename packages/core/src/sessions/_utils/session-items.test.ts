@@ -237,6 +237,18 @@ describe(gradeSessionAnswer, () => {
       "20% off → Pay 80%; Buy 3, pay 2 → About 33% off; Up 10%, down 10% → 1% less",
     );
   });
+
+  it("counts an answer meant for another format as wrong", () => {
+    const item = parseSessionItem(matchItem);
+
+    if (!item) {
+      throw new Error("The match item should parse");
+    }
+
+    expect(gradeSessionAnswer({ answer: { selectedIndex: 0 }, blockId, item }).isCorrect).toBe(
+      false,
+    );
+  });
 });
 
 const mathItem = {

@@ -11,6 +11,7 @@ import { finishGoalPlacement } from "../learner/placement/finish-goal-placement"
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { answerOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
 import { readEveryLearnersPace } from "./_test-utils/keep-pace-own";
+import { noticeWaitFixture } from "./_test-utils/notice-landing";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createSetUpGoalPlan } from "./_test-utils/set-up-plan";
 import { changeGoalPlan } from "./change-goal-plan";
@@ -672,6 +673,20 @@ describe(getPlanTimeAdvice, () => {
     } finally {
       await prisma.learningEvent.deleteMany({ where: { userId: other.id } });
     }
+  });
+
+  it("recommends the plan's time once its wait for the notice runs out without a reading", async () => {
+    const { goal, library } = await setup();
+    await createSetUpGoalPlan({ goalId: goal.id, graph: library.graph });
+    await noticeWaitFixture({ goalId: goal.id, now: new Date(NOW.getTime() - 7 * 60_000) });
+
+    const advice = await readAdvice(goal.id, EVERY_DAY);
+
+    expect(advice).toMatchObject({ readingNotice: false, ready: true });
+
+    await expect(readPlanTime(goal.id)).resolves.toMatchObject({
+      recommendedMinutes: advice.recommendedMinutes,
+    });
   });
 
   it("says when studying everything ends for an exam, only once that plan holds all of it", async () => {

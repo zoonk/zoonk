@@ -593,6 +593,27 @@ final class SessionStoreTests: XCTestCase {
   }
 
   @MainActor
+  func testAppleSynchronizationDoesNotTreatAnotherProviderAsAnActiveAppStorePurchase() async {
+    let googleAccount = makeAccount(
+      subscription: AccountSubscription(plan: "plus", provider: "google", status: "active"))
+    let api = SessionStoreAPIStub(
+      appleSubscriptionResult: .success(
+        AppleSubscriptionSynchronization(account: googleAccount, isActive: false)),
+      currentAccountResult: .success(googleAccount))
+    let session = makeSession(
+      api: api,
+      credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
+    await session.restore()
+
+    let result = await session.synchronizeAppleSubscription(
+      signedTransaction: "expired-signed-transaction",
+      expectedAccountID: "session-store-test-user")
+
+    XCTAssertEqual(result, .synchronizedInactive)
+    XCTAssertEqual(session.state, .signedIn(googleAccount))
+  }
+
+  @MainActor
   func testUnauthorizedAppleSubscriptionSynchronizationClearsTheSession() async {
     let credentialStore = SessionCredentialStoreSpy(token: "stored-session")
     let api = SessionStoreAPIStub(

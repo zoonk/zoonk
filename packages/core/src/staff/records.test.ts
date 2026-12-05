@@ -54,6 +54,45 @@ describe("staff reads", () => {
     },
   );
 
+  it("reads account facts without selecting credentials", async () => {
+    const user = await userFixture();
+    const account = await prisma.account.findFirstOrThrow({ where: { userId: user.id } });
+
+    await prisma.account.update({
+      data: {
+        accessToken: "private-access",
+        idToken: "private-id",
+        refreshToken: "private-refresh",
+      },
+      where: { id: account.id },
+    });
+
+    const result = ready(await getStaffRecord({ id: account.id, model: "Account" }));
+
+    expect(result.record).toMatchObject({ accountId: user.id, userId: user.id });
+
+    for (const field of ["password", "accessToken", "refreshToken", "idToken", "user"]) {
+      expect(result.record).not.toHaveProperty(field);
+    }
+
+    const session = await prisma.session.create({
+      data: { expiresAt: new Date("2030-01-01"), token: randomUUID(), userId: user.id },
+    });
+
+    expect(
+      ready(await getStaffRecord({ id: session.id, model: "Session" })).record,
+    ).not.toHaveProperty("token");
+
+    await expect(getStaffRecord({ id: randomUUID(), model: "User" })).resolves.toStrictEqual({
+      message: "No User with that id.",
+      status: "notFound",
+    });
+
+    await expect(
+      getStaffRecord({ id: "irrelevant", model: "CourseChapter" }),
+    ).resolves.toMatchObject({ message: expect.stringContaining("Use list"), status: "invalid" });
+  });
+
   it("rejects excluded models, credential filters, relations, bad operations and forged Prisma arguments", async () => {
     await expect(listStaffRecords({ model: "Verification" })).resolves.toMatchObject({
       message: expect.stringContaining("Valid models:"),

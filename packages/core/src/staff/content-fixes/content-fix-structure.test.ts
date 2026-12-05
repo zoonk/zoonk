@@ -162,6 +162,24 @@ describe("staff curriculum collections", () => {
     });
   });
 
+  it("refuses to link a course that has an owner", async () => {
+    const [source, owner] = await Promise.all([
+      courseFixture({ isPublished: true }),
+      userFixture(),
+    ]);
+
+    const edition = await courseFixture({ isPublished: true, language: "pt", userId: owner.id });
+
+    await signInProposer();
+
+    await expect(
+      proposeContentFix({
+        changes: [{ id: source.id, linkEdition: edition.id, model: "Course" }],
+        reason: "Link editions.",
+      }),
+    ).resolves.toMatchObject({ message: expect.stringContaining("ownerless"), status: "invalid" });
+  });
+
   it("reorders lessons, keeps addresses, and reverts the collection", async () => {
     const chapter = await libraryChapterFixture();
     const first = await libraryLessonFixture({ homeChapterId: chapter.id });

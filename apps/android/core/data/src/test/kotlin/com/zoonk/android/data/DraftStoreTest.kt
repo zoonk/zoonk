@@ -193,6 +193,32 @@ class DraftStoreTest {
         }
 
     @Test
+    fun aRegisteredLearnersDraftsNeverMoveToTheNextAccount() =
+        runTest {
+            val drafts = drafts()
+            val sessions = sessions(drafts).apply { restore() }
+            sessions.signIn { "token-a" }
+            drafts.open(sessions.current!!, "essay:1", EssayDraft.serializer()).save(EssayDraft("Ana's"))
+            sessions.signIn { "token-b" }
+            assertNull(drafts.open(sessions.current!!, "essay:1", EssayDraft.serializer()).value.first())
+        }
+
+    @Test
+    fun aSaveAfterSignOutIsDropped() =
+        runTest {
+            val drafts = drafts()
+            val sessions = sessions(drafts).apply { restore() }
+            sessions.signIn { "token-a" }
+            val essay = drafts.open(sessions.current!!, "essay:1", EssayDraft.serializer())
+            essay.save(EssayDraft("before"))
+            sessions.signOut()
+            essay.save(EssayDraft("after sign-out"))
+            essay.saveDebounced(EssayDraft("debounced after sign-out"))
+            advanceUntilIdle()
+            assertEquals("""{"entries":{"essay:1":{"text":"before"}}}""", entries(ANA))
+        }
+
+    @Test
     fun aLeavingGuestsAndADeletedAccountsDraftsAreDeleted() =
         runTest {
             val drafts = drafts()

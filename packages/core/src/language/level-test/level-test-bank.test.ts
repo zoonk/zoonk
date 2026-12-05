@@ -449,6 +449,29 @@ describe("placement listening audio", () => {
     });
   });
 
+  it("lets the learner start and answer while audio is still being generated", async () => {
+    const { goalId, pair } = await learnerOfFreshPair();
+    const audio = Promise.withResolvers<Awaited<ReturnType<typeof generateLanguageAudio>>>();
+    const voiced = voicedAudio();
+    vi.mocked(generateLanguageAudio).mockClear().mockReturnValueOnce(audio.promise);
+    mockWriter(crypto.randomUUID());
+    await writeLevelTestBank({ pair });
+    const writing = voiceBank(pair);
+
+    await expect.poll(() => vi.mocked(generateLanguageAudio).mock.calls.length).toBeGreaterThan(0);
+
+    await expect(getLanguageLevelTest(goalId)).resolves.toMatchObject({
+      test: { status: "ready" },
+    });
+
+    await expect(
+      answerLanguageLevelTest({ goalId, input: { answerIndex: 0, questionId: "reading-A2-0" } }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    audio.resolve(voiced);
+    await writing;
+  });
+
   it("says a listening question's audio is still being made, then gives the clip once it's voiced", async () => {
     const { goalId, pair } = await learnerOfFreshPair();
     const passage = crypto.randomUUID();

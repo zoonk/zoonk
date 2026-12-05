@@ -15,7 +15,11 @@ import { writeLessonContent } from "../../_test-utils/write-lesson-content";
 import { completeLessonContent } from "../generation/lesson-generation-state";
 import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
 import { draftLessonActivities } from "./_test-utils/draft-lesson-activities";
-import { advanceLessonActivitiesDraft } from "./add-lesson-activities";
+import {
+  type LessonActivitiesDraftState,
+  advanceLessonActivitiesDraft,
+  saveLessonActivitiesDraft,
+} from "./add-lesson-activities";
 
 /** The temperature lesson's check right after its worked example. */
 const PRACTICE = 3;
@@ -245,5 +249,38 @@ describe(advanceLessonActivitiesDraft, () => {
 
     expect(planLessonActivities).toHaveBeenCalledOnce();
     expect(writeLessonActivities).toHaveBeenCalledOnce();
+  });
+
+  it("drops a draft whose lesson changed while it was drafted", async () => {
+    const { lesson, steps } = await publishLesson();
+    mockPlan();
+    mockWrite(runner());
+    mockReview();
+
+    let state: LessonActivitiesDraftState = { costUsd: 0, lessonId: lesson.id, stage: "start" };
+
+    while (state.stage !== "done") {
+      // oxlint-disable-next-line no-await-in-loop -- Each stage needs the one before it.
+      state = await advanceLessonActivitiesDraft({ state });
+
+      if (state.stage === "review") {
+        // oxlint-disable-next-line no-await-in-loop -- The lesson changes mid-draft, once.
+        await prisma.step.update({
+          data: { content: { text: "Changed while it was drafted." } },
+          where: { id: steps[0]?.id },
+        });
+      }
+    }
+
+    expect(state.outcome).toMatchObject({ status: "drafted" });
+
+    await expect(saveLessonActivitiesDraft(state)).resolves.toMatchObject({
+      reason: expect.stringContaining("changed while it was drafted"),
+      status: "skipped",
+    });
+
+    await expect(
+      prisma.lessonActivityDraft.count({ where: { lessonId: lesson.id } }),
+    ).resolves.toBe(0);
   });
 });

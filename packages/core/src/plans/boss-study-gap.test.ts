@@ -240,6 +240,57 @@ describe("a course boss follows its teaching in plan order", () => {
     ).resolves.toMatchObject({ status: "ready" });
   });
 
+  it("lets a 15-minute boss lead the next 10-minute study day, with Plan, Today and the actual block sharing its whole duration", async () => {
+    const { goal, plan } = await setup({ dailyMinutes: 10, estimatedMinutes: 5, phases: 2 });
+    const before = await readItems(plan.id);
+    const boss = before.find((item) => item.kind === "boss" && item.phase === 0);
+    const lesson = before.find((item) => item.kind === "lesson" && item.phase === 0);
+
+    expect.soft(boss?.scheduledFor).toStrictEqual(new Date("2020-09-29"));
+
+    if (!boss || !lesson?.lessonId) {
+      throw new Error("Expected the actual first phase");
+    }
+
+    const firstDay = await readToday(goal.id);
+    await complete(lesson.lessonId, firstDay.session.id);
+    on("2020-09-29");
+    const result = await readToday(goal.id);
+    const view = await getGoalPlan(goal.id);
+
+    expect
+      .soft(view)
+      .toMatchObject({
+        plan: {
+          week: {
+            days: expect.arrayContaining([
+              expect.objectContaining({ date: "2020-09-29", minutes: 15 }),
+            ]),
+          },
+        },
+        status: "ready",
+      });
+
+    expect.soft(result.today.session.minutes.dailyGoal).toBe(10);
+
+    const block = result.session.blocks.find(
+      (entry) => readBlockPayload(entry).planItemId === boss.id,
+    );
+
+    expect.soft(block?.estimatedMinutes).toBe(15);
+    expect.soft(result.session.blocks[0]?.id).toBe(block?.id);
+
+    const after = await readItems(plan.id);
+
+    expect
+      .soft(after.find((item) => item.kind === "lesson" && item.phase === 1)?.scheduledFor)
+      .toStrictEqual(new Date("2020-09-30"));
+
+    await expect(
+      startChallenge({ input: { timeZone: "UTC" }, planItemId: boss.id }),
+    ).resolves.toMatchObject({ destination: { kind: "checkpoint" }, status: "ready" });
+  });
+
   it("keeps the last-day lesson within its minutes and puts off the challenge", async () => {
     const { goal, plan } = await setup({
       dailyMinutes: 10,

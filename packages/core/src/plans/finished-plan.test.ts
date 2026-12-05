@@ -90,6 +90,40 @@ describe("a finished plan", () => {
     vi.useRealTimers();
   });
 
+  it("keeps an exam's reviews and mocks as closing work after its lessons and challenges", async () => {
+    const { goal, plan } = await shortLearnGoal(new Date("2020-10-28T00:00:00Z"));
+    await prisma.goal.update({ data: { kind: "exam" }, where: { id: goal.id } });
+    await finish(plan.id, ["chapter", "lesson", "boss"]);
+
+    const before = await readPlan();
+    const todayStatus = await readTodayStatus(goal.id);
+
+    expect(before?.end).toBeNull();
+    expect(before?.status?.kind).not.toBe("finished");
+    expect(todayStatus?.kind).not.toBe("finished");
+
+    await finish(plan.id, ["review"]);
+
+    await prisma.planItem.create({
+      data: {
+        kind: "mock",
+        phase: 3,
+        planId: plan.id,
+        position: 1000,
+        scheduledFor: DATE,
+        status: "todo",
+        titleSnapshot: "Exam rehearsal",
+      },
+    });
+
+    await expect(readPlan()).resolves.toMatchObject({ end: null });
+
+    await finish(plan.id, ["mock"]);
+
+    await expect(readPlan()).resolves.toMatchObject({ status: { kind: "finished" } });
+    await expect(readTodayStatus(goal.id)).resolves.toStrictEqual({ kind: "finished" });
+  });
+
   it("finishes a dated learn plan before its date without waiting for practice reviews", async () => {
     const { challenges, goal, plan } = await shortLearnGoal(new Date("2020-10-28T00:00:00Z"));
 

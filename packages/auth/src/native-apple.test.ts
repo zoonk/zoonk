@@ -178,6 +178,21 @@ describe(signInWithNativeApple, () => {
     expect(persistedOtherProviderAccount.refreshToken).toBeNull();
   });
 
+  it("treats a malformed Better Auth success response as an internal failure", async () => {
+    verifySubject(`apple-${randomUUID()}`);
+
+    mocks.signInNativeAppleAccount.mockResolvedValue({
+      changes: {},
+      response: { redirect: false },
+      success: true,
+    });
+
+    await expect(signInWithNativeApple(nativeSignInRequest)).rejects.toMatchObject({
+      message: "Native Apple sign-in did not create a session",
+      name: "Error",
+    });
+  });
+
   it.each(CLIENTS)(
     "rejects an Apple account that belongs to another Zoonk user ($client)",
     async ({ client, clientIdentifier }) => {

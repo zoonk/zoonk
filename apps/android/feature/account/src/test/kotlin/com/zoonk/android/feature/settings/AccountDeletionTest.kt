@@ -117,6 +117,22 @@ class AccountDeletionTest {
         }
 
     @Test
+    fun anAppleAuthorizationLeftInPlaceIsExplainedBeforeLeaving() =
+        runTest {
+            val (sessions, profile) = signedIn()
+            api.appleAuthorizationRevoked = false
+
+            profile.askToDelete()
+            profile.delete()
+            advanceUntilIdle()
+            assertEquals(DeletionStep.AppleNote, profile.deletionStep)
+            assertTrue(sessions.state.value is SessionState.SignedIn)
+
+            profile.finish()
+            assertEquals(DeletionStep.Deleted, profile.deletionStep)
+        }
+
+    @Test
     fun aFailedDeletionKeepsTheAccountAndSaysSo() =
         runTest {
             val (sessions, profile) = signedIn()

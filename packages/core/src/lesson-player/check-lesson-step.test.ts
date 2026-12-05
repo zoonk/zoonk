@@ -224,7 +224,7 @@ describe(checkLessonStep, () => {
     }
   });
 
-  it.each(["likely"])(
+  it.each(["likely", "path"])(
     "records a miss, self-correction and retry, then refuses a fourth answer (%s)",
     async (optionId) => {
       const { lesson, run, steps, user } = await setupRun();
@@ -419,6 +419,23 @@ describe(checkLessonStep, () => {
       status: "open",
       stepId: step.id,
     });
+  });
+
+  it("records an answer sent again with its id once, and gives the same result", async () => {
+    const { run, steps, user } = await setupRun();
+    const stepId = stepOfKind(steps, "check").id;
+    const attemptId = randomUUID();
+    const answer = { kind: "check", optionId: "size" } as const;
+
+    const first = await check({ answer, attemptId, runId: run.id, stepId });
+    const again = await check({ answer, attemptId, runId: run.id, stepId });
+
+    expect(first).toMatchObject({ result: { savedMistake: true }, status: "checked" });
+    expect(again).toStrictEqual(first);
+
+    await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(1);
+
+    await expect(prisma.mistake.count({ where: { userId: user.id } })).resolves.toBe(1);
   });
 
   it("records the same answer sent twice at once a single time", async () => {

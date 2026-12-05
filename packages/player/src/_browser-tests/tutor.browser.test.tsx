@@ -272,6 +272,31 @@ describe("asking the tutor", () => {
     expect(api.questions).toHaveLength(2);
   });
 
+  it("keeps an answer finished elsewhere when a lost question is sent again", async () => {
+    const { api, lesson } = lessonWithTutor();
+
+    api.next("create", async (serve) => {
+      await serve();
+      throw connectionLost();
+    });
+
+    playLesson({ lesson });
+    const sheet = await openTutor();
+    const retry = sheet.getByRole("button", { name: "Retry last question" });
+    await ask(sheet, "Explain this replay.");
+
+    await expect.element(retry).toBeVisible();
+
+    const [saved] = api.questions;
+    api.complete(saved?.id ?? "");
+
+    await retry.click();
+
+    await expect.element(sheet.getByText(TUTOR_ANSWER)).toBeVisible();
+    expect(api.questions).toHaveLength(1);
+    expect(api.requests.answer).toBe(0);
+  });
+
   it("keeps a refused question unanswered, not failed, and offers Try again once its messages come back", async () => {
     // The day's clock is driven: on a real one, a slow machine passes the opening before the refusal
     // arrives, and a refusal already past on arrival rightly keeps the composer away.
@@ -493,6 +518,37 @@ describe("answers still being written", () => {
 
     await expect.element(sheet.getByText(TUTOR_ANSWER)).toBeVisible();
     expect(api.requests.answer).toBe(1);
+  });
+
+  it("waits for another tap after reopening a pending question that failed to reach the API", async () => {
+    const { api, lesson } = lessonWithTutor();
+
+    api.questions = [
+      api.question({
+        question: "Please resume me after the connection returns.",
+        status: "pending",
+      }),
+    ];
+
+    api.fail("answer", 503);
+    api.fail("question", 503);
+    playLesson({ lesson });
+
+    const sheet = await openTutor();
+    await sheet.getByRole("button", { name: "Get answer" }).click();
+
+    await expect.element(sheet.getByText("We couldn't finish this answer.")).toBeVisible();
+
+    await press("Escape");
+    await openTutor();
+
+    await expect.element(sheet.getByRole("button", { name: "Get answer" })).toBeVisible();
+    expect(api.requests.answer).toBe(1);
+
+    await sheet.getByRole("button", { name: "Get answer" }).click();
+
+    await expect.element(sheet.getByText(TUTOR_ANSWER)).toBeVisible();
+    expect(api.requests.answer).toBe(2);
   });
 
   it("reconciles an answer that kept running after a reload", async () => {

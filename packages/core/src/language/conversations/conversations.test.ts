@@ -5,6 +5,7 @@ import { createLiveCallSession } from "@zoonk/ai/tasks/language/live-call-sessio
 import { prisma } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -195,6 +196,74 @@ describe("language conversations", () => {
 
     expect(shared).toMatchObject({ conversation: { title: RENTING_SCENARIO.title } });
     expect(british).toMatchObject({ conversation: { title: "Call a landlord in London" } });
+  });
+
+  it("speaks the goal's country as it was when the call started, through a reconnect, its checks and its feedback, addressed as the learner chose", async () => {
+    const { goal, renting, user } = await languageGoalFixture();
+    mockSession(user.id);
+
+    await Promise.all([
+      prisma.goal.update({ data: { targetRegion: "GB" }, where: { id: goal.id } }),
+      learningProfileFixture({ addressForm: "feminine", userId: user.id }),
+      prisma.conversationScenario.create({
+        data: {
+          chapterId: renting.id,
+          content: RENTING_SCENARIO,
+          level: "A2",
+          model: "test",
+          promptVersion: "test",
+          runId: "test",
+          targetRegion: "GB",
+        },
+      }),
+    ]);
+
+    const { conversationId } = await connectPractice(renting.id);
+    await prisma.goal.update({ data: { targetRegion: null }, where: { id: goal.id } });
+
+    vi.setSystemTime(new Date(Date.now() + 30_000));
+    const { setup } = await connectTestCall(conversationId);
+    await checkGoals({ connectionId: setup.connectionId, conversationId }, TURNS);
+
+    await completeLanguageConversation({
+      conversationId,
+      input: testCallCompletionInput(conversationId, COMPLETION),
+      runs: reviewRunsInline,
+    });
+
+    const sessions = vi.mocked(createLiveCallSession).mock.calls.map(([session]) => session);
+
+    expect(sessions).toHaveLength(2);
+
+    expect(sessions.map((session) => session.instructions)).toStrictEqual([
+      expect.stringContaining("Speak only English (United Kingdom)"),
+      expect.stringContaining("Speak only English (United Kingdom)"),
+    ]);
+
+    expect(sessions[0]?.greeting).toContain("as a native speaker of English (United Kingdom)");
+
+    expect(checkConversationObjectives).toHaveBeenCalledWith(
+      expect.objectContaining({ targetRegion: "GB" }),
+    );
+
+    expect(writeConversationFeedback).toHaveBeenCalledWith(
+      expect.objectContaining({ addressForm: "feminine", targetRegion: "GB" }),
+    );
+  });
+
+  it("keeps another learner's call hidden", async () => {
+    const { renting, user } = await languageGoalFixture();
+    mockSession(user.id);
+    const conversationId = await startPractice(renting.id);
+
+    const stranger = await userFixture();
+    mockSession(stranger.id);
+
+    await expect(getLanguageConversation(conversationId)).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    await expect(reserveTestCall(conversationId)).resolves.toStrictEqual({ status: "notFound" });
   });
 
   it("gives guests no live calls", async () => {
@@ -630,5 +699,16 @@ describe("language conversations", () => {
     expect(savedBlock.status).toBe("completed");
     expect(item.status).toBe("done");
     expect(event).toMatchObject({ correctAnswers: 3, lessonKind: "boss" });
+  });
+
+  it("says a checkpoint of another goal kind isn't a call", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const session = await studySessionFixture({ userId: user.id });
+    const block = await studySessionBlockFixture({ kind: "checkpoint", sessionId: session.id });
+
+    await expect(
+      startLanguageConversation({ blockId: block.id, kind: "checkpoint" }),
+    ).resolves.toStrictEqual({ status: "notLanguage" });
   });
 });

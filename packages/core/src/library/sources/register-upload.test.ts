@@ -965,4 +965,14 @@ describe(registerSourceUpload, () => {
 
     await expect(countUploads()).resolves.toBe(3);
   });
+
+  it("doesn't let guests upload", async () => {
+    const guest = await userFixture();
+    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    mockGuestSession(guest.id);
+
+    await expect(
+      registerSourceUpload({ kind: "text", language: "pt", text: uniqueText() }),
+    ).resolves.toMatchObject({ status: "limitReached" });
+  });
 });

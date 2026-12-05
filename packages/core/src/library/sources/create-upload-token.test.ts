@@ -100,6 +100,18 @@ describe(createSourceUploadToken, () => {
     expect(issueSignedToken).not.toHaveBeenCalled();
   });
 
+  it("refuses a path that isn't ASCII before counting it, since Blob can't sign it", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    await expect(
+      createSourceUploadToken({ pathname: `sources/${user.id}/${randomUUID()}-한국사 프린트.pdf` }),
+    ).resolves.toStrictEqual({ status: "invalidPathname" });
+
+    expect(issueSignedToken).not.toHaveBeenCalled();
+    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
   it("refuses once today's or the rolling month's uploads are used up, saying which", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-10-15T12:00:00Z"));
@@ -136,6 +148,22 @@ describe(createSourceUploadToken, () => {
     });
 
     expect(issueSignedToken).not.toHaveBeenCalled();
+  });
+
+  it("doesn't count yesterday's uploads or other usage", async () => {
+    const user = await userFixture();
+    const yesterday = new Date(Date.now() - 86_400_000 * 2);
+
+    await Promise.all([
+      usageRecordsFixture({ count: 3, createdAt: yesterday, kind: "upload", userId: user.id }),
+      usageRecordsFixture({ count: 5, kind: "lessonStart", userId: user.id }),
+    ]);
+
+    mockSession(user.id);
+
+    await expect(
+      createSourceUploadToken({ pathname: `sources/${user.id}/edital.pdf` }),
+    ).resolves.toMatchObject({ status: "ready" });
   });
 
   it("refuses guests, whose plan has no uploads", async () => {

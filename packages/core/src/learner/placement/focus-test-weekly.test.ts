@@ -16,9 +16,10 @@ import { rebalancePlanAfterSession } from "../../preparation/rebalance-plan";
 import { PLAN_SHOWN, shortPlanExamGoalFixture } from "../_test-utils/exam-test-goal";
 import * as testSitting from "./_utils/test-sitting";
 import { readFocusTestRecord } from "./focus-test-state";
+import { getGoalPlacement } from "./get-goal-placement";
 
 async function setup(
-  source: "focusTest" | "mock" = "focusTest",
+  source: "focusTest" | "learner" | "mock" = "focusTest",
   { summary = "saved" }: { summary?: "none" | "saved" } = {},
 ) {
   const fixture = await shortPlanExamGoalFixture({
@@ -46,6 +47,12 @@ async function setup(
       changeId: changed.changeId,
       goalId: goal.id,
       input: { quote: await seenQuote(changed.changeId), status: "applied" },
+    });
+  } else if (source === "learner") {
+    await changeGoalPlan({
+      goalId: goal.id,
+      input: { operations: [{ areas, kind: "focusAreas" }] },
+      trackAnalytics: false,
     });
   } else if (source === "mock") {
     // Mocks offered a focus before plans followed their misses: such a change is still saved.
@@ -157,4 +164,86 @@ describe("weekly reviews of a system-owned focus", () => {
       });
     },
   );
+
+  it("leaves a learner's own focus alone", async () => {
+    const { goal, plan, user } = await setup("learner");
+    await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
+
+    await expect(proposals(plan.id)).resolves.toHaveLength(0);
+  });
+
+  it("keeps one waiting proposal under concurrent settlements and never repeats a declined set", async () => {
+    const { goal, plan, user } = await setup();
+
+    await Promise.all([
+      rebalancePlanAfterSession({ goalId: goal.id, userId: user.id }),
+      rebalancePlanAfterSession({ goalId: goal.id, userId: user.id }),
+    ]);
+
+    const waiting = await proposals(plan.id);
+
+    expect(waiting).toHaveLength(1);
+
+    await decidePlanChange({
+      changeId: waiting[0]!.id,
+      goalId: goal.id,
+      input: { status: "declined" },
+    });
+
+    await prisma.planChange.updateMany({
+      data: { createdAt: new Date(Date.now() - 8 * MS_PER_DAY) },
+      where: { planId: plan.id },
+    });
+
+    await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
+
+    await expect(proposals(plan.id)).resolves.toHaveLength(0);
+  });
+
+  it("waits seven days and does not propose from a GET", async () => {
+    const { goal, plan, user } = await setup();
+
+    await prisma.planChange.updateMany({
+      data: { createdAt: new Date(Date.now() - 6 * MS_PER_DAY) },
+      where: { planId: plan.id },
+    });
+
+    await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
+    await getGoalPlacement({ goalId: goal.id });
+
+    await expect(proposals(plan.id)).resolves.toHaveLength(0);
+  });
+
+  it("offers Update and Undo through the existing proposal and never repeats the undone set", async () => {
+    const { goal, plan, user } = await setup();
+    await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
+    const [proposal] = await proposals(plan.id);
+
+    expect(proposal).toBeDefined();
+
+    await expect(
+      decidePlanChange({
+        changeId: proposal!.id,
+        goalId: goal.id,
+        input: { quote: await seenQuote(proposal!.id), status: "applied" },
+      }),
+    ).resolves.toMatchObject({ status: "updated" });
+
+    await expect(
+      decidePlanChange({ changeId: proposal!.id, goalId: goal.id, input: { status: "undone" } }),
+    ).resolves.toMatchObject({ status: "updated" });
+
+    const restored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
+    expect(parsePlanSettings(restored.settings).focusAreas).toStrictEqual(["Direito"]);
+
+    await prisma.planChange.updateMany({
+      data: { createdAt: new Date(Date.now() - 8 * MS_PER_DAY) },
+      where: { planId: plan.id },
+    });
+
+    await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
+
+    await expect(proposals(plan.id)).resolves.toHaveLength(0);
+  });
 });

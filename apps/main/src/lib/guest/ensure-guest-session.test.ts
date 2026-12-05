@@ -49,6 +49,27 @@ describe("ensureGuestSession", () => {
     expect(api.sendFromBrowser).not.toHaveBeenCalled();
   });
 
+  it("sends the new guest's token with the next API calls, though a session read sent before it answers none", async () => {
+    auth.getSession.mockResolvedValue(NO_SESSION);
+    auth.signInAnonymously.mockResolvedValue(GUEST);
+    const ensureGuestSession = await loadHelper();
+    const { getWorkflowAuthHeaders } = await import("@/lib/workflow/auth-headers");
+
+    await expect(ensureGuestSession()).resolves.toMatchObject({ status: "ready" });
+
+    await expect(getWorkflowAuthHeaders()).resolves.toStrictEqual({
+      Authorization: "Bearer guest-token",
+    });
+  });
+
+  it("says no when the guest can't be made", async () => {
+    auth.getSession.mockResolvedValue(NO_SESSION);
+    auth.signInAnonymously.mockResolvedValue({ data: null, error: { status: 429 } });
+    const ensureGuestSession = await loadHelper();
+
+    await expect(ensureGuestSession()).resolves.toStrictEqual({ status: "failed" });
+  });
+
   it.each([["off", false]])(
     "puts a visitor's usage data choice (%s) on the new guest before any learning",
     async (cookie, share) => {

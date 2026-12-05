@@ -56,4 +56,15 @@ describe(getStripePriceTable, () => {
     expect(result).toStrictEqual({});
     expect(mockList).not.toHaveBeenCalled();
   });
+
+  it("lists no prices in a local run without a Stripe key", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL_ENV", "development");
+    vi.stubEnv("STRIPE_SECRET_KEY", "");
+
+    const result = await getStripePriceTable(["plus_monthly"], ["usd", "brl"]);
+
+    expect(result).toStrictEqual({});
+    expect(mockList).not.toHaveBeenCalled();
+  });
 });

@@ -163,6 +163,21 @@ describe(updateLearningProfile, () => {
     expect(revalidateTag).toHaveBeenCalledOnce();
   });
 
+  it("does not persist or mark a save that only repeats unsaved defaults", async () => {
+    const { user } = await plannedLearner();
+
+    await expect(
+      updateLearningProfile({ activeGoalId: null, buddy: null, soundsEnabled: true }),
+    ).resolves.toMatchObject({ status: "updated" });
+
+    await expect(
+      prisma.userLearningProfile.findUnique({ where: { userId: user.id } }),
+    ).resolves.toBeNull();
+
+    await expect(planInputs(user.id)).resolves.toStrictEqual([0, 0]);
+    expect(revalidateTag).not.toHaveBeenCalled();
+  });
+
   it.each([{ expectedPlanVersion: 0 }])(
     "rechecks profile inputs after admission",
     async ({ expectedPlanVersion }) => {

@@ -24,6 +24,7 @@ import { tapInLevelTest } from "../../_test-utils/shown-choice";
 import { analytics } from "../../_test-utils/test-boundaries";
 import * as ownedGoalFact from "../../learner/facts/owned-goal";
 import { decidePlanChange } from "../../plans/decide-plan-change";
+import { skipAlphabetIntro } from "../alphabet/skip-alphabet-intro";
 import { showLevelTestOptions } from "./_utils/level-test-shown-order";
 import { readLevelTestProgress } from "./_utils/level-test-state";
 import { answerLanguageLevelTest } from "./answer-language-level-test";
@@ -114,7 +115,44 @@ async function answerNextQuestion(goalId: string, attemptId?: string): Promise<s
   return questionId;
 }
 
+function readFinishState({ goalId, userId }: { goalId: string; userId: string }) {
+  return Promise.all([
+    prisma.goal.findUniqueOrThrow({ where: { id: goalId } }),
+    prisma.languageSkillLevel.findMany({ orderBy: { skill: "asc" }, where: { userId } }),
+  ]);
+}
+
 describe("language level test", () => {
+  it.each([
+    { showAlphabetNote: false, targetLanguage: "ber" },
+    { showAlphabetNote: true, targetLanguage: "ja" },
+    { showAlphabetNote: false, targetLanguage: "sr-Latn" },
+  ])(
+    "uses the alphabet intro decision for $targetLanguage",
+    async ({ showAlphabetNote, targetLanguage }) => {
+      const { goal, user } = await languageGoalFixture();
+      const pair = { language: fixtureLanguageCode(), targetLanguage };
+      await prisma.goal.update({ data: pair, where: { id: goal.id } });
+      mockSession(user.id);
+
+      await expect(getLanguageLevelTest(goal.id)).resolves.toMatchObject({
+        status: "ready",
+        test: { showAlphabetNote, status: "preparing" },
+      });
+
+      await storeLevelTestBankFixture({ content: BANK, pair });
+
+      await expect(getLanguageLevelTest(goal.id)).resolves.toMatchObject({
+        status: "ready",
+        test: { showAlphabetNote, status: "ready" },
+      });
+
+      await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({
+        status: showAlphabetNote ? "skipped" : "notLanguage",
+      });
+    },
+  );
+
   it("shows each attempt's options in its own order, grades the place tapped and saves the bank's option", async () => {
     const { goal, user } = await goalWithBank();
     mockSession(user.id);
@@ -473,6 +511,43 @@ describe("language level test", () => {
         where: { goalId: goal.id, lessonKind: "levelTest", userId: user.id },
       }),
     ).resolves.toMatchObject({ correctAnswers: 4, incorrectAnswers: 0, seconds: 30 });
+  });
+
+  it("finishes the same test again without moving its levels or what lessons showed since", async () => {
+    const { goal, user } = await goalWithBank();
+    mockSession(user.id);
+
+    await answerLanguageLevelTest({
+      goalId: goal.id,
+      input: {
+        answerIndex: tapInLevelTest({
+          answerIndex: 1,
+          goalId: goal.id,
+          questionId: "reading-A2-0",
+        }),
+        durationMs: 40_000,
+        questionId: "reading-A2-0",
+      },
+    });
+
+    await completeCurrentTapTest(goal.id);
+    const first = await finishLanguageLevelTest(goal.id);
+
+    await prisma.languageSkillLevel.update({
+      data: { score: 2, windowCeiling: 1.5, windowCorrect: 2, windowTotal: 3 },
+      where: { userLanguageSkill: { language: "en", skill: "reading", userId: user.id } },
+    });
+
+    const owner = { goalId: goal.id, userId: user.id };
+    const before = await readFinishState(owner);
+    const retry = await finishLanguageLevelTest(goal.id);
+
+    expect(retry).toStrictEqual(first);
+    await expect(readFinishState(owner)).resolves.toStrictEqual(before);
+
+    await expect(
+      prisma.learningEvent.count({ where: { goalId: goal.id, lessonKind: "levelTest" } }),
+    ).resolves.toBe(1);
   });
 
   it("settles two finishes that raced once, with the same levels for both", async () => {

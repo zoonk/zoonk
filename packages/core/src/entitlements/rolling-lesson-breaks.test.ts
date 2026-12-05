@@ -157,6 +157,35 @@ describe("admission against the database", () => {
     expect(decision.status).toBe("limitReached");
   });
 
+  it("shows what lessons written ahead and never started do to the next start", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    await Promise.all(
+      Array.from({ length: LIMIT }, () =>
+        claimUsageFor({
+          generated: true,
+          kind: "lessonStart",
+          targetId: randomUUID(),
+          userId: user.id,
+        }),
+      ),
+    );
+
+    const runs = await prisma.learningEvent.count({ where: { userId: user.id } });
+    const allowance = await getAllowance();
+    const item = allowance?.items.find((entry) => entry.kind === "lessonStart");
+
+    expect(runs).toBe(0);
+    expect(item).toMatchObject({ availableAt: null, remaining: 20, usedLast30Days: 0 });
+
+    const decision = await claimUsage({ kind: "lessonStart", targetId: randomUUID() });
+
+    expect(decision.status).toBe("allowed");
+
+    await expect(lessonAllowance()).resolves.toMatchObject({ remaining: 19, usedLast30Days: 1 });
+  });
+
   it("counts a prepared lesson once from its first start, not its preparation date", async () => {
     const user = await userFixture();
     mockSession(user.id);

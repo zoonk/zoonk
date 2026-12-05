@@ -304,6 +304,49 @@ describe(saveLessonContent, () => {
     ).resolves.toMatchObject({ retiredAt: expect.any(Date) });
   });
 
+  it("banks a staged check only after its version is published", async () => {
+    const { lesson, skill, workflowRunId } = await claimedLesson();
+
+    const input = {
+      language: "en",
+      lessonId: lesson.id,
+      screens: [screen(skill.id)],
+      summary: { ideas: [], shape: "hub" as const },
+      workflowRunId,
+    };
+
+    await saveReadyLesson(input);
+
+    const version = await stageLessonVersion({
+      ...input,
+      replaces: 1,
+      screens: [{ ...screen(skill.id), standsAlone: true }],
+    });
+
+    expect(version).toBe(2);
+
+    await expect(
+      prisma.step.findFirstOrThrow({ where: { lessonId: lesson.id, version: 2 } }),
+    ).resolves.toMatchObject({
+      itemId: null,
+      staged: true,
+      stagedItem: { format: "multipleChoice" },
+    });
+
+    await publishStagedLessonVersion({ lessonId: lesson.id, version: 2 });
+
+    await expect(
+      prisma.step.findFirstOrThrow({
+        include: { item: true },
+        where: { lessonId: lesson.id, version: 2 },
+      }),
+    ).resolves.toMatchObject({
+      item: { format: "multipleChoice" },
+      staged: false,
+      stagedItem: null,
+    });
+  });
+
   it("records a variant answer against the step only and uses the served version for Hyperdrive", async () => {
     const tool = "Excel";
 

@@ -1,6 +1,8 @@
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { isJsonObject } from "@zoonk/utils/json";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { listOwed } from "../_test-utils/follow-ups";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
@@ -10,6 +12,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { getTodayStudySession } from "../sessions/_test-utils/open-today";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { seenQuote } from "./_test-utils/seen-quote";
+import { parsePlanChangePayload, toPlanChangePayload } from "./_utils/plan-change-payload";
 import { createGoalPlan } from "./create-goal-plan";
 import { decidePlanChange } from "./decide-plan-change";
 import { proposePlanChange } from "./propose-plan-change";
@@ -123,6 +126,83 @@ describe("plan decisions preserve the first committed answer", () => {
     ).resolves.toMatchObject({ status: "declined" });
   });
 
+  it("owes the lessons an applied proposal brings in, and nothing for a decline", async () => {
+    const applied = await setup();
+
+    await decidePlanChange({
+      changeId: applied.changeId,
+      goalId: applied.goal.id,
+      input: { quote: await seenQuote(applied.changeId), status: "applied", timeZone: "UTC" },
+    });
+
+    await expect(listOwed(applied.user.id)).resolves.toStrictEqual([
+      {
+        input: { goalId: applied.goal.id, lessonsAskedAt: NOW.getTime() },
+        key: applied.goal.id,
+        kind: "prepareGoalLessons",
+      },
+    ]);
+
+    await expect(
+      prisma.plan.findUniqueOrThrow({ where: { id: applied.plan.id } }),
+    ).resolves.toMatchObject({ lessonsAskedAt: NOW });
+
+    const declined = await setup();
+
+    await decidePlanChange({
+      changeId: declined.changeId,
+      goalId: declined.goal.id,
+      input: { status: "declined" },
+    });
+
+    await expect(listOwed(declined.user.id)).resolves.toStrictEqual([]);
+  });
+
+  it("marks the first acknowledgment once, preserving its payload and timestamp on duplicate taps", async () => {
+    const fixture = await setup();
+
+    await expect(
+      decidePlanChange({
+        changeId: fixture.changeId,
+        goalId: fixture.goal.id,
+        input: { quote: await seenQuote(fixture.changeId), status: "applied", timeZone: "UTC" },
+      }),
+    ).resolves.toMatchObject({ status: "updated" });
+
+    const before = await readPlanAndDay(fixture);
+
+    const applied = await prisma.planChange.findUniqueOrThrow({ where: { id: fixture.changeId } });
+
+    if (!isJsonObject(applied.payload)) {
+      throw new Error("Expected the applied change's object payload");
+    }
+
+    const decision = {
+      changeId: fixture.changeId,
+      goalId: fixture.goal.id,
+      input: { status: "seen" as const },
+    };
+
+    const answers = await allAndDrain([decidePlanChange(decision), decidePlanChange(decision)]);
+
+    answers.forEach((answer) => {
+      expect(answer).toMatchObject({ change: { seen: true }, status: "updated" });
+    });
+
+    const seen = await prisma.planChange.findUniqueOrThrow({ where: { id: fixture.changeId } });
+
+    expect(seen.payload).toStrictEqual({ ...applied.payload, seenAt: NOW.toISOString() });
+    await expect(readPlanAndDay(fixture)).resolves.toStrictEqual(before);
+
+    vi.setSystemTime(new Date(NOW.getTime() + 1000));
+
+    await expect(decidePlanChange(decision)).resolves.toMatchObject({ status: "updated" });
+
+    await expect(
+      prisma.planChange.findUniqueOrThrow({ where: { id: fixture.changeId } }),
+    ).resolves.toStrictEqual(seen);
+  });
+
   it("rolls back a decline whose proposal was declined while it waited for its marker", async () => {
     const fixture = await setup();
     const before = await readPlanAndDay(fixture);
@@ -160,5 +240,73 @@ describe("plan decisions preserve the first committed answer", () => {
     await expect(
       prisma.planChange.findUniqueOrThrow({ where: { id: fixture.changeId } }),
     ).resolves.toMatchObject({ payload: original.payload, status: "declined" });
+  });
+
+  it("keeps an acknowledgment committed while it waited for its marker", async () => {
+    const fixture = await setup();
+
+    await expect(
+      decidePlanChange({
+        changeId: fixture.changeId,
+        goalId: fixture.goal.id,
+        input: { quote: await seenQuote(fixture.changeId), status: "applied", timeZone: "UTC" },
+      }),
+    ).resolves.toMatchObject({ status: "updated" });
+
+    const before = await readPlanAndDay(fixture);
+
+    const current = await prisma.planChange.findUniqueOrThrow({ where: { id: fixture.changeId } });
+
+    const payload = toPlanChangePayload({
+      ...parsePlanChangePayload(current.payload),
+      seenAt: new Date(NOW.getTime() - 1000).toISOString(),
+    });
+
+    const held = holdLearnerLock({
+      beforeCommit: async (tx) => {
+        const fresh = await tx.planChange.findUniqueOrThrow({ where: { id: fixture.changeId } });
+
+        await tx.planChange.update({
+          data: {
+            payload: toPlanChangePayload({
+              ...parsePlanChangePayload(fresh.payload),
+              seenAt: new Date(NOW.getTime() - 1000).toISOString(),
+            }),
+          },
+          where: { id: fixture.changeId },
+        });
+      },
+      userId: fixture.user.id,
+    });
+
+    const pid = await held.pid;
+
+    const seeing = decidePlanChange({
+      changeId: fixture.changeId,
+      goalId: fixture.goal.id,
+      input: { status: "seen" },
+    });
+
+    const settled = Promise.allSettled([held.done, seeing]);
+
+    try {
+      await waitForBlockedStatement(pid, LEARNER_LOCK);
+    } finally {
+      held.release();
+      await settled;
+    }
+
+    await held.done;
+
+    await expect(seeing).resolves.toMatchObject({
+      change: { seen: true, status: "applied" },
+      status: "updated",
+    });
+
+    await expect(
+      prisma.planChange.findUniqueOrThrow({ where: { id: fixture.changeId } }),
+    ).resolves.toMatchObject({ payload });
+
+    await expect(readPlanAndDay(fixture)).resolves.toStrictEqual(before);
   });
 });

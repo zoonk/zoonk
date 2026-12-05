@@ -184,6 +184,20 @@ describe(createGoals, () => {
     ).toStrictEqual({ "IELTS Academic band 7": "en", "PTE Academic 65": "en" });
   });
 
+  it("gives unassigned goals the time left after explicit allocations", async () => {
+    await useLearner({ plus: true });
+
+    const result = await createGoals({
+      dailyMinutes: 480,
+      goals: [draft({ title: "Drawing" }), draft({ dailyMinutes: 475, title: "Geometry" })],
+    });
+
+    expect(result).toMatchObject({
+      goals: [{ dailyMinutes: 5 }, { dailyMinutes: 475 }],
+      status: "created",
+    });
+  });
+
   it.each([
     { budget: 5, dailyMinutes: undefined, minimum: 10 },
     { budget: 30, dailyMinutes: 30, minimum: 35 },

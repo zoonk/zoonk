@@ -959,6 +959,22 @@ final class LessonPlayerLoadingTests: XCTestCase {
       "You've used your explanations. More on December 20, or subscribe to keep going.")
   }
 
+  func testASavedLessonKeepsAFractionalDailyBudget() async throws {
+    let response =
+      sessionLessonCompletion
+      .replacingOccurrences(of: "\"dailyGoal\":30", with: "\"dailyGoal\":240.5")
+    let api = LessonPlayerAPI(
+      clients: APIClientFactory(
+        baseURL: URL(string: "https://api.zoonk.test")!, transport: JSONTransport(body: response)))
+
+    let outcome = try await api.completeLesson(
+      id: "lesson", runId: "run", skippedWritingStepIds: [], token: "token")
+    guard case .completed(let summary) = outcome else {
+      return XCTFail("Expected a saved lesson")
+    }
+    XCTAssertEqual(summary.block?.minutes.dailyGoal, 240.5)
+  }
+
   func testAFirstLessonWrittenDuringItsWarmUpWaitsForTheWaitBeforeItStarts() async {
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
     let outline = LessonOutline(id: "lesson", title: "Swarms", description: "", estimatedMinutes: 5)

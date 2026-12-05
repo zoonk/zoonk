@@ -47,4 +47,10 @@ describe(judgePicture, () => {
       SCREEN: "explanation: The four chambers and where blood enters.",
     });
   });
+
+  it("throws when the judge can't answer, so its workflow step retries", async () => {
+    vi.mocked(evaluateQuestions).mockRejectedValueOnce(new Error("Gateway unavailable"));
+
+    await expect(judgePicture(input)).rejects.toThrow("Gateway unavailable");
+  });
 });

@@ -109,4 +109,22 @@ describe("The mistakes notebook's lesson target", () => {
       title: outline.title,
     });
   });
+
+  it("never picks another learner's private lesson even if it is written and was completed", async () => {
+    const { familiar, outline, ready, skill, user } = await targets({ written: true });
+    const owner = await userFixture();
+
+    await prisma.lesson.updateMany({
+      data: { ownerId: owner.id, visibility: "private" },
+      where: { id: { in: [ready.id, familiar.id] } },
+    });
+
+    await learningEventFixture({ contentIds: { lessonId: familiar.id }, userId: user.id });
+    const mistake = await mistakeFixture({ skillId: skill.id, userId: user.id });
+
+    await expect(notebookLesson(mistake.id)).resolves.toStrictEqual({
+      id: outline.id,
+      title: outline.title,
+    });
+  });
 });

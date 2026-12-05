@@ -273,6 +273,14 @@ describe("First steps from real learner history", () => {
     );
   });
 
+  it("does not restart first steps on a second goal", async () => {
+    const input = await learner();
+    const second = await goalFixture({ userId: input.userId });
+    const facts = await load({ ...input, goal: second });
+
+    expect(facts.firstSteps).toBeNull();
+  });
+
   it("counts learning before the first session toward first steps", async () => {
     const input = await learner();
     await learningEventFixture({ endedAt: now, userId: input.userId });

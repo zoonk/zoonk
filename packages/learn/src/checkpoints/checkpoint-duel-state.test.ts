@@ -208,6 +208,43 @@ describe(checkpointDuelReducer, () => {
     expect(getCurrentQuestion({ checkpoint: weekly, state: after })?.itemId).toBe("c");
   });
 
+  it("keeps a recording's transcript from the answer that finished its questions", () => {
+    const transcript = [{ speaker: "Tom", text: "Thursday the twelfth." }];
+
+    const picked = checkpointDuelReducer(createDuelState(checkpoint()), {
+      answer: { text: "Thursday" },
+      type: "select",
+    });
+
+    const answered = checkpointDuelReducer(picked, {
+      isCorrect: true,
+      itemId: "a",
+      recording: { setId: "recording", transcript },
+      reinforcementLessons: 0,
+      type: "answered",
+    });
+
+    expect(answered).toMatchObject({
+      feedback: { answer: { text: "Thursday" }, isCorrect: true },
+      transcripts: { recording: transcript },
+    });
+
+    const next = checkpointDuelReducer(checkpointDuelReducer(answered, { type: "next" }), {
+      answer: { selectedIndex: 0 },
+      type: "select",
+    });
+
+    expect(
+      checkpointDuelReducer(next, {
+        isCorrect: true,
+        itemId: "b",
+        recording: null,
+        reinforcementLessons: 1,
+        type: "answered",
+      }).transcripts,
+    ).toStrictEqual({ recording: transcript });
+  });
+
   it("grades the confirmed pick, which can't change while it's on its way", () => {
     const picked = checkpointDuelReducer(createDuelState(checkpoint()), {
       answer: { selectedIndex: 1 },

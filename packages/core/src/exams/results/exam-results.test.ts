@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getGoalPreparation } from "../../preparation/get-goal-preparation";
 import { getExamView } from "../view/get-exam-view";
+import { examResultInputSchema } from "./exam-result-contract";
 import { reportExamResult } from "./report-exam-result";
 
 const EXAM_DAY = "2026-11-08";
@@ -84,6 +85,10 @@ function irtMock({ goalId, theta, userId }: { goalId: string; theta: number; use
       userId,
     },
   });
+}
+
+function accepts(scale: string, score: number): boolean {
+  return examResultInputSchema.safeParse({ maxScore: null, passed: null, scale, score }).success;
 }
 
 describe("how did it go", () => {
@@ -254,6 +259,12 @@ describe("how did it go", () => {
     await expect(
       prisma.examResult.findUniqueOrThrow({ where: { goalId: goal.id } }),
     ).resolves.toMatchObject({ estimateHigh: 1430, estimateLow: 1170, scale: "sat", score: 1350 });
+  });
+
+  it("only takes scores the exam's scale can report", () => {
+    expect(accepts("sat", 1355)).toBe(false);
+    expect(accepts("toefl", 95)).toBe(false);
+    expect(accepts("toefl", 4.5)).toBe(true);
   });
 
   it("isn't for goals that aren't exams", async () => {

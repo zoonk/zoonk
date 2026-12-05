@@ -17,7 +17,7 @@ import { adaptPlanFromMock } from "./adapt-plan-from-mock";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
-import { type MockView, mockConditionsSchema } from "./mock-contract";
+import { type MockShape, type MockView, mockConditionsSchema } from "./mock-contract";
 import { checkMockSupply, listDueMockGoals, listMockPrepWrites } from "./prepare-mock-questions";
 import { saveMockAnswer } from "./save-mock-answer";
 import { startAnytimeMock } from "./start-anytime-mock";
@@ -368,6 +368,29 @@ describe("mocks taken any time", () => {
     ).resolves.toMatchObject({ evidence: "replay", isCorrect: true });
   });
 
+  it("compares a mock with the last one of the same part of the exam", async () => {
+    const { goal, skills } = await anytimeSetup({ itemsPerSkill: 12 });
+    const everyTopic = new Set(skills.map((skill) => skill.id));
+
+    async function take(shape: MockShape, rightOn: ReadonlySet<string>) {
+      const started = await startAnytimeMock({ goalId: goal.id, input: { shape } });
+      const id = started.status === "started" ? started.id : "";
+
+      await answerSection({ id, rightOn });
+      await finishMock({ blockId: id, input: { timeZone: UTC } });
+
+      return readMock(id);
+    }
+
+    const first = await take(MATH_SHAPE, everyTopic);
+    const half = await take({ area: null, day: null, kind: "half" }, new Set());
+    const second = await take(MATH_SHAPE, new Set());
+
+    expect(first.result?.previous).toBeNull();
+    expect(half.result?.previous).toBeNull();
+    expect(second.result?.previous).toBe(100);
+  });
+
   it("grades it on its own, then offers to skip the lessons of topics it showed the learner knows", async () => {
     const { goal, plan, skills, user } = await anytimeSetup();
     const id = await startMath(goal.id);
@@ -603,6 +626,33 @@ describe("mocks taken any time", () => {
     ).resolves.toStrictEqual({ status: "preparing" });
 
     await expect(startMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "ready" });
+  });
+
+  it("keeps one supply request after a scheduled writer recounts a still-short paper", async () => {
+    const { blockId, goal, user } = await scheduledMockSetup();
+
+    await prisma.item.updateMany({
+      data: { retiredAt: SESSION_NOW },
+      where: { examBlueprintId: goal.examBlueprintId },
+    });
+
+    const start = () => startMock({ blockId, input: {} });
+    const where = { key: goal.id, kind: "prepareMockSupply" as const, userId: user.id };
+
+    await expect(start()).resolves.toStrictEqual({ status: "preparing" });
+
+    const first = await prisma.followUp.findFirstOrThrow({ where });
+
+    await expect(start()).resolves.toStrictEqual({ status: "preparing" });
+
+    await expect(prisma.followUp.findFirstOrThrow({ where })).resolves.toMatchObject({
+      revision: first.revision,
+    });
+
+    await prisma.followUp.deleteMany({ where });
+
+    await expect(start()).resolves.toStrictEqual({ status: "preparing" });
+    await expect(prisma.followUp.count({ where })).resolves.toBe(0);
   });
 
   it("keeps one supply request for repeated starts of the same short paper", async () => {

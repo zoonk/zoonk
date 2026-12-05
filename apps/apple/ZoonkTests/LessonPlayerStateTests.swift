@@ -1855,6 +1855,24 @@ final class LessonMapTests: XCTestCase {
     XCTAssertEqual(state.segments.last, .read)
   }
 
+  func testPreviousFromTheMapShowsTheLastScreenWithItsResult() throws {
+    var state = LessonPlayerState(
+      lessonId: "lesson", steps: [try step(explanation), try step(check(id: "check"))],
+      hasMap: true)
+    state.continueLesson()
+    try answer(&state, optionId: "right")
+    state.continueLesson()
+    XCTAssertEqual(state.phase, .map)
+
+    XCTAssertTrue(state.canGoBack)
+    state.goBack()
+    XCTAssertEqual(state.currentStep?.id, "check")
+    XCTAssertEqual(state.phase, .feedback)
+
+    state.continueLesson()
+    XCTAssertEqual(state.phase, .map)
+  }
+
   func testARunWithEveryScreenAnsweredOpensOnTheMapAndItsContinueSaves() throws {
     var state = LessonPlayerState(
       lessonId: "lesson", steps: [try step(explanation), try step(check(id: "check"))],

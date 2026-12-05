@@ -164,6 +164,27 @@ describe(updateLessonClock, () => {
     });
   });
 
+  it("ignores an earlier run's clock after a later run starts", async () => {
+    const { input, lesson, session, timing, transition } = await setup();
+    at(31);
+
+    const newer = await startLibraryLesson({
+      input: { studySessionId: session.id, timeZone: "UTC" },
+      lessonId: lesson.id,
+    });
+
+    if (newer.status !== "started") {
+      throw new Error(newer.status);
+    }
+
+    expect(newer.run.runId).not.toBe(input.runId);
+
+    const current = await timing();
+
+    await expect(transition("paused", 1)).resolves.toStrictEqual({ status: "ignored" });
+    await expect(timing()).resolves.toStrictEqual(current);
+  });
+
   it("Start resumes a paused block bound to no live clock", async () => {
     const { lesson, session, transition } = await setup();
     at(2);

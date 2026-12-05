@@ -4,7 +4,7 @@ import { unplannedCheckpointFixture } from "@zoonk/testing/fixtures/study-sessio
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { markPlansChanged } from "../learner/_utils/mark-learner-changed";
+import { markLearnerChanged, markPlansChanged } from "../learner/_utils/mark-learner-changed";
 import {
   WAITING_START,
   outlineSkill,
@@ -93,6 +93,26 @@ describe("parent-issued generation manifests", () => {
     expect(readGenerationManifest).toHaveBeenCalledExactlyOnceWith({
       goalId: goal.id,
       lessonIds: [changed],
+    });
+
+    expect(buildPlan).not.toHaveBeenCalled();
+  });
+
+  it("a moved input epoch revalidates the queued targets without planning", async () => {
+    const { goal, lessonIds, manifest, user } = await manifestFixture();
+
+    await prisma.$transaction(async (tx) => {
+      await markLearnerChanged(tx, { planInputs: true, userId: user.id });
+      await tx.goal.update({ data: { dailyMinutes: 18 }, where: { id: goal.id } });
+    });
+
+    await expect(
+      admitPlanLessons({ goalId: goal.id, lessonIds: lessonIds.slice(0, 1), manifest }),
+    ).resolves.toStrictEqual(lessonIds.slice(0, 1));
+
+    expect(readGenerationManifest).toHaveBeenCalledExactlyOnceWith({
+      goalId: goal.id,
+      lessonIds: lessonIds.slice(0, 1),
     });
 
     expect(buildPlan).not.toHaveBeenCalled();

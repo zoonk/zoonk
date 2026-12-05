@@ -179,6 +179,60 @@ describe("plan changes the buddy proposes", () => {
     vi.useRealTimers();
   });
 
+  it("frees a rest day the learner asks for: the week's challenges move to a study day, as the card says", async () => {
+    const user = await userFixture();
+    const library = await planLibraryFixture({ skills: [{ area: "Math", lessons: 60 }] });
+
+    const { goal, plan } = await unplannedGoalFixture({
+      dailyMinutes: 12,
+      settings: { startDate: "2020-09-28" },
+      userId: user.id,
+    });
+
+    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    mockSession(user.id);
+
+    const before = await prisma.planItem.findMany({
+      where: { kind: "checkpoint", planId: plan.id, status: "todo" },
+    });
+
+    expect(before.length).toBeGreaterThan(0);
+    expect(before.every((item) => item.scheduledFor?.getUTCDay() === 0)).toBe(true);
+
+    mockWords({
+      leftOut: [],
+      operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [0] }],
+      summary: "Sundays stay free.",
+      understood: true,
+    });
+
+    const asked = await askBuddy({ goalId: goal.id, question: "Sunday is my rest day" });
+    const result = await proposeTutorPlanChange({ ...asked, request: "Sunday is a rest day" });
+
+    expect(result).toMatchObject({
+      change: { effect: { weeklyEvents: { after: 6, before: 0, kind: "challenge" } } },
+      status: "proposed",
+    });
+
+    const changeId = result.status === "proposed" ? result.change.id : "";
+
+    await decidePlanChange({
+      changeId,
+      goalId: goal.id,
+      input: { quote: await seenQuote(changeId), status: "applied" },
+    });
+
+    const after = await prisma.planItem.findMany({
+      where: { kind: { in: ["checkpoint", "mock", "boss"] }, planId: plan.id, status: "todo" },
+    });
+
+    const weekly = after.filter((item) => item.kind === "checkpoint");
+
+    expect(weekly.length).toBeGreaterThan(0);
+    expect(weekly.every((item) => item.scheduledFor?.getUTCDay() === 6)).toBe(true);
+    expect(after.filter((item) => item.scheduledFor?.getUTCDay() === 0)).toStrictEqual([]);
+  });
+
   it("adds a topic asked for with personal details as a shared skill named without them", async () => {
     const { goal, plan } = await setup();
     const word = uniqueWord();
@@ -517,6 +571,83 @@ describe("plan changes the buddy proposes", () => {
     await expect(readThread(goal.id)).resolves.toMatchObject([
       { planChange: { canUndo: true, id: changeId, status: "applied" } },
     ]);
+  });
+
+  it("replaces a waiting proposal when a newer one changes the same thing, and says so", async () => {
+    const { goal } = await setup();
+
+    const saturdays = await proposeInAnswer({
+      goalId: goal.id,
+      operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [6] }],
+      question: "No study on Saturdays",
+      summary: "Saturdays are off.",
+    });
+
+    const sundays = await proposeInAnswer({
+      goalId: goal.id,
+      operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [0] }],
+      question: "Actually, Sundays off instead",
+      summary: "Sundays are off.",
+    });
+
+    await expect(readStatuses([saturdays, sundays])).resolves.toStrictEqual([
+      { id: saturdays, status: "replaced" },
+      { id: sundays, status: "proposed" },
+    ]);
+
+    const thread = await readThread(goal.id);
+
+    expect(thread.map((question) => question.planChange?.status)).toStrictEqual([
+      "replaced",
+      "proposed",
+    ]);
+
+    await expect(
+      decidePlanChange({
+        changeId: saturdays,
+        goalId: goal.id,
+        input: { quote: await seenQuote(saturdays), status: "applied", timeZone: "UTC" },
+      }),
+    ).resolves.toStrictEqual({ status: "conflict" });
+  });
+
+  it("keeps every earlier proposal answerable while newer ones change other things", async () => {
+    const { goal } = await setup();
+
+    const saturdays = await proposeInAnswer({
+      goalId: goal.id,
+      operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [6] }],
+      question: "No study on Saturdays",
+      summary: "Saturdays are off.",
+    });
+
+    const biology = await proposeInAnswer({
+      goalId: goal.id,
+      operations: [{ areas: ["Biology"], kind: "focusAreas" }],
+      question: "More Biology, please",
+      summary: "Biology gets priority.",
+    });
+
+    await expect(readStatuses([saturdays, biology])).resolves.toStrictEqual([
+      { id: saturdays, status: "proposed" },
+      { id: biology, status: "proposed" },
+    ]);
+
+    await expect(
+      decidePlanChange({
+        changeId: saturdays,
+        goalId: goal.id,
+        input: { quote: await seenQuote(saturdays), status: "applied", timeZone: "UTC" },
+      }),
+    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
+
+    await expect(
+      decidePlanChange({
+        changeId: biology,
+        goalId: goal.id,
+        input: { quote: await seenQuote(biology), status: "applied", timeZone: "UTC" },
+      }),
+    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
   });
 
   it("replaces a waiting proposal when the learner changes the same thing themselves", async () => {

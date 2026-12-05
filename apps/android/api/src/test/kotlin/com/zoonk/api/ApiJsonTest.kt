@@ -4,6 +4,9 @@ import com.zoonk.api.models.AnytimeMockInput
 import com.zoonk.api.models.AnytimeMockInputShape
 import com.zoonk.api.models.AnytimeMockInputShapePractice
 import com.zoonk.api.models.ItemSetListening
+import com.zoonk.api.models.LanguageConversationIntro
+import com.zoonk.api.models.MatchAnswer
+import com.zoonk.api.models.MistakePracticePracticeInnerQuestionsInner
 import com.zoonk.api.models.MistakeSnapshot
 import com.zoonk.api.models.PlanChangeOperationsInner
 import com.zoonk.api.models.PronunciationAnswerGrade
@@ -12,6 +15,7 @@ import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyCheckpoint
 import com.zoonk.api.models.StudyCheckpointRef
 import com.zoonk.api.models.StudyMissionOpens
+import com.zoonk.api.models.WrittenTestShape
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import org.junit.Assert.assertEquals
@@ -24,6 +28,22 @@ class ApiJsonTest {
     private data class OlderResponse(
         val studied: Boolean,
     )
+
+    @Test
+    fun aWeeklyConversationIntroDecodesAsAPracticeCallWithAPlanRole() {
+        val intro =
+            ApiJson.decodeFromString<LanguageConversationIntro>(
+                """
+                {"challenge":null,"character":{"name":"Linda","place":"Toronto","role":"Landlord"},
+                "exam":null,"examTask":null,"kind":"practice","level":"A2","minutes":2,"objectives":[],
+                "situation":"Call about a flat","targetLanguage":"en","title":"Renting a flat",
+                "weeklyActivity":"conversation"}
+                """.trimIndent(),
+            )
+
+        assertEquals(LanguageConversationIntro.Kind.PRACTICE, intro.kind)
+        assertEquals("conversation", intro.weeklyActivity?.value)
+    }
 
     @Test
     fun aMissionStillOpensPronunciationWhenOtherKindsHaveTheSameShape() {
@@ -119,6 +139,20 @@ class ApiJsonTest {
     }
 
     @Test
+    fun notebookMatchReadsTheShownKeyAndWritesMissesInOrder() {
+        val question =
+            ApiJson.decodeFromString<MistakePracticePracticeInnerQuestionsInner>(
+                """{"format":"matchPairs","itemId":"3b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b","key":[1,0],"left":["Mars","Moon"],"question":"Match the names.","right":["Satellite","Planet"],"skillId":"5b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"}""",
+            )
+        assertEquals(listOf(1L, 0L), question.key)
+
+        val reported = """{"matches":[1,0],"misses":[{"left":1,"right":1},{"left":0,"right":0}]}"""
+        val answer = ApiJson.decodeFromString<MatchAnswer>(reported)
+        assertEquals(reported, ApiRequestJson.encodeToString(MatchAnswer.serializer(), answer))
+        assertEquals("""{"matches":[1,0]}""", ApiRequestJson.encodeToString(MatchAnswer(listOf(1L, 0L))))
+    }
+
+    @Test
     fun aBodyKeepsTheNullsItsContractRequiresAndLeavesOutWhatItDoesNotSet() {
         val half =
             AnytimeMockInputShape.AnytimeMockInputShapePracticeValue(
@@ -127,6 +161,18 @@ class ApiJsonTest {
         assertEquals(
             """{"shape":{"area":null,"day":null,"kind":"half"}}""",
             ApiRequestJson.encodeToString(AnytimeMockInput.serializer(), AnytimeMockInput(shape = half)),
+        )
+    }
+
+    @Test
+    fun theWrittenTestIsSentAsItsOwnShape() {
+        val written =
+            AnytimeMockInputShape.WrittenTestShapeValue(
+                WrittenTestShape(area = null, day = null, kind = WrittenTestShape.Kind.WRITTEN),
+            )
+        assertEquals(
+            """{"shape":{"area":null,"day":null,"kind":"written"}}""",
+            ApiRequestJson.encodeToString(AnytimeMockInput.serializer(), AnytimeMockInput(shape = written)),
         )
     }
 }

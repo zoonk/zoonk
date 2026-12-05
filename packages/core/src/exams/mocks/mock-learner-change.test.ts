@@ -401,6 +401,29 @@ describe("mock writes under the learner's lock", () => {
     ).resolves.toMatchObject({ result: { correct: 1 }, status: "finished" });
   });
 
+  it("uses an answer change to fill a skipped question in the review", async () => {
+    const itemIds = await choiceItems(3);
+    const [first = "", second = "", last = ""] = itemIds;
+
+    const { mock } = await sittingFixture([
+      {
+        itemIds,
+        navigation: { answerChanges: 1, forwardOnly: true, itemSeconds: null, mustAnswer: false },
+        questions: itemIds.length,
+      },
+    ]);
+
+    await pick({ index: 0, itemId: last, mockId: mock.id });
+
+    await expect(pick({ index: 0, itemId: first, mockId: mock.id })).resolves.toStrictEqual({
+      status: "saved",
+    });
+
+    await expect(pick({ index: 0, itemId: second, mockId: mock.id })).resolves.toStrictEqual({
+      status: "locked",
+    });
+  });
+
   describe("with the clock moving while a hand-in waits for the lock", () => {
     const START = new Date("2031-03-04T12:00:00Z");
 

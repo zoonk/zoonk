@@ -476,6 +476,13 @@ describe("Google Play subscriptions", () => {
       expect(google.acknowledgements).toStrictEqual([]);
     });
 
+    it("refuses a purchase token Google doesn't know", async () => {
+      const user = await userFixture();
+      mockSession(user.id);
+
+      await expect(sync(makePurchaseToken())).rejects.toMatchObject({ reason: "invalidPurchase" });
+    });
+
     it("links a resubscription from the Play Store through the expired purchase's account", async () => {
       const user = await userFixture();
       const purchaseToken = makePurchaseToken();
@@ -754,6 +761,20 @@ describe("Google Play subscriptions", () => {
       });
 
       await expect(hasPlus(user.id)).resolves.toBe(false);
+    });
+
+    it("saves nothing for a purchase whose account doesn't exist", async () => {
+      const user = await userFixture();
+      await prisma.user.delete({ where: { id: user.id } });
+      const purchaseToken = makePurchaseToken();
+      setPurchase(purchaseToken, { accountId: user.id });
+
+      await expect(
+        pushSubscriptionChange(purchaseToken, NOTIFICATION.purchased),
+      ).resolves.toBeNull();
+
+      await expect(findGoogleSubscription(purchaseToken)).resolves.toBeNull();
+      expect(google.acknowledgements).toStrictEqual([]);
     });
 
     it("asks Google nothing for test, one-time product and other apps' notifications", async () => {

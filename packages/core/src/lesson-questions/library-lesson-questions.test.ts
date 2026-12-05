@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
@@ -8,6 +9,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
+import { publishLessonVersion } from "../_test-utils/publish-lesson-version";
 import { claimUsage } from "../entitlements/claim-usage";
 import {
   setupPlayableLesson,
@@ -198,6 +200,37 @@ describe("questions about a Library lesson", () => {
     ]);
   });
 
+  it("keeps a typed answer's lesson verdict when the notebook answered it since", async () => {
+    const { lesson, steps, user } = await setupPlayableLesson();
+    const typed = stepOfKind(steps, "typedAnswer");
+
+    await attemptFixture({ isCorrect: false, stepId: typed.id, userId: user.id });
+
+    await attemptFixture({
+      answer: { practiceMistakeId: randomUUID() },
+      answeredAt: new Date(Date.now() + 1000),
+      isCorrect: true,
+      stepId: typed.id,
+      userId: user.id,
+    });
+
+    const question = await ask({
+      context: {
+        answer: { kind: "typedAnswer", text: "It spins around" },
+        kind: "answer",
+        stepId: typed.id,
+        stepNumber: 4,
+      },
+      lessonId: lesson.id,
+    });
+
+    const stored = await prisma.lessonQuestion.findUniqueOrThrow({ where: { id: question.id } });
+
+    expect(parseLessonQuestionContextSnapshot(stored.contextSnapshot)).toMatchObject({
+      answer: { isCorrect: false, selectedAnswer: "It spins around" },
+    });
+  });
+
   it("gives a screen's question the lesson's teaching screens, without another question's or guess's answer", async () => {
     const { lesson, steps } = await setupPlayableLesson({
       steps: [
@@ -274,6 +307,43 @@ describe("questions about a Library lesson", () => {
 
     expect(guessSnapshot).toMatchObject({
       step: { content: { variant: "guess" }, kind: "hook", stepNumber: 3 },
+    });
+  });
+
+  it("reads a screen's teaching screens from the version the learner opened", async () => {
+    const { lesson, steps } = await setupPlayableLesson({ steps: ["explanation", "check"] });
+    const check = stepOfKind(steps, "check");
+
+    await publishLessonVersion({
+      language: lesson.language,
+      lessonId: lesson.id,
+      replaces: 1,
+      screens: steps.map((step) => ({
+        content:
+          step.kind === "explanation"
+            ? { text: "A rewritten explanation.", title: "Rewritten" }
+            : (step.content as object),
+        kind: step.kind,
+        mathItem: null,
+        provenance: {
+          generatedAt: new Date(),
+          model: "fix",
+          promptVersion: "fix",
+          runId: "fix",
+          sources: [],
+        },
+        skillId: step.skillId,
+      })),
+      summary: { ideas: [{ text: "A fixed idea." }], shape: "hub" },
+    });
+
+    const question = await ask({
+      context: { kind: "step", stepId: check.id, stepNumber: 2 },
+      lessonId: lesson.id,
+    });
+
+    await expect(storedSnapshot(question.id)).resolves.toMatchObject({
+      lessonSteps: [{ content: stepOfKind(steps, "explanation").content }, { kind: "check" }],
     });
   });
 

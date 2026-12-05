@@ -232,6 +232,22 @@ describe(markPlansChanged, () => {
     );
   });
 
+  it("rolls every plan mark back together", async () => {
+    const [first, second] = await Promise.all([userFixture(), userFixture()]);
+    const plans = await Promise.all([plan(first.id), plan(second.id)]);
+
+    await expect(
+      prisma.$transaction(async (tx) => {
+        await markPlansChanged(tx, { planIds: plans.map((item) => item.id) });
+        throw new Error("Roll back shared write");
+      }),
+    ).rejects.toThrow("Roll back shared write");
+
+    await expect(
+      prisma.plan.findMany({ where: { id: { in: plans.map((row) => row.id) } } }),
+    ).resolves.toMatchObject(plans.map(() => ({ inputVersion: 0 })));
+  });
+
   it("deduplicates plans, includes guests' plans, and marks no other learner's", async () => {
     const [first, guest, unaffected] = await Promise.all([
       userFixture(),

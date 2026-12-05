@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
 import { describe, expect, it } from "vitest";
 import { BETTER_AUTH_BASE_PATH, SESSION_EXPIRES_IN_DAYS } from "../config";
@@ -141,6 +142,26 @@ describe("session hint", () => {
     expect(cookies.get(SESSION_HINT_COOKIE)?.attributes.has("max-age")).toBe(false);
   });
 
+  it("says 1 again when a session read renews the session cookie", async () => {
+    const { response: signedUp, userId } = await signUp();
+    const session = readSetCookies(signedUp).get(SESSION_COOKIE);
+
+    await prisma.session.updateMany({
+      data: { expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 20) },
+      where: { userId },
+    });
+
+    const response = await request({
+      cookie: `${SESSION_COOKIE}=${session?.value}`,
+      method: "GET",
+      path: "/get-session",
+    });
+
+    await expect(response.clone().json()).resolves.toMatchObject({ user: { id: userId } });
+
+    expectHintBesideSession(response);
+  });
+
   it("writes nothing on a session read that keeps the session, or finds none without a hint", async () => {
     const { cookie } = await signUp();
 
@@ -157,6 +178,22 @@ describe("session hint", () => {
     for (const response of responses) {
       expect(response.headers.getSetCookie()).toStrictEqual([]);
     }
+  });
+
+  it("says nobody when a session read finds the session gone and deletes its cookie", async () => {
+    const { cookie, userId } = await signUp();
+    await prisma.session.deleteMany({ where: { userId } });
+
+    const response = await request({
+      cookie,
+      method: "GET",
+      path: "/get-session?disableCookieCache=true&disableRefresh=true",
+    });
+
+    const cookies = readSetCookies(response);
+
+    expect(cookies.get(SESSION_COOKIE)?.attributes.get("max-age")).toBe("0");
+    expect(cookies.get(SESSION_HINT_COOKIE)?.value).toBe("0");
   });
 
   it.each([["a hint saying a session", "1"]])(

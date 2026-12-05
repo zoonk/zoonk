@@ -183,6 +183,15 @@ async function dpopProof(): Promise<string> {
 }
 
 describe("CLI login", () => {
+  it("keeps the CLI waiting until someone signed in approves", async () => {
+    const { device_code: deviceCode } = await requestDeviceCode();
+
+    const response = await pollToken(deviceCode);
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toMatchObject({ error: "authorization_pending" });
+  });
+
   it("issues OAuth tokens tied to no browser session, which outlive that session", async () => {
     const { cookie, tokens, userId } = await logIn();
 
@@ -313,6 +322,15 @@ describe("CLI login", () => {
     });
 
     expect(response.status).toBe(404);
+  });
+
+  it("refuses device codes for clients that aren't registered", async () => {
+    const response = await cliPost("/device/code", {
+      client_id: "someone-else",
+      scope: CLI_SCOPES,
+    });
+
+    expect(response.status).toBe(400);
   });
 
   it("refuses to register OAuth clients or verify tokens over HTTP", async () => {

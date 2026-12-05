@@ -309,6 +309,21 @@ describe("session focus time", () => {
     ).resolves.toMatchObject({ seconds: 600 });
   });
 
+  it("keeps accrued time through repeated switches and resumes without charging time away", async () => {
+    const { finish, seconds, start } = await setup();
+    await start(0);
+    at(2);
+    await start(1);
+    at(5);
+    await start(0);
+    at(7);
+    await finish(0);
+    at(12);
+    await finish(1);
+
+    await expect(seconds()).resolves.toBe(420);
+  });
+
   it("serializes simultaneous starts and preserves the newest clock when completion races a switch", async () => {
     const { finish, seconds, start } = await setup();
     await Promise.all([start(0), start(1)]);

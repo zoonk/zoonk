@@ -262,6 +262,48 @@ describe("exam answer formats in practice", () => {
     );
   });
 
+  it("checks a typed word against its accepted answers and asks the model only about a miss", async () => {
+    vi.mocked(gradeTypedAnswer).mockResolvedValue({
+      data: {
+        corrections: [],
+        feedback: '"Goed" isn\'t a word: the past of go is went.',
+        isCorrect: false,
+        keyPoints: [{ met: false, text: "Uses the past tense of go" }],
+        method: "model",
+        score: 0,
+        spelling: null,
+      },
+      provenance: null,
+      systemPrompt: "",
+      usage: null,
+      userPrompt: "",
+    });
+
+    const { itemIds, questions, ref } = await practiceBlock([
+      { content: TYPED_WORD, format: "typed" },
+      { content: TYPED_WORD, format: "typed" },
+    ]);
+
+    expect(questions[0]).toMatchObject({ format: "typed", question: TYPED_WORD.question });
+
+    const matched = await answer({ answer: { text: " Went." }, itemId: itemIds[0] ?? "", ref });
+
+    expect(matched).toMatchObject({ feedback: { isCorrect: true }, status: "ready" });
+    expect(gradeTypedAnswer).not.toHaveBeenCalled();
+
+    const missed = await answer({ answer: { text: "goed" }, itemId: itemIds[1] ?? "", ref });
+
+    expect(missed).toMatchObject({
+      feedback: {
+        correctAnswer: { text: "went" },
+        explanation: '"Goed" isn\'t a word: the past of go is went.',
+        isCorrect: false,
+      },
+    });
+
+    expect(gradeTypedAnswer).toHaveBeenCalledOnce();
+  });
+
   it("asks the model about a typed word sent many times at once no more than its daily cap", async () => {
     vi.mocked(gradeTypedAnswer).mockResolvedValue({
       data: {

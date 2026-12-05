@@ -7,6 +7,21 @@ import XCTest
 
 @MainActor
 final class ContentWritingTests: XCTestCase {
+  func testDecodesThePlanRoleOfAWeeklyConversationIntro() throws {
+    let payload = """
+      {"challenge":null,"character":{"name":"Linda","place":"Toronto","role":"Landlord"},
+      "exam":null,"examTask":null,"kind":"practice","level":"A2","minutes":2,"objectives":[],
+      "situation":"Call about a flat","targetLanguage":"en","title":"Renting a flat",
+      "weeklyActivity":"conversation"}
+      """
+
+    let intro = try JSONDecoder().decode(
+      Components.Schemas.LanguageConversationIntro.self, from: Data(payload.utf8))
+
+    XCTAssertEqual(intro.kind, .practice)
+    XCTAssertEqual(intro.weeklyActivity, .conversation)
+  }
+
   func testACallNotWrittenYetStartsOnceTheRunWritingItEnds() async throws {
     let transport = ContentWritingTransport(
       starts: [.writing("run-1"), .created("call-1")],
