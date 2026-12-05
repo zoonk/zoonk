@@ -6,6 +6,7 @@ import { findReachedUsageLimit } from "../entitlements/_utils/reached-usage-limi
 import { getMock } from "../exams/mocks/get-mock";
 import { getOnboarding } from "../view-models/onboarding/get-onboarding";
 import { getTodayView } from "../view-models/today/get-today-view";
+import { finishSeededLessonWriting } from "./finish-seeded-lesson-writing";
 import { seedPersonaCopy } from "./seed";
 
 async function seedPedro(state: "day-done" | "rest-day" | "onboarding-level") {
@@ -61,6 +62,27 @@ describe("a persona's copy in a named scenario state", () => {
       contentStatus: "pending",
       visibility: "private",
     });
+
+    await expect(
+      prisma.goal.findUniqueOrThrow({ include: { warmUp: true }, where: { id: goalId } }),
+    ).resolves.toMatchObject({ warmUp: { status: "ready" } });
+
+    await finishSeededLessonWriting(item.lessonId ?? "");
+
+    const [written, source] = await Promise.all([
+      prisma.lesson.findUniqueOrThrow({
+        include: { _count: { select: { steps: true } } },
+        where: { id: item.lessonId ?? "" },
+      }),
+      prisma.lesson.findFirstOrThrow({
+        include: { _count: { select: { steps: { where: { retiredAt: null, staged: false } } } } },
+        where: { normalizedTitle: item.lesson?.normalizedTitle, ownerId: null },
+      }),
+    ]);
+
+    expect(written).toMatchObject({ contentRunId: null, contentStatus: "completed" });
+    expect(written._count.steps).toBe(source._count.steps);
+    expect(written._count.steps).toBeGreaterThan(0);
   });
 
   it("lands on Today with a settled study day", async () => {

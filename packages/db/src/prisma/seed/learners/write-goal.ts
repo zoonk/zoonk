@@ -188,9 +188,45 @@ async function writePlanChanges(
   );
 }
 
+const OPTION_IDS = ["a", "b", "c"] as const;
+
+/** A ready deck, as the onboarding run leaves it, so the goal's first lesson wait quizzes it. */
+async function writeWarmUp(scope: LearnerScope, goal: SeedGoal): Promise<string | null> {
+  if (!goal.warmUp) {
+    return null;
+  }
+
+  const { learner, prisma } = scope;
+  const key = `learner:${learner.key}:goal:${goal.key}:warm-up`;
+  const id = seedId(key);
+
+  const data = {
+    cards: goal.warmUp.map((card, index) => ({
+      id: seedId(`${key}:card:${index}`),
+      options: card.options.map((option, position) => ({
+        correct: option.correct,
+        id: OPTION_IDS[position] ?? String(position),
+        text: localizeText(option.text, learner.language),
+      })),
+      question: localizeText(card.question, learner.language),
+      reveal: localizeText(card.reveal, learner.language),
+    })),
+    identityKey: key,
+    language: learner.language,
+    promptVersion: SEED_PROVENANCE.promptVersion,
+    runId: SEED_PROVENANCE.runId,
+    status: "ready" as const,
+    writerModel: SEED_PROVENANCE.model,
+  };
+
+  await prisma.warmUp.upsert({ create: { id, ...data }, update: data, where: { id } });
+  return id;
+}
+
 export async function writeGoal(scope: LearnerScope, goal: SeedGoal): Promise<string> {
   const { learner, lookup, now, prisma, userId } = scope;
   const goalId = learnerGoalId(learner, goal);
+  const warmUpId = await writeWarmUp(scope, goal);
   const planId = seedId(`learner:${learner.key}:goal:${goal.key}:plan`);
 
   const title = localizeText(goal.title, learner.language);
@@ -214,6 +250,7 @@ export async function writeGoal(scope: LearnerScope, goal: SeedGoal): Promise<st
     timezone: learner.timeZone,
     title,
     userId,
+    warmUpId,
   };
 
   const planData = {
