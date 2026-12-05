@@ -16,9 +16,9 @@ import {
 const PAGE_SIZE = 100;
 
 /** Takes a listener judged; an unusable recording has nothing to grade. */
-function gradableTakesWhere() {
+function gradableTakesWhere(now: Date) {
   return {
-    ...listenableTakesWhere(),
+    ...listenableTakesWhere(now),
     label: { in: ["understandable" as const, "notUnderstandable" as const] },
   };
 }
@@ -38,7 +38,7 @@ export function listLabeledDisputedTakesForStaff(
       const rows = await prisma.spokenTake.findMany({
         orderBy: { id: "asc" },
         take: PAGE_SIZE + 1,
-        where: { ...gradableTakesWhere(), ...(cursor && { id: { gt: cursor } }) },
+        where: { ...gradableTakesWhere(new Date()), ...(cursor && { id: { gt: cursor } }) },
       });
 
       const page = rows.slice(0, PAGE_SIZE);
@@ -79,7 +79,7 @@ export async function readDisputedTakeRecordingForStaff(
     return { status: actor.status };
   }
 
-  const take = await findListenableTake(takeId);
+  const take = await findListenableTake(takeId, new Date());
   const gradable = take?.label === "understandable" || take?.label === "notUnderstandable";
 
   return take && gradable ? streamDisputedRecording({ actor, take }) : { status: "notFound" };

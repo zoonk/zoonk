@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { getRequestInstant } from "../learner/facts/request-instant";
 import { getStaffSessionUser } from "../staff/content-fixes/_utils/staff-session";
 import {
   auditDisputedTakeRead,
@@ -46,7 +47,7 @@ export async function listDisputedTakesForAdmin(
   };
 
   const where = {
-    ...listenableTakesWhere(),
+    ...listenableTakesWhere(await getRequestInstant()),
     ...(labelState && LABEL_STATES[labelState]),
     ...(language && { language }),
   };
@@ -85,7 +86,7 @@ export async function getDisputedTakeForAdmin(
     return staff;
   }
 
-  const take = await findListenableTake(takeId);
+  const take = await findListenableTake(takeId, await getRequestInstant());
 
   if (!take) {
     return { status: "notFound" };
@@ -139,7 +140,7 @@ export async function labelDisputedTakeForAdmin(
   }
 
   const { flaggedWords, label, takeId, unscoredWords } = parsed.data;
-  const take = await findListenableTake(takeId);
+  const take = await findListenableTake(takeId, new Date());
 
   if (!take) {
     return { status: "notFound" };
@@ -175,6 +176,6 @@ export async function readDisputedTakeRecordingForAdmin(
     return staff;
   }
 
-  const take = await findListenableTake(takeId);
+  const take = await findListenableTake(takeId, new Date());
   return take ? streamDisputedRecording({ actor: staff, take }) : { status: "notFound" };
 }

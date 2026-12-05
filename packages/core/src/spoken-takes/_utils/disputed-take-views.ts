@@ -20,16 +20,19 @@ const gradedWordsSchema = z.array(
   }),
 );
 
-/** What staff can open: a disputed take with a kept recording, still within retention. */
-export function listenableTakesWhere() {
-  return { ...unexpiredTakesWhere(), recordingUrl: { not: null } };
+/**
+ * What staff can open at `now`: a disputed take with a kept recording, still within retention. A
+ * page's read passes the request's instant (`getRequestInstant`), never a clock read in a render.
+ */
+export function listenableTakesWhere(now: Date) {
+  return { ...unexpiredTakesWhere(now), recordingUrl: { not: null } };
 }
 
-export function findListenableTake(takeId: string) {
+export function findListenableTake(takeId: string, now: Date) {
   return isUuid(takeId)
     ? prisma.spokenTake.findFirst({
         include: { labeledBy: { select: { id: true, name: true } } },
-        where: { ...listenableTakesWhere(), id: takeId },
+        where: { ...listenableTakesWhere(now), id: takeId },
       })
     : null;
 }
