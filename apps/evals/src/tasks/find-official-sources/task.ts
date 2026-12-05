@@ -7,9 +7,12 @@ import {
 import { fetchDocument } from "@zoonk/core/library/sources/fetch-document";
 import { isFileNameTitle } from "@zoonk/core/library/sources/file-name-title";
 import { parseDocument } from "@zoonk/core/library/sources/parse-document";
+import { readPage } from "@zoonk/core/library/sources/read-page";
 import { namesMatchAcrossSpellings } from "@zoonk/utils/name-words";
 import { normalizeString } from "@zoonk/utils/string";
 import { TEST_CASES } from "./test-cases";
+
+export type FindOfficialSourcesInput = Omit<FindOfficialSourcesParams, "readPage">;
 
 export type FindOfficialSourcesExpected = {
   board?: string;
@@ -217,13 +220,13 @@ const scoreFoundSources: TaskScorer<FindOfficialSourcesExpected> = async ({ outp
 };
 
 export const findOfficialSourcesTask: Task<
-  FindOfficialSourcesParams,
+  FindOfficialSourcesInput,
   FoundOutput,
   FindOfficialSourcesExpected
 > = {
   description:
     "Find an exam's current official notice with each search tool (gateway Exa, Parallel, Perplexity, or the model's own), and a big subject's reference syllabi with the production tool",
-  generate: findOfficialSources,
+  generate: (input) => findOfficialSources({ ...input, readPage }),
   id: "find-official-sources",
   name: "Find official sources",
   priorities: {

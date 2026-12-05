@@ -1,7 +1,7 @@
 import { type TestCase } from "@/lib/types";
 import { type FindOfficialSourcesParams } from "@zoonk/ai/tasks/research/find-official-sources";
 import { RESEARCH_SEARCH_TOOLS } from "@zoonk/ai/tasks/research/research-search-tools";
-import { type FindOfficialSourcesExpected } from "./task";
+import { type FindOfficialSourcesExpected, type FindOfficialSourcesInput } from "./task";
 
 type Exam = {
   id: string;
@@ -380,7 +380,7 @@ const COPIES: (Exam & { unreadable: string[] })[] = [
   },
 ];
 
-export const TEST_CASES: TestCase<FindOfficialSourcesExpected, FindOfficialSourcesParams>[] = [
+export const TEST_CASES: TestCase<FindOfficialSourcesExpected, FindOfficialSourcesInput>[] = [
   ...EXAMS.flatMap((exam) =>
     ["native", ...RESEARCH_SEARCH_TOOLS.filter((tool) => tool !== "native")].map((searchTool) => ({
       expected: exam.expected,
