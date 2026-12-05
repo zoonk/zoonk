@@ -37,11 +37,7 @@ export async function MissingAudioList() {
   return (
     <div className="flex flex-col gap-8">
       <AdminSection description={getQueueDescription(wordTotal)} title={`Words (${wordTotal})`}>
-        <MissingAudioTable
-          emptyLabel="Every word in Library lessons has audio."
-          kind="word"
-          resources={words}
-        />
+        <MissingAudioTable emptyLabel="Every word has audio." kind="word" resources={words} />
       </AdminSection>
 
       <AdminSection
@@ -49,7 +45,7 @@ export async function MissingAudioList() {
         title={`Sentences (${sentenceTotal})`}
       >
         <MissingAudioTable
-          emptyLabel="Every sentence in Library lessons has audio."
+          emptyLabel="Every sentence has audio."
           kind="sentence"
           resources={sentences}
         />
@@ -97,6 +93,10 @@ function MissingAudioTable({
 
 function MissingAudioLessons({ resource }: { resource: MissingAudioResource }) {
   const hiddenCount = resource.lessonCount - resource.lessons.length;
+
+  if (resource.lessons.length === 0) {
+    return <span className="text-muted-foreground text-sm">Word banks and answer choices</span>;
+  }
 
   return (
     <span className="flex flex-col gap-0.5 text-sm">
