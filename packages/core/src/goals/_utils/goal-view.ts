@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, type TransactionClient, type UserLearningProfile, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { inReadingScript } from "@zoonk/utils/reading-script";
 import { type findActiveSubscription } from "../../auth/subscription";
 import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-challenge-access";
 import {
@@ -133,13 +134,18 @@ function toGoalView({
 }): GoalView {
   const language = goal.kind === "language" ? goal.targetLanguage : null;
 
+  const reader = getReaderScriptView({ language, scripts, userLanguage: goal.language });
+
+  const read = (text: string) =>
+    inReadingScript({ language: language ?? "", script: reader.readingScript, text });
+
   return {
-    ...getReaderScriptView({ language, scripts, userLanguage: goal.language }),
+    ...reader,
     ...countries,
     createdAt: goal.createdAt.toISOString(),
     dailyMinutes: goal.dailyMinutes,
     details: isJsonObject(goal.details) ? goal.details : {},
-    displayName: goal.displayName,
+    displayName: read(goal.displayName),
     examBlueprintId: goal.examBlueprintId,
     id: goal.id,
     isActive: goal.id === activeGoalId,
@@ -157,7 +163,7 @@ function toGoalView({
     targetLanguage: goal.targetLanguage,
     targetRegion: goal.targetRegion,
     timezone: goal.timezone,
-    title: goal.title,
+    title: read(goal.title),
   };
 }
 

@@ -13,6 +13,7 @@ import { type PlayableLibraryStep } from "../lesson-player/playable-lesson";
 import {
   SPOKEN_EVIDENCE_SCORE,
   gradeSpokenRecording,
+  readSpokenGrade,
 } from "../library/language/_utils/grade-spoken-recording";
 import {
   type SpokenAudio,
@@ -104,8 +105,8 @@ export async function gradeSpokenMistake({
     ? await replaySpokenPractice({ attempt: saved, input, mistakeId: mistake.id })
     : null;
 
-  if (recorded) {
-    return recorded;
+  if (recorded && saved) {
+    return readSpokenGrade(recorded, { language: saved.targetLanguage, userId });
   }
 
   const replay = await loadMistakeReplay({ mistake, userId });
@@ -123,7 +124,7 @@ export async function gradeSpokenMistake({
     return { status: "invalidAudio" };
   }
 
-  return gradeOpenRecording({
+  const result = await gradeOpenRecording({
     attemptId,
     audio,
     fields,
@@ -133,6 +134,8 @@ export async function gradeSpokenMistake({
     step: replay.lesson.step,
     userId,
   });
+
+  return readSpokenGrade(result, { language: replay.lesson.targetLanguage, userId });
 }
 
 type SpokenPractice = {

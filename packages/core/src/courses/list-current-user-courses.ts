@@ -2,6 +2,9 @@ import "server-only";
 import { getPublishedCourseWhere, prisma } from "@zoonk/db";
 import { clampQueryItems } from "@zoonk/db/utils";
 import { isUuid } from "@zoonk/utils/uuid";
+import { inReaderScript } from "../language/reading-script/_utils/in-reader-script";
+import { getReaderScript } from "../language/reading-script/_utils/reader-script";
+import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { getSession } from "../users/get-session";
 import { getOwnPrivateCourseWhere } from "./_utils/own-private-course";
 
@@ -112,7 +115,20 @@ async function findCurrentUserCourses({ query, userId }: { query?: string; userI
 /** Returns null without a session; courses are ordered by most recent activity. */
 export async function listCurrentUserCourses({ query }: { query?: string } = {}) {
   const session = await getSession();
-  return session ? findCurrentUserCourses({ query: query?.trim(), userId: session.user.id }) : null;
+
+  if (!session) {
+    return null;
+  }
+
+  const [courses, scripts] = await Promise.all([
+    findCurrentUserCourses({ query: query?.trim(), userId: session.user.id }),
+    readReadingScripts(session.user.id),
+  ]);
+
+  return courses.map((course) => {
+    const language = course.targetLanguage;
+    return inReaderScript(course, { language, script: getReaderScript({ language, scripts }) });
+  });
 }
 
 /** Returns null for unauthenticated callers. */

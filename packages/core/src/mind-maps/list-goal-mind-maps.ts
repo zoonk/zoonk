@@ -2,6 +2,10 @@ import "server-only";
 import { readEntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
 import { readGuestSpentMicros } from "../entitlements/_utils/guest-spend-budget";
 import { readUsageLedger } from "../entitlements/bundle-claims";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../language/reading-script/_utils/learner-script";
 import { getRequestInstant } from "../learner/facts/request-instant";
 import { readSavedMindMaps } from "../learner/facts/saved-mind-maps";
 import { resolveViewGoal } from "../view-models/_utils/resolve-view-goal";
@@ -130,15 +134,18 @@ export async function listGoalMindMaps(
   const lessonMaps = listFirstLessonPlacements(scopeLessonMaps);
   const lessonGroups = toLessonGroups({ chapters, lessonMaps });
 
-  return {
-    mindMaps: {
-      chapters,
-      createOffer: offerChapterMaps({ chapters, guestSpent, ledger }),
-      firstTab: chooseFirstTab({ chapters, lessonGroups }),
-      goal: { displayName: goal.displayName, id: goal.id, title: goal.title },
-      lessonGroups,
-      saved: toSavedMindMaps({ chapters, facts, goalId: goal.id, lessonMaps, savedRows }),
+  return inLearnerScript(
+    {
+      mindMaps: {
+        chapters,
+        createOffer: offerChapterMaps({ chapters, guestSpent, ledger }),
+        firstTab: chooseFirstTab({ chapters, lessonGroups }),
+        goal: { displayName: goal.displayName, id: goal.id, title: goal.title },
+        lessonGroups,
+        saved: toSavedMindMaps({ chapters, facts, goalId: goal.id, lessonMaps, savedRows }),
+      },
+      status: "ready" as const,
     },
-    status: "ready",
-  };
+    { language: getGoalContentLanguage(goal), userId: goal.userId },
+  );
 }

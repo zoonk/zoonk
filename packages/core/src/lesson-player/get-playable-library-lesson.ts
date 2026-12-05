@@ -6,6 +6,10 @@ import { getLibraryLessonCacheTag, getMediaAssetCacheTag } from "../cache/tags";
 import { filterSkippedSteps } from "../language/activities/language-activities";
 import { loadSkippedActivities } from "../language/activities/skipped-activities";
 import { inReaderScript } from "../language/reading-script/_utils/in-reader-script";
+import {
+  inLearnerScript,
+  inSessionReadingScript,
+} from "../language/reading-script/_utils/learner-script";
 import { getReaderScriptView } from "../language/reading-script/_utils/reader-script";
 import { type ReaderScriptView } from "../language/reading-script/reading-script-contract";
 import { readActiveGoal } from "../learner/facts/learning-profile";
@@ -41,6 +45,7 @@ type SharedPlayableLessonResult =
 type LoadedPlayableLesson = {
   access: { ownerId: string | null; visibility: LibraryVisibility };
   result: SharedPlayableLessonResult;
+  targetLanguage: string | null;
 };
 
 function findPlayableLessonRow(lessonId: string) {
@@ -74,7 +79,11 @@ async function toLoadedPlayableLesson(lesson: PlayableLessonRow): Promise<Loaded
   const playable = await loadPlayableSteps({ lesson, rows: lesson.steps });
 
   if (lesson.contentStatus !== "completed" || playable.length === 0) {
-    return { access, result: { lesson: outline, status: "notGenerated" } };
+    return {
+      access,
+      result: { lesson: outline, status: "notGenerated" },
+      targetLanguage: lesson.targetLanguage,
+    };
   }
 
   const endsOnItsOwn = playable.some(
@@ -103,6 +112,7 @@ async function toLoadedPlayableLesson(lesson: PlayableLessonRow): Promise<Loaded
       },
       status: "ready",
     },
+    targetLanguage: lesson.targetLanguage,
   };
 }
 
@@ -168,7 +178,10 @@ export async function getLibraryLessonOutline({
     return null;
   }
 
-  return cached.result.status === "ready" ? toOutline(cached.result.lesson) : cached.result.lesson;
+  const outline =
+    cached.result.status === "ready" ? toOutline(cached.result.lesson) : cached.result.lesson;
+
+  return inSessionReadingScript(outline, cached.targetLanguage);
 }
 
 async function loadLessonSkippedActivities({
@@ -211,7 +224,9 @@ export async function getPlayableLibraryLesson({
   }
 
   if (cached.result.status !== "ready") {
-    return cached.result;
+    return session
+      ? inLearnerScript(cached.result, { language: cached.targetLanguage, userId: session.user.id })
+      : cached.result;
   }
 
   if (!session) {

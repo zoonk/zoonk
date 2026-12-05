@@ -7,6 +7,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { headers } from "next/headers";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../cache/tags";
+import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { ensureQuickLessons } from "../library/quick-lessons/quick-lessons";
@@ -124,6 +125,22 @@ async function lessonFromSnapshot({
   return quickLesson(skill.id);
 }
 
+async function readyLesson(lesson: MistakeLesson, userId: string) {
+  const row = await prisma.lesson.findUnique({
+    select: { targetLanguage: true },
+    where: { id: lesson.id },
+  });
+
+  return {
+    lesson: await inLearnerScript(lesson, {
+      fresh: true,
+      language: row?.targetLanguage ?? null,
+      userId,
+    }),
+    status: "ready" as const,
+  };
+}
+
 export async function openMistakeLesson(
   mistakeId: string,
 ): Promise<
@@ -166,7 +183,7 @@ export async function openMistakeLesson(
   const taught = existing.get(mistake.id);
 
   if (taught) {
-    return { lesson: taught, status: "ready" };
+    return readyLesson(taught, userId);
   }
 
   const source = mistake.itemId
@@ -182,7 +199,7 @@ export async function openMistakeLesson(
     : null;
 
   if (source) {
-    return { lesson: source.lesson, status: "ready" };
+    return readyLesson(source.lesson, userId);
   }
 
   const skill = place.skillId
@@ -200,5 +217,5 @@ export async function openMistakeLesson(
   }
 
   revalidateCacheTags([getLearnerModelCacheTag(userId)]);
-  return { lesson, status: "ready" };
+  return readyLesson(lesson, userId);
 }

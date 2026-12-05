@@ -24,7 +24,11 @@ import { gradeSpokenMistake } from "../../mistakes/grade-spoken-mistake";
 import { recordLessonWindowAnswer } from "../../sessions/_utils/record-lesson-window";
 import { getSession } from "../../users/get-session";
 import { type SpokenStep, findSpokenStep } from "./_utils/find-spoken-step";
-import { SPOKEN_EVIDENCE_SCORE, gradeSpokenRecording } from "./_utils/grade-spoken-recording";
+import {
+  SPOKEN_EVIDENCE_SCORE,
+  gradeSpokenRecording,
+  readSpokenGrade,
+} from "./_utils/grade-spoken-recording";
 import { type SpokenAudio, isValidSpokenAudio } from "./_utils/hear-spoken-sentence";
 import {
   type GradeSpokenAnswerResult,
@@ -158,8 +162,12 @@ export async function gradeSpokenAnswer({
   };
 
   if (!fields.attemptId) {
-    const result = await hear();
-    return result.status === "heard" ? recordSpokenGrade({ ...result, step, userId }) : result;
+    const heard = await hear();
+
+    const grade =
+      heard.status === "heard" ? await recordSpokenGrade({ ...heard, step, userId }) : heard;
+
+    return readSpokenGrade(grade, { language: step.targetLanguage, userId });
   }
 
   const claim = {
@@ -189,7 +197,10 @@ export async function gradeSpokenAnswer({
 
   return status === "noSpeech" || status === "missedStart"
     ? { status }
-    : { grade: spokenAnswerGradeSchema.parse(grade), status: "graded" };
+    : readSpokenGrade(
+        { grade: spokenAnswerGradeSchema.parse(grade), status: "graded" },
+        { language: step.targetLanguage, userId },
+      );
 }
 
 const heardRecordingSchema = z.object({

@@ -1,11 +1,15 @@
 import { prisma } from "@zoonk/db";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fixture";
 import { stepOfKind } from "../../lesson-player/_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
-import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
+import {
+  getLibraryLessonOutline,
+  getPlayableLibraryLesson,
+} from "../../lesson-player/get-playable-library-lesson";
 import { serbianLessonFixture } from "./_test-utils/serbian-lesson";
 import { setReadingScript } from "./set-reading-script";
 
@@ -57,6 +61,37 @@ describe("reading Serbian in Latin", () => {
     expect(read?.scriptChoices.map((choice) => choice.code)).toStrictEqual(["Cyrl", "Latn"]);
     expect(findRomanizations(read?.steps).filter((value) => value !== null)).toStrictEqual([]);
     expect(JSON.stringify(read?.steps)).toContain("Dobar dan, Ljubljana.");
+  });
+
+  it("uses the reader's script for an unwritten lesson outline", async () => {
+    const [user, lesson] = await Promise.all([
+      userFixture(),
+      libraryLessonFixture({
+        contentStatus: "pending",
+        description: "Practice бити.",
+        targetLanguage: "sr",
+        title: "Present tense of бити",
+      }),
+    ]);
+
+    mockSession(user.id);
+    await setReadingScript({ input: { readingScript: "Latn" }, language: "sr" });
+
+    const [outline, playable] = await Promise.all([
+      getLibraryLessonOutline({ lessonId: lesson.id }),
+      getPlayableLibraryLesson({ lessonId: lesson.id }),
+    ]);
+
+    const expected = { description: "Practice biti.", title: "Present tense of biti" };
+
+    expect(outline).toMatchObject(expected);
+    expect(playable).toMatchObject({ lesson: expected, status: "notGenerated" });
+
+    mockSession(null);
+
+    await expect(getLibraryLessonOutline({ lessonId: lesson.id })).resolves.toMatchObject({
+      title: "Present tense of бити",
+    });
   });
 
   it("serves a Cyrillic reader of the same lesson its stored Cyrillic", async () => {

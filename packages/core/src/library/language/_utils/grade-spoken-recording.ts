@@ -1,4 +1,5 @@
 import "server-only";
+import { inLearnerScript } from "../../../language/reading-script/_utils/learner-script";
 import { type GradeSpokenAnswerResult, type SpokenAnswerGrade } from "../spoken-answer-contract";
 import { hasMissedStart, pickWordsToExplain } from "../spoken-answer-match";
 import { type SpokenAudio, hearSpokenSentence } from "./hear-spoken-sentence";
@@ -84,4 +85,16 @@ export async function gradeSpokenRecording({
     },
     status: "graded",
   };
+}
+
+export function readSpokenGrade(
+  result: GradeSpokenAnswerResult,
+  { language, userId }: { language: string | null; userId: string },
+): Promise<GradeSpokenAnswerResult> {
+  return inLearnerScript(result, {
+    fresh: true,
+    language,
+    learnerText: ["heard", "transcript"],
+    userId,
+  });
 }

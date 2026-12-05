@@ -4,7 +4,6 @@ import {
   type LanguageSkill,
   type StepKind,
   type TransactionClient,
-  prisma,
 } from "@zoonk/db";
 import { toCefrLevel } from "@zoonk/utils/cefr";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -92,7 +91,7 @@ export async function loadLanguageSkillEvidence({
 export type LanguageStepEvidence = {
   isCorrect: boolean;
   skill: SkillEvidence;
-  word: { language: string; text: string; userId: string; wordId: string } | null;
+  word: { stepId?: string; wordId: string } | null;
 };
 
 /** Callers must derive `userId` from the authenticated session. */
@@ -104,7 +103,7 @@ export async function loadLanguageStepEvidence({
 }: {
   isCorrect: boolean;
   lesson: { level: CourseLevel; targetLanguage: string | null };
-  step: { kind: StepKind; wordId: string | null };
+  step: { id?: string; kind: StepKind; wordId: string | null };
   userId: string;
 }): Promise<LanguageStepEvidence | null> {
   const language = lesson.targetLanguage;
@@ -114,14 +113,9 @@ export async function loadLanguageStepEvidence({
     return null;
   }
 
-  const learnsWord = isCorrect && step.wordId !== null && WORD_STEP_KINDS.has(step.kind);
-
-  const [startScore, word] = await Promise.all([
-    loadStartScore({ language, skill, userId }),
-    learnsWord && step.wordId
-      ? prisma.word.findUnique({ select: { id: true, word: true }, where: { id: step.wordId } })
-      : null,
-  ]);
+  const { wordId } = step;
+  const learnsWord = isCorrect && wordId !== null && WORD_STEP_KINDS.has(step.kind);
+  const startScore = await loadStartScore({ language, skill, userId });
 
   return {
     isCorrect,
@@ -132,7 +126,7 @@ export async function loadLanguageStepEvidence({
       startScore,
       userId,
     },
-    word: word ? { language, text: word.word, userId, wordId: word.id } : null,
+    word: learnsWord ? { stepId: step.id, wordId } : null,
   };
 }
 
@@ -141,12 +135,32 @@ export async function writeLanguageStepEvidence(
   { isCorrect, skill, word }: LanguageStepEvidence,
 ): Promise<void> {
   await addSkillEvidence(tx, skill);
+  const { language, userId } = skill;
 
   if (word) {
-    await tx.learnerWord.createMany({ data: word, skipDuplicates: true });
-  }
+    // Key-share locks keep a staff merge from deleting this word before the learned row is saved.
+    const [original] = await tx.$queryRaw<{ id: string; word: string }[]>`
+      SELECT id, word FROM words WHERE id = ${word.wordId}::uuid FOR KEY SHARE
+    `;
 
-  const { language, userId } = skill;
+    const [current] =
+      original || !word.stepId
+        ? []
+        : await tx.$queryRaw<{ id: string; word: string }[]>`
+          SELECT word.id, word.word FROM library_steps AS step
+          JOIN words AS word ON word.id = step.word_id
+          WHERE step.id = ${word.stepId}::uuid FOR KEY SHARE OF word
+        `;
+
+    const learned = original ?? current;
+
+    if (learned) {
+      await tx.learnerWord.createMany({
+        data: { language, text: learned.word, userId, wordId: learned.id },
+        skipDuplicates: true,
+      });
+    }
+  }
 
   if (!isCorrect && (await isPatternCheckDue({ db: tx, language, userId }))) {
     await oweFollowUps({

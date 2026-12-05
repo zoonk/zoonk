@@ -3,6 +3,10 @@ import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag, getUserSubscriptionCacheTag } from "../../cache/tags";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../../language/reading-script/_utils/learner-script";
 import { getMistakeSkillIds } from "../../learner/_utils/goal-skill-graph";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readGoalPlan } from "../../learner/_utils/read-goal-plan";
@@ -125,25 +129,28 @@ export async function getChapterView({
 
   const number = numbering({ chapterId, planPosition: area.position });
 
-  return {
-    chapter: {
+  return inLearnerScript(
+    {
       chapter: {
-        chapterId: chapter.id,
-        level: chapter.level,
-        position: number.position,
-        state: area.state,
-        subject: number.subject && { key: number.subject.key, name: number.subject.shortName },
-        title: chapter.title,
+        chapter: {
+          chapterId: chapter.id,
+          level: chapter.level,
+          position: number.position,
+          state: area.state,
+          subject: number.subject && { key: number.subject.key, name: number.subject.shortName },
+          title: chapter.title,
+        },
+        counts: area.counts,
+        goal: { displayName: goal.displayName, id: goal.id, kind: goal.kind, title: goal.title },
+        lessons: lessonStates,
+        mistakes: { open: openMistakes },
+        nextChapterId: area.nextChapterId,
+        skills: area.skills,
+        summaries: buildChapterSummaries({ lessons, states: lessonStates }),
+        testOut: { available: area.state !== "done" && !blockedTestOutChapters.has(chapterId) },
       },
-      counts: area.counts,
-      goal: { displayName: goal.displayName, id: goal.id, kind: goal.kind, title: goal.title },
-      lessons: lessonStates,
-      mistakes: { open: openMistakes },
-      nextChapterId: area.nextChapterId,
-      skills: area.skills,
-      summaries: buildChapterSummaries({ lessons, states: lessonStates }),
-      testOut: { available: area.state !== "done" && !blockedTestOutChapters.has(chapterId) },
+      status: "ready" as const,
     },
-    status: "ready",
-  };
+    { language: getGoalContentLanguage(goal), userId: goal.userId },
+  );
 }

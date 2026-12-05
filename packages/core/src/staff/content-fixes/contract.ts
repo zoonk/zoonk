@@ -163,6 +163,21 @@ const effectSchema = z.discriminatedUnion("kind", [
         "A clip of the new text is recorded before the fix can be approved; approving writes both",
     }),
   z
+    .object({
+      guides: z.int(),
+      kind: z.literal("vocabularyMerged"),
+      learners: z.int(),
+      links: z.int(),
+      reviews: z.int(),
+      sourceText: z.string(),
+      steps: z.int(),
+      targetText: z.string(),
+    })
+    .meta({
+      description:
+        "A Latin Serbian duplicate is deleted and its references move to the Cyrillic twin",
+    }),
+  z
     .object({ kind: z.literal("lessonsUpdated"), lessonIds: z.array(idSchema) })
     .meta({
       description: "Every lesson showing the word or sentence is updated right after approval",
