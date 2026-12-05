@@ -57,6 +57,17 @@ function isMistakeRelationFilter(property) {
   );
 }
 
+function readsVisibleRows(args) {
+  const [query] = args;
+
+  const where =
+    query?.type === "ObjectExpression"
+      ? query.properties.find((property) => keyName(property) === "where")
+      : null;
+
+  return Boolean(where && mentionsVisibility(where.value));
+}
+
 function isMistakeRead(callee) {
   return (
     callee.type === "MemberExpression" &&
@@ -72,19 +83,16 @@ export default defineRule({
   createOnce(context) {
     return {
       CallExpression(node) {
-        if (isMistakeRead(node.callee) && !node.arguments.some((arg) => mentionsVisibility(arg))) {
+        if (isMistakeRead(node.callee) && !readsVisibleRows(node.arguments)) {
           context.report({ messageId: "hidden", node: node.callee });
         }
       },
 
       ObjectExpression(node) {
-        const spread = node.properties.findIndex((property) => isVisibilitySpread(property));
+        const hasSpread = node.properties.some((property) => isVisibilitySpread(property));
+        const overwrite = node.properties.find((property) => keyName(property) === "OR");
 
-        const overwrite = node.properties.find(
-          (property, index) => index > spread && keyName(property) === "OR",
-        );
-
-        if (spread !== -1 && overwrite) {
+        if (hasSpread && overwrite) {
           context.report({ messageId: "overwritten", node: overwrite });
         }
       },
@@ -102,9 +110,9 @@ export default defineRule({
     },
     messages: {
       overwritten:
-        "This OR replaces the visibility rule's own OR. Put both in an AND: { AND: [visibleMistakeWhere, { OR: [...] }] }.",
+        "This OR and the visibility rule's own OR replace each other, whichever comes last. Put both in an AND: { AND: [visibleMistakeWhere, { OR: [...] }] }.",
       hidden:
-        "Put visibleMistakeWhere (or openVisibleMistakeWhere) in this read's where: a mock's misses stay out of every list, count and AI context until it finishes, since an unfinished mock's questions go back to the pool. Raw SQL isn't checked, so it adds the same condition by hand. A read that must see every row, such as a content repair, disables this line and says why.",
+        "Put visibleMistakeWhere (or openVisibleMistakeWhere) in this read's own where object: a mock's misses stay out of every list, count and AI context until it finishes, since an unfinished mock's questions go back to the pool. Raw SQL isn't checked, so it adds the same condition by hand. A read that must see every row, such as a content repair, disables this line and says why.",
     },
     schema: [],
     type: "problem",
