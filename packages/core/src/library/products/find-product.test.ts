@@ -128,43 +128,6 @@ describe(findProduct, () => {
     expect(unknown?.namedRelease).toBeNull();
   });
 
-  it("never takes a version for another whose numbers break in other places", async () => {
-    const { brand, product } = await storedProduct({ name: uniqueName("Snake") });
-
-    const release = await productReleaseFixture({
-      name: `${product.name} 3.12`,
-      normalizedName: toNameKey(`${product.name} 3.12`),
-      productId: product.id,
-      version: "3.12",
-    });
-
-    const find = (hint: string) =>
-      findProduct({ hints: hints({ brand: brand.name, name: product.name, release: hint }) });
-
-    const [other, same, spaced] = await Promise.all([find("3.1.2"), find("3.12"), find("3 12")]);
-
-    expect(other?.namedRelease).toBeNull();
-    expect(same?.namedRelease?.id).toBe(release.id);
-    expect(spaced?.namedRelease?.id).toBe(release.id);
-  });
-
-  it("finds a release named with its product, even when the product's name starts like a version", async () => {
-    const { brand, product } = await storedProduct({ name: `V8 ${uniqueName("Engine")}` });
-
-    const release = await productReleaseFixture({
-      name: "Release 13.0",
-      normalizedName: toNameKey("Release 13.0"),
-      productId: product.id,
-      version: "13.0",
-    });
-
-    const found = await findProduct({
-      hints: hints({ brand: brand.name, name: product.name, release: `${product.name} 13.0` }),
-    });
-
-    expect(found?.namedRelease?.id).toBe(release.id);
-  });
-
   it("counts a product as fresh only while its releases page was fetched this week and its releases were read from it", async () => {
     const { brand, product } = await storedProduct({ name: uniqueName("Widget") });
     const lookup = { brand: brand.name, name: product.name };

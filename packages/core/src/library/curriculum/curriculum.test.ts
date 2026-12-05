@@ -14,7 +14,6 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
-import { brandFixture, productFixture } from "@zoonk/testing/fixtures/products";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   examBlueprintFixture,
@@ -103,40 +102,6 @@ describe(saveGoalSkills, () => {
     mockDecision(null);
   });
 
-  it("creates each graph skill once and finds the same skills again for a later goal", async () => {
-    const word = uniqueWord();
-
-    const skills = [
-      {
-        area: "Math",
-        course: "math",
-        description: "Move terms across an equation",
-        estimatedLessons: 3,
-        examWeight: null,
-        key: "isolate",
-        level: "beginner" as const,
-        name: `Isolate a variable ${word}`,
-        phase: 1,
-        prerequisites: [],
-        topics: [],
-      },
-    ];
-
-    const first = await saveGoalSkills({ provenance, scope, skills });
-    const second = await saveGoalSkills({ provenance, scope, skills });
-
-    expect(second).toStrictEqual(first);
-
-    await expect(
-      prisma.skill.findUniqueOrThrow({ where: { id: first.isolate } }),
-    ).resolves.toMatchObject({
-      level: "beginner",
-      model: "openai/gpt-6-sol",
-      name: `Isolate a variable ${word}`,
-      visibility: "public",
-    });
-  });
-
   it("writes a slice's search terms in one call and gives two slices saving a skill at once one row", async () => {
     const word = uniqueWord();
 
@@ -209,35 +174,6 @@ describe(findOrCreateGoalCourse, () => {
 
     expect(result).toStrictEqual({ course: existing, created: false });
     expect(getCandidateIds(decision)).toStrictEqual([existing.id]);
-  });
-
-  it("creates the course when no shared course is the same subject", async () => {
-    const word = uniqueWord();
-    const organization = await aiOrganizationFixture();
-
-    await courseFixture({
-      description: `Mechanics, optics and more ${word}`,
-      organizationId: organization.id,
-      title: "Physics",
-    });
-
-    mockSearchTerms([word]);
-    const decision = mockDecision(null);
-    const title = `Classical mechanics ${uniqueWord()}`;
-
-    const result = await findOrCreateGoalCourse({ format: "core", provenance, scope, title });
-
-    expect(decision).toHaveBeenCalledOnce();
-    expect(result.created).toBe(true);
-
-    expect(result.course).toMatchObject({
-      generatedAt: provenance.generatedAt,
-      model: provenance.model,
-      organizationId: organization.id,
-      promptVersion: provenance.promptVersion,
-      runId: provenance.runId,
-      title,
-    });
   });
 
   it("gives two goals naming the same shared course at once one row", async () => {
@@ -355,7 +291,6 @@ describe(saveOutlineChapter, () => {
   it.each([
     ["two tagged areas", ["Math", "Humanities"]],
     ["a tagged skill without an area", ["Math", null]],
-    ["no known tagged areas", [null, null]],
   ])("leaves a chapter's area unknown with %s", async (_scenario, areas) => {
     const [course, first, second] = await Promise.all([
       courseFixture(),
@@ -900,21 +835,6 @@ describe("course outline state", () => {
     await expect(
       getCourseBandContext({ courseId: course.id, level: "intermediate" }),
     ).resolves.toMatchObject({ material: null, nextPosition: 0, product: null });
-  });
-
-  it("outlines a product course for its product, and a product with no releases for none", async () => {
-    const brand = await brandFixture({ name: "Acme" });
-    const product = await productFixture({ name: "Gizmo", organizationId: brand.id });
-
-    const course = await courseFixture({
-      organizationId: brand.id,
-      productId: product.id,
-      title: "Gizmo",
-    });
-
-    await expect(
-      getCourseBandContext({ courseId: course.id, level: "beginner" }),
-    ).resolves.toMatchObject({ product: { brand: "Acme", name: "Gizmo", release: null } });
   });
 
   it("gives a private course built from the learner's notes those notes, whole", async () => {

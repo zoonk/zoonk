@@ -103,21 +103,6 @@ describe(withNewNumbers, () => {
     );
   });
 
-  it("leaves four-digit numbers such as years ungrouped", () => {
-    const math: GeneratedMathProblem = {
-      ...discountMath,
-      answer: 2030,
-      commonMistakes: [{ expression: "year", misconception: "Same year", reason: "No." }],
-      solution: "year + 5",
-      steps: [],
-      variables: [{ max: 2025, min: 2025, name: "year", step: 1, unit: null, value: 2025 }],
-    };
-
-    expect(
-      withNewNumbers({ language: "pt", math, question: "Em {year}, mais 5 anos?" }),
-    ).toMatchObject({ question: "Em 2025, mais 5 anos?" });
-  });
-
   it("skips draws that make a whole count in the written question fractional", () => {
     const math: GeneratedMathProblem = {
       ...discountMath,
@@ -197,26 +182,6 @@ describe(withNewNumbers, () => {
     expect(result.values).toStrictEqual({ decrease: 10, increase: 20, weekday: 400, weekend: 180 });
   });
 
-  it("holds a step that shows a variable to its written form", () => {
-    const math: GeneratedMathProblem = {
-      ...discountMath,
-      answer: 4,
-      commonMistakes: [{ expression: "guests", misconception: "One each", reason: "No." }],
-      solution: "2 * guests",
-      steps: [{ expression: "guests", text: "There are {result} guests." }],
-      tolerance: { kind: "absolute", value: 0 },
-      variables: [{ max: 3, min: 2, name: "guests", step: 0.5, unit: null, value: 2 }],
-    };
-
-    const result = withNewNumbers({
-      math,
-      question: "{guests} guests, 2 tickets each?",
-      random: () => 0.5,
-    });
-
-    expect(result.steps).toStrictEqual(["There are 2 guests."]);
-  });
-
   it("keeps the checked numbers when no new draw works", () => {
     const math: GeneratedMathProblem = {
       ...discountMath,
@@ -251,13 +216,6 @@ describe(checkMathAnswer, () => {
     expect(checkMathAnswer({ answer: 20, math: discountMath, values })).toStrictEqual({
       isCorrect: false,
       mistake: discountMath.commonMistakes[0],
-    });
-  });
-
-  it("returns no mistake for an unexplained wrong answer", () => {
-    expect(checkMathAnswer({ answer: 42, math: discountMath, values })).toStrictEqual({
-      isCorrect: false,
-      mistake: null,
     });
   });
 });

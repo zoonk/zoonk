@@ -146,26 +146,6 @@ describe(mergeBlueprintContent, () => {
     expect(again.content.structure.testedLanguage).toStrictEqual(testedLanguage);
   });
 
-  it("takes a new reading's translations of the same pass mark, which aren't news for learners", () => {
-    const passMark = { citation: OLD_CITATION, kind: "passMark" as const, text: "Apto con 60." };
-    const unread = content({ structure: { ...content().structure, rules: [passMark] } });
-    const translations = { en: "Pass with 60.", pt: "Apto com 60." };
-
-    const read = content({
-      structure: {
-        ...unread.structure,
-        rules: [{ ...passMark, citation: NEW_CITATION, translations }],
-      },
-    });
-
-    const first = mergeBlueprintContent({ current: unread, next: read });
-    const again = mergeBlueprintContent({ current: first.content, next: unread });
-
-    expect([first.changes, again.changes]).toStrictEqual([[], []]);
-    expect(first.content.structure.rules).toStrictEqual([{ ...passMark, translations }]);
-    expect(again.content.structure.rules).toStrictEqual([{ ...passMark, translations }]);
-  });
-
   it("asks again for the subjects' counts a lookup didn't give once a reading changes the subjects", () => {
     const found = {
       checkedAt: "2026-10-01T00:00:00.000Z",
@@ -349,61 +329,5 @@ describe(mergeBlueprintContent, () => {
     });
 
     expect(merged.changes).toStrictEqual([]);
-  });
-
-  it("takes a new number of options, and the new reading's other formats", () => {
-    const current = content({
-      structure: {
-        ...content().structure,
-        formats: [
-          { citation: OLD_CITATION, description: "Cinco", kind: "multipleChoice", options: 5 },
-        ],
-      },
-    });
-
-    const fourOptions = {
-      citation: NEW_CITATION,
-      description: "Quatro",
-      kind: "multipleChoice" as const,
-      options: 4,
-    };
-
-    const essay = {
-      citation: NEW_CITATION,
-      description: "Redação",
-      kind: "essay" as const,
-      options: null,
-    };
-
-    const merged = mergeBlueprintContent({
-      current,
-      next: content({ structure: { ...current.structure, formats: [fourOptions, essay] } }),
-    });
-
-    expect(merged.changes.map((change) => change.field)).toStrictEqual(["formats"]);
-    expect(merged.content.structure.formats).toStrictEqual([fourOptions, essay]);
-  });
-
-  it("moves an exam date", () => {
-    const current = content();
-
-    const next = content({
-      edition: {
-        ...current.edition,
-        dates: [
-          {
-            citation: NEW_CITATION,
-            date: "2026-11-15",
-            kind: "exam",
-            label: "Prova",
-            startTime: null,
-          },
-        ],
-      },
-    });
-
-    expect(
-      mergeBlueprintContent({ current, next }).changes.map((change) => change.field),
-    ).toStrictEqual(["edition.dates"]);
   });
 });

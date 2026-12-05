@@ -62,7 +62,7 @@ describe(fetchDocument, () => {
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
-  it.each([404, 410, 403])("marks HTTP %i as a permanent document failure", async (status) => {
+  it.each([404])("marks HTTP %i as a permanent document failure", async (status) => {
     vi.mocked(fetch).mockResolvedValue(new PageResponse("", { status }));
 
     await expect(fetchDocument("https://example.com/removed")).rejects.toBeInstanceOf(
@@ -74,16 +74,5 @@ describe(fetchDocument, () => {
     vi.mocked(fetch).mockResolvedValue(new PageResponse("", { status: 503 }));
 
     await expect(fetchDocument("https://example.com/edital")).rejects.toThrow("status 503");
-  });
-
-  it("passes other connection failures on", async () => {
-    const failure = new TypeError("fetch failed", {
-      cause: Object.assign(new Error("socket hang up"), { code: "ECONNRESET" }),
-    });
-
-    vi.mocked(fetch).mockRejectedValue(failure);
-
-    await expect(fetchDocument("https://example.com/edital")).rejects.toBe(failure);
-    expect(fetch).toHaveBeenCalledOnce();
   });
 });

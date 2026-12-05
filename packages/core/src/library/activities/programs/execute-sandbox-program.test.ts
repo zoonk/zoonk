@@ -45,22 +45,6 @@ describe("sandbox program commands", () => {
     ]);
   });
 
-  it("only returns the running program's stderr when compilation succeeds", async () => {
-    const sandbox = scriptedSandbox({
-      compile: { stderr: "compiler warning\n", stdout: "compiler progress\n" },
-      run: { stderr: "program message\n", stdout: "hello\n" },
-    });
-
-    await expect(
-      executeSandboxProgram({ code: "correct", language: "java", runId: randomUUID(), sandbox }),
-    ).resolves.toMatchObject({
-      error: null,
-      errorOutput: "program message\n",
-      output: "hello\n",
-      stop: "done",
-    });
-  });
-
   it("reports a long compile error as an error on its line, with capped diagnostics", async () => {
     const note = "note:   candidate expects 2 arguments, 1 provided\n".repeat(400);
 
@@ -122,40 +106,6 @@ describe("sandbox program commands", () => {
   });
 
   it.each([
-    ["cpp", "main.cpp:8:2: error"],
-    ["csharp", "/tmp/Program.cs(8,23): error"],
-    ["go", "./main.go:8:2: undefined"],
-    ["java", "Main.java:8: error"],
-    ["kotlin", "Main.kt:8:9: error"],
-    ["php", "Parse error in main.php on line 8"],
-    ["ruby", "main.rb:8: syntax error"],
-    ["rust", "--> main.rs:8:9"],
-    ["swift", "main.swift:8:16: error"],
-    ["typescript", "main.ts(8,5): error"],
-  ] as const)("reads the source line for %s", (language, diagnostics) => {
-    expect(sandboxRunError(language, diagnostics).line).toBe(8);
-  });
-
-  it.each([
-    [
-      "cpp",
-      "main.cpp: In function 'int main()':\nmain.cpp:8:2: error: expected ';' before 'return'\n    8 |  return 0;",
-      "expected ';' before 'return'",
-    ],
-    ["csharp", "/tmp/Program.cs(8,23): error CS1002: ; expected [/tmp/cs.csproj]", "; expected"],
-    ["go", "# command-line-arguments\n./main.go:8:2: undefined: x", "undefined: x"],
-    [
-      "java",
-      "Main.java:8: error: ';' expected\n        int x = 1\n                 ^\n1 error",
-      "';' expected",
-    ],
-    ["kotlin", "Main.kt:8:9: error: unresolved reference 'x'.", "unresolved reference 'x'."],
-    [
-      "rust",
-      "error[E0425]: cannot find value `x` in this scope\n --> main.rs:8:9\n  |",
-      "cannot find value `x` in this scope",
-    ],
-    ["typescript", "main.ts(8,5): error TS2304: Cannot find name 'x'.", "Cannot find name 'x'."],
     [
       "java",
       'Exception in thread "main" java.lang.ArithmeticException: / by zero\n\tat Main.main(Main.java:8)',

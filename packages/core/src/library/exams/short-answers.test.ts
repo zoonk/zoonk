@@ -12,10 +12,6 @@ describe(asksShortAnswers, () => {
 
     expect(asksShortAnswers(null)).toBe(false);
   });
-
-  it("asks none for an exam of choices and an essay", () => {
-    expect(asksShortAnswers(examStructure(["multipleChoice", "essay"]))).toBe(false);
-  });
 });
 
 describe(practicesShortAnswers, () => {

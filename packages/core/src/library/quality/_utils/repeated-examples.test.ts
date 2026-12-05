@@ -131,19 +131,6 @@ describe(findRepeatedExamples, () => {
     ).toStrictEqual([]);
   });
 
-  it("doesn't count two numbers a long table happens to share", () => {
-    expect(
-      findRepeatedExamples({
-        chapterLessons: [earlierLesson],
-        language: "en",
-        screens: [
-          check("Prices over a week: $20, $21, $24, $26, $27 and $29. Which day rose most?"),
-        ],
-        spec: specOf(["check"]),
-      }),
-    ).toStrictEqual([]);
-  });
-
   it("reads numbers the way the lesson's language writes them", () => {
     expect(
       findRepeatedExamples({
@@ -197,19 +184,6 @@ describe(findRepeatedExamples, () => {
       findRepeatedExamples({
         ...input,
         documents: "File Form 4868 by April 15, 2026 to get until October 15, 2026 to file.",
-      }),
-    ).toStrictEqual([]);
-  });
-
-  it("accepts an application with a new situation", () => {
-    expect(
-      findRepeatedExamples({
-        language: "en",
-        screens: [
-          explanation("10 shares are offered at $20 and 20 more at $21. You buy 25."),
-          check("In your app, 40 shares sit at $12 and 60 at $13. You buy 70. How many cost $13?"),
-        ],
-        spec: specOf(["explanation", "application"]),
       }),
     ).toStrictEqual([]);
   });

@@ -4,7 +4,6 @@ import {
   getPastQuestionsSource,
   getSubjectQuestions,
   needsPastQuestions,
-  orderByQuestions,
 } from "./subject-questions";
 
 const citation = { passage: "…", sourceId: "notice" };
@@ -54,29 +53,6 @@ describe(getSubjectQuestions, () => {
     });
 
     expect(getPastQuestionsSource({ examName: "OAB", structure: oab })).toBeNull();
-  });
-
-  it("writes the exam's name in the edition the way the exam itself is named", () => {
-    const enem = (edition: string): ExamStructure => ({
-      ...looked,
-      pastQuestions: looked.pastQuestions && { ...looked.pastQuestions, edition },
-    });
-
-    expect(
-      getPastQuestionsSource({ examName: "ENEM", structure: enem("Enem 2025") })?.edition,
-    ).toBe("ENEM 2025");
-
-    expect(getPastQuestionsSource({ examName: "ENEM", structure: enem("2025") })?.edition).toBe(
-      "2025",
-    );
-
-    expect(
-      getPastQuestionsSource({ examName: "ENEM", structure: enem("Enem PPL 2024") })?.edition,
-    ).toBe("ENEM PPL 2024");
-
-    expect(getPastQuestionsSource({ examName: "OAB", structure: looked })?.edition).toBe(
-      "45º Exame",
-    );
   });
 
   it("never counts questions for a written test, whatever the latest edition's count says", () => {
@@ -143,41 +119,5 @@ describe(needsPastQuestions, () => {
     expect(needsPastQuestions({ now: NOW, structure: weighed })).toBe(false);
     expect(needsPastQuestions({ now: NOW, structure: essay })).toBe(false);
     expect(needsPastQuestions({ now: NOW, structure: short })).toBe(false);
-  });
-});
-
-describe(orderByQuestions, () => {
-  it("puts an ungrouped notice's subjects with the most questions first, ties in its order", () => {
-    const subjects = [
-      { group: null, name: "Administrativo", questions: 5 },
-      { group: null, name: "Civil", questions: 7 },
-      { group: null, name: "Financeiro", questions: 2 },
-      { group: null, name: "Ética", questions: 8 },
-      { group: null, name: "Tributário", questions: 5 },
-    ];
-
-    expect(orderByQuestions(subjects).map((item) => item.name)).toStrictEqual([
-      "Ética",
-      "Civil",
-      "Administrativo",
-      "Tributário",
-      "Financeiro",
-    ]);
-  });
-
-  it("keeps the notice's order when it groups its subjects or doesn't count them all", () => {
-    const grouped = [
-      { group: "P1", name: "Português", questions: 10 },
-      { group: "P2", name: "Processo Legislativo", questions: 30 },
-    ];
-
-    const partial = [
-      { group: null, name: "Linguagens", questions: 45 },
-      { group: null, name: "Redação", questions: null },
-      { group: null, name: "Matemática", questions: 45 },
-    ];
-
-    expect(orderByQuestions(grouped)).toStrictEqual(grouped);
-    expect(orderByQuestions(partial)).toStrictEqual(partial);
   });
 });

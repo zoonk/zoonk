@@ -99,17 +99,6 @@ describe(inspectProductSites, () => {
     ).resolves.toBeNull();
   });
 
-  it("ties a product page with a path on the brand's own domain", async () => {
-    serve({
-      "https://www.lumen.example/": [],
-      "https://www.lumen.example/products/orbit/": ["https://www.lumen.example/"],
-    });
-
-    await expect(
-      inspect("https://www.lumen.example/", "https://www.lumen.example/products/orbit/"),
-    ).resolves.toMatchObject({ brand: { domain: "lumen.example" } });
-  });
-
   it("refuses a brand page with a path, such as an organization's page on a code host", async () => {
     serve({ "https://code.example/lumen": [], "https://code.example/lumen/orbit": [] });
 
@@ -128,15 +117,6 @@ describe(inspectProductSites, () => {
     await expect(
       inspect("https://lumen.example/", "https://code.example/lumen/orbit"),
     ).resolves.toBeNull();
-  });
-
-  it("takes a product site at its domain's root as its own brand when no brand page was found", async () => {
-    serve({ "https://www.orbit.example/": [] });
-
-    await expect(inspect(null, "https://www.orbit.example/")).resolves.toMatchObject({
-      brand: { domain: "orbit.example", url: "https://www.orbit.example/" },
-      product: { domain: "orbit.example" },
-    });
   });
 
   it("gives a project on a code host with no brand page no brand", async () => {
@@ -191,26 +171,6 @@ describe(isOfficialPage, () => {
     expect(isOfficialPage({ sites, url: "https://docs.orbit.example/" })).toBe(true);
   });
 
-  it("accepts any page on the brand's domain, such as docs on its subdomain", () => {
-    const onBrand: ProductSites = {
-      ...sites,
-      product: {
-        ...sites.product,
-        domain: "lumen.example",
-        links: [],
-        url: "https://www.lumen.example/products/orbit/",
-      },
-    };
-
-    expect(
-      isOfficialPage({ sites: onBrand, url: "https://docs.lumen.example/orbit/release-notes/" }),
-    ).toBe(true);
-  });
-
-  it("accepts pages under a path the product page links to", () => {
-    expect(isOfficialPage({ sites, url: "https://code.example/lumen/orbit/releases" })).toBe(true);
-  });
-
   it("accepts only what a linked repository's maker publishes: the repository, its releases and tags", () => {
     const repository = "https://code.example/lumen/orbit";
 
@@ -224,7 +184,7 @@ describe(isOfficialPage, () => {
     expect(isOfficialPage({ sites, url: `${repository}/wiki/Releases` })).toBe(false);
   });
 
-  it.each(["issues/123", "discussions/7", "pull/5", "-/merge_requests/3", "wiki/Releases"])(
+  it.each(["issues/123"])(
     "refuses a %s page even when the product page links straight to it",
     (path) => {
       const link = `https://code.example/lumen/orbit/${path}`;

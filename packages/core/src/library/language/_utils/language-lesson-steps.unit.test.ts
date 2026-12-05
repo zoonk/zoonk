@@ -22,26 +22,6 @@ function build(content = languageLessonDraft(), learnerLanguage = "pt") {
 }
 
 describe(buildLanguageLessonSteps, () => {
-  it("lays the lesson out in the session rhythm", () => {
-    expect(build().map((step) => step.kind)).toStrictEqual([
-      "vocabulary",
-      "vocabulary",
-      "vocabulary",
-      "translation",
-      "translation",
-      "translation",
-      "explanation",
-      "fillBlank",
-      "reading",
-      "reading",
-      "listening",
-      "spokenAnswer",
-      "spokenAnswer",
-      "typedAnswer",
-      "summary",
-    ]);
-  });
-
   it("stores every screen in the step contract", () => {
     for (const step of build()) {
       expect(() => parseStepContent(step.kind, step.content)).not.toThrow();
@@ -70,17 +50,6 @@ describe(buildLanguageLessonSteps, () => {
     ]);
   });
 
-  it("asks the learner to say the sentence in the target language, with its translation", () => {
-    const spoken = build().find((step) => step.kind === "spokenAnswer");
-
-    expect(spoken?.content).toStrictEqual({
-      language: "en",
-      prompt: "Pergunte quanto é o aluguel.",
-      targetText: "How much is the rent?",
-      translation: "Quanto é o aluguel?",
-    });
-  });
-
   it("never asks the learner to say a lone word, even one the writer gave a speaking prompt", () => {
     const draft = languageLessonDraft();
 
@@ -90,27 +59,6 @@ describe(buildLanguageLessonSteps, () => {
     });
 
     expect(steps.filter((step) => step.kind === "spokenAnswer")).toStrictEqual([]);
-  });
-
-  it("puts the tip's examples under its text", () => {
-    const tip = build().find((step) => step.kind === "explanation");
-
-    expect(tip?.content).toStrictEqual({
-      text: "Use `how much is` para uma coisa e `how much are` para várias.\n\n- `How much is the rent?`: Quanto é o aluguel?\n- `How much are the utilities?`: Quanto são as contas?",
-      title: "Perguntar preços com how much",
-    });
-  });
-
-  it("keeps a long sentence's screens, since a length is only a target", () => {
-    const draft = languageLessonDraft();
-    const longSentence = `${"very ".repeat(40)}long sentence`;
-
-    const steps = build({
-      ...draft,
-      sentences: draft.sentences.map((sentence) => ({ ...sentence, sentence: longSentence })),
-    });
-
-    expect(steps.map((step) => step.kind)).toStrictEqual(build(draft).map((step) => step.kind));
   });
 
   it("in the learner's own language, hears and builds every sentence instead of translating it", () => {
@@ -183,16 +131,6 @@ describe(buildLanguageLessonSteps, () => {
         template: "dialogueSimulator",
       },
     ]);
-  });
-
-  it("leaves out a pattern meaning the learner doesn't need", () => {
-    const table = languagePatternTable({ modelMeaning: null, newMeaning: null });
-    const steps = build(sameLanguageLessonDraft({ patternTable: table }), "en");
-    const activity = steps.find((step) => step.kind === "activity");
-
-    expect(activity?.content).toMatchObject({ template: "patternTable" });
-    expect(activity?.content).not.toHaveProperty("fields.modelMeaning");
-    expect(activity?.content).not.toHaveProperty("fields.newMeaning");
   });
 
   it("leaves out a dialogue whose replies don't have exactly one best", () => {

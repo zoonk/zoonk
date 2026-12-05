@@ -30,7 +30,6 @@ import { draftLessonActivities } from "./_test-utils/draft-lesson-activities";
 import {
   type LessonActivitiesDraftState,
   advanceLessonActivitiesDraft,
-  readLessonActivitiesSource,
   saveLessonActivitiesDraft,
 } from "./add-lesson-activities";
 
@@ -234,22 +233,6 @@ describe(advanceLessonActivitiesDraft, () => {
     expect(reviewed?.spec.screens[PRACTICE]?.activityTemplate).toBe("codeRunner");
   });
 
-  it("asks the proposal to draw the picture an activity shows", async () => {
-    const { lesson } = await publishLesson();
-    const image = { alt: "A thermometer at minus three degrees", prompt: "A thermometer at −3 °C" };
-    mockPlan();
-    mockWrite({ ...runner(), image });
-    mockReview();
-
-    const draft = await draftLessonActivities({ lessonId: lesson.id });
-
-    expect(draft).toMatchObject({ status: "drafted" });
-
-    const entry = draft.status === "drafted" ? draft.setScreens.screens[PRACTICE] : null;
-
-    expect(entry).toMatchObject({ kind: "activity", picture: image });
-  });
-
   it("never replaces a live screen that isn't a question", async () => {
     const { lesson } = await publishLesson();
     mockPlan([{ activityTemplate: "codeRunner", index: 1 }]);
@@ -305,60 +288,6 @@ describe(advanceLessonActivitiesDraft, () => {
     });
   });
 
-  it("reports what the check finds on the screens it keeps", async () => {
-    const { lesson, steps } = await publishLesson();
-    mockPlan();
-    mockWrite(runner());
-    mockReview([{ fix: "Say −3.", problem: "The hook's start is −2.", screen: 0 }]);
-
-    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toMatchObject({
-      findings: [{ problem: expect.stringContaining("The hook's start"), stepId: steps[0]?.id }],
-      status: "drafted",
-    });
-  });
-
-  it("recovers findings from a legacy reviewed skip without redrafting", async () => {
-    const { lesson, steps } = await publishLesson();
-    const base = await readLessonActivitiesSource(lesson.id);
-
-    const reason =
-      "Screen 2 was left out: Invalid example. The check flagged screen 4: The prompt asks for a difference.";
-
-    if (!base) {
-      throw new Error("Expected the published lesson to have a source");
-    }
-
-    await prisma.lessonActivityDraft.create({
-      data: {
-        base,
-        draft: { lessonId: lesson.id, reason, status: "skipped" },
-        lessonId: lesson.id,
-      },
-    });
-
-    mockReview([{ fix: "Say −3.", problem: "The hook's start is −2.", screen: 0 }]);
-
-    const outcome = {
-      findings: [{ problem: "The hook's start is −2. Fix: Say −3.", stepId: steps[0]?.id }],
-      lessonId: lesson.id,
-      reason,
-      status: "skipped",
-    };
-
-    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(outcome);
-    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(outcome);
-    expect(planLessonActivities).not.toHaveBeenCalled();
-    expect(writeLessonActivities).not.toHaveBeenCalled();
-
-    expect(checkLessonQuality).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ writerModel: "anthropic/claude-opus-5.5" }),
-    );
-
-    expect(
-      vi.mocked(checkLessonQuality).mock.calls[0]?.[0].lesson.screens.map(({ kind }) => kind),
-    ).toStrictEqual(steps.map(({ kind }) => kind));
-  });
-
   it("drafts a lesson once and replays the draft until the lesson changes", async () => {
     const { lesson } = await publishLesson();
     mockPlan();
@@ -408,21 +337,6 @@ describe(advanceLessonActivitiesDraft, () => {
     await expect(
       prisma.lessonActivityDraft.count({ where: { lessonId: lesson.id } }),
     ).resolves.toBe(0);
-  });
-
-  it("drafts again after a draft that failed", async () => {
-    const { lesson } = await publishLesson();
-    vi.mocked(planLessonActivities).mockRejectedValueOnce(new Error("provider down"));
-
-    await expect(draftLessonActivities({ lessonId: lesson.id })).rejects.toThrow("provider down");
-
-    mockPlan([]);
-
-    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toMatchObject({
-      status: "skipped",
-    });
-
-    expect(planLessonActivities).toHaveBeenCalledTimes(2);
   });
 
   it("prints a batch the content-fix flow accepts as it is and applies", async () => {

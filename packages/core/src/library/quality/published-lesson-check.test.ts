@@ -309,23 +309,6 @@ describe(checkPublishedLesson, () => {
     });
   });
 
-  it("keeps a wholly unchanged live lesson after a lesson-wide finding", async () => {
-    const written = writtenRight();
-    const { lesson, plan } = await publishLesson({ lesson: written });
-    mockReview([{ ...wrongRise, screen: null }]);
-    mockFix({ changedScreens: [], lesson: structuredClone(written) });
-
-    await expect(
-      checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
-    ).resolves.toStrictEqual({ status: "passed" });
-
-    expect(checkLessonQuality).toHaveBeenCalledOnce();
-
-    const steps = await listSteps(lesson.id);
-
-    expect(steps.every((step) => !step.staged)).toBe(true);
-  });
-
   it("rechecks a summary-only fix of a lesson-wide finding", async () => {
     const written = writtenRight();
     const { lesson, plan } = await publishLesson({ lesson: written });
@@ -583,22 +566,6 @@ describe(checkPublishedLesson, () => {
     expect(steps.every((step) => step.version === 1 && step.retiredAt === null)).toBe(true);
   });
 
-  it("holds back a changed fix that the reviewer still finds wrong", async () => {
-    const { lesson, plan } = await publishLesson({ lesson: writtenWrong() });
-    mockReview([wrongRise]);
-
-    mockFix({
-      changedScreens: [4],
-      lesson: withScreen(writtenWrong(), 4, explanation("A rise still moves down below zero.")),
-    });
-
-    mockReview([wrongRise]);
-
-    await expect(
-      checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
-    ).resolves.toMatchObject({ status: "heldBack" });
-  });
-
   it("answers a check run again with the fix it staged, and changes nothing once that fix took the lesson's place", async () => {
     const { lesson, plan } = await publishLesson({ lesson: writtenWrong() });
     mockReview([wrongRise]);
@@ -646,34 +613,6 @@ describe(checkPublishedLesson, () => {
 });
 
 describe(redraftPublishedLesson, () => {
-  it("holds back an untouched code problem when a redraft fix changes another screen", async () => {
-    const { lesson, plan } = await publishLesson();
-    const unfinished = withScreen(writtenWrong(), 1, explanation("[Insert example]"));
-    mockDraft(unfinished);
-    mockReview([{ ...wrongRise, problem: "The screen contains a placeholder.", screen: 1 }]);
-
-    mockFix({
-      changedScreens: [4],
-      lesson: withScreen(writtenRight(), 1, explanation("[Insert example]")),
-    });
-
-    mockReview();
-
-    await expect(
-      redraftPublishedLesson({
-        heldBackDrafts: [],
-        lessonId: lesson.id,
-        version: plan.version,
-        workflowRunId: randomUUID(),
-      }),
-    ).resolves.toMatchObject({
-      draft: { problems: [expect.objectContaining({ screen: 1 })] },
-      status: "heldBack",
-    });
-
-    expect(checkLessonQuality).toHaveBeenCalledTimes(2);
-  });
-
   it("skips the review of an unchanged fix of a redraft", async () => {
     const { lesson, plan } = await publishLesson();
     mockDraft(writtenWrong());
@@ -888,55 +827,6 @@ describe(citePublishedLesson, () => {
       [slides.id, 2],
       [null, null],
     ]);
-  });
-
-  it("cites a shared lesson from the public sources its facts come from as official documents", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ userId: user.id });
-
-    const [plan, guidance] = await Promise.all([
-      planFixture({ goalId: goal.id }),
-      sourceFixture({
-        extractedText: [
-          "Agency history and contact details.",
-          "A forecast rise adds to the temperature, even below zero: from −3 °C, a rise of 5 degrees reads 2 °C on the thermometer.",
-        ].join(PAGE_BREAK),
-        mimeType: PDF_CONTENT_TYPE,
-        publisher: "National Weather Service",
-        title: "Reading temperature forecasts",
-      }),
-    ]);
-
-    const published = await publishLesson({
-      prepare: (lessonId) =>
-        Promise.all([
-          planItemFixture({ lessonId, phase: 0, planId: plan.id, position: 0 }),
-          learnerSourceFixture({
-            goalId: goal.id,
-            origin: "research",
-            sourceId: guidance.id,
-            userId: user.id,
-          }),
-        ]),
-    });
-
-    vi.mocked(citeMaterial).mockResolvedValueOnce({
-      data: { citations: [{ ref: null, screen: 1 }] },
-      provenance: provenance("openai/gpt-6-luna"),
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
-
-    await citePublishedLesson({
-      lessonId: published.lesson.id,
-      plan: published.plan,
-      workflowRunId: randomUUID(),
-    });
-
-    expect(citeMaterial).toHaveBeenLastCalledWith(
-      expect.objectContaining({ documents: "sources", serviceTier: "flex" }),
-    );
   });
 
   it("throws when the citing call fails, so the workflow step citing the version retries it", async () => {

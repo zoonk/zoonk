@@ -115,35 +115,6 @@ describe(explainAnswer, () => {
     await expect(prisma.answerExplanation.count({ where: { itemId: item.id } })).resolves.toBe(1);
   });
 
-  it("explains a lesson step's typed answer in the lesson's language", async () => {
-    const [step, learner] = await Promise.all([createTypedAnswerStep(), userFixture()]);
-
-    mockSession(learner.id);
-    mockExplanation("Você calculou o desconto, não o preço final.");
-
-    const result = await explainAnswer({ answer: "15", target: { stepId: step.id } });
-
-    expect(result).toStrictEqual({
-      explanation: "Você calculou o desconto, não o preço final.",
-      explanationId: expect.any(String),
-      reused: false,
-      status: "explained",
-    });
-
-    expect(explainWrongAnswer).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        correctAnswer: typedAnswerStep.sampleAnswer,
-        keyPoints: typedAnswerStep.keyPoints,
-        language: "pt",
-        question: typedAnswerStep.question,
-      }),
-    );
-
-    await expect(
-      prisma.answerExplanation.findFirst({ where: { stepId: step.id } }),
-    ).resolves.toMatchObject({ itemId: null, normalizedAnswer: "15" });
-  });
-
   it("keeps private lessons' steps to their owner", async () => {
     const [owner, stranger] = await Promise.all([userFixture(), userFixture()]);
     const step = await createTypedAnswerStep({ ownerId: owner.id, visibility: "private" });

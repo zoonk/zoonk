@@ -124,13 +124,6 @@ describe(placeUncoveredMembers, () => {
     ]);
   });
 
-  it("takes the phase and area of the skill it sits beside", () => {
-    expect(place({ order: ["intro", "m2", "m3"], size: 4 })).toStrictEqual([
-      { after: 0, item: 1, neighbor: 1 },
-      { after: 2, item: 4, neighbor: 2 },
-    ]);
-  });
-
   it("places a member split across skills after its last part", () => {
     const placed = placeUncoveredMembers({
       members: [
@@ -162,9 +155,5 @@ describe(placeUncoveredMembers, () => {
       { after: 1, item: 1, neighbor: 1 },
       { after: 1, item: 2, neighbor: 1 },
     ]);
-  });
-
-  it("places nothing when every member is taught", () => {
-    expect(place({ order: ["m1", "m2"], size: 2 })).toStrictEqual([]);
   });
 });

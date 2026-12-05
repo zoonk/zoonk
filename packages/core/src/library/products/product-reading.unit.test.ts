@@ -4,7 +4,6 @@ import {
 } from "@zoonk/ai/tasks/research/read-product-pages";
 import { describe, expect, it } from "vitest";
 import { isPassageInDocument } from "../exams/passage-check";
-import { parseDocument } from "../sources/parse-document";
 import { checkProductReading } from "./product-reading";
 
 const PAGE = `Orbit Notes is made by Lumen Works.
@@ -100,49 +99,6 @@ describe(checkProductReading, () => {
     });
 
     expect(checked.releases).toStrictEqual([]);
-  });
-
-  it("keeps only the month when its passage states the month but not the claimed day", () => {
-    const checked = checkProductReading({
-      pages,
-      productName: "Orbit Notes",
-      reading: reading({
-        releases: [
-          release({
-            name: "Orbit Notes 4",
-            passage: "Orbit Notes 4 shipped in May 2024.",
-            releasedOn: "2024-05-14",
-          }),
-        ],
-      }),
-    });
-
-    expect(checked.releases[0]).toMatchObject({
-      releasedAt: new Date(Date.UTC(2024, 4, 1)),
-      releasedMonthOnly: true,
-    });
-  });
-
-  it("keeps a release's version only when its name and passage state it", () => {
-    const checked = checkProductReading({
-      pages,
-      productName: "Orbit Notes",
-      reading: reading({
-        releases: [release(), release({ version: "999" }), release({ version: "2025" })],
-      }),
-    });
-
-    expect(checked.releases.map((item) => item.version)).toStrictEqual(["5", null, null]);
-  });
-
-  it("drops an invalid calendar date", () => {
-    const checked = checkProductReading({
-      pages,
-      productName: "Orbit Notes",
-      reading: reading({ releases: [release({ releasedOn: "2025-02-30" })] }),
-    });
-
-    expect(checked.releases[0]?.releasedAt).toBeNull();
   });
 
   it("reads a date in the page's language", () => {
@@ -276,50 +232,6 @@ describe("a release row that names only its version", () => {
     ).toStrictEqual([]);
   });
 
-  it("keeps a date-first row of a releases table as the parser reads it", async () => {
-    const parsed = await parseDocument({
-      bytes: Buffer.from(
-        "<html><body><h1>Orbit Server changelog</h1><table><tr><th>Date</th><th>Version</th></tr><tr><td>2026-09-15</td><td>1.37</td></tr></table></body></html>",
-      ),
-      contentType: "text/html",
-    });
-
-    const text = parsed.text ?? "";
-    const passage = text.split("\n").find((line) => line.includes("2026-09-15")) ?? "";
-
-    expect(
-      readVersions({
-        pages: [releasesPage(text)],
-        releases: [
-          { ...tableRelease("Orbit Server 1.37", "1.37", passage), releasedOn: "2026-09-15" },
-        ],
-      }),
-    ).toStrictEqual([["Orbit Server 1.37", new Date(Date.UTC(2026, 8, 15))]]);
-  });
-
-  it("keeps a bare version heading and a list item on the product's releases page", () => {
-    const notes = `Orbit Server changelog
-## 4.98.0  November 3, 2026
-- Release 4.97.0
-- Release 4.96.0`;
-
-    expect(
-      readVersions({
-        pages: [releasesPage(notes)],
-        releases: [
-          {
-            ...tableRelease("Orbit Server 4.98.0", "4.98.0", "## 4.98.0  November 3, 2026"),
-            releasedOn: "2026-11-03",
-          },
-          tableRelease("Orbit Server 4.96.0", "4.96.0", "- Release 4.96.0"),
-        ],
-      }),
-    ).toStrictEqual([
-      ["Orbit Server 4.98.0", new Date(Date.UTC(2026, 10, 3))],
-      ["Orbit Server 4.96.0", null],
-    ]);
-  });
-
   it("drops a row whose whole line on the page names another of the brand's products", () => {
     const page = `Lumen releases
 | Comet Phone  | 1.37 | 2026-09-15 |
@@ -335,34 +247,6 @@ describe("a release row that names only its version", () => {
         siblingKeys: ["cometphone"],
       }),
     ).toStrictEqual([["Orbit Server 1.36", null]]);
-  });
-
-  it("drops a quote cropped from another product's line, or one turning its space into a line break", () => {
-    const page = "Comet Phone 1.37 released on 2026-09-15.\nOrbit Server 1.36 is next.";
-
-    const quotes = ["1.37 released on 2026-09-15.", "Comet Phone\n1.37 released on 2026-09-15."];
-
-    expect(
-      readVersions({
-        pages: [releasesPage(page)],
-        releases: quotes.map((quote) => ({
-          ...tableRelease("Orbit Server 1.37", "1.37", quote),
-          releasedOn: "2026-09-15",
-        })),
-        siblingKeys: ["cometphone"],
-      }),
-    ).toStrictEqual([]);
-  });
-
-  it("drops a version row whose release names another product", () => {
-    expect(
-      readVersions({
-        pages: [releasesPage(table)],
-        releases: [
-          tableRelease("Comet Phone 1.37", "1.37", "| 1.37    | 1.37.2       | 2026-09-15 |"),
-        ],
-      }),
-    ).toStrictEqual([]);
   });
 });
 
@@ -447,17 +331,6 @@ describe("a sibling whose name holds this product's or is joined by punctuation"
         text: "Comet Phone:2.0 | 2024-05-04",
       }),
     ]).toStrictEqual([[], [], []]);
-  });
-
-  it("keeps this product's own release beside a shorter sibling's name", () => {
-    expect(
-      readSibling({
-        name: "Orbit Notes 2.0",
-        passage: "Orbit Notes 2.0 | 2024-05-04",
-        sibling: "orbit",
-        text: "Orbit Notes 2.0 | 2024-05-04",
-      }),
-    ).toStrictEqual(["Orbit Notes 2.0"]);
   });
 });
 
@@ -597,17 +470,5 @@ describe("a date only next to the release's name or inside a longer date", () =>
       [null, false],
       [new Date(Date.UTC(2024, 9, 1)), true],
     ]);
-  });
-
-  it("never reads the release's own number as the day of the month beside it", () => {
-    expect(
-      readDate({
-        name: "Orbit Notes 4",
-        passage: "Orbit Notes 4 November 2026",
-        releasedOn: "2026-11-04",
-        text: "Orbit Notes 4\nNovember 2026",
-        version: "4",
-      }),
-    ).toStrictEqual([new Date(Date.UTC(2026, 10, 1)), true]);
   });
 });

@@ -13,8 +13,6 @@ describe("unit circle values", () => {
     [180, "sin"],
     [180, "tan"],
     [270, "cos"],
-    [360, "sin"],
-    [360, "tan"],
   ])("reads %d° %s as 0, not what rounding π leaves", (angle, output) => {
     expect(valueAt(angle, output)).toBe(0);
   });

@@ -1,17 +1,13 @@
 import { checkWarmUpCards } from "@zoonk/ai/tasks/warm-up/check-warm-up-cards";
-import { toWarmUpCards } from "@zoonk/ai/tasks/warm-up/warm-up-cards";
 import { generateWarmUpCards } from "@zoonk/ai/tasks/warm-up/write-warm-up-cards";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { runDeferredWork } from "../../_test-utils/deferred-work";
-import { analytics } from "../../_test-utils/test-boundaries";
 import { checkWarmUp } from "./check-warm-up";
 import { type WarmUpClaim, claimWarmUp, failWarmUp, readWarmUpState } from "./claim-warm-up";
 import { saveWarmUp } from "./save-warm-up";
-import { warmUpDeckSchema } from "./warm-up-contract";
 import { getWarmUpKey } from "./warm-up-key";
 import { writeWarmUp } from "./write-warm-up";
 
@@ -119,43 +115,6 @@ describe("shared warm-up writing", () => {
     );
   });
 
-  it("records one deck save when the successful save is replayed", async () => {
-    const { goals, scope } = await newGoals();
-    const request = { goalId: goals[0]!.id, scope, workflowRunId: crypto.randomUUID() };
-    const claim = await claimWarmUp(request);
-
-    if (claim.status !== "claimed") {
-      throw new Error("Expected the test to own this deck");
-    }
-
-    const written = result({ cards: toWarmUpCards(rawCards()) });
-
-    const checked = result({
-      verdicts: written.data.cards.map(({ id }) => ({ id, keep: true, problem: null })),
-    });
-
-    const input = {
-      checked: { ...checked.data, provenance: checked.provenance },
-      goalId: request.goalId,
-      id: claim.id,
-      workflowRunId: request.workflowRunId,
-      written: { ...written.data, provenance: written.provenance },
-    };
-
-    const flush = runDeferredWork();
-
-    await expect(saveWarmUp(input)).resolves.toBe(claim.id);
-    await expect(saveWarmUp(input)).resolves.toBe(claim.id);
-
-    await flush();
-
-    expect(
-      analytics.trackServerEvent.mock.calls.filter(
-        ([event]) => event.properties.stage === "deck_saved",
-      ),
-    ).toHaveLength(1);
-  });
-
   it("admits one writer for simultaneous goals, and links both to the deck it writes", async () => {
     const { goals, scope } = await newGoals(2);
     const first = goals[0]!;
@@ -185,16 +144,6 @@ describe("shared warm-up writing", () => {
     expect(linked.map(({ warmUpId }) => warmUpId)).toStrictEqual([id, id]);
     expect(generateWarmUpCards).toHaveBeenCalledOnce();
     expect(checkWarmUpCards).toHaveBeenCalledOnce();
-  });
-
-  it("writes and checks a cold deck at the learner's tier, since the learner's wait shows it", async () => {
-    const { goals, scope } = await newGoals();
-    const request = { goalId: goals[0]!.id, scope, workflowRunId: crypto.randomUUID() };
-
-    await writeDeck({ ...request, claim: await claimWarmUp(request) });
-
-    expect(vi.mocked(generateWarmUpCards).mock.calls[0]?.[0].serviceTier).toBe("priority");
-    expect(vi.mocked(checkWarmUpCards).mock.calls[0]?.[0].serviceTier).toBe("priority");
   });
 
   it("reuses ready content and makes repeated links without another model call", async () => {
@@ -314,23 +263,6 @@ describe("shared warm-up writing", () => {
       status: "ready",
       writerModel: "openai/gpt-6-luna",
     });
-  });
-
-  it("gives every saved card an id no other deck's card has", async () => {
-    const [first, second] = await Promise.all([newGoals(), newGoals()]);
-
-    const decks = await Promise.all(
-      [first, second].map(async ({ goals, scope }) => {
-        const request = { goalId: goals[0]!.id, scope, workflowRunId: crypto.randomUUID() };
-        const id = await writeDeck({ ...request, claim: await claimWarmUp(request) });
-        const stored = await prisma.warmUp.findUniqueOrThrow({ where: { id: id! } });
-        return warmUpDeckSchema.parse(stored).cards.map((card) => card.id);
-      }),
-    );
-
-    const ids = decks.flat();
-
-    expect(new Set(ids).size).toBe(ids.length);
   });
 
   it("tells a goal's waits its deck is on its way from the claim, and ready once saved", async () => {

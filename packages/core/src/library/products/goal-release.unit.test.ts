@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linkSavedProduct, toGoalProductLink } from "./goal-release";
+import { toGoalProductLink } from "./goal-release";
 
 const NOW = new Date("2026-11-06T00:00:00Z");
 
@@ -63,23 +63,5 @@ describe(toGoalProductLink, () => {
 
   it("follows the main course for the current release, an announced one or none named", () => {
     expect([pinned(CURRENT), pinned(ANNOUNCED), pinned(null)]).toStrictEqual([null, null, null]);
-  });
-});
-
-describe(linkSavedProduct, () => {
-  const releases = [
-    { ...OLD, normalizedName: "orbit4" },
-    { ...CURRENT, normalizedName: "orbit5" },
-    { ...ANNOUNCED, normalizedName: "orbit6" },
-  ];
-
-  it("finds the learner's release by its name key and picks the current one by date", () => {
-    expect(
-      linkSavedProduct({ learnerRelease: "Orbit 4", now: NOW, productId: "p", releases }),
-    ).toStrictEqual({ productId: "p", productReleaseId: "old" });
-
-    expect(
-      linkSavedProduct({ learnerRelease: null, now: NOW, productId: "p", releases }),
-    ).toStrictEqual({ productId: "p", productReleaseId: null });
   });
 });

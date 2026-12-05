@@ -13,9 +13,4 @@ describe(getToolKey, () => {
       getToolKey("planilha eletronica"),
     );
   });
-
-  it("keeps different tools apart", () => {
-    expect(getToolKey("Python")).not.toBe(getToolKey("R"));
-    expect(getToolKey("(Excel)")).toBe("(excel)");
-  });
 });

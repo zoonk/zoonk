@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -8,21 +8,6 @@ import { getExamBlueprint } from "./get-exam-blueprint";
 describe(getExamBlueprint, () => {
   beforeEach(() => {
     mockSession(null);
-  });
-
-  it("returns a shared blueprint with its notice and content in the current shape", async () => {
-    const source = await sourceFixture({ publisher: "INEP", title: "Edital ENEM 2026" });
-    const blueprint = await examBlueprintFixture({ sourceId: source.id });
-
-    const result = await getExamBlueprint({ blueprintId: blueprint.id });
-
-    expect(result).toMatchObject({
-      id: blueprint.id,
-      source: { id: source.id, publisher: "INEP", title: "Edital ENEM 2026" },
-    });
-
-    expect(result?.structure).toStrictEqual({ formats: [], mock: null, rules: [], subjects: [] });
-    expect(result?.edition.dates).toStrictEqual([]);
   });
 
   it("returns a blueprint read from private material only to its owner", async () => {

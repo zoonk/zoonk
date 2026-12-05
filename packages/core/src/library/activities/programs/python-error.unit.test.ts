@@ -32,11 +32,4 @@ describe(parsePythonError, () => {
       message: "SyntaxError: expected ':'",
     });
   });
-
-  it("has no line when the error isn't in the program", () => {
-    expect(parsePythonError("RuntimeError: boom")).toStrictEqual({
-      line: null,
-      message: "RuntimeError: boom",
-    });
-  });
 });

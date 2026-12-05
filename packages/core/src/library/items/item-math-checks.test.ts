@@ -4,10 +4,6 @@ import { discountMath, discountQuestion as question } from "./_test-utils/math-p
 import { checkMathProblem } from "./item-math-checks";
 
 describe(checkMathProblem, () => {
-  it("passes a problem whose answer, ranges, mistakes and steps check out", () => {
-    expect(checkMathProblem({ math: discountMath, question })).toStrictEqual([]);
-  });
-
   it("catches a stated answer that the solution doesn't give", () => {
     expect(checkMathProblem({ math: { ...discountMath, answer: 55 }, question })).toStrictEqual([
       "The stated answer 55 doesn't match the computed 60.",

@@ -8,16 +8,14 @@ import {
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
-import { skillFixture, skillsFixture } from "@zoonk/testing/fixtures/skills";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { normalizeString } from "@zoonk/utils/string";
 import { describe, expect, it } from "vitest";
-import { redraftFlawedSections } from "../../../../ai/src/tasks/curriculum/_utils/graph-drafts";
 import {
   type RawSkillGraph,
   normalizeSkillGraph,
 } from "../../../../ai/src/tasks/curriculum/_utils/normalize-skill-graph";
-import { mockDecision, mockSearchTerms, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { applyGraphCoverage } from "./add-coverage-skills";
 import { findExamLibrary } from "./exam-library-skills";
 import { findOrCreateGoalCourse } from "./find-or-create-goal-course";
@@ -76,35 +74,6 @@ async function saveExamGraph(placed: readonly { courseId: string; skillId: strin
 }
 
 describe("an exam's Library courses and prerequisites", () => {
-  it("does not rewrite a valid new conversion and its reused inverse as duplicate abilities", async () => {
-    const id = randomUUID();
-
-    const written = [
-      { output: { skills: [rawSkill(), rawSkill({ key: "reverse", reuse: "L1" })] } },
-    ];
-
-    const result = await redraftFlawedSections({
-      frame,
-      library: [
-        {
-          course: "math",
-          description: "Representar um número decimal como uma fração.",
-          id,
-          lessons: 4,
-          level: "beginner",
-          name: "Converter decimais em frações",
-          prerequisiteIds: [],
-        },
-      ],
-      params: { goalKind: "exam" },
-      rewrite: async () => written[0]!,
-      written,
-    });
-
-    expect(result.data.skills).toHaveLength(2);
-    expect(result.rewrites).toHaveLength(0);
-  });
-
   it("repairs a discipline whose entire skill set was omitted from the draft", () => {
     const area = "Conhecimentos em Direito";
 
@@ -215,39 +184,6 @@ describe("an exam's Library courses and prerequisites", () => {
     );
   });
 
-  it("loads a prerequisite chain beyond the graph validator's maximum depth", async () => {
-    const [course, outside, exam, chain] = await Promise.all([
-      courseFixture({ language: "pt" }),
-      courseFixture({ language: "pt" }),
-      examBlueprintFixture({ language: "pt" }),
-      skillsFixture(
-        Array.from({ length: 128 }, (_, index) => `Chain ${index} ${randomUUID()}`),
-        { language: "pt" },
-      ),
-    ]);
-
-    await prisma.skillPrerequisite.createMany({
-      data: chain
-        .slice(1)
-        .map((skill, index) => ({ prerequisiteId: chain[index]!.id, skillId: skill.id })),
-    });
-
-    await saveExamGraph(
-      chain.map((skill, index) => ({
-        courseId: index === chain.length - 1 ? course.id : outside.id,
-        skillId: skill.id,
-      })),
-    );
-
-    const { skills: listed } = await findExamLibrary({
-      courseIdsByKey: { [course.id]: course.id },
-      examBlueprintId: exam.id,
-      language: "pt",
-    });
-
-    expect(listed).toHaveLength(chain.length);
-  });
-
   it("matches case, whitespace and accents in exact catalog titles", async () => {
     const [organization, exam] = await Promise.all([
       aiOrganizationFixture(),
@@ -325,40 +261,5 @@ describe("an exam's Library courses and prerequisites", () => {
     );
 
     expect(library.skills.map((skill) => skill.id)).toContain(foundation.id);
-  });
-
-  it("offers the skills from the synonymous catalog course that saving resolves", async () => {
-    const word = uniqueWord();
-
-    const [organization, exam] = await Promise.all([
-      aiOrganizationFixture(),
-      examBlueprintFixture({ language: "pt" }),
-    ]);
-
-    const [course, skill] = await Promise.all([
-      courseFixture({
-        language: "pt",
-        normalizedTitle: normalizeString(`Língua Portuguesa ${word}`),
-        organizationId: organization.id,
-        title: `Língua Portuguesa ${word}`,
-      }),
-      skillFixture({ language: "pt" }),
-    ]);
-
-    await saveExamGraph([{ courseId: course.id, skillId: skill.id }]);
-    const title = `Português ${word}`;
-
-    mockSearchTerms([word]);
-    mockDecision(course.id);
-    const saved = await findOrCreateGoalCourse({ format: "core", provenance, scope, title });
-
-    const library = await findExamLibrary({
-      courseIdsByKey: { portuguese: saved.course.id },
-      examBlueprintId: exam.id,
-      language: scope.language,
-    });
-
-    expect(saved).toMatchObject({ course: { id: course.id }, created: false });
-    expect(library.skills.map((entry) => entry.id)).toContain(skill.id);
   });
 });

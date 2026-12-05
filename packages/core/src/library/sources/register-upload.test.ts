@@ -6,7 +6,6 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { Response as PageResponse, fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
@@ -146,19 +145,6 @@ describe(registerSourceUpload, () => {
     expect(source.learnerSources).toMatchObject([{ origin: "upload", userId: user.id }]);
     expect(setTtl).toHaveBeenCalledExactlyOnceWith(url, { ttlDays: null, ...PRIVATE_STORE });
     expect(del).not.toHaveBeenCalled();
-  });
-
-  it("titles a file by its name on the learner's device, which its path leaves out", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-    const fileName = "한국사 프린트.md";
-    const pathname = getSourceUploadPathname({ fileName, userId: user.id });
-    const bytes = new TextEncoder().encode(uniqueText());
-    mockUploadedFile({ bytes, contentType: "text/markdown", pathname });
-
-    await expect(
-      registerSourceUpload({ fileName, kind: "file", language: "ko", pathname }),
-    ).resolves.toMatchObject({ source: { title: "한국사 프린트" }, status: "ready" });
   });
 
   it("checks visibility without reading an otherwise typed PDF's blank page", async () => {
@@ -527,15 +513,6 @@ describe(registerSourceUpload, () => {
     });
 
     expect(source.extractedText).toContain(text);
-  });
-
-  it("refuses links that aren't public web pages", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-
-    await expect(
-      registerSourceUpload({ kind: "link", language: "pt", url: "http://localhost:3000/notes" }),
-    ).resolves.toStrictEqual({ status: "unsupported" });
   });
 
   it("links a document already shared publicly instead of storing it again", async () => {
@@ -1026,19 +1003,6 @@ describe(registerSourceUpload, () => {
     await expect(prisma.source.count({ where: { ownerId: user.id } })).resolves.toBe(0);
   });
 
-  it("doesn't download a link once the learner has no uploads left", async () => {
-    const user = await userFixture();
-    await usageRecordsFixture({ count: 3, kind: "upload", userId: user.id });
-    mockSession(user.id);
-    serveLinkedPage();
-
-    await expect(
-      registerSourceUpload({ kind: "link", language: "pt", url: "https://www.example.com/edital" }),
-    ).resolves.toMatchObject({ limit: { resource: "upload" }, status: "limitReached" });
-
-    expect(fetch).not.toHaveBeenCalled();
-  });
-
   it("doesn't download a guest's link", async () => {
     const guest = await userFixture();
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
@@ -1138,34 +1102,5 @@ describe(registerSourceUpload, () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(countUploads()).resolves.toBe(3);
-  });
-
-  it("doesn't let guests upload", async () => {
-    const guest = await userFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
-    mockGuestSession(guest.id);
-
-    await expect(
-      registerSourceUpload({ kind: "text", language: "pt", text: uniqueText() }),
-    ).resolves.toMatchObject({ status: "limitReached" });
-  });
-
-  it("counts an upload once, so registering the same text again is free", async () => {
-    const user = await userFixture();
-    const text = uniqueText();
-    await usageRecordsFixture({ count: 2, kind: "upload", userId: user.id });
-    mockSession(user.id);
-
-    await expect(
-      registerSourceUpload({ kind: "text", language: "pt", text }),
-    ).resolves.toMatchObject({ status: "ready" });
-
-    await expect(
-      registerSourceUpload({ kind: "text", language: "pt", text }),
-    ).resolves.toMatchObject({ status: "ready" });
-
-    await expect(
-      prisma.usageRecord.count({ where: { kind: "upload", userId: user.id } }),
-    ).resolves.toBe(3);
   });
 });

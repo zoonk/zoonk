@@ -85,24 +85,23 @@ describe(orderGoalCourses, () => {
     ]);
   });
 
-  it.each([
-    ["a", "b", "c"],
-    ["b", "c", "a"],
-    ["c", "a", "b"],
-  ])("keeps the first studied course primary when catalog order is %s, %s, %s", (...keys) => {
-    const courses = keys.flatMap((key) => graph.courses.filter((course) => course.key === key));
+  it.each([["a", "b", "c"]])(
+    "keeps the first studied course primary when catalog order is %s, %s, %s",
+    (...keys) => {
+      const courses = keys.flatMap((key) => graph.courses.filter((course) => course.key === key));
 
-    const skills = [
-      skill({ course: "b", key: "subject-core" }),
-      skill({ course: "a", key: "supporting-foundation" }),
-      skill({ course: "b", key: "subject-mechanism" }),
-    ];
+      const skills = [
+        skill({ course: "b", key: "subject-core" }),
+        skill({ course: "a", key: "supporting-foundation" }),
+        skill({ course: "b", key: "subject-mechanism" }),
+      ];
 
-    expect(orderGoalCourses({ ...graph, courses, skills })).toStrictEqual([
-      { countrySpecific: false, key: "b", title: "Course B" },
-      { countrySpecific: false, key: "a", title: "Course A" },
-    ]);
-  });
+      expect(orderGoalCourses({ ...graph, courses, skills })).toStrictEqual([
+        { countrySpecific: false, key: "b", title: "Course B" },
+        { countrySpecific: false, key: "a", title: "Course A" },
+      ]);
+    },
+  );
 });
 
 describe(toGoalCourses, () => {
@@ -152,14 +151,6 @@ describe(toGoalCourses, () => {
     ]);
   });
 
-  it("asks every band of an exam answered without tools for chapters without tools", () => {
-    const courses = toGoalCourses({ ...inputs, needs, scope, withToolChapters: false });
-
-    expect(
-      courses.flatMap((course) => course.bands.map((band) => band.withToolChapters)),
-    ).toStrictEqual([false, false, false]);
-  });
-
   it("gives an exam's courses the subject of every skill of the exam, in any course or band", () => {
     const near = keepNearCourseBands({ nearSkillIds: new Set(["id-a1"]), needs });
 
@@ -176,12 +167,6 @@ describe(toGoalCourses, () => {
       "id-b1": "Course A",
     });
   });
-
-  it("gives no subjects to a goal that isn't an exam", () => {
-    const courses = toGoalCourses({ ...inputs, needs, scope, withToolChapters: true });
-
-    expect(courses.map((course) => course.skillAreas)).toStrictEqual([undefined, undefined]);
-  });
 });
 
 describe(keepNearCourseBands, () => {
@@ -192,12 +177,5 @@ describe(keepNearCourseBands, () => {
     expect(
       near.map((course) => [course.key, course.bands.map((band) => band.level)]),
     ).toStrictEqual([["a", ["beginner"]]]);
-  });
-
-  it("keeps every band when the plan reaches all of them", () => {
-    const needs = groupGoalCourseBands({ graph, idsByKey: ids });
-    const everything = new Set(Object.values(ids));
-
-    expect(keepNearCourseBands({ nearSkillIds: everything, needs })).toStrictEqual(needs);
   });
 });

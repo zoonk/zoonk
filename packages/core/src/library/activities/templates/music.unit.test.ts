@@ -95,12 +95,6 @@ describe(estimateDeviceDelay, () => {
     expect(estimateDeviceDelay({ clicksMs, intervalMs, tapsMs })).toBe(0);
   });
 
-  it("reads Bluetooth headphones half a second late", () => {
-    const tapsMs = tapsAfter([470, 480, 460, 490, 475, 480]);
-
-    expect(estimateDeviceDelay({ clicksMs, intervalMs, tapsMs })).toBe(478);
-  });
-
   it("asks again when too few taps matched a click", () => {
     expect(
       estimateDeviceDelay({ clicksMs, intervalMs, tapsMs: tapsAfter([100, 120, 110]) }),

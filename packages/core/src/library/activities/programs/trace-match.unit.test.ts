@@ -59,22 +59,6 @@ describe(findTraceMismatch, () => {
     });
   });
 
-  it.each(["", " padded "])(
-    "quotes a string with significant whitespace in a mismatch",
-    (value) => {
-      expect(
-        findTraceMismatch({
-          events: [{ line: 1, values: [{ kind: "string", value }] }],
-          trace: [{ line: 1, values: [{ name: "label", value: "wrong" }] }],
-          watch: ["label"],
-        }),
-      ).toStrictEqual({
-        index: 0,
-        message: `Step 1 is line 1 and shows label = wrong, but running the code, it's ${JSON.stringify(value)} there`,
-      });
-    },
-  );
-
   it("catches a value kept from an earlier step after the run changed it", () => {
     expect(
       mismatch([

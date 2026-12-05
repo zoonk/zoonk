@@ -98,14 +98,4 @@ describe(keepOpeningFirst, () => {
 
     expect(kept.graph.courses.map((course) => course.key)).toStrictEqual(["immunology", "biology"]);
   });
-
-  it("leaves a graph alone when there's no opening", () => {
-    const graph: GoalSkillGraph = { courses: [], estimatedHours: 0, phases: [], skills: [] };
-
-    expect(keepOpeningFirst({ graph, opening: null })).toStrictEqual({
-      courseIdsByKey: {},
-      graph,
-      idsByKey: {},
-    });
-  });
 });

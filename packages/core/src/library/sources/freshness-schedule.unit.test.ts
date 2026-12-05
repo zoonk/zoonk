@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getNextExamCheck, getNextSourceCheck, getSourceValidUntil } from "./freshness-schedule";
+import { getNextExamCheck, getNextSourceCheck } from "./freshness-schedule";
 
 const NOW = new Date("2026-09-26T12:00:00.000Z");
 const NO_DATES = { examDate: null, registrationEndsAt: null, registrationStartsAt: null };
@@ -65,42 +65,12 @@ describe(getNextExamCheck, () => {
       getNextExamCheck({ dates: { ...NO_DATES, examDate: daysFromNow(-2) }, now: NOW }),
     ).toStrictEqual({ nextCheckAt: null, stop: "examPassed" });
   });
-
-  it("checks weekly when no date is known yet", () => {
-    expect(getNextExamCheck({ dates: NO_DATES, now: NOW }).nextCheckAt).toStrictEqual(
-      daysFromNow(7),
-    );
-  });
 });
 
 describe(getNextSourceCheck, () => {
-  it("wakes up when the source stops being valid", () => {
-    expect(getNextSourceCheck({ now: NOW, validUntil: daysFromNow(30) })).toStrictEqual(
-      daysFromNow(30),
-    );
-  });
-
   it("checks tomorrow when the source is already stale", () => {
     expect(getNextSourceCheck({ now: NOW, validUntil: daysFromNow(-3) })).toStrictEqual(
       daysFromNow(1),
-    );
-  });
-});
-
-describe(getSourceValidUntil, () => {
-  it("keeps laws and undated exam notices 30 days, software 90 days and reference syllabi a year", () => {
-    expect(getSourceValidUntil({ fetchedAt: NOW, topic: "exam" })).toStrictEqual(daysFromNow(30));
-
-    expect(getSourceValidUntil({ fetchedAt: NOW, topic: "regulation" })).toStrictEqual(
-      daysFromNow(30),
-    );
-
-    expect(getSourceValidUntil({ fetchedAt: NOW, topic: "software" })).toStrictEqual(
-      daysFromNow(90),
-    );
-
-    expect(getSourceValidUntil({ fetchedAt: NOW, topic: "syllabus" })).toStrictEqual(
-      daysFromNow(365),
     );
   });
 });

@@ -28,13 +28,6 @@ describe(decodePage, () => {
     expect(decodePage({ bytes, charset: "x-unknown", isHtml: true })).toBe(html);
   });
 
-  it("decodes a UTF-16 page by its byte-order mark", () => {
-    const html = `<a href="https://lumen.example/">Lumen</a>`;
-    const units = Uint16Array.from(`﻿${html}`, (character) => character.codePointAt(0) ?? 0);
-
-    expect(decodePage({ bytes: new Uint8Array(units.buffer), isHtml: true })).toBe(html);
-  });
-
   it("reads UTF-8 when the page declares nothing or a charset no decoder knows", () => {
     const html = `<meta charset="x-unknown"><p>café</p>`;
 

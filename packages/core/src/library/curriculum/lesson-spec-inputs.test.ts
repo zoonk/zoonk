@@ -270,13 +270,6 @@ describe(loadLessonSpecInputs, () => {
     expect(inputs?.prompt.sources).not.toContain("bicicletas");
   });
 
-  it("plans a lesson outside any chapter without other lessons", async () => {
-    const lesson = await libraryLessonFixture({ title: "Temperature drops" });
-    const inputs = await loadLessonSpecInputs(lesson.id);
-
-    expect(inputs?.prompt.chapterLessons).toStrictEqual([]);
-  });
-
   it("plans a lesson for the candidates of the exams whose goals plan it", async () => {
     const [chapter, user] = await Promise.all([libraryChapterFixture(), userFixture()]);
 

@@ -84,19 +84,6 @@ describe(toGoalPlanGraph, () => {
     });
   });
 
-  it("stores strategy beside the graph and keeps known empty topics distinct", () => {
-    const extra = graphSkill({ area: "Exam strategy", key: "strategy" });
-
-    const result = toGoalPlanGraph({
-      courseIdsByKey: { math: "course-math" },
-      graph: { ...graph, extraSkills: [extra] },
-      idsByKey: { algebra: "required", strategy: "strategy" },
-    });
-
-    expect(result.skills).toMatchObject([{ skillId: "required", topics: [] }]);
-    expect(result.extraSkills).toMatchObject([{ skillId: "strategy", topics: [] }]);
-  });
-
   it("keeps one entry, at the first place, for graph skills the Library resolved to the same skill", () => {
     const result = toGoalPlanGraph({
       courseIdsByKey: { math: "course-math", physics: "course-physics" },

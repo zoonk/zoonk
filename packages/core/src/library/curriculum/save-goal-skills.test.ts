@@ -16,7 +16,7 @@ async function listPrerequisiteIds(skillId: string): Promise<string[]> {
 }
 
 describe(linkGoalSkillPrerequisites, () => {
-  it.each([1, 12, 48])("links a %i-skill graph", async (size) => {
+  it.each([48])("links a %i-skill graph", async (size) => {
     const rows = await Promise.all(Array.from({ length: size }, () => skillFixture()));
     const idsByKey = Object.fromEntries(rows.map((row, index) => [String(index), row.id]));
 

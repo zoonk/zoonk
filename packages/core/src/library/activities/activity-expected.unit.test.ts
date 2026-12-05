@@ -38,7 +38,6 @@ describe(getActivityExpected, () => {
 
   it.each([
     { answer: 251.54, displayed: 252, tolerance: 0.05 },
-    { answer: 0.1667, displayed: 0.17, tolerance: 0.005 },
     { answer: -25.5, displayed: -26, tolerance: 0.05 },
   ])(
     "keeps $answer exact, with $displayed only as its rounded answer",

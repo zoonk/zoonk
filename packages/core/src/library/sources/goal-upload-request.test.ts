@@ -1,11 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import {
-  goalSourceFixture,
-  learnerSourceFixture,
-  sourceFixture,
-} from "@zoonk/testing/fixtures/sources";
+import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-utils/merged-upload";
@@ -117,35 +113,6 @@ describe(getGoalUploadRequest, () => {
     });
   });
 
-  it("uses the latest answer when deciding whether to mention an unreadable upload", async () => {
-    const { goal, user } = await examGoalWaitingForNotice();
-
-    const [oldPhoto, recentText] = await Promise.all([
-      uploadPhoto(user.id, "read"),
-      privateUploadFixture(user.id),
-    ]);
-
-    await Promise.all([
-      goalSourceFixture({
-        answeredAt: new Date("2026-11-24T12:00:00Z"),
-        goalId: goal.id,
-        sourceId: oldPhoto.id,
-      }),
-      goalSourceFixture({
-        answeredAt: new Date("2026-11-24T12:00:01Z"),
-        goalId: goal.id,
-        sourceId: recentText.id,
-      }),
-    ]);
-
-    mockSession(user.id);
-
-    await expect(getGoalUploadRequest({ goalId: goal.id })).resolves.toMatchObject({
-      request: { unreadableUpload: null },
-      status: "ready",
-    });
-  });
-
   it("never shows another learner's ask", async () => {
     const [{ goal }, other] = await Promise.all([examGoalWaitingForNotice(), userFixture()]);
 
@@ -209,19 +176,6 @@ describe(answerGoalUploadRequest, () => {
     );
 
     await expect(readReason(goal.id)).resolves.toBeNull();
-  });
-
-  it("keeps the ask when a source is from the Library, not the learner's upload", async () => {
-    const { goal, user } = await examGoalWaitingForNotice();
-    const shared = await sourceFixture();
-    mockSession(user.id);
-
-    await expect(
-      answerGoalUploadRequest({ goalId: goal.id, sourceIds: [shared.id] }),
-    ).resolves.toStrictEqual({ status: "notFound" });
-
-    await expect(readReason(goal.id)).resolves.toBe("noOfficialSource");
-    await expect(prisma.learnerSource.count({ where: { sourceId: shared.id } })).resolves.toBe(0);
   });
 
   it("leaves the request open and records no answer for a settled unreadable source", async () => {

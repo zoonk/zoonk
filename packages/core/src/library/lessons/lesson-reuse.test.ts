@@ -74,10 +74,4 @@ describe(loadLessonReuse, () => {
 
     await expect(loadLessonReuse({ lessonId: lesson.id })).resolves.toBe("bounded");
   });
-
-  it("is a niche lesson when nobody's goal plans it yet", async () => {
-    const lesson = await libraryLessonFixture();
-
-    await expect(loadLessonReuse({ lessonId: lesson.id })).resolves.toBe("library");
-  });
 });

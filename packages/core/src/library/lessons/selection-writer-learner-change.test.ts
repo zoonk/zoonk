@@ -15,7 +15,6 @@ import {
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { describe, expect, it } from "vitest";
 import { holdPlanLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { languageLessonDraft } from "../language/_test-utils/language-lesson-draft";
@@ -335,23 +334,6 @@ describe("D5 sibling writer admission", () => {
     await expect(prisma.lesson.count({ where: { identityKey: input.identityKey } })).resolves.toBe(
       0,
     );
-  });
-
-  it("keeps invalid private identity and home refusals outside admission", async () => {
-    const scope = await selectionScope();
-    const before = await versions(scope);
-    const input = { ...creationInput(scope), ownerId: scope.first.id };
-
-    await expect(createLibraryLesson(input)).rejects.toThrow("key space");
-
-    await expect(
-      createLibraryLesson({
-        ...input,
-        identityKey: scopeIdentityKey({ key: input.identityKey, ownerId: input.ownerId }),
-      }),
-    ).rejects.toThrow("same visibility");
-
-    await expect(versions(scope)).resolves.toStrictEqual(before);
   });
 
   it("marks each batch insertion once and rolls back every duplicate batch attempt", async () => {

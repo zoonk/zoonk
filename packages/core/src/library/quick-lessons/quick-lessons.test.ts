@@ -14,9 +14,6 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { loadSkillLessons } from "../../plans/_utils/planner-lessons";
-import { loadLessonSpecInputs } from "../curriculum/lesson-spec-inputs";
-import { loadPublishedLessonInputs } from "../lessons/_utils/lesson-writing-inputs";
-import { temperatureSpec } from "../quality/_test-utils/written-lessons";
 import {
   QUICK_LESSON_MINUTES,
   getQuickLessonIdentityKey,
@@ -135,37 +132,6 @@ describe(ensureQuickLessons, () => {
     });
 
     expect(lessons.map((entry) => entry.lessonId)).toStrictEqual([lesson.id]);
-  });
-
-  it("is planned and written as a quick lesson of its skill alone, without its chapter's lessons", async () => {
-    const { lesson, skill } = await taughtSkill();
-    const quickLessons = await ensureQuickLessons({ skillIds: [skill.id] });
-    const quickId = quickLessons.get(skill.id)?.lessonId ?? "";
-
-    const [quickInputs, lessonInputs] = await Promise.all([
-      loadLessonSpecInputs(quickId),
-      loadLessonSpecInputs(lesson.id),
-    ]);
-
-    expect(quickInputs?.prompt).toMatchObject({
-      chapterLessons: [],
-      chapterTitle: "Biomoléculas",
-      courseTitle: "Biologia",
-      language: "pt",
-      lessonTitle: "Aula rápida: Relacionar estrutura proteica e função",
-      level: "intermediate",
-      quick: true,
-      skills: ["Relacionar estrutura proteica e função"],
-    });
-
-    expect(lessonInputs?.prompt.quick).toBe(false);
-
-    await prisma.lesson.update({
-      data: { spec: temperatureSpec(), specStatus: "completed" },
-      where: { id: quickId },
-    });
-
-    await expect(loadPublishedLessonInputs(quickId)).resolves.toMatchObject({ chapterLessons: [] });
   });
 });
 

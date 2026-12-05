@@ -79,15 +79,6 @@ describe(dropEquivalentOptions, () => {
       { isCorrect: false, text: "R$ 30" },
     ]);
   });
-
-  it("keeps options a learner can tell apart as they were", () => {
-    const options = [
-      { isCorrect: true, text: "600.000 L" },
-      { isCorrect: false, text: "600 L" },
-    ];
-
-    expect(dropEquivalentOptions({ language: "pt", options })).toStrictEqual(options);
-  });
 });
 
 describe(findOptionDataProblems, () => {

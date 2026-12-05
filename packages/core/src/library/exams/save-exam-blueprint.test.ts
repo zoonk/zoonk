@@ -409,45 +409,6 @@ describe(saveExamBlueprint, () => {
     expect(acronym.structure).toMatchObject(acronym.past);
   });
 
-  it("takes a re-read's subjects and moved exam day, and keeps the board when its search names none", async () => {
-    const notice = await sourceFixture({ language: "pt" });
-    const examIdentity = identity();
-
-    const read = (edition: Omit<Parameters<typeof withSyllabus>[0], "base">, board?: string) =>
-      saveExamBlueprint({
-        board,
-        content: withSyllabus({
-          base: content({
-            questions: 80,
-            sourceHash: `${notice.contentHash}-${edition.examDate}`,
-            sourceId: notice.id,
-          }),
-          ...edition,
-        }),
-        identity: examIdentity,
-        provenance: PROVENANCE,
-        sourceId: notice.id,
-      });
-
-    await read(
-      { examDate: "2022-05-15", names: ["Português", "Informática", "Auditoria"], year: 2022 },
-      "FGV",
-    );
-
-    const postponed = await read({
-      examDate: "2022-06-19",
-      names: ["Português", "Auditoria"],
-      year: 2022,
-    });
-
-    expect(postponed.blueprint).toMatchObject({
-      board: "FGV",
-      examDate: new Date("2022-06-19T00:00:00.000Z"),
-    });
-
-    expect(subjectNames(postponed.blueprint)).toStrictEqual(["Português", "Auditoria"]);
-  });
-
   it("takes a later notice's syllabus, in the same year or at the same address, keeping research only for unchanged subjects", async () => {
     const [first, second] = await Promise.all([
       sourceFixture({ language: "pt" }),

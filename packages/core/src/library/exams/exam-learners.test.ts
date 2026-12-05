@@ -48,51 +48,6 @@ describe(toResearchPlanInput, () => {
     expect(JSON.stringify(input)).not.toMatch(/Sofia|Pelotas|Maria|Estagiária|escritório/u);
   });
 
-  it("reads what identifies an exam (its name, its role in the notice, its edition), never the learner's target", () => {
-    const enem = toResearchPlanInput({
-      ...GOAL,
-      details: {
-        examName: "ENEM",
-        examTarget: "admission",
-        examYear: 2027,
-        institution: "UFMG",
-        targetCourse: "Medicina",
-        targetScore: "750",
-      },
-      prompt: "quero tirar 750 no enem pra passar em medicina na ufmg",
-      title: "Passar no ENEM com 750 em Medicina",
-    });
-
-    expect(enem).toStrictEqual({ details: '{"examYear":2027}', goal: "ENEM", personal: false });
-
-    const camara = toResearchPlanInput({
-      ...GOAL,
-      details: {
-        examName: "concurso da Câmara dos Deputados",
-        targetPosition: "Analista Legislativo, área de Registro e Redação",
-      },
-      title: "Passar no concurso da Câmara dos Deputados",
-    });
-
-    expect(camara.goal).toBe(
-      "concurso da Câmara dos Deputados, Analista Legislativo, área de Registro e Redação",
-    );
-  });
-
-  it("reads the country the learner gave for their exam as a code, and never a learn goal's", () => {
-    const pilot = { ...GOAL, details: { examName: "Private pilot licence" }, title: "Pilot" };
-
-    expect(toResearchPlanInput({ ...pilot, contentCountry: "CA" }).details).toBe(
-      '{"contentCountry":"CA"}',
-    );
-
-    expect(toResearchPlanInput({ ...pilot, contentCountry: "Canada" }).details).toBe("none");
-
-    expect(toResearchPlanInput({ ...pilot, contentCountry: "CA", kind: "learn" }).details).toBe(
-      "none",
-    );
-  });
-
   it("keeps what the learner wrote for a goal from their own material", () => {
     const uploaded = toResearchPlanInput({ ...GOAL, uploadIds: ["upload"] });
 

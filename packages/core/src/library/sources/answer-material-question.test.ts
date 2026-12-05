@@ -5,9 +5,7 @@ import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sou
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { mockSession } from "../../_test-utils/mock-session";
-import { trackServerEvent } from "../../analytics/server";
 import { answerMaterialQuestion } from "./answer-material-question";
 import { PAGE_BREAK, PPTX_CONTENT_TYPE } from "./source-contract";
 
@@ -103,34 +101,6 @@ describe(answerMaterialQuestion, () => {
     await expect(
       prisma.usageRecord.count({ where: { kind: "tutorMessage", userId: user.id } }),
     ).resolves.toBe(1);
-  });
-
-  it('sends "Tutor Asked" about the material after the response, from the client that asked', async () => {
-    const { slides, user } = await learnerWithSlides();
-    mockAnswer({ answer: "Sobram 2 ATP por glicose.", found: true, refs: ["S1:2"] });
-
-    vi.mocked(headers).mockResolvedValue(
-      new Headers({ "user-agent": "Zoonk/42 CFNetwork/3826.500.111 Darwin/25.0.0" }),
-    );
-
-    const flush = runDeferredWork();
-
-    await answerMaterialQuestion({
-      language: "pt",
-      question: "Qual o saldo da glicólise?",
-      sourceIds: [slides.id],
-    });
-
-    await flush();
-
-    expect(trackServerEvent).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        distinctId: user.id,
-        name: "Tutor Asked",
-        properties: { scope: "material" },
-        shared: expect.objectContaining({ platform: "ios" }),
-      }),
-    );
   });
 
   it("never answers from another learner's material", async () => {

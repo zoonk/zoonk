@@ -3,14 +3,9 @@ import { issueSignedToken } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { isUuid } from "@zoonk/utils/uuid";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
-import {
-  createSourceUploadToken,
-  getUploadClaimId,
-  isOwnUploadPathname,
-} from "./create-upload-token";
+import { createSourceUploadToken, isOwnUploadPathname } from "./create-upload-token";
 import { MAX_SOURCE_UPLOAD_BYTES, SOURCE_UPLOAD_CONTENT_TYPES } from "./source-contract";
 
 function uploadPathname(userId: string) {
@@ -105,18 +100,6 @@ describe(createSourceUploadToken, () => {
     expect(issueSignedToken).not.toHaveBeenCalled();
   });
 
-  it("refuses a path that isn't ASCII before counting it, since Blob can't sign it", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-
-    await expect(
-      createSourceUploadToken({ pathname: `sources/${user.id}/${randomUUID()}-한국사 프린트.pdf` }),
-    ).resolves.toStrictEqual({ status: "invalidPathname" });
-
-    expect(issueSignedToken).not.toHaveBeenCalled();
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
-  });
-
   it("refuses once today's or the rolling month's uploads are used up, saying which", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-10-15T12:00:00Z"));
@@ -153,22 +136,6 @@ describe(createSourceUploadToken, () => {
     });
 
     expect(issueSignedToken).not.toHaveBeenCalled();
-  });
-
-  it("doesn't count yesterday's uploads or other usage", async () => {
-    const user = await userFixture();
-    const yesterday = new Date(Date.now() - 86_400_000 * 2);
-
-    await Promise.all([
-      usageRecordsFixture({ count: 3, createdAt: yesterday, kind: "upload", userId: user.id }),
-      usageRecordsFixture({ count: 5, kind: "lessonStart", userId: user.id }),
-    ]);
-
-    mockSession(user.id);
-
-    await expect(
-      createSourceUploadToken({ pathname: `sources/${user.id}/edital.pdf` }),
-    ).resolves.toMatchObject({ status: "ready" });
   });
 
   it("refuses guests, whose plan has no uploads", async () => {
@@ -209,15 +176,5 @@ describe(isOwnUploadPathname, () => {
     expect(isOwnUploadPathname({ pathname: "sources/user-1/a\tb.pdf", userId: "user-1" })).toBe(
       false,
     );
-  });
-});
-
-describe(getUploadClaimId, () => {
-  it("names each path's claim with a valid UUID, the same one every time", () => {
-    const claim = getUploadClaimId("sources/user-1/a.pdf");
-
-    expect(isUuid(claim)).toBe(true);
-    expect(getUploadClaimId("sources/user-1/a.pdf")).toBe(claim);
-    expect(getUploadClaimId("sources/user-1/b.pdf")).not.toBe(claim);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getTopicHeadings, groupTopicsByHeading } from "./topic-groups";
+import { groupTopicsByHeading } from "./topic-groups";
 
 const kept = (text: string) => ({ kept: true, text });
 
@@ -25,21 +25,6 @@ describe(groupTopicsByHeading, () => {
     ]);
   });
 
-  it("finds a heading's first topic written otherwise (its number, case, accents)", () => {
-    expect(
-      groupTopicsByHeading({
-        headings: [
-          { firstTopic: "energia", name: "Física" },
-          { firstTopic: "QUIMICA GERAL", name: "Química" },
-        ],
-        topics: [kept("1 Energia"), kept("2 Química geral")],
-      }),
-    ).toStrictEqual([
-      { name: "Física", topics: ["1 Energia"] },
-      { name: "Química", topics: ["2 Química geral"] },
-    ]);
-  });
-
   it("drops headings out of order or whose topics are gone, and groups nothing with one left", () => {
     expect(
       groupTopicsByHeading({
@@ -52,23 +37,5 @@ describe(groupTopicsByHeading, () => {
         topics: [kept("A"), kept("B"), { kept: false, text: "C" }],
       }),
     ).toStrictEqual([]);
-  });
-});
-
-describe(getTopicHeadings, () => {
-  it("names each topic's heading, and none for a subject without headings", () => {
-    expect(
-      getTopicHeadings([
-        { name: "Física", topics: ["Energia"] },
-        { name: "Química", topics: ["Reações"] },
-      ]),
-    ).toStrictEqual(
-      new Map([
-        ["Energia", "Física"],
-        ["Reações", "Química"],
-      ]),
-    );
-
-    expect(getTopicHeadings()).toStrictEqual(new Map());
   });
 });

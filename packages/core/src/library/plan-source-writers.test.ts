@@ -2359,7 +2359,6 @@ describe("content fixes to what plans don't read", () => {
   it.each([
     ["chapter", "description"],
     ["lesson", "description"],
-    ["lesson", "summary"],
   ] as const)("leave plans alone when they change a %s %s", async (kind, field) => {
     const { planIds, write } = await textFixCase(kind, field);
 

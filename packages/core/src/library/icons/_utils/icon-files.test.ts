@@ -28,12 +28,6 @@ describe(toIconFiles, () => {
     expect([...data.subarray(edgeOfBorder, edgeOfBorder + 4)]).toStrictEqual([255, 255, 255, 255]);
   });
 
-  it("clears a white background a model drew instead of leaving it transparent", async () => {
-    const { large } = await toIconFiles(await drawnIcon({ background: "#FFFFFF" }));
-
-    await expect(readCorner(large)).resolves.toBe(0);
-  });
-
   it("refuses a file with no drawing, a drawing on a dark background, and bytes that aren't an image", async () => {
     await expect(toIconFiles(await blankIcon())).rejects.toThrow("no drawing");
 

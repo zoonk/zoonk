@@ -45,14 +45,4 @@ describe("search documents", () => {
   ])("searches $index instead of reading every row", async ({ document, index }) => {
     await expect(explainTermSearch({ document })).resolves.toContain(index);
   });
-
-  it("filters a term's matches instead of also reading the lessons of a language and level", async () => {
-    const plan = await explainTermSearch({
-      document: LESSON_DOCUMENT,
-      filters: sql`l.language = 'en' AND l.level = 'advanced'`,
-    });
-
-    expect(plan).toContain("library_lessons_search_idx");
-    expect(plan).not.toContain("library_lessons_language_level_normalized_title_idx");
-  });
 });

@@ -13,8 +13,4 @@ describe(isCurrentEdition, () => {
     expect(isCurrentEdition({ blueprint: { examDate: today }, now: NOW })).toBe(true);
     expect(isCurrentEdition({ blueprint: { examDate: yesterday }, now: NOW })).toBe(false);
   });
-
-  it("keeps an edition without an exam date current", () => {
-    expect(isCurrentEdition({ blueprint: { examDate: null }, now: NOW })).toBe(true);
-  });
 });

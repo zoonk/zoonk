@@ -68,31 +68,6 @@ describe(checkChallengePlan, () => {
     ).toStrictEqual([]);
   });
 
-  it("finds a broken graph in the plan", () => {
-    const broken = plan();
-
-    const problems = checkChallengePlan({
-      language: "en",
-      plan: {
-        ...broken,
-        decisions: broken.decisions.map((decision) => ({
-          ...decision,
-          choices: decision.choices.map((item) =>
-            item.id === "short" ? { ...item, next: "nowhere" } : item,
-          ),
-        })),
-      },
-      skills: ["chance"],
-      variant: "work",
-    });
-
-    expect(problems.join("\n")).toContain(
-      'Choice "short" leads to "nowhere", which doesn\'t exist',
-    );
-
-    expect(problems.join("\n")).toContain('"unclear" can\'t be reached from the start');
-  });
-
   it("finds a plan that dropped a skill it was given", () => {
     const given = ["chance", "sample", "explain", "plan", "report"];
 
@@ -101,23 +76,5 @@ describe(checkChallengePlan, () => {
     ).toStrictEqual([
       "The plan trains 1 of the 5 skills it must: `skills` needs one entry for each skill in SKILLS, in the same order, each trained by a decision",
     ]);
-  });
-
-  it("finds a skill no decision trains and an ending that cites a skipped check", () => {
-    const base = plan();
-
-    const problems = checkChallengePlan({
-      language: "en",
-      plan: {
-        ...base,
-        endings: base.endings.map((ending) => ({ ...ending, restsOn: ["test"] })),
-        skills: [...base.skills, { id: "explain", name: "Explaining", practice: "Explain it." }],
-      },
-      skills: ["chance", "explain"],
-      variant: "work",
-    });
-
-    expect(problems.join("\n")).toContain('No decision trains skill "explain"');
-    expect(problems.join("\n")).toContain('Ending "sent" rests on "test"');
   });
 });

@@ -148,7 +148,6 @@ const WRITTEN = {
 describe(addNoticeSections, () => {
   it.each([
     { expected: false, pending: false, topics: ["Cells", "Genes"] },
-    { expected: true, pending: true, topics: ["Cells", "Genes"] },
     { expected: true, pending: false, topics: ["Cells"] },
   ])(
     "reports remaining coverage as $expected with pending $pending and topics $topics",

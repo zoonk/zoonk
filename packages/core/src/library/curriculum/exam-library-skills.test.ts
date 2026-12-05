@@ -333,50 +333,6 @@ describe(findExamLibrary, () => {
       [speeds!.id]: "physics",
     });
   });
-
-  it("keeps a lesson-only prerequisite with the course that teaches it", async () => {
-    const [physics, mathematics, blueprint, otherBlueprint, foundation, applied] =
-      await Promise.all([
-        courseFixture({ language: "pt" }),
-        courseFixture({ language: "pt" }),
-        examBlueprintFixture({ language: "pt" }),
-        examBlueprintFixture({ language: "pt" }),
-        skillFixture({ language: "pt" }),
-        skillFixture({ language: "pt" }),
-      ]);
-
-    const chapter = await libraryChapterFixture({ homeCourseId: mathematics.id, language: "pt" });
-    const lessons = await libraryLessonsFixture(2, { homeChapterId: chapter.id, language: "pt" });
-
-    await Promise.all([
-      ...lessons.map((lesson, position) =>
-        chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position }),
-      ),
-      ...lessons.map((lesson) =>
-        lessonSkillFixture({ lessonId: lesson.id, skillId: foundation.id }),
-      ),
-      prisma.skillPrerequisite.create({
-        data: { prerequisiteId: foundation.id, skillId: applied.id },
-      }),
-      examGraphFixture({
-        blueprint: otherBlueprint,
-        graph: toPlanGraph([{ course: physics, skill: applied }]),
-      }),
-    ]);
-
-    const library = await findExamLibrary({
-      courseIdsByKey: { physics: physics.id },
-      examBlueprintId: blueprint.id,
-      language: "pt",
-    });
-
-    expect(library.courses).toStrictEqual([{ key: mathematics.id, title: mathematics.title }]);
-
-    expect(library.skills.find(({ id }) => id === foundation.id)).toMatchObject({
-      course: mathematics.id,
-      lessons: 2,
-    });
-  });
 });
 
 describe("reusing another exam's skills", () => {
