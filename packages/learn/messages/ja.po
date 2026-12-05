@@ -6675,11 +6675,11 @@ msgctxt "7BEgpM"
 msgid "The mock didn't start. Try again in a moment."
 msgstr "模試を始められませんでした。少し待ってから、もう一度試してください。"
 
-#. Under the date the learner's hard words come back to the Say it again practice: how many come back that day.
+#. Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day.
 #: src/language/pronunciation/pronunciation-review-empty.tsx
-msgctxt "7shBbx"
-msgid "{count, plural, one {# word comes back} other {# words come back}}"
-msgstr "{count, plural, other {#語がもう一度練習に戻ります}}"
+msgctxt "uDEJm5"
+msgid "{count, plural, one {# hard word comes back} other {# hard words come back}}"
+msgstr "{count, plural, other {言いにくかった単語が#個、もう一度練習に出てきます}}"
 
 #: src/language/pronunciation/pronunciation-review-empty.tsx
 msgctxt "vCLMQe"

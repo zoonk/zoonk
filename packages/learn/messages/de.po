@@ -6675,11 +6675,11 @@ msgctxt "7BEgpM"
 msgid "The mock didn't start. Try again in a moment."
 msgstr "Die Probeprüfung ist nicht gestartet. Versuch es gleich noch einmal."
 
-#. Under the date the learner's hard words come back to the Say it again practice: how many come back that day.
+#. Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day.
 #: src/language/pronunciation/pronunciation-review-empty.tsx
-msgctxt "7shBbx"
-msgid "{count, plural, one {# word comes back} other {# words come back}}"
-msgstr "{count, plural, one {# Wort kommt zurück} other {# Wörter kommen zurück}}"
+msgctxt "uDEJm5"
+msgid "{count, plural, one {# hard word comes back} other {# hard words come back}}"
+msgstr "{count, plural, one {# schwer auszusprechendes Wort kommt wieder} other {# schwer auszusprechende Wörter kommen wieder}}"
 
 #: src/language/pronunciation/pronunciation-review-empty.tsx
 msgctxt "vCLMQe"

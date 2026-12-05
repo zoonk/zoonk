@@ -33,8 +33,8 @@ function NextWords({ nextDay }: { nextDay: NextDay }) {
         <StepTitle>
           {t({
             description:
-              "Under the date the learner's hard words come back to the Say it again practice: how many come back that day.",
-            message: "{count, plural, one {# word comes back} other {# words come back}}",
+              "Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day.",
+            message: "{count, plural, one {# hard word comes back} other {# hard words come back}}",
             values: { count: nextDay.count },
           })}
         </StepTitle>
