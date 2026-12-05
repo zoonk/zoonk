@@ -125,42 +125,59 @@ private struct PatternChart: View {
     let details = columns.map { $0.detail(minimumAnswers: minimumAnswers) }
 
     StatsBlock(title: title, trailing: trailing) {
-      HStack(alignment: .top, spacing: 0) {
-        ForEach(Array(columns.enumerated()), id: \.element.id) { index, column in
-          PatternColumnView(
-            column: column, value: details[index].value, isInspected: inspected == index
+      VStack(alignment: .leading, spacing: 12) {
+        plot(details)
+
+        if columns.contains(where: { $0.state == .none }) {
+          Text(
+            verbatim: "– "
+              + String(
+                localized: "Not enough answers yet", table: "Progress",
+                comment: "A time of day with too few answers to count")
           )
-          .frame(maxWidth: .infinity)
-          .contentShape(.rect)
-          .onTapGesture {
-            inspection.inspect(index, in: chart)
-          }
-          .accessibilityElement(children: .ignore)
-          .accessibilityLabel(spoken(column, detail: details[index]))
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
         }
       }
-      .chartsPlotText()
-      .onGeometryChange(for: CGSize.self) {
-        $0.size
-      } action: {
-        size = $0
-      }
-      .onContinuousHover { phase in
-        switch phase {
-        case .active(let location):
-          let index = Int(location.x / max(columnWidth, 1))
-          inspection.inspect(min(max(index, 0), columns.count - 1), in: chart)
-        case .ended:
-          inspection.close(chart)
+    }
+  }
+
+  private func plot(_ details: [ChartPointDetail]) -> some View {
+    HStack(alignment: .top, spacing: 0) {
+      ForEach(Array(columns.enumerated()), id: \.element.id) { index, column in
+        PatternColumnView(
+          column: column, value: details[index].value, isInspected: inspected == index
+        )
+        .frame(maxWidth: .infinity)
+        .contentShape(.rect)
+        .onTapGesture {
+          inspection.inspect(index, in: chart)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken(column, detail: details[index]))
       }
-      .chartTooltip(inspected.map { details[$0] }, at: columnFrame(inspected ?? 0))
-      .chartPointKeys(
-        [.leftArrow, .rightArrow], in: chart,
-        from: columns.firstIndex { $0.state == .best } ?? 0
-      ) { index, key in
-        min(max(index + (key == .leftArrow ? -1 : 1), 0), columns.count - 1)
+    }
+    .chartsPlotText()
+    .onGeometryChange(for: CGSize.self) {
+      $0.size
+    } action: {
+      size = $0
+    }
+    .onContinuousHover { phase in
+      switch phase {
+      case .active(let location):
+        let index = Int(location.x / max(columnWidth, 1))
+        inspection.inspect(min(max(index, 0), columns.count - 1), in: chart)
+      case .ended:
+        inspection.close(chart)
       }
+    }
+    .chartTooltip(inspected.map { details[$0] }, at: columnFrame(inspected ?? 0))
+    .chartPointKeys(
+      [.leftArrow, .rightArrow], in: chart,
+      from: columns.firstIndex { $0.state == .best } ?? 0
+    ) { index, key in
+      min(max(index + (key == .leftArrow ? -1 : 1), 0), columns.count - 1)
     }
   }
 
