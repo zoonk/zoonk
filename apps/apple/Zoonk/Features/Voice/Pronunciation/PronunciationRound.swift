@@ -62,6 +62,8 @@ final class PronunciationRound {
   /// Takes that count, which the round's end needs at least one of.
   @ObservationIgnored private var answered = 0
   @ObservationIgnored private var disputes: [SpokenTakeDispute] = []
+  /// The take each sentence's mark came from, when that take can be disputed.
+  @ObservationIgnored private var markedTakes: [Int: String] = [:]
   /// As in lessons, a sentence asks for a retake after a missed start only once.
   @ObservationIgnored private var missedStartAt: Int?
   @ObservationIgnored private let actions: Actions
@@ -107,6 +109,7 @@ final class PronunciationRound {
       said = true
       answered += 1
       outcomes[index] = grade.isCorrect ? .right : .wrong
+      markedTakes[index] = grade.disputeId
       offerDispute(grade.disputeId, audio: recording.audio, at: index)
       step = .sentence(index: index, state: .graded(grade))
     case .noSpeech:
@@ -129,6 +132,7 @@ final class PronunciationRound {
     }
 
     outcomes[index] = nil
+    markedTakes[index] = nil
     leaveTake()
     step = .sentence(index: index, state: .ready(nil))
   }
@@ -179,8 +183,8 @@ final class PronunciationRound {
 }
 
 extension PronunciationRound {
-  /// A dispute is pure un-counting: the take leaves the round's count and its sentence's mark,
-  /// unless a newer take of that sentence already replaced it.
+  /// A dispute is pure un-counting: the take leaves the round's count, and its sentence's mark
+  /// while that mark is still its own, even once the round moved on.
   private func offerDispute(_ takeId: String?, audio: Data, at index: Int) {
     guard let takeId else {
       dispute = nil
@@ -188,10 +192,10 @@ extension PronunciationRound {
     }
 
     let dispute = SpokenTakeDispute(takeId: takeId, audio: audio, requests: actions.disputes)
-    dispute.onDisputed = { [weak self, weak dispute] in
+    dispute.onDisputed = { [weak self] in
       guard let self else { return }
       answered -= 1
-      if dispute != nil, dispute === self.dispute, outcomes[index] == .wrong {
+      if markedTakes[index] == takeId {
         outcomes[index] = .notCounted
       }
     }
