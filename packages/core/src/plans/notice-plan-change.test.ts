@@ -17,7 +17,7 @@ import { acknowledgeTodayPlanChange } from "./acknowledge-today-plan-change";
 import { applyNoticeGraph } from "./apply-notice-graph";
 import { createGoalPlan } from "./create-goal-plan";
 import { decidePlanChange } from "./decide-plan-change";
-import { proposeNoticeChange } from "./notice-plan-change";
+import { proposeNoticeChange, repairNoticePlan } from "./notice-plan-change";
 import { claimNoticeLanding, isNoticeLandingExpiredError } from "./notice-wait";
 import { NOTICE_SOURCE } from "./plan-change-contract";
 import { type PlanGraph, parsePlanGraph } from "./planner/plan-state";
@@ -695,6 +695,79 @@ describe(proposeNoticeChange, () => {
         where: { kind: "noticeChanged", planId: plan.id },
       }),
     ).resolves.toMatchObject([{ payload: { effect: { noticeRemoved: [taxes.name] } } }]);
+  });
+
+  it("repairs a plan from the shared graph as it stands, dropping a fix's removal and adding its extra together", async () => {
+    const { blueprint, goal, library } = await plannedExam({
+      days: ["2020-11-08"],
+      targetDate: "2020-12-20",
+      year: 2020,
+    });
+
+    const [budgets, taxes] = library.graph.skills;
+
+    if (!budgets || !taxes) {
+      throw new Error("The library needs two skills");
+    }
+
+    const strategy = await skillFixture({ name: "Pace an exam" });
+    const extra = { ...budgets, area: "Exam strategy", name: strategy.name, skillId: strategy.id };
+
+    await prisma.examBlueprint.update({
+      data: {
+        structure: {
+          formats: [],
+          mock: null,
+          rules: [],
+          subjects: [
+            {
+              citation,
+              name: "Finance",
+              questions: 1,
+              topics: ["Budget laws", "Taxes"],
+              weight: 1,
+            },
+          ],
+        },
+      },
+      where: { id: blueprint.id },
+    });
+
+    await createGoalPlan({
+      goalId: goal.id,
+      graph: {
+        ...library.graph,
+        skills: [
+          { ...budgets, area: "Finance", topics: ["Budget laws"] },
+          { ...taxes, area: "Finance", topics: ["Taxes"] },
+        ],
+      },
+    });
+
+    // The shared graph as a later fix left it, after the repair's workflow started.
+    await prisma.examSkillGraph.create({
+      data: {
+        examBlueprintId: blueprint.id,
+        generatedAt: new Date(),
+        graph: { ...library.graph, extraSkills: [extra], skills: [budgets] },
+        model: "test",
+        promptVersion: "test",
+        runId: "test",
+      },
+    });
+
+    await repairNoticePlan({
+      blueprintId: blueprint.id,
+      droppedSkillIds: [taxes.skillId],
+      goalId: goal.id,
+      movesExamDays: false,
+    });
+
+    const saved = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const after = parsePlanGraph(saved.graph);
+
+    expect(after.skills.map((skill) => skill.skillId)).toStrictEqual([budgets.skillId]);
+    expect(after.extraSkills?.map((skill) => skill.skillId)).toStrictEqual([strategy.id]);
   });
 
   it("lands a waiting legacy graph before replacing it with the exam-day question", async () => {

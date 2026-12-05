@@ -62,9 +62,8 @@ export async function updateExamNoticePlans({
   movesExamDays: boolean;
   noticeId: string | null;
 }): Promise<void> {
-  const notice = await prepareNoticeGraphRepairStep(examBlueprintId);
-
-  if (!notice) {
+  // Prunes the shared graph once; each plan's repair then reads it as it stands.
+  if (!(await prepareNoticeGraphRepairStep(examBlueprintId))) {
     return;
   }
 
@@ -82,7 +81,6 @@ export async function updateExamNoticePlans({
           droppedSkillIds,
           goalId,
           movesExamDays,
-          notice,
           noticeId,
         });
       } catch (error) {
