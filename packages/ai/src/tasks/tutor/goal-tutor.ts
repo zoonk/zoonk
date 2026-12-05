@@ -339,6 +339,7 @@ export function streamGoalTutorAnswer({ analytics, ...input }: GoalTutorInput) {
 
   const { generation, provenance } = streamTaskGeneration({
     analytics: context,
+    model: GOAL_TUTOR_MODEL,
     stream: () =>
       streamText({
         ...createGenerationOptions({

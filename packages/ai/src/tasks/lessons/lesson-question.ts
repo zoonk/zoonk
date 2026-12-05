@@ -292,6 +292,7 @@ export function streamLessonQuestionAnswer({
 
   const { generation, provenance } = streamTaskGeneration({
     analytics: { contentScope: "personal", ...analytics },
+    model: LESSON_QUESTION_MODEL,
     stream: () =>
       streamText({
         ...createLessonQuestionGenerationOptions({

@@ -59,18 +59,42 @@ export function startTaskRun({
   };
 }
 
+/** A call that failed before its provider answered: its model as requested, its usage unknown. */
+function unbilledStep(model: string): GenerationStep {
+  return {
+    model: { modelId: model, provider: "gateway" },
+    providerMetadata: undefined,
+    response: { modelId: model },
+    usage: {
+      inputTokenDetails: {
+        cacheReadTokens: undefined,
+        cacheWriteTokens: undefined,
+        noCacheTokens: undefined,
+      },
+      inputTokens: undefined,
+      outputTokenDetails: { reasoningTokens: undefined, textTokens: undefined },
+      outputTokens: undefined,
+      totalTokens: undefined,
+    },
+  };
+}
+
 function startTaskGeneration(input: TaskGenerationInput) {
   const run = startTaskRun(input);
 
   const finish = (generation: FinishedGeneration, failed?: true) =>
     run.finish((details) => buildTaskProvenance({ ...details, generation }), failed);
 
-  /** A failed run has no answer to read its calls from, so it logs the ones the provider billed. */
-  const finishFailed = async (billed: readonly GenerationStep[]) => {
-    const finalStep = billed.at(-1);
+  /**
+   * A failed run has no answer to read its calls from, so it logs the ones the provider billed, or,
+   * with the `requested` model, one that failed before any was billed.
+   */
+  const finishFailed = async (billed: readonly GenerationStep[], requested?: string) => {
+    const steps = billed.length === 0 && requested ? [unbilledStep(requested)] : billed;
+    const finalStep = steps.at(-1);
 
     if (finalStep) {
-      await finish({ finalStep, steps: billed }, true);
+      await finish({ finalStep, steps }, true);
     }
   };
 
@@ -100,13 +124,14 @@ export function logBilledCallsWhenFailed<T>(
 
 /**
  * `provenance` resolves once the stream ends, whether or not its output passes, and rejects when
- * it fails, after logging what the failed stream was billed for. Streamed runs always keep the
- * no-training filter.
+ * it fails, after logging the failed run: the calls it was billed for, or one call of the `model`
+ * it requested when it failed before any. Streamed runs always keep the no-training filter.
  */
 export function streamTaskGeneration<TGeneration extends StreamedGeneration>({
+  model,
   stream,
   ...input
-}: TaskGenerationInput & { stream: () => TGeneration }) {
+}: TaskGenerationInput & { model: string; stream: () => TGeneration }) {
   const run = startTaskGeneration(input);
   const billed: GenerationStep[] = [];
   const generation = collectStreamCalls(billed, stream);
@@ -114,7 +139,7 @@ export function streamTaskGeneration<TGeneration extends StreamedGeneration>({
   const provenance = Promise.all([generation.finalStep, generation.steps]).then(
     ([finalStep, steps]) => run.finish({ finalStep, steps }),
     async (error: unknown) => {
-      await run.finishFailed(billed);
+      await run.finishFailed(billed, model);
       throw error;
     },
   );
