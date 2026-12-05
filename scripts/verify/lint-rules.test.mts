@@ -207,6 +207,8 @@ const FIXTURES: Fixture[] = [
       "export const B = tx.mistake.findMany({ where: { skillId: { in: ids }, userId } });",
       "export const C = db.mistake.groupBy({ by: ['status'], where });",
       "export const D = prisma.mistake.findFirst({ where: { id, userId } });",
+      "export const E = prisma.mistake.count({ where: { ...visibleMistakeWhere, OR: [{ userId }] } });",
+      "export const F = prisma.item.findMany({ where: { skill: { mistakes: { some: { userId } } } } });",
     ],
     good: [
       "export const A = prisma.mistake.count({ where: { ...openVisibleMistakeWhere, userId } });",
@@ -214,6 +216,8 @@ const FIXTURES: Fixture[] = [
       "export const C = prisma.mistake.update({ data, where: { id } });",
       "export const D = prisma.mistakePattern.findMany({ where: { userId } });",
       "export const E = prisma.attempt.count({ where: { userId } });",
+      "export const F = prisma.item.findMany({ where: { skill: { mistakes: { some: { ...visibleMistakeWhere, userId } } } } });",
+      "export const G = { mistakes: [] };",
     ],
     rule: "visible-mistakes",
   },

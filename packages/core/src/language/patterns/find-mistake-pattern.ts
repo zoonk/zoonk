@@ -129,6 +129,7 @@ export async function checkMistakePattern({ language, userId }: LearnerLanguage)
           isCorrect: false,
           mistakes: {
             some: {
+              ...visibleMistakeWhere,
               id: { in: pattern.mistakeIds },
               snapshot: { equals: "typedAnswer", path: ["format"] },
               userId,
