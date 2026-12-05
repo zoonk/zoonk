@@ -39,8 +39,9 @@ import {
  * production size Sol kept 19 of 24 C1 questions to Fable's 17. Blind readers preferred Fable on
  * both English-learner runs and tied or split on the Portuguese ones; a verifier rejected four of
  * their five major claims, and two of about 48 B2 to C1 Sol items have a second defensible answer.
- * The owner took that trade. Gemini 3.8 Flash kept 71 of 96 with an unsolvable item, and Fable at
- * low reasoning kept a factual flaw. Opus and Sonnet back Sol up: on 8 banks (11 Nov 2026) a blind
+ * The comparison's own outcome was to keep Fable; the owner switched without a blind read, for
+ * the cost (5 Dec 2026). Gemini 3.8 Flash kept 71 of 96 with an unsolvable item, and Fable at low
+ * reasoning kept a factual flaw. Opus and Sonnet back Sol up: on 8 banks (11 Nov 2026) a blind
  * read preferred Fable to Opus on 6 and Opus left two keys ambiguous, and on 11 banks (8 Nov 2026)
  * Opus beat Sonnet by 0.58.
  */

@@ -27,9 +27,10 @@ import {
  * key solves, at $14 against $545 per 1k sets; verified major problems weighed 8 for Terra and 4
  * for Fable, mostly B2 answers a learner can match to a line of the text. On today's prompt (5 Dec
  * 2026, cost-2026-12-current-terra-vs-fable, one run a language) both passed 8 of 8 keys, Terra
- * weighed 2 to Fable's 6 and readers split 5 to 5. The owner took that trade. GPT-6.2 Sol left
- * answers out of a select-all key, Gemini 3.8 Flash and Fable at low reasoning each missed 2 of 16
- * keys, and Gemini 4 Neon had 7 key findings in 64 questions (2 Dec 2026).
+ * weighed 2 to Fable's 6 and readers split 5 to 5. Both comparisons ended without enough
+ * evidence to switch; the owner switched without a blind read, for the cost (5 Dec 2026). GPT-6.2
+ * Sol left answers out of a select-all key, Gemini 3.8 Flash and Fable at low reasoning each
+ * missed 2 of 16 keys, and Gemini 4 Neon had 7 key findings in 64 questions (2 Dec 2026).
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["anthropic/claude-fable-5.2"] as const;
