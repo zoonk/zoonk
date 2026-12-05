@@ -313,7 +313,7 @@ private struct PronunciationRoundView: View {
   ) -> some View {
     switch state {
     case .graded(let grade):
-      ButtonRow(spacing: 12) {
+      PracticeActionRow {
         SentenceReplayButton(listen: listen)
 
         if !grade.isCorrect {
@@ -328,6 +328,7 @@ private struct PronunciationRoundView: View {
           }
           .buttonStyle(.outline)
           .controlSize(.large)
+          .buttonSizing(.flexible)
         }
 
         BusyButton(isBusy: round.isPending) {
@@ -340,9 +341,8 @@ private struct PronunciationRoundView: View {
           }
         }
         .buttonStyle(.mainAction)
-        .controlSize(.large)
-        .buttonSizing(.flexible)
         .keyboardShortcut(.defaultAction)
+        .practiceMainAction()
       }
     case .ready:
       PracticeActionRow {
