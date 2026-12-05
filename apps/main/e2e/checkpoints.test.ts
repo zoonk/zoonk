@@ -83,7 +83,7 @@ test.describe("A checkpoint from today's session", () => {
     await page.context().close();
   });
 
-  test("Back from the checkpoint its challenge opened finds the challenge ready to start", async ({
+  test("Back from a duel just started continues it from the first question", async ({
     browser,
   }) => {
     const { block, boss, user } = await createCheckpointLearner();
@@ -95,9 +95,10 @@ test.describe("A checkpoint from today's session", () => {
     await expect(page).toHaveURL(checkpointUrl);
     await expect(page.getByRole("progressbar", { name: question(1) })).toBeAttached();
 
+    // Start began the duel, so the intro, read again, picks it up even before an answer.
     await page.goBack();
     await expect(page).toHaveURL(new RegExp(`/challenge/${boss.id}$`, "u"));
-    await page.getByRole("button", { name: "Start" }).click();
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
     await expect(page).toHaveURL(checkpointUrl);
     await expect(page.getByRole("progressbar", { name: question(1) })).toBeAttached();
 
