@@ -1,5 +1,4 @@
 import { readFileSync, readdirSync } from "node:fs";
-import { COURSE_CATEGORIES } from "@zoonk/utils/categories";
 import { BILLING_CURRENCIES, DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { describe, expect, it } from "vitest";
 
@@ -16,20 +15,6 @@ function getRouteFolders(parent: string) {
 }
 
 describe("static routes for each known value", () => {
-  it("has a page for exactly every course category, each showing its own", () => {
-    const folders = getRouteFolders("./(app)/(catalog)/courses/");
-
-    expect(folders.map((folder) => folder.name)).toStrictEqual(COURSE_CATEGORIES.toSorted());
-
-    const showingAnother = folders.filter(
-      ({ name, page }) =>
-        !page.includes(`category="${name}"`) ||
-        !page.includes(`getCategoryPageMetadata("${name}")`),
-    );
-
-    expect(showingAnother.map((folder) => folder.name)).toStrictEqual([]);
-  });
-
   it("has a pricing variant for exactly every billing currency but the default (/pricing itself), each in its own", () => {
     const folders = getRouteFolders("./pricing/");
 

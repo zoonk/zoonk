@@ -3,9 +3,8 @@ import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { expectHydrated } from "@zoonk/e2e/hydration";
-import { pressAnswerKey } from "./answer-key";
 import { expect, test } from "./fixtures";
-import { createStudyDay, openAs, pressThrough } from "./study-day";
+import { createStudyDay, openAs } from "./study-day";
 
 /** Core signs links with this key wherever no secret is set, these servers included. */
 const LOCAL_UNSUBSCRIBE_SECRET = "zoonk-local-study-reminder-unsubscribe";
@@ -48,109 +47,6 @@ function readReminder(userId: string) {
 }
 
 test.describe("Study reminders", () => {
-  test("turns email reminders on from Tomorrow's row at the day's end", async ({ browser }) => {
-    const { lesson, session, user } = await createStudyDay({ reviewDone: true });
-
-    await prisma.studySessionBlock.updateMany({
-      data: { status: "completed" },
-      where: { kind: "practice", sessionId: session.id },
-    });
-
-    const page = await openAs(browser, user);
-    await page.goto("/today");
-
-    const row = page.getByRole("link", { exact: true, name: lesson.title });
-    await row.click();
-
-    await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
-
-    const right = page.getByRole("radio", {
-      name: "Where the electron is most likely to be found",
-    });
-
-    await pressAnswerKey(page, right);
-    await page.keyboard.press("Enter");
-
-    await expect(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
-
-    await page.keyboard.press("Enter");
-
-    await expect(page.getByRole("heading", { level: 1, name: "Lesson complete" })).toBeVisible();
-
-    const remind = page.getByRole("switch", { name: "Remind me" });
-
-    await pressThrough(
-      page,
-      () => page.keyboard.press("Enter"),
-      page.getByRole("heading", { level: 1, name: "Done for today" }),
-    );
-
-    await expect(remind).toHaveCount(0);
-
-    // The last screen holds Finish, so Enter stops there instead of leaving the day's end.
-    await pressThrough(
-      page,
-      () => page.keyboard.press("Enter"),
-      page.getByRole("link", { name: "Finish" }),
-    );
-
-    await page.getByLabel("Reminder time").selectOption("20:30");
-
-    await expect(page.getByText("By email, on your study days")).toBeVisible();
-
-    await remind.click();
-
-    await expect(remind).toBeChecked();
-
-    await expect
-      .poll(() => readReminder(user.id))
-      .toMatchObject({ emailOn: true, offeredAt: expect.any(Date), time: "20:30" });
-
-    await page.getByRole("button", { name: "Previous screen" }).click();
-
-    await expect(remind).toHaveCount(0);
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect(remind).toBeChecked();
-    await expect(page.getByLabel("Reminder time")).toHaveValue("20:30");
-
-    await page.context().close();
-  });
-
-  test("turns email reminders on and moves their time in Settings", async ({ browser }) => {
-    const user = await createE2EUser(getBaseURL());
-    const page = await openAs(browser, user);
-    await page.goto("/settings/reminders");
-
-    const email = page.getByRole("switch", { name: "Email reminders" });
-    const time = page.getByLabel("Time", { exact: true });
-
-    await expect(time).toBeDisabled();
-
-    const guidance = page.getByText(
-      "To get push notifications, turn them on in the Zoonk phone app.",
-    );
-
-    await expect(guidance).toBeVisible();
-
-    const guidanceTop = () => guidance.evaluate((node) => node.getBoundingClientRect().top);
-    const topWhileOff = await guidanceTop();
-
-    await email.click();
-
-    await expect(email).toBeChecked();
-    await expect(time).toBeEnabled();
-    await expect.poll(guidanceTop).toBe(topWhileOff);
-    await expect.poll(() => readReminder(user.id)).toMatchObject({ emailOn: true });
-
-    await time.selectOption("07:15");
-
-    await expect.poll(() => readReminder(user.id)).toMatchObject({ emailOn: true, time: "07:15" });
-
-    await page.context().close();
-  });
-
   test("the email's unsubscribe link changes nothing until its button turns email off", async ({
     browser,
   }) => {

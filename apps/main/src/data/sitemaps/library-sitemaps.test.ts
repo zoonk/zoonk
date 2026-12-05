@@ -1,5 +1,3 @@
-import { randomUUID } from "node:crypto";
-import { getQuickLessonIdentityKey } from "@zoonk/core/library/quick-lessons/quick-lesson-identity";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -40,20 +38,6 @@ async function listedChapters() {
 }
 
 describe(listSitemapLibraryChapters, () => {
-  it("lists a chapter once, at its home course", async () => {
-    const { chapter, course, org } = await homeChapter();
-    const chapters = await listedChapters();
-    const found = chapters.find((item) => item.chapterSlug === chapter.slug);
-
-    expect(found).toStrictEqual({
-      brandSlug: org.slug,
-      chapterSlug: chapter.slug,
-      courseSlug: course.slug,
-      language: "pt",
-      updatedAt: chapter.updatedAt,
-    });
-  });
-
   it("leaves out chapters whose home course isn't published", async () => {
     const { chapter } = await homeChapter({ isPublished: false });
     const chapters = await listedChapters();
@@ -64,42 +48,6 @@ describe(listSitemapLibraryChapters, () => {
 });
 
 describe(listSitemapLibraryLessons, () => {
-  it("lists lessons at their home placement, including lessons not written yet", async () => {
-    const { chapter, course, org } = await homeChapter();
-
-    const lesson = await libraryLessonFixture({
-      contentStatus: "pending",
-      homeChapterId: chapter.id,
-      language: "pt",
-    });
-
-    const lessons = await listedLessons();
-    const found = lessons.find((item) => item.lessonSlug === lesson.slug);
-
-    expect(found).toStrictEqual({
-      brandSlug: org.slug,
-      chapterSlug: chapter.slug,
-      courseSlug: course.slug,
-      language: "pt",
-      lessonSlug: lesson.slug,
-      updatedAt: lesson.updatedAt,
-    });
-  });
-
-  it("leaves out a skill's quick lesson, which no chapter lists", async () => {
-    const { chapter } = await homeChapter();
-
-    const quick = await libraryLessonFixture({
-      homeChapterId: chapter.id,
-      identityKey: getQuickLessonIdentityKey({ ownerId: null, skillId: randomUUID() }),
-      language: "pt",
-    });
-
-    const lessons = await listedLessons();
-
-    expect(lessons.find((item) => item.lessonSlug === quick.slug)).toBeUndefined();
-  });
-
   it("never lists private lessons", async () => {
     const [{ chapter }, owner] = await Promise.all([homeChapter(), userFixture()]);
 

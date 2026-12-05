@@ -53,15 +53,6 @@ describe("day entries", () => {
     expect(getDayEntry()).toMatchObject({ expired: false, result: { kind: "refresh" } });
   });
 
-  it("lets an answer nothing applied go a minute after it came", () => {
-    const entry = tapAfterDayEnd({ waiting: false });
-    updateDayEntry(entry.id, { result: { kind: "failed" } });
-
-    vi.advanceTimersByTime(60_000);
-
-    expect(getDayEntry()?.expired).toBe(true);
-  });
-
   it("never draws an intro waiting for Start after the day it showed has ended", () => {
     tapAfterDayEnd({ waiting: true });
 

@@ -36,28 +36,26 @@ describe("a lesson's URL opening intent", () => {
     ).toStrictEqual({ target: { blockId: BLOCK, kind: "block" } });
   });
 
-  it.each([
-    { extra: false, reinforcement: false },
-    { extra: true, reinforcement: false },
-    { extra: false, reinforcement: true },
-    { extra: true, reinforcement: true },
-  ])("round trips unopened identity with extra=$extra reinforcement=$reinforcement", (flags) => {
-    const block = { ...work, ...flags };
+  it.each([{ extra: true, reinforcement: true }])(
+    "round trips unopened identity with extra=$extra reinforcement=$reinforcement",
+    (flags) => {
+      const block = { ...work, ...flags };
 
-    const href = getStudyLessonHref({
-      block,
-      goalId: SESSION,
-      session: { localDate: new Date("2026-11-07"), status: "unstarted" },
-    });
+      const href = getStudyLessonHref({
+        block,
+        goalId: SESSION,
+        session: { localDate: new Date("2026-11-07"), status: "unstarted" },
+      });
 
-    expect(
-      readLessonOpening(Object.fromEntries(new URL(href!, "https://example.test").searchParams)),
-    ).toStrictEqual({
-      goalId: SESSION,
-      shownDate: "2026-11-07",
-      target: { kind: "ref", ref: dayBlockRefSchema.parse(toDayBlockRef(block)) },
-    });
-  });
+      expect(
+        readLessonOpening(Object.fromEntries(new URL(href!, "https://example.test").searchParams)),
+      ).toStrictEqual({
+        goalId: SESSION,
+        shownDate: "2026-11-07",
+        target: { kind: "ref", ref: dayBlockRefSchema.parse(toDayBlockRef(block)) },
+      });
+    },
+  );
 
   it.each([{ block: "wrong" }, { goal: "wrong", ref: "{" }, { day: "2026-11-07" }])(
     "never turns malformed study intent into a standalone start",

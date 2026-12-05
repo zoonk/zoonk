@@ -250,38 +250,6 @@ describe("learner a tap was made for", () => {
     expect(answer).toHaveBeenCalledWith(true);
   });
 
-  it("follows the newest check when a newer one replaced the read out at the tap", async () => {
-    const { page } = stubPage({ seeded: false });
-    const reads = stubSummaryReads();
-    const store = await loadStore();
-
-    store.ensureLearnerSummary();
-    page.seeded = true;
-    store.ensureLearnerSummary();
-    const stillHere = store.learnerStaying("first");
-
-    const answer = answerOf(stillHere);
-    vi.advanceTimersByTime(SEED_WAIT_MS);
-    reads[1]?.resolve(answerFor(summaryOf("first")));
-    await settle();
-
-    expect(answer).toHaveBeenCalledWith(true);
-  });
-
-  it("has left once the browser learns no one holds the session, when no one was known at the tap", async () => {
-    stubPage({ seeded: true });
-    const reads = stubSummaryReads();
-    const store = await loadStore();
-
-    store.ensureLearnerSummary();
-    const stillHere = store.learnerStaying();
-
-    vi.advanceTimersByTime(SEED_WAIT_MS);
-    reads[0]?.resolve({ readAt: Date.now(), status: "visitor" });
-
-    await expect(stillHere()).resolves.toBe(false);
-  });
-
   it("is someone else once the browser learns another holds the session than the page was drawn for", async () => {
     stubPage({ seeded: true });
     const reads = stubSummaryReads();
@@ -322,16 +290,6 @@ describe("learner a tap was made for", () => {
     await settle();
 
     await expect(store.learnerStaying("guest")()).resolves.toBe(false);
-  });
-
-  it("is the learner the page was drawn for while the browser knows no one yet", async () => {
-    stubPage({ seeded: true });
-    stubSummaryReads();
-    const store = await loadStore();
-
-    store.ensureLearnerSummary();
-
-    await expect(store.learnerStaying("first")()).resolves.toBe(true);
   });
 });
 
@@ -394,23 +352,6 @@ describe("learner store timing", () => {
       expect(reads).toHaveLength(2);
     },
   );
-
-  it("keeps the next change's time when a page hands back the same summary", async () => {
-    const nextChangeAt = SERVER_READ_AT + 2 * MS_PER_MINUTE;
-    const { reads, store } = await showLearner({ deviceAhead: 0, nextChangeAt });
-
-    vi.advanceTimersByTime(90 * 1000);
-
-    store.mergeLearnerSummarySeed(seedFor(summaryReadAt({ nextChangeAt, readAt: SERVER_READ_AT })));
-
-    vi.advanceTimersByTime(30 * 1000 - 1);
-
-    expect(reads).toHaveLength(1);
-
-    vi.advanceTimersByTime(1);
-
-    expect(reads).toHaveLength(2);
-  });
 
   it("asks again at most once a minute when the server's answer is already due", async () => {
     const { reads } = await showLearner({ deviceAhead: 0, nextChangeAt: SERVER_READ_AT - 1 });

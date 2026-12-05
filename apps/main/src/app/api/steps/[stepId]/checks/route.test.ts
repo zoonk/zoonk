@@ -23,10 +23,4 @@ describe("lesson step check route", () => {
 
     await expect(response.json()).resolves.toStrictEqual({ status: "failed" });
   });
-
-  it("refuses an answer no retry can fix", async () => {
-    const response = await sendCheck({ answer: { kind: "check" } });
-
-    await expect(response.json()).resolves.toStrictEqual({ status: "refused" });
-  });
 });

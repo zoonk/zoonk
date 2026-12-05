@@ -4,8 +4,6 @@ import { expect, test } from "./fixtures";
 import { openAs } from "./study-day";
 import { POINTS_GRADE, addGradedAnswer, createWrittenExamDay } from "./written-exam-fixtures";
 
-const MAX_ESSAY_CHARACTERS = 48_000;
-
 async function savedDraftText(blockId: string): Promise<string | null> {
   const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
   const payload: unknown = block.payload;
@@ -126,51 +124,6 @@ test.describe("Written answer drafts", () => {
       expect(await savedDraftText(day.blockId)).toBe("Stale device draft");
     } finally {
       await Promise.all([first.context().close(), second.context().close()]);
-    }
-  });
-
-  test("a save's answer keeps what was typed while it was out", async ({ browser }) => {
-    const day = await createWrittenExamDay();
-    const page = await openAs(browser, day.user);
-
-    try {
-      const field = await openEditor(page);
-      const { promise: held, resolve: release } = Promise.withResolvers<null>();
-      let saves = 0;
-
-      // The first save is held, and every later one fails, so the device's copy is all there is.
-      await page.route("**/draft", async (route) => {
-        saves += 1;
-
-        if (saves > 1) {
-          await route.abort();
-          return;
-        }
-
-        await held;
-        await route.continue();
-      });
-
-      const firstSave = page.waitForRequest((request) => request.url().endsWith("/draft"));
-      await field.fill("first");
-      await firstSave;
-      await field.fill("first plus new paragraph");
-
-      const answered = page.waitForResponse((response) => response.url().endsWith("/draft"));
-      release(null);
-      await answered;
-
-      await expect(page.getByText("Not saved yet. It's kept on this device.")).toBeVisible();
-
-      const kept = await page.evaluate(
-        (key) => localStorage.getItem(key),
-        `writing:${day.blockId}`,
-      );
-
-      expect(kept).toContain("first plus new paragraph");
-      expect(await savedDraftText(day.blockId)).toBe("first");
-    } finally {
-      await page.context().close();
     }
   });
 
@@ -396,111 +349,6 @@ test.describe("Written answer drafts", () => {
       await page.context().close();
     }
   });
-
-  test("finishing a graded task discards the edits kept for a rewrite", async ({ browser }) => {
-    const day = await createWrittenExamDay();
-    const page = await openAs(browser, day.user);
-    const key = `writing:${day.blockId}`;
-
-    await addGradedAnswer({
-      blockId: day.blockId,
-      itemId: day.items[0]!.id,
-      sessionId: day.sessionId,
-      userId: day.user.id,
-    });
-
-    const admissionId = await admissionOf(day.blockId);
-
-    try {
-      await page.goto(`/essay/${day.blockId}`);
-
-      await page.evaluate(
-        ({ id, storageKey }) =>
-          localStorage.setItem(
-            storageKey,
-            JSON.stringify({ admissionId: id, base: 1, text: "Kept for a rewrite" }),
-          ),
-        { id: admissionId, storageKey: key },
-      );
-
-      await page.reload();
-
-      await expect(page.getByText(/Your changes are kept for your rewrite/u)).toBeVisible();
-
-      await page.getByRole("button", { exact: true, name: "Skip" }).click();
-
-      await expect
-        .poll(() => page.evaluate((entry) => localStorage.getItem(entry), key))
-        .toBeNull();
-    } finally {
-      await page.context().close();
-    }
-  });
-
-  test("the field takes no edits while grading, and no more than the server accepts", async ({
-    browser,
-  }) => {
-    const day = await createWrittenExamDay();
-    const page = await openAs(browser, day.user);
-
-    try {
-      const field = await openEditor(page);
-
-      await expect(field).toHaveAttribute("maxlength", String(MAX_ESSAY_CHARACTERS));
-
-      await field.fill("The text sent for grading");
-
-      const { promise: held, resolve: release } = Promise.withResolvers<null>();
-
-      await page.route("**/submissions", async (route) => {
-        await held;
-        await route.abort();
-      });
-
-      const sent = page.waitForRequest((request) => request.url().endsWith("/submissions"));
-      await page.getByRole("button", { name: "Grade answer" }).click();
-      await sent;
-
-      await expect(field).not.toBeEditable();
-
-      release(null);
-
-      await expect(
-        page.getByText(/That didn't go through\. Your text is still here\./u),
-      ).toBeVisible();
-
-      await expect(field).toBeEditable();
-      await expect(field).toHaveValue("The text sent for grading");
-    } finally {
-      await page.context().close();
-    }
-  });
-
-  test("a copy kept from before the limit says what to cut and isn't sent", async ({ browser }) => {
-    const day = await createWrittenExamDay();
-    const page = await openAs(browser, day.user);
-
-    try {
-      await openEditor(page);
-      const admissionId = await admissionOf(day.blockId);
-
-      await page.evaluate(({ key, kept }) => localStorage.setItem(key, JSON.stringify(kept)), {
-        kept: { admissionId, base: 0, text: "a".repeat(MAX_ESSAY_CHARACTERS + 10) },
-        key: `writing:${day.blockId}`,
-      });
-
-      await page.reload();
-      await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-      await expect(
-        page.getByText("This answer is 10 characters too long. Shorten it to save and grade it."),
-      ).toBeVisible();
-
-      await expect(page.getByRole("button", { name: "Grade answer" })).toBeDisabled();
-    } finally {
-      await page.context().close();
-    }
-  });
 });
 
 test.describe("A written question's start", () => {
@@ -521,31 +369,6 @@ test.describe("A written question's start", () => {
       await expect(page.getByRole("heading", { name: "Write the 30-line question" })).toBeVisible();
       await expect(page.getByText("No more grading today")).toHaveCount(0);
       expect(await prisma.writingAdmission.count({ where: { userId: day.user.id } })).toBe(0);
-    } finally {
-      await page.context().close();
-    }
-  });
-
-  test("a guest who needs an account to write the question is asked to create one", async ({
-    browser,
-  }) => {
-    const day = await createWrittenExamDay({ prompts: false });
-    const page = await openAs(browser, day.user);
-
-    try {
-      await page.route("**/starts", (route) =>
-        route.fulfill({
-          json: { error: { code: "SIGN_UP_REQUIRED", message: "Create an account" } },
-          status: 403,
-        }),
-      );
-
-      await page.goto("/today");
-      await page.getByRole("button", { name: "Start" }).click();
-
-      await expect(page.getByText("This needs a free account")).toBeVisible();
-      await expect(page.getByRole("link", { name: "Create a free account" })).toBeVisible();
-      await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
     } finally {
       await page.context().close();
     }

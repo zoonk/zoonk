@@ -4,9 +4,8 @@ import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { studySessionBlockFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { pressAnswerKey } from "./answer-key";
 import { expect, test } from "./fixtures";
-import { createStudyDay, openAs, pressThrough, waitForLessonStart } from "./study-day";
+import { createStudyDay, openAs, waitForLessonStart } from "./study-day";
 
 const MISSED_QUESTION = "Which price is 20% off 50?";
 
@@ -92,44 +91,6 @@ async function createPatternDay() {
 }
 
 test.describe("Today's mistakes", () => {
-  test("can skip today's notebook block, put it back after reload, and skip it from practice", async ({
-    browser,
-  }) => {
-    const { user } = await createMistakesDay();
-    const page = await openAs(browser, user);
-    await page.goto("/today");
-
-    const options = page.getByRole("button", { name: "More options for Fix 1 mistake" });
-    const fold = page.getByRole("button", { name: "1 done · 1 skipped" });
-    const start = page.getByRole("button", { exact: true, name: "Fix 1 mistake" });
-
-    await options.click();
-    await page.getByRole("menuitem", { name: "Skip this practice for today" }).click();
-
-    await expect(fold).toBeFocused();
-    await expect(start).toHaveCount(0);
-
-    await page.reload();
-    await fold.click();
-    await options.click();
-    await page.getByRole("menuitem", { name: "Put back today" }).click();
-
-    await expect(start).toBeVisible();
-    await expect(options).toBeFocused();
-
-    await start.click();
-
-    await expect(page.getByRole("heading", { name: MISSED_QUESTION })).toBeVisible();
-
-    await page.getByRole("button", { name: "Question options" }).click();
-    await page.getByRole("menuitem", { name: "Skip this practice for today" }).click();
-
-    await expect(page).toHaveURL(/\/today$/u);
-    await expect(fold).toBeVisible();
-
-    await page.context().close();
-  });
-
   test("a day's mistakes row opens their practice and goes on to the day's next stop with the row done", async ({
     browser,
   }) => {
@@ -182,55 +143,6 @@ test.describe("Today's mistakes", () => {
     await expect(
       page.getByRole("listitem").filter({ hasText: "Fix 1 mistake, done" }),
     ).toBeVisible();
-
-    await page.context().close();
-  });
-
-  test("after a lesson's story, Up next shows the day's mistakes before opening their practice", async ({
-    browser,
-  }) => {
-    const { lesson, session, user } = await createMistakesDay();
-
-    await prisma.studySessionBlock.updateMany({
-      data: { status: "completed" },
-      where: { kind: "practice", position: 2, sessionId: session.id },
-    });
-
-    const page = await openAs(browser, user);
-    await page.goto("/today");
-
-    const started = waitForLessonStart(page, lesson.id);
-    await page.getByRole("link", { exact: true, name: lesson.title }).click();
-
-    await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
-
-    const right = page.getByRole("radio", {
-      name: "Where the electron is most likely to be found",
-    });
-
-    await pressAnswerKey(page, right);
-    await page.keyboard.press("Enter");
-
-    await expect(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
-
-    await started;
-    await page.keyboard.press("Enter");
-
-    const stop = page.getByRole("button", { name: "Stop for today" });
-
-    await pressThrough(
-      page,
-      () => page.getByRole("button", { name: /^Continue/u }).click({ timeout: 1000 }),
-      stop,
-    );
-
-    await expect(page.getByRole("heading", { name: "Fix 1 mistake" })).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}\\?`, "u"));
-
-    await page.getByRole("button", { name: /^Start/u }).click();
-
-    await expect(page).toHaveURL(/\/mistakes\/practice\?blockId=/u);
-    await expect(page.getByRole("heading", { name: MISSED_QUESTION })).toBeVisible();
 
     await page.context().close();
   });

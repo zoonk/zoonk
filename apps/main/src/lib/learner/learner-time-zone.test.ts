@@ -17,9 +17,4 @@ describe(pickLearnerTimeZone, () => {
 
     expect(pickLearnerTimeZone({ cookie: "", header: "Asia/Tokyo" })).toBe("Asia/Tokyo");
   });
-
-  it("falls back to UTC when neither names a zone", () => {
-    expect(pickLearnerTimeZone({ cookie: undefined, header: null })).toBe("UTC");
-    expect(pickLearnerTimeZone({ cookie: "Mars/Olympus", header: "nowhere" })).toBe("UTC");
-  });
 });

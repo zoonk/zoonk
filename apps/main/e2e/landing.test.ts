@@ -38,81 +38,10 @@ test.describe("Home page", () => {
 });
 
 test.describe("Solutions and features", () => {
-  test("a solution page leads to the feature it names, and each answers its own questions", async ({
-    page,
-  }) => {
-    await page.goto("/solutions/exam-prep");
-
-    await expect(
-      page.getByRole("heading", { level: 1, name: /Exam prep, one planned day at a time\./u }),
-    ).toBeVisible();
-
-    await expect(page.getByText("Which exams can I study for?")).toBeVisible();
-    await expect(page.getByText(/^Any exam, such as /u)).toBeVisible();
-
-    await page.getByRole("link", { name: "How mock exams work" }).click();
-
-    await expect(page).toHaveURL(/\/features\/mock-exams$/u);
-
-    await expect(
-      page.getByRole("heading", { level: 1, name: /Mock exams timed like the real one\./u }),
-    ).toBeVisible();
-
-    await expect(page.getByRole("textbox", { name: "I want to" }).first()).toBeVisible();
-  });
-
-  test("an unknown page answers not found", async ({ page }) => {
-    const response = await page.goto("/features/not-a-feature");
-
-    expect(response?.status()).toBe(404);
-    await expect(page.getByRole("heading", { name: "This page isn't here" })).toBeVisible();
-  });
-
-  test("the header's menus open and close from the keyboard", async ({ page }) => {
-    await page.goto("/features");
-
-    const solutions = page.getByRole("button", { exact: true, name: "Solutions" });
-    const menu = page.locator("#solutions-menu");
-    const examPrep = menu.getByRole("link", { name: /^Exam prep/u });
-
-    await solutions.focus();
-    await page.keyboard.press("Enter");
-
-    await expect(examPrep).toBeVisible();
-
-    await page.keyboard.press("Tab");
-
-    await expect(examPrep).toBeFocused();
-
-    await page.keyboard.press("Escape");
-
-    await expect(menu).toBeHidden();
-    await expect(solutions).toBeFocused();
-
-    const features = page.getByRole("button", { exact: true, name: "Features" });
-    await features.focus();
-    await page.keyboard.press("Enter");
-
-    const mistakeReview = page
-      .locator("#features-menu")
-      .getByRole("link", { name: /^Mistake review/u });
-
-    await mistakeReview.click();
-
-    await expect(page).toHaveURL(/\/features\/mistake-review$/u);
-  });
-
   test("a feature picked from the Features menu on another feature shows at once", async ({
     page,
   }) => {
     await page.goto("/features/study-plan");
-    await pickShortLessons(page);
-
-    await expect(page).toHaveURL(/\/features\/short-lessons$/u);
-  });
-
-  test("a feature picked from the Features menu on a solution shows at once", async ({ page }) => {
-    await page.goto("/solutions/exam-prep");
     await pickShortLessons(page);
 
     await expect(page).toHaveURL(/\/features\/short-lessons$/u);

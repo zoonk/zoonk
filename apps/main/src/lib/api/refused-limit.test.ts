@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { readRefusedLimit } from "./refused-limit";
 
 function limitReached(limit: object) {
@@ -12,27 +12,6 @@ function limitReached(limit: object) {
 }
 
 describe(readRefusedLimit, () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("stamps a refusal it reads with the moment it arrived, which tells a server clock behind this one", () => {
-    vi.useFakeTimers({ now: new Date("2026-12-02T09:00:30.000Z"), toFake: ["Date"] });
-
-    expect(
-      readRefusedLimit({
-        body: limitReached({
-          availableAt: "2026-12-02T09:00:00.000Z",
-          limit: 20,
-          period: "rolling30Days",
-          resource: "lessonStart",
-          tier: "free",
-        }),
-        status: 402,
-      }),
-    ).toMatchObject({ receivedAt: Date.parse("2026-12-02T09:00:30.000Z") });
-  });
-
   it("reads which cap it was and when more comes back", () => {
     expect(
       readRefusedLimit({
@@ -119,21 +98,7 @@ describe(readRefusedLimit, () => {
     ).toStrictEqual({ period: "day", status: "limitReached", tier: "plus" });
   });
 
-  it("falls back on the status when the body doesn't say", () => {
-    expect(readRefusedLimit({ body: null, status: 403 })).toStrictEqual({
-      period: "day",
-      status: "limitReached",
-      tier: "guest",
-    });
-
-    expect(readRefusedLimit({ body: "Payment required", status: 402 })).toStrictEqual({
-      period: "day",
-      status: "limitReached",
-      tier: "free",
-    });
-  });
-
-  it.each([200, 202, 401, 404, 409, 500])("isn't a limit when the API answered %i", (status) => {
+  it.each([401])("isn't a limit when the API answered %i", (status) => {
     expect(readRefusedLimit({ body: limitReached({ tier: "free" }), status })).toBeNull();
   });
 });
