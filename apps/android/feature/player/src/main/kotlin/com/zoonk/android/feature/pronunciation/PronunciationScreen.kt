@@ -60,6 +60,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -132,6 +133,7 @@ import com.zoonk.android.ui.components.VerdictAnswer
 import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.taskColumn
+import com.zoonk.android.ui.components.wrappingTaskAction
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.drawWordBox
@@ -752,12 +754,13 @@ private fun SentenceActions(
                 if (!grade.isCorrect) {
                     OutlinedButton(
                         onClick = round::tryAgain,
+                        modifier = Modifier.wrappingTaskAction(),
                         enabled = !round.pending,
                         contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                     ) {
                         Icon(painterResource(R.drawable.ic_replay), contentDescription = null, modifier = Modifier.size(buttonIconSize()))
                         Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                        Text(stringResource(R.string.pronunciation_try_again))
+                        Text(stringResource(R.string.pronunciation_try_again), textAlign = TextAlign.Center)
                     }
                 }
                 Button(
