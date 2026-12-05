@@ -126,7 +126,7 @@ class EssayViewModelTest {
         assertEquals(0.4, points.deduction.high, 0.0)
         assertEquals(3, points.rows.size)
 
-        assertEquals("An answer off the topic asked gets zero.", result(ZEROED_RESULT).toGrade()!!.points!!.zeroReason)
+        assertEquals("An answer off the topic asked gets zero.", result(ZEROED_RESULT).toGrade()!!.zeroReason)
     }
 
     @Test

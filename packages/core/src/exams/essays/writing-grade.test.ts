@@ -373,7 +373,7 @@ describe("writing grades", () => {
       },
     };
 
-    const result = (example: { text: string; context?: string; quote?: string }) =>
+    const result = (example: { text: string; context?: string; quote?: string }, gate = true) =>
       assess(
         {
           ...evidence,
@@ -382,7 +382,7 @@ describe("writing grades", () => {
           zeroQuote: example.quote ?? null,
           zeroRuleIndex: example.quote ? 7 : null,
         },
-        { context: example.context, rubric, text: example.text },
+        { context: example.context, gate, rubric, text: example.text },
       );
 
     expect(result(yes)).toMatchObject({
@@ -394,6 +394,42 @@ describe("writing grades", () => {
     });
 
     expect(result(no)).toMatchObject({ kind: "points", zeroReason: null });
+
+    expect(result(yes, false)).toMatchObject({
+      kind: "levels",
+      nextStep: { kind: "zero", title: null },
+      zeroKind: kind,
+      zeroReason: kind,
+    });
+
+    expect(result(no, false)).toMatchObject({ kind: "levels", zeroReason: null });
+    expect(result(no, false).nextStep?.kind).not.toBe("zero");
+  });
+
+  it("tells an answer graded in levels the exam's line rule instead of asking for more", async () => {
+    const rule = "Answers of one line or fewer score zero.";
+
+    const writing = {
+      ...basis,
+      grading: {
+        ...basis.grading,
+        zeroing: [{ citation, kinds: ["tooFewLines" as const], maxLines: 1, text: rule }],
+      },
+    };
+
+    await expect(
+      gradeWriting({
+        content: { ...content, writing },
+        language: "en",
+        previousNextSteps: [],
+        text: "Claim",
+      }),
+    ).resolves.toMatchObject({
+      kind: "levels",
+      nextStep: { kind: "zero" },
+      zeroKind: "tooFewLines",
+      zeroReason: rule,
+    });
   });
 
   it("returns zero and the exam's line rule on a measured sheet", async () => {

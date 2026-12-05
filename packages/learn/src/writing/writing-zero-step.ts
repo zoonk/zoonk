@@ -3,7 +3,7 @@
 import { type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
 import { useExtracted } from "next-intl";
 
-type ZeroKind = NonNullable<Extract<WritingResult, { kind: "points" }>["zeroKind"]>;
+type ZeroKind = NonNullable<WritingResult["zeroKind"]>;
 
 /**
  * A zeroed answer's next step, by the rule it broke. The notice's rule shows above it, so this says

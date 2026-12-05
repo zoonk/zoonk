@@ -16,7 +16,7 @@ import {
   useLevelName,
 } from "./writing-labels";
 import { NextStepCard, NothingLeftComment } from "./writing-next-step";
-import { PointsHeader } from "./writing-points-header";
+import { PointsHeader, ZeroHeader } from "./writing-points-header";
 import { WritingMarkedText } from "./writing-text";
 import { useZeroStepCopy } from "./writing-zero-step";
 
@@ -287,6 +287,7 @@ export function WritingResultView({
           </div>
         )}
         {grade.kind === "points" && <PointsHeader grade={grade} prompt={prompt} text={text} />}
+        {grade.kind === "levels" && grade.zeroReason && <ZeroHeader reason={grade.zeroReason} />}
         {/* A zeroed answer's one step is the rule it broke: no criterion to compare yet. */}
         {getNextStep({ grade, text }).kind !== "zero" && <WritingProgress grade={grade} />}
         <WritingNextStep grade={grade} lines={prompt.lines} text={text} />

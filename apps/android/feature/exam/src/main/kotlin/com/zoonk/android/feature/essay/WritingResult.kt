@@ -72,7 +72,7 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.WritingPromptOutput
 import com.zoonk.api.models.WritingRangeOutput
 import com.zoonk.api.models.WritingResultOutputLevelsCriteriaInner
-import com.zoonk.api.models.WritingResultOutputPoints
+import com.zoonk.api.models.WritingZeroKind
 
 /**
  * A graded written answer: with a scale, the range, its parts and the passage to rewrite; without
@@ -96,12 +96,48 @@ internal fun WritingResultView(
                     note?.invoke()
                 }
             }
-            grade.points?.let { PointsHeader(it, grade, prompt, text) }
+            val points = grade.points
+            val zeroReason = grade.zeroReason
+            when {
+                points != null -> PointsHeader(points, grade, prompt, text)
+                zeroReason != null -> ZeroHeader(zeroReason)
+            }
             WritingProgress(grade)
-            WritingNextStep(step, prompt.lines?.toInt(), headingFirst = grade.points == null)
+            WritingNextStep(step, prompt.lines?.toInt(), headingFirst = points == null && zeroReason == null)
         }
         WritingCriteria(grade, prompt)
         WritingMarkedText(grade, (step as? NextStep.Criterion)?.quote, prompt.lines?.toInt(), text)
+    }
+}
+
+/** "Your answer" over the score it would get, the same for every result that has one. */
+@Composable
+private fun ScoreHeading(readout: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Eyebrow(stringResource(R.string.essay_your_answer))
+        Column(
+            Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            readout()
+            Text(
+                stringResource(R.string.essay_estimated_score),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+}
+
+/**
+ * An answer graded in levels that breaks one of the exam's zero rules: the zero, then the rule in the
+ * notice's words. With no scale, the zero stands alone (main's `ZeroHeader`).
+ */
+@Composable
+private fun ZeroHeader(reason: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        ScoreHeading { PointsReadout(0.0, 0.0, max = null, decimals = 0) }
+        Text(reason, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -124,20 +160,7 @@ private fun PointsHeader(
     val decimals = points.decimals
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Eyebrow(stringResource(R.string.essay_your_answer))
-            Column(
-                Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                PointsReadout(points.total.low, points.total.high, points.max, decimals = decimals)
-                Text(
-                    stringResource(R.string.essay_estimated_score),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
+        ScoreHeading { PointsReadout(points.total.low, points.total.high, points.max, decimals = decimals) }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             RangeMeter(points.total.low, points.total.high, points.max, minimumShare = share.takeIf { sameScale })
             val locale = currentLocale()
@@ -168,7 +191,7 @@ private fun PointsHeader(
                 }
             }
         }
-        val zero = points.zeroReason
+        val zero = grade.zeroReason
         if (zero != null) {
             Text(zero, style = MaterialTheme.typography.bodyLarge)
         } else {
@@ -304,33 +327,33 @@ private fun WritingNextStep(
 
 /** A zeroed answer's next step, by the rule it broke: the notice's rule shows above it, so this says what to do. */
 @Composable
-private fun zeroStep(kind: WritingResultOutputPoints.ZeroKind?): Pair<String, String>? =
+private fun zeroStep(kind: WritingZeroKind?): Pair<String, String>? =
     when (kind) {
-        WritingResultOutputPoints.ZeroKind.UNKNOWN_DEFAULT_OPEN_API -> {
+        WritingZeroKind.UNKNOWN_DEFAULT_OPEN_API -> {
             null
         }
 
-        WritingResultOutputPoints.ZeroKind.BLANK -> {
+        WritingZeroKind.BLANK -> {
             stringResource(R.string.essay_zero_blank_title) to stringResource(R.string.essay_zero_blank_text)
         }
 
-        WritingResultOutputPoints.ZeroKind.OFF_TOPIC -> {
+        WritingZeroKind.OFF_TOPIC -> {
             stringResource(R.string.essay_zero_title) to stringResource(R.string.essay_zero_off_topic_text)
         }
 
-        WritingResultOutputPoints.ZeroKind.WRONG_FORM -> {
+        WritingZeroKind.WRONG_FORM -> {
             stringResource(R.string.essay_zero_wrong_form_title) to stringResource(R.string.essay_zero_wrong_form_text)
         }
 
-        WritingResultOutputPoints.ZeroKind.TOO_FEW_LINES -> {
+        WritingZeroKind.TOO_FEW_LINES -> {
             stringResource(R.string.essay_zero_too_few_lines_title) to stringResource(R.string.essay_zero_too_few_lines_text)
         }
 
-        WritingResultOutputPoints.ZeroKind.COPIED_SUPPORT -> {
+        WritingZeroKind.COPIED_SUPPORT -> {
             stringResource(R.string.essay_zero_copied_support_title) to stringResource(R.string.essay_zero_copied_support_text)
         }
 
-        WritingResultOutputPoints.ZeroKind.IDENTIFICATION -> {
+        WritingZeroKind.IDENTIFICATION -> {
             stringResource(R.string.essay_zero_identification_title) to stringResource(R.string.essay_zero_identification_text)
         }
 

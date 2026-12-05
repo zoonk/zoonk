@@ -117,12 +117,15 @@ fun minimumShare(
         else -> null
     }?.coerceIn(0.0, 1.0)
 
-/** A block's one number: the range large, its scale small wherever the language puts it ("54–61 of 100"). */
+/**
+ * A block's one number: the range large, its scale small wherever the language puts it ("54–61 of 100"),
+ * or alone when the exam gives no scale.
+ */
 @Composable
 fun PointsReadout(
     low: Double,
     high: Double,
-    max: Double,
+    max: Double?,
     decimals: Int,
     modifier: Modifier = Modifier,
 ) {
@@ -138,7 +141,7 @@ fun PointsReadout(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     val range = pointsRange(low, high, decimals, headline = true)
-    val sentence = stringResource(R.string.essay_points_of, WORDS_MARK, formatPoints(max, currentLocale()))
+    val sentence = max?.let { stringResource(R.string.essay_points_of, WORDS_MARK, formatPoints(it, currentLocale())) } ?: WORDS_MARK
     Text(
         buildAnnotatedString {
             withStyle(scale) { append(sentence.substringBefore(WORDS_MARK)) }

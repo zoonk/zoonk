@@ -93,6 +93,12 @@ internal const val ZEROED_KIND_RESULT =
     "max":30,"content":{"low":0,"high":0},"deduction":{"low":0,"high":0},"total":{"low":0,"high":0},"decimals":0,
     "zeroReason":"An answer off the topic asked gets zero.","rows":[{"id":"a1","earned":0,"max":9.5,"decimals":1}]}"""
 
+/** Graded in levels, every criterion complete, but signed: the notice's rule zeroes it. */
+internal const val LEVELS_ZEROED_RESULT =
+    """{"kind":"levels","criteria":$COMPLETE_CRITERIA,"errors":[],"ignoredFrom":null,"progress":null,
+    "nextStep":{"criterionId":"","kind":"zero","title":null,"text":"","quote":null,"example":null},
+    "zeroKind":"identification","zeroReason":"An answer with any identification gets zero."}"""
+
 internal fun result(json: String): WritingResultOutput = ApiJson.decodeFromString(WritingResultOutput.serializer(), json)
 
 internal const val WRITING =

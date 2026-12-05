@@ -1,7 +1,8 @@
+import { type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "./fixtures";
 import { openAs } from "./study-day";
-import { WRITTEN_SPECIALTY } from "./written-exam-blueprint";
+import { CRITERIA, WRITTEN_SPECIALTY } from "./written-exam-blueprint";
 import {
   SHORT_TITLE,
   SHORT_TITLES,
@@ -11,6 +12,24 @@ import {
   createWrittenExamDay,
   useTodayExtraGrades,
 } from "./written-exam-fixtures";
+
+/** A signed answer graded in levels: every criterion strong, yet the notice's rule zeroes it. */
+const LEVELS_ZERO_GRADE = {
+  criteria: CRITERIA.map(({ id, text }) => ({
+    comment: `Comment on ${text}.`,
+    id,
+    level: "strong",
+    name: text,
+    quote: null,
+  })),
+  errors: [],
+  ignoredFrom: null,
+  kind: "levels",
+  nextStep: { criterionId: "", example: null, kind: "zero", quote: null, text: "", title: null },
+  progress: null,
+  zeroKind: "identification",
+  zeroReason: "An answer with a signature or any mark that identifies the candidate scores zero.",
+} satisfies WritingResult;
 
 const DRAFT = "Internal control is done by each branch over its own acts.";
 const MOCK_READ_AGAIN_MS = 15_000;
@@ -151,6 +170,43 @@ test.describe("Written exam practice", () => {
 
       await expect(page.getByText("Back tomorrow: no more grading today")).toBeVisible();
       await expect(page.getByRole("button", { exact: true, name: "Write" })).toBeHidden();
+    } finally {
+      await page.context().close();
+    }
+  });
+
+  test("an answer graded in levels that breaks a zero rule shows the zero and the notice's rule", async ({
+    browser,
+  }) => {
+    const day = await createWrittenExamDay();
+    const [item] = day.items;
+
+    if (!item) {
+      throw new Error("Expected a prompt");
+    }
+
+    await addGradedAnswer({
+      blockId: day.blockId,
+      grade: LEVELS_ZERO_GRADE,
+      itemId: item.id,
+      sessionId: day.sessionId,
+      userId: day.user.id,
+    });
+
+    const page = await openAs(browser, day.user);
+
+    try {
+      await page.goto(`/essay/${day.blockId}`);
+
+      await expect(
+        page.getByRole("heading", { level: 1, name: /^Your answer\s*0$/u }),
+      ).toBeVisible();
+
+      await expect(page.getByRole("note")).toHaveText(LEVELS_ZERO_GRADE.zeroReason);
+
+      await expect(
+        page.getByRole("heading", { level: 1, name: "Leave out anything that identifies you" }),
+      ).toBeVisible();
     } finally {
       await page.context().close();
     }

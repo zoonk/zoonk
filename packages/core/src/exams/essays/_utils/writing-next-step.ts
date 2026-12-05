@@ -16,7 +16,7 @@ export function withSavedNextStep(grade: WritingResult): WritingResult {
     return grade;
   }
 
-  if (grade.kind === "points" && grade.zeroReason) {
+  if (grade.zeroReason) {
     return { ...grade, nextStep: writingRuleNextStep("zero") };
   }
 

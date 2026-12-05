@@ -32331,6 +32331,17 @@
         ],
         "additionalProperties": false
       },
+      "WritingZeroKind": {
+        "type": "string",
+        "enum": [
+          "blank",
+          "offTopic",
+          "wrongForm",
+          "tooFewLines",
+          "copiedSupport",
+          "identification"
+        ]
+      },
       "WritingRange": {
         "type": "object",
         "properties": {
@@ -67232,15 +67243,7 @@
                                     "kinds": {
                                       "type": "array",
                                       "items": {
-                                        "type": "string",
-                                        "enum": [
-                                          "blank",
-                                          "offTopic",
-                                          "wrongForm",
-                                          "tooFewLines",
-                                          "copiedSupport",
-                                          "identification"
-                                        ]
+                                        "$ref": "#/components/schemas/WritingZeroKind"
                                       }
                                     },
                                     "maxLines": {
@@ -75538,6 +75541,18 @@
               "persists"
             ]
           },
+          "zeroKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WritingZeroKind"
+              }
+            ]
+          },
+          "zeroReason": {
+            "description": "The exam's rule that gives this answer a zero, in the notice's words",
+            "nullable": true,
+            "type": "string"
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -75701,6 +75716,18 @@
               "persists"
             ]
           },
+          "zeroKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WritingZeroKind"
+              }
+            ]
+          },
+          "zeroReason": {
+            "nullable": true,
+            "description": "The exam's rule that gives this answer a zero, in the notice's words",
+            "type": "string"
+          },
           "content": {
             "$ref": "#/components/schemas/WritingRange"
           },
@@ -75768,22 +75795,6 @@
           },
           "total": {
             "$ref": "#/components/schemas/WritingRange"
-          },
-          "zeroKind": {
-            "type": "string",
-            "enum": [
-              "blank",
-              "offTopic",
-              "wrongForm",
-              "tooFewLines",
-              "copiedSupport",
-              "identification"
-            ],
-            "x-zoonk-closed-enum": true
-          },
-          "zeroReason": {
-            "nullable": true,
-            "type": "string"
           }
         },
         "required": [
@@ -75792,13 +75803,13 @@
           "ignoredFrom",
           "nextStep",
           "progress",
+          "zeroReason",
           "content",
           "deduction",
           "kind",
           "max",
           "rows",
-          "total",
-          "zeroReason"
+          "total"
         ]
       },
       "CatalogLessonFirstScreenUnknown": {
@@ -102277,6 +102288,18 @@
             ],
             "additionalProperties": false
           },
+          "zeroKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WritingZeroKind"
+              }
+            ]
+          },
+          "zeroReason": {
+            "description": "The exam's rule that gives this answer a zero, in the notice's words",
+            "nullable": true,
+            "type": "string"
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -102443,6 +102466,18 @@
             ],
             "additionalProperties": false
           },
+          "zeroKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WritingZeroKind"
+              }
+            ]
+          },
+          "zeroReason": {
+            "nullable": true,
+            "description": "The exam's rule that gives this answer a zero, in the notice's words",
+            "type": "string"
+          },
           "content": {
             "$ref": "#/components/schemas/WritingRangeOutput"
           },
@@ -102511,21 +102546,6 @@
           },
           "total": {
             "$ref": "#/components/schemas/WritingRangeOutput"
-          },
-          "zeroKind": {
-            "type": "string",
-            "enum": [
-              "blank",
-              "offTopic",
-              "wrongForm",
-              "tooFewLines",
-              "copiedSupport",
-              "identification"
-            ]
-          },
-          "zeroReason": {
-            "nullable": true,
-            "type": "string"
           }
         },
         "required": [
@@ -102534,13 +102554,13 @@
           "ignoredFrom",
           "nextStep",
           "progress",
+          "zeroReason",
           "content",
           "deduction",
           "kind",
           "max",
           "rows",
-          "total",
-          "zeroReason"
+          "total"
         ],
         "additionalProperties": false
       },

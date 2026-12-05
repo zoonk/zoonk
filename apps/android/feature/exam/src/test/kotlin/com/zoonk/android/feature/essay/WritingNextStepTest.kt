@@ -1,6 +1,6 @@
 package com.zoonk.android.feature.essay
 
-import com.zoonk.api.models.WritingResultOutputPoints
+import com.zoonk.api.models.WritingZeroKind
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -11,9 +11,17 @@ class WritingNextStepTest {
         // An older zeroed answer: no step at all, no kind, yet still the rule it broke, never "nothing left".
         assertEquals(NextStep.Zero(text = "", zeroKind = null), result(ZEROED_RESULT).toGrade()!!.nextStep(ANSWER_TEXT))
         assertEquals(
-            NextStep.Zero(text = "", zeroKind = WritingResultOutputPoints.ZeroKind.OFF_TOPIC),
+            NextStep.Zero(text = "", zeroKind = WritingZeroKind.OFF_TOPIC),
             result(ZEROED_KIND_RESULT).toGrade()!!.nextStep(ANSWER_TEXT),
         )
+    }
+
+    @Test
+    fun aLevelsAnswerThatBreaksAZeroRuleSaysTheRuleAndIsNeverDone() {
+        val grade = result(LEVELS_ZEROED_RESULT).toGrade()!!
+        assertEquals(null, grade.points)
+        assertEquals("An answer with any identification gets zero.", grade.zeroReason)
+        assertEquals(NextStep.Zero(text = "", zeroKind = WritingZeroKind.IDENTIFICATION), grade.nextStep(ANSWER_TEXT))
     }
 
     @Test

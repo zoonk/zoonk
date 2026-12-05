@@ -61,6 +61,40 @@ function PartMinimum({
   );
 }
 
+function ScoreHeader({ children }: { children: React.ReactNode }) {
+  const t = useExtracted();
+
+  return (
+    <StepHeader>
+      <LabeledStepTitle label={t("Your answer")}>{children}</LabeledStepTitle>
+      <StepDetail className="text-sm">{t("Estimated score")}</StepDetail>
+    </StepHeader>
+  );
+}
+
+function ZeroRule({ reason }: { reason: string }) {
+  return (
+    <p className="text-pretty" role="note">
+      {reason}
+    </p>
+  );
+}
+
+/**
+ * An answer graded in levels that breaks one of the exam's zero rules: the zero, then the rule in
+ * the notice's words. With no scale, the zero stands alone.
+ */
+export function ZeroHeader({ reason }: { reason: string }) {
+  return (
+    <StepCard className="items-stretch">
+      <ScoreHeader>
+        <PointsReadout range={{ high: 0, low: 0 }} />
+      </ScoreHeader>
+      <ZeroRule reason={reason} />
+    </StepCard>
+  );
+}
+
 /** The total as a range on the question's scale, then what it's made of, so the parts never contradict it. */
 export function PointsHeader({
   grade,
@@ -82,12 +116,9 @@ export function PointsHeader({
 
   return (
     <StepCard className="items-stretch">
-      <StepHeader>
-        <LabeledStepTitle label={t("Your answer")}>
-          <PointsReadout decimals={grade.decimals} max={grade.max} range={grade.total} />
-        </LabeledStepTitle>
-        <StepDetail className="text-sm">{t("Estimated score")}</StepDetail>
-      </StepHeader>
+      <ScoreHeader>
+        <PointsReadout decimals={grade.decimals} max={grade.max} range={grade.total} />
+      </ScoreHeader>
 
       <div className="flex flex-col gap-3">
         <PointsMeter
@@ -99,9 +130,7 @@ export function PointsHeader({
       </div>
 
       {grade.zeroReason ? (
-        <p className="text-pretty" role="note">
-          {grade.zeroReason}
-        </p>
+        <ZeroRule reason={grade.zeroReason} />
       ) : (
         <StepRows>
           <StepRow>

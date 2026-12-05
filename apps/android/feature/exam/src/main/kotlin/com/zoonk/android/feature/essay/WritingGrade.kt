@@ -7,8 +7,8 @@ import com.zoonk.api.models.WritingResultOutputLevelsCriteriaInner
 import com.zoonk.api.models.WritingResultOutputLevelsErrorsInner
 import com.zoonk.api.models.WritingResultOutputLevelsNextStep
 import com.zoonk.api.models.WritingResultOutputLevelsProgress
-import com.zoonk.api.models.WritingResultOutputPoints
 import com.zoonk.api.models.WritingResultOutputPointsRowsInner
+import com.zoonk.api.models.WritingZeroKind
 
 /**
  * A graded written answer, one shape for both of the API's kinds: [points] is there only when the
@@ -25,6 +25,10 @@ data class WritingGrade(
     val points: WritingPoints?,
     /** The server's count of the sent text's lines; older grades leave it out. */
     val estimatedLines: Int? = null,
+    /** The notice's rule that gives the answer a zero, in its words, with levels or points. */
+    val zeroReason: String? = null,
+    /** Which rule zeroed it; older answers leave it out. */
+    val zeroKind: WritingZeroKind? = null,
 ) {
     fun criterionName(id: String): String = criteria.firstOrNull { it.id == id }?.name ?: id
 }
@@ -37,10 +41,6 @@ data class WritingPoints(
     /** Positive: what language errors take away. */
     val deduction: WritingRangeOutput,
     val rows: List<WritingResultOutputPointsRowsInner>,
-    /** The notice's rule that zeroed the answer, in its words. */
-    val zeroReason: String?,
-    /** Which rule zeroed it; older answers leave it out. */
-    val zeroKind: WritingResultOutputPoints.ZeroKind? = null,
     /** How many decimals this scale shows. */
     val decimals: Int,
 )
@@ -54,7 +54,7 @@ sealed interface NextStep {
 
     data class Zero(
         val text: String,
-        val zeroKind: WritingResultOutputPoints.ZeroKind?,
+        val zeroKind: WritingZeroKind?,
     ) : NextStep
 
     data class Criterion(
@@ -67,12 +67,12 @@ sealed interface NextStep {
 
 /** With points, full marks on every row; with levels, every criterion complete. */
 private fun WritingGrade.isComplete(): Boolean =
-    points?.let { points -> points.zeroReason == null && points.rows.all { (it.range?.low ?: it.earned) >= it.max } }
+    points?.let { points -> zeroReason == null && points.rows.all { (it.range?.low ?: it.earned) >= it.max } }
         ?: criteria.all { it.level == WritingResultOutputLevelsCriteriaInner.Level.COMPLETE }
 
 /** The answer broke a rule that scores it zero, whatever its criteria say. */
 val WritingGrade.zeroed: Boolean
-    get() = nextStep?.kind == WritingResultOutputLevelsNextStep.Kind.ZERO || points?.zeroReason != null
+    get() = nextStep?.kind == WritingResultOutputLevelsNextStep.Kind.ZERO || zeroReason != null
 
 /** Too short to grade, or zeroed by a rule: its criteria weren't read. */
 val WritingGrade.turnedBack: Boolean
@@ -87,7 +87,7 @@ val WritingGrade.turnedBack: Boolean
 fun WritingGrade.nextStep(text: String): NextStep {
     val step = nextStep
     if (zeroed) {
-        return NextStep.Zero(step?.text.orEmpty(), points?.zeroKind)
+        return NextStep.Zero(step?.text.orEmpty(), zeroKind)
     }
     if (step?.kind == WritingResultOutputLevelsNextStep.Kind.SHORT) return NextStep.Short
     if (step?.kind == WritingResultOutputLevelsNextStep.Kind.LIMIT || (ignoredFrom != null && isComplete())) return NextStep.Limit
@@ -120,6 +120,8 @@ fun WritingResultOutput.toGrade(): WritingGrade? =
                 value.progress,
                 points = null,
                 estimatedLines = value.estimatedLines?.toInt(),
+                zeroReason = value.zeroReason,
+                zeroKind = value.zeroKind,
             )
         }
 
@@ -136,11 +138,11 @@ fun WritingResultOutput.toGrade(): WritingGrade? =
                     value.content,
                     value.deduction,
                     value.rows,
-                    value.zeroReason,
-                    value.zeroKind,
                     value.decimals?.toInt() ?: 0,
                 ),
                 value.estimatedLines?.toInt(),
+                value.zeroReason,
+                value.zeroKind,
             )
         }
     }

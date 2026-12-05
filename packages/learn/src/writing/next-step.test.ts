@@ -70,6 +70,19 @@ describe(getNextStep, () => {
     });
   });
 
+  it("names the rule an answer graded in levels broke, even when every criterion is complete", () => {
+    const grade = levels({
+      zeroKind: "identification",
+      zeroReason: "An essay with any identification gets zero.",
+    });
+
+    expect(getNextStep({ grade, text: TEXT })).toStrictEqual({
+      kind: "zero",
+      text: "",
+      zeroKind: "identification",
+    });
+  });
+
   it("asks to fit the limit when text runs past it and nothing else needs fixing", () => {
     expect(
       getNextStep({ grade: levels({ ignoredFrom: 20, nextStep: step }), text: TEXT }),

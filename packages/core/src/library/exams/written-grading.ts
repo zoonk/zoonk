@@ -5,14 +5,9 @@ export const citationSchema = z.object({ passage: z.string(), sourceId: z.string
 
 const citedRuleSchema = z.object({ citation: citationSchema, text: z.string().min(1) });
 
-export const writingZeroKindSchema = z.enum([
-  "blank",
-  "offTopic",
-  "wrongForm",
-  "tooFewLines",
-  "copiedSupport",
-  "identification",
-]);
+export const writingZeroKindSchema = z
+  .enum(["blank", "offTopic", "wrongForm", "tooFewLines", "copiedSupport", "identification"])
+  .meta({ id: "WritingZeroKind" });
 
 const awardPoints = z.number().nonnegative();
 
