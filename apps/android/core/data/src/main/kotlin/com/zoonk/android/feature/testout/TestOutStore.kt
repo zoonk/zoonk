@@ -10,6 +10,8 @@ import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.recode
+import com.zoonk.android.feature.maps.BaseMaps
+import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.practice.AnswersDraft
 import com.zoonk.android.feature.practice.input
 import com.zoonk.android.feature.questions.Question
@@ -69,12 +71,13 @@ interface TestOutApi {
 
 class LiveTestOutApi(
     private val api: ApiClients,
+    private val maps: BaseMaps,
 ) : TestOutApi {
     override suspend fun testOut(
         session: AuthenticatedSession,
         key: TestOutKey,
     ): TestOutRead =
-        when (val read = perform { api.clients(session).learner.getChapterTestOut(key.goalId, key.chapterId) }) {
+        when (val read = maps.prepareFor(perform { api.clients(session).learner.getChapterTestOut(key.goalId, key.chapterId) })) {
             is GetChapterTestOut200Response.ChapterTestOutValue -> {
                 TestOutRead.Ready(
                     chapterTitle = read.value.chapterTitle,
