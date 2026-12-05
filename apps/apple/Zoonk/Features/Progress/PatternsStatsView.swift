@@ -354,7 +354,7 @@ private struct PatternsFinding: View {
     case .best(let best):
       let day = best.weekday.localizedTitle()
 
-      VStack(alignment: .leading, spacing: 4) {
+      VStack(alignment: .leading, spacing: 0) {
         HStack(spacing: Self.gap) {
           Image(systemName: "crown")
             .resizable()
