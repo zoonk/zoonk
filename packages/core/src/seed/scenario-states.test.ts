@@ -65,7 +65,12 @@ describe("a persona's copy in a named scenario state", () => {
 
     await expect(
       prisma.goal.findUniqueOrThrow({ include: { warmUp: true }, where: { id: goalId } }),
-    ).resolves.toMatchObject({ warmUp: { status: "ready" } });
+    ).resolves.toMatchObject({
+      warmUp: {
+        cards: [expect.any(Object), expect.any(Object), expect.any(Object)],
+        status: "ready",
+      },
+    });
 
     await finishSeededLessonWriting(item.lessonId ?? "");
 

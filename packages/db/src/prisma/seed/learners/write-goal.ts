@@ -1,3 +1,4 @@
+import { toWarmUpCards } from "@zoonk/ai/tasks/warm-up/warm-up-cards";
 import { type PrismaClient } from "../../../generated/prisma/client";
 import { daysFrom, localDayFrom } from "../_utils/dates";
 import { localizeObject, localizeText } from "../_utils/localize";
@@ -188,8 +189,6 @@ async function writePlanChanges(
   );
 }
 
-const OPTION_IDS = ["a", "b", "c"] as const;
-
 /** A ready deck, as the onboarding run leaves it, so the goal's first lesson wait quizzes it. */
 async function writeWarmUp(scope: LearnerScope, goal: SeedGoal): Promise<string | null> {
   if (!goal.warmUp) {
@@ -201,16 +200,16 @@ async function writeWarmUp(scope: LearnerScope, goal: SeedGoal): Promise<string 
   const id = seedId(key);
 
   const data = {
-    cards: goal.warmUp.map((card, index) => ({
-      id: seedId(`${key}:card:${index}`),
-      options: card.options.map((option, position) => ({
-        correct: option.correct,
-        id: OPTION_IDS[position] ?? String(position),
-        text: localizeText(option.text, learner.language),
+    cards: toWarmUpCards(
+      goal.warmUp.map((card) => ({
+        options: card.options.map((option) => ({
+          correct: option.correct,
+          text: localizeText(option.text, learner.language),
+        })),
+        question: localizeText(card.question, learner.language),
+        reveal: localizeText(card.reveal, learner.language),
       })),
-      question: localizeText(card.question, learner.language),
-      reveal: localizeText(card.reveal, learner.language),
-    })),
+    ),
     identityKey: key,
     language: learner.language,
     promptVersion: SEED_PROVENANCE.promptVersion,
