@@ -42,6 +42,9 @@ function toContent({ subjects, total }: CheckReadingEvalInput): BlueprintContent
         name: subject.name,
         questions: subject.questions,
         shortName: null,
+        ...(subject.headings?.length && {
+          topicGroups: subject.headings.map((name) => ({ name, topics: [] })),
+        }),
         topics: [],
         weight: null,
       })),

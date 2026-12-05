@@ -14,7 +14,7 @@ type Task = Mock["sections"][number]["tasks"][number];
 
 const SCORING_WORDS: Record<Exclude<Mock["scoring"]["method"], "other">, string> = {
   itemResponseTheory: "scored with item response theory",
-  raw: "the score is the number or share of right answers",
+  raw: "the score of its objective questions is the number or share of right answers",
   scaled: "the result is reported on a score scale, such as bands or points",
   wrongCancelsRight: "a wrong answer loses points",
 };
@@ -37,7 +37,8 @@ function describeScale(scale: NonNullable<Mock["scoring"]["scale"]>): string {
     ? `; the score is ${scale.fromPercent.base} plus ${scale.fromPercent.perPercent} per percent of right answers`
     : "";
 
-  return `The result is reported on a scale (${name}from ${scale.min} to ${scale.max})${pass}${conversion}`;
+  const step = scale.step ? `, in steps of ${scale.step}` : "";
+  return `The result is reported on a scale (${name}from ${scale.min} to ${scale.max}${step})${pass}${conversion}`;
 }
 
 function describeNavigation(
@@ -141,9 +142,13 @@ function sectionFacts({
 }: FactSource & { mock: Mock }): FactEntry[] {
   const examDays = listExamDayPassages({ documents, extraction, found });
 
+  // A one-day exam's day is its own claim, so a notice that never numbers its day keeps the times.
+  const isMultiDay = new Set(mock.sections.map((section) => section.day ?? 1)).size > 1;
+
   return mock.sections.flatMap((section, index) => {
     const id = `mock.sections.${index}`;
-    const name = `Exam section "${section.name}"`;
+    // "Section" reads as a subject area to the check when a notice splits its exam into areas.
+    const name = `Timed part of the exam "${section.name}"`;
 
     const passages = toPartPassages({
       found,
@@ -155,7 +160,7 @@ function sectionFacts({
       claims: [
         section.minutes !== null && {
           id: `${id}.minutes`,
-          statement: `The sitting for ${name}${section.day === null ? "" : ` on exam day ${section.day}`} lasts ${section.minutes} minutes`,
+          statement: `${name}${isMultiDay && section.day !== null ? ` on exam day ${section.day}` : ""} lasts ${section.minutes} minutes`,
         },
         section.day !== null && {
           id: `${id}.day`,

@@ -41,7 +41,8 @@ const CHOICE_LINE =
 
 const CIVIL_LINE = "FE Civil: 110 questions.";
 const MECHANICAL_LINE = "FE Mechanical: 110 questions.";
-const NOTICE = [TOTAL_LINE, CHOICE_LINE, CIVIL_LINE, MECHANICAL_LINE].join("\n");
+const CHEMICAL_LINE = "FE Chemical: 110 questions.";
+const NOTICE = [TOTAL_LINE, CHOICE_LINE, CIVIL_LINE, MECHANICAL_LINE, CHEMICAL_LINE].join("\n");
 
 function discipline({
   choiceGroup,
@@ -261,6 +262,50 @@ describe("a reading whose subjects each hold the whole exam", () => {
     expect(extractExamBlueprint).toHaveBeenCalledTimes(2);
     expect(stored.row.noticeRereadSource).toBe(source.contentHash);
     expect(stored.edition.setAside).toBeUndefined();
+  });
+});
+
+function withChemical(choiceGroup: string | null): BlueprintExtraction {
+  const base = reading("Discipline");
+  const chemical = discipline({ choiceGroup, line: CHEMICAL_LINE, name: "FE Chemical" });
+  return { ...base, subjects: [...base.subjects, chemical] };
+}
+
+describe("a reading whose counts outnumber the exam's", () => {
+  beforeEach(() => {
+    vi.mocked(checkExamReading).mockResolvedValue({
+      ...TASK,
+      data: { missingSubjects: [], statedCounts: [] },
+    });
+
+    vi.mocked(checkCitedFacts).mockImplementation(async ({ facts }) => ({
+      ...TASK,
+      data: { supportedIds: facts.map((fact) => fact.id) },
+    }));
+  });
+
+  it("is read once more, told the counts, when a choice's option was read as compulsory", async () => {
+    const { blueprint } = await storedExam();
+
+    vi.mocked(extractExamBlueprint)
+      .mockResolvedValueOnce({ ...TASK, data: withChemical(null) })
+      .mockResolvedValueOnce({ ...TASK, data: withChemical("Discipline") });
+
+    await readNoticeAgainWorkflow({ examBlueprintId: blueprint.id });
+
+    expect(extractExamBlueprint).toHaveBeenCalledTimes(2);
+
+    expect(vi.mocked(extractExamBlueprint).mock.calls[1]?.[0].corrections).toStrictEqual([
+      { kind: "countsOffTotal", sum: 220, total: 110 },
+    ]);
+
+    const stored = await readStored(blueprint.id);
+
+    expect(stored.structure.subjects.map((subject) => subject.choiceGroup)).toStrictEqual([
+      "Discipline",
+      "Discipline",
+      "Discipline",
+    ]);
   });
 });
 
