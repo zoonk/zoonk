@@ -71,7 +71,7 @@ describe(voiceSilentAudio, () => {
     expect(saved.audioRunId).toBe("speech-run");
   });
 
-  it("throws when the voice fails, so the step tries again, and leaves the word silent", async () => {
+  it("throws when the voice fails, so the step tries again, and moves the silent word to the back", async () => {
     const organization = await organizationFixture();
     const word = await wordFixture({ organizationId: organization.id, targetLanguage: "fr" });
 
@@ -82,9 +82,10 @@ describe(voiceSilentAudio, () => {
 
     await expect(voiceSilentAudio({ id: word.id, kind: "word" })).rejects.toThrow("voice outage");
 
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
-      audioUrl: null,
-    });
+    const after = await prisma.word.findUniqueOrThrow({ where: { id: word.id } });
+
+    expect(after.audioUrl).toBeNull();
+    expect(after.updatedAt.getTime()).toBeGreaterThan(word.updatedAt.getTime());
   });
 
   it("leaves a word without the clip voiced for text it no longer has", async () => {

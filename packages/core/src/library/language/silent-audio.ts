@@ -28,19 +28,22 @@ export async function getSilentAudioWhere() {
   return { audioUrl: null, targetLanguage: { in: languages } };
 }
 
-/** Internal bridge for the daily sweep: the oldest silent rows first. */
+/**
+ * Internal bridge for the daily sweep: the rows untouched longest first. A failed voice touches its
+ * row, so a row that keeps failing goes to the back and never holds newer ones out of the batch.
+ */
 export async function listSilentAudio(): Promise<SilentAudio[]> {
   const where = await getSilentAudioWhere();
 
   const [words, sentences] = await Promise.all([
     prisma.word.findMany({
-      orderBy: { createdAt: "asc" },
+      orderBy: { updatedAt: "asc" },
       select: { id: true },
       take: SILENT_AUDIO_PER_SWEEP,
       where,
     }),
     prisma.sentence.findMany({
-      orderBy: { createdAt: "asc" },
+      orderBy: { updatedAt: "asc" },
       select: { id: true },
       take: SILENT_AUDIO_PER_SWEEP,
       where,
@@ -101,6 +104,10 @@ export async function voiceSilentAudio(target: SilentAudio): Promise<void> {
   });
 
   if (error) {
+    await (target.kind === "word"
+      ? prisma.word.updateMany({ data: { updatedAt: new Date() }, where: { id: target.id } })
+      : prisma.sentence.updateMany({ data: { updatedAt: new Date() }, where: { id: target.id } }));
+
     throw error;
   }
 
