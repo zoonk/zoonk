@@ -1,5 +1,9 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { getStartOfLocalDay } from "../../learner/_utils/local-time";
+import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { resolveViewGoal } from "../../view-models/_utils/resolve-view-goal";
 import { type PronunciationReviewsView } from "./pronunciation-contract";
 import { MAX_PRONUNCIATION_ROUND_WORDS } from "./pronunciation-rules";
@@ -27,6 +31,42 @@ export function findDuePronunciationReviews({
   });
 }
 
+/** The learner's next local day with words due after now, and how many fall on it. */
+async function findNextPronunciationDay({
+  language,
+  now,
+  timeZone,
+  userId,
+}: {
+  language: string;
+  now: Date;
+  timeZone: string;
+  userId: string;
+}): Promise<PronunciationReviewsView["nextDay"]> {
+  const next = await prisma.pronunciationReview.findFirst({
+    orderBy: [{ dueAt: "asc" }, { id: "asc" }],
+    select: { dueAt: true },
+    where: { dueAt: { gt: now }, language, userId },
+  });
+
+  if (!next?.dueAt) {
+    return null;
+  }
+
+  const localDate = getDateInTimeZone({ date: next.dueAt, timeZone });
+
+  const end = getStartOfLocalDay({
+    localDate: new Date(localDate.getTime() + MS_PER_DAY),
+    timeZone,
+  });
+
+  const count = await prisma.pronunciationReview.count({
+    where: { dueAt: { gt: now, lt: end }, language, userId },
+  });
+
+  return { count, day: localDate.toISOString().slice(0, 10) };
+}
+
 export async function getPronunciationReviews(
   input: { goalId?: string } = {},
 ): Promise<PronunciationReviewsResult> {
@@ -45,17 +85,30 @@ export async function getPronunciationReviews(
     return { status: "notLanguage" };
   }
 
+  const now = new Date();
+
   const rows = await findDuePronunciationReviews({
     language: goal.targetLanguage,
-    now: new Date(),
+    now,
     take: MAX_PRONUNCIATION_ROUND_WORDS,
     userId,
   });
+
+  const nextDay =
+    rows.length > 0
+      ? null
+      : await findNextPronunciationDay({
+          language: goal.targetLanguage,
+          now,
+          timeZone: getAnswerTimeZone({ goal }),
+          userId,
+        });
 
   return {
     reviews: {
       goalId: goal.id,
       language: goal.targetLanguage,
+      nextDay,
       words: rows.map((row) => {
         const guide = row.word.pronunciations.find(
           (pronunciation) => pronunciation.userLanguage === row.userLanguage,

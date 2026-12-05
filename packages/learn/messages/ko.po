@@ -6675,6 +6675,17 @@ msgctxt "7BEgpM"
 msgid "The mock didn't start. Try again in a moment."
 msgstr "모의고사가 시작되지 않았어요. 잠시 후에 다시 시도해 보세요."
 
+#. Under the date the learner's hard words come back to the Say it again practice: how many come back that day.
+#: src/language/pronunciation/pronunciation-review-empty.tsx
+msgctxt "7shBbx"
+msgid "{count, plural, one {# word comes back} other {# words come back}}"
+msgstr "{count, plural, other {다시 연습할 단어 #개}}"
+
+#: src/language/pronunciation/pronunciation-review-empty.tsx
+msgctxt "vCLMQe"
+msgid "Nothing to say again today."
+msgstr "오늘 다시 연습할 단어가 없어요."
+
 #: src/language/pronunciation/pronunciation-review-empty.tsx
 msgctxt "O6SjzK"
 msgid "No words to say again today"

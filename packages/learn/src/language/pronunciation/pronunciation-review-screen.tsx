@@ -181,7 +181,11 @@ export function PronunciationReviewScreen({
             footer={<TaskActions>{page.next ?? wayOn}</TaskActions>}
             headerTitle={<ResultHeaderTitle page={page} title={t("Say it again")} />}
           >
-            {total === 0 ? <PronunciationReviewEmpty /> : <RoundResult result={result} />}
+            {total === 0 ? (
+              <PronunciationReviewEmpty nextDay={reviews.nextDay} />
+            ) : (
+              <RoundResult result={result} />
+            )}
           </TaskFrame>
         )}
       </ResultStory>

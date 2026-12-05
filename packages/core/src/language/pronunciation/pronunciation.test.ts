@@ -190,6 +190,7 @@ describe(getPronunciationReviews, () => {
       reviews: {
         goalId: goal.id,
         language: "en",
+        nextDay: null,
         words: [
           {
             audioUrl: word.audioUrl,
@@ -203,6 +204,50 @@ describe(getPronunciationReviews, () => {
       },
       status: "ready",
     });
+  });
+
+  it("names the learner's next day words come back, and how many fall on it, when none is due", async () => {
+    vi.useFakeTimers({ now: new Date("2026-03-10T12:00:00.000Z"), toFake: ["Date"] });
+
+    try {
+      const { goal, user, word } = await learnerWithWord();
+      await prisma.goal.update({ data: { timezone: "America/Sao_Paulo" }, where: { id: goal.id } });
+
+      const [evening, nextDay] = await Promise.all([
+        wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
+        wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
+      ]);
+
+      await Promise.all([
+        pronunciationReviewFixture({
+          dueAt: new Date("2026-03-11T13:00:00.000Z"),
+          userId: user.id,
+          wordId: word.id,
+        }),
+        pronunciationReviewFixture({
+          dueAt: new Date("2026-03-12T02:00:00.000Z"),
+          userId: user.id,
+          wordId: evening.id,
+        }),
+        pronunciationReviewFixture({
+          dueAt: new Date("2026-03-12T04:00:00.000Z"),
+          userId: user.id,
+          wordId: nextDay.id,
+        }),
+      ]);
+
+      await expect(getPronunciationReviews({ goalId: goal.id })).resolves.toStrictEqual({
+        reviews: {
+          goalId: goal.id,
+          language: "en",
+          nextDay: { count: 2, day: "2026-03-11" },
+          words: [],
+        },
+        status: "ready",
+      });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("shows nothing for a goal that isn't a language", async () => {

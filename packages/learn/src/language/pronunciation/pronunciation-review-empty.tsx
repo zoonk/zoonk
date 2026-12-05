@@ -1,8 +1,11 @@
 "use client";
 
+import { type PronunciationReviewsView } from "@zoonk/core/language/pronunciation/pronunciation-contract";
+import { DateLeaf } from "@zoonk/ui/components/date-leaf";
 import { AudioLinesIcon, MicIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../../_components/step-card";
+import { useAppLocale } from "../../_utils/locale";
 
 /** Where a hard word would wait: its sound, its line and its mic, drawn empty. */
 function GhostWord() {
@@ -15,8 +18,38 @@ function GhostWord() {
   );
 }
 
-export function PronunciationReviewEmpty() {
+type NextDay = NonNullable<PronunciationReviewsView["nextDay"]>;
+
+/** Words are scheduled: the day they come back is the screen's one thing. */
+function NextWords({ nextDay }: { nextDay: NextDay }) {
   const t = useExtracted();
+  const locale = useAppLocale();
+
+  return (
+    <StepCard role="status">
+      <DateLeaf isoDate={nextDay.day} locale={locale} size="page" />
+
+      <StepHeader>
+        <StepTitle>
+          {t({
+            description:
+              "Under the date the learner's hard words come back to the Say it again practice: how many come back that day.",
+            message: "{count, plural, one {# word comes back} other {# words come back}}",
+            values: { count: nextDay.count },
+          })}
+        </StepTitle>
+        <StepDetail>{t("Nothing to say again today.")}</StepDetail>
+      </StepHeader>
+    </StepCard>
+  );
+}
+
+export function PronunciationReviewEmpty({ nextDay }: { nextDay: NextDay | null }) {
+  const t = useExtracted();
+
+  if (nextDay) {
+    return <NextWords nextDay={nextDay} />;
+  }
 
   return (
     <StepCard role="status">
