@@ -57,6 +57,7 @@ import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.ApiJson
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -86,6 +87,8 @@ private class Shot(
 
 private const val UNSAFE_PATTERN = "(a+)+"
 
+private fun sent(answer: String) = ApiJson.decodeFromString(ActivityAnswer.serializer(), answer)
+
 /** Every fixture of a template with a renderer, checked right and missed, and wrong guesses to show their misses. */
 private val shots =
     listOf(
@@ -106,6 +109,16 @@ private val shots =
         Shot("patternTester", patternAnswer("""^\d{5}$"""), false, "patternTester.regex-partial", entered = true),
         Shot("patternTester", patternAnswer("""(\d"""), false, "patternTester.regex-unfinished", entered = true),
         Shot("patternTester", patternAnswer(UNSAFE_PATTERN), false, "patternTester.regex-unsafe", entered = true),
+        // The board sweep's other misses: the code runner's unedited starter, which shows its authored hint, and source
+        // marks that need every entry of the key.
+        Shot("codeRunner", sent("""{"kind":"output","output":"4950"}"""), false, "codeRunner.unedited-missed", entered = true),
+        Shot(
+            "sourceComparison",
+            sent("""{"kind":"selection","ids":["p2","p1b"]}"""),
+            false,
+            "sourceComparison.everyKeyEntry-missed",
+            entered = true,
+        ),
     ) +
         ActivityFixtures.names
             .filter { it.substringBefore('.') in activityRenderers }
@@ -175,6 +188,13 @@ class ActivityScreenshots {
     fun categorizeTabletAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
         capture("tablet-font200", filter = "^categorize")
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h2400dp-xxhdpi")
+    fun narrowPhoneAtOneAndAHalfTimesTheFontSize() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        capture("narrow-phone-font150")
     }
 
     @Test
