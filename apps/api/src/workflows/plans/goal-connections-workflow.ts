@@ -11,7 +11,6 @@ import {
   writePlanConnectionsStep,
 } from "./steps/goal-connections-steps";
 
-/** @internal */
 export function getGoalConnectionsToken(goalId: string): string {
   return `goal-connections:${goalId}`;
 }
@@ -42,7 +41,7 @@ async function readGeneralGoal({
  * Writes why a narrow goal's plan needs each skill, for the learner to read before a lesson the
  * shared Library wrote for everyone. It reads only the goal's general form and the Library's names
  * for its skills, never the learner's words. A goal with neither still gets marked, so it isn't
- * owed again; a failed run leaves it owed to the daily sweep. @internal
+ * owed again; a failed run leaves it owed to the daily sweep.
  */
 export async function goalConnectionsWorkflow({
   analytics,
