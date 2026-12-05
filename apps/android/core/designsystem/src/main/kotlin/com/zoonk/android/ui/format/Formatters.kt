@@ -8,6 +8,7 @@ import android.icu.text.ListFormatter
 import android.icu.text.LocaleDisplayNames
 import android.icu.text.MeasureFormat
 import android.icu.text.NumberFormat
+import android.icu.text.SimpleDateFormat
 import android.icu.util.DateInterval
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
@@ -188,19 +189,30 @@ fun formatTimeOfDay(
 ): String = formatUtc(Date(time.toSecondOfDay() * MILLIS_PER_SECOND), if (is24Hour) "Hm" else "hm", locale)
 
 /**
- * Whole hours from [startHour] to [endHour] in the locale's interval style ("12–6 AM", "18–00").
- * Both are read on one day, since a range ending on the next day's midnight would name both dates.
+ * Whole hours from [startHour] to [endHour] as main's `getScoreTimePeriodRange` writes them, short enough for a chart's
+ * column: "06–12" on a 24-hour clock, and on a 12-hour one "6 AM–12 PM", or "12–6 PM" when both share the day period.
  */
 fun formatHourRange(
     startHour: Int,
     endHour: Int,
     locale: Locale,
     is24Hour: Boolean,
-): String =
-    DateIntervalFormat
-        .getInstance(if (is24Hour) "HH" else "h", ULocale.forLocale(locale))
+): String {
+    if (is24Hour) return "%02d–%02d".format(Locale.ROOT, startHour, endHour)
+
+    fun part(
+        hour: Int,
+        pattern: String,
+    ) = SimpleDateFormat(pattern, ULocale.forLocale(locale))
         .apply { timeZone = TimeZone.GMT_ZONE }
-        .format(DateInterval(startHour * MILLIS_PER_HOUR, endHour % HOURS_PER_DAY * MILLIS_PER_HOUR))
+        .format(Date(hour * MILLIS_PER_HOUR))
+
+    val startPeriod = part(startHour, "a")
+    val endPeriod = part(endHour, "a")
+    val start = if (startPeriod == endPeriod) part(startHour, "h") else "${part(startHour, "h")}$NO_BREAK_SPACE$startPeriod"
+
+    return "$start–${part(endHour, "h")}$NO_BREAK_SPACE$endPeriod"
+}
 
 enum class DateStyle(
     internal val skeleton: String,
@@ -311,7 +323,6 @@ private const val SECONDS_PER_MINUTE = 60L
 private const val MINUTES_PER_HOUR = 60L
 private const val MILLIS_PER_SECOND = 1_000L
 private const val MILLIS_PER_HOUR = 3_600_000L
-private const val HOURS_PER_DAY = 24
 private const val MILLIS_PER_DAY = 86_400_000L
 
 private const val WHOLE_PERCENT = 0.01
