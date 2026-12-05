@@ -5,6 +5,7 @@ import {
   getCapsuleOpening,
   groupIntoCapsules,
   isLightMatch,
+  isLightQuestion,
   pickCapsuleItems,
 } from "./capsules";
 
@@ -23,7 +24,7 @@ function item(
               { left: "c", right: "d" },
             ],
           }
-        : null,
+        : { options: [{ text: "Yes" }, { text: "No" }], question: "Is it due?" },
     format,
     id,
     lastAnsweredAt: lastAnsweredAt ? new Date(lastAnsweredAt) : null,
@@ -64,7 +65,55 @@ describe(isLightMatch, () => {
   });
 });
 
+describe(isLightQuestion, () => {
+  const options = [{ text: "The pack of 6" }, { text: "The pack of 12" }];
+
+  it("accepts a question read at a glance and sets aside a long case or sentence-length options", () => {
+    expect(
+      isLightQuestion({ context: "A shop sells packs.", options, question: "Which is cheaper?" }),
+    ).toBe(true);
+
+    expect(
+      isLightQuestion({ context: null, statement: "Water boils at 100 °C at sea level." }),
+    ).toBe(true);
+
+    expect(
+      isLightQuestion({ context: "A".repeat(320), options, question: "Which is cheaper?" }),
+    ).toBe(false);
+
+    expect(
+      isLightQuestion({
+        options: [
+          ...options,
+          { text: "I ordered a blue sweater but got a black one, can I swap it for the blue one?" },
+        ],
+        question: "What do you write?",
+      }),
+    ).toBe(false);
+
+    expect(isLightQuestion(null)).toBe(false);
+  });
+});
+
 describe(pickCapsuleItems, () => {
+  it("asks questions read at a glance before long ones, whatever was answered last", () => {
+    const long = {
+      ...item("long", "a"),
+      content: { context: "A".repeat(400), options: [{ text: "Yes" }], question: "Why?" },
+    };
+
+    const candidates = [long, item("short", "a", "multipleChoice", "2026-09-01T10:00:00Z")];
+
+    expect(pickCapsuleItems({ candidates, netScoring: false, skillIds: ["a"] })).toStrictEqual({
+      format: "rapidFire",
+      itemIds: ["short", "long"],
+    });
+
+    expect(
+      pickCapsuleItems({ candidates: [long], netScoring: false, skillIds: ["a"] }),
+    ).toStrictEqual({ format: "rapidFire", itemIds: ["long"] });
+  });
+
   it("takes one question per skill in turn, least recently answered first, up to three", () => {
     const candidates = [
       item("a-old", "a", "multipleChoice", "2026-09-01T10:00:00Z"),

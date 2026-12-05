@@ -1,3 +1,4 @@
+import { OPTION_CHARACTERS, SCREEN_CHARACTERS } from "@zoonk/ai/tasks/_utils/screen-length";
 import { MATCH_SIDE_TARGET } from "@zoonk/ai/tasks/items/item-schemas";
 import { type ItemFormat } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -11,8 +12,10 @@ export const CAPSULE_FORMATS = ["rapidFire", "matchPairs", "swipe"] as const;
 export type CapsuleFormat = (typeof CAPSULE_FORMATS)[number];
 
 const CAPSULE_QUESTIONS = 3;
-const MATCH_LABEL_HEADROOM = 1.25;
-const MAX_MATCH_LABEL_LENGTH = Math.ceil(MATCH_SIDE_TARGET * MATCH_LABEL_HEADROOM);
+const LENGTH_HEADROOM = 1.25;
+const MAX_MATCH_LABEL_LENGTH = Math.ceil(MATCH_SIDE_TARGET * LENGTH_HEADROOM);
+const MAX_QUESTION_LENGTH = Math.ceil(SCREEN_CHARACTERS * LENGTH_HEADROOM);
+const MAX_OPTION_LENGTH = Math.ceil(OPTION_CHARACTERS * LENGTH_HEADROOM);
 const MAX_MATCH_LABEL_WORDS = 5;
 const MAX_LIGHT_MATCH_PAIRS = 5;
 const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
@@ -86,14 +89,50 @@ export function isLightMatch(content: unknown): boolean {
   );
 }
 
-function byLeastRecent(a: CapsuleItemCandidate, b: CapsuleItemCandidate): number {
+function countGraphemes(text: unknown): number {
+  return typeof text === "string" ? [...GRAPHEMES.segment(text)].length : 0;
+}
+
+/** A quick review question is read at a glance: a short setup and question, and options of a word, a phrase or a short sentence. @internal */
+export function isLightQuestion(content: unknown): boolean {
+  if (!isJsonObject(content)) {
+    return false;
+  }
+
+  const options = Array.isArray(content.options) ? content.options : [];
+
+  const setup =
+    countGraphemes(content.context) +
+    countGraphemes(content.question) +
+    countGraphemes(content.statement);
+
+  return (
+    setup > 0 &&
+    setup <= MAX_QUESTION_LENGTH &&
+    options.every(
+      (option) => isJsonObject(option) && countGraphemes(option.text) <= MAX_OPTION_LENGTH,
+    )
+  );
+}
+
+function isLight(item: CapsuleItemCandidate): boolean {
+  if (item.format === "matchPairs") {
+    return isLightMatch(item.content);
+  }
+
+  return RAPID_FIRE_FORMATS.has(item.format) && isLightQuestion(item.content);
+}
+
+/** The learner's field first, then questions read at a glance, then the least recently answered. */
+function byReviewOrder(a: CapsuleItemCandidate, b: CapsuleItemCandidate): number {
   return (
     Number(!a.inField) - Number(!b.inField) ||
+    Number(!isLight(a)) - Number(!isLight(b)) ||
     (a.lastAnsweredAt?.getTime() ?? 0) - (b.lastAnsweredAt?.getTime() ?? 0)
   );
 }
 
-/** Start with the least recent eligible question, then take one per skill in turn. */
+/** Start with the first eligible question in review order, then take one per skill in turn. */
 export function pickCapsuleItems({
   candidates,
   netScoring,
@@ -105,16 +144,14 @@ export function pickCapsuleItems({
 }): { format: CapsuleFormat; itemIds: string[] } {
   const ordered = candidates
     .filter((item) => skillIds.includes(item.skillId))
-    .toSorted(byLeastRecent);
+    .toSorted(byReviewOrder);
 
   const firstStatement = netScoring ? ordered.find((item) => item.format === "trueFalse") : null;
 
   const first =
     firstStatement ??
     ordered.find((item) =>
-      item.format === "matchPairs"
-        ? isLightMatch(item.content)
-        : RAPID_FIRE_FORMATS.has(item.format),
+      item.format === "matchPairs" ? isLight(item) : RAPID_FIRE_FORMATS.has(item.format),
     ) ??
     ordered.find((item) => item.format === "matchPairs");
 
