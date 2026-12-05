@@ -6754,9 +6754,9 @@ msgid "Listen"
 msgstr "Ouvir"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "bOkF-3"
-msgid "Listen slowly"
-msgstr "Ouvir devagar"
+msgctxt "BvZ66J"
+msgid "Slowly"
+msgstr "Devagar"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "ZuxJ26"

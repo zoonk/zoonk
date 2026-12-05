@@ -6754,9 +6754,9 @@ msgid "Listen"
 msgstr "Listen"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "bOkF-3"
-msgid "Listen slowly"
-msgstr "Listen slowly"
+msgctxt "BvZ66J"
+msgid "Slowly"
+msgstr "Slowly"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "ZuxJ26"

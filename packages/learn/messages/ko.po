@@ -6754,8 +6754,8 @@ msgid "Listen"
 msgstr "듣기"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "bOkF-3"
-msgid "Listen slowly"
+msgctxt "BvZ66J"
+msgid "Slowly"
 msgstr "천천히 듣기"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx

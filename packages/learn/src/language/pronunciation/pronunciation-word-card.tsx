@@ -114,7 +114,7 @@ function SentenceListenButtons({ language, listen }: { language: string; listen:
           variant="outline"
         >
           {iconFor("slow", <SnailIcon aria-hidden="true" />)}
-          {t("Listen slowly")}
+          {t("Slowly")}
         </Button>
       </div>
 
