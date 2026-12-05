@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
@@ -23,6 +24,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.feature.practice.block.Runner
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -150,11 +152,11 @@ class MatchQuestionScreenshots {
             right?.let { tap(replies[it]) }
         }
         if (check) {
-            rule.onAllNodes(hasText("Check") and isEnabled()).fetchSemanticsNodes().firstOrNull()?.let {
-                rule.onNode(hasText("Check") and isEnabled()).tapForRender()
+            rule.onAllNodes(hasText(appString(R.string.practice_check)) and isEnabled()).fetchSemanticsNodes().firstOrNull()?.let {
+                rule.onNode(hasText(appString(R.string.practice_check)) and isEnabled()).tapForRender()
             }
         }
-        if (dontKnow) rule.onNode(hasText("I don't know yet") and hasClickAction()).tapForRender()
+        if (dontKnow) rule.onNode(hasText(appString(R.string.questions_dont_know_yet)) and hasClickAction()).tapForRender()
         // A wrong try's cue outlasts its shake, which is all idling waits for.
         if (settle) rule.mainClock.advanceTimeBy(CUE) else rule.mainClock.advanceTimeBy(FRAME * 4)
         if (settle) rule.waitForIdle()

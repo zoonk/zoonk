@@ -7,6 +7,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Rule
 import org.junit.Test
@@ -36,19 +39,25 @@ class MindMapTabsTest {
     @Test fun theWithAMapTabCountsOnlyTheChaptersWhoseMapIsReady() {
         show()
 
-        compose.onNodeWithContentDescription("Chapter maps, 2 maps").assertExists()
+        compose
+            .onNodeWithContentDescription(
+                appPlural(R.plurals.mindmaps_tab_spoken, 2, appString(R.string.mindmaps_tab_chapters), "2"),
+            ).assertExists()
     }
 
     @Test fun withoutAMapIsAHeadingForScreenReaders() {
         show()
 
-        compose.onNode(hasText("No map yet") and isHeading()).assertExists()
+        compose.onNode(hasText(appString(R.string.mindmaps_other_chapters)) and isHeading()).assertExists()
     }
 
     @Test fun theSavedTabCountsEverySavedMapItLists() {
         show(StudyTab.Saved)
 
         compose.onNodeWithText("Thermodynamics").assertExists()
-        compose.onNodeWithContentDescription("Saved, 2 maps").assertExists()
+        compose
+            .onNodeWithContentDescription(
+                appPlural(R.plurals.mindmaps_tab_spoken, 2, appString(R.string.mindmaps_tab_saved), "2"),
+            ).assertExists()
     }
 }

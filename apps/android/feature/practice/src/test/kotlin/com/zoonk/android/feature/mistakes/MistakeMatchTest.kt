@@ -12,12 +12,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.QuestionAnswer
@@ -70,7 +72,7 @@ class MistakeMatchTest {
 
         tap("il martedì")
         tap("tomorrow")
-        rule.onNodeWithText("Continue").assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.practice_continue)).assertIsNotEnabled()
         // The first card stays picked after a miss, so its partner is one tap away.
         tap("Tuesday")
         tap("domani")
@@ -79,11 +81,11 @@ class MistakeMatchTest {
 
         val sent = ApiJson.encodeToJsonElement(QuestionAnswer.serializer(), api.answers.single().answer)
         assertEquals(ApiJson.parseToJsonElement("""{"matches":[1,0],"misses":[{"left":0,"right":0}]}"""), sent)
-        rule.onNodeWithText("Continue").assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.practice_continue)).assertIsEnabled()
         // The first tries are Explain's: the bar keeps to the verdict.
-        rule.onNode(hasClickAction() and hasText("Explain")).performClick()
+        rule.onNode(hasClickAction() and hasText(appString(R.string.verdict_explain))).performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("You first matched:").assertExists()
+        rule.onNodeWithText(appString(R.string.questions_match_first_tries)).assertExists()
         rule.onNodeWithText("il martedì → tomorrow").assertExists()
     }
 }

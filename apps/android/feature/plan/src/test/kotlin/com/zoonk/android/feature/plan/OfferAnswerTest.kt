@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.shell.GoalSwitch
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
@@ -17,6 +18,7 @@ import com.zoonk.android.data.WritingRuns
 import com.zoonk.android.data.writingWaits
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.SuggestionLayout
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -63,8 +65,8 @@ class OfferAnswerTest {
 
         addAndReadThePlanAgain()
 
-        compose.onNodeWithText("Plan updated").assertExists()
-        compose.onNodeWithText("Undo").assertExists()
+        compose.onNodeWithText(appString(R.string.plan_updated)).assertExists()
+        compose.onNodeWithText(appString(R.string.plan_undo)).assertExists()
     }
 
     @Test
@@ -76,8 +78,8 @@ class OfferAnswerTest {
 
         addAndReadThePlanAgain()
 
-        compose.onNodeWithText("Plan updated").assertExists()
-        compose.onNodeWithText("Undo").assertExists()
+        compose.onNodeWithText(appString(R.string.plan_updated)).assertExists()
+        compose.onNodeWithText(appString(R.string.plan_undo)).assertExists()
     }
 
     @Test
@@ -87,18 +89,18 @@ class OfferAnswerTest {
                 """"lessonsRemoved":0,"topicsAdded":[{"area":"Web apps","topics":["Flask"]}]}}""",
             SuggestionLayout.Line,
         )
-        compose.onNodeWithText("Add to plan").assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.plan_add_to_my_plan)).assertDoesNotExist()
 
-        compose.onNodeWithText("See").performClick()
+        compose.onNodeWithText(appString(R.string.plan_see)).performClick()
         addAndReadThePlanAgain()
 
-        compose.onNodeWithText("Add to plan").assertDoesNotExist()
-        compose.onNodeWithText("See").assertDoesNotExist()
-        compose.onNodeWithText("Undo").assertExists()
+        compose.onNodeWithText(appString(R.string.plan_add_to_my_plan)).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.plan_see)).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.plan_undo)).assertExists()
     }
 
     private fun addAndReadThePlanAgain() {
-        compose.onNodeWithText("Add to plan").performClick()
+        compose.onNodeWithText(appString(R.string.plan_add_to_my_plan)).performClick()
         compose.waitForIdle()
         page = page.copy(plan = plan())
         compose.waitForIdle()

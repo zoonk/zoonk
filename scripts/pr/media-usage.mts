@@ -1,7 +1,8 @@
 /** `pnpm pr:media`'s help. */
 export const USAGE = `Usage: pnpm pr:media check <body.md> [--root <dir>] [--manifests <dir>]...
        pnpm pr:media tiles [<dir>]
-       pnpm pr:media read --by <reader> [--scan <file.json>] [--findings <file.json>] [<dir>]
+       pnpm pr:media read --by <reader> [--scan <file.json>] [--findings <file.json>]
+                          [--gone <finding id>]... [--still <finding id>]... [<dir>]
        pnpm pr:media sketch [--to <dir>] <sketch.png> <after picture>...
        pnpm pr:media resolve <finding id> (--fixed <commit> | --issue <number> | --not-a-fault <why>
                                            | --exception <who granted it>) [<dir>]
@@ -36,8 +37,8 @@ Checks the pictures a PR body shows and the after captures collected for the PR.
            <dir>/read/READ.md, the reader's sheet: the scan of each phone picture on a squint
            copy it writes (what the eye lands on, the free lines, rules V1 to V3), a blind pass
            (pictures, numbers, words), then the sort against the before pictures. A retake,
-           whose pixels changed since its read, gets only a check of its fixes against the
-           picture read before, which it keeps, and the scan again. It names the phone pictures
+           whose pixels changed since its read, gets only a check of the findings that read left
+           against the picture read before, which it keeps, and the scan again. It names the phone pictures
            with no before and no sketch.
   read     records a read on every after picture under <dir> that owes one: the findings in the
            --findings file, a JSON array of { "file", "text", "rule", "before", "misleads" } with
@@ -45,6 +46,10 @@ Checks the pictures a PR body shows and the after captures collected for the PR.
            phone picture needs its scan answer in the --scan file, a JSON array of { "file",
            "first", "freeLines", "new" }: what the eye lands on, each free line's words, and
            whether no before picture shows the screen. Two or more free lines need a V3 finding.
+           A retake's read answers each finding READ.md lists for it: --gone <id> closes one the
+           retake no longer shows as fixed by the retake's build, and --still <id> keeps one open;
+           <id>@<picture> answers for one picture of a finding several share. A finding gone
+           from a retake of the same build is refused: nothing fixed it.
   sketch   records the picture pnpm design:sketch drew of a screen before it was built, for the
            after pictures named: READ.md shows it beside them, media.md under them, and the
            check fails a screen the reader found new until it has one in the body. --to is

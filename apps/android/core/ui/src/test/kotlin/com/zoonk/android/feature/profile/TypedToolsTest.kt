@@ -12,6 +12,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.AnnotatedString
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
@@ -60,7 +62,7 @@ class TypedToolsTest {
 
         compose.onNode(hasSetTextAction()).performTextInput("Notion")
         compose.waitForIdle()
-        compose.onNodeWithText("Add").performClick()
+        compose.onNodeWithText(appString(R.string.profile_questions_add)).performClick()
         compose.waitForIdle()
 
         assertEquals(ProfileDraft(typed = listOf("Notion")), draft)
@@ -72,7 +74,7 @@ class TypedToolsTest {
 
         compose.onNode(hasSetTextAction()).performTextInput("Notion")
         compose.waitForIdle()
-        val add = compose.onNodeWithText("Add").fetchSemanticsNode().config
+        val add = compose.onNodeWithText(appString(R.string.profile_questions_add)).fetchSemanticsNode().config
         val field = compose.onNode(hasSetTextAction()).fetchSemanticsNode().config
         compose.runOnUiThread {
             add[SemanticsActions.OnClick].action!!()

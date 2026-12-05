@@ -9,8 +9,13 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.TestRow
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
+import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.testing.appLocale
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -59,7 +64,18 @@ class TestOfferTest {
                         node.config.getOrElse(SemanticsProperties.Selected) { false }
                 }
 
-        assertEquals(listOf("Test, Up to 8 questions, 4 min" to true, "First lesson, Why prices move" to false), radios)
+        assertEquals(
+            listOf(
+                "Test, ${appPlural(
+                    R.plurals.placementtest_up_to_questions,
+                    8,
+                    8,
+                )}, ${formatMinutes(4, appLocale()).replace('\u00A0', ' ')}" to
+                    true,
+                "${appString(R.string.placementtest_first_lesson)}, Why prices move" to false,
+            ),
+            radios,
+        )
     }
 
     @Test
@@ -84,6 +100,6 @@ class TestOfferTest {
         }
 
         rule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)).assertCountEquals(0)
-        rule.onAllNodesWithText("Start").assertCountEquals(1)
+        rule.onAllNodesWithText(appString(R.string.placementtest_start)).assertCountEquals(1)
     }
 }

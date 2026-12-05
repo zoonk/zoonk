@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     "./_utils/block-test-gateway-fetch": "./src/_utils/block-test-gateway-fetch.ts",
+    "./_utils/no-ai-spend-gateway-fetch": "./src/_utils/no-ai-spend-gateway-fetch.ts",
     "./evaluate/classify": "./src/evaluate/classify.ts",
     "./evaluate/decisions": "./src/evaluate/decisions.ts",
     "./evaluate/evaluate-questions": "./src/evaluate/evaluate-questions.ts",

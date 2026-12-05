@@ -1,7 +1,15 @@
 import { basename, dirname } from "node:path";
-import { type PictureItem, isRecorded } from "./media.mts";
+import { type PictureItem, fileName, isRecorded } from "./media.mts";
+import { sha256Text } from "./provenance.mts";
 
 export type Picture = { folder: string; id: string; item: PictureItem; path: string };
+
+const SHEET_NAME_HASH = 8;
+
+/** A file name of its own for each picture's tiles and squint copy: two ids can share `fileName`. */
+export function sheetName({ id }: Picture): string {
+  return `${fileName(id)}-${sha256Text(id).slice(0, SHEET_NAME_HASH)}`;
+}
 
 function captureGroup({ folder, item }: Picture): string {
   return basename(folder) === item.side ? dirname(folder) : folder;

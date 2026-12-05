@@ -111,7 +111,13 @@ describe("pnpm pr:media device: a picture the tool takes from a booted device", 
     const unread = await checkBody({ markdown, repository, root: repository });
     assert.deepEqual(unread.problems, [{ kind: "unread", picture }]);
 
-    await recordReads({ by: "reader", entries: [], root: to });
+    await recordReads({
+      answers: { gone: [], still: ["a-1"] },
+      by: "reader",
+      entries: [],
+      root: to,
+    });
+
     const read = await checkBody({ markdown, repository, root: repository });
 
     assert.deepEqual(read.problems, [

@@ -25,6 +25,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -47,6 +48,11 @@ import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.format.weekdayNames
+import com.zoonk.android.ui.testing.appLocale
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.hasAppText
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.OnboardingAnswerInput
 import com.zoonk.api.models.OnboardingExamSubjectsInner
@@ -64,6 +70,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import java.time.DayOfWeek
 import kotlin.time.Duration
 
 @RunWith(AndroidJUnit4::class)
@@ -95,13 +102,13 @@ class GoalSetupFlowTest {
         from: String,
         to: String,
     ) {
-        rule.onNodeWithContentDescription("Time a day, $from").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("${appString(R.string.onboarding_schedule_time_label)}, $from").performScrollTo().performClick()
         rule
             .onNodeWithText(to)
             .performScrollTo()
             .assertIsDisplayed()
             .performClick()
-        rule.onNodeWithContentDescription("Time a day, $to").assertExists()
+        rule.onNodeWithContentDescription("${appString(R.string.onboarding_schedule_time_label)}, $to").assertExists()
         // A new time asks the plan once the picks settle.
         rule.mainClock.advanceTimeBy(1_000)
     }
@@ -136,16 +143,16 @@ class GoalSetupFlowTest {
         api.generationId = { goalId -> "run-of-$goalId".takeIf { goalId == GOAL_ID } }
         show()
 
-        rule.onNodeWithText("Why are you learning it?").assertIsDisplayed()
-        rule.onNodeWithText("Pass a certificate").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_reason_title)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_reason_certificate)).performScrollTo().performClick()
         rule.onNode(hasSetTextAction()).performTextInput("DELE B2 in May")
         api.generationReads.clear()
-        rule.onNodeWithText("Continue").performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
 
-        rule.onNodeWithText("Is there a date you're aiming for?").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_date_title)).assertIsDisplayed()
         assertEquals(listOf(EXAM_GOAL_ID), api.generationReads.distinct())
         api.reply = { goalId, _ -> setupView(listOf("plan"), goalId = goalId) }
-        rule.onNodeWithText("Skip").performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_skip)).performClick()
         rule.waitForIdle()
 
         assertEquals(listOf(GOAL_ID, EXAM_GOAL_ID), api.answers.map { it.first })
@@ -165,11 +172,11 @@ class GoalSetupFlowTest {
         }
         show()
 
-        rule.onNodeWithText("Which subjects do you already know well?").assertIsDisplayed()
-        rule.onNodeWithText("Continue").assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.onboarding_subjects_title)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsNotEnabled()
 
         rule.onNodeWithText("Algebra").performClick()
-        rule.onNodeWithText("Continue").performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
 
         assertEquals(1, api.answers.size)
@@ -181,12 +188,12 @@ class GoalSetupFlowTest {
         api.answerGate = CompletableDeferred()
         show()
 
-        rule.onNodeWithText("Skip").performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_skip)).performClick()
         rule.waitForIdle()
 
         rule.onAllNodes(spinning, useUnmergedTree = true).assertCountEquals(1)
-        rule.onNode(spinning and hasAnySibling(hasText("Skip")), useUnmergedTree = true).assertExists()
-        rule.onNodeWithText("Continue").assertIsNotEnabled()
+        rule.onNode(spinning and hasAnySibling(hasText(appString(R.string.onboarding_skip))), useUnmergedTree = true).assertExists()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsNotEnabled()
         api.answerGate?.complete(Unit)
     }
 
@@ -198,14 +205,24 @@ class GoalSetupFlowTest {
         val restoration = StateRestorationTester(rule)
         show(restoration = restoration)
 
-        rule.onNodeWithContentDescription("Time a day, 45\u00A0min").assertIsDisplayed()
-        rule.onNodeWithContentDescription("Friday").performScrollTo().performClick()
+        rule
+            .onNodeWithContentDescription(
+                "${appString(R.string.onboarding_schedule_time_label)}, ${formatMinutes(45, appLocale())}",
+            ).assertIsDisplayed()
+        rule.onNodeWithContentDescription(weekday(DayOfWeek.FRIDAY)).performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(1_000)
-        rule.onNodeWithContentDescription("Time a day, 45\u00A0min").assertIsDisplayed()
+        rule
+            .onNodeWithContentDescription(
+                "${appString(R.string.onboarding_schedule_time_label)}, ${formatMinutes(45, appLocale())}",
+            ).assertIsDisplayed()
 
         restoration.emulateSavedInstanceStateRestore()
         rule.mainClock.advanceTimeBy(1_000)
-        rule.onNodeWithContentDescription("Time a day, 45\u00A0min").performScrollTo().assertIsDisplayed()
+        rule
+            .onNodeWithContentDescription(
+                "${appString(R.string.onboarding_schedule_time_label)}, ${formatMinutes(45, appLocale())}",
+            ).performScrollTo()
+            .assertIsDisplayed()
     }
 
     @Test
@@ -215,13 +232,13 @@ class GoalSetupFlowTest {
         api.coverGate = CompletableDeferred()
         show()
 
-        rule.onNodeWithContentDescription("Friday").performScrollTo().performClick()
+        rule.onNodeWithContentDescription(weekday(DayOfWeek.FRIDAY)).performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(1_000)
-        rule.onNodeWithText("Continue").assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsNotEnabled()
 
         rule.mainClock.advanceTimeBy(45_000)
-        rule.onNodeWithText("We couldn't work out the time your goal needs.").performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText("Continue").performClick()
+        rule.onNodeWithText(appString(R.string.plan_time_find_failed)).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
 
         assertEquals(45L, (api.answers.single().second as OnboardingAnswerInput.OnboardingAnswerInputScheduleValue).value.dailyMinutes)
@@ -234,7 +251,7 @@ class GoalSetupFlowTest {
         api.coverGate = CompletableDeferred()
         show()
 
-        for (day in listOf("Friday", "Thursday", "Wednesday")) {
+        for (day in listOf(weekday(DayOfWeek.FRIDAY), weekday(DayOfWeek.THURSDAY), weekday(DayOfWeek.WEDNESDAY))) {
             rule.onNodeWithContentDescription(day).performScrollTo().performClick()
             rule.mainClock.advanceTimeBy(1_000)
         }
@@ -253,7 +270,7 @@ class GoalSetupFlowTest {
         api.coverGateAfter = 0
         show()
 
-        for (day in listOf("Friday", "Thursday")) {
+        for (day in listOf(weekday(DayOfWeek.FRIDAY), weekday(DayOfWeek.THURSDAY))) {
             rule.onNodeWithContentDescription(day).performScrollTo().performClick()
             rule.mainClock.advanceTimeBy(1_000)
         }
@@ -272,9 +289,9 @@ class GoalSetupFlowTest {
         val restoration = StateRestorationTester(rule)
         show(restoration = restoration)
 
-        rule.onNodeWithContentDescription("Friday").performScrollTo().performClick()
+        rule.onNodeWithContentDescription(weekday(DayOfWeek.FRIDAY)).performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(1_000)
-        rule.onNodeWithContentDescription("Thursday").performScrollTo().performClick()
+        rule.onNodeWithContentDescription(weekday(DayOfWeek.THURSDAY)).performScrollTo().performClick()
         restoration.emulateSavedInstanceStateRestore()
         rule.mainClock.advanceTimeBy(1_000)
         api.coverGate?.complete(Unit)
@@ -291,11 +308,11 @@ class GoalSetupFlowTest {
         api.coverGate = CompletableDeferred()
         show()
 
-        rule.onNodeWithContentDescription("Friday").performScrollTo().performClick()
+        rule.onNodeWithContentDescription(weekday(DayOfWeek.FRIDAY)).performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(1_000)
         screen++
         rule.mainClock.advanceTimeBy(1_000)
-        rule.onNodeWithContentDescription("Thursday").performScrollTo().performClick()
+        rule.onNodeWithContentDescription(weekday(DayOfWeek.THURSDAY)).performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(1_000)
         api.coverGate?.complete(Unit)
         rule.mainClock.advanceTimeBy(1_000)
@@ -312,7 +329,7 @@ class GoalSetupFlowTest {
         val restoration = StateRestorationTester(rule)
         show(restoration = restoration)
 
-        rule.onNodeWithContentDescription("Friday").performScrollTo().performClick()
+        rule.onNodeWithContentDescription(weekday(DayOfWeek.FRIDAY)).performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(1_000)
         restoration.emulateSavedInstanceStateRestore()
         rule.mainClock.advanceTimeBy(1_000)
@@ -321,7 +338,11 @@ class GoalSetupFlowTest {
 
         assertEquals(1, api.coverMostAtOnce)
         assertEquals(listOf(5, 4), api.coverAsks.map { it.studyDays.orEmpty().size })
-        rule.onNodeWithContentDescription("Time a day, 45\u00A0min").performScrollTo().assertIsDisplayed()
+        rule
+            .onNodeWithContentDescription(
+                "${appString(R.string.onboarding_schedule_time_label)}, ${formatMinutes(45, appLocale())}",
+            ).performScrollTo()
+            .assertIsDisplayed()
     }
 
     @Test
@@ -333,18 +354,25 @@ class GoalSetupFlowTest {
         val restoration = StateRestorationTester(rule)
         show(restoration = restoration)
 
-        rule.onNodeWithContentDescription("Friday").performScrollTo().performClick()
+        rule.onNodeWithContentDescription(weekday(DayOfWeek.FRIDAY)).performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(1_000)
-        rule.onNodeWithContentDescription("Time a day, 50\u00A0min").assertIsDisplayed()
-        rule.onNodeWithContentDescription("Thursday").performScrollTo().performClick()
+        rule
+            .onNodeWithContentDescription(
+                "${appString(R.string.onboarding_schedule_time_label)}, ${formatMinutes(50, appLocale())}",
+            ).assertIsDisplayed()
+        rule.onNodeWithContentDescription(weekday(DayOfWeek.THURSDAY)).performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(46_000)
-        rule.onNodeWithText("We couldn't work out the time your goal needs.").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.plan_time_find_failed)).performScrollTo().assertIsDisplayed()
 
         restoration.emulateSavedInstanceStateRestore()
         rule.mainClock.advanceTimeBy(1_000)
 
-        rule.onNodeWithContentDescription("Time a day, 50\u00A0min").performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText("We couldn't work out the time your goal needs.").performScrollTo().assertIsDisplayed()
+        rule
+            .onNodeWithContentDescription(
+                "${appString(R.string.onboarding_schedule_time_label)}, ${formatMinutes(50, appLocale())}",
+            ).performScrollTo()
+            .assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.plan_time_find_failed)).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -357,13 +385,16 @@ class GoalSetupFlowTest {
         api.cover = { coverOf(recommended = 45, ready = ready) }
         show()
         rule.mainClock.advanceTimeBy(500)
-        rule.onNodeWithText("Building your plan").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_building_title)).performScrollTo().assertIsDisplayed()
 
         ready = true
         events.tryEmit(GenerationEvent(status = "completed", step = "createPlan"))
         rule.mainClock.advanceTimeBy(500)
 
-        rule.onNodeWithContentDescription("Time a day, 45\u00A0min").assertIsDisplayed()
+        rule
+            .onNodeWithContentDescription(
+                "${appString(R.string.onboarding_schedule_time_label)}, ${formatMinutes(45, appLocale())}",
+            ).assertIsDisplayed()
     }
 
     @Test
@@ -376,12 +407,12 @@ class GoalSetupFlowTest {
         show()
 
         rule.mainClock.advanceTimeBy(46_000)
-        rule.onNodeWithText("Reconnect").performScrollTo().performClick()
-        rule.onNodeWithText("Connection lost").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.generation_reconnect)).performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.generation_connection_lost)).assertDoesNotExist()
 
         api.coverGate?.complete(Unit)
         rule.mainClock.advanceTimeBy(1_000)
-        rule.onNodeWithText("How much time can you study each day?").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_schedule_title)).assertIsDisplayed()
     }
 
     @Test
@@ -394,16 +425,18 @@ class GoalSetupFlowTest {
             adviceOf(0.6)
         }
         show()
-        pickTime(from = "45\u00A0min", to = "30\u00A0min")
+        pickTime(from = formatMinutes(45, appLocale()), to = formatMinutes(30, appLocale()))
         rule.waitForIdle()
 
         rule
+            .onNode(hasAppText(R.string.plan_time_suggest_exam, formatMinutes(45, appLocale()), null))
+            .performScrollTo()
+            .assertIsDisplayed()
+        rule
             .onNodeWithText(
-                "We suggest 45\u00A0min a day to be ready for your exam by",
-                substring = true,
+                appString(R.string.plan_use_suggested_time, formatMinutes(45, appLocale())),
             ).performScrollTo()
             .assertIsDisplayed()
-        rule.onNodeWithText("Use 45\u00A0min").performScrollTo().assertIsDisplayed()
         assertEquals(0, reads)
     }
 
@@ -423,13 +456,13 @@ class GoalSetupFlowTest {
             rule.waitForIdle()
         }
         rule.runOnIdle { assertEquals(4, reads) }
-        rule.onNodeWithText("We couldn't work out when you'd finish.").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.plan_time_finish_failed)).performScrollTo().assertIsDisplayed()
 
         api.advice = { adviceOf(null, endDate = kotlinx.datetime.LocalDate(2027, 3, 15), targetDate = null) }
-        rule.onNodeWithText("Try again").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.generation_try_again)).performScrollTo().performClick()
         rule.waitForIdle()
 
-        rule.onNodeWithText("estimated finish").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_estimated_finish)).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -438,7 +471,7 @@ class GoalSetupFlowTest {
         api.setup = { setupView(listOf("reason", "plan"), kind = "language") }
         show()
 
-        rule.onNodeWithText("Pass a certificate").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_reason_certificate)).performScrollTo().performClick()
         rule.onNode(hasSetTextAction()).performTextInput("To pass the DELE")
         rule.onNodeWithText("To pass the DELE").assertExists()
         rule.waitUntil(5_000) { saved.value == listOf("certificate", "To pass the DELE") }
@@ -446,7 +479,7 @@ class GoalSetupFlowTest {
 
         rule.onNodeWithText("To pass the DELE").assertIsDisplayed()
         api.reply = { goalId, _ -> setupView(listOf("plan"), goalId = goalId) }
-        rule.onNodeWithText("Continue").performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
         assertEquals(listOf(GOAL_ID), api.answers.map { it.first })
         rule.waitUntil(5_000) { saved.value == null }
@@ -458,13 +491,13 @@ class GoalSetupFlowTest {
         val typed = SetupDrafts(store, ana, session).also { drafts = it }.reason()
         api.setup = { setupView(listOf("reason", "plan"), kind = "language") }
         show()
-        rule.onNodeWithText("Pass a certificate").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_reason_certificate)).performScrollTo().performClick()
         rule.onNode(hasSetTextAction()).performTextInput("To pass the DELE")
         rule.waitUntil(5_000) { typed.value == listOf("certificate", "To pass the DELE") }
         val next =
             checkNotNull(
                 rule
-                    .onNodeWithText("Continue")
+                    .onNodeWithText(appString(R.string.onboarding_continue))
                     .fetchSemanticsNode()
                     .config[SemanticsActions.OnClick]
                     .action,
@@ -488,3 +521,6 @@ class GoalSetupFlowTest {
         rule.waitUntil(5_000) { moved.value == null }
     }
 }
+
+/** A weekday as the screen names it, in the locale the test runs in. */
+private fun weekday(day: DayOfWeek): String = weekdayNames(appLocale()).full.getValue(day)

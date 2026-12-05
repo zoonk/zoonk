@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import coil3.ImageLoader
+import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -25,6 +26,7 @@ import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.onAllNodesSaying
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.GoalMindMaps
@@ -97,15 +99,15 @@ class MindMapsGateWidthTest {
     fun aWiderGateUsesTheHeightForItsNewWidth() {
         api.mindMaps = { stopped(clock.start.plusSeconds(3600)) }
         show()
-        waitFor("You've used your mind maps")
+        waitFor(appString(R.string.limit_mind_maps_used))
         compose.waitForIdle()
-        val narrow = compose.onNodeWithText("No map yet").getBoundsInRoot().top
+        val narrow = compose.onNodeWithText(appString(R.string.mindmaps_other_chapters)).getBoundsInRoot().top
         compose.runOnIdle { width.value = 700.dp }
         compose.waitForIdle()
-        val widened = compose.onNodeWithText("No map yet").getBoundsInRoot().top
+        val widened = compose.onNodeWithText(appString(R.string.mindmaps_other_chapters)).getBoundsInRoot().top
         compose.runOnIdle { visit.value++ }
         compose.waitForIdle()
-        val freshWide = compose.onNodeWithText("No map yet").getBoundsInRoot().top
+        val freshWide = compose.onNodeWithText(appString(R.string.mindmaps_other_chapters)).getBoundsInRoot().top
         assertEquals("A held slot must not retain another width's height", freshWide, widened)
     }
 
@@ -114,15 +116,15 @@ class MindMapsGateWidthTest {
     fun aLiftedSlotLetsGoOfItsHeightWhenTheWidthChanges() {
         api.mindMaps = { if (api.lists == 1) stopped(clock.opening) else fresh }
         show()
-        waitFor("You've used your mind maps")
+        waitFor(appString(R.string.limit_mind_maps_used))
         clock.passOpening()
-        waitFor("Create all")
+        waitFor(appString(R.string.mindmaps_create_all))
         compose.runOnIdle { width.value = 700.dp }
         compose.waitForIdle()
-        val widened = compose.onNodeWithText("No map yet").getBoundsInRoot().top
+        val widened = compose.onNodeWithText(appString(R.string.mindmaps_other_chapters)).getBoundsInRoot().top
         compose.runOnIdle { visit.value++ }
         compose.waitForIdle()
-        val freshWide = compose.onNodeWithText("No map yet").getBoundsInRoot().top
+        val freshWide = compose.onNodeWithText(appString(R.string.mindmaps_other_chapters)).getBoundsInRoot().top
         assertEquals("A lifted slot must not keep another width's height", freshWide, widened)
     }
 }

@@ -7,7 +7,9 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -31,12 +33,12 @@ class ExamTaskTest {
         harness.runs.finishes = false
         show()
 
-        compose.onNodeWithText("Try again").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_try_again)).performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Something went wrong on our side").assertExists()
-        compose.onAllNodesWithText("Try again").assertCountEquals(1)
+        compose.onNodeWithText(appString(R.string.generation_failed_ours)).assertExists()
+        compose.onAllNodesWithText(appString(R.string.conversation_try_again)).assertCountEquals(1)
 
-        compose.onNodeWithText("Try again").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_try_again)).performClick()
         compose.waitForIdle()
         assertEquals(2, harness.api.starts.size)
         assertEquals(listOf<AppRoute>(AppRoute.Conversation(harness.id.toString())), harness.opened)

@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { historyOf } from "./fix-shown.mts";
 import {
   type Finding,
   type Read,
@@ -8,7 +9,15 @@ import {
   writeManifest,
 } from "./media.mts";
 import { sha256Text } from "./provenance.mts";
-import { owedReads, readablePictures } from "./read-pictures.mts";
+import { checkedRetake, isAsked, owedReads, readablePictures } from "./read-pictures.mts";
+import {
+  type Answers,
+  answerFinding,
+  answerFor,
+  answersProblem,
+  fixingCommit,
+  hiddenProblem,
+} from "./retake-answers.mts";
 
 export type ReadFinding = { files: string[]; finding: Finding };
 export type ReadScan = { files: string[]; scan: Scan };
@@ -188,16 +197,22 @@ function isV3({ rule }: Finding): boolean {
 
 /**
  * Records a read on every after picture under `root` that owes one, each with the findings and the
- * scan answer that name it, matched by the picture the reader named and never by its bytes.
+ * scan answer that name it, matched by the picture the reader named and never by its bytes. A
+ * retake's read answers each finding its sheet listed, so the reader who saw the retake closes a
+ * fix, whatever order the builder resolved and retook in.
  */
 export async function recordReads({
+  answers = { gone: [], still: [] },
   by,
   entries,
+  repository,
   root,
   scans = [],
 }: {
+  answers?: Answers;
   by: string;
   entries: ReadFinding[];
+  repository?: string;
   root: string;
   scans?: ReadScan[];
 }): Promise<{ already: number; read: number }> {
@@ -217,13 +232,31 @@ export async function recordReads({
     );
   }
 
+  const answerProblem =
+    answersProblem({ answers, entries, unread }) ??
+    (await hiddenProblem({
+      answers,
+      history: historyOf(repository ?? root),
+      repository: repository ?? root,
+      unread,
+    }));
+
+  if (answerProblem) {
+    throw new Error(answerProblem);
+  }
+
   const phones = owed.phones.map(({ id }) => id);
 
-  // A V3 finding an earlier read left on the picture, unless closed as fixed, still counts its lines.
-  const held = unread.flatMap(({ id, item }) => {
+  // A V3 finding an earlier read left on the picture, unless it closed as fixed, still counts its lines.
+  const held = unread.flatMap(({ id: picture, item }) => {
     const earlier = "retakes" in item ? (item.retakes?.read.findings ?? []) : [];
     const kept = [...earlier, ...(readOf(item)?.findings ?? [])];
-    return kept.some((finding) => isV3(finding) && finding.state !== "fixed") ? [id] : [];
+
+    const closes = (finding: Finding) =>
+      answerFor(answers, { id: finding.id, picture }) === "gone" ||
+      (finding.state === "fixed" && answerFor(answers, { id: finding.id, picture }) !== "still");
+
+    return kept.some((finding) => isV3(finding) && !closes(finding)) ? [picture] : [];
   });
 
   // A screen read as new stays new through its retakes, so a fix never drops its sketch.
@@ -233,11 +266,11 @@ export async function recordReads({
     ),
   );
 
-  const answers = scans.flatMap(({ files, scan }) =>
+  const scanAnswers = scans.flatMap(({ files, scan }) =>
     files.map((id) => ({ files: [id], scan: { ...scan, new: scan.new || stillNew.has(id) } })),
   );
 
-  const problem = scanProblem({ entries, held, phones, root, scans: answers });
+  const problem = scanProblem({ entries, held, phones, root, scans: scanAnswers });
 
   if (problem) {
     throw new Error(problem);
@@ -250,37 +283,64 @@ export async function recordReads({
       const named = new Map(list.map((picture) => [picture.item.file, picture.id]));
       const items = (await readManifest(folder)) ?? [];
 
-      const updated = items.map((item) => {
-        const id = named.get(item.file);
+      const updated = await Promise.all(
+        items.map(async (item) => {
+          const id = named.get(item.file);
 
-        if (id === undefined) {
-          return item;
-        }
+          if (id === undefined) {
+            return item;
+          }
 
-        // A finding leaves a record only through resolve, so a read replacing one keeps it, and a
-        // read of a retake keeps the findings of the read it retakes. One the reader reports again
-        // is open again, whatever closed it.
-        const retakes = "retakes" in item ? item.retakes : undefined;
-        const unnamed = "read" in item ? (item.read?.findings ?? []) : [];
-        const kept = [...(retakes?.read.findings ?? []), ...unnamed];
+          // A finding leaves a record only through resolve or a retake's answers, so a read
+          // replacing one keeps it, and a read of a retake keeps the findings of the read it
+          // retakes. One the reader reports again is open again, whatever closed it.
+          const retakes = "retakes" in item ? item.retakes : undefined;
+          const unnamed = "read" in item ? (item.read?.findings ?? []) : [];
+          const checked = checkedRetake(item)?.findings.filter(isAsked) ?? [];
 
-        const added = entries.flatMap(({ files, finding }) =>
-          files.includes(id) ? [finding] : [],
-        );
+          const fixedBy =
+            checked.length > 0 && "build" in item
+              ? await fixingCommit(item, repository ?? root)
+              : "";
 
-        const findings = [...new Map([...kept, ...added].map((one) => [one.id, one])).values()];
-        const scan = answers.find(({ files }) => files.includes(id))?.scan;
+          const kept = [
+            ...(retakes?.read.findings ?? []).map((finding) =>
+              answerFinding({
+                answer: answerFor(answers, { id: finding.id, picture: id }),
+                finding,
+                fixedBy,
+              }),
+            ),
+            ...unnamed,
+          ];
 
-        const read: Read = {
-          at,
-          by,
-          findings,
-          ...(retakes?.file && { retake: true }),
-          ...(scan && { scan }),
-        };
+          const added = entries.flatMap(({ files, finding }) =>
+            files.includes(id) ? [finding] : [],
+          );
 
-        return { ...item, read };
-      });
+          // A check of the fixes that found one still there, or a new one, means another round.
+          const unfixed =
+            checked.length > 0 &&
+            (added.length > 0 ||
+              checked.some(
+                ({ id: one }) => answerFor(answers, { id: one, picture: id }) === "still",
+              ));
+
+          const findings = [...new Map([...kept, ...added].map((one) => [one.id, one])).values()];
+          const scan = scanAnswers.find(({ files }) => files.includes(id))?.scan;
+
+          const read: Read = {
+            at,
+            by,
+            findings,
+            ...(retakes?.file && { retake: true }),
+            ...(scan && { scan }),
+            ...(unfixed && { unfixed: true }),
+          };
+
+          return { ...item, read };
+        }),
+      );
 
       await writeManifest(folder, updated);
     }),

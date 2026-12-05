@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
@@ -28,6 +29,7 @@ import com.zoonk.android.feature.exam.writingPaperApi
 import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -113,8 +115,8 @@ class MockChooserScreenshots {
         name: String,
         dark: Boolean = false,
         writing: Boolean = true,
-        day: String = "Day 1",
-        start: String = "Start",
+        day: String = appString(R.string.mock_chooser_day, 1),
+        start: String = appString(R.string.mock_chooser_start),
     ) {
         starts.starts = listOf { preparing() }
         val mocks =
@@ -137,7 +139,7 @@ class MockChooserScreenshots {
             "chooser-phone-ready",
             options = """$OPTIONS,"requested":{"shape":{"area":null,"day":1,"kind":"full"},"status":"ready"}""",
         ) {
-            compose.onNodeWithText("Day 1").tapForRender()
+            compose.onNodeWithText(appString(R.string.mock_chooser_day, 1)).tapForRender()
         }
 
     @Test
@@ -174,7 +176,7 @@ class MockChooserScreenshots {
     @Config(qualifiers = "w1280dp-h900dp-land-xhdpi")
     fun expandedQuestionsOnly() =
         capture("chooser-expanded-day-2") {
-            compose.onNodeWithText("Day 2").tapForRender()
+            compose.onNodeWithText(appString(R.string.mock_chooser_day, 2)).tapForRender()
         }
 
     @Test
@@ -197,7 +199,7 @@ class MockChooserScreenshots {
     fun phoneTwoTestsWaitingForAChoice() =
         capture("chooser-phone-two-tests-needs-choice", options = TWO_TESTS_NEEDS_CHOICE) {
             pickWrittenTest()
-            compose.onNodeWithText("Choose on Today").assertIsDisplayed()
+            compose.onNodeWithText(appString(R.string.essay_choose_on_today)).assertIsDisplayed()
         }
 
     @Test
@@ -206,8 +208,8 @@ class MockChooserScreenshots {
         starts.starts = listOf { preparing() }
         capture("chooser-phone-written-preparing", mocks = writingPaperApi(mockOptions(TWO_TESTS))) {
             pickWrittenTest()
-            compose.onNodeWithText("Start").tapForRender()
-            compose.onNodeWithText("Keep studying").assertIsDisplayed()
+            compose.onNodeWithText(appString(R.string.mock_chooser_start)).tapForRender()
+            compose.onNodeWithText(appString(R.string.mock_preparing_keep_studying)).assertIsDisplayed()
         }
     }
 
@@ -225,16 +227,16 @@ class MockChooserScreenshots {
             }
         capture("chooser-phone-written-refused", options = TWO_TESTS) {
             pickWrittenTest()
-            compose.onNodeWithText("Start").tapForRender()
-            compose.onNodeWithText("Start").assertIsNotEnabled()
+            compose.onNodeWithText(appString(R.string.mock_chooser_start)).tapForRender()
+            compose.onNodeWithText(appString(R.string.mock_chooser_start)).assertIsNotEnabled()
         }
     }
 
     private fun pickWrittenTest() = compose.onNodeWithText("Written test").tapForRender()
 
     private fun startLocked() {
-        compose.onNodeWithText("Day 1").tapForRender()
-        compose.onNodeWithText("Start").tapForRender()
+        compose.onNodeWithText(appString(R.string.mock_chooser_day, 1)).tapForRender()
+        compose.onNodeWithText(appString(R.string.mock_chooser_start)).tapForRender()
     }
 
     private val starts = FakeMockStartApi()

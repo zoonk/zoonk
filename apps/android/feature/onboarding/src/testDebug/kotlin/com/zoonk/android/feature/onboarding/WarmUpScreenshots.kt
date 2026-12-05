@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -46,6 +47,7 @@ import com.zoonk.android.feature.warmup.rememberReadyHold
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.PageFold
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -250,7 +252,7 @@ class WarmUpScreenshots {
         write("plan-reading-connection-lost-$name")
         readingPlanApi.planFailure = null
         readingPlanApi.shownPlan = planOf()
-        compose.onNodeWithText("Reconnect").performScrollTo().tapForRender()
+        compose.onNodeWithText(appString(R.string.generation_reconnect)).performScrollTo().tapForRender()
         compose.mainClock.advanceTimeBy(3_500)
         compose.waitForIdle()
         write("plan-reading-ready-$name")

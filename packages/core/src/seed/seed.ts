@@ -10,8 +10,8 @@ import { MIN_DAILY_MINUTES } from "../plans/daily-minutes";
 import { buildSeededDay } from "./build-seeded-day";
 import { buildSeededPast } from "./build-seeded-past";
 import { buildSeededPastMissions } from "./build-seeded-past-missions";
-import { createSeededLessonWait } from "./create-seeded-lesson-wait";
 import { createSeededOnboardingGoal } from "./create-seeded-onboarding-goal";
+import { createSeededUnwrittenLesson } from "./create-seeded-unwritten-lesson";
 import { planSeededGoal } from "./plan-seeded-goal";
 import { type ScenarioState, findSeededCallResult, writeScenarioState } from "./scenario-states";
 import {
@@ -162,7 +162,7 @@ export async function seedPersonaCopy({
   }
 
   if (state === "lesson-writing") {
-    const id = await createSeededLessonWait(copy);
+    const id = await createSeededUnwrittenLesson(copy);
     return { ...copy, opening: { id, kind: state } };
   }
 

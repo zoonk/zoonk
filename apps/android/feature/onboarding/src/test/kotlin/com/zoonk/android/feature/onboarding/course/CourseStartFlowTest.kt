@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -34,6 +35,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -49,8 +51,9 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.time.Instant
 
+// The fixture course is in English, so the learner reads English: in another language its start opens their edition.
 @RunWith(AndroidJUnit4::class)
-@Config(qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "en-w411dp-h891dp")
 class CourseStartFlowTest {
     @get:Rule
     val rule: ComposeContentTestRule = createComposeRule()
@@ -88,7 +91,7 @@ class CourseStartFlowTest {
     }
 
     private fun build() {
-        rule.onNodeWithText("Build my plan").performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
         rule.waitForIdle()
     }
 
@@ -101,17 +104,17 @@ class CourseStartFlowTest {
         rule.onNodeWithText(QUICK_TEST).performScrollTo().performClick()
         build()
 
-        rule.onNodeWithText("Build my plan").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_course_build)).assertDoesNotExist()
         rule.onNodeWithText(QUICK_TEST).assertDoesNotExist()
-        rule.onNodeWithText("Subscribe").assertExists()
+        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertExists()
         // As main's 7516d83dd9: the heading says why, the line under it, and the bar holds only Subscribe.
-        rule.onNodeWithText("You've started all the new goals you can").assertExists()
-        rule.onNodeWithText("More later today, or subscribe to keep going.").assertExists()
+        rule.onNodeWithText(appString(R.string.limit_goals_used)).assertExists()
+        rule.onNodeWithText(appString(R.string.limit_more_later_today_or_subscribe)).assertExists()
 
         api.refusal = null
         clock.passOpening()
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("Build my plan").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Subscribe").assertDoesNotExist()
+        rule.waitUntil(10_000) { rule.onAllNodesWithText(appString(R.string.onboarding_course_build)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertDoesNotExist()
         rule.onNodeWithText(QUICK_TEST).assertExists()
     }
 
@@ -160,7 +163,7 @@ class CourseStartFlowTest {
     }
 }
 
-private const val QUICK_TEST = "Not sure, give me a short test"
+private val QUICK_TEST get() = appString(R.string.onboarding_level_test)
 
 private fun monthlyGoalsLimit(availableAt: Instant) =
     buildJsonObject {

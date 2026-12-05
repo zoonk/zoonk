@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -17,6 +18,7 @@ import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.feature.warmup.WARM_UP_ID
 import com.zoonk.android.feature.warmup.WarmUpStore
 import com.zoonk.android.feature.warmup.beekeepingDeck
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -58,8 +60,8 @@ class SetupFailedRunTest {
         run = GenerationRun(status = GenerationRun.Status.Failed, failure = GenerationFailure.Generation)
         show(SetupWaitContext(firstLesson = GenerationFirstLesson("first-lesson", ready = true), onStartLesson = {}))
 
-        rule.onNodeWithText("Start").assertExists()
-        rule.onNodeWithText("Try again").performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).assertExists()
+        rule.onNodeWithText(appString(R.string.generation_try_again)).performClick()
         rule.runOnIdle { org.junit.Assert.assertEquals(GenerationRun.Status.Following, run.status) }
     }
 
@@ -72,7 +74,7 @@ class SetupFailedRunTest {
         rule.mainClock.advanceTimeBy(1_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Try again").assertExists()
+        rule.onNodeWithText(appString(R.string.generation_try_again)).assertExists()
         rule.onNodeWithText(QUESTION).assertDoesNotExist()
     }
 

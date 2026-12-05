@@ -16,8 +16,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.SuggestionLayout
+import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.testing.appLocale
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.hasAppText
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.PlanChangeResult
 import org.junit.Assert.assertEquals
@@ -58,19 +64,23 @@ class PlanEditorTest {
     @Test
     fun anEarlierToolSaveLeavesTheNextToolsSheetOpen() {
         show(TOOLS)
-        compose.onNodeWithContentDescription("Choose how you'll use Python").performScrollTo().performClick()
-        compose.onNodeWithText("I have it").performClick()
-        compose.onNodeWithText("Save").performClick()
-        compose.onNodeWithText("Cancel").performClick()
-        compose.onNodeWithText("1 more tool later: Spreadsheet").performScrollTo().performClick()
-        compose.onNodeWithContentDescription("Choose how you'll use Spreadsheet (Google Sheets or Excel)").performScrollTo().performClick()
+        compose.onNodeWithContentDescription(appString(R.string.plan_tool_choose_how, "Python")).performScrollTo().performClick()
+        compose.onNodeWithText(appString(R.string.plan_tool_have)).performClick()
+        compose.onNodeWithText(appString(R.string.plan_save)).performClick()
+        compose.onNodeWithText(appString(R.string.plan_cancel)).performClick()
+        compose.onNodeWithText(appPlural(R.plurals.plan_more_tools_later, 1, 1, "Spreadsheet")).performScrollTo().performClick()
+        compose
+            .onNodeWithContentDescription(
+                appString(R.string.plan_tool_choose_how, "Spreadsheet (Google Sheets or Excel)"),
+            ).performScrollTo()
+            .performClick()
 
         compose.runOnIdle {
             val opening = (toolAskers.single() as PlanAsker.Sheet).opening
             sheetAnswers = sheetAnswers + (opening to PlanChangeResult(change = planChange(), status = PlanChangeResult.Status.APPLIED))
         }
 
-        compose.onNodeWithText("Do you have it?").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.plan_tool_have_question)).assertIsDisplayed()
     }
 
     @Test
@@ -86,10 +96,13 @@ class PlanEditorTest {
             ZoonkTheme { PlanScheduleSection(PlanPageState(summary.goals.first(), plan.copy(schedule = schedule), summary), edits, drafts) }
         }
 
-        compose.onNodeWithContentDescription("Daily study time, 20\u00A0min").performClick()
-        compose.onNode(hasText("30\u00A0min") and hasAnyAncestor(isPopup())).assertExists()
+        compose
+            .onNodeWithContentDescription(
+                "${appString(R.string.plan_daily_study_time)}, ${formatMinutes(20, appLocale())}",
+            ).performClick()
+        compose.onNode(hasText(formatMinutes(30, appLocale())) and hasAnyAncestor(isPopup())).assertExists()
         compose.runOnIdle { schedule = schedule.copy(shape = shape.copy(weekend = 30)) }
-        compose.onNode(hasText("30\u00A0min") and hasAnyAncestor(isPopup())).performClick()
+        compose.onNode(hasText(formatMinutes(30, appLocale())) and hasAnyAncestor(isPopup())).performClick()
 
         assertEquals(listOf(PlanOp.WeekdayMinutes(listOf(1, 2, 3, 4, 5), 30)), changes)
     }
@@ -106,10 +119,10 @@ class PlanEditorTest {
         compose.setContent {
             ZoonkTheme { PlanScheduleSection(PlanPageState(summary.goals.first(), plan.copy(schedule = schedule), summary), edits, drafts) }
         }
-        compose.onNodeWithText("Weekend time").performClick()
-        compose.onNode(hasText("30\u00A0min") and hasAnyAncestor(isPopup())).assertExists()
+        compose.onNodeWithText(appString(R.string.weekend_time_label)).performClick()
+        compose.onNode(hasText(formatMinutes(30, appLocale())) and hasAnyAncestor(isPopup())).assertExists()
         compose.runOnIdle { schedule = schedule.copy(shape = shape.copy(weekendDays = listOf(0L))) }
-        compose.onNode(hasText("30\u00A0min") and hasAnyAncestor(isPopup())).performClick()
+        compose.onNode(hasText(formatMinutes(30, appLocale())) and hasAnyAncestor(isPopup())).performClick()
 
         assertEquals(listOf(PlanOp.WeekdayMinutes(listOf(0), 30)), changes)
     }
@@ -131,10 +144,10 @@ class PlanEditorTest {
         compose.setContent {
             ZoonkTheme { MoveDateSwitch(page, edits.copy(timeToCover = search), remember { CoverageFocus() }) }
         }
-        compose.onNodeWithText("Move your date to cover everything").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.plan_move_date)).assertIsDisplayed()
 
         compose.runOnIdle { search = TimeToCoverState.Answered(planAdviceRevision(plan), timeToCover(fittingDate = date.toString())) }
-        compose.onNodeWithText("Move your date to ", substring = true).performClick()
+        compose.onNode(hasAppText(R.string.plan_move_date_to, null)).performClick()
 
         assertEquals(0, searches)
         assertEquals(listOf(PlanOp.TargetDate(date)), changes)
@@ -158,9 +171,9 @@ class PlanEditorTest {
                 PastDateSuggestion(SlotItem.PastDate(4), slot, onAdjust = {})
             }
         }
-        compose.onNodeWithText("Find a date").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.plan_find_date)).assertIsDisplayed()
         compose.runOnIdle { shown = plan.copy(schedule = plan.schedule.copy(dailyMinutes = 30)) }
-        compose.onNodeWithText("Find a date").performClick()
+        compose.onNodeWithText(appString(R.string.plan_find_date)).performClick()
         assertEquals(listOf(30L), searchedMinutes)
     }
 

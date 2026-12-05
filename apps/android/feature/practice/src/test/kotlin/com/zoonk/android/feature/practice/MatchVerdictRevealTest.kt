@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
@@ -22,6 +23,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.practice.block.Runner
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.StudyAnswerFeedback
@@ -98,7 +100,7 @@ class MatchVerdictRevealTest {
         rule.waitForIdle()
 
         val page = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))[0].getUnclippedBoundsInRoot()
-        val verdict = rule.onAllNodes(hasText("Not quite"))[0].getUnclippedBoundsInRoot()
+        val verdict = rule.onAllNodes(hasText(appString(R.string.questions_not_quite)))[0].getUnclippedBoundsInRoot()
         val window = rule.onRoot().getUnclippedBoundsInRoot()
         assertTrue("the verdict starts at ${verdict.top}, over the page's end at ${page.bottom}", verdict.top >= page.bottom)
         assertTrue("the verdict ends at ${verdict.bottom}, past the window's ${window.bottom}", verdict.bottom <= window.bottom)
