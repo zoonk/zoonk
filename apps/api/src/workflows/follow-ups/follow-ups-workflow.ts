@@ -172,6 +172,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
     case "checkFactSensitivity":
     case "classifyMistakeCause":
     case "endWebPlusBesideStore":
+    case "prepareGoalWarmUp":
     case "rememberSession":
     case "settleSessionDay":
     case "prepareContentFixMedia":

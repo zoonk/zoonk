@@ -3,7 +3,13 @@ import { type WarmUpClaim } from "@zoonk/core/library/warm-ups/claim-warm-up";
 import { sleep } from "workflow";
 import { toContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
+import { closeStepStream } from "../_shared/stream-status";
 import { type GoalRunContext } from "./goal-run-context";
+import {
+  decideGoalScopeStep,
+  keepMaterialPrivate,
+  loadGoalCurriculumStep,
+} from "./steps/goal-curriculum-steps";
 import { goalProgressStep } from "./steps/goal-progress-step";
 import {
   checkWarmUpStep,
@@ -95,4 +101,29 @@ async function getDeck({
   });
 
   return followed.status === "ready" ? claim.id : null;
+}
+
+/** A goal whose plan is built gets the deck for its current exam or subject, on its own run. */
+export async function prepareGoalWarmUp({
+  goalId,
+  workflowRunId,
+}: {
+  goalId: string;
+  workflowRunId: string;
+}): Promise<void> {
+  const inputs = await loadGoalCurriculumStep(goalId);
+
+  if (!inputs?.hasPlanGraph) {
+    return;
+  }
+
+  const analytics = { distinctId: inputs.goal.userId, goalId };
+  const context = { analytics, workflowRunId };
+  const scope = await decideGoalScopeStep({ ...context, inputs });
+
+  try {
+    await prepareWarmUp({ context, goalId, scope: keepMaterialPrivate({ inputs, scope }) });
+  } finally {
+    await closeStepStream();
+  }
 }
