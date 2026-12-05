@@ -8,8 +8,6 @@ import {
 } from "../../player/contracts/build-word-bank-options";
 import { saveBankWords } from "./_utils/shared-vocabulary";
 
-export type UnvoicedTileWords = { orgSlug: string; targetLanguage: string; wordIds: string[] };
-
 async function readLesson(lessonId: string) {
   return prisma.lesson.findUnique({
     select: {
@@ -29,20 +27,16 @@ async function readLesson(lessonId: string) {
 }
 
 /**
- * Internal workflow bridge. A lesson's reading tiles are voiced when it's written, so a tile its
- * sentences now split differently, after a fix or a change to how Japanese splits, has no word
- * yet. This saves the missing ones and lists every tile word still without a clip, to voice.
+ * Internal workflow bridge. A lesson's reading tiles get their words when it's written, so a tile
+ * its sentences now split differently, after a fix or a change to how Japanese splits, has none
+ * yet. This saves the missing ones, and the daily silent-audio sweep voices them.
  */
-export async function saveLessonTileWords({
-  lessonId,
-}: {
-  lessonId: string;
-}): Promise<UnvoicedTileWords | null> {
+export async function saveLessonTileWords({ lessonId }: { lessonId: string }): Promise<void> {
   const lesson = await readLesson(lessonId);
   const targetLanguage = lesson?.targetLanguage;
 
   if (!lesson || !targetLanguage || !isTTSSupportedLanguage(targetLanguage)) {
-    return null;
+    return;
   }
 
   const organization = await prisma.organization.findUniqueOrThrow({
@@ -59,7 +53,7 @@ export async function saveLessonTileWords({
     ]),
   );
 
-  const wordIds = await saveBankWords({
+  await saveBankWords({
     organizationId: organization.id,
     provenance: lesson,
     targetLanguage,
@@ -67,11 +61,4 @@ export async function saveLessonTileWords({
       (word) => !lessonWordKeys.has(toKey(word)),
     ),
   });
-
-  const unvoiced = await prisma.word.findMany({
-    select: { id: true },
-    where: { audioUrl: null, id: { in: [...new Set(wordIds.values())] } },
-  });
-
-  return { orgSlug: organization.slug, targetLanguage, wordIds: unvoiced.map((word) => word.id) };
 }

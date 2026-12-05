@@ -1,8 +1,5 @@
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
-import {
-  type UnvoicedTileWords,
-  saveLessonTileWords,
-} from "@zoonk/core/library/language/lesson-tile-words";
+import { saveLessonTileWords } from "@zoonk/core/library/language/lesson-tile-words";
 import {
   type OwedSentenceOrdersStatus,
   type SentenceOrderCandidates,
@@ -32,12 +29,8 @@ export async function writeSentenceOrdersStep({
   analytics,
   candidates,
   lessonId,
-  tilesUnvoiced,
   wait,
-}: OrdersStepInput & {
-  candidates: SentenceOrderCandidates;
-  tilesUnvoiced: boolean;
-}): Promise<OwedSentenceOrdersStatus> {
+}: OrdersStepInput & { candidates: SentenceOrderCandidates }): Promise<OwedSentenceOrdersStatus> {
   "use step";
 
   return writeCheckedSentenceOrders({
@@ -45,16 +38,11 @@ export async function writeSentenceOrdersStep({
     candidates,
     lessonId,
     serviceTier: chooseServiceTier({ wait }),
-    tilesUnvoiced,
   });
 }
 
-export async function saveLessonTileWordsStep({
-  lessonId,
-}: {
-  lessonId: string;
-}): Promise<UnvoicedTileWords | null> {
+export async function saveLessonTileWordsStep({ lessonId }: { lessonId: string }): Promise<void> {
   "use step";
 
-  return saveLessonTileWords({ lessonId });
+  await saveLessonTileWords({ lessonId });
 }
