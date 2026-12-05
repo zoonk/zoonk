@@ -9767,7 +9767,7 @@
         "tags": [
           "Language"
         ],
-        "description": "The learner agreed to send a disputed take's recording so our team can listen to it and improve how speech is checked. Only the bytes that were graded are kept, in private storage, for 90 days after the dispute or until the account is deleted, and never to train a model. At most 20 recordings are kept per learner at once. Repeating it answers the same. `INVALID_AUDIO` for a file that isn't a recording or isn't the one graded. `404` for a take that isn't the learner's or isn't disputed.",
+        "description": "The learner agreed to send a disputed take's recording so our team can listen to it and improve how speech is checked. Only the bytes that were graded are kept, in private storage, for 90 days after the dispute or until the account is deleted, and never to train a model. At most 20 recordings are kept per learner at once. Repeating it answers the same. `INVALID_AUDIO` for a file that isn't a recording or isn't the one graded. `404` for a take that isn't the learner's, isn't disputed or is no longer kept, as when it's deleted while its recording is sent.",
         "operationId": "shareSpokenTakeRecording",
         "summary": "Send a disputed take's recording",
         "parameters": [
