@@ -445,6 +445,7 @@
     "./library/language/alphabet/review-alphabet-lesson": "./src/library/language/alphabet/review-alphabet-lesson.ts",
     "./library/language/alphabet/write-alphabet-lesson": "./src/library/language/alphabet/write-alphabet-lesson.ts",
     "./library/language/grade-spoken-answer": "./src/library/language/grade-spoken-answer.ts",
+    "./library/language/lesson-tile-words": "./src/library/language/lesson-tile-words.ts",
     "./library/language/review-language-lesson": "./src/library/language/review-language-lesson.ts",
     "./library/language/sentence-orders": "./src/library/language/sentence-orders.ts",
     "./library/language/silent-audio": "./src/library/language/silent-audio.ts",

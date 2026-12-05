@@ -36,6 +36,14 @@ class LanguageTextTest {
     }
 
     @Test
+    fun anArrangedWordIsKeyedWithoutItsPunctuationOrCaseAsCoreDoes() {
+        assertEquals(arrangeWordKey("走って、"), arrangeWordKey("走って。"))
+        assertEquals("marie", arrangeWordKey("Marie."))
+        assertEquals("कम", arrangeWordKey("कम"))
+        assertTrue(arrangeWordKey("कम") != arrangeWordKey("काम"))
+    }
+
+    @Test
     fun japaneseInTheLearnersLanguageSplitsIntoPhrases() {
         assertEquals(listOf("私は", "学生です。"), segmentLearnerWords("私は学生です。"))
         assertEquals(listOf("毎朝", "コーヒーを", "飲みます。"), segmentLearnerWords("毎朝コーヒーを飲みます。"))

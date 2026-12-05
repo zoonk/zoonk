@@ -833,7 +833,7 @@ describe(findNoticeReading, () => {
     ).resolves.toStrictEqual({ problems: [], read: false });
   });
 
-  it("keeps a read notice read when its check found something left out, with what it found", async () => {
+  it("keeps a read notice read when its check found something left out, with what it found and not a heading it holds", async () => {
     const source = await sourceFixture({ language: "pt" });
     const examIdentity = identity();
     const read = content({ questions: 80, sourceHash: source.contentHash, sourceId: source.id });
@@ -846,8 +846,26 @@ describe(findNoticeReading, () => {
       },
     ];
 
+    const heading = {
+      citation: { passage: "Direito Penal - 1. Código Penal", sourceId: source.id },
+      kind: "missingSubject" as const,
+      name: "Direito Penal",
+    };
+
+    const structure = {
+      ...read.structure,
+      subjects: read.structure.subjects.map((subject) => ({
+        ...subject,
+        topicGroups: [{ name: "Direito Penal", topics: ["Direitos fundamentais"] }],
+      })),
+    };
+
     await saveExamBlueprint({
-      content: { ...read, edition: { ...read.edition, check: { checkedAt, problems } } },
+      content: {
+        ...read,
+        edition: { ...read.edition, check: { checkedAt, problems: [...problems, heading] } },
+        structure,
+      },
       identity: examIdentity,
       provenance: PROVENANCE,
       sourceId: source.id,

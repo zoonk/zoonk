@@ -23,6 +23,7 @@ import { isPassageInDocument } from "@zoonk/core/library/exams/passage-check";
 import {
   findReadingProblems,
   findWholeExamSubjects,
+  isContradiction,
   toReadingCorrections,
 } from "@zoonk/core/library/exams/reading-check";
 import { fetchDocument } from "@zoonk/core/library/sources/fetch-document";
@@ -168,6 +169,7 @@ async function readChecked({
             documents,
             exam: input.exam,
             subjects: checked.subjects.map((subject) => ({
+              headings: (subject.topicHeadings ?? []).map((heading) => heading.name),
               name: subject.name,
               questions: subject.questions,
             })),
@@ -195,14 +197,17 @@ export async function generateExtraction(
   const documents = await Promise.all(input.documents.map((document) => loadDocument(document)));
   const corrections = input.leftOut ?? [];
   const first = await readChecked({ corrections, documents, input });
-  const whole = findWholeExamSubjects(first.kept);
-  const isCorrected = corrections.some((problem) => problem.kind === "wholeExamSubjects");
 
-  // As the app does: subjects that each hold the whole exam get one more reading told about them.
+  const contradiction =
+    findWholeExamSubjects(first.kept) ?? first.problems.find((problem) => isContradiction(problem));
+
+  const isCorrected = corrections.some((problem) => isContradiction(problem));
+
+  // As the app does: counts that contradict the exam's get one more reading told about them.
   const { check, kept, problems, result } =
-    whole && !isCorrected
+    contradiction && !isCorrected
       ? await readChecked({
-          corrections: first.problems.length > 0 ? first.problems : [whole],
+          corrections: first.problems.length > 0 ? first.problems : [contradiction],
           documents,
           input,
         })

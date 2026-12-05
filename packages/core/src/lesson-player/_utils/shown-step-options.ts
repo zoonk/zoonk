@@ -1,3 +1,4 @@
+import { hideAnswerOrder } from "../../player/contracts/word-bank-order";
 import { showInOrder } from "../../sessions/_utils/shown-order";
 import {
   type PlayableActivityStep,
@@ -25,7 +26,10 @@ function showExercise({ exercise, seed }: { exercise: Exercise; seed: string }):
       items: exercise.translationOptions,
       seed: `${seed}:translation`,
     }),
-    wordBankOptions: showInOrder({ items: exercise.wordBankOptions, seed: `${seed}:wordBank` }),
+    wordBankOptions: hideAnswerOrder({
+      bank: showInOrder({ items: exercise.wordBankOptions, seed: `${seed}:wordBank` }),
+      screen: exercise,
+    }),
   };
 }
 

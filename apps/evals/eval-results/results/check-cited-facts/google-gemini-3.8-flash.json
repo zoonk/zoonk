@@ -2088,6 +2088,177 @@
           ]
         }
       }
+    },
+    {
+      "outputHash": "40d4ec266ffb93ad974efcb827c777defc985e36b4974fff31fb30f0f784c8b7",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "supportedIds": [
+            "mock.sections.0",
+            "mock.sections.0.questions",
+            "mock.sections.0.minutes",
+            "mock.scoring"
+          ]
+        },
+        "id": "a-sectionalized-exam-sat-as-one-part-and-a-written-test-added-to-the-score-1",
+        "language": "en",
+        "origin": "production",
+        "userInput": {
+          "facts": [
+            {
+              "id": "mock.sections.0",
+              "passage": "Examination Questions Time Limit Pass Mark\nPrivate Pilot−Aeroplane 100 3 hours 60%\n(PPAER) … This examination is sectionalized into four mandatory subject areas and requires an overall pass mark of 60%. As well, the candidate must achieve 60% in the following four subject areas:",
+              "statement": "Timed part of the exam \"Private Pilot−Aeroplane (PPAER)\""
+            },
+            {
+              "id": "mock.sections.0.questions",
+              "passage": "Examination Questions Time Limit Pass Mark\nPrivate Pilot−Aeroplane 100 3 hours 60%\n(PPAER) … This examination is sectionalized into four mandatory subject areas and requires an overall pass mark of 60%. As well, the candidate must achieve 60% in the following four subject areas:",
+              "statement": "Timed part of the exam \"Private Pilot−Aeroplane (PPAER)\" has 100 questions"
+            },
+            {
+              "id": "mock.sections.0.minutes",
+              "passage": "Examination Questions Time Limit Pass Mark\nPrivate Pilot−Aeroplane 100 3 hours 60%\n(PPAER) … This examination is sectionalized into four mandatory subject areas and requires an overall pass mark of 60%. As well, the candidate must achieve 60% in the following four subject areas:",
+              "statement": "Timed part of the exam \"Private Pilot−Aeroplane (PPAER)\" lasts 180 minutes"
+            },
+            {
+              "id": "mock.scoring",
+              "passage": "10.6 Para todos os cargos, a Prova Objetiva será composta por questões de Conhecimentos Gerais e de Conhecimentos Específicos com 60 (sessenta) questões de múltipla escolha, numeradas sequencialmente, com 05 (cinco) alternativas e apenas uma resposta correta. … 10.7 Para todos os cargos, a Prova Discursiva consistirá de 1 (uma) Questão Discursiva, na modalidade Estudo de Caso, com 30 (trinta) linhas, valendo 40 (quarenta) pontos … 10.8 Cada questão de múltipla escolha das áreas de Conhecimentos Gerais e Conhecimentos Específicos valerá 1 (um) ponto, totalizando o máximo de 60 (sessenta) pontos para fins de cálculo da pontuação da Prova Objetiva. … 12.1 Para todos os cargos, a Nota Final será a soma da nota obtida na Prova Objetiva juntamente com a Prova Discursiva.",
+              "statement": "Scoring: the score of its objective questions is the number or share of right answers"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "45e7520363ad9aea43a89a610592b53b4608962b6299b4c9652f36a0c95d0f50",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "supportedIds": [
+            "mock.sections.0",
+            "mock.sections.0.questions",
+            "mock.sections.0.minutes",
+            "mock.scoring"
+          ]
+        },
+        "id": "a-sectionalized-exam-sat-as-one-part-and-a-written-test-added-to-the-score-2",
+        "language": "en",
+        "origin": "production",
+        "userInput": {
+          "facts": [
+            {
+              "id": "mock.sections.0",
+              "passage": "Examination Questions Time Limit Pass Mark\nPrivate Pilot−Aeroplane 100 3 hours 60%\n(PPAER) … This examination is sectionalized into four mandatory subject areas and requires an overall pass mark of 60%. As well, the candidate must achieve 60% in the following four subject areas:",
+              "statement": "Timed part of the exam \"Private Pilot−Aeroplane (PPAER)\""
+            },
+            {
+              "id": "mock.sections.0.questions",
+              "passage": "Examination Questions Time Limit Pass Mark\nPrivate Pilot−Aeroplane 100 3 hours 60%\n(PPAER) … This examination is sectionalized into four mandatory subject areas and requires an overall pass mark of 60%. As well, the candidate must achieve 60% in the following four subject areas:",
+              "statement": "Timed part of the exam \"Private Pilot−Aeroplane (PPAER)\" has 100 questions"
+            },
+            {
+              "id": "mock.sections.0.minutes",
+              "passage": "Examination Questions Time Limit Pass Mark\nPrivate Pilot−Aeroplane 100 3 hours 60%\n(PPAER) … This examination is sectionalized into four mandatory subject areas and requires an overall pass mark of 60%. As well, the candidate must achieve 60% in the following four subject areas:",
+              "statement": "Timed part of the exam \"Private Pilot−Aeroplane (PPAER)\" lasts 180 minutes"
+            },
+            {
+              "id": "mock.scoring",
+              "passage": "10.6 Para todos os cargos, a Prova Objetiva será composta por questões de Conhecimentos Gerais e de Conhecimentos Específicos com 60 (sessenta) questões de múltipla escolha, numeradas sequencialmente, com 05 (cinco) alternativas e apenas uma resposta correta. … 10.7 Para todos os cargos, a Prova Discursiva consistirá de 1 (uma) Questão Discursiva, na modalidade Estudo de Caso, com 30 (trinta) linhas, valendo 40 (quarenta) pontos … 10.8 Cada questão de múltipla escolha das áreas de Conhecimentos Gerais e Conhecimentos Específicos valerá 1 (um) ponto, totalizando o máximo de 60 (sessenta) pontos para fins de cálculo da pontuação da Prova Objetiva. … 12.1 Para todos os cargos, a Nota Final será a soma da nota obtida na Prova Objetiva juntamente com a Prova Discursiva.",
+              "statement": "Scoring: the score of its objective questions is the number or share of right answers"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "ca490230febf12a8520abd15e0e1afa53c8dd02fdc43afcf60936db1e851efdc",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "supportedIds": [
+            "mock.sections.0",
+            "mock.sections.0.questions",
+            "mock.sections.0.minutes",
+            "mock.scoring"
+          ]
+        },
+        "id": "a-sectionalized-exam-sat-as-one-part-and-a-written-test-added-to-the-score-3",
+        "language": "en",
+        "origin": "production",
+        "userInput": {
+          "facts": [
+            {
+              "id": "mock.sections.0",
+              "passage": "Examination Questions Time Limit Pass Mark\nPrivate Pilot−Aeroplane 100 3 hours 60%\n(PPAER) … This examination is sectionalized into four mandatory subject areas and requires an overall pass mark of 60%. As well, the candidate must achieve 60% in the following four subject areas:",
+              "statement": "Timed part of the exam \"Private Pilot−Aeroplane (PPAER)\""
+            },
+            {
+              "id": "mock.sections.0.questions",
+              "passage": "Examination Questions Time Limit Pass Mark\nPrivate Pilot−Aeroplane 100 3 hours 60%\n(PPAER) … This examination is sectionalized into four mandatory subject areas and requires an overall pass mark of 60%. As well, the candidate must achieve 60% in the following four subject areas:",
+              "statement": "Timed part of the exam \"Private Pilot−Aeroplane (PPAER)\" has 100 questions"
+            },
+            {
+              "id": "mock.sections.0.minutes",
+              "passage": "Examination Questions Time Limit Pass Mark\nPrivate Pilot−Aeroplane 100 3 hours 60%\n(PPAER) … This examination is sectionalized into four mandatory subject areas and requires an overall pass mark of 60%. As well, the candidate must achieve 60% in the following four subject areas:",
+              "statement": "Timed part of the exam \"Private Pilot−Aeroplane (PPAER)\" lasts 180 minutes"
+            },
+            {
+              "id": "mock.scoring",
+              "passage": "10.6 Para todos os cargos, a Prova Objetiva será composta por questões de Conhecimentos Gerais e de Conhecimentos Específicos com 60 (sessenta) questões de múltipla escolha, numeradas sequencialmente, com 05 (cinco) alternativas e apenas uma resposta correta. … 10.7 Para todos os cargos, a Prova Discursiva consistirá de 1 (uma) Questão Discursiva, na modalidade Estudo de Caso, com 30 (trinta) linhas, valendo 40 (quarenta) pontos … 10.8 Cada questão de múltipla escolha das áreas de Conhecimentos Gerais e Conhecimentos Específicos valerá 1 (um) ponto, totalizando o máximo de 60 (sessenta) pontos para fins de cálculo da pontuação da Prova Objetiva. … 12.1 Para todos os cargos, a Nota Final será a soma da nota obtida na Prova Objetiva juntamente com a Prova Discursiva.",
+              "statement": "Scoring: the score of its objective questions is the number or share of right answers"
+            }
+          ]
+        }
+      }
     }
   ],
   "taskId": "check-cited-facts"

@@ -1,3 +1,4 @@
+import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { checkSentenceOrders } from "@zoonk/ai/tasks/language/check-sentence-orders";
 import { generateLanguageSentenceOrders } from "@zoonk/ai/tasks/language/language-sentence-orders";
 import { prisma } from "@zoonk/db";
@@ -60,6 +61,26 @@ function readOrders({ lessonId, sentenceId }: { lessonId: string; sentenceId: st
 
 function writeOrdersOf(lessonId: string) {
   return sentenceOrdersWorkflow({ lessonId, wait: "later" });
+}
+
+async function owedJapaneseLesson(sentence = "昨日ご飯を食べませんでした") {
+  const owed = await owedLessonFixture();
+
+  await prisma.sentence.update({
+    data: { sentence, targetLanguage: "ja" },
+    where: { id: owed.sentenceId },
+  });
+
+  await prisma.lesson.update({ data: { targetLanguage: "ja" }, where: { id: owed.lessonId } });
+
+  return owed;
+}
+
+function readTileWords() {
+  return prisma.word.findMany({
+    select: { audioUrl: true, word: true },
+    where: { targetLanguage: "ja", word: { in: ["食べませんでした", "ご飯"] } },
+  });
 }
 
 describe(sentenceOrdersWorkflow, () => {
@@ -193,5 +214,21 @@ describe(sentenceOrdersWorkflow, () => {
       lesson: { sentenceOrdersAttempts: MAX_ATTEMPTS },
       ordersOwedAt: owed.owedAt,
     });
+  });
+
+  it("saves a word for each tile its sentence now splits into, for the silent-audio sweep to voice", async () => {
+    const owed = await owedJapaneseLesson();
+    mockGenerated([{ otherOrders: [], otherTranslationOrders: [] }]);
+
+    await expect(writeOrdersOf(owed.lessonId)).resolves.toBe("written");
+
+    await expect(readTileWords()).resolves.toStrictEqual(
+      expect.arrayContaining([
+        { audioUrl: null, word: "ご飯" },
+        { audioUrl: null, word: "食べませんでした" },
+      ]),
+    );
+
+    expect(generateLanguageAudio).not.toHaveBeenCalled();
   });
 });
