@@ -18,41 +18,62 @@ const SIZES = [
 
 type Size = (typeof SIZES)[number];
 
+const PHONES: readonly Size["name"][] = ["on a phone", "on a phone at 200% text"];
+const EVERY_SIZE: readonly Size["name"][] = SIZES.map((size) => size.name);
+
 /**
- * The places where a check moves text on purpose. Everything else on the screen holds still.
+ * The places where a check moves text on purpose. Everything else on the screen holds still. A board
+ * that `grows` adds room at its own bottom, under everything that was on it.
  */
 const MOVES_ON_PURPOSE: readonly {
   entries: RegExp;
+  grows?: boolean;
   reason: string;
-  sizes: readonly Size["width"][];
-  within: string;
+  sizes: readonly Size["name"][];
+  within?: string;
 }[] = [
   {
     entries: /^(?:language-)?(?:reading|listening|fillBlank)/u,
     reason: "below `lg` the word bank sits on the bar and rises with it",
-    sizes: [390],
+    sizes: PHONES,
     within: '[role="group"][aria-label="Word bank"]',
   },
   {
     entries: /^activity-patternTable$/u,
     reason: "a wrong ending stays in its cell, struck through, with the right form under it",
-    sizes: [390],
+    sizes: PHONES,
     within: "tbody td:last-child",
   },
   {
     entries: /^activity-processOrder$/u,
     reason: "the steps slide into the right order, in a list that keeps its size",
-    sizes: [390, 1280],
+    sizes: EVERY_SIZE,
     within: "[data-slides]",
   },
   {
     entries: /^activity-timeline$/u,
     reason: "the events land on their real dates on the line, which keeps its size",
-    sizes: [390, 1280],
+    sizes: EVERY_SIZE,
     within: "[data-slot=timeline-track]",
+  },
+  {
+    entries: /^activity-labeledDiagram$/u,
+    grows: true,
+    reason:
+      "at 200% text a wrong spot can't hold the struck name and the right one on its line, so its row grows to show both",
+    sizes: ["on a phone at 200% text"],
+    within: '[aria-label="Spots to label"]',
+  },
+  {
+    entries: /^activity-sourceComparison$/u,
+    grows: true,
+    reason:
+      "at 200% text the key to the marks takes a second line under the sources, below everything on the board",
+    sizes: ["on a phone at 200% text"],
   },
 ];
 
+const BOARD = "[data-slot=activity-canvas]";
 const UNREAD = ".sr-only, [aria-hidden=true], [data-slot=bottom-bar]";
 
 type Place = { node: Node; text: string; top: number };
@@ -64,8 +85,17 @@ function isShown(element: Element) {
   return box.height > 0 && style.visibility !== "hidden" && style.opacity !== "0";
 }
 
-/** Where the words themselves start, whatever box holds them. */
+/**
+ * Where the words themselves start, whatever box holds them. A field draws and scrolls its own
+ * words, so they sit where the field does.
+ */
 function lineTop(node: Text) {
+  const field = node.parentElement?.closest("textarea");
+
+  if (field) {
+    return field.getBoundingClientRect().top;
+  }
+
   const range = document.createRange();
   range.selectNodeContents(node);
 
@@ -95,7 +125,7 @@ function readPlaces(): Place[] {
     }
   }
 
-  const boards = [...stage.querySelectorAll("[data-slot=activity-canvas]")].map((node) => ({
+  const boards = [...stage.querySelectorAll(BOARD)].map((node) => ({
     node,
     text: "the board's bottom edge",
     top: node.getBoundingClientRect().bottom + scrolled,
@@ -146,8 +176,9 @@ function isMovedOnPurpose({ entry, now, size }: { entry: PreviewEntry; now: Plac
   return MOVES_ON_PURPOSE.some(
     (rule) =>
       rule.entries.test(entry.id) &&
-      rule.sizes.includes(size.width) &&
-      now.node.parentElement?.closest(rule.within),
+      rule.sizes.includes(size.name) &&
+      ((rule.within && now.node.parentElement?.closest(rule.within)) ||
+        (rule.grows && now.node instanceof Element && now.node.matches(BOARD))),
   );
 }
 
@@ -325,7 +356,10 @@ describe("what's on a question's screen when its answer is checked", () => {
   it.each(CASES)("stays where it was: $id, $try, $sizeName", async ({ entry, missed, size }) => {
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
     document.documentElement.style.fontSize = size.fontSize;
-    onTestFinished(() => document.documentElement.style.removeProperty("font-size"));
+
+    onTestFinished(() => {
+      document.documentElement.style.removeProperty("font-size");
+    });
 
     await onDevice({ reducedMotion: "reduce" }, () =>
       atViewport(size, async () => {

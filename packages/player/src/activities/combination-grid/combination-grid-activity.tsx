@@ -68,7 +68,7 @@ function countedCells({
 
 /**
  * A grid shown already filled says its count only once checked, in room it holds from the start
- * (`held`), so the count arriving moves nothing.
+ * (`held`, the same words unseen), so the count arriving moves nothing at any text size.
  */
 function captionRoomFor({
   counts,
@@ -203,6 +203,7 @@ export function CombinationGridActivity({
   const counts = countedCells({ content, output, right });
   const counted = isChecked ? counts : null;
   const captionRoom = captionRoomFor({ counts: counts.size, fields, phase });
+  const captionCount = counted ?? (captionRoom === "held" ? counts : null);
 
   useCanvasQuestion(fillsFirst({ answer, content, fill, isLocked }));
 
@@ -223,7 +224,7 @@ export function CombinationGridActivity({
       {captionRoom !== "none" && (
         <GridCaption
           className={cn(captionRoom === "held" && "invisible")}
-          counted={counted && content.check.kind !== "interaction" ? counted.size : null}
+          counted={captionCount && content.check.kind !== "interaction" ? captionCount.size : null}
           expected={isChecked && !isReadOnly ? right : []}
           fill={fill}
           outputName={outputName(fields, output)}

@@ -50,16 +50,8 @@ function RunLimit({ limit, shortBreak }: { limit: HelpLimit | null; shortBreak: 
   );
 }
 
-function canReset({
-  edited,
-  isChecked,
-  run,
-}: {
-  edited: boolean;
-  isChecked: boolean;
-  run: ProgramRun | null;
-}) {
-  return !isChecked && (edited || run !== null);
+function hasUndo({ edited, run }: { edited: boolean; run: ProgramRun | null }) {
+  return edited || run !== null;
 }
 
 function authoredRunHint({
@@ -144,24 +136,26 @@ export function CodeRunnerActivity({
         showsSolution={showsSolution}
       />
 
-      {canShowSolution ? (
-        <Button onClick={() => setShowsSolution(!showsSolution)} size="lg" variant="outline">
-          {showsSolution ? t("Show your code") : t("Show working code")}
-        </Button>
-      ) : (
-        !(limit && hasWayOn(limit)) && (
-          <SandboxRunBar
-            canRun={!isChecked && limit === null}
-            hasRun={run !== null}
-            isRunning={isRunning}
-            isExploring={isExploring}
-            onReset={canReset({ edited, isChecked, run }) ? reset : undefined}
-            onRetry={codeRun.runsOnServer ? handleRun : codeRun.retryRuntime}
-            onRun={handleRun}
-            problem={codeRun.problem}
-            runtimeStatus={codeRun.runtimeStatus}
-          />
-        )
+      {(canShowSolution || !(limit && hasWayOn(limit))) && (
+        <SandboxRunBar
+          canReset={!isChecked}
+          canRun={!isChecked && limit === null}
+          hasRun={run !== null}
+          isRunning={isRunning}
+          isExploring={isExploring}
+          onReset={hasUndo({ edited, run }) ? reset : undefined}
+          onRetry={codeRun.runsOnServer ? handleRun : codeRun.retryRuntime}
+          onRun={handleRun}
+          problem={codeRun.problem}
+          runtimeStatus={codeRun.runtimeStatus}
+          solution={
+            canShowSolution ? (
+              <Button onClick={() => setShowsSolution(!showsSolution)} size="lg" variant="outline">
+                {showsSolution ? t("Show your code") : t("Show working code")}
+              </Button>
+            ) : null
+          }
+        />
       )}
 
       {!isChecked && <RunLimit limit={limit} shortBreak={codeRun.shortBreak} />}

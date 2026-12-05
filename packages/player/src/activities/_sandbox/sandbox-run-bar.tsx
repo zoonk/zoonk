@@ -5,6 +5,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { Play, RotateCcw } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { type ReactNode } from "react";
 import { type SandboxRuntimeStatus } from "./use-sandbox-runtime";
 
 /** A warm run answers sooner, so its phases never flash. */
@@ -111,10 +112,12 @@ export function useRunStatus({
 }
 
 /**
- * Run, then Start over once there's something to undo, so Run never moves. What a run does and
- * why one didn't happen read below the bar, where its result appears.
+ * Run, then Start over once there's something to undo, so Run never moves. A checked board keeps
+ * both, locked, or puts `solution` in Start over's place, so the bar keeps its rows at any text
+ * size. What a run does and why one didn't happen read below the bar, where its result appears.
  */
 export function SandboxRunBar({
+  canReset = true,
   canRun = true,
   hasRun,
   isRunning,
@@ -124,7 +127,9 @@ export function SandboxRunBar({
   onRun,
   problem = null,
   runtimeStatus,
+  solution,
 }: {
+  canReset?: boolean;
   canRun?: boolean;
   hasRun: boolean;
   isRunning: boolean;
@@ -134,6 +139,7 @@ export function SandboxRunBar({
   onRun: () => void;
   problem?: ServerRunProblem | null;
   runtimeStatus: SandboxRuntimeStatus;
+  solution?: ReactNode;
 }) {
   const t = useExtracted();
 
@@ -165,18 +171,19 @@ export function SandboxRunBar({
         {isExploring && hasRun ? t("Run again") : t("Run")}
       </Button>
 
-      {onReset && (
-        <Button
-          disabled={isRunning}
-          focusableWhenDisabled
-          icon={<RotateCcw aria-hidden="true" />}
-          onClick={onReset}
-          size="lg"
-          variant="outline"
-        >
-          {t("Start over")}
-        </Button>
-      )}
+      {solution ??
+        (onReset && (
+          <Button
+            disabled={!canReset || isRunning}
+            focusableWhenDisabled
+            icon={<RotateCcw aria-hidden="true" />}
+            onClick={onReset}
+            size="lg"
+            variant="outline"
+          >
+            {t("Start over")}
+          </Button>
+        ))}
     </div>
   );
 }
