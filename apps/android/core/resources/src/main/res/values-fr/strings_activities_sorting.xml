@@ -14,7 +14,6 @@
   "activities_sorting_cause_picked": "4f5410238c5be7e94d7f3a6486e9aad2f4d31d3c1cbc3cd254f66e91a18f1e94",
   "activities_sorting_causes_and_effects": "1f24fcdc6d462c0c8179cee8f944d07212f29846461a9d8f8c71f80f30560cdc",
   "activities_sorting_checked_group": "2e28cc0dae344e778e49eec99bf98c023843b02a030fc4cefd3d82d7bd754bb5",
-  "activities_sorting_correct_answer": "0b5a5d1d5d0729347ed929c239c892e68843b91406b8c9bab69fdad3b6c05c63",
   "activities_sorting_drag_onto_timeline": "cd7a4478d8b9b117d7662a6f16193c21b90e4c495e3c221c0971d6abbf68bef3",
   "activities_sorting_drag_steps": "d6f45bda97f9de1b5abcbc8fc46b06ac8628e5180612771b7c10838169e37be0",
   "activities_sorting_events_placed": "6191669cf68004cff0b3f301986f143294d399aaf752e7ddf53c36a7b674f7ca",
@@ -199,6 +198,4 @@
     <!-- A numbered spot and its name, for TalkBack, like "Spot 3: Right ventricle". -->
     <string name="activities_sorting_spot_named">Emplacement %1$d : %2$s</string>
     <string name="activities_sorting_pick_a_name">Choisis un nom</string>
-    <!-- For TalkBack, after a spot's wrong name once checked, like "Correct answer: Right atrium". -->
-    <string name="activities_sorting_correct_answer">Bonne réponse : %1$s</string>
 </resources>

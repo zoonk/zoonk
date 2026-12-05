@@ -11,8 +11,6 @@
     <string name="activities_reasoning_grid_square">Square %1$d, %2$s and %3$s: %4$s</string>
     <!-- A genotype and the trait it shows, for TalkBack, like "Pp, Purple". -->
     <string name="activities_reasoning_grid_value_trait">%1$s, %2$s</string>
-    <!-- A checked square the learner filled wrong, for TalkBack: the right value, then the learner's, like "Pp, Purple. Your answer: pp". -->
-    <string name="activities_reasoning_grid_your_answer">%1$s. Your answer: %2$s</string>
     <!-- How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result. -->
     <string name="activities_reasoning_grid_counted">Squares showing %3$s: %1$d of %2$d</string>
     <!-- After the check, like "3 of 4 squares right". -->

@@ -45,7 +45,6 @@
   "activities_guess_too_small": "9130f63caf01b6dd6eae0f6ab2a50eb12c28e87f51a0ef8b635347fb0142c578",
   "activities_guess_yours": "1b123e4902c7dc360e33b7356868bdce907d656c50481af058072585c44ebe52",
   "activities_pattern_blank": "43bcb4a301c584380fc5b9c7bd0686e8249546d37643d8a2b96893a88fa17ea6",
-  "activities_pattern_correct": "4cb5a3c63dfd48671666295c6683389ebff0ba13041941c7470a33ce3461ebbe",
   "activities_pattern_endings": "a4bdef0060d9bc06fb8188c89fddffc8b641dd1350fe44f6220f0c25b7030636",
   "activities_pattern_which_ending": "978a89c336460ed62b994491272fe6d496beb70ac319a007e057604881142c2f",
   "activities_solver_first_pick": "b7690705a6faa55870e2949b4e2ab3ef3f4b167ceeb9c398fcf3893d44bf29aa",
@@ -113,8 +112,6 @@
     <string name="activities_pattern_which_ending">Która końcówka pasuje do „%1$s”?</string>
     <string name="activities_pattern_endings">Końcówki: %1$s</string>
     <string name="activities_pattern_blank">%1$s: %2$s, wybierz końcówkę</string>
-    <!-- Read after a wrong form, for TalkBack, like "Correct answer: hablamos". -->
-    <string name="activities_pattern_correct">Poprawna odpowiedź: %1$s</string>
     <string name="activities_dialogue_conversation">Dotychczasowa rozmowa</string>
     <string name="activities_dialogue_they_say">Druga osoba mówi:</string>
     <string name="activities_dialogue_you_said">Twoja wypowiedź:</string>

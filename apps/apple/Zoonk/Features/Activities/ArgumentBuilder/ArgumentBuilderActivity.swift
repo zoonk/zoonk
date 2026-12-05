@@ -122,14 +122,22 @@ private struct ArgumentBuilderCanvas: View {
           title: Text(
             "Quotes", tableName: "Activities"),
           items: SeededShuffle.shuffled(fields.evidence, seed: "evidence \(fields.claim)").map {
-            ($0.id, AnyView(QuoteText(text: $0.quote, citation: $0.citation)), $0.quote)
+            (
+              $0.id, AnyView(QuoteText(text: $0.quote, citation: $0.citation)),
+              Text(
+                "Use as evidence: \(LessonRichText.spoken($0.quote)), \($0.citation)",
+                tableName: "Activities")
+            )
           }, part: .evidence)
       case .reasoning where !isChecked:
         candidates(
           title: Text(
             "Reasoning", tableName: "Activities"),
           items: SeededShuffle.shuffled(fields.reasoning, seed: "reasoning \(fields.claim)").map {
-            ($0.id, AnyView(LessonRichText($0.text)), $0.text)
+            (
+              $0.id, AnyView(LessonRichText($0.text)),
+              Text("Use as reasoning: \(LessonRichText.spoken($0.text))", tableName: "Activities")
+            )
           }, part: .reasoning)
       case nil:
         // Checked, the line keeps its room; why each pick is strong or weak is in Explain.
@@ -253,13 +261,12 @@ private struct ArgumentBuilderCanvas: View {
     }
   }
 
-  private func candidates(title: Text, items: [(String, AnyView, String)], part: Part) -> some View
-  {
+  private func candidates(title: Text, items: [(String, AnyView, Text)], part: Part) -> some View {
     VStack(alignment: .leading, spacing: 8) {
       title
         .typeStyle(.body.weight(.medium))
 
-      ForEach(items, id: \.0) { id, content, text in
+      ForEach(items, id: \.0) { id, content, label in
         Button {
           _ = pick(id, for: part)
         } label: {
@@ -267,13 +274,7 @@ private struct ArgumentBuilderCanvas: View {
         }
         .buttonStyle(ActivityTileStyle(mark: .plain))
         .draggable(ActivityDragItem(id: id))
-        .accessibilityLabel(
-          part == .evidence
-            ? Text(
-              "Use as evidence: \(LessonRichText.spoken(text))", tableName: "Activities",
-              comment: "VoiceOver: puts a quote in an argument's evidence part")
-            : Text(
-              "Use as reasoning: \(LessonRichText.spoken(text))", tableName: "Activities"))
+        .accessibilityLabel(label)
       }
     }
   }

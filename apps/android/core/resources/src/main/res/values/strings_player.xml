@@ -80,8 +80,7 @@ Marks the learner's answer as wrong. -->
         <item quantity="one">%1$s of %2$s key point</item>
         <item quantity="other">%1$s of %2$s key points</item>
     </plurals>
-    <string name="player_key_point_stated">Stated: %1$s</string>
-    <string name="player_key_point_missing">Missing: %1$s</string>
+    <string name="player_stated">Stated:</string>
     <string name="player_correction_yours">Your answer</string>
     <string name="player_correction_right">Correct answer</string>
     <string name="player_comes_back_at_end">This question comes back at the end of the lesson</string>

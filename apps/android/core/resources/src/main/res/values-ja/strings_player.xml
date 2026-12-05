@@ -87,8 +87,6 @@
   "player_idea_position": "3ec508fe59b9878b28a88ba9f11973144f9cc249d0195602e9b87417b643a02e",
   "player_in_your_own_words": "dcc06bab3f5e7ab90af3845352784775bcf2368f878f9844f0021ab6e6b142ea",
   "player_keep_writing": "67fa4dbd179dad2fbdabb6b512d626fb659c3e019cb906bcb164d2ed86e44245",
-  "player_key_point_missing": "6473558aaba55ddfecc25d613e07209b5bdcccc21969f758f419ccfa4948e822",
-  "player_key_point_stated": "2ed0fdf33b5edc1c5a2c2333124bcc2d5f47a7a04f56f5fafaa4a8e7b21c2c8b",
   "player_key_points": "f66871e6c930e83546ccc45b024c827704169b1bbe859d5273e430bf5eed1291",
   "player_know_this": "3d62709298b602306c9b024a16263513a18555a4a1a399f76264249bf683c816",
   "player_leave_description": "ee8698c82c6a1c4b5c68e7bf68bfda9b260723d0f0838a30b8318d93ab26e399",
@@ -262,8 +260,6 @@ Marks the learner's answer as wrong. -->
     <plurals name="player_key_points">
         <item quantity="other">要点%1$s個 / 全%2$s個</item>
     </plurals>
-    <string name="player_key_point_stated">含まれている要点：%1$s</string>
-    <string name="player_key_point_missing">抜けている要点：%1$s</string>
     <string name="player_correction_yours">選んだ答え</string>
     <string name="player_correction_right">正解</string>
     <string name="player_comes_back_at_end">この問題はレッスンの最後にもう一度出題されます</string>

@@ -454,14 +454,14 @@ extension PronunciationRound.Grade {
     switch verdict {
     case .right: nil
     case .heard(let heard): Self.heardLine(heard, word: word)
-    case .notHeard: String(localized: "Missing: \(word)", table: "DesignSystem")
+    case .notHeard: VerdictBarAnswer.spoken(word, missing: true)
     }
   }
 
   fileprivate static func heardLine(_ heard: String, word: String) -> String {
     let line = String(
       localized: "We heard “\(heard)”", table: "Voice")
-    return [line, String(localized: "Right answer: \(word)", table: "DesignSystem")]
+    return [line, VerdictBarAnswer.spoken(word)]
       .joinedSentences()
   }
 

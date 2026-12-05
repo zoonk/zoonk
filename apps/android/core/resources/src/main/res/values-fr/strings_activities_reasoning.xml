@@ -23,7 +23,6 @@
   "activities_reasoning_grid_value_trait": "399b7b8ba5a70437048d3438e9f85ac25fd413afeacd5a643f31a4595a96e2aa",
   "activities_reasoning_grid_what_goes": "8dc1676418e41f36ad06031bd51530b0f7fbf2c1257d426bb41549fc5d204ebe",
   "activities_reasoning_grid_which_genotype": "121a9ab1d4e74620e873cb864bca9bf95c5eb9b9bcd43b1a18a4c12f63cdabc6",
-  "activities_reasoning_grid_your_answer": "a4cdb43d31c11c6f9d73b3a05de60906284da29ecff2ca427f8cd57f39ec69f3",
   "activities_reasoning_map_africa": "71670c39074c74554f2baf4b6e11aae2d805a192f00088d60f554bb80f2f8687",
   "activities_reasoning_map_americas": "5a80e95faad3dd8c88ea00cbe8932b3af7cdde48075011110e7dd7c6c9b56352",
   "activities_reasoning_map_asia": "2bdd70b08cfd88b3889d9b8efc63091bddf8b430c223caf6570f791be8eb87d2",
@@ -99,8 +98,6 @@
     <string name="activities_reasoning_grid_square">Case %1$d, %2$s et %3$s : %4$s</string>
     <!-- A genotype and the trait it shows, for TalkBack, like "Pp, Purple". -->
     <string name="activities_reasoning_grid_value_trait">%1$s, %2$s</string>
-    <!-- A checked square the learner filled wrong, for TalkBack: the right value, then the learner's, like "Pp, Purple. Your answer: pp". -->
-    <string name="activities_reasoning_grid_your_answer">%1$s. Ta réponse : %2$s</string>
     <!-- How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result. -->
     <string name="activities_reasoning_grid_counted">Cases affichant %3$s : %1$d sur %2$d</string>
     <!-- After the check, like "3 of 4 squares right". -->

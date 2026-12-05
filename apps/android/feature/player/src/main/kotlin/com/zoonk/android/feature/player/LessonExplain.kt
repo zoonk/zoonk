@@ -185,8 +185,7 @@ private fun KeyPoints(keyPoints: List<AnswerKeyPoint>) {
             style = MaterialTheme.typography.titleSmall,
         )
         keyPoints.forEach { point ->
-            val described =
-                stringResource(if (point.met) R.string.player_key_point_stated else R.string.player_key_point_missing, point.text)
+            val described = "${stringResource(if (point.met) R.string.player_stated else R.string.verdict_missing)} ${point.text}"
             Row(Modifier.clearAndSetSemantics { contentDescription = described }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(
                     painterResource(if (point.met) R.drawable.ic_check else R.drawable.ic_remove),

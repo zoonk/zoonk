@@ -87,8 +87,6 @@
   "player_idea_position": "008f46064d0eab117bc9938a16c4a2330c06896429aeda0af8d1823d0630fcd3",
   "player_in_your_own_words": "9b23f100785847a6a450bbe1cc52cc7a108177c692ea14a2c1def264aa19a35a",
   "player_keep_writing": "29798808f1706594183231ed5002cd08910201001bd12cb26590fc338b08168d",
-  "player_key_point_missing": "950d3cdad8b41b7bcb065110d15881e3cd2da09e80c75323a9f14317ec6e1763",
-  "player_key_point_stated": "9b64d43d306336c00d362b67d69eaad599668e345bdb540d9991adb8366b932f",
   "player_key_points": "b152cc5b85f94b933f69d2c4397a4bc0171b07b672e8d9e889049034515b081b",
   "player_know_this": "dce0d9d89665098e1c83783f05708d3190724704767da2c4442e89bf14b88100",
   "player_leave_description": "98fd9201e811608e71584d17dc6de9a763f420cbc4ad8973e20ee98e46559b51",
@@ -265,8 +263,6 @@ Marks the learner's answer as wrong. -->
         <item quantity="many">%1$s z %2$s kluczowych punktów</item>
         <item quantity="other">%1$s z %2$s kluczowych punktów</item>
     </plurals>
-    <string name="player_key_point_stated">Uwzględniono: %1$s</string>
-    <string name="player_key_point_missing">Brak: %1$s</string>
     <string name="player_correction_yours">Twoja odpowiedź</string>
     <string name="player_correction_right">Poprawna odpowiedź</string>
     <string name="player_comes_back_at_end">To pytanie wróci na końcu lekcji</string>

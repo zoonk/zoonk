@@ -330,13 +330,7 @@ private struct LabeledDiagramExplain: View {
             .foregroundStyle(.destructiveText)
         } title: {
           Text(Self.correction(mixUp))
-            .accessibilityLabel(
-              Text(
-                "Your answer: \(mixUp.placed), correct answer: \(mixUp.label)",
-                tableName: "Activities",
-                comment:
-                  "VoiceOver in Explain: a name the learner put on the wrong spot, then the right one"
-              ))
+            .accessibilityLabel(Text(verbatim: Self.spoken(mixUp)))
         } note: {
           LessonRichText(mixUp.feedback)
         }
@@ -349,5 +343,11 @@ private struct LabeledDiagramExplain: View {
     placed.strikethroughStyle = .single
     placed.foregroundColor = .mutedForeground
     return placed + AttributedString(" " + mixUp.label)
+  }
+
+  private static func spoken(_ mixUp: LabeledDiagramFields.SpotMixUp) -> String {
+    let yours = String(localized: "Your answer:", table: "Activities")
+    let right = String(localized: "Correct answer:", table: "Activities")
+    return "\(yours) \(mixUp.placed) \(right) \(mixUp.label)"
   }
 }

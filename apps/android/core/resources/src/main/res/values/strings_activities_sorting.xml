@@ -124,6 +124,4 @@
     <!-- A numbered spot and its name, for TalkBack, like "Spot 3: Right ventricle". -->
     <string name="activities_sorting_spot_named">Spot %1$d: %2$s</string>
     <string name="activities_sorting_pick_a_name">Pick a name</string>
-    <!-- For TalkBack, after a spot's wrong name once checked, like "Correct answer: Right atrium". -->
-    <string name="activities_sorting_correct_answer">Correct answer: %1$s</string>
 </resources>

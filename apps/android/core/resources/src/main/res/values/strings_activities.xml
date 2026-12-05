@@ -57,8 +57,8 @@
     <string name="activities_pattern_which_ending">Which ending does %1$s take?</string>
     <string name="activities_pattern_endings">Endings for %1$s</string>
     <string name="activities_pattern_blank">%1$s: %2$s, choose the ending</string>
-    <!-- Read after a wrong form, for TalkBack, like "Correct answer: hablamos". -->
-    <string name="activities_pattern_correct">Correct answer: %1$s</string>
+    <string name="activities_correct_answer">Correct answer:</string>
+    <string name="activities_your_answer">Your answer:</string>
 
     <string name="activities_dialogue_conversation">The conversation so far</string>
     <string name="activities_dialogue_they_say">They say:</string>

@@ -87,8 +87,6 @@
   "player_idea_position": "c736ec8639cfc7fa2961f99b346b7c5f9a8f9b49c20ae87499b44edbd916d4e9",
   "player_in_your_own_words": "865512073a20566415d9a2d23b53f1bbc5a1c80ae26039123c610ff980a0dd47",
   "player_keep_writing": "51762c4208b8b70d49f236bcc2dc1ea78789660d86a7460e8a73d20ba03aa143",
-  "player_key_point_missing": "0886e40e00339e891d79b5e35f026f125560d35216afa78df5352045ddd3dd52",
-  "player_key_point_stated": "7eedddfcbb9a26c852e56cdf648738c8f8f1ea3291c848e8f411b19fd6f37603",
   "player_key_points": "9f79c1bcbb6b75a6ba2561a7515e2909bdb17555eb9dd13746cea7e46b8ef985",
   "player_know_this": "c287f42f20fae3c0a9166a6dcc32ba4e2dad393f4f616d01b7e99b3614e1008d",
   "player_leave_description": "b977abafdd8e5e23fab165596c1a2f9a12466ae114116cc6fa2f6623ddeffad3",
@@ -263,8 +261,6 @@ Marks the learner's answer as wrong. -->
         <item quantity="one">%1$s von %2$s Kernpunkt</item>
         <item quantity="other">%1$s von %2$s Kernpunkten</item>
     </plurals>
-    <string name="player_key_point_stated">Genannt: %1$s</string>
-    <string name="player_key_point_missing">Fehlt: %1$s</string>
     <string name="player_correction_yours">Deine Antwort</string>
     <string name="player_correction_right">Richtige Antwort</string>
     <string name="player_comes_back_at_end">Diese Frage kommt am Ende der Lektion wieder</string>

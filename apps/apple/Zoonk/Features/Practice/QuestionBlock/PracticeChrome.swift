@@ -537,9 +537,7 @@ extension SaveFailureNotice where Line == FailureLine {
 
 /// Answers are saved as they go, so it just leaves.
 struct PracticeCloseButton: View {
-  var label: LocalizedStringResource = LocalizedStringResource(
-    "Close. Your answers are saved.", table: "Practice",
-    comment: "VoiceOver label of a practice task's close button.")
+  var label: LocalizedStringResource = LocalizedStringResource("Leave", table: "Practice")
   let action: () -> Void
 
   var body: some View {

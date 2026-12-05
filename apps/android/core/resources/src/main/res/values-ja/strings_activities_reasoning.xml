@@ -23,7 +23,6 @@
   "activities_reasoning_grid_value_trait": "296b9c4fc3f5db5ec069c6af7c6aab1f4f60f2be13771803892587cb69bd79c5",
   "activities_reasoning_grid_what_goes": "9558a0fe3e272187e904443c8cbb114c2ae5ca84b7a844093ad16641cdb20047",
   "activities_reasoning_grid_which_genotype": "8d5f4cf7513c7486b65d5bd8a3161501283e03d9099c31df1c8ce57e933507df",
-  "activities_reasoning_grid_your_answer": "7f81822c540ca8b85dc8ba5cd4dc611221d67dbe020930acad7980dad67a3690",
   "activities_reasoning_map_africa": "70cc02aed6e793ac2f506a3dfcff98dba69b2f65a012877c7fe019ccfc61815c",
   "activities_reasoning_map_americas": "156f38b213356da4b4f2686b04148d81af971c4839e262de8176b9bfe0d39f06",
   "activities_reasoning_map_asia": "257aa43c45136475a02a137c48e34c7c87e514b533c6ef2bbeb8d61356c22bcf",
@@ -99,8 +98,6 @@
     <string name="activities_reasoning_grid_square">%1$d番のマス、%2$sと%3$s：%4$s</string>
     <!-- A genotype and the trait it shows, for TalkBack, like "Pp, Purple". -->
     <string name="activities_reasoning_grid_value_trait">%1$s、%2$s</string>
-    <!-- A checked square the learner filled wrong, for TalkBack: the right value, then the learner's, like "Pp, Purple. Your answer: pp". -->
-    <string name="activities_reasoning_grid_your_answer">%1$s。回答：%2$s</string>
     <!-- How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result. -->
     <string name="activities_reasoning_grid_counted">「%3$s」を示すマス：%2$dマス中%1$dマス</string>
     <!-- After the check, like "3 of 4 squares right". -->

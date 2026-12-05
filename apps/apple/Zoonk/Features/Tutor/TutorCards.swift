@@ -227,9 +227,7 @@ struct TutorMemoryUpdate: View {
   }
 
   static func line(_ changes: [TutorMemoryChange]) -> String {
-    String(
-      localized: "Memory updated: \(statement(changes))", table: "Tutor",
-      comment: "What the buddy now remembers; the argument is the fact")
+    "\(String(localized: "Memory updated:", table: "Tutor")) \(statement(changes))"
   }
 
   private static func statement(_ changes: [TutorMemoryChange]) -> String {

@@ -87,8 +87,6 @@
   "player_idea_position": "db451d50c0547389429d4d38cf4f99eb085e300e909cd1f121dccc9e1e06ffd8",
   "player_in_your_own_words": "c30664fcfa24a2b51a5afe52427107df4c8c98726bcf5204852186a9cc68ea1c",
   "player_keep_writing": "7ceda197774c7298330b217aaf218ff9068180c1cb1cb1a9ab4ddb4e5d38d881",
-  "player_key_point_missing": "6951e86849299417961c6247abb692b740d7bb8a1c348fcc77a41237311d63f0",
-  "player_key_point_stated": "8cf0fec0ff0a9d11a872c1b27ac4251e45dfd5643f7fea4d9086b80d1e94bb6a",
   "player_key_points": "c049aca14b1cb2b4e3e61ae2f605374d98a7903f9eb3742b30920f84d4b4ff10",
   "player_know_this": "cc3868c56986bdfa8058b7bc385a000a44cfabc4ea4cf7334b00b168281cabc2",
   "player_leave_description": "d9d179bbf0c8eaea64227a9624556dd574b8236b51a78d7830bc37f198a6b124",
@@ -262,8 +260,6 @@ Marks the learner's answer as wrong. -->
     <plurals name="player_key_points">
         <item quantity="other">핵심 내용 %1$s/%2$s개</item>
     </plurals>
-    <string name="player_key_point_stated">언급한 내용: %1$s</string>
-    <string name="player_key_point_missing">빠진 내용: %1$s</string>
     <string name="player_correction_yours">내 답</string>
     <string name="player_correction_right">정답</string>
     <string name="player_comes_back_at_end">이 문제는 레슨 마지막에 다시 나와요</string>

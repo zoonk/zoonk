@@ -14,7 +14,6 @@
   "activities_sorting_cause_picked": "81df73423dd7e68b9ca5a74e175cf48a2ea70eb11a210bce4bbd7b40a64ac90e",
   "activities_sorting_causes_and_effects": "08559f8efee0eee61365530cd6299880433026446cfa52c72b6cf8923db096cc",
   "activities_sorting_checked_group": "d2e5277dc8bef37cb9c6c833773b065f75a818d9f4d45464c753826210bdbc5b",
-  "activities_sorting_correct_answer": "8e05ca0f82db4611358d1dbc47eee5bc866ddf7e19cddac9434fbe28428c84f3",
   "activities_sorting_drag_onto_timeline": "df283dd09a6f7c0dd3a0d0896151ccc210bcbe656d9f6a91d1fa0349d599439b",
   "activities_sorting_drag_steps": "24f45b9e75c4ce83c5b940ab3d77ccd6db5c5409118b37c4160bdd64100fe8d1",
   "activities_sorting_events_placed": "6522577394b3dcc53d2007b2d2504bc5953bce41ad41a07a92ff1d134912dabb",
@@ -185,6 +184,4 @@
     <!-- A numbered spot and its name, for TalkBack, like "Spot 3: Right ventricle". -->
     <string name="activities_sorting_spot_named">%1$d番：%2$s</string>
     <string name="activities_sorting_pick_a_name">名前を選ぶ</string>
-    <!-- For TalkBack, after a spot's wrong name once checked, like "Correct answer: Right atrium". -->
-    <string name="activities_sorting_correct_answer">正解：%1$s</string>
 </resources>

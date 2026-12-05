@@ -246,11 +246,8 @@ struct LessonBarVerdict: View {
   static func announcement(
     _ shown: ShownVerdict, language: String?, answersOnCanvas: Bool, comesBack: Bool
   ) -> String {
-    let answer = shown.barAnswer(answersOnCanvas: answersOnCanvas).map { answer in
-      let spoken = answer.line.spoken
-      return answer.isMissing
-        ? String(localized: "Missing: \(spoken)", table: "DesignSystem")
-        : String(localized: "Right answer: \(spoken)", table: "DesignSystem")
+    let answer = shown.barAnswer(answersOnCanvas: answersOnCanvas).map {
+      VerdictBarAnswer.spoken($0.line.spoken, missing: $0.isMissing)
     }
     let reason =
       shown.uncheckedReason.map { String(localized: $0) }
@@ -417,14 +414,13 @@ struct LessonExplainView: View {
     if case .diff = answer, let line = answer?.line {
       Text(line.text)
         .typeStyle(Self.answerStyle(length: line.spoken.count, titled: false))
-        .accessibilityLabel(Text("Right answer: \(line.spoken)", tableName: "DesignSystem"))
+        .accessibilityLabel(Text(verbatim: VerdictBarAnswer.spoken(line.spoken)))
     } else if let result = shown.result, result.checked, !result.isCorrect,
       !result.isSampleAnswer, let right = shown.correctAnswer
     {
       LessonRichText(right)
         .typeStyle(Self.answerStyle(length: right.count, titled: true))
-        .accessibilityLabel(
-          Text("Right answer: \(LessonRichText.spoken(right))", tableName: "DesignSystem"))
+        .accessibilityLabel(Text(verbatim: VerdictBarAnswer.spoken(LessonRichText.spoken(right))))
     }
 
     if let alsoCorrect = shown.alsoCorrect {
@@ -536,16 +532,17 @@ private struct LessonKeyPointsView: View {
             .foregroundStyle(point.met ? .success : .mutedForeground)
         }
         .typeStyle(.reading)
-        .accessibilityLabel(
-          point.met
-            ? Text(
-              "Stated: \(LessonRichText.spoken(point.text))", tableName: "Player",
-              comment: "A key point the answer stated")
-            : Text(
-              "Missing: \(LessonRichText.spoken(point.text))", tableName: "Player",
-              comment: "A key point the answer missed"))
+        .accessibilityLabel(Text(verbatim: Self.spoken(point)))
       }
     }
+  }
+
+  private static func spoken(_ point: LessonStepResult.KeyPoint) -> String {
+    let label =
+      point.met
+      ? String(localized: "Stated:", table: "Player")
+      : String(localized: "Missing:", table: "Player")
+    return "\(label) \(LessonRichText.spoken(point.text))"
   }
 }
 

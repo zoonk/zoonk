@@ -290,10 +290,16 @@ struct VerdictBarAnswer: View {
       .lineLimit(isDiff ? nil : 3)
       .fixedSize(horizontal: false, vertical: true)
       .padding(.top, 12)
-      .accessibilityLabel(
-        missing
-          ? Text("Missing: \(spoken)", tableName: "DesignSystem")
-          : Text("Right answer: \(spoken)", tableName: "DesignSystem"))
+      .accessibilityLabel(Text(verbatim: Self.spoken(spoken, missing: missing)))
+  }
+
+  /// The answer read aloud after its label, as main's bar reads its hidden label first.
+  nonisolated static func spoken(_ answer: String, missing: Bool = false) -> String {
+    let label =
+      missing
+      ? String(localized: "Missing:", table: "DesignSystem")
+      : String(localized: "Right answer:", table: "DesignSystem")
+    return "\(label) \(answer)"
   }
 }
 

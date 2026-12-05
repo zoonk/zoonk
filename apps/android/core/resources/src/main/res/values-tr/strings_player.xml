@@ -87,8 +87,6 @@
   "player_idea_position": "2dbc67faf679b2bcdadae13c977f21f211d38a6235baf6b16e83af505d4c4c54",
   "player_in_your_own_words": "cf363329efd586e3992676e7e7c69f6a636e7af349209169863cebd20035ba97",
   "player_keep_writing": "44fedfb2b108a1db6cbfdec2a18cb9506f2682e94f6ad57d20262d3c985dea53",
-  "player_key_point_missing": "bfebfa8df1b5e07a931131249126d8874d4723a3e93ff1d9e1b4f87c673218a5",
-  "player_key_point_stated": "881e069e553d6035b4e86fc5caf3d788f81407aecc9422f7db9eba5277b57d81",
   "player_key_points": "91be72a62502d6c5a5054f9c705a60e0b1e8df432f8b75ab5491225feb2ec56a",
   "player_know_this": "7539dcb818f200e32b5df2af11ddad1c78f398744cd702d2123f92f1fc8a2518",
   "player_leave_description": "8396e62d659b6f24d20ab07ed1c5a11bead4328dd7a987aac0cf0f59f20e33ff",
@@ -263,8 +261,6 @@ Marks the learner's answer as wrong. -->
         <item quantity="one">%1$s / %2$s temel nokta</item>
         <item quantity="other">%1$s / %2$s temel nokta</item>
     </plurals>
-    <string name="player_key_point_stated">Belirtilen: %1$s</string>
-    <string name="player_key_point_missing">Eksik: %1$s</string>
     <string name="player_correction_yours">Cevabın</string>
     <string name="player_correction_right">Doğru cevap</string>
     <string name="player_comes_back_at_end">Bu soru dersin sonunda yeniden karşına çıkacak</string>

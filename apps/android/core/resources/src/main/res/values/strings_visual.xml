@@ -11,6 +11,5 @@
     <string name="visual_plot_vertical_axis">Vertical axis: %1$s, from %2$s to %3$s</string>
     <!-- One point of a plot read aloud: the horizontal axis's name (%1$s) and the point's value on it (%2$s), then the vertical axis's name (%3$s) and its value there (%4$s). -->
     <string name="visual_plot_point">%1$s %2$s, %3$s %4$s</string>
-    <!-- A plot's dashed reference lines read aloud, such as a target or a limit: each line's name with its value (%1$s). -->
-    <string name="visual_plot_references">Reference lines: %1$s</string>
+    <string name="visual_plot_reference_lines">Reference lines</string>
 </resources>
