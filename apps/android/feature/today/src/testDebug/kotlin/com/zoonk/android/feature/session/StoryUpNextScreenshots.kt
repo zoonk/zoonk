@@ -174,14 +174,25 @@ class StoryUpNextScreenshots {
     ): StudyBlockCompletion {
         val blocks =
             listOf(
-                if (narrow) lesson(0, "What ferritin measures", "completed", CHAPTER) else lesson(0, "What a cell is", "completed", CHAPTER),
+                if (narrow) {
+                    lesson(
+                        0,
+                        "What ferritin measures",
+                        "completed",
+                        CHAPTER,
+                    )
+                } else {
+                    lesson(0, "What a cell is", "completed", CHAPTER)
+                },
                 if (narrow) {
                     JsonObject(
                         lesson(1, "Ferritin when inflammation is high", "pending", NEXT_CHAPTER) +
                             mapOf(
                                 "canDo" to JsonPrimitive("Read a ferritin result when inflammation is high"),
                                 "goalConnection" to
-                                    JsonPrimitive("Ferritin is how you tell iron deficiency apart in heart failure, where inflammation raises it."),
+                                    JsonPrimitive(
+                                        "Ferritin is how you tell iron deficiency apart in heart failure, where inflammation raises it.",
+                                    ),
                             ),
                     )
                 } else if (mistakes) {

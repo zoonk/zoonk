@@ -364,7 +364,8 @@ class GoalContentScreenshots {
             }
         }
 
-        val NARROW_GOAL: List<Pair<String, @Composable () -> Unit>> = listOf("chapter-narrow-goal" to { Chapter(base = narrowGoalChapter()) })
+        val NARROW_GOAL: List<Pair<String, @Composable () -> Unit>> =
+            listOf("chapter-narrow-goal" to { Chapter(base = narrowGoalChapter()) })
 
         val SCREENS: List<Pair<String, @Composable () -> Unit>> =
             listOf(
