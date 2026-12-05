@@ -101,8 +101,8 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     authInterrupts: true,
-    // The API enables Cache Components for request deduplication, not to require every auth page to navigate instantly.
-    instantInsights: { validationLevel: "experimental-error" },
+    // Apps open the auth pages in a new document, so a navigation between them has no instant bar to meet.
+    instantInsights: { validationLevel: "manual-warning" },
     prerenderEarlyExit: false,
     turbopackRustReactCompiler: true,
     typedEnv: true,
