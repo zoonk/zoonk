@@ -19,6 +19,7 @@ import { MAX_STORED_SPOKEN_TAKES, SPOKEN_TAKE_RETENTION_DAYS } from "./spoken-ta
 import { deleteExpiredSpokenTakes } from "./spoken-take-sweeps";
 
 const MISSED = "How much is the hent?";
+const STORE = "https://store.private.blob.vercel-storage.com";
 
 async function learnerTake({ dispute = true }: { dispute?: boolean } = {}) {
   const [{ steps }, learner] = await Promise.all([spokenLesson(), userFixture()]);
@@ -206,15 +207,12 @@ describe(shareDisputedTake, () => {
 
   it("keeps counting a recording another try is still sending when one try fails", async () => {
     const { takeId } = await learnerTake();
-    const { promise: sent, resolve: send } = Promise.withResolvers<void>();
+    const { promise: sent, resolve: send } = Promise.withResolvers<null>();
 
     vi.mocked(put)
       .mockImplementationOnce(async (pathname) => {
         await sent;
-        return storedAt({
-          pathname,
-          url: `https://store.private.blob.vercel-storage.com/${pathname}`,
-        });
+        return storedAt({ pathname, url: `${STORE}/${pathname}` });
       })
       .mockRejectedValueOnce(new Error("Blob is down"));
 
@@ -222,7 +220,7 @@ describe(shareDisputedTake, () => {
     await vi.waitFor(() => expect(put).toHaveBeenCalledOnce());
 
     await expect(shareDisputedTake({ audio: AUDIO, takeId })).rejects.toThrow("Blob is down");
-    send();
+    send(null);
 
     await expect(first).resolves.toStrictEqual({ status: "stored" });
 
@@ -233,7 +231,7 @@ describe(shareDisputedTake, () => {
 
   it("deletes the file it wrote when the take went while it was being sent", async () => {
     const { learner, takeId } = await learnerTake();
-    const url = `https://store.private.blob.vercel-storage.com/audio/${learner.id}/${takeId}.webm`;
+    const url = `${STORE}/audio/${learner.id}/${takeId}.webm`;
 
     vi.mocked(put).mockImplementationOnce(async (pathname) => {
       await prisma.spokenTake.delete({ where: { id: takeId } });
@@ -252,10 +250,7 @@ describe(shareDisputedTake, () => {
 
     vi.mocked(put).mockImplementationOnce(async (pathname) => {
       await prisma.spokenTake.update({ data: { userId: account.id }, where: { id: takeId } });
-      return storedAt({
-        pathname,
-        url: `https://store.private.blob.vercel-storage.com/${pathname}`,
-      });
+      return storedAt({ pathname, url: `${STORE}/${pathname}` });
     });
 
     await expect(shareDisputedTake({ audio: AUDIO, takeId })).resolves.toStrictEqual({
