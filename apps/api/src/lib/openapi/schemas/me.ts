@@ -26,7 +26,7 @@ export const meUpdateSchema = z
       .meta({ description: "Username shown in profile URLs and mentions" }),
   })
   .strict()
-  .refine(hasProfileUpdate, { message: "At least one profile field must be provided" })
+  .refine(hasProfileUpdate, { error: "At least one profile field must be provided" })
   .meta({ id: "MeUpdate", override: { minProperties: 1 } });
 
 export const meDeletionSchema = z

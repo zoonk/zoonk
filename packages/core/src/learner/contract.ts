@@ -46,7 +46,7 @@ export const itemAnswerInputSchema = z
 /** The request zone is used only when the goal has no stored zone. */
 export const answerTimeZoneSchema = z
   .string()
-  .refine(isValidTimeZone, { message: "Invalid timezone" })
+  .refine(isValidTimeZone, { error: "Invalid timezone" })
   .optional()
   .meta({
     description:

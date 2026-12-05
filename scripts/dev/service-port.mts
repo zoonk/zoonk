@@ -46,9 +46,10 @@ export async function claimServicePort({
       const { port } = address;
       const claim = `port-${port}`;
 
-      store.addRoute(claim, port, process.pid);
+      // oxlint-disable-next-line no-await-in-loop -- a claimed port moves on to the next attempt
+      await store.register({ hostnames: [claim], pid: process.pid, port });
 
-      return { port, release: () => store.removeRoute(claim, process.pid) };
+      return { port, release: () => store.remove([claim], process.pid) };
     } catch (error) {
       if (!(error instanceof RouteConflictError)) {
         throw error;

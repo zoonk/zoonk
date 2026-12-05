@@ -327,7 +327,9 @@ async function withCommittedPlanBeforePlacement<T>(run: () => Promise<T>): Promi
 
   try {
     const result = await run();
+
     expect(placement).toHaveBeenCalledOnce();
+
     return result;
   } finally {
     creation.mockRestore();
@@ -794,6 +796,7 @@ describe(goalContentWorkflow, () => {
     await goalContentWorkflow({ goalId: first.id });
     await goalContentWorkflow({ goalId: second.id });
     const stored = await prisma.goal.findUniqueOrThrow({ where: { id: first.id } });
+
     expect(stored.warmUpId).toBeTruthy();
     expect(generateWarmUpCards).toHaveBeenCalledOnce();
     expect(checkWarmUpCards).toHaveBeenCalledOnce();
@@ -833,6 +836,7 @@ describe(goalContentWorkflow, () => {
     });
 
     await goalContentWorkflow({ goalId: goal.id });
+
     expect(generateWarmUpCards).not.toHaveBeenCalled();
     expect(checkWarmUpCards).not.toHaveBeenCalled();
 
@@ -980,6 +984,7 @@ describe(goalContentWorkflow, () => {
     );
 
     expect(vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0].serviceTier).toBe("priority");
+
     const placementCalls = vi.mocked(generatePlacementItems).mock.calls.map(([params]) => params);
 
     expect(placementCalls.length).toBeGreaterThan(0);
@@ -1042,7 +1047,7 @@ describe(goalContentWorkflow, () => {
     expect(start).toHaveBeenCalledWith(
       placementItemsWorkflow,
       [expect.objectContaining({ goalId: goal.id })],
-      { experimental_hook: { token: `placement-items:${goal.id}` } },
+      { hook: { token: `placement-items:${goal.id}` } },
     );
 
     expect(plan.placementPreparedAt).toBeInstanceOf(Date);
@@ -1697,6 +1702,7 @@ describe(goalContentWorkflow, () => {
       );
 
       const [first] = outlines;
+
       expect(first).toBeDefined();
 
       if (first) {
@@ -1736,6 +1742,7 @@ describe(goalContentWorkflow, () => {
     expect(countSleepsBeforeFirstLesson()).toBe(0);
 
     const [first] = await loadPlanLessons(goal.id);
+
     expect(first?.lessonId).toStrictEqual(expect.any(String));
 
     expect(result).toMatchObject({ speculativeLessonIds: [first?.lessonId], status: "built" });
@@ -2015,7 +2022,7 @@ describe(goalContentWorkflow, () => {
           pair: { language: "pt", targetLanguage: "ja" },
         },
       ],
-      { experimental_hook: { token: "level-test-bank:pt:ja" } },
+      { hook: { token: "level-test-bank:pt:ja" } },
     );
   });
 
@@ -2128,7 +2135,7 @@ describe(goalContentWorkflow, () => {
             wait: "soon",
           },
         ],
-        { experimental_hook: { token: "skill-levels:test-run-id" } },
+        { hook: { token: "skill-levels:test-run-id" } },
       ],
     ]);
 
@@ -3115,6 +3122,7 @@ describe(goalContentWorkflow, () => {
     });
 
     const applied = changes.find((change) => change.kind === "noticeChanged");
+
     expect(applied).toMatchObject({ status: "applied" });
   });
 
@@ -3486,6 +3494,7 @@ describe(goalContentWorkflow, () => {
     expect(vi.mocked(sleep)).toHaveBeenCalledWith("30s");
 
     const stored = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(stored.targetDate?.toISOString().slice(0, 10)).toBe(examDay);
   });
 
@@ -3707,11 +3716,13 @@ describe(goalContentWorkflow, () => {
 
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.user.id } });
     await goalContentWorkflow({ goalId: guest.goal.id });
+
     expect(writeItemSet).not.toHaveBeenCalled();
 
     await goalContentWorkflow({ goalId: goal.id });
 
     const calls = vi.mocked(writeItemSet).mock.calls.map(([params]) => params);
+
     expect(calls.length).toBeGreaterThan(0);
 
     expect(calls[0]).toMatchObject({
@@ -3880,7 +3891,9 @@ describe(goalContentWorkflow, () => {
     vi.mocked(generateWarmUpCards).mockResolvedValue(taskResult({ cards: warmUpCards }));
     await goalContentWorkflow({ goalId: goal.id });
     const stored = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(stored.warmUpId).toBeTruthy();
+
     const readyEvents = getStreamedEvents().filter(({ step }) => step === "warmUpReady");
 
     const blueprint = await examBlueprintFixture({ name: "Immunology board exam" });
@@ -3938,6 +3951,7 @@ describe(goalContentWorkflow, () => {
       .mock.calls.filter(([params]) => params.field === "nursing");
 
     const firstPhase = graph.skills.filter((skill) => skill.phase === graph.skills[0]?.phase);
+
     expect(fieldCalls).toHaveLength(Math.min(firstPhase.length, 8));
 
     const [stored, plan] = await Promise.all([

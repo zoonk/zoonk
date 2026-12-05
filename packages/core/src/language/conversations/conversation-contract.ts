@@ -266,7 +266,7 @@ export const liveCallSdpInputSchema = z
       .string()
       .min(1)
       .max(MAX_SDP_LENGTH)
-      .refine(isWebRtcAudioOffer, { message: "Expected a WebRTC offer with an audio section" })
+      .refine(isWebRtcAudioOffer, { error: "Expected a WebRTC offer with an audio section" })
       .meta({ description: "The browser's WebRTC SDP offer, with an audio section" }),
     sessionConfig: z
       .object({
