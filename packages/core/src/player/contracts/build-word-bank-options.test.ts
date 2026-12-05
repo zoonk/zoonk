@@ -309,6 +309,33 @@ describe(buildWordBankOptions, () => {
   });
 });
 
+describe("word bank order", () => {
+  it.each(Array.from({ length: 40 }, (_, index) => `step-${index}`))(
+    "never lists the answer's words in their own order (%s)",
+    (id) => {
+      const step = {
+        ...makeStep(
+          "reading",
+          makeSentence({ distractors: ["こんばんは"], sentence: "田中さん、おはようございます" }),
+        ),
+        id,
+      };
+
+      const bank = buildWordBankOptions(step, [], [], new Map(), {
+        language: "en",
+        targetLanguage: "ja",
+      }).map((option) => option.word);
+
+      const answer = bank.filter((word) => word !== "こんばんは");
+
+      expect(anyOrder(bank)).toStrictEqual(
+        anyOrder(["田中さん、", "おはようございます", "こんばんは"]),
+      );
+      expect(answer).not.toStrictEqual(["田中さん、", "おはようございます"]);
+    },
+  );
+});
+
 describe(buildSentenceWordOptions, () => {
   it("hydrates multi-word lesson entries token by token", () => {
     const options = buildSentenceWordOptions({
