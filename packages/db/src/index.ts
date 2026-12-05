@@ -10,7 +10,11 @@ declare global {
 
 const pool = createDatabasePool(databaseUrl());
 
-attachDatabasePool(pool);
+// Its cleanup runs only in a Vercel function, where the invocation has a deadline; anywhere else,
+// it reads Date.now() on every checkout, failing Cache Components prerenders (https://github.com/vercel/vercel/issues/17830).
+if (process.env.VERCEL_URL && process.env.VERCEL_REGION) {
+  attachDatabasePool(pool);
+}
 
 const adapter = new PrismaPg(pool);
 const prisma = globalThis.prisma ?? new PrismaClient({ adapter });
