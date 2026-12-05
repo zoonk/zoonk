@@ -40,6 +40,7 @@ import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -83,7 +84,7 @@ class PlacementTestScreenshots(
     @Before
     fun onlyOnDemand() {
         assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
-        if (device == "tablet") RuntimeEnvironment.setQualifiers("w1280dp-h800dp-land-xhdpi")
+        if (device == "tablet") setWindowQualifiers("w1280dp-h800dp-land-xhdpi")
     }
 
     @Test

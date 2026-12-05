@@ -42,7 +42,7 @@ class ButtonBoxTest {
                 }
             }
         }
-        val button = compose.onNodeWithText(appString(R.string.subscription_subscribe), useUnmergedTree = false)
+        val button = compose.onNodeWithText("Subscribe", useUnmergedTree = false)
 
         val drawn = button.getUnclippedBoundsInRoot()
         assertEquals(28.dp, drawn.top)

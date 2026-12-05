@@ -12,7 +12,7 @@ import java.util.Locale
 fun appString(
     @StringRes id: Int,
     vararg args: Any,
-): String = RuntimeEnvironment.getApplication().getString(id, *args)
+): String = RuntimeEnvironment.getApplication().run { if (args.isEmpty()) getString(id) else getString(id, *args) }
 
 fun appPlural(
     @PluralsRes id: Int,

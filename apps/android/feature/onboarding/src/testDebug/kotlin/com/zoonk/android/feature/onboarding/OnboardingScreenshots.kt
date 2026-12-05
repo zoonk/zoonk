@@ -102,6 +102,7 @@ import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.captureScreenRender
+import com.zoonk.android.ui.testing.hasAppText
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -340,9 +341,9 @@ class OnboardingScreenshots {
         val api = FakeOnboardingApi().apply { draft = understoodDraft(prompt = "biology test next week") }
         compose.setContent { ZoonkTheme { Surface { Start(api, AppRoute.StartGoal(draftId = DRAFT_ID)) } } }
         compose.waitForIdle()
-        val edit = appString(R.string.onboarding_edit_fact, "|").substringBefore("|")
-        compose.onAllNodes(hasContentDescription(edit, substring = true) and hasClickAction())[0].tapForRender()
+        compose.onAllNodes(hasAppText(R.string.onboarding_edit_fact, null) and hasClickAction())[0].tapForRender()
         compose.waitForIdle()
+        compose.onNode(hasSetTextAction()).assertExists()
         write("understood-editing-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
     }
 

@@ -109,7 +109,7 @@ class FreeLessonGateTest {
                     .BrainPowerReward("50", false) { opened = AppRoute.StatsLevel }
             }
         }
-        rule.onNodeWithContentDescription("+50 Brain Power").performClick()
+        rule.onNodeWithContentDescription(appString(R.string.moment_brain_power, "50")).performClick()
         assertEquals(AppRoute.StatsLevel, opened)
     }
 

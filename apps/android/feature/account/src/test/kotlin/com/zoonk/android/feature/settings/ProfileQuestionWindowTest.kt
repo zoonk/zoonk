@@ -24,6 +24,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.ProfileAnswerInput
 import com.zoonk.api.models.ProfileQuestion
@@ -108,7 +109,7 @@ class ProfileQuestionWindowTest {
             lateinit var model: ProfileQuestionViewModel
             scenario.onActivity { model = ViewModelProvider(it)[ProfileQuestion.TOOLS.value, ProfileQuestionViewModel::class.java] }
             val visit = model.visit.number
-            RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+            setWindowQualifiers("w1280dp-h900dp")
             scenario.recreate()
             save.complete(Unit)
             shadowOf(android.os.Looper.getMainLooper()).idle()
@@ -128,7 +129,7 @@ class ProfileQuestionWindowTest {
             assertNull(model.answered.value)
             assertFalse(model.failed)
             rule.onNodeWithText(appString(R.string.load_failed_title)).assertDoesNotExist()
-            RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+            setWindowQualifiers("w411dp-h891dp")
             scenario.recreate()
             scenario.onActivity { it.compose() }
             rule.waitForIdle()

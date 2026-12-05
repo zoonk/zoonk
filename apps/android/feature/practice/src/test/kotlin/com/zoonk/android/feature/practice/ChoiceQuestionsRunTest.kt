@@ -114,7 +114,7 @@ class ChoiceQuestionsRunTest {
             .assertIsFocused()
             .assertIsNotEnabled()
             .performClick()
-        rule.assertOnlySpinnerOver("I don't know yet")
+        rule.assertOnlySpinnerOver(appString(R.string.questions_dont_know_yet))
         assertEquals(1, presses)
     }
 

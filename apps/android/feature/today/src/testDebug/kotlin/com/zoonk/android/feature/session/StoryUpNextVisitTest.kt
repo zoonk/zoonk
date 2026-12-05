@@ -27,6 +27,7 @@ import com.zoonk.android.feature.story.queue
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockCompletion
@@ -94,7 +95,7 @@ class StoryUpNextVisitTest {
                 VisitFixture.visible = false
                 compose.waitForIdle()
             } else {
-                RuntimeEnvironment.setQualifiers("w800dp-h900dp")
+                setWindowQualifiers("w800dp-h900dp")
                 scenario.recreate()
                 compose.waitForIdle()
             }

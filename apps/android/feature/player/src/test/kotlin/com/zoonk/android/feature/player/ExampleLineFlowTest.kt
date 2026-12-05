@@ -47,11 +47,11 @@ class ExampleLineFlowTest {
             linesGate = writing
         }
 
-        rule.onNodeWithText(appString(R.string.player_opening_map_idea, "intro")).assertIsDisplayed()
+        rule.onNodeWithText("Idea intro").assertIsDisplayed()
         assertEquals(emptyList<String>(), api.lineWrites)
         harness.tap(appString(R.string.player_action_next))
 
-        rule.onNodeWithText(appString(R.string.player_opening_map_idea, "discount")).assertIsDisplayed()
+        rule.onNodeWithText("Idea discount").assertIsDisplayed()
         assertEquals(listOf("discount"), api.lineWrites)
         assertEquals(emptyList<String>(), api.lineReads)
         rule.onNodeWithContentDescription(appString(R.string.player_your_example)).assertDoesNotExist()
@@ -61,7 +61,7 @@ class ExampleLineFlowTest {
         assertEquals(listOf("discount"), api.lineReads)
         harness.tap(appString(R.string.player_action_next))
 
-        rule.onNodeWithText(appString(R.string.player_opening_map_idea, "interest")).assertIsDisplayed()
+        rule.onNodeWithText("Idea interest").assertIsDisplayed()
         rule.waitUntil { "interest" in api.lineReads }
         rule.onNodeWithContentDescription(appString(R.string.player_your_example)).assertDoesNotExist()
         assertEquals(listOf("discount"), api.lineWrites)
@@ -84,13 +84,13 @@ class ExampleLineFlowTest {
         rule.onNodeWithContentDescription(appString(R.string.player_your_example)).assertDoesNotExist()
         harness.tap(appString(R.string.player_action_next))
 
-        rule.onNodeWithText(appString(R.string.player_opening_map_idea, "interest")).assertIsDisplayed()
+        rule.onNodeWithText("Idea interest").assertIsDisplayed()
         rule.waitUntil { "interest" in api.lineReads }
         rule.onNodeWithContentDescription(appString(R.string.player_previous_screen)).performClick()
 
         rule.waitUntil { rule.onAllNodesWithText(shownDiscount).fetchSemanticsNodes().isNotEmpty() }
         harness.tap(appString(R.string.player_action_next))
-        rule.onNodeWithText(appString(R.string.player_opening_map_idea, "interest")).assertIsDisplayed()
+        rule.onNodeWithText("Idea interest").assertIsDisplayed()
         assertEquals(listOf("discount"), api.lineWrites)
     }
 }

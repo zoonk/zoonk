@@ -13,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.hasAppPlural
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -34,10 +35,7 @@ class CodeRunnerStillTest {
     private fun panel() =
         rule
             .onNode(
-                hasContentDescription(
-                    appPlural(R.plurals.activities_code_runner_summary, 1, "Java", 1, "").substringBefore(" 1"),
-                    substring = true,
-                ),
+                hasAppPlural(R.plurals.activities_code_runner_summary, 7, "Java", 7, "5050"),
             ).getUnclippedBoundsInRoot()
 
     private fun editLine(text: String) {

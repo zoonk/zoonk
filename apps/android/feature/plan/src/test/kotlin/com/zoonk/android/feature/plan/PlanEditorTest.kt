@@ -23,6 +23,7 @@ import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.testing.appLocale
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.hasAppText
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.PlanChangeResult
 import org.junit.Assert.assertEquals
@@ -146,7 +147,7 @@ class PlanEditorTest {
         compose.onNodeWithText(appString(R.string.plan_move_date)).assertIsDisplayed()
 
         compose.runOnIdle { search = TimeToCoverState.Answered(planAdviceRevision(plan), timeToCover(fittingDate = date.toString())) }
-        compose.onNodeWithText(appString(R.string.plan_move_date_to, "|").substringBefore("|"), substring = true).performClick()
+        compose.onNode(hasAppText(R.string.plan_move_date_to, null)).performClick()
 
         assertEquals(0, searches)
         assertEquals(listOf(PlanOp.TargetDate(date)), changes)

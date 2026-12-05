@@ -98,11 +98,11 @@ class BottomBarTest {
             }
         }
 
-        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertIsDisplayed()
+        compose.onNodeWithText("Subscribe").assertIsDisplayed()
         compose.runOnIdle { assertTrue(inputMode.requestInputMode(InputMode.Keyboard)) }
         compose.onNodeWithText("Previous").requestFocus().assertIsFocused()
         compose.runOnIdle { focus.moveFocus(FocusDirection.Next) }
-        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertIsFocused()
+        compose.onNodeWithText("Subscribe").assertIsFocused()
         compose.runOnIdle { focus.moveFocus(FocusDirection.Next) }
         compose.onNodeWithText("Start").assertIsFocused()
     }

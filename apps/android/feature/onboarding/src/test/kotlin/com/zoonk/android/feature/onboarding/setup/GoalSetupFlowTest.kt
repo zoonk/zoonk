@@ -52,6 +52,7 @@ import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.android.ui.testing.appLocale
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.hasAppText
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.OnboardingAnswerInput
 import com.zoonk.api.models.OnboardingExamSubjectsInner
@@ -428,10 +429,8 @@ class GoalSetupFlowTest {
         rule.waitForIdle()
 
         rule
-            .onNodeWithText(
-                appString(R.string.plan_time_suggest_exam, formatMinutes(45, appLocale()), "|").substringBefore("|"),
-                substring = true,
-            ).performScrollTo()
+            .onNode(hasAppText(R.string.plan_time_suggest_exam, formatMinutes(45, appLocale()), null))
+            .performScrollTo()
             .assertIsDisplayed()
         rule
             .onNodeWithText(

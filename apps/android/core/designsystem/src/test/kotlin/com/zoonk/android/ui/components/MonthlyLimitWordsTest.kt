@@ -8,6 +8,9 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
+import com.zoonk.android.ui.format.DateStyle
+import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.testing.appLocale
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Rule
@@ -52,12 +55,7 @@ class MonthlyLimitWordsTest {
         show(free(Duration.ofDays(5)), LimitSubject.Lessons)
 
         rule.onNodeWithText(appString(R.string.limit_lessons_free)).assertExists()
-        rule
-            .onNodeWithText(
-                "More on ${day.format(
-                    DateTimeFormatter.ofPattern("MMMM d", Locale.ENGLISH),
-                ).replace(' ', '\u00a0')}, or subscribe to keep going.",
-            ).assertExists()
+        rule.onNodeWithText(appString(R.string.limit_more_on_or_subscribe, formatDate(day, appLocale(), DateStyle.DayMonth))).assertExists()
     }
 
     @Test

@@ -20,6 +20,7 @@ import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.hasAppText
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -51,7 +52,7 @@ class RemindersScreenshots {
         lateinit var navigator: AppNavigator
         show { navigator = it }
 
-        compose.onNodeWithContentDescription(appString(R.string.reminders_study_days_label), substring = true).tapForRender()
+        compose.onNode(hasAppText(R.string.reminders_study_days_open, null)).tapForRender()
         compose.waitForIdle()
 
         assertEquals(AppTab.Plan, navigator.selectedTab)

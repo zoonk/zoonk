@@ -171,7 +171,7 @@ class LessonSpreadTest {
         /** A Galaxy Z Fold's inner display, whose fold runs down its middle: without one it's one column, as a narrower book. */
         const val BOOK = "w707dp-h823dp"
         val FOLD: Dp = 353.5.dp
-        const val PLACED = "Position 1: gato."
+        val PLACED get() = appString(R.string.player_language_position, 1, "gato.")
     }
 }
 

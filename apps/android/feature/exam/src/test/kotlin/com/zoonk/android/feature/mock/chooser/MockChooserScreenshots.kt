@@ -139,7 +139,7 @@ class MockChooserScreenshots {
             "chooser-phone-ready",
             options = """$OPTIONS,"requested":{"shape":{"area":null,"day":1,"kind":"full"},"status":"ready"}""",
         ) {
-            compose.onNodeWithText(appString(R.string.today_standing_first_day)).tapForRender()
+            compose.onNodeWithText(appString(R.string.mock_chooser_day, 1)).tapForRender()
         }
 
     @Test
@@ -235,7 +235,7 @@ class MockChooserScreenshots {
     private fun pickWrittenTest() = compose.onNodeWithText("Written test").tapForRender()
 
     private fun startLocked() {
-        compose.onNodeWithText(appString(R.string.today_standing_first_day)).tapForRender()
+        compose.onNodeWithText(appString(R.string.mock_chooser_day, 1)).tapForRender()
         compose.onNodeWithText(appString(R.string.mock_chooser_start)).tapForRender()
     }
 

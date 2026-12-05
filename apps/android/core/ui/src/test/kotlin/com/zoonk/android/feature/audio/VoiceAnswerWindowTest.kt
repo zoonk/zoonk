@@ -13,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.After
@@ -51,10 +52,10 @@ class VoiceAnswerWindowTest {
         scenario = ActivityScenario.launch(VoiceAnswerTestActivity::class.java)
         rule.runOnIdle { VoiceAnswerWindow.model.check(VoiceRecording(ByteArray(8), 1_200)) }
 
-        RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+        setWindowQualifiers("w1280dp-h900dp")
         scenario.recreate()
         rule.waitForIdle()
-        RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+        setWindowQualifiers("w411dp-h891dp")
         scenario.recreate()
         rule.waitForIdle()
         graded.complete(GradeOutcome.Failed)

@@ -61,6 +61,7 @@ import com.zoonk.android.ui.testing.appLocale
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.hasAppText
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -346,7 +347,10 @@ class TodayFlowTest {
     @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun renderSegmentPopoverOnAPhone() =
-        renderPopover("today-segment-popover-phone", descriptionContaining(": ${appString(R.string.today_segment_up_next)}")) {
+        renderPopover(
+            "today-segment-popover-phone",
+            hasAppText(R.string.today_segment_label, null, appString(R.string.today_segment_up_next)),
+        ) {
             show("lessonsComing" to true)
         }
 
@@ -354,7 +358,10 @@ class TodayFlowTest {
     @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun renderHeldSegmentPopoverOnAPhone() =
-        renderPopover("today-held-segment-popover-phone", descriptionContaining(appString(R.string.today_coming_title))) {
+        renderPopover(
+            "today-held-segment-popover-phone",
+            hasAppText(R.string.today_segment_label, appString(R.string.today_coming_title), null),
+        ) {
             show("lessonsComing" to true)
         }
 
@@ -364,7 +371,7 @@ class TodayFlowTest {
     fun renderWeekDayPopoverOnAPhone() =
         renderPopover(
             "today-week-day-popover-phone",
-            descriptionContaining("${weekdayNames(appLocale()).full.getValue(DayOfWeek.MONDAY)}:"),
+            hasAppText(R.string.today_week_day, weekdayNames(appLocale()).full.getValue(DayOfWeek.MONDAY), null),
             inWeek = true,
         ) {
             show("week" to studiedWeek(), todayFields = listOf("weeklyActivities" to JsonArray(listOf(trickster("2026-10-26")))))
@@ -376,7 +383,7 @@ class TodayFlowTest {
     fun renderStudiedWeekDayPopoverInDark() =
         renderPopover(
             "today-week-day-popover-phone-dark",
-            descriptionContaining("${weekdayNames(appLocale()).full.getValue(DayOfWeek.TUESDAY)}:"),
+            hasAppText(R.string.today_week_day, weekdayNames(appLocale()).full.getValue(DayOfWeek.TUESDAY), null),
             inWeek = true,
         ) {
             show("week" to studiedWeek())
@@ -396,7 +403,7 @@ class TodayFlowTest {
         if (inWeek) {
             rule
                 .onNode(
-                    descriptionContaining(appPlural(R.plurals.standing_days_studied, 2, 2).substringAfter("2 ")) and hasClickAction(),
+                    descriptionContaining(appPlural(R.plurals.standing_days_studied, 2, 2)) and hasClickAction(),
                 ).performClick()
             rule.waitForIdle()
         }

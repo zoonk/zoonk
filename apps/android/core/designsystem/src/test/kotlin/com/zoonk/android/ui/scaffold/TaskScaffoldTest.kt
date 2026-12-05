@@ -78,7 +78,7 @@ class TaskScaffoldTest {
         rule.onNodeWithText("Your draft stays on this device.").assertIsDisplayed()
         assertEquals(0, closed)
 
-        rule.onNodeWithText(appString(R.string.task_leave)).performClick()
+        rule.onNodeWithText("Leave").performClick()
         rule.runOnIdle { assertEquals(1, closed) }
     }
 

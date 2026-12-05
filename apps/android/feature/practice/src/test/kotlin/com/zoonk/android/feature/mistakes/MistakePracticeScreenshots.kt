@@ -26,6 +26,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.android.feature.practice.FailingSessionContinuation
 import com.zoonk.android.feature.practice.IDEAS_LESSON
+import com.zoonk.android.feature.practice.asksZu
 import com.zoonk.android.feature.practice.signedInApp
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
@@ -182,7 +183,7 @@ class MistakePracticeScreenshots {
     }
 
     private fun ask() {
-        rule.onNodeWithContentDescription(appString(R.string.tutor_ask, appString(R.string.buddy_name_zu)), substring = true).tapForRender()
+        rule.onNode(asksZu()).tapForRender()
         rule.waitForIdle()
     }
 

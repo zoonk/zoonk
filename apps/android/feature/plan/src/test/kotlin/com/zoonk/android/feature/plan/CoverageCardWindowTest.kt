@@ -28,6 +28,7 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -112,7 +113,7 @@ class CoverageCardWindowTest {
     @Test
     fun aSearchThatAnswersWhileTheCardIsRecreatedAtAnotherWidthAsksItsPreviewOnce() {
         rule.waitForIdle()
-        RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+        setWindowQualifiers("w1280dp-h900dp")
         scenario.recreate()
         held.complete(Unit)
         rule.waitForIdle()

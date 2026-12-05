@@ -125,14 +125,18 @@ class WebPlusCancellationTest {
     }
 
     @Test
-    fun aRenewingWebsiteSubscriptionOpensManagement() = websiteAction(State.RENEWING, "Manage on the website")
+    @Config(qualifiers = "en")
+    fun aRenewingWebsiteSubscriptionOpensManagement() = websiteAction(State.RENEWING, appString(R.string.subscription_manage_website))
 
     @Test
-    fun anEndingWebsiteSubscriptionOpensManagement() = websiteAction(State.ENDING, "Manage on the website")
+    @Config(qualifiers = "en")
+    fun anEndingWebsiteSubscriptionOpensManagement() = websiteAction(State.ENDING, appString(R.string.subscription_manage_website))
 
     @Test
-    fun aFailedWebsiteRenewalOpensManagement() = websiteAction(State.UNPAID, "Manage on the website")
+    @Config(qualifiers = "en")
+    fun aFailedWebsiteRenewalOpensManagement() = websiteAction(State.UNPAID, appString(R.string.subscription_manage_website))
 
+    /** Opens the website's English address; another language adds its own path, as main's links do. */
     private fun websiteAction(
         state: State,
         label: String,

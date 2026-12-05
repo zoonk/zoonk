@@ -35,6 +35,6 @@ class RevealStructureTest {
         }
 
         compose.onNodeWithText(milestone).assertIsDisplayed()
-        compose.onNodeWithText(appString(R.string.activities_code_variables)).assertDoesNotExist()
+        compose.onNodeWithText("Variables").assertDoesNotExist()
     }
 }

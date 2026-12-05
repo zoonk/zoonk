@@ -111,7 +111,7 @@ class PronunciationFlowTest {
         rule.onNodeWithText("Hola, Ana.").assertDoesNotExist()
 
         api.reviewsFail = false
-        rule.onNodeWithText(appString(R.string.pronunciation_try_again)).performClick()
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).performClick()
         rule.onNodeWithText("Muchas gracias.").assertIsDisplayed()
     }
 }

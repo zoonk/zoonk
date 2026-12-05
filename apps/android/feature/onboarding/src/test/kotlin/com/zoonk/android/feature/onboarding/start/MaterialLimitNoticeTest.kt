@@ -77,13 +77,27 @@ class MaterialLimitNoticeTest {
     @Test
     fun anUploadCapDisablesEveryAttachActionIncludingAnOpenTextDraft() {
         uploadRefused(pasting = Pasting.Text)
-        listOf("Upload a file", "Paste text", "Paste a link", "Add text").forEach {
+        listOf(
+            R.string.onboarding_upload_file,
+            R.string.onboarding_paste_text,
+            R.string.onboarding_paste_link,
+            R.string.onboarding_add_text,
+        ).map {
+            appString(it)
+        }.forEach {
             compose.onNodeWithText(it).assertIsNotEnabled()
         }
         compose.onNodeWithText(appString(R.string.onboarding_adding_material)).assertDoesNotExist()
         clock.passOpening()
         waitForTryAgain()
-        listOf("Upload a file", "Paste text", "Paste a link", "Add text").forEach {
+        listOf(
+            R.string.onboarding_upload_file,
+            R.string.onboarding_paste_text,
+            R.string.onboarding_paste_link,
+            R.string.onboarding_add_text,
+        ).map {
+            appString(it)
+        }.forEach {
             compose.onNodeWithText(it).assertIsEnabled()
         }
     }

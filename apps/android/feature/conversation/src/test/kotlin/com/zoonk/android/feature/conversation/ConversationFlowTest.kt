@@ -60,12 +60,12 @@ class ConversationFlowTest {
 
         transport.onEvent(characterSays("¡Hola! ¿Qué le pongo?"))
         transport.onEvent(learnerSays("Un café, por favor.", 1000.0, 3000.0))
-        seen("Lucía: ¡Hola! ¿Qué le pongo?")
-        seen("You: Un café, por favor.")
+        seen(appString(R.string.conversation_character_said, "Lucía", "¡Hola! ¿Qué le pongo?"))
+        seen(appString(R.string.conversation_you_said, "Un café, por favor."))
 
         compose.onNode(hasSetTextAction()).performTextInput("Con leche")
         compose.onNodeWithContentDescription(appString(R.string.conversation_send)).performClick()
-        seen("You: Con leche")
+        seen(appString(R.string.conversation_you_said, "Con leche"))
         assertTrue(
             transport.commentary
                 .last()
@@ -154,7 +154,7 @@ class ConversationFlowTest {
         compose.onNodeWithText(appString(R.string.conversation_call_again)).performClick()
         compose.waitForIdle()
         compose.onNodeWithText(appString(R.string.conversation_reconnecting)).assertExists()
-        seen("You: Un café, por favor.")
+        seen(appString(R.string.conversation_you_said, "Un café, por favor."))
         val earlier = listOf("¡Hola! ¿Qué le pongo?", "Un café, por favor.")
         assertEquals(earlier, client.offeredTurns.last().map { it.text })
 
@@ -162,7 +162,7 @@ class ConversationFlowTest {
         compose.waitForIdle()
         assertEquals(2, transports.size)
         assertEquals(earlier, client.offeredTurns.last().map { it.text })
-        seen("Lucía: ¡Hola! ¿Qué le pongo?")
+        seen(appString(R.string.conversation_character_said, "Lucía", "¡Hola! ¿Qué le pongo?"))
 
         transport.onEvent(learnerSays("Con leche", 0.0, 1000.0))
         compose.onNodeWithContentDescription(appString(R.string.conversation_end)).performClick()

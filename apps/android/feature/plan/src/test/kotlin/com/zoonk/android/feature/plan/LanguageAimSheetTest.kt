@@ -52,6 +52,12 @@ class LanguageAimSheetTest {
             .onNodeWithText(
                 appString(R.string.onboarding_aim_around_month, formatDate(LocalDate.of(2027, 3, 1), appLocale(), DateStyle.Month)),
             ).assertExists()
-        compose.onNodeWithText(appString(R.string.onboarding_aim_around_year, "2031")).assertExists()
+        compose
+            .onNodeWithText(
+                appString(
+                    R.string.onboarding_aim_around_year,
+                    formatPlanDate(LocalDate.of(2031, 1, 1), LocalDate.of(2031, 1, 1), appLocale(), year = true),
+                ),
+            ).assertExists()
     }
 }

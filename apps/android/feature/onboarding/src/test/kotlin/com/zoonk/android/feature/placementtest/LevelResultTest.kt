@@ -13,6 +13,7 @@ import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.testing.appLocale
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.hasAppPlural
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LanguageLevelTestResult
@@ -43,7 +44,9 @@ class LevelResultTest {
 
         rule.onNodeWithText(appString(R.string.placementtest_your_level, languageName("it", appLocale()))).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.placementtest_up_next)).assertDoesNotExist()
-        rule.onNodeWithContentDescription(appPlural(R.plurals.placementtest_lessons_skipped, 12, 12)).assertDoesNotExist()
+        val skipped =
+            hasAppPlural(R.plurals.placementtest_lessons_skipped, 1, null) or hasAppPlural(R.plurals.placementtest_lessons_skipped, 2, null)
+        rule.onNode(skipped).assertDoesNotExist()
         rule.onNodeWithText("Done").assertIsDisplayed()
     }
 

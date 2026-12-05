@@ -15,17 +15,20 @@ class LocaleConfigConfigurer(
     packagePropertiesLoader: PackagePropertiesLoader,
     globalConfigProvider: GlobalConfigProvider,
 ) : ConfigConfigurer(packagePropertiesLoader, globalConfigProvider) {
+    override fun defaultConfig(): Config = withLocale(super.defaultConfig())
+
     override fun merge(
         parentConfig: Config,
         childConfig: Config,
-    ): Config {
-        val merged = super.merge(parentConfig, childConfig)
-        val locale = System.getProperty("zoonk.locale").orEmpty()
+    ): Config = withLocale(super.merge(parentConfig, childConfig))
+}
 
-        if (locale.isEmpty() || namesLocale(merged.qualifiers)) return merged
+private fun withLocale(config: Config): Config {
+    val locale = System.getProperty("zoonk.locale").orEmpty()
 
-        return Config.Builder(merged).setQualifiers("${merged.qualifiers} +$locale".trim()).build()
-    }
+    if (locale.isEmpty() || namesLocale(config.qualifiers)) return config
+
+    return Config.Builder(config).setQualifiers("${config.qualifiers} +$locale".trim()).build()
 }
 
 /** Two- and three-letter qualifiers that aren't a language. */

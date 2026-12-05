@@ -392,7 +392,7 @@ class LessonPlayerFlowTest {
         rule.onNodeWithContentDescription(appString(R.string.player_previous_screen)).performClick()
         tap(appString(R.string.player_action_next))
 
-        rule.onNodeWithContentDescription("Position 1: gato.").assertExists()
+        rule.onNodeWithContentDescription(appString(R.string.player_language_position, 1, "gato.")).assertExists()
     }
 
     @Test

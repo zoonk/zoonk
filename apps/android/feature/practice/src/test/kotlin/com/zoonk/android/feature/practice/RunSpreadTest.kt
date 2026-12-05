@@ -137,7 +137,7 @@ class RunSpreadTest {
         val restoration = StateRestorationTester(rule)
         val app = signedInApp(rule.activity, TutorThreadKey.Lesson(IDEAS_LESSON))
         show(planet("drill" to RETEACH, "mistakeId" to MISTAKE), star(), restoration = restoration, app = app)
-        val ask = hasContentDescription(appString(R.string.tutor_ask, appString(R.string.buddy_name_zu)), substring = true)
+        val ask = asksZu()
 
         rule.unfoldBook(folds)
         rule.onNode(ask).assertDoesNotExist()

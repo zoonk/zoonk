@@ -26,6 +26,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.Explanation
@@ -65,9 +66,9 @@ class ExplainSlowRetryWindowTest {
         val (held, followed) = launchASlowExplanation()
 
         rule.onNodeWithText(appString(R.string.explain_try_again)).performClick()
-        RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+        setWindowQualifiers("w1280dp-h900dp")
         scenario.recreate()
-        RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+        setWindowQualifiers("w411dp-h891dp")
         scenario.recreate()
         held.complete(Unit)
         rule.waitForIdle()
@@ -124,9 +125,9 @@ class ExplainSlowRetryWindowTest {
         val (held, followed) = launchASlowExplanation(fails = true)
 
         rule.onNodeWithText(appString(R.string.explain_try_again)).performClick()
-        RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+        setWindowQualifiers("w1280dp-h900dp")
         scenario.recreate()
-        RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+        setWindowQualifiers("w411dp-h891dp")
         scenario.recreate()
         held.complete(Unit)
         rule.waitForIdle()

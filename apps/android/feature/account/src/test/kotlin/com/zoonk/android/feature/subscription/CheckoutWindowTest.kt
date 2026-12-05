@@ -29,6 +29,7 @@ import com.zoonk.android.data.SessionStore
 import com.zoonk.android.data.StoredSession
 import com.zoonk.android.data.account
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.MeResponse
 import kotlinx.coroutines.CompletableDeferred
@@ -73,9 +74,9 @@ class CheckoutWindowTest {
         planRead.complete(account(ANA))
         rule.waitForIdle()
 
-        RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+        setWindowQualifiers("w1280dp-h900dp")
         scenario.recreate()
-        RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+        setWindowQualifiers("w411dp-h891dp")
         scenario.recreate()
         billing.fail()
         rule.waitForIdle()
@@ -104,9 +105,9 @@ class CheckoutWindowTest {
         val (planRead, billing) = launchACheckout()
 
         rule.onNodeWithText("Subscribe").performClick()
-        RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+        setWindowQualifiers("w1280dp-h900dp")
         scenario.recreate()
-        RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+        setWindowQualifiers("w411dp-h891dp")
         scenario.recreate()
         planRead.complete(account(ANA))
         rule.waitForIdle()
@@ -137,9 +138,9 @@ class CheckoutWindowTest {
         val (planRead, billing) = launchACheckout()
 
         rule.onNodeWithText("Subscribe").performClick()
-        RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+        setWindowQualifiers("w1280dp-h900dp")
         scenario.recreate()
-        RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+        setWindowQualifiers("w411dp-h891dp")
         scenario.recreate()
         planRead.completeExceptionally(ApiException(ApiError.Network))
         rule.waitForIdle()

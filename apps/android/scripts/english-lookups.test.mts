@@ -82,9 +82,7 @@ async function englishStrings(): Promise<Map<string, string>> {
   return byText;
 }
 
-async function englishLookups(): Promise<string[]> {
-  const strings = await englishStrings();
-
+async function testSources(): Promise<{ file: string; source: string }[]> {
   const files = await Array.fromAsync(
     glob("**/src/test*/**/*.kt", {
       cwd: ROOT,
@@ -92,11 +90,16 @@ async function englishLookups(): Promise<string[]> {
     }),
   );
 
-  const sources = await Promise.all(
+  return Promise.all(
     files
       .toSorted()
       .map(async (file) => ({ file, source: await readFile(path.join(ROOT, file), "utf8") })),
   );
+}
+
+async function englishLookups(): Promise<string[]> {
+  const strings = await englishStrings();
+  const sources = await testSources();
 
   const fixtures = new Map<string, string[]>();
 
@@ -125,8 +128,26 @@ async function englishLookups(): Promise<string[]> {
   return found.flat();
 }
 
+/** A bare `RuntimeEnvironment.setQualifiers` resets the locale to English; `setWindowQualifiers` keeps it. */
+async function localeResets(): Promise<string[]> {
+  const sources = await testSources();
+
+  return sources
+    .filter(({ file }) => !file.endsWith("/WindowQualifiers.kt"))
+    .flatMap(({ file, source }) =>
+      [...source.matchAll(/RuntimeEnvironment\.setQualifiers\((?!"\+)/gu)].map(
+        (match) =>
+          `${file}:${source.slice(0, match.index).split("\n").length}: setWindowQualifiers(…)`,
+      ),
+    );
+}
+
 describe("Android tests", () => {
   it("find the app's own text by its resource, so they pass in every language", async () => {
     assert.deepEqual(await englishLookups(), []);
+  });
+
+  it("change the window without resetting the locale they run in", async () => {
+    assert.deepEqual(await localeResets(), []);
   });
 });

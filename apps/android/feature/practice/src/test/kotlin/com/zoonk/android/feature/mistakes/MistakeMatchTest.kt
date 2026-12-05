@@ -71,12 +71,12 @@ class MistakeMatchTest {
         fun tap(text: String) = rule.onNode(hasClickAction() and hasText(text)).performScrollTo().performClick()
 
         tap("il martedì")
-        tap(appString(R.string.limit_readout_tomorrow))
+        tap("tomorrow")
         rule.onNodeWithText(appString(R.string.practice_continue)).assertIsNotEnabled()
         // The first card stays picked after a miss, so its partner is one tap away.
         tap("Tuesday")
         tap("domani")
-        tap(appString(R.string.limit_readout_tomorrow))
+        tap("tomorrow")
         rule.waitForIdle()
 
         val sent = ApiJson.encodeToJsonElement(QuestionAnswer.serializer(), api.answers.single().answer)

@@ -19,11 +19,14 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.player.LessonPlayerHarness
 import com.zoonk.android.feature.player.checkResult
 import com.zoonk.android.feature.player.runAnswerJson
+import com.zoonk.android.ui.testing.appLocale
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.hasAppText
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import java.text.DecimalFormatSymbols
 
 /** Main's player tests for the kit's templates, played in the real player with core's expected end states. */
 @RunWith(AndroidJUnit4::class)
@@ -109,11 +112,11 @@ class ActivityKitFlowTest {
         }
 
         rule.onNodeWithText(appString(R.string.questions_entry_round_to_whole)).assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("251.6")
+        rule.onNode(hasSetTextAction()).performTextReplacement(decimalAnswer)
         harness.tap(appString(R.string.player_action_check))
 
-        rule.onNodeWithText("251.6").assertExists()
-        rule.onNodeWithContentDescription(appString(R.string.questions_right_answer, "252")).assertExists()
+        rule.onNodeWithText(decimalAnswer).assertExists()
+        rule.onNode(hasAppText(R.string.questions_right_answer, "252")).assertExists()
     }
 
     @Test
@@ -123,14 +126,17 @@ class ActivityKitFlowTest {
             grade = { _, _ -> checkResult(false, expected = ActivityFixtures.expected(calculator), correctAnswer = "252") }
         }
 
-        rule.onNode(hasSetTextAction()).performTextReplacement("251.6")
+        rule.onNode(hasSetTextAction()).performTextReplacement(decimalAnswer)
         rule.onNode(hasSetTextAction()).performImeAction()
 
-        rule.onNodeWithText("251.6").assertExists()
-        rule.onNodeWithContentDescription(appString(R.string.questions_right_answer, "252")).assertExists()
+        rule.onNodeWithText(decimalAnswer).assertExists()
+        rule.onNode(hasAppText(R.string.questions_right_answer, "252")).assertExists()
     }
 
     private companion object {
         const val ACTIVITY = "00000000-0000-4000-8000-000000000201"
     }
 }
+
+/** 251.6 as the learner types it, with their language's decimal separator. */
+private val decimalAnswer get() = "251${DecimalFormatSymbols.getInstance(appLocale()).decimalSeparator}6"

@@ -152,7 +152,7 @@ class PlanCourseOfferTest {
         show(RESULT_WITHOUT_OFFER.replace("\"chapter\":\"Why prices move\"", "\"chapter\":null"))
 
         rule.onNodeWithText(appString(R.string.placementtest_you_start_here)).assertIsDisplayed()
-        rule.onNodeWithText("Phase 3").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.plan_phase_number, 3)).assertIsDisplayed()
         rule.onNodeWithText("Reading company news").assertDoesNotExist()
     }
 

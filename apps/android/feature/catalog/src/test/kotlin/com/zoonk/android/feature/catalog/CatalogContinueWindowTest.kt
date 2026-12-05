@@ -25,6 +25,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -143,7 +144,7 @@ class CatalogContinueWindowTest {
             assertEquals(1, requests)
             if (resize) {
                 for (size in listOf("w1280dp-h900dp", "w411dp-h891dp", "w1280dp-h900dp")) {
-                    RuntimeEnvironment.setQualifiers(size)
+                    setWindowQualifiers(size)
                     scenario.recreate()
                     scenario.onActivity { it.compose() }
                     rule.waitForIdle()
@@ -160,7 +161,7 @@ class CatalogContinueWindowTest {
                 rule.onNodeWithText(application.getString(com.zoonk.android.R.string.goal_switcher_failed)).assertExists()
             }
             if (resize) {
-                RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+                setWindowQualifiers("w411dp-h891dp")
                 scenario.recreate()
                 scenario.onActivity { it.compose() }
                 rule.waitForIdle()

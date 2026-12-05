@@ -42,6 +42,7 @@ import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.TestClock
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.hasAppPlural
 import com.zoonk.android.ui.testing.onAllNodesSaying
 import com.zoonk.android.ui.testing.onNodeSaying
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -319,7 +320,7 @@ class MindMapsOfferTest {
         }
         show()
         waitFor(appString(R.string.mindmaps_empty_stopped))
-        compose.onNodeWithText("Every chapter you finish gets one.", substring = true).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.mindmaps_empty)).assertDoesNotExist()
     }
 
     /** On this page the offer owns a refusal that stops every map: once a read allows again, the refused row offers Create too. */
@@ -396,7 +397,10 @@ class MindMapsOfferTest {
         show()
 
         waitFor(appString(R.string.limit_mind_maps_used))
-        compose.onNodeWithText(appPlural(R.plurals.mindmaps_being_made, 1, "1").substringBefore("."), substring = true).assertDoesNotExist()
+        compose
+            .onNode(
+                hasAppPlural(R.plurals.mindmaps_being_made, 1, null) or hasAppPlural(R.plurals.mindmaps_being_made, 2, null),
+            ).assertDoesNotExist()
     }
 
     /**

@@ -22,6 +22,7 @@ import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer
 import kotlinx.coroutines.CompletableDeferred
@@ -53,9 +54,9 @@ class CodeRunnerWindowTest {
     fun aRunLandsWhenTheWindowWidensAndNarrowsWhileItRuns() {
         val held = startARun()
 
-        RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+        setWindowQualifiers("w1280dp-h900dp")
         scenario.recreate()
-        RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+        setWindowQualifiers("w411dp-h891dp")
         scenario.recreate()
         held.complete(Unit)
         rule.waitForIdle()

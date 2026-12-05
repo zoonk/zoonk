@@ -26,6 +26,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LearnerSummaryBuddy
@@ -63,7 +64,7 @@ class StoryGlassesTest {
 
         compose.onNodeWithText(appString(R.string.ceremony_wear)).performClick()
 
-        compose.onNodeWithText(appString(R.string.settings_preferences_save_failed)).assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.suggestion_save_failed)).assertIsDisplayed()
         assertEquals(before, title.getUnclippedBoundsInRoot())
         compose.onNodeWithText(appString(R.string.ceremony_not_now)).assertIsDisplayed()
         capture("glasses-save-failed-phone")
@@ -79,7 +80,7 @@ class StoryGlassesTest {
 
         compose.onNodeWithText(appString(R.string.ceremony_wear)).performClick()
 
-        compose.onNodeWithText(appString(R.string.settings_preferences_save_failed)).assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.suggestion_save_failed)).assertIsDisplayed()
         capture("glasses-save-failed-expanded-dark-font200")
         compose.onNodeWithText(appString(R.string.ceremony_not_now)).performClick()
         compose.onNodeWithText(appString(R.string.player_lesson_complete)).assertIsDisplayed()
@@ -188,11 +189,11 @@ class StoryGlassesVisitTest {
                     GlassesVisitFixture.visible = false
                     compose.waitForIdle()
                 } else {
-                    RuntimeEnvironment.setQualifiers("w800dp-h900dp")
+                    setWindowQualifiers("w800dp-h900dp")
                     scenario.recreate()
                     compose.waitForIdle()
                     compose.onNodeWithText(appString(R.string.ceremony_not_now)).assertIsNotEnabled()
-                    RuntimeEnvironment.setQualifiers("w390dp-h850dp")
+                    setWindowQualifiers("w390dp-h850dp")
                     scenario.recreate()
                     compose.waitForIdle()
                     compose.onNodeWithText(appString(R.string.ceremony_not_now)).assertIsNotEnabled()
@@ -209,7 +210,7 @@ class StoryGlassesVisitTest {
                 val advanced = saved && !leaves
                 val failed = !saved && !leaves
                 compose.onAllNodesWithText(appString(R.string.player_lesson_complete)).assertCountEquals(if (advanced) 1 else 0)
-                compose.onAllNodesWithText(appString(R.string.settings_preferences_save_failed)).assertCountEquals(if (failed) 1 else 0)
+                compose.onAllNodesWithText(appString(R.string.suggestion_save_failed)).assertCountEquals(if (failed) 1 else 0)
                 if (!advanced) {
                     compose.onNodeWithText(appString(R.string.ceremony_wear)).assertIsDisplayed()
                     compose.onNodeWithText(appString(R.string.ceremony_not_now)).assertIsDisplayed()

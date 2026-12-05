@@ -320,13 +320,13 @@ class CodeFlowTest {
         field(appString(R.string.activities_code_query)).performTextReplacement("SELECT hex(zeroblob(200000)) AS blob;")
         tap(appString(R.string.activities_code_run))
 
-        shows("Your result: 1 row")
+        shows(appPlural(R.plurals.activities_code_your_result_rows, 1, 1))
     }
 
     private companion object {
         const val WAIT_MS = 5_000L
         const val TIMED_OUT = """{"error":null,"errorOutput":"","output":"","stop":"timeout"}"""
-        const val STOPPED = "Stopped after 3 seconds. Is there a loop that never ends?"
+        val STOPPED get() = appPlural(R.plurals.activities_code_stopped_after, 3, 3)
         val CHANGED get() = appString(R.string.activities_code_changed_code)
 
         val javaScriptFields =

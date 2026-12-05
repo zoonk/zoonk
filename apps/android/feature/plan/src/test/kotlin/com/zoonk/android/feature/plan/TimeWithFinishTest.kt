@@ -15,6 +15,8 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.DailyTimePicker
+import com.zoonk.android.ui.format.DateStyle
+import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.testing.appLocale
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -75,7 +77,7 @@ class TimeWithFinishTest {
         val aim = bounds("B1")
         val by =
             bounds(
-                appString(R.string.onboarding_aim_by_month, Month.NOVEMBER.getDisplayName(TextStyle.FULL, appLocale())),
+                appString(R.string.onboarding_aim_by_month, formatDate(LocalDate.of(2027, 11, 1), appLocale(), DateStyle.Month)),
                 substring = true,
             )
 

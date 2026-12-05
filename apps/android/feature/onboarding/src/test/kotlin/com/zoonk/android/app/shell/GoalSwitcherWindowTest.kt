@@ -25,6 +25,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LearnerSummaryWaitingGoal
@@ -83,7 +84,7 @@ class GoalSwitcherWindowTest {
 
             assertEquals(learnerSummary().goals.first().id, GoalSwitcherWindow.model.pausing)
             val opening = GoalSwitcherWindow.model.makeRoomSheet.number
-            RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+            setWindowQualifiers("w1280dp-h900dp")
             scenario.recreate()
             // The write and summary refresh land before the new window composes its restored sheet.
             gate.complete(Unit)
@@ -99,7 +100,7 @@ class GoalSwitcherWindowTest {
             assertNull(GoalSwitcherWindow.model.startedFromSheet.value)
             GoalSwitcherWindow.navigator.back()
             rule.waitForIdle()
-            RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+            setWindowQualifiers("w411dp-h891dp")
             scenario.recreate()
             scenario.onActivity { it.compose() }
             rule.waitForIdle()

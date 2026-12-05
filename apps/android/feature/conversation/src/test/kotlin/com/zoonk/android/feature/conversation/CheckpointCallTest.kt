@@ -130,7 +130,7 @@ class CheckpointCallTest {
 
         assertEquals(listOf(CallRequest.Checkpoint(block), CallRequest.Checkpoint(block)), harness.api.starts)
         assertEquals(listOf("run-1"), harness.runs.followed)
-        compose.onNodeWithText("Call Lucía").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).assertExists()
         assertTrue("A prepared call waits for its own Start", harness.client.connects.isEmpty())
     }
 
@@ -141,7 +141,7 @@ class CheckpointCallTest {
         compose.waitForIdle()
         val reads = harness.api.checkpointReads
 
-        compose.onNodeWithText("Call Lucía").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).performClick()
         compose.waitForIdle()
 
         assertEquals(reads + 1, harness.api.checkpointReads)
@@ -153,7 +153,7 @@ class CheckpointCallTest {
         harness.api.checkpoint = checkpointStatus("""{"status":"ready","conversationId":"${harness.id}"}""")
         show()
 
-        compose.onNodeWithText("Call Lucía").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).assertExists()
         assertTrue(harness.api.starts.isEmpty())
     }
 
@@ -164,7 +164,7 @@ class CheckpointCallTest {
         compose.waitForIdle()
         val reads = harness.api.checkpointReads
 
-        compose.onNodeWithText("Call Lucía").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).performClick()
         compose.waitForIdle()
 
         assertEquals(reads + 1, harness.api.checkpointReads)
