@@ -131,7 +131,7 @@ class TutorScreenshots {
             }
         }
         write(name)
-        compose.onAllNodesWithText("Build my plan").onLast().tapForRender()
+        compose.onAllNodesWithText(appString(R.string.gate_build_plan)).onLast().tapForRender()
         write("$name-gate")
     }
 
