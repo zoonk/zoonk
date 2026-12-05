@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { after } from "next/server";
 import { z } from "zod";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
@@ -34,11 +35,14 @@ import {
 } from "./spoken-answer-contract";
 
 /** Apps built before `checked` require an attempt id, so the unsaved take gets one nothing saved. */
-function notScored(grade: Omit<SpokenAnswerGrade, "attemptId" | "practice">): SpokenAnswerGrade {
+function notScored(
+  grade: Omit<SpokenAnswerGrade, "attemptId" | "disputeId" | "practice">,
+): SpokenAnswerGrade {
   return {
     ...grade,
     attemptId: crypto.randomUUID(),
     checked: false,
+    disputeId: null,
     explanation: null,
     words: [],
     wordsToPractice: [],
@@ -189,12 +193,17 @@ export async function gradeSpokenAnswer({
 
   return status === "noSpeech" || status === "missedStart"
     ? { status }
-    : { grade: spokenAnswerGradeSchema.parse(grade), status: "graded" };
+    : { grade: spokenAnswerGradeSchema.parse(withDisputeId(grade)), status: "graded" };
+}
+
+/** Grades saved before takes could be disputed have no `disputeId`. */
+function withDisputeId(grade: unknown): unknown {
+  return isJsonObject(grade) ? { disputeId: null, ...grade } : grade;
 }
 
 const heardRecordingSchema = z.object({
   durationMs: z.number(),
-  grade: spokenAnswerGradeSchema,
+  grade: spokenAnswerGradeSchema.omit({ disputeId: true }),
   receivedAt: z.string(),
   studySessionId: z.string().nullable(),
   timeZone: z.string(),
@@ -304,6 +313,7 @@ async function recordSpokenGrade({
   return {
     grade: {
       attemptId,
+      disputeId: null,
       explanation: grade.explanation,
       isCorrect: grade.isCorrect,
       score: grade.score,

@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { type JsonObject } from "@zoonk/utils/json";
+import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { claimUsage } from "../../entitlements/claim-usage";
 import { type RefusedUsage } from "../../entitlements/contract";
@@ -153,6 +153,7 @@ async function recordTake({
 
     const saved = {
       attemptId: answered.recorded.attempt.id,
+      disputeId: null,
       isCorrect: graded.isCorrect,
       pieces: graded.pieces,
     };
@@ -271,5 +272,10 @@ export async function answerPronunciationReview({
 
   return status === "noSpeech" || status === "missedStart"
     ? { status }
-    : { grade: pronunciationAnswerGradeSchema.parse(grade), status: "graded" };
+    : {
+        grade: pronunciationAnswerGradeSchema.parse(
+          isJsonObject(grade) ? { disputeId: null, ...grade } : grade,
+        ),
+        status: "graded",
+      };
 }

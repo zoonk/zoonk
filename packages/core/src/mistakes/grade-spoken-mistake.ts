@@ -214,7 +214,7 @@ async function recordSpokenPractice({
   step,
   userId,
 }: SpokenPractice & {
-  grade: Omit<SpokenAnswerGrade, "attemptId" | "practice">;
+  grade: Omit<SpokenAnswerGrade, "attemptId" | "disputeId" | "practice">;
 }): Promise<GradeSpokenAnswerResult> {
   const kind = getDrillKind(mistake.cause);
 
@@ -324,5 +324,5 @@ async function recordSpokenPractice({
     mistakeId: mistake.id,
   });
 
-  return { grade: { ...grade, attemptId, practice }, status: "graded" };
+  return { grade: { ...grade, attemptId, disputeId: null, practice }, status: "graded" };
 }

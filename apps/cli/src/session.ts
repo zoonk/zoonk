@@ -119,17 +119,19 @@ async function currentLogin({ file, origin }: LoginPlace): Promise<StoredLogin> 
 function send({
   login,
   origin,
+  read,
   request,
 }: {
   login: StoredLogin;
   origin: string;
+  read?: "bytes";
   request: ApiRequest;
 }): Promise<HttpResult> {
   const url = new URL(request.path, origin);
   const authorization = { authorization: `Bearer ${login.accessToken}` };
 
   if (request.method === "GET") {
-    return sendRequest(url, { headers: authorization, method: "GET" });
+    return sendRequest(url, { headers: authorization, method: "GET" }, read);
   }
 
   return sendRequest(url, {
@@ -139,18 +141,20 @@ function send({
   });
 }
 
+/** `read: "bytes"` keeps a GET's answer as it came, for a file such as a recording. */
 export async function sendAuthorized({
   file,
   origin,
+  read,
   request,
-}: LoginPlace & { request: ApiRequest }): Promise<HttpResult> {
+}: LoginPlace & { read?: "bytes"; request: ApiRequest }): Promise<HttpResult> {
   const login = await currentLogin({ file, origin });
-  const result = await send({ login, origin, request });
+  const result = await send({ login, origin, read, request });
 
   if (result.status !== UNAUTHORIZED) {
     return result;
   }
 
   const renewed = await renewLogin({ file, origin, used: login });
-  return send({ login: renewed, origin, request });
+  return send({ login: renewed, origin, read, request });
 }

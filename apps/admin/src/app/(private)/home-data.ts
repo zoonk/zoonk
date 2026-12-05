@@ -45,6 +45,13 @@ export async function loadAttention() {
       title: "Feedback",
     },
     {
+      count: inbox.disputedRecordings.count,
+      detail: "Spoken answers to listen to and label",
+      href: "/feedback/recordings",
+      oldest: inbox.disputedRecordings.oldest,
+      title: "Disputed recordings",
+    },
+    {
       count: inbox.contentFixes.count,
       detail: "Waiting for approval",
       href: "/content-fixes",

@@ -45,13 +45,33 @@ export const accountDataExportSchema = z
     language: z
       .object({
         calls: rowsSchema,
+        disputedTakes: z
+          .array(
+            z.object({
+              deletesAt: z.iso
+                .datetime()
+                .meta({ description: "When the take and any recording of it are deleted" }),
+              disputedAt: z.iso.datetime(),
+              language: z.string().meta({ description: "The language the sentence is in" }),
+              recordingUrl: z
+                .string()
+                .nullable()
+                .meta({
+                  description:
+                    "The kept recording, which opens with the learner's own session; null when it wasn't sent",
+                }),
+              sentence: z.string().meta({ description: "The sentence the learner said" }),
+            }),
+          )
+          .meta({ description: "Spoken takes the learner said were heard wrong" }),
         levels: rowsSchema,
         mistakePatterns: rowsSchema,
         pronunciationReviews: rowsSchema,
         words: rowsSchema,
       })
       .meta({
-        description: "Language levels, words, pronunciation reviews, calls and mistake patterns",
+        description:
+          "Language levels, words, pronunciation reviews, calls, mistake patterns and disputed spoken takes",
       }),
     learnerModel: z
       .object({

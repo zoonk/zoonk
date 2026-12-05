@@ -1,0 +1,18 @@
+import "server-only";
+import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { listDisputedTakesForAdmin } from "@zoonk/core/spoken-takes/disputed-takes-admin";
+import { type DisputedTakeRow } from "@zoonk/core/spoken-takes/spoken-take-contract";
+
+export type DisputedRecordingView = "labeled" | "unlabeled";
+
+type DisputedRecordingPage = { pageSize: number; takes: DisputedTakeRow[]; total: number };
+
+const EMPTY_PAGE: DisputedRecordingPage = { pageSize: 1, takes: [], total: 0 };
+
+/** The layout's guard already sent anyone who isn't staff away, so a refusal here shows nothing. */
+export const listDisputedRecordings = cacheAdminData(
+  async (view: DisputedRecordingView, page: number): Promise<DisputedRecordingPage> => {
+    const result = await listDisputedTakesForAdmin({ labelState: view, page });
+    return result.status === "ready" ? result : EMPTY_PAGE;
+  },
+);

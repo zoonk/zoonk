@@ -3,6 +3,7 @@ import { loginCommand, resolveApiOrigin } from "./api-origin.ts";
 import { type ApiRequest, WHOAMI_REQUEST, parseInvocation } from "./args.ts";
 import { runClipAudit } from "./audit-clips.ts";
 import { credentialsPath } from "./credentials.ts";
+import { runDisputedTakes } from "./disputed-takes.ts";
 import { CliError, EXIT_CODES } from "./errors.ts";
 import { HELP } from "./help.ts";
 import {
@@ -80,6 +81,33 @@ async function sendJson({
   return result.body;
 }
 
+async function sendFile({
+  file,
+  origin,
+  path,
+}: {
+  file: string;
+  origin: string;
+  path: string;
+}): Promise<Uint8Array> {
+  const result = await sendAuthorized({
+    file,
+    origin,
+    read: "bytes",
+    request: { method: "GET", path },
+  });
+
+  if (!result.ok) {
+    throw apiError({ origin, result });
+  }
+
+  if (!result.bytes) {
+    throw unexpectedResponse(result);
+  }
+
+  return result.bytes;
+}
+
 function printJson(body: unknown) {
   process.stdout.write(`${JSON.stringify(body, null, 2)}\n`);
 }
@@ -130,6 +158,17 @@ async function run(argv: string[]) {
   if (command.name === "auditClips") {
     printJson(
       await runClipAudit({ command, send: (request) => sendJson({ file, origin, request }) }),
+    );
+
+    return;
+  }
+
+  if (command.name === "disputedTakes") {
+    printJson(
+      await runDisputedTakes({
+        send: (request) => sendJson({ file, origin, request }),
+        sendFile: (path) => sendFile({ file, origin, path }),
+      }),
     );
 
     return;
