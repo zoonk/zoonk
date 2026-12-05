@@ -5,29 +5,29 @@ import { Screen, Screens } from "@/components/screens";
 
 export const metadata = {
   description:
-    "Lessons that keep your answer in view and end in two taps, speaking practice that brings hard words back inside their sentence, a skip for anything on today's plan, and math and code answers checked the way you write them.",
-  title: "Zoonk 2.7: clearer lessons, speaking in sentences, skip anything today",
+    "Zoonk 2.7 redesigns the whole app so every screen shows one thing: answers that stay in view, lessons that end in two taps, and a Today, Plan, exam page and Statistics you can read at a glance.",
+  title: "Zoonk 2.7: a simpler Zoonk, one thing on every screen",
 };
 
-# Zoonk 2.7: clearer lessons, speaking in sentences, skip anything today
+# Zoonk 2.7: a simpler Zoonk, one thing on every screen
 
 <PostMeta date="2026-12-05" authorId="will" />
 
 <Cover
-  alt="Three phones showing Zoonk screens: a Say it again practice with the word lease marked in The lease term is twelve months, a missed question about a bakery chain's profit with the wrong pick and the right answer marked above a Not quite bar with Explain, and Today for a stock market plan with a lesson's menu open on Skip this lesson for today."
+  alt="Three phones showing the redesigned Zoonk: a missed question about a bakery chain's profit with the wrong pick and the right answer marked above a Not quite bar, Today for ENEM 2027 with 43 min left, a day meter and the day's lessons, and a Plan for quantum physics showing 4% done, a Jul 2027 finish and one line through the path."
   darkSrc="/blog/2026/zoonk-2-7/cover-dark.webp"
   src="/blog/2026/zoonk-2-7/cover.webp"
 />
 
-Lessons now show one thing at a time, so you always see your answer next to the right one and finish in a couple of taps. Hard words come back inside the sentence where you missed them, you can skip anything on today's plan, and math and code answers are checked the way you'd write them.
+Zoonk 2.7 is a redesign of the whole app. Every screen now shows one thing, and it shows it before it says it: a mark on the answer you picked, a meter for how far you've come, a big number for what matters and one button for what's next.
 
-## See what went wrong without losing your place
+Most of us glance at a screen before we read it, especially on a phone at the end of a long day. Zoonk used to answer in sentences: a paragraph under every answer, a summary page full of numbers, a Plan that explained itself line by line. I want you to know where you stand in a second, so your energy goes into what you're learning instead of into reading the app.
 
-You pick an answer, it's wrong, and the page scrolls down to a block of text under the question. By the time you've read it, you've lost track of which option you picked and which one was right. Then the lesson ends on a summary page full of numbers, and you have to work out what to do next.
+## Your answer stays in view
 
-Now, when you press **Check**, the question stays where it is. Your pick and the right answer are marked on the options themselves, and a bar at the bottom says whether you got it, what the answer is and why. If you want the longer explanation, tap **Explain**. If you missed an answer you built word by word, you get **Try again** first.
+You pick an answer, it's wrong, and the page scrolls down to a block of text. By the time you've read it, you've lost track of which option you picked and which one was right.
 
-Finishing a lesson is a few short screens, one at a time: **Lesson complete**, then anything you earned, then the next step of your day with a single **Start** button. A plain lesson takes two taps. When the day is over, you see **Done for today** and what's coming **Tomorrow**. Today, Plan, your exam page and Statistics are redrawn the same way, with meters and big numbers in place of paragraphs.
+Now the question stays exactly where it was. Your pick and the right answer are marked on the options themselves, and the bar at the bottom says whether you got it, the right answer and why. Tap **Explain** for the longer explanation, and if you missed an answer you built word by word, you get **Try again** first. Picks, right answers and wrong answers also have their own sounds now, and you can turn them off with **Sounds** in the lesson menu.
 
 <Screens>
   <Screen
@@ -35,24 +35,123 @@ Finishing a lesson is a few short screens, one at a time: **Lesson complete**, t
     darkSrc="/blog/2026/zoonk-2-7/verdict-miss-dark.webp"
     src="/blog/2026/zoonk-2-7/verdict-miss.webp"
   >
-    Your answer and the right one, side by side
+    Your pick and the right answer, marked in place
+  </Screen>
+</Screens>
+
+## Lessons that end in two taps
+
+Finishing a lesson used to land you on one long page of stats, and you had to work out what to do next.
+
+Now a lesson ends with a few short screens, one thing each. **Lesson complete** shows the Brain Power you earned and how many you got right. If you reached a new level, finished a mission or earned a certificate, each gets its own screen. Then you see the rest of your day as a line of steps, with one **Start** button for the next one. A plain lesson takes two taps.
+
+When your day is done, **Done for today** shows the week you've built and the minutes you studied, then what's coming **Tomorrow**. If you stop early, you see **Done for now**.
+
+<Screens>
+  <Screen
+    alt="Lesson complete under a smiling study buddy, with +19 Brain Power, four blue marks for 4 of 4 right, and 5 min, above a Continue button."
+    darkSrc="/blog/2026/zoonk-2-7/lesson-complete-dark.webp"
+    src="/blog/2026/zoonk-2-7/lesson-complete.webp"
+  >
+    What you earned, at a glance
   </Screen>
   <Screen
-    alt="The screen after a finished practice: a line of the day's steps with two done, the next lesson What you own when you buy a share (Lesson, 5 min, Once more: this one's been tricky), and Stop for today and Start buttons."
+    alt="The next step after a finished practice: a line of the day's steps with two done, the next lesson What you own when you buy a share (Lesson, 5 min, Once more: this one's been tricky), and Stop for today and Start buttons."
     darkSrc="/blog/2026/zoonk-2-7/up-next-dark.webp"
     src="/blog/2026/zoonk-2-7/up-next.webp"
   >
     One button to keep going
   </Screen>
+  <Screen
+    alt="Done for today under a row of week marks from Monday to Sunday with today filled in, showing 14 min studied and +596 Brain Power, above a Continue button."
+    darkSrc="/blog/2026/zoonk-2-7/done-for-today-dark.webp"
+    src="/blog/2026/zoonk-2-7/done-for-today.webp"
+  >
+    The end of your day
+  </Screen>
 </Screens>
 
-## Practice a hard word in the sentence where you missed it
+## Today, your Plan and your progress in one look
 
-You say a word right and get told you said something else. Or you drill a hard word on its own until it sounds fine, then trip over it again the moment it sits in a real sentence.
+You open the app with ten minutes to spare and want to know two things: what's left today, and whether you're on track. Before, the answers were spread across cards and lines of text.
 
-**Say it again** brings back the words you had trouble saying, and now it shows each one inside the sentence where you first missed it, with the word marked. You say the whole sentence, but only the marked word is graded, so a slip somewhere else doesn't count against you. A round is five sentences. If you only say the word on its own, Zoonk asks for the whole sentence instead of grading it.
+**Today** now opens with the minutes you have left and your day as a short meter, then the steps themselves and one **Continue** button. Every step has a **⋯** menu, so you can skip what doesn't fit today and put it back later. Your **Plan** leads with how much you've done as a big percentage and the date you'll get there, then one line that runs through your whole path. **Statistics** starts with the days you've studied, six months of them in a grid, then your level, Energy, right answers and best day, one row each.
 
-We also made speaking checks a lot less likely to mark you wrong when you were right. Every spoken answer is now heard twice, and a word only counts as wrong when both listens agree. On a test set of 220 real recordings, right answers marked wrong went from 13 to between 7 and 9, and a sentence that comes through clearly is accepted in under a second.
+<Screens>
+  <Screen
+    alt="Today for ENEM 2027 with 43 min left and a day meter, Review done, Fix 2 mistakes (Math, 2 min), The rule of three, Percentages and discounts, A raise, then a discount, Practice 1 and Practice 2, then Missions +50 BP, Up to date with seven day rings, and a Continue button."
+    darkSrc="/blog/2026/zoonk-2-7/today-dark.webp"
+    src="/blog/2026/zoonk-2-7/today.webp"
+  >
+    Your day as a few steps
+  </Screen>
+  <Screen
+    alt="The Plan for Master quantum physics showing 4% done, a flag at Jul 2027, Up to date rings, and Your path as one line through Solve equations and use vectors, Functions and graphs, Exponents and scientific notation, 17 more chapters, The Trickster and later phases dated Feb and Apr 2027."
+    darkSrc="/blog/2026/zoonk-2-7/plan-dark.webp"
+    src="/blog/2026/zoonk-2-7/plan.webp"
+  >
+    How far you are, and until when
+  </Screen>
+  <Screen
+    alt="Statistics showing 23 days studied, a six-month grid from July to December filled in for November and December, and rows for Level 2, Energy 76%, Right answers 80.1% and Best day."
+    darkSrc="/blog/2026/zoonk-2-7/statistics-dark.webp"
+    src="/blog/2026/zoonk-2-7/statistics.webp"
+  >
+    Every day you studied
+  </Screen>
+</Screens>
+
+## Exams and mock results you can read in a second
+
+When you're preparing for an exam, the questions that keep you up at night are simple: how many days are left, and would I pass today?
+
+Your exam page now leads with the days left in big numbers and the exam dates drawn as calendar pages. Your mock exams sit side by side as columns, so you can see whether your score is rising, and each subject has its own meter. A mock exam's result opens on your estimated score range, then one bar for your right and wrong answers and one row per subject.
+
+<Screens>
+  <Screen
+    alt="The ENEM exam page showing 344 days left, two calendar pages for Sunday Nov 14 and Sunday Nov 21, 2027, Mock exams as columns with 70% right answers on Nov 29 and the next mock on Dec 27, and By subject meters for Languages 71% and Humanities 67%, with Take an extra mock."
+    darkSrc="/blog/2026/zoonk-2-7/exam-dark.webp"
+    src="/blog/2026/zoonk-2-7/exam.webp"
+  >
+    Days left, and how your mocks are going
+  </Screen>
+  <Screen
+    alt="Mock exam 1's result showing 450–570 estimated on a scale to 1,000, an Answers bar with 21 right and 9 wrong, By subject ranges for English 370–670, Languages 430–580 and Humanities 440–570, and To review with 9 questions."
+    darkSrc="/blog/2026/zoonk-2-7/mock-result-dark.webp"
+    src="/blog/2026/zoonk-2-7/mock-result.webp"
+  >
+    Your score first, the details after
+  </Screen>
+</Screens>
+
+## A real fight with the Trickster
+
+Every week, the Trickster challenges you on what you studied. It used to feel like one more quiz.
+
+Now it's a fight on a stage. The Trickster reacts to every answer with a move and a sound, your hits and misses land on its shield, and the fight ends on a showdown. A weekly fight is 5 questions and you need 4 to win, and the bigger fight at the end of a phase is 10 questions with 7 to win. If you lose, you can try again the same week, and you keep the Brain Power you earned. Your first finished weekly fight, won or lost, gets you the aviator glasses.
+
+<Screens>
+  <Screen
+    alt="A Trickster fight: plates and rings at the top, the question Old sodium street lamps glow yellow-orange instead of white. Why? with the wrong pick Sodium absorbs every other color marked, and a bottom bar where the Trickster's shield reads Blocked, 3 more and the Trickster wins."
+    darkSrc="/blog/2026/zoonk-2-7/duel-dark.webp"
+    src="/blog/2026/zoonk-2-7/duel.webp"
+  >
+    Every answer lands on the stage
+  </Screen>
+  <Screen
+    alt="The showdown: the study buddy in star glasses beside a beaten Trickster with a broken shield, You beat the Trickster!, +546 Brain Power, 7 of 8 right and a Trap hunter badge, with See answers and Continue."
+    darkSrc="/blog/2026/zoonk-2-7/duel-won-dark.webp"
+    src="/blog/2026/zoonk-2-7/duel-won.webp"
+  >
+    The showdown
+  </Screen>
+</Screens>
+
+## Hard words, inside their sentence
+
+You say a word right and get told you said something else. Or you drill a hard word on its own until it sounds fine, then trip over it again in a real sentence.
+
+**Say it again** now brings back each word you had trouble saying inside the sentence where you first missed it, with the word marked. You say the whole sentence, and only the marked word is graded. Spoken answers are also heard twice now, and a word only counts as wrong when both listens agree. On 220 real recordings, right answers marked wrong went from 13 to between 7 and 9.
 
 <Screens>
   <Screen
@@ -64,66 +163,16 @@ We also made speaking checks a lot less likely to mark you wrong when you were r
   </Screen>
 </Screens>
 
-## Skip what doesn't fit today
-
-Some days you have twenty minutes instead of forty-five. Or you're on a bus and can't talk, and today's plan has a live call in it. Until now, the only way around it was to leave the day unfinished.
-
-Every activity on Today now has a **⋯** menu with a skip that says exactly what it removes, such as **Skip this lesson for today** or **Skip this review for today**. You'll find it on the Today row, on the **Up next** card and inside the activity itself. Skipped items fold into one line at the top of your day, such as **1 done · 1 skipped**, and **Put back today** brings one back while the day is still open.
-
-Skipped lessons come back first the next time you ask for more. If you skip everything that's left, the day closes with **Nothing left for today**. Mock exams can't be skipped, and neither can a call that has already started.
-
-<Screens>
-  <Screen
-    alt="Today for Understand the stock market with 14 min left: What you already know done, Fix 2 mistakes, What you own when you buy a share, and Where a price comes from with its menu open on Skip this lesson for today."
-    darkSrc="/blog/2026/zoonk-2-7/today-skip-dark.webp"
-    src="/blog/2026/zoonk-2-7/today-skip.webp"
-  >
-    Skip one thing, keep the rest
-  </Screen>
-  <Screen
-    alt="Today with 8 min left and an open 1 done · 1 skipped line listing What you already know and the greyed Where a price comes from, whose menu shows Put back today."
-    darkSrc="/blog/2026/zoonk-2-7/today-skipped-dark.webp"
-    src="/blog/2026/zoonk-2-7/today-skipped.webp"
-  >
-    Put it back while the day is open
-  </Screen>
-</Screens>
-
-## Math and code checked the way you write them
-
-You type `5(p + 2)` into an algebra task and get told "Not quite", even though it's the lesson's own answer. Or you're coding on your phone, and your output and the expected output sit side by side, cut off halfway through each line.
-
-Formulas are now graded the way you'd write them on paper, with signs like × ÷ − π and exponents like `x²`. While you type, a line above the examples tells you where you stand: **Close the bracket to see your results.**, **There's no x in this task. Use p.** or **3 of 3 examples pass.** Spreadsheet tasks still follow spreadsheet rules, the same as Sheets or Excel.
-
-On a phone, coding tasks now stack **Output** above **Expected**, so each printed line keeps its spaces and line breaks. When you press **Run** and your program prints the wrong thing, Zoonk underlines where your output first differs, and after a wrong **Check** you can switch between **Show working code** and **Show your code** to compare the two.
-
-<Screens>
-  <Screen
-    alt="An algebra task, Five friends each buy a T-shirt that costs p reais, plus R$2 shipping per shirt. Write what they pay in total., with 5(p + 2) typed, 3 of 3 examples pass., and a table where p of 80, 50 and 36 gives 410, 260 and 190, each checked."
-    darkSrc="/blog/2026/zoonk-2-7/formula-dark.webp"
-    src="/blog/2026/zoonk-2-7/formula.webp"
-  >
-    Write formulas like on paper
-  </Screen>
-  <Screen
-    alt="A Python task, Fix the price program, in prices.py with line 3 price = price + change open to edit, Run and Start over buttons, and Output After -20%: R$ 100.00 stacked above Expected After -20%: R$ 96.00, with 100 and 96 underlined."
-    darkSrc="/blog/2026/zoonk-2-7/code-phone-dark.webp"
-    src="/blog/2026/zoonk-2-7/code-phone.webp"
-  >
-    See the first character that's off
-  </Screen>
-</Screens>
-
 ## Also new
 
-- **Pages open the moment you tap:** going from your Plan to this week's challenge, a placement test or a mind map deck used to show loading placeholders while the page waited on our servers. Now the page is there with the tap. On a slowed-down phone connection, this week's challenge opens in about 135 ms instead of still loading after a full second.
-- **A livelier weekly fight:** the Trickster, who challenges you on what you studied that week, now reacts to every answer with a move and a sound, and the fight ends on a showdown. If you lose this week's fight, you can try again the same week, and a loss keeps the Brain Power you earned.
-- **Sounds in lessons:** a pick, a right answer, a wrong answer and each celebration now have their own sound. Turn them off with **Sounds** in the lesson menu.
-- **Plans for one exam paper:** asking for one paper of an exam taken subject by subject, such as the ЕГЭ in physics, the matura or an AP exam, now plans that paper alone instead of the whole exam.
-- **Japanese reading tiles that keep words whole:** verb endings stay on their word, so おはようございます is one tile, and a correct sentence is accepted however the tiles are split.
-- **An honest lesson count:** the **Lessons** count on Activity and Statistics now counts reviews, practice, calls, mock exams and replays too, and past days were corrected.
-- **Advanced language plans:** language goals aimed at C1 or C2 always include advanced lessons, so you don't hit a wall once you get there.
-- **Tabs left open overnight:** if you leave a lesson open past midnight, **Start** and **Try again** take you straight to your new day instead of doing nothing until you reload.
+- **Skip anything on today's plan:** the **⋯** menu on every step says what it removes, such as **Skip this lesson for today**. Skipped steps fold into one line, **Put back today** brings one back, and skipped lessons come back first the next time you ask for more.
+- **Pages open the moment you tap:** going from your Plan to this week's challenge, a placement test or a mind map deck used to show loading placeholders. On a slowed-down phone connection, this week's challenge now opens in about 135 ms instead of still loading after a full second.
+- **Formulas the way you write them:** in algebra tasks, `5(p + 2)`, `5p + 10` and `5 × (p + 2)` are all accepted, and a line above the examples tells you where you stand, such as **3 of 3 examples pass.**
+- **Coding that fits your phone:** **Output** sits above **Expected**, the first difference is underlined, and after a wrong answer you can switch between **Show working code** and **Show your code**.
+- **The free limit, shown before you tap:** when you reach it, Today shows the next lesson locked with **Subscribe** and offers a practice you can still start.
+- **Plans for one exam paper:** asking for one paper of an exam taken subject by subject, such as the ЕГЭ in physics, the matura or an AP exam, now plans that paper alone.
+- **Japanese reading tiles that keep words whole:** おはようございます is one tile now, and a correct sentence is accepted however the tiles are split.
+- **An honest lesson count:** **Lessons** on Activity and Statistics now counts reviews, practice, calls, mock exams and replays too, and past days were corrected.
 
 The release notes for [2.7.0](https://github.com/zoonk/zoonk/releases/tag/v2.7.0) and the updates before it ([2.6.2](https://github.com/zoonk/zoonk/releases/tag/v2.6.2) and [2.6.4](https://github.com/zoonk/zoonk/releases/tag/v2.6.4)) have everything else that changed.
 
