@@ -64,15 +64,32 @@ function listPartWritings(part: string): string[] {
   );
 }
 
-/** Each way of writing a part that names only that part. */
+function listSubjectNames(subject: Subject): string[] {
+  return [subject.name, subject.shortName ?? ""].filter((name) => name.length > 0);
+}
+
+/**
+ * Each way of writing a part that names only that part and no subject, since a test named after its
+ * subject (a redação) is read as the subject.
+ */
 function mapPartWritings(structure: Structure): Map<string, string> {
+  const subjectNames = new Set(
+    structure.subjects
+      .flatMap((subject) => listSubjectNames(subject))
+      .map((name) => normalizeString(name)),
+  );
+
   const parts = new Set([
     ...structure.subjects.flatMap((subject) => listSubjectGroups(subject)),
     ...listScoredParts(structure).map((scored) => scored.name),
   ]);
 
   const owners = Map.groupBy(
-    [...parts].flatMap((part) => listPartWritings(part).map((writing) => ({ part, writing }))),
+    [...parts].flatMap((part) =>
+      listPartWritings(part)
+        .filter((writing) => !subjectNames.has(normalizeString(writing)))
+        .map((writing) => ({ part, writing })),
+    ),
     ({ writing }) => writing,
   );
 
@@ -85,15 +102,43 @@ function mapPartWritings(structure: Structure): Map<string, string> {
   );
 }
 
-function listSubjectNames(subject: Subject): string[] {
-  return [subject.name, subject.shortName ?? ""].filter((name) => name.length > 0);
-}
-
 type Reader = {
+  /** The names of the subjects each part is asked about, normalized. */
+  asked: ReadonlyMap<string, ReadonlySet<string>>;
   documents: readonly ExtractionDocument[];
   names: readonly string[];
   writings: ReadonlyMap<string, string>;
 };
+
+type Entry = { entry: string; lead: string; line: number; name: string };
+
+/**
+ * The text that holds the entry's number: the entry, and the number before its name ("12 questões
+ * de Linguagens") unless the line names another subject the part asks, since "24 questões de
+ * Física, Química e Biologia" counts them together.
+ */
+function listNumberText({
+  entries,
+  index,
+  others,
+}: {
+  entries: readonly Entry[];
+  index: number;
+  others: ReadonlySet<string>;
+}): string[] {
+  const entry = entries[index];
+
+  if (!entry) {
+    return [];
+  }
+
+  const isShared = entries.some(
+    (other, at) =>
+      at !== index && other.line === entry.line && others.has(normalizeString(other.name)),
+  );
+
+  return isShared ? [entry.entry] : [entry.entry, entry.lead];
+}
 
 /**
  * The part a subject's entry sits in: the nearest part the quote names before it, else a part named
@@ -145,6 +190,8 @@ function checkStated({
   }
 
   const own = new Set(listSubjectNames(pair.subject).map((name) => normalizeString(name)));
+  const asked = reader.asked.get(pair.part) ?? new Set<string>();
+  const others = new Set([...asked].filter((name) => !own.has(name)));
 
   const stretches = findQuotedStretches({
     names: reader.names,
@@ -156,7 +203,7 @@ function checkStated({
     entries.some(
       (entry, index) =>
         own.has(normalizeString(entry.name)) &&
-        [entry.entry, entry.lead].some((passage) =>
+        listNumberText({ entries, index, others }).some((passage) =>
           statesNumber({ passage, value: stated.value }),
         ) &&
         findEntryPart({ before, entries, index, writings: reader.writings }) === pair.part,
@@ -252,7 +299,21 @@ export function applyPartNumbers({
   const { structure } = content;
   const writings = mapPartWritings(structure);
 
+  const pairs = listPairs(structure);
+
+  const asked = new Map(
+    [...Map.groupBy(pairs, (pair) => pair.part)].map(([part, items]) => [
+      part,
+      new Set(
+        items
+          .flatMap((item) => listSubjectNames(item.subject))
+          .map((name) => normalizeString(name)),
+      ),
+    ]),
+  );
+
   const reader: Reader = {
+    asked,
     documents,
     names: [
       ...new Set([
@@ -263,7 +324,7 @@ export function applyPartNumbers({
     writings,
   };
 
-  const numbers = listPairs(structure).flatMap((pair, index) => {
+  const numbers = pairs.flatMap((pair, index) => {
     const own = findings.filter((finding) => finding.pair === index + 1);
     const found = toPartNumbers({ findings: own, pair, reader });
     return found ? [{ found, subject: pair.subject }] : [];

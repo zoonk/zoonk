@@ -215,23 +215,28 @@ describe(applyPartNumbers, () => {
   });
 
   it("reads a count written before the subject, under its part's heading", () => {
-    const first = "1ª Fase: Prova de Conhecimentos Gerais";
-    const second = "2ª Fase: Prova de Conhecimentos Específicos";
-    const line = "2º dia: 12 questões contemplando a área de Linguagens e suas tecnologias.";
+    const first = "Prova de Conhecimentos Gerais (1ª fase)";
+    const second = "Prova de Conhecimentos Específicos e Redação (2ª fase)";
+    const shared = "1º dia: 24 questões contemplando as áreas de Ciências Humanas e Matemática.";
+    const line = "2º dia: 12 questões contemplando a área de Linguagens e Redação.";
 
     const exam = content({
-      subjects: ["Linguagens e suas Tecnologias", "Matemática e suas Tecnologias"].map((name) =>
-        subject({ group: first, name, otherGroups: [second] }),
-      ),
+      parts: [scoredPart("Redação")],
+      subjects: [
+        ...["Linguagens", "Ciências Humanas", "Matemática"].map((name) =>
+          subject({ group: first, name, otherGroups: [second] }),
+        ),
+        subject({ group: second, name: "Redação" }),
+      ],
     });
 
     const notice = [
       "1ª FASE: PROVA DE CONHECIMENTOS GERAIS",
       "90 questões objetivas.",
-      "2ª FASE: PROVA DE CONHECIMENTOS ESPECÍFICOS",
-      "1º dia: 24 questões.",
+      "2ª FASE: PROVA DE CONHECIMENTOS ESPECÍFICOS E REDAÇÃO",
+      "Constará de 36 questões discursivas e uma redação.",
+      shared,
       line,
-      "| Matemática e suas Tecnologias |",
     ].join("\n");
 
     const result = applyPartNumbers({
@@ -239,13 +244,14 @@ describe(applyPartNumbers, () => {
       documents: [{ sourceId: "manual", text: notice }],
       findings: [
         finding(2, { questions: stated(line, 12) }),
-        finding(4, { questions: stated("1º dia: 24 questões.\n2º dia: 12 questões", 24) }),
-        finding(4, { questions: stated("12 questões contemplando a área de Linguagens", 12) }),
+        finding(4, { questions: stated(shared, 24) }),
+        finding(6, { questions: stated("12 questões contemplando a área de Linguagens", 12) }),
       ],
     });
 
     expect(partNumbersOf(result)).toStrictEqual({
-      "Linguagens e suas Tecnologias": [
+      "Ciências Humanas": null,
+      Linguagens: [
         {
           citation: { passage: line, sourceId: "manual" },
           maxPoints: null,
@@ -253,7 +259,8 @@ describe(applyPartNumbers, () => {
           questions: 12,
         },
       ],
-      "Matemática e suas Tecnologias": null,
+      Matemática: null,
+      Redação: null,
     });
   });
 

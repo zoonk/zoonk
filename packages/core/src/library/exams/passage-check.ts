@@ -240,7 +240,8 @@ export function findQuotedEntries({
   );
 }
 
-type QuotedEntry = { entry: string; lead: string; name: string };
+/** `line` is the page line the entry starts on. */
+type QuotedEntry = { entry: string; lead: string; line: number; name: string };
 
 /**
  * The text before an entry on its own line, inside the stretch, when no other entry starts there:
@@ -249,6 +250,10 @@ type QuotedEntry = { entry: string; lead: string; name: string };
 function findLead({ entry, page, span }: { entry: Span; page: string; span: Span }): string {
   const lineStart = page.lastIndexOf("\n", entry.start - 1) + 1;
   return page.slice(Math.max(span.start, lineStart), entry.start);
+}
+
+function countLines(text: string): number {
+  return text.split("\n").length;
 }
 
 /**
@@ -282,6 +287,7 @@ export function findQuotedStretches({
         return {
           entry: page.slice(entry.start, Math.min(entry.end, span.end)),
           lead: isFirstOnLine ? lead : "",
+          line: countLines(page.slice(0, entry.start)),
           name: entry.name,
         };
       }),
