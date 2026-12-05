@@ -140,19 +140,18 @@ function caseHeader({
   position: string;
   renderer: OutputRenderer;
 }): Html {
-  if (!renderer.header) {
-    return html`<p class="eyebrow">${position}</p>
-      <details class="input">
-        <summary>What the task was given</summary>
-        ${genericValue(input)}
-      </details>`;
-  }
+  const header = renderer.header?.(input);
 
-  const header = renderer.header(input);
-
-  return html`<p class="eyebrow">${[position, ...header.facts].join(" · ")}</p>
-    <h2>${header.title}</h2>
-    ${header.note}`;
+  return html`<p class="eyebrow">${[position, ...(header?.facts ?? [])].join(" · ")}</p>
+    ${
+      header &&
+      html`<h2>${header.title}</h2>
+        ${header.note}`
+    }
+    <details class="input">
+      <summary>Everything the task was given</summary>
+      ${genericValue(input)}
+    </details>`;
 }
 
 /** The case's own lines open; the reading notes every case of the task shares, folded under them. */

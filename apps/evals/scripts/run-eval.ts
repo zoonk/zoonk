@@ -476,7 +476,16 @@ async function runEvals({
 /** Models with saved outputs for a task, so `--saved` works without naming them. */
 async function savedModelIds(taskId: string): Promise<string[]> {
   const outputs = await getAllOutputsForTask(taskId);
-  return [...outputs.keys()].toSorted();
+  const saved = [...outputs.keys()].toSorted();
+  const unpriced = saved.filter((modelId) => !getModelById(modelId));
+
+  if (unpriced.length > 0) {
+    process.stdout.write(
+      `${taskId}: left out saved outputs from models no longer in src/lib/models.ts, which can't be priced: ${unpriced.join(", ")}\n`,
+    );
+  }
+
+  return saved.filter((modelId) => getModelById(modelId));
 }
 
 function caseNote(result: EvalResult): string {
