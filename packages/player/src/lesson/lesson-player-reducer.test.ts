@@ -15,7 +15,7 @@ import {
 } from "./_test-utils/lesson-steps";
 import { showAttemptInView } from "./_utils/lesson-attempts";
 import { lessonPlayerReducer } from "./lesson-player-reducer";
-import { getLessonScreen } from "./lesson-player-screen";
+import { countLessonAnswers, getLessonScreen } from "./lesson-player-screen";
 import {
   type LessonPlayerAction,
   type LessonPlayerState,
@@ -834,7 +834,7 @@ describe(lessonPlayerReducer, () => {
     });
   });
 
-  it("marks a part-right miss apart from a wrong one", () => {
+  it("marks a part-right miss apart from a wrong one, and counts it as a miss", () => {
     const partRight: LessonPlayerAction = {
       counts: true,
       result: { ...stepResult(false), score: 0.5 },
@@ -845,6 +845,11 @@ describe(lessonPlayerReducer, () => {
     const state = play([typedAnswerStep("write"), summaryStep("end")], [partRight]);
 
     expect(getLessonScreen(state).segments).toStrictEqual(["almost", "ahead"]);
+
+    expect(countLessonAnswers(getLessonScreen(state).segments)).toStrictEqual({
+      correctCount: 0,
+      incorrectCount: 1,
+    });
   });
 
   it("shows a missed check's answer at once outside language practice", () => {

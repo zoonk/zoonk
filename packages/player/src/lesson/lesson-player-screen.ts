@@ -252,6 +252,17 @@ function getScreenActions(
   };
 }
 
+/** A part-right answer is a miss too. */
+const MISSED = new Set<TaskSegment>(["almost", "wrong"]);
+
+/** The lesson's answers at its end. */
+export function countLessonAnswers(segments: readonly TaskSegment[]) {
+  return {
+    correctCount: segments.filter((segment) => segment === "right").length,
+    incorrectCount: segments.filter((segment) => MISSED.has(segment)).length,
+  };
+}
+
 export function getLessonScreen(state: LessonPlayerState): LessonScreen {
   const step = isAtEnd(state) ? null : getCurrentStep(state);
   const isPlaying = state.phase === "playing" && state.run.status !== "refused";
