@@ -83,7 +83,7 @@ final class UnderstoodRowsTests: XCTestCase {
       ],
       contentCountry: [
         "code": "PT", "name": "Portugal", "kind": "content", "editable": true, "source": "home",
-        "lessonVariety": ["language": "pt", "region": "BR"], "rebuild": "none",
+        "rebuild": "none",
       ])
     let exam = try understoodGoal(
       draft: [
@@ -92,7 +92,7 @@ final class UnderstoodRowsTests: XCTestCase {
       ],
       contentCountry: [
         "code": "AR", "name": "Argentina", "kind": "exam", "editable": false, "source": "said",
-        "lessonVariety": NSNull(), "rebuild": "none",
+        "rebuild": "none",
       ])
 
     let content = try XCTUnwrap(
@@ -102,7 +102,6 @@ final class UnderstoodRowsTests: XCTestCase {
 
     XCTAssertEqual(content.field, .contentCountry)
     XCTAssertNotNil(content.badge, "It came from where the learner lives")
-    XCTAssertNotNil(content.note, "Portugal's lessons are written in Brazilian Portuguese")
     XCTAssertNil(examCountry.field)
     XCTAssertNotNil(examCountry.badge, "The learner named the exam's country")
   }

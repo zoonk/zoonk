@@ -1791,65 +1791,6 @@
         }
       }
     },
-    "Applying it rebuilds your plan for this country. The lessons you've finished stay done." : {
-      "comment" : "What applying the content country the buddy offered does",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenn du das übernimmst, erstelle ich deinen Plan für dieses Land neu. Abgeschlossene Lektionen bleiben abgeschlossen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al aplicarlo, tu plan se vuelve a preparar para este país. Las lecciones que terminaste siguen marcadas como completadas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton plan est recréé pour ce pays quand tu appliques ce choix. Les leçons déjà terminées restent validées."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se applichi la modifica, il tuo piano viene ricreato per questo paese. Le lezioni che hai finito restano completate."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "適用すると、この国に合わせて学習計画を作り直します。終えたレッスンは完了済みのままです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "적용하면 이 국가에 맞춰 계획을 다시 만들어요. 끝낸 레슨은 완료 상태로 유지돼요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zastosowanie tej zmiany oznacza przygotowanie twojego planu od nowa dla tego kraju. Ukończone lekcje pozostają zaliczone."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ao aplicar, seu plano é refeito para esse país. As aulas que você já fez continuam feitas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uyguladığında planın bu ülkeye göre yeniden hazırlanır. Bitirdiğin dersler yeni planda da tamamlanmış sayılır."
-          }
-        }
-      }
-    },
     "Ask %@" : {
       "comment" : "Opens the buddy's panel; the argument is the buddy's name\nTitle of the buddy's panel; the argument is the buddy's name",
       "localizations" : {
@@ -2376,6 +2317,71 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planın hakkında %@ ile konuş"
+          }
+        }
+      }
+    },
+    "Ask %@. %@ can explain this another way." : {
+      "comment" : "Accessible name of the button that opens the learner's buddy, after two misses on the same idea. The argument is the buddy's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ fragen. %2$@ kann es dir auch anders erklären."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ask %1$@. %2$@ can explain this another way."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntarle a %1$@. %2$@ puede explicarte esto de otra manera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à %1$@. %2$@ peut te l’expliquer autrement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiedi a %1$@. %2$@ può spiegartelo in un altro modo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@に聞く。%2$@が別の方法で説明してくれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@에게 물어보기. %2$@에게 다른 방식의 설명을 들을 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapytaj %1$@. %2$@ może wyjaśnić to w inny sposób."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pergunte para %1$@. %2$@ pode explicar isso de outro jeito."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ile konuş. %2$@ bunu sana başka bir şekilde açıklayabilir."
           }
         }
       }
@@ -3082,6 +3088,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sesli sohbetler şu anda herkese kapalı. Daha sonra tekrar dene."
+          }
+        }
+      }
+    },
+    "Change country" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Land ändern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar de país"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer de pays"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia paese"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "国を変更する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "국가 바꾸기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmień kraj"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar o país"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ülkeyi değiştir"
           }
         }
       }
@@ -8089,6 +8153,64 @@
         }
       }
     },
+    "We'll make a new plan for it. Finished lessons stay done." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir erstellen dafür einen neuen Plan. Abgeschlossene Lektionen bleiben abgeschlossen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepararemos un nuevo plan para ese país. No tendrás que repetir las lecciones completadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On préparera un nouveau plan pour ce pays. Les leçons terminées le restent."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creeremo un nuovo piano per quel paese. Non dovrai rifare le lezioni già completate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その国に合わせて新しい学習計画を作成します。レッスンの完了状況は引き継がれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 국가에 맞춰 계획을 새로 만들 거예요. 완료한 레슨은 그대로 유지돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przygotujemy nowy plan dla tego kraju. Ukończone lekcje nadal będą zaliczone."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gente vai criar um novo plano para esse país. Você não precisa refazer as aulas concluídas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ülkeye göre yeni bir plan hazırlayacağız. Bitirdiğin dersleri tekrar yapman gerekmeyecek."
+          }
+        }
+      }
+    },
     "What comes next?" : {
       "comment" : "A question to the buddy about the plan, sent with one tap",
       "localizations" : {
@@ -9088,71 +9210,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planın olduğu gibi kalıyor."
-          }
-        }
-      }
-    },
-    "Ask %@. %@ can explain this another way." : {
-      "comment" : "Accessible name of the button that opens the learner's buddy, after two misses on the same idea. The argument is the buddy's name.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ fragen. %2$@ kann es dir auch anders erklären."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Ask %1$@. %2$@ can explain this another way."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preguntarle a %1$@. %2$@ puede explicarte esto de otra manera."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demander à %1$@. %2$@ peut te l’expliquer autrement."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chiedi a %1$@. %2$@ può spiegartelo in un altro modo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@に聞く。%2$@が別の方法で説明してくれます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@에게 물어보기. %2$@에게 다른 방식의 설명을 들을 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zapytaj %1$@. %2$@ może wyjaśnić to w inny sposób."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pergunte para %1$@. %2$@ pode explicar isso de outro jeito."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ ile konuş. %2$@ bunu sana başka bir şekilde açıklayabilir."
           }
         }
       }

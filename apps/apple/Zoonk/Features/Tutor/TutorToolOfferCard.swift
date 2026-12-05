@@ -235,24 +235,13 @@ struct TutorToolOfferCard: View {
           ),
         action: .chooseVariety(goalID: variety.goalId, region: variety.targetRegion))
     case .TutorToolOfferCountry(let country):
-      let variety = country.lessonVariety.flatMap {
-        try? PracticeJSON.recode($0, as: LessonVariety.self)
-      }
-
       switch country.kind {
       case .contentCountry:
         return Content(
           flag: flagEmoji(country.country),
           title: Text(contentCountryLine(country.countryName)),
           description: Text(
-            [
-              String(
-                localized:
-                  "Applying it rebuilds your plan for this country. The lessons you've finished stay done.",
-                table: "Tutor",
-                comment: "What applying the content country the buddy offered does"),
-              variety.map(lessonLanguageLine),
-            ].compactMap(\.self).joined(separator: "\n")),
+            "We'll make a new plan for it. Finished lessons stay done.", tableName: "Tutor"),
           action: .chooseCountry(country.country, goalID: country.goalId))
       case .homeCountry:
         return Content(
@@ -357,7 +346,7 @@ private struct TutorContentCountryApply: View {
     TutorApplyButton(
       isApplied: learner.summary.value?.goals.first { $0.id == goalID }?.contentCountry?.code
         == country,
-      label: Text("Apply", tableName: "Tutor", comment: "Applies a plan change the buddy proposed"),
+      label: Text("Change country", tableName: "Tutor"),
       applied: Text(
         "Saved. Your new plan is getting ready, and you can keep studying.",
         tableName: "Tutor",

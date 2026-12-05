@@ -3,21 +3,19 @@ import XCTest
 @testable import Zoonk
 
 final class CountryChoiceTests: XCTestCase {
-  func testACoreSuggestionKeepsWhereTheLearnerLivesAndItsLessonLanguage() throws {
+  func testACoreSuggestionKeepsWhereTheLearnerLives() throws {
     let choices = try JSONDecoder().decode(
       [CountryChoice].self,
       from: Data(
         #"""
-        [{"code":"PT","name":"Portugal","lessonVariety":{"language":"pt","region":"BR"},"tag":"home"},
-         {"code":"BR","name":"Brasil","lessonVariety":null,"tag":null}]
+        [{"code":"PT","name":"Portugal","tag":"home"},
+         {"code":"BR","name":"Brasil","tag":null}]
         """#.utf8))
 
     XCTAssertEqual(
       choices,
       [
-        CountryChoice(
-          code: "PT", name: "Portugal", isHome: true,
-          lessonVariety: LessonVariety(language: "pt", region: "BR")),
+        CountryChoice(code: "PT", name: "Portugal", isHome: true),
         CountryChoice(code: "BR", name: "Brasil"),
       ])
   }
