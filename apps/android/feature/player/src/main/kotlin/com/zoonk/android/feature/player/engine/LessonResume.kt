@@ -4,9 +4,9 @@ import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
 
-/** Each screen's first answer, oldest first. */
+/** Each screen's first answer, oldest first; a take the learner disputed counts neither way, so it's none, nor a break in a streak. */
 internal fun runVerdicts(answers: List<RunAnswer>): Map<String, Boolean> =
-    answers.distinctBy(RunAnswer::stepId).associate { it.stepId to it.isCorrect }
+    answers.filterNot { it.result.disputed }.distinctBy(RunAnswer::stepId).associate { it.stepId to it.isCorrect }
 
 private fun LessonPlayerState.missedOnce(answers: List<RunAnswer>): List<String> =
     queue.filter { stepId ->
