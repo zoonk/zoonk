@@ -1,8 +1,15 @@
 import {
+  lessonRedraftRequestSchema,
+  lessonRedraftResponseSchema,
   lessonRegenerationRequestSchema,
   lessonRegenerationResponseSchema,
 } from "../schemas/lesson-regenerations";
-import { unauthorizedResponse, validationErrorResponse } from "../schemas/responses";
+import { lessonPathParamsSchema } from "../schemas/paths";
+import {
+  notFoundResponse,
+  unauthorizedResponse,
+  validationErrorResponse,
+} from "../schemas/responses";
 import { staffApprovalResponses } from "../schemas/staff-approval";
 import { AUTHENTICATED_SECURITY } from "../security";
 
@@ -27,6 +34,31 @@ export const lessonRegenerationPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Rewrite lessons by model or prompt version (admins)",
+      tags: ["Library lessons"],
+    },
+  },
+  "/library/lessons/{lessonId}/redrafts": {
+    post: {
+      description:
+        "Writes again a shared Library lesson whose drafts were set aside, once a fix for what held them back has shipped: its held-back drafts are cleared, plans that moved on without it may plan it again, and a writing run starts. Sent again for a lesson whose run never started, it starts the run. Staff only, and each request needs their passkey's approval of that lesson.",
+      operationId: "createLessonRedraft",
+      requestBody: {
+        content: { "application/json": { schema: lessonRedraftRequestSchema } },
+        required: false,
+      },
+      requestParams: { path: lessonPathParamsSchema },
+      responses: {
+        "202": {
+          content: { "application/json": { schema: lessonRedraftResponseSchema } },
+          description: "The lesson being written",
+        },
+        "400": validationErrorResponse,
+        "401": unauthorizedResponse,
+        "404": notFoundResponse,
+        ...staffApprovalResponses,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Write a set-aside lesson again (admins)",
       tags: ["Library lessons"],
     },
   },
