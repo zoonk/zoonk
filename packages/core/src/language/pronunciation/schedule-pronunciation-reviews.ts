@@ -90,20 +90,34 @@ function holdsWord({
 }
 
 /**
+ * A shared sentence with the text the learner was asked to say. It's found by its text, not by the
+ * step, so a mistake replayed after its step was deleted still finds it.
+ */
+function findMissedSentence({ language, text }: { language: string; text: string | null }) {
+  return text
+    ? prisma.sentence.findFirst({
+        orderBy: [{ audioUrl: { nulls: "last", sort: "asc" } }, { id: "asc" }],
+        select: { id: true, sentence: true, targetLanguage: true },
+        where: { sentence: text, targetLanguage: language },
+      })
+    : null;
+}
+
+/**
  * Internal grader bridge: the caller must already have authorized the session and answer. Each
- * word is practiced inside the sentence of the step it was missed on, so a word with no sentence
- * that holds it gets no new review. A review keeps its sentence while that still holds the word, so a round
+ * word is practiced inside the sentence it was missed in, so a word with no sentence that holds it
+ * gets no new review. A review keeps its sentence while that still holds the word, so a round
  * that's open never changes under the learner.
  */
 export async function schedulePronunciationReviews({
-  stepId,
+  missedIn: missedText,
   targetLanguage,
   timeZone,
   userId,
   userLanguage,
   words,
 }: {
-  stepId: string | null;
+  missedIn: string | null;
   targetLanguage: string;
   timeZone: string;
   userId: string;
@@ -116,17 +130,10 @@ export async function schedulePronunciationReviews({
     return [];
   }
 
-  const [{ orgSlug, words: rows }, step] = await Promise.all([
+  const [{ orgSlug, words: rows }, missedIn] = await Promise.all([
     findOrCreateWords({ targetLanguage, texts }),
-    stepId
-      ? prisma.step.findUnique({
-          select: { sentence: { select: { id: true, sentence: true, targetLanguage: true } } },
-          where: { id: stepId },
-        })
-      : null,
+    findMissedSentence({ language: targetLanguage, text: missedText }),
   ]);
-
-  const missedIn = step?.sentence ?? null;
 
   const schedule = schedulePronunciationMiss({ now: new Date(), timeZone });
 
@@ -189,7 +196,11 @@ export async function schedulePronunciationReviews({
   if (orgSlug) {
     await oweFollowUps({
       followUps: rows
-        .filter((row) => !row.audioUrl && reviews.some((review) => review.wordId === row.id))
+        .filter(
+          (row) =>
+            !row.audioUrl &&
+            reviews.some((review) => review.wordId === row.id && review.sentenceId !== null),
+        )
         .map((row) => ({ input: { orgSlug, targetLanguage, wordId: row.id }, kind: "voiceWord" })),
       userId,
     });

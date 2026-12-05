@@ -99,15 +99,13 @@ describe(schedulePronunciationReviews, () => {
 
     await pronunciationReviewFixture({ stage: 2, userId: user.id, wordId: word.id });
 
-    const step = await spokenStep({
-      organizationId: word.organizationId,
-      sentence: `The ${newWord} covers the ${word.word.toUpperCase()}?`,
-    });
+    const missedIn = `The ${newWord} covers the ${word.word.toUpperCase()}?`;
+    await spokenStep({ organizationId: word.organizationId, sentence: missedIn });
 
     vi.useFakeTimers({ now: new Date("2026-09-28T00:30:00.000Z"), toFake: ["Date"] });
 
     const ids = await schedulePronunciationReviews({
-      stepId: step.id,
+      missedIn,
       targetLanguage: "en",
       timeZone: TIME_ZONE,
       userId: user.id,
@@ -168,14 +166,14 @@ describe(schedulePronunciationReviews, () => {
       }),
     ]);
 
-    const step = await libraryStepFixture({
+    await libraryStepFixture({
       kind: "spokenAnswer",
       lessonId: lesson.id,
       sentenceId: sentence.id,
     });
 
     const ids = await schedulePronunciationReviews({
-      stepId: step.id,
+      missedIn: sentence.sentence,
       targetLanguage: "tr",
       timeZone: TIME_ZONE,
       userId: user.id,
@@ -193,14 +191,11 @@ describe(schedulePronunciationReviews, () => {
   it("adds no review for a word with no sentence to say it in, nor for a sentence that's only the word", async () => {
     const { user, word } = await learnerWithWord();
 
-    const alone = await spokenStep({
-      organizationId: word.organizationId,
-      sentence: `${word.word}!`,
-    });
+    await spokenStep({ organizationId: word.organizationId, sentence: `${word.word}!` });
 
-    const schedule = (stepId: string | null) =>
+    const schedule = (missedIn: string | null) =>
       schedulePronunciationReviews({
-        stepId,
+        missedIn,
         targetLanguage: "en",
         timeZone: TIME_ZONE,
         userId: user.id,
@@ -209,7 +204,7 @@ describe(schedulePronunciationReviews, () => {
       });
 
     await expect(schedule(null)).resolves.toStrictEqual([]);
-    await expect(schedule(alone.id)).resolves.toStrictEqual([]);
+    await expect(schedule(`${word.word}!`)).resolves.toStrictEqual([]);
     await expect(prisma.pronunciationReview.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
@@ -224,7 +219,7 @@ describe(schedulePronunciationReviews, () => {
 
     const schedule = () =>
       schedulePronunciationReviews({
-        stepId: elsewhere.id,
+        missedIn: `We paid the ${word.word} early.`,
         targetLanguage: "en",
         timeZone: TIME_ZONE,
         userId: user.id,
@@ -255,14 +250,11 @@ describe("pronunciation review writes", () => {
   it("changes nothing when a word already coming back tomorrow is missed again today", async () => {
     const { user, word } = await learnerWithWord();
 
-    const step = await spokenStep({
-      organizationId: word.organizationId,
-      sentence: sentenceOf(word.word),
-    });
+    await spokenStep({ organizationId: word.organizationId, sentence: sentenceOf(word.word) });
 
     const schedule = () =>
       schedulePronunciationReviews({
-        stepId: step.id,
+        missedIn: sentenceOf(word.word),
         targetLanguage: "en",
         timeZone: TIME_ZONE,
         userId: user.id,
