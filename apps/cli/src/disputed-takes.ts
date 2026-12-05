@@ -10,7 +10,7 @@ type SendFile = (path: string) => Promise<Uint8Array>;
 
 /**
  * Every labeled disputed take still kept, each with its recording as base64, for the grader eval
- * (`eval:spoken-grading --disputed`) to hold in memory: a page of takes at a time, then each one's
+ * (`eval:spoken-grading`) to hold in memory: a page of takes at a time, then each one's
  * recording.
  */
 export async function runDisputedTakes({ send, sendFile }: { send: SendJson; sendFile: SendFile }) {
