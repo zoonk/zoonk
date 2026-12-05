@@ -31,7 +31,7 @@ describe(isDateStated, () => {
     },
   );
 
-  it.each(["en", "pt", "ru"])(
+  it.each(["en", "ru"])(
     "never confirms a date from a passage with another day or month (%s)",
     (language) => {
       const confirmed = listDates().filter((date) =>

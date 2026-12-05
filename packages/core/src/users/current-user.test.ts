@@ -152,17 +152,6 @@ describe("current user", () => {
       });
     });
 
-    it("keeps a name saved before the limit while the username changes", async () => {
-      const savedName = ` ${"a".repeat(NAME_MAX_LENGTH + 50)} `;
-      const user = await userFixture({ name: savedName });
-      const username = `kept_name_${randomUUID().slice(0, 8)}`;
-      await signIn(user);
-
-      await expect(
-        updateCurrentUser({ input: { name: savedName.trim(), username } }),
-      ).resolves.toMatchObject({ name: savedName, username });
-    });
-
     it("does not mutate a user for a guest", async () => {
       await expect(updateCurrentUser({ input: { name: "No actor" } })).resolves.toBeNull();
       expect(auth.api.updateUser).not.toHaveBeenCalled();

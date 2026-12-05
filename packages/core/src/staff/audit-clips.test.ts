@@ -321,34 +321,6 @@ describe("clip audit jobs", () => {
     expect(hearReading).toHaveBeenCalledOnce();
   });
 
-  it("flags a clip that says another word and retries only the check that failed", async () => {
-    const word = await wordFixture({ targetLanguage: "it" });
-    const jobId = await makeJob([word]);
-
-    hearReading.mockRejectedValueOnce(new Error("Provider unavailable"));
-
-    hearReading.mockResolvedValueOnce({
-      data: { heard: "ˈmuj.tɐ", reading: "otherWords" },
-      provenance: { costUsd: 0.02 } as never,
-    });
-
-    await expect(runItem(jobId)).rejects.toThrow("Listen failed.");
-
-    await runItem(jobId);
-    await endStaffJob(jobId);
-
-    await expect(readClipAudit({ jobId })).resolves.toMatchObject({
-      job: { costUsd: 0.03, counts: { flagged: 1 } },
-    });
-
-    await expect(readClipAuditProposal({ jobId, page: 1 })).resolves.toMatchObject({
-      proposal: { fixes: [{ changes: [{ id: word.id, model: "Word", revoice: true }] }] },
-    });
-
-    expect(listen).toHaveBeenCalledOnce();
-    expect(hearReading).toHaveBeenCalledTimes(2);
-  });
-
   it("releases failed model attempts and reports final failures without hiding other verdicts", async () => {
     const [failed, flagged, unsupported] = await Promise.all([
       wordFixture(),

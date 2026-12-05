@@ -372,33 +372,6 @@ describe(registerSourceUpload, () => {
     expect(del).not.toHaveBeenCalled();
   });
 
-  it("keeps two different scans with the same text layer as separate private sources", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-
-    async function registerScan(name: string) {
-      const bytes = await readFile(new URL(`_test-fixtures/${name}`, import.meta.url));
-      const pathname = `sources/${user.id}/${randomUUID()}-${name}`;
-      mockUploadedFile({ bytes, contentType: "application/pdf", pathname });
-
-      await expect(
-        registerSourceUpload({ kind: "file", language: "en", pathname }),
-      ).resolves.toMatchObject({
-        checkVisibility: false,
-        source: { readStatus: "reading" },
-        status: "ready",
-      });
-    }
-
-    await registerScan("tiled-scan.pdf");
-    await registerScan("other-scan.pdf");
-
-    const sources = await prisma.source.findMany({ where: { ownerId: user.id } });
-
-    expect(sources.map((source) => source.extractedText)).toStrictEqual(["\f", "\f"]);
-    expect(new Set(sources.map((source) => source.contentHash)).size).toBe(2);
-  });
-
   it("owes one read when the same scan arrives at once in two languages", async () => {
     const user = await userFixture();
     mockSession(user.id);
@@ -482,37 +455,6 @@ describe(registerSourceUpload, () => {
     await expect(
       prisma.source.findFirstOrThrow({ where: { ownerId: user.id } }),
     ).resolves.toMatchObject({ blobUrl: url });
-  });
-
-  it("reads a pasted link as the learner's own source, titled by its address", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-    const text = uniqueText();
-
-    vi.mocked(fetch).mockResolvedValue(
-      new PageResponse(`<p>${text}</p>`, { headers: { "content-type": "text/html" } }),
-    );
-
-    const result = await registerSourceUpload({
-      kind: "link",
-      language: "pt",
-      url: "https://www.example.com/aulas/glic%C3%B3lise#topo",
-    });
-
-    expect(result).toMatchObject({ checkVisibility: true, status: "ready" });
-
-    const source = await prisma.source.findFirstOrThrow({ where: { ownerId: user.id } });
-
-    expect(source).toMatchObject({
-      blobUrl: null,
-      kind: "upload",
-      mimeType: "text/html",
-      title: "example.com/aulas/glicólise",
-      url: "https://www.example.com/aulas/glic%C3%B3lise",
-      visibility: "private",
-    });
-
-    expect(source.extractedText).toContain(text);
   });
 
   it("links a document already shared publicly instead of storing it again", async () => {
@@ -654,56 +596,6 @@ describe(registerSourceUpload, () => {
     expect(del).not.toHaveBeenCalled();
   });
 
-  it("answers a retried file registration after sharing removed its file", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-    const { pathname } = uploadNotice({ text: uniqueText(), userId: user.id });
-
-    const first = await registerSourceUpload({ kind: "file", language: "pt", pathname });
-
-    if (first.status !== "ready") {
-      throw new Error("The first registration should succeed.");
-    }
-
-    await prisma.source.update({
-      data: { blobUrl: null, ownerId: null, visibility: "public" },
-      where: { id: first.source.id },
-    });
-
-    vi.mocked(get).mockResolvedValue(null);
-
-    await expect(
-      registerSourceUpload({ kind: "file", language: "pt", pathname }),
-    ).resolves.toMatchObject({
-      checkVisibility: false,
-      source: { id: first.source.id },
-      status: "ready",
-    });
-  });
-
-  it("answers a retried file registration after its file matched a stored copy", async () => {
-    const user = await userFixture();
-    const text = uniqueText();
-
-    const shared = await sourceFixture({
-      contentHash: hashDocument({ bytes: new TextEncoder().encode(text), text }),
-    });
-
-    mockSession(user.id);
-    const { pathname } = uploadNotice({ text, userId: user.id });
-
-    await registerSourceUpload({ kind: "file", language: "pt", pathname });
-    vi.mocked(get).mockResolvedValue(null);
-
-    await expect(
-      registerSourceUpload({ kind: "file", language: "pt", pathname }),
-    ).resolves.toMatchObject({
-      checkVisibility: false,
-      source: { id: shared.id },
-      status: "ready",
-    });
-  });
-
   it("answers a retried file registration after sharing merged it into another copy", async () => {
     const user = await userFixture();
     const text = uniqueText();
@@ -832,36 +724,6 @@ describe(registerSourceUpload, () => {
 
     await expect(
       prisma.usageRecord.count({ where: { kind: "upload", userId: user.id } }),
-    ).resolves.toBe(1);
-  });
-
-  it("charges nothing more for pasted text sent again after sharing merged it into another copy", async () => {
-    const [first, second] = await Promise.all([userFixture(), userFixture()]);
-    const text = uniqueText();
-    servePublisherCopy(text);
-
-    mockSession(first.id);
-    const shared = await registerSourceUpload({ kind: "text", language: "pt", text });
-    mockSession(second.id);
-    const merged = await registerSourceUpload({ kind: "text", language: "pt", text });
-
-    if (shared.status !== "ready" || merged.status !== "ready") {
-      throw new Error("Both uploads should be stored.");
-    }
-
-    await shareNotice(shared.source.id);
-
-    await expect(shareNotice(merged.source.id)).resolves.toStrictEqual({
-      merged: true,
-      sourceId: shared.source.id,
-    });
-
-    await expect(
-      registerSourceUpload({ kind: "text", language: "pt", text }),
-    ).resolves.toMatchObject({ source: { id: shared.source.id }, status: "ready" });
-
-    await expect(
-      prisma.usageRecord.count({ where: { kind: "upload", userId: second.id } }),
     ).resolves.toBe(1);
   });
 

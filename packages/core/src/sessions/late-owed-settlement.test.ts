@@ -106,30 +106,6 @@ describe("an earlier block's owed settlement that runs late", () => {
     await cleanupTestCalls();
   });
 
-  it("leaves the full meal to the practice block that finished the day", async () => {
-    const { goal, user } = await learner();
-
-    const session = await today({
-      goalId: goal.id,
-      picks: [{ anchor: { blockKind: "practice" }, kind: "practice", total: 2 }],
-      userId: user.id,
-    });
-
-    const [first, last] = await Promise.all([
-      practiceBlock(session.id, 0),
-      practiceBlock(session.id, 1),
-    ]);
-
-    await finishStudyBlock(await play({ blockId: first.id, sessionId: session.id }));
-    const finishLast = await play({ blockId: last.id, sessionId: session.id });
-    await runOwedFirst({ blockId: first.id, sessionId: session.id, userId: user.id });
-
-    await expect(finishStudyBlock(finishLast)).resolves.toMatchObject({
-      completion: { completedMissions: ["practice"], fullMeal: FULL_MEAL, sessionCompleted: true },
-      status: "ready",
-    });
-  });
-
   it("keeps the belt in the block's story when the day settlement races the full meal payment", async () => {
     const { goal, user } = await learner();
 

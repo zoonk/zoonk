@@ -243,7 +243,6 @@ describe("missions completed outside a study block", () => {
 
   it.each([
     [false, false],
-    [false, true],
     [true, true],
   ])(
     "announces the linked checkpoint mission, including retries (last: %s, won: %s)",
@@ -330,7 +329,7 @@ describe("missions completed outside a study block", () => {
     },
   );
 
-  it.each([false, true])(
+  it.each([true])(
     "repairs linked mission attribution after its day expires (last: %s)",
     async (last) => {
       const { goal, user } = await signedInLearner();

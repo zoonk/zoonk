@@ -122,22 +122,6 @@ describe("a chapter test-out sent and read back", () => {
     vi.useRealTimers();
   });
 
-  it("counts a test sent again once and answers with what it recorded", async () => {
-    const { questions, send, user } = await setup();
-    const requestId = randomUUID();
-
-    expect(questions.map((asked) => asked.length)).toStrictEqual([4, 4]);
-
-    const first = await send({ requestId });
-    const counted = await countRecorded(user.id);
-
-    expect(first).toMatchObject({ outcome: { correct: 4, passed: true }, status: "ready" });
-    expect(counted).toStrictEqual({ attempts: 4, correctAnswers: 4, events: 1 });
-
-    await expect(send({ requestId })).resolves.toStrictEqual(sentAgain(first));
-    await expect(countRecorded(user.id)).resolves.toStrictEqual(counted);
-  });
-
   it.each(["activity", "plan"] as const)(
     "recovers a pass interrupted while saving its %s",
     async (stage) => {

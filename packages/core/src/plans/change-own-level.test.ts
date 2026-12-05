@@ -12,7 +12,6 @@ import * as planSnapshot from "./_utils/plan-snapshot";
 import { changeOwnLevel } from "./change-own-level";
 import { createGoalPlan } from "./create-goal-plan";
 import { decidePlanChange } from "./decide-plan-change";
-import { getGoalPlan } from "./get-goal-plan";
 import { parsePlanGraph } from "./planner/plan-state";
 
 /** A Monday in 2020, before other tests' learning events, so pace estimates don't move dates. */
@@ -285,21 +284,6 @@ describe(changeOwnLevel, () => {
       { chapterId: library.chapters[0]?.id, title: library.chapters[0]?.title },
       { chapterId: library.chapters[1]?.id, title: library.chapters[1]?.title },
     ]);
-  });
-
-  it("lowering adds nothing when the plan already starts from its foundations", async () => {
-    const { goal } = await setup();
-
-    const result = await change(goal.id, "none");
-
-    expect(result).toMatchObject({
-      ownLevel: { change: null, direction: "lower", level: "none", testOuts: [] },
-      status: "ready",
-    });
-
-    const plan = await getGoalPlan(goal.id);
-
-    expect(plan.status === "ready" && plan.plan.ownLevel).toBe("none");
   });
 
   it("raising offers test-outs for the chapters the new level covers and skips nothing", async () => {

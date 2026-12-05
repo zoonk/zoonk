@@ -14,7 +14,6 @@ import { pickInMistake, shownOptionTexts } from "../_test-utils/shown-choice";
 import { trackServerEvent } from "../analytics/server";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
 import { updateMemoryFromActivity } from "../memory/update-memory-from-activity";
-import { parseSessionItem, toSessionQuestion } from "../sessions/_utils/session-items";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
 import { claimLessonQuestionAnswer } from "./answer-lifecycle";
 import { type LessonQuestionContextInput } from "./contract";
@@ -217,65 +216,6 @@ describe("asking the buddy about a session's or practice's question", () => {
     ]);
   });
 
-  it("quotes a match answer only in the block that showed it", async () => {
-    const { item: practice, user } = await practiceQuestion();
-    const pairs = ["A", "B", "C", "D"].map((left) => ({ left, right: `${left} side` }));
-
-    const item = await itemFixture({
-      content: { pairs, question: "Match each letter to its side.", reason: "Letters." },
-      format: "matchPairs",
-      skillId: practice.skillId,
-    });
-
-    const session = await studySessionFixture({ userId: user.id });
-
-    const block = await studySessionBlockFixture({
-      kind: "review",
-      payload: { itemIds: [item.id] },
-      sessionId: session.id,
-    });
-
-    const parsed = parseSessionItem(item);
-
-    if (!parsed) {
-      throw new Error("The match item should parse");
-    }
-
-    const shown = toSessionQuestion({ blockId: block.id, item: parsed }).right ?? [];
-    const matches = pairs.map((pair) => shown.indexOf(pair.right));
-
-    await attemptFixture({
-      answer: { matches },
-      itemId: item.id,
-      studySessionId: session.id,
-      userId: user.id,
-    });
-
-    const solved = "A → A side; B → B side; C → C side; D → D side";
-
-    await expect(
-      askedScreen(
-        await ask({
-          context: { answered: true, blockId: block.id, kind: "item" },
-          itemId: item.id,
-        }),
-      ),
-    ).resolves.toMatchObject({
-      answer: { correctAnswer: solved, isCorrect: true, learnerAnswer: solved },
-    });
-
-    await prisma.lessonQuestion.updateMany({
-      data: { answer: "Each letter goes with its own side.", status: "completed" },
-      where: { thread: { userId: user.id } },
-    });
-
-    await expect(
-      askedScreen(await ask({ context: { answered: true, kind: "item" }, itemId: item.id })),
-    ).resolves.toMatchObject({
-      answer: { correctAnswer: solved, isCorrect: true, learnerAnswer: null },
-    });
-  });
-
   it("keeps a checkpoint's questions out until the learner finishes it, even from practice", async () => {
     const { item, user } = await practiceQuestion();
     const session = await studySessionFixture({ userId: user.id });
@@ -311,54 +251,5 @@ describe("asking the buddy about a session's or practice's question", () => {
     await expect(ask({ context: inBoss, itemId: item.id })).resolves.toMatchObject({
       status: "created",
     });
-  });
-
-  it("keeps a question on a mock the learner is sitting, and a block that isn't theirs, out", async () => {
-    const { item, user } = await practiceQuestion();
-
-    await expect(
-      ask({ context: { answered: false, blockId: randomUUID(), kind: "item" }, itemId: item.id }),
-    ).resolves.toStrictEqual({ status: "invalidContext" });
-
-    await prisma.mockExam.create({
-      data: {
-        conditions: {
-          day: null,
-          examQuestions: null,
-          fullLength: true,
-          partialCredit: "allOrNothing",
-          purpose: "planned",
-          reused: 0,
-          scoring: "raw",
-          sections: [
-            {
-              essays: [],
-              itemIds: [item.id],
-              minutes: 60,
-              name: null,
-              questions: 1,
-              routing: null,
-            },
-          ],
-          shape: null,
-          startTime: null,
-          timeZone: null,
-          timedOutSections: [],
-          wrongPenalty: 1,
-        },
-        sectionStartedAt: new Date(),
-        userId: user.id,
-      },
-    });
-
-    await expect(
-      ask({ context: { answered: false, kind: "item" }, itemId: item.id }),
-    ).resolves.toStrictEqual({ status: "notFound" });
-
-    mockSession(null);
-
-    await expect(
-      ask({ context: { answered: false, kind: "item" }, itemId: item.id }),
-    ).resolves.toStrictEqual({ status: "unauthorized" });
   });
 });

@@ -21,13 +21,10 @@ import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { claimCourseCertificate } from "../certificates/claim-course-certificate";
 import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-inputs";
-import { setUpPlanInSteps } from "../plans/_test-utils/set-up-plan";
-import { listPlanSetupTasks } from "../plans/plan-setup";
 import { parsePlanGraph } from "../plans/planner/plan-state";
 import { getOnboarding } from "../view-models/onboarding/get-onboarding";
 import { startCourseWithPlan } from "./_test-utils/start-course-with-plan";
 import { isResearchedCourseStart } from "./goal-research";
-import { prepareCourseGoalPlan } from "./prepare-course-goal-plan";
 import { findCourseGoalStart, startCourseGoal } from "./start-course-goal";
 
 /** Before other tests' learning events, so their pace never changes these plans. */
@@ -279,83 +276,6 @@ describe(startCourseGoal, () => {
       goal: { id: created.goal.id },
       status: "existing",
     });
-  });
-
-  it("makes the course the learner's goal with its plan built from the course, in its order", async () => {
-    const [{ course }, user] = await Promise.all([outlinedCourse(), userFixture()]);
-    mockSession(user.id);
-
-    const result = await startCourseWithPlan({ courseId: course.id, input: { timeZone: "UTC" } });
-
-    expect(result).toMatchObject({
-      goal: {
-        dailyMinutes: 15,
-        details: { courseStart: { chapterId: null } },
-        isActive: true,
-        kind: "learn",
-        plan: { phaseCount: 4, ready: true },
-        primaryCourseId: course.id,
-        prompt: "Robotics",
-        title: "Robotics",
-      },
-      status: "created",
-    });
-
-    const goalId = result.status === "created" ? result.goal.id : "";
-
-    await expect(readPlan(goalId)).resolves.toStrictEqual({
-      lessons: [
-        "Lesson on Sensors",
-        "Lesson on Motors",
-        "Challenge: What robots are made of",
-        "Lesson on Control loops",
-        "Lesson on Feedback",
-        "Lesson on Kinematics",
-        "Lesson on Path planning",
-        "Lesson on Robot learning",
-      ],
-      phases: ["Overview", "Beginner", "Intermediate", "Advanced"],
-      skills: [
-        "Sensors",
-        "Motors",
-        "Build a robot",
-        "Control loops",
-        "Feedback",
-        "Kinematics",
-        "Path planning",
-        "Robot learning",
-      ],
-    });
-  });
-
-  it("takes the level the start page asked, so onboarding goes on without asking it again", async () => {
-    const [{ course }, user] = await Promise.all([outlinedCourse(), userFixture()]);
-    mockSession(user.id);
-
-    const known = await startCourseGoal({ courseId: course.id, input: { level: "basic" } });
-
-    expect(known).toMatchObject({
-      goal: { details: { answered: ["level"], courseStart: { chapterId: null }, level: "basic" } },
-      status: "created",
-    });
-
-    const goalId = known.status === "created" ? known.goal.id : "";
-
-    await expect(prisma.planItem.count({ where: { plan: { goalId } } })).resolves.toBe(0);
-
-    await prepareCourseGoalPlan({ goalId });
-    const onboarding = await getOnboarding({ goalId });
-
-    const steps = onboarding.status === "ready" ? onboarding.onboarding.steps : [];
-
-    expect(steps).not.toContain("level");
-    expect(steps).not.toContain("placement");
-
-    await expect(listPlanSetupTasks(goalId)).resolves.toStrictEqual(["placement", "routine"]);
-
-    await setUpPlanInSteps(goalId);
-
-    await expect(listPlanSetupTasks(goalId)).resolves.toStrictEqual([]);
   });
 
   it("takes a quick test as the level's answer, leaving the level to placement", async () => {

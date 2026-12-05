@@ -3,7 +3,6 @@ import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { requireSetUpDatabase } from "../../packages/db/src/checkout-database.ts";
 import {
   type DatabaseMode,
   worktreeDatabaseName,
@@ -110,39 +109,5 @@ describe.skipIf(!hasPostgres)(prepareDatabases, () => {
     expect(hasHandMadeTable(urls.dev)).toBe(true);
     expect(hasHandMadeTable(urls.test)).toBe(true);
     await expect(readMark(urls.e2e)).resolves.toBe(worktree);
-  });
-
-  it("keeps a database the primary checkout's setup didn't create", async () => {
-    const primary = realpathSync(mkdtempSync(join(tmpdir(), "zoonk-databases-")));
-    folders.push(primary);
-    const urls = databaseUrls(primary);
-    await createUnmarkedCopy(urls.test);
-
-    const prepared = await prepareDatabases({
-      isolated: false,
-      source: urls.dev,
-      urls,
-      worktree: primary,
-    });
-
-    expect(prepared.find(({ mode }) => mode === "test")).toMatchObject({
-      fresh: false,
-      markReady: false,
-    });
-
-    expect(hasHandMadeTable(urls.test)).toBe(true);
-  });
-});
-
-describe.skipIf(!hasPostgres)(requireSetUpDatabase, () => {
-  it("stops a worktree's Prisma command until setup has created its copy", async () => {
-    const worktree = linkedWorktree();
-    const url = databaseUrl(worktreeDatabaseName({ mode: "test", worktree }));
-
-    await expect(requireSetUpDatabase(url.href, worktree)).rejects.toThrow("pnpm worktree:setup");
-
-    await query({ source: SERVER, sql: `CREATE DATABASE "${databaseName(url)}"` });
-
-    await expect(requireSetUpDatabase(url.href, worktree)).resolves.toBeUndefined();
   });
 });

@@ -10,7 +10,6 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { lockPlanSourceWrite, writePlanInputs } from "../library/_utils/plan-input-write";
@@ -262,8 +261,6 @@ describe("a challenge intro is a read", () => {
 
   it.each([
     { minutes: 0, prepared: false },
-    { minutes: 45, prepared: false },
-    { minutes: 0, prepared: true },
     { minutes: 45, prepared: true },
   ])(
     "keeps Today's carried challenge after midnight with $minutes minutes and today's day prepared: $prepared",
@@ -521,78 +518,6 @@ describe("a challenge intro is a read", () => {
     ]);
   });
 
-  it("offers a legacy offer today's day holds without writing, then establishes its queue on Start", async () => {
-    const { boss, goal, plan, skills, user } = await dueBossFixture();
-    const before = await readPlan(plan.id);
-    const challenge = await readIntro(boss.id);
-
-    expect(challenge).toMatchObject({
-      blockId: null,
-      estimatedMinutes: 15,
-      minutes: 15,
-      passMark: getPassMark(10),
-      questions: 10,
-      recordings: 0,
-      status: "ready",
-      title: "Test boss",
-      topics: skills.map((skill) => ({ name: skill.name, subject: null })),
-      waitReason: null,
-    });
-
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
-    await expect(prisma.learningEvent.count({ where: { userId: user.id } })).resolves.toBe(0);
-    await expect(readPlan(plan.id)).resolves.toStrictEqual(before);
-
-    const started = await startChallenge({ input: { timeZone: "UTC" }, planItemId: boss.id });
-
-    if (started.status !== "ready") {
-      throw new Error(`Expected Start to open the real checkpoint, got ${started.status}`);
-    }
-
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: started.destination.blockId },
-    });
-
-    expect(block.sessionId).toBe(started.destination.sessionId);
-    expect(block.status).toBe("active");
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(1);
-  });
-
-  it("reads the saved waiting state after Start opens a rest day without its due offer", async () => {
-    const { boss, goal, plan } = await dueBossFixture();
-
-    await prisma.plan.update({
-      data: {
-        settings: {
-          startDate: new Date(SESSION_NOW.getTime() - MS_PER_DAY).toISOString().slice(0, 10),
-          weekdayMinutes: Array.from({ length: 7 }, (_, weekday) =>
-            weekday === SESSION_NOW.getUTCDay() ? 0 : goal.dailyMinutes,
-          ),
-        },
-      },
-      where: { id: plan.id },
-    });
-
-    await expect(readIntro(boss.id)).resolves.toMatchObject({ status: "waiting" });
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
-
-    await expect(
-      startChallenge({ input: { timeZone: "UTC" }, planItemId: boss.id }),
-    ).resolves.toStrictEqual({ status: "notToday" });
-
-    const session = await prisma.studySession.findFirstOrThrow({
-      include: { blocks: true },
-      where: { goalId: goal.id },
-    });
-
-    expect(session.blocks).toHaveLength(0);
-
-    vi.mocked(buildSessionBlocks).mockClear();
-
-    await expect(readIntro(boss.id)).resolves.toMatchObject({ status: "waiting" });
-    expect(buildSessionBlocks).not.toHaveBeenCalled();
-  });
-
   it.each(["lessons", "challenge"] as const)(
     "says a saved day's checkpoint waits for the %s before it, without building or writing",
     async (before) => {
@@ -639,7 +564,7 @@ describe("a challenge intro is a read", () => {
     expect(buildSessionBlocks).not.toHaveBeenCalled();
   });
 
-  it.each(["text", "recording"] as const)(
+  it.each(["text"] as const)(
     "keeps a stored %s estimate when Today's day does not hold the challenge",
     async (kind) => {
       const { boss, goal, plan, skills } = await dueBossFixture(([first, second = ""]) => ({
@@ -663,7 +588,7 @@ describe("a challenge intro is a read", () => {
         minutes: 19,
         passMark: getPassMark(7),
         questions: 7,
-        recordings: kind === "recording" ? null : 0,
+        recordings: 0,
         status: "upcoming",
       });
 

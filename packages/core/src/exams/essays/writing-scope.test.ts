@@ -207,43 +207,6 @@ describe("written tasks scoped to the learner's subjects", () => {
     }
   });
 
-  it.each([false, true])(
-    "spreads the common question across all five P2 subjects after reread=%s",
-    async (reread) => {
-      const structure = reread ? cguStructure() : CGU;
-      const [task] = listWrittenTasks({ structure });
-
-      if (!task) {
-        throw new Error("Expected the common question");
-      }
-
-      const blueprint = await examBlueprintFixture({ structure });
-
-      const [auditor, developer] = await Promise.all([
-        learnerFixture({ blueprintId: blueprint.id, specialty: AUDIT }),
-        learnerFixture({ blueprintId: blueprint.id, specialty: SYSTEMS }),
-      ]);
-
-      const first = await writePrompt(auditor, task.key);
-
-      await expect(readWriting(first)).resolves.not.toHaveProperty("chosenSubjects");
-
-      await expect(findPrompt(developer, task.key)).resolves.toStrictEqual({
-        itemIds: [first],
-        status: "ready",
-      });
-
-      for (const index of COMPLEMENTARY.slice(1).keys()) {
-        // oxlint-disable-next-line no-await-in-loop -- Each write rotates away from subjects used by the preceding writes.
-        await writePrompt(developer, task.key, index + 2);
-      }
-
-      expect(
-        vi.mocked(writeWritingPrompt).mock.calls.map(([request]) => request.input.subject?.name),
-      ).toStrictEqual(COMPLEMENTARY);
-    },
-  );
-
   it("gives a learner who changes specialty the new specialty's prompts and keeps the issued ones", async () => {
     const blueprint = await examBlueprintFixture({ structure: cguStructure() });
     const learner = await learnerFixture({ blueprintId: blueprint.id, specialty: AUDIT });

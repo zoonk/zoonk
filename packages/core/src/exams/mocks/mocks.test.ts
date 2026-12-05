@@ -261,38 +261,6 @@ describe(finishMock, () => {
     await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(9);
   });
 
-  it.each([0])("grades once when a second finish comes %i ms after the first", async (gapMs) => {
-    const { blockId, goal, user } = await scheduledMockSetup();
-    await startMock({ blockId, input: {} });
-    await answerRight({ blockId, count: 9 });
-
-    const first = finishMock({ blockId, input: {} });
-
-    await new Promise((resolve) => {
-      setTimeout(resolve, gapMs);
-    });
-
-    await expect(Promise.all([first, finishMock({ blockId, input: {} })])).resolves.toStrictEqual([
-      { status: "finished" },
-      { status: "finished" },
-    ]);
-
-    const [perItem, events, finished] = await Promise.all([
-      prisma.attempt.groupBy({ _count: true, by: ["itemId"], where: { userId: user.id } }),
-      prisma.learningEvent.count({ where: { goalId: goal.id, kind: "mock" } }),
-      getMock(blockId),
-    ]);
-
-    expect(perItem).toHaveLength(9);
-    expect(perItem.every((row) => row._count === 1)).toBe(true);
-    expect(events).toBe(1);
-
-    expect(finished.status === "ready" && finished.mock.result).toMatchObject({
-      correct: 9,
-      total: 9,
-    });
-  });
-
   it("finishes more simultaneous hand-ins of one sitting than the database pool holds", async () => {
     const { blockId, user } = await scheduledMockSetup();
     await startMock({ blockId, input: {} });

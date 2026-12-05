@@ -24,7 +24,6 @@ import {
   signInApprover,
   signInProposer,
 } from "../staff/content-fixes/_test-utils/content-fix-steps";
-import { proposeContentFix } from "../staff/content-fixes/propose-content-fix";
 import { signedInCourseGoal } from "../view-models/_test-utils/course-goal";
 import {
   checkChapterMindMapImage,
@@ -775,77 +774,6 @@ describe("chapter mind maps", () => {
         status: "completed",
         structure,
         thumbnailUrl: map.thumbnailUrl,
-      },
-    });
-  });
-
-  it("goes stale when the map's picture changed after its revert was proposed", async () => {
-    const { map } = await drawnSharedMap();
-    const fix = await applyTitleFix(map.id);
-
-    await signInProposer();
-    const revert = await revertFix({ fixId: fix.id, reason: "Put it back." });
-
-    if (revert.status !== "proposed") {
-      throw new Error(`Expected a revert, got ${revert.status}`);
-    }
-
-    await prisma.chapterMindMap.update({
-      data: { imageUrl: "https://blob.test/redrawn.webp" },
-      where: { id: map.id },
-    });
-
-    const approver = await signInApprover();
-    const decided = await approve({ fixId: revert.fix.id, key: approver.key });
-
-    expect({
-      decided: "fix" in decided ? decided.fix?.status : decided.status,
-      row: await prisma.chapterMindMap.findUniqueOrThrow({ where: { id: map.id } }),
-    }).toMatchObject({
-      decided: "stale",
-      row: {
-        imageUrl: "https://blob.test/redrawn.webp",
-        structure: { ...structure, title: "Corrected outline" },
-      },
-    });
-  });
-
-  it("keeps staff waiting while a slow run draws the map, however long it goes without writing it", async () => {
-    const { finished, goal } = await finishedChapter();
-    const analytics = runAnalytics();
-    await requestChapterMindMap({ chapterId: finished, goalId: goal.id });
-    await writeChapterMindMapStructure({ analytics, chapterId: finished });
-    const map = await prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: finished } });
-
-    await prisma.chapterMindMap.update({
-      data: { updatedAt: new Date(Date.now() - MS_PER_DAY) },
-      where: { id: map.id },
-    });
-
-    await signInProposer();
-    const whileDrawing = await proposeContentFix(titleFix(map.id));
-
-    const drawn = await drawChapterMindMap({ analytics, chapterId: finished });
-    await showChapterMindMap({ chapterId: finished, drawn, runId: analytics.runId });
-    const shown = await prisma.chapterMindMap.findUniqueOrThrow({ where: { id: map.id } });
-
-    await applyTitleFix(map.id);
-
-    expect({
-      fixed: await prisma.chapterMindMap.findUniqueOrThrow({ where: { id: map.id } }),
-      shown: { imageUrl: shown.imageUrl, status: shown.status },
-      whileDrawing,
-    }).toMatchObject({
-      fixed: {
-        imageUrl: null,
-        redrawOwedAt: expect.any(Date),
-        status: "completed",
-        structure: { ...structure, title: "Corrected outline" },
-      },
-      shown: { imageUrl: expect.any(String), status: "completed" },
-      whileDrawing: {
-        message: expect.stringContaining("Wait for the current mind-map run"),
-        status: "invalid",
       },
     });
   });

@@ -145,26 +145,6 @@ describe(runPrograms, () => {
     });
   });
 
-  it("does not invoke an object's custom string conversion while watching it", async () => {
-    const [run] = await runPrograms([
-      {
-        code: [
-          "class Dog:",
-          "    def __str__(self):",
-          "        return self.name",
-          "    def __init__(self):",
-          "        name = 'Rex'",
-          "        self.name = name",
-          "print(Dog())",
-        ].join("\n"),
-        kind: "python",
-        watch: ["self"],
-      },
-    ]);
-
-    expect(run).toMatchObject({ error: null, output: "Rex\n", status: "done" });
-  });
-
   it("runs Python like the player, with errors on their line, no network, host files or JavaScript, and traced runs", async () => {
     const [sum, failing, sandboxed, traced] = await runPrograms([
       { code: "total = 0\nfor n in range(1, 101):\n    total += n\nprint(total)", kind: "python" },

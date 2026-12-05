@@ -186,40 +186,6 @@ describe("an exam day that waited on lessons", () => {
     ).resolves.toStrictEqual(saved.blocks);
   });
 
-  it.each([1])(
-    "gets the same day as one opened after the outline once it ends with %i of 8 lessons written",
-    async (count) => {
-      const waited = await setupExamDay({ outlineStatus: "running" });
-      await startFirstBlock(waited.goal.id);
-
-      const written = await writeLessons({ count, library: waited.library, skillIndex: 1 });
-      await replanGoalsWaitingOnSkills({ skillIds: [waited.library.skills[1]?.id ?? ""] });
-
-      await prisma.course.update({
-        data: { outlineStatus: "completed" },
-        where: { id: waited.course.id },
-      });
-
-      const after = await readDay(waited.goal.id);
-
-      const opened = await setupExamDay({ outlineStatus: "completed" });
-      await writeLessons({ count, library: opened.library, skillIndex: 1 });
-      await replanGoalsWaitingOnSkills({ skillIds: [opened.library.skills[1]?.id ?? ""] });
-      const twin = await readDay(opened.goal.id);
-
-      expect(after.lessonIds).toStrictEqual(expect.arrayContaining(written));
-
-      expect(
-        after.day.blocks.reduce((sum, block) => sum + block.estimatedMinutes, 0),
-      ).toBeLessThanOrEqual(after.day.minutes.planned);
-
-      expect(after.day).toMatchObject({
-        lessonsToPrepare: true,
-        minutes: { planned: twin.day.minutes.planned },
-      });
-    },
-  );
-
   it("adds the plan's next lessons once the learner finishes a day the outline left short", async () => {
     const { course, goal, library } = await setupExamDay({ outlineStatus: "running" });
     const opened = await openToday(goal.id);

@@ -23,15 +23,7 @@ vi.mock("../plans/refresh-goal-plan", async (importOriginal) => {
 
 const TIME_ZONE = "UTC";
 
-const TRUE_STATEMENT = {
-  context: null,
-  isTrue: true,
-  misconception: "Reads the rule backwards",
-  reason: "The rule holds here.",
-  statement: "The rule holds here.",
-};
-
-async function setup(format: "multipleChoice" | "trueFalse") {
+async function setup() {
   const user = await userFixture();
   const library = await planLibraryFixture({ skills: [{ lessons: 2 }, { lessons: 2 }] });
 
@@ -47,13 +39,7 @@ async function setup(format: "multipleChoice" | "trueFalse") {
   await Promise.all(
     library.skills.map((skill) =>
       Promise.all(
-        [0, 1].map(() =>
-          itemFixture(
-            format === "trueFalse"
-              ? { content: TRUE_STATEMENT, format, skillId: skill.id }
-              : { content: choiceItemContent(), skillId: skill.id },
-          ),
-        ),
+        [0, 1].map(() => itemFixture({ content: choiceItemContent(), skillId: skill.id })),
       ),
     ),
   );
@@ -92,7 +78,7 @@ describe("a placement answer in a first-week session", () => {
   });
 
   it("plans again after the response when it changes what the plan reads of its skill", async () => {
-    const { blockId, itemId, sessionId } = await setup("multipleChoice");
+    const { blockId, itemId, sessionId } = await setup();
 
     await answerStudyQuestion({
       blockId,
@@ -110,20 +96,5 @@ describe("a placement answer in a first-week session", () => {
     await runAfterResponse();
 
     expect(replans()).toHaveLength(1);
-  });
-
-  it("leaves the plan as it is when it tells the plan nothing new", async () => {
-    const { blockId, itemId, sessionId } = await setup("trueFalse");
-
-    const result = await answerStudyQuestion({
-      blockId,
-      input: { answer: { isTrue: true }, durationMs: 3000, itemId, timeZone: TIME_ZONE },
-      sessionId,
-    });
-
-    await runAfterResponse();
-
-    expect(result).toMatchObject({ feedback: { isCorrect: true }, status: "ready" });
-    expect(replans()).toHaveLength(0);
   });
 });

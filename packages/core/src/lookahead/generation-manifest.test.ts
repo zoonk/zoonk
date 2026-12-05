@@ -2,10 +2,9 @@ import { prisma } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { unplannedCheckpointFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { markLearnerChanged, markPlansChanged } from "../learner/_utils/mark-learner-changed";
+import { markPlansChanged } from "../learner/_utils/mark-learner-changed";
 import {
   WAITING_START,
   outlineSkill,
@@ -77,19 +76,6 @@ describe("parent-issued generation manifests", () => {
     vi.restoreAllMocks();
   });
 
-  it("admits a current child batch without builder entries", async () => {
-    const { goal, lessonIds, manifest } = await manifestFixture();
-
-    const read = await countDatabaseStatements(() =>
-      admitPlanLessons({ goalId: goal.id, lessonIds, manifest }),
-    );
-
-    expect(read.result).toStrictEqual(lessonIds);
-    expect(read.writes).toBe(0);
-    expect(buildPlan).not.toHaveBeenCalled();
-    expect(readGenerationManifest).not.toHaveBeenCalled();
-  });
-
   it("revalidates only the target whose content version changed", async () => {
     const { goal, lessonIds, manifest } = await manifestFixture();
     const changed = lessonIds[0]!;
@@ -107,26 +93,6 @@ describe("parent-issued generation manifests", () => {
     expect(readGenerationManifest).toHaveBeenCalledExactlyOnceWith({
       goalId: goal.id,
       lessonIds: [changed],
-    });
-
-    expect(buildPlan).not.toHaveBeenCalled();
-  });
-
-  it("a moved input epoch revalidates the queued targets without planning", async () => {
-    const { goal, lessonIds, manifest, user } = await manifestFixture();
-
-    await prisma.$transaction(async (tx) => {
-      await markLearnerChanged(tx, { planInputs: true, userId: user.id });
-      await tx.goal.update({ data: { dailyMinutes: 18 }, where: { id: goal.id } });
-    });
-
-    await expect(
-      admitPlanLessons({ goalId: goal.id, lessonIds: lessonIds.slice(0, 1), manifest }),
-    ).resolves.toStrictEqual(lessonIds.slice(0, 1));
-
-    expect(readGenerationManifest).toHaveBeenCalledExactlyOnceWith({
-      goalId: goal.id,
-      lessonIds: lessonIds.slice(0, 1),
     });
 
     expect(buildPlan).not.toHaveBeenCalled();

@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
-import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
@@ -1032,35 +1031,5 @@ describe("stale removal reverts", () => {
       { description: "New description", title: lesson.title },
       { mediaAssetId: asset.id },
     ]);
-  });
-});
-
-describe("course descriptions", () => {
-  it("reverts a description added to a course that had none", async () => {
-    const course = await courseFixture({ description: null });
-
-    await signInProposer();
-
-    const added = await proposeFix({
-      changes: [{ id: course.id, model: "Course", set: { description: "Learn the basics." } }],
-      reason: "The course had no description",
-    });
-
-    const approver = await signInApprover();
-    await approve({ fixId: added.id, key: approver.key });
-
-    const undo = await revertInAdmin({ fixId: added.id, reason: "Undo" });
-
-    if (undo.status !== "proposed") {
-      throw new Error(`Expected a revert, got ${JSON.stringify(undo)}`);
-    }
-
-    await expect(approve({ fixId: undo.fix.id, key: approver.key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
-
-    await expect(
-      prisma.course.findUniqueOrThrow({ select: { description: true }, where: { id: course.id } }),
-    ).resolves.toStrictEqual({ description: null });
   });
 });

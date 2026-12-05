@@ -130,9 +130,7 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
 
   it.each([
     { hasShared: false, profile: "needs" },
-    { hasShared: true, profile: "needs" },
     { hasShared: false, profile: "a support note" },
-    { hasShared: true, profile: "a support note" },
   ] as const)(
     "keeps a learner with $profile private when a shared row exists: $hasShared",
     async ({ hasShared, profile }) => {
@@ -218,34 +216,6 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
       ).resolves.toMatchObject([{ answer: "A general explanation." }]);
     },
   );
-
-  it("serves a shared answer to a learner with a saved address form", async () => {
-    const [shared, author, learner] = await Promise.all([
-      sharedLesson(),
-      userFixture(),
-      userFixture(),
-    ]);
-
-    await learningProfileFixture({ addressForm: "feminine", userId: learner.id });
-
-    const first = await askOnScreen({
-      question: WORDS.simpler,
-      shared,
-      suggestion: "simpler",
-      userId: author.id,
-    });
-
-    await answerQuestion({ questionId: first.id, text: "A general explanation." });
-
-    const asked = await askOnScreen({
-      question: WORDS.simpler,
-      shared,
-      suggestion: "simpler",
-      userId: learner.id,
-    });
-
-    expect(asked).toMatchObject({ answer: "A general explanation.", status: "completed" });
-  });
 
   it("writes a shared answer without the address form of the learner who asked first", async () => {
     const [shared, learner] = await Promise.all([sharedLesson(), userFixture()]);

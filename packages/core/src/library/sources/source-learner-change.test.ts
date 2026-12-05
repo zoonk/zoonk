@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
-import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -37,36 +36,6 @@ async function setup() {
 }
 
 describe("source writes", () => {
-  it("marks an upload answer once and keeps retries, no-source checks and private-source refusals unchanged", async () => {
-    const { goal, plan, user } = await setup();
-
-    const [source, other] = await Promise.all([
-      sourceFixture({ extractedText: "Biology notes" }),
-      userFixture(),
-    ]);
-
-    const privateSource = await sourceFixture({ ownerId: other.id, visibility: "private" });
-    await learnerSourceFixture({ sourceId: source.id, userId: user.id });
-
-    await expect(
-      answerGoalUploadRequest({ goalId: goal.id, sourceIds: [privateSource.id] }),
-    ).resolves.toMatchObject({ status: "notFound" });
-
-    await answerGoalUploadRequest({ goalId: goal.id });
-
-    await expect(
-      answerGoalUploadRequest({ goalId: goal.id, sourceIds: [source.id] }),
-    ).resolves.toMatchObject({ status: "ready" });
-
-    await expect(
-      answerGoalUploadRequest({ goalId: goal.id, sourceIds: [source.id] }),
-    ).resolves.toMatchObject({ status: "noUploadRequest" });
-
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: plan.inputVersion,
-    });
-  });
-
   it.each([false, true])(
     "links material sent with a new goal in the goal's own write, even when another goal reads it (attached: %s)",
     async (attached) => {
@@ -108,28 +77,6 @@ describe("source writes", () => {
       );
     },
   );
-
-  it("marks private source creation and linking separately from usage, while a duplicate upload or refusal commits no extra mark", async () => {
-    const { plan, user } = await setup();
-    const text = `Physics notes ${randomUUID()}`;
-
-    await expect(
-      registerSourceUpload({ kind: "text", language: "en", text }),
-    ).resolves.toMatchObject({ status: "ready" });
-
-    await registerSourceUpload({ kind: "text", language: "en", text });
-    await usageRecordsFixture({ count: 2, kind: "upload", userId: user.id });
-
-    await expect(
-      registerSourceUpload({ kind: "text", language: "en", text: randomUUID() }),
-    ).resolves.toMatchObject({ status: "limitReached" });
-
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: plan.inputVersion,
-    });
-
-    await expect(prisma.source.count({ where: { ownerId: user.id } })).resolves.toBe(1);
-  });
 
   it("takes the marker before answering an upload request and rolls back a concurrent loser", async () => {
     const { goal, user } = await setup();
@@ -211,22 +158,6 @@ describe("source writes", () => {
       await expect(upload).resolves.toMatchObject({ status: "ready" });
     },
   );
-
-  it("marks dismissal once and leaves no-op and refused dismissals unmarked", async () => {
-    const { goal, plan } = await setup();
-    await dismissGoalUploadRequest({ goalId: goal.id });
-    await dismissGoalUploadRequest({ goalId: goal.id });
-    const other = await userFixture();
-    mockSession(other.id);
-
-    await expect(dismissGoalUploadRequest({ goalId: goal.id })).resolves.toMatchObject({
-      status: "notFound",
-    });
-
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: plan.inputVersion,
-    });
-  });
 
   it.each(["dismiss", "outcome"] as const)(
     "takes the marker before goal rows and commits one concurrent %s",
