@@ -159,3 +159,26 @@ export async function countHeldTakes({
 
   return takes.length;
 }
+
+/**
+ * Counts the lesson's takes held before an answer or a completion arrived, since the learner moved
+ * past them. A replay of one that was already saved moved past nothing new, so it counts none.
+ */
+export async function countLessonTakesMovedPast({
+  lessonId,
+  receivedAt,
+  replayed,
+  userId,
+}: {
+  lessonId: string;
+  receivedAt: Date;
+  replayed: boolean;
+  userId: string;
+}): Promise<void> {
+  if (!replayed) {
+    await countHeldTakes({
+      userId,
+      where: { createdAt: { lt: receivedAt }, lessonId, surface: "lesson" },
+    });
+  }
+}

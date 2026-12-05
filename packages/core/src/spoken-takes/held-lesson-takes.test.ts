@@ -284,6 +284,26 @@ describe("held lesson takes", () => {
     await expect(prisma.spokenTake.count({ where: { userId: learner.id } })).resolves.toBe(0);
   });
 
+  it("counts no take held in a newer run when a finished run's completion is sent again", async () => {
+    const { learner, lesson, run, steps } = await learnerInLesson();
+    const [step] = steps;
+    assert(step);
+    const completion = { input: { runId: run.id, timeZone: TIME_ZONE }, lessonId: lesson.id };
+
+    await sayInLesson({ heard: MISSED, stepId: step.id });
+    await expect(completeLibraryLesson(completion)).resolves.toMatchObject({ status: "completed" });
+
+    await lessonRunFixture({ lessonId: lesson.id, userId: learner.id });
+    const held = await sayInLesson({ heard: MISSED, stepId: step.id });
+    assert(held.disputeId);
+
+    await expect(completeLibraryLesson(completion)).resolves.toMatchObject({ status: "completed" });
+
+    await expect(disputeSpokenTake({ takeId: held.disputeId })).resolves.toMatchObject({
+      status: "disputed",
+    });
+  });
+
   it("restores a disputed take as answered without a verdict, so it isn't asked again", async () => {
     const { lesson, run, steps } = await learnerInLesson(2);
     const [first, second] = steps;

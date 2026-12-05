@@ -13,7 +13,7 @@ import {
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { claimModelGrade } from "../learner/_utils/model-grading";
 import { recordLessonWindowAnswer } from "../sessions/_utils/record-lesson-window";
-import { countHeldTakes } from "../spoken-takes/_utils/count-held-takes";
+import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { findClosingAnswer } from "./_utils/answer-recording";
 import { checkSaved, toCheckResult } from "./_utils/check-results";
@@ -200,29 +200,6 @@ async function loadSavedCheck({
   return { attemptId, saved: attemptId ? await findSavedAttempt({ attemptId, userId }) : null };
 }
 
-/**
- * A spoken take held in the lesson before this answer counts first, since the learner moved past
- * it. A replayed answer moved past nothing new.
- */
-async function countTakesMovedPast({
-  lessonId,
-  receivedAt,
-  replayed,
-  userId,
-}: {
-  lessonId: string;
-  receivedAt: Date;
-  replayed: boolean;
-  userId: string;
-}) {
-  if (!replayed) {
-    await countHeldTakes({
-      userId,
-      where: { createdAt: { lt: receivedAt }, lessonId, surface: "lesson" },
-    });
-  }
-}
-
 /** Requires an open lesson run; reuse attemptId to replay its saved verdict. Over-cap or unrecognized code-only answers are not recorded. */
 export async function checkLessonStep({
   input,
@@ -249,7 +226,7 @@ export async function checkLessonStep({
 
   const { attemptId, saved } = await loadSavedCheck({ key: input.attemptId, stepId, userId });
 
-  await countTakesMovedPast({
+  await countLessonTakesMovedPast({
     lessonId: row.lessonId,
     receivedAt,
     replayed: saved !== null,
