@@ -328,9 +328,6 @@ private struct PronunciationRoundView: View {
       }
     case .ready:
       PracticeActionRow {
-        SentenceReplayButton(listen: listen)
-          .disabled(isTakeOn)
-
         if recorder.microphoneProblem != nil {
           Button {
             Task { await round.next() }
@@ -340,6 +337,9 @@ private struct PronunciationRoundView: View {
           .buttonStyle(.mainAction)
           .practiceMainAction()
         } else {
+          SentenceReplayButton(listen: listen)
+            .disabled(isTakeOn)
+
           RecordButton(recorder: recorder, isChecking: round.isPending) {
             Task {
               voice.player.stopAny()
