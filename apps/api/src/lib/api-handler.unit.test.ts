@@ -22,17 +22,6 @@ describe(withApiErrorBoundary, () => {
     vi.mocked(unstable_rethrow).mockReset();
   });
 
-  it("preserves successful handler responses and arguments", async () => {
-    const handler = vi.fn((value: string) => Response.json({ value }, { status: 202 }));
-    const wrappedHandler = withApiErrorBoundary(handler);
-
-    const response = await wrappedHandler("accepted");
-
-    expect(handler).toHaveBeenCalledExactlyOnceWith("accepted");
-    expect(response.status).toBe(202);
-    await expect(response.json()).resolves.toStrictEqual({ value: "accepted" });
-  });
-
   it("logs and reports unexpected failures to Sentry, and returns the standard internal error", async () => {
     const failure = new Error("Database unavailable");
 

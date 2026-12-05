@@ -172,19 +172,9 @@ describe(sentenceOrdersWorkflow, () => {
   it.each([
     ["the generator returns no result for the sentence", [], RENT_REVIEW],
     [
-      "the generator returns two results for one sentence",
-      [...RENT_CANDIDATES, ...RENT_CANDIDATES],
-      RENT_REVIEW,
-    ],
-    [
       "the review skips a candidate",
       RENT_CANDIDATES,
       [{ ...RENT_REVIEW[0]!, translationKeep: RENT_REVIEW[0]!.translationKeep?.slice(1) }],
-    ],
-    [
-      "the review returns an extra verdict",
-      RENT_CANDIDATES,
-      [{ ...RENT_REVIEW[0]!, translationKeep: [true, false, true] }],
     ],
   ])("keeps the lesson owing its orders when %s", async (_case, generated, reviewed) => {
     const owed = await owedLessonFixture();

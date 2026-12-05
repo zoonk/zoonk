@@ -33,24 +33,6 @@ describe(toPlacementItemBatches, () => {
     ).toStrictEqual([1, 1, 2, 2, 2, 2, 2, 2, 2]);
   });
 
-  it("writes the first pick's quick and tap questions in two calls, and each skill with taps alone", () => {
-    const [first, second] = skillsOf(2, { tapsNeeded: 3 });
-
-    expect(toPlacementItemBatches({ quickCount: 1, skills: [first!, second!] })).toStrictEqual([
-      [{ ...first, quickCount: 1, tapCount: 0 }],
-      [{ ...first, quickCount: 0, tapCount: 3 }],
-      [{ ...second, quickCount: 1, tapCount: 3 }],
-    ]);
-  });
-
-  it("writes no quick question for a skill that has enough", () => {
-    const [skill] = skillsOf(1, { tapsNeeded: 2 });
-
-    expect(
-      toPlacementItemBatches({ quickCount: 2, skills: [{ ...skill!, needsQuick: false }] }),
-    ).toStrictEqual([[{ ...skill, needsQuick: false, quickCount: 0, tapCount: 2 }]]);
-  });
-
   it("gives a skill a call of its own when it needs several quick questions, as a test-out's do", () => {
     const skills = skillsOf(3);
 

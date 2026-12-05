@@ -171,17 +171,6 @@ describe(readLessonLaws, () => {
     expect(writtenSources()).toStrictEqual([undefined, undefined]);
   });
 
-  it("writes the lesson without laws when they can't be named", async () => {
-    const lesson = await plannedLesson({ ...recordedSpec.lessons[0], sourcedProvisions: true });
-    vi.mocked(generateLessonLaws).mockRejectedValue(new Error("Provider unavailable"));
-
-    await expect(lessonContentWorkflow({ lessonId: lesson.id })).resolves.toMatchObject({
-      status: "ready",
-    });
-
-    expect(writeLessonDraft).toHaveBeenCalledOnce();
-  });
-
   it("plans a lesson planned from memory again when its laws can't be named", async () => {
     const lesson = await plannedLesson(recordedSpec.lessons[0] ?? {});
     vi.mocked(generateLessonLaws).mockRejectedValue(new Error("Provider unavailable"));

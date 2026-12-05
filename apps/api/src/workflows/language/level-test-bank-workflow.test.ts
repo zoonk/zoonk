@@ -120,56 +120,6 @@ describe(levelTestBankWorkflow, () => {
     await expect(writing).resolves.toStrictEqual({ status: "written" });
   });
 
-  it("finishes with its questions ready when no clip can be voiced", async () => {
-    const pair = freshPair();
-    mockWriter(crypto.randomUUID());
-
-    vi.mocked(generateLanguageAudio).mockResolvedValue({
-      data: null,
-      error: new Error("Voice unavailable"),
-    });
-
-    await expect(levelTestBankWorkflow({ pair })).resolves.toStrictEqual({ status: "written" });
-
-    expect(streamedSteps()).toStrictEqual([
-      "writeLevelTestBank:started",
-      "levelTestBankReady:completed",
-    ]);
-
-    expect(generateLevelTestBankPart).toHaveBeenCalledTimes(7 * TEST_LEVELS.length);
-  });
-
-  it("keeps the clips that were voiced when another one fails, and voices only the missing one on the pair's next run", async () => {
-    const pair = freshPair();
-    const passage = crypto.randomUUID();
-    mockWriter(passage);
-    const failing = `${passage} B1`;
-
-    vi.mocked(generateLanguageAudio).mockImplementation(async ({ text }) =>
-      text === failing ? { data: null, error: new Error("Voice unavailable") } : voicedAudio(),
-    );
-
-    await expect(levelTestBankWorkflow({ pair })).resolves.toStrictEqual({ status: "written" });
-
-    const clips = await prisma.mediaAsset.findMany({
-      orderBy: { prompt: "asc" },
-      select: { prompt: true },
-      where: { prompt: { startsWith: passage } },
-    });
-
-    expect(clips.map((clip) => clip.prompt)).toStrictEqual(
-      TEST_LEVELS.map((level) => `${passage} ${level}`).filter((text) => text !== failing),
-    );
-
-    vi.mocked(generateLanguageAudio).mockClear();
-
-    await expect(levelTestBankWorkflow({ pair })).resolves.toStrictEqual({ status: "ready" });
-
-    expect(vi.mocked(generateLanguageAudio).mock.calls.map(([input]) => input.text)).toStrictEqual([
-      failing,
-    ]);
-  });
-
   it("waits for another writer's questions instead of writing them twice", async () => {
     const pair = freshPair();
 

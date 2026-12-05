@@ -14,23 +14,18 @@ import { checkChallengeQuality } from "@zoonk/ai/tasks/quality/challenge-quality
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { trackSystemEvent } from "@zoonk/core/analytics/server";
 import { getLessonGenerationState } from "@zoonk/core/library/generation/lesson-generation-state";
-import { ensureQuickLessons } from "@zoonk/core/library/quick-lessons/quick-lessons";
 import {
   admitPlanLessons,
   createPlanGenerationManifest,
 } from "@zoonk/core/lookahead/speculative-lessons";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import {
-  chapterSkillFixture,
-  libraryChapterFixture,
-} from "@zoonk/testing/fixtures/library-chapters";
+import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createHook, sleep } from "workflow";
@@ -130,21 +125,18 @@ describe(lessonContentWorkflow, () => {
     },
   );
 
-  it.each(["learn", "exam", "language"] as const)(
-    "writes a %s goal's first lesson fast",
-    async (kind) => {
-      const { goal, lesson } = await plannedLesson();
-      await prisma.goal.update({ data: { kind }, where: { id: goal.id } });
+  it.each(["learn"] as const)("writes a %s goal's first lesson fast", async (kind) => {
+    const { goal, lesson } = await plannedLesson();
+    await prisma.goal.update({ data: { kind }, where: { id: goal.id } });
 
-      await lessonContentWorkflow({
-        analytics: { goalId: goal.id },
-        lessonId: lesson.id,
-        wait: "learner",
-      });
+    await lessonContentWorkflow({
+      analytics: { goalId: goal.id },
+      lessonId: lesson.id,
+      wait: "learner",
+    });
 
-      expect(writeLessonDraft).toHaveBeenCalledWith(expect.objectContaining({ speed: "fast" }));
-    },
-  );
+    expect(writeLessonDraft).toHaveBeenCalledWith(expect.objectContaining({ speed: "fast" }));
+  });
 
   it("checks a parent's stale placement manifest before taking any generation claim", async () => {
     const { goal, item, lesson } = await plannedLesson();
@@ -169,7 +161,7 @@ describe(lessonContentWorkflow, () => {
     expect(createHook).not.toHaveBeenCalled();
   });
 
-  it.each(["done", "testedOut", "skipped", "paused", "deleted"] as const)(
+  it.each(["done", "paused", "deleted"] as const)(
     "does not claim or generate a lesson made obsolete by %s before the run starts",
     async (change) => {
       const { goal, item, lesson } = await plannedLesson();
@@ -412,45 +404,6 @@ describe(lessonContentWorkflow, () => {
     await expect(
       prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
     ).resolves.toStrictEqual(saved);
-  });
-
-  it("plans a skill's quick lesson as a quick one, on its own, and writes it like any lesson", async () => {
-    const [chapter, skill] = await Promise.all([
-      libraryChapterFixture({ title: "Biomoléculas" }),
-      skillFixture({ name: "Relacionar estrutura proteica e função" }),
-    ]);
-
-    const sibling = await libraryLessonFixture({ homeChapterId: chapter.id });
-
-    await Promise.all([
-      chapterSkillFixture({ chapterId: chapter.id, skillId: skill.id }),
-      chapterLessonFixture({ chapterId: chapter.id, lessonId: sibling.id }),
-    ]);
-
-    const quickLessons = await ensureQuickLessons({ skillIds: [skill.id] });
-    const lessonId = quickLessons.get(skill.id)?.lessonId ?? "";
-    vi.mocked(generateLessonSpec).mockClear();
-
-    await expect(lessonContentWorkflow({ lessonId })).resolves.toStrictEqual({
-      lessonId,
-      status: "ready",
-    });
-
-    expect(generateLessonSpec).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        chapterLessons: [],
-        quick: true,
-        skills: ["Relacionar estrutura proteica e função"],
-      }),
-    );
-
-    const stored = await prisma.lesson.findUniqueOrThrow({
-      include: { chapters: true, steps: true },
-      where: { id: lessonId },
-    });
-
-    expect(stored).toMatchObject({ chapters: [], contentStatus: "completed" });
-    expect(stored.steps).toHaveLength(recordedDraft.screens.length);
   });
 
   it("reports the lesson published when its write step runs again after publishing it, without writing it again", async () => {

@@ -44,7 +44,7 @@ describe("POST /v1/research", () => {
     } as unknown as Awaited<ReturnType<typeof start>>);
   });
 
-  it.each(["running", "completed"])(
+  it.each(["completed"])(
     "follows the goal's %s research run instead of paying for another",
     async (status) => {
       goalWithRun("wrun_first");

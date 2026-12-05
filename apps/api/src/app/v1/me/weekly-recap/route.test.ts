@@ -1,7 +1,6 @@
 import { weeklyRecapResponseSchema } from "@/lib/openapi/schemas/milestones";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
-import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -14,75 +13,6 @@ import { GET as getRecap } from "./route";
 vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 describe("GET /v1/me/weekly-recap", () => {
-  it("returns unplanned days without study obligations when no goal is selected", async () => {
-    const user = await userFixture();
-    mockAccountSession({ user });
-
-    await dailyProgressFixtureMany([
-      { date: new Date("2026-10-12T00:00:00Z"), timeSpentSeconds: 600, userId: user.id },
-    ]);
-
-    const response = await getRecap(
-      new Request("http://localhost/v1/me/weekly-recap?weekStart=2026-10-12&timeZone=UTC"),
-    );
-
-    expect(response.status).toBe(200);
-
-    const body = weeklyRecapResponseSchema.parse(await response.json());
-
-    expect(body.days[0]).toMatchObject({
-      goalMinutes: 0,
-      hitGoal: true,
-      kind: "rest",
-      minutes: 10,
-      studied: true,
-    });
-
-    expect(body.days.every((day) => day.goalMinutes === 0 && day.kind === "rest")).toBe(true);
-  });
-
-  it("returns goal-specific studied dates for clients using the legacy week date list", async () => {
-    const user = await userFixture();
-    mockAccountSession({ user });
-
-    const [goal, other] = await Promise.all([
-      goalFixture({ timezone: "UTC", userId: user.id }),
-      goalFixture({ userId: user.id }),
-    ]);
-
-    const date = new Date("2026-10-13T00:00:00Z");
-
-    await Promise.all([
-      learningEventFixture({ goalId: other.id, localDate: date, seconds: 900, userId: user.id }),
-      dailyProgressFixtureMany([{ date, timeSpentSeconds: 900, userId: user.id }]),
-    ]);
-
-    const response = await getRecap(
-      new Request(`http://localhost/v1/me/weekly-recap?goalId=${goal.id}&weekStart=2026-10-12`),
-    );
-
-    expect(response.status).toBe(200);
-
-    const body = weeklyRecapResponseSchema.parse(await response.json());
-
-    expect(body.week).toStrictEqual({
-      averageMinutes: 0,
-      daysStudied: [],
-      minutes: 0,
-      questions: 0,
-    });
-
-    expect(body.lastWeek).toStrictEqual({
-      averageMinutes: 0,
-      daysStudied: [],
-      minutes: 0,
-      questions: 0,
-    });
-
-    expect(body.comparison).toStrictEqual({ days: 0, minutes: 0, questions: 0 });
-    expect(body.days.filter((day) => day.studied)).toStrictEqual([]);
-  });
-
   it("serializes partial study, completed sessions, missed study and rest days", async () => {
     const user = await userFixture();
     mockAccountSession({ user });

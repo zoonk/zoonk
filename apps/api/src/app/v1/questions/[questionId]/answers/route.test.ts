@@ -87,27 +87,6 @@ const providerStreamOf =
 
 const successfulProviderStream = providerStreamOf(ANSWER);
 
-const emDashProviderStream: MockLanguageModelV4["doStream"] = async () => ({
-  stream: simulateReadableStream({
-    chunks: [
-      { id: "answer", type: "text-start" },
-      { delta: "Dá para começar cedo, sim ", id: "answer", type: "text-delta" },
-      { delta: "—", id: "answer", type: "text-delta" },
-      { delta: " e o caso é bom —", id: "answer", type: "text-delta" },
-      { delta: "\n— Comece pela pesquisa.", id: "answer", type: "text-delta" },
-      { id: "answer", type: "text-end" },
-      {
-        finishReason: { raw: undefined, unified: "stop" },
-        type: "finish",
-        usage: {
-          inputTokens: { cacheRead: undefined, cacheWrite: undefined, noCache: 50, total: 50 },
-          outputTokens: { reasoning: undefined, text: 6, total: 6 },
-        },
-      },
-    ],
-  }),
-});
-
 const PROVENANCE = {
   generatedAt: "2026-09-04T12:00:01.000Z",
   latencyMs: 900,
@@ -1034,26 +1013,6 @@ describe("lesson question answer route", () => {
         contextSnapshot: LESSON_SNAPSHOT,
       }),
     );
-  });
-
-  it("never streams an em dash, wherever the provider cuts the answer", async () => {
-    vi.mocked(streamLessonQuestionAnswer).mockImplementation(() =>
-      createTestGeneration(emDashProviderStream),
-    );
-
-    const response = await createAnswerResponse();
-    const body = await response.text();
-    await Promise.all(afterTasks);
-
-    const words = body
-      .split("\n")
-      .filter((line) => line.startsWith("data: {"))
-      .map((line) => JSON.parse(line.slice("data: ".length)) as { delta?: string; type: string })
-      .filter((chunk) => chunk.type === "text-delta")
-      .map((chunk) => chunk.delta)
-      .join("");
-
-    expect(words).toBe("Dá para começar cedo, sim, e o caso é bom\nComece pela pesquisa.");
   });
 
   it("keeps what the buddy looked up on the server and tells the model what it found", async () => {

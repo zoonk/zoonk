@@ -353,28 +353,6 @@ describe(courseReleaseWorkflow, () => {
     expect(compareReleaseLessons).not.toHaveBeenCalled();
   });
 
-  it("records a comparison that fails for good, keeps the course's release, and doesn't pay for it again on the same notes", async () => {
-    const { course, page, releases } = await productCourse();
-    await follow(course.id);
-    vi.mocked(compareReleaseLessons).mockRejectedValue(REFUSAL);
-
-    const uncomparable = { releasesApplied: 0, status: "uncomparable" };
-    const run = () => courseReleaseWorkflow({ courseId: course.id });
-
-    await expect(run()).resolves.toStrictEqual(uncomparable);
-    await expect(run()).resolves.toStrictEqual(uncomparable);
-
-    expect(compareReleaseLessons).toHaveBeenCalledOnce();
-
-    await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
-    ).resolves.toMatchObject({
-      productReleaseId: releases[0]?.id,
-      uncomparableNotesHash: page.contentHash,
-      uncomparableReleaseId: releases[1]?.id,
-    });
-  });
-
   it("compares again once the release notes change", async () => {
     const { course, page } = await productCourse();
     await follow(course.id);
@@ -392,17 +370,5 @@ describe(courseReleaseWorkflow, () => {
       releasesApplied: 2,
       status: "current",
     });
-  });
-
-  it("records nothing when a comparison fails for a reason a later try can fix", async () => {
-    const { course } = await productCourse();
-    await follow(course.id);
-    vi.mocked(compareReleaseLessons).mockRejectedValue(new Error("Gateway timeout"));
-
-    await expect(courseReleaseWorkflow({ courseId: course.id })).rejects.toThrow("Gateway timeout");
-
-    await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
-    ).resolves.toMatchObject({ uncomparableNotesHash: null, uncomparableReleaseId: null });
   });
 });

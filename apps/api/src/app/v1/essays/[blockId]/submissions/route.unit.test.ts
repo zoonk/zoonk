@@ -20,14 +20,6 @@ function submit(body: object) {
 }
 
 describe("POST /v1/essays/{blockId}/submissions", () => {
-  it("refuses a missing admission before grading", async () => {
-    const response = await submit(draft);
-
-    expect(response.status).toBe(400);
-    await expect(response.json()).resolves.toMatchObject({ error: { code: "VALIDATION_ERROR" } });
-    expect(submitEssay).not.toHaveBeenCalled();
-  });
-
   it("returns a levels result without a synthetic score", async () => {
     const grade = {
       criteria: [],

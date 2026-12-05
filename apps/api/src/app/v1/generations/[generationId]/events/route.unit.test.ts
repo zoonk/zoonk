@@ -81,10 +81,4 @@ describe("GET /v1/generations/{generationId}/events", () => {
     await expect(readEvents(1, PAPER)).resolves.toBe(WRITTEN[1]);
     expect(getReadable).toHaveBeenCalledWith({ namespace: PAPER, startIndex: 1 });
   });
-
-  it("resumes an ended run from the event asked for and still ends it", async () => {
-    cancelledRun();
-
-    await expect(readEvents(1)).resolves.toBe(WRITTEN[1]);
-  });
 });

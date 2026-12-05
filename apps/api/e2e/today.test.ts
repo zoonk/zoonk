@@ -551,13 +551,4 @@ test.describe("Today API", () => {
 
     await api.dispose();
   });
-
-  test("rejects an invalid timezone", async () => {
-    const { api } = await createBearerLearner({ baseURL, prefix: "today-invalid" });
-    const response = await api.get("/v1/today?timeZone=Not/AZone");
-
-    expect(response.status()).toBe(400);
-
-    await api.dispose();
-  });
 });

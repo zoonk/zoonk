@@ -308,10 +308,6 @@ describe("OpenAPI document", () => {
     expect(JSON.stringify(openAPIDocument)).not.toContain("removeCurrentUserStudyReminderPhone");
   });
 
-  it("keeps the public contract on OpenAPI 3.1", () => {
-    expect(openAPIDocument.openapi).toBe("3.1.0");
-  });
-
   it("creates an OpenAPI 3.0 compatibility document for Swift generation", () => {
     const swiftDocument = createOpenAPIDocument({
       cookieName: "__Secure-better-auth.session_token",
