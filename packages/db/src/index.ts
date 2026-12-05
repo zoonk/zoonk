@@ -1,6 +1,7 @@
 import { databaseUrl } from "#database-url";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { attachDatabasePool } from "@vercel/functions";
+import { attachDatabasePool, getDeadline } from "@vercel/functions";
+import { workUnitAsyncStorage } from "next/dist/server/app-render/work-unit-async-storage.external";
 import { Prisma, PrismaClient, UsageKind as StoredUsageKind } from "./generated/prisma/client";
 import { createDatabasePool } from "./pool";
 
@@ -14,6 +15,26 @@ const pool = createDatabasePool(databaseUrl());
 // reads Date.now() on every checkout, failing Cache Components prerenders (https://github.com/vercel/vercel/issues/17830).
 if (process.env.VERCEL_URL && process.env.VERCEL_REGION) {
   attachDatabasePool(pool);
+
+  // Throwaway diagnostic for vercel/vercel#17830, never merged: does every checkout in a Vercel
+  // function see an invocation deadline, so the library's Date.now() fallback never runs?
+  const attachedConnect = pool.connect;
+  let logged = 0;
+
+  pool.connect = function connectWithDiagnostic(this: typeof pool, ...args: unknown[]) {
+    const deadline = getDeadline();
+    const work = workUnitAsyncStorage.getStore()?.type ?? "none";
+
+    if (!deadline || work.startsWith("prerender") || logged < 200) {
+      logged += 1;
+      // oxlint-disable-next-line no-console -- Throwaway diagnostic.
+      console.warn(
+        `[pool-deadline] ${deadline ? "present" : "MISSING"} work=${work} deadline=${deadline?.toISOString() ?? "none"}`,
+      );
+    }
+
+    return Reflect.apply(attachedConnect, this, args);
+  } as unknown as typeof pool.connect;
 }
 
 const adapter = new PrismaPg(pool);
