@@ -71,6 +71,54 @@ async function sayIt(record = "Record") {
   await page.getByRole("button", { name: /^Stop/u }).click();
 }
 
+/** A 'Say it again' take of "still": right, or wrong and held open for a dispute. */
+function stillTake(
+  disputeId: string | null,
+): Awaited<ReturnType<PronunciationRoundActions["answer"]>> {
+  return {
+    grade: {
+      attemptId: disputeId ?? crypto.randomUUID(),
+      disputeId,
+      isCorrect: disputeId === null,
+      pieces: [
+        { heard: null, status: null, text: "Is the apartment " },
+        disputeId
+          ? { heard: "steel", status: "different", text: "still" }
+          : { heard: null, status: "correct", text: "still" },
+        { heard: null, status: null, text: " available?" },
+      ],
+    },
+    status: "graded",
+  };
+}
+
+function renderSayItAgain(actions: PronunciationRoundActions) {
+  const reviews: PronunciationReviewsView = {
+    goalId: crypto.randomUUID(),
+    language: "en",
+    nextDay: null,
+    sentences: [
+      {
+        audioUrl: null,
+        id: crypto.randomUUID(),
+        pieces: [
+          { focus: false, text: "Is the apartment " },
+          { focus: true, text: "still" },
+          { focus: false, text: " available?" },
+        ],
+        respelling: "STIL",
+        romanization: null,
+        tip: null,
+        word: "still",
+      },
+    ],
+  };
+
+  renderLearnScreen(
+    <PronunciationReviewScreen actions={actions} exitHref="/today" reviews={reviews} />,
+  );
+}
+
 function openSpokenLesson(adapters: Partial<LessonPlayerAdapters>) {
   const lesson = buildLesson([spokenAnswerStep(), teachingStep("summary")]);
   const built = buildAdapters(lesson, adapters);
@@ -278,51 +326,16 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     allowMicrophone();
     const takeId = crypto.randomUUID();
 
-    const reviews: PronunciationReviewsView = {
-      goalId: crypto.randomUUID(),
-      language: "en",
-      nextDay: null,
-      sentences: [
-        {
-          audioUrl: null,
-          id: crypto.randomUUID(),
-          pieces: [
-            { focus: false, text: "Is the apartment " },
-            { focus: true, text: "still" },
-            { focus: false, text: " available?" },
-          ],
-          respelling: "STIL",
-          romanization: null,
-          tip: null,
-          word: "still",
-        },
-      ],
-    };
-
     const takes = spokenTakes(async () => ({ recording: "wanted", status: "disputed" }));
     const finish = vi.fn<PronunciationRoundActions["finish"]>().mockResolvedValue(null);
 
     const actions: PronunciationRoundActions = {
-      answer: async () => ({
-        grade: {
-          attemptId: takeId,
-          disputeId: takeId,
-          isCorrect: false,
-          pieces: [
-            { heard: null, status: null, text: "Is the apartment " },
-            { heard: "steel", status: "different", text: "still" },
-            { heard: null, status: null, text: " available?" },
-          ],
-        },
-        status: "graded",
-      }),
+      answer: async () => stillTake(takeId),
       finish,
       spokenTakes: takes,
     };
 
-    renderLearnScreen(
-      <PronunciationReviewScreen actions={actions} exitHref="/today" reviews={reviews} />,
-    );
+    renderSayItAgain(actions);
 
     await sayIt();
     await expect.element(verdict("Not quite")).toBeVisible();
@@ -338,5 +351,37 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await page.getByRole("button", { name: "See result" }).click();
     await expect.element(page.getByRole("heading", { name: "Practice done" })).toBeVisible();
     expect(finish).not.toHaveBeenCalled();
+  });
+
+  it("leaves a newer take's mark in 'Say it again' when an earlier take's dispute is answered late", async () => {
+    allowMicrophone();
+    const takeId = crypto.randomUUID();
+    const answer = Promise.withResolvers<SpokenDisputeOutcome>();
+    const takes = spokenTakes(() => answer.promise);
+    const finish = vi.fn<PronunciationRoundActions["finish"]>().mockResolvedValue(null);
+
+    const answerTake = vi
+      .fn<PronunciationRoundActions["answer"]>()
+      .mockResolvedValueOnce(stillTake(takeId))
+      .mockResolvedValueOnce(stillTake(null));
+
+    renderSayItAgain({ answer: answerTake, finish, spokenTakes: takes });
+
+    await sayIt();
+    await iSaidItRight().click();
+    await expect.element(iSaidItRight()).toHaveAttribute("aria-busy", "true");
+
+    await page.getByRole("button", { name: "Try again" }).click();
+    await sayIt();
+    await expect.poll(segments).toStrictEqual(["right"]);
+
+    // The round's end waits for the dispute, so its answer lands before the finish is sent.
+    await page.getByRole("button", { name: "See result" }).click();
+    expect(finish).not.toHaveBeenCalled();
+    answer.resolve({ recording: "wanted", status: "disputed" });
+
+    await expect.element(page.getByText("That didn't go through.", { exact: false })).toBeVisible();
+    expect(finish).toHaveBeenCalledOnce();
+    expect(segments()).toStrictEqual(["right"]);
   });
 });

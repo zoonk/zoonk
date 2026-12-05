@@ -46,6 +46,9 @@ type RoundStep =
   | { index: number; kind: "word"; word: WordState }
   | { kind: "result"; result: PronunciationRoundResult | null; said: boolean };
 
+/** A sentence's mark on the meter, and the take it came from (null when no take can be disputed). */
+type Mark = { segment: TaskSegment; takeId: string | null };
+
 const READY: WordState = { kind: "ready", notice: null };
 
 export function usePronunciationRound({
@@ -62,7 +65,7 @@ export function usePronunciationRound({
   const answered = useRef(0);
   const said = useRef(false);
   const disputes = useSpokenDisputes();
-  const [outcomes, setOutcomes] = useState<Record<number, TaskSegment>>({});
+  const [marks, setMarks] = useState<Record<number, Mark>>({});
   const [failures, setFailures] = useState(0);
   const [missedStartAt, setMissedStartAt] = useState<number | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -89,7 +92,10 @@ export function usePronunciationRound({
   };
 
   const next = () => {
-    setOutcomes((previous) => ({ ...previous, [index]: previous[index] ?? "read" }));
+    setMarks((previous) => ({
+      ...previous,
+      [index]: previous[index] ?? { segment: "read", takeId: null },
+    }));
 
     if (index + 1 < sentences.length) {
       setStep({ index: index + 1, kind: "word", word: READY });
@@ -127,9 +133,12 @@ export function usePronunciationRound({
         answered.current += 1;
         said.current = true;
 
-        setOutcomes((previous) => ({
+        setMarks((previous) => ({
           ...previous,
-          [index]: outcome.grade.isCorrect ? "right" : "wrong",
+          [index]: {
+            segment: outcome.grade.isCorrect ? "right" : "wrong",
+            takeId: outcome.grade.disputeId ?? null,
+          },
         }));
 
         const dispute = openSpokenDispute({ audio, disputeId: outcome.grade.disputeId });
@@ -141,7 +150,10 @@ export function usePronunciationRound({
     });
   };
 
-  /** The server's answer may come once the round has moved on: a disputed take counts neither way. */
+  /**
+   * The server's answer may come once the round has moved on or the learner said it again: a
+   * disputed take counts neither way, and clears the mark only while that mark is still its own.
+   */
   const changeDispute = (at: number, takeId: string, changed: SpokenDispute | null) => {
     setStep((shown) =>
       shown.kind === "word" &&
@@ -154,7 +166,12 @@ export function usePronunciationRound({
 
     if (changed?.status === "disputed") {
       answered.current -= 1;
-      setOutcomes((previous) => ({ ...previous, [at]: "read" }));
+
+      setMarks((previous) =>
+        previous[at]?.takeId === takeId
+          ? { ...previous, [at]: { segment: "read", takeId } }
+          : previous,
+      );
     }
   };
 
@@ -176,7 +193,8 @@ export function usePronunciationRound({
   };
 
   const segments = sentences.map(
-    (_, position): TaskSegment => outcomes[position] ?? (position === index ? "current" : "ahead"),
+    (_, position): TaskSegment =>
+      marks[position]?.segment ?? (position === index ? "current" : "ahead"),
   );
 
   return {
@@ -195,7 +213,7 @@ export function usePronunciationRound({
     spokenTakes: actions.spokenTakes,
     step,
     tryAgain: () => {
-      setOutcomes(({ [index]: _retried, ...others }) => others);
+      setMarks(({ [index]: _retried, ...others }) => others);
       setStep({ index, kind: "word", word: READY });
     },
   };
