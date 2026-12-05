@@ -1,4 +1,3 @@
-import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
 import { generateCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { findTeachingChapters } from "@zoonk/ai/tasks/curriculum/teaching-chapters";
 import {
@@ -47,7 +46,9 @@ import {
   type BandAnchors,
   type BandInput,
   type BandPlan,
+  type BandWait,
   type OutlineProvenance,
+  getBandTier,
   pickChapters,
   toBandAnchors,
   toOutlineParams,
@@ -154,25 +155,6 @@ export async function finishCourseOutlineStep(input: {
   return collectCourseContentTags(() => finishCourseOutline(input));
 }
 
-function getBandWait({ background, waited }: { background?: boolean; waited: boolean }): CallWait {
-  if (waited) {
-    return "learner";
-  }
-
-  return background ? "later" : "soon";
-}
-
-type BandWait = { background?: boolean; waitedSkillId?: string };
-
-function getBandTier({ background, plan, waitedSkillId }: BandWait & Pick<BandInput, "plan">) {
-  return chooseServiceTier({
-    wait: getBandWait({
-      background,
-      waited: plan.skills.some((skill) => skill.id === waitedSkillId),
-    }),
-  });
-}
-
 type BandCoverage = { anchors: BandAnchors; plan: BandPlan; taughtSkillIds: string[] };
 
 /**
@@ -198,16 +180,19 @@ async function coverBandSkills({
 
   const asked = [...plan.skills, ...plan.extensions.map((extension) => extension.skill)];
 
-  if (plan.isNewBand || scope.ownerId || asked.length === 0) {
+  const chapters =
+    plan.isNewBand || scope.ownerId || asked.length === 0
+      ? []
+      : await loadBandChapters({
+          courseId,
+          level: plan.level,
+          ownerId: null,
+          withToolChapters: !plan.withoutTools,
+        });
+
+  if (chapters.length === 0) {
     return { anchors: {}, plan, taughtSkillIds: [] };
   }
-
-  const chapters = await loadBandChapters({
-    courseId,
-    level: plan.level,
-    ownerId: null,
-    withToolChapters: !plan.withoutTools,
-  });
 
   const numbers = new Map(chapters.map((chapter, index) => [chapter.chapterId, index + 1]));
 

@@ -115,7 +115,7 @@ export async function saveOpeningChapterStep({
     });
 
     // The chapter can resolve to one the course already has, whose first lesson may teach another skill.
-    return findOpeningStart({ opening, startsSubject: false, userId });
+    return findOpeningStart({ opening, startsSubject, userId });
   });
 }
 

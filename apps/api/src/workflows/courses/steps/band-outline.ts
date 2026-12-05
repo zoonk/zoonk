@@ -1,3 +1,4 @@
+import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
 import {
   type CourseOutlineParams,
   type generateCourseOutline,
@@ -65,9 +66,13 @@ export function toChapterMoves({
 }: {
   anchors: BandAnchors;
   plan: BandPlan;
-  written: readonly { chapterId: string; skillKeys: readonly string[] }[];
+  written: readonly { chapterId: string; kept: boolean; skillKeys: readonly string[] }[];
 }): ChapterMove[] {
-  return written.flatMap(({ chapterId, skillKeys }) => {
+  return written.flatMap(({ chapterId, kept, skillKeys }) => {
+    if (kept) {
+      return [];
+    }
+
     const extension = plan.extensions.find((item) => skillKeys.includes(item.skill.key));
 
     if (extension) {
@@ -86,6 +91,29 @@ export type BandInput = Pick<CourseOutlineNeed, "skillAreas"> & {
   scope: CurriculumScope;
   workflowRunId: string;
 };
+
+function getBandWait({ background, waited }: { background?: boolean; waited: boolean }): CallWait {
+  if (waited) {
+    return "learner";
+  }
+
+  return background ? "later" : "soon";
+}
+
+export type BandWait = { background?: boolean; waitedSkillId?: string };
+
+export function getBandTier({
+  background,
+  plan,
+  waitedSkillId,
+}: BandWait & Pick<BandInput, "plan">) {
+  return chooseServiceTier({
+    wait: getBandWait({
+      background,
+      waited: plan.skills.some((skill) => skill.id === waitedSkillId),
+    }),
+  });
+}
 
 export function toOutlineParams({
   analytics,
