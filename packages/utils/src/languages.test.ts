@@ -5,6 +5,7 @@ import {
   getMaiVoiceLocale,
   isFlashLiteTTSLanguage,
   isTTSSupportedLanguage,
+  isWrittenInLatin,
   toCanonicalLanguage,
   usesNonLatinScript,
 } from "./languages";
@@ -87,6 +88,22 @@ describe(usesNonLatinScript, () => {
   it("follows a script the tag names", () => {
     expect(usesNonLatinScript("sr")).toBe(true);
     expect(usesNonLatinScript("sr-Latn")).toBe(false);
+  });
+});
+
+describe(isWrittenInLatin, () => {
+  it("reads Serbian by its letters, not by the language's usual script", () => {
+    expect(isWrittenInLatin("Da li imate džem?")).toBe(true);
+    expect(isWrittenInLatin("Да ли имате џем?")).toBe(false);
+  });
+
+  it("finds another script anywhere in the text", () => {
+    expect(isWrittenInLatin("Tシャツ")).toBe(false);
+    expect(isWrittenInLatin("你好")).toBe(false);
+  });
+
+  it("ignores marks every script shares", () => {
+    expect(isWrittenInLatin("ʿArabiyya, 12!")).toBe(true);
   });
 });
 

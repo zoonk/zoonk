@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { type StepKind } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type Json, toJson } from "../_utils/resolved-change";
-import { screenContentProblem } from "./screens";
+import { screenContentProblem } from "./screen-content";
 
 type ObjectValue = Record<string, Json>;
 type GroupResult = { problem: string } | { mintedIds: string[]; removedIds: string[] };

@@ -5,6 +5,7 @@ import {
 import { definitionNamesWord } from "@zoonk/ai/tasks/language/language-lesson-rules";
 import { normalizeDistractorKey, sanitizeDistractors } from "@zoonk/utils/distractors";
 import { normalizePunctuation, segmentWords } from "@zoonk/utils/string";
+import { isRomanizationOf } from "./romanization";
 
 const BLANK = "[BLANK]";
 
@@ -15,6 +16,17 @@ function cleanText(text: string): string {
 function cleanOptional(text: string | null): string | null {
   const cleaned = text ? cleanText(text) : "";
   return cleaned || null;
+}
+
+function cleanRomanization({
+  romanization,
+  text,
+}: {
+  romanization: string | null;
+  text: string;
+}): string | null {
+  const cleaned = cleanOptional(romanization);
+  return cleaned && isRomanizationOf({ romanization: cleaned, text }) ? cleaned : null;
 }
 
 function uniqueBy<TItem>(items: readonly TItem[], getKey: (item: TItem) => string): TItem[] {
@@ -90,7 +102,7 @@ function cleanWords({
     }).filter((distractor) => !lessonKeys.has(normalizeDistractorKey(distractor))),
     note: cleanOptional(word.note),
     pronunciation: cleanText(word.pronunciation),
-    romanization: cleanOptional(word.romanization),
+    romanization: cleanRomanization({ romanization: word.romanization, text: word.word }),
     tip: cleanOptional(word.tip),
   }));
 }
@@ -126,7 +138,10 @@ function cleanSentences({
     .map((sentence) => ({
       ...sentence,
       distractors: withoutWordsOf({ distractors: sentence.distractors, text: sentence.sentence }),
-      romanization: cleanOptional(sentence.romanization),
+      romanization: cleanRomanization({
+        romanization: sentence.romanization,
+        text: sentence.sentence,
+      }),
       speakingPrompt: cleanOptional(sentence.speakingPrompt),
       translationDistractors: withoutWordsOf({
         distractors: sentence.translationDistractors,

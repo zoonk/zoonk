@@ -1,6 +1,7 @@
 import { type TransactionClient } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { z } from "zod";
+import { romanizationProblem } from "../../../library/language/_utils/romanization";
 import { type Resolution, changedFields, refuse } from "../_utils/resolved-change";
 import { readFixClip, vocabularyClipNeed } from "../_utils/vocabulary-voice";
 import { findLessonsWithWordTiles } from "../_utils/word-tile-lessons";
@@ -189,6 +190,16 @@ async function resolveSet<Model extends VocabularyModel>(
     return refuse(`${model} ${id} already has these values.`);
   }
 
+  const romanization = romanizationProblem({
+    current: row.romanization,
+    sent: parsed.data.romanization,
+    text: text ?? row.text,
+  });
+
+  if (romanization) {
+    return refuse(romanization);
+  }
+
   const changesText = text !== undefined && text !== row.text;
   const collision = changesText ? await textProblem(db, { id, model, row, text }) : null;
 
@@ -303,9 +314,11 @@ async function applySet(
   });
 }
 
+/** The whole row too: two changes to one row would each pass its checks against the old row. */
 function setTargets(stored: SetStored<VocabularyModel>) {
   return [
     ...fieldTargets(stored),
+    { id: stored.id, model: stored.model, part: "row" },
     ...(stored.clip ? [{ id: stored.id, model: stored.model, part: "audio" }] : []),
   ];
 }

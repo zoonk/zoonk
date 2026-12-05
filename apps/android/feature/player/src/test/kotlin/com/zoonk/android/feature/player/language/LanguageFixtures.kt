@@ -146,7 +146,7 @@ internal fun translation(id: String) =
         "translation",
         word = WORD,
         translations = """[{"audioUrl":null,"id":"w-2","romanization":null,"word":"perro"},{"audioUrl":null,"id":"w-1",
-            "romanization":"ga-to","word":"gato"}]""",
+            "romanization":null,"word":"gato"}]""",
     )
 
 internal fun multipleChoice(id: String) =
