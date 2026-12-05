@@ -38,9 +38,11 @@ function describePenalty(row: MarkingRow & { wrongPoints: number }): string {
 
 type PointsSource = { documents: ExtractionDocument[]; found: Passage[]; scoring: Scoring };
 
-/** A row sharing its part and format with another covers only some of their questions. */
+/** A row sharing its part, format and selection with another covers only some of their questions. */
 export function isPartialRow({ row, rows }: { row: MarkingRow; rows: readonly MarkingRow[] }) {
-  const scope = (item: MarkingRow) => [normalizeString(item.part ?? ""), item.format].join("|");
+  const scope = (item: MarkingRow) =>
+    [normalizeString(item.part ?? ""), item.format, item.select].join("|");
+
   return rows.some((other) => other !== row && scope(other) === scope(row));
 }
 

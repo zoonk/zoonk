@@ -278,6 +278,18 @@ describe("the points a notice gives", () => {
     expect(content.structure.mock?.scoring.marking).toBeUndefined();
   });
 
+  it("keeps rows that score different selections of one format without their counts", () => {
+    const single = { ...ROW_P1, format: "multipleChoice" as const, questions: null, select: 1 };
+    const double = { ...single, points: 2, select: 2 };
+
+    const scoring = readScoring({ scoring: { marking: [single, double] } });
+
+    expect(scoring?.marking).toMatchObject([
+      { points: 1, select: 1 },
+      { points: 2, select: 2 },
+    ]);
+  });
+
   it("drops a row for some of its part's questions when the check didn't support its count", () => {
     const twoPoint = { ...ROW_P1, points: 2, questions: 10 };
 
