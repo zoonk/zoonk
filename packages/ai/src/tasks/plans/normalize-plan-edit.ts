@@ -23,6 +23,9 @@ export const LANGUAGE_ACTIVITIES = ["vocabulary", "listening", "writing", "speak
 const DIFFICULTY_BIASES = ["easier", "standard", "harder"] as const;
 export const AREA_STARTS = ["pastBasics", "basics"] as const;
 export const WRITTEN_CADENCES = ["weekly", "biweekly", "finalWeeks"] as const;
+export const LANGUAGE_FOCUSES = ["conversation", "balanced"] as const;
+
+export type LanguageFocus = (typeof LANGUAGE_FOCUSES)[number];
 
 type AreaKind = "reduceAreas" | "restoreAreas" | "skipAreas";
 
@@ -36,6 +39,7 @@ type PlanEditOperation =
   | { areas: string[]; kind: "setAreaStart"; start: (typeof AREA_STARTS)[number] }
   | { bias: (typeof DIFFICULTY_BIASES)[number]; kind: "setDifficultyBias" }
   | { bias: (typeof PRACTICE_BIASES)[number]; kind: "setPracticeBias" }
+  | { focus: LanguageFocus; kind: "setLanguageFocus" }
   | DateOperation
   | TimeOperation
   | { cadence: (typeof WRITTEN_CADENCES)[number]; kind: "setWrittenCadence" }
@@ -63,6 +67,7 @@ type RawChange = {
   parts: RawPart[] | null;
   bias: string | null;
   date: string | null;
+  focus?: string | null;
   kind: string;
   lessons?: number | null;
   minutes: number | null;
@@ -81,6 +86,7 @@ type Context = {
   openProposal?: OpenDeepeningProposal;
   areas: readonly string[];
   goalKind: string;
+  languageFocus?: LanguageFocus;
   request?: string;
   language?: string;
   skills?: readonly PlanEditSkill[];
@@ -225,6 +231,33 @@ function toBiasOperation(change: RawChange): PlanEditOperation | null {
   return null;
 }
 
+/** Only a goal that has a focus changes it, and only to the one it doesn't have. */
+function toFocusChange({
+  change,
+  context,
+}: {
+  change: RawChange;
+  context: Context;
+}): PlanEditOperation | null {
+  const { focus = null } = change;
+
+  if (
+    !context.languageFocus ||
+    !includes(LANGUAGE_FOCUSES, focus) ||
+    focus === context.languageFocus
+  ) {
+    return null;
+  }
+
+  return { focus, kind: "setLanguageFocus" };
+}
+
+function toSettingOperation({ change, context }: { change: RawChange; context: Context }) {
+  return change.kind === "setLanguageFocus"
+    ? toFocusChange({ change, context })
+    : toBiasOperation(change);
+}
+
 /** Before the goal's date, since topics after it are never studied. Null spreads them instead. */
 function toTopicsStart({ context, date }: { context: Context; date: string | null }) {
   if (!isValidDate(date) || date < context.today) {
@@ -277,7 +310,7 @@ function toOperation({
         topics: change.topics ?? [],
       });
     default:
-      return toBiasOperation(change);
+      return toSettingOperation({ change, context });
   }
 }
 
