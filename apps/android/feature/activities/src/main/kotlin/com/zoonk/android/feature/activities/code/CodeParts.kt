@@ -345,9 +345,9 @@ internal fun SnippetBar(
 
 /**
  * Main's `SandboxRunBar`: Run stays secondary, so the screen's Check or Continue stands out, and comes first, so Start over
- * appearing after it moves nothing. Runs wait for the runtime, so Run works while it loads. What a run does and why one didn't
- * happen read under the bar, where its result appears; a run that didn't happen through no fault of the program's puts Try
- * again ([onRetry]) in Run's place.
+ * appearing after it moves nothing. Runs wait for the runtime, so Run works while it loads. A checked board keeps both, locked
+ * ([canRun], [canReset]), so the bar keeps its rows. What a run does and why one didn't happen read under the bar, where its
+ * result appears; a run that didn't happen through no fault of the program's puts Try again ([onRetry]) in Run's place.
  */
 @Composable
 internal fun SandboxRunBar(
@@ -357,6 +357,7 @@ internal fun SandboxRunBar(
     onRun: () -> Unit,
     onReset: (() -> Unit)? = null,
     canRun: Boolean = true,
+    canReset: Boolean = true,
     onRetry: (() -> Unit)? = null,
 ) {
     // Start over wraps under Run when the row can't hold both, as at the largest text sizes.
@@ -379,7 +380,7 @@ internal fun SandboxRunBar(
         if (onReset != null) {
             OutlinedButton(
                 onClick = onReset,
-                enabled = !isRunning,
+                enabled = canReset && !isRunning,
                 leadingIcon = { ButtonIcon(R.drawable.ic_replay) },
                 size = ButtonSize.Large,
             ) {

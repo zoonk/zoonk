@@ -233,52 +233,51 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             onRun = ::runProgram,
             onCheck = ::check,
         )
-        if (canRevealSolution) {
-            OutlinedButton(onClick = { showsSolution = !showsSolution }, size = ButtonSize.Large) {
-                Text(
-                    stringResource(
-                        if (showsWorkingCode) R.string.activities_code_show_yours else R.string.activities_code_show_working,
-                    ),
-                )
-            }
-        } else {
-            Box {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (limit?.hasWayOn != true) {
+        Box {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (canRevealSolution || limit?.hasWayOn != true) {
+                    // After a miss, the working code's toggle takes the bar's place, over its held room, so nothing below moves.
+                    Box(if (canRevealSolution) Modifier.reservesRoom() else Modifier) {
                         SandboxRunBar(
                             hasRun = run != null,
                             isExploring = props.isExploring,
                             isRunning = isRunning,
                             onRun = ::runProgram,
-                            onReset =
-                                if ((program == original && run == null) || props.isLocked) {
-                                    null
-                                } else {
-                                    ::reset
-                                },
+                            onReset = if (program == original && run == null) null else ::reset,
                             canRun = !props.isLocked && limit == null,
+                            canReset = !props.isLocked,
                             onRetry =
                                 when {
+                                    props.isLocked -> null
                                     issue == ServerRunIssue.Offline || issue == ServerRunIssue.Unavailable -> ::runProgram
                                     runtimeFailed -> runtime::retry
                                     else -> null
                                 },
                         )
                     }
-                    if (limit != null && !props.isChecked) {
-                        LimitNotice(
-                            limit,
-                            LimitSubject.Runs,
-                            onCreateAccount = { props.navigator?.open(AppRoute.Login) },
-                            onSubscribe = { props.navigator?.open(AppRoute.Subscription) },
-                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                            actionSize = ButtonSize.Large,
-                        )
-                    }
                 }
-                // The notice leaves as a short break ends, so TalkBack hears here that Run is back, outside the column's spacing.
-                if (refusal is Limit.SlowDown) ActivityAnnouncement(if (limit == null) stringResource(R.string.limit_try_again_now) else "")
+                if (limit != null && !props.isChecked) {
+                    LimitNotice(
+                        limit,
+                        LimitSubject.Runs,
+                        onCreateAccount = { props.navigator?.open(AppRoute.Login) },
+                        onSubscribe = { props.navigator?.open(AppRoute.Subscription) },
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        actionSize = ButtonSize.Large,
+                    )
+                }
             }
+            if (canRevealSolution) {
+                OutlinedButton(onClick = { showsSolution = !showsSolution }, size = ButtonSize.Large) {
+                    Text(
+                        stringResource(
+                            if (showsWorkingCode) R.string.activities_code_show_yours else R.string.activities_code_show_working,
+                        ),
+                    )
+                }
+            }
+            // The notice leaves as a short break ends, so TalkBack hears here that Run is back, outside the column's spacing.
+            if (refusal is Limit.SlowDown) ActivityAnnouncement(if (limit == null) stringResource(R.string.limit_try_again_now) else "")
         }
         CodeRunnerOutput(
             expectedOutput,
