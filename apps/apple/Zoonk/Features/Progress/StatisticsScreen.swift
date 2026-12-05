@@ -381,8 +381,14 @@ private struct StatRowDays: View {
       ForEach(week.indices, id: \.self) { index in
         if index > 0 { Spacer(minLength: 0) }
 
-        RoundedRectangle(cornerRadius: 2, style: .continuous)
-          .fill(ActivityCalendar.shades[week[index].step(maximumSeconds: maximumSeconds)])
+        let step = week[index].step(maximumSeconds: maximumSeconds)
+        let square = RoundedRectangle(cornerRadius: 2, style: .continuous)
+
+        square
+          .fill(ActivityCalendar.shades[0])
+          .overlay {
+            if step > 0 { square.fill(ActivityCalendar.shades[step]) }
+          }
           .frame(width: 10, height: 10)
       }
     }
