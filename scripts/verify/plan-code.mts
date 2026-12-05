@@ -40,6 +40,21 @@ function testsFor(path: string, tracked: Set<string>, all: string[]): string[] {
   );
 }
 
+/** A Vitest folder filter that matches no test file fails the run, so climb to a folder that has one. */
+function nearestTestFolder(path: string, all: string[], workspace: Workspace): string | undefined {
+  const folder = dirname(path);
+
+  if (folder === workspace.dir) {
+    return undefined;
+  }
+
+  if (all.some((other) => other.startsWith(`${folder}/`) && TEST.test(other))) {
+    return relative(folder, workspace);
+  }
+
+  return nearestTestFolder(folder, all, workspace);
+}
+
 /** Test files a workspace's `test` config excludes, and the script whose config runs them. */
 const OTHER_CONFIGS: Record<string, { pattern: RegExp; script: string; why: string }> = {
   api: {
@@ -61,43 +76,53 @@ function testCheck({
   paths: string[];
   script: string;
   workspace: Workspace;
-}): PlannedCheck {
+}): PlannedCheck[] {
   const all = input.tracked.filter((path) => path.startsWith(`${workspace.dir}/`));
   const tracked = new Set(all);
   const tests = [...new Set(paths.flatMap((path) => testsFor(path, tracked, all)))];
   const untested = paths.filter((path) => testsFor(path, tracked, all).length === 0);
-  const folders = [...new Set(untested.map((path) => relative(dirname(path), workspace)))];
+
+  const folders = [
+    ...new Set(untested.flatMap((path) => nearestTestFolder(path, all, workspace) ?? [])),
+  ];
+
   const covered = (target: string) => folders.some((folder) => target.startsWith(`${folder}/`));
 
   const targets = [...tests.map((path) => relative(path, workspace)), ...folders].filter(
     (target) => !covered(target),
   );
 
+  if (targets.length === 0) {
+    return [];
+  }
+
   const queued = folders.length > 0 ? "pnpm dev:queue " : "";
   const browser = tests.some((path) => path.includes(".browser.test."));
 
-  return {
-    command: `${queued}pnpm --filter ${workspace.name} ${script} ${targets.map((target) => shellQuote(target)).join(" ")}`,
-    evidence: "passed and failed counts; every failure fixed",
-    id,
-    kind: "command",
-    needs: [
-      ...(DATABASE_TESTS.has(workspace.name) ? [DATABASE] : []),
-      ...(browser ? ["Chromium for browser tests"] : []),
-    ],
-    stage: "commit",
-    why:
-      folders.length > 0
-        ? `no test sits beside ${untested.length} changed file(s), so this runs their folders' tests`
-        : `${tests.length} test file(s) beside or among the changed files`,
-  };
+  return [
+    {
+      command: `${queued}pnpm --filter ${workspace.name} ${script} ${targets.map((target) => shellQuote(target)).join(" ")}`,
+      evidence: "passed and failed counts; every failure fixed",
+      id,
+      kind: "command",
+      needs: [
+        ...(DATABASE_TESTS.has(workspace.name) ? [DATABASE] : []),
+        ...(browser ? ["Chromium for browser tests"] : []),
+      ],
+      stage: "commit",
+      why:
+        folders.length > 0
+          ? `no test sits beside ${untested.length} changed file(s), so this runs the nearest folder that has tests`
+          : `${tests.length} test file(s) beside or among the changed files`,
+    },
+  ];
 }
 
 function testChecks(workspace: Workspace, paths: string[], input: PlanInput): PlannedCheck[] {
   const other = OTHER_CONFIGS[workspace.name];
 
   if (!other || !workspace.scripts.includes(other.script)) {
-    return [testCheck({ id: `test:${workspace.name}`, input, paths, script: "test", workspace })];
+    return testCheck({ id: `test:${workspace.name}`, input, paths, script: "test", workspace });
   }
 
   const all = input.tracked.filter((path) => path.startsWith(`${workspace.dir}/`));
@@ -114,39 +139,27 @@ function testChecks(workspace: Workspace, paths: string[], input: PlanInput): Pl
   const elsewhere = paths.filter(
     (path) =>
       other.pattern.test(path) ||
-      ownTests(path).length > 0 ||
-      (regularTests(path).length === 0 &&
-        owned.some((test) => test.startsWith(`${dirname(path)}/`))),
+      (!TEST.test(path) &&
+        (ownTests(path).length > 0 || owned.some((test) => test.startsWith(`${dirname(path)}/`)))),
   );
 
   const rest = { ...input, tracked: input.tracked.filter((path) => !other.pattern.test(path)) };
 
   return [
-    ...(main.length > 0
-      ? [
-          testCheck({
-            id: `test:${workspace.name}`,
-            input: rest,
-            paths: main,
-            script: "test",
-            workspace,
-          }),
-        ]
-      : []),
-    ...(elsewhere.length > 0
-      ? [
-          {
-            ...testCheck({
-              id: `${other.script}:${workspace.name}`,
-              input: { ...input, tracked: owned },
-              paths: elsewhere,
-              script: other.script,
-              workspace,
-            }),
-            why: other.why,
-          },
-        ]
-      : []),
+    ...testCheck({
+      id: `test:${workspace.name}`,
+      input: rest,
+      paths: main,
+      script: "test",
+      workspace,
+    }),
+    ...testCheck({
+      id: `${other.script}:${workspace.name}`,
+      input: { ...input, tracked: owned },
+      paths: elsewhere,
+      script: other.script,
+      workspace,
+    }).map((check) => ({ ...check, why: other.why })),
   ];
 }
 
