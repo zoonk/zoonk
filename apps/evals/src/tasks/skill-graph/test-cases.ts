@@ -664,6 +664,23 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   },
   {
     expectations: `
+      - MUST be in English
+      - The goal is the physics paper of the ЕГЭ, Russia's school-leaving exam taken as separate subject papers: every course, area and skill is physics (mechanics, molecular physics and thermodynamics, electrodynamics and optics, quantum physics and its basics), besides the optional exam strategy extras, with the mathematics a physics problem uses taught inside the physics skills that need it
+      - No Russian language, literature, mathematics as a subject of its own, essay writing or any other ЕГЭ paper: those are other exams the learner didn't ask for
+      - Skills reach the depth the ЕГЭ physics paper asks, from short-answer problems to extended-solution problems, at the intermediate band or above for a student finishing school
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-ege-physics-paper-without-a-blueprint",
+    userInput: {
+      context: "Content country: RU",
+      goal: "ЕГЭ по физике",
+      goalKind: "exam",
+      language: "en",
+    },
+  },
+  {
+    expectations: `
       - MUST be in Brazilian Portuguese
       - Two subjects of the ENEM notice: every topic of both is taught by some skill, at the depth ENEM asks
       - Prerequisites are hard dependencies only: a skill lists a prerequisite only when its lessons can't be followed without it, never because it comes earlier in a textbook or in the same subject. Most skills have none, one or two

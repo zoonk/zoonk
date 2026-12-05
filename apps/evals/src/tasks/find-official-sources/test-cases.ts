@@ -142,6 +142,27 @@ const EXAMS: Exam[] = [
     },
   },
   {
+    expected: {
+      /** The physics paper's own specification, codifier and sample paper, not the page listing every paper. */
+      noticeHints: ["fi_11"],
+      officialDomains: ["fipi.ru", "obrnadzor.gov.ru"],
+    },
+    id: "ege-physics-paper-2027",
+    language: "ru",
+    plan: {
+      board: "ФИПИ",
+      country: "RU",
+      edition: "2027",
+      name: "ЕГЭ",
+      officialDomains: ["fipi.ru", "obrnadzor.gov.ru"],
+      queries: [
+        "ЕГЭ 2027 физика спецификация кодификатор демоверсия ФИПИ",
+        "расписание ЕГЭ 2027 физика",
+      ],
+      role: "Физика",
+    },
+  },
+  {
     expected: { noticeHints: ["academic"], officialDomains: ["ielts.org"] },
     id: "ielts-academic",
     language: "en",

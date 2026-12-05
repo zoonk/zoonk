@@ -118,7 +118,8 @@ describe(startLessonActivitiesJob, () => {
         })),
       });
 
-      const before = await prisma.staffJob.count();
+      const ownJobs = { where: { kind: "lessonActivities" as const } };
+      const before = await prisma.staffJob.count(ownJobs);
 
       await expect(startLessonActivitiesJob({ lessonIds: ids(20) })).resolves.toStrictEqual({
         message: expect.stringMatching(
@@ -130,7 +131,7 @@ describe(startLessonActivitiesJob, () => {
         status: "limited",
       });
 
-      await expect(prisma.staffJob.count()).resolves.toBe(before);
+      await expect(prisma.staffJob.count(ownJobs)).resolves.toBe(before);
     } finally {
       await prisma.staffJob.delete({ where: { id: filler.id } });
     }

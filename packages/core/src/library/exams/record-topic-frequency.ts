@@ -1,7 +1,8 @@
 import "server-only";
-import { type ExamBlueprint, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
+import { formatExamName } from "../../exams/exam-name";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { examStructureSchema, topicFrequencySchema } from "./blueprint-contract";
 import { type PastTopicFrequency } from "./blueprint-past-contract";
@@ -12,10 +13,6 @@ export type TopicFrequencyLookup = {
   exam: string;
   subjects: { name: string; topics: string[] }[];
 };
-
-function describeExam(blueprint: Pick<ExamBlueprint, "name" | "role">): string {
-  return blueprint.role ? `${blueprint.name}, ${blueprint.role}` : blueprint.name;
-}
 
 /** Internal workflow bridge: the blueprint must come from the research run that linked it. */
 export async function findTopicFrequencyLookup({
@@ -38,7 +35,7 @@ export async function findTopicFrequencyLookup({
 
   return {
     board: blueprint.board,
-    exam: describeExam(blueprint),
+    exam: formatExamName(blueprint),
     subjects: listUnratedSubjects({ structure, topicFrequency }).map((subject) => ({
       name: subject.name,
       topics: subject.topics,

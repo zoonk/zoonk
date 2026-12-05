@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeContentType } from "@zoonk/utils/upload";
 import {
@@ -8,6 +9,12 @@ import {
   type SupportedFileType,
   parseOffice,
 } from "officeparser";
+import {
+  type ArchiveMember,
+  findOfficePackageType,
+  isZipArchive,
+  readArchiveMembers,
+} from "./_utils/archive-members";
 import { decodePage } from "./decode-page";
 import { findPdfImagePages } from "./pdf-image-pages";
 import {
@@ -213,6 +220,51 @@ type DocumentBytes = {
   contentType: string;
 };
 
+async function readArchiveMember({
+  member,
+  reading,
+}: {
+  member: ArchiveMember;
+  reading: Reading;
+}): Promise<string | null> {
+  const { data } = await safeAsync(() =>
+    readDocument({ bytes: member.bytes, contentType: member.contentType, reading }),
+  );
+
+  return data && hasWords(data.text) ? `${member.name}\n${data.text}` : null;
+}
+
+async function readArchive({
+  bytes,
+  reading,
+}: {
+  bytes: Uint8Array;
+  reading: Reading;
+}): Promise<ParsedDocument> {
+  const members: string[] = [];
+  let length = 0;
+
+  // One member at a time, so an archive of Office files never has two of them expanding at once,
+  // and none past the text a source keeps.
+  for (const member of readArchiveMembers(bytes)) {
+    if (length >= reading.maxLength) {
+      break;
+    }
+
+    // oxlint-disable-next-line no-await-in-loop -- Each member is read after the last one.
+    const text = await readArchiveMember({ member, reading });
+
+    if (text) {
+      members.push(text);
+      length += text.length + PAGE_BREAK.length;
+    }
+  }
+
+  const text = limitText({ maxLength: reading.maxLength, text: members.join(PAGE_BREAK) });
+
+  return { images: [], pages: text ? text.split(PAGE_BREAK).length : null, text: text || null };
+}
+
 async function readDocument({
   bytes,
   charset,
@@ -244,6 +296,14 @@ async function readDocument({
 
   if (MODEL_IMAGE_TYPES.has(type)) {
     return { images: [], pages: null, text: null, ...(reading.forUpload && { visualPages: [0] }) };
+  }
+
+  if (isZipArchive(bytes)) {
+    const office = findOfficePackageType(bytes);
+
+    return office
+      ? parseOfficeDocument({ bytes, fileType: office, reading })
+      : readArchive({ bytes, reading });
   }
 
   throw new Error(`Unsupported document type: ${type}`);

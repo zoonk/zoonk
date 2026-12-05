@@ -185,6 +185,32 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
   {
     expected: {
       facts: [
+        { kind: "subject", name: "Механика" },
+        { kind: "subject", name: "Электродинамика" },
+        { kind: "subject", name: "Квантовая физика" },
+        { kind: "questionCount", value: 26 },
+        { kind: "timeLimit", minutes: 235 },
+      ],
+    },
+    id: "ege-physics-paper-2027",
+    language: "ru",
+    userInput: {
+      documents: [
+        {
+          title: "Документы, определяющие структуру и содержание КИМ ЕГЭ 2027 года по физике",
+          url: "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip",
+        },
+        {
+          title: "Демоверсии, спецификации, кодификаторы ЕГЭ 2027 года",
+          url: "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        },
+      ],
+      exam: "ЕГЭ, Физика",
+    },
+  },
+  {
+    expected: {
+      facts: [
         { kind: "subject", name: "Paper 1", questions: 80 },
         { kind: "subject", name: "Paper 2", questions: 80 },
         { kind: "noChoice" },

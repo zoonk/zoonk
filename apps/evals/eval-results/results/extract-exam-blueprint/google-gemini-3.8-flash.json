@@ -3790,6 +3790,128 @@
           "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)"
         }
       }
+    },
+    {
+      "outputHash": "9bfcc1295dea646573e9ccd880982dddfd83587424639ca2b7b4de2951f68c1a",
+      "steps": [
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 58/58. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 58/58. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 58/58. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "subject",
+              "name": "Механика"
+            },
+            {
+              "kind": "subject",
+              "name": "Электродинамика"
+            },
+            {
+              "kind": "subject",
+              "name": "Квантовая физика"
+            },
+            {
+              "kind": "questionCount",
+              "value": 26
+            },
+            {
+              "kind": "timeLimit",
+              "minutes": 235
+            }
+          ]
+        },
+        "id": "ege-physics-paper-2027-1",
+        "language": "ru",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Документы, определяющие структуру и содержание КИМ ЕГЭ 2027 года по физике",
+              "url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip"
+            },
+            {
+              "title": "Демоверсии, спецификации, кодификаторы ЕГЭ 2027 года",
+              "url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+            }
+          ],
+          "exam": "ЕГЭ, Физика"
+        }
+      }
+    },
+    {
+      "outputHash": "0b63c9a69604f829d44aa80603faf3865ad38f5dc4e99a93d0b320180f47ce9d",
+      "steps": [
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 38/38. problems left 1",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 38/38. problems left 1",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 38/38. problems left 1",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "subject",
+              "name": "Механика"
+            },
+            {
+              "kind": "subject",
+              "name": "Электродинамика"
+            },
+            {
+              "kind": "subject",
+              "name": "Квантовая физика"
+            },
+            {
+              "kind": "questionCount",
+              "value": 26
+            },
+            {
+              "kind": "timeLimit",
+              "minutes": 235
+            }
+          ]
+        },
+        "id": "ege-physics-paper-2027-2",
+        "language": "ru",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Документы, определяющие структуру и содержание КИМ ЕГЭ 2027 года по физике",
+              "url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip"
+            },
+            {
+              "title": "Демоверсии, спецификации, кодификаторы ЕГЭ 2027 года",
+              "url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+            }
+          ],
+          "exam": "ЕГЭ, Физика"
+        }
+      }
     }
   ],
   "taskId": "extract-exam-blueprint"

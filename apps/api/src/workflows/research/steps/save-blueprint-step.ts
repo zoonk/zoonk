@@ -1,4 +1,5 @@
 import { generateSourceChangeNotice } from "@zoonk/ai/tasks/research/source-change-notice";
+import { formatExamName } from "@zoonk/core/exams/exam-name";
 import {
   type ReadingCheck,
   type ReadingProblem,
@@ -43,7 +44,7 @@ async function writeNotice({
     analytics,
     changes: formatChanges(changes),
     language: identity.language,
-    source: identity.role ? `${identity.name}, ${identity.role}` : identity.name,
+    source: formatExamName(identity),
   });
 
   return { message: data.message, provenance };
@@ -153,7 +154,7 @@ export async function setAsideReadingStep({
     : null;
 
   logError("[blueprint] A reading still contradicts itself after a corrected re-read:", {
-    exam: identity.role ? `${identity.name}, ${identity.role}` : identity.name,
+    exam: formatExamName(identity),
     examBlueprintId,
     problem,
     sourceHash,

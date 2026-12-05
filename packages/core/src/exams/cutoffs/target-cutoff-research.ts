@@ -1,6 +1,7 @@
 import "server-only";
 import { type TargetCutoffFinding } from "@zoonk/ai/tasks/research/find-target-cutoff";
 import { prisma } from "@zoonk/db";
+import { formatExamName } from "../exam-name";
 import { getCutoffTarget } from "./cutoff-target";
 
 export type TargetCutoffLookup = {
@@ -45,12 +46,7 @@ export async function findTargetCutoffLookup({
 
   return done
     ? null
-    : {
-        ...target,
-        exam: blueprint.role ? `${blueprint.name}, ${blueprint.role}` : blueprint.name,
-        examBlueprintId: blueprint.id,
-        year,
-      };
+    : { ...target, exam: formatExamName(blueprint), examBlueprintId: blueprint.id, year };
 }
 
 /** Internal workflow bridge: the lookup must come from `findTargetCutoffLookup`. */

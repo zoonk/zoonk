@@ -3,6 +3,7 @@ import {
   type ExamResearchPlan,
   generateExamResearchPlan,
 } from "@zoonk/ai/tasks/research/research-plan";
+import { formatExamName } from "@zoonk/core/exams/exam-name";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { type ResearchAnalytics } from "../../research/_utils/research-analytics";
 
@@ -18,7 +19,7 @@ export async function planNextNoticeStep({
   const { data } = await generateExamResearchPlan({
     analytics,
     details: JSON.stringify({ board: identity.board, country: identity.country, edition: "next" }),
-    goal: identity.role ? `${identity.name}, ${identity.role}` : identity.name,
+    goal: formatExamName(identity),
     serviceTier: chooseServiceTier({ wait: "later" }),
   });
 

@@ -2,6 +2,7 @@ import "server-only";
 import { type ExamBlueprint, type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { readTestedLanguage } from "../../library/exams/blueprint-language";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import { formatExamName } from "../exam-name";
 import { type ListeningPart, listListeningParts } from "./listening-parts";
 
 export type ListeningExam = {
@@ -33,7 +34,7 @@ export function toListeningExam(goal: ListeningGoal): ListeningExam | null {
   return {
     blueprintId: blueprint.id,
     language: blueprint.language,
-    name: blueprint.role ? `${blueprint.name}, ${blueprint.role}` : blueprint.name,
+    name: formatExamName(blueprint),
     parts,
     scriptLanguage,
   };
