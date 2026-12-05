@@ -34,7 +34,11 @@ import com.zoonk.android.feature.audio.SoundsLike
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.rememberSpokenAudio
+import com.zoonk.android.feature.player.engine.LessonPhase
+import com.zoonk.android.feature.player.engine.LessonPlayerState
+import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SpokenHeard
+import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -44,6 +48,24 @@ import com.zoonk.api.models.SpokenWordResult
 
 /** The app's one speech player, for the lesson's listen buttons; none in previews and tests. */
 val LocalLessonSpeech = staticCompositionLocalOf<SpeechPlayer?> { null }
+
+/**
+ * A spoken screen's take as it was heard, under the screen once its verdict shows, in a lesson and in a notebook replay alike;
+ * nothing once the learner said they said it right, since the take no longer counts.
+ */
+@Composable
+fun HeardWords(
+    state: LessonPlayerState,
+    step: LessonStep,
+) {
+    val heard =
+        state.results[step.id]
+            ?.takeUnless { it.disputed }
+            ?.heard
+            ?.takeIf { state.phase == LessonPhase.Feedback } ?: return
+    val spoken = step.content as? StepContent.SpokenAnswer ?: return
+    SpokenWords(heard, spoken.content.language)
+}
 
 /**
  * Main's `LessonSpokenWords`: each word as it was heard, and the words to practice, which say

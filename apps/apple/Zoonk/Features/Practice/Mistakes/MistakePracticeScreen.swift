@@ -24,6 +24,8 @@ struct MistakePracticeScreen: View {
   @State private var isFinishing = false
   /// "Practice again" reading the next batch; its outcome is the read's failure.
   @State private var again = VisitRequest<APIError>()
+  /// The run's wrong spoken takes "I said it right" can take back; finishing waits for them.
+  @State private var disputes: [SpokenTakeDispute] = []
   @FocusState private var focus: PracticeFocus?
   @AccessibilityFocusState private var voiceOverFocus: PracticeFocus?
   @State private var pressedWithFocus: PracticeFocus?
@@ -56,7 +58,7 @@ struct MistakePracticeScreen: View {
       }
       .navigationTitle(
         Text(
-          "Practice mistakes", tableName: "Practice", comment: "Title of the mistakes practice run."
+          "Practice mistakes", tableName: "Practice"
         )
       )
       .navigationBarTitleDisplayMode(.inline)
@@ -122,7 +124,7 @@ struct MistakePracticeScreen: View {
       ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
     case .ended(let summary):
       PracticeDoneView(
-        summary: summary, answered: state.answerIds.count, right: state.rightAnswers,
+        summary: summary, answered: state.countedAnswers, right: state.rightAnswers,
         inDay: scope.blockId != nil,
         canPracticeAgain: scope.offersPracticeAgain(hasMorePractice: summary?.hasMorePractice),
         isLoadingAgain: again.isRunning, againFailed: again.outcome != nil,
@@ -138,6 +140,10 @@ struct MistakePracticeScreen: View {
             goalId: goalId, scope: scope, answerIds: state.answerIds,
             checking: { state.checkingLesson() }, failed: { state.lessonFailed() },
             answered: { state.answeredLesson($0) },
+            disputable: { dispute in
+              dispute.onDisputed = { [takeId = dispute.takeId] in state.notCounted(takeId) }
+              disputes.append(dispute)
+            },
             next: next
           )
           .id(state.index)
@@ -282,10 +288,9 @@ struct MistakePracticeScreen: View {
         QuestionDontKnowButton(
           title: step.entry.drill.kind == .noGuessing
             ? LocalizedStringResource(
-              "I'm not sure", table: "Practice",
-              comment: "Honest way out of a guess in a no-guessing drill.")
+              "I'm not sure", table: "Practice")
             : LocalizedStringResource(
-              "I don't know yet", table: "Practice", comment: "Answers a question as not known yet."
+              "I don't know yet", table: "Practice"
             ),
           isBusy: checking == .notSure,
           isDisabled: !state.acceptsAnswer
@@ -299,12 +304,12 @@ struct MistakePracticeScreen: View {
         if step.question?.checksEachPair == true {
           PracticeMainButton(
             title: LocalizedStringResource(
-              "Continue", table: "Practice", comment: "Moves on after a grade."),
+              "Continue", table: "Practice"),
             isBusy: checking != nil, isDisabled: true, action: {})
         } else {
           PracticeMainButton(
             title: LocalizedStringResource(
-              "Check", table: "Practice", comment: "Sends the answer to be graded."),
+              "Check", table: "Practice"),
             isBusy: checking == .check,
             isDisabled: !state.acceptsAnswer || answer == nil
           ) {
@@ -327,7 +332,7 @@ struct MistakePracticeScreen: View {
     PracticeActionRow {
       PracticeMainButton(
         title: LocalizedStringResource(
-          "Continue", table: "Practice", comment: "Moves on after a grade.")
+          "Continue", table: "Practice")
       ) {
         next()
       }
@@ -349,14 +354,12 @@ struct MistakePracticeScreen: View {
     if state.answerIds.isEmpty || state.isOver {
       PracticeCloseButton(
         label: LocalizedStringResource(
-          "Leave", table: "Practice",
-          comment: "VoiceOver label: leaves mistake practice.")
+          "Leave", table: "Practice")
       ) { leave() }
     } else {
       PracticeCloseButton(
         label: LocalizedStringResource(
-          "Leave. What you answered counts.", table: "Practice",
-          comment: "VoiceOver label: ends mistake practice early.")
+          "Leave. What you answered counts.", table: "Practice")
       ) { Task { await end() } }
       .disabled(checking != nil || state.phase == .lessonChecking)
     }
@@ -384,9 +387,9 @@ struct MistakePracticeScreen: View {
       PracticeMainButton(
         title: scope.blockId == nil
           ? LocalizedStringResource(
-            "Back", table: "Practice", comment: "Leaves an empty practice.")
+            "Back", table: "Practice")
           : LocalizedStringResource(
-            "Done", table: "Practice", comment: "Leaves a finished screen.")
+            "Done", table: "Practice")
       ) {
         dismiss()
       }
@@ -444,7 +447,7 @@ struct MistakePracticeScreen: View {
 
           PracticeMainButton(
             title: LocalizedStringResource(
-              "Done", table: "Practice", comment: "Leaves a finished screen."),
+              "Done", table: "Practice"),
             isBusy: isFinishing
           ) {
             dismiss()
@@ -488,6 +491,7 @@ struct MistakePracticeScreen: View {
     let set = set.leavingOut(activityRenderers.isUnplayable)
     draft = nil
     attempt = nil
+    disputes = []
     labels = set.trueFalseLabels
     state = MistakePracticeState(entries: set.entries)
     shownAt = .now
@@ -618,6 +622,11 @@ struct MistakePracticeScreen: View {
   /// answered in it, and it isn't over until that gets through. Any other run's count is best
   /// effort: each answer was counted as it came.
   private func finish() async {
+    // Finishing counts the run's wrong takes, so a dispute still out lands first.
+    for dispute in disputes {
+      await dispute.settled()
+    }
+
     guard !state.answerIds.isEmpty || scope.blockId != nil else {
       state.ended(nil)
       return
@@ -703,9 +712,9 @@ private struct PracticeDoneView: View {
     PracticeMainButton(
       title: inDay
         ? LocalizedStringResource(
-          "Continue", table: "Practice", comment: "Moves on after a grade.")
+          "Continue", table: "Practice")
         : LocalizedStringResource(
-          "Done", table: "Practice", comment: "Leaves a finished screen."),
+          "Done", table: "Practice"),
       action: close)
   }
 }

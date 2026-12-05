@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- A screen's title after a finished review of earlier lessons. -->
     <string name="story_review_complete">Review complete</string>
-    <!-- A screen's title after a finished practice. -->
     <string name="story_practice_complete">Practice complete</string>
-    <!-- A screen's title after a finished writing task. -->
     <string name="story_writing_complete">Writing complete</string>
     <!-- Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers. -->
     <plurals name="story_answers_right">
@@ -15,14 +12,13 @@
     <string name="story_score">score</string>
     <!-- Under a duration such as "6 min": how long the task just finished took. -->
     <string name="story_time">time</string>
-    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <!-- Under a new level's title: the Brain Power the learner has now reached. -->
     <string name="story_level_brain_power">%1$s Brain Power</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
         <item quantity="one">%d mistake fixed</item>
         <item quantity="other">%d mistakes fixed</item>
     </plurals>
-    <!-- A screen's title when a task finished the last of today's missions. -->
     <string name="story_missions_all_done">Today\'s missions done</string>
     <!-- A story screen's title: the task just finished one mission. -->
     <string name="story_mission_done">Mission done</string>

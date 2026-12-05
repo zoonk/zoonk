@@ -606,6 +606,7 @@ msgid "In your plan"
 msgstr "In deinem Plan"
 
 #. Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.
+#. Button after sending the learner's recording to our team failed.
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/_components/save-error.tsx
@@ -636,6 +637,7 @@ msgstr "In deinem Plan"
 #: src/session/next-stop-bar.tsx
 #: src/session/open-next-step.tsx
 #: src/speech/speech-parts.tsx
+#: src/speech/spoken-dispute.tsx
 #: src/topic-outline/far-topic-sheet.tsx
 #: src/writing/writing-start.tsx
 msgctxt "FazwRl"
@@ -1255,6 +1257,12 @@ msgstr "Gut geraten!"
 msgctxt "--l7ni"
 msgid "Not quite"
 msgstr "Das stimmt so nicht"
+
+#. Verdict once the learner said their spoken answer was right: that recording counts neither as right nor as wrong.
+#: src/_components/verdict-bar.tsx
+msgctxt "jL04fm"
+msgid "Not counted"
+msgstr "Nicht gewertet"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "pWC3pf"
@@ -6697,19 +6705,6 @@ msgid "Words that were hard to say come back here."
 msgstr "Wörter, deren Aussprache dir schwerfiel, findest du hier wieder."
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/questions/choice-question.tsx
-#: src/session/question-block/question-feedback.tsx
-#: src/wait/wait-quiz.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "Rückmeldung zur Antwort"
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "kA_8QW"
-msgid "We heard “{heard}”"
-msgstr "Wir haben „{heard}“ gehört"
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "XYrbkk"
 msgid "Nothing said this time"
 msgstr "Diesmal nichts gesagt"
@@ -6744,6 +6739,19 @@ msgstr "Sag es noch einmal"
 msgctxt "tEkD6s"
 msgid "Sentence {current, number} of {total, number}"
 msgstr "Satz {current, number} von {total, number}"
+
+#: src/language/pronunciation/pronunciation-verdict.tsx
+#: src/questions/choice-question.tsx
+#: src/session/question-block/question-feedback.tsx
+#: src/wait/wait-quiz.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "Rückmeldung zur Antwort"
+
+#: src/language/pronunciation/pronunciation-verdict.tsx
+msgctxt "kA_8QW"
+msgid "We heard “{heard}”"
+msgstr "Wir haben „{heard}“ gehört"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "zhvWvI"
@@ -13188,6 +13196,30 @@ msgstr "Das Audio wurde nicht abgespielt."
 msgctxt "VCI_Bp"
 msgid "Here's what it says:"
 msgstr "Das wird gesagt:"
+
+#. Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them.
+#: src/speech/spoken-dispute.tsx
+msgctxt "CiCYxA"
+msgid "I said it right"
+msgstr "Ich habe es richtig gesagt"
+
+#. After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer.
+#: src/speech/spoken-dispute.tsx
+msgctxt "Io44LE"
+msgid "Our team can listen to this recording and fix how we check speech."
+msgstr "Unser Team kann sich diese Aufnahme anhören und verbessern, wie wir gesprochene Antworten bewerten."
+
+#. Button that sends the recording of the learner's spoken answer to our team.
+#: src/speech/spoken-dispute.tsx
+msgctxt "4nDomF"
+msgid "Send recording"
+msgstr "Aufnahme senden"
+
+#. After the learner sent the recording of their spoken answer to our team.
+#: src/speech/spoken-dispute.tsx
+msgctxt "Dj9BIG"
+msgid "Recording sent"
+msgstr "Aufnahme gesendet"
 
 #. Marks a topic that comes up often in the exam.
 #: src/syllabus/frequency-chip.tsx

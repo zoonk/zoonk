@@ -26,12 +26,10 @@ extension PracticeDrill {
       nil
     case .spotTheTrap:
       LocalizedStringResource(
-        "There's a trap in here. Find it before you answer.", table: "Practice",
-        comment: "How a trap drill goes.")
+        "There's a trap in here. Find it before you answer.", table: "Practice")
     case .noGuessing:
       LocalizedStringResource(
-        "Only answer when you're sure. Saying you're not sure is fine.", table: "Practice",
-        comment: "How a no-guessing drill goes.")
+        "Only answer when you're sure. Saying you're not sure is fine.", table: "Practice")
     }
   }
 }
@@ -62,8 +60,7 @@ struct LessonLinkButton: View {
       hooks.navigate(.lesson(lessonId: lessonId))
     } label: {
       Text(
-        "Go over the lesson", tableName: "Practice",
-        comment: "Opens the lesson a content-gap drill is about.")
+        "Go over the lesson", tableName: "Practice")
     }
     .buttonStyle(.outline)
     .controlSize(.small)
@@ -99,8 +96,7 @@ struct DrillIdeaActions: View {
     PracticeActionRow {
       PracticeMainButton(
         title: LocalizedStringResource(
-          "Start the questions", table: "Practice",
-          comment: "Starts a content-gap drill's questions after its idea."),
+          "Start the questions", table: "Practice"),
         action: start)
 
       if let ask, let askButton = hooks.askButton {
@@ -156,8 +152,7 @@ struct DrillAnswerNotes: View {
     if notSure, drill?.kind == .noGuessing {
       QuestionNote(systemImage: "hand.raised") {
         Text(
-          "Good call. Saying you're not sure beats a guess.", tableName: "Practice",
-          comment: "After saying 'I'm not sure' in a no-guessing drill.")
+          "Good call. Saying you're not sure beats a guess.", tableName: "Practice")
       }
     }
 

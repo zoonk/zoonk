@@ -9,14 +9,15 @@
   "practice_done_title": "6d204805ed20e16b37680e2afc22a1fa5b854c79670396adb3a14929800d3d6e",
   "practice_finish": "a9a7474f9ca43ab12b386d40cd999c26dbb14247418f5434e733d0cd65c8c059",
   "practice_finish_now": "3c9d2f2b4998c2cdd9c6c4f05025305ce092bab38e31c2011e763fdbb8c41853",
-  "practice_finish_ready_detail": "fbb8f1fe1c1fc5adb928d0d8a68718e481a92d107ba03c0ade2f801af1660720",
-  "practice_finish_ready_title": "6e4436920479b793485d94b2e33ef3c444b8d6e16d44859748020d41f130e1dc",
+  "practice_finish_ready_detail": "e5f43013c63e9707787230294df9105b4099156256b16d5a5c57a2af5ebb6fe7",
+  "practice_finish_ready_title": "7d51df441730e38b849e9289a03f283b0cbb7a76f9565579d627406a5225f6fd",
+  "practice_leave_saved": "bcbcf24616bbd7565652493cfebc457fe13c91d3719f01e76be5052bfa370013",
   "practice_net": "3702440fef55f2bce0295aeccf5905133e51346f2b999bbe3fd55a73944232ca",
   "practice_net_hint": "3c0ca8e7f735d83dc5f2c8c5728fe6d9152b64228f3fc3babc0349d7859ae6df",
   "practice_net_right": "0c9f0c9361deadf91e22f4afb79c41afc2dd4d467eec95651106756795bb627c",
   "practice_net_tally": "95def0fb206dafee6d88cbf6687f1e8f5207f928af23e31eb8827dbc31e72875",
   "practice_net_wrong": "69a5a6688f0c74d17d74bcc68357ec64de09ce20766ae7407559167a18986f61",
-  "practice_next": "2798ac965f5d1a3de34534e38dcf6d272f0986be2c793eed4ea597c11355986f",
+  "practice_next": "37b4be282afa03d2b386155772b9cf8b943f1cb1c75be09fc086b4fa63ecc978",
   "practice_progress": "00a778f09dc80d92642d4637c3be526cbeca9181a62672f10d3c2529638d3bf4",
   "practice_save_error": "168fc2b93ca9cceba86314e981bd0513044ef87a18a5c84a602c6cfdf9e8d0c5",
   "practice_save_error_repeat": "84e75b6ec06db8396af897616a2964d8fbfa6a0e6fb1f9cf9227d585c7bc31b5",
@@ -30,17 +31,16 @@
     <string name="practice_check">Conferir</string>
     <string name="practice_continue">Continuar</string>
     <string name="practice_finish">Concluir</string>
-    <!-- Goes to the next question of a test graded only at its end. -->
-    <string name="practice_next">Próxima</string>
+    <string name="practice_leave_saved">Sair. Suas respostas estão salvas.</string>
+    <string name="practice_next">Próximo</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Concluir com essas respostas</string>
     <string name="practice_undo">Desfazer</string>
     <string name="practice_undo_failed">Não foi possível salvar. Tente de novo.</string>
-    <!-- Where the learner is in a test, such as "3 of 10". -->
     <string name="practice_count">%1$d de %2$d</string>
     <string name="practice_try_again">Tentar de novo</string>
-    <string name="practice_finish_ready_title">Não falta nenhuma resposta</string>
-    <string name="practice_finish_ready_detail">Conclua para ver como você foi.</string>
+    <string name="practice_finish_ready_title">Não há mais perguntas para responder</string>
+    <string name="practice_finish_ready_detail">Finalize para ver como foi.</string>
     <string name="practice_already_answered">Você já respondeu a esta pergunta.</string>
     <string name="practice_save_error">Não deu certo. Suas respostas foram mantidas.</string>
     <string name="practice_save_error_repeat">Ainda não deu certo. Você pode voltar mais tarde.</string>
@@ -54,7 +54,6 @@
         <item quantity="many">%d erros</item>
         <item quantity="other">%d erros</item>
     </plurals>
-    <!-- Right answers minus wrong ones, which can be negative. -->
     <string name="practice_net">saldo %1$d</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>

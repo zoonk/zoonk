@@ -23,6 +23,7 @@ import { getLevelCheckHref } from "@/lib/placement-test/level-check-href";
 import { saveLessonIn } from "@/lib/saved-lessons/save-lesson";
 import { type LessonOpening } from "@/lib/session/lesson-opening";
 import { requestSpokenGrade } from "@/lib/speech/spoken-answer-request";
+import { SPOKEN_TAKE_REQUESTS } from "@/lib/speech/spoken-take-requests";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
@@ -79,6 +80,7 @@ function createAdapters({
     runCode: requestCodeRun,
     ...(goalId && { saveLesson: saveLessonIn(goalId) }),
     ...(learnerId && { saveSounds: setSoundsEnabledAction }),
+    spokenTakes: SPOKEN_TAKE_REQUESTS,
     startLesson: (input) =>
       startLibraryLesson({
         lessonId,

@@ -2,7 +2,11 @@ import { del, list } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { getEnvironment } from "@zoonk/utils/environment";
 import { getPrivateBlobStore, isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
-import { getPrivateImageFolder, getUserBlobFolders } from "@zoonk/utils/user-blobs";
+import {
+  getPrivateAudioFolder,
+  getPrivateImageFolder,
+  getUserBlobFolders,
+} from "@zoonk/utils/user-blobs";
 
 /** The Blob API lists and deletes up to 1,000 files per call. */
 const PAGE_SIZE = 1000;
@@ -39,22 +43,29 @@ async function deleteFolderPage({
   }
 }
 
-/** Pictures of a course moved from a guest stay in the guest's folder. */
+/** Pictures of a course and recordings moved from a guest stay in the guest's folder. */
 async function deleteMovedPictures(userId: string): Promise<void> {
-  const [pictures, maps] = await Promise.all([
+  const [pictures, maps, recordings] = await Promise.all([
     prisma.mediaAsset.findMany({ select: { url: true }, where: { ownerId: userId } }),
     prisma.chapterMindMap.findMany({
       select: { imageUrl: true, thumbnailUrl: true },
       where: { chapter: { ownerId: userId, visibility: "private" } },
     }),
+    prisma.spokenTake.findMany({
+      select: { recordingUrl: true },
+      where: { recordingUrl: { not: null }, userId },
+    }),
   ]);
 
-  const ownFolder = `/${getPrivateImageFolder(userId)}`;
+  const ownFolders = [`/${getPrivateImageFolder(userId)}`, `/${getPrivateAudioFolder(userId)}`];
 
   const moved = [
     ...pictures.map((picture) => picture.url),
     ...maps.flatMap((map) => [map.imageUrl, map.thumbnailUrl]),
-  ].filter((url): url is string => url !== null && !url.includes(ownFolder));
+    ...recordings.map((take) => take.recordingUrl),
+  ].filter(
+    (url): url is string => url !== null && !ownFolders.some((folder) => url.includes(folder)),
+  );
 
   if (moved.length > 0) {
     await del(moved, getPrivateBlobStore());

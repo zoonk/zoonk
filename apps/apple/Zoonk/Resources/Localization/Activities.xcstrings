@@ -131,7 +131,6 @@
       }
     },
     "%@ BCE" : {
-      "comment" : "A year before the common era",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -154,13 +153,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ prima dell’era comune"
+            "value" : "%@ a.C."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "紀元前%@年"
+            "value" : "紀元前%@"
           }
         },
         "ko" : {
@@ -255,7 +254,6 @@
       }
     },
     "%@ CE" : {
-      "comment" : "A year of the common era",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -278,13 +276,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ dell’era comune"
+            "value" : "%@ d.C."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "西暦%@年"
+            "value" : "西暦%@"
           }
         },
         "ko" : {
@@ -314,7 +312,6 @@
       }
     },
     "%@ didn't lead straight to %@ here. Try another link." : {
-      "comment" : "A link the learner drew that isn't in the story; the arguments are the cause and the effect",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -331,37 +328,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aquí, %1$@ no llevó directamente a %2$@. Prueba con otra relación."
+            "value" : "En este caso, %1$@ no llevó directamente a %2$@. Prueba con otra relación."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ici, %1$@ n’a pas mené directement à %2$@. Essaie un autre lien."
+            "value" : "Ici, %1$@ n’a pas directement mené à %2$@. Essaie un autre lien."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qui %1$@ non ha portato direttamente a %2$@. Prova un altro nesso."
+            "value" : "In questo caso, %1$@ non ha portato direttamente a %2$@. Prova un altro nesso."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この話では、%1$@から%2$@へは直接つながりません。別のつながりを試してみてください。"
+            "value" : "ここでは、「%1$@」は「%2$@」に直接つながりません。別のつながりを試してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "여기서는 %1$@에서 %2$@(으)로 바로 이어지지 않았어요. 다른 연결 고리를 찾아보세요."
+            "value" : "여기서는 %1$@에서 %2$@(으)로 바로 이어지지 않았어요. 다른 연결 고리를 만들어 보세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ nie prowadzi tu bezpośrednio do skutku: %2$@. Poszukaj innego związku."
+            "value" : "Przyczyna „%1$@” nie prowadzi tu bezpośrednio do skutku: %2$@. Spróbuj innego związku."
           }
         },
         "pt" : {
@@ -373,7 +370,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ burada doğrudan %2$@ sonucuna yol açmadı. Başka bir ilişki dene."
+            "value" : "%1$@ burada doğrudan %2$@ ile sonuçlanmadı. Başka bir ilişki dene."
           }
         }
       }
@@ -444,7 +441,6 @@
       }
     },
     "%@ is in %@." : {
-      "comment" : "VoiceOver, after the last card is sorted or a card is moved",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -509,7 +505,7 @@
       }
     },
     "%@ is in %@. Next: %@." : {
-      "comment" : "VoiceOver, after a card is sorted, with the next card",
+      "comment" : "Read by screen readers after a card is sorted; {next} is the card to sort now.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -704,12 +700,11 @@
       }
     },
     "%@ on spot %@." : {
-      "comment" : "VoiceOver, after a name is put on a spot",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ auf Position %2$@."
+            "value" : "%1$@ an Stelle %2$@ platziert."
           }
         },
         "en" : {
@@ -721,84 +716,83 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ en el lugar %2$@."
+            "value" : "%1$@ en el punto %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ à l’emplacement %2$@."
+            "value" : "%1$@ placé à l’emplacement %2$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ nel punto %2$@."
+            "value" : "%1$@ sul punto %2$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@を%2$@の位置に置きました。"
+            "value" : "%1$@を%2$@番に置きました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@을(를) %2$@ 자리에 놓았어요."
+            "value" : "%1$@을(를) %2$@번 자리에 놓았어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ na miejscu %2$@."
+            "value" : "%1$@ w miejscu %2$@."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ na posição %2$@."
+            "value" : "%1$@ no ponto %2$@."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@ noktasında."
+            "value" : "%1$@, %2$@ numaralı noktaya yerleştirildi."
           }
         }
       }
     },
     "%@ picked. Now pick what it led to." : {
-      "comment" : "A cause is picked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ausgewählt. Wähle jetzt aus, wozu es führte."
+            "value" : "%@ ausgewählt. Wähle jetzt aus, wozu das geführt hat."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seleccionaste %@. Ahora elige a qué dio lugar."
+            "value" : "Elegiste %@. Ahora elige qué provocó."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ a été sélectionné. Choisis maintenant ce qui en a découlé."
+            "value" : "%@ sélectionné. Choisis maintenant ce qui en a découlé."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai scelto %@. Ora scegli a cosa ha portato."
+            "value" : "Hai scelto %@. Ora scegli il suo effetto."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を選びました。次に、その結果を選んでください。"
+            "value" : "「%@」を選びました。次にその結果を選んでください。"
           }
         },
         "ko" : {
@@ -810,13 +804,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybrano: %@. Teraz wybierz skutek."
+            "value" : "Wybrano przyczynę: %@. Teraz wybierz jej skutek."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ foi selecionado. Agora selecione o que resultou disso."
+            "value" : "Você escolheu %@. Agora escolha o que aconteceu como resultado."
           }
         },
         "tr" : {
@@ -828,7 +822,6 @@
       }
     },
     "%@ taken off." : {
-      "comment" : "VoiceOver, after a name is taken off a spot",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -845,7 +838,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ a été retiré."
+            "value" : "%@ retiré."
           }
         },
         "it" : {
@@ -863,7 +856,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@을(를) 뺐어요."
+            "value" : "%@을(를) 자리에서 뺐어요."
           }
         },
         "pl" : {
@@ -875,7 +868,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ foi removido."
+            "value" : "Nome removido: %@."
           }
         },
         "tr" : {
@@ -887,12 +880,11 @@
       }
     },
     "%@ times less" : {
-      "comment" : "How many times smaller a fact is after a change",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@-mal kleiner"
+            "value" : "%@-mal weniger"
           }
         },
         "es" : {
@@ -922,7 +914,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@분의 1로 줄어듦"
+            "value" : "%@분의 1로 감소"
           }
         },
         "pl" : {
@@ -934,7 +926,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ vezes menor"
+            "value" : "%@ vezes menos"
           }
         },
         "tr" : {
@@ -946,12 +938,11 @@
       }
     },
     "%@ times more" : {
-      "comment" : "How many times bigger a fact is after a change",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@-mal größer"
+            "value" : "%@-mal mehr"
           }
         },
         "es" : {
@@ -981,7 +972,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@배로 늘어남"
+            "value" : "%@배로 증가"
           }
         },
         "pl" : {
@@ -993,7 +984,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ vezes maior"
+            "value" : "%@ vezes mais"
           }
         },
         "tr" : {
@@ -1278,12 +1269,11 @@
       }
     },
     "%@: %@ (%@) down the side, %@ (%@) across the top, each square their product." : {
-      "comment" : "VoiceOver: what a grid of products shows",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ (%3$@) an der Seite, %4$@ (%5$@) oben, jedes Feld zeigt das Produkt."
+            "value" : "%1$@: %2$@ (%3$@) steht seitlich, %4$@ (%5$@) oben. Jedes Feld enthält das Produkt der beiden Werte."
           }
         },
         "en" : {
@@ -1295,60 +1285,59 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ (%3$@) al costado, %4$@ (%5$@) arriba; cada casilla muestra su producto."
+            "value" : "%1$@: %2$@ (%3$@) a la izquierda, %4$@ (%5$@) en la parte superior; cada casilla muestra su producto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ : %2$@ (%3$@) sur le côté, %4$@ (%5$@) en haut, chaque case contient leur produit."
+            "value" : "%1$@ : %2$@ (%3$@) sur le côté, %4$@ (%5$@) en haut. Chaque case contient leur produit."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ (%3$@) di lato, %4$@ (%5$@) in alto, ogni casella ne mostra il prodotto."
+            "value" : "%1$@: %2$@ (%3$@) a sinistra, %4$@ (%5$@) in alto; ogni casella contiene il loro prodotto."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@：縦に%2$@（%3$@）、横に%4$@（%5$@）が並び、各マスは縦と横の数を掛けた答えです。"
+            "value" : "%1$@：左側に%2$@（%3$@）、上側に%4$@（%5$@）が並び、各マスには対応する2つの数を掛けた値が入ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: 왼쪽에는 %2$@ (%3$@), 위쪽에는 %4$@ (%5$@), 각 칸에는 두 값의 곱이 표시돼 있어요."
+            "value" : "%1$@: 왼쪽에는 %2$@ (%3$@) 항목이 세로로, 위쪽에는 %4$@ (%5$@) 항목이 가로로 놓여 있고, 각 칸에는 두 값의 곱이 들어가요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ (%3$@) z boku, %4$@ (%5$@) u góry, w każdym polu ich iloczyn."
+            "value" : "%1$@: %2$@ (%3$@) z boku, %4$@ (%5$@) u góry, a w każdym polu ich iloczyn."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ (%3$@) na lateral, %4$@ (%5$@) no topo; cada quadrado mostra o produto dos dois."
+            "value" : "%1$@: %2$@ (%3$@) na lateral e %4$@ (%5$@) no topo. Cada quadrinho mostra o produto dos valores."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: yanda %2$@ (%3$@), üstte %4$@ (%5$@) ve her karede bunların çarpımı var."
+            "value" : "%1$@: yan kenarda %2$@ (%3$@), üst kenarda %4$@ (%5$@); her karede ilgili değerlerin çarpımı var."
           }
         }
       }
     },
     "%@: %@ (%@) down the side, %@ (%@) across the top, each square their sum." : {
-      "comment" : "VoiceOver: what a grid of sums shows",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ (%3$@) an der Seite, %4$@ (%5$@) oben, jedes Feld zeigt die Summe."
+            "value" : "%1$@: %2$@ (%3$@) steht seitlich, %4$@ (%5$@) oben. Jedes Feld enthält die Summe der beiden Werte."
           }
         },
         "en" : {
@@ -1360,49 +1349,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ (%3$@) al costado, %4$@ (%5$@) arriba; cada casilla muestra su suma."
+            "value" : "%1$@: %2$@ (%3$@) a la izquierda, %4$@ (%5$@) en la parte superior; cada casilla muestra su suma."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ : %2$@ (%3$@) sur le côté, %4$@ (%5$@) en haut, chaque case contient leur somme."
+            "value" : "%1$@ : %2$@ (%3$@) sur le côté, %4$@ (%5$@) en haut. Chaque case contient leur somme."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ (%3$@) di lato, %4$@ (%5$@) in alto, ogni casella ne mostra la somma."
+            "value" : "%1$@: %2$@ (%3$@) a sinistra, %4$@ (%5$@) in alto; ogni casella contiene la loro somma."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@：縦に%2$@（%3$@）、横に%4$@（%5$@）が並び、各マスは縦と横の数を足した答えです。"
+            "value" : "%1$@：左側に%2$@（%3$@）、上側に%4$@（%5$@）が並び、各マスには対応する2つの数を足した値が入ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: 왼쪽에는 %2$@ (%3$@), 위쪽에는 %4$@ (%5$@), 각 칸에는 두 값의 합이 표시돼 있어요."
+            "value" : "%1$@: 왼쪽에는 %2$@ (%3$@) 항목이 세로로, 위쪽에는 %4$@ (%5$@) 항목이 가로로 놓여 있고, 각 칸에는 두 값의 합이 들어가요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ (%3$@) z boku, %4$@ (%5$@) u góry, w każdym polu ich suma."
+            "value" : "%1$@: %2$@ (%3$@) z boku, %4$@ (%5$@) u góry, a w każdym polu ich suma."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ (%3$@) na lateral, %4$@ (%5$@) no topo; cada quadrado mostra a soma dos dois."
+            "value" : "%1$@: %2$@ (%3$@) na lateral e %4$@ (%5$@) no topo. Cada quadrinho mostra a soma dos valores."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: yanda %2$@ (%3$@), üstte %4$@ (%5$@) ve her karede bunların toplamı var."
+            "value" : "%1$@: yan kenarda %2$@ (%3$@), üst kenarda %4$@ (%5$@); her karede ilgili değerlerin toplamı var."
           }
         }
       }
@@ -1538,7 +1527,6 @@
       }
     },
     "%@. Your guess: %@" : {
-      "comment" : "An event's real year, then where the learner placed it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1667,7 +1655,6 @@
       }
     },
     "%lld of %lld explored" : {
-      "comment" : "How many places of a map the learner has looked at",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1702,19 +1689,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld／%2$lldか所を見ました"
+            "value" : "%1$lldか所を探索済み（全%2$lldか所）"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld/%2$lld곳 둘러봄"
+            "value" : "%1$lld/%2$lld곳 탐색 완료"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poznano %1$lld z %2$lld"
+            "value" : "Odkryto %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -2965,12 +2952,11 @@
       }
     },
     "A Punnett square for %@: %@ (%@) down the side, %@ (%@) across the top." : {
-      "comment" : "VoiceOver: what a Punnett square shows",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Kreuzungsschema für %1$@: %2$@ (%3$@) an der Seite, %4$@ (%5$@) oben."
+            "value" : "Ein Kreuzungsschema für %1$@: %2$@ (%3$@) steht seitlich, %4$@ (%5$@) oben."
           }
         },
         "en" : {
@@ -2982,7 +2968,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un cuadro de Punnett para %1$@: %2$@ (%3$@) al costado, %4$@ (%5$@) arriba."
+            "value" : "Un cuadro de Punnett para %1$@: %2$@ (%3$@) a la izquierda, %4$@ (%5$@) en la parte superior."
           }
         },
         "fr" : {
@@ -2994,37 +2980,37 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un quadrato di Punnett per %1$@: %2$@ (%3$@) di lato, %4$@ (%5$@) in alto."
+            "value" : "Un quadrato di Punnett per %1$@: %2$@ (%3$@) a sinistra, %4$@ (%5$@) in alto."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@のPunnettの方形です。縦に%2$@（%3$@）、横に%4$@（%5$@）が並びます。"
+            "value" : "%1$@のパネットの方形：左側に%2$@（%3$@）、上側に%4$@（%5$@）が並んでいます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@의 퍼넷 사각형: 왼쪽에 %2$@ (%3$@), 위쪽에 %4$@ (%5$@) 값이 표시돼 있어요."
+            "value" : "%1$@의 퍼넷 사각형: 왼쪽에는 %2$@ (%3$@) 항목이 세로로, 위쪽에는 %4$@ (%5$@) 항목이 가로로 놓여 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szachownica genetyczna: %1$@. %2$@ (%3$@) z boku, %4$@ (%5$@) u góry."
+            "value" : "Szachownica Punnetta. Cecha: %1$@. %2$@ (%3$@) z boku, %4$@ (%5$@) u góry."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um quadro de Punnett para %1$@: %2$@ (%3$@) na lateral, %4$@ (%5$@) na parte de cima."
+            "value" : "Um quadro de Punnett para %1$@: %2$@ (%3$@) na lateral e %4$@ (%5$@) no topo."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ için bir Punnett karesi: yanda %2$@ (%3$@), üstte %4$@ (%5$@)."
+            "value" : "%1$@ için Punnett karesi: yan kenarda %2$@ (%3$@), üst kenarda %4$@ (%5$@)."
           }
         }
       }
@@ -3262,7 +3248,7 @@
       }
     },
     "Africa" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3279,7 +3265,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Africa"
+            "value" : "Afrique"
           }
         },
         "it" : {
@@ -3291,7 +3277,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Africa"
+            "value" : "アフリカ"
           }
         },
         "ko" : {
@@ -3303,25 +3289,25 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Africa"
+            "value" : "Afryka"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Africa"
+            "value" : "África"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Africa"
+            "value" : "Afrika"
           }
         }
       }
     },
     "All sorted. Choose a card to move it." : {
-      "comment" : "Every card of a sorting activity has a group; choosing a card moves it",
+      "comment" : "Shown once every card has a group. Choosing a card opens a menu that moves it to another group.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3380,7 +3366,7 @@
       }
     },
     "Antarctica" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3397,49 +3383,49 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antarctica"
+            "value" : "Antarctique"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antarctica"
+            "value" : "Antartide"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antarctica"
+            "value" : "南極大陸"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "남극"
+            "value" : "남극 대륙"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antarctica"
+            "value" : "Antarktyda"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antarctica"
+            "value" : "Antártida"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antarctica"
+            "value" : "Antarktika"
           }
         }
       }
     },
     "Asia" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3456,7 +3442,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asia"
+            "value" : "Asie"
           }
         },
         "it" : {
@@ -3468,7 +3454,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asia"
+            "value" : "アジア"
           }
         },
         "ko" : {
@@ -3480,25 +3466,25 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asia"
+            "value" : "Azja"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asia"
+            "value" : "Ásia"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asia"
+            "value" : "Asya"
           }
         }
       }
     },
     "Austria-Hungary" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3515,19 +3501,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Austria-Hungary"
+            "value" : "Autriche-Hongrie"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Austria-Hungary"
+            "value" : "Austria-Ungheria"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Austria-Hungary"
+            "value" : "オーストリア＝ハンガリー帝国"
           }
         },
         "ko" : {
@@ -3539,19 +3525,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Austria-Hungary"
+            "value" : "Austro-Węgry"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Austria-Hungary"
+            "value" : "Áustria-Hungria"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Austria-Hungary"
+            "value" : "Avusturya-Macaristan"
           }
         }
       }
@@ -3616,7 +3602,6 @@
       }
     },
     "Best reply:" : {
-      "comment" : "Before why the best reply of a conversation fits",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3675,7 +3660,6 @@
       }
     },
     "Borders are simplified." : {
-      "comment" : "Under a historical map",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3710,31 +3694,30 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "국경을 간략하게 표시했어요."
+            "value" : "경계선을 간략하게 표시했어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Granice są uproszczone."
+            "value" : "Granice przedstawiono w uproszczeniu."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As fronteiras são simplificadas."
+            "value" : "As fronteiras foram simplificadas."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sınırlar basitleştirildi."
+            "value" : "Sınırlar sadeleştirildi."
           }
         }
       }
     },
     "Claim" : {
-      "comment" : "The claim an argument is built for",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3788,6 +3771,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İddia"
+          }
+        }
+      }
+    },
+    "Correct answer:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richtige Antwort:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuesta correcta:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonne réponse :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risposta corretta:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正解："
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprawna odpowiedź:"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resposta correta:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğru cevap:"
           }
         }
       }
@@ -3911,7 +3952,6 @@
       }
     },
     "Drag to guess" : {
-      "comment" : "Before the learner guesses on a scale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3946,13 +3986,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "끌어서 예상값 정하기"
+            "value" : "끌어서 예상하기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przeciągnij, by zgadnąć"
+            "value" : "Przeciągnij, żeby zgadnąć"
           }
         },
         "pt" : {
@@ -3970,7 +4010,7 @@
       }
     },
     "Europe" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3993,13 +4033,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Europe"
+            "value" : "Europa"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Europe"
+            "value" : "ヨーロッパ"
           }
         },
         "ko" : {
@@ -4011,84 +4051,82 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Europe"
+            "value" : "Europa"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Europe"
+            "value" : "Europa"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Europe"
+            "value" : "Avrupa"
           }
         }
       }
     },
-    "Every spot has a name. Tap a spot to change it." : {
-      "comment" : "Every numbered spot of a picture has a name",
+    "Every spot has a name. Pick a spot to change it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jede Stelle hat einen Namen. Tippe auf eine Stelle, um ihren Namen zu ändern."
+            "value" : "Jede Stelle hat einen Namen. Wähl eine aus, um ihn zu ändern."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada punto tiene un nombre. Toca un punto para cambiarlo."
+            "value" : "Todos los puntos tienen nombre. Elige uno para cambiar su nombre."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque repère a un nom. Appuie sur un repère pour le changer."
+            "value" : "Chaque emplacement a un nom. Choisis-en un pour changer son nom."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ogni punto ha un nome. Tocca un punto per cambiarlo."
+            "value" : "Ogni punto ha un nome. Scegli un punto per cambiarne il nome."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべての場所に名前が付いています。タップすると変更できます。"
+            "value" : "すべての場所に名前が付いています。変更する場所を選んでください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "모든 위치에 이름을 붙였어요. 이름을 바꾸려면 해당 위치를 누르세요."
+            "value" : "모든 자리에 이름이 있어요. 바꾸려면 자리를 고르세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Każdy punkt ma nazwę. Stuknij punkt, aby ją zmienić."
+            "value" : "Każde miejsce ma nazwę. Wybierz miejsce, aby ją zmienić."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos os pontos têm um nome. Toque em um ponto para mudar o nome."
+            "value" : "Todos os pontos têm um nome. Escolha um ponto para mudar o nome."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her noktanın bir adı var. Adını değiştirmek için bir noktaya dokun."
+            "value" : "Her noktaya bir ad verildi. Değiştirmek için bir nokta seç."
           }
         }
       }
     },
     "Every square is filled. Tap one to change it." : {
-      "comment" : "Every square of a grid has a value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4099,7 +4137,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las casillas tienen un valor. Toca una para cambiarlo."
+            "value" : "Todas las casillas están llenas. Toca una para cambiarla."
           }
         },
         "fr" : {
@@ -4117,37 +4155,36 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべてのマスが埋まっています。タップすると変更できます。"
+            "value" : "すべてのマスが埋まっています。変更したいマスをタップしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "모든 칸을 채웠어요. 칸을 눌러 바꾸세요."
+            "value" : "모든 칸을 채웠어요. 바꿀 칸을 누르세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Każde pole ma wartość. Stuknij pole, aby ją zmienić."
+            "value" : "Wszystkie pola są wypełnione. Dotknij pola, by je zmienić."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos os quadrados estão preenchidos. Toque em um para mudar o valor."
+            "value" : "Todos os quadrados estão preenchidos. Toque em um para mudar."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her kare dolu. Değerini değiştirmek için birine dokun."
+            "value" : "Tüm kareler dolu. Değiştirmek için birine dokun."
           }
         }
       }
     },
     "Evidence" : {
-      "comment" : "Label of the argument's part that backs the claim with a quote from a source",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4188,7 +4225,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dowód"
+            "value" : "Dowody"
           }
         },
         "pt" : {
@@ -4206,7 +4243,7 @@
       }
     },
     "France" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4229,7 +4266,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "France"
+            "value" : "Francia"
           }
         },
         "ja" : {
@@ -4253,19 +4290,19 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "France"
+            "value" : "França"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "France"
+            "value" : "Fransa"
           }
         }
       }
     },
     "German Empire" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4282,13 +4319,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "German Empire"
+            "value" : "Empire allemand"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "German Empire"
+            "value" : "Impero tedesco"
           }
         },
         "ja" : {
@@ -4312,24 +4349,23 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "German Empire"
+            "value" : "Império Alemão"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "German Empire"
+            "value" : "Alman İmparatorluğu"
           }
         }
       }
     },
     "Hear the best reply" : {
-      "comment" : "Plays the best reply of a conversation aloud",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beste Antwort anhören"
+            "value" : "Die beste Antwort anhören"
           }
         },
         "es" : {
@@ -4377,13 +4413,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En iyi cevabı dinle"
+            "value" : "En uygun cevabı dinle"
           }
         }
       }
     },
     "Hear this line" : {
-      "comment" : "Plays a line of a conversation aloud",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4406,7 +4441,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ascolta questa battuta"
+            "value" : "Ascolta questa frase"
           }
         },
         "ja" : {
@@ -4436,18 +4471,18 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu cümleyi dinle"
+            "value" : "Bu repliği dinle"
           }
         }
       }
     },
     "How they connect" : {
-      "comment" : "Names the list of a cause-and-effect chain's links that the lesson drew",
+      "comment" : "Names the list of an explained cause-and-effect chain's links, which the lesson drew.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "So hängen sie zusammen"
+            "value" : "Wie sie zusammenhängen"
           }
         },
         "es" : {
@@ -4459,7 +4494,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comment tout s’enchaîne"
+            "value" : "Comment les éléments sont liés"
           }
         },
         "it" : {
@@ -4477,7 +4512,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "연결되는 방식"
+            "value" : "어떻게 이어지는지"
           }
         },
         "pl" : {
@@ -4501,7 +4536,7 @@
       }
     },
     "Italy" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4518,13 +4553,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Italy"
+            "value" : "Italie"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Italy"
+            "value" : "Italia"
           }
         },
         "ja" : {
@@ -4548,13 +4583,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Italy"
+            "value" : "Itália"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Italy"
+            "value" : "İtalya"
           }
         }
       }
@@ -4619,7 +4654,6 @@
       }
     },
     "Linked: %@ led to %@." : {
-      "comment" : "A cause-effect link was made",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4642,7 +4676,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lien établi : %1$@ a mené à %2$@."
+            "value" : "Lien créé : %1$@ a mené à %2$@."
           }
         },
         "it" : {
@@ -4654,19 +4688,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "つなげました：%1$@の結果、%2$@が起こりました。"
+            "value" : "「%1$@」から「%2$@」へのつながりを追加しました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "연결 완료: %1$@(이)가 %2$@(으)로 이어졌어요."
+            "value" : "%1$@에서 %2$@(으)로 이어지는 연결 고리를 만들었어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Połączono przyczynę „%1$@” ze skutkiem „%2$@”."
+            "value" : "Dodano związek. Przyczyna: %1$@, skutek: %2$@."
           }
         },
         "pt" : {
@@ -4678,7 +4712,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İlişki kuruldu: %1$@, %2$@ sonucuna yol açtı."
+            "value" : "İlişki kuruldu: %1$@ %2$@ ile sonuçlandı."
           }
         }
       }
@@ -4743,7 +4777,6 @@
       }
     },
     "Map of Africa" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4760,13 +4793,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carte d’Africa"
+            "value" : "Carte de l’Afrique"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mappa: Africa"
+            "value" : "Mappa dell’Africa"
           }
         },
         "ja" : {
@@ -4790,19 +4823,18 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa de Africa"
+            "value" : "Mapa da África"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Africa haritası"
+            "value" : "Afrika haritası"
           }
         }
       }
     },
     "Map of Asia" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4819,13 +4851,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carte d’Asia"
+            "value" : "Carte de l’Asie"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mappa: Asia"
+            "value" : "Mappa dell’Asia"
           }
         },
         "ja" : {
@@ -4849,19 +4881,18 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa de Asia"
+            "value" : "Mapa da Ásia"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asia haritası"
+            "value" : "Asya haritası"
           }
         }
       }
     },
     "Map of Brazil by state" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4872,19 +4903,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa de Brasil por estado"
+            "value" : "Mapa de Brasil por estados"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carte de Brazil par État"
+            "value" : "Carte des États du Brésil"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mappa: Brazil per stato"
+            "value" : "Mappa del Brasile per stati"
           }
         },
         "ja" : {
@@ -4908,19 +4939,18 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa de Brazil por estado"
+            "value" : "Mapa do Brasil por estado"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eyaletlere göre Brazil haritası"
+            "value" : "Brezilya eyalet haritası"
           }
         }
       }
     },
     "Map of Europe" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4937,13 +4967,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carte d’Europe"
+            "value" : "Carte de l’Europe"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mappa: Europe"
+            "value" : "Mappa dell’Europa"
           }
         },
         "ja" : {
@@ -4967,19 +4997,18 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa de Europe"
+            "value" : "Mapa da Europa"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Europe haritası"
+            "value" : "Avrupa haritası"
           }
         }
       }
     },
     "Map of Europe in 1914" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4996,13 +5025,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carte d’Europe en 1914"
+            "value" : "Carte de l’Europe en 1914"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mappa: Europe nel 1914"
+            "value" : "Mappa dell’Europa nel 1914"
           }
         },
         "ja" : {
@@ -5026,24 +5055,23 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa de Europe em 1914"
+            "value" : "Mapa da Europa em 1914"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1914 yılında Europe haritası"
+            "value" : "1914 Avrupa haritası"
           }
         }
       }
     },
     "Map of Soho, London, in 1854" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karte von Soho in London im Jahr 1854"
+            "value" : "Karte von Soho, London, im Jahr 1854"
           }
         },
         "es" : {
@@ -5055,19 +5083,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan de Soho, London, en 1854"
+            "value" : "Carte de Soho, à Londres, en 1854"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mappa: Soho, London, nel 1854"
+            "value" : "Mappa di Soho, Londra, nel 1854"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1854年のロンドン・ソーホーの地図"
+            "value" : "1854年のロンドン・ソーホー地区の地図"
           }
         },
         "ko" : {
@@ -5085,19 +5113,18 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa de Soho, London, em 1854"
+            "value" : "Mapa de Soho, em Londres, em 1854"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1854 yılında Soho, London haritası"
+            "value" : "1854 Soho (Londra) haritası"
           }
         }
       }
     },
     "Map of the Americas" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5114,13 +5141,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carte des Americas"
+            "value" : "Carte des Amériques"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mappa: Americas"
+            "value" : "Mappa delle Americhe"
           }
         },
         "ja" : {
@@ -5144,24 +5171,24 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa das Americas"
+            "value" : "Mapa das Américas"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Americas haritası"
+            "value" : "Amerika kıtaları haritası"
           }
         }
       }
     },
     "Map of the Roman Empire in 117 CE" : {
-      "comment" : "A base map's name",
+      "comment" : "A map's name: the Roman Empire in the year 117 AD.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karte des Römischen Reichs im Jahr 117 n. Chr."
+            "value" : "Karte des Römischen Reiches (117 n. Chr.)"
           }
         },
         "es" : {
@@ -5173,13 +5200,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carte du Roman Empire en 117 de notre ère"
+            "value" : "Carte de l’Empire romain en 117 de notre ère"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mappa: Roman Empire nel 117 d.C."
+            "value" : "Mappa dell’Impero romano nel 117 dopo Cristo"
           }
         },
         "ja" : {
@@ -5197,25 +5224,24 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa Cesarstwa Rzymskiego w 117 roku naszej ery"
+            "value" : "Mapa Cesarstwa Rzymskiego (117 n.e.)"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa do Roman Empire em 117 EC"
+            "value" : "Mapa do Império Romano em 117 da Era Comum"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MS 117 yılında Roman Empire haritası"
+            "value" : "MS 117’deki Roma İmparatorluğu haritası"
           }
         }
       }
     },
     "Map of the United States by state" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5226,19 +5252,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa de Estados Unidos por estado"
+            "value" : "Mapa de Estados Unidos por estados"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carte des United States par État"
+            "value" : "Carte des États des États-Unis"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mappa: United States per stato"
+            "value" : "Mappa degli Stati Uniti per stati"
           }
         },
         "ja" : {
@@ -5262,13 +5288,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa dos United States por estado"
+            "value" : "Mapa dos Estados Unidos por estado"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eyaletlere göre United States haritası"
+            "value" : "Amerika Birleşik Devletleri eyalet haritası"
           }
         }
       }
@@ -5397,7 +5423,6 @@
       }
     },
     "Missed" : {
-      "comment" : "Legend: a passage the learner should have marked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5414,7 +5439,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oublié"
+            "value" : "Non repéré"
           }
         },
         "it" : {
@@ -5426,7 +5451,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "見落とし"
+            "value" : "見落とした箇所"
           }
         },
         "ko" : {
@@ -5438,30 +5463,29 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przeoczone"
+            "value" : "Pominięte"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não marcado"
+            "value" : "Faltou marcar"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gözden kaçan"
+            "value" : "Gözden kaçanlar"
           }
         }
       }
     },
     "Missed link" : {
-      "comment" : "After the check: a cause-effect link the learner missed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Übersehene Verbindung"
+            "value" : "Übersehener Zusammenhang"
           }
         },
         "es" : {
@@ -5473,13 +5497,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lien oublié"
+            "value" : "Lien manqué"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nesso mancante"
+            "value" : "Nesso non individuato"
           }
         },
         "ja" : {
@@ -5497,13 +5521,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brakujący związek"
+            "value" : "Przeoczony związek"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligação não encontrada"
+            "value" : "Ligação que faltou"
           }
         },
         "tr" : {
@@ -5574,7 +5598,7 @@
       }
     },
     "Move to" : {
-      "comment" : "Title of the menu that moves a sorted card into another group",
+      "comment" : "Title of the menu that moves a sorted card to another group.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5692,7 +5716,6 @@
       }
     },
     "Next: explain how the quote proves the claim" : {
-      "comment" : "An argument's empty reasoning part, waiting for the evidence first",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5703,7 +5726,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Después: explica cómo la cita demuestra la afirmación"
+            "value" : "Después: explica cómo la cita demuestra que la afirmación es cierta"
           }
         },
         "fr" : {
@@ -5721,37 +5744,37 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次に、引用が主張をどう裏付けるかを説明する"
+            "value" : "次は、引用文が主張をどう裏づけるか説明してください"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다음: 인용문이 주장을 어떻게 뒷받침하는지 설명하기"
+            "value" : "다음: 인용문이 주장을 어떻게 뒷받침하는지 설명하세요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Następnie: wyjaśnij, jak cytat potwierdza tezę"
+            "value" : "Dalej: wyjaśnij, jak cytat potwierdza tezę"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A seguir: explique como a citação comprova a afirmação"
+            "value" : "Agora: explique como a citação comprova a afirmação"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sırada: alıntının iddiayı nasıl kanıtladığını açıkla"
+            "value" : "Sıradaki adım: Alıntının iddiayı nasıl kanıtladığını açıkla"
           }
         }
       }
     },
     "No cards here" : {
-      "comment" : "A group of a sorting activity that no card was sorted into",
+      "comment" : "A group that holds no cards once every card is sorted.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5810,7 +5833,6 @@
       }
     },
     "No change" : {
-      "comment" : "A fact that is the same before and after",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5869,7 +5891,6 @@
       }
     },
     "No guess yet" : {
-      "comment" : "VoiceOver: a guess slider not moved yet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5880,13 +5901,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún no hiciste una suposición"
+            "value" : "Aún no hay una suposición"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune estimation pour l’instant"
+            "value" : "Pas encore d’estimation"
           }
         },
         "it" : {
@@ -5910,13 +5931,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeszcze bez strzału"
+            "value" : "Nie ma jeszcze strzału"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nenhum palpite ainda"
+            "value" : "Ainda sem palpite"
           }
         },
         "tr" : {
@@ -5928,7 +5949,7 @@
       }
     },
     "North America" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5945,13 +5966,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "North America"
+            "value" : "Amérique du Nord"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "North America"
+            "value" : "America del Nord"
           }
         },
         "ja" : {
@@ -5975,36 +5996,36 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "North America"
+            "value" : "América do Norte"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "North America"
+            "value" : "Kuzey Amerika"
           }
         }
       }
     },
     "Not a link in this story" : {
-      "comment" : "After the check: a wrong cause-effect link",
+      "comment" : "Marks a cause-and-effect link the learner made that isn't part of the story.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein Zusammenhang in dieser Geschichte"
+            "value" : "Dieser Zusammenhang gehört nicht zur Geschichte"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta relación no corresponde a la historia"
+            "value" : "Esta relación no aparece en la historia"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce lien n’existe pas dans cette histoire"
+            "value" : "Ce lien ne fait pas partie de l’histoire"
           }
         },
         "it" : {
@@ -6028,13 +6049,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W tej historii nie ma takiego związku"
+            "value" : "Ten związek nie występuje w tej historii"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Essa ligação não existe nesta história"
+            "value" : "Essa relação não faz parte da história"
           }
         },
         "tr" : {
@@ -6046,24 +6067,24 @@
       }
     },
     "Not quite:" : {
-      "comment" : "Before why two picked cards don't match",
+      "comment" : "Starts the explanation of why the learner's answer is wrong.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht ganz:"
+            "value" : "Das stimmt so nicht:"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No exactamente:"
+            "value" : "No es así:"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas tout à fait :"
+            "value" : "Ce n’est pas ça :"
           }
         },
         "it" : {
@@ -6081,31 +6102,30 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "잘 맞지 않아요:"
+            "value" : "정답은 아니에요:"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie do końca:"
+            "value" : "Niezupełnie:"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não é bem assim:"
+            "value" : "Não é bem isso:"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tam olmadı:"
+            "value" : "Pek öyle değil:"
           }
         }
       }
     },
     "Nothing marked yet." : {
-      "comment" : "VoiceOver: no passage of a source is marked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6116,13 +6136,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún no marcaste nada."
+            "value" : "Aún no hay nada marcado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun passage marqué pour l’instant."
+            "value" : "Rien de repéré pour l’instant."
           }
         },
         "it" : {
@@ -6134,7 +6154,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだ印が付いていません。"
+            "value" : "まだ印を付けていません。"
           }
         },
         "ko" : {
@@ -6146,7 +6166,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nic jeszcze nie zaznaczono."
+            "value" : "Jeszcze nic nie zaznaczono."
           }
         },
         "pt" : {
@@ -6158,7 +6178,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Henüz hiçbir yer işaretlenmedi."
+            "value" : "Henüz bir yer işaretlemedin."
           }
         }
       }
@@ -6223,7 +6243,7 @@
       }
     },
     "Oceania" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6240,7 +6260,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oceania"
+            "value" : "Océanie"
           }
         },
         "it" : {
@@ -6276,13 +6296,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oceania"
+            "value" : "Okyanusya"
           }
         }
       }
     },
     "Ottoman Empire" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6299,13 +6319,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ottoman Empire"
+            "value" : "Empire ottoman"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ottoman Empire"
+            "value" : "Impero ottomano"
           }
         },
         "ja" : {
@@ -6329,19 +6349,19 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ottoman Empire"
+            "value" : "Império Otomano"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ottoman Empire"
+            "value" : "Osmanlı İmparatorluğu"
           }
         }
       }
     },
     "Parthian Empire" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6358,19 +6378,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parthian Empire"
+            "value" : "Empire parthe"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parthian Empire"
+            "value" : "Impero partico"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パルティア帝国"
+            "value" : "パルティア王国"
           }
         },
         "ko" : {
@@ -6388,54 +6408,53 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parthian Empire"
+            "value" : "Império Parta"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parthian Empire"
+            "value" : "Part İmparatorluğu"
           }
         }
       }
     },
     "Pick a cause, then pick what it led to." : {
-      "comment" : "How to link causes and effects",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle eine Ursache und dann ihre Folge."
+            "value" : "Wähle eine Ursache und dann aus, wozu sie geführt hat."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige una causa y luego su consecuencia."
+            "value" : "Elige una causa y luego lo que provocó."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisis une cause, puis ce à quoi elle a mené."
+            "value" : "Choisis une cause, puis ce qui en a découlé."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scegli una causa, poi scegli il suo effetto."
+            "value" : "Scegli una causa, poi il suo effetto."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "原因を選んでから、その結果として起きたことを選んでください。"
+            "value" : "原因を選び、次にその結果を選んでください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "원인을 고른 뒤 그 결과를 고르세요."
+            "value" : "원인을 고른 다음 그 결과를 고르세요."
           }
         },
         "pl" : {
@@ -6447,24 +6466,23 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha uma causa e depois escolha a consequência dela."
+            "value" : "Escolha uma causa e depois escolha o que aconteceu como resultado."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir neden seç, ardından yol açtığı sonucu seç."
+            "value" : "Önce bir neden, sonra yol açtığı sonucu seç."
           }
         }
       }
     },
     "Pick a name" : {
-      "comment" : "The numbered spot waiting for a name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle einen Namen"
+            "value" : "Bezeichnung auswählen"
           }
         },
         "es" : {
@@ -6513,6 +6531,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir ad seç"
+          }
+        }
+      }
+    },
+    "Pick a name for spot %@, or drag it onto any spot." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähl einen Namen für Stelle %@ aus oder zieh ihn auf eine beliebige Stelle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un nombre para el punto %@ o arrástralo a cualquier punto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis un nom pour l’emplacement %@ ou fais-le glisser sur l’emplacement de ton choix."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un nome per il punto %@, oppure trascinalo su un punto qualsiasi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@番に付ける名前を選ぶか、名前を好きな場所にドラッグしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@번 자리에 넣을 이름을 고르거나 원하는 자리로 끌어다 놓으세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz nazwę dla miejsca %@ lub przeciągnij ją na dowolne miejsce."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha um nome para o ponto %@ ou arraste um nome para qualquer ponto."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ numaralı nokta için bir ad seç veya bir adı istediğin noktaya sürükle."
           }
         }
       }
@@ -6634,7 +6710,6 @@
       }
     },
     "Place %@ on the timeline" : {
-      "comment" : "Puts the next event on the timeline, to move to its year",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6651,37 +6726,37 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Place %@ sur la frise chronologique"
+            "value" : "Placer %@ sur la frise chronologique"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colloca %@ sulla linea del tempo"
+            "value" : "Posiziona %@ sulla linea del tempo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を年表に置く"
+            "value" : "%@を年表に配置する"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@을(를) 연표에 놓기"
+            "value" : "연표에 %@ 배치하기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umieść wydarzenie „%@” na osi czasu"
+            "value" : "Umieść na osi czasu: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coloque %@ na linha do tempo"
+            "value" : "Posicionar %@ na linha do tempo"
           }
         },
         "tr" : {
@@ -6693,7 +6768,6 @@
       }
     },
     "Problem" : {
-      "comment" : "Above the problem of a worked answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6752,12 +6826,11 @@
       }
     },
     "Put %@ on spot %@" : {
-      "comment" : "VoiceOver: puts a name on the open numbered spot of a picture",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ auf Position %2$@ setzen"
+            "value" : "%1$@ an Stelle %2$@ platzieren"
           }
         },
         "en" : {
@@ -6787,19 +6860,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@を%2$@番の場所に置く"
+            "value" : "%1$@を%2$@番に置く"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@을(를) %2$@번 위치에 놓기"
+            "value" : "%1$@을(를) %2$@번 자리에 놓기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przypisz nazwę „%1$@” do punktu %2$@"
+            "value" : "Umieść nazwę „%1$@” w miejscu %2$@"
           }
         },
         "pt" : {
@@ -6811,7 +6884,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ adını %2$@ numaralı noktaya yerleştir"
+            "value" : "%1$@ etiketini %2$@ numaralı noktaya yerleştir"
           }
         }
       }
@@ -6876,7 +6949,6 @@
       }
     },
     "Quotes" : {
-      "comment" : "Above the quotes to pick as evidence",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6923,7 +6995,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trechos"
+            "value" : "Citações"
           }
         },
         "tr" : {
@@ -6935,7 +7007,6 @@
       }
     },
     "Real value: %@" : {
-      "comment" : "The real value revealed after a guess",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6994,7 +7065,6 @@
       }
     },
     "Reasoning" : {
-      "comment" : "Above the reasoning lines to pick\nThe part of an argument that explains the quote",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7029,7 +7099,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "추론"
+            "value" : "논리적 설명"
           }
         },
         "pl" : {
@@ -7053,7 +7123,6 @@
       }
     },
     "Remove the link from %@ to %@" : {
-      "comment" : "Takes out a cause-effect link",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7070,7 +7139,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminar la relación entre %1$@ y %2$@"
+            "value" : "Eliminar la relación de %1$@ a %2$@"
           }
         },
         "fr" : {
@@ -7100,25 +7169,24 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń związek. Przyczyna: %1$@, skutek: %2$@"
+            "value" : "Usuń związek między przyczyną „%1$@” a skutkiem „%2$@”"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remover a ligação de %1$@ a %2$@"
+            "value" : "Remover a ligação de %1$@ para %2$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ ile %2$@ arasındaki neden-sonuç ilişkisini kaldır"
+            "value" : "%1$@ ile %2$@ arasındaki ilişkiyi kaldır"
           }
         }
       }
     },
     "Removed: %@ led to %@." : {
-      "comment" : "A cause-effect link was taken out",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7135,31 +7203,31 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relación eliminada: %1$@ dio lugar a %2$@."
+            "value" : "Relación eliminada: %1$@ llevó a %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lien supprimé : %1$@ a entraîné %2$@."
+            "value" : "Lien supprimé : %1$@ a mené à %2$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rimosso il nesso da %1$@ a %2$@."
+            "value" : "Nesso rimosso: %1$@ ha portato a %2$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@から%2$@へのつながりを削除しました。"
+            "value" : "「%1$@」から「%2$@」へのつながりを削除しました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@에서 %2$@(으)로 이어지는 연결 고리를 삭제했어요."
+            "value" : "%1$@에서 %2$@(으)로 이어지는 연결 고리를 지웠어요."
           }
         },
         "pl" : {
@@ -7171,13 +7239,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Removido: %1$@ levou a %2$@."
+            "value" : "Ligação removida: %1$@ levou a %2$@."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaldırıldı: %1$@ ile %2$@ arasındaki neden-sonuç ilişkisi."
+            "value" : "İlişki kaldırıldı: %1$@ %2$@ ile sonuçlandı."
           }
         }
       }
@@ -7242,7 +7310,7 @@
       }
     },
     "Roman Empire" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7259,19 +7327,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Roman Empire"
+            "value" : "Empire romain"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Roman Empire"
+            "value" : "Impero romano"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Roman Empire"
+            "value" : "ローマ帝国"
           }
         },
         "ko" : {
@@ -7283,30 +7351,30 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Roman Empire"
+            "value" : "Cesarstwo Rzymskie"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Roman Empire"
+            "value" : "Império Romano"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Roman Empire"
+            "value" : "Roma İmparatorluğu"
           }
         }
       }
     },
     "Russian Empire" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Russisches Reich"
+            "value" : "Russisches Kaiserreich"
           }
         },
         "es" : {
@@ -7318,19 +7386,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Russian Empire"
+            "value" : "Empire russe"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Russian Empire"
+            "value" : "Impero russo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Russian Empire"
+            "value" : "ロシア帝国"
           }
         },
         "ko" : {
@@ -7342,25 +7410,25 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Russian Empire"
+            "value" : "Imperium Rosyjskie"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Russian Empire"
+            "value" : "Império Russo"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Russian Empire"
+            "value" : "Rus İmparatorluğu"
           }
         }
       }
     },
     "Serbia" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7377,7 +7445,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serbia"
+            "value" : "Serbie"
           }
         },
         "it" : {
@@ -7389,7 +7457,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serbia"
+            "value" : "セルビア"
           }
         },
         "ko" : {
@@ -7407,54 +7475,53 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serbia"
+            "value" : "Sérvia"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serbia"
+            "value" : "Sırbistan"
           }
         }
       }
     },
     "Show after: %@" : {
-      "comment" : "Reveals the after state of a before-and-after comparison",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nachher-Zustand anzeigen: %@"
+            "value" : "Nachher anzeigen: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar el después: %@"
+            "value" : "Mostrar el estado final: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voir l’après : %@"
+            "value" : "Afficher l’après : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra il dopo: %@"
+            "value" : "Mostra com’è dopo: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "変化後を表示：%@"
+            "value" : "変化後を表示する：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이후 상태 보기: %@"
+            "value" : "변화 후 보기: %@"
           }
         },
         "pl" : {
@@ -7472,18 +7539,17 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonrasını göster: %@"
+            "value" : "Sonraki durumu göster: %@"
           }
         }
       }
     },
     "Show the real dates" : {
-      "comment" : "Reveals the real years on a timeline",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tatsächliche Jahreszahlen zeigen"
+            "value" : "Die tatsächlichen Jahreszahlen anzeigen"
           }
         },
         "es" : {
@@ -7495,19 +7561,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afficher les vraies dates"
+            "value" : "Afficher les dates exactes"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra le date reali"
+            "value" : "Mostra le date esatte"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "実際の年を表示する"
+            "value" : "実際の年代を表示する"
           }
         },
         "ko" : {
@@ -7537,7 +7603,6 @@
       }
     },
     "Simplified street plan, after John Snow's 1854 map." : {
-      "comment" : "Under the 1854 map of Soho, London",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7554,7 +7619,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan des rues simplifié, d’après la carte de 1854 de John Snow."
+            "value" : "Plan des rues simplifié, d’après la carte de John Snow de 1854."
           }
         },
         "it" : {
@@ -7578,7 +7643,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uproszczony plan ulic na podstawie mapy z 1854 r. (autor: John Snow)."
+            "value" : "Uproszczony plan ulic na podstawie mapy Johna Snowa z 1854 roku."
           }
         },
         "pt" : {
@@ -7590,13 +7655,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "John Snow’un 1854 tarihli haritasından uyarlanmış sadeleştirilmiş sokak planı."
+            "value" : "John Snow’un 1854 tarihli haritasına dayanan sadeleştirilmiş sokak planı."
           }
         }
       }
     },
     "Someone asked an AI assistant" : {
-      "comment" : "Above the question an AI assistant answered, with one wrong step",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7613,19 +7677,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quelqu’un a posé une question à un assistant IA"
+            "value" : "Une personne a posé une question à un assistant IA"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qualcuno ha chiesto a un assistente IA"
+            "value" : "Qualcuno ha fatto una domanda a un assistente IA"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIアシスタントに寄せられた質問"
+            "value" : "AIアシスタントへの質問"
           }
         },
         "ko" : {
@@ -7637,7 +7701,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ktoś pyta asystenta AI"
+            "value" : "Ktoś zapytał asystenta AI"
           }
         },
         "pt" : {
@@ -7649,13 +7713,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Biri bir yapay zekâ asistanına sordu"
+            "value" : "Birisi bir yapay zekâ asistanına sordu"
           }
         }
       }
     },
     "South America" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7672,19 +7736,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "South America"
+            "value" : "Amérique du Sud"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "South America"
+            "value" : "America del Sud"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "South America"
+            "value" : "南アメリカ"
           }
         },
         "ko" : {
@@ -7696,25 +7760,25 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "South America"
+            "value" : "Ameryka Południowa"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "South America"
+            "value" : "América do Sul"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "South America"
+            "value" : "Güney Amerika"
           }
         }
       }
     },
     "Spain" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7731,19 +7795,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spain"
+            "value" : "Espagne"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spain"
+            "value" : "Spagna"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spain"
+            "value" : "スペイン"
           }
         },
         "ko" : {
@@ -7755,19 +7819,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spain"
+            "value" : "Hiszpania"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spain"
+            "value" : "Espanha"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spain"
+            "value" : "İspanya"
           }
         }
       }
@@ -7903,12 +7967,11 @@
       }
     },
     "Spot %@: empty" : {
-      "comment" : "VoiceOver: a numbered spot with no name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Position %@: leer"
+            "value" : "Stelle %@: leer"
           }
         },
         "es" : {
@@ -8092,7 +8155,6 @@
       }
     },
     "Square %lld, %@ and %@: empty" : {
-      "comment" : "VoiceOver: an empty square of a grid, with its row and column values",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8127,7 +8189,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld番のマス、%2$@と%3$@：空欄"
+            "value" : "マス%1$lld、%2$@と%3$@：空欄"
           }
         },
         "ko" : {
@@ -8151,18 +8213,18 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld numaralı kare, %2$@ ve %3$@: boş"
+            "value" : "%1$lld. kare, %2$@ ve %3$@: boş"
           }
         }
       }
     },
     "Squares showing %@: %lld of %lld" : {
-      "comment" : "How many squares of the grid show one result, such as \"Squares showing 7: 6 of 36\". The first value is that result.",
+      "comment" : "How many squares of the grid show one result, such as \"Squares showing 7: 6 of 36\". {what} is that result.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Felder mit %1$@: %2$lld von %3$lld"
+            "value" : "Kästchen mit %1$@: %2$lld von %3$lld"
           }
         },
         "en" : {
@@ -8174,7 +8236,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Casillas que muestran %1$@: %2$lld de %3$lld"
+            "value" : "Cuadrados que muestran %1$@: %2$lld de %3$lld"
           }
         },
         "fr" : {
@@ -8186,25 +8248,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quadrati che mostrano %1$@: %2$lld di %3$lld"
+            "value" : "Caselle con %1$@: %2$lld su %3$lld"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@を示すマス：%2$lld/%3$lld"
+            "value" : "「%1$@」を示すマス：%3$lldマス中%2$lldマス"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "값 %1$@인 칸: %2$lld/%3$lld"
+            "value" : "결과가 %1$@인 칸: %2$lld/%3$lld"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kratki z wynikiem %1$@: %2$lld z %3$lld"
+            "value" : "Pola z wynikiem %1$@: %2$lld z %3$lld"
           }
         },
         "pt" : {
@@ -8216,7 +8278,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ sonucunu gösteren kareler: %2$lld / %3$lld"
+            "value" : "%1$@ değerini gösteren kareler: %2$lld / %3$lld"
           }
         }
       }
@@ -8352,7 +8414,6 @@
       }
     },
     "Step %lld: %@" : {
-      "comment" : "VoiceOver: one step of a worked answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8393,7 +8454,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "풀이 과정 %1$lld단계: %2$@"
+            "value" : "%1$lld번째 풀이 과정: %2$@"
           }
         },
         "pl" : {
@@ -8417,7 +8478,6 @@
       }
     },
     "Strong" : {
-      "comment" : "After the check: a strong pick in an argument",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8434,7 +8494,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Convaincant"
+            "value" : "Solide"
           }
         },
         "it" : {
@@ -8452,13 +8512,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "설득력 있음"
+            "value" : "설득력 높음"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przekonujące"
+            "value" : "Mocne"
           }
         },
         "pt" : {
@@ -8476,7 +8536,6 @@
       }
     },
     "Stronger evidence" : {
-      "comment" : "In Explain: the strong quote, after a weak one was picked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8487,13 +8546,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Evidencia más sólida"
+            "value" : "Evidencia más convincente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preuve plus convaincante"
+            "value" : "Une preuve plus solide"
           }
         },
         "it" : {
@@ -8517,7 +8576,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mocniejszy dowód"
+            "value" : "Mocniejsze dowody"
           }
         },
         "pt" : {
@@ -8535,7 +8594,6 @@
       }
     },
     "Stronger reasoning" : {
-      "comment" : "In Explain: the strong reasoning, after a weak one was picked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8546,13 +8604,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Razonamiento más sólido"
+            "value" : "Razonamiento más convincente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raisonnement plus convaincant"
+            "value" : "Un raisonnement plus solide"
           }
         },
         "it" : {
@@ -8570,7 +8628,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "더 설득력 있는 추론"
+            "value" : "더 설득력 있는 논리적 설명"
           }
         },
         "pl" : {
@@ -8594,7 +8652,6 @@
       }
     },
     "Take the quote out" : {
-      "comment" : "Empties an argument's evidence part",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8641,19 +8698,18 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remover o trecho"
+            "value" : "Remover a citação"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alıntıyı kaldır"
+            "value" : "Alıntıyı çıkar"
           }
         }
       }
     },
     "Take the reasoning out" : {
-      "comment" : "Empties an argument's reasoning part",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8688,7 +8744,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "추론 빼기"
+            "value" : "논리적 설명 빼기"
           }
         },
         "pl" : {
@@ -8706,72 +8762,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gerekçeyi kaldır"
-          }
-        }
-      }
-    },
-    "Tap a name for spot %@, or drag it onto any spot." : {
-      "comment" : "Above the names to put on a picture's numbered spots",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf einen Namen für Position %@ oder ziehe ihn auf eine beliebige Position."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca un nombre para el punto %@ o arrástralo a cualquier punto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appuie sur un nom pour le repère %@, ou fais-le glisser sur un repère."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tocca un nome per il punto %@ o trascinalo su un punto qualsiasi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@番に置く名前をタップするか、置きたい番号の場所にドラッグしてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@번 자리에 놓을 이름을 탭하거나 원하는 자리로 끌어다 놓으세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stuknij nazwę, by umieścić ją w miejscu %@, lub przeciągnij ją na dowolne miejsce."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque em um nome para o ponto %@ ou arraste até qualquer ponto."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ numaralı nokta için bir ada dokun veya adı istediğin noktaya sürükle."
+            "value" : "Gerekçeyi çıkar"
           }
         }
       }
     },
     "The AI's answer. One step is wrong: spot the AI's mistake." : {
-      "comment" : "Above an AI assistant's answer to check",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8782,13 +8778,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La respuesta de la IA. Un paso está mal: encuentra el error de la IA."
+            "value" : "La respuesta de la IA. Hay un paso incorrecto: encuentra el error de la IA."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La réponse de l’IA. Une étape est fausse : trouve l’erreur de l’IA."
+            "value" : "La réponse de l’IA. Une étape est incorrecte : repère l’erreur de l’IA."
           }
         },
         "it" : {
@@ -8800,19 +8796,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIの回答です。1つのステップに間違いがあります。AIのミスを見つけてください。"
+            "value" : "AIの回答です。間違っているステップが1つあります。見つけてみましょう。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI의 답변이에요. 풀이 과정 중 한 단계가 틀렸어요. AI의 실수를 찾아보세요."
+            "value" : "AI의 답변이에요. 풀이 과정 중 하나가 틀렸어요. AI의 실수를 찾아보세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiedź AI. Jeden krok jest błędny: znajdź błąd AI."
+            "value" : "Odpowiedź AI. W jednym z kroków jest błąd: znajdź go."
           }
         },
         "pt" : {
@@ -8830,7 +8826,6 @@
       }
     },
     "The right order" : {
-      "comment" : "Above a process's steps, after the check",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8883,7 +8878,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doğru sıra"
+            "value" : "Doğru sıralama"
           }
         }
       }
@@ -8948,7 +8943,6 @@
       }
     },
     "The wrong step is step %lld." : {
-      "comment" : "After a missed pick: which step of a worked answer was wrong",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8971,7 +8965,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il passaggio %lld è sbagliato."
+            "value" : "Il passaggio sbagliato è il numero %lld."
           }
         },
         "ja" : {
@@ -8983,7 +8977,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "풀이 과정의 %lld단계가 틀렸어요."
+            "value" : "틀린 풀이 과정은 %lld번째예요."
           }
         },
         "pl" : {
@@ -9072,12 +9066,11 @@
       }
     },
     "This map can't be shown. Continue to the next screen." : {
-      "comment" : "A map activity whose map isn't available",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Karte kann nicht angezeigt werden. Geh zur nächsten Seite."
+            "value" : "Diese Karte kann nicht angezeigt werden. Geh weiter zur nächsten Seite."
           }
         },
         "es" : {
@@ -9089,7 +9082,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d’afficher cette carte. Passe à l’écran suivant."
+            "value" : "Cette carte ne peut pas s’afficher. Passe à l’écran suivant."
           }
         },
         "it" : {
@@ -9101,13 +9094,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この地図は表示できません。次の画面に進んでください。"
+            "value" : "この地図を表示できません。次の画面に進んでください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지도를 표시할 수 없어요. 다음 화면으로 넘어가세요."
+            "value" : "이 지도를 표시할 수 없어요. 다음 화면으로 넘어가세요."
           }
         },
         "pl" : {
@@ -9119,7 +9112,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não é possível mostrar este mapa. Continue para a próxima tela."
+            "value" : "Não foi possível mostrar este mapa. Continue para a próxima tela."
           }
         },
         "tr" : {
@@ -9131,7 +9124,7 @@
       }
     },
     "Took back %@." : {
-      "comment" : "VoiceOver, after Undo puts the last card sorted back in hand",
+      "comment" : "Read by screen readers after Undo: this card is back to be sorted again.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9190,7 +9183,7 @@
       }
     },
     "Triple Alliance" : {
-      "comment" : "A map label",
+      "comment" : "A historical alliance on a map of Europe in 1914: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9207,19 +9200,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Triple Alliance"
+            "value" : "Triple-Alliance"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Triple Alliance"
+            "value" : "Triplice alleanza"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Triple Alliance"
+            "value" : "三国同盟"
           }
         },
         "ko" : {
@@ -9231,25 +9224,25 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Triple Alliance"
+            "value" : "Trójprzymierze"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Triple Alliance"
+            "value" : "Tríplice Aliança"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Triple Alliance"
+            "value" : "Üçlü İttifak"
           }
         }
       }
     },
     "Triple Entente" : {
-      "comment" : "A map label",
+      "comment" : "A historical alliance on a map of Europe in 1914: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9266,19 +9259,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Triple Entente"
+            "value" : "Triple-Entente"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Triple Entente"
+            "value" : "Triplice intesa"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Triple Entente"
+            "value" : "三国協商"
           }
         },
         "ko" : {
@@ -9290,25 +9283,24 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Triple Entente"
+            "value" : "Trójporozumienie"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Triple Entente"
+            "value" : "Tríplice Entente"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Triple Entente"
+            "value" : "Üçlü İtilaf"
           }
         }
       }
     },
     "Undo" : {
-      "comment" : "Takes back the last card sorted",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9426,7 +9418,7 @@
       }
     },
     "United Kingdom" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9443,19 +9435,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "United Kingdom"
+            "value" : "Royaume-Uni"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "United Kingdom"
+            "value" : "Regno Unito"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "United Kingdom"
+            "value" : "イギリス"
           }
         },
         "ko" : {
@@ -9467,19 +9459,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "United Kingdom"
+            "value" : "Wielka Brytania"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "United Kingdom"
+            "value" : "Reino Unido"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "United Kingdom"
+            "value" : "Birleşik Krallık"
           }
         }
       }
@@ -9607,67 +9599,71 @@
         }
       }
     },
-    "Use as evidence: %@" : {
-      "comment" : "VoiceOver: puts a quote in an argument's evidence part",
+    "Use as evidence: %@, %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als Beleg verwenden: %@"
+            "value" : "Als Beleg verwenden: %1$@, %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use as evidence: %1$@, %2$@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar como evidencia: %@"
+            "value" : "Usar como evidencia: %1$@, %2$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utiliser comme preuve : %@"
+            "value" : "Utiliser comme preuve : %1$@, %2$@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa come prova: %@"
+            "value" : "Usa come prova: %1$@, %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "根拠として使う：%@"
+            "value" : "根拠として使う：%1$@、%2$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "증거로 사용하기: %@"
+            "value" : "근거로 사용하기: %1$@, %2$@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Użyj jako dowodu: %@"
+            "value" : "Użyj jako dowodu: %1$@, %2$@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar como evidência: %@"
+            "value" : "Usar como evidência: %1$@, %2$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kanıt olarak kullan: %@"
+            "value" : "Kanıt olarak kullan: %1$@, %2$@"
           }
         }
       }
     },
     "Use as reasoning: %@" : {
-      "comment" : "VoiceOver: puts a line in an argument's reasoning part",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9696,13 +9692,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "理由付けとして使う：%@"
+            "value" : "理由づけとして使う：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "추론으로 사용하기: %@"
+            "value" : "논리적 설명으로 사용하기: %@"
           }
         },
         "pl" : {
@@ -9726,7 +9722,6 @@
       }
     },
     "Weak" : {
-      "comment" : "After the check: a weak pick in an argument",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9737,13 +9732,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Débil"
+            "value" : "Poco convincente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Peu convaincant"
+            "value" : "Faible"
           }
         },
         "it" : {
@@ -9761,13 +9756,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "설득력 부족"
+            "value" : "설득력 낮음"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Słaby wybór"
+            "value" : "Słabe"
           }
         },
         "pt" : {
@@ -9844,12 +9839,11 @@
       }
     },
     "What to mark" : {
-      "comment" : "Legend: the passages the question was about",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gesuchte Textstellen"
+            "value" : "Zu markieren"
           }
         },
         "es" : {
@@ -9861,13 +9855,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À marquer"
+            "value" : "À repérer"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cosa evidenziare"
+            "value" : "Cosa segnare"
           }
         },
         "ja" : {
@@ -9897,18 +9891,17 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İşaretlenecek yerler"
+            "value" : "İşaretlenecekler"
           }
         }
       }
     },
     "What to mark: %@." : {
-      "comment" : "VoiceOver: the passages of a source the question was about, shown in place of the learner's marks",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zu markieren: %@."
+            "value" : "Was du markieren sollst: %@."
           }
         },
         "es" : {
@@ -9926,7 +9919,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cosa segnare: %@."
+            "value" : "Cosa evidenziare: %@."
           }
         },
         "ja" : {
@@ -9956,7 +9949,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İşaretlenecek yerler: %@."
+            "value" : "İşaretlenmesi gereken yerler: %@."
           }
         }
       }
@@ -10021,7 +10014,7 @@
       }
     },
     "Which group does it belong in?" : {
-      "comment" : "Under the card to sort, above the groups it can go in",
+      "comment" : "Under the card being sorted, above the groups to choose from.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10080,7 +10073,6 @@
       }
     },
     "World map" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10091,7 +10083,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapamundi"
+            "value" : "Mapa del mundo"
           }
         },
         "fr" : {
@@ -10103,7 +10095,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planisfero"
+            "value" : "Mappa del mondo"
           }
         },
         "ja" : {
@@ -10139,36 +10131,35 @@
       }
     },
     "World map of the continents" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weltkarte mit Kontinenten"
+            "value" : "Weltkarte der Kontinente"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa de los continentes"
+            "value" : "Mapa de los continentes del mundo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carte des continents du monde"
+            "value" : "Carte des continents"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planisfero dei continenti"
+            "value" : "Mappa del mondo con i continenti"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "大陸を示す世界地図"
+            "value" : "大陸を示した世界地図"
           }
         },
         "ko" : {
@@ -10257,12 +10248,12 @@
       }
     },
     "Wrong mark" : {
-      "comment" : "Legend: a passage the learner marked by mistake",
+      "comment" : "Legend entry: a passage the learner marked by mistake.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Falsch markiert"
+            "value" : "Falsche Markierung"
           }
         },
         "es" : {
@@ -10274,7 +10265,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Marqué par erreur"
+            "value" : "Passage marqué par erreur"
           }
         },
         "it" : {
@@ -10298,66 +10289,65 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Błędne zaznaczenie"
+            "value" : "Błędnie zaznaczone"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Marcação incorreta"
+            "value" : "Trecho marcado por engano"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yanlış işaretlenen"
+            "value" : "Yanlış işaretleme"
           }
         }
       }
     },
     "You had it at %lld" : {
-      "comment" : "After the check: where the learner put a misplaced step",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hattest ihn an Position %lld"
+            "value" : "Bei dir stand dieser Schritt an Position %lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo colocaste en la posición %lld"
+            "value" : "Lo pusiste en la posición %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu l’avais placé à la position %lld"
+            "value" : "Tu l’avais placée en position %lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’avevi messo in posizione %lld"
+            "value" : "Lo avevi messo in posizione %lld"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld番目に置きました"
+            "value" : "回答では%lld番目"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "놓은 위치: %lld"
+            "value" : "%lld번째에 놓았어요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybrane miejsce: %lld"
+            "value" : "U ciebie na miejscu %lld"
           }
         },
         "pt" : {
@@ -10369,13 +10359,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld. sıraya yerleştirdin"
+            "value" : "%lld. sıraya koymuştun"
           }
         }
       }
     },
     "You marked: %@." : {
-      "comment" : "VoiceOver: the passages of a source the learner marked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10392,13 +10381,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu as marqué : %@."
+            "value" : "Tu as repéré : %@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai evidenziato: %@."
+            "value" : "Hai segnato: %@."
           }
         },
         "ja" : {
@@ -10416,7 +10405,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaznaczone fragmenty: %@."
+            "value" : "Zaznaczono: %@."
           }
         },
         "pt" : {
@@ -10428,7 +10417,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İşaretlediğin yerler: %@."
+            "value" : "İşaretlediklerin: %@."
           }
         }
       }
@@ -10498,132 +10487,65 @@
         }
       }
     },
-    "Your answer: %@" : {
-      "comment" : "VoiceOver in Explain: the reply the learner picked",
+    "Your answer:" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Antwort: %@"
+            "value" : "Deine Antwort:"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu respuesta: %@"
+            "value" : "Tu respuesta:"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta réponse : %@"
+            "value" : "Ta réponse :"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua risposta: %@"
+            "value" : "La tua risposta:"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "回答：%@"
+            "value" : "回答："
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내 답: %@"
+            "value" : "내 답:"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja odpowiedź: %@"
+            "value" : "Twoja odpowiedź:"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sua resposta: %@"
+            "value" : "Sua resposta:"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cevabın: %@"
-          }
-        }
-      }
-    },
-    "Your answer: %@, correct answer: %@" : {
-      "comment" : "VoiceOver in Explain: a name the learner put on the wrong spot, then the right one",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Antwort: %1$@, richtige Antwort: %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Your answer: %1$@, correct answer: %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu respuesta: %1$@, respuesta correcta: %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta réponse : %1$@, bonne réponse : %2$@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua risposta: %1$@, risposta corretta: %2$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回答：%1$@、正解：%2$@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 답: %1$@, 정답: %2$@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twoja odpowiedź: %1$@, poprawna odpowiedź: %2$@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sua resposta: %1$@, resposta certa: %2$@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cevabın: %1$@, doğru cevap: %2$@"
+            "value" : "Cevabın:"
           }
         }
       }
     },
     "Your argument is ready. Check it, or take a part out to change it." : {
-      "comment" : "Both parts of an argument are picked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10634,49 +10556,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu argumento está listo. Compruébalo o quita una parte para cambiarlo."
+            "value" : "Tu argumento está listo. Compruébalo o quita una parte para modificarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton argument est prêt. Vérifie-le ou retire une partie pour le modifier."
+            "value" : "Ton argument est prêt. Vérifie-le ou retire une partie pour la modifier."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua argomentazione è pronta. Controllala o togli una parte per modificarla."
+            "value" : "La tua argomentazione è pronta. Controllala o rimuovi una parte per modificarla."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "主張がまとまりました。答え合わせをするか、一部を外して変更できます。"
+            "value" : "主張・根拠・理由づけがそろいました。答え合わせに進むか、一部を外して変更してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "논증이 완성됐어요. 정답을 확인하거나 바꾸고 싶은 부분을 빼 보세요."
+            "value" : "논증이 완성됐어요. 확인하거나, 바꾸고 싶은 부분을 빼 보세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój argument jest gotowy. Sprawdź go lub usuń jedną z części, żeby ją zmienić."
+            "value" : "Twój argument jest gotowy. Sprawdź go lub usuń jedną z części, aby ją zmienić."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu argumento está pronto. Confira ou retire uma parte para mudar."
+            "value" : "Seu argumento está pronto. Confira ou remova uma parte para alterá-lo."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Argümanın hazır. Kontrol et veya değiştirmek için bir parçasını çıkar."
+            "value" : "Argümanın hazır. Kontrol et ya da değiştirmek için bir parçasını çıkar."
           }
         }
       }
@@ -10741,7 +10663,6 @@
       }
     },
     "Your guess" : {
-      "comment" : "VoiceOver: the slider the learner guesses with",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10800,12 +10721,11 @@
       }
     },
     "Your guess is about %@ times too big." : {
-      "comment" : "After the check: how many times bigger the guess was than the real value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Schätzung ist etwa %@-mal so groß wie der tatsächliche Wert."
+            "value" : "Deine Schätzung ist etwa %@-mal zu groß."
           }
         },
         "es" : {
@@ -10823,19 +10743,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua stima è circa %@ volte più alta del valore reale."
+            "value" : "La tua stima è circa %@ volte il valore reale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "予想した値は実際の値の約%@倍です。"
+            "value" : "予想は実際の値の約%@倍です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예상한 값이 실제 값보다 약 %@배 커요."
+            "value" : "예상한 값이 실제 값의 약 %@배예요."
           }
         },
         "pl" : {
@@ -10853,18 +10773,17 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tahminin gerçek değerden yaklaşık %@ kat büyük."
+            "value" : "Tahminin gerçek değerin yaklaşık %@ katı."
           }
         }
       }
     },
     "Your guess is about %@ times too small." : {
-      "comment" : "After the check: how many times smaller the guess was than the real value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Schätzung ist etwa %@-mal so klein wie der tatsächliche Wert."
+            "value" : "Deine Schätzung ist etwa %@-mal zu klein."
           }
         },
         "es" : {
@@ -10882,19 +10801,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua stima è circa %@ volte più bassa del valore reale."
+            "value" : "Il valore reale è circa %@ volte la tua stima."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "予想した値は実際の値の約%@分の1です。"
+            "value" : "予想は実際の値の約%@分の1です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실제 값이 예상한 값보다 약 %@배 커요."
+            "value" : "실제 값이 예상한 값의 약 %@배예요."
           }
         },
         "pl" : {
@@ -10912,24 +10831,23 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tahminin gerçek değerden yaklaşık %@ kat küçük."
+            "value" : "Gerçek değer tahmininin yaklaşık %@ katı."
           }
         }
       }
     },
     "Your guess is close to the real value." : {
-      "comment" : "After the check: the guess was close enough",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Schätzung liegt nahe am tatsächlichen Wert."
+            "value" : "Deine Schätzung liegt nah am tatsächlichen Wert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu suposición se acerca al valor real."
+            "value" : "Tu suposición está cerca del valor real."
           }
         },
         "fr" : {
@@ -10947,7 +10865,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "予想した値は実際の値に近いです。"
+            "value" : "予想は実際の値に近いです。"
           }
         },
         "ko" : {
@@ -10977,7 +10895,6 @@
       }
     },
     "Your guess is off by %@." : {
-      "comment" : "After the check: how far the guess was from the real value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10994,25 +10911,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton estimation s’écarte de la valeur réelle de %@."
+            "value" : "Ton estimation s’écarte de %@ de la valeur réelle."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua stima si discosta di %@ dal valore reale."
+            "value" : "La tua stima si discosta dal valore reale di %@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "予想した値は実際の値と%@ずれています。"
+            "value" : "予想は実際の値と%@ずれています。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예상한 값이 실제 값과 %@만큼 차이 나요."
+            "value" : "예상한 값과 실제 값은 %@만큼 차이가 나요."
           }
         },
         "pl" : {
@@ -11024,7 +10941,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu palpite está a %@ de distância do valor real."
+            "value" : "Seu palpite está a %@ do valor real."
           }
         },
         "tr" : {
@@ -11036,7 +10953,6 @@
       }
     },
     "Your guess: %@" : {
-      "comment" : "The learner's guess on a scale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11095,18 +11011,17 @@
       }
     },
     "Your links" : {
-      "comment" : "Names the list of the cause-and-effect links the learner made",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Verknüpfungen"
+            "value" : "Deine Verbindungen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las relaciones que estableciste"
+            "value" : "Tus relaciones"
           }
         },
         "fr" : {
@@ -11130,19 +11045,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내가 만든 연결 고리"
+            "value" : "내 연결 고리"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje związki przyczynowo-skutkowe"
+            "value" : "Twoje związki"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suas conexões"
+            "value" : "Suas ligações"
           }
         },
         "tr" : {

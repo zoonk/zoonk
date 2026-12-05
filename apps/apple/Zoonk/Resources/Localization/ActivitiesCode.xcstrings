@@ -61,7 +61,6 @@
       }
     },
     "%@ didn't load. Check your connection and try again." : {
-      "comment" : "A code runtime (Python) failed to download",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -78,13 +77,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ n’a pas pu être chargé. Vérifie ta connexion et réessaie."
+            "value" : "%@ n’a pas pu se charger. Vérifie ta connexion et réessaie."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile caricare %@. Controlla la connessione e riprova."
+            "value" : "Non siamo riusciti a caricare %@. Controlla la connessione e riprova."
           }
         },
         "ja" : {
@@ -96,13 +95,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 다운로드에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."
+            "value" : "%@을(를) 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się pobrać środowiska %@. Sprawdź połączenie i spróbuj ponownie."
+            "value" : "Nie udało się wczytać środowiska: %@. Sprawdź połączenie i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -114,7 +113,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ yüklenemedi. Bağlantını kontrol et ve tekrar dene."
+            "value" : "%@ yüklenemedi. Bağlantını kontrol edip tekrar dene."
           }
         }
       }
@@ -1026,12 +1025,11 @@
       }
     },
     "A query that works" : {
-      "comment" : "The lesson's own query, after the check",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Abfrage, die funktioniert"
+            "value" : "Eine funktionierende Abfrage"
           }
         },
         "es" : {
@@ -1049,25 +1047,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un’interrogazione che funziona"
+            "value" : "Una query che funziona"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正しく動くクエリ"
+            "value" : "正しい結果が得られるクエリ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "올바른 결과를 내는 쿼리"
+            "value" : "올바른 쿼리 예시"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytanie, które działa"
+            "value" : "Przykład poprawnego zapytania"
           }
         },
         "pt" : {
@@ -1085,7 +1083,6 @@
       }
     },
     "Before the first line" : {
-      "comment" : "A code trace before any line ran",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1114,7 +1111,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1行目の実行前"
+            "value" : "最初の行を実行する前"
           }
         },
         "ko" : {
@@ -1126,7 +1123,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przed pierwszą linią"
+            "value" : "Przed pierwszym wierszem"
           }
         },
         "pt" : {
@@ -1378,7 +1375,6 @@
       }
     },
     "Expected" : {
-      "comment" : "The output a program should print",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1389,25 +1385,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esperado"
+            "value" : "Esperada"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attendu"
+            "value" : "Résultat attendu"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atteso"
+            "value" : "Risultato atteso"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正しい出力"
+            "value" : "期待される出力"
           }
         },
         "ko" : {
@@ -1437,7 +1433,6 @@
       }
     },
     "Expected result" : {
-      "comment" : "Rows a query should return",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1466,7 +1461,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正しい結果"
+            "value" : "期待される結果"
           }
         },
         "ko" : {
@@ -1496,12 +1491,11 @@
       }
     },
     "Expected result, in this order" : {
-      "comment" : "Rows a query should return, in order",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erwartetes Ergebnis, in dieser Reihenfolge"
+            "value" : "Erwartetes Ergebnis in dieser Reihenfolge"
           }
         },
         "es" : {
@@ -1525,19 +1519,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正しい結果（この順序で）"
+            "value" : "期待される結果（この順序で）"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예상 결과, 이 순서대로"
+            "value" : "예상 결과(이 순서대로)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oczekiwany wynik, w tej kolejności"
+            "value" : "Oczekiwany wynik w tej kolejności"
           }
         },
         "pt" : {
@@ -1549,13 +1543,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beklenen sonuç, bu sırayla"
+            "value" : "Beklenen sonuç (bu sırayla)"
           }
         }
       }
     },
     "Line %lld, yours to edit" : {
-      "comment" : "VoiceOver: a line of a program the learner edits",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1572,13 +1565,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligne %lld, à toi de la modifier"
+            "value" : "Ligne %lld, à modifier"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riga %lld, modificabile"
+            "value" : "Riga %lld, puoi modificarla"
           }
         },
         "ja" : {
@@ -1590,13 +1583,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld번 줄, 수정할 수 있어요"
+            "value" : "직접 수정할 수 있는 %lld번 줄"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linia %lld, możesz ją edytować"
+            "value" : "Wiersz %lld do edycji"
           }
         },
         "pt" : {
@@ -1608,7 +1601,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld numaralı satırı düzenleyebilirsin"
+            "value" : "%lld numaralı satır, düzenleyebilirsin"
           }
         }
       }
@@ -1802,7 +1795,6 @@
       }
     },
     "not set" : {
-      "comment" : "A variable before a program sets it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1813,7 +1805,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sin asignar"
+            "value" : "sin valor"
           }
         },
         "fr" : {
@@ -1837,7 +1829,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "설정되지 않음"
+            "value" : "값 없음"
           }
         },
         "pl" : {
@@ -1861,7 +1853,6 @@
       }
     },
     "Nothing printed" : {
-      "comment" : "A program ran without printing",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1890,13 +1881,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何も出力されませんでした"
+            "value" : "何も出力されていません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "출력 없음"
+            "value" : "출력된 내용이 없어요"
           }
         },
         "pl" : {
@@ -1908,13 +1899,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada foi exibido"
+            "value" : "Nada foi impresso"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiçbir şey yazdırılmadı"
+            "value" : "Çıktı yok"
           }
         }
       }
@@ -1936,7 +1927,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sortie"
+            "value" : "Résultat"
           }
         },
         "it" : {
@@ -1978,12 +1969,11 @@
       }
     },
     "Predict first. Then step forward to see what happens." : {
-      "comment" : "Before a prediction in a code trace",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Überleg erst, was passieren wird. Geh dann einen Schritt weiter und schau nach."
+            "value" : "Sag zuerst voraus, was passiert. Geh dann einen Schritt vor, um es zu sehen."
           }
         },
         "es" : {
@@ -2007,25 +1997,25 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まず予想してみましょう。次に1ステップ進めて、何が起こるか見てみましょう。"
+            "value" : "まず予想してみましょう。次のステップに進むと、結果がわかります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "먼저 예상해 보세요. 그다음 한 단계 진행해 결과를 확인해 보세요."
+            "value" : "먼저 예상해 보세요. 그다음 단계로 넘어가 결과를 확인하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Najpierw przewidź wynik. Potem przejdź o krok dalej i zobacz, co się stanie."
+            "value" : "Najpierw przewidź wynik. Potem przejdź o krok dalej, aby zobaczyć, co się stanie."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primeiro, faça uma previsão. Depois, avance para ver o que acontece."
+            "value" : "Faça uma previsão primeiro. Depois, avance para ver o que acontece."
           }
         },
         "tr" : {
@@ -2059,7 +2049,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interrogazione"
+            "value" : "Query"
           }
         },
         "ja" : {
@@ -2095,7 +2085,6 @@
       }
     },
     "Run" : {
-      "comment" : "Run a program or query",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2154,7 +2143,6 @@
       }
     },
     "Run again" : {
-      "comment" : "Run a program or query again",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2171,7 +2159,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exécuter à nouveau"
+            "value" : "Relancer"
           }
         },
         "it" : {
@@ -2213,7 +2201,6 @@
       }
     },
     "Run the code to see it" : {
-      "comment" : "Before a program's first run",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2224,7 +2211,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ejecuta el código para verlo"
+            "value" : "Ejecuta el código para ver la salida"
           }
         },
         "fr" : {
@@ -2242,19 +2229,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コードを実行すると出力が表示されます"
+            "value" : "コードを実行すると、出力が表示されます"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "코드를 실행해 확인해 보세요"
+            "value" : "출력 결과를 보려면 코드를 실행하세요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uruchom kod, by zobaczyć wynik"
+            "value" : "Uruchom kod, aby zobaczyć wynik"
           }
         },
         "pt" : {
@@ -2266,7 +2253,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Görmek için kodu çalıştır"
+            "value" : "Çıktıyı görmek için kodu çalıştır"
           }
         }
       }
@@ -2505,24 +2492,23 @@
       }
     },
     "SQL words, tables and columns" : {
-      "comment" : "VoiceOver: buttons that type SQL",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SQL-Schlüsselwörter, Tabellen und Spalten"
+            "value" : "SQL-Begriffe, Tabellen und Spalten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Palabras clave de SQL, tablas y columnas"
+            "value" : "Palabras de SQL, tablas y columnas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mots-clés, tables et colonnes SQL"
+            "value" : "Mots SQL, tables et colonnes"
           }
         },
         "it" : {
@@ -2534,7 +2520,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SQLのキーワード、テーブル、列"
+            "value" : "SQLのキーワード・テーブル・列"
           }
         },
         "ko" : {
@@ -2552,13 +2538,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Palavras de SQL, tabelas e colunas"
+            "value" : "Palavras do SQL, tabelas e colunas"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SQL sözcükleri, tablolar ve sütunlar"
+            "value" : "SQL kelimeleri, tablolar ve sütunlar"
           }
         }
       }
@@ -2681,7 +2667,6 @@
       }
     },
     "Step %lld of %lld" : {
-      "comment" : "Where a code trace is",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2716,7 +2701,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ステップ%1$lld（全%2$lldステップ）"
+            "value" : "ステップ %1$lld / %2$lld"
           }
         },
         "ko" : {
@@ -2811,7 +2796,6 @@
       }
     },
     "Step back" : {
-      "comment" : "Go back one step in a code trace",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2834,7 +2818,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Torna indietro"
+            "value" : "Torna al passaggio precedente"
           }
         },
         "ja" : {
@@ -2852,7 +2836,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cofnij się o krok"
+            "value" : "Cofnij o krok"
           }
         },
         "pt" : {
@@ -2870,12 +2854,11 @@
       }
     },
     "Step forward" : {
-      "comment" : "Run the next line of a code trace",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schritt weiter"
+            "value" : "Schritt vor"
           }
         },
         "es" : {
@@ -2893,7 +2876,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vai avanti"
+            "value" : "Vai al passaggio successivo"
           }
         },
         "ja" : {
@@ -2929,12 +2912,11 @@
       }
     },
     "Step forward to see if you're right." : {
-      "comment" : "After a prediction in a code trace",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gehe einen Schritt weiter, um zu sehen, ob du richtig liegst."
+            "value" : "Geh einen Schritt vor, um zu sehen, ob du richtig liegst."
           }
         },
         "es" : {
@@ -2958,25 +2940,25 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1ステップ進めて、予想が合っているか見てみましょう。"
+            "value" : "次のステップに進んで、予想が合っているか確かめましょう。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다음 단계로 넘어가 예상이 맞는지 확인해 보세요."
+            "value" : "다음 단계로 넘어가 예상이 맞는지 확인하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przejdź o krok dalej, by sprawdzić, czy masz rację."
+            "value" : "Przejdź o krok dalej, aby sprawdzić, czy masz rację."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avance um passo para ver se você acertou."
+            "value" : "Avance para ver se você acertou."
           }
         },
         "tr" : {
@@ -3161,12 +3143,11 @@
       }
     },
     "Stopped because it printed too much. Is there a loop that never ends?" : {
-      "comment" : "A program printed past the output limit",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gestoppt, weil zu viel ausgegeben wurde. Gibt es eine Schleife, die nie endet?"
+            "value" : "Wegen zu vieler Ausgaben gestoppt. Gibt es eine Schleife, die nicht endet?"
           }
         },
         "es" : {
@@ -3178,43 +3159,43 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrêté car trop de texte a été affiché. Y a-t-il une boucle qui ne se termine jamais ?"
+            "value" : "Exécution arrêtée car le programme a trop affiché de texte. Y a-t-il une boucle qui ne se termine jamais ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esecuzione interrotta perché è stato stampato troppo testo. C’è un ciclo che non finisce mai?"
+            "value" : "Esecuzione interrotta perché il programma ha stampato troppo testo. C’è un ciclo che non termina mai?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "出力が多すぎるため、停止しました。終わらないループがありませんか？"
+            "value" : "出力が多すぎたため、実行を停止しました。終わらないループはありませんか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "출력이 너무 많아 실행을 중단했어요. 끝나지 않는 반복문이 있나요?"
+            "value" : "출력이 너무 많아 실행을 멈췄어요. 끝나지 않는 반복문이 있나요?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zatrzymano program, bo wypisał za dużo tekstu. Czy jakaś pętla działa bez końca?"
+            "value" : "Zatrzymano, bo program wyświetlił za dużo tekstu. Czy w kodzie jest pętla, która nigdy się nie kończy?"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A execução parou porque exibiu conteúdo demais. Há um loop que nunca termina?"
+            "value" : "A execução parou porque o programa imprimiu conteúdo demais. Será que há um loop que nunca termina?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çok fazla çıktı ürettiği için durduruldu. Bitmeyen bir döngü mü var?"
+            "value" : "Çok fazla çıktı ürettiği için durduruldu. Hiç bitmeyen bir döngü mü var?"
           }
         }
       }
@@ -3278,7 +3259,6 @@
       }
     },
     "Table %@" : {
-      "comment" : "VoiceOver: one of a lesson's SQL tables",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3307,13 +3287,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "テーブル%@"
+            "value" : "%@テーブル"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "테이블 %@"
+            "value" : "%@ 테이블"
           }
         },
         "pl" : {
@@ -3337,12 +3317,11 @@
       }
     },
     "That's the whole run." : {
-      "comment" : "At the end of an explored code trace",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das war der gesamte Ablauf."
+            "value" : "Das war der ganze Durchlauf."
           }
         },
         "es" : {
@@ -3360,25 +3339,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’esecuzione finisce qui."
+            "value" : "L’esecuzione è terminata."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "実行の流れはここまでです。"
+            "value" : "実行はこれで終わりです。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실행이 끝났어요."
+            "value" : "실행이 모두 끝났어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To już koniec działania programu."
+            "value" : "Kod został wykonany do końca."
           }
         },
         "pt" : {
@@ -3390,18 +3369,17 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çalıştırma tamamlandı."
+            "value" : "Kodun çalışması tamamlandı."
           }
         }
       }
     },
     "That's the whole run. Check your predictions when you're ready." : {
-      "comment" : "At the end of a code trace, before the check",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das war der gesamte Ablauf. Prüfe deine Vermutungen, wenn du bereit bist."
+            "value" : "Das war der ganze Durchlauf. Prüfe deine Vorhersagen, wenn du bereit bist."
           }
         },
         "es" : {
@@ -3413,31 +3391,31 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’exécution est terminée. Vérifie tes prédictions quand tu es prêt."
+            "value" : "L’exécution est terminée. Vérifie tes prédictions quand tu veux."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’esecuzione finisce qui. Controlla le tue previsioni quando vuoi."
+            "value" : "L’esecuzione è terminata. Controlla le tue previsioni quando vuoi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "実行の流れはここまでです。準備ができたら、予想の答え合わせをしましょう。"
+            "value" : "実行はこれで終わりです。準備ができたら、予想の答え合わせをしましょう。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실행이 끝났어요. 준비가 되면 예상이 맞았는지 확인해 보세요."
+            "value" : "실행이 모두 끝났어요. 준비가 되면 예상이 맞는지 확인하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To już koniec działania programu. Sprawdź swoje przewidywania, kiedy zechcesz."
+            "value" : "Kod został wykonany do końca. Sprawdź swoje przewidywania, gdy zechcesz."
           }
         },
         "pt" : {
@@ -3449,13 +3427,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çalıştırma tamamlandı. Hazır olduğunda tahminlerini kontrol et."
+            "value" : "Kodun çalışması tamamlandı. Hazır olduğunda tahminlerini kontrol et."
           }
         }
       }
     },
     "The query ran but didn't return a table. Use SELECT to get rows." : {
-      "comment" : "A SQL statement that returned no table",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3478,25 +3455,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’interrogazione è stata eseguita, ma non ha restituito una tabella. Usa SELECT per ottenere delle righe."
+            "value" : "La query è stata eseguita ma non ha restituito una tabella. Usa SELECT per ottenere delle righe."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "クエリは実行されましたが、テーブルが返されませんでした。SELECTを使うと行を取得できます。"
+            "value" : "クエリは実行されましたが、表は返されませんでした。SELECTで行を取得してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "쿼리는 실행됐지만 결과 테이블이 없어요. SELECT로 행을 가져오세요."
+            "value" : "쿼리는 실행됐지만 결과 테이블이 없어요. SELECT로 행을 조회하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytanie zostało wykonane, ale nie zwróciło tabeli. Użyj SELECT, by uzyskać wiersze."
+            "value" : "Zapytanie zostało wykonane, ale nie zwróciło tabeli. Użyj SELECT, aby pobrać wiersze."
           }
         },
         "pt" : {
@@ -3508,13 +3485,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sorgu çalıştı ama tablo döndürmedi. Satırları almak için SELECT kullan."
+            "value" : "Sorgu çalıştı ancak tablo döndürmedi. Satır almak için SELECT kullan."
           }
         }
       }
     },
     "The query returned too many rows. Is a join missing its condition?" : {
-      "comment" : "A query returned more rows than a lesson's small tables could need, most often by joining tables without saying how they match",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3525,7 +3501,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La consulta devolvió demasiadas filas. ¿Falta una condición para unir las tablas?"
+            "value" : "La consulta devolvió demasiadas filas. ¿Hay algún join sin condición?"
           }
         },
         "fr" : {
@@ -3537,7 +3513,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’interrogazione ha restituito troppe righe. Manca una condizione per abbinare le tabelle?"
+            "value" : "La query ha restituito troppe righe. Manca una condizione di join?"
           }
         },
         "ja" : {
@@ -3555,19 +3531,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytanie zwróciło zbyt wiele wierszy. Czy brakuje warunku łączenia tabel?"
+            "value" : "Zapytanie zwróciło zbyt wiele wierszy. Czy w złączeniu brakuje warunku?"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A consulta retornou linhas demais. Está faltando a condição de alguma junção?"
+            "value" : "A consulta retornou linhas demais. Está faltando uma condição em alguma junção?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sorgu çok fazla satır döndürdü. Birleştirme koşulu eksik mi?"
+            "value" : "Sorgu çok fazla satır döndürdü. Birleştirme koşulu eksik olabilir mi?"
           }
         }
       }
@@ -3804,7 +3780,6 @@
       }
     },
     "Try again" : {
-      "comment" : "Load a code runtime again",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3815,7 +3790,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reintentar"
+            "value" : "Volver a intentar"
           }
         },
         "fr" : {
@@ -3863,7 +3838,6 @@
       }
     },
     "Variables" : {
-      "comment" : "VoiceOver: a code trace's watched variables",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4038,7 +4012,6 @@
       }
     },
     "You changed the code. Run it again to see the new output." : {
-      "comment" : "Under the output of a program the learner edited since running it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4055,7 +4028,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu as modifié le code. Exécute-le à nouveau pour voir ce qu’il affiche."
+            "value" : "Tu as modifié le code. Exécute-le à nouveau pour voir le nouveau résultat."
           }
         },
         "it" : {
@@ -4067,19 +4040,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コードを変更しました。もう一度実行して、新しい出力を見てみましょう。"
+            "value" : "コードを変更しました。もう一度実行して、新しい出力を確認してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "코드가 바뀌었어요. 다시 실행해 새 출력을 확인해 보세요."
+            "value" : "코드를 수정했어요. 새 출력 결과를 보려면 다시 실행하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zmieniono kod. Uruchom go ponownie, by zobaczyć nowy wynik."
+            "value" : "W kodzie są zmiany. Uruchom go ponownie, aby zobaczyć nowy wynik."
           }
         },
         "pt" : {
@@ -4097,7 +4070,6 @@
       }
     },
     "You changed the query. Run it again to see the new result." : {
-      "comment" : "Under the result of a query the learner edited since running it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4108,7 +4080,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cambiaste la consulta. Ejecútala de nuevo para ver el nuevo resultado."
+            "value" : "Cambiaste la consulta. Vuelve a ejecutarla para ver el nuevo resultado."
           }
         },
         "fr" : {
@@ -4120,25 +4092,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai modificato l’interrogazione. Eseguila di nuovo per vedere il nuovo risultato."
+            "value" : "Hai modificato la query. Eseguila di nuovo per vedere il nuovo risultato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "クエリを変更しました。もう一度実行して、新しい結果を見てみましょう。"
+            "value" : "クエリを変更しました。新しい結果を見るには、もう一度実行してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "쿼리가 바뀌었어요. 다시 실행해 새 결과를 확인해 보세요."
+            "value" : "쿼리가 바뀌었어요. 새 결과를 보려면 다시 실행하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zmieniono zapytanie. Uruchom je ponownie, by zobaczyć nowy wynik."
+            "value" : "Zapytanie zostało zmienione. Uruchom je ponownie, aby zobaczyć nowy wynik."
           }
         },
         "pt" : {
@@ -4156,42 +4128,41 @@
       }
     },
     "You said %@, and it was." : {
-      "comment" : "A right prediction in a code trace",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast %@ gesagt und lagst richtig."
+            "value" : "Du hast %@ vorhergesagt, und das war richtig."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dijiste %@ y así fue."
+            "value" : "Dijiste %@ y acertaste."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu as répondu %@, et c’était bien ça."
+            "value" : "Tu as répondu %@, et c’était juste."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai previsto %@, e avevi ragione."
+            "value" : "Hai previsto %@, e hai indovinato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@と予想したとおりでした。"
+            "value" : "%@という予想どおりでした。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예상한 %@(이)가 맞았어요."
+            "value" : "예상대로 %@ 값이 나왔어요."
           }
         },
         "pl" : {
@@ -4203,24 +4174,23 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você disse %@, e acertou."
+            "value" : "Você disse %@ e acertou."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ demiştin, doğru çıktı."
+            "value" : "%@ diye tahmin ettin ve doğru çıktı."
           }
         }
       }
     },
     "You said %@; it was %@." : {
-      "comment" : "A wrong prediction in a code trace, then the traced value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast %1$@ gesagt; es war %2$@."
+            "value" : "Du hast %1$@ vorhergesagt; das Ergebnis war %2$@."
           }
         },
         "en" : {
@@ -4232,13 +4202,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dijiste %1$@; el valor era %2$@."
+            "value" : "Dijiste %1$@; el resultado fue %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu as répondu %1$@ ; c’était %2$@."
+            "value" : "Tu as répondu %1$@ ; la réponse était %2$@."
           }
         },
         "it" : {
@@ -4250,37 +4220,36 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@と予想しましたが、実際は%2$@でした。"
+            "value" : "%1$@と予想しましたが、結果は%2$@でした。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예상한 %1$@ 대신 %2$@(이)가 나왔어요."
+            "value" : "예상은 %1$@, 실제로는 %2$@ 값이 나왔어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje przewidywanie: %1$@; wynik to %2$@."
+            "value" : "Twoje przewidywanie: %1$@; faktyczna wartość to %2$@."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você disse %1$@, mas era %2$@."
+            "value" : "Você disse %1$@, mas o resultado foi %2$@."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ demiştin; sonuç %2$@ oldu."
+            "value" : "%1$@ diye tahmin ettin; sonuç %2$@ çıktı."
           }
         }
       }
     },
     "Your result" : {
-      "comment" : "VoiceOver: the rows a query returned",
       "localizations" : {
         "de" : {
           "stringUnit" : {

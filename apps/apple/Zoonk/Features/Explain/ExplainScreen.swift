@@ -161,7 +161,7 @@ private struct ExplanationOutline: View {
       if explanation.lesson != nil {
         StepButtons(
           continueLabel: Text(
-            "Start", tableName: "Explain", comment: "Plays a written quick explanation"),
+            "Start", tableName: "Explain"),
           onContinue: start)
       }
     }

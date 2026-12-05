@@ -5,7 +5,9 @@ import { type UsageDecision } from "../entitlements/contract";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { saveDayBeforeActivity } from "../sessions/ensure-study-session";
 import { type StudyBlockOpening } from "../sessions/open-block-contract";
+import { countHeldTakes } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
+import { loadDisputedTakes } from "./_utils/disputed-takes";
 import { trackLessonStarted } from "./_utils/lesson-events";
 import { findLessonStudySessionId, getRunHyperdrive } from "./_utils/lesson-hyperdrive";
 import {
@@ -46,9 +48,10 @@ async function loadRunProgress({
   const since = await loadProgressSince({ lessonId, until: run.startedAt, userId });
   const version = await findOpenedVersion({ lessonId, since, userId });
 
-  const [attempts, lesson] = await Promise.all([
+  const [attempts, lesson, disputed] = await Promise.all([
     loadProgressAnswers({ lessonId, since, userId, version }),
     findPlayableLessonRow({ lessonId, userId, version }),
+    loadDisputedTakes({ lessonId, since, userId, version }),
   ]);
 
   if (!lesson) {
@@ -65,7 +68,7 @@ async function loadRunProgress({
   const studySessionId = getRunStudySessionId(run);
 
   const [answers, hyperdrive] = await Promise.all([
-    restoreRunAnswers({ attempts, lesson: { ...lesson, steps }, userId }),
+    restoreRunAnswers({ attempts, disputed, lesson: { ...lesson, steps }, userId }),
     getRunHyperdrive({ run, steps: lesson.steps, studySessionId, userId }),
   ]);
 
@@ -127,6 +130,9 @@ export async function startLibraryLesson({
   }
 
   const userId = session.user.id;
+
+  // A spoken take still held in the lesson counts before the run's answers and streak are read.
+  await countHeldTakes({ userId, where: { lessonId, surface: "lesson" } });
 
   // Continuing an admitted run does not repeat new-start admission when limits or the local day change.
   if (input.runId) {

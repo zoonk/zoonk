@@ -111,6 +111,7 @@ function findMissedSentence({ language, text }: { language: string; text: string
  */
 export async function schedulePronunciationReviews({
   missedIn: missedText,
+  now = new Date(),
   targetLanguage,
   timeZone,
   userId,
@@ -118,6 +119,8 @@ export async function schedulePronunciationReviews({
   words,
 }: {
   missedIn: string | null;
+  /** When the word was missed: a held take counts at the time it was said. */
+  now?: Date;
   targetLanguage: string;
   timeZone: string;
   userId: string;
@@ -135,7 +138,7 @@ export async function schedulePronunciationReviews({
     findMissedSentence({ language: targetLanguage, text: missedText }),
   ]);
 
-  const schedule = schedulePronunciationMiss({ now: new Date(), timeZone });
+  const schedule = schedulePronunciationMiss({ now, timeZone });
 
   const reviews = await writeLearnerChange({ userId }, async (tx) => {
     const existing = await tx.pronunciationReview.findMany({

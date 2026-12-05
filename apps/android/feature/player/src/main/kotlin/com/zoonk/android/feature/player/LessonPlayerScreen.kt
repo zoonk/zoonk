@@ -551,6 +551,9 @@ fun LessonPlayer(
                             language = lesson.language,
                             onExplain = if (explains) openExplain else null,
                             explainFocus = explainRow,
+                            dispute = viewModel.disputeFor(verdict.step.id),
+                            onDispute = viewModel::disputeTake,
+                            onSendRecording = viewModel::sendTakeRecording,
                         )
                     }
                 },
@@ -978,16 +981,6 @@ private fun NoticeLine(
         )
         trailing()
     }
-}
-
-@Composable
-private fun HeardWords(
-    state: LessonPlayerState,
-    step: LessonStep,
-) {
-    val heard = state.results[step.id]?.heard?.takeIf { state.phase == LessonPhase.Feedback } ?: return
-    val spoken = step.content as? StepContent.SpokenAnswer ?: return
-    SpokenWords(heard, spoken.content.language)
 }
 
 /**

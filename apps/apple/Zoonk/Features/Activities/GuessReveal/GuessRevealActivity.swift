@@ -125,25 +125,21 @@ private struct GuessRevealExplain: View {
     switch comparison {
     case .close:
       return Text(
-        "Your guess is close to the real value.", tableName: "Activities",
-        comment: "After the check: the guess was close enough")
+        "Your guess is close to the real value.", tableName: "Activities")
     case .tooBig(let times):
       return Text(
         "Your guess is about \(ActivityNumberFormat.format(times)) times too big.",
-        tableName: "Activities",
-        comment: "After the check: how many times bigger the guess was than the real value")
+        tableName: "Activities")
     case .tooSmall(let times):
       return Text(
         "Your guess is about \(ActivityNumberFormat.format(times)) times too small.",
-        tableName: "Activities",
-        comment: "After the check: how many times smaller the guess was than the real value")
+        tableName: "Activities")
     case .off(let difference):
       let digits = ActivityNumberFormat.displayDigits(actual, unit: fields.unit)
       let shown = ActivityNumberFormat.guess(abs(difference), unit: fields.unit, digits: digits)
       return Text(
         "Your guess is off by \(shown).",
-        tableName: "Activities",
-        comment: "After the check: how far the guess was from the real value")
+        tableName: "Activities")
     }
   }
 }

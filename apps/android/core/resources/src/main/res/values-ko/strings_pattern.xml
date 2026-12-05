@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "pattern_correct_version": "3cb8a9a25ec643dbdb51ba358f061678c15bc10ef0caee45a2c30fc09bc8a8e2",
+  "pattern_correct_version": "b9a2e53dd242da42a96b9806b19c29d89c3392748848b7d1834f50c33ed08d13",
   "pattern_done": "d67941c95f9ceb789a47d2094f2d907a639df7b6d42535ffaa8da44329e0bde4",
   "pattern_got_it": "06000b2669ed99fc79e4a4b297932c6cb35c9efe64d482e126fddf1b1cefe03a",
   "pattern_just_typos": "7540ccaadca76233360568518e9ff141acd153d60e7ae80215b8e8ed88afd4bc",
-  "pattern_practice": "fe23709d3abf4f389074ff598abf81a3a296ce529bd65bd4c590e5fe226b5c8b",
+  "pattern_practice": "040855d1d38bac3c4007b2b3fa5ce4053e3ada8bbaee3bf9f881493f5dcd3cac",
   "pattern_rule": "c8e732a8ddde5903a26c8ec200bcf38834775b34dad5645987921370c9db0413",
   "pattern_see_how_it_went": "82ddf7ead548795a410fb701e34bd1bdb1ff78e49b776c219ac143922988ca21",
   "pattern_see_rule": "10b785e4b29debc04d837efc2e0ee6289b245ab56a06b3e53f68f465f9fb9386",
@@ -13,11 +13,10 @@
   "pattern_times": "cc104ddf07884fb9653ddfd96500e3ef7777c594e1f799e9c1aa44802121e764",
   "pattern_title": "9b0c45a7bda72f7d0be9346eb4e8eb6e720dae4b5a9a258a8da4afe7a73d1247",
   "pattern_typos_detail": "70f8ee6d941a0c68cfc5ea92ae2cbb610cd11ee5d44851571f32da024cd13006",
-  "pattern_you_said": "4d2e142ea5e8e02daf1939d4571c8179025cf96b44e65b13f264d846f3056fc8"
+  "pattern_you_said": "629af179b1e2a91e2a55efbc13360ae3049572b339207e271af8c84dc5f24db7"
 }
 -->
 <resources>
-    <!-- A rule the learner keeps getting wrong, found in their recent answers. -->
     <string name="pattern_title">실수 패턴</string>
     <!-- %d is how many times the mistake came up. Every form shows the number as %d; English says “once” only because it reads better. -->
     <plurals name="pattern_seen_times">
@@ -25,17 +24,13 @@
     </plurals>
     <!-- A small badge beside a mistake pattern's title: how many times it came up, such as “2×”. %1$s is the number. -->
     <string name="pattern_times">%1$s회</string>
-    <string name="pattern_practice">연습하기</string>
+    <string name="pattern_practice">연습</string>
     <string name="pattern_rule">규칙</string>
-    <!-- Read aloud before the learner's own wrong sentence. -->
-    <string name="pattern_you_said">이렇게 말했어요</string>
-    <!-- Read aloud before the corrected sentence. -->
-    <string name="pattern_correct_version">바르게 고친 문장</string>
+    <string name="pattern_you_said">내가 한 말</string>
+    <string name="pattern_correct_version">올바른 표현</string>
     <string name="pattern_see_rule">규칙 보기</string>
-    <!-- After the practice's last question, opens its result. -->
     <string name="pattern_see_how_it_went">결과 보기</string>
     <string name="pattern_got_it">이 규칙을 잘 익혔어요.</string>
-    <!-- The button that closes the practice result or the typos note and leaves the screen. -->
     <string name="pattern_done">완료</string>
     <string name="pattern_just_typos">단순한 오타</string>
     <string name="pattern_typos_detail">최근 실수는 규칙을 몰라서가 아니라 오타 때문이었어요. 따로 연습할 내용은 없어요.</string>

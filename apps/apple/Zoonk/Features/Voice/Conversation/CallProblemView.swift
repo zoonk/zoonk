@@ -61,8 +61,7 @@ struct CallProblemView: View {
     switch problem {
     case .saveEnded(takenOver: true):
       Text(
-        "It ended when you started another call.", tableName: "Voice",
-        comment: "Another call took this one over")
+        "It ended when you started another call.", tableName: "Voice")
     case .saveEnded:
       CallRefusal.text(.ended, limit: nil)
     case .call(let failure, let limit):
@@ -94,7 +93,7 @@ struct CallProblemView: View {
       Button {
         onAction(.back)
       } label: {
-        Text("Back", tableName: "Voice", comment: "Leaves the call")
+        Text("Back", tableName: "Voice")
       }
     }
   }
@@ -127,7 +126,7 @@ struct DroppedCallView: View {
   private func title(_ now: Date) -> Text? {
     switch dropped.reason {
     case nil:
-      Text("The call dropped", tableName: "Voice", comment: "A live call lost its connection")
+      Text("The call dropped", tableName: "Voice")
     case .microphone:
       CallMicrophoneOff.title
     case .plusRequired:
@@ -159,8 +158,7 @@ struct DroppedCallView: View {
     switch dropped.reason {
     case nil:
       Text(
-        "Call again, or end the call to get feedback on what you said.", tableName: "Voice",
-        comment: "What to do after a call dropped")
+        "Call again, or end the call to get feedback on what you said.", tableName: "Voice")
     case .microphone:
       CallMicrophoneOff.text(name: name)
     case .plusRequired:
@@ -195,7 +193,7 @@ struct DroppedCallView: View {
       CallMainButton {
         onAction(.type)
       } label: {
-        Text("Type instead", tableName: "Voice", comment: "Does the call by typing")
+        Text("Type instead", tableName: "Voice")
       }
 
       Button {
@@ -238,7 +236,7 @@ struct DroppedCallView: View {
     CallMainButton {
       onAction(.retry)
     } label: {
-      Text("Call again", tableName: "Voice", comment: "Calls again after a drop")
+      Text("Call again", tableName: "Voice")
     }
   }
 
@@ -252,7 +250,7 @@ struct DroppedCallView: View {
   }
 
   private var endLabel: Text {
-    Text("End call", tableName: "Voice", comment: "Ends a dropped call and saves it")
+    Text("End call", tableName: "Voice")
   }
 }
 
@@ -262,37 +260,38 @@ private enum CallRefusal {
   static func title(_ failure: LiveCall.Failure, limit: HelpLimit?, now: Date = .now) -> Text? {
     switch failure {
     case .ended:
-      Text("This call has ended", tableName: "Voice", comment: "A call that can't go on")
+      Text("This call has ended", tableName: "Voice")
     case .callsPaused:
-      Text("Calls are paused", tableName: "Voice", comment: "Calls are off for everyone")
+      Text("Calls are paused", tableName: "Voice")
     case .callInProgress:
-      Text("You're in another call", tableName: "Voice", comment: "Another call is open")
+      Text("You're in another call", tableName: "Voice")
     case .limit:
       (limit ?? .limitReached(period: .day, tier: .plus)).words(.callTime, now: now).title
         .map(Text.init)
     case .connect, .dropped, .plusRequired:
-      Text("The call didn't connect", tableName: "Voice", comment: "A call that didn't start")
+      Text("The call didn't connect", tableName: "Voice")
     }
   }
 
   static func text(_ failure: LiveCall.Failure, limit: HelpLimit?, now: Date = .now) -> Text? {
     switch failure {
     case .ended:
-      Text("Start a new call to keep practicing.", tableName: "Voice", comment: "An ended call")
+      Text("Start a new call to keep practicing.", tableName: "Voice")
     case .callsPaused:
       Text(
         "It's the same for everyone right now. Try again later.", tableName: "Voice",
-        comment: "Calls are paused for everyone")
+        comment:
+          "Under the title \"Calls are paused\": the pause applies to every learner, not only this one."
+      )
     case .callInProgress:
       Text(
         "That call is open in another tab or on another device. Starting this one ends it without feedback.",
-        tableName: "Voice", comment: "Another call of the learner's is open")
+        tableName: "Voice")
     case .limit:
       limit?.words(.callTime, now: now).line.map(Text.init)
     case .connect, .dropped, .plusRequired:
       Text(
-        "This happens sometimes. Try again in a moment.", tableName: "Voice",
-        comment: "A call that didn't connect")
+        "This happens sometimes. Try again in a moment.", tableName: "Voice")
     }
   }
 
@@ -308,7 +307,7 @@ private enum CallRefusal {
   static var takeover: Text {
     Text(
       "Start here", tableName: "Voice",
-      comment: "Ends the learner's other call and starts this one")
+      comment: "Starts this call on this device and ends it in the other tab or device.")
   }
 
 }

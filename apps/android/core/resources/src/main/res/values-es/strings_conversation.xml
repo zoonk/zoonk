@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "conversation_answer_out_loud": "b9de491f05566ae12b6a40ef0374350a244dbce56d722f886207ac7c16b72d5a",
+  "conversation_answer_out_loud": "b615416c4e898c3d05116ee526361b407020cee4b33535e216a45797b0c65bb6",
   "conversation_answers_first": "873721f0128504374359bcb9621f67c96511f827c8f7039d05cd71c1c87b3b09",
-  "conversation_at_level": "99eeee436fea3e26610ac04ce23097f8fdb374b27311d00717c4f1b48a4e5558",
+  "conversation_at_level": "74b5f7bdeffa9c74af96dacb244ff8bed3ac6c396dd8a4e024f85746d28059e5",
   "conversation_band": "5629314d95d7db70b94f0f6af6d124ae8a8e242970045f11e14198569f489ca1",
   "conversation_band_points": "80bf88922c1a2d08583769bb0bcc5bdc0d79886e11291dbb51158f2ea76d63ee",
   "conversation_below_level": "a9e67b66d7ace5167fa7f484f1eb2177934051c342156948e5d56cb72be1aad9",
@@ -37,7 +37,7 @@
   "conversation_criterion_overall": "d8ce53a9801d8f1891321d01499682bc851a0aa3709de6f31d2e8fbad17a582a",
   "conversation_criterion_pronunciation": "cc73ed35ee3c680478eda6dcdd0bf19ee9707ab828c017c44fb555fcb1b78455",
   "conversation_criterion_questions": "ae3d6da2de1f75aea631b4ba18d6a333c8c48e5b2f96ce936e74e5499a6c392d",
-  "conversation_criterion_range": "0496f32fe1576247fb8d175e7f29e9f88bc36663a6e52f44fd6de313053d10d1",
+  "conversation_criterion_range": "c08c06450bd2989b323b93fc0432dbcb6193ba9f43a81ee6557444176843670a",
   "conversation_criterion_task": "c21948bb3a6e49bf9d5bade7a123696c456741a5cc049649c3e133a60868d2a7",
   "conversation_criterion_vocabulary": "f16e70e0e00552653a7cb829bfede7fba8b8519abd35f36f46b36f62d7791877",
   "conversation_dropped": "7a3d68e05d9353b509cb262050ec049723365df9668d66628e22fdb8491f6852",
@@ -63,8 +63,8 @@
   "conversation_help": "336bf6a36f9301e0f6395751d2bfc2c27606f19891b6a472d264250041b18344",
   "conversation_ielts_mock": "2fd80213b35bc3c5fdba4335c03a0d4683f0c677e00d5104d38140e2f99a5184",
   "conversation_in_progress": "98aaf8ee40602955042c71104e6da1f2b5c9882d5a618ccb631525ac589b6efb",
-  "conversation_in_progress_title": "af662eac542e9b3022fc7601eda1b21b52fab06f2ca7773c29401353f5c9b3e7",
-  "conversation_intro_meta": "80756d8c20657163d88f6cda8fabadaf6dac74349d5e6f6e04bb592c08e65dbd",
+  "conversation_in_progress_title": "591fec85ea9e136314476105cd258760a7e31fd81a49e79a5aa493c5c8cc447a",
+  "conversation_intro_meta": "ce892142e6def08926706f6230ab0f0ea7d9bc862f509c0fef62fe54bfa7f9dd",
   "conversation_keep_talking": "ecab4a340621cd902337588575e063c5ef977c72897adaf884ad68a478c3327e",
   "conversation_level_line": "8b563329798bacb43769e8f1942e42d56e127ab05140a5fc9ce211ec4845878b",
   "conversation_listen_then_answer": "0f889368a407a900b3c12b946f01163cc45032900f2610caeb31215e989e3f25",
@@ -82,7 +82,7 @@
   "conversation_mock_repetition": "621ac8ec53716fce195eff713fad72305eb94ef850aacc724aa43d078f91ff01",
   "conversation_mute": "70a683b5d0fc089516a2125381ac16cb151138ee5318a31e105586736735153f",
   "conversation_muted": "a850585ea1507331118034c831ec5352a84e3052c85d1a349082cbe7f0009df3",
-  "conversation_muted_detail": "6ba925faa7c5a561f536291c8c439568b66a27311cc960619a6aaa201ca3ca7b",
+  "conversation_muted_detail": "3cc49b006d9995b632f89f8e740f5e502060fdb0df2a4fd5f45b49acb0b4f492",
   "conversation_near_level": "a3de8a533df2357185aff69f0aa9caada0191f3e25868bbc900699e1c87bb54f",
   "conversation_next_task": "78eb6d18f1b52fdf750eacf5df24aa979cfe971c98e00bae2b916d26b0b4875a",
   "conversation_no_calls_today": "3e8bf8884961fdb196979afa7af913d530aaa6676456d809e05f97d2fb92a1a7",
@@ -101,7 +101,7 @@
   "conversation_phrases": "45315f7280ca9233830b83ad2d535ff38fbc975f3af38a0b2205c9ad8347359d",
   "conversation_practice": "0fa87d5fdcf1b4e13e0e9d0386ae0bc83646c843dd1cd6cb56ff9331b705ebf6",
   "conversation_practice_call": "c783fa8718a143aa6ae19c9c6c16d194cdc7668b544afba96c5cff4d93e93101",
-  "conversation_practice_with": "e26142e5e74abfec2f539228dfd10ff5999de4cade98795fdf50285dd0e20655",
+  "conversation_practice_with": "dcd5ca122599434b70bb489737cb214abbf95584f90dff404a8593cf83eb0ce4",
   "conversation_prep": "61cf5aca8e937a41028688501b7d0c95faae534f245eff9feaa0b84cbbea0506",
   "conversation_prep_again": "10993272d8c899b3772c43facb2592767332153d70e827cffa15dd1f00a99d01",
   "conversation_prep_over": "1a86954c8e7d5fbd8ab0b7a1cd0c998e8447feab15287c8736f5b1d109e4da0f",
@@ -109,9 +109,9 @@
   "conversation_rating": "a50ecfe0de68e16304154e126d0c509268e0dfe308124f309625ee53b960440d",
   "conversation_rating_slow": "67531402b8bb8de586b52c71d44b897d29ab0e250f28dc40e3e0e75e5d472d52",
   "conversation_reconnecting": "0322eea08eddd5339e7a4c4a7ae485f02cda4baa9bf71cd2563798438b60b4d0",
-  "conversation_role_examiner": "2d606c5631e15217d08d157900ba45199233bbb9c5ac128cfd3654616d2cfbbe",
+  "conversation_role_examiner": "4805ee48ae56d3517081c4f99bb41389ce947cd3bd3fc86ed752f2d3620e37c2",
   "conversation_role_examiner_label": "1b51747c3a403b885a83a3f2ecb59256200c4ddffc000fd3393a1ff71a62ca90",
-  "conversation_role_partner": "423cfc9cccc454b8afcff823bf398005399d4b24b276fbc0f8299e9194cb627f",
+  "conversation_role_partner": "08af17a206b17a732d9f174c6906052e6f1cf890620debd6bb37386e27794b48",
   "conversation_role_partner_label": "264d3b5e567c23f8d166ad8717f3d58f46e0886f81158992c192708718f0fba2",
   "conversation_row_paused": "5447a46796978865556b18d3fa8e5fd30ebbc01b0230d27ebad4640e1a3a8c31",
   "conversation_said_well": "0fec2196b7420820c30c8aa959a103eb233a52f80c8925d1fd3def9312f12893",
@@ -143,7 +143,7 @@
   "conversation_try_again_later": "0fa6fa356d48416da91c95931401d8aef7223df9023da3c0d9b6b37cb1fd9c72",
   "conversation_try_another_mock": "f059b5c8dec18d3c9e3ae8a5a0376392cf1e790ec941bbae2577a61b20c69c75",
   "conversation_type_below": "59cda24280f76d30b5ee3d4bb03c11332c8f31c1a7380b0262d18795b23b14de",
-  "conversation_type_instead": "0623668d8b3e826d054da35573a39d6df2dc02514c301fe70da99b10dc580ed3",
+  "conversation_type_instead": "083d198058331179802c713165847d0597ead02ac17041fdeec0946389de853e",
   "conversation_type_reply": "8534f0b6aea4ea6ccfb8a220adde655a7defa2f72f7777dd07647cbe5dfd3935",
   "conversation_type_reply_hint": "119addb1ffbd281856891c2c58e327049d9eb39307c2042b0bc9e3367b774fa8",
   "conversation_typed_note": "d7b11eed77bbe3d89e06ea81cfc86a5f033644e9c333ca67c4d04e9fea8d745e",
@@ -175,18 +175,15 @@
 }
 -->
 <resources>
-    <!-- A call is a spoken conversation with an AI character who plays a role (a waiter, a receptionist) in the language the learner studies. -->
     <string name="conversation_practice_call">Llamada de práctica</string>
     <string name="conversation_unit_challenge">Desafío de la unidad</string>
     <string name="conversation_ielts_mock">Simulacro de expresión oral de IELTS</string>
     <string name="conversation_toefl_mock">Simulacro de expresión oral de TOEFL</string>
-    <!-- How long the call lasts and its language level, such as "5 min · Level A2". -->
-    <string name="conversation_intro_meta">%1$s · Nivel %2$s</string>
+    <string name="conversation_intro_meta">%1$s · Nivel %2$s</string>
     <!-- The character's role and where the call takes place, such as "Waiter · Café in Madrid". -->
     <string name="conversation_character_detail">%1$s · %2$s</string>
     <string name="conversation_get_across">Qué comunicar</string>
     <string name="conversation_sound_note">Activa el sonido.</string>
-    <!-- Starts a phone call with the character, whose name follows. -->
     <string name="conversation_call">Llamar a %1$s</string>
     <string name="conversation_start">Iniciar la llamada</string>
     <string name="conversation_start_failed">La llamada no se inició. Vuelve a intentarlo en un momento.</string>
@@ -194,8 +191,7 @@
     <string name="conversation_challenge_gate_line">Tu plan sigue adelante sin ella.</string>
     <!-- The microphone permission was denied; the character's name. -->
     <string name="conversation_mic_off">Permite el acceso al micrófono en Configuración para hablar con %1$s, o escribe tus respuestas.</string>
-    <!-- Starts the call without the microphone, answering by typing. -->
-    <string name="conversation_type_instead">Responder por escrito</string>
+    <string name="conversation_type_instead">Escribir en vez de hablar</string>
     <!-- Read before what the learner said in the call's transcript. -->
     <string name="conversation_you_said">Tú: %1$s</string>
     <!-- Read before what the character said in the call's transcript: the character's name, then the words. -->
@@ -206,35 +202,28 @@
     <!-- Over a call's one suggested phrase; conversation_phrases is the title over several. -->
     <string name="conversation_phrase">Una frase que puedes usar</string>
     <string name="conversation_phrases">Frases que puedes usar</string>
-    <!-- A hint for the call's next goal. -->
     <string name="conversation_tip">Consejo: %1$s</string>
-    <!-- Names the bar under the call's clock, which fills toward the call's length. -->
     <string name="conversation_call_time">Tiempo de llamada</string>
     <string name="conversation_scroll_to_latest">Ir al mensaje más reciente</string>
     <string name="conversation_goals">Objetivos de la llamada</string>
-    <!-- How many of the call's goals the learner has met, such as "1 of 3". -->
     <string name="conversation_goals_met">%1$s de %2$s</string>
     <string name="conversation_goal_done">Listo</string>
     <string name="conversation_goal_not_yet">Aún no</string>
     <string name="conversation_reconnecting">Reconectando…</string>
-    <!-- The call is connecting; the character's name. -->
     <string name="conversation_calling">Llamando a %1$s…</string>
     <string name="conversation_answers_first">%1$s contesta primero.</string>
     <string name="conversation_muted">Micrófono silenciado</string>
-    <string name="conversation_muted_detail">Activa el micrófono para responder en voz alta, o escribe tu respuesta.</string>
-    <!-- Says whose turn it is: the character, whose name comes first, is speaking. -->
+    <string name="conversation_muted_detail">Activa el micrófono para responder en voz alta o escribe tu respuesta.</string>
     <string name="conversation_talking">%1$s está hablando</string>
     <string name="conversation_listen_then_answer">Escucha y luego responde.</string>
     <string name="conversation_saying_goodbye">%1$s se está despidiendo</string>
-    <!-- The learner is speaking and the app hears them. -->
+    <!-- Call status while Zoonk hears the learner speak. -->
     <string name="conversation_listening">Escuchando…</string>
     <string name="conversation_your_turn">Tu turno</string>
     <string name="conversation_type_below">Escribe tu respuesta abajo.</string>
     <string name="conversation_take_your_time">Tómate tu tiempo.</string>
-    <string name="conversation_answer_out_loud">Respóndele a %1$s en voz alta.</string>
-    <!-- The call reached its length: the character says goodbye once the learner answers. -->
+    <string name="conversation_answer_out_loud">Responde a %1$s en voz alta.</string>
     <string name="conversation_wrap_up_time">Ya casi se acaba el tiempo. %1$s se despedirá después de tu respuesta.</string>
-    <!-- The learner did every goal of the call: the character ends the call once they answer. -->
     <string name="conversation_wrap_up_done">Completaste todos los objetivos. %1$s terminará la llamada después de tu respuesta.</string>
     <string name="conversation_call_ended">Llamada finalizada</string>
     <string name="conversation_help">Ayuda</string>
@@ -250,11 +239,14 @@
     <string name="conversation_taken_over">Terminó cuando iniciaste otra llamada.</string>
     <string name="conversation_ended">Inicia una nueva llamada para seguir practicando.</string>
     <string name="conversation_paused_title">Las llamadas están en pausa</string>
-    <!-- On a row whose calls can't start right now because calls are paused. -->
+    <!-- The plan's schedule while the learner has paused the goal.
+On a row whose calls can't start right now because calls are paused -->
     <string name="conversation_row_paused">En pausa</string>
+    <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
     <string name="conversation_paused">En este momento les pasa a todos. Inténtalo de nuevo más tarde.</string>
-    <string name="conversation_in_progress_title">Tienes otra llamada en curso</string>
+    <string name="conversation_in_progress_title">Estás en otra llamada</string>
     <string name="conversation_in_progress">Esa llamada está abierta en otro dispositivo o en tu navegador. Si inicias esta, terminará sin comentarios.</string>
+    <!-- Starts this call on this device and ends it in the other tab or device. -->
     <string name="conversation_take_over">Empezar aquí</string>
     <string name="conversation_dropped_title">Se cortó la llamada</string>
     <string name="conversation_dropped">Vuelve a llamar o termina la llamada para recibir comentarios sobre lo que dijiste.</string>
@@ -274,35 +266,31 @@
         <item quantity="many">%1$d de 3 estrellas</item>
         <item quantity="other">%1$d de 3 estrellas</item>
     </plurals>
+    <!-- The learner passed this challenge, not just finished it. -->
     <string name="conversation_challenge_passed">Desafío superado</string>
     <string name="conversation_not_this_time">Esta vez no</string>
     <string name="conversation_brain_power">Poder Mental</string>
-    <!-- Under the first of a call's three stars: finishing the call earns it. -->
     <string name="conversation_star_finished">Completado</string>
-    <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
     <string name="conversation_star_goals">%1$s de %2$s objetivos</string>
     <!-- Under the star a call earns when the learner didn't use Help. -->
     <string name="conversation_star_no_help">Sin ayuda</string>
-    <!-- Said by TalkBack after a star's label: the learner has that star. -->
     <string name="conversation_star_earned">Obtenido</string>
-    <!-- Said by TalkBack after a star's label: the learner doesn't have that star. -->
     <string name="conversation_star_not_earned">No obtenida</string>
-    <!-- A week's live voice call in the language being learned, a lesson with no pass mark. -->
+    <!-- A week's live voice call in the language being learned, a lesson with no pass mark.
+The name of a study step: the week's live voice call in the language being learned. -->
     <string name="conversation_weekly">Conversación</string>
     <string name="conversation_try_again_later">Revancha la próxima vez que estudies</string>
     <string name="conversation_went_well">Lo que salió bien</string>
     <string name="conversation_said_well">Frases que dijiste bien</string>
     <string name="conversation_to_improve">Por mejorar</string>
+    <!-- The call's goals, things to say, that the learner hasn't said yet. -->
     <string name="conversation_still_to_get_across">Lo que aún falta decir</string>
     <string name="conversation_words_to_practice">Palabras para practicar la pronunciación</string>
-    <!-- Labels of a correction: what the learner said, then a better way to say it. -->
     <string name="conversation_you_said_label">Dijiste</string>
     <string name="conversation_better">Mejor</string>
-    <!-- A button that plays a word or sentence aloud, such as "Listen to por favor". -->
     <string name="conversation_listen_to">Escuchar %1$s</string>
     <string name="conversation_practice">Practicar una conversación</string>
-    <!-- Who the practice call is with, such as "with Lucía · Waiter". -->
-    <string name="conversation_practice_with">con %1$s · %2$s</string>
+    <string name="conversation_practice_with">con %1$s · %2$s</string>
     <string name="conversation_call_length">Duración de la llamada</string>
     <string name="conversation_longer_calls_gate">Necesitas una suscripción para hacer llamadas más largas</string>
     <string name="conversation_opens_when_ready">Tu llamada se abrirá en cuanto esté lista.</string>
@@ -321,18 +309,15 @@
     <string name="conversation_exam_task_title">%1$s · Tarea %2$s de %3$s</string>
     <string name="conversation_your_card">Tu tarjeta</string>
     <string name="conversation_preparation">Preparación</string>
-    <!-- How long the exam gives to prepare, such as "1 min". -->
     <string name="conversation_prep">%1$s, como en el examen</string>
     <string name="conversation_start_preparing">Empezar la preparación</string>
     <string name="conversation_prep_over">Se acabó el tiempo de preparación.</string>
     <string name="conversation_prep_again">Volver a empezar</string>
-    <!-- A task's length when the exam gives a range, such as "3–4 min". -->
     <string name="conversation_minutes_range">%1$s–%2$s min</string>
     <string name="conversation_role_partner_label">Con otro candidato (IA)</string>
     <string name="conversation_role_examiner_label">Con un examinador (IA)</string>
-    <!-- Who the AI plays in a task, after its name: "Ana · other candidate (AI)". -->
-    <string name="conversation_role_partner">otra persona que presenta el examen (IA)</string>
-    <string name="conversation_role_examiner">quien evalúa (IA)</string>
+    <string name="conversation_role_partner">otro candidato (IA)</string>
+    <string name="conversation_role_examiner">examinador (IA)</string>
     <string name="conversation_criterion_accuracy">Precisión</string>
     <string name="conversation_criterion_coherence">Coherencia</string>
     <string name="conversation_criterion_discourse">Cómo organizas lo que dices</string>
@@ -347,15 +332,11 @@
     <string name="conversation_criterion_vocabulary">Vocabulario</string>
     <string name="conversation_criterion_pronunciation">Pronunciación</string>
     <string name="conversation_criterion_questions">Preguntas y respuestas</string>
-    <!-- A speaking exam criterion: how varied the learner's vocabulary and grammar are. -->
-    <string name="conversation_criterion_range">Variedad del lenguaje</string>
+    <string name="conversation_criterion_range">Variedad de recursos del lenguaje</string>
     <string name="conversation_criterion_task">Cumplimiento de la tarea</string>
-    <!-- An estimate on the exam's scale for points, such as "18–20 of 25 points". -->
     <string name="conversation_band_points">%1$s de %2$s puntos</string>
-    <!-- An estimate on the exam's band scale, such as "3–4 of 5". -->
     <string name="conversation_band">%1$s de %2$s</string>
-    <!-- How an estimate stands against the exam's level, such as "At B2". -->
-    <string name="conversation_at_level">Al nivel %1$s</string>
+    <string name="conversation_at_level">En %1$s</string>
     <string name="conversation_near_level">Cerca de %1$s</string>
     <string name="conversation_below_level">Por debajo de %1$s</string>
     <string name="conversation_level_line">En estas escalas, %1$s corresponde al nivel %2$s.</string>

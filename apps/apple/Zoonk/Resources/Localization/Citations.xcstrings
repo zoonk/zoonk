@@ -1,73 +1,72 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ · Checked %@" : {
-      "comment" : "A source's publisher and when it was last checked. Date like \"May 5, 2026\".",
+    "%@ · Checked %@" : {
+      "comment" : "{date} is a full date, like \"May 5, 2026\".",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · Geprüft am %2$@"
+            "value" : "%1$@ · Geprüft am %2$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ · Checked %2$@"
+            "value" : "%1$@ · Checked %2$@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · Verificada el %2$@"
+            "value" : "%1$@ · Verificada el %2$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · Vérifiée le %2$@"
+            "value" : "%1$@ · Vérification : %2$@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · Verificata il %2$@"
+            "value" : "%1$@ · Verificata il %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@・確認日：%2$@"
+            "value" : "%1$@ · %2$@確認済み"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · 최종 확인: %2$@"
+            "value" : "%1$@ · %2$@ 확인"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · Sprawdzono: %2$@"
+            "value" : "%1$@ · Sprawdzono: %2$@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · Verificada em %2$@"
+            "value" : "%1$@ · Verificado em %2$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · %2$@ tarihinde kontrol edildi"
+            "value" : "%1$@ · %2$@ tarihinde kontrol edildi"
           }
         }
       }
     },
     "%@, page %@" : {
-      "comment" : "Where something comes from in the learner's material: a document's page",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -108,7 +107,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@페이지"
+            "value" : "%1$@, %2$@쪽"
           }
         },
         "pl" : {
@@ -132,7 +131,6 @@
       }
     },
     "%@, slide %@" : {
-      "comment" : "Where something comes from in the learner's material: a deck's slide",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -197,7 +195,7 @@
       }
     },
     "Checked %@" : {
-      "comment" : "When a source was last checked. The date is a full date, like \"May 5, 2026\".",
+      "comment" : "{date} is a full date, like \"May 5, 2026\".",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -214,7 +212,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vérifiée le %@"
+            "value" : "Vérification : %@"
           }
         },
         "it" : {
@@ -226,7 +224,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最終確認：%@"
+            "value" : "%@確認済み"
           }
         },
         "ko" : {
@@ -250,13 +248,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son kontrol: %@"
+            "value" : "%@ tarihinde kontrol edildi"
           }
         }
       }
     },
     "Open the source" : {
-      "comment" : "Opens the public source in the browser",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -314,61 +311,61 @@
         }
       }
     },
-    "Sources · Checked %@" : {
-      "comment" : "Opens a source. \"Checked\" agrees with plural \"Sources\". Date like \"May 2026\".",
+    "Sources · Checked %@" : {
+      "comment" : "{date} is a month and year, like \"May 2026\".",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quellen · Geprüft im %@"
+            "value" : "Quellen · Geprüft im %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fuentes · Verificadas en %@"
+            "value" : "Fuentes · Verificadas en %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sources · Vérifiées en %@"
+            "value" : "Sources · Vérification : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fonti · Verificate a %@"
+            "value" : "Fonti · Verificate a %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "出典・確認日：%@"
+            "value" : "出典 · %@確認済み"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "출처 · 최종 확인: %@"
+            "value" : "출처 · %@ 확인"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Źródła · Sprawdzone: %@"
+            "value" : "Źródła · Sprawdzono: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fontes · Verificadas em %@"
+            "value" : "Fontes · Verificadas em %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaynaklar · %@ tarihinde kontrol edildi"
+            "value" : "Kaynaklar · %@ tarihinde kontrol edildi"
           }
         }
       }

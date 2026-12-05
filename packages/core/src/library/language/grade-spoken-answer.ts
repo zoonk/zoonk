@@ -1,19 +1,14 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { after } from "next/server";
 import { z } from "zod";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { claimUsage } from "../../entitlements/claim-usage";
 import {
-  loadLanguageStepEvidence,
-  writeLanguageStepEvidence,
-} from "../../language/levels/record-language-evidence";
-import { schedulePronunciationReviews } from "../../language/pronunciation/schedule-pronunciation-reviews";
-import {
   type RecordedOutcome,
   type RefusedOutcome,
   getAnswerAttemptId,
-  recordAnswerOnce,
 } from "../../learner/_utils/answer-once";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { runAnswerGrade } from "../../learner/_utils/run-answer-grade";
@@ -21,11 +16,16 @@ import { findClosingAnswer } from "../../lesson-player/_utils/answer-recording";
 import { findFixedScreenIds } from "../../lesson-player/_utils/fixed-screens";
 import { findOpenLessonRun } from "../../lesson-player/_utils/lesson-runs";
 import { gradeSpokenMistake } from "../../mistakes/grade-spoken-mistake";
-import { recordLessonWindowAnswer } from "../../sessions/_utils/record-lesson-window";
+import { countHeldTakes } from "../../spoken-takes/_utils/count-held-takes";
+import { holdSpokenTake } from "../../spoken-takes/_utils/held-takes";
 import { getSession } from "../../users/get-session";
 import { type SpokenStep, findSpokenStep } from "./_utils/find-spoken-step";
-import { SPOKEN_EVIDENCE_SCORE, gradeSpokenRecording } from "./_utils/grade-spoken-recording";
+import { gradeSpokenRecording } from "./_utils/grade-spoken-recording";
 import { type SpokenAudio, isValidSpokenAudio } from "./_utils/hear-spoken-sentence";
+import {
+  recordSpokenLessonAnswer,
+  toSpokenLessonAnswer,
+} from "./_utils/record-spoken-lesson-answer";
 import {
   type GradeSpokenAnswerResult,
   type SpokenAnswerFields,
@@ -34,11 +34,14 @@ import {
 } from "./spoken-answer-contract";
 
 /** Apps built before `checked` require an attempt id, so the unsaved take gets one nothing saved. */
-function notScored(grade: Omit<SpokenAnswerGrade, "attemptId" | "practice">): SpokenAnswerGrade {
+function notScored(
+  grade: Omit<SpokenAnswerGrade, "attemptId" | "disputeId" | "practice">,
+): SpokenAnswerGrade {
   return {
     ...grade,
     attemptId: crypto.randomUUID(),
     checked: false,
+    disputeId: null,
     explanation: null,
     words: [],
     wordsToPractice: [],
@@ -159,7 +162,7 @@ export async function gradeSpokenAnswer({
 
   if (!fields.attemptId) {
     const result = await hear();
-    return result.status === "heard" ? recordSpokenGrade({ ...result, step, userId }) : result;
+    return result.status === "heard" ? countOrHold({ ...result, audio, step, userId }) : result;
   }
 
   const claim = {
@@ -177,7 +180,7 @@ export async function gradeSpokenAnswer({
     result = await runAnswerGrade({
       ...claim,
       acceptsSaved: (saved) => saved.status !== "heard",
-      grade: () => recordSpokenGrade({ ...heard, step, userId }),
+      grade: () => countOrHold({ ...heard, audio, step, userId }),
     });
   }
 
@@ -189,105 +192,32 @@ export async function gradeSpokenAnswer({
 
   return status === "noSpeech" || status === "missedStart"
     ? { status }
-    : { grade: spokenAnswerGradeSchema.parse(grade), status: "graded" };
+    : { grade: spokenAnswerGradeSchema.parse(withDisputeId(grade)), status: "graded" };
+}
+
+/** Grades saved before takes could be disputed have no `disputeId`. */
+function withDisputeId(grade: unknown): unknown {
+  return isJsonObject(grade) ? { disputeId: null, ...grade } : grade;
 }
 
 const heardRecordingSchema = z.object({
   durationMs: z.number(),
-  grade: spokenAnswerGradeSchema,
+  grade: spokenAnswerGradeSchema.omit({ disputeId: true }),
   receivedAt: z.string(),
   studySessionId: z.string().nullable(),
   timeZone: z.string(),
 });
 
-async function recordSpokenGrade({
-  durationMs,
-  grade,
-  receivedAt,
+function trackTipShown({
+  explanation,
   step,
-  studySessionId,
-  timeZone,
   userId,
-}: z.infer<typeof heardRecordingSchema> & { step: SpokenStep; userId: string }): Promise<
-  Extract<GradeSpokenAnswerResult, { status: "graded" }>
-> {
-  const question = `${step.content.prompt}\n${step.targetText}`;
-
-  const [evidence, run] = await Promise.all([
-    loadLanguageStepEvidence({
-      isCorrect: grade.score >= SPOKEN_EVIDENCE_SCORE,
-      lesson: { level: step.level, targetLanguage: step.targetLanguage },
-      step: { kind: "spokenAnswer", wordId: null },
-      userId,
-    }),
-    findOpenLessonRun({ lessonId: step.lessonId, userId }),
-  ]);
-
-  const outcome = await recordAnswerOnce({
-    answer: {
-      answer: { kind: "spoken", transcript: grade.transcript },
-      answeredAt: new Date(receivedAt),
-      attemptId: grade.attemptId,
-      graded: { durationMs, isCorrect: grade.isCorrect, score: grade.score },
-      language: step.learnerLanguage,
-      mistake: {
-        questionText: question,
-        snapshot: {
-          answer: grade.transcript,
-          correctAnswer: step.targetText,
-          explanation: grade.explanation,
-          format: "spoken",
-          question,
-          replay: step.replay,
-        },
-      },
-      ...(run
-        ? { lessonRun: { lessonId: step.lessonId, startedAt: run.startedAt } }
-        : { evidence: "guided" }),
-      purpose: "learning",
-      skillId: step.skillId,
-      stepId: step.id,
-      studySessionId,
-      targetLanguage: step.targetLanguage,
-      timeZone,
-      userId,
-    },
-    refuse: (client: TransactionClient) =>
-      findClosingAnswer({
-        client,
-        isCorrect: grade.isCorrect,
-        lessonId: step.lessonId,
-        stepId: step.id,
-        until: new Date(receivedAt),
-        userId,
-      }),
-    withAnswer: async (transaction, attempt) => {
-      if (evidence) {
-        await writeLanguageStepEvidence(transaction, evidence);
-      }
-
-      await recordLessonWindowAnswer(transaction, {
-        attempt,
-        kind: "spokenAnswer",
-        lessonId: step.lessonId,
-      });
-    },
-  });
-
-  const attemptId = getSpokenAttemptId(outcome);
-
-  if (outcome.status === "recorded") {
-    await schedulePronunciationReviews({
-      missedIn: step.targetText,
-      targetLanguage: step.targetLanguage,
-      timeZone,
-      userId,
-      userLanguage: step.learnerLanguage,
-      words: grade.wordsToPractice.map((word) => word.text),
-    });
-  }
-
-  if (grade.explanation) {
+}: {
+  explanation: string | null;
+  step: SpokenStep;
+  userId: string;
+}) {
+  if (explanation) {
     after(() =>
       trackLearnerEvents({
         events: [
@@ -300,10 +230,48 @@ async function recordSpokenGrade({
       }),
     );
   }
+}
 
-  return {
+/**
+ * A right take counts at once. A wrong one is held, so the learner can say they said it right,
+ * unless another answer already closed the screen and it wouldn't count anyway. The lesson's
+ * earlier held takes count first, since the learner moved past them.
+ */
+async function countOrHold({
+  audio,
+  durationMs,
+  grade,
+  receivedAt,
+  step,
+  studySessionId,
+  timeZone,
+  userId,
+}: z.infer<typeof heardRecordingSchema> & {
+  audio: SpokenAudio;
+  step: SpokenStep;
+  userId: string;
+}): Promise<Extract<GradeSpokenAnswerResult, { status: "graded" }>> {
+  await countHeldTakes({
+    userId,
+    where: { id: { not: grade.attemptId }, lessonId: step.lessonId, surface: "lesson" },
+  });
+
+  trackTipShown({ explanation: grade.explanation, step, userId });
+
+  const answer = await toSpokenLessonAnswer({
+    durationMs,
+    grade,
+    receivedAt,
+    step,
+    studySessionId,
+    timeZone,
+    userId,
+  });
+
+  const shown = (attemptId: string, disputeId: string | null) => ({
     grade: {
       attemptId,
+      disputeId,
       explanation: grade.explanation,
       isCorrect: grade.isCorrect,
       score: grade.score,
@@ -311,6 +279,40 @@ async function recordSpokenGrade({
       words: grade.words,
       wordsToPractice: grade.wordsToPractice,
     },
-    status: "graded",
-  };
+    status: "graded" as const,
+  });
+
+  if (grade.isCorrect) {
+    const outcome = await recordSpokenLessonAnswer({ answer, attemptId: grade.attemptId, userId });
+    return shown(getSpokenAttemptId(outcome), null);
+  }
+
+  const closingAnswer = await findClosingAnswer({
+    isCorrect: false,
+    lessonId: step.lessonId,
+    stepId: step.id,
+    until: new Date(receivedAt),
+    userId,
+  });
+
+  if (closingAnswer) {
+    return shown(closingAnswer, null);
+  }
+
+  const held = await holdSpokenTake({
+    audio,
+    context: answer,
+    id: grade.attemptId,
+    language: step.targetLanguage,
+    lessonId: step.lessonId,
+    questionId: step.id,
+    surface: "lesson",
+    targetText: step.targetText,
+    transcript: grade.transcript,
+    userId,
+    userLanguage: step.learnerLanguage,
+    words: grade.words,
+  });
+
+  return shown(grade.attemptId, held === "held" ? grade.attemptId : null);
 }

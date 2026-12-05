@@ -16,7 +16,10 @@ struct RecordButton: View {
           recorder.stop()
         } label: {
           HStack(spacing: 8) {
-            Text("Stop", tableName: "Voice", comment: "Button that stops recording the learner")
+            Text(
+              "Stop", tableName: "Voice",
+              comment:
+                "Stops a recording. Hints tell the learner to press it by this name.")
             // The clock moves every second, so it stays out of the button's name.
             PlanDate.stopwatch(
               from: startedAt, to: startedAt.addingTimeInterval(VoiceRecorder.maxDuration)
@@ -29,7 +32,10 @@ struct RecordButton: View {
         .accessibilityAddTraits(.isSelected)
       } else {
         BusyButton(isBusy: recorder.status == .acquiring || isChecking, action: onStart) {
-          Text("Record", tableName: "Voice", comment: "Button that starts recording the learner")
+          Text(
+            "Record", tableName: "Voice",
+            comment:
+              "Starts a recording. Hints tell the learner to press it by this name.")
         }
       }
     }
@@ -88,8 +94,7 @@ enum RecordNote: Equatable {
     case .noSpeech:
       BarNote(
         LocalizedStringResource(
-          "We couldn't hear any words. Try again.", table: "Voice",
-          comment: "A recording had no words in it"), tone: .waiting)
+          "We couldn't hear any words. Try again.", table: "Voice"), tone: .waiting)
     case .noWholeSentence:
       BarNote(
         LocalizedStringResource(
@@ -97,13 +102,11 @@ enum RecordNote: Equatable {
     case .failed:
       BarNote(
         LocalizedStringResource(
-          "We couldn't check your answer this time. Try again.", table: "Voice",
-          comment: "Grading a spoken answer failed"))
+          "We couldn't check your answer this time. Try again.", table: "Voice"))
     case .slow:
       BarNote(
         LocalizedStringResource(
-          "Still checking. This is taking longer than usual.", table: "Voice",
-          comment: "Grading a spoken answer is taking longer than usual"), tone: .status)
+          "Still checking. This is taking longer than usual.", table: "Voice"), tone: .status)
     case .microphoneUnavailable:
       BarNote(
         LocalizedStringResource(

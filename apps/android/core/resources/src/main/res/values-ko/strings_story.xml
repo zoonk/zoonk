@@ -9,7 +9,7 @@
   "story_kind_mind_maps": "05ef70215337b1ba64b2967f3b15e8633f3f20add84a0a6e1bc5f7383af1e8cc",
   "story_kind_mistakes": "bbd6f2bed0268c53758ec730d3afbd427340b1de48bc1cff539d7dd1f9956a59",
   "story_kind_mock": "f141e21b4273c4e3635482f4651ff80875caeaa21169407c8d7ff66783777945",
-  "story_kind_practice": "1683266bcba3f20c30fea6c9c7e53ed5c7c3a42229446f6d2ea0b313b27d5c14",
+  "story_kind_practice": "21240ca2c204cb51d9e15fc3ec2e77343de06bd48e929cc74686d127a01c1d46",
   "story_kind_review": "96df1d4f8b1e62bbbd56010d88cca613f46dbc236d54fd8d78fbc3bad120358e",
   "story_kind_writing": "97b823ebcd1e1fb74aff593b3e1fb17170bb40baee7f819282f910c1c0da5c47",
   "story_level_brain_power": "b37b920475088150632513bf825fa2defa41a752f8494d1b25c36707aa848e42",
@@ -26,11 +26,8 @@
 }
 -->
 <resources>
-    <!-- A screen's title after a finished review of earlier lessons. -->
     <string name="story_review_complete">복습 완료</string>
-    <!-- A screen's title after a finished practice. -->
     <string name="story_practice_complete">연습 완료</string>
-    <!-- A screen's title after a finished writing task. -->
     <string name="story_writing_complete">쓰기 완료</string>
     <!-- Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers. -->
     <plurals name="story_answers_right">
@@ -40,13 +37,12 @@
     <string name="story_score">점수</string>
     <!-- Under a duration such as "6 min": how long the task just finished took. -->
     <string name="story_time">시간</string>
-    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <!-- Under a new level's title: the Brain Power the learner has now reached. -->
     <string name="story_level_brain_power">두뇌력 %1$s</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
         <item quantity="other">실수 %d개 수정 완료</item>
     </plurals>
-    <!-- A screen's title when a task finished the last of today's missions. -->
     <string name="story_missions_all_done">오늘의 미션 완료</string>
     <!-- Opens the certificate the learner just earned. -->
     <string name="story_view">보기</string>
@@ -55,7 +51,7 @@
     <!-- The kind of the day's next stop, as a small chip over its title. -->
     <string name="story_kind_lesson">레슨</string>
     <string name="story_kind_review">복습</string>
-    <string name="story_kind_practice">연습하기</string>
+    <string name="story_kind_practice">연습</string>
     <string name="story_kind_mistakes">오답</string>
     <string name="story_kind_mock">모의고사</string>
     <string name="story_kind_challenge">챌린지</string>

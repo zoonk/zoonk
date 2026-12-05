@@ -179,8 +179,7 @@ private struct SourceComparisonCanvas: View {
         case .whatToMark:
           Label {
             Text(
-              "What to mark", tableName: "Activities",
-              comment: "Legend: the passages the question was about")
+              "What to mark", tableName: "Activities")
           } icon: {
             RoundedRectangle(cornerRadius: 2).fill(Color.success.opacity(0.3)).frame(
               width: 16, height: 10)
@@ -188,8 +187,7 @@ private struct SourceComparisonCanvas: View {
         case .missed:
           Label {
             Text(
-              "Missed", tableName: "Activities",
-              comment: "Legend: a passage the learner should have marked")
+              "Missed", tableName: "Activities")
           } icon: {
             Rectangle().fill(Color.success).frame(width: 16, height: 2)
           }
@@ -197,7 +195,7 @@ private struct SourceComparisonCanvas: View {
           Label {
             Text(
               "Wrong mark", tableName: "Activities",
-              comment: "Legend: a passage the learner marked by mistake")
+              comment: "Legend entry: a passage the learner marked by mistake.")
           } icon: {
             RoundedRectangle(cornerRadius: 2).fill(Color.destructive.opacity(0.3)).frame(
               width: 16, height: 10)
@@ -326,19 +324,15 @@ private struct SourceComparisonCanvas: View {
       return texts.isEmpty
         ? Text(verbatim: "")
         : Text(
-          "What to mark: \(texts.joined(separator: "; ")).", tableName: "Activities",
-          comment:
-            "VoiceOver: the passages of a source the question was about, shown in place of the learner's marks"
+          "What to mark: \(texts.joined(separator: "; ")).", tableName: "Activities"
         )
     }
 
     return texts.isEmpty
       ? Text(
-        "Nothing marked yet.", tableName: "Activities",
-        comment: "VoiceOver: no passage of a source is marked")
+        "Nothing marked yet.", tableName: "Activities")
       : Text(
-        "You marked: \(texts.joined(separator: "; ")).", tableName: "Activities",
-        comment: "VoiceOver: the passages of a source the learner marked")
+        "You marked: \(texts.joined(separator: "; ")).", tableName: "Activities")
   }
 
   private func toggle(_ id: String) {

@@ -1,0 +1,132 @@
+import "server-only";
+import { type SpokenTake, type TransactionClient } from "@zoonk/db";
+import { isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
+import { isUuid } from "@zoonk/utils/uuid";
+import { after } from "next/server";
+import { trackLearnerEvents } from "../analytics/track-learner-event";
+import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
+import { getLearnerModelCacheTag, getUserProgressCacheTag } from "../cache/tags";
+import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { addUncheckedBlockMistakes } from "../mistakes/_utils/practice-block";
+import { getSession } from "../users/get-session";
+import { keptRecordingsWhere } from "./_utils/kept-recordings";
+import {
+  type DisputeSpokenTakeResult,
+  MAX_STORED_SPOKEN_TAKES,
+  type SpokenTakeDispute,
+} from "./spoken-take-contract";
+
+/** A recording already sent stays wanted, so a repeat answers as the first dispute did. */
+async function readRecordingWish(
+  tx: TransactionClient,
+  take: Pick<SpokenTake, "sharedAt" | "userId">,
+): Promise<SpokenTakeDispute["recording"]> {
+  if (take.sharedAt) {
+    return "wanted";
+  }
+
+  if (!isPrivateBlobStoreConfigured()) {
+    return "notWanted";
+  }
+
+  const kept = await tx.spokenTake.count({ where: keptRecordingsWhere(take.userId) });
+  return kept < MAX_STORED_SPOKEN_TAKES ? "wanted" : "notWanted";
+}
+
+/** A wrong spoken take the learner's next step already counted. */
+function findCountedTake(
+  tx: TransactionClient,
+  { takeId, userId }: { takeId: string; userId: string },
+) {
+  return tx.attempt.findFirst({
+    select: { id: true },
+    where: { answer: { equals: "spoken", path: ["kind"] }, id: takeId, isCorrect: false, userId },
+  });
+}
+
+type Disputed = (SpokenTakeDispute | { status: "notFound" }) & {
+  disputedNow?: Pick<SpokenTake, "language" | "surface">;
+};
+
+/**
+ * "I said it right" on a wrong take that hasn't counted yet: it never counts, so no answer,
+ * mistake, word to practice or lower score comes from it, and a day block's replay stops asking
+ * that mistake. Only the signed-in learner's own held take; the learner's lock orders it against
+ * the write that would count the take, so exactly one of them wins. A repeat answers the same.
+ */
+export async function disputeSpokenTake({
+  takeId,
+}: {
+  takeId: string;
+}): Promise<DisputeSpokenTakeResult> {
+  const session = await getSession();
+
+  if (!session) {
+    return { status: "unauthorized" };
+  }
+
+  if (!isUuid(takeId)) {
+    return { status: "notFound" };
+  }
+
+  const userId = session.user.id;
+
+  const result = await writeLearnerChange<Disputed>({ userId }, async (tx) => {
+    const take = await tx.spokenTake.findFirst({ where: { id: takeId, userId } });
+
+    if (!take) {
+      const counted = await findCountedTake(tx, { takeId, userId });
+
+      return unchanged<Disputed>(
+        counted ? { recording: "notWanted", status: "counted" } : { status: "notFound" },
+      );
+    }
+
+    if (take.disputedAt) {
+      return unchanged<Disputed>({
+        recording: await readRecordingWish(tx, take),
+        status: "disputed",
+      });
+    }
+
+    await tx.spokenTake.updateMany({
+      data: { disputedAt: new Date() },
+      where: { disputedAt: null, id: take.id },
+    });
+
+    if (take.surface === "replay" && take.practiceBlockId) {
+      await addUncheckedBlockMistakes(tx, {
+        blockId: take.practiceBlockId,
+        mistakeIds: [take.questionId],
+        userId,
+      });
+    }
+
+    return {
+      disputedNow: { language: take.language, surface: take.surface },
+      recording: await readRecordingWish(tx, take),
+      status: "disputed",
+    };
+  });
+
+  const { disputedNow, ...answer } = result;
+
+  if (disputedNow) {
+    // A lesson reopens past a disputed take, so its progress reads go stale too.
+    revalidateCacheTags([getLearnerModelCacheTag(userId), getUserProgressCacheTag(userId)]);
+
+    after(() =>
+      trackLearnerEvents({
+        events: [
+          {
+            name: "Spoken Take Disputed",
+            properties: { surface: disputedNow.surface, target_language: disputedNow.language },
+          },
+        ],
+        userId,
+      }),
+    );
+  }
+
+  return answer;
+}

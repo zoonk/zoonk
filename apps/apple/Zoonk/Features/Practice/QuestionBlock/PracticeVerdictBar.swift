@@ -70,9 +70,7 @@ struct CheckedQuestion {
 
   @MainActor
   var announcement: String {
-    let answer = barAnswer.map {
-      String(localized: "Right answer: \($0.said)", table: "DesignSystem")
-    }
+    let answer = barAnswer.map { VerdictBarAnswer.spoken($0.said) }
     let reason = reason.reason.map { LessonRichText.spoken($0) }
 
     return [String(localized: verdict.label), answer, reason].compactMap { $0 }.joinedSentences()

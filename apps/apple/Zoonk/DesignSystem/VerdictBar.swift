@@ -84,33 +84,99 @@ struct VerdictBar<Content: View>: View {
   }
 }
 
+/// The verdict's word, and what ends its line. At an accessibility text size what ends it moves
+/// under the word instead of squeezing it, and the bar grows.
 struct VerdictBarHeader<End: View>: View {
   let word: Text
+  var focus: AccessibilityFocusState<Bool>.Binding?
   @ViewBuilder var end: End
 
   @Environment(\.verdictTone) private var tone
+  @Environment(\.stacksContent) private var isStacked
 
-  init(_ word: Text, @ViewBuilder end: () -> End = { EmptyView() }) {
+  init(
+    _ word: Text, focus: AccessibilityFocusState<Bool>.Binding? = nil,
+    @ViewBuilder end: () -> End = { EmptyView() }
+  ) {
     self.word = word
+    self.focus = focus
     self.end = end()
   }
 
   var body: some View {
-    HStack(alignment: .center, spacing: 8) {
-      VerdictBarMark(tone: tone)
+    if isStacked, End.self != EmptyView.self {
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(alignment: .center, spacing: 8) {
+          VerdictBarMark(tone: tone)
+          verdictWord
+        }
 
-      word
-        .typeStyle(.verdictWord)
-        .foregroundStyle(tone.words)
-        .accessibilityAddTraits(.isHeader)
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-      HStack(spacing: 6) {
-        end
+        ending
       }
-      .typeStyle(.meta.weight(.medium))
-      .foregroundStyle(.mutedForeground)
+    } else {
+      HStack(alignment: .center, spacing: 8) {
+        VerdictBarMark(tone: tone)
+        verdictWord
+        ending
+      }
     }
+  }
+
+  @ViewBuilder private var verdictWord: some View {
+    let styled =
+      word
+      .typeStyle(.verdictWord)
+      .foregroundStyle(tone.words)
+      .accessibilityAddTraits(.isHeader)
+      .frame(maxWidth: .infinity, alignment: .leading)
+
+    if let focus {
+      styled.accessibilityFocused(focus)
+    } else {
+      styled
+    }
+  }
+
+  private var ending: some View {
+    HStack(spacing: 6) {
+      end
+    }
+    .typeStyle(.meta.weight(.medium))
+    .foregroundStyle(.mutedForeground)
+  }
+}
+
+/// "I said it right" at the end of a wrong spoken verdict's line: a quiet text button that disputes
+/// the verdict, pressed like any button though its words stay small. While the dispute is out a
+/// spinner covers it and it ignores taps.
+struct VerdictBarDispute: View {
+  let isBusy: Bool
+  let action: () -> Void
+
+  var body: some View {
+    BusyButton(isBusy: isBusy, action: action) {
+      Text(
+        "I said it right", tableName: "DesignSystem",
+        comment:
+          "Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them."
+      )
+      .underline()
+      .multilineTextAlignment(.trailing)
+      .fixedSize(horizontal: false, vertical: true)
+      .contentShape(MinimumHitArea())
+    }
+    .buttonStyle(VerdictBarDisputeStyle())
+  }
+}
+
+private struct VerdictBarDisputeStyle: ButtonStyle {
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .opacity(configuration.isPressed ? 0.6 : 1)
+      .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: configuration.isPressed)
+      .layoutAction("ghost")
   }
 }
 
@@ -138,8 +204,7 @@ struct VerdictBarCount: View {
 
   var body: some View {
     Text(
-      "\(right) of \(total)", tableName: "DesignSystem",
-      comment: "At a verdict's end: how many parts of a missed answer were right, as in 2 of 3"
+      "\(right) of \(total)", tableName: "DesignSystem"
     )
     .typeStyle(.data)
     .fixedSize()
@@ -192,7 +257,9 @@ struct VerdictBarSave: View {
         comment: "One word at a verdict's end: this mistake is fixed and leaves the notebook.")
       : Text(
         "Saved", tableName: "DesignSystem",
-        comment: "One word at a verdict's end: this miss was saved to the Mistakes notebook.")
+        comment:
+          "One word at a verdict's end: this miss was saved to the Mistakes notebook.\nAn answer the learner saved, without showing it."
+      )
   }
 
   private var name: Text {
@@ -223,10 +290,16 @@ struct VerdictBarAnswer: View {
       .lineLimit(isDiff ? nil : 3)
       .fixedSize(horizontal: false, vertical: true)
       .padding(.top, 12)
-      .accessibilityLabel(
-        missing
-          ? Text("Missing: \(spoken)", tableName: "DesignSystem")
-          : Text("Right answer: \(spoken)", tableName: "DesignSystem"))
+      .accessibilityLabel(Text(verbatim: Self.spoken(spoken, missing: missing)))
+  }
+
+  /// The answer read aloud after its label, as main's bar reads its hidden label first.
+  nonisolated static func spoken(_ answer: String, missing: Bool = false) -> String {
+    let label =
+      missing
+      ? String(localized: "Missing:", table: "DesignSystem")
+      : String(localized: "Right answer:", table: "DesignSystem")
+    return "\(label) \(answer)"
   }
 }
 
@@ -256,7 +329,9 @@ struct VerdictExplainRow: View {
   var body: some View {
     let title = Text(
       "Explain", tableName: "DesignSystem",
-      comment: "A row under a checked answer that opens the full explanation of that answer.")
+      comment:
+        "A row under a checked answer that opens the full explanation of that answer.\nTitle of the panel that explains a checked answer in full."
+    )
 
     VStack(spacing: 0) {
       Rectangle()
@@ -357,7 +432,9 @@ enum VerdictExplain {
   static var title: LocalizedStringResource {
     LocalizedStringResource(
       "verdictExplainTitle", defaultValue: "Explain", table: "DesignSystem",
-      comment: "Title of the panel that explains a checked answer in full.")
+      comment:
+        "A row under a checked answer that opens the full explanation of that answer.\nTitle of the panel that explains a checked answer in full."
+    )
   }
 }
 
@@ -370,7 +447,7 @@ struct VerdictExplainPane<Content: View>: View {
       HStack(spacing: 8) {
         Button(action: close) {
           Label {
-            Text("Back", tableName: "DesignSystem", comment: "Closes Explain beside the task")
+            Text("Back", tableName: "DesignSystem")
           } icon: {
             Image(systemName: "chevron.left")
           }

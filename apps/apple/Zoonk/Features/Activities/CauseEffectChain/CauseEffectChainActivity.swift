@@ -135,8 +135,7 @@ private struct CauseEffectCanvas: View {
                   comment: "A cause is picked; the learner picks its effect next"))
             } else {
               Text(
-                "Pick a cause, then pick what it led to.", tableName: "Activities",
-                comment: "How to link causes and effects")
+                "Pick a cause, then pick what it led to.", tableName: "Activities")
             }
           }
           .typeStyle(.body.weight(.medium))
@@ -240,8 +239,7 @@ private struct CauseEffectCanvas: View {
       causeId = id
       say(
         String(
-          localized: "\(fields.label(id)) picked. Now pick what it led to.", table: "Activities",
-          comment: "A cause is picked"))
+          localized: "\(fields.label(id)) picked. Now pick what it led to.", table: "Activities"))
       return
     }
 
@@ -263,9 +261,7 @@ private struct CauseEffectCanvas: View {
       say(
         String(
           localized: "\(cause) didn't lead straight to \(effect) here. Try another link.",
-          table: "Activities",
-          comment:
-            "A link the learner drew that isn't in the story; the arguments are the cause and the effect"
+          table: "Activities"
         ))
       return
     }
@@ -288,11 +284,9 @@ private struct CauseEffectCanvas: View {
     say(
       isRemoving
         ? String(
-          localized: "Removed: \(cause) led to \(effect).", table: "Activities",
-          comment: "A cause-effect link was taken out")
+          localized: "Removed: \(cause) led to \(effect).", table: "Activities")
         : String(
-          localized: "Linked: \(cause) led to \(effect).", table: "Activities",
-          comment: "A cause-effect link was made"))
+          localized: "Linked: \(cause) led to \(effect).", table: "Activities"))
   }
 
   /// The notice quotes the events' labels as written, so it draws their math and says it in words.
@@ -317,10 +311,11 @@ private struct CauseEffectCanvas: View {
         learnerLinks == nil
           ? Text(
             "How they connect", tableName: "Activities",
-            comment: "Names the list of a cause-and-effect chain's links that the lesson drew")
+            comment:
+              "Names the list of an explained cause-and-effect chain's links, which the lesson drew."
+          )
           : Text(
-            "Your links", tableName: "Activities",
-            comment: "Names the list of the cause-and-effect links the learner made"))
+            "Your links", tableName: "Activities"))
     }
   }
 
@@ -342,8 +337,7 @@ private struct CauseEffectCanvas: View {
           .accessibilityValue(
             state == .missed
               ? Text(
-                "Missed link", tableName: "Activities",
-                comment: "After the check: a cause-effect link the learner missed")
+                "Missed link", tableName: "Activities")
               : Text(verbatim: ""))
 
         if showsWhy, let why {
@@ -374,7 +368,7 @@ private struct CauseEffectCanvas: View {
             Label {
               Text(
                 "Remove the link from \(LessonRichText.spoken(fields.label(link.from))) to \(LessonRichText.spoken(fields.label(link.to)))",
-                tableName: "Activities", comment: "Takes out a cause-effect link")
+                tableName: "Activities")
             } icon: {
               Image(systemName: "xmark.circle.fill")
             }
@@ -435,13 +429,13 @@ private struct CauseEffectExplain: View {
           if item.state == .incorrect {
             Text(
               "Not a link in this story", tableName: "Activities",
-              comment: "After the check: a wrong cause-effect link")
+              comment:
+                "Marks a cause-and-effect link the learner made that isn't part of the story.")
           } else {
             VStack(alignment: .leading, spacing: 2) {
               if item.state == .missed {
                 Text(
-                  "Missed link", tableName: "Activities",
-                  comment: "After the check: a cause-effect link the learner missed"
+                  "Missed link", tableName: "Activities"
                 )
                 .typeStyle(.meta)
                 .foregroundStyle(Color(.foreground))

@@ -9,10 +9,11 @@
   "practice_done_title": "48dc429c4408e302cbb06c4240e84313c9ffd2df5603b1cc89380bde44e62c3a",
   "practice_finish": "2a0892e4f4042c35a8ded465e06f28b1ed4a938c3ae1648448b446338137bb41",
   "practice_finish_now": "0455693431e5cf8fb94726c040ca32ff17f5d8f5363eefb968d496218dc35ffb",
-  "practice_finish_ready_detail": "7026b28be992f295fa35005a1c38d8225fd08eae399bb42b3af86b5161b69c8e",
+  "practice_finish_ready_detail": "eb35825e1ab3006ffcb954068e7ea7f7d89e21927a285f7cef621c9dbdf621f6",
   "practice_finish_ready_title": "c44237c90e21ae8ee657cd224238d8fd0ff6675b9ac8ec5d78b74215d66ee5b7",
-  "practice_net": "1d84d56f3027e91992c4bfe93ef20767723db5dc4de06de3976b8610758f27d6",
-  "practice_net_hint": "7afc0a0c71bf25648ae05c1ef808bb6e18184db1f62b6e33435ec6d04f1ad41e",
+  "practice_leave_saved": "6611c4014ad677f3b9ac599503de5a9a359f55e1b5b67d3695a4a6b188b9ae90",
+  "practice_net": "773e400b823978fdded4ac71e7ad4c2fcbc2ff93a11178bb6ed7c7fb25652b61",
+  "practice_net_hint": "8085f0e6b68879fd4654f669a428dcdb044551b897c4014f363478ffb0c0e1fd",
   "practice_net_right": "e813ce58a66a6446aea5559704f3cd7829c4193ee096e9226bb7be6cc821e8dc",
   "practice_net_tally": "bfe3eaa9b0bf4090fb434141f42c388ca5156d314c120f7255464d2aa36477a1",
   "practice_net_wrong": "54abbc1074fca4def04c4a57790d8458c7d3f9e1382917c7f166ef8387d044e6",
@@ -30,17 +31,16 @@
     <string name="practice_check">Vérifier</string>
     <string name="practice_continue">Continuer</string>
     <string name="practice_finish">Terminer</string>
-    <!-- Goes to the next question of a test graded only at its end. -->
+    <string name="practice_leave_saved">Quitter. Tes réponses sont enregistrées.</string>
     <string name="practice_next">Suivant</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Terminer avec ces réponses</string>
     <string name="practice_undo">Annuler</string>
     <string name="practice_undo_failed">L’enregistrement a échoué. Réessaie.</string>
-    <!-- Where the learner is in a test, such as "3 of 10". -->
     <string name="practice_count">%1$d sur %2$d</string>
     <string name="practice_try_again">Réessayer</string>
     <string name="practice_finish_ready_title">Tu n’as plus de questions auxquelles répondre</string>
-    <string name="practice_finish_ready_detail">Termine pour voir ton résultat.</string>
+    <string name="practice_finish_ready_detail">Termine pour voir comment ça s’est passé.</string>
     <string name="practice_already_answered">Tu as déjà répondu à cette question.</string>
     <string name="practice_save_error">Ça n’a pas marché. Tes réponses sont conservées.</string>
     <string name="practice_save_error_repeat">Ça ne marche toujours pas. Tu peux revenir plus tard.</string>
@@ -54,11 +54,10 @@
         <item quantity="many">%d mauvaises réponses</item>
         <item quantity="other">%d mauvaises réponses</item>
     </plurals>
-    <!-- Right answers minus wrong ones, which can be negative. -->
-    <string name="practice_net">score net %1$d</string>
+    <string name="practice_net">net : %1$d</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>
-    <string name="practice_net_hint">Une mauvaise réponse annule une bonne réponse. Tu n’es pas sûr ? Laisse la réponse vide.</string>
+    <string name="practice_net_hint">Une mauvaise réponse annule une bonne réponse. Tu hésites ? Ne réponds pas.</string>
     <string name="practice_done_title">Entraînement terminé</string>
     <string name="practice_done_review">Révision terminée</string>
 </resources>

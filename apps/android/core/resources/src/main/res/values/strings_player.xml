@@ -3,13 +3,13 @@
     <string name="player_screen_options">Screen options</string>
     <string name="player_ai_note">Made with AI. It may contain mistakes.</string>
     <string name="player_know_this">I already know this</string>
-    <!-- Names a small diagram of this lesson's main ideas, drawn by the app: the lesson's last screen, a menu item and a sheet title. Not the chapter's mind map. -->
+    <!-- A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map. -->
     <string name="player_lesson_map">Lesson map</string>
     <!-- Under a lesson map whose ideas are levels, the smallest first, such as an organism inside a population. -->
     <string name="player_lesson_map_nested">Each level sits inside the next one.</string>
-    <!-- Above a lesson's teaching screen or question: which of the lesson map's ideas it belongs to, with the idea's name under it. A position, not a count. -->
+    <!-- Above a lesson screen: which of the lesson map's ideas the screen teaches, such as 'Idea 2 of 4'. -->
     <string name="player_idea_position">Idea %1$s of %2$s</string>
-    <!-- Label set into the dashed frame around a teaching screen's example sentences, as a teacher marks the example on a board. -->
+    <!-- Label on the dashed frame around the sentences of a lesson screen that give an example. -->
     <string name="player_example">Example</string>
     <!-- Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach. -->
     <string name="player_opening_map_title">What you\'ll learn in this lesson</string>
@@ -19,7 +19,7 @@
     <string name="player_opening_map_idea">Idea %1$s</string>
     <!-- For TalkBack: what tapping an idea on the opening map does. It shows one line on what the idea covers. -->
     <string name="player_opening_map_show">See what it covers</string>
-    <!-- A quiet button under a lesson's explanation for a learner who didn't understand it; the buddy then explains it more simply. Casual and short, as the learner would say it (Portuguese: "Não entendi"). -->
+    <!-- Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply. -->
     <string name="player_didnt_get_it">I didn\'t get this</string>
     <string name="player_progress">Lesson progress</string>
     <string name="player_leave_title">Leave for now?</string>
@@ -34,13 +34,13 @@
     <string name="player_action_see_answer">See answer</string>
     <string name="player_action_see_how_it_went">See result</string>
     <string name="player_action_start">Start</string>
-    <!-- The bar's main action after a first miss the learner can fix: the verdict goes and they change their answer. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">Try again</string>
     <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
     <string name="player_again">Again</string>
     <string name="player_previous_screen">Previous screen</string>
 
-    <string name="player_quick_check">Quick check · %1$s of %2$s</string>
+    <string name="player_quick_check">Quick check · %1$s of %2$s</string>
     <string name="player_notice_answer_not_saved">Your answer here didn\'t save. Answer it again to finish the lesson.</string>
     <string name="player_notice_picture_ready">This question was waiting for its picture. Answer it to finish the lesson.</string>
     <string name="player_notice_writing_skipped">Writing is off for today.</string>
@@ -48,11 +48,13 @@
     <string name="player_notice_speaking_skipped">Speaking is off for today.</string>
     <string name="player_turn_back_on">Turn back on</string>
 
+    <!-- Verdict on an answer that is almost right. -->
     <string name="player_verdict_almost">Almost there</string>
     <string name="player_verdict_correct">Correct!</string>
     <string name="player_verdict_guess">Here\'s the answer</string>
     <string name="player_verdict_guess_right">Good guess!</string>
-    <!-- Gentle verdict on a wrong answer: it isn't right. Not "not this time" or "almost right". -->
+    <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
+Marks the learner's answer as wrong. -->
     <string name="player_verdict_incorrect">Not quite</string>
     <string name="player_verdict_sample_answer">Here\'s a good answer</string>
     <string name="player_verdict_typo">Right, watch the spelling</string>
@@ -72,14 +74,13 @@
     <string name="player_offer_no_thanks">No thanks</string>
     <!-- Beside a teaching screen, after the buddy's suggestions: opens the buddy to ask in the learner's own words. -->
     <string name="player_ask_something_else">Ask something else</string>
-    <!-- Under "Not checked this time": the learner already checked this question a few times today, so their answer isn't graded either way. -->
+    <!-- Under “Not checked this time”, over a sample answer the learner can compare theirs with. -->
     <string name="player_unchecked_already_checked">This question was already checked a few times today, so this answer doesn\'t count.</string>
     <plurals name="player_key_points">
         <item quantity="one">%1$s of %2$s key point</item>
         <item quantity="other">%1$s of %2$s key points</item>
     </plurals>
-    <string name="player_key_point_stated">Stated: %1$s</string>
-    <string name="player_key_point_missing">Missing: %1$s</string>
+    <string name="player_stated">Stated:</string>
     <string name="player_correction_yours">Your answer</string>
     <string name="player_correction_right">Correct answer</string>
     <string name="player_comes_back_at_end">This question comes back at the end of the lesson</string>
@@ -90,7 +91,6 @@
     <string name="player_worked_example">Worked example</string>
     <string name="player_worked_example_steps">Steps</string>
     <string name="player_worked_example_result">Result</string>
-    <!-- For TalkBack: names the line under an explanation that ties its idea to the learner\'s own life, written from what they shared. -->
     <string name="player_your_example">Your example</string>
     <string name="player_summary">Summary</string>
     <plurals name="player_summary_ideas">
@@ -99,7 +99,7 @@
     </plurals>
     <string name="player_in_your_own_words">In your own words</string>
     <string name="player_cant_write_now">Skip writing questions today</string>
-    <!-- Button asking Zoonk to show the explanation before the learner answers. It doesn't tell the learner to explain. -->
+    <!-- Button the learner taps to see the lesson's explanation before answering this question. -->
     <string name="player_explain_first">Explain first</string>
     <string name="player_enter_hint">Press Enter to check, Shift+Enter for a new line.</string>
     <string name="player_your_answer">Your answer</string>
@@ -120,6 +120,7 @@
     <string name="player_writing_lesson">Writing your lesson</string>
     <string name="player_phase_plan">Planning the lesson</string>
     <string name="player_phase_plan_line_1">Choosing what to cover…</string>
+    <!-- Zoonk at work on a lesson. "It" is the lesson's topic. -->
     <string name="player_phase_plan_line_2">Picking the best way to explain it…</string>
     <string name="player_phase_write">Writing the lesson</string>
     <string name="player_phase_write_line">Writing screen %1$d…</string>
@@ -143,7 +144,6 @@
     <string name="player_challenge_phase_fix">Fixing what the check found</string>
     <string name="player_challenge_phase_fix_line_1">Rewriting the parts that didn\'t add up…</string>
     <string name="player_writing_note">It takes a few minutes, and keeps going if you leave.</string>
-    <!-- Under the title of a lesson that isn't written yet, before the learner taps to get it ready. -->
     <string name="player_start_note">Getting it ready takes a few minutes.</string>
     <!-- Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready. -->
     <string name="player_ready_now">Ready to start now</string>
@@ -169,23 +169,19 @@
     <!-- Read by screen readers: %1$s is the word asked for, %2$s what the learner said instead. -->
     <string name="player_word_heard_as">%1$s (heard as %2$s)</string>
     <string name="player_how_to_say">How to say %1$s</string>
-    <!-- %1$s spells how the word sounds, such as “AHM-breh”. -->
     <string name="player_sounds_like">sounds like %1$s</string>
     <string name="player_listen">Listen</string>
     <string name="player_slowly">Slowly</string>
     <string name="player_activity_example_data">Example numbers, not real data</string>
-    <!-- %1$s names where an activity's data comes from, such as "World Bank (2023)". -->
     <string name="player_activity_source">Source: %1$s</string>
     <!-- A work challenge's label: %1$s is where it happens, such as "Customer support". -->
     <string name="player_challenge_case">Challenge · %1$s</string>
-    <!-- A what-if scenario's label: %1$s is where it happens. -->
-    <string name="player_challenge_what_if">What if · %1$s</string>
+    <string name="player_challenge_what_if">What if · %1$s</string>
     <string name="player_challenge_mission">Your mission</string>
     <!-- Opens the figures shown at the start of a challenge. -->
     <string name="player_challenge_starting_figures">Starting figures</string>
     <string name="player_challenge_team">Your team</string>
     <string name="player_challenge_meters">How the case is going</string>
-    <!-- How a meter moved after the learner's decision. -->
     <string name="player_challenge_no_change">no change</string>
     <string name="player_challenge_much_higher">much higher</string>
     <string name="player_challenge_bit_higher">a bit higher</string>
@@ -196,7 +192,6 @@
     <!-- A message read out by screen readers as it arrives in a challenge's conversation: who says it, then what they say, like "Bia: The customer is upset." -->
     <string name="player_challenge_said">%1$s: %2$s</string>
     <string name="player_challenge_what_happened">What happened</string>
-    <!-- The name of the list of choices the learner picks from at a challenge's decision, for TalkBack. -->
     <string name="player_challenge_your_options">Your options</string>
     <string name="player_challenge_complete">Challenge complete</string>
     <string name="player_challenge_scenario_complete">Scenario complete</string>
@@ -248,9 +243,7 @@
     <string name="player_nothing_left_title">Nothing left to answer</string>
     <string name="player_nothing_left_description">Finish to see how it went.</string>
     <string name="player_finish">Finish</string>
-    <!-- For TalkBack, under a lesson screen: where it comes from in the learner\'s own material. %1$s is a document\'s title, maybe with its page or slide, like "Biology.pdf, page 12". -->
     <string name="player_citation_from_material">From your material: %1$s</string>
-    <!-- Under a screen of a lesson built from the learner\'s own material, when no page of that material supports what the screen says. -->
     <string name="player_citation_not_in_material">Not in your material</string>
     <string name="player_not_found_description">The link may be old or mistyped.</string>
 </resources>

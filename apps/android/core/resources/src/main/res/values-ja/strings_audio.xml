@@ -13,10 +13,16 @@
   "audio_microphone_unavailable": "8309fa102c4d02d555b00ca5c46abf8e002d6297f10e5d72675296d45edb9e6b",
   "audio_missed_start": "08f23368a98a4cb514aa1f44676bf122ebb85b0fc2106bed5fce04cf0e240c2e",
   "audio_no_speech": "59688df3e7f3d67a754f719b43161f1cd677629f09fabe4deec27b2dd24a3005",
+  "audio_not_counted": "095fae783d86189969f45830f8da02352fcdf945a851e9472613c9153b55d61f",
   "audio_open_settings": "9945fe5c9979a3d245acb4c0ee47b7e75fa99feb86d6a2536dc26cf1d48822e2",
-  "audio_record": "8327ca0ab6c34341f29cc190040b83eecc676a3c891d85699258f5402327ec30",
+  "audio_record": "ab72dddaf1c84e7b693c19abb832b2f7c380b55d2af78637a4318c78f562b9eb",
   "audio_record_stop": "c8146287dc6cca3de5a501f0c9e6d1c2bcb713af26790824e08587c34024a715",
+  "audio_recording_ask": "07055753ab787a61e11745c1f90b7035847f66c4195920112e69a1884465e355",
+  "audio_recording_sent": "849abff725dc37a2453d8d502345f04b4b2af567880eac90cdc69dcce3bf3cd5",
+  "audio_said_it_right": "8f1501f07d421f6307d6835fd8c9e500fde4b9fb096dde1e0432111955e92f83",
   "audio_say_when_cue_appears": "745f2119b897b500ce233fd9497a24181d8bf8e6ddb11ccf7231ed168c2eeac7",
+  "audio_send_recording": "ca7a596feecb7588a6c82a878f6e543f015cc7c1982524f65ccffc2824fbe193",
+  "audio_send_recording_again": "6dfde39267c62ca21fa79cb4fad2043565e9619258c851bbd09de4bc20200d62",
   "audio_speak_now": "4bce411f6181a33aedc6993b1c4dbb08134eb3bc713f0d02328867e08c0dbc1f",
   "audio_stop": "67ff582a452558ae1c77c577b18cbf0624e31b6f9d6969c3201d7c143e52850c",
   "audio_try_again": "f0b8a4648895808bf6240d79cfa9b9625eec4916b22e6d01ac4a1b3a3b824a08",
@@ -31,8 +37,9 @@
     <!-- %1$s is why the audio didn't play; the text it says follows on its own line. -->
     <string name="audio_here_is_what_it_says">%1$s 音声の内容はこちらです：</string>
     <string name="audio_try_again">もう一度試す</string>
-    <string name="audio_record">録音する</string>
-    <!-- Button that stops recording the learner, a short label like a media player's Stop. -->
+    <!-- Starts a recording. Hints tell the learner to press it by this name. -->
+    <string name="audio_record">録音</string>
+    <!-- Stops a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record_stop">停止</string>
     <string name="audio_checking_slow">答え合わせを続けています。いつもより時間がかかっています。</string>
     <string name="audio_no_speech">言葉が聞き取れませんでした。もう一度試してください。</string>
@@ -51,4 +58,16 @@
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_unavailable">マイクを使用できません。マイクを確認してから、「録音」をタップしてください。</string>
     <string name="audio_open_settings">設定を開く</string>
+    <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
+    <string name="audio_said_it_right">正しく言えたと思う</string>
+    <!-- Verdict once the learner said their spoken answer was right: that recording counts neither as right nor as wrong. -->
+    <string name="audio_not_counted">カウント対象外</string>
+    <!-- After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer. -->
+    <string name="audio_recording_ask">チームが録音を聞いて、音声の判定方法を改善できます。</string>
+    <!-- Button that sends the recording of the learner's spoken answer to our team. -->
+    <string name="audio_send_recording">録音を送信する</string>
+    <!-- After the learner sent the recording of their spoken answer to our team. -->
+    <string name="audio_recording_sent">録音を送信しました</string>
+    <!-- Button after sending the learner's recording to our team failed. -->
+    <string name="audio_send_recording_again">もう一度試す</string>
 </resources>

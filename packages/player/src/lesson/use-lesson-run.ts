@@ -130,5 +130,15 @@ export function useLessonRun({
     return saved;
   }, [flushClock, resendKept]);
 
-  return { closeClock, ensureRun, flushUnsaved, hold, keepGrade, reopen, resendUnsaved, startRun };
+  return {
+    closeClock,
+    ensureRun,
+    flushUnsaved,
+    hold,
+    keepGrade,
+    keepPending,
+    reopen,
+    resendUnsaved,
+    startRun,
+  };
 }

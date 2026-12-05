@@ -11,6 +11,7 @@ import { applySessionProgress } from "../../sessions/_utils/session-progress";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../sessions/brain-power";
 import { withActivityMissionMoment } from "../../sessions/missions/activity-mission-result";
 import { settleLearnerMissions } from "../../sessions/missions/settle-learner-missions";
+import { countHeldTakes } from "../../spoken-takes/_utils/count-held-takes";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { recordLearningEvent } from "../../stats/record-learning-event";
 import { getSession } from "../../users/get-session";
@@ -74,6 +75,9 @@ export async function finishPronunciationRound({
   if (owned.status !== "ready") {
     return owned;
   }
+
+  // The round's last take may still be held: finishing moves past it.
+  await countHeldTakes({ userId, where: { roundId, surface: "review" } });
 
   const answers = await prisma.attempt.findMany({
     orderBy: { answeredAt: "asc" },

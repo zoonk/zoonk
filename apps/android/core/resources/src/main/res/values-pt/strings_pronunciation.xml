@@ -19,7 +19,7 @@
   "pronunciation_options": "d84eac015a8badd6e59ef318b32b09ed2585360f090c450fc252cf5ac25c4456",
   "pronunciation_position": "8eefd2580a3f99484dfc445eb47b789483383d6e3e300346ef55b0ff8b0da9d8",
   "pronunciation_practice_done": "9eb0556359b18184043821f6bef27e2be9da4290e4d2a16780e55a035065c1f2",
-  "pronunciation_save_failed": "8b8db685019a7256bc650da0a9677f202238a8f5ff06b482928002627675c760",
+  "pronunciation_save_failed": "96b22fb0774de2fa86f34b1392566040ebbf0917afa76b32594243d12a1c5146",
   "pronunciation_save_retry": "c732b552094b4e347c7cae04eda2e87b37b7e351993d50c6ea6bd068356cf123",
   "pronunciation_say_the_sentence": "cbb35baec38cb0d7b4495598a9da3763b9fde16d9df66a2ae5f42ef9ea9b66c7",
   "pronunciation_see_how": "83d925a448c1d653d9bfebdaa011035ab90d70736c7ca3e1c2635280dbea766d",
@@ -33,7 +33,6 @@
     <string name="pronunciation_position">Frase %1$s de %2$s</string>
     <string name="pronunciation_listen">Ouvir</string>
     <string name="pronunciation_listen_slowly">Ouvir devagar</string>
-    <!-- Screen reader name of the speaker button at the bar's start that plays the sentence to say again. -->
     <string name="pronunciation_hear_again">Ouvir a frase de novo</string>
     <string name="pronunciation_options">Opções da tela</string>
     <string name="pronunciation_skip">Pular</string>
@@ -41,17 +40,14 @@
     <string name="pronunciation_microphone_unavailable">Não conseguimos usar seu microfone, então pule esta frase.</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">Fale a frase depois de “Fale agora”</string>
-    <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">A gente ouviu “%1$s”</string>
     <string name="pronunciation_no_speech">Não conseguimos ouvir a frase toda. Tente de novo.</string>
-    <!-- Says the same sentence again. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_try_again">Tentar de novo</string>
-    <!-- Goes on to the next sentence. -->
     <string name="pronunciation_continue">Continuar</string>
-    <!-- Ends the round after its last sentence. -->
     <string name="pronunciation_see_how">Ver resultado</string>
-    <string name="pronunciation_save_failed">Não deu certo. Suas respostas estão guardadas.</string>
-    <!-- Retries saving the round. -->
+    <string name="pronunciation_save_failed">Não deu certo. Suas respostas foram mantidas.</string>
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_save_retry">Tentar de novo</string>
     <string name="pronunciation_no_words">Nenhuma palavra para repetir hoje</string>
     <string name="pronunciation_no_words_detail">As palavras que foram difíceis de falar aparecem aqui.</string>
@@ -62,10 +58,8 @@
         <item quantity="other">%1$d palavras difíceis de falar voltam</item>
     </plurals>
     <string name="pronunciation_nothing_today">Nada para repetir hoje.</string>
-    <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
     <string name="pronunciation_continue_studying">Continue estudando</string>
     <string name="pronunciation_practice_done">Prática concluída</string>
     <string name="pronunciation_nothing_said">Nenhuma palavra falada desta vez</string>
-    <!-- Closes the finished round. -->
     <string name="pronunciation_done">Concluído</string>
 </resources>

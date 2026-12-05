@@ -22,7 +22,7 @@ struct ExamPrepTimer: View {
     Section {
       AccessibilityStack(spacing: 16) {
         VStack(alignment: .leading, spacing: 4) {
-          Text("Preparation", tableName: "Voice", comment: "An exam task's preparation time")
+          Text("Preparation", tableName: "Voice")
             .typeStyle(.body.weight(.semibold))
 
           if let start {
@@ -39,14 +39,14 @@ struct ExamPrepTimer: View {
           Button {
             startedAt = Date.now.timeIntervalSince1970
           } label: {
-            Text("Start preparing", tableName: "Voice", comment: "Starts the preparation clock")
+            Text("Start preparing", tableName: "Voice")
           }
           .buttonStyle(.outline)
         } else {
           Button {
             startedAt = Date.now.timeIntervalSince1970
           } label: {
-            Text("Start again", tableName: "Voice", comment: "Restarts the preparation clock")
+            Text("Start again", tableName: "Voice")
           }
           .buttonStyle(.borderless)
         }
@@ -60,8 +60,7 @@ struct ExamPrepTimer: View {
     return TimelineView(.explicit([start, deadline])) { context in
       if context.date >= deadline {
         Text(
-          "Preparation time is over.", tableName: "Voice",
-          comment: "The preparation clock ran out"
+          "Preparation time is over.", tableName: "Voice"
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
@@ -75,8 +74,7 @@ struct ExamPrepTimer: View {
 
   private var prepLine: String {
     String(
-      localized: "\(Self.duration(minutes: task.prepMinutes)), as in the exam", table: "Voice",
-      comment: "How long the exam gives to prepare this task, such as \"1 minute, as in the exam\"")
+      localized: "\(Self.duration(minutes: task.prepMinutes)), as in the exam", table: "Voice")
   }
 
   static func duration(minutes: Double) -> String {

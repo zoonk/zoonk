@@ -71,8 +71,7 @@ private struct TimelineCanvas: View {
               Label {
                 LessonRichText(
                   String(
-                    localized: "Place \(next.label) on the timeline", table: "Activities",
-                    comment: "Puts the next event on the timeline, to move to its year"))
+                    localized: "Place \(next.label) on the timeline", table: "Activities"))
               } icon: {
                 Image(systemName: "plus")
               }
@@ -91,8 +90,7 @@ private struct TimelineCanvas: View {
             isRevealed = true
           } label: {
             Text(
-              "Show the real dates", tableName: "Activities",
-              comment: "Reveals the real years on a timeline")
+              "Show the real dates", tableName: "Activities")
           }
           .buttonStyle(.outline)
           .opacity(showsTruth ? 0 : 1)
@@ -163,8 +161,7 @@ private struct TimelineCanvas: View {
             if item.showsGuess {
               Text(
                 "\(formatYear(event.year)). Your guess: \(formatYear(guess))",
-                tableName: "Activities",
-                comment: "An event's real year, then where the learner placed it")
+                tableName: "Activities")
             } else {
               Text(verbatim: formatYear(event.year))
             }
@@ -358,10 +355,10 @@ extension TimelineFields {
     switch era {
     case .bce:
       return String(
-        localized: "\(number) BCE", table: "Activities", comment: "A year before the common era")
+        localized: "\(number) BCE", table: "Activities")
     case .ce:
       return String(
-        localized: "\(number) CE", table: "Activities", comment: "A year of the common era")
+        localized: "\(number) CE", table: "Activities")
     case .none:
       return number
     }

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "conversation_answer_out_loud": "918addff25082c1248b1874a0c79522d0bca5d19f7cf0b0977b3539e81c0b5bb",
-  "conversation_answers_first": "78e69121069fd819195f25dd079e83c39492d7dda8e63fbd1b86f4be0bf85214",
+  "conversation_answer_out_loud": "1505fce7f59b6a06d6fd5419c3733d30cacacc5c165ae3bc62bfeb6a6f2a0dc2",
+  "conversation_answers_first": "69e7a113c71e697f921874918b5255405dfdc1ba3b2545e3cf040d9495de819e",
   "conversation_at_level": "d7ad9f50b3358a21b0e73fa2bbe314c3334e82b4f3634e517669858fc4715717",
   "conversation_band": "01d5b5eb03f7d36d21b78e6af6eebb459f48b3a94de7ec535d7b72fd11dfe96b",
   "conversation_band_points": "1ea64795bcbc1b9c1db49f78d52c9e6df57a6232fc9d39b1f2b5540b661e9042",
@@ -13,14 +13,14 @@
   "conversation_by_criterion": "15f5a2a58abb3c82d421f02056a9f8915d3876dccc74cd6cbd61daa7e5f17b58",
   "conversation_call": "baab600f7ca62e174150a4edc026d1489c7c8b8480a430e139c521139a2ae91f",
   "conversation_call_again": "df66222e3136e54551157a85a7181f53ece57d002690dfed03c5ff9c399fbb15",
-  "conversation_call_ended": "6fdbf9d4bbe94362c1c4e0be612410684cf2177b4f3cd5f2d19eeb010b760e56",
+  "conversation_call_ended": "16f84082541f525c86f4a873b6ef8cd7c7c9f4ff71030a318dd9a8f53a7fd17d",
   "conversation_call_length": "cb5621e167bfcaf63bf345ae5a9d124a4754fe66413ebf211b38693ea10d24e7",
   "conversation_call_time": "e7bd2a27581bfeaec8ea3432aba02ffcaf024d33f9fc86123dcf6f108a0fd553",
-  "conversation_calling": "06c15624128961e66a285cfa30555c30b640602bbb6da8d0f67fbf12682b92f7",
+  "conversation_calling": "3863052ac888c7488c16bfa6e84848b3877a4e2007991be69746473c470ba4e4",
   "conversation_calls_need_account": "3e0f27f8cf7f5d2c2f702b6420688846fd39cb3c2cc7973407c7f9e699d21b86",
   "conversation_challenge_gate_line": "5a3a48c1deeb0de00b98a316eb513f73eb2be7d8ad7c0455d984874dc290fc41",
   "conversation_challenge_gate_title": "2490822e9a323d68f57a3bd67597156cbb5e3d7227f477c980e5fd8a7e073c1e",
-  "conversation_challenge_passed": "fbf9465700ee41029818cb958ff9779b89fe29fc560b5ec149aa3dee8c28fb3a",
+  "conversation_challenge_passed": "98e1c89c3d31d914d2031c118ebc250fa38a6a5bc71e612470d76cc916ba8c4b",
   "conversation_character_detail": "76f7ffbf241e81b6b847a3b840efe71990e875549216081e276d18d9a02e19e6",
   "conversation_character_said": "8e0c90a070c89bcc7dec7b71cabfad954bb983cb4ba3a8c5519b037c710c27d6",
   "conversation_criterion_accuracy": "d9eda3b18378bbf0c8b09ddd1bbaf598defe262c70caacf0b310592936a106a0",
@@ -63,8 +63,8 @@
   "conversation_help": "e0a7ef86d86b284f387de5e16a291579130f352924d4847f046ef83d5c202d8d",
   "conversation_ielts_mock": "f1c63c4c6b9b0060597711bc5345994301d7251cd7de5efbc436e36ca2aa8a8b",
   "conversation_in_progress": "fe42f4b174d728bc244a17e5c5eaa707f6bfc68cbd30866a42d8e3c252f0a290",
-  "conversation_in_progress_title": "6ba9a21cd9becfb6aa1b40fe7083ca3912b078be41f3cec37998ec66d11fe53a",
-  "conversation_intro_meta": "38bd678fa0af1220121d6c5fa95872465e2d3617292c0ce085770005a7c69248",
+  "conversation_in_progress_title": "ba7f360b7a562e4a6e1fbcb944c6a8cb8e71183c5cbdd4e82019bb473b72b7dd",
+  "conversation_intro_meta": "05e95967878a89dae27151e2dea53b9293d7ab48c68575fb1c7baf279f085501",
   "conversation_keep_talking": "e24d8573688331336bdfbbe1c238a7be7cef8ea61758d37c238cedc882620cd0",
   "conversation_level_line": "703be964e7d9c7ab555af45e5c6595fc8fe99390644906051dae3f7038cb1cf2",
   "conversation_listen_then_answer": "13c186258fd42672355b7c6e47224aaa24df394b5ea0d05cb67b10a7b775858d",
@@ -82,7 +82,7 @@
   "conversation_mock_repetition": "1204d0888bbaf30a2e6b23970191d94dd91ad5688cb0227fe1146b1b620d4fa4",
   "conversation_mute": "873fe8b6f08ceac82dd8040248d17e210baacc72b71df50373cbafc646f5ce3a",
   "conversation_muted": "e0357246ba411bf60d056634ffecf3476d05ec63c6419928181c060f2c66c687",
-  "conversation_muted_detail": "4964f42e74e69e586312b4bd7026ca529e85eae5d4c44eff420e82b3b6020f07",
+  "conversation_muted_detail": "d0f9b4240dd4a0a6c213a43f14b2664a7454ac18351036a792380a9ef2393222",
   "conversation_near_level": "10720aeb5386e847e8731a75f8208c11aaaf9f03cbfeb7ebb81a4cbe48e231f0",
   "conversation_next_task": "f6845076ac0bc9c4ea27b191a6d51e8c501a5d4ab229aef585b6420011857459",
   "conversation_no_calls_today": "ab466a24019f8b1f94926ea335ca769bdefa6b417e58c6edcd78c56920e2c5ba",
@@ -93,16 +93,16 @@
   "conversation_not_connected_title": "9ab39d2c058336171ba274d38ebeb5b847f6d35d5d7b52aa99e7d23dcc8ef3e9",
   "conversation_not_rated": "25e07a8a5837b77f563081da373dad50953b0ea9d0e7b62ac6821020fe2c11ab",
   "conversation_not_this_time": "56aa468d1359f4b23ab2c53f4371460ce5ed646ed0e639cd64dff46c580f286f",
-  "conversation_opens_here": "2e70142eb226121a3776a81e1c24df11173c9d7cdd6855f8bb14b0ee25b5ff0c",
+  "conversation_opens_here": "93a70dc98df71ce723fcc4109b50e30a9eb7a2156c6326793254188abbef1ebf",
   "conversation_opens_when_ready": "ca2a2198e837c55e7b44812dfad0041386384aae4aaeacbbdab232dbe672dc63",
   "conversation_paused": "9a8b2c80767705bbb549f11b54052e190a18b2f1f226bc1ed4a3f60a0c0c6a25",
   "conversation_paused_title": "92b769e489033eee9a8af0b9987d251065f7540d9d93ce4fb8c4b22ecbf0131c",
   "conversation_phrase": "9fa5dde8c216ab3a03616f7b45b71952592cb35adde33186ee4f75d646a78130",
   "conversation_phrases": "38ee3229224d9d06d05d982cd4372e24d71af64f1211a0cef4228ac00a8dfab1",
   "conversation_practice": "71134e430d3190ac3f350b90768cd355f18b13c2bfa6bfb57b826be5e5202f10",
-  "conversation_practice_call": "f7eb43da3377636f485b1261edb0425e10b68ccc8d660fca4a6f6167b7950b16",
-  "conversation_practice_with": "10c813d320ec6d876a343fd804990ffdc6d867a93b959c7515516b2bc8b890fd",
-  "conversation_prep": "fdf8e7fd6310681cd3580e80615b424c178038d62c19e32271f721572f2dfcc1",
+  "conversation_practice_call": "613792106d6334fcaa04c4159290fe9ae4ac3a9b067eea7664cfd9fe9befb386",
+  "conversation_practice_with": "796ebe48c827e6a7f3a88c63ec7acd8aaf5710576f2bbb2a1d177322b067ddd9",
+  "conversation_prep": "49686b5032ffdd06817123c98f31d292dad3b89373bf1a24a3678cfca88804b8",
   "conversation_prep_again": "6329b90233d2b615c292f492bfe42117d0ece939db63759a37efd19b5ed229dc",
   "conversation_prep_over": "651453e1f7935de8ebb211f75b7ac5be8e9ad89f46025d3d30de6e21114e0d33",
   "conversation_preparation": "ba2649fe8a76059785a33f0348664a483c8206574696da4d149c3e25b0fda72a",
@@ -128,7 +128,7 @@
   "conversation_stars": "a554fbed8c65f644ca9f8b168d587d247b8eb64851530828f3154045a4a229a4",
   "conversation_start": "9424009ba6cfabe6fedbd0a6d653c4ddd6dcb79e36c3cac0cef482065c9658e8",
   "conversation_start_failed": "c0742fecb9dbe7f0b52a7066c323fe97f512fba9b6c87ab836cd1c0f5be6b5af",
-  "conversation_start_preparing": "4d418029c9ee93a9f09817f59860696b370350f278d757cc7125d15ba359605c",
+  "conversation_start_preparing": "af65331c6f8ece45ee889dadd4217f2818991d0dafa78b59d6d31b34b9198b5a",
   "conversation_still_closing": "d4341a1996f2055df26d9b1e51f6100f224ccb5f59915b6d80264eacf6e51c2c",
   "conversation_still_to_get_across": "e7515811d2c6469f5b708f58d63611e052b1e5dcdf284e2f500152781aafd3b1",
   "conversation_take_over": "beb46ecf254ea39f50d99a381164348875bc07d6b01de74a3e81c6c3c50c1c16",
@@ -175,18 +175,15 @@
 }
 -->
 <resources>
-    <!-- A call is a spoken conversation with an AI character who plays a role (a waiter, a receptionist) in the language the learner studies. -->
-    <string name="conversation_practice_call">Sohbet pratiği</string>
+    <string name="conversation_practice_call">Sohbet alıştırması</string>
     <string name="conversation_unit_challenge">Ünite meydan okuması</string>
     <string name="conversation_ielts_mock">IELTS konuşma deneme sınavı</string>
     <string name="conversation_toefl_mock">TOEFL konuşma deneme sınavı</string>
-    <!-- How long the call lasts and its language level, such as "5 min · Level A2". -->
-    <string name="conversation_intro_meta">%1$s · Seviye %2$s</string>
+    <string name="conversation_intro_meta">%1$s · Seviye %2$s</string>
     <!-- The character's role and where the call takes place, such as "Waiter · Café in Madrid". -->
     <string name="conversation_character_detail">%1$s · %2$s</string>
     <string name="conversation_get_across">Anlatman gerekenler</string>
     <string name="conversation_sound_note">Cihazının sesini aç.</string>
-    <!-- Starts a phone call with the character, whose name follows. -->
     <string name="conversation_call">%1$s ile sohbet et</string>
     <string name="conversation_start">Sohbeti başlat</string>
     <string name="conversation_start_failed">Sohbet başlamadı. Biraz sonra tekrar dene.</string>
@@ -194,7 +191,6 @@
     <string name="conversation_challenge_gate_line">Planın onsuz da devam eder.</string>
     <!-- The microphone permission was denied; the character's name. -->
     <string name="conversation_mic_off">%1$s ile konuşmak için Ayarlar’dan mikrofon izni ver ya da sohbete yazarak katıl.</string>
-    <!-- Starts the call without the microphone, answering by typing. -->
     <string name="conversation_type_instead">Yazarak devam et</string>
     <!-- Read before what the learner said in the call's transcript. -->
     <string name="conversation_you_said">Sen: %1$s</string>
@@ -206,37 +202,30 @@
     <!-- Over a call's one suggested phrase; conversation_phrases is the title over several. -->
     <string name="conversation_phrase">Kullanabileceğin bir ifade</string>
     <string name="conversation_phrases">Kullanabileceğin ifadeler</string>
-    <!-- A hint for the call's next goal. -->
     <string name="conversation_tip">İpucu: %1$s</string>
-    <!-- Names the bar under the call's clock, which fills toward the call's length. -->
     <string name="conversation_call_time">Sohbet süresi</string>
     <string name="conversation_scroll_to_latest">Son mesaja git</string>
     <string name="conversation_goals">Sohbetin hedefleri</string>
-    <!-- How many of the call's goals the learner has met, such as "1 of 3". -->
     <string name="conversation_goals_met">%1$s / %2$s</string>
     <string name="conversation_goal_done">Tamamlandı</string>
     <string name="conversation_goal_not_yet">Henüz değil</string>
     <string name="conversation_reconnecting">Yeniden bağlanıyoruz…</string>
-    <!-- The call is connecting; the character's name. -->
-    <string name="conversation_calling">%1$s ile bağlantı kuruyoruz…</string>
-    <string name="conversation_answers_first">%1$s önce cevap verir.</string>
+    <string name="conversation_calling">%1$s ile sohbeti başlatıyoruz…</string>
+    <string name="conversation_answers_first">İlk sözü %1$s alır.</string>
     <string name="conversation_muted">Sessizde</string>
-    <string name="conversation_muted_detail">Sesli cevap vermek için mikrofonu aç ya da cevabını yaz.</string>
-    <!-- Says whose turn it is: the character, whose name comes first, is speaking. -->
+    <string name="conversation_muted_detail">Sesli cevap vermek için mikrofonunu aç ya da cevabını yaz.</string>
     <string name="conversation_talking">%1$s konuşuyor</string>
     <string name="conversation_listen_then_answer">Dinle, sonra cevap ver.</string>
     <string name="conversation_saying_goodbye">%1$s vedalaşıyor</string>
-    <!-- The learner is speaking and the app hears them. -->
+    <!-- Call status while Zoonk hears the learner speak. -->
     <string name="conversation_listening">Dinliyoruz…</string>
     <string name="conversation_your_turn">Sıra sende</string>
     <string name="conversation_type_below">Cevabını aşağıya yaz.</string>
     <string name="conversation_take_your_time">Acele etme.</string>
-    <string name="conversation_answer_out_loud">%1$s için cevabını sesli söyle.</string>
-    <!-- The call reached its length: the character says goodbye once the learner answers. -->
+    <string name="conversation_answer_out_loud">%1$s ile konuşurken sesli cevap ver.</string>
     <string name="conversation_wrap_up_time">Süre dolmak üzere. %1$s cevabından sonra vedalaşacak.</string>
-    <!-- The learner did every goal of the call: the character ends the call once they answer. -->
     <string name="conversation_wrap_up_done">Tüm hedefler tamamlandı. %1$s cevabından sonra sohbeti bitirecek.</string>
-    <string name="conversation_call_ended">Sohbet sona erdi</string>
+    <string name="conversation_call_ended">Sohbet bitti</string>
     <string name="conversation_help">Yardım</string>
     <!-- Asked when the learner goes back or closes the screen during a call. -->
     <string name="conversation_end_title">Sohbeti bitirelim mi?</string>
@@ -250,11 +239,14 @@
     <string name="conversation_taken_over">Başka bir sohbet başlatınca sona erdi.</string>
     <string name="conversation_ended">Pratik yapmaya devam etmek için yeni bir sohbet başlat.</string>
     <string name="conversation_paused_title">Sohbetlere ara verildi</string>
-    <!-- On a row whose calls can't start right now because calls are paused. -->
+    <!-- The plan's schedule while the learner has paused the goal.
+On a row whose calls can't start right now because calls are paused -->
     <string name="conversation_row_paused">Duraklatıldı</string>
+    <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
     <string name="conversation_paused">Şu an herkes aynı durumda. Daha sonra tekrar dene.</string>
-    <string name="conversation_in_progress_title">Başka bir sohbetin açık</string>
+    <string name="conversation_in_progress_title">Başka bir sohbettesin</string>
     <string name="conversation_in_progress">Bu sohbet başka bir cihazda veya tarayıcında açık. Bunu başlatırsan önceki sohbet geri bildirim verilmeden sona erer.</string>
+    <!-- Starts this call on this device and ends it in the other tab or device. -->
     <string name="conversation_take_over">Buradan başla</string>
     <string name="conversation_dropped_title">Sohbet bağlantısı kesildi</string>
     <string name="conversation_dropped">Tekrar bağlan veya söylediklerin hakkında geri bildirim almak için sohbeti bitir.</string>
@@ -273,42 +265,38 @@
         <item quantity="one">%1$d / 3 yıldız</item>
         <item quantity="other">%1$d / 3 yıldız</item>
     </plurals>
-    <string name="conversation_challenge_passed">Meydan okumayı geçtin</string>
+    <!-- The learner passed this challenge, not just finished it. -->
+    <string name="conversation_challenge_passed">Meydan okumada başarılı oldun</string>
     <string name="conversation_not_this_time">Bu kez olmadı</string>
     <string name="conversation_brain_power">Beyin Gücü</string>
-    <!-- Under the first of a call's three stars: finishing the call earns it. -->
     <string name="conversation_star_finished">Tamamlandı</string>
-    <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
     <string name="conversation_star_goals">%1$s / %2$s hedef</string>
     <!-- Under the star a call earns when the learner didn't use Help. -->
     <string name="conversation_star_no_help">Yardım almadan</string>
-    <!-- Said by TalkBack after a star's label: the learner has that star. -->
     <string name="conversation_star_earned">Kazanıldı</string>
-    <!-- Said by TalkBack after a star's label: the learner doesn't have that star. -->
     <string name="conversation_star_not_earned">Kazanılmadı</string>
-    <!-- A week's live voice call in the language being learned, a lesson with no pass mark. -->
+    <!-- A week's live voice call in the language being learned, a lesson with no pass mark.
+The name of a study step: the week's live voice call in the language being learned. -->
     <string name="conversation_weekly">Sohbet</string>
     <string name="conversation_try_again_later">Rövanş bir sonraki çalışmanda</string>
     <string name="conversation_went_well">İyi gidenler</string>
     <string name="conversation_said_well">İyi kullandığın ifadeler</string>
     <string name="conversation_to_improve">Geliştirilecekler</string>
+    <!-- The call's goals, things to say, that the learner hasn't said yet. -->
     <string name="conversation_still_to_get_across">Henüz söylemediklerin</string>
     <string name="conversation_words_to_practice">Sesli söyleyerek çalışacağın kelimeler</string>
-    <!-- Labels of a correction: what the learner said, then a better way to say it. -->
     <string name="conversation_you_said_label">Söylediğin</string>
     <string name="conversation_better">Daha iyisi</string>
-    <!-- A button that plays a word or sentence aloud, such as "Listen to por favor". -->
     <string name="conversation_listen_to">%1$s ifadesini dinle</string>
     <string name="conversation_practice">Konuşma pratiği yap</string>
-    <!-- Who the practice call is with, such as "with Lucía · Waiter". -->
-    <string name="conversation_practice_with">%1$s ile · %2$s</string>
+    <string name="conversation_practice_with">%1$s ile · %2$s</string>
     <string name="conversation_call_length">Sohbet süresi</string>
     <string name="conversation_longer_calls_gate">Daha uzun sohbetler için abonelik gerekiyor</string>
     <string name="conversation_opens_when_ready">Sohbetin hazır olur olmaz açılır.</string>
     <string name="conversation_get_ready">Başla</string>
     <string name="conversation_get_ready_description">Bu ünite hakkında bir yapay zekâ karakteriyle kısa bir sesli sohbet.</string>
     <string name="conversation_getting_ready">Sohbetini hazırlıyoruz</string>
-    <string name="conversation_opens_here">Yaklaşık yarım dakika sürer.</string>
+    <string name="conversation_opens_here">Bu yaklaşık yarım dakika sürer.</string>
     <string name="conversation_writing_call">Sohbetini hazırlıyoruz</string>
     <string name="conversation_writing_call_phase">Seviyene uygun bir sohbet hazırlıyoruz</string>
     <string name="conversation_writing_call_line_1">Kiminle konuşacağını seçiyoruz…</string>
@@ -320,16 +308,13 @@
     <string name="conversation_exam_task_title">%1$s · Bölüm %2$s / %3$s</string>
     <string name="conversation_your_card">Kartın</string>
     <string name="conversation_preparation">Hazırlık</string>
-    <!-- How long the exam gives to prepare, such as "1 min". -->
-    <string name="conversation_prep">%1$s, sınavdaki gibi</string>
-    <string name="conversation_start_preparing">Hazırlığa başla</string>
+    <string name="conversation_prep">Sınavdaki gibi %1$s</string>
+    <string name="conversation_start_preparing">Hazırlanmaya başla</string>
     <string name="conversation_prep_over">Hazırlık süresi bitti.</string>
     <string name="conversation_prep_again">Yeniden başla</string>
-    <!-- A task's length when the exam gives a range, such as "3–4 min". -->
     <string name="conversation_minutes_range">%1$s–%2$s dk.</string>
     <string name="conversation_role_partner_label">Diğer adayla (yapay zekâ)</string>
     <string name="conversation_role_examiner_label">Değerlendiriciyle (yapay zekâ)</string>
-    <!-- Who the AI plays in a task, after its name: "Ana · other candidate (AI)". -->
     <string name="conversation_role_partner">diğer aday (yapay zekâ)</string>
     <string name="conversation_role_examiner">değerlendirici (yapay zekâ)</string>
     <string name="conversation_criterion_accuracy">Doğruluk</string>
@@ -346,14 +331,10 @@
     <string name="conversation_criterion_vocabulary">Kelime bilgisi</string>
     <string name="conversation_criterion_pronunciation">Telaffuz</string>
     <string name="conversation_criterion_questions">Sorular ve cevaplar</string>
-    <!-- A speaking exam criterion: how varied the learner's vocabulary and grammar are. -->
     <string name="conversation_criterion_range">İfade zenginliği</string>
     <string name="conversation_criterion_task">Bölümü tamamlama</string>
-    <!-- An estimate on the exam's scale for points, such as "18–20 of 25 points". -->
     <string name="conversation_band_points">%1$s / %2$s puan</string>
-    <!-- An estimate on the exam's band scale, such as "3–4 of 5". -->
     <string name="conversation_band">%1$s / %2$s</string>
-    <!-- How an estimate stands against the exam's level, such as "At B2". -->
     <string name="conversation_at_level">%1$s seviyesinde</string>
     <string name="conversation_near_level">%1$s seviyesine yakın</string>
     <string name="conversation_below_level">%1$s seviyesinin altında</string>

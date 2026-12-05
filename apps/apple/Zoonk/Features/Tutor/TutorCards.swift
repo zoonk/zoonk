@@ -83,8 +83,7 @@ struct TutorPlanChangeCard: View {
         if failed {
           FailureLine(
             message: LocalizedStringResource(
-              "That didn't save. Try again.", table: "Tutor",
-              comment: "Answering a plan change the buddy proposed failed")
+              "That didn't save. Try again.", table: "Tutor")
           )
           .typeStyle(.note)
         }
@@ -106,10 +105,9 @@ struct TutorPlanChangeCard: View {
         } label: {
           overridesNotice
             ? Text(
-              "Keep official date", tableName: "Tutor",
-              comment: "Declines a change and keeps the exam's official date")
+              "Keep official date", tableName: "Tutor")
             : Text(
-              "Not now", tableName: "Tutor", comment: "Declines a plan change the buddy proposed")
+              "Not now", tableName: "Tutor")
         }
         .buttonStyle(.outline)
 
@@ -119,11 +117,9 @@ struct TutorPlanChangeCard: View {
           } label: {
             overridesNotice
               ? Text(
-                "Use my date", tableName: "Tutor",
-                comment: "Applies a change that moves the exam off its official date")
+                "Use my date", tableName: "Tutor")
               : Text(
-                "Change my plan", tableName: "Tutor",
-                comment: "Applies a plan change the buddy proposed")
+                "Change my plan", tableName: "Tutor")
           }
           .buttonStyle(.mainAction)
           .buttonSizing(.flexible)
@@ -149,16 +145,13 @@ struct TutorPlanChangeCard: View {
       PlanChangeWords.appliedLine(todaySession: change.todaySession?.rawValue)
     case .declined:
       String(
-        localized: "Your plan stays as it was.", table: "Tutor",
-        comment: "A plan change was declined")
+        localized: "Your plan stays as it was.", table: "Tutor")
     case .undone:
       String(
-        localized: "Undone. Your plan is back as it was.", table: "Tutor",
-        comment: "A plan change was undone")
+        localized: "Undone. Your plan is back as it was.", table: "Tutor")
     case .replaced:
       String(
-        localized: "A newer suggestion replaced this one.", table: "Tutor",
-        comment: "A newer plan change replaced this one")
+        localized: "A newer suggestion replaced this one.", table: "Tutor")
     case .proposed:
       nil
     }
@@ -201,8 +194,7 @@ struct TutorMemoryUpdate: View {
       case .changedSince:
         FailureLine(
           message: LocalizedStringResource(
-            "Couldn't undo. It changed since.", table: "Tutor",
-            comment: "Undoing a memory change failed"))
+            "Couldn't undo. It changed since.", table: "Tutor"))
       case .failed, .undoing, nil:
         Label {
           Text(Self.line(changes))
@@ -221,8 +213,7 @@ struct TutorMemoryUpdate: View {
         if undo == .failed {
           FailureLine(
             message: LocalizedStringResource(
-              "Couldn't undo. Try again.", table: "Tutor",
-              comment: "Undoing a memory change didn't go through, and Undo stays to try again"))
+              "Couldn't undo. Try again.", table: "Tutor"))
         }
       }
     }
@@ -232,13 +223,11 @@ struct TutorMemoryUpdate: View {
   }
 
   private var undone: String {
-    String(localized: "Change undone", table: "Tutor", comment: "A memory change was undone")
+    String(localized: "Change undone", table: "Tutor")
   }
 
   static func line(_ changes: [TutorMemoryChange]) -> String {
-    String(
-      localized: "Memory updated: \(statement(changes))", table: "Tutor",
-      comment: "What the buddy now remembers; the argument is the fact")
+    "\(String(localized: "Memory updated:", table: "Tutor")) \(statement(changes))"
   }
 
   private static func statement(_ changes: [TutorMemoryChange]) -> String {

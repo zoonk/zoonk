@@ -253,7 +253,8 @@ data class SpokenHeard(
 /**
  * A screen's verdict. [checked] is false for a typed answer the server didn't grade (shown with the
  * sample answer, not as wrong); [attemptId] ties a verdict given on the device to the server's word
- * on it, which adds [savedMistake] later.
+ * on it, which adds [savedMistake] later. [disputeId] is set on a wrong spoken take that hasn't counted
+ * yet, which the learner can say they said right; once they did, it is [disputed] and counts neither way.
  */
 @Immutable
 data class StepResult(
@@ -270,6 +271,8 @@ data class StepResult(
     val spelling: String? = null,
     val attemptId: String? = null,
     val heard: SpokenHeard? = null,
+    val disputeId: String? = null,
+    val disputed: Boolean = false,
 )
 
 fun LessonStepCheckResult.toStepResult(answerText: String?): StepResult =
@@ -287,7 +290,10 @@ fun LessonStepCheckResult.toStepResult(answerText: String?): StepResult =
         spelling = spelling,
     )
 
-/** A saved answer's result; a recording, which has no answer to show, shows what was heard. */
+/**
+ * A saved answer's result; a recording, which has no answer to show, shows what was heard. A take the learner said they said
+ * right comes back disputed: "Not counted".
+ */
 fun LessonRunAnswerResult.toStepResult(isRecording: Boolean): StepResult =
     LessonStepCheckResult(
         checked = checked,
@@ -301,7 +307,10 @@ fun LessonRunAnswerResult.toStepResult(isRecording: Boolean): StepResult =
         score = score,
         spelling = spelling,
     ).toStepResult(answerText)
-        .copy(heard = answerText?.takeIf { isRecording }?.let { SpokenHeard(it, words = emptyList(), wordsToPractice = emptyList()) })
+        .copy(
+            heard = answerText?.takeIf { isRecording }?.let { SpokenHeard(it, words = emptyList(), wordsToPractice = emptyList()) },
+            disputed = disputed == true,
+        )
 
 /** Main's `fromSpokenGrade`: what was heard, and the sentence to say when it wasn't right. */
 fun SpokenAnswerGrade.toStepResult(targetText: String): StepResult =
@@ -314,4 +323,5 @@ fun SpokenAnswerGrade.toStepResult(targetText: String): StepResult =
         score = score,
         attemptId = attemptId.toString(),
         heard = SpokenHeard(transcript, words, wordsToPractice),
+        disputeId = disputeId?.toString(),
     )

@@ -124,26 +124,23 @@ struct UnitCircleCanvas: View {
     return UnitCircleAngle.piFraction(degrees)
       ?? String(
         localized: "\(ActivityNumberFormat.format(degrees * .pi / 180)) rad",
-        table: "ActivitiesCharts",
-        comment: "An angle in radians, like 2.5 rad")
+        table: "ActivitiesCharts")
   }
 
   private func trigName(_ trig: UnitCircleFields.Trig) -> String {
     switch trig {
     case .sin:
       String(
-        localized: "sin", table: "ActivitiesCharts",
-        comment: "Short name of sine (sen in Portuguese and Spanish)")
-    case .cos: String(localized: "cos", table: "ActivitiesCharts", comment: "Short name of cosine")
-    case .tan: String(localized: "tan", table: "ActivitiesCharts", comment: "Short name of tangent")
+        localized: "sin", table: "ActivitiesCharts")
+    case .cos: String(localized: "cos", table: "ActivitiesCharts")
+    case .tan: String(localized: "tan", table: "ActivitiesCharts")
     }
   }
 
   private func valueText(_ value: Double?) -> String {
     value.map { ActivityNumberFormat.format($0, digits: 2) }
       ?? String(
-        localized: "undefined", table: "ActivitiesCharts",
-        comment: "A tangent that doesn't exist, at 90°")
+        localized: "undefined", table: "ActivitiesCharts")
   }
 
   private static func color(_ trig: UnitCircleFields.Trig) -> Color {
@@ -182,8 +179,7 @@ struct UnitCircleCanvas: View {
 
       if fields.show.contains(where: { $0 != .tan }) {
         Text(
-          "As the point turns", tableName: "ActivitiesCharts",
-          comment: "Above the sine and cosine waves"
+          "As the point turns", tableName: "ActivitiesCharts"
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
@@ -213,8 +209,7 @@ struct UnitCircleCanvas: View {
         ChartsHandle(isEnabled: !isChecked)
           .chartsAdjustable(
             label: Text(
-              "Point on the circle", tableName: "ActivitiesCharts",
-              comment: "The unit circle's point, for VoiceOver"),
+              "Point on the circle", tableName: "ActivitiesCharts"),
             value: "\(angleText(degrees)). \(valueList)", isEnabled: !isChecked
           ) { steps in
             turn(to: degrees + Double(steps) * (abs(steps) > 1 ? 45 / 10 : step))
@@ -385,7 +380,7 @@ struct UnitCircleCanvas: View {
     var text = String(
       localized:
         "A circle of radius 1 with a point at \(angleText(degrees)). Its height is the sine and its sideways distance from the center is the cosine: \(valueList).",
-      table: "ActivitiesCharts", comment: "The unit circle, for VoiceOver")
+      table: "ActivitiesCharts")
 
     if isChecked, let target, case .numeric(_, let answer, _, _, _, _, _) = context.check {
       text +=
@@ -393,7 +388,7 @@ struct UnitCircleCanvas: View {
         + String(
           localized:
             "The question asks about \(angleText(target.degrees)), where \(trigName(target.output)) = \(valueText(answer)).",
-          table: "ActivitiesCharts", comment: "The checked angle on a unit circle, for VoiceOver")
+          table: "ActivitiesCharts")
     }
 
     return text

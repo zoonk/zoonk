@@ -25,8 +25,10 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.audio.GradeOutcome
+import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
+import com.zoonk.android.feature.player.HeardWords
 import com.zoonk.android.feature.player.LessonExplain
 import com.zoonk.android.feature.player.LessonVerdict
 import com.zoonk.android.feature.player.LocalLessonSpeech
@@ -176,9 +178,10 @@ internal fun MistakeLessonQuestion(
         }
     }
     val shown = lesson.shownVerdict(viewModel.cantTalk, viewModel.cantListen)
-    val graded = state.run.phase as? RunPhase.Checked
-    val notSure = state.run.answers[state.run.index]?.blank == true
-    val drillNotes = hasDrillAnswerNotes(task.drill, notSure, state.lessonGrade?.trap)
+    val disputed = state.run.index in state.disputed
+    val graded = (state.run.phase as? RunPhase.Checked)?.takeUnless { disputed }
+    val notSure = state.run.answers[state.run.index]?.blank == true && !disputed
+    val drillNotes = !disputed && hasDrillAnswerNotes(task.drill, notSure, state.lessonGrade?.trap)
     val mistakeNote = graded?.feedback?.takeIf { it.fixedCount > 1 || it.requiresLaterDay }
     val verdict =
         practiceVerdict(
@@ -186,6 +189,9 @@ internal fun MistakeLessonQuestion(
             graded?.feedback,
             index = state.run.index,
             language = task.language,
+            dispute = state.dispute,
+            onDispute = viewModel::disputeTake,
+            onSendRecording = viewModel::sendTakeRecording,
             boardMisses = boardMisses.value,
             notes =
                 if (drillNotes || mistakeNote != null) {
@@ -274,6 +280,7 @@ internal fun MistakeLessonQuestion(
                     DrillNote(task.drill, openLesson, answered = checked)
                 }
                 StepView(task.step, lesson, screen, actions, navigator, language, part, writingOptions = false)
+                if (part.showsTurn) HeardWords(lesson, task.step)
             }
         }
     }
@@ -293,6 +300,9 @@ private fun practiceVerdict(
     feedback: AnswerFeedback?,
     index: Int,
     language: String,
+    dispute: TakeDispute?,
+    onDispute: () -> Unit,
+    onSendRecording: () -> Unit,
     boardMisses: (@Composable () -> Unit)?,
     notes: (@Composable () -> Unit)?,
     onContinue: () -> Unit,
@@ -304,7 +314,7 @@ private fun practiceVerdict(
     shown ?: return null
     val arrives = remember(index) { seen != index }
     SideEffect { seen = index }
-    val explains = notes != null || shown.explains(language, boardMisses != null, recap = false)
+    val explains = !shown.result.disputed && (notes != null || shown.explains(language, boardMisses != null, recap = false))
     val save =
         when {
             feedback == null -> null
@@ -347,6 +357,9 @@ private fun practiceVerdict(
             language = language,
             onExplain = if (explains) ({ explaining = index }) else null,
             explainFocus = row,
+            dispute = dispute,
+            onDispute = onDispute,
+            onSendRecording = onSendRecording,
         )
     }
 }

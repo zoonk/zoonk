@@ -11,6 +11,7 @@
   "practice_finish_now": "e86838ccd9a99978ee45085d00d975587a00fade67b0456390598a42d2dd78b3",
   "practice_finish_ready_detail": "f466d2d3c854ed8f7b53a37282587d5d8ebcc2bc85fe4cf5edbae7d9e53e2334",
   "practice_finish_ready_title": "6715d1c47d0f264944292968382b98d939371fa52d60ed22286a12694688179a",
+  "practice_leave_saved": "b1448a2c4504d695407c610d51dc62c9308f59d354597bb4ae0699c1bde5b4f5",
   "practice_net": "3a87d7e35a6f1aaa7edbd53292191c9f101e3af51d68cc3f9835d0b3a7be1b1c",
   "practice_net_hint": "b4c677dbcb8678c9c429086c2217666a4bb8e1a4e131070459cd17f4582c262c",
   "practice_net_right": "50126986393a5f47fe691d0b6a74dbb509029b89be4d049bf905a560f18c3fa4",
@@ -30,13 +31,12 @@
     <string name="practice_check">Comprobar</string>
     <string name="practice_continue">Continuar</string>
     <string name="practice_finish">Finalizar</string>
-    <!-- Goes to the next question of a test graded only at its end. -->
+    <string name="practice_leave_saved">Salir. Tus respuestas están guardadas.</string>
     <string name="practice_next">Siguiente</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Terminar con estas respuestas</string>
     <string name="practice_undo">Deshacer</string>
     <string name="practice_undo_failed">No se pudo guardar. Inténtalo de nuevo.</string>
-    <!-- Where the learner is in a test, such as "3 of 10". -->
     <string name="practice_count">%1$d de %2$d</string>
     <string name="practice_try_again">Intentar de nuevo</string>
     <string name="practice_finish_ready_title">No queda nada por responder</string>
@@ -54,7 +54,6 @@
         <item quantity="many">%d errores</item>
         <item quantity="other">%d errores</item>
     </plurals>
-    <!-- Right answers minus wrong ones, which can be negative. -->
     <string name="practice_net">neto %1$d</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>

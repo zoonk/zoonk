@@ -45,7 +45,7 @@ struct DuelShowdown: View {
         ? LocalizedStringResource(
           "You beat the Trickster!", table: "Practice", comment: "A won Trickster duel.")
         : LocalizedStringResource(
-          "Not this time", table: "Practice", comment: "A lost Trickster duel.")
+          "Not this time", table: "Practice")
     ) {
       HStack(alignment: .bottom, spacing: 4) {
         if won {

@@ -606,6 +606,7 @@ msgid "In your plan"
 msgstr "내 계획에 포함"
 
 #. Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.
+#. Button after sending the learner's recording to our team failed.
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/_components/save-error.tsx
@@ -636,6 +637,7 @@ msgstr "내 계획에 포함"
 #: src/session/next-stop-bar.tsx
 #: src/session/open-next-step.tsx
 #: src/speech/speech-parts.tsx
+#: src/speech/spoken-dispute.tsx
 #: src/topic-outline/far-topic-sheet.tsx
 #: src/writing/writing-start.tsx
 msgctxt "FazwRl"
@@ -1255,6 +1257,12 @@ msgstr "예상이 맞았어요!"
 msgctxt "--l7ni"
 msgid "Not quite"
 msgstr "정답이 아니에요"
+
+#. Verdict once the learner said their spoken answer was right: that recording counts neither as right nor as wrong.
+#: src/_components/verdict-bar.tsx
+msgctxt "jL04fm"
+msgid "Not counted"
+msgstr "집계되지 않음"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "pWC3pf"
@@ -6697,19 +6705,6 @@ msgid "Words that were hard to say come back here."
 msgstr "말하기 어려웠던 단어가 여기에 다시 나와요."
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/questions/choice-question.tsx
-#: src/session/question-block/question-feedback.tsx
-#: src/wait/wait-quiz.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "답안 피드백"
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "kA_8QW"
-msgid "We heard “{heard}”"
-msgstr "이렇게 들렸어요: “{heard}”"
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "XYrbkk"
 msgid "Nothing said this time"
 msgstr "이번에는 말한 단어가 없어요"
@@ -6744,6 +6739,19 @@ msgstr "다시 소리 내어 말하기"
 msgctxt "tEkD6s"
 msgid "Sentence {current, number} of {total, number}"
 msgstr "{total, number}문장 중 {current, number}번째"
+
+#: src/language/pronunciation/pronunciation-verdict.tsx
+#: src/questions/choice-question.tsx
+#: src/session/question-block/question-feedback.tsx
+#: src/wait/wait-quiz.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "답안 피드백"
+
+#: src/language/pronunciation/pronunciation-verdict.tsx
+msgctxt "kA_8QW"
+msgid "We heard “{heard}”"
+msgstr "이렇게 들렸어요: “{heard}”"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "zhvWvI"
@@ -13188,6 +13196,30 @@ msgstr "음성이 재생되지 않았어요."
 msgctxt "VCI_Bp"
 msgid "Here's what it says:"
 msgstr "이런 내용이에요:"
+
+#. Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them.
+#: src/speech/spoken-dispute.tsx
+msgctxt "CiCYxA"
+msgid "I said it right"
+msgstr "맞게 말했어요"
+
+#. After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer.
+#: src/speech/spoken-dispute.tsx
+msgctxt "Io44LE"
+msgid "Our team can listen to this recording and fix how we check speech."
+msgstr "저희 팀에서 이 녹음을 듣고 음성 답변 확인 방식을 개선할 수 있어요."
+
+#. Button that sends the recording of the learner's spoken answer to our team.
+#: src/speech/spoken-dispute.tsx
+msgctxt "4nDomF"
+msgid "Send recording"
+msgstr "녹음 보내기"
+
+#. After the learner sent the recording of their spoken answer to our team.
+#: src/speech/spoken-dispute.tsx
+msgctxt "Dj9BIG"
+msgid "Recording sent"
+msgstr "녹음을 보냈어요"
 
 #. Marks a topic that comes up often in the exam.
 #: src/syllabus/frequency-chip.tsx

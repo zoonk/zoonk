@@ -29,7 +29,6 @@
     <!-- Under the last question's answer: there are no more questions to guess. -->
     <!-- Under a warm-up question: a guess never counts -->
     <string name="warm_up_guess_hint">気軽にどうぞ。答えは成績に影響しません。</string>
-    <!-- Title of the plan's wait once the plan is ready and the learner is still guessing. -->
     <string name="warm_up_plan_ready">学習計画ができました</string>
     <!-- Under "Your plan is ready" on the daily study time question, which comes before the plan shows. -->
     <string name="warm_up_plan_ready_one_question">あと1問答えると、学習計画を見られます。</string>

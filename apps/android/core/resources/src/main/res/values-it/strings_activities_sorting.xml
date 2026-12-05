@@ -11,22 +11,21 @@
   "activities_sorting_belongs_in": "991077750b4aba26c2953c95c4a712de9c4caf78389af68c6a4db3aea91db4b6",
   "activities_sorting_cards_to_match": "726df11b7253521d20204557a0ff372c2210a533a35a5d5cbd123b439ae5522e",
   "activities_sorting_cause": "9f0037391563f4d01308b5ed0775857e9b3a9e6eafbfb26aa3616fd0821fe4a6",
-  "activities_sorting_cause_picked": "3d5d7dcb6a39ada97ffd140810ec25e9c2bc9c94bf21e38dd64a5f9aadd5464d",
+  "activities_sorting_cause_picked": "487fd3f973590ce1072d0f7b882cf2c66e4ab6f471f01ba1a2d7e972a685da39",
   "activities_sorting_causes_and_effects": "9dde80298b887909f2c271871da99bfe1bef810b5b67d3fe335646a8b097a9aa",
   "activities_sorting_checked_group": "0743cfb269920b1371c83a39a608626f2bc0bb6d7d721b645b48000d128de85a",
-  "activities_sorting_correct_answer": "7b753fc7919efcb14e64862247e8664ade3288bfc3f377df453914df04308073",
   "activities_sorting_drag_onto_timeline": "7835b020a50e61ff20776e6c6f9b5f79ddf7b279a4d725a5ee70dc62ebd0ce6e",
   "activities_sorting_drag_steps": "24b2e58216b4073da19c8e91b0328aeef0f12febbef08f1f0ebac78a99d3ac15",
   "activities_sorting_events_placed": "b05cbfe03c0778920623f71ec869553c98552882adcd2b146df081510e28b04f",
-  "activities_sorting_every_spot_named": "7c01ade0cc982cca43040b96dc5fbc4ded6708af769a6f4f56ac34f3950a7693",
+  "activities_sorting_every_spot_named": "eace5c54086f4916273ea2105191a5837946f35bd8cc7abd2c542f85d581e965",
   "activities_sorting_gap_between": "e9e9c913bf08d8d30e31645ebfc7e08786ce53f3b951e078c2dd7026a672746f",
   "activities_sorting_how_they_connect": "a8e2fb5facc4d92d0e9637910deb86fcb4325cb437c6d28d4c5fbe43281fb0be",
   "activities_sorting_is_in": "b1bccd0edb8c511e7cc9186957f7c166038636ec5d0d77b218bf14fa88a0831b",
   "activities_sorting_is_in_next": "6083737a92d82f05b18cce08773656bdac2c47ad2aec72115b91e173e8aeafa3",
-  "activities_sorting_led_to": "ffb0523fb63dc03ec6b750b52ab7641832f59d43ed3bbc095980fc5b1d142568",
-  "activities_sorting_linked": "f6a13120ebbbb55f8a83ef74cbfbaa3f2eb293c931c76675dcb3813b7f5d542a",
+  "activities_sorting_led_to": "72dc816c70b01d1e7fac518f7df77e372edec6c5113ba1e749876db4f1f39260",
+  "activities_sorting_linked": "f5ff4b964b88c7002b685b7efd0f2e5ababa1c22914f448d661deea62f85f018",
   "activities_sorting_links_count": "ab27d2e8612e4f2b601e10e443ae5525fb32f4d6e44a581f3f4d5e5e2f6d3acc",
-  "activities_sorting_missed_link": "62e05b7b22b9b72e2d83a7159b043cb8bd7dd5e72c9dd2da767485decd2e1478",
+  "activities_sorting_missed_link": "5966dd79e4cb93263808aeb77b5d047abb8bc926da4e6d3f48326b737b1de3d6",
   "activities_sorting_more_count": "fa678324a1a5ae31b29690a1092476d2d13a5bea0ab26bd2bf1c90f63c92d198",
   "activities_sorting_move_to": "fc3f63a947add199cef818d2a8ab96851ef53ee6ab8f725331c5b364413ce6ab",
   "activities_sorting_name_on_spot": "b841090480557230ff9224af4518aceb3242d5da2dcc47d206b8b2e58e5303bd",
@@ -35,19 +34,19 @@
   "activities_sorting_names_dont_belong": "629722027653674ed375e9f9e1c1a392595102ae950d09dbbc90ec1c24d1bb4d",
   "activities_sorting_names_left_over": "7b2f921d871a8712b703e43437c7afbdb8bde87f55683aee8cd7f6edb960984c",
   "activities_sorting_no_cards": "850f2dbe23077f1dbf99399c615282c8b4882142bef3e86e6a66284ebfb5252e",
-  "activities_sorting_not_a_link": "7ed7b5cf8b8d9a69c51bcc2b8931e7940891cd6a52a0fde27c246b13d739ab3a",
-  "activities_sorting_not_quite": "0429dd4a0fdfca43069b010b63cfc697d48a56ea7d27424ad1b1a7b2687eeb90",
-  "activities_sorting_not_straight": "75fd2820d3d616832c8c21489f2bf7e9c072accba2eabfd10de3db89438a0966",
+  "activities_sorting_not_a_link": "1238e6f57536386d73b3dc28cb63f86744413a82c402c75e53719af4a858e89b",
+  "activities_sorting_not_quite": "68bfaaed35ac763af3690766377a2502325188087f76d9d2057c4681b3f98251",
+  "activities_sorting_not_straight": "33ecafe3bd6f595af25f360d854c75aed92bd91ca8176fca010ecb91a23a7b10",
   "activities_sorting_now_pick": "94e2863384096f65340844f0cee4a0fcc51d58d36273753a7a94d7457c16eddc",
   "activities_sorting_pick_a_name": "07a4dae1649db3134de4f534a45cf6a72bb346b77f65c1882d2234bfc855bae9",
   "activities_sorting_pick_cause": "9f37b7651859212c583b07ee1e89e2b5d38ead54188921def03263d5f35a00bc",
   "activities_sorting_place_on_timeline": "de860efddcd5353198524e5378c6f1aeb602b02d1fe3fdeb86df3be20334394e",
   "activities_sorting_put_on_spot": "8596cc8e97bb59e02f0dd756c0517df8f4af1997dbf371a5b6bac99e40565a93",
   "activities_sorting_remove_link": "211ed849d0a6752dea85dcb4808a12d8b311712ec433ab2632852a582377fed1",
-  "activities_sorting_removed": "b99e186159f45052d06904b172585d5c081180662601343fdbccb19aab387b7a",
+  "activities_sorting_removed": "33a2223e19d1d884d6ffe870425c9d1a0658bdbbe010eddcd1e2203952298c27",
   "activities_sorting_right_count": "c207e2d5475c46203eb6111cd569edffd50584d7dc3fae5ad2a85eab90760ced",
   "activities_sorting_right_group": "2f69eab2f75a20601e6ca6b3c99722ca31a16c04635fea5eb57a76b927e9ede6",
-  "activities_sorting_right_order": "94898a3a0085a5a518bd3aecb0c7bea98e87e06e2bccc1a612fb64551be92ff5",
+  "activities_sorting_right_order": "36c1cba5285e83b7ae870f84c99419da8e99c64cdd64f2aac8f7fe9ab9ab0bfe",
   "activities_sorting_show_real_dates": "46ee17809f2181e9cecb680c8dec73640e89f8a2df6177dd970b686b1fba39b7",
   "activities_sorting_sorted_count": "147d6920c96ed42c9001d3f741e2ef2c07f76f4ba2fb77c8f76c1bdcba852738",
   "activities_sorting_spot_empty": "f7c85be90c2be7c22219f9e3b6d8f712a309b74fce90fef0bae0553a9f148424",
@@ -57,8 +56,8 @@
   "activities_sorting_step_you_had_it_at": "4082b527f8577dc46d86e6ddb3fa12c72037a7e7f5f383ed45f2a08757e794d8",
   "activities_sorting_steps_in_your_order": "4ac9c382ccc3147b8329f91ad399675e8378600d7ba8ae58c911e349728b53d7",
   "activities_sorting_tap_a_name": "1685d8f0693c98fabbf3c6bbf7f86b631627f651dcced3014b71df07d5e30438",
-  "activities_sorting_time_between": "5f8f45f987b03d5677842c2c7d471588cb02460e5e4680afcb67c514cea68509",
-  "activities_sorting_timeline_from": "507274eb3d7ed293ecb091a0bb5047c9c733bddf8f25b2687d30e955b2c9ae9c",
+  "activities_sorting_time_between": "19cb93951eb2c564cade391cec52c80dd4de83f9d4b33957b51021b39605b90d",
+  "activities_sorting_timeline_from": "c71c49ea3fd9c68bdfa6bd4e02d33f093b7c90d4941c583fc81d78bae0239180",
   "activities_sorting_took_back": "9f50239a2fc8a1ba5d1df7b434980fbbef2c7bf20d38a0cba3848d3f2186d434",
   "activities_sorting_undo": "d4037d157ebd302a43a9f0f3105f68154b5e6fd2fda1f872b55f4002f6e1b750",
   "activities_sorting_what_each_number_shows": "2faa8a2af7f6d7b7b18e05c565babecc3056b879b9a7e7a4555fb79c5dd2a549",
@@ -83,17 +82,15 @@
     </plurals>
     <!-- Under the card being sorted, above the groups to choose from. -->
     <string name="activities_sorting_which_group">A quale gruppo appartiene?</string>
-    <!-- Takes back the card sorted last. -->
     <string name="activities_sorting_undo">Annulla</string>
     <!-- On a group, beside the last card sorted into it: how many more cards it holds, like "+2". -->
     <string name="activities_sorting_more_count">+%1$d</string>
-    <!-- Read by TalkBack after a card is sorted; the last one is the card to sort now, like "Melting ice is in Same substance. Next: Rusting iron." -->
+    <!-- Read by screen readers after a card is sorted; {next} is the card to sort now. -->
     <string name="activities_sorting_is_in_next">%1$s è nel gruppo %2$s. Prossima carta: %3$s.</string>
-    <!-- Read by TalkBack after the last card is sorted or a card is moved, like "Melting ice is in Same substance." -->
     <string name="activities_sorting_is_in">%1$s è nel gruppo %2$s.</string>
-    <!-- Read by TalkBack after Undo: this card is back to be sorted again, like "Took back Melting ice." -->
+    <!-- Read by screen readers after Undo: this card is back to be sorted again. -->
     <string name="activities_sorting_took_back">Hai ripreso %1$s.</string>
-    <!-- Once every card has a group; choosing a card opens a menu to move it to another group. -->
+    <!-- Shown once every card has a group. Choosing a card opens a menu that moves it to another group. -->
     <string name="activities_sorting_all_sorted">Hai sistemato tutte le carte. Scegline una per spostarla.</string>
     <!-- Title of the menu that moves a sorted card to another group. -->
     <string name="activities_sorting_move_to">Sposta in</string>
@@ -116,18 +113,14 @@
     <string name="activities_sorting_badge_put_in_order">Metti in ordine</string>
     <string name="activities_sorting_steps_in_your_order">Passaggi, nel tuo ordine</string>
     <string name="activities_sorting_drag_steps">Tieni premuto e trascina i passaggi per ordinarli.</string>
-    <!-- In Explain, above a process's steps in their true order with why each comes there. -->
-    <string name="activities_sorting_right_order">L’ordine giusto</string>
-    <!-- Where the learner had a step that's out of place, like "You had it at 3". -->
+    <string name="activities_sorting_right_order">L’ordine corretto</string>
     <string name="activities_sorting_you_had_it_at">Lo avevi messo in posizione %1$d</string>
-    <!-- For TalkBack, before a checked step the learner had in its right place, like "Step 2, where you had it:". -->
     <string name="activities_sorting_step_where_you_had_it">Passaggio %1$d, dove l’avevi messo:</string>
     <!-- For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:". -->
     <string name="activities_sorting_step_you_had_it_at">Passaggio %1$d, lo avevi messo in posizione %2$d:</string>
-    <!-- The name of the two columns of cards, for TalkBack. -->
     <string name="activities_sorting_cards_to_match">Carte da abbinare</string>
-    <!-- Before why a picked pair is wrong, like "Not quite: those two don't go together." The pair is wrong, not almost right. -->
-    <string name="activities_sorting_not_quite">Non è la coppia giusta:</string>
+    <!-- Starts the explanation of why the learner's answer is wrong. -->
+    <string name="activities_sorting_not_quite">Non proprio:</string>
     <string name="activities_sorting_badge_link_causes">Collega cause ed effetti</string>
     <string name="activities_sorting_pick_cause">Scegli una causa, poi il suo effetto.</string>
     <!-- After a cause is picked, like "Now pick what Years of drought led to." -->
@@ -138,38 +131,26 @@
         <item quantity="many">%1$d nessi su %2$d</item>
         <item quantity="other">%1$d nessi su %2$d</item>
     </plurals>
-    <!-- On the picked card: what it caused comes next. -->
     <string name="activities_sorting_cause">Causa</string>
-    <!-- A link that isn't in the story, like "Dust storms didn't lead straight to Prairie plowed for wheat here. Try another link." -->
-    <string name="activities_sorting_not_straight">In questa storia non c’è un nesso diretto da %1$s a %2$s. Prova un altro nesso.</string>
-    <!-- After a link is taken away, like "Removed: Years of drought led to Dust storms." -->
-    <string name="activities_sorting_removed">Nesso rimosso: da %1$s a %2$s.</string>
-    <!-- After a link is made, like "Linked: Years of drought led to Dust storms." -->
-    <string name="activities_sorting_linked">Nesso creato: da %1$s a %2$s.</string>
-    <!-- After a cause is picked, like "Years of drought picked. Now pick what it led to." -->
-    <string name="activities_sorting_cause_picked">Hai scelto %1$s. Ora scegli l’effetto.</string>
-    <!-- The name of the list of causes and effects, for TalkBack. -->
+    <string name="activities_sorting_not_straight">In questo caso, %1$s non ha portato direttamente a %2$s. Prova un altro nesso.</string>
+    <string name="activities_sorting_removed">Nesso rimosso: %1$s ha portato a %2$s.</string>
+    <string name="activities_sorting_linked">Nesso creato: %1$s ha portato a %2$s.</string>
+    <string name="activities_sorting_cause_picked">Hai scelto %1$s. Ora scegli il suo effetto.</string>
     <string name="activities_sorting_causes_and_effects">Cause ed effetti</string>
-    <!-- The name of the list of links made, for TalkBack. -->
     <string name="activities_sorting_your_links">I tuoi nessi</string>
-    <!-- The name of the list of an explained cause-and-effect chain's links, which the lesson drew, for TalkBack. -->
+    <!-- Names the list of an explained cause-and-effect chain's links, which the lesson drew. -->
     <string name="activities_sorting_how_they_connect">Come si collegano</string>
-    <!-- Read by TalkBack in place of the arrow between a cause and its effect. -->
-    <string name="activities_sorting_led_to">all’origine di</string>
-    <!-- Under a link the learner made that the story doesn't have. -->
-    <string name="activities_sorting_not_a_link">Nesso assente in questa storia</string>
-    <!-- Under a link the story has that the learner didn't make. -->
-    <string name="activities_sorting_missed_link">Nesso mancante</string>
-    <!-- A button that takes a link away, like "Remove the link from Years of drought to Dust storms". -->
+    <string name="activities_sorting_led_to">ha portato a</string>
+    <!-- Marks a cause-and-effect link the learner made that isn't part of the story. -->
+    <string name="activities_sorting_not_a_link">Nesso non presente in questa storia</string>
+    <string name="activities_sorting_missed_link">Nesso non individuato</string>
     <string name="activities_sorting_remove_link">Rimuovi il nesso da %1$s a %2$s</string>
     <string name="activities_sorting_badge_place_in_time">Colloca nel tempo</string>
     <!-- A year before the common era, like "51 BCE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
     <string name="activities_sorting_year_bce">%1$s a.C.</string>
     <!-- A year of the common era, on a timeline that also has BCE years, like "1969 CE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
     <string name="activities_sorting_year_ce">%1$s d.C.</string>
-    <!-- What TalkBack reads for an event once the real dates show: its real year, then the learner's guess, like "51 BCE. Your guess: 2000 CE". -->
     <string name="activities_sorting_year_and_guess">%1$s. La tua stima: %2$s</string>
-    <!-- Where the learner placed an event, like "Your guess: 2000 CE". -->
     <string name="activities_sorting_your_guess">La tua stima: %1$s</string>
     <!-- How many of a timeline's events the learner placed, of all of them, like "2 of 5 events placed". -->
     <plurals name="activities_sorting_events_placed">
@@ -177,12 +158,10 @@
         <item quantity="many">%1$d eventi posizionati su %2$d</item>
         <item quantity="other">%1$d eventi posizionati su %2$d</item>
     </plurals>
-    <!-- Places the next event on the timeline, like "Place Moon landing on the timeline". -->
     <string name="activities_sorting_place_on_timeline">Posiziona %1$s sulla linea del tempo</string>
     <string name="activities_sorting_drag_onto_timeline">Tocca per posizionare, oppure tieni premuto e trascina sulla linea del tempo.</string>
     <string name="activities_sorting_show_real_dates">Mostra le date esatte</string>
-    <!-- The name of the list of gaps between dates, for TalkBack. -->
-    <string name="activities_sorting_time_between">Intervallo tra le date</string>
+    <string name="activities_sorting_time_between">Tempo tra le date</string>
     <!-- An exact gap in years, like "66 years". -->
     <plurals name="activities_sorting_years">
         <item quantity="one">%1$s anno</item>
@@ -197,19 +176,14 @@
     </plurals>
     <!-- After a gap in years: the two events and their years, like "from Cleopatra rules Egypt (51 BCE) to Moon landing (1969 CE)". -->
     <string name="activities_sorting_gap_between">da %1$s (%2$s) a %3$s (%4$s)</string>
-    <!-- What the timeline's drawing covers, for TalkBack, like "A timeline from 3000 BCE to 2000 CE." -->
-    <string name="activities_sorting_timeline_from">Una linea del tempo dal %1$s al %2$s.</string>
+    <string name="activities_sorting_timeline_from">Una linea del tempo da %1$s a %2$s.</string>
     <string name="activities_sorting_badge_label_it">Assegna un’etichetta</string>
-    <!-- Read by TalkBack when a name goes on a numbered spot of the picture, like "Aorta on spot 5." -->
     <string name="activities_sorting_name_on_spot">%1$s sul punto %2$s.</string>
-    <!-- Read by TalkBack when a name is taken off its spot, like "Aorta taken off." -->
     <string name="activities_sorting_name_taken_off">Hai rimosso %1$s.</string>
     <!-- Above the names while a spot waits for one, like "Tap a name for spot 2, or hold and drag it onto any spot." -->
     <string name="activities_sorting_tap_a_name">Tocca un nome per il punto %1$d, oppure tienilo premuto e trascinalo su un punto qualsiasi.</string>
-    <string name="activities_sorting_every_spot_named">Ogni punto ha un nome. Per cambiarlo, tocca il punto.</string>
-    <!-- The name of the list of names to place, for TalkBack. -->
+    <string name="activities_sorting_every_spot_named">Ogni punto ha un nome. Scegli un punto per cambiarne il nome.</string>
     <string name="activities_sorting_names">Nomi</string>
-    <!-- The name of the names no spot took, once the diagram is checked, for TalkBack. -->
     <string name="activities_sorting_names_left_over">Nomi rimasti</string>
     <!-- After the line above the names, so the learner knows some are left over, like "2 names don't belong on the diagram." -->
     <plurals name="activities_sorting_names_dont_belong">
@@ -217,18 +191,11 @@
         <item quantity="many">Nel diagramma non c’è posto per %1$d nomi.</item>
         <item quantity="other">Nel diagramma non c’è posto per %1$d nomi.</item>
     </plurals>
-    <!-- Puts a name on a numbered spot, like "Put Aorta on spot 5". Also a TalkBack action on each name. -->
     <string name="activities_sorting_put_on_spot">Metti %1$s sul punto %2$d</string>
-    <!-- The name of the list of numbered spots, for TalkBack. -->
     <string name="activities_sorting_spots_to_label">Punti da etichettare</string>
-    <!-- The name of the list that says what each number on an explored picture shows, for TalkBack. -->
     <string name="activities_sorting_what_each_number_shows">Cosa indica ogni numero</string>
-    <!-- A numbered spot with no name yet, for TalkBack, like "Spot 3: empty". -->
     <string name="activities_sorting_spot_empty">Punto %1$d: vuoto</string>
     <!-- A numbered spot and its name, for TalkBack, like "Spot 3: Right ventricle". -->
     <string name="activities_sorting_spot_named">Punto %1$d: %2$s</string>
-    <!-- On the spot waiting for a name. -->
     <string name="activities_sorting_pick_a_name">Scegli un nome</string>
-    <!-- For TalkBack, after a spot's wrong name once checked, like "Correct answer: Right atrium". -->
-    <string name="activities_sorting_correct_answer">Risposta corretta: %1$s</string>
 </resources>

@@ -30,7 +30,7 @@ struct PronunciationSentenceView: View {
         .disabled(!canListen)
 
       if let tip = sentence.tip, grade?.isCorrect == false {
-        Text(tip)
+        LessonRichText(tip)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
       }
@@ -194,7 +194,7 @@ private struct ListenButtons: View {
       HStack(spacing: 8) {
         button(.normal) {
           Label {
-            Text("Listen", tableName: "Voice", comment: "Plays the word")
+            Text("Listen", tableName: "Voice")
           } icon: {
             ListenIcon(value: .normal, pace: pace, state: state) {
               Image(systemName: "speaker.wave.2")
@@ -204,7 +204,7 @@ private struct ListenButtons: View {
 
         button(.slow) {
           Label {
-            Text("Listen slowly", tableName: "Voice", comment: "Plays the word slowly")
+            Text("Listen slowly", tableName: "Voice")
           } icon: {
             ListenIcon(value: .slow, pace: pace, state: state) {
               SnailIcon()

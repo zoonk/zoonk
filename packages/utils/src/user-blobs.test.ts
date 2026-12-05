@@ -5,6 +5,7 @@ import {
   isOwnPrivateFile,
   toOwnFileUrl,
   toWebOwnFileUrl,
+  withFileUrls,
 } from "./user-blobs";
 
 const USER_ID = "019c9bd7-bf11-73cb-9cc8-fe371298190b";
@@ -167,5 +168,45 @@ describe(toWebOwnFileUrl, () => {
     );
 
     expect(toWebOwnFileUrl("/catalog/chapters/cover.webp")).toBe("/catalog/chapters/cover.webp");
+  });
+});
+
+function opened(url: string) {
+  return `opened:${url}`;
+}
+
+describe(withFileUrls, () => {
+  it("rewrites every stored picture and recording a body nests and leaves everything else as it was", () => {
+    const answeredAt = new Date("2026-10-07T12:00:00.000Z");
+    const picture = `${PRIVATE_STORE}/images/${USER_ID}/cell.webp`;
+    const recording = `${PRIVATE_STORE}/audio/${USER_ID}/take.webm`;
+    const shared = `${PUBLIC_STORE}/library/images/cell.webp`;
+
+    const body = {
+      answeredAt,
+      courses: [{ imageUrl: "/catalog/chapters/math.webp", title: "Algebra" }],
+      language: { disputedTakes: [{ recordingUrl: recording, sentence: "How much?" }] },
+      mindMap: { image: { thumbnailUrl: picture, url: shared } },
+      questions: [
+        { image: { alt: "A cell", url: picture, width: 640 }, question: "What's this?" },
+        { image: null, question: "/not/a/file" },
+      ],
+      user: { image: shared },
+    };
+
+    expect(withFileUrls(body, opened)).toStrictEqual({
+      answeredAt,
+      courses: [{ imageUrl: "opened:/catalog/chapters/math.webp", title: "Algebra" }],
+      language: { disputedTakes: [{ recordingUrl: `opened:${recording}`, sentence: "How much?" }] },
+      mindMap: { image: { thumbnailUrl: `opened:${picture}`, url: `opened:${shared}` } },
+      questions: [
+        {
+          image: { alt: "A cell", url: `opened:${picture}`, width: 640 },
+          question: "What's this?",
+        },
+        { image: null, question: "/not/a/file" },
+      ],
+      user: { image: `opened:${shared}` },
+    });
   });
 });

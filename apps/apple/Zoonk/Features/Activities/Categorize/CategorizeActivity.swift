@@ -64,7 +64,8 @@ private struct CategorizeCanvas: View {
         ZStack(alignment: .topLeading) {
           Text(
             "All sorted. Choose a card to move it.", tableName: "Activities",
-            comment: "Every card of a sorting activity has a group; choosing a card moves it"
+            comment:
+              "Shown once every card has a group. Choosing a card opens a menu that moves it to another group."
           )
           .opacity(expectedPairs == nil ? 1 : 0)
           .accessibilityHidden(expectedPairs != nil)
@@ -169,7 +170,7 @@ private struct CategorizeCanvas: View {
   private var question: some View {
     Text(
       "Which group does it belong in?", tableName: "Activities",
-      comment: "Under the card to sort, above the groups it can go in"
+      comment: "Under the card being sorted, above the groups to choose from."
     )
     .typeStyle(.note)
     .foregroundStyle(.mutedForeground)
@@ -182,8 +183,7 @@ private struct CategorizeCanvas: View {
     return Button(action: undo) {
       Label {
         Text(
-          "Undo", tableName: "Activities",
-          comment: "Takes back the last card sorted")
+          "Undo", tableName: "Activities")
       } icon: {
         Image(systemName: "arrow.uturn.backward")
       }
@@ -291,7 +291,7 @@ private struct CategorizeCanvas: View {
       if inGroup.isEmpty {
         Text(
           "No cards here", tableName: "Activities",
-          comment: "A group of a sorting activity that no card was sorted into"
+          comment: "A group that holds no cards once every card is sorted."
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
@@ -329,7 +329,7 @@ private struct CategorizeCanvas: View {
       } header: {
         Text(
           "Move to", tableName: "Activities",
-          comment: "Title of the menu that moves a sorted card into another group")
+          comment: "Title of the menu that moves a sorted card to another group.")
       }
     } label: {
       row(item) {
@@ -421,12 +421,13 @@ private struct CategorizeCanvas: View {
       announcePolitely(
         String(
           localized: "\(item) is in \(label). Next: \(LessonRichText.spoken(next.text)).",
-          table: "Activities", comment: "VoiceOver, after a card is sorted, with the next card"))
+          table: "Activities",
+          comment:
+            "Read by screen readers after a card is sorted; {next} is the card to sort now."))
     } else {
       announcePolitely(
         String(
-          localized: "\(item) is in \(label).", table: "Activities",
-          comment: "VoiceOver, after the last card is sorted or a card is moved"))
+          localized: "\(item) is in \(label).", table: "Activities"))
 
       // The group or Undo that had focus is gone.
       if focus != nil {
@@ -447,7 +448,7 @@ private struct CategorizeCanvas: View {
     announcePolitely(
       String(
         localized: "Took back \(LessonRichText.spoken(item.text)).", table: "Activities",
-        comment: "VoiceOver, after Undo puts the last card sorted back in hand"))
+        comment: "Read by screen readers after Undo: this card is back to be sorted again."))
 
     if sorting.history.isEmpty, let first = fields.groups.first {
       if focus == .undo {
@@ -467,8 +468,7 @@ private struct CategorizeCanvas: View {
       String(
         localized:
           "\(LessonRichText.spoken(item.text)) is in \(LessonRichText.spoken(group.label)).",
-        table: "Activities",
-        comment: "VoiceOver, after the last card is sorted or a card is moved"))
+        table: "Activities"))
 
     // The row is drawn anew in its new group, so focus follows it there.
     if focus != nil {

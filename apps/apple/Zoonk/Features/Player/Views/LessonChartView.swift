@@ -555,7 +555,7 @@ struct LessonChartSource: View {
   let source: String
 
   var body: some View {
-    Text("Source: \(source)", tableName: "Player", comment: "Where a chart's numbers come from")
+    Text("Source: \(source)", tableName: "Player")
       .typeStyle(.meta)
       .foregroundStyle(.mutedForeground)
   }

@@ -200,7 +200,7 @@ struct MindMapRow: View {
         return Text(waitLine)
       }
 
-      return Text("Mind map", tableName: "MindMaps", comment: "A chapter's mind map, on its page")
+      return Text("Mind map", tableName: "MindMaps")
     case .finish, .library, .notMade:
       return Text(map.title)
     }
@@ -233,8 +233,7 @@ struct MindMapRow: View {
             comment: "A chapter on the mind maps page whose lessons a map would write first")
         case .ready where map.image == nil:
           String(
-            localized: "As text", table: "MindMaps",
-            comment: "A map on the mind maps page whose picture failed, so it opens as its outline")
+            localized: "As text", table: "MindMaps")
         case .create, .ready: nil
         // The list's spinner shows it, and the page says once that maps are on their way.
         case .writingLessons where place != .library, .drawing where place != .library: nil
@@ -276,19 +275,16 @@ struct MindMapRow: View {
     case .ready:
       if map.image == nil {
         return String(
-          localized: "Its picture had mistakes, so here's the mind map as text.", table: "MindMaps",
-          comment: "A map whose picture failed its check, shown as its outline")
+          localized: "Its picture had mistakes, so here's the mind map as text.", table: "MindMaps")
       }
 
       return ready
     case .failed:
       return String(
-        localized: "It couldn't be made this time.", table: "MindMaps",
-        comment: "A map that failed")
+        localized: "It couldn't be made this time.", table: "MindMaps")
     case .unreachable:
       return String(
-        localized: "We couldn't reach the server. Check your connection.", table: "MindMaps",
-        comment: "Asking for a map didn't reach the server")
+        localized: "We couldn't reach the server. Check your connection.", table: "MindMaps")
     case .writingLessons, .drawing:
       return nil
     }
@@ -298,10 +294,9 @@ struct MindMapRow: View {
     switch shown {
     case .writingLessons:
       String(
-        localized: "Writing the lessons, then the mind map…", table: "MindMaps",
-        comment: "A map whose chapter's lessons are written first")
+        localized: "Writing the lessons, then the mind map…", table: "MindMaps")
     case .drawing:
-      String(localized: "Drawing the mind map…", table: "MindMaps", comment: "A map being drawn")
+      String(localized: "Drawing the mind map…", table: "MindMaps")
     default:
       nil
     }
@@ -311,12 +306,10 @@ struct MindMapRow: View {
     switch shown {
     case .writingLessons:
       String(
-        localized: "This takes a few minutes. You can leave; it'll be here.", table: "MindMaps",
-        comment: "Under a map whose chapter's lessons are written first")
+        localized: "This takes a few minutes. You can leave; it'll be here.", table: "MindMaps")
     case .drawing:
       String(
-        localized: "About half a minute. You can leave; it'll be here.", table: "MindMaps",
-        comment: "Under a map being drawn")
+        localized: "About half a minute. You can leave; it'll be here.", table: "MindMaps")
     default:
       nil
     }
@@ -329,7 +322,7 @@ struct MindMapRow: View {
     switch shown {
     case .create where place != .notMade(canStart: false):
       Button(action: create) {
-        Text("Create", tableName: "MindMaps", comment: "Makes the chapter's mind map")
+        Text("Create", tableName: "MindMaps")
       }
       .buttonStyle(.outline)
       .controlSize(.small)
@@ -341,7 +334,7 @@ struct MindMapRow: View {
       .controlSize(.small)
     case .ready where !place.isMindMapsPage:
       Button(action: open) {
-        Text("Open", tableName: "MindMaps", comment: "Opens the chapter's mind map")
+        Text("Open", tableName: "MindMaps")
       }
       .buttonStyle(.outline)
       .controlSize(.small)
