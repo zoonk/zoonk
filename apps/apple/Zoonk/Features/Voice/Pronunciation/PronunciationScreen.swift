@@ -442,7 +442,7 @@ private struct PronunciationResultView: View {
   var body: some View {
     if isEmpty {
       PronunciationEmpty(nextDay: nextDay)
-        .bottomBar { doneButton }
+        .bottomBar { continueButton }
         .lonePage()
     } else {
       // The round's own result, then what it earned, one screen each.
@@ -520,6 +520,16 @@ private struct PronunciationResultView: View {
         }
       }
     }
+  }
+
+  private var continueButton: some View {
+    Button(action: done) {
+      Text(
+        "Continue studying", tableName: "Voice",
+        comment: "Leaves Say it again when there were no words to say")
+    }
+    .buttonStyle(.mainAction)
+    .keyboardShortcut(.defaultAction)
   }
 
   private var doneButton: some View {
