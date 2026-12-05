@@ -2,12 +2,12 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { clearChangedTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { type PlanOperation } from "../plan-contract";
-import { getFocusTargets } from "../planner/focus-targets";
 import { needsApproval } from "../planner/plan-effect";
 import { type PlanChangeRefusal } from "../planner/plan-operations";
 import { type PlanState } from "../planner/plan-state";
 import { commitPlan } from "./commit-plan";
 import { computeCheckedChange } from "./extra-offer";
+import { explainUnchangedFocus } from "./focus-change";
 import { followPlanToday } from "./follow-plan-today";
 import { markPlanWrite } from "./mark-plan-write";
 import { findUnfundedMove, hasMissingWeeklyMove } from "./missing-weekly-move";
@@ -38,20 +38,6 @@ export type AppliedChange =
 export type UnchangedPlan = { minutes?: number; reason: UnchangedFocusReason; status: "unchanged" };
 
 export type UnchangedFocusReason = "alreadyIn" | "cantMove";
-
-function hasEveryLesson({
-  areas,
-  computed,
-}: {
-  areas: readonly string[];
-  computed: ComputedChange["computed"];
-}): boolean {
-  const { graph, settings } = computed.state;
-  const dropped = new Set(computed.built.droppedSkillIds);
-  const targets = getFocusTargets({ areas, graph, settings });
-
-  return targets.every((target) => [...target.skillIds].every((id) => !dropped.has(id)));
-}
 
 export function isPlanReady(context: Pick<PlanContext, "state">): boolean {
   return context.state.graph.skills.length > 0;
@@ -234,9 +220,7 @@ export async function applyChangeNow(
 
 export async function applySteeringNow(
   request: ChangeRequest,
-): Promise<
-  AppliedChange | { status: "saved" } | { reason: UnchangedFocusReason; status: "unchanged" }
-> {
+): Promise<AppliedChange | { status: "saved" } | UnchangedPlan> {
   const computed = await computeRequest(request);
 
   if (computed.status !== "computed") {
@@ -258,9 +242,7 @@ export async function applySteeringNow(
 
   if (focusOnly ? change.unchanged : change.contradicts) {
     const areas = getAskedAreas({ focused, operations });
-    const allIn = hasEveryLesson({ areas, computed: change.computed });
-
-    return { reason: allIn ? "alreadyIn" : "cantMove", status: "unchanged" };
+    return explainUnchangedFocus({ areas, computed: change.computed });
   }
 
   return commitEdit({ ...request, change });
@@ -318,11 +300,7 @@ export async function proposeChange({
     }
 
     const areas = getAskedAreas({ focused: context.state.settings.focusAreas, operations });
-
-    return {
-      reason: hasEveryLesson({ areas, computed: change.computed }) ? "alreadyIn" : "cantMove",
-      status: "unchanged",
-    };
+    return explainUnchangedFocus({ areas, computed: change.computed });
   }
 
   if (approval === "whenLarge" && !deepening && !officialDate && !needsApproval(change.effect)) {

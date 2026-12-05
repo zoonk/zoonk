@@ -21,11 +21,15 @@ export type GoalTutorPlanChangeEffect = {
     lastLessonWithChange: string;
     lessonsGained?: number;
   }[];
-  /** For a focus: when each focused area's first lesson is due with the change, and now. */
+  /**
+   * For a focus: when each focused area's first lesson is due with the change, and now.
+   * `notInPlanByDate` when it still has no lesson because its lessons don't fit by the date.
+   */
   areaStarts?: {
     area: string;
     firstLessonNow: string | null;
     firstLessonWithChange: string | null;
+    notInPlanByDate?: true;
   }[];
   endDateAfter: string | null;
   endDateBefore: string | null;

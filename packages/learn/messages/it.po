@@ -10646,6 +10646,11 @@ msgctxt "G4PbI_"
 msgid "Nothing changed. To fit more of {areas}, study longer each day."
 msgstr "Non è cambiato nulla. Per inserire più contenuti di {areas}, studia più a lungo ogni giorno."
 
+#: src/plan/plan-focus.tsx
+msgctxt "H4wf-R"
+msgid "Nothing changed. To fit more of {areas}, study {time} a day."
+msgstr "Non è cambiato nulla. Per includere più {areas}, studia {time} al giorno."
+
 #. Use a gender-neutral invitation to pick exam subjects manually.
 #: src/plan/plan-focus.tsx
 msgctxt "chooseFocusSubjectsManually"

@@ -70,6 +70,13 @@ export const planEffectSchema = z
           after: isoDateSchema.nullable(),
           area: z.string(),
           before: isoDateSchema.nullable(),
+          leftOut: z
+            .literal(true)
+            .optional()
+            .meta({
+              description:
+                "It has no lesson to do after the change because its lessons don't fit by the plan's date, even with the focus",
+            }),
         }),
       )
       .optional()

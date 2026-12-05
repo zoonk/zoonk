@@ -21,6 +21,8 @@ export type TimeCoverage = { coreFits: boolean; coveredShare: number };
 
 export type PlanFeasibility = {
   alternative: { dailyMinutes: number; endDate: Date | null } | null;
+  /** The same plan at another daily time, each time built once. */
+  builtAt: (dailyMinutes: number) => BuiltPlan;
   coreFits: boolean;
   coverageAt: (dailyMinutes: number) => TimeCoverage;
   coveredShare: number;
@@ -178,6 +180,7 @@ export function getPlanFeasibility({
     get alternative() {
       return alternative();
     },
+    builtAt: (dailyMinutes) => plannedAt()(dailyMinutes),
     coreFits,
     coverageAt,
     coveredShare,

@@ -20,6 +20,7 @@ import { EnterButton } from "../_components/enter-button";
 import { SheetHeader } from "../_components/sheet-header";
 import { FactSegments } from "../_components/task-meta";
 import { TIME_ANSWER_BUTTON_CLASS } from "../_components/time-answer";
+import { useFormatDuration } from "../_utils/time-format";
 import { useFocusTestRowFacts } from "../focus-test/use-focus-test-texts";
 import { LearnLink } from "../learn-link";
 import { CHOICE_CARD_PICKED_CLASS } from "../onboarding/choice-styles";
@@ -125,6 +126,28 @@ function AreaChoice({
   );
 }
 
+function UnchangedFocusText({
+  areas,
+  unchanged,
+}: {
+  areas: string;
+  unchanged: Extract<PlanChangeOutcome, { status: "unchanged" }>;
+}) {
+  const t = useExtracted();
+  const formatDuration = useFormatDuration();
+
+  if (unchanged.reason === "alreadyIn") {
+    return t("Nothing changed. All {areas} lessons are already in your plan.", { areas });
+  }
+
+  return unchanged.minutes === null
+    ? t("Nothing changed. To fit more of {areas}, study longer each day.", { areas })
+    : t("Nothing changed. To fit more of {areas}, study {time} a day.", {
+        areas,
+        time: formatDuration(unchanged.minutes),
+      });
+}
+
 function FocusChoices({ onSaved }: { onSaved: () => void }) {
   const t = useExtracted();
   const formId = useId();
@@ -152,7 +175,7 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
     return <PlanChangeApplied change={outcome.change} icon={CrosshairIcon} onDone={onSaved} />;
   }
 
-  const unchanged = outcome?.status === "unchanged" ? outcome.reason : null;
+  const unchanged = outcome?.status === "unchanged" ? outcome : null;
   const names = format.list(chosen, { type: "conjunction" });
 
   return (
@@ -160,13 +183,7 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
       <DrawerContent className="flex flex-col gap-5 pt-2">
         {unchanged && chosen.length > 0 && (
           <p className="bg-muted/60 rounded-xl p-4 text-sm" role="status">
-            {unchanged === "alreadyIn"
-              ? t("Nothing changed. All {areas} lessons are already in your plan.", {
-                  areas: names,
-                })
-              : t("Nothing changed. To fit more of {areas}, study longer each day.", {
-                  areas: names,
-                })}
+            <UnchangedFocusText areas={names} unchanged={unchanged} />
           </p>
         )}
         {plan.focusTest && testHref && <FocusTestLink focusTest={plan.focusTest} href={testHref} />}

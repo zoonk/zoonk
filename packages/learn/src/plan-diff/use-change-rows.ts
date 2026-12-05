@@ -133,16 +133,20 @@ function useDateRows() {
           label: t("{name} ends", { name: phase.name }),
         }),
       ),
-      ...(effect.areaStarts ?? []).flatMap((area) =>
-        area.after
+      ...(effect.areaStarts ?? []).flatMap((area) => {
+        if (area.leftOut) {
+          return [{ after: t("Not in your plan"), key: `start:${area.area}`, label: area.area }];
+        }
+
+        return area.after
           ? moved({
               after: formatDate(area.after),
               before: area.before ? formatDate(area.before) : undefined,
               key: `start:${area.area}`,
               label: t("{name} starts", { name: area.area }),
             })
-          : [],
-      ),
+          : [];
+      }),
       ...(effect.areaEnds ?? []).flatMap((area) =>
         moved({
           after: formatDate(area.after),

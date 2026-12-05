@@ -10646,6 +10646,11 @@ msgctxt "G4PbI_"
 msgid "Nothing changed. To fit more of {areas}, study longer each day."
 msgstr "변경된 내용이 없어요. {areas}를 더 포함하려면 매일 더 오래 공부하세요."
 
+#: src/plan/plan-focus.tsx
+msgctxt "H4wf-R"
+msgid "Nothing changed. To fit more of {areas}, study {time} a day."
+msgstr "변경된 내용이 없어요. {areas}를 더 포함하려면 하루 학습 시간을 {time}으로 늘려 보세요."
+
 #. Use a gender-neutral invitation to pick exam subjects manually.
 #: src/plan/plan-focus.tsx
 msgctxt "chooseFocusSubjectsManually"

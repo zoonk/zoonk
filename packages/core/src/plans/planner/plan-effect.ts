@@ -13,7 +13,12 @@ export type EffectItem = Pick<
   "chapterId" | "kind" | "lessonId" | "phase" | "scheduledFor" | "skillId" | "status"
 > & { id: string | null };
 
-export type AreaStart = { after: string | null; area: string; before: string | null };
+export type AreaStart = {
+  after: string | null;
+  area: string;
+  before: string | null;
+  leftOut?: true;
+};
 
 export type AreaEnd = { after: string; area: string; before: string; lessonsGained?: number };
 

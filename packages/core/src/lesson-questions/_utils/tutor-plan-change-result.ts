@@ -68,6 +68,7 @@ function toModelEffect(effect: PlanChangeView["effect"]): GoalTutorPlanChangeEff
         area: start.area,
         firstLessonNow: start.before,
         firstLessonWithChange: start.after,
+        ...(start.leftOut && { notInPlanByDate: true }),
       })),
     }),
     ...(areaEnds && {
