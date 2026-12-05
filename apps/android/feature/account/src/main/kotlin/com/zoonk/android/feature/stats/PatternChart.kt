@@ -189,7 +189,13 @@ private fun PatternColumnView(
                 Spacer(Modifier.height(4.dp))
                 name()
                 column.hours?.let {
-                    Text(it, color = MaterialTheme.zoonk.faint, style = MaterialTheme.zoonkType.data, maxLines = 1, softWrap = false)
+                    Text(
+                        it,
+                        color = MaterialTheme.zoonk.faint,
+                        style = MaterialTheme.zoonkType.data,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                    )
                 }
             }
         }

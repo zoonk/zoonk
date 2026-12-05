@@ -8,7 +8,6 @@ import android.icu.text.ListFormatter
 import android.icu.text.LocaleDisplayNames
 import android.icu.text.MeasureFormat
 import android.icu.text.NumberFormat
-import android.icu.text.SimpleDateFormat
 import android.icu.util.DateInterval
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
@@ -189,8 +188,9 @@ fun formatTimeOfDay(
 ): String = formatUtc(Date(time.toSecondOfDay() * MILLIS_PER_SECOND), if (is24Hour) "Hm" else "hm", locale)
 
 /**
- * Whole hours from [startHour] to [endHour] as main's `getScoreTimePeriodRange` writes them, short enough for a chart's
- * column: "06–12" on a 24-hour clock, and on a 12-hour one "6 AM–12 PM", or "12–6 PM" when both share the day period.
+ * Whole hours from [startHour] to [endHour] as main's `getScoreTimePeriodRange` writes them: "06–12" on a 24-hour clock,
+ * and on a 12-hour one each end as the language writes an hour ("6 AM–12 PM", "오전 6시–오후 12시"), kept whole so a
+ * narrow column wraps the range after its dash.
  */
 fun formatHourRange(
     startHour: Int,
@@ -200,18 +200,7 @@ fun formatHourRange(
 ): String {
     if (is24Hour) return "%02d–%02d".format(Locale.ROOT, startHour, endHour)
 
-    fun part(
-        hour: Int,
-        pattern: String,
-    ) = SimpleDateFormat(pattern, ULocale.forLocale(locale))
-        .apply { timeZone = TimeZone.GMT_ZONE }
-        .format(Date(hour * MILLIS_PER_HOUR))
-
-    val startPeriod = part(startHour, "a")
-    val endPeriod = part(endHour, "a")
-    val start = if (startPeriod == endPeriod) part(startHour, "h") else "${part(startHour, "h")}$NO_BREAK_SPACE$startPeriod"
-
-    return "$start–${part(endHour, "h")}$NO_BREAK_SPACE$endPeriod"
+    return listOf(startHour, endHour).joinToString("–") { formatUtc(Date(it * MILLIS_PER_HOUR), "h", locale) }
 }
 
 enum class DateStyle(
