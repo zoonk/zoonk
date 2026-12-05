@@ -141,7 +141,8 @@ private struct LessonExampleFrame<Content: View>: View {
       .overlay(alignment: .topLeading) {
         Text(
           "Example", tableName: "Player",
-          comment: "Label on the frame around a lesson screen's example sentences"
+          comment:
+            "Label on the dashed frame around the sentences of a lesson screen that give an example."
         )
         .typeStyle(.note.weight(.medium))
         .foregroundStyle(.mutedForeground)

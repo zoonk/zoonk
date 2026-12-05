@@ -177,8 +177,7 @@ private struct CombinationGridCanvas: View {
         )
       }
         ?? Text(
-          "Square \(index + 1), \(row) and \(column): empty", tableName: "Activities",
-          comment: "VoiceOver: an empty square of a grid, with its row and column values")
+          "Square \(index + 1), \(row) and \(column): empty", tableName: "Activities")
     )
     .accessibilityValue(mark.verdict ?? Text(verbatim: ""))
     .accessibilityAddTraits(isActive ? .isSelected : [])
@@ -192,15 +191,15 @@ private struct CombinationGridCanvas: View {
     case "alleles":
       return Text(
         "A Punnett square for \(fields.title): \(fields.rows.label) (\(fields.rows.values.joined())) down the side, \(fields.columns.label) (\(fields.columns.values.joined())) across the top.",
-        tableName: "Activities", comment: "VoiceOver: what a Punnett square shows")
+        tableName: "Activities")
     case "sum":
       return Text(
         "\(fields.title): \(fields.rows.label) (\(rows)) down the side, \(fields.columns.label) (\(columns)) across the top, each square their sum.",
-        tableName: "Activities", comment: "VoiceOver: what a grid of sums shows")
+        tableName: "Activities")
     default:
       return Text(
         "\(fields.title): \(fields.rows.label) (\(rows)) down the side, \(fields.columns.label) (\(columns)) across the top, each square their product.",
-        tableName: "Activities", comment: "VoiceOver: what a grid of products shows")
+        tableName: "Activities")
     }
   }
 
@@ -222,7 +221,7 @@ private struct CombinationGridCanvas: View {
       localized: "Squares showing \(what): \(counted.count) of \(fill.count)", table: "Activities",
       locale: .appLanguage,
       comment:
-        "How many squares of the grid show one result, such as \"Squares showing 7: 6 of 36\". The first value is that result."
+        "How many squares of the grid show one result, such as \"Squares showing 7: 6 of 36\". {what} is that result."
     )
   }
 
@@ -279,8 +278,7 @@ private struct CombinationGridCanvas: View {
           }
         } else {
           Text(
-            "Every square is filled. Tap one to change it.", tableName: "Activities",
-            comment: "Every square of a grid has a value")
+            "Every square is filled. Tap one to change it.", tableName: "Activities")
         }
       }
       .typeStyle(.body.weight(.medium))

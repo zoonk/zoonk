@@ -258,6 +258,24 @@
             }
           }
         },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "In %lld sentence"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "In %lld sentences"
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "variations" : {
             "plural" : {
@@ -379,24 +397,6 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld cümlede"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "In %lld sentence"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "In %lld sentences"
                 }
               }
             }
@@ -670,13 +670,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abbiamo avuto un problema"
+            "value" : "C’è stato un problema da parte nostra"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サービス側で問題が発生しました"
+            "value" : "システム側で問題が発生しました"
           }
         },
         "ko" : {
@@ -700,24 +700,23 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bizden kaynaklanan bir sorun oluştu"
+            "value" : "Bizim tarafta bir sorun oluştu"
           }
         }
       }
     },
     "Start" : {
-      "comment" : "Plays a written quick explanation",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abspielen"
+            "value" : "Starten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar"
+            "value" : "Empezar"
           }
         },
         "fr" : {
@@ -729,25 +728,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avvia"
+            "value" : "Inizia"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "再生する"
+            "value" : "始める"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "재생하기"
+            "value" : "시작하기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odtwórz"
+            "value" : "Zacznij"
           }
         },
         "pt" : {

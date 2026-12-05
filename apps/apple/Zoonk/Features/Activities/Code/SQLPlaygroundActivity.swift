@@ -222,8 +222,7 @@ private struct SQLPlaygroundCanvas: View {
       CodeSnippetBar(
         snippets: fields.snippets,
         label: Text(
-          "SQL words, tables and columns", tableName: "ActivitiesCode",
-          comment: "VoiceOver: buttons that type SQL"),
+          "SQL words, tables and columns", tableName: "ActivitiesCode"),
         isEnabled: !isChecked
       ) { snippet in
         snippet.insert(into: &query, selection: &selection)
@@ -266,8 +265,7 @@ private struct SQLPlaygroundCanvas: View {
       if !result.columns.isEmpty {
         SQLRowsTable(
           caption: Text(
-            "Your result", tableName: "ActivitiesCode",
-            comment: "VoiceOver: the rows a query returned"),
+            "Your result", tableName: "ActivitiesCode"),
           columns: result.columns, rows: result.rows, marks: marks)
       }
     }
@@ -276,8 +274,8 @@ private struct SQLPlaygroundCanvas: View {
     if isStale {
       ActivityCaption(
         Text(
-          "You changed the query. Run it again to see the new result.", tableName: "ActivitiesCode",
-          comment: "Under the result of a query the learner edited since running it"))
+          "You changed the query. Run it again to see the new result.", tableName: "ActivitiesCode")
+      )
     }
   }
 
@@ -307,9 +305,7 @@ private struct SQLPlaygroundCanvas: View {
     case .tooManyRows:
       return AttributedString(
         localized: "The query returned too many rows. Is a join missing its condition?",
-        table: "ActivitiesCode",
-        comment:
-          "A query returned more rows than a lesson's small tables could need, most often by joining tables without saying how they match"
+        table: "ActivitiesCode"
       )
     }
   }
@@ -318,7 +314,7 @@ private struct SQLPlaygroundCanvas: View {
     if result.columns.isEmpty {
       return String(
         localized: "The query ran but didn't return a table. Use SELECT to get rows.",
-        table: "ActivitiesCode", comment: "A SQL statement that returned no table")
+        table: "ActivitiesCode")
     }
 
     if result.rows.isEmpty {
@@ -428,8 +424,7 @@ private struct SQLTableViewer: View {
       if isExpanded {
         SQLRowsTable(
           caption: Text(
-            "Table \(table.name)", tableName: "ActivitiesCode",
-            comment: "VoiceOver: one of a lesson's SQL tables"),
+            "Table \(table.name)", tableName: "ActivitiesCode"),
           columns: table.columns.map(\.name), rows: table.rows, isEmbedded: true)
       }
     }
@@ -609,12 +604,10 @@ private struct SQLPlaygroundExplain: View {
           Group {
             if expected.orderMatters {
               Text(
-                "Expected result, in this order", tableName: "ActivitiesCode",
-                comment: "Rows a query should return, in order")
+                "Expected result, in this order", tableName: "ActivitiesCode")
             } else {
               Text(
-                "Expected result", tableName: "ActivitiesCode",
-                comment: "Rows a query should return")
+                "Expected result", tableName: "ActivitiesCode")
             }
           }
           .typeStyle(.body.weight(.medium))
@@ -622,8 +615,7 @@ private struct SQLPlaygroundExplain: View {
 
           SQLRowsTable(
             caption: Text(
-              "Expected result", tableName: "ActivitiesCode",
-              comment: "Rows a query should return"),
+              "Expected result", tableName: "ActivitiesCode"),
             columns: expected.columns, rows: expected.rows,
             marks: found(expected.rows, in: result?.rows ?? []).map { $0 ? .plain : .missing })
         }
@@ -644,8 +636,7 @@ private struct SQLPlaygroundExplain: View {
       if let verifiedSolution {
         VStack(alignment: .leading, spacing: 6) {
           Text(
-            "A query that works", tableName: "ActivitiesCode",
-            comment: "The lesson's own query, after the check"
+            "A query that works", tableName: "ActivitiesCode"
           )
           .typeStyle(.body.weight(.medium))
           .foregroundStyle(.mutedForeground)

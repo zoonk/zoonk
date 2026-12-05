@@ -86,8 +86,7 @@ private struct DialogueCanvas: View {
         } label: {
           Label {
             Text(
-              "Hear the best reply", tableName: "Activities",
-              comment: "Plays the best reply of a conversation aloud")
+              "Hear the best reply", tableName: "Activities")
           } icon: {
             Image(systemName: "speaker.wave.2")
           }
@@ -142,8 +141,7 @@ private struct DialogueCanvas: View {
           } label: {
             Label {
               Text(
-                "Hear this line", tableName: "Activities",
-                comment: "Plays a line of a conversation aloud")
+                "Hear this line", tableName: "Activities")
             } icon: {
               Image(systemName: "speaker.wave.2")
             }
@@ -214,8 +212,7 @@ private struct DialogueExplain: View {
 
     var best = AttributedString(
       String(
-        localized: "Best reply:", table: "Activities",
-        comment: "Before why the best reply of a conversation fits") + " ")
+        localized: "Best reply:", table: "Activities") + " ")
     best.foregroundColor = .successText
     best.inlinePresentationIntent = .stronglyEmphasized
     why = best + why

@@ -199,11 +199,10 @@ struct LessonOptionList: View {
   private func verdictValue(_ option: LessonOption) -> Text {
     switch mark(option) {
     case .right:
-      Text("Correct answer", tableName: "Player", comment: "Before the right answer after a miss")
+      Text("Correct answer", tableName: "Player")
     case .wrong:
       Text(
-        "Your answer", tableName: "Player",
-        comment: "VoiceOver value of the option the learner picked, which was wrong")
+        "Your answer", tableName: "Player")
     default:
       Text(verbatim: "")
     }

@@ -73,7 +73,9 @@ private struct SavedLessonsList: View {
                 shownCount += Self.pageSize
               } label: {
                 Text(
-                  "Show more", tableName: "SavedLessons")
+                  "Show more", tableName: "SavedLessons",
+                  comment:
+                    "A button under a list that loads more of its rows.")
               }
             }
           }

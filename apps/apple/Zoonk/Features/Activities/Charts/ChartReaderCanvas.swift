@@ -88,8 +88,7 @@ struct ChartReaderCanvas: View {
       ChartsCaption(fields.xLabel)
 
       Text(
-        "Tap a part of the chart to measure it", tableName: "ActivitiesCharts",
-        comment: "Above the buttons that measure parts of a chart"
+        "Pick a part of the chart to measure it", tableName: "ActivitiesCharts"
       )
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)
@@ -222,8 +221,7 @@ struct ChartReaderCanvas: View {
     case .ratePerUnit:
       let change = ActivityNumberFormat.format(value, unit: fields.yUnit, signed: true)
       return String(
-        localized: "\(change) per \(fields.xLabel)", table: "ActivitiesCharts",
-        comment: "A rate on a chart, like +2.4 ppm per year")
+        localized: "\(change) per \(fields.xLabel)", table: "ActivitiesCharts")
     }
   }
 
@@ -233,7 +231,7 @@ struct ChartReaderCanvas: View {
     let line = String(
       localized:
         "A line chart of \(fields.yLabel) by \(fields.xLabel), from \(ActivityNumberFormat.format(first?.y ?? 0, unit: fields.yUnit)) at \(ActivityNumberFormat.format(first?.x ?? 0, grouping: !fields.hasPlainX)) to \(ActivityNumberFormat.format(last?.y ?? 0, unit: fields.yUnit)) at \(ActivityNumberFormat.format(last?.x ?? 0, grouping: !fields.hasPlainX)).",
-      table: "ActivitiesCharts", comment: "What a chart reader's line shows, for VoiceOver")
+      table: "ActivitiesCharts")
 
     let spans = shownSpans.compactMap { span in
       measureText(span).map { change in

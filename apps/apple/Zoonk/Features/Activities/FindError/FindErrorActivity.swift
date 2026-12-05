@@ -50,11 +50,10 @@ private struct FindErrorCanvas: View {
         Group {
           if isAIAnswer {
             Text(
-              "Someone asked an AI assistant", tableName: "Activities",
-              comment: "Above the question an AI assistant answered, with one wrong step")
+              "Someone asked an AI assistant", tableName: "Activities")
           } else {
             Text(
-              "Problem", tableName: "Activities", comment: "Above the problem of a worked answer")
+              "Problem", tableName: "Activities")
           }
         }
         .typeStyle(.meta.weight(.medium))
@@ -66,8 +65,7 @@ private struct FindErrorCanvas: View {
       if isAIAnswer {
         Label {
           Text(
-            "The AI's answer. One step is wrong: spot the AI's mistake.", tableName: "Activities",
-            comment: "Above an AI assistant's answer to check")
+            "The AI's answer. One step is wrong: spot the AI's mistake.", tableName: "Activities")
         } icon: {
           Image(systemName: "sparkles")
         }
@@ -103,8 +101,7 @@ private struct FindErrorCanvas: View {
     .modifier(PickKey(index: index))
     .accessibilityLabel(
       Text(
-        "Step \(index + 1): \(LessonRichText.spoken(step.text))", tableName: "Activities",
-        comment: "VoiceOver: one step of a worked answer")
+        "Step \(index + 1): \(LessonRichText.spoken(step.text))", tableName: "Activities")
     )
     .accessibilityAddTraits(step.id == pickedId ? .isSelected : [])
     .accessibilityValue(verdict(mark))
@@ -149,8 +146,7 @@ private struct FindErrorExplain: View {
     VStack(alignment: .leading, spacing: 8) {
       if !isCorrect, let errorIndex {
         Text(
-          "The wrong step is step \(errorIndex + 1).", tableName: "Activities",
-          comment: "After a missed pick: which step of a worked answer was wrong")
+          "The wrong step is step \(errorIndex + 1).", tableName: "Activities")
       }
 
       if let errorIndex {

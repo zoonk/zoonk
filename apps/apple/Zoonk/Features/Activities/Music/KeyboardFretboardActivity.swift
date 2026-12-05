@@ -19,8 +19,7 @@ extension ActivityRenderer {
           pitches: fields.target.pitches,
           spell: KeyboardFretboard.spelling([fields.target, fields.start]), isChecked: true,
           caption: Text(
-            "One way to play the answer", tableName: "ActivitiesMusic",
-            comment: "Above a guitar shape that plays the right notes, after the check")))
+            "One way to play the answer", tableName: "ActivitiesMusic")))
     },
     canvas: { context, fields in
       KeyboardFretboardCanvas(fields: fields, context: context)
@@ -86,8 +85,7 @@ private struct ByEarChoiceBoard: View {
       if !cantListen {
         MusicSoundButton(
           title: Text(
-            "Play the sound", tableName: "ActivitiesMusic",
-            comment: "Plays the chord or notes to find by ear")
+            "Play the sound", tableName: "ActivitiesMusic")
         ) {
           audio.play(
             KeyboardFretboard.targetSound(fields.target),
@@ -100,15 +98,12 @@ private struct ByEarChoiceBoard: View {
           if readsSound {
             Text(
               "The sound plays: \(fields.target.spelling.map(MusicLabels.display).joined(separator: ", "))",
-              tableName: "ActivitiesMusic",
-              comment:
-                "The notes a sound to find by ear plays, in order, for a learner who can't listen, like “The sound plays: G, C”"
+              tableName: "ActivitiesMusic"
             )
             .accessibilityLabel(SoundAsText.spoken(fields.target.spelling))
           } else {
             Text(
-              "Play the sound, then pick.", tableName: "ActivitiesMusic",
-              comment: "Before a sound to name by ear, above its choices"
+              "Play the sound, then pick.", tableName: "ActivitiesMusic"
             )
             .foregroundStyle(.mutedForeground)
           }
@@ -229,8 +224,7 @@ private struct PianoBoard: View {
     PianoKeyboard(
       from: KeyboardFretboard.keyboardFrom, to: KeyboardFretboard.keyboardTo,
       label: String(
-        localized: "Piano keys", table: "ActivitiesMusic",
-        comment: "VoiceOver name of the piano keyboard"),
+        localized: "Piano keys", table: "ActivitiesMusic"),
       marks: marks, nameOf: { MusicLabels.display(spell($0)) },
       spokenNameOf: { MusicLabels.spoken(spell($0)) },
       isPressed: { pressed.contains($0 % MusicNotes.octave) },
@@ -319,7 +313,7 @@ private struct GuitarOnlyBoard: View {
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
       Text(
-        "Guitar strings", tableName: "ActivitiesMusic", comment: "VoiceOver name of the guitar neck"
+        "Guitar strings", tableName: "ActivitiesMusic"
       ))
 
     // Checked, the sound's words keep their room, so the name landing in the header moves nothing.
@@ -340,8 +334,7 @@ private struct GuitarOnlyBoard: View {
       } label: {
         Label {
           Text(
-            "Lower frets", tableName: "ActivitiesMusic",
-            comment: "Moves the guitar neck's window toward the nut")
+            "Lower frets", tableName: "ActivitiesMusic")
         } icon: {
           Image(systemName: "chevron.left")
         }
@@ -362,8 +355,7 @@ private struct GuitarOnlyBoard: View {
       } label: {
         Label {
           Text(
-            "Higher frets", tableName: "ActivitiesMusic",
-            comment: "Moves the guitar neck's window up the neck")
+            "Higher frets", tableName: "ActivitiesMusic")
         } icon: {
           Image(systemName: "chevron.right")
         }
@@ -381,8 +373,7 @@ private struct GuitarOnlyBoard: View {
   private var fretWindow: String {
     String(
       localized: "Frets \(firstFret) to \(firstFret + Guitar.fretboardSpan - 1)",
-      table: "ActivitiesMusic", locale: .appLanguage,
-      comment: "Which frets of the guitar neck show, like “Frets 1 to 4”")
+      table: "ActivitiesMusic", locale: .appLanguage)
   }
 
   private func markOf(string: Int, state: KeyboardFretboardState) -> NoteMarkKind {
@@ -451,7 +442,7 @@ private struct KeyboardFretboardHeader: View {
       ? noNotes
       : String(
         localized: "On the keys: \(notes.map(MusicLabels.spoken).joined(separator: ", "))",
-        table: "ActivitiesMusic", comment: "VoiceOver: the notes the instrument plays now")
+        table: "ActivitiesMusic")
   }
 
   @ViewBuilder
@@ -459,8 +450,7 @@ private struct KeyboardFretboardHeader: View {
     if fields.isByEar, let onPlayTarget {
       MusicSoundButton(
         title: Text(
-          "Play the sound", tableName: "ActivitiesMusic",
-          comment: "Plays the chord or notes to find by ear"),
+          "Play the sound", tableName: "ActivitiesMusic"),
         action: onPlayTarget)
     }
 
@@ -474,8 +464,7 @@ private struct KeyboardFretboardHeader: View {
 
   private var noNotes: String {
     String(
-      localized: "No notes yet", table: "ActivitiesMusic",
-      comment: "Nothing is pressed on the instrument")
+      localized: "No notes yet", table: "ActivitiesMusic")
   }
 
   private var title: Text {
@@ -502,9 +491,7 @@ private struct SoundAsText: View {
     String(
       localized:
         "The sound plays: \(notes.map(MusicLabels.spoken).joined(separator: ", "))",
-      table: "ActivitiesMusic",
-      comment:
-        "The notes a sound to find by ear plays, in order, for a learner who can't listen, like “The sound plays: G, C”"
+      table: "ActivitiesMusic"
     )
   }
 
@@ -518,9 +505,7 @@ private struct SoundAsText: View {
     if cantListen || isSoundUnavailable {
       Text(
         "The sound plays: \(notes.map(MusicLabels.display).joined(separator: ", "))",
-        tableName: "ActivitiesMusic",
-        comment:
-          "The notes a sound to find by ear plays, in order, for a learner who can't listen, like “The sound plays: G, C”"
+        tableName: "ActivitiesMusic"
       )
       .typeStyle(.body)
       .accessibilityLabel(Self.spoken(notes))
@@ -562,8 +547,7 @@ private struct GuitarMirror: View {
             nameOf: { MusicLabels.display(spell($0)) })
         } else {
           Text(
-            "These notes don't fit in one hand shape on the guitar.", tableName: "ActivitiesMusic",
-            comment: "Under the piano when the pressed notes can't be played as one guitar shape"
+            "These notes don't fit in one hand shape on the guitar.", tableName: "ActivitiesMusic"
           )
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
@@ -575,10 +559,8 @@ private struct GuitarMirror: View {
   private var defaultCaption: Text {
     MusicNotes.nameChord(pitches) == nil
       ? Text(
-        "Same notes on guitar", tableName: "ActivitiesMusic",
-        comment: "Above a guitar shape that plays the notes on the keys")
+        "Same notes on guitar", tableName: "ActivitiesMusic")
       : Text(
-        "Same chord on guitar", tableName: "ActivitiesMusic",
-        comment: "Above a guitar shape that plays the chord on the keys")
+        "Same chord on guitar", tableName: "ActivitiesMusic")
   }
 }

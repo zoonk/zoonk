@@ -116,12 +116,10 @@ struct ActivityGuessScaleView: View {
       Group {
         if let guess {
           Text(
-            "Your guess: \(format(guess))", tableName: "Activities",
-            comment: "The learner's guess on a scale")
+            "Your guess: \(format(guess))", tableName: "Activities")
         } else {
           Text(
-            "Drag to guess", tableName: "Activities",
-            comment: "Before the learner guesses on a scale")
+            "Drag to guess", tableName: "Activities")
         }
       }
       .typeStyle(.readout)
@@ -131,8 +129,7 @@ struct ActivityGuessScaleView: View {
       // moves on Check.
       if let actual {
         Text(
-          "Real value: \(format(actual))", tableName: "Activities",
-          comment: "The real value revealed after a guess"
+          "Real value: \(format(actual))", tableName: "Activities"
         )
         .typeStyle(.readout)
         .foregroundStyle(Color.successText)
@@ -151,8 +148,7 @@ struct ActivityGuessScaleView: View {
           in: 0...GuessScale.positions, step: 1
         ) {
           Text(
-            "Your guess", tableName: "Activities",
-            comment: "VoiceOver: the slider the learner guesses with")
+            "Your guess", tableName: "Activities")
         }
         .accessibilityValue(
           guess.map { value in
@@ -164,8 +160,7 @@ struct ActivityGuessScaleView: View {
             } ?? number
           }
             ?? Text(
-              "No guess yet", tableName: "Activities",
-              comment: "VoiceOver: a guess slider not moved yet")
+              "No guess yet", tableName: "Activities")
         )
         .opacity(isRevealed ? 0 : 1)
         .disabled(isRevealed)

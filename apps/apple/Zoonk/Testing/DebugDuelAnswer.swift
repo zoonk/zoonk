@@ -36,7 +36,7 @@
         } actions: {
           PracticeMainButton(
             title: LocalizedStringResource(
-              "Continue", table: "Practice", comment: "Moves on after a grade.")
+              "Continue", table: "Practice")
           ) {}
         }
         .taskProgressBar(TricksterShieldBar(state: state))

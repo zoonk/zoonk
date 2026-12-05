@@ -254,11 +254,9 @@ struct MistakeLessonQuestionView: View {
         QuestionDontKnowButton(
           title: entry.drill.kind == .noGuessing
             ? LocalizedStringResource(
-              "I'm not sure", table: "Practice",
-              comment: "Honest way out of a guess in a no-guessing drill.")
+              "I'm not sure", table: "Practice")
             : LocalizedStringResource(
-              "I don't know yet", table: "Practice",
-              comment: "Answers a question as not known yet."),
+              "I don't know yet", table: "Practice"),
           isDisabled: speechChecking || state.phase != .playing
         ) {
           press(.notSure)
@@ -272,7 +270,7 @@ struct MistakeLessonQuestionView: View {
       if grade != nil {
         PracticeMainButton(
           title: LocalizedStringResource(
-            "Continue", table: "Practice", comment: "Moves on after a grade."),
+            "Continue", table: "Practice"),
           action: goOn
         )
         .practiceFocus(.next)
@@ -281,7 +279,7 @@ struct MistakeLessonQuestionView: View {
       {
         PracticeMainButton(
           title: LocalizedStringResource(
-            "Continue", table: "Practice", comment: "Moves on after a grade."),
+            "Continue", table: "Practice"),
           isDisabled: !challengeCanContinue(challenge)
         ) { state.continueLesson() }
       } else if let record = recordInBar.button, !speechChecking {
@@ -293,9 +291,9 @@ struct MistakeLessonQuestionView: View {
         PracticeMainButton(
           title: replay.step.checksEachPair
             ? LocalizedStringResource(
-              "Continue", table: "Practice", comment: "Moves on after a grade.")
+              "Continue", table: "Practice")
             : LocalizedStringResource(
-              "Check", table: "Practice", comment: "Sends the answer to be graded."),
+              "Check", table: "Practice"),
           isBusy: state.phase == .checking || speechChecking,
           isDisabled: !canCheck
         ) {

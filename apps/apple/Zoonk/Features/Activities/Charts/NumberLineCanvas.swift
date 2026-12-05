@@ -172,8 +172,7 @@ struct NumberLineCanvas: View {
           ChartsHandle(tint: .vizAccent, isEnabled: !isChecked)
             .chartsAdjustable(
               label: Text(
-                "Your answer on the number line", tableName: "ActivitiesCharts",
-                comment: "The number line's dot, for VoiceOver"),
+                "Your answer on the number line", tableName: "ActivitiesCharts"),
               value: ActivityNumberFormat.format(position, unit: fields.unit), isEnabled: !isChecked
             ) { steps in
               place(position + Double(steps) * fields.step)
@@ -247,7 +246,7 @@ struct NumberLineCanvas: View {
     let line = String(
       localized:
         "A number line for \(fields.label) from \(ActivityNumberFormat.format(fields.min)) to \(ActivityNumberFormat.format(fields.max)). It starts at \(ActivityNumberFormat.format(fields.start, unit: fields.unit)), and your dot is at \(ActivityNumberFormat.format(position, unit: fields.unit)).",
-      table: "ActivitiesCharts", comment: "A number line, for VoiceOver")
+      table: "ActivitiesCharts")
 
     guard isChecked else {
       return line
@@ -258,7 +257,7 @@ struct NumberLineCanvas: View {
     let landing = String(
       localized:
         "The jumps go \(jumps) and land at \(ActivityNumberFormat.format(fields.landing, unit: fields.unit)).",
-      table: "ActivitiesCharts", comment: "A number line's jumps after the check, for VoiceOver")
+      table: "ActivitiesCharts")
 
     return [line, landing].joinedSentences()
   }
