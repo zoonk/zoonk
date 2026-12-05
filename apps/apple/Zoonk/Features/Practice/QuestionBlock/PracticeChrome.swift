@@ -262,6 +262,7 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
         VStack(spacing: 0) {
           if band != nil, let note {
             noteLines(note)
+              .barNoteOverVerdict()
               .barNoteBackdrop(overVerdict: true)
           }
 
@@ -278,6 +279,7 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
           )
           .bandArrival(band)
         }
+        .fixedSize(horizontal: false, vertical: true)
       } else {
         actions()
       }

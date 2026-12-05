@@ -72,7 +72,8 @@ final class SpokenDisputeShots: XCTestCase {
         .appDependencies(dependencies)
         .zoonkStyles()
         .dynamicTypeSize(size)
-        .preferredColorScheme(.light))
+        .preferredColorScheme(.light)
+        .measuresWindow())
     window.overrideUserInterfaceStyle = .light
     try await waitForLayout(in: window)
     try await Task.sleep(for: .milliseconds(3000))

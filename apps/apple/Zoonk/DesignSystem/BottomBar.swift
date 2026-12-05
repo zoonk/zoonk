@@ -170,6 +170,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
               if band != nil, let note {
                 note.barNoteLines(isWide: isWide)
                   .barColumn(column, listMargins: listMargins, isTask: isTask)
+                  .barNoteOverVerdict()
                   .barNoteBackdrop(overVerdict: true)
               }
 
@@ -208,6 +209,30 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
     .background(ListMarginsReader { listMargins = $0 })
     .keepsOffFold()
     .barBackdrop(hairline: note == nil, tone: band?.tone)
+  }
+}
+
+extension View {
+  /// A bar note the bar draws over a verdict's band takes at most a quarter of the window and
+  /// scrolls under a fade past it, so at the largest text the band under it keeps room for its
+  /// verdict's line and the action the note may name.
+  func barNoteOverVerdict() -> some View {
+    modifier(BarNoteOverVerdict())
+  }
+}
+
+private struct BarNoteOverVerdict: ViewModifier {
+  @Environment(\.windowHeight) private var windowHeight
+
+  func body(content: Content) -> some View {
+    HeightCap(cap: windowHeight > 0 ? windowHeight / 4 : nil) {
+      ViewThatFits(in: .vertical) {
+        content
+        BandScroll {
+          content
+        }
+      }
+    }
   }
 }
 
