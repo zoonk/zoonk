@@ -26,7 +26,8 @@ struct StoryEnd {
 /// then `end`'s screen (Up next) or `onDone`. A result with a page of its own opens the story with
 /// it (`opening`). A screen plays its beat (motion, sound, haptic) once, when Continue first opens
 /// it in a `live` story: Back, a screen seen again and a story read back later are still and
-/// silent, and that one opens on its last screen.
+/// silent, and that one opens on its last screen. A result's own page is the task's Done, and plays
+/// Done's sound as it first opens.
 struct Story: View {
   @Environment(BuddyStore.self) private var buddyStore
   @Environment(CertificatesStore.self) private var certificates
@@ -41,7 +42,7 @@ struct Story: View {
   var rematch: DuelRematch?
   let live: Bool
   var soundsOverride: Bool?
-  /// False where the task already played Done's sound as it finished.
+  /// False where the task already played Done's sound as it finished, or its result is read back.
   var openingSound = true
   var opening: ((StoryOpening) -> AnyView)?
   var end: ((StoryEnd) -> AnyView)?
@@ -106,6 +107,8 @@ struct Story: View {
 
         if start.index != Self.opening {
           arrive(at: start.index, plays: live && openingSound)
+        } else if live, openingSound, celebrates {
+          Sounds.shared.play(.done, silent: !soundsEnabled)
         }
       }
       .onChange(of: position.index) {
@@ -322,6 +325,8 @@ struct ResultStory<Page: View, WayOn: View>: View {
   /// False for a result read back later, which opens still and silent.
   var live = true
   var soundsOverride: Bool?
+  /// False where the page's Done sound already played, or its result is read back.
+  var openingSound = true
   /// A note over the way on, such as one of its actions failing.
   var lastNote: BarNote?
   @ViewBuilder let page: (_ next: (() -> Void)?) -> Page
@@ -330,6 +335,7 @@ struct ResultStory<Page: View, WayOn: View>: View {
   var body: some View {
     Story(
       beats: earned, goalID: goalID, live: live, soundsOverride: soundsOverride,
+      openingSound: openingSound,
       opening: { opening in
         AnyView(
           page(opening.next)

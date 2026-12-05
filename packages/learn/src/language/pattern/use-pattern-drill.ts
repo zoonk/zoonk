@@ -66,8 +66,11 @@ export function usePatternDrill({
         setAnswers([...answers.slice(0, index), picked]);
       }
     },
+    /** The answers as this question's check left them, new for each check; null before it. */
+    checked: answer === null ? null : answers,
     failures,
     index,
+    isCorrect: answer === null ? null : segments[index] === "right",
     isSaving,
     next: () => {
       setPicked(null);

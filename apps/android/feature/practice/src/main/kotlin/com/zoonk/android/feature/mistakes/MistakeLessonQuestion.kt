@@ -339,7 +339,7 @@ private fun practiceVerdict(
         }
     }
 
-    return RunVerdict(shown.tone, arrives) {
+    return RunVerdict(shown.tone, arrives, shown.result.isCorrect.takeIf { shown.result.checked }) {
         LessonVerdict(
             shown,
             next = ResultNext(save = save, willReturn = false),

@@ -7,6 +7,7 @@ import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { useAnswerFeel } from "../_components/answer-feel";
 import { AnswerOption, AnswerOptionGroup } from "../_components/answer-option";
 import { QuestionTitle } from "../_components/question-title";
 import {
@@ -196,6 +197,7 @@ export function ChoiceQuestion({
   const select = question.format === "multipleChoice" ? question.select : null;
   const [picks, setPicks] = usePicks({ question, selected });
   const translationId = useId();
+  const { onPick } = useAnswerFeel();
 
   const isPicked = (option: Option, index: number) =>
     isMultiPick(select) ? picks.includes(index) : isSame(selected, option.answer);
@@ -206,6 +208,8 @@ export function ChoiceQuestion({
     if (!option) {
       return;
     }
+
+    onPick();
 
     if (!isMultiPick(select)) {
       onSelect(option.answer);
