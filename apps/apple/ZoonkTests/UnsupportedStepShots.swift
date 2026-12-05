@@ -85,28 +85,12 @@ final class UnsupportedStepShots: XCTestCase {
     try XCTUnwrap(image.pngData()).write(to: file)
 
     if !onMac, scheme == .light, size == .large {
-      try measure(
-        shot.replacingOccurrences(of: ".light", with: ""), in: file.deletingLastPathComponent())
+      try writeMeasuredRender(
+        "unsupported-\(shot.replacingOccurrences(of: ".light", with: ""))",
+        in: file.deletingLastPathComponent())
     }
 
     window.isHidden = true
-  }
-
-  private func measure(_ name: String, in folder: URL) throws {
-    guard LayoutCapture.isOn else { return }
-
-    let shot = "unsupported-\(name)"
-    let measured = folder.appending(path: "measured")
-    try FileManager.default.createDirectory(at: measured, withIntermediateDirectories: true)
-    var capture = LayoutCaptureWriter.capture(
-      scenario: shot, screen: shot, picture: measured.appending(path: "\(shot)-phone-light.png"))
-    XCTAssertNil(capture["error"], "\(shot): \(capture["error"] ?? "")")
-
-    var picture = try XCTUnwrap(capture["picture"] as? [String: Any])
-    picture["build"] = capture["build"]
-    capture["picture"] = picture
-    try JSONSerialization.data(withJSONObject: capture, options: [.sortedKeys, .prettyPrinted])
-      .write(to: measured.appending(path: "\(shot)-phone-light.json"))
   }
 }
 
