@@ -108,6 +108,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/research/find-topic-frequency": { findTopicFrequency: vi.fn() },
   "@zoonk/ai/tasks/research/find-written-task-subjects": { findWrittenTaskSubjects: vi.fn() },
   "@zoonk/ai/tasks/research/read-product-pages": { readProductPages: vi.fn() },
+  "@zoonk/ai/tasks/research/read-subject-topics": { readSubjectTopics: vi.fn() },
   "@zoonk/ai/tasks/research/read-written-grading": { readWrittenGrading: vi.fn() },
   "@zoonk/ai/tasks/research/research-plan": { generateExamResearchPlan: vi.fn() },
   "@zoonk/ai/tasks/research/source-change-notice": { generateSourceChangeNotice: vi.fn() },
