@@ -12,10 +12,10 @@ import { getDisplayWeights } from "./display-weights";
 import { listHeldSkillIds, listLeftOutSkills } from "./left-out-skills";
 import { countDeferredLessons, getSubjectProgress } from "./subject-progress";
 import {
+  buildChapters,
   chapterKeyOf,
   getEarliestTodoDate,
   getItemAreas,
-  listSubjectChapters,
   withoutKey,
 } from "./syllabus-chapters";
 import {
@@ -191,23 +191,23 @@ export function buildSyllabus(
   const keys = toKeys(drafts.map((draft) => draft.name));
   const lessonsOf = countItemLessons;
 
-  const subjects = listSubjectChapters({
-    chapterTitles,
-    lessonsOf,
-    nextKey,
-    outlinedUntil,
-    skillNames,
-    subjects: drafts.map((draft, index) => ({
-      draft,
-      items: items.filter(
-        (item) =>
-          index >= subjectsInScope.length === extraIds.has(item.skillId ?? "") &&
-          draft.areas.includes(itemArea(item) ?? ""),
-      ),
-    })),
-    taughtSkillIds,
-  }).map(({ chapters, draft, items: own, linked }, index): SyllabusSubject => {
+  const subjects = drafts.map((draft, index): SyllabusSubject => {
     const extra = index >= subjectsInScope.length;
+
+    const own = items.filter(
+      (item) =>
+        extra === extraIds.has(item.skillId ?? "") && draft.areas.includes(itemArea(item) ?? ""),
+    );
+
+    const chapters = buildChapters({
+      chapterTitles,
+      items: own,
+      lessonsOf,
+      nextKey,
+      outlinedUntil,
+      skillNames,
+      taughtSkillIds,
+    });
 
     const skipped =
       draft.areas.length > 0 && draft.areas.every((area) => skippedAreas.includes(area));
@@ -224,7 +224,7 @@ export function buildSyllabus(
 
     const built = draft.topics.map((topic) => ({
       ...buildTopic({
-        chapters: linked,
+        chapters,
         items: { all: items, own },
         knownSkillIds,
         mapped: subjectMapped,

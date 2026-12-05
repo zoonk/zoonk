@@ -651,36 +651,6 @@ describe(buildSyllabus, () => {
     expect(statusOf("3 Tempos verbais")).toStrictEqual(["notPlanned", "missing"]);
   });
 
-  it("lists a chapter whose lessons sit in two subjects once, under the subject with most of them", () => {
-    const syllabus = buildSyllabus({
-      ...oldGraphInput(),
-      items: [
-        lesson({ chapterId: "ch-shared", skillId: "s-ortho" }),
-        lesson({ chapterId: "ch-shared", skillId: "s-ortho" }),
-        lesson({ chapterId: "ch-shared", skillId: "s-const" }),
-      ],
-      skills: [
-        { area: PT, name: "Aplicar a ortografia", skillId: "s-ortho", topics: ["Ortografia"] },
-        {
-          area: CONSTITUTIONAL,
-          name: "Situar a Constituição",
-          skillId: "s-const",
-          topics: ["Princípios fundamentais"],
-        },
-      ],
-    });
-
-    const [portuguese, constitutional] = syllabus.subjects;
-
-    expect(portuguese?.chapters).toMatchObject([{ chapterId: "ch-shared", lessonsTotal: 3 }]);
-    expect(constitutional?.chapters).toStrictEqual([]);
-    expect(constitutional?.lessonsTotal).toBe(1);
-
-    expect(
-      constitutional?.topics.find((topic) => topic.name === "Princípios fundamentais")?.chapters,
-    ).toMatchObject([{ chapterId: "ch-shared" }]);
-  });
-
   it("matches a plan's topics to a notice read again with its items' numbers", () => {
     const numbered = {
       ...notice,
