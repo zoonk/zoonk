@@ -155,8 +155,8 @@ export function SentenceReplayButton({ listen }: { listen: SentenceListen }) {
   );
 }
 
-/** No negative margin: a word that starts a line would push its tint past the column. */
-const FOCUS_MARK = "rounded-md box-decoration-clone px-0.5 font-bold";
+/** The tint hugs the word, so its letters sit where plain text would and never pass the column. */
+const FOCUS_MARK = "rounded-md box-decoration-clone font-bold";
 
 function withStarts<TPiece extends { text: string }>(pieces: readonly TPiece[]) {
   return pieces.map((piece, index) => ({
