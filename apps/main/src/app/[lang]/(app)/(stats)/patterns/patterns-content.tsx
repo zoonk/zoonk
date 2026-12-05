@@ -18,7 +18,7 @@ import { getBestDayName } from "./pattern-summary";
 import { TimeRings } from "./time-rings";
 
 function renderDay(chunks: React.ReactNode) {
-  return <span className="first-letter:uppercase">{chunks}</span>;
+  return <span className="inline-block first-letter:uppercase">{chunks}</span>;
 }
 
 function renderUnit(chunks: React.ReactNode) {
