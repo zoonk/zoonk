@@ -213,8 +213,9 @@ private struct CodeRunnerCanvas: View {
     return fields.mistakes.first { CodeRunnerFields.sameOutput($0.output, run.output) }?.feedback
   }
 
+  /// A miss keeps its hint and marks after the check: the output they describe stays on screen.
   private var showsRunFeedback: Bool {
-    run?.stop == .done && !matches && !isStale && !isChecked && !isExploring
+    run?.stop == .done && !matches && !isStale && !isExploring
   }
 
   private var refusal: HelpLimit? {
@@ -263,27 +264,21 @@ private struct CodeRunnerCanvas: View {
     VStack(alignment: .leading, spacing: 12) {
       codePanel
 
-      // After a miss, the working code's toggle takes the run bar's place, in its room, so
-      // nothing moves.
-      runControls(refusal: isRefusalLifted ? nil : refusal)
-        .opacity(canRevealSolution ? 0 : 1)
-        .disabled(canRevealSolution)
-        .accessibilityHidden(canRevealSolution)
-        .overlay(alignment: .leading) {
-          if canRevealSolution {
-            Button {
-              showsWorkingCode.toggle()
-            } label: {
-              if showsWorkingCode {
-                Text("Show your code", tableName: "ActivitiesCode")
-              } else {
-                Text("Show working code", tableName: "ActivitiesCode")
-              }
-            }
-            .buttonStyle(.outline)
-            .controlSize(.large)
-          }
+      // After a miss, the working code's toggle takes the run bar's place. Both hold their room
+      // from the start, so the row is the taller of the two and nothing under it moves.
+      ZStack(alignment: .topLeading) {
+        runControls(refusal: isRefusalLifted ? nil : refusal)
+          .opacity(canRevealSolution ? 0 : 1)
+          .disabled(canRevealSolution)
+          .accessibilityHidden(canRevealSolution)
+
+        if !isExploring {
+          workingCodeToggle
+            .opacity(canRevealSolution ? 1 : 0)
+            .disabled(!canRevealSolution)
+            .accessibilityHidden(!canRevealSolution)
         }
+      }
 
       CodeRunnerOutput(
         run: run, expectedOutput: expectedOutput,
@@ -336,6 +331,24 @@ private struct CodeRunnerCanvas: View {
     }
   }
 
+  /// Its two labels share one room, so switching between them moves nothing.
+  private var workingCodeToggle: some View {
+    Button {
+      showsWorkingCode.toggle()
+    } label: {
+      ZStack(alignment: .leading) {
+        Text("Show working code", tableName: "ActivitiesCode")
+          .opacity(showsWorkingCode ? 0 : 1)
+          .accessibilityHidden(showsWorkingCode)
+        Text("Show your code", tableName: "ActivitiesCode")
+          .opacity(showsWorkingCode ? 1 : 0)
+          .accessibilityHidden(!showsWorkingCode)
+      }
+    }
+    .buttonStyle(.outline)
+    .controlSize(.large)
+  }
+
   private var codePanel: some View {
     GroupBox {
       program
@@ -360,6 +373,7 @@ private struct CodeRunnerCanvas: View {
           canRun: !isChecked && limit == nil,
           run: { startRun() },
           retry: retry,
+          canRetry: !isChecked,
           reset: resetAction,
           canReset: !isChecked,
           shortcut: nil)

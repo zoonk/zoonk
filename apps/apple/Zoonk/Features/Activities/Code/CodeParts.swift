@@ -106,6 +106,8 @@ struct CodeRunBar: View {
   var canRun = true
   let run: () -> Void
   let retry: () -> Void
+  /// Checked, Try again stays, disabled, as Run does.
+  var canRetry = true
   /// Shown only once there's something to undo.
   var reset: (() -> Void)?
   var canReset = true
@@ -123,6 +125,7 @@ struct CodeRunBar: View {
           }
         }
         .buttonStyle(.outline)
+        .disabled(!canRetry)
       } else {
         runButton
 
