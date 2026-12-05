@@ -132,5 +132,4 @@ class QuestionSpreadTest {
         val answer = api.placementAnswers.single().answer as TapAnswer.OrderAnswerValue
         assertEquals(listOf(1L, 0L, 3L, 2L), answer.value.order)
     }
-
 }

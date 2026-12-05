@@ -26,6 +26,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.Locale
 import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)

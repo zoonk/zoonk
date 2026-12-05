@@ -10,6 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 import java.net.URI
 
 // Checks the caption main writes, word for word, so it reads the English on purpose (and Polish where it says so).

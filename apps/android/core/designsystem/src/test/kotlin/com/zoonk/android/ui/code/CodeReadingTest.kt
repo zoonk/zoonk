@@ -18,6 +18,9 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** TalkBack keeps code's lines and their indentation apart, as main's screen readers do. Text measures as drawn. */
 @RunWith(AndroidJUnit4::class)

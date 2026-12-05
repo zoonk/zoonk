@@ -88,5 +88,4 @@ class MistakeReplayWorkTest {
             assertTrue(requireNotNull(viewModel.state.value?.lesson).answers.isEmpty())
         }
     }
-
 }

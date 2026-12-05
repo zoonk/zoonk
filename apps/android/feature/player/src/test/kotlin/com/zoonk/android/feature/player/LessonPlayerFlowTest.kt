@@ -887,7 +887,6 @@ class LessonPlayerFlowTest {
         rule.onNodeWithText(appPlural(R.plurals.activities_sorting_sorted_count, 2, 2, 3)).assertExists()
         rule.onNodeWithText("Burning wood").assertExists()
     }
-
 }
 
 private const val BLANK_ID = "00000000-0000-4000-8000-0000000000ee"

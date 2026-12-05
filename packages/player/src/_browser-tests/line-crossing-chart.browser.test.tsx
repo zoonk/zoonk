@@ -48,6 +48,7 @@ describe("line crossing chart", () => {
     await atViewport(NARROW, async () => {
       openActivity({ content: flatCostDown, template: "lineCrossing" });
       const revenue = page.getByRole("slider", { name: "Move the line Revenue" });
+      await expect.element(revenue).toBeVisible();
       const start = boxCenter(revenue.element().getBoundingClientRect());
 
       await pressOnSlider("Move the line Revenue", "ArrowUp", 1);

@@ -98,5 +98,4 @@ class MainActivityTest {
         rule.onNode(hasText(appString(R.string.navigation_today)) and isSelected()).assertIsDisplayed()
         rule.onNodeWithText("learn piano").assertDoesNotExist()
     }
-
 }
