@@ -8,7 +8,6 @@ import {
 } from "../../../library/steps/contract/step-contract";
 import { type Json } from "../_utils/resolved-change";
 
-/** The text and romanization a screen written by hand carries: a spoken answer, or blank hints. */
 function romanizedTexts(kind: StepKind, content: Json): [text: string, romanization: unknown][] {
   if (!isJsonObject(content)) {
     return [];

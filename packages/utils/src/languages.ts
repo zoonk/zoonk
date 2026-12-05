@@ -284,6 +284,12 @@ export function usesNonLatinScript(language: string): boolean {
 /** Digits, punctuation and marks shared by every script (ー, ʿ) don't count as another script. */
 const NON_LATIN_LETTER = /[^\P{L}\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
 
+const LATIN_LETTER = /\p{Script=Latin}/u;
+
+export function hasLatinLetter(text: string): boolean {
+  return LATIN_LETTER.test(text);
+}
+
 /** Whether a reader of Latin letters reads this text as it is: "čaj" yes, "чај" and "茶" no. */
 export function isWrittenInLatin(text: string): boolean {
   return !NON_LATIN_LETTER.test(text);
