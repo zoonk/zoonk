@@ -3,7 +3,7 @@ import { StreamProviderError, streamText, tool } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { MODEL_SILENCE_MS, createAnswerStream } from "./answer-stream";
+import { createAnswerStream } from "./answer-stream";
 
 vi.mock("@zoonk/utils/logger", () => ({ logError: vi.fn() }));
 
@@ -95,7 +95,7 @@ describe(createAnswerStream, () => {
     const stream = streamText({ ...answer.options, model: stallingModel("Half an"), prompt: "Hi" });
     const parts = readToEnd(stream);
 
-    await vi.advanceTimersByTimeAsync(MODEL_SILENCE_MS);
+    await vi.advanceTimersByTimeAsync(answer.options.timeout.chunkMs);
 
     await expect(parts).resolves.toContain("abort");
     await expect(stream.steps).rejects.toThrow("Chunk timeout");

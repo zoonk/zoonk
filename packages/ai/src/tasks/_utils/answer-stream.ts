@@ -17,7 +17,7 @@ const STREAM_RETRIES = 2;
 export const ANSWER_DEADLINE_MS = 90_000;
 
 /** A model that sends nothing this long, before its first word or between two, has stalled. */
-export const MODEL_SILENCE_MS = 30_000;
+const MODEL_SILENCE_MS = 30_000;
 
 type ToolDeadlines = Record<`${string}Ms`, number>;
 type ToolCallEvent = { toolCall: { toolCallId: string; toolName: string } };
