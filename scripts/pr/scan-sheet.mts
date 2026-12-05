@@ -1,9 +1,8 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { writeSquint } from "../design/squint.mts";
-import { fileName } from "./media.mts";
 import { takesScan } from "./scan.mts";
-import { type Picture } from "./tile-pairs.mts";
+import { type Picture, sheetName } from "./tile-pairs.mts";
 
 const SHOW_FIRST = ".agents/skills/zoonk-design/references/show-first.md";
 
@@ -43,7 +42,7 @@ export async function squintLines({
     return [];
   }
 
-  const path = join(sheet, "squint", `${fileName(picture.id)}.png`);
+  const path = join(sheet, "squint", `${sheetName(picture)}.png`);
   await mkdir(join(sheet, "squint"), { recursive: true });
   await writeSquint(picture.path, path);
   return [`Squint copy, to open first: ![${picture.id}, squinted](${link(path)})`, ""];

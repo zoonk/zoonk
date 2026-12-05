@@ -160,7 +160,7 @@ describe("the reader's sheet", () => {
     );
   });
 
-  it("asks only whether a retake's fixes held, and leaves out the pictures already read", async () => {
+  it("asks only whether each finding on a retake is gone, and leaves out the pictures already read", async () => {
     const fixed = {
       commit: "c0ffee",
       id: "f-1",
@@ -188,7 +188,11 @@ describe("the reader's sheet", () => {
       sheet.includes("Read before: ![after/today.png, read before](../after/earlier/today.png)"),
     );
 
-    assert.ok(sheet.includes("Fixed since:\n- The title is cut\n"));
+    assert.ok(
+      sheet.includes("Found on the picture read before:\n- `f-1` The title is cut, marked fixed\n"),
+    );
+
+    assert.ok(sheet.includes("--gone <id>... --still <id>..."));
     assert.ok(!sheet.includes("## Then sort each finding"));
     assert.ok(!sheet.includes("goal"));
   });
@@ -205,6 +209,22 @@ describe("the reader's sheet", () => {
 
     assert.ok(sheet.includes("## 1. after/today.png"));
     assert.ok(!sheet.includes("## Check the fixes"));
+  });
+
+  it("gives two pictures whose names differ only in a separator their own tiles", async () => {
+    const root = await capturedRoot({
+      after: [item("screen-two", "after"), { ...item("two", "after"), file: "screen/two.png" }],
+      before: [],
+    });
+
+    const { path } = await writeReadingSheet({ root, sheet: join(root, "read") });
+    const sheet = await readFile(path, "utf8");
+
+    const folders = new Set(
+      sheet.matchAll(/\(tiles\/(?<folder>[^/]+)\/1\.png\)/gu).map((match) => match.groups?.folder),
+    );
+
+    assert.equal(folders.size, 2);
   });
 
   it("offers a registered before picture to match an after, and calls none new while one is left", async () => {

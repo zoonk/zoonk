@@ -166,7 +166,13 @@ describe("recording a read", () => {
       parseFindings([{ ...SORTED, file: "after/first.png", text: "The fix moved the title" }]) ??
       [];
 
-    await recordReads({ by: "another reader", entries, root });
+    await assert.rejects(
+      recordReads({ by: "another reader", entries, root }),
+      /Answer each finding READ\.md lists for a retake: .* Unanswered: fixed-1/u,
+    );
+
+    const answers = { gone: ["fixed-1"], still: [] };
+    await recordReads({ answers, by: "another reader", entries, root });
     const [retaken] = (await readManifest(folder)) ?? [];
     const read = retaken && readOf(retaken);
 
