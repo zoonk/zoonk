@@ -3,14 +3,25 @@ import { baseMapDrawingSchema } from "./base-map-drawing";
 import { projectPlace } from "./base-map-projection";
 import { loadBaseMap } from "./load-base-map";
 
-export const baseMapViewSchema = baseMapDrawingSchema
-  .omit({ projection: true })
-  .extend({
-    places: z
-      .array(z.object({ id: z.string(), x: z.number(), y: z.number() }))
-      .meta({ description: "Each place the map covers, at its spot in the drawing's units" }),
-  });
+export const baseMapGeometrySchema = baseMapDrawingSchema.omit({ projection: true });
 
+export const baseMapViewSchema = z.object({
+  baseMapId: z.string(),
+  places: z.array(z.object({ id: z.string(), x: z.number(), y: z.number() })),
+});
+
+export async function getBaseMapGeometry(baseMapId: string) {
+  const drawing = await loadBaseMap(baseMapId);
+
+  if (!drawing) {
+    return null;
+  }
+
+  const { projection: _projection, ...geometry } = drawing;
+  return geometry;
+}
+
+export type BaseMapGeometry = z.infer<typeof baseMapGeometrySchema>;
 export type BaseMapView = z.infer<typeof baseMapViewSchema>;
 
 /**
@@ -30,10 +41,10 @@ export async function getBaseMapView({
     return null;
   }
 
-  const { projection, ...shapes } = drawing;
+  const { projection } = drawing;
 
   return {
-    ...shapes,
+    baseMapId,
     places: places.flatMap((place) => {
       const point = projectPlace(projection, place);
       return point ? [{ id: place.id, ...point }] : [];

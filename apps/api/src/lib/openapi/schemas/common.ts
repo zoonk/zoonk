@@ -48,7 +48,8 @@ export const questionImageSchema = itemImageSchema.nullable();
 
 export const questionVisualSchema = lessonVisualSchema
   .meta({
-    description: "A category chart, numeric plot, or timeline of dated events, drawn from its data",
+    description:
+      "A thematic map, category chart, numeric plot, or timeline of dated events, drawn from its data",
     id: "LessonVisual",
   })
   .nullable();

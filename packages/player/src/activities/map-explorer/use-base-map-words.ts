@@ -103,6 +103,7 @@ export function useBaseMapName(): (id: ActivityBaseMapId) => string {
     africa: t("Map of Africa"),
     americas: t("Map of the Americas"),
     asia: t("Map of Asia"),
+    "brazil-regions": t("Map of Brazil by region"),
     "brazil-states": t("Map of Brazil by state"),
     europe: t("Map of Europe"),
     "europe-1914": t("Map of Europe in 1914"),

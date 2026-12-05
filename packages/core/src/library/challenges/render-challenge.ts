@@ -153,6 +153,16 @@ function formatCategoryChart(visual: ChartVisual): string[] {
 }
 
 function formatVisual(visual: ChallengeVisual): string[] {
+  if (visual.kind === "map") {
+    return [
+      visual.title,
+      ...visual.classes.map(
+        (item) =>
+          `${item.label}: ${item.regions.map((region) => (region.value === null ? region.name : `${region.name} ${region.value}${visual.unit ?? ""}`)).join(", ")}`,
+      ),
+    ];
+  }
+
   return [
     `  Chart: ${visual.title}`,
     ...(visual.kind === "plot" ? formatPlot(visual) : formatCategoryChart(visual)),

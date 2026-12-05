@@ -44,8 +44,13 @@ export const activityBaseMaps = [
   },
   {
     areas: [{ east: -34.5, north: 5.5, south: -34, west: -74 }],
-    covers: "Brazil by state, with its neighbors",
+    covers: "Brazil by state",
     id: "brazil-states",
+  },
+  {
+    areas: [{ east: -34.5, north: 5.5, south: -34, west: -74 }],
+    covers: "Brazil by its five geographic regions",
+    id: "brazil-regions",
   },
   {
     areas: [{ east: 50, north: 57, south: 23, west: -10 }],

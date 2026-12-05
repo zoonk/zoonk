@@ -5,8 +5,8 @@ import {
   type BaseMapProjection,
   type BaseMapRegionTone,
   baseMapDrawingSchema,
-} from "../../src/activities/_assets/base-maps/base-map-drawing";
-import { createBaseMapProjection } from "../../src/activities/_assets/base-maps/base-map-projection";
+} from "../../src/library/activities/base-maps/base-map-drawing";
+import { createBaseMapProjection } from "../../src/library/activities/base-maps/base-map-projection";
 import { type GeoRectangle, parsePoints } from "./geo-ops";
 
 const WIDTH = 1000;
@@ -123,6 +123,22 @@ function insetFrame(path: ReturnType<typeof geoPath>, shape: GeoPermissibleObjec
   };
 }
 
+function largestPieceBox(path: ReturnType<typeof geoPath>, geometry: Polygon | MultiPolygon) {
+  const pieces =
+    geometry.type === "Polygon"
+      ? [geometry]
+      : geometry.coordinates.map((coordinates): Polygon => ({ coordinates, type: "Polygon" }));
+
+  const largest = pieces.toSorted((a, b) => path.area(b) - path.area(a))[0];
+
+  if (!largest) {
+    throw new Error("Region has no polygons");
+  }
+
+  const [[x, y], [right, bottom]] = path.bounds(largest);
+  return { height: round(bottom - y), width: round(right - x), x: round(x), y: round(y) };
+}
+
 export function renderMap(source: MapSource): BaseMapDrawing {
   const fitted = createBaseMapProjection({ ...source.projection, scale: 1, translate: [0, 0] });
   const target = fitObject(source.fit);
@@ -171,9 +187,14 @@ export function renderMap(source: MapSource): BaseMapDrawing {
     maxZoom: source.maxZoom,
     projection: spec,
     regions: source.regions
-      .map((region) => ({ ...region, path: path(region.geometry) ?? "" }))
+      .map((region) => ({
+        ...region,
+        box: largestPieceBox(path, region.geometry),
+        path: path(region.geometry) ?? "",
+      }))
       .filter((region) => region.path !== "")
       .map((region) => ({
+        box: region.box,
         id: region.id,
         name: region.name,
         path: region.path,

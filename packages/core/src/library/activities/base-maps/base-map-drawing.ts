@@ -31,7 +31,13 @@ export const baseMapDrawingSchema = z.object({
   maxZoom: z.number(),
   projection: baseMapProjectionSchema,
   regions: z.array(
-    z.object({ id: z.string(), name: z.string(), path: z.string(), tone: regionToneSchema }),
+    z.object({
+      box: z.object({ height: z.number(), width: z.number(), x: z.number(), y: z.number() }),
+      id: z.string(),
+      name: z.string(),
+      path: z.string(),
+      tone: regionToneSchema,
+    }),
   ),
   sphere: z.string().nullable(),
   streets: z.array(z.object({ name: z.string(), path: z.string() })),

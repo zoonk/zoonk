@@ -1,7 +1,10 @@
 "use client";
 
+import {
+  type BaseMapDrawing,
+  type BaseMapRegionTone,
+} from "@zoonk/core/library/activities/base-maps/base-map-drawing";
 import { cn } from "@zoonk/ui/lib/utils";
-import { type BaseMapDrawing, type BaseMapRegionTone } from "../_assets/base-maps/base-map-drawing";
 import { type MapLabelPlacement, isMapLabelNamed, placeMapLabels } from "./map-labels";
 import { type MapBox, type MapPoint, strayRegions } from "./map-viewport";
 import { useMapLabelSizes } from "./use-map-label-sizes";

@@ -856,14 +856,20 @@
     "./view-models/today/get-plan-reveal-today": "./src/view-models/today/get-plan-reveal-today.ts",
     "./view-models/today/get-today-view": "./src/view-models/today/get-today-view.ts",
     "./view-models/today/today-notice": "./src/view-models/today/today-notice.ts",
-    "./workflows/steps": "./src/workflows/steps.ts"
+    "./workflows/steps": "./src/workflows/steps.ts",
+    "./library/activities/base-maps/base-map-drawing": "./src/library/activities/base-maps/base-map-drawing.ts",
+    "./library/activities/base-maps/base-map-projection": "./src/library/activities/base-maps/base-map-projection.ts",
+    "./library/activities/base-maps/base-map-view": "./src/library/activities/base-maps/base-map-view.ts",
+    "./library/activities/base-maps/load-base-map": "./src/library/activities/base-maps/load-base-map.ts",
+    "./library/activities/base-maps/base-map-index": "./src/library/activities/base-maps/base-map-index.ts"
   },
   "scripts": {
     "sandbox:build": "tsx --conditions=react-server --env-file-if-exists=../../apps/api/.env.local scripts/build-sandbox-bases.ts",
     "seed": "NEXT_PUBLIC_APP_DOMAIN=localhost:3000 tsx --conditions=react-server scripts/seed.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsrs --noEmit"
+    "typecheck": "tsrs --noEmit",
+    "maps:build": "tsx scripts/base-maps/build-base-maps.ts"
   },
   "dependencies": {
     "@apple/app-store-server-library": "catalog:",
@@ -879,6 +885,7 @@
     "@zoonk/mailer": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "acorn": "8.19.0",
+    "d3-geo": "3.1.2",
     "fflate": "0.8.3",
     "jose": "catalog:",
     "mediabunny": "1.66.5",
@@ -899,13 +906,24 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@types/d3-geo": "3.1.1",
+    "@types/geojson": "7946.0.16",
     "@types/react": "catalog:",
+    "@types/topojson-client": "3.1.5",
+    "@types/topojson-simplify": "3.0.3",
+    "@types/topojson-specification": "1.0.5",
     "@zoonk/testing": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
     "fast-check": "catalog:",
+    "polyclip-ts": "0.16.8",
+    "sane-topojson": "4.0.0",
+    "topojson-client": "3.1.0",
+    "topojson-simplify": "3.0.3",
     "tsx": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:"
+    "us-atlas": "3.0.1",
+    "vitest": "catalog:",
+    "world-atlas": "2.0.2"
   },
   "peerDependencies": {
     "next": "catalog:",

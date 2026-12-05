@@ -113,6 +113,16 @@ function getMultilineMetricProblems(written: WrittenChallengeCase): string[] {
 }
 
 function chartTexts(visual: ChallengeVisual): string[] {
+  if (visual.kind === "map") {
+    return [
+      visual.title,
+      ...visual.classes.flatMap((item) => [
+        item.label,
+        ...item.regions.map((region) => region.name),
+      ]),
+    ];
+  }
+
   const names = visual.series.map(({ name }) => name);
 
   const labels =

@@ -155,7 +155,7 @@ function getPlotProblems(visual: PlotVisual): string[] {
 }
 
 export function getChartProblems(visual: LessonVisual): string[] {
-  if (visual.kind === "timeline") {
+  if (visual.kind === "timeline" || visual.kind === "map") {
     return [];
   }
 

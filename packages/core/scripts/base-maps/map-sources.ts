@@ -1,4 +1,5 @@
 import { type ActivityBaseMapId } from "@zoonk/core/library/activities/base-maps";
+import { BRAZIL_REGION_RULES } from "./brazil-regions";
 import { composeRegions } from "./compose-regions";
 import {
   CONTINENT_TRANSFERS,
@@ -23,6 +24,7 @@ import {
 } from "./map-helpers";
 import { BRAZIL_STATES, CONTINENT_LABELS, CONTINENT_TONES } from "./map-names";
 import { type MapSource } from "./render-map";
+import { US_STATE_CODES } from "./state-codes";
 
 const CONTINENTS: readonly Continent[] = [
   "africa",
@@ -34,7 +36,7 @@ const CONTINENTS: readonly Continent[] = [
   "southAmerica",
 ];
 
-const US_INSETS = new Set(["02", "15"]);
+const US_INSETS = new Set(["US-AK", "US-HI"]);
 
 function regionalMap({
   continents,
@@ -99,7 +101,7 @@ function usaMap(): MapSource {
     detail: DETAIL.country,
     object: "states",
     source: US_STATES,
-  });
+  }).map((state) => ({ ...state, id: `US-${US_STATE_CODES[state.id]}` }));
 
   const [nation] = readAreas({
     describe: () => "United States",
@@ -121,9 +123,8 @@ function usaMap(): MapSource {
   };
 }
 
-function brazilMap(): MapSource {
+function brazilMap(regions = false): MapSource {
   const area = areaOf("brazil-states");
-  const around = widen(area);
 
   const states = readAreas({
     describe: (properties, id) => (properties?.gu === "BRA" ? (BRAZIL_STATES[id] ?? id) : null),
@@ -132,18 +133,18 @@ function brazilMap(): MapSource {
     source: SOUTH_AMERICA_50M,
   });
 
-  const neighbors = countries(COUNTRIES_50M, DETAIL.country).filter(
-    (country) => country.name !== "Brazil" && reaches(country, around),
-  );
-
   return {
     fit: { area, kind: "area" },
     maxZoom: 4,
     projection: { kind: "azimuthalEqualArea", rotate: centeredOn("-54 -14") },
-    regions: [
-      ...neighbors.map((country) => ({ ...country, tone: "context" as const })),
-      ...states.map((state) => ({ ...state, id: `BR-${state.id}`, tone: "focus" as const })),
-    ],
+    regions: regions
+      ? composeRegions({
+          areas: states,
+          rules: BRAZIL_REGION_RULES,
+          transfers: [],
+          within: rectangleShape({ east: 180, north: 90, south: -90, west: -180 }),
+        })
+      : states.map((state) => ({ ...state, id: `BR-${state.id}`, tone: "focus" as const })),
   };
 }
 
@@ -169,6 +170,7 @@ export const MAP_SOURCES: Record<ActivityBaseMapId, () => MapSource> = {
       id: "asia",
       rotate: centeredOn("95 35"),
     }),
+  "brazil-regions": () => brazilMap(true),
   "brazil-states": brazilMap,
   europe: () =>
     regionalMap({

@@ -3,6 +3,7 @@ import { type TeachingStepKind } from "@zoonk/core/lesson-player/playable-lesson
 import { lessonTutorSuggestionSchema } from "@zoonk/core/lesson-questions/contract";
 import { activityExpectedSchema } from "@zoonk/core/library/activities/activity-expected-answer";
 import { toleranceSchema } from "@zoonk/core/library/activities/activity-schemas";
+import { baseMapViewSchema } from "@zoonk/core/library/activities/base-maps/base-map-view";
 import { codeLanguageDescriptorSchema } from "@zoonk/core/library/activities/programs/code-language-contract";
 import { lessonMapSchema } from "@zoonk/core/library/lessons/lesson-map";
 import { stepMarksSchema } from "@zoonk/core/library/marks/step-marks-contract";
@@ -10,7 +11,6 @@ import { stepContentSchemas } from "@zoonk/core/library/steps/contract/step-cont
 import { EXERCISE_KINDS } from "@zoonk/core/player/contracts/exercise-content";
 import { type LessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit";
 import { CourseLevel } from "@zoonk/db";
-import { baseMapViewSchema } from "@zoonk/player/activities/_assets/base-maps/base-map-view";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { serializedStepSchema } from "./language-exercise";
@@ -132,7 +132,7 @@ const baseMapSchema = baseMapViewSchema
   .nullable()
   .meta({
     description:
-      "The base map a `mapExplorer` activity's places sit on, drawn in its own units (`width` by `height`): region and street paths are SVG path data, and each place is already projected to its spot. Null on any other activity, or when the map can't be shown",
+      "The map identifier and projected places for a mapExplorer activity; geometry is available from /base-maps/{baseMapId}. Null for other activities",
     id: "ActivityBaseMap",
   });
 

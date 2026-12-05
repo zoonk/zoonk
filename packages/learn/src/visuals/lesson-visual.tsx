@@ -24,5 +24,9 @@ export function LessonVisual({
     return <PlotVisualView className={className} visual={visual} />;
   }
 
+  if (visual.kind === "map") {
+    return null;
+  }
+
   return <TimelineVisualView className={className} visual={visual} />;
 }

@@ -3,6 +3,7 @@ import {
   getActivityBaseMap,
 } from "@zoonk/core/library/activities/base-maps";
 import { geoBounds } from "d3-geo";
+import { COUNTRY_CODES } from "./country-codes";
 import { type GeoRectangle, intersect, rectangleShape, toShape } from "./geo-ops";
 import {
   type SourceArea,
@@ -48,6 +49,14 @@ export function countries(source: SourceName, detail = 0): SourceArea[] {
     detail,
     object: "countries",
     source,
+  }).map((area) => {
+    const id = COUNTRY_CODES[area.name];
+
+    if (!id) {
+      throw new Error(`No standard code for ${area.name}`);
+    }
+
+    return { ...area, id };
   });
 }
 

@@ -1,4 +1,4 @@
-import { type BaseMapRegionTone } from "../../src/activities/_assets/base-maps/base-map-drawing";
+import { type BaseMapRegionTone } from "../../src/library/activities/base-maps/base-map-drawing";
 import { type Continent } from "./continents";
 
 export const BRAZIL_STATES: Readonly<Record<string, string>> = {
@@ -8,7 +8,7 @@ export const BRAZIL_STATES: Readonly<Record<string, string>> = {
   AP: "Amapá",
   BA: "Bahia",
   CE: "Ceará",
-  DF: "Distrito Federal",
+  DF: "Federal District",
   ES: "Espírito Santo",
   GO: "Goiás",
   MA: "Maranhão",

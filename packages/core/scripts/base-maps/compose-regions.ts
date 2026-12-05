@@ -1,5 +1,5 @@
 import { type MultiPolygon } from "geojson";
-import { type BaseMapRegionTone } from "../../src/activities/_assets/base-maps/base-map-drawing";
+import { type BaseMapRegionTone } from "../../src/library/activities/base-maps/base-map-drawing";
 import {
   type Shape,
   intersect,
