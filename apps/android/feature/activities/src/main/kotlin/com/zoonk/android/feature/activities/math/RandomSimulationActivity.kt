@@ -54,6 +54,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasHeader
@@ -190,21 +191,21 @@ private fun ChanceSimulation(
         }
 
     ActivityCanvas(description = description) {
-        ActivityCanvasHeader(
-            readout = {
-                ActivityReadout(
-                    if (shown.isEmpty()) "–" else percent(share),
-                    Modifier.clearAndSetSemantics {},
-                    color = MaterialTheme.zoonk.vizAccent,
-                )
-            },
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(runsLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-            ActivityCanvasLabel(fields.hitLabel)
+            Row {
+                ActivityCanvasLabel(fields.hitLabel, Modifier.weight(1f).alignByBaseline().padding(end = 12.dp))
+                // As wide as the widest share, so the run filling it in never rewraps the label beside it.
+                Box(Modifier.alignByBaseline().clearAndSetSemantics {}, contentAlignment = Alignment.CenterEnd) {
+                    ActivityReadout(percent(1.0), Modifier.reservesRoom())
+                    ActivityReadout(if (shown.isEmpty()) "–" else percent(share), color = MaterialTheme.zoonk.vizHighlight)
+                }
+            }
             if (isChoice) {
                 Text(
                     guessLabel ?: stringResource(R.string.activities_math_chance_your_guess, "–"),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
         }
@@ -221,11 +222,13 @@ private fun ChanceSimulation(
                 RunRow(enabled = done, onRunAgain = { runIndex += 1 }, modifier = if (done) Modifier else Modifier.reservesRoom()) {
                     Text(
                         stringResource(R.string.activities_math_chance_exact, percent(hitProbability(fields.model))),
-                        it.semantics { if (done) liveRegion = LiveRegionMode.Polite },
+                        it,
                         style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
                     )
                 }
             }
+            // What the run found, once it's in; an explored simulation plays its first run as the screen opens.
+            ActivityAnnouncement(if (done && (runIndex > 0 || !props.isExploring)) description else "")
             if (!running) {
                 Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
                     Text(
