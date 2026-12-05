@@ -1,5 +1,6 @@
 "use client";
 
+import { findPinnedTop } from "@zoonk/ui/lib/pinned-top";
 import { cn } from "@zoonk/ui/lib/utils";
 import { createContext, use, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -20,11 +21,14 @@ const TONE_CLASS: Readonly<Record<BottomBarTone, string>> = {
  * every width: the page's measure and gutter, or a task's column (`max-w-column` with its 16px
  * sides) under a bar marked `data-column="task"`. Beside the buttons its end gives way where the
  * bar's corner (`--bottom-bar-corner`) would reach into it. It never takes more than half the
- * screen: past that it scrolls, fading where more waits below, so a short screen keeps its question
- * and the buttons.
+ * screen, nor more than the room the frame's pinned top leaves over the buttons and the note
+ * (`--bottom-bar-band-room`, from `useBandRoom`): past that it scrolls, fading where more waits
+ * below, so a short screen keeps its question and the buttons, and large text never slides the
+ * verdict's own line under the top bar. Where even its first lines don't fit (320px at 300% text,
+ * where the buttons fill the screen), it keeps those, and the bar reaches under the top bar.
  */
 const BAND_CLASS = cn(
-  "@[70rem]/bottom-bar:py-frame supports-[animation-timeline:scroll()]:scroll-fade-b pointer-events-auto max-h-[50dvh] w-full overflow-y-auto overscroll-contain pt-4",
+  "@[70rem]/bottom-bar:py-frame supports-[animation-timeline:scroll()]:scroll-fade-b pointer-events-auto max-h-[max(4rem,min(50dvh,var(--bottom-bar-band-room,50dvh)))] w-full overflow-y-auto overscroll-contain pt-4",
   "max-w-[calc(var(--page-measure,100%)+2*var(--page-gutter))] px-(--page-gutter) @[70rem]/bottom-bar:pe-[max(var(--page-gutter),calc(var(--bottom-bar-corner)-100cqw+min(100cqw,var(--page-measure,100cqw)+2*var(--page-gutter))))]",
   "in-data-[column=task]:max-w-column in-data-[column=task]:mx-auto in-data-[column=task]:px-4 in-data-[column=task]:@[70rem]/bottom-bar:pe-[max(1rem,calc(var(--bottom-bar-corner)-(100cqw-var(--container-column))/2))]",
 );
@@ -138,6 +142,52 @@ function useAnswerAboveBar() {
   return band;
 }
 
+/**
+ * The band's room: from what the frame pins at the page's top (`PINNED_TOP_PROPS`) down to the
+ * bar's own rows, which rest where the bar is pinned, less the note drawn over the bar.
+ */
+function measureBandRoom({ bar, band }: { bar: HTMLElement; band: HTMLElement }): number {
+  const top = findPinnedTop(bar)?.getBoundingClientRect().bottom ?? 0;
+  const note = bar.querySelector("[data-slot='bottom-bar-note']")?.getBoundingClientRect().height;
+  const box = bar.getBoundingClientRect();
+  const rows = box.height - band.getBoundingClientRect().height;
+
+  return box.bottom - rows - Math.max(top, 0) - (note ?? 0);
+}
+
+function useBandRoom(band: React.RefObject<HTMLDivElement | null>) {
+  useLayoutEffect(() => {
+    const element = band.current;
+    const bar = element?.closest<HTMLElement>("[data-slot='bottom-bar']");
+
+    if (!element || !bar) {
+      return;
+    }
+
+    const measure = () => {
+      const room = measureBandRoom({ band: element, bar });
+      element.style.setProperty("--bottom-bar-band-room", `${Math.floor(room)}px`);
+    };
+
+    const observer = new ResizeObserver(measure);
+    const watched = [bar, findPinnedTop(bar), bar.querySelector("[data-slot='bottom-bar-note']")];
+
+    for (const box of watched) {
+      if (box) {
+        observer.observe(box);
+      }
+    }
+
+    globalThis.addEventListener("resize", measure);
+    measure();
+
+    return () => {
+      observer.disconnect();
+      globalThis.removeEventListener("resize", measure);
+    };
+  }, [band]);
+}
+
 export function BottomBarFrame({
   className,
   tone,
@@ -161,6 +211,7 @@ export function BottomBarBandHost({ arrives, band }: { arrives: boolean; band: R
   const placed = use(PlacedContext);
   const element = useAnswerAboveBar();
   const setHost = slot?.setHost;
+  useBandRoom(element);
 
   useLayoutEffect(() => {
     setHost?.(element.current);
