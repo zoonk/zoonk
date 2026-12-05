@@ -305,7 +305,7 @@ export async function writeReadingSheet({ root, sheet }: { root: string; sheet: 
       ? [
           "## Check the fixes",
           "",
-          'Each picture below retakes one that was read. Answer only two things: is each finding listed under it gone from the retake, and is anything else on the screen worse than in the picture read before? Nothing else is a finding here. Answer every listed finding by its id, `--gone <id>` when the retake no longer shows it and `--still <id>` when it does; a fault the fix made is a new finding with "before": false.',
+          'Each picture below retakes one that was read. Answer only two things: is each finding listed under it gone from the retake, and is anything else on the screen worse than in the picture read before? Nothing else is a finding here. Answer every listed finding by its id, `--gone <id>` when the retake no longer shows it and `--still <id>` when it does (`<id>@<picture>` for one picture of a finding several share); a fault the fix made is a new finding with "before": false.',
           "",
           ...(rescanned ? [RESCAN, ""] : []),
           ...fixes,
@@ -325,10 +325,8 @@ export async function writeReadingSheet({ root, sheet }: { root: string; sheet: 
   await mkdir(sheet, { recursive: true });
   await writeFile(join(sheet, "READ.md"), markdown);
 
-  // A third round: the read this retakes checked a fix and still left a finding open.
-  const third = retaken.filter(
-    ({ retakes: { read } }) => read.retake && read.findings.some(({ state }) => state === "open"),
-  ).length;
+  // A third round: the read this retakes checked a fix and found it didn't hold.
+  const third = retaken.filter(({ retakes }) => retakes.read.unfixed).length;
 
   // A screen the change drew new comes with its sketch, which the reader sees beside it.
   const unsketched = unpaired(phones, pictures)

@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { copyFile, mkdir } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { compareShots } from "./compare.mts";
-import { type CaptureItem, type Read, type Retake } from "./media.mts";
+import { type CaptureItem, type Retake } from "./media.mts";
 import { sha256File } from "./provenance.mts";
 import { type SameCode } from "./redraw.mts";
 
@@ -32,7 +32,7 @@ async function findPicture(folder: string, file: string | undefined, sha256: str
 }
 
 /** A read carried across redraw noise keeps the picture it saw in `earlier/`, so noise can't add up. */
-type ReadPicture = { file?: string; path?: string; read: Read; sha256?: string };
+type ReadPicture = Omit<Retake, "file"> & { file?: string; path?: string };
 
 async function readPicture(earlier: CaptureItem, folder: string): Promise<ReadPicture | undefined> {
   if (earlier.read) {
@@ -43,16 +43,17 @@ async function readPicture(earlier: CaptureItem, folder: string): Promise<ReadPi
       (carriedFrom ? await findPicture(folder, file, carriedFrom) : undefined) ??
       (await findPicture(folder, earlier.file, earlier.sha256));
 
-    return { file, read: earlier.read, ...(found ?? { sha256: earlier.sha256 }) };
+    const build = earlier.build;
+    return { build, file, read: earlier.read, ...(found ?? { sha256: earlier.sha256 }) };
   }
 
   if (!earlier.retakes) {
     return;
   }
 
-  const { file, read, sha256 } = earlier.retakes;
+  const { build, file, read, sha256 } = earlier.retakes;
   const found = await findPicture(folder, file, sha256);
-  return found ? { file, read, ...found } : { read, sha256 };
+  return found ? { build, file, read, ...found } : { build, read, sha256 };
 }
 
 async function keepPicture(path: string, to: string) {
@@ -63,8 +64,8 @@ async function keepPicture(path: string, to: string) {
 }
 
 /**
- * A clean read of a picture redrawn from the same code still holds, whatever a shuffled order, the
- * date or redraw timing moved; a read with an open finding is checked again on the retake.
+ * A clean read of a picture redrawn from the same code by the same steps still holds, whatever a
+ * shuffled order, the date or redraw timing moved; a read with an open finding is checked again.
  */
 async function redrawn({
   earlier,
@@ -77,7 +78,8 @@ async function redrawn({
 }): Promise<boolean> {
   const { read } = earlier;
   const clean = read && !read.findings.some((finding) => finding.state === "open");
-  return Boolean(clean && sameCode && (await sameCode(earlier, item)));
+  const sameSteps = earlier.steps === item.steps;
+  return Boolean(clean && sameSteps && sameCode && (await sameCode(earlier, item)));
 }
 
 async function carryRead({
@@ -101,7 +103,7 @@ async function carryRead({
     return item;
   }
 
-  const { file, path, read, sha256 } = kept;
+  const { build, file, path, read, sha256 } = kept;
 
   if (
     sha256 &&
@@ -117,11 +119,11 @@ async function carryRead({
   }
 
   if (!file || !path) {
-    return { ...item, retakes: { read } };
+    return { ...item, retakes: { ...(build && { build }), read } };
   }
 
   await keepPicture(path, resolve(keep, file));
-  const retakes: Retake = { file, read, sha256 };
+  const retakes: Retake = { ...(build && { build }), file, read, sha256 };
   return { ...item, retakes };
 }
 

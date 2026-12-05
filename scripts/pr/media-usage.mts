@@ -47,7 +47,9 @@ Checks the pictures a PR body shows and the after captures collected for the PR.
            "first", "freeLines", "new" }: what the eye lands on, each free line's words, and
            whether no before picture shows the screen. Two or more free lines need a V3 finding.
            A retake's read answers each finding READ.md lists for it: --gone <id> closes one the
-           retake no longer shows as fixed by the retake's build, and --still <id> keeps one open.
+           retake no longer shows as fixed by the retake's build, and --still <id> keeps one open;
+           <id>@<picture> answers for one picture of a finding several share. A finding gone
+           from a retake of the same build is refused: nothing fixed it.
   sketch   records the picture pnpm design:sketch drew of a screen before it was built, for the
            after pictures named: READ.md shows it beside them, media.md under them, and the
            check fails a screen the reader found new until it has one in the body. --to is

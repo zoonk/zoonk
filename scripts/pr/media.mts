@@ -82,14 +82,17 @@ export type Read = {
   findings: Finding[];
   retake?: true;
   scan?: Scan;
+  /** On a check of the fixes: a finding was still there, or the fix made a new one. */
+  unfixed?: true;
 };
 
 /**
  * The read of the picture a retake replaced, and that picture kept at `file` beside the retake's
  * own, so the retake's read checks only the fixes against it. With no `file`, that picture was
- * gone, so the retake gets a whole read that keeps these findings.
+ * gone, so the retake gets a whole read that keeps these findings. `build` is what the picture read
+ * was built from, so a retake of the same build can't close a finding as fixed.
  */
-export type Retake = { file?: string; read: Read; sha256?: string };
+export type Retake = { build?: Build | NativeStamp; file?: string; read: Read; sha256?: string };
 
 /**
  * `file` is relative to its manifest's folder, with forward slashes, since Markdown links use it.

@@ -110,7 +110,7 @@ describe("a re-capture keeps the read of pictures whose pixels didn't change", (
     });
 
     assert.equal(carried?.read, undefined);
-    assert.deepEqual(carried?.retakes, { read: READ });
+    assert.deepEqual(carried?.retakes, { build: item().build, read: READ });
   });
 
   it("carries the read and its findings' states to the same pixels in different bytes", async () => {
@@ -142,7 +142,14 @@ describe("a re-capture keeps the read of pictures whose pixels didn't change", (
 
     assert.deepEqual(first.read, read);
     assert.equal(carried?.read, undefined);
-    assert.deepEqual(carried?.retakes, { file: RETAKEN, read, sha256: sha256(await png()) });
+
+    assert.deepEqual(carried?.retakes, {
+      build: item().build,
+      file: RETAKEN,
+      read,
+      sha256: sha256(await png()),
+    });
+
     assert.deepEqual(readFileSync(join(second, RETAKEN)), await png());
   });
 
@@ -150,7 +157,14 @@ describe("a re-capture keeps the read of pictures whose pixels didn't change", (
     const { carried, folder } = await recapture({ picture: await png({ left: 11 }) });
 
     assert.equal(carried?.read, undefined);
-    assert.deepEqual(carried?.retakes, { file: RETAKEN, read: READ, sha256: sha256(await png()) });
+
+    assert.deepEqual(carried?.retakes, {
+      build: item().build,
+      file: RETAKEN,
+      read: READ,
+      sha256: sha256(await png()),
+    });
+
     assert.deepEqual(readFileSync(join(folder, RETAKEN)), await png());
   });
 
@@ -229,6 +243,16 @@ describe("a re-capture keeps the read of pictures whose pixels didn't change", (
     assert.deepEqual(readFileSync(join(shot.folder, RETAKEN)), await png());
     assert.deepEqual(video.read, { ...READ, carriedFrom: sha256(await png()) });
     assert.equal(other.read, undefined);
+  });
+
+  it("asks for a read of a retake drawn from the same code by other steps", async () => {
+    const { read } = await recapture({
+      now: { steps: "other steps" },
+      picture: await png({ left: 20 }),
+      sameCode: drawnAlike,
+    });
+
+    assert.equal(read, undefined);
   });
 
   it("checks a read with an open finding again on a retake, even from the same code", async () => {
