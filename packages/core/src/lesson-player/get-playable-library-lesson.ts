@@ -5,8 +5,12 @@ import { cacheTag } from "next/cache";
 import { getLibraryLessonCacheTag, getMediaAssetCacheTag } from "../cache/tags";
 import { filterSkippedSteps } from "../language/activities/language-activities";
 import { loadSkippedActivities } from "../language/activities/skipped-activities";
+import { inReaderScript } from "../language/reading-script/_utils/in-reader-script";
+import { getReaderScriptView } from "../language/reading-script/_utils/reader-script";
+import { type ReaderScriptView } from "../language/reading-script/reading-script-contract";
 import { readActiveGoal } from "../learner/facts/learning-profile";
 import { readLastLessonFinish } from "../learner/facts/lesson-progress-runs";
+import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { getLearnerLessonPlanCacheTags } from "../library/_utils/learner-lesson-plan";
 import { canViewLibraryRow } from "../library/_utils/library-visibility";
 import { getDefaultLessonMinutes } from "../library/lessons/lesson-minutes";
@@ -25,14 +29,18 @@ type LessonOutline = Pick<
 >;
 
 export type PlayableLibraryLessonResult =
-  | { lesson: PlayableLibraryLesson; status: "ready" }
+  | { lesson: PlayableLibraryLesson & ReaderScriptView; status: "ready" }
   | { lesson: LessonOutline; status: "notGenerated" }
   /** A learner or guest session is required to receive screens. */
   | { lesson: LessonOutline; status: "sessionRequired" };
 
+type SharedPlayableLessonResult =
+  | Exclude<PlayableLibraryLessonResult, { status: "ready" }>
+  | { lesson: PlayableLibraryLesson; status: "ready" };
+
 type LoadedPlayableLesson = {
   access: { ownerId: string | null; visibility: LibraryVisibility };
-  result: PlayableLibraryLessonResult;
+  result: SharedPlayableLessonResult;
 };
 
 function findPlayableLessonRow(lessonId: string) {
@@ -202,28 +210,40 @@ export async function getPlayableLibraryLesson({
     return null;
   }
 
-  if (cached.result.status === "ready" && !session) {
+  if (cached.result.status !== "ready") {
+    return cached.result;
+  }
+
+  if (!session) {
     return { lesson: toOutline(cached.result.lesson), status: "sessionRequired" };
   }
 
-  if (cached.result.status === "ready" && session) {
-    const userId = session.user.id;
-    cacheTag(...getLearnerLessonPlanCacheTags(userId));
+  const userId = session.user.id;
+  cacheTag(...getLearnerLessonPlanCacheTags(userId));
 
-    const [lesson, skippedActivities, finishedAt] = await Promise.all([
-      withLearnerLessonVersions({ lesson: cached.result.lesson, userId }),
-      loadLessonSkippedActivities({ lesson: cached.result.lesson, userId }),
-      readLastLessonFinish(userId, cached.result.lesson.id),
-    ]);
+  const [lesson, skippedActivities, finishedAt, scripts] = await Promise.all([
+    withLearnerLessonVersions({ lesson: cached.result.lesson, userId }),
+    loadLessonSkippedActivities({ lesson: cached.result.lesson, userId }),
+    readLastLessonFinish(userId, cached.result.lesson.id),
+    readReadingScripts(userId),
+  ]);
 
-    const sitting = getLessonSitting({ finishedAt, lessonId: lesson.id, userId });
-    const steps = filterSkippedSteps({ activities: skippedActivities ?? [], steps: lesson.steps });
+  const sitting = getLessonSitting({ finishedAt, lessonId: lesson.id, userId });
+  const steps = filterSkippedSteps({ activities: skippedActivities ?? [], steps: lesson.steps });
 
-    return {
-      lesson: { ...lesson, steps: steps.map((step) => showStepOptions({ seed: sitting, step })) },
-      status: "ready",
-    };
-  }
+  const reader = getReaderScriptView({
+    language: lesson.targetLanguage,
+    scripts,
+    userLanguage: lesson.language,
+  });
 
-  return cached.result;
+  const shown = { ...lesson, steps: steps.map((step) => showStepOptions({ seed: sitting, step })) };
+
+  return {
+    lesson: {
+      ...inReaderScript(shown, { language: lesson.targetLanguage, script: reader.readingScript }),
+      ...reader,
+    },
+    status: "ready",
+  };
 }

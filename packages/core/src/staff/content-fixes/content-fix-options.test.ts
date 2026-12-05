@@ -79,7 +79,7 @@ describe("screen option collections", () => {
             stepId: check.id,
           },
         ],
-        lesson: lessonView,
+        lesson: { ...lessonView, readingScript: null },
         userId: fix.id,
       }),
     ).resolves.toMatchObject([{ isCorrect: false, result: { checked: true, isCorrect: false } }]);

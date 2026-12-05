@@ -17,6 +17,7 @@ import {
 import { hasMissedStart } from "../../library/language/spoken-answer-match";
 import { saveDayBeforeActivity } from "../../sessions/ensure-study-session";
 import { getSession } from "../../users/get-session";
+import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import {
   type PronunciationAnswerFields,
   type PronunciationAnswerGrade,
@@ -269,7 +270,12 @@ export async function answerPronunciationReview({
 
   const { grade, status } = result.result;
 
-  return status === "noSpeech" || status === "missedStart"
-    ? { status }
-    : { grade: pronunciationAnswerGradeSchema.parse(grade), status: "graded" };
+  if (status === "noSpeech" || status === "missedStart") {
+    return { status };
+  }
+
+  return inLearnerScript(
+    { grade: pronunciationAnswerGradeSchema.parse(grade), status: "graded" } as const,
+    { fresh: true, language: review.language, learnerText: ["heard"], userId },
+  );
 }

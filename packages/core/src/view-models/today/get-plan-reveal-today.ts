@@ -1,4 +1,8 @@
 import "server-only";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../../language/reading-script/_utils/learner-script";
 import { withCappedNext } from "../../sessions/_utils/capped-next";
 import { readStudyDay } from "../../sessions/_utils/read-study-day";
 import { type DayView } from "../../sessions/day-view";
@@ -46,5 +50,6 @@ export async function getPlanRevealToday(
   const { session } = await readDaySession(day);
   const { view } = await withCappedNext({ userId, view: session });
 
-  return { reveal: { today: view }, status: "ready" };
+  const today = await inLearnerScript(view, { language: getGoalContentLanguage(goal), userId });
+  return { reveal: { today }, status: "ready" };
 }

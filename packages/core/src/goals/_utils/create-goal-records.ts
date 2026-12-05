@@ -5,6 +5,7 @@ import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-vi
 import { claimBundleInWrite, openUsageLedgerInWrite } from "../../entitlements/bundle-claims";
 import { type UsageDecision } from "../../entitlements/contract";
 import { getCertificateLanguage } from "../../exams/language-exam";
+import { saveDraftReadingScript } from "../../language/reading-script/set-reading-script";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { findCountryExamId } from "../../library/exams/exam-country";
@@ -173,6 +174,8 @@ export async function insertGoalWithPlan(
       userId,
     },
   });
+
+  await saveDraftReadingScript(tx, { draft, userId });
 
   await tx.plan.create({
     data: {

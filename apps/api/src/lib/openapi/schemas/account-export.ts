@@ -48,10 +48,12 @@ export const accountDataExportSchema = z
         levels: rowsSchema,
         mistakePatterns: rowsSchema,
         pronunciationReviews: rowsSchema,
+        readingScripts: rowsSchema,
         words: rowsSchema,
       })
       .meta({
-        description: "Language levels, words, pronunciation reviews, calls and mistake patterns",
+        description:
+          "Language levels, words, pronunciation reviews, calls, mistake patterns and the scripts chosen for languages read in two",
       }),
     learnerModel: z
       .object({

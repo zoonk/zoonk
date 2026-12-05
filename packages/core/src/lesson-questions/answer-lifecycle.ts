@@ -16,6 +16,7 @@ import { loadLearnerNames } from "./_utils/learner-names";
 import { lessonQuestionResourceOmit } from "./_utils/question-resource";
 import { getSharedAnswerKey, saveSharedAnswer } from "./_utils/shared-answers";
 import { findTutorMemory, markTutorMemoryUsed, rememberTutorExchange } from "./_utils/tutor-memory";
+import { loadTutorReader } from "./_utils/tutor-reader";
 import { findThreadSubject } from "./_utils/tutor-subject";
 
 type CompleteLessonQuestionAnswerInput = LessonQuestionAnswerCompletion & {
@@ -180,9 +181,10 @@ export async function claimLessonQuestionAnswer(input: { questionId: string }) {
     revision,
   } = claimed.claim;
 
-  const [tutor, learnerNames] = await Promise.all([
+  const [tutor, learnerNames, reader] = await Promise.all([
     claimTutorAnswer({ question: claimed.claim, userId }),
     loadLearnerNames(userId),
+    loadTutorReader({ contextSnapshot, goalId, userId }),
   ]);
 
   if (tutor.status !== "ready") {
@@ -203,6 +205,8 @@ export async function claimLessonQuestionAnswer(input: { questionId: string }) {
       priorTurns,
       question,
       questionId,
+      /** Who reads the streamed answer: its text is written in their script as it streams. */
+      reader,
       revision,
       shareAnswer,
     },

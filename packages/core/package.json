@@ -237,6 +237,8 @@
     "./language/pronunciation/finish-pronunciation-round": "./src/language/pronunciation/finish-pronunciation-round.ts",
     "./language/pronunciation/get-pronunciation-reviews": "./src/language/pronunciation/get-pronunciation-reviews.ts",
     "./language/pronunciation/pronunciation-contract": "./src/language/pronunciation/pronunciation-contract.ts",
+    "./language/reading-script/reading-script-contract": "./src/language/reading-script/reading-script-contract.ts",
+    "./language/reading-script/set-reading-script": "./src/language/reading-script/set-reading-script.ts",
     "./learner/contract": "./src/learner/contract.ts",
     "./learner/facts/request-instant": "./src/learner/facts/request-instant.ts",
     "./learner/follow-goal-time-zone": "./src/learner/follow-goal-time-zone.ts",

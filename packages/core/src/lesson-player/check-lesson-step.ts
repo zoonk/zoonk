@@ -5,6 +5,11 @@ import {
   loadLanguageStepEvidence,
   writeLanguageStepEvidence,
 } from "../language/levels/record-language-evidence";
+import { inReaderScript } from "../language/reading-script/_utils/in-reader-script";
+import {
+  getReaderScript,
+  loadReadingScripts,
+} from "../language/reading-script/_utils/reader-script";
 import {
   findSavedAttempt,
   getAnswerAttemptId,
@@ -28,6 +33,7 @@ import {
 } from "./_utils/lesson-runs";
 import { resolveMeasuredOutput } from "./_utils/resolve-measured-output";
 import { getStepQuestion } from "./_utils/step-question";
+import { toStoredAnswer } from "./_utils/stored-answer";
 import { type LessonStepCheckInput, type LessonStepCheckResult } from "./contract";
 import { type PlayableLibraryStep } from "./playable-lesson";
 
@@ -62,6 +68,9 @@ async function gradeRunAnswer({
 }
 
 type PlayableStepRow = NonNullable<Awaited<ReturnType<typeof findPlayableStepRow>>>;
+
+/** A typed answer's corrections quote the learner's words as they wrote them. */
+const learnerText = ["wrong"];
 
 async function recordCheck({
   attemptId,
@@ -223,6 +232,34 @@ export async function checkLessonStep({
     return { status: "notFound" };
   }
 
+  const [outcome, scripts] = await Promise.all([
+    checkRunStep({ input, receivedAt, row, run, stepId, userId }),
+    loadReadingScripts(userId),
+  ]);
+
+  const language = row.lesson.targetLanguage;
+  const script = getReaderScript({ language, scripts });
+
+  return outcome.status === "checked"
+    ? { ...outcome, result: inReaderScript(outcome.result, { language, learnerText, script }) }
+    : outcome;
+}
+
+async function checkRunStep({
+  input,
+  receivedAt,
+  row,
+  run,
+  stepId,
+  userId,
+}: {
+  input: LessonStepCheckInput;
+  receivedAt: Date;
+  row: PlayableStepRow;
+  run: NonNullable<Awaited<ReturnType<typeof findLessonRun>>>;
+  stepId: string;
+  userId: string;
+}): Promise<LessonStepCheckOutcome> {
   const { attemptId, saved } = await loadSavedCheck({ key: input.attemptId, stepId, userId });
 
   // Saved answers remain replayable after their run ends.
@@ -239,7 +276,7 @@ export async function checkLessonStep({
   const { step } = loaded;
 
   const answer = await resolveMeasuredOutput({
-    answer: input.answer,
+    answer: toStoredAnswer({ answer: input.answer, language: row.lesson.targetLanguage, step }),
     savedAnswer: saved?.answer,
     step,
     userId,

@@ -118,6 +118,60 @@ describe(createGoals, () => {
     expect(plan.settings).toMatchObject({ stopsAtAim: true });
   });
 
+  it("starts Serbian named in Latin as the one Serbian course, read in Latin", async () => {
+    const user = await useLearner();
+
+    const latin = goalCreateInputSchema.parse({
+      dailyMinutes: 30,
+      goals: [
+        draft({
+          kind: "language",
+          prompt: "Želim da učim srpski",
+          targetLanguage: "sr-Latn",
+          title: "Serbian",
+        }),
+      ],
+    });
+
+    await expect(createGoals(latin)).resolves.toMatchObject({
+      goals: [{ readingScript: "Latn", targetLanguage: "sr", targetRegion: null }],
+      status: "created",
+    });
+
+    await expect(
+      prisma.learnerLanguage.findMany({
+        select: { language: true, readingScript: true },
+        where: { userId: user.id },
+      }),
+    ).resolves.toStrictEqual([{ language: "sr", readingScript: "Latn" }]);
+  });
+
+  it("keeps the learner's script when a Serbian goal names none", async () => {
+    const user = await useLearner({ plus: true });
+
+    await prisma.learnerLanguage.create({
+      data: { language: "sr", readingScript: "Latn", userId: user.id },
+    });
+
+    const input = goalCreateInputSchema.parse({
+      dailyMinutes: 30,
+      goals: [
+        draft({ kind: "language", prompt: "Serbian", targetLanguage: "sr", title: "Serbian" }),
+      ],
+    });
+
+    await expect(createGoals(input)).resolves.toMatchObject({
+      goals: [{ readingScript: "Latn", targetLanguage: "sr" }],
+    });
+
+    expect(
+      goalCreateInputSchema.safeParse({
+        dailyMinutes: 30,
+        goals: [draft({ kind: "language", readingScript: "Latn", targetLanguage: "ru" })],
+      }).success,
+    ).toBe(false);
+  });
+
   it("gives a language certificate's exam goal the language it tests when onboarding leaves it out", async () => {
     await useLearner();
 
