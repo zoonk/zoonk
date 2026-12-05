@@ -50,8 +50,8 @@ const EMPTY_NOTE = {
 } satisfies Pick<CaptureElement, "bounds" | "ink" | "name" | "part">;
 
 /**
- * The same bar showing a verdict: its band starts `below` under the note's one line, which sits 16
- * under the note's line at 640.
+ * The same bar showing a verdict: the bar's top edge, where the verdict's line starts, is `below`
+ * under the note's one line, which sits 16 under the note's line at 640.
  */
 function overBand(below: number) {
   const capture = bar(16, 120);
@@ -59,9 +59,20 @@ function overBand(below: number) {
   return {
     ...capture,
     elements: [
-      ...capture.elements.map((item) =>
-        item.id === "note" ? element({ ...item, ink: [16, 660, 300, 12], lines: 1 }) : item,
-      ),
+      ...capture.elements.map((item) => {
+        if (item.id === "note") {
+          return element({
+            ...item,
+            bounds: [16, 640, 358, 36 + below],
+            ink: [16, 660, 300, 12],
+            lines: 1,
+          });
+        }
+
+        return item.id === "bar"
+          ? element({ ...item, bounds: [0, 676 + below, 390, 124 - below] })
+          : item;
+      }),
       element({
         bounds: [0, 676 + below, 390, 100],
         group: "bar",
@@ -134,7 +145,7 @@ describe("a bottom bar's note sits as far from its line as its buttons sit from 
     );
   });
 
-  it("measures a note over a verdict's band to the band, under its last line", () => {
+  it("measures a note over a verdict's band to the bar's top edge, under its last line", () => {
     assert.deepEqual(room(overBand(16)), []);
 
     assert.deepEqual(room(overBand(0)), [
