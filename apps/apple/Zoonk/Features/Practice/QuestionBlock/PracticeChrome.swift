@@ -465,32 +465,17 @@ struct PracticeSaveError: View {
     SaveFailureNotice(
       failures: failures, firstMessage: SaveFailureNotice<Text>.answersKept, onReport: onReport
     ) { message in
-      sentence(AttributedString(localized: message))
+      SentenceWithAction(
+        AttributedString(localized: message),
+        action: String(
+          localized: "Try again", table: "Practice",
+          comment: "Sends an answer that didn't save again."), perform: retry
+      )
+      .foregroundStyle(.destructiveText)
+      .announcesAlert(String(AttributedString(localized: message).characters))
     }
     .typeStyle(.body)
     .frame(maxWidth: .infinity, alignment: .leading)
-  }
-
-  private func sentence(_ message: AttributedString) -> some View {
-    let action = String(
-      localized: "Try again", table: "Practice", comment: "Sends an answer that didn't save again.")
-    var link = AttributedString(action)
-    link.link = URL(string: "zoonk-practice:try-again")
-    link.foregroundColor = Color(.foreground)
-    link.underlineStyle = .single
-
-    return Text(message + AttributedString(" ") + link)
-      .foregroundStyle(.destructiveText)
-      .tint(Color(.foreground))
-      .environment(
-        \.openURL,
-        OpenURLAction { _ in
-          retry()
-          return .handled
-        }
-      )
-      .accessibilityAction(named: Text(action), retry)
-      .announcesAlert(String(message.characters))
   }
 }
 

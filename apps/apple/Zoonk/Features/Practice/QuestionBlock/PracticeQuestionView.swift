@@ -224,24 +224,15 @@ private struct PlacementNote: View {
   private func noteEndingInNotToday(_ note: String, _ skipToday: SkipTestQuestionsAction)
     -> some View
   {
-    let action = String(
-      localized: "Not today", table: "FocusTest",
-      comment: "Takes today's Focus test questions out of the session")
-    var link = AttributedString(action)
-    link.link = URL(string: "zoonk-session:not-today")
-    link.foregroundColor = isSkipping ? Color(.mutedForeground) : Color(.foreground)
-    link.underlineStyle = .single
-
-    return Text(AttributedString("\(note) ") + link)
-      .tint(Color(.foreground))
-      .environment(
-        \.openURL,
-        OpenURLAction { _ in
-          skip(skipToday)
-          return .handled
-        }
-      )
-      .accessibilityAction(named: Text(action)) { skip(skipToday) }
+    SentenceWithAction(
+      AttributedString(note),
+      action: String(
+        localized: "Not today", table: "FocusTest",
+        comment: "Takes today's Focus test questions out of the session"),
+      isBusy: isSkipping
+    ) {
+      skip(skipToday)
+    }
   }
 
   private func skip(_ skipToday: SkipTestQuestionsAction) {
