@@ -350,7 +350,12 @@ struct GeometryBoardCanvas: View {
       HStack(alignment: .firstTextBaseline) {
         Text("Area", tableName: "ActivitiesCharts", comment: "Label of a shape's area")
           .foregroundStyle(.mutedForeground)
-        ChartsReadout(text: total, style: isAnswer ? .successText : .primary)
+        ZStack(alignment: .topLeading) {
+          if hidesTotal {
+            ChartsReadout(text: ActivityNumberFormat.format(reading.total, unit: unit)).hidden()
+          }
+          ChartsReadout(text: total, style: isAnswer ? .successText : .primary)
+        }
       }
     } else {
       VStack(alignment: .leading, spacing: 12) {
@@ -364,12 +369,29 @@ struct GeometryBoardCanvas: View {
           .accessibilityHidden(hidesTotal)
         }
 
-        Text(sumText(reading, total: total, isAnswer: isAnswer))
-          .typeStyle(.readout)
-          .minimumScaleFactor(0.6)
-          .lineLimit(2)
+        // The checked sum, unseen, holds its room while the total is a "?", so the number
+        // lands without wrapping the line onto another at large text.
+        ZStack(alignment: .topLeading) {
+          if hidesTotal {
+            sumLineText(
+              reading,
+              total: ActivityNumberFormat.format(reading.total, unit: unit), isAnswer: isAnswer
+            )
+            .hidden()
+          }
+          sumLineText(reading, total: total, isAnswer: isAnswer)
+        }
       }
     }
+  }
+
+  private func sumLineText(_ reading: GeometryBoardModel.Reading, total: String, isAnswer: Bool)
+    -> some View
+  {
+    Text(sumText(reading, total: total, isAnswer: isAnswer))
+      .typeStyle(.readout)
+      .minimumScaleFactor(0.6)
+      .lineLimit(2)
   }
 
   private func sumText(_ reading: GeometryBoardModel.Reading, total: String, isAnswer: Bool)
