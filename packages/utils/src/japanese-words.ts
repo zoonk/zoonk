@@ -8,16 +8,17 @@ const EDGE_PUNCTUATION = /^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu;
 const CANT_START_WORD = /^[ぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶんンー]/u;
 
 const ENDING_THEN_FINAL_PARTICLE =
-  /^(?<ending>.*(?:ます|ました|ません|です|でした))(?<particle>[かねよ])$/u;
+  /^(?<ending>.*(?:ます|ました|ません|です|でした))(?<particle>[かねよ][^\p{L}\p{M}\p{N}]*)$/u;
 
-const PARTICLE_THEN_KANA = /^(?<particle>[はがをにへでともの])(?<kana>\p{Script=Hiragana})$/u;
-const MASU_REST = /^す[かねよ]?$/u;
-const ENDING_PIECE_START = /^(?:ま[すしせ]|て)/u;
+const PARTICLE_THEN_KANA = /^(?<particle>[がにはを])(?<kana>[いし])$/u;
+const MASU_REST = /^す[かねよ]?[^\p{L}\p{M}\p{N}]*$/u;
+const ENDING_PIECE_START = /^(?:ま[すしせ]|て(?:[いくるたもは]|$))/u;
 const TE_FORM_END = /[てで]$/u;
 const SOUND_CHANGE_END = /[んい]$/u;
 const REQUEST = /^くだ(?:さい?)?$/u;
 
 const HONORIFIC_PREFIXES = new Set(["お", "ご"]);
+const NOUN_MODIFIERS = new Set(["この", "その", "あの", "どの"]);
 const COPULAS = new Set(["です", "でした", "でしょう", "じゃ", "だ", "だった"]);
 
 const COPULA_ENDINGS = new Map([
@@ -94,8 +95,10 @@ function repairPieces(tokens: string[]): string[] {
     }
 
     if (afterLetter && last.endsWith("ま") && MASU_REST.test(token)) {
-      pieces[pieces.length - 1] = `${last}す`;
-      pieces.push(...splitEnding(token.slice(1)).filter(Boolean));
+      const rest = token.slice(1);
+      const restHasLetters = lettersOf(rest) !== "";
+      pieces[pieces.length - 1] = restHasLetters ? `${last}す` : last + token;
+      pieces.push(...(restHasLetters ? [rest] : []));
       return pieces;
     }
 
@@ -170,6 +173,10 @@ function placeKana({
 }): Placement {
   const word = lettersOf(last.text);
   const afterWord = last.kind === "word";
+
+  if (NOUN_MODIFIERS.has(word)) {
+    return "word";
+  }
 
   if (
     (piece === "でした" && word.endsWith("ません")) ||
