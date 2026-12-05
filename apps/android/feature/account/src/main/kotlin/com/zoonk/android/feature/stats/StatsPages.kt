@@ -925,7 +925,7 @@ private fun PatternsFinding(summary: PatternsSummary) {
     }
     val day = weekdayName(days.key, locale).replaceFirstChar { it.titlecase(locale) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column {
         Row(horizontalArrangement = Arrangement.spacedBy(FINDING_GAP), verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 painterResource(R.drawable.ic_crown),
