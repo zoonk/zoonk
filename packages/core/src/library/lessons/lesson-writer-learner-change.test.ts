@@ -196,15 +196,19 @@ describe("lesson writer plan marks", () => {
     "%s rejects stale claims or versions without a committed mark",
     async (writer) => {
       const context = await fixture(writer);
+
       await expect(write({ ...context, stale: true, writer })).resolves.toBeNull();
+
       await unchanged(context);
     },
   );
 
   it.each(WRITERS)("%s rolls back admission when the real domain write fails", async (writer) => {
     const context = await fixture(writer);
+
     /** A missing source violates the step FK; NUL is invalid in PostgreSQL JSONB held-back drafts. */
     await expect(write({ ...context, invalid: true, writer })).rejects.toThrow();
+
     await unchanged(context);
   });
 

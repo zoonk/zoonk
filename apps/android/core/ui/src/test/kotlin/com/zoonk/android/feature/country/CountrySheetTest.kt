@@ -9,9 +9,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -48,13 +50,13 @@ class CountrySheetTest {
         }
 
         compose.onNode(hasSetTextAction()).performTextInput("Portugal")
-        compose.onNodeWithText("No country found").assertDoesNotExist()
-        compose.onNodeWithText("Couldn't load the list.").assertExists()
+        compose.onNodeWithText(appString(R.string.country_no_match)).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.country_load_failed)).assertExists()
 
         offline = false
-        compose.onNodeWithText("Try again").performClick()
+        compose.onNodeWithText(appString(R.string.load_failed_try_again)).performClick()
         compose.waitForIdle()
         compose.onNode(hasText("Portugal") and !hasSetTextAction()).assertExists()
-        compose.onNodeWithText("Couldn't load the list.").assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.country_load_failed)).assertDoesNotExist()
     }
 }

@@ -67,7 +67,83 @@ describe(listBlueprintFacts, () => {
     });
 
     expect(facts.find((fact) => fact.id === "mock.scoring.scale")?.statement).toBe(
-      "The result is reported on a scale (from 0 to 100, in steps of 25)",
+      "The result is reported on a scale (up to 100, in steps of 25)",
+    );
+  });
+
+  it("claims a row's points for some questions when another row scores the same part", () => {
+    const extraction = blueprintExtraction();
+    const passages = [{ document: 1, passage: NOTICE.slice(0, 40) }];
+
+    type Row = NonNullable<typeof extraction.mock>["scoring"]["marking"][number];
+
+    const row: Row = {
+      format: null,
+      part: null,
+      passages,
+      points: 1,
+      questions: 12,
+      select: null,
+      wrongPoints: null,
+    };
+
+    const statement = (marking: Row[]) =>
+      listBlueprintFacts({
+        documents: DOCUMENTS,
+        extraction: {
+          ...extraction,
+          mock: { ...extraction.mock!, scoring: { ...extraction.mock!.scoring, marking } },
+        },
+      }).find((fact) => fact.id === "mock.scoring.marking.0")?.statement;
+
+    expect(statement([row])).toBe("In the whole exam, a right answer earns 1 point");
+
+    expect(statement([row, { ...row, points: 2, questions: 8 }])).toBe(
+      "In the whole exam, a right answer to some of its questions earns 1 point",
+    );
+
+    expect(statement([row, { ...row, format: "trueFalse", points: 2 }])).toBe(
+      "In the whole exam, a right answer to some of its questions earns 1 point",
+    );
+  });
+
+  it("keeps the total confirmable when a section quotes a line the documents don't have", () => {
+    const extraction = blueprintExtraction();
+    const [section] = extraction.mock!.sections;
+    const misquoted = { document: 1, passage: "A line the notice never states." };
+
+    const total = listBlueprintFacts({
+      documents: DOCUMENTS,
+      extraction: {
+        ...extraction,
+        mock: {
+          ...extraction.mock!,
+          passages: [{ document: 1, passage: NOTICE.slice(0, 40) }],
+          sections: [{ ...section!, passages: [...section!.passages, misquoted] }],
+          totalQuestions: 45,
+        },
+      },
+    }).find((fact) => fact.id === "mock.totalQuestions");
+
+    expect(total?.found).toBe(true);
+  });
+
+  it("counts an objective part's questions apart from the written tasks timed with it", () => {
+    const extraction = blueprintExtraction();
+    type Section = NonNullable<typeof extraction.mock>["sections"][number];
+    const objective: Section = { ...extraction.mock!.sections[0]!, name: "Paper", questions: 20 };
+    const written: Section = { ...objective, kind: "written", questions: null };
+
+    const questions = (sections: Section[]) =>
+      listBlueprintFacts({
+        documents: DOCUMENTS,
+        extraction: { ...extraction, mock: { ...extraction.mock!, sections } },
+      }).find((fact) => fact.id === "mock.sections.0.questions")?.statement;
+
+    expect(questions([objective])).toBe('Timed part of the exam "Paper" has 20 questions');
+
+    expect(questions([objective, written])).toBe(
+      'Timed part of the exam "Paper" has 20 questions, not counting its written tasks (essays, worked solutions and other long answers)',
     );
   });
 
@@ -392,7 +468,7 @@ describe(listBlueprintFacts, () => {
       facts.find((fact) => fact.id === id)?.citations.map((citation) => citation.passage);
 
     expect(facts.find((fact) => fact.id === "mock.totalQuestions")?.statement).toBe(
-      "The exam has 240 questions or items in total, not counting its written tasks",
+      "The exam has 240 questions or items in total, not counting its written tasks (essays, worked solutions and other long answers)",
     );
 
     expect(cited("mock.sections.0.day")).toStrictEqual([lasts, law, objective, portuguese]);

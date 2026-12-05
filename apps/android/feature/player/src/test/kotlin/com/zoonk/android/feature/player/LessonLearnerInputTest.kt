@@ -12,9 +12,11 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.language.matchColumns
 import com.zoonk.android.feature.player.language.reading
+import com.zoonk.android.ui.testing.appString
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -73,7 +75,7 @@ class LessonLearnerInputTest {
     @Test fun aRecordingStartedBeforeTheRunKeepsItsScreen() {
         harness.play(listOf(spokenStep(STEP), summaryStep(END)), withSpeech = true) { holdsStart(STEP) }
 
-        harness.tap("Record")
+        harness.tap(appString(R.string.audio_record))
         runLands()
 
         assertEquals(STEP, shown)

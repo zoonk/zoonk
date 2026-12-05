@@ -342,6 +342,7 @@ describe("background plan inputs", () => {
     });
 
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(readCourseWeights(saved.details)).toBeNull();
 
     await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({

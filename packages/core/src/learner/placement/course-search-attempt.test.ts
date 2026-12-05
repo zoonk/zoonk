@@ -117,10 +117,12 @@ describe("course placement contracts", () => {
       });
 
       placement = saved.placement;
+
       expect(placement.answered).toBeLessThanOrEqual(8);
     }
 
     expect(placement).toMatchObject({ attempt: { id }, result: null, status: "done" });
+
     const result = await finishGoalPlacement({ goalId, input: { attemptId: id, part: 1 } });
 
     if (result.status !== "ready" || !result.completion.result) {
@@ -128,7 +130,9 @@ describe("course placement contracts", () => {
     }
 
     expect(result.completion.changeId).toBeTruthy();
+
     const skipped = result.completion.lessonsSkipped;
+
     expect(skipped).toBeGreaterThan(0);
 
     expect(result.completion.result).toMatchObject({
@@ -166,6 +170,7 @@ describe("course placement contracts", () => {
     };
 
     const cert = await loadCertificateUnits({ goal, plan: allElseFinished });
+
     expect(cert.units.length).toBeGreaterThan(0);
     expect(cert.units.every((unit) => !unit.finished)).toBe(true);
 

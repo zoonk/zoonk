@@ -24,6 +24,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.player.LessonPlayerHarness
 import com.zoonk.android.feature.player.checkResult
@@ -31,6 +32,8 @@ import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.LayoutPartKey
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.LessonStepAnswer
@@ -86,15 +89,19 @@ class CodeFlowTest {
 
     private fun shows(text: String) = rule.waitUntilAtLeastOneExists(hasText(text, substring = true), WAIT_MS)
 
-    private fun waitForCheckEnabled() = rule.waitUntil(WAIT_MS) { runCatching { rule.onNodeWithText("Check").assertIsEnabled() }.isSuccess }
+    private fun waitForCheckEnabled() =
+        rule.waitUntil(WAIT_MS) {
+            runCatching { rule.onNodeWithText(appString(R.string.player_action_check)).assertIsEnabled() }.isSuccess
+        }
 
-    private fun line(number: Int): SemanticsNodeInteraction = rule.onNode(hasContentDescription("Line $number, yours to edit"))
+    private fun line(number: Int): SemanticsNodeInteraction =
+        rule.onNode(hasContentDescription(appString(R.string.activities_code_line_yours, number)))
 
     /** As main's `SandboxRunBar`: Run stays outlined beside Check, and a task's run says Run again only while exploring. */
     @Test
     fun anAnsweringRunQuestionKeepsRunOutlinedAndCheckAsItsOneFilledAction() {
         playFixture("codeRunner", isCorrect = true) { ScriptedSandbox.printed("5050\n") }
-        rule.onNodeWithText("Check").assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsNotEnabled()
         val filled =
             rule.onAllNodes(
                 SemanticsMatcher("filled action") {
@@ -102,15 +109,15 @@ class CodeFlowTest {
                 } and isEnabled(),
             )
         filled.assertCountEquals(0)
-        tap("Run")
+        tap(appString(R.string.activities_code_run))
         waitForCheckEnabled()
         filled.assertCountEquals(1)
-        filled[0].assert(hasText("Check"))
+        filled[0].assert(hasText(appString(R.string.player_action_check)))
         line(2).performTextReplacement("for n in range(1, 101):")
-        rule.onNodeWithText("Check").assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsNotEnabled()
         filled.assertCountEquals(0)
-        rule.onNodeWithText("Run").assertIsEnabled()
-        rule.onNodeWithText("Run again").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.activities_code_run)).assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.activities_code_run_again)).assertDoesNotExist()
     }
 
     @Test
@@ -120,14 +127,14 @@ class CodeFlowTest {
         harness.play(listOf(ActivityFixtures.step("codeRunner")), restoration = restoration)
 
         line(2).performTextReplacement("for n in range(1, 101):")
-        tap("Run")
+        tap(appString(R.string.activities_code_run))
         rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("5050").fetchSemanticsNodes().size == 2 }
 
         harness.viewModel = harness.openAgain()
         restoration.emulateSavedInstanceStateRestore()
 
         rule.onAllNodesWithText("5050").assertCountEquals(2)
-        rule.onNodeWithText("Check").assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsEnabled()
     }
 
     /** Folding or unfolding recreates the screen: a run stopped at the time limit still says so, and code edited since still says it changed. */
@@ -137,7 +144,7 @@ class CodeFlowTest {
         harness.codeSandbox = { scope -> ScriptedSandbox(scope) { ApiJson.parseToJsonElement(TIMED_OUT) }.sandbox }
         harness.play(listOf(endlessRunner), restoration = restoration)
 
-        tap("Run")
+        tap(appString(R.string.activities_code_run))
         shows(STOPPED)
         restoration.emulateSavedInstanceStateRestore()
         rule.onNode(hasText(STOPPED, substring = true)).assertExists()
@@ -158,7 +165,7 @@ class CodeFlowTest {
             }
         }
 
-        tap("Run")
+        tap(appString(R.string.activities_code_run))
         shows(STOPPED)
         line(2).performTextReplacement("while (n < 3) { n += 1; }")
         line(2).requestFocus().performKeyInput { pressKey(Key.Enter) }
@@ -175,14 +182,14 @@ class CodeFlowTest {
         val pending = CompletableDeferred<Unit>()
         scripted.gate = pending
 
-        tap("Run")
+        tap(appString(R.string.activities_code_run))
         line(2).performTextReplacement("const doubled = numbers.map((n) => n * 2);")
         pending.complete(Unit)
 
-        shows("You changed the code. Run it again to see the new output.")
-        rule.onNodeWithText("Check").assertIsNotEnabled()
+        shows(appString(R.string.activities_code_changed_code))
+        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsNotEnabled()
         scripted.gate = null
-        tap("Run")
+        tap(appString(R.string.activities_code_run))
 
         waitForCheckEnabled()
         val runs = scripted.requests.filter { it.getValue("type").jsonPrimitive.content == "runProgram" }
@@ -196,10 +203,10 @@ class CodeFlowTest {
         }
 
         line(2).performTextReplacement("const doubled = numbers.map((n) => n + 1);")
-        tap("Run")
+        tap(appString(R.string.activities_code_run))
         shows("[ 2, 3, 4 ]")
         line(2).performTextReplacement("const doubled = numbers.map((n) => n * 2);")
-        tap("Run")
+        tap(appString(R.string.activities_code_run))
 
         val runs = { scripted.requests.filter { it.getValue("type").jsonPrimitive.content == "runProgram" } }
         rule.waitUntil(WAIT_MS) { runs().size == 2 }
@@ -229,14 +236,14 @@ class CodeFlowTest {
         harness.codeSandbox = { scope -> ScriptedSandbox(scope, ::sqlRows).sandbox }
         harness.play(listOf(ActivityFixtures.step("sqlPlayground")), restoration = restoration)
 
-        field("Query").performTextReplacement("SELECT name, pop_millions FROM countries;")
-        tap("Run")
-        shows("Your result: 3 rows")
-        field("Query").performTextReplacement("SELECT name FROM countries;")
+        field(appString(R.string.activities_code_query)).performTextReplacement("SELECT name, pop_millions FROM countries;")
+        tap(appString(R.string.activities_code_run))
+        shows(appPlural(R.plurals.activities_code_your_result_rows, 3, 3))
+        field(appString(R.string.activities_code_query)).performTextReplacement("SELECT name FROM countries;")
         restoration.emulateSavedInstanceStateRestore()
 
-        rule.onNodeWithText("Your result: 3 rows").assertExists()
-        rule.onNodeWithText("You changed the query. Run it again to see the new result.").assertExists()
+        rule.onNodeWithText(appPlural(R.plurals.activities_code_your_result_rows, 3, 3)).assertExists()
+        rule.onNodeWithText(appString(R.string.activities_code_changed_query)).assertExists()
     }
 
     @Test
@@ -244,16 +251,16 @@ class CodeFlowTest {
         playFixture("sqlPlayground", isCorrect = true, ::sqlRows)
         val pending = CompletableDeferred<Unit>()
 
-        field("Query").performTextReplacement("SELECT name FROM countries;")
+        field(appString(R.string.activities_code_query)).performTextReplacement("SELECT name FROM countries;")
         scripted.gate = pending
-        tap("Run")
-        field("Query").performTextReplacement("SELECT name FROM countries ORDER BY name;")
+        tap(appString(R.string.activities_code_run))
+        field(appString(R.string.activities_code_query)).performTextReplacement("SELECT name FROM countries ORDER BY name;")
         pending.complete(Unit)
 
-        shows("You changed the query. Run it again to see the new result.")
-        rule.onNodeWithText("Check").assertIsNotEnabled()
+        shows(appString(R.string.activities_code_changed_query))
+        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsNotEnabled()
         scripted.gate = null
-        tap("Run")
+        tap(appString(R.string.activities_code_run))
         waitForCheckEnabled()
     }
 
@@ -265,7 +272,7 @@ class CodeFlowTest {
             ScriptedSandbox.printed(if (runs == 1) "first\n" else "second\n")
         }
 
-        tap("Run")
+        tap(appString(R.string.activities_code_run))
         shows("first")
         val pending = CompletableDeferred<Unit>()
         scripted.gate = pending
@@ -275,7 +282,7 @@ class CodeFlowTest {
             pressKey(Key.Enter)
             keyUp(Key.CtrlLeft)
         }
-        shows("Not quite")
+        shows(appString(R.string.player_verdict_incorrect))
         pending.complete(Unit)
         rule.waitForIdle()
 
@@ -289,17 +296,17 @@ class CodeFlowTest {
             ScriptedSandbox.printed(if ("n * 2" in request.code) "[ 2, 4, 6 ]\n" else "[ 1, 2, 3 ]\n")
         }
 
-        tap("Run")
+        tap(appString(R.string.activities_code_run))
         waitForCheckEnabled()
-        tap("Start over")
-        rule.onNodeWithText("Check").assertIsNotEnabled()
+        tap(appString(R.string.activities_code_start_over))
+        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsNotEnabled()
         rule.onNodeWithText("[ 1, 2, 3 ]").assertDoesNotExist()
 
         line(2).performTextReplacement("const doubled = numbers.map((n) => n * 2);")
         line(2).requestFocus().performKeyInput { pressKey(Key.Enter) }
         waitForCheckEnabled()
-        harness.tap("Check")
-        shows("Correct!")
+        harness.tap(appString(R.string.player_action_check))
+        shows(appString(R.string.player_verdict_correct))
         assertEquals(listOf(outputAnswer("[ 2, 4, 6 ]\n")), graded)
     }
 
@@ -310,17 +317,17 @@ class CodeFlowTest {
             sandboxJson.encodeToJsonElement<QueryRun>(QueryRun.Done(QueryResult(listOf("blob"), listOf(listOf(cell)))))
         }
 
-        field("Query").performTextReplacement("SELECT hex(zeroblob(200000)) AS blob;")
-        tap("Run")
+        field(appString(R.string.activities_code_query)).performTextReplacement("SELECT hex(zeroblob(200000)) AS blob;")
+        tap(appString(R.string.activities_code_run))
 
-        shows("Your result: 1 row")
+        shows(appPlural(R.plurals.activities_code_your_result_rows, 1, 1))
     }
 
     private companion object {
         const val WAIT_MS = 5_000L
         const val TIMED_OUT = """{"error":null,"errorOutput":"","output":"","stop":"timeout"}"""
-        const val STOPPED = "Stopped after 3 seconds. Is there a loop that never ends?"
-        const val CHANGED = "You changed the code. Run it again to see the new output."
+        val STOPPED get() = appPlural(R.plurals.activities_code_stopped_after, 3, 3)
+        val CHANGED get() = appString(R.string.activities_code_changed_code)
 
         val javaScriptFields =
             """

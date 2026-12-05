@@ -261,6 +261,7 @@ describe(saveCapture, () => {
     assert.equal(item?.read, undefined);
 
     assert.deepEqual(item?.retakes, {
+      build: item?.build,
       file,
       read: READ,
       sha256: createHash("sha256").update(first).digest("hex"),

@@ -58,6 +58,7 @@ describe("POST /v1/code-runs", () => {
     );
 
     const expected: unknown = JSON.parse(fixture);
+
     await expect(response.text()).resolves.toBe(expected);
   });
 
@@ -91,6 +92,7 @@ describe("POST /v1/code-runs", () => {
     async ({ code, decision, status }) => {
       vi.mocked(runLearnerProgram).mockResolvedValueOnce(decision);
       const response = await postCodeRun(request());
+
       expect(response.status).toBe(status);
       await expect(response.json()).resolves.toMatchObject({ error: { code } });
     },
@@ -104,6 +106,7 @@ describe("POST /v1/code-runs", () => {
     const limit = { limit: 300, period: "day", resource, tier } as const;
     vi.mocked(runLearnerProgram).mockResolvedValueOnce({ limit, status: "limitReached" });
     const response = await postCodeRun(request());
+
     expect(response.status).toBe(status);
 
     await expect(response.json()).resolves.toMatchObject({
@@ -113,6 +116,7 @@ describe("POST /v1/code-runs", () => {
 
   it.each(["javascript", "not-a-language"])("refuses %s before admission", async (language) => {
     const response = await postCodeRun(request({ language }));
+
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toMatchObject({ error: { code: "VALIDATION_ERROR" } });
     expect(runLearnerProgram).not.toHaveBeenCalled();
@@ -120,6 +124,7 @@ describe("POST /v1/code-runs", () => {
 
   it("refuses a program over the size limit with its own code", async () => {
     const response = await postCodeRun(request({ code: "é".repeat(32_769) }));
+
     expect(response.status).toBe(400);
 
     await expect(response.json()).resolves.toMatchObject({

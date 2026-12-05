@@ -104,9 +104,11 @@ describe("suggestion opening", () => {
 
       requests.showOpening("paused");
       requests.showOpening("fitLessons");
+
       expect(shown.preview.status).toBe("idle");
 
       late.resolve(lateAnswer);
+
       await expect(pending).resolves.toBeNull();
       expect(shown.preview.status).toBe("idle");
     },

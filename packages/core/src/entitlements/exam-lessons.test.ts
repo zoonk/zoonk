@@ -35,6 +35,7 @@ describe("exam lesson admission", () => {
 
     mockSession(user.id);
     const started = await startLibraryLesson({ input: {}, lessonId: first.lesson.id });
+
     expect(started.status).toBe("started");
 
     await expect(
@@ -45,6 +46,7 @@ describe("exam lesson admission", () => {
     });
 
     const resumed = await startLibraryLesson({ input: {}, lessonId: first.lesson.id });
+
     expect(resumed.status).toBe("started");
 
     expect(started).toHaveProperty("run");

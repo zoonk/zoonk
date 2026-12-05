@@ -35,6 +35,7 @@ describe("scheduled mock focus", () => {
 
   it("resumes an active sitting's block clock without restarting the sitting", async () => {
     const { blockId } = await scheduledMockSetup();
+
     await expect(startMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "ready" });
 
     const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { blockId } });

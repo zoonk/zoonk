@@ -214,6 +214,7 @@ describe("the Mind maps page's gate is the list's offer", () => {
     await expect.element(notMade().getByText("Atoms")).not.toBeInTheDocument();
 
     await notMade().getByRole("button", { name: "4 more chapters" }).click();
+
     await expect.element(rowCreate("Atoms")).toHaveFocus();
 
     await expect
@@ -232,10 +233,12 @@ describe("the Mind maps page's gate is the list's offer", () => {
     await expect.element(notMade().getByText("Solutions")).not.toBeInTheDocument();
 
     const organic = notMade().getByRole("button", { name: /^Organic chemistry/u });
+
     await expect.element(organic.getByText("4", { exact: true })).toBeVisible();
     await expect.element(organic).toHaveAttribute("aria-expanded", "false");
 
     await organic.click();
+
     await expect.element(rowCreate("Solutions")).toBeVisible();
     await expect.element(rowCreate("Polymers")).toBeVisible();
   });
@@ -261,6 +264,7 @@ describe("the Mind maps page's gate is the list's offer", () => {
     const before = [heading.element().getBoundingClientRect(), box("Atoms"), box("Bonds")];
 
     await rowCreate("Atoms").click();
+
     await expect.element(rowCreate("Atoms")).not.toBeInTheDocument();
 
     const after = [heading.element().getBoundingClientRect(), box("Atoms"), box("Bonds")];
@@ -352,11 +356,13 @@ describe("the Mind maps page's gate is the list's offer", () => {
 
       const screen = render(<Screen actions={actions} served={view(null)} />);
       await createAll().click();
+
       await expect.element(usedUp()).toBeVisible();
       await expect.poll(() => list.mock.calls.length).toBe(1);
 
       // A newer copy of the page starts a newer read of the list.
       screen.rerender(<Screen actions={actions} served={view(null)} />);
+
       await expect.poll(() => list.mock.calls.length).toBe(2);
 
       for (const which of order) {
@@ -439,6 +445,7 @@ describe("the Mind maps page's gate is the list's offer", () => {
     });
 
     render(<Screen actions={actions} served={writingView(null)} />);
+
     await expect.element(onTheWay()).toBeVisible();
 
     await rowCreate("Atoms").click();

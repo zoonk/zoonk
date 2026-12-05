@@ -226,7 +226,9 @@ describe("clip audit jobs", () => {
     ownedJobs.push(spent.id);
 
     await expect(startClipAudit(input)).resolves.toMatchObject({ status: "limited" });
+
     await prisma.staffJob.update({ data: { reserved: 39_999 }, where: { id: spent.id } });
+
     await expect(startClipAudit(input)).resolves.toMatchObject({ status: "limited" });
 
     await expect(
@@ -289,8 +291,11 @@ describe("clip audit jobs", () => {
 
     const first = auditClaimedClip(item, "added");
     await listening.promise;
+
     await expect(auditClaimedClip(item, "added")).rejects.toThrow("holds this recording");
+
     paused.resolve(null);
+
     await expect(first).resolves.toBe(true);
     await expect(auditClaimedClip(item, "added")).resolves.toBe(true);
     await expect(auditClaimedClip(item, "reading")).resolves.toBe(false);
@@ -328,6 +333,7 @@ describe("clip audit jobs", () => {
     });
 
     await expect(runItem(jobId)).rejects.toThrow("Listen failed.");
+
     await runItem(jobId);
     await endStaffJob(jobId);
 
@@ -362,6 +368,7 @@ describe("clip audit jobs", () => {
 
     await expect(runItem(jobId)).rejects.toThrow("Listen failed.");
     await expect(runItem(jobId)).rejects.toThrow("Listen failed.");
+
     await failClipAuditItem({ jobId, targetId: failed.id });
     await runItem(jobId);
     await runItem(jobId);

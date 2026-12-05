@@ -33,6 +33,7 @@ describe(getShownOrder, () => {
 
   it("never shows entries in their stored order", () => {
     const stored = [0, 1, 2, 3, 4].join(",");
+
     expect(shownOrders(5).has(stored)).toBe(false);
   });
 
@@ -53,6 +54,7 @@ describe(getShownOrder, () => {
 
   it("shows an item the same way each time it's read", () => {
     const seed = "3f2b8c1e-0000-4000-8000-000000000001";
+
     expect(getShownOrder({ count: 6, seed })).toStrictEqual(getShownOrder({ count: 6, seed }));
   });
 

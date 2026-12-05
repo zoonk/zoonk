@@ -15,8 +15,10 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.android.feature.audio.previewSpeech
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -57,7 +59,7 @@ class StoryHapticsTest {
     fun continuingPastAWinCancelsItsSecondImpact() {
         showWin()
 
-        compose.onNodeWithText("Continue").performClick()
+        compose.onNodeWithText(appString(R.string.steps_continue)).performClick()
         compose.mainClock.advanceTimeByFrame()
         finishHaptics()
 

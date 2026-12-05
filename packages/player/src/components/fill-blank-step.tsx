@@ -5,11 +5,11 @@ import {
   type SerializedStep,
   type WordBankOption,
 } from "@zoonk/core/player/contracts/prepare-lesson-data";
+import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { QuestionTitle } from "@zoonk/learn/_components/question-title";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
-import { usePlayerAnswerFeel } from "../player-context";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
 import { type BlankState, getCompletedUserAnswers } from "./_utils/fill-blank-state";
 import { getTemplateRomanization } from "./_utils/template-romanization";
@@ -122,7 +122,7 @@ function TemplateText({
   titled: boolean;
 }) {
   const segments = template.split("[BLANK]");
-  const { arrives } = usePlayerAnswerFeel();
+  const { arrives } = useAnswerFeel();
 
   return (
     <QuestionTitle

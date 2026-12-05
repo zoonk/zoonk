@@ -1,0 +1,290 @@
+{
+  "questions": [
+    {
+      "answerIndex": 3,
+      "level": "A1",
+      "options": [
+        "R$ 6,00",
+        "R$ 12,00",
+        "R$ 7,00",
+        "R$ 4,00"
+      ],
+      "passage": "Feira de frutas\nBanana: R$ 6,00 o quilo\nLaranja: R$ 4,00 o quilo\nUva: R$ 12,00 o quilo\nAberta sábado, das 7h às 13h.",
+      "question": "How much does one kilo of oranges cost?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 3,
+      "level": "A1",
+      "options": [
+        "At 3 p.m.",
+        "At 5 p.m.",
+        "At 9 p.m.",
+        "At 7 p.m."
+      ],
+      "passage": "Pedro, o almoço está na geladeira. Hoje eu chego às 19h. A vovó chega às 15h. Beijo, mamãe",
+      "question": "What time does Pedro's mom get home today?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 3,
+      "level": "A1",
+      "options": [
+        "At ten o'clock",
+        "At eight o'clock",
+        "At two o'clock",
+        "At nine o'clock"
+      ],
+      "passage": "Atenção, passageiros. O ônibus para Curitiba sai às nove horas. O ônibus para Porto Alegre sai às dez horas.",
+      "question": "What time does the bus to Curitiba leave?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 3,
+      "level": "A1",
+      "options": [
+        "Today",
+        "On Sunday",
+        "On Friday",
+        "On Saturday"
+      ],
+      "passage": "Oi, Ana! Aqui é o Pedro. Hoje eu trabalho. Vamos ao cinema no sábado? O filme é às oito horas.",
+      "question": "What day does Pedro want to go to the movies?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "A2",
+      "options": [
+        "Go to the beach with Pedro",
+        "Buy gifts at the market",
+        "Have lunch downtown",
+        "Arrive in Salvador"
+      ],
+      "passage": "Oi, Camila! Cheguei ontem em Salvador. Hoje de manhã fui à praia com o Pedro e depois almoçamos no centro. Amanhã vamos visitar um museu, mas antes quero comprar presentes na feira. Beijos, Ana",
+      "question": "What does Ana want to do tomorrow before visiting the museum?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 3,
+      "level": "A2",
+      "options": [
+        "Smaller and far from work",
+        "Bigger and near the subway",
+        "Bigger and two buses away",
+        "Smaller and near the subway"
+      ],
+      "passage": "Lucas, mudei de apartamento no sábado! O antigo ficava longe do trabalho e eu pegava dois ônibus. O novo é menor, mas fica perto do metrô. O aluguel é R$ 1.200,00. Vem me visitar no domingo! Juliana",
+      "question": "What is Juliana's new apartment like?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "A2",
+      "options": [
+        "On Tuesday at 9h",
+        "On Thursday at 9h",
+        "On Thursday at 15h",
+        "On Tuesday at 15h"
+      ],
+      "passage": "Oi, Camila, aqui é a Juliana, do consultório do dentista. Sua consulta era na terça, às 9h, mas o doutor não vai atender nesse dia. Ela ficou para quinta, às 15h. Até lá!",
+      "question": "When is Camila's appointment now?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "A2",
+      "options": [
+        "Had lunch at grandma's house",
+        "Went to the street market",
+        "Played soccer on the beach",
+        "Went to Lucas's house"
+      ],
+      "passage": "Oi, Lucas! No sábado eu fui à feira com a minha mãe bem cedo. Depois a gente almoçou na casa da minha avó. No domingo vou jogar futebol na praia de manhã. Você quer ir?",
+      "question": "What did the speaker do first on Saturday?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "B1",
+      "options": [
+        "She earns a better salary than before",
+        "She has more time for her family",
+        "She has a shorter bus ride now",
+        "She can start work later each day"
+      ],
+      "passage": "Oi, Camila! Comecei no escritório novo há duas semanas. O salário é um pouco menor que o do emprego antigo e o ônibus demora quase uma hora. Mesmo assim, não me arrependo da troca. Antes eu ficava até tarde quase todo dia e mal via meus filhos. Agora saio às 17h e ainda consigo jantar com eles. Para mim, isso vale mais que dinheiro. Beijos, Juliana",
+      "question": "Why is Juliana glad that she changed jobs?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "B1",
+      "options": [
+        "The Saturday classes will stop in March",
+        "The Saturday classes will have a new schedule",
+        "The Saturday classes will move to another place",
+        "The Saturday classes will get a new teacher"
+      ],
+      "passage": "Aviso aos alunos do curso de espanhol: a partir de março, as aulas de sábado não serão mais na sala 12. Como a turma cresceu muito este ano, o espaço ficou pequeno para todos. Por isso, vamos usar o auditório da biblioteca, que é maior. O horário continua o mesmo, das 9h às 11h, e a professora Beatriz segue com o grupo. Qualquer dúvida, procurem a secretaria.",
+      "question": "What is the main point of this notice?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "B1",
+      "options": [
+        "She must wait at the hotel for her suitcase",
+        "Her flight left São Paulo behind schedule",
+        "She needs to buy something to wear",
+        "The stores had closed before she arrived"
+      ],
+      "passage": "Oi, Pedro, é a Camila. Olha, o meu voo para Recife saiu de São Paulo na hora, mas a minha mala não chegou. A companhia disse que só entrega amanhã no hotel. Por isso não vou ao jantar hoje: estou sem roupa limpa e preciso comprar algumas peças antes que as lojas fechem. A gente se vê amanhã no café, tá?",
+      "question": "Why isn't Camila going to the dinner tonight?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "B1",
+      "options": [
+        "It's too expensive for him to continue",
+        "It's worth it, though a bit pricey",
+        "It's unpleasant because it starts so early",
+        "It's friendly, but the coach rushes things"
+      ],
+      "passage": "Oi, Ana, aqui é o Rafael. Fui ontem à primeira aula do grupo de corrida do parque. Achei que ia odiar acordar às seis, porém gostei bastante: o pessoal é simpático e o treinador explica tudo com calma. Só o preço me pareceu meio alto, R$ 120 por mês. Mesmo assim, vou continuar. Quer vir comigo na quinta?",
+      "question": "What does Rafael think of the running group?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 0,
+      "level": "B2",
+      "options": [
+        "The city favors showy projects over what residents need",
+        "The city did a fine job lighting up the neighborhood",
+        "The square should stay open later now that it's lit",
+        "The city has finally answered the residents' twelve requests"
+      ],
+      "passage": "A prefeitura inaugurou ontem, com direito a banda e discurso, a nova iluminação da praça do nosso bairro. Ficou bonita, não nego. Curioso é que os postes da rua de trás, por onde passam todas as noites os estudantes que voltam do ponto de ônibus, continuam apagados desde o ano passado, apesar dos doze pedidos protocolados pelos moradores. Na praça, que fecha às 20h, quase ninguém circula depois que escurece. Fica a impressão de que algumas lâmpadas servem mais para aparecer em fotografia do que para clarear o caminho de alguém.",
+      "question": "What point is the writer making about the new lighting in the square?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 3,
+      "level": "B2",
+      "options": [
+        "Likes the food because the portions leave room for a snack",
+        "Dislikes the food but keeps it to avoid skipping lunch",
+        "Likes the food but finds the large portions far too big",
+        "Likes the food but finds the regular portions too small"
+      ],
+      "passage": "Oi, Camila! Então, você perguntou das marmitas congeladas que eu assinei. Olha, a comida em si me surpreendeu: o tempero lembra o da minha avó, e eu, que vivia pulando o almoço, agora como direito todo dia. Agora, as porções... digamos que foram pensadas para quem almoça e já sai para lanchar na padaria. Mesmo assim, renovei por mais um mês, só que desta vez pedindo o tamanho grande, que antes eu achava exagero.",
+      "question": "How does the speaker feel about the frozen meal subscription?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 0,
+      "level": "B2",
+      "options": [
+        "It hides the trouble of older people who have no help",
+        "It has finally ended the long lines at the health clinic",
+        "It needs technical fixes because booking takes three days",
+        "It shows grandchildren should help older relatives with phones"
+      ],
+      "passage": "Dizem que o aplicativo do posto de saúde acabou com a fila. Acabou mesmo? Minha vizinha, de setenta e oito anos, levou três dias para marcar uma consulta que antes resolvia em uma manhã no balcão, conversando com a atendente. O balcão, aliás, foi fechado. A fila não sumiu: ela só mudou de lugar, para a sala de quem não tem um neto por perto para destravar o celular. E essa ninguém fotografa.",
+      "question": "What is the radio commentator's main argument about the health clinic's app?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "Its flaws are tiresome enough that the reviewer gave it a sour verdict.",
+        "Its flaws are real, yet the book held the reviewer captive anyway.",
+        "Its flaws fade away once the story finally picks up in the second half.",
+        "Its flaws make it a weaker read than the more polished novels around."
+      ],
+      "passage": "Seria fácil implicar com o novo romance da autora mineira. As coincidências se acumulam além do razoável, o irmão vilão parece saído de novela das nove e pelo menos cinquenta páginas do miolo poderiam sumir sem deixar saudade. Anotei tudo isso com a diligência de quem pretende escrever uma resenha azeda. Acontece que as anotações param na página 140; dali em diante, pelo visto, esqueci que estava trabalhando. Não digo que os defeitos tenham desaparecido — continuam lá, à vista de quem quiser procurar. Digo apenas que cheguei ao fim às três da manhã, e que não foi por insônia. Há livros impecáveis que nunca me custaram uma hora de sono.",
+      "question": "Where does the reviewer finally stand on the novel?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "C1",
+      "options": [
+        "It works so well that the old office has nothing left to offer anyone.",
+        "It has quietly failed, so a return to the office is now only fair.",
+        "It is worth keeping, though it has a human cost nobody has yet faced.",
+        "It leaves workers with extra bills that employers will have to cover."
+      ],
+      "passage": "Faz três anos que trabalho de casa e não serei eu a sentir falta de duas horas diárias de ônibus lotado. Quem romantiza o escritório costuma ter esquecido o ar-condicionado em disputa e as reuniões que cabiam num e-mail. Dito isso, andei reparando numa coisa: já não sei o nome do filho de nenhum colega, e ninguém sabe que troquei de apartamento. Trabalhamos bem, entregamos no prazo, e somos uns para os outros pouco mais que fotos redondas numa tela. Não estou pedindo o crachá de volta. Só desconfio que, na conta que fizemos, alguma parcela ficou de fora — e que ainda vai ser cobrada.",
+      "question": "What is the columnist's view of working from home?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "They are glad they left, even with less money",
+        "They regret leaving and miss the bank's steady pay",
+        "They cannot tell yet whether leaving was worth it",
+        "They now suspect their mother was right all along about it"
+      ],
+      "passage": "Faz três anos que larguei o banco pra abrir a marcenaria, e você me pergunta se valeu a pena. Olha, não vou dourar a pílula: tem mês que eu fecho as contas e sinto saudade do décimo terceiro. Minha mãe até hoje acha que eu perdi o juízo. Mas sabe o que é engraçado? Domingo à noite deixou de me dar aquele aperto no peito. E outro dia me peguei assobiando no meio do serviço, coisa que em doze anos de agência nunca aconteceu. Então tire você as suas conclusões.",
+      "question": "What does the speaker really mean about the decision to leave the bank?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "C2",
+      "options": [
+        "The author has outgrown the flaws that spoiled her first book",
+        "The debut's rough edges gave it a life that this one lacks",
+        "The new novel hides careless writing beneath its tidy surface",
+        "The new novel handles grief more honestly than the debut did"
+      ],
+      "passage": "Não falta nada ao novo romance de Beatriz Antunes, e talvez seja esse o problema. A prosa é limpa, os capítulos têm a extensão certa, as metáforas chegam na hora marcada, como trem que nunca atrasa. A saga de três gerações de uma família de Recife cumpre, uma a uma, as estações que o gênero prevê: a avó calada, o segredo na gaveta, a reconciliação à beira do leito. Lê-se sem tropeço, o que, num livro sobre o luto, não deixa de ser curioso. A estreia da autora, desigual e cheia de arestas, irritava em vários trechos; este não irrita em nenhum. Fecha-se o volume com a sensação de ter sido muito bem atendido. Dizem que o livro é forte candidato aos prêmios do ano. Não duvido: é exatamente o tipo de romance que se premia.",
+      "question": "What does the reviewer convey by setting the author's debut beside her new novel?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "C2",
+      "options": [
+        "It offers firsthand proof that memory cannot be trusted with facts",
+        "It suggests that photographs distort the past as much as memory",
+        "It grants the errors so as to dispute the standard behind them",
+        "It sets up a later claim that those details were accurate"
+      ],
+      "passage": "Costuma-se dizer que a memória trai, e a acusação tem lá seu fundamento: quem já confrontou a própria lembrança de uma festa de infância com as fotografias do dia sabe o quanto ela inventa. Concedo sem resistência que o vestido não era azul, que a avó não estava presente, que chovia. Mas reparem no que a concessão pressupõe: que lembrar seja um ofício de arquivista, e que a lembrança se meça pela fidelidade ao documento. Ora, ninguém recorda para conferir. Recorda-se para continuar sendo alguém, e para isso o azul do vestido presta serviço melhor do que a cor verdadeira, seja ela qual for. Chamar isso de traição é cobrar do romancista a exatidão do escrivão. A memória não mente; simplesmente nunca prestou juramento.",
+      "question": "What role does the writer's admission about the dress, the grandmother and the rain play in the essay's argument?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 1,
+      "level": "C2",
+      "options": [
+        "It withdraws his preference by admitting the word is hollow",
+        "It admits the word's limits so the tribute rings honest",
+        "It shifts his real target to the low pay of night workers",
+        "It reveals that he pities listeners for their sleepless suffering"
+      ],
+      "passage": "Três e pouco da manhã, e você aí, de olho aberto. Eu ia dizer insônia, mas me corrijo: insônia é coisa que se sofre, e quem me escreve a esta hora não soa como quem sofre. A enfermeira no intervalo do plantão, o porteiro que conhece o prédio pelo ruído do elevador, a moça que revisa tese enquanto a casa dorme. Prefiro vigília. Tem nela um resto de sentinela, de alguém que fica acordado para que outros possam não ficar. Claro, ninguém escolheu o turno, e o salário não melhora com a palavra. Mas deixem que eu a use mesmo assim: é o pouco que um microfone pode oferecer.",
+      "question": "What does the speaker's remark that nobody chose the shift, and that the word does not improve the pay, do in his monologue?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 0,
+      "level": "C2",
+      "options": [
+        "Rafael's test of success was his own, not an agreed one",
+        "She has lost track of what the experiment was meant to test",
+        "The panel should have agreed on a question before debating",
+        "Rafael's traffic figures are too shaky to support any verdict"
+      ],
+      "passage": "Olha, Rafael, eu... eu concordo com os números, tá? O trânsito não caiu, ponto. Agora, chamar isso de fracasso é, me desculpe, medir febre com régua. Quem passou a pegar o ônibus de graça não foi o sujeito que largou o carro na garagem, foi a diarista que antes ia a pé quarenta minutos, o rapaz que deixava de ir à entrevista porque a passagem pesava. Essa gente não aparece em contagem de veículo nenhuma. Então, assim, se a pergunta era 'esvaziou a avenida?', não, não esvaziou. Só que eu não me lembro de alguém ter combinado que a pergunta era essa.",
+      "question": "What does the speaker convey with her closing remark that she does not remember anyone agreeing that this was the question?",
+      "skill": "listening"
+    }
+  ]
+}

@@ -61,7 +61,13 @@ export function PronunciationRoundEnd({
     : [];
 
   return (
-    <ResultStory buddy={buddy} earned={earned} exitHref={exitHref} wayOn={wayOn}>
+    <ResultStory
+      buddy={buddy}
+      earned={earned}
+      exitHref={exitHref}
+      openingSound={result !== null}
+      wayOn={wayOn}
+    >
       {(page) => (
         <TaskFrame
           exitHref={exitHref}

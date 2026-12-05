@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -29,6 +30,8 @@ import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.OnboardingAnswerInput
 import com.zoonk.api.models.PlacementAnswerInput
@@ -87,13 +90,13 @@ class PlacementStepFlowTest {
         api.sitting = { asking(0) }
         show()
 
-        rule.onNodeWithText("Where would you like to start?").assertIsDisplayed()
-        rule.onNodeWithText("Up to 8 questions").assertIsDisplayed()
-        tap("Start")
+        rule.onNodeWithText(appString(R.string.placementtest_where_to_start)).assertIsDisplayed()
+        rule.onNodeWithText(appPlural(R.plurals.placementtest_up_to_questions, 8, 8)).assertIsDisplayed()
+        tap(appString(R.string.placementtest_start))
 
         assertEquals(1, api.sittingsStarted)
         rule.onNodeWithText("Civil procedure").assertIsDisplayed()
-        rule.onNodeWithContentDescription("Question 1 of 8").assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_test_question_progress, 1, 8)).assertIsDisplayed()
     }
 
     @Test
@@ -102,8 +105,8 @@ class PlacementStepFlowTest {
         api.sitting = { asking(0) }
         show(mode = "direct")
 
-        rule.onNodeWithContentDescription("Question 1 of 8").assertIsDisplayed()
-        rule.onNodeWithText("Where would you like to start?").assertDoesNotExist()
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_test_question_progress, 1, 8)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_where_to_start)).assertDoesNotExist()
         assertEquals(1, api.sittingsStarted)
     }
 
@@ -111,8 +114,8 @@ class PlacementStepFlowTest {
     fun firstLessonStartsFromScratchAndGoesOnWithoutATest() {
         api.placement = placementOf(next = null, status = "done")
         show()
-        tap("First lesson")
-        tap("Continue")
+        tap(appString(R.string.placementtest_first_lesson))
+        tap(appString(R.string.onboarding_continue))
         rule.waitUntil(WAIT_MS) { api.answers.isNotEmpty() }
 
         assertEquals(listOf<UUID?>(null), api.finishedAttempts)
@@ -125,12 +128,12 @@ class PlacementStepFlowTest {
     fun beforeAnyAnswerTheCloseLeavesWithoutAskingHowToStop() {
         api.placement = asking(0)
         show(mode = "resume")
-        rule.onNodeWithContentDescription("Question 1 of 8").assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_test_question_progress, 1, 8)).assertIsDisplayed()
 
-        rule.onNodeWithContentDescription("Leave").performClick()
+        rule.onNodeWithContentDescription(appString(R.string.task_leave)).performClick()
 
-        rule.onNodeWithText("Stop and use my answers").assertDoesNotExist()
-        rule.onNodeWithText("Finish later").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_placement_stop)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_finish_later)).assertDoesNotExist()
     }
 
     @Test
@@ -138,21 +141,21 @@ class PlacementStepFlowTest {
         api.placement = asking(1)
         api.completion = completionOf().copy(lessonsSkipped = 4, result = placementResultOf())
         show(mode = "resume")
-        rule.onNodeWithContentDescription("Question 2 of 8").assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_test_question_progress, 2, 8)).assertIsDisplayed()
 
-        rule.onNodeWithContentDescription("Leave").performClick()
-        rule.onNodeWithText("Finish later").assertIsDisplayed()
-        tap("Stop and use my answers")
+        rule.onNodeWithContentDescription(appString(R.string.task_leave)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_finish_later)).assertIsDisplayed()
+        tap(appString(R.string.onboarding_placement_stop))
         rule.waitUntil(WAIT_MS) { api.finishedAttempts.isNotEmpty() }
 
         assertEquals(listOf<UUID?>(ID), api.finishedAttempts)
         assertEquals(listOf<Long?>(1), api.finishedAnswered)
-        rule.onNodeWithText("You start here").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_you_start_here)).assertIsDisplayed()
         rule.onNodeWithText("Why prices move").assertIsDisplayed()
-        rule.onNodeWithContentDescription("4 lessons skipped").assertIsDisplayed()
+        rule.onNodeWithContentDescription(appPlural(R.plurals.placementtest_lessons_skipped, 4, 4)).assertIsDisplayed()
         rule.onNodeWithText("News, results and expectations").assertIsDisplayed()
-        rule.onNodeWithText("Undo").assertIsDisplayed()
-        tap("Continue")
+        rule.onNodeWithText(appString(R.string.plan_undo)).assertIsDisplayed()
+        tap(appString(R.string.onboarding_continue))
         rule.waitUntil(WAIT_MS) { api.answers.isNotEmpty() }
 
         val answer = api.answers.single().second as OnboardingAnswerInput.OnboardingAnswerInputPlacementValue
@@ -176,15 +179,15 @@ class PlacementStepFlowTest {
         api.placement = asking(1)
         api.answered = { asking(2) }
         show(mode = "resume", through = gated)
-        tap("Confirm")
+        tap(appString(R.string.onboarding_placement_confirm))
 
-        rule.onNodeWithContentDescription("Leave").performClick()
-        rule.onNodeWithText("Stop and use my answers").assertIsNotEnabled()
-        rule.onNodeWithText("Finish later").assertIsEnabled()
+        rule.onNodeWithContentDescription(appString(R.string.task_leave)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_placement_stop)).assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.onboarding_finish_later)).assertIsEnabled()
 
         reply.complete(Unit)
         rule.waitForIdle()
-        rule.onNodeWithText("Stop and use my answers").assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.onboarding_placement_stop)).assertIsEnabled()
     }
 
     @Test
@@ -192,12 +195,12 @@ class PlacementStepFlowTest {
         api.placement = placementOf(status = "done", next = null).copy(attempt = placementAttemptOf(answered = 7))
         api.completion = completionOf().copy(result = placementResultOf(lessonsSkipped = 0, course = null, changeId = null))
         show(mode = "resume")
-        tap("Continue")
+        tap(appString(R.string.onboarding_continue))
         rule.waitUntil(WAIT_MS) { api.finishedAttempts.isNotEmpty() }
 
         rule.onNodeWithText("Why prices move").assertIsDisplayed()
         rule.onNodeWithText("News, results and expectations").assertDoesNotExist()
-        rule.onNodeWithText("Undo").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.plan_undo)).assertDoesNotExist()
     }
 
     private companion object {

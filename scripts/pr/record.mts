@@ -17,7 +17,7 @@ import { openPage, waitForQuiet } from "../verify/browser.mts";
 import { screenshot } from "../verify/screenshot.mts";
 import { type Scheme, VIEWPORTS, type ViewportName } from "../verify/viewports.mts";
 import { carryReads } from "./carry.mts";
-import { type BuildInputs, INPUTS } from "./inputs.mts";
+import { type BuildInputs, INPUTS, outdatedSince, readInputs } from "./inputs.mts";
 import {
   type CaptureItem,
   type Side,
@@ -27,8 +27,11 @@ import {
   writeManifest,
 } from "./media.mts";
 import { type CheckoutBuild, bindBuild, sha256File } from "./provenance.mts";
+import { sameCodeSince } from "./redraw.mts";
 
 const DEFAULT_TEXT_PX = 16;
+
+const REPOSITORY = join(import.meta.dirname, "../..");
 
 const run = promisify(execFile);
 
@@ -297,11 +300,19 @@ export async function captureSide({
     await writeFile(join(scratch, INPUTS), `${JSON.stringify(scene.inputs)}\n`);
   }
 
+  // The earlier pictures' inputs, before this capture's replace them.
+  const inputs = await readInputs(folder);
+  const outdated = outdatedSince(REPOSITORY);
+
   const items = await carryReads({
     folder: scratch,
     items: await hashItems({ folder: scratch, items: unhashed }),
     previous: (await readCapture(folder)) ?? [],
     previousFolder: folder,
+    sameCode: sameCodeSince({
+      outdatedBy: async (item) => outdated(item, inputs),
+      repository: REPOSITORY,
+    }),
   });
 
   await writeManifest(scratch, items);

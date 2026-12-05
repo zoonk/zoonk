@@ -13,6 +13,8 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.PlanBase
 import com.zoonk.api.models.PlanChangeResult
@@ -56,7 +58,7 @@ class PlanSheetsTest {
     fun aFocusSavedFromAnEarlierOpeningLeavesTheNextOneOpen() {
         focus()
         compose.onNodeWithText("Geometry").performClick()
-        compose.onNodeWithText("Save").performClick()
+        compose.onNodeWithText(appString(R.string.plan_save)).performClick()
         open = false
         compose.waitForIdle()
         open = true
@@ -64,7 +66,7 @@ class PlanSheetsTest {
 
         answer(PlanChangeResult(change = null, status = PlanChangeResult.Status.APPLIED))
 
-        compose.onNodeWithText("Save").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.plan_save)).assertIsDisplayed()
         assertEquals(0, done)
     }
 
@@ -80,15 +82,21 @@ class PlanSheetsTest {
                 Column { BasesChoices(page, page.plan.bases!!, PlanEdits(basesAdvice = advice), BasesDraft(), onDraft = {}, onDone = {}) }
             }
         }
-        val choices = listOf("Every lesson", "First lessons only", "One short lesson each", "Skip")
+        val choices =
+            listOf(
+                appString(R.string.plan_base_deep),
+                appString(R.string.plan_base_essential),
+                appString(R.string.plan_base_quick),
+                appString(R.string.plan_base_skip),
+            )
         val waiting = choices.map { compose.onNodeWithText(it).getUnclippedBoundsInRoot() }
-        compose.onNodeWithText("Recommended").assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.plan_recommended)).assertDoesNotExist()
 
         advice = advice.copy(status = BasesAdviceAsk.Status.Answered, recommended = PlanBase.Choice.QUICK)
         compose.waitForIdle()
 
         assertEquals(waiting, choices.map { compose.onNodeWithText(it).getUnclippedBoundsInRoot() })
-        compose.onNode(hasText("One short lesson each") and hasText("Recommended")).assertIsDisplayed()
+        compose.onNode(hasText(appString(R.string.plan_base_quick)) and hasText(appString(R.string.plan_recommended))).assertIsDisplayed()
     }
 
     private companion object {

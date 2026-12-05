@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -19,6 +20,7 @@ import com.zoonk.android.feature.warmup.WarmUpStore
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -123,12 +125,12 @@ class SessionReadbackTest {
         }
 
         compose.onNodeWithText("Inside the nucleus").assertIsDisplayed()
-        compose.onNodeWithText("Start").assertIsDisplayed()
-        compose.onNodeWithText("Stop for today").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.session_next_start)).assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.session_next_stop)).assertIsDisplayed()
         capture("readback-next-$size")
         compose.assertUpNextActionsInOneRow()
-        compose.onNodeWithContentDescription("Back").performClick()
-        compose.onNodeWithText("Lesson complete").assertIsDisplayed()
+        compose.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        compose.onNodeWithText(appString(R.string.player_lesson_complete)).assertIsDisplayed()
         capture("readback-lesson-$size")
         assertEquals(listOf(CompletedStudyBlock(session.id, completed)), api.storyReads)
         assertTrue(api.targets.isEmpty())
@@ -143,9 +145,9 @@ class SessionReadbackTest {
 }
 
 internal fun ComposeContentTestRule.assertUpNextActionsInOneRow() {
-    val back = onNodeWithContentDescription("Back").getUnclippedBoundsInRoot()
-    val stop = onNodeWithText("Stop for today").assertHasClickAction().getUnclippedBoundsInRoot()
-    val start = onNodeWithText("Start").getUnclippedBoundsInRoot()
+    val back = onNodeWithContentDescription(appString(R.string.navigation_back)).getUnclippedBoundsInRoot()
+    val stop = onNodeWithText(appString(R.string.session_next_stop)).assertHasClickAction().getUnclippedBoundsInRoot()
+    val start = onNodeWithText(appString(R.string.session_next_start)).getUnclippedBoundsInRoot()
     val centers = listOf(back, stop, start).map { (it.top.value + it.bottom.value) / 2 }
     assertTrue("Back, Stop for today and Start should share a row: $centers", centers.max() - centers.min() <= 1f)
     assertTrue("Back, Stop for today and Start should be in that order", back.right <= stop.left && stop.right <= start.left)

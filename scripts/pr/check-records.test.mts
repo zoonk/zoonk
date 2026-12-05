@@ -151,7 +151,7 @@ describe("pr:media check, when records and reports disagree or are missing", () 
 
     assert.ok(
       lines.includes(
-        "Reads: 1 carried over from a capture with the same pixels, 1 new, 1 still to read",
+        "Reads: 1 carried over from an earlier capture of the same screen, 1 new, 1 still to read",
       ),
     );
   });
@@ -190,7 +190,7 @@ describe("pr:media check, when records and reports disagree or are missing", () 
       "No read recorded: run pnpm pr:media tiles, read, then pnpm pr:media read (2)",
       "  a.png",
       "  b.png",
-      "Reads: 0 carried over from a capture with the same pixels, 0 new, 2 still to read",
+      "Reads: 0 carried over from an earlier capture of the same screen, 0 new, 2 still to read",
       "FAIL: 1 not in any capture manifest; 2 with no read, of 3 pictures; layout not measured for 1 capture",
     ]);
   });

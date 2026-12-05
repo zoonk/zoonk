@@ -35,7 +35,7 @@ async function describePlan(learners: TestLearner[]) {
     [
       `Test learners to remove: ${learners.length} (guests ${learners.filter((learner) => learner.isAnonymous).length})`,
       ...learners.map((learner) => describeLearner(learner)),
-      `Leftovers to clear: guest AI spend days ${leftovers.guestSpendDays}, account-deletion log entries ${leftovers.accountDeletions}, copies' mock questions ${leftovers.mockQuestions}`,
+      `Leftovers to clear: guest AI spend days ${leftovers.guestSpendDays}, account-deletion log entries ${leftovers.accountDeletions}, copies' mock questions ${leftovers.mockQuestions}, copies' warm-up decks ${leftovers.warmUps}`,
       `Kept: the seeded learners, onboarded learners to copy from (${onboarded}) and the shared Library (courses ${shared.courses}, lessons ${shared.lessons}, skills ${shared.skills})`,
     ].join("\n"),
   );
@@ -57,7 +57,7 @@ async function removeLearners(learners: TestLearner[]): Promise<boolean> {
   const cleared = await clearTestLeftovers();
 
   logInfo(
-    `Removed: test learners ${learners.length}, guest AI spend days ${cleared.guestSpendDays}, account-deletion log entries ${cleared.accountDeletions}, copies' mock questions ${cleared.mockQuestions}`,
+    `Removed: test learners ${learners.length}, guest AI spend days ${cleared.guestSpendDays}, account-deletion log entries ${cleared.accountDeletions}, copies' mock questions ${cleared.mockQuestions}, copies' warm-up decks ${cleared.warmUps}`,
   );
 
   return true;

@@ -81,6 +81,7 @@ describe(decideGoalScopeStep, () => {
     });
 
     const inputs = await loadInputs(started.id);
+
     expect(inputs.startedCourse).toBeNull();
 
     await expect(decideGoalScopeStep({ inputs, workflowRunId: "run" })).resolves.toMatchObject({

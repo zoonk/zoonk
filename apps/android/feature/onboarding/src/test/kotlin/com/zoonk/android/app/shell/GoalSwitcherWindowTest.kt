@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
@@ -23,6 +24,8 @@ import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LearnerSummaryWaitingGoal
@@ -74,14 +77,14 @@ class GoalSwitcherWindowTest {
         val scenario = ActivityScenario.launch(GoalSwitcherTestActivity::class.java)
         try {
             scenario.onActivity { it.compose() }
-            rule.onNodeWithContentDescription("Learn Python, current goal. Switch goal").performClick()
+            rule.onNodeWithContentDescription(appString(R.string.goal_switcher_current_goal, "Learn Python")).performClick()
             rule.onNodeWithText("Bar exam").performClick()
-            rule.onNodeWithContentDescription("Pause Learn Python").performClick()
+            rule.onNodeWithContentDescription(appString(R.string.goal_switcher_pause_goal, "Learn Python")).performClick()
             rule.waitForIdle()
 
             assertEquals(learnerSummary().goals.first().id, GoalSwitcherWindow.model.pausing)
             val opening = GoalSwitcherWindow.model.makeRoomSheet.number
-            RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+            setWindowQualifiers("w1280dp-h900dp")
             scenario.recreate()
             // The write and summary refresh land before the new window composes its restored sheet.
             gate.complete(Unit)
@@ -97,7 +100,7 @@ class GoalSwitcherWindowTest {
             assertNull(GoalSwitcherWindow.model.startedFromSheet.value)
             GoalSwitcherWindow.navigator.back()
             rule.waitForIdle()
-            RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+            setWindowQualifiers("w411dp-h891dp")
             scenario.recreate()
             scenario.onActivity { it.compose() }
             rule.waitForIdle()

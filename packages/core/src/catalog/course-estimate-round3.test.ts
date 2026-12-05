@@ -106,6 +106,7 @@ describe("honest course estimates", () => {
     });
 
     const lessons = plan.items.filter((item) => item.kind === "lesson");
+
     expect(lessons).toHaveLength(30);
     expect(lessons.every((item) => item.lessonId !== null)).toBe(true);
   });
@@ -127,6 +128,7 @@ describe("honest course estimates", () => {
     });
 
     const lessons = plan.items.filter((item) => item.kind === "lesson");
+
     expect(lessons).toHaveLength(30);
     expect(lessons.every((item) => item.lessonId !== null)).toBe(true);
   });
@@ -321,8 +323,11 @@ describe("honest course estimates", () => {
     });
 
     expect(estimate).not.toBeNull();
+
     const inputs = await loadCourseEstimateData(course.id, "2020-09-28");
+
     expect(inputs).not.toBeNull();
+
     const writtenMathId = rows.find(({ area }) => area === "Matemática")?.skill.id;
 
     expect(inputs?.graph.skills.find(({ skillId }) => skillId === writtenMathId)).toMatchObject({

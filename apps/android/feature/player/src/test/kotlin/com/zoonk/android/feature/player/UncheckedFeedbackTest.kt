@@ -5,8 +5,10 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.player.language.translation
 import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -34,8 +36,8 @@ class UncheckedFeedbackTest {
             }
         }
 
-        rule.onNodeWithText("Not checked this time").assertExists()
-        rule.onNodeWithText("This question was updated after you started, so this answer doesn't count.").assertExists()
+        rule.onNodeWithText(appString(R.string.player_verdict_unchecked)).assertExists()
+        rule.onNodeWithText(appString(R.string.player_unchecked_updated)).assertExists()
         assertTrue(rule.onAllNodesWithText("Because.", substring = true).fetchSemanticsNodes().isEmpty())
         assertTrue(rule.onAllNodesWithText("Right answer", substring = true).fetchSemanticsNodes().isEmpty())
     }

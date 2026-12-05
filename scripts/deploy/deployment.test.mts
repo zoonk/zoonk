@@ -82,6 +82,7 @@ describe(deploy, () => {
     });
 
     await deploy("production");
+
     expect(submissions).toHaveLength(3);
 
     expect(submissions.map((call) => call.body.project)).toStrictEqual(
@@ -94,7 +95,7 @@ describe(deploy, () => {
         target: "production",
       });
 
-      expect(call.url.searchParams.get("withCache")).toBe("1");
+      expect(call.url.searchParams.has("withCache")).toBe(false);
       expect(call.body).toHaveProperty("autoAssignCustomDomains", false);
       expect(call.body).not.toHaveProperty("buildMachine");
       expect(call.body).not.toHaveProperty("customEnvironmentSlugOrId");
@@ -176,6 +177,7 @@ describe(deploy, () => {
     });
 
     await deploy("preview");
+
     expect(submissions).toHaveLength(3);
 
     for (const call of submissions) {
@@ -186,7 +188,7 @@ describe(deploy, () => {
       });
 
       expect(call.body.build).toStrictEqual({ env: call.body.env });
-      expect(call.url.searchParams.get("withCache")).toBe("1");
+      expect(call.url.searchParams.has("withCache")).toBe(false);
       expect(call.body).not.toHaveProperty("buildMachine");
     }
 
@@ -256,6 +258,7 @@ describe(deploy, () => {
       await deploy(target);
 
       const [api, ...clients] = submissions;
+
       expect(api?.body.env).toHaveProperty("MAIN_APP_URL", url);
       expect(api?.body.env).toHaveProperty("ADMIN_APP_URL", adminUrl);
 
@@ -340,6 +343,7 @@ describe("preview course cache access", () => {
     expect(admin).not.toHaveProperty("APP_CACHE_SECRET");
 
     await deploy("preview");
+
     expect(submissions.get(PROJECTS[0].id)?.body.env).toStrictEqual(api);
   });
 
@@ -358,6 +362,7 @@ describe("preview course cache access", () => {
       });
 
       await deploy(target);
+
       expect(submissions).toHaveLength(PROJECTS.length);
 
       for (const call of submissions) {
@@ -397,6 +402,7 @@ describe(cancelBuilds, () => {
     });
 
     await cancelBuilds({ runId: "100-1" });
+
     expect(canceled).toHaveLength(PROJECTS.length * 3);
     expect(canceled.every((path) => /\/old(?:-preview|-page-2)?\/cancel$/u.test(path))).toBe(true);
   });
@@ -405,9 +411,11 @@ describe(cancelBuilds, () => {
 describe(assertPullRequestOpen, () => {
   it("rejects a closed PR but not one with newer commits", async () => {
     intercept(() => ({ head: { sha: "newer-sha" }, state: "open" }));
+
     await expect(assertPullRequestOpen()).resolves.toBeUndefined();
 
     intercept(() => ({ state: "closed" }));
+
     await expect(assertPullRequestOpen()).rejects.toThrow("closed");
   });
 });

@@ -52,6 +52,7 @@ describe(generateExampleLines, () => {
 
     const ordinary = await generateExampleLines(input);
     const personal = await generateExampleLines({ ...input, plainWords: true });
+
     expect(personal.systemPrompt).not.toBe(ordinary.systemPrompt);
     expect(personal.provenance.promptVersion).toBe(ordinary.provenance.promptVersion);
   });

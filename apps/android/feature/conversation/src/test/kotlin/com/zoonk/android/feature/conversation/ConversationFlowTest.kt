@@ -11,11 +11,13 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.livecall.CallReservation
 import com.zoonk.android.feature.livecall.LiveServerEvent
 import com.zoonk.android.feature.livecall.characterSays
 import com.zoonk.android.feature.livecall.learnerSays
 import com.zoonk.android.feature.livecall.setup
+import com.zoonk.android.ui.testing.appString
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -50,20 +52,20 @@ class ConversationFlowTest {
 
         compose.onNodeWithText("Order at the café").assertExists()
         seen("Ask for a coffee")
-        seen("Turn your sound on.")
+        seen(appString(R.string.conversation_sound_note))
 
         goLive()
         assertTrue(transport.microphone)
-        compose.onNodeWithText("Calling Lucía…").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_calling, "Lucía")).assertExists()
 
         transport.onEvent(characterSays("¡Hola! ¿Qué le pongo?"))
         transport.onEvent(learnerSays("Un café, por favor.", 1000.0, 3000.0))
-        seen("Lucía: ¡Hola! ¿Qué le pongo?")
-        seen("You: Un café, por favor.")
+        seen(appString(R.string.conversation_character_said, "Lucía", "¡Hola! ¿Qué le pongo?"))
+        seen(appString(R.string.conversation_you_said, "Un café, por favor."))
 
         compose.onNode(hasSetTextAction()).performTextInput("Con leche")
-        compose.onNodeWithContentDescription("Send").performClick()
-        seen("You: Con leche")
+        compose.onNodeWithContentDescription(appString(R.string.conversation_send)).performClick()
+        seen(appString(R.string.conversation_you_said, "Con leche"))
         assertTrue(
             transport.commentary
                 .last()
@@ -71,10 +73,10 @@ class ConversationFlowTest {
                 .endsWith("\"Con leche\""),
         )
 
-        compose.onNodeWithContentDescription("Help").performClick()
-        compose.onNodeWithText("A phrase you can use").assertExists()
+        compose.onNodeWithContentDescription(appString(R.string.conversation_help)).performClick()
+        compose.onNodeWithText(appString(R.string.conversation_phrase)).assertExists()
 
-        compose.onNodeWithContentDescription("End").performClick()
+        compose.onNodeWithContentDescription(appString(R.string.conversation_end)).performClick()
         compose.waitForIdle()
 
         val saved = api.completions.single()
@@ -84,26 +86,26 @@ class ConversationFlowTest {
         assertEquals(listOf("¡Hola! ¿Qué le pongo?", "Un café, por favor.", "Con leche"), saved.turns.map { it.text })
 
         compose.onNodeWithText("Order at the café").assertExists()
-        compose.onNodeWithText("What went well").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_went_well)).performClick()
         compose.onNodeWithText("Un café, por favor", substring = true).assertExists()
-        compose.onNodeWithText("To improve").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_to_improve)).performClick()
         compose.onNodeWithText("Add please.").assertExists()
-        compose.onNodeWithText("Continue").performClick()
-        compose.onNodeWithText("Brain Power").assertExists()
-        compose.onNodeWithText("Continue").performClick()
+        compose.onNodeWithText(appString(R.string.steps_continue)).performClick()
+        compose.onNodeWithText(appString(R.string.conversation_brain_power)).assertExists()
+        compose.onNodeWithText(appString(R.string.steps_continue)).performClick()
         assertEquals(1, closed)
     }
 
     @Test
     fun endingACallThatHasntConnectedGoesBackToItsIntro() {
         show()
-        compose.onNodeWithText("Call Lucía").performClick()
-        compose.onNodeWithText("Calling Lucía…").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).performClick()
+        compose.onNodeWithText(appString(R.string.conversation_calling, "Lucía")).assertExists()
 
-        compose.onNodeWithContentDescription("End").performClick()
+        compose.onNodeWithContentDescription(appString(R.string.conversation_end)).performClick()
         compose.waitForIdle()
 
-        compose.onNodeWithText("Call Lucía").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).assertExists()
         assertEquals(listOf(com.zoonk.android.feature.livecall.CONNECTION), client.ended)
         assertTrue(transport.closed)
     }
@@ -121,14 +123,14 @@ class ConversationFlowTest {
                 ),
             )
         show()
-        compose.onNodeWithText("Call Lucía").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).performClick()
 
-        compose.onNodeWithText("You're in another call").assertExists()
-        compose.onNodeWithText("Start here").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_in_progress_title)).assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_take_over)).performClick()
         compose.waitForIdle()
 
         assertEquals(listOf(false, true), client.connects)
-        compose.onNodeWithText("Calling Lucía…").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_calling, "Lucía")).assertExists()
     }
 
     @Test
@@ -144,15 +146,15 @@ class ConversationFlowTest {
         goLive()
         transport.onEvent(characterSays("¡Hola! ¿Qué le pongo?"))
         transport.onEvent(learnerSays("Un café, por favor.", 1000.0, 3000.0))
-        compose.onNodeWithContentDescription("Help").performClick()
+        compose.onNodeWithContentDescription(appString(R.string.conversation_help)).performClick()
         transport.onLost()
         compose.waitForIdle()
-        compose.onNodeWithText("The call dropped").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_dropped_title)).assertExists()
 
-        compose.onNodeWithText("Call again").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_call_again)).performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Reconnecting…").assertExists()
-        seen("You: Un café, por favor.")
+        compose.onNodeWithText(appString(R.string.conversation_reconnecting)).assertExists()
+        seen(appString(R.string.conversation_you_said, "Un café, por favor."))
         val earlier = listOf("¡Hola! ¿Qué le pongo?", "Un café, por favor.")
         assertEquals(earlier, client.offeredTurns.last().map { it.text })
 
@@ -160,10 +162,10 @@ class ConversationFlowTest {
         compose.waitForIdle()
         assertEquals(2, transports.size)
         assertEquals(earlier, client.offeredTurns.last().map { it.text })
-        seen("Lucía: ¡Hola! ¿Qué le pongo?")
+        seen(appString(R.string.conversation_character_said, "Lucía", "¡Hola! ¿Qué le pongo?"))
 
         transport.onEvent(learnerSays("Con leche", 0.0, 1000.0))
-        compose.onNodeWithContentDescription("End").performClick()
+        compose.onNodeWithContentDescription(appString(R.string.conversation_end)).performClick()
         compose.waitForIdle()
 
         val saved = api.completions.single()
@@ -183,14 +185,14 @@ class ConversationFlowTest {
         transport.onEvent(learnerSays("Un café", 1000.0, 2000.0))
         transport.onLost()
         compose.waitForIdle()
-        compose.onNodeWithText("Call again").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_call_again)).performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Reconnecting…").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_reconnecting)).assertExists()
 
-        compose.onNodeWithContentDescription("End").performClick()
+        compose.onNodeWithContentDescription(appString(R.string.conversation_end)).performClick()
         compose.waitForIdle()
 
-        compose.onNodeWithText("The call dropped").assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.conversation_dropped_title)).assertDoesNotExist()
         assertEquals(
             listOf("Un café"),
             api.completions
@@ -210,18 +212,18 @@ class ConversationFlowTest {
         transport.onEvent(learnerSays("Un café", 1000.0, 2000.0))
         transport.onLost()
         compose.waitForIdle()
-        compose.onNodeWithText("Call again").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_call_again)).performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Reconnecting…").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_reconnecting)).assertExists()
 
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
 
-        compose.onNodeWithText("End the call?").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_end_title)).assertExists()
         assertTrue(api.completions.isEmpty())
-        compose.onNodeWithText("Keep talking").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_keep_talking)).performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Reconnecting…").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_reconnecting)).assertExists()
     }
 
     /** A first call the server says continues one (its app closed mid-call) has said nothing here: Back goes to its intro. */
@@ -229,15 +231,15 @@ class ConversationFlowTest {
     fun goingBackFromAFirstCallThatRingsAsAReconnectGoesBackToItsIntro() {
         client.reservations = ArrayDeque(listOf(CallReservation.Ready(setup(continuesCall = true))))
         show()
-        compose.onNodeWithText("Call Lucía").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Reconnecting…").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_reconnecting)).assertExists()
 
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
 
-        compose.onNodeWithText("End the call?").assertDoesNotExist()
-        compose.onNodeWithText("Call Lucía").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_end_title)).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).assertExists()
         assertTrue(api.completions.isEmpty())
     }
 
@@ -249,7 +251,7 @@ class ConversationFlowTest {
         transport.onLost()
         compose.waitForIdle()
 
-        compose.onNodeWithText("End call").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_end_call)).performClick()
         compose.waitForIdle()
 
         assertEquals(

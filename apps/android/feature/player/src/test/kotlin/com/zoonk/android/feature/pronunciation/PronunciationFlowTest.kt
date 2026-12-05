@@ -6,11 +6,13 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.audio.previewSpeech
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -77,9 +79,9 @@ class PronunciationFlowTest {
             }
         }
         rule.runOnIdle { runBlocking { round.record(round.attempt, RECORDING) } }
-        rule.onNodeWithText("Create a free account").performClick()
+        rule.onNodeWithText(appString(R.string.limit_create_account)).performClick()
         rule.runOnIdle { navigator.back() }
-        rule.onNodeWithText("Create a free account").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.limit_create_account)).assertDoesNotExist()
     }
 
     @Test
@@ -105,11 +107,11 @@ class PronunciationFlowTest {
 
         open(api, store)
 
-        rule.onNodeWithText("This page didn't load").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.load_failed_title)).assertIsDisplayed()
         rule.onNodeWithText("Hola, Ana.").assertDoesNotExist()
 
         api.reviewsFail = false
-        rule.onNodeWithText("Try again").performClick()
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).performClick()
         rule.onNodeWithText("Muchas gracias.").assertIsDisplayed()
     }
 }

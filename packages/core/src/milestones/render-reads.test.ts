@@ -11,6 +11,7 @@ describe("buddy render reads", () => {
   ] as const)("reads %s without writing", async (_name, read) => {
     await signedInCourseGoal();
     const counts = await countDatabaseStatements(async () => read({}));
+
     expect(counts.writes).toBe(0);
     expect(counts.result.status).toBe("ready");
   });

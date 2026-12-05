@@ -143,6 +143,7 @@ describe("session completion awaits its saved plan", () => {
     ).resolves.toMatchObject({ completion: { sessionCompleted: true }, status: "ready" });
 
     const saved = await prisma.studySession.findUniqueOrThrow({ where: { id: session.id } });
+
     expect(saved.status).toBe("completed");
     expect(saved.endSnapshot).not.toBeNull();
 
@@ -185,7 +186,9 @@ describe("session completion awaits its saved plan", () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     expect(renew).toHaveBeenCalledOnce();
+
     await stopStudySession({ input: { timeZone: "UTC" }, sessionId: session.id });
+
     expect(renew).toHaveBeenCalledOnce();
   });
 
@@ -200,6 +203,7 @@ describe("session completion awaits its saved plan", () => {
     ).resolves.toMatchObject({ completion: { sessionCompleted: true }, status: "ready" });
 
     const saved = await readPlan(plan.id);
+
     expect(saved.version).toBeGreaterThan(before.version);
 
     expect(saved.summary).toMatchObject({
@@ -222,6 +226,7 @@ describe("session completion awaits its saved plan", () => {
     );
 
     expect(change).toBeDefined();
+
     const read = await getGoalPlan(goal.id);
 
     expect(read.status === "ready" && read.plan.changes.map((entry) => entry.id)).toContain(
@@ -252,6 +257,7 @@ describe("session completion awaits its saved plan", () => {
     ).resolves.toMatchObject({ completion: { sessionCompleted: true }, status: "ready" });
 
     const saved = await readPlan(plan.id);
+
     expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({

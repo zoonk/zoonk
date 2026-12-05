@@ -38,11 +38,14 @@ const NO_SPEECH = {
 
 async function sayIt(page: Page) {
   await page.getByRole("button", { name: "Record" }).click();
+
   await expect(page.getByText("Speak now", { exact: true })).toBeVisible();
 
   // The clock is kept out of the button's name, so it's read from its text.
   const stop = page.getByRole("button", { name: /^Stop/u });
+
   await expect(stop).toHaveText(/\d+:(?:0[1-9]|[1-5]\d)/u);
+
   await stop.click();
 }
 
@@ -71,9 +74,11 @@ test.describe("A spoken answer", () => {
       await page.goto(`/learn/${lesson.id}`);
 
       await sayIt(page);
+
       await expect(page.getByText("We couldn't hear any words. Try again.")).toBeVisible();
 
       await sayIt(page);
+
       await expect(page.getByText("What we heard")).toBeVisible();
 
       const [request] = sent;

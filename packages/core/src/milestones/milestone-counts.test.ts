@@ -64,8 +64,11 @@ async function rawCounts(userId: string): Promise<MilestoneCounts> {
 
 async function expectCounts(userId: string, expectedRaw: MilestoneCounts): Promise<void> {
   const raw = await rawCounts(userId);
+
   expect(raw).toStrictEqual(expectedRaw);
+
   const measured = await countDatabaseStatements(() => loadMilestoneCounts(userId));
+
   expect(measured.writes).toBe(0);
 
   expect(measured.result).toStrictEqual({
@@ -94,6 +97,7 @@ async function unfinishedEvent(attrs: Parameters<typeof learningEventFixture>[0]
 describe("saturated milestone counts preserve all consumer outputs", () => {
   it.each([-1, 0, 1])("capsules at target offset %i", async (offset) => {
     expect.hasAssertions();
+
     const user = await userFixture();
     const count = GLASSES_TARGETS.capsulesOpened + offset;
 
@@ -117,6 +121,7 @@ describe("saturated milestone counts preserve all consumer outputs", () => {
 
   it.each([-1, 0, 1])("weekly completions at target offset %i", async (offset) => {
     expect.hasAssertions();
+
     const user = await userFixture();
     const count = GLASSES_TARGETS.bigChallenges + offset;
 
@@ -156,6 +161,7 @@ describe("saturated milestone counts preserve all consumer outputs", () => {
 
   it.each([-1, 0, 1])("full meals at target offset %i", async (offset) => {
     expect.hasAssertions();
+
     const user = await userFixture();
     const count = GLASSES_TARGETS.fullMeals + offset;
 
@@ -174,6 +180,7 @@ describe("saturated milestone counts preserve all consumer outputs", () => {
       "at target offset %i with failed and unfinished attempts",
       async (offset) => {
         expect.hasAssertions();
+
         const user = await userFixture();
 
         const count =
@@ -229,6 +236,7 @@ describe("saturated milestone counts preserve all consumer outputs", () => {
 
   it("preserves canonical zero-question passing for both boss metrics", async () => {
     expect.hasAssertions();
+
     const user = await userFixture();
 
     await learningEventFixture({

@@ -5,7 +5,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LearnerSummaryGoal
 import org.junit.Rule
@@ -31,6 +33,6 @@ class PlanSummaryTest {
             }
         }
 
-        compose.onNodeWithText("Paused").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.plan_pace_value_paused)).assertIsDisplayed()
     }
 }

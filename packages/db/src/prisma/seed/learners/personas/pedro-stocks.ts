@@ -148,6 +148,51 @@ export const pedroStocks: SeedLearner = {
     ),
     studyTime: "16:00",
     title: t("Understand the stock market", "Entender a bolsa de valores"),
+    warmUp: [
+      {
+        options: [
+          { correct: false, text: t("A loan to the company", "Um empréstimo para a empresa") },
+          {
+            correct: true,
+            text: t("A small piece of the company", "Um pedaço pequeno da empresa"),
+          },
+          {
+            correct: false,
+            text: t("A coupon for its products", "Um cupom para os produtos dela"),
+          },
+        ],
+        question: t("What do you own when you buy a share?", "O que você tem ao comprar uma ação?"),
+        reveal: t(
+          "A share is a slice of the company: you own a little of what it owns and earns.",
+          "Uma ação é uma fatia da empresa: você passa a ter um pouco do que ela tem e ganha.",
+        ),
+      },
+      {
+        options: [
+          { correct: false, text: t("The company, every morning", "A empresa, toda manhã") },
+          { correct: true, text: t("Buyers and sellers trading it", "Quem compra e quem vende") },
+        ],
+        question: t("Who sets a share's price?", "Quem define o preço de uma ação?"),
+        reveal: t(
+          "The price is the last deal between a buyer and a seller, so it moves all day.",
+          "O preço é o último negócio entre quem compra e quem vende, por isso muda o dia todo.",
+        ),
+      },
+      {
+        options: [
+          { correct: false, text: t("Every company, every year", "Toda empresa, todo ano") },
+          { correct: true, text: t("Only when it decides to", "Só quando ela decide") },
+        ],
+        question: t(
+          "When does a company pay its shareholders a dividend?",
+          "Quando uma empresa paga dividendos aos acionistas?",
+        ),
+        reveal: t(
+          "Dividends are a choice: many growing companies keep their profit to grow instead.",
+          "Dividendos são uma escolha: muitas empresas em crescimento guardam o lucro para crescer.",
+        ),
+      },
+    ],
   },
   history: { accuracy: 0.75, days: 6, energy: 40, minutesPerDay: 14, skipChance: 0.2 },
   key: "pedro",

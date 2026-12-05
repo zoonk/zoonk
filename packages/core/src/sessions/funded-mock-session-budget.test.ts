@@ -193,7 +193,9 @@ async function finishTeaching({
 
       const date = item.phase === 0 && scheduled === "2020-10-06" ? "2020-10-05" : ahead;
       const endedAt = new Date(new Date(`${date}T12:00:00Z`).getTime() + index * 240_000);
+
       expect(endedAt.getTime()).toBeLessThan(new Date(beforeDate).getTime());
+
       const lessonId = item.lessonId;
 
       const run = await learningEventFixture({
@@ -333,6 +335,7 @@ describe("funded mock sessions reserve all their fixed work", () => {
     expect(changes).toHaveLength(0);
 
     const completedPace = await readPace();
+
     expect(completedPace?.factor).toBeGreaterThanOrEqual(pace?.factor ?? 0);
 
     vi.setSystemTime(new Date("2020-10-08T12:00:00Z"));
@@ -342,8 +345,11 @@ describe("funded mock sessions reserve all their fixed work", () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await finishDeferred();
+
     await expect(readItems().then(keptLessons)).resolves.toStrictEqual(shownLessons);
+
     const openedPace = await readPace();
+
     expect(openedPace?.factor).toBeGreaterThanOrEqual(pace?.factor ?? 0);
   });
 
@@ -431,6 +437,7 @@ describe("funded mock sessions reserve all their fixed work", () => {
     );
 
     expect(read.writes).toBe(0);
+
     const [preview, planPreview] = read.result;
 
     if (preview.status !== "ready" || planPreview.status !== "ready") {
@@ -660,6 +667,7 @@ describe("funded mock sessions reserve all their fixed work", () => {
     });
 
     const fixed = session.blocks.find((block) => readBlockPayload(block).checkpoint?.mock);
+
     expect(fixed?.estimatedMinutes).toBe(165);
 
     if (!fixed) {
@@ -677,6 +685,7 @@ describe("funded mock sessions reserve all their fixed work", () => {
 
     const running = await runningMock(fixed.id);
     const reserved = new Set(running.current?.questions.map((question) => question.itemId));
+
     expect(reserved.size).toBe(30);
     expect(questions.every((question) => !reserved.has(question.id))).toBe(true);
 

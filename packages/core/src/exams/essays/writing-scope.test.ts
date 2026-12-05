@@ -193,6 +193,7 @@ describe("written tasks scoped to the learner's subjects", () => {
 
       await write(0);
       await write(0);
+
       expect(writeWritingPrompt).toHaveBeenCalledOnce();
 
       await expect(
@@ -269,10 +270,12 @@ describe("written tasks scoped to the learner's subjects", () => {
     const learner = await learnerFixture({ blueprintId: blueprint.id, specialty: null });
 
     const caseId = await writePrompt(learner, "long");
+
     expect(writeWritingPrompt).not.toHaveBeenCalled();
     await expect(prisma.item.findUnique({ where: { id: caseId } })).resolves.toBeNull();
 
     const questionId = await writePrompt(learner, "short");
+
     expect(lastWriterInput()).toMatchObject({ choices: [], subject: { name: COMPLEMENTARY[0] } });
 
     await expect(findPrompt(learner, "short")).resolves.toStrictEqual({
@@ -299,6 +302,7 @@ describe("written tasks scoped to the learner's subjects", () => {
       ]);
 
       const first = await writePrompt(auditor, task.key);
+
       await expect(readWriting(first)).resolves.not.toHaveProperty("chosenSubjects");
 
       await expect(findPrompt(developer, task.key)).resolves.toStrictEqual({
@@ -367,9 +371,11 @@ describe("written tasks scoped to the learner's subjects", () => {
       await expect(findPrompt(developer, long.key)).resolves.toMatchObject({ status: "missing" });
 
       const pendingCase = await writePrompt(pending, long.key);
+
       await expect(prisma.item.findUnique({ where: { id: pendingCase } })).resolves.toBeNull();
 
       const common = await writePrompt(pending, short.key);
+
       expect(lastWriterInput()).toMatchObject({ choices: [], subject: { name: COMPLEMENTARY[0] } });
 
       await expect(findPrompt(developer, short.key)).resolves.toStrictEqual({
@@ -417,6 +423,7 @@ describe("written tasks scoped to the learner's subjects", () => {
       await expect(start()).resolves.toStrictEqual({ status: "preparing" });
 
       const unseen = await writePrompt(developer, short.key);
+
       expect(lastWriterInput()).toMatchObject({ choices: [], subject: { name: COMPLEMENTARY[1] } });
 
       const result = await start();

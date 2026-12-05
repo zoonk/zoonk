@@ -36,6 +36,8 @@ import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -157,7 +159,7 @@ class CheckpointScreenshots {
 
     private fun confirm(choice: String = "Mars") {
         rule.onNodeWithText(choice, substring = true).tapForRender()
-        rule.onNodeWithText("Check").tapForRender()
+        rule.onNodeWithText(appString(R.string.practice_check)).tapForRender()
     }
 
     @Test
@@ -182,8 +184,8 @@ class CheckpointScreenshots {
         show("duel-stop-after-verdict", offersStop = true, feedback = { studyFeedback(isCorrect = false) }) {
             confirm("Moon")
             writeRender(File(folder, "duel-verdict-with-menu.png"), rule.onRoot().captureRender().asAndroidBitmap())
-            rule.onNodeWithContentDescription("More options").tapForRender()
-            rule.onNodeWithText("Stop for today").assertIsDisplayed()
+            rule.onNodeWithContentDescription(appString(R.string.feedback_more)).tapForRender()
+            rule.onNodeWithText(appString(R.string.session_next_stop)).assertIsDisplayed()
         }
 
     @Test
@@ -260,7 +262,7 @@ class CheckpointScreenshots {
                     """{"id":"duel","kind":"duelOutcome","answered":10,"badgeId":"$Q1","brainPower":230,"correct":7,
                        "outcome":"won","passMark":7,"seconds":185}""",
                 ),
-            verify = { rule.onNodeWithText("7 of 10 right").assertIsDisplayed() },
+            verify = { rule.onNodeWithText(appPlural(R.plurals.checkpoint_right_of, 7, 7, 10)).assertIsDisplayed() },
         )
     }
 
@@ -573,13 +575,13 @@ class CheckpointScreenshots {
                     {"id":"glasses","kind":"milestone","key":"aviator","milestoneId":"$Q2","milestoneKind":"glasses","shownAt":null}""",
                 ),
             verify = {
-                rule.onNodeWithText("You beat the Trickster!").assertIsDisplayed()
+                rule.onNodeWithText(appString(R.string.checkpoint_beat)).assertIsDisplayed()
                 rule.onNodeWithText("+230").assertIsDisplayed()
-                rule.onNodeWithText("Trap hunter badge").assertIsDisplayed()
+                rule.onNodeWithText(appString(R.string.checkpoint_badge)).assertIsDisplayed()
             },
         )
-        rule.onNodeWithText("Continue").tapForRender()
-        rule.onNodeWithText("Aviator glasses!").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.practice_continue)).tapForRender()
+        rule.onNodeWithText(appString(R.string.ceremony_glasses_aviator)).assertIsDisplayed()
         writeRender(File(folder, "first-paid-duel-glasses.png"), rule.onRoot().captureRender().asAndroidBitmap())
     }
 
@@ -590,18 +592,18 @@ class CheckpointScreenshots {
             "first-paid-duel-reopened",
             trickster(paidNow = true, completed = true),
             play = {
-                rule.onNodeWithText("You beat the Trickster!").assertIsDisplayed()
+                rule.onNodeWithText(appString(R.string.checkpoint_beat)).assertIsDisplayed()
                 rule.onNodeWithText("+230").assertIsDisplayed()
-                rule.onNodeWithText("Trap hunter badge").assertIsDisplayed()
+                rule.onNodeWithText(appString(R.string.checkpoint_badge)).assertIsDisplayed()
             },
         )
 
     private fun assertRecap() {
-        rule.onNodeWithText("Challenge complete").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.player_challenge_complete)).assertIsDisplayed()
         rule.onNodeWithText("+30").assertIsDisplayed()
-        rule.onNodeWithText("3 of 3 right").assertIsDisplayed()
-        rule.onNodeWithText("You beat the Trickster!").assertDoesNotExist()
-        rule.onNodeWithText("Trap hunter badge").assertDoesNotExist()
+        rule.onNodeWithText(appPlural(R.plurals.checkpoint_right_of, 3, 3, 3)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.checkpoint_beat)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.checkpoint_badge)).assertDoesNotExist()
     }
 
     private fun trickster(
@@ -735,8 +737,8 @@ class CheckpointScreenshots {
             story = story("""{"id":"done","kind":"done","brainPower":30,"correct":3,"total":3,"seconds":185,"taskKind":"checkpoint"}"""),
             steps = FailingSessionContinuation(),
             verify = {
-                rule.onNodeWithText("Continue").tapForRender()
-                rule.onNodeWithText("We couldn't open the next step. Try again.").assertIsDisplayed()
+                rule.onNodeWithText(appString(R.string.practice_continue)).tapForRender()
+                rule.onNodeWithText(appString(R.string.player_next_step_failed)).assertIsDisplayed()
             },
         )
 

@@ -285,6 +285,7 @@ describe(followUpsWorkflow, () => {
     });
 
     await runFollowUps(user.id);
+
     await expect(countOwed(user.id)).resolves.toBe(0);
 
     await vi.waitFor(async () => {
@@ -308,6 +309,7 @@ describe(followUpsWorkflow, () => {
     });
 
     await runFollowUps(userId);
+
     await expect(countOwed(userId)).resolves.toBe(0);
 
     await vi.waitFor(async () => {
@@ -461,6 +463,7 @@ describe(followUpsWorkflow, () => {
     });
 
     expect(new Set(runIds).size).toBe(1);
+
     await getRun(runIds[0] ?? "").returnValue;
 
     await vi.waitFor(async () => {
@@ -549,6 +552,7 @@ describe(followUpsWorkflow, () => {
     await waiting.wakeUp({ correlationIds: [sleepId] });
 
     await vi.waitFor(() => expect(checked).toStrictEqual([3, 6]), WAIT);
+
     await expect(countOwed(user.id)).resolves.toBe(0);
   });
 
@@ -582,7 +586,9 @@ describe(followUpsWorkflow, () => {
     await runFollowUps(user.id);
 
     expect(queued.size).toBe(1);
+
     await vi.waitFor(() => expect(findMistakePattern).toHaveBeenCalledOnce(), WAIT);
+
     await expect(countOwed(user.id)).resolves.toBe(0);
   });
 
@@ -614,9 +620,11 @@ describe(followUpsWorkflow, () => {
     stopped.resolve(null);
 
     await vi.waitFor(() => expect(readCause(mistakeId)).resolves.toBe("trap"), WAIT);
+
     await expect(countOwed(userId)).resolves.toBe(1);
 
     await runFollowUps(userId);
+
     await expect(countOwed(userId)).resolves.toBe(0);
   });
 });

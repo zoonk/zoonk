@@ -57,6 +57,7 @@ describe(writeItemSet, () => {
     expect(withItemRules).toHaveBeenCalledWith("# Set", {
       field: false,
       formats: ["trueFalse"],
+      language: "pt",
       languageGoal: false,
       pictures: false,
       usedSituations: false,

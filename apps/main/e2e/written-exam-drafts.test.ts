@@ -97,15 +97,19 @@ test.describe("Written answer drafts", () => {
       expect(await savedDraftText(day.blockId)).toBe("New server draft");
 
       const keep = dialog.getByRole("button", { name: "Keep this one" });
+
       await expect(keep).toHaveAttribute("aria-keyshortcuts", "Enter");
       await expect(dialog).toBeFocused();
+
       await second.keyboard.press("Escape");
+
       await expect(dialog).toBeVisible();
       await expect(dialog).toBeFocused();
       await expect(secondField).toHaveValue("Stale device draft");
       expect(await savedDraftText(day.blockId)).toBe("New server draft");
 
       await second.keyboard.press("Enter");
+
       await expect.poll(() => savedDraftText(day.blockId)).toBe("Stale device draft");
 
       // The first device's next save finds it, asks, and takes it on "Use the other".
@@ -193,10 +197,12 @@ test.describe("Written answer drafts", () => {
       await firstField.fill("First tab");
       await sending;
       await second.getByLabel("Your answer").fill("Unsaved in the second tab");
+
       await expect(second.getByText("Not saved yet. It's kept on this device.")).toBeVisible();
 
       release(null);
       await first.getByRole("link", { exact: true, name: "Leave" }).click();
+
       await expect(first).toHaveURL(/\/today/u);
       expect(await savedDraftText(day.blockId)).toBe("First tab");
 
@@ -220,6 +226,7 @@ test.describe("Written answer drafts", () => {
       const field = await openEditor(page);
       await field.fill("Final paragraph");
       await page.getByRole("link", { exact: true, name: "Leave" }).click();
+
       await expect(page).toHaveURL(/\/today/u);
       expect(await savedDraftText(day.blockId)).toBe("Final paragraph");
 
@@ -228,6 +235,7 @@ test.describe("Written answer drafts", () => {
       try {
         await other.goto(`/essay/${day.blockId}`);
         await other.getByRole("button", { exact: true, name: "Continue" }).click();
+
         await expect(other.getByLabel("Your answer")).toHaveValue("Final paragraph");
       } finally {
         await other.context().close();
@@ -266,15 +274,19 @@ test.describe("Written answer drafts", () => {
       await page.goto("/today");
       await page.getByRole("button", { name: "Start" }).click();
       const write = page.getByRole("button", { exact: true, name: "Write" });
+
       await expect(write).toBeEnabled();
 
       // The connection can drop before any script requested on opening the editor arrives.
       await page.route("**/_next/static/**/*.js", (route) => route.abort());
       await write.click();
       const field = page.getByLabel("Your answer");
+
       await expect(field).toBeVisible();
+
       await page.context().setOffline(true);
       await field.fill("Typed on the train");
+
       await expect(notSaved).toBeVisible();
 
       // Leaving still asks first, though the connection is gone.
@@ -286,6 +298,7 @@ test.describe("Written answer drafts", () => {
         .click();
 
       await page.context().setOffline(false);
+
       await expect.poll(() => savedDraftText(day.blockId)).toBe("Typed on the train");
       await expect(notSaved).toBeHidden();
     } finally {
@@ -341,6 +354,7 @@ test.describe("Written answer drafts", () => {
       });
 
       await page.getByRole("button", { name: "Grade answer" }).click();
+
       await expect(page.getByText(/That didn't go through/u)).toBeVisible();
 
       let lateSaves = 0;
@@ -358,20 +372,25 @@ test.describe("Written answer drafts", () => {
       );
 
       const rewrite = page.getByRole("button", { exact: true, name: "Rewrite" });
+
       await expect(note).toBeVisible();
       await expect(rewrite).toBeVisible();
       await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeVisible();
 
       const savesBeforeLeaving = lateSaves;
       await page.getByRole("link", { exact: true, name: "Leave" }).click();
+
       await expect(page).toHaveURL(/\/today$/u);
+
       await page.goto(`/essay/${day.blockId}`);
       await page.reload();
+
       await expect(note).toBeVisible();
       expect(lateSaves).toBe(savesBeforeLeaving);
 
       await page.unroute("**/draft");
       await rewrite.click();
+
       await expect(page.getByLabel("Rewrite what needs work")).toHaveValue(changed);
     } finally {
       await page.context().close();
@@ -405,7 +424,9 @@ test.describe("Written answer drafts", () => {
       );
 
       await page.reload();
+
       await expect(page.getByText(/Your changes are kept for your rewrite/u)).toBeVisible();
+
       await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
       await expect
@@ -424,7 +445,9 @@ test.describe("Written answer drafts", () => {
 
     try {
       const field = await openEditor(page);
+
       await expect(field).toHaveAttribute("maxlength", String(MAX_ESSAY_CHARACTERS));
+
       await field.fill("The text sent for grading");
 
       const { promise: held, resolve: release } = Promise.withResolvers<null>();
@@ -437,6 +460,7 @@ test.describe("Written answer drafts", () => {
       const sent = page.waitForRequest((request) => request.url().endsWith("/submissions"));
       await page.getByRole("button", { name: "Grade answer" }).click();
       await sent;
+
       await expect(field).not.toBeEditable();
 
       release(null);
@@ -488,10 +512,12 @@ test.describe("A written question's start", () => {
 
     try {
       await page.goto(`/essay/${crypto.randomUUID()}?writing=limit&task=Invented`);
+
       await expect(page.getByText("No more grading today")).toHaveCount(0);
       await expect(page.getByText("Invented")).toHaveCount(0);
 
       await page.goto(`/essay/${day.blockId}?writing=limit&task=Invented`);
+
       await expect(page.getByRole("heading", { name: "Write the 30-line question" })).toBeVisible();
       await expect(page.getByText("No more grading today")).toHaveCount(0);
       expect(await prisma.writingAdmission.count({ where: { userId: day.user.id } })).toBe(0);

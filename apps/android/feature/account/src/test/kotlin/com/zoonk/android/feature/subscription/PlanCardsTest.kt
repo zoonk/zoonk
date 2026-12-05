@@ -10,9 +10,13 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appLocale
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.FreePlan
 import org.junit.Assert.assertEquals
@@ -34,8 +38,14 @@ class PlanCardsTest {
     fun talkBackReadsAllOfPlusBeforeFree() {
         show(LoadState.Loaded(LIMITS))
 
-        val plus = listOf("$9.99", "Subscribe", "Cancel anytime.", "Every goal").map(::readingRank)
-        val free = listOf("$0", "20 lessons a month").map(::readingRank)
+        val plus =
+            listOf(
+                "$9.99",
+                appString(R.string.subscription_subscribe),
+                appString(R.string.subscription_cancel_anytime),
+                appString(R.string.subscription_benefits_summary),
+            ).map(::readingRank)
+        val free = listOf(money(0, "USD", appLocale()), appPlural(R.plurals.subscription_free_lessons_a_month, 20, 20)).map(::readingRank)
 
         assertTrue("Plus reads before Free: $plus, $free", plus.max() < free.min())
     }
@@ -44,11 +54,11 @@ class PlanCardsTest {
     fun plusKeepsItsWidthWhileFreeLoads() {
         var free by mutableStateOf<LoadState<FreePlan>>(LoadState.Loading)
         compose.setContent { Offer(free) }
-        val loading = compose.onNodeWithText("Subscribe").getBoundsInRoot()
+        val loading = compose.onNodeWithText(appString(R.string.subscription_subscribe)).getBoundsInRoot()
 
         free = LoadState.Loaded(LIMITS)
         compose.waitForIdle()
-        val loaded = compose.onNodeWithText("Subscribe").getBoundsInRoot()
+        val loaded = compose.onNodeWithText(appString(R.string.subscription_subscribe)).getBoundsInRoot()
 
         assertEquals(loaded, loading)
     }
@@ -58,11 +68,11 @@ class PlanCardsTest {
     fun plusKeepsItsListWhereItIsWhenFreeArrivesWithoutOffers() {
         var free by mutableStateOf<LoadState<FreePlan>>(LoadState.Loading)
         compose.setContent { Offer(free, offers = LoadState.Failed(ApiError.Unavailable), viewer = PlanViewer.Guest) }
-        val loading = compose.onNodeWithText("Every goal", substring = true).getBoundsInRoot()
+        val loading = compose.onNodeWithText(appString(R.string.subscription_benefits_summary), substring = true).getBoundsInRoot()
 
         free = LoadState.Loaded(LIMITS)
         compose.waitForIdle()
-        val loaded = compose.onNodeWithText("Every goal", substring = true).getBoundsInRoot()
+        val loaded = compose.onNodeWithText(appString(R.string.subscription_benefits_summary), substring = true).getBoundsInRoot()
 
         assertEquals(loaded, loading)
     }

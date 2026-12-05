@@ -1,7 +1,5 @@
 import "server-only";
-import { STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { type Goal, prisma } from "@zoonk/db";
-import { logInfo } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { findOfferedChoices } from "../exams/choices/choose-exam-option";
@@ -14,8 +12,8 @@ import {
 } from "../view-models/onboarding/_utils/onboarding-answer-details";
 import { saveAnswerInputs } from "../view-models/onboarding/_utils/save-onboarding-answer";
 import { settleGoalAnswer } from "../view-models/onboarding/answer-onboarding-question";
+import { getGoalRepairActor } from "./_utils/goal-repair-actor";
 import { canTakePaper, readExamName, saveExamPaper } from "./_utils/save-exam-paper";
-import { getStaffActor } from "./get-staff-actor";
 
 type LearnerAnswer = { choice: ExamChoice } | { country: string };
 
@@ -179,19 +177,11 @@ export async function repairExamGoal({
   apply: boolean;
   goalId: string;
 }): Promise<ExamGoalRepairResult> {
-  const actor = await getStaffActor(apply ? STAFF_REPAIR_SCOPE : undefined);
-  const identified = "userId" in actor ? actor : null;
-
-  const audit = (fields: object) =>
-    logInfo(
-      JSON.stringify({
-        actorUserId: identified?.userId ?? null,
-        clientId: identified?.clientId ?? null,
-        event: "staff.exam-goal-repair",
-        goalId,
-        ...fields,
-      }),
-    );
+  const { actor, audit } = await getGoalRepairActor({
+    apply,
+    event: "staff.exam-goal-repair",
+    goalId,
+  });
 
   if (actor.status !== "ready") {
     audit({ status: actor.status });

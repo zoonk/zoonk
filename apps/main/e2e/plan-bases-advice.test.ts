@@ -72,7 +72,9 @@ test("opening the prerequisites sheet asks once for the recommendation, and the 
   expect(asked).toStrictEqual(["POST"]);
 
   await sheet.getByRole("button", { name: "Close" }).click();
+
   await expect(sheet).toBeHidden();
+
   await prerequisites.getByRole("button", { name: "Change" }).click();
 
   await expect(
@@ -82,6 +84,7 @@ test("opening the prerequisites sheet asks once for the recommendation, and the 
   // The sheet's own check of a pick goes out after anything its opening started, so once it answers
   // a second ask would already have been sent.
   await sheet.getByText("Every lesson").click();
+
   await expect(sheet.getByRole("button", { name: "Save" })).toBeEnabled();
   expect(asked).toStrictEqual(["POST"]);
 });

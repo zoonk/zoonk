@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { copyFile, mkdir } from "node:fs/promises";
+import { copyFile, mkdir, rm } from "node:fs/promises";
 import { basename, extname, join, resolve } from "node:path";
 import { manifestsAbove } from "./locate.mts";
 import {
@@ -12,11 +12,17 @@ import {
 } from "./media.mts";
 import { sha256File } from "./provenance.mts";
 
-/** Pairs of a screen's shot name and its sketch's path. */
-export function sketchesIn(folder: string, items: ManifestItem[]): [string, string][] {
+export type DrawnSketch = { path: string; screen: string; sha256: string };
+
+/** Each screen's shot name with its sketch's path and bytes. */
+export function sketchesIn(folder: string, items: ManifestItem[]): DrawnSketch[] {
   return items.flatMap((item) =>
     isSketch(item)
-      ? item.screens.map((screen): [string, string] => [screen, resolve(folder, item.file)])
+      ? item.screens.map((screen) => ({
+          path: resolve(folder, item.file),
+          screen,
+          sha256: item.sha256,
+        }))
       : [],
   );
 }
@@ -51,7 +57,10 @@ async function screensOf(pictures: string[]): Promise<string[]> {
   return [...new Set(names.flatMap((name) => name ?? []))];
 }
 
-/** A sketch named again, for the screen's pictures on another platform, keeps the screens it had. */
+/**
+ * A sketch named again, for the screen's pictures on another platform, keeps the screens it had. A
+ * new sketch of a screen replaces the one recorded for it.
+ */
 export async function recordSketch({
   pictures,
   sketch,
@@ -110,8 +119,21 @@ export async function recordSketch({
 
   const screens = [...new Set([...earlier.flatMap((item) => item.screens), ...named])];
 
+  // The screens it draws now are no other sketch's, and a sketch left drawing none goes.
+  const others = recorded.flatMap((item) => {
+    if (!isSketch(item) || item.file === file) {
+      return [];
+    }
+
+    const kept = item.screens.filter((screen) => !named.includes(screen));
+    return [{ ...item, screens: kept }];
+  });
+
+  const dropped = others.filter((item) => item.screens.length === 0);
+  await Promise.all(dropped.map(async (item) => rm(join(to, item.file), { force: true })));
+
   await writeManifest(to, [
-    ...recorded.filter((item) => item.file !== file),
+    ...others.filter((item) => item.screens.length > 0),
     { file, kind: "shot", screens, sha256, side: "sketch" },
   ]);
 

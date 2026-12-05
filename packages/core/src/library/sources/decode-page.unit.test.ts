@@ -8,11 +8,13 @@ function latin1(text: string): Uint8Array {
 describe(decodePage, () => {
   it("decodes a page in the charset its <meta> declares", () => {
     const html = `<meta charset="windows-1252"><p>Café</p>`;
+
     expect(decodePage({ bytes: latin1(html), isHtml: true })).toBe(html);
   });
 
   it("decodes a page in the charset its response declares", () => {
     const html = "<p>Presidência da República</p>";
+
     expect(decodePage({ bytes: latin1(html), charset: "ISO-8859-1", isHtml: true })).toBe(html);
   });
 
@@ -35,11 +37,13 @@ describe(decodePage, () => {
 
   it("reads UTF-8 when the page declares nothing or a charset no decoder knows", () => {
     const html = `<meta charset="x-unknown"><p>café</p>`;
+
     expect(decodePage({ bytes: new TextEncoder().encode(html), isHtml: true })).toBe(html);
   });
 
   it("reads a page that declares nothing as windows-1252 when its bytes aren't UTF-8", () => {
     const html = "<p>LEI Nº 12.813, Presidência da República</p>";
+
     expect(decodePage({ bytes: latin1(html), isHtml: true })).toBe(html);
   });
 

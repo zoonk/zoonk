@@ -108,7 +108,9 @@ describe(offerWhatsNew, () => {
     const fixture = await setup();
     const started = await learner({ ...fixture, started: true });
     const fresh = await learner({ ...fixture, started: false });
+
     await expect(offerWhatsNew({ ...fixture.offer, after: null })).resolves.toBeNull();
+
     await offerWhatsNew({ ...fixture.offer, after: null });
 
     const [changes, freshChanges] = await Promise.all([

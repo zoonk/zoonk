@@ -83,6 +83,7 @@ describe(pickPlacementItemSkillIds, () => {
     );
 
     const picked = pickPlacementItemSkillIds({ graph, prerequisites: NO_EDGES });
+
     expect(new Set(picked.map((id) => id.split("/")[0])).size).toBe(areas.length);
 
     const few = graphOf(

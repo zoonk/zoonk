@@ -303,6 +303,7 @@ describe(answerGoalUploadRequest, () => {
     expect(pending.claimedSourceIds).toStrictEqual([photo.id]);
 
     await prisma.source.update({ data: { readState: "read" }, where: { id: photo.id } });
+
     await expect(getReadableResearchUploadIds(pending)).resolves.toStrictEqual([]);
 
     await reopenResearchUploadAnswer(pending);
@@ -430,6 +431,7 @@ describe(recordGoalResearchOutcome, () => {
     const goal = await goalFixture({ kind: "exam", userId: user.id });
 
     await recordGoalResearchOutcome({ goalId: goal.id, uploadReason: "classMaterial" });
+
     await expect(readReason(goal.id)).resolves.toBe("classMaterial");
 
     await expect(

@@ -206,6 +206,10 @@ struct MistakeLessonQuestionView: View {
     .environment(prompt)
     .environment(\.lessonAudio, sounds)
     .announcesStatus(announcement)
+    .answerSounds(
+      answer: state.currentAnswer,
+      verdict: state.countedVerdict(replay.step.id).map(SoundCue.verdict)
+    )
     .onChange(of: grade) { _, grade in
       if grade != nil, pressedWithFocus != nil {
         focuses?.move(to: .next)

@@ -17,6 +17,7 @@ test("profile endpoints require a session", async () => {
   ]);
 
   expect(responses.map((response) => response.status())).toStrictEqual([401, 401]);
+
   await api.dispose();
 });
 
@@ -48,6 +49,7 @@ test("profile answers persist privately, enforce consent and memory settings, an
   );
 
   const facts = await prisma.memoryFact.findMany({ where: { userId: user.id } });
+
   expect(facts).toMatchObject([{ sensitive: false, statement: "Joga futebol" }]);
 
   const invalid = await api.post("/v1/me/profile-questions/answers", {
@@ -71,6 +73,7 @@ test("profile answers persist privately, enforce consent and memory settings, an
 
   expect(memoryOff.status()).toBe(409);
   expect(await memoryOff.json()).toMatchObject({ error: { code: "MEMORY_OFF" } });
+
   await learningProfileFixture({ memoryEnabled: true, userId: user.id });
 
   const goal = await goalFixture({ planRevealedAt: null, userId: user.id });
@@ -92,7 +95,9 @@ test("profile answers persist privately, enforce consent and memory settings, an
   });
 
   expect(skippedAll.status()).toBe(200);
+
   const plan = await prisma.plan.findUnique({ where: { goalId: goal.id } });
+
   expect(plan).toBeNull();
 
   const picks = ["Medscape", "Tasy", "UpToDate", "Whitebook"];

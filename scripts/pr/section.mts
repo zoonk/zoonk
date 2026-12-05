@@ -48,7 +48,7 @@ export async function writeSection({ out, repository }: { out: string; repositor
 
   const sketches = new Map(
     sketchesIn(sketchFolder, (await readManifest(sketchFolder)) ?? []).map(
-      ([screen, sketch]): [string, string] => [screen, pathWithin(repository, sketch)],
+      ({ path, screen }): [string, string] => [screen, pathWithin(repository, path)],
     ),
   );
 

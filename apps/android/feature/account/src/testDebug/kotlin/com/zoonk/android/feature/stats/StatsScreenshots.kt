@@ -19,12 +19,18 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.format.DateStyle
+import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appLocale
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -41,20 +47,23 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.time.DayOfWeek
+import java.time.LocalDate
 
 /** A tooltip per place it can sit: under a top-row day, over a bottom-row one, and over each kind of column. */
-private val INSPECTED =
-    mapOf(
-        StatsPage.Activity to listOf("top-row-day" to "Oct 25", "bottom-row-day" to "Oct 17"),
-        StatsPage.Energy to listOf("day" to "Oct 21"),
-        StatsPage.Patterns to
-            listOf(
-                "best-day" to "Tuesday, 92%, 50 answers",
-                "too-few-answers" to "Friday",
-                "no-answers" to "Saturday",
-                "best-time" to "Best time, Morning",
-            ),
-    )
+private val INSPECTED
+    get() =
+        mapOf(
+            StatsPage.Activity to listOf("top-row-day" to day(25), "bottom-row-day" to day(17)),
+            StatsPage.Energy to listOf("day" to day(21)),
+            StatsPage.Patterns to
+                listOf(
+                    "best-day" to "${weekday(DayOfWeek.TUESDAY)}, ",
+                    "too-few-answers" to weekday(DayOfWeek.FRIDAY),
+                    "no-answers" to weekday(DayOfWeek.SATURDAY),
+                    "best-time" to "${appString(R.string.stats_best_time)}, ${appString(R.string.stats_morning)}",
+                ),
+        )
 
 /** Review screenshots of every stats page, written only on demand: `--tests '*StatsScreenshots*' --rerun -Pzoonk.shots=<folder>`. */
 @RunWith(AndroidJUnit4::class)
@@ -174,3 +183,9 @@ class StatsScreenshots {
         writeRender(file, bitmap)
     }
 }
+
+/** A chart's day as its point names it, in the locale the test runs in. */
+private fun day(dayOfMonth: Int): String =
+    formatDate(LocalDate.of(2026, 10, dayOfMonth), appLocale(), DateStyle.Day).replace('\u00a0', ' ').replace('\u202f', ' ')
+
+private fun weekday(day: DayOfWeek): String = weekdayNames(appLocale()).full.getValue(day)

@@ -22,6 +22,7 @@ function minutesLabel(minutes: number): string {
 
 async function openJourney(page: Page) {
   await page.goto("/plan");
+
   await expect(page.locator('[data-slot="journey"]')).toBeVisible();
 }
 
@@ -31,17 +32,21 @@ test.describe("Journey", () => {
   }) => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
       const goal = await prisma.goal.findUniqueOrThrow({ where: { id: user.goalId } });
+
       expect(goal.targetDate).toBeNull();
 
       await page.setViewportSize({ height: 900, width: 1440 });
       await openJourney(page);
 
       const finish = page.locator('[data-state="finish"] [data-slot="plan-date"]');
+
       await expect(finish).toContainText(/About \w+ \d{4}$/u);
+
       const shown = (await finish.locator('[aria-hidden="true"]').textContent()) ?? "";
       const [month = "", year = ""] = shown.split(/\s+/u);
 
       const readout = page.locator('[data-slot="plan-end-readout"]').filter({ visible: true });
+
       await expect(readout).toContainText("You finish");
       await expect(readout).toContainText(month);
       await expect(readout).toContainText(year);
@@ -54,6 +59,7 @@ test.describe("Journey", () => {
       await openJourney(page);
 
       const estimate = page.locator('[data-state="finish"] [data-slot="plan-date"]');
+
       await expect(estimate).toBeVisible();
 
       const options = page.getByRole("button", { name: "Plan options" });
@@ -122,6 +128,7 @@ test.describe("Journey", () => {
       ).toBeVisible({ timeout: REPLAN_TIMEOUT_MS });
 
       await expect.poll(loadPlanItems).not.toStrictEqual(before);
+
       await editor.getByRole("button", { name: "Undo" }).click();
 
       await expect(
@@ -150,7 +157,9 @@ test.describe("Journey", () => {
       await openJourney(page);
       const adjust = page.getByRole("button", { name: "Adjust plan" });
       const goalSwitcher = page.getByRole("button", { name: /Switch goal$/u });
+
       await expect(goalSwitcher).not.toContainText("Canada");
+
       await adjust.click();
 
       const country = page
@@ -158,16 +167,20 @@ test.describe("Journey", () => {
         .getByLabel("Country", { exact: true });
 
       await country.selectOption("CA");
+
       await expect.poll(readCountry).toBe("CA");
 
       await page.keyboard.press("Escape");
+
       await expect(goalSwitcher).toContainText("English (Canada)");
 
       await adjust.click();
       await country.selectOption("");
+
       await expect.poll(readCountry).toBeNull();
 
       await page.keyboard.press("Escape");
+
       await expect(goalSwitcher).not.toContainText("Canada");
     });
   });
@@ -195,6 +208,7 @@ test.describe("Journey", () => {
     };
 
     await page.goto("/plan");
+
     await expect(page.getByRole("link", { name: "Continue" })).toBeVisible();
 
     const options = page.getByRole("button", { name: "Plan options" });
@@ -240,6 +254,7 @@ test.describe("Journey", () => {
       start: () => sheet.getByRole("button", { name: "Save" }).click(),
       whileHeld: async () => {
         await page.keyboard.press("Escape");
+
         await expect(sheet).toBeVisible();
         await expect(sheet.getByRole("button", { name: "Cancel" })).toBeDisabled();
       },

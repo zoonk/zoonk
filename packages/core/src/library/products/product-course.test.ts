@@ -143,6 +143,7 @@ describe(findOrCreateProductCourse, () => {
     ]);
 
     const made = await findOrCreateProductCourse(request({ productId: product.id }));
+
     expect(made.course.productReleaseId).toBe(ended.id);
   });
 

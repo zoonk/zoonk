@@ -15,6 +15,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PlanChangePreview
@@ -45,7 +47,7 @@ class PlanPreviewResultTest {
                 }
             }
         }
-        compose.onNodeWithText("Change my plan").assertIsNotEnabled()
+        compose.onNodeWithText(appString(R.string.plan_apply)).assertIsNotEnabled()
         val checking = layout()
 
         state = asked.resolve(asked, answer())
@@ -67,8 +69,8 @@ class PlanPreviewResultTest {
     private fun layout() =
         Triple(
             compose.onNodeWithTag(CARD).getUnclippedBoundsInRoot(),
-            compose.onNodeWithText("Change my plan").getUnclippedBoundsInRoot(),
-            compose.onNodeWithText("Not now").getUnclippedBoundsInRoot(),
+            compose.onNodeWithText(appString(R.string.plan_apply)).getUnclippedBoundsInRoot(),
+            compose.onNodeWithText(appString(R.string.plan_not_now)).getUnclippedBoundsInRoot(),
         )
 
     private companion object {

@@ -91,11 +91,15 @@ test.describe("Mistakes notebook", () => {
       .toStrictEqual({ status: "open" });
 
     await page.getByRole("button", { name: "Leave. What you answered counts." }).click();
+
     await expect(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
+
     await page.getByRole("link", { name: "Done" }).click();
+
     await expect(tally(page, "1 fixed")).toBeVisible();
     await expect(tally(page, "1 to fix")).toBeVisible();
     await expect(page.getByRole("link", { name: /^Practice \d+ mistakes?/u })).toBeVisible();
+
     await page.context().close();
   });
 
@@ -106,6 +110,7 @@ test.describe("Mistakes notebook", () => {
     const page = await openAs(browser, user);
 
     await page.goto("/mistakes");
+
     await expect(tally(page, "2 to fix")).toBeVisible();
 
     await page.getByRole("link", { name: /^Practice \d+ mistakes?/u }).click();
@@ -134,6 +139,7 @@ test.describe("Mistakes notebook", () => {
       .toMatchObject({ brainPowerEarned: 2, correctAnswers: 1, lessonsCompleted: 1 });
 
     await page.getByRole("link", { name: "Done" }).click();
+
     await expect(page).toHaveURL(/\/mistakes$/u);
 
     // Once, not retried: the browser's old copy shows until a fresh read replaces it. Visible only,
@@ -143,6 +149,7 @@ test.describe("Mistakes notebook", () => {
     await expect(tally(page, "1 to fix")).toBeVisible();
 
     await page.getByRole("link", { name: /^Practice \d+ mistakes?/u }).click();
+
     await expect(page.getByRole("heading", { name: "guess first question?" })).toBeVisible();
 
     await page.context().close();
@@ -156,7 +163,9 @@ test.describe("Mistakes notebook", () => {
 
     await page.goto("/mistakes");
     await page.getByRole("link", { name: /^Practice \d+ mistakes?/u }).click();
+
     await expect(page.getByRole("heading", { name: "trap first question?" })).toBeVisible();
+
     await page.getByRole("link", { name: "Leave" }).click();
 
     const other = await page.context().newPage();
@@ -172,10 +181,13 @@ test.describe("Mistakes notebook", () => {
     await other.getByRole("button", { name: "Leave. What you answered counts." }).click();
 
     await expect(other.getByRole("heading", { name: "Practice complete" })).toBeVisible();
+
     await other.getByRole("link", { name: "Done" }).click();
+
     await expect(tally(other, "2 to fix")).toBeVisible();
 
     await page.getByRole("link", { name: /^Practice \d+ mistakes?/u }).click();
+
     await expect(page.getByRole("heading", { name: "guess first question?" })).toBeVisible();
 
     await page.context().close();
@@ -200,8 +212,10 @@ test.describe("Mistakes notebook", () => {
     const feedback = page.getByRole("region", { name: "Answer feedback" });
 
     await expect(question).toBeVisible();
+
     await page.getByRole("radio", { name: "Right answer" }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect(feedback.getByText("Correct!")).toBeVisible();
 
     await feedback.getByRole("button", { name: "Explain" }).click();
@@ -212,14 +226,17 @@ test.describe("Mistakes notebook", () => {
     ).toBeVisible();
 
     await page.keyboard.press("Escape");
+
     await expect(explain).toBeHidden();
     await expect(question).toBeVisible();
 
     await feedback.getByRole("button", { name: "Explain" }).click();
     await explain.getByRole("button", { name: "Back" }).click();
+
     await expect(explain).toBeHidden();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     await expect(page.getByText(/mistakes? fixed/u)).toHaveCount(0);
     await expect(page.getByText(/of 1 right/u)).toBeVisible();
@@ -244,9 +261,11 @@ test.describe("Mistakes notebook", () => {
 
     await page.goto("/mistakes");
     const practice = page.getByRole("link", { name: /^Practice \d+ mistakes?/u });
+
     await expect(practice).toBeVisible();
 
     const entryEnd = await page.locator('[data-slot="mistake-entry"]').first().evaluate(endEdge);
+
     expect(entryEnd).toBeCloseTo(await practice.evaluate(endEdge), 0);
 
     await page.context().close();
@@ -269,10 +288,13 @@ test.describe("Mistakes notebook", () => {
     await page.goto("/mistakes/practice");
 
     await expect(page.getByRole("heading", { name: drill.lesson.title })).toBeVisible();
+
     const start = page.getByRole("button", { name: "Start the questions" });
+
     await expect(start).toBeInViewport();
 
     await start.click();
+
     await expect(page.getByRole("heading", { name: "gap first question?" })).toBeVisible();
 
     await page.context().close();
@@ -291,13 +313,18 @@ test.describe("Mistakes notebook", () => {
 
     await expect(skill).toHaveAttribute("aria-current", "true");
     await expect(skill).not.toHaveAttribute("aria-expanded");
+
     await skill.click();
+
     await expect(mistake).toBeVisible();
 
     await page.setViewportSize({ height: 800, width: 390 });
+
     await expect(skill).toHaveAttribute("aria-expanded", "true");
     await expect(skill).not.toHaveAttribute("aria-current");
+
     await skill.click();
+
     await expect(skill).toHaveAttribute("aria-expanded", "false");
     await expect(mistake).toBeHidden();
 

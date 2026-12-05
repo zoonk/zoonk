@@ -52,10 +52,12 @@ describe("the goal menu's trigger", () => {
     );
 
     const trigger = page.getByRole("button", { name: "Quick explanations" });
+
     await expect.element(trigger).toBeVisible();
     await expect.element(page.getByText("New goal")).not.toBeInTheDocument();
 
     await trigger.click();
+
     // The test's link stand-in keeps only its address, so the menu's row reads as a link.
     await expect.element(page.getByRole("link", { name: "New goal" })).toBeVisible();
   });
@@ -83,6 +85,7 @@ describe("the goal menu's trigger", () => {
     );
 
     const trigger = page.getByRole("button", { name });
+
     await expect.element(trigger).toHaveAttribute("title", name);
     expect(trigger.element().getBoundingClientRect().height).toBe(32);
   });

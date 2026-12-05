@@ -54,6 +54,7 @@ describe("the lesson's bookmark", () => {
     await page.getByRole("radio", { name: RIGHT_OPTION }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Block done" })).toBeVisible();
 
     fail();
@@ -66,7 +67,9 @@ describe("the lesson's bookmark", () => {
 
     await page.getByRole("button", { exact: true, name: "Save" }).click();
     leave();
+
     expect(start).not.toHaveBeenCalled();
+
     fail();
 
     await new Promise((resolve) => {

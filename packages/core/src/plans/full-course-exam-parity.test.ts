@@ -170,6 +170,7 @@ describe("studying everything after an exam (R14)", () => {
 
       const before = challenges(off);
       const after = challenges(on);
+
       expect(before.length).toBeGreaterThan(0);
       expect(after.map(({ skills }) => skills)).toStrictEqual(before.map(({ skills }) => skills));
       expect(after).toStrictEqual(before);
@@ -232,6 +233,7 @@ describe("studying everything after an exam (R14)", () => {
 
     const byExam = await findPlanTimeToCover({ goalId: goal.id, input: {} });
     const minutes = byExam.status === "ready" ? byExam.time.recommendedMinutes : null;
+
     expect(minutes).toBeGreaterThan(goal.dailyMinutes);
 
     await expect(

@@ -118,8 +118,10 @@ describe("the learner opens a study block", () => {
     } = mapRef;
 
     expect(mapReview).toBe(true);
+
     const legacyRef = { ...ref, flags };
     const reviewRow = seen.session.blocks.find((block) => block.id === review.id)!;
+
     expect(toDayBlockRef(reviewRow)).toStrictEqual({ ...legacyRef, position: review.position });
 
     await expect(
@@ -362,6 +364,7 @@ describe("the learner opens a study block", () => {
     await expect(next()).resolves.toStrictEqual({ opening: { kind: "today" }, status: "ready" });
 
     await prisma.milestone.create({ data: { key: "yellow", kind: "belt", userId: user.id } });
+
     await expect(next()).resolves.toStrictEqual(summary);
   });
 
@@ -656,6 +659,7 @@ describe("the learner opens a study block", () => {
     ).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(null);
+
     await expect(tap(block)).resolves.toStrictEqual({ status: "unauthorized" });
     await expect(mission(block)).resolves.toStrictEqual({ status: "unauthorized" });
     await expect(readBlock(block)).resolves.toMatchObject({ status: "pending" });

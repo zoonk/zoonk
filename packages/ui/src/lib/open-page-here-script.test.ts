@@ -31,14 +31,17 @@ describe("opening a streamed page at an element", () => {
 
     document.body.append(document.createElement("p"));
     await Promise.resolve();
+
     expect(scrollIntoView).not.toHaveBeenCalled();
 
     reveal();
     await Promise.resolve();
+
     expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ behavior: "instant", block: "start" });
 
     document.body.append(document.createElement("p"));
     await Promise.resolve();
+
     expect(scrollIntoView).toHaveBeenCalledOnce();
   });
 

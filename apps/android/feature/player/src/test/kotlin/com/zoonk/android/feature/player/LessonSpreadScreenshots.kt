@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.player.language.alphabet
 import com.zoonk.android.feature.player.language.reading
@@ -22,6 +23,7 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepImage
 import com.zoonk.android.feature.player.model.StepVisual
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -99,7 +101,7 @@ class LessonSpreadScreenshots {
     fun bookCheckFeedback() =
         capture("book-check-feedback", checkStep("quiz")) {
             tap("Wrong")
-            tap("Check")
+            tap(appString(R.string.player_action_check))
         }
 
     @Test
@@ -136,7 +138,7 @@ class LessonSpreadScreenshots {
 
     @Test
     @Config(qualifiers = BOOK)
-    fun bookChallenge() = capture("book-challenge", challengeStep("challenge")) { tap("Start") }
+    fun bookChallenge() = capture("book-challenge", challengeStep("challenge")) { tap(appString(R.string.player_action_start)) }
 
     @Test
     @Config(qualifiers = BOOK)
@@ -147,7 +149,7 @@ class LessonSpreadScreenshots {
     fun bookChartActivityChecked() =
         capture("book-formula-checked", ActivityFixtures.step("formulaModel")) {
             rule.onNode(hasSetTextAction()).performTextInput("3869.68")
-            tap("Check")
+            tap(appString(R.string.player_action_check))
         }
 
     @Test
@@ -227,7 +229,10 @@ class LessonSpreadScreenshots {
 
     @Test
     @Config(qualifiers = BOOK)
-    fun bookWorkedExampleSteps() = capture("book-worked-example-steps", workedExampleStep("worked")) { tap("Next step") }
+    fun bookWorkedExampleSteps() =
+        capture("book-worked-example-steps", workedExampleStep("worked")) {
+            tap(appString(R.string.player_action_next_step))
+        }
 
     @Test
     @Config(qualifiers = BOOK, fontScale = 2f)

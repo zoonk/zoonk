@@ -16,6 +16,7 @@ const result = await runForegroundCommand({
     ...process.env,
     MAILBOX_URL: getMailboxCaptureUrl(getServiceUrl({ currentDirectory, serviceName: "mailbox" })),
     MAIN_APP_URL: getServiceUrl({ currentDirectory, serviceName: "main" }),
+    NEXT_PUBLIC_API_URL: getServiceUrl({ currentDirectory, serviceName: "api" }),
   },
 });
 

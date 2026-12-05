@@ -16,7 +16,9 @@ test("keys move through the daily times without saving, and Enter applies one", 
     await page.getByRole("button", { name: "Adjust plan" }).click();
     const editor = page.getByRole("dialog", { name: "Adjust plan" });
     const time = editor.getByLabel("Daily study time", { exact: true });
+
     await expect(time).toHaveValue("45");
+
     const before = await prisma.plan.findUniqueOrThrow({ where: { goalId: user.goalId } });
     const saves: string[] = [];
 
@@ -31,6 +33,7 @@ test("keys move through the daily times without saving, and Enter applies one", 
     // Typing a time's first digit moves a closed select on every platform; arrows only on some.
     await time.focus();
     await page.keyboard.press("1");
+
     await expect(time).toHaveValue("60");
     expect(saves).toHaveLength(0);
 

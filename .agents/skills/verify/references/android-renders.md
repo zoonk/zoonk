@@ -16,6 +16,8 @@ Use `tapForRender()` from `com.zoonk.android.ui.testing` to open or select somet
 
 Run the test task of the module that owns the screen (`:app` for the gallery and the shell); each module writes its reports under its own `build/`.
 
+To check a translated screen, add `-Pzoonk.locale=<code>` (`de`, `pt-rBR`): every Robolectric test then runs in that language, except one whose qualifiers name their own locale. Tests find the app's text with `appString(R.string.…)`, `appPlural(R.plurals.…)` and the screen's own formatters with `appLocale()`, never its English, so the whole suite passes in any shipped language; `apps/android/scripts/english-lookups.test.mts` fails on an English lookup. Text a fixture or the test itself hands the screen stays a literal.
+
 Renders draw API fixtures from `:core:data` test fixtures (`fixture("<name>")`). To review a screen with a real response instead, a render may read one saved in the shots folder: the Logbook renders use `recap.json` (`GET /v1/me/weekly-recap`) there in place of the `weekly-recap` fixture.
 
 Read the PNGs. Images aren't committed and CI doesn't compare pixels. A render shows layout, color and type; it doesn't show system bars, timing or TalkBack, so the emulator check still follows for runtime behavior.

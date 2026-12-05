@@ -210,6 +210,7 @@ describe("plan input writers", () => {
 
       try {
         await waitForBlockedStatement(pid, /FROM plans[\s\S]*FOR UPDATE/u);
+
         await expect(context.read()).resolves.toStrictEqual(before);
       } finally {
         resume.resolve(null);

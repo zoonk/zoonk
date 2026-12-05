@@ -17,9 +17,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.player.model.ActivityAnswer
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer
 import kotlinx.coroutines.CompletableDeferred
@@ -51,9 +54,9 @@ class CodeRunnerWindowTest {
     fun aRunLandsWhenTheWindowWidensAndNarrowsWhileItRuns() {
         val held = startARun()
 
-        RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+        setWindowQualifiers("w1280dp-h900dp")
         scenario.recreate()
-        RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+        setWindowQualifiers("w411dp-h891dp")
         scenario.recreate()
         held.complete(Unit)
         rule.waitForIdle()
@@ -75,7 +78,7 @@ class CodeRunnerWindowTest {
         rule.waitForIdle()
 
         rule.onNodeWithText("4950").assertDoesNotExist()
-        rule.onNodeWithText("Run").assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.activities_code_run)).assertIsEnabled()
         assertNull(CodeRunnerWindow.answer)
     }
 
@@ -124,14 +127,14 @@ class CodeRunnerWindowTest {
         CodeRunnerWindow.runs = ScriptedCodeRuns(listOf(ScriptedCodeRuns.ended(ScriptedCodeRuns.printed("4950\n")))).apply { gate = held }
         CodeRunnerWindow.sandbox = CodeSandbox(openPage = { null }, scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
         scenario = ActivityScenario.launch(CodeRunnerWindowActivity::class.java)
-        rule.onNodeWithText("Run").performClick()
+        rule.onNodeWithText(appString(R.string.activities_code_run)).performClick()
         rule.waitForIdle()
         return held
     }
 
     private companion object {
         const val LOOP = "        for (int n = 1; n < 100; n++) total += n;"
-        const val CHANGED_CODE = "You changed the code. Run it again to see the new output."
+        val CHANGED_CODE get() = appString(R.string.activities_code_changed_code)
     }
 
     private val ActivityAnswer?.runId: String?

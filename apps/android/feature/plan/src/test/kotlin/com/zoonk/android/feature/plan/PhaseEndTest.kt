@@ -10,9 +10,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
-/** Main's `usePhaseEnd`: what each phase's row and the line under the roadmap say about when it ends. */
+/**
+ * Main's `usePhaseEnd`: what each phase's row and the line under the roadmap say about when it ends. It checks the
+ * words and dates main writes, word for word, so it reads the English on purpose.
+ */
 @RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "en")
 class PhaseEndTest {
     @get:Rule
     val compose: ComposeContentTestRule = createComposeRule()

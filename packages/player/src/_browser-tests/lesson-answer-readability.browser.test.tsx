@@ -75,7 +75,9 @@ describe("checked answer readability", () => {
       renderLessonPlayer({ lesson: lessonWithAnswer(text) });
 
       const answer = page.getByText(text, { exact: true });
+
       await expect.element(answer).toBeVisible();
+
       const words = wordBoxes(answer.element());
 
       expect(words.filter(({ top }) => top === words[0]?.top).map(({ word }) => word)).toContain(
@@ -102,6 +104,7 @@ describe("checked answer readability", () => {
 
           const selected = page.getByRole("radio", { name: ANSWER });
           await checkAMiss();
+
           await expect.element(selected).toHaveAttribute("data-result", "right");
 
           document.documentElement.style.fontSize = enlargedFontSize;
@@ -143,6 +146,7 @@ describe("checked answer readability", () => {
           }
 
           measure.remove();
+
           expect(splitWords).toStrictEqual([]);
 
           expect(option.scrollWidth).toBeLessThanOrEqual(option.clientWidth);
@@ -182,6 +186,7 @@ describe("checked answer readability", () => {
           const beforeLines = answer.element().getClientRects().length;
 
           await checkAMiss();
+
           await expect.element(selected).toHaveAttribute("data-result", "right");
 
           expect(answer.element().getClientRects()).toHaveLength(beforeLines);
@@ -237,6 +242,7 @@ describe("checked answer readability", () => {
         const before = wordBoxes(words);
 
         await checkAMiss();
+
         await expect.element(option).toHaveAttribute("data-result", "right");
 
         expect(wordBoxes(words)).toStrictEqual(before);
@@ -250,6 +256,7 @@ describe("checked answer readability", () => {
       renderLessonPlayer({ lesson, mathMarkup: collectMathMarkup(lesson) });
 
       await expect.element(page.getByRole("radio").first()).toBeVisible();
+
       const drawing = document.querySelector("[data-slot='answer-option'] math");
       const option = drawing?.closest<HTMLElement>("[data-slot='answer-option']");
 
@@ -259,6 +266,7 @@ describe("checked answer readability", () => {
 
       const selected = page.elementLocator(option);
       await checkAMiss();
+
       await expect.element(selected).toHaveAttribute("data-result", "right");
 
       const mark = option.firstElementChild?.getBoundingClientRect();
@@ -281,6 +289,7 @@ describe("checked answer readability", () => {
       renderLessonPlayer({ lesson, mathMarkup: collectMathMarkup(lesson) });
 
       await expect.element(page.getByRole("radio").first()).toBeVisible();
+
       const drawing = document.querySelector("math");
 
       if (!drawing) {
@@ -312,6 +321,7 @@ describe("checked answer readability", () => {
       renderLessonPlayer({ lesson, mathMarkup: collectMathMarkup(lesson) });
 
       await expect.element(page.getByRole("group", { name: "Cards to match" })).toBeVisible();
+
       const drawing = document.querySelector("[data-slot='match-entry'] math");
       const card = drawing?.closest("[data-slot='match-entry']");
       const formula = drawing?.closest("[data-slot='inline-math']");

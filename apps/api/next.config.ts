@@ -100,6 +100,8 @@ const nextConfig: NextConfig = {
     ...(isE2E && !process.env.MAIN_APP_URL ? { MAIN_APP_URL: E2E_MAIN_APP_URL } : {}),
   },
   experimental: {
+    // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
+    agentUpgrade: false,
     authInterrupts: true,
     // Apps open the auth pages in a new document, so a navigation between them has no instant bar to meet.
     instantInsights: { validationLevel: "manual-warning" },
@@ -133,7 +135,11 @@ const nextConfig: NextConfig = {
   }),
   serverExternalPackages: ["pdfjs-dist"],
   turbopack: {
-    resolveAlias: { ...databaseUrlAlias(), ...e2eAliases },
+    resolveAlias: {
+      ...databaseUrlAlias(),
+      "@zoonk/ai/_utils/no-ai-spend-gateway-fetch": "./src/lib/no-ai-spend-gateway-fetch.ts",
+      ...e2eAliases,
+    },
     rules: { ...tailwindRules, ...catalogs.rules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },
   },
   typedRoutes: true,

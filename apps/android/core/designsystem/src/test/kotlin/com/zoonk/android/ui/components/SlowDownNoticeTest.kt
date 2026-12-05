@@ -5,6 +5,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
+import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.testing.appLocale
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -66,21 +71,21 @@ class SlowDownNoticeTest {
     @Test
     fun theWaitCountsDownUntilItCanBeTriedAgain() {
         show(Limit.SlowDown(90, testClock.start.plusSeconds(90)))
-        val first = "Take a short break. You can try again in 2 minutes."
+        val first = appPlural(R.plurals.limit_slow_down_minutes, 2, "2")
 
         shows(first)
         says(first)
 
         pass(30)
-        shows("Take a short break. You can try again in 1 minute.")
+        shows(appPlural(R.plurals.limit_slow_down_minutes, 1, "1"))
 
         pass(1)
-        shows("Take a short break. You can try again in 59 seconds.")
+        shows(appPlural(R.plurals.limit_slow_down_seconds, 59, "59"))
         says(first)
 
         pass(59)
-        shows("You can try again now.")
-        says("You can try again now.")
+        shows(appString(R.string.limit_try_again_now))
+        says(appString(R.string.limit_try_again_now))
     }
 
     @Test
@@ -91,13 +96,13 @@ class SlowDownNoticeTest {
         clock.jump = Duration.ofMinutes(5)
         pass(1)
 
-        shows("Take a short break. You can try again in 19 seconds.")
+        shows(appPlural(R.plurals.limit_slow_down_seconds, 19, "19"))
     }
 
     @Test
     fun theLongestWaitStillCountsInMinutes() {
         show(Limit.SlowDown(Int.MAX_VALUE, testClock.start.plusSeconds(Int.MAX_VALUE.toLong())))
 
-        shows("Take a short break. You can try again in 35,791,395 minutes.")
+        shows(appPlural(R.plurals.limit_slow_down_minutes, 35_791_395, formatNumber(35_791_395.0, appLocale())))
     }
 }

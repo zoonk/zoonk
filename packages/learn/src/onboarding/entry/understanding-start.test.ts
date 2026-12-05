@@ -22,6 +22,7 @@ function draftBeingRead(id: string): OnboardingDraftView {
 
 describe(sendGoal, () => {
   beforeEach(() => vi.useFakeTimers());
+
   afterEach(() => vi.useRealTimers());
 
   it("records a submission before the request answers, then joins it to the stored draft", async () => {
@@ -96,10 +97,12 @@ describe(sendGoal, () => {
     releaseFirst();
     const releaseReplay = holdSentGoal(draft.id);
     await Promise.resolve();
+
     expect(getSentGoal(draft.id)).not.toBeNull();
 
     releaseReplay();
     await Promise.resolve();
+
     expect(getSentGoal(draft.id)).toBeNull();
   });
 
@@ -113,6 +116,7 @@ describe(sendGoal, () => {
     });
 
     expect(getSentGoal(draft.id)?.pending).toBe(false);
+
     forgetSentGoal(draft.id);
   });
 

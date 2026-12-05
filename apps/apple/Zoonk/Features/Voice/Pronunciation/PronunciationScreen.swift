@@ -163,13 +163,7 @@ private struct PronunciationRoundView: View {
         ) {
           skipButton(round)
         }
-        .sensoryFeedback(trigger: state) { _, new in
-          guard case .graded(let grade) = new else {
-            return nil
-          }
-
-          return grade.isCorrect ? .success : .error
-        }
+        .answerSounds(verdict: state.grade.map { .verdict(isCorrect: $0.isCorrect) })
         .announcesStatus(announcement(state, word: sentence.word))
         .slowCheck(round.isPending, isSlow: $isSlow)
         .onChange(of: round.index) { recorder.clearStartFailure() }
@@ -518,7 +512,9 @@ private struct PronunciationResultView: View {
         .lonePage()
     } else {
       // The round's own result, then what it earned, one screen each.
-      ResultStory(earned: StoryBeat.earned(from: day, id: "pronunciation")) { next in
+      ResultStory(
+        earned: StoryBeat.earned(from: day, id: "pronunciation"), openingSound: result != nil
+      ) { next in
         PaneSplit {
           ZoonkList {
             summary

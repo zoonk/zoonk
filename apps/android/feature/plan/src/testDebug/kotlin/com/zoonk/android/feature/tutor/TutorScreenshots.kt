@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -22,6 +23,7 @@ import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.feature.plan.effect
 import com.zoonk.android.feature.plan.planChange
 import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -247,7 +249,7 @@ class TutorScreenshots {
             ZoonkTheme(darkTheme = dark) { Surface { TutorPanel(vm, TutorAccess.Ask, TutorIdentity("Zu", BuddyLook()), ROUTES) } }
         }
         compose.onNode(hasSetTextAction()).performTextInput("I like space")
-        compose.onNodeWithContentDescription("Send").tapForRender()
+        compose.onNodeWithContentDescription(appString(R.string.tutor_send)).tapForRender()
         write(name)
     }
 

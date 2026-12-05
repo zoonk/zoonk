@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 import { describe, it, onTestFinished } from "vitest";
-import { CLEAN, kinds } from "./check-fixture.mts";
+import { CLEAN, kinds, sha256 } from "./check-fixture.mts";
 import { checkPictures } from "./check.mts";
 import { resolveFinding } from "./findings.mts";
-import { type Finding, type Scan, readManifest, readOf } from "./media.mts";
+import { type Finding, type ManifestItem, type Scan, readManifest, readOf } from "./media.mts";
 import { parseFindings, parseScans, recordReads } from "./read.mts";
 import { formatCheck } from "./report.mts";
 import { FINE, capturedScreens, sketched } from "./scan-fixture.mts";
@@ -203,20 +203,22 @@ describe("recording a phone picture's read", () => {
     assert.equal(item && readOf(item)?.scan?.new, true);
   });
 
-  it("counts a V3 finding the read before left on a retake, unless it closed as fixed", async () => {
+  it("counts a V3 finding the read before left on a retake, unless the reader no longer sees it", async () => {
     const lines = ["Your plan covers every surah.", "10 questions"];
+    const fixed: Finding = { ...FILED, commit: "abc", state: "fixed" };
 
-    const read = async (finding: Finding) => {
+    const read = async (finding: Finding, answers: { gone: string[]; still: string[] }) => {
       const { repository: root } = await retakenWith(finding);
       const { unsketched } = await writeReadingSheet({ root, sheet: join(root, "read") });
       const counted = scans([{ file: unsketched, freeLines: lines }]);
-      return recordReads({ by: "reader", entries: [], root, scans: counted });
+      return recordReads({ answers, by: "reader", entries: [], root, scans: counted });
     };
 
-    await read(FILED);
+    await read(FILED, { gone: [], still: [] });
+    await read(fixed, { gone: [], still: [FILED.id] });
 
     await assert.rejects(
-      read({ ...FILED, commit: "abc", state: "fixed" }),
+      read(fixed, { gone: [FILED.id], still: [] }),
       /two or more free lines with no V3 finding/u,
     );
   });
@@ -285,6 +287,47 @@ describe("pr:media check, on the scan and a new screen's sketch", () => {
     cpSync(sketch, copy);
 
     assert.deepEqual(kinds(await check([folder, sketches], [...shown, copy])), []);
+  });
+
+  it("takes one sketch for a screen on several platforms, whatever order the folders load in", async () => {
+    const drawnNew = { ...CLEAN, scan: { ...FINE, new: true } };
+
+    const { folder, repository } = await capturedScreens([
+      { file: "web-next.png", read: drawnNew },
+      { file: "ios-next.png", read: drawnNew },
+    ]);
+
+    const sketchFolder = (name: string, sketches: Record<string, string[]>) => {
+      const to = join(repository, name);
+      mkdirSync(to, { recursive: true });
+
+      const items = Object.entries(sketches).map(([text, screens]): ManifestItem => {
+        writeFileSync(join(to, `${text}.png`), text);
+        return { file: `${text}.png`, kind: "shot", screens, sha256: sha256(text), side: "sketch" };
+      });
+
+      writeFileSync(join(to, "capture.json"), JSON.stringify(items));
+      return to;
+    };
+
+    const web = sketchFolder("web", { shared: ["web-next"] });
+    const ios = sketchFolder("ios", { leftover: ["ios-next"], shared: ["ios-next"] });
+    const screens = [join(folder, "web-next.png"), join(folder, "ios-next.png")];
+
+    const check = async (manifests: string[], shown: string[]) =>
+      kinds(await checkPictures({ manifests, pictures: [...screens, ...shown], repository }));
+
+    assert.deepEqual(await check([folder, web, ios], [join(web, "shared.png")]), []);
+
+    const orders = [
+      [ios, folder, web],
+      [folder, web, ios],
+    ];
+
+    const shown = [join(web, "shared.png"), join(ios, "leftover.png")];
+    const results = await Promise.all(orders.map(async (manifests) => check(manifests, shown)));
+
+    assert.deepEqual(results, [[], []]);
   });
 });
 

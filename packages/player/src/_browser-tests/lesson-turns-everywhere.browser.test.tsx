@@ -102,15 +102,19 @@ describe("turning every screen", () => {
     });
 
     await expect.element(heading(BEFORE.title)).toBeVisible();
+
     await pressOnPage("ArrowRight");
+
     await expect.element(heading(BEFORE.title)).not.toBeInTheDocument();
 
     await swipeBack();
     await pressOnPage("ArrowRight");
+
     await expect.element(heading(BEFORE.title)).not.toBeInTheDocument();
 
     await expectRightArrow({ readsOn: isReadStep(screen) });
     await pressOnPage("ArrowLeft");
+
     await expect.element(heading(BEFORE.title)).toBeVisible();
   });
 });

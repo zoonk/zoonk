@@ -6,6 +6,7 @@ import { CLEAN, checkFixture, kinds } from "./check-fixture.mts";
 import { literal } from "./device-section.mts";
 import { closedSection, resolveFinding } from "./findings.mts";
 import { type Finding, readManifest, readOf } from "./media.mts";
+import { recordReads } from "./read.mts";
 import { formatCheck } from "./report.mts";
 
 const polish: Finding = {
@@ -65,6 +66,11 @@ function readWith(findings: Finding[]) {
   return { check, findingsNow, root: fixture.repository };
 }
 
+/** An emulator's build, which names no commit, only when the app was installed. */
+function emulatorBuild(installed: string) {
+  return { app: "android", commit: "unknown", id: `installed ${installed}, app 1.0` };
+}
+
 describe("closing a finding", () => {
   it("files polish and faults already on the base in an issue, misleading ones too, and the check passes them", async () => {
     const findings = [polish, polishWithPrinciple, onBase, misleadingOnBase, unsorted];
@@ -116,6 +122,99 @@ describe("closing a finding", () => {
       ["fixed"],
     );
   });
+
+  it("closes as fixed a finding the reader no longer sees on a retake read before any resolve", async () => {
+    const fixture = checkFixture();
+    const scanFault: Finding = { ...broken, rule: "V3 two free lines" };
+    const retakes = { file: "earlier/a.png", read: { ...CLEAN, findings: [scanFault] } };
+    const { check } = fixture.capture([fixture.shot({ file: "a.png", read: undefined, retakes })]);
+    const root = fixture.repository;
+
+    await recordReads({
+      answers: { gone: [scanFault.id], still: [] },
+      by: "reader",
+      entries: [],
+      root,
+    });
+
+    const result = await check();
+    assert.deepEqual(kinds(result), []);
+
+    assert.deepEqual(
+      result.findings?.map(({ state }) => state),
+      ["fixed"],
+    );
+  });
+
+  it.each([
+    ["installed after the fix, so the reader saw it", "2026-01-01T12:01:01.000Z", "open"],
+    ["installed before the fix", "2026-01-01T12:00:59.000Z", "fixed"],
+  ])("closes a finding on an emulator picture %s only by a later one", async (_case, at, state) => {
+    const fixture = checkFixture();
+
+    const { folder } = fixture.capture([
+      fixture.shot({
+        build: { app: "android", commit: "unknown", id: `installed ${at}, app 1.0` },
+        device: "Pixel 9, Android 16",
+        file: "emulator.png",
+        platform: "android",
+        read: { ...CLEAN, findings: [broken] },
+      }),
+    ]);
+
+    const fixed = { commit: fixture.current, state: "fixed" } as const;
+    const closing = resolveFinding({ id: broken.id, root: fixture.repository, state: fixed });
+
+    await (state === "open"
+      ? assert.rejects(
+          closing,
+          /from Pixel 9, Android 16, which already has \S+: that commit fixed nothing/u,
+        )
+      : closing);
+
+    const items = (await readManifest(folder)) ?? [];
+    const states = items.flatMap((item) => readOf(item)?.findings ?? []).map((one) => one.state);
+    assert.deepEqual(states, [state]);
+  });
+
+  it.each([
+    ["installed after the fix, so it already had it", "2026-01-01T12:01:01.000Z", true],
+    ["installed before the fix", "2026-01-01T12:00:59.000Z", false],
+  ])(
+    "refuses --gone on an emulator reinstall whose earlier install was %s",
+    async (_case, at, refused) => {
+      const fixture = checkFixture();
+
+      fixture.capture([
+        fixture.shot({
+          build: emulatorBuild("2026-01-01T12:10:00.000Z"),
+          device: "Pixel 9, Android 16",
+          file: "emulator.png",
+          platform: "android",
+          read: undefined,
+          retakes: {
+            build: emulatorBuild(at),
+            file: "earlier/emulator.png",
+            read: { ...CLEAN, findings: [broken] },
+          },
+        }),
+      ]);
+
+      const reading = recordReads({
+        answers: { gone: [broken.id], still: [] },
+        by: "reader",
+        entries: [],
+        root: fixture.repository,
+      });
+
+      await (refused
+        ? assert.rejects(
+            reading,
+            /already had their fix, so no change fixed these findings: broken-1/u,
+          )
+        : reading);
+    },
+  );
 
   it("refuses an exception with no one who granted it, and a not-a-fault with no reason", async () => {
     const { findingsNow, root } = readWith([polish]);

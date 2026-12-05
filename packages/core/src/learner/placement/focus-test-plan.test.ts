@@ -363,6 +363,7 @@ describe("the Focus test on a plan whose time is short", () => {
       });
 
       expect(moved.status).toBe("applied");
+
       const after = await finishGoalPlacement({ goalId: goal.id, input: {} });
 
       expect(after).toMatchObject({

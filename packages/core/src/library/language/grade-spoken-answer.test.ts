@@ -180,6 +180,7 @@ describe(gradeSpokenAnswer, () => {
 
     const pair = await Promise.all([send(), send()]);
     const first = pair.find((result) => result.status === "graded");
+
     expect(first).toMatchObject({ grade: { isCorrect: true }, status: "graded" });
 
     expect(pair).toStrictEqual(

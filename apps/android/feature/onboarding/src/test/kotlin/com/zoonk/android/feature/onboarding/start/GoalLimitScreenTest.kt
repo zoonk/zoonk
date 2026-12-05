@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
@@ -20,6 +21,7 @@ import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -61,11 +63,11 @@ class GoalLimitScreenTest {
     }
 
     private fun assertOnlyTheGate() {
-        rule.onNode(hasText("That's all the goals you can study at once") and hasAnyAncestor(hasScrollAction())).assertExists()
-        rule.onNode(hasText("Subscribe") and !hasAnyAncestor(hasScrollAction())).assertIsDisplayed()
-        rule.onNode(hasText("See plan") and !hasAnyAncestor(hasScrollAction())).assertIsDisplayed()
-        rule.onNodeWithText("What's your goal?").assertDoesNotExist()
-        rule.onNodeWithText("How it works").assertDoesNotExist()
+        rule.onNode(hasText(appString(R.string.onboarding_goals_at_once_title)) and hasAnyAncestor(hasScrollAction())).assertExists()
+        rule.onNode(hasText(appString(R.string.subscription_subscribe)) and !hasAnyAncestor(hasScrollAction())).assertIsDisplayed()
+        rule.onNode(hasText(appString(R.string.onboarding_go_to_plan)) and !hasAnyAncestor(hasScrollAction())).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_start_title)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_how_it_works)).assertDoesNotExist()
     }
 
     @Test

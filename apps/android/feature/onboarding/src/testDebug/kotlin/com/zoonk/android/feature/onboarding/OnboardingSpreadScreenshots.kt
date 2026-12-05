@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -37,6 +38,7 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -131,7 +133,7 @@ class OnboardingSpreadScreenshots {
             index = screen
             rule.waitForIdle()
             if (shown.start) {
-                rule.onNodeWithText("Start").tapForRender()
+                rule.onNodeWithText(appString(R.string.placementtest_start)).tapForRender()
                 rule.waitForIdle()
             }
             val bitmap = rule.onRoot().captureRender().asAndroidBitmap()

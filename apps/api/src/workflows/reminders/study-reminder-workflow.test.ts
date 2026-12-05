@@ -232,6 +232,7 @@ describe(studyReminderWorkflow, () => {
     });
 
     const pending = await claimToday(user.id);
+
     await expect(sendStudyReminderPushStep(pending)).rejects.toBeInstanceOf(RetryableError);
 
     vi.setSystemTime(new Date("2026-10-08T19:10:00Z"));

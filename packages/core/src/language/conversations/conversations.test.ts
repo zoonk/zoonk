@@ -525,6 +525,7 @@ describe("language conversations", () => {
 
     const [hungUpAt] = vi.mocked(hangUpLiveCallSession).mock.invocationCallOrder;
     const [reviewedAt] = vi.mocked(writeConversationFeedback).mock.invocationCallOrder;
+
     expect(hungUpAt).toBeLessThan(reviewedAt ?? 0);
   });
 
@@ -787,10 +788,12 @@ describe("language conversations", () => {
 
     const stranger = await userFixture();
     mockSession(stranger.id);
+
     await expect(checkGoals(call, TURNS)).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(user.id);
     await endLiveCall({ connectionId: call.connectionId, reason: "learner" });
+
     await expect(checkGoals(call, TURNS)).resolves.toStrictEqual({ status: "invalid" });
 
     expect(checkConversationObjectives).not.toHaveBeenCalled();

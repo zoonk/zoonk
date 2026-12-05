@@ -17,10 +17,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.text.style.LineBreak
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.TrueFalseWords
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.laidOutStyle
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
@@ -82,18 +84,18 @@ class ChoiceQuestionsRunTest {
     fun onlyFinishSpinsWhileTheAnswersItSentGoOutAndNotSureKeepsFocus() {
         show()
         rule.onNodeWithText("Mars").performClick()
-        rule.onNodeWithText("Finish").performClick()
+        rule.onNodeWithText(appString(R.string.practice_finish)).performClick()
         rule.runOnIdle { assertTrue(inputMode.requestInputMode(InputMode.Keyboard)) }
-        rule.onNodeWithText("I don't know yet").requestFocus().assertIsFocused()
+        rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).requestFocus().assertIsFocused()
 
         sendingTheAnswers()
 
         rule
-            .onNodeWithText("I don't know yet")
+            .onNodeWithText(appString(R.string.questions_dont_know_yet))
             .assertIsFocused()
             .assertIsNotEnabled()
             .performClick()
-        rule.assertOnlySpinnerOver("Finish")
+        rule.assertOnlySpinnerOver(appString(R.string.practice_finish))
         assertEquals(1, presses)
     }
 
@@ -101,18 +103,18 @@ class ChoiceQuestionsRunTest {
     fun onlyNotSureSpinsWhileTheAnswersItSentGoOutAndFinishKeepsFocus() {
         show()
         rule.onNodeWithText("Mars").performClick()
-        rule.onNodeWithText("I don't know yet").performClick()
+        rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).performClick()
         rule.runOnIdle { assertTrue(inputMode.requestInputMode(InputMode.Keyboard)) }
-        rule.onNodeWithText("Finish").requestFocus().assertIsFocused()
+        rule.onNodeWithText(appString(R.string.practice_finish)).requestFocus().assertIsFocused()
 
         sendingTheAnswers()
 
         rule
-            .onNodeWithText("Finish")
+            .onNodeWithText(appString(R.string.practice_finish))
             .assertIsFocused()
             .assertIsNotEnabled()
             .performClick()
-        rule.assertOnlySpinnerOver("I don't know yet")
+        rule.assertOnlySpinnerOver(appString(R.string.questions_dont_know_yet))
         assertEquals(1, presses)
     }
 

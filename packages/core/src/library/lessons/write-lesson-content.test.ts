@@ -622,6 +622,7 @@ describe(writeLessonContent, () => {
     expect(citeMaterial).not.toHaveBeenCalled();
 
     const steps = await listSteps(lesson.id);
+
     expect(steps.every((step) => step.sourceId === null)).toBe(true);
   });
 
@@ -658,6 +659,7 @@ describe(writeLessonContent, () => {
     );
 
     const draftInput = vi.mocked(writeLessonDraft).mock.calls.at(-1)?.[0];
+
     expect(draftInput?.material).toBeUndefined();
 
     expect(draftInput?.sources).toContain(
@@ -677,10 +679,12 @@ describe(writeLessonContent, () => {
 
     mockDraft(writtenTemperatureLesson());
     await writeLessonContent({ lessonId: setup.lesson.id, workflowRunId: setup.workflowRunId });
+
     expect(vi.mocked(writeLessonDraft).mock.calls.at(-1)?.[0].setup).toBe(true);
 
     mockDraft(writtenTemperatureLesson());
     await writeLessonContent({ lessonId: other.lesson.id, workflowRunId: other.workflowRunId });
+
     expect(vi.mocked(writeLessonDraft).mock.calls.at(-1)?.[0].setup).toBe(false);
   });
 

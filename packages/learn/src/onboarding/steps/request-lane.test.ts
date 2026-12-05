@@ -54,11 +54,13 @@ describe(createRequestLane, () => {
 
     const first = ask("every weekday", slow.promise);
     await vi.advanceTimersByTimeAsync(45_000);
+
     await expect(first).resolves.toBeNull();
 
     const retry = ask("every weekday", Promise.resolve("sent again"));
     const noFriday = ask("no Friday", Promise.resolve("no Friday"));
     await vi.advanceTimersByTimeAsync(0);
+
     expect(sent).toStrictEqual(["every weekday"]);
 
     slow.resolve("every weekday");
@@ -80,6 +82,7 @@ describe(createRequestLane, () => {
 
     const first = ask("week", slow.promise, signal);
     await vi.advanceTimersByTimeAsync(45_000);
+
     await expect(first).resolves.toBeNull();
 
     slow.resolve("still preparing");
@@ -102,6 +105,7 @@ describe(createRequestLane, () => {
 
     const first = ask("week", slow.promise, previous.signal);
     await vi.advanceTimersByTimeAsync(45_000);
+
     await expect(first).resolves.toBeNull();
 
     previous.abort();

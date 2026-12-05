@@ -15,9 +15,11 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontStyle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.ui.code.gluedIndent
+import com.zoonk.android.ui.testing.appString
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -51,7 +53,7 @@ class CodeRunnerLinesTest {
         rule.showCode(ScriptedCodeRuns(), JavaCodeRunner.content, phase = { phase }, answer = { answer }, onAnswerChange = { answer = it })
 
         field.performTextReplacement(OWN_LINE)
-        rule.onNodeWithText("Run").performClick()
+        rule.onNodeWithText(appString(R.string.activities_code_run)).performClick()
         rule.waitForIdle()
         phase = ActivityPhase.Checked
         rule.waitForIdle()
@@ -65,11 +67,12 @@ class CodeRunnerLinesTest {
         rule.showCode(ScriptedCodeRuns(), JavaCodeRunner.content(starter, editable = 3))
 
         val layouts = mutableListOf<TextLayoutResult>()
-        field
-            .fetchSemanticsNode()
-            .config[SemanticsActions.GetTextLayoutResult]
-            .action
-            ?.invoke(layouts)
+        val _ =
+            field
+                .fetchSemanticsNode()
+                .config[SemanticsActions.GetTextLayoutResult]
+                .action
+                ?.invoke(layouts)
         val shown = layouts.single().layoutInput.text
         val word = shown.text.indexOf("return")
         val styles = shown.spanStyles.filter { it.start <= word && word < it.end }.map { it.item.fontStyle }

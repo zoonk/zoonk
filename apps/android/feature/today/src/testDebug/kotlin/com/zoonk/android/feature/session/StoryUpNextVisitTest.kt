@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
@@ -25,6 +26,8 @@ import com.zoonk.android.feature.story.UpNextStory
 import com.zoonk.android.feature.story.queue
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockCompletion
@@ -92,7 +95,7 @@ class StoryUpNextVisitTest {
                 VisitFixture.visible = false
                 compose.waitForIdle()
             } else {
-                RuntimeEnvironment.setQualifiers("w800dp-h900dp")
+                setWindowQualifiers("w800dp-h900dp")
                 scenario.recreate()
                 compose.waitForIdle()
             }
@@ -117,12 +120,16 @@ class StoryUpNextVisitTest {
     }
 
     private enum class Move(
-        val label: String,
-        val error: String,
+        private val labelId: Int,
+        private val errorId: Int,
         val route: AppRoute,
     ) {
-        Start("Start", "We couldn't open the next step. Try again.", AppRoute.MistakePractice(blockId = BLOCK, sessionId = SESSION)),
-        Stop("Stop for today", "We couldn't stop the session. Try again.", AppRoute.Session(sessionId = SESSION, stopped = true)),
+        Start(R.string.session_next_start, R.string.today_open_failed, AppRoute.MistakePractice(blockId = BLOCK, sessionId = SESSION)),
+        Stop(R.string.session_next_stop, R.string.session_next_stop_failed, AppRoute.Session(sessionId = SESSION, stopped = true)),
+        ;
+
+        val label: String get() = appString(labelId)
+        val error: String get() = appString(errorId)
     }
 
     private class HeldMove(

@@ -170,6 +170,7 @@ describe(alphabetReviewWorkflow, () => {
     expect(fixAlphabetLesson).not.toHaveBeenCalled();
 
     const steps = await readSteps(lessonId);
+
     expect(steps.every((step) => step.version === 1 && step.retiredAt === null)).toBe(true);
   });
 
@@ -184,6 +185,7 @@ describe(alphabetReviewWorkflow, () => {
     const lessonId = await publishCyrillic();
     vi.mocked(checkLessonQuality).mockResolvedValue(review([SILENT_H]));
     fixX({ audioText: "хо", pronunciation: "Como o r de rato; ouça хо (kho)." });
+
     await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("setAside");
     expect(checkLessonQuality).toHaveBeenCalledTimes(2);
     expect(generateLanguageAudio).not.toHaveBeenCalled();
@@ -296,6 +298,7 @@ describe(alphabetReviewWorkflow, () => {
     await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("setAside");
 
     expect(generateLanguageAudio).not.toHaveBeenCalled();
+
     await expectSetAside(lessonId);
   });
 
@@ -314,6 +317,7 @@ describe(alphabetReviewWorkflow, () => {
     });
 
     await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).rejects.toThrow();
+
     await expectSetAside(lessonId);
   });
 
@@ -329,6 +333,7 @@ describe(alphabetReviewWorkflow, () => {
     await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("setAside");
 
     expect(generateLanguageAudio).not.toHaveBeenCalled();
+
     await expectSetAside(lessonId);
   });
 });

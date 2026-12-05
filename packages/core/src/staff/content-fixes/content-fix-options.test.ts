@@ -90,6 +90,7 @@ describe("screen option collections", () => {
     ).resolves.toHaveLength(1);
 
     const updatedLesson = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+
     expect(updatedLesson.updatedAt.getTime()).toBeGreaterThanOrEqual(lesson.updatedAt.getTime());
 
     await expect(
@@ -108,6 +109,7 @@ describe("screen option collections", () => {
 
     await signInProposer();
     const inverse = await revertFix({ fixId: fix.id, reason: "Restore original options." });
+
     expect(inverse.status).toBe("proposed");
 
     if (inverse.status !== "proposed") {
@@ -121,6 +123,7 @@ describe("screen option collections", () => {
     });
 
     const restored = await prisma.step.findUniqueOrThrow({ where: { id: check.id } });
+
     expect(restored.content).toStrictEqual(question);
   });
 
@@ -250,6 +253,7 @@ describe("option pictures", () => {
     });
 
     await expect(prisma.stepOptionPicture.count({ where: { stepId: check.id } })).resolves.toBe(0);
+
     await signInProposer();
     const inverse = await revertFix({ fixId: fix.id, reason: "Restore pictured distractor." });
 

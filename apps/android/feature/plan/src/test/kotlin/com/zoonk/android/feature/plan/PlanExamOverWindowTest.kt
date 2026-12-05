@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.app.rememberWindowSnackbars
@@ -27,6 +28,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -78,12 +80,12 @@ class PlanExamOverWindowTest {
         PlanExamOverTest.farTopics = FarTopicViewModel(store, page.goal.id)
         scenario = ActivityScenario.launch(PlanExamOverTestActivity::class.java)
 
-        rule.onNodeWithText("Keep studying").performClick()
+        rule.onNodeWithText(appString(R.string.plan_keep_studying)).performClick()
         scenario.recreate()
         plans.changeFailure = ApiException(ApiError.Network)
         held.complete(Unit)
 
-        rule.onNodeWithText("That didn't save. Try again.").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.plan_save_failed)).assertIsDisplayed()
     }
 }
 

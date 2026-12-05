@@ -218,6 +218,7 @@ describe(lessonPlayerReducer, () => {
     });
 
     const next = lessonPlayerReducer(shown, { type: "continue" });
+
     expect([getCurrentStep(next)?.id, next.queue]).toStrictEqual(["tip", ["first", "tip", "last"]]);
   });
 
@@ -233,6 +234,7 @@ describe(lessonPlayerReducer, () => {
     expect(getCurrentStep(atB)?.id).toBe("b");
 
     const backToA = lessonPlayerReducer(atB, { direction: "prev", type: "navigate" });
+
     expect([getCurrentStep(backToA)?.id, backToA.phase]).toStrictEqual(["a", "playing"]);
 
     const backToQuiz = lessonPlayerReducer(backToA, { direction: "prev", type: "navigate" });
@@ -241,9 +243,11 @@ describe(lessonPlayerReducer, () => {
     expect(backToQuiz.results.quiz?.isCorrect).toBe(true);
 
     const stillQuiz = lessonPlayerReducer(backToQuiz, { direction: "prev", type: "navigate" });
+
     expect(stillQuiz.position).toBe(0);
 
     const forward = lessonPlayerReducer(stillQuiz, { type: "continue" });
+
     expect([getCurrentStep(forward)?.id, forward.reviewing]).toStrictEqual(["a", false]);
     expect(forward.firstVerdicts).toStrictEqual({ quiz: true });
   });
@@ -262,6 +266,7 @@ describe(lessonPlayerReducer, () => {
     expect([atResult.phase, getLessonScreen(atResult).canGoBack]).toStrictEqual(["feedback", true]);
 
     const atTip = lessonPlayerReducer(atResult, back);
+
     expect([getCurrentStep(atTip)?.id, atTip.phase]).toStrictEqual(["tip", "playing"]);
 
     const atQ1 = lessonPlayerReducer(atTip, back);
@@ -318,6 +323,7 @@ describe(lessonPlayerReducer, () => {
     );
 
     const back = lessonPlayerReducer(answered, { direction: "prev", type: "navigate" });
+
     expect([getCurrentStep(back)?.id, back.answers.quiz]).toStrictEqual(["tip", picked]);
 
     const again = lessonPlayerReducer(back, { type: "continue" });
@@ -419,6 +425,7 @@ describe(lessonPlayerReducer, () => {
     expect(getLessonScreen(firstTry).primary).toMatchObject({ action: "tryAgain" });
 
     const back = lessonPlayerReducer(firstTry, { direction: "prev", type: "navigate" });
+
     expect(getLessonScreen(back).segments).toStrictEqual(["current", "wrong"]);
 
     const again = lessonPlayerReducer(back, { type: "continue" });
@@ -485,6 +492,7 @@ describe(lessonPlayerReducer, () => {
     expect(restored.skippedWritingStepIds).toStrictEqual([]);
 
     const movedOn = lessonPlayerReducer(skipped, { type: "continue" });
+
     expect(lessonPlayerReducer(movedOn, { type: "skipRestored" })).toBe(movedOn);
   });
 
@@ -515,6 +523,7 @@ describe(lessonPlayerReducer, () => {
     expect(resumed.skippedWritingStepIds).toStrictEqual(["write"]);
 
     const restored = lessonPlayerReducer(resumed, { type: "skipRestored" });
+
     expect(getCurrentStep(restored)?.id).toBe("write");
     expect(restored.queue).toStrictEqual(["quiz", "write", "tip", "end"]);
     expect(restored.skippedWritingStepIds).toStrictEqual([]);
@@ -532,6 +541,7 @@ describe(lessonPlayerReducer, () => {
 
   it("waits for Finish when writing left out as the lesson opens leaves nothing to do", () => {
     const opened = play([typedAnswerStep("write")], [{ opening: true, type: "skipWriting" }]);
+
     expect(opened).toMatchObject({ completion: { status: "ready" }, phase: "completed" });
   });
 
@@ -637,6 +647,7 @@ describe(lessonPlayerReducer, () => {
     expect(resumed.unavailableStepIds).toStrictEqual(["say"]);
 
     const restored = lessonPlayerReducer(resumed, { type: "skipRestored" });
+
     expect(getCurrentStep(restored)?.id).toBe("say");
     expect(restored.queue).toStrictEqual(["quiz", "say", "tip", "end"]);
     expect(restored.unavailableStepIds).toStrictEqual([]);
@@ -676,6 +687,7 @@ describe(lessonPlayerReducer, () => {
     ]);
 
     const resumed = lessonPlayerReducer(done, { answers: [], type: "runResynced" });
+
     expect(getCurrentStep(resumed)?.id).toBe("quiz");
     expect(resumed.queue).toStrictEqual(["quiz", "end"]);
     expect(resumed.skippedWritingStepIds).toStrictEqual(["write"]);
@@ -715,6 +727,7 @@ describe(lessonPlayerReducer, () => {
     expect(shown).toStrictEqual([1, 2, 3]);
 
     const moved = play(steps, [{ type: "continue" }, { type: "continue" }, { type: "continue" }]);
+
     expect(getCurrentStep(moved)?.id).toBe("summary");
   });
 
@@ -725,6 +738,7 @@ describe(lessonPlayerReducer, () => {
     expect(state.firstVerdicts).toStrictEqual({ quiz: true });
 
     const next = lessonPlayerReducer(state, { type: "continue" });
+
     expect([next.phase, getCurrentStep(next)?.id]).toStrictEqual(["playing", "s"]);
   });
 
@@ -780,6 +794,7 @@ describe(lessonPlayerReducer, () => {
     expect(lessonPlayerReducer(firstTry, { stepId: "order", type: "checkStarted" })).toBe(firstTry);
 
     const unlocked = lessonPlayerReducer(firstTry, { type: "tryAgain" });
+
     expect(unlocked.missedTry).toBeNull();
 
     const secondTry = lessonPlayerReducer(unlocked, wrong);
@@ -888,6 +903,7 @@ describe(lessonPlayerReducer, () => {
     } as const;
 
     const checking = play(steps, [typed, { stepId: "typed", type: "checkStarted" }]);
+
     expect(checking.phase).toBe("checking");
 
     const failed = lessonPlayerReducer(checking, { stepId: "typed", type: "checkFailed" });
@@ -944,6 +960,7 @@ describe(lessonPlayerReducer, () => {
     expect([getCurrentStep(state)?.id, state.helped]).toStrictEqual(["e1", ["quiz"]]);
 
     const noExplanation = play([checkStep("quiz"), checkStep("quiz2")], [{ type: "explainFirst" }]);
+
     expect(noExplanation.queue).toStrictEqual(["quiz", "quiz2"]);
   });
 
@@ -1166,12 +1183,15 @@ describe(lessonPlayerReducer, () => {
     expect(getCurrentStep(recovered)?.id).toBe("q1");
 
     const back = lessonPlayerReducer(recovered, { direction: "prev", type: "navigate" });
+
     expect([getCurrentStep(back)?.id, back.notice]).toStrictEqual(["e1", null]);
 
     const again = lessonPlayerReducer(back, { type: "continue" });
+
     expect([getCurrentStep(again)?.id, again.notice]).toStrictEqual(["q1", "answerNotSaved"]);
 
     const checked = playOn(again, answerCheck("q1", false));
+
     expect([checked.phase, checked.notice]).toStrictEqual(["feedback", "answerNotSaved"]);
 
     const answered = lessonPlayerReducer(checked, { type: "continue" });
@@ -1963,6 +1983,7 @@ describe(lessonPlayerReducer, () => {
 
   it("says answers aren't saved yet from a save that didn't get through until all are saved", () => {
     const failed = play([checkStep("q1")], [{ type: "saveFailed" }]);
+
     expect(failed.unsavedAnswers).toBe(true);
     expect(lessonPlayerReducer(failed, { type: "allSaved" }).unsavedAnswers).toBe(false);
   });

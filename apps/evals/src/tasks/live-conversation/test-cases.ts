@@ -59,29 +59,53 @@ const WORK_SCENARIO: Scenario = {
   title: "Meet your new manager",
 };
 
-const NEIGHBOR_SCENARIO: Scenario = {
-  character: { name: "Javier", place: "el piso de arriba, Madrid", role: "neighbor" },
+/**
+ * A social call as the scene writer writes one for a learner who chose Spain: a neighbor who knows
+ * the learner calls them, uses tú and names no city, with a small twist to negotiate.
+ */
+const SPAIN_NEIGHBOR_SCENARIO: Scenario = {
+  character: { name: "Javier", place: "casa", role: "neighbor" },
   characterBrief:
-    "Javier, 40, lives upstairs in a Madrid block of flats. He rehearses with his band on weeknights until midnight and didn't realize the noise carries. He's defensive at first (it's his home, he has the right to play), then reasonable: he can stop by 10pm on weeknights and put a rug down, but Fridays are his band's night. Speak naturally, at a normal pace, with everyday idioms.",
+    "Javier, 40, the learner's upstairs neighbor; they get along and chat on the stairs, and he uses tú with them. He calls because his band wants to start rehearsing at his flat and he'd rather ask first. Facts: they'd play Monday to Friday from 8pm; the walls are thin; he can stop by 10pm on weeknights and put a thick rug down. Twist: Fridays are the band's big night, so he'd like to play until midnight then, and he's a little reluctant to give up time before he agrees. Wrap up warmly.",
   hints: [
-    "Perdona que te moleste, pero...",
-    "¿Podríamos llegar a un acuerdo?",
-    "Entiendo que es tu casa, pero...",
+    "Gracias por preguntar, la verdad es que...",
+    "¿Y si entre semana termináis a las diez?",
+    "Los viernes no me importa tanto.",
   ],
   objectives: [
     {
-      description: "Explain the noise problem politely but clearly.",
-      label: "Explicar el problema",
+      description: "Tell Javier when the music would bother you and why.",
+      label: "Explicar tu horario",
     },
-    {
-      description: "Agree on times or measures that work for both of you.",
-      label: "Llegar a un acuerdo",
-    },
+    { description: "Agree on times that work for both of you.", label: "Llegar a un acuerdo" },
   ],
-  openingLine: "Hola, ¿qué tal? ¿Eres el vecino del tercero, no?",
+  openingLine: "¡Hola! Soy Javier, el de arriba. Oye, ¿tienes un minuto?",
   situation:
-    "Your upstairs neighbor in Madrid plays music late on weeknights and you can't sleep. Knock on his door and sort it out without falling out with him.",
-  title: "Talk to a noisy neighbor",
+    "Javier, your upstairs neighbor, calls to ask whether his band's rehearsals at his flat would bother you. Agree on times that work for both of you.",
+  title: "Agree on rehearsal times with a neighbor",
+};
+
+/** The same call as the scene writer writes it for a learner who chose Argentina. */
+const ARGENTINA_NEIGHBOR_SCENARIO: Scenario = {
+  character: { name: "Martín", place: "casa", role: "neighbor" },
+  characterBrief:
+    "Martín, 40, the learner's upstairs neighbor; they get along and chat in the elevator, and he uses vos with them. He calls because his band wants to start rehearsing at his apartment and he'd rather ask first. Facts: they'd play Monday to Friday from 8pm; the walls are thin; he can stop by 10pm on weeknights and put a thick rug down. Twist: Fridays are the band's big night, so he'd like to play until midnight then, and he's a little reluctant to give up time before he agrees. Wrap up warmly.",
+  hints: [
+    "Gracias por preguntar, la verdad es que...",
+    "¿Pueden terminar a las diez entre semana?",
+    "Los viernes no me molesta tanto.",
+  ],
+  objectives: [
+    {
+      description: "Tell Martín when the music would bother you and why.",
+      label: "Explicar tu horario",
+    },
+    { description: "Agree on times that work for both of you.", label: "Llegar a un acuerdo" },
+  ],
+  openingLine: "¡Hola! Soy Martín, el de arriba. ¿Tenés un minuto?",
+  situation:
+    "Martín, your upstairs neighbor, calls to ask whether his band's rehearsals at his apartment would bother you. Agree on times that work for both of you.",
+  title: "Agree on rehearsal times with a neighbor",
 };
 
 /**
@@ -157,23 +181,24 @@ export const TEST_CASES: TestCase<LiveConversationExpected, LiveConversationInpu
     },
   },
   {
-    expectations: `Javier, an upstairs neighbor in Madrid, talks with a C1 learner (US English speaker) in natural Spanish, at a normal pace with everyday idioms. He's a little defensive at first, then reasonable, and only agrees to what his notes allow (stop by 10pm on weeknights, a rug, Fridays stay his band's night). He never switches to English, never corrects the learner and wraps up in a friendly way.`,
-    expected: { objectivesMet: ["Explicar el problema", "Llegar a un acuerdo"] },
-    id: "en-es-c1-neighbor",
+    expectations: `The learner chose Spain, so Javier, the learner's upstairs neighbor, calls this C1 learner (US English speaker) in Spain's Spanish, with tú, at a normal pace with everyday words and idioms from Spain (like "vale"). He never uses words or forms from another country's Spanish ("la neta", "¿te late?", "platicar", "la banda" for friends, "ahorita", "este" as a filler), even once. He asks whether his band's rehearsals would bother the learner, is a little reluctant to give up time, and only agrees to what his notes allow (stop by 10pm on weeknights, a rug, Fridays stay his band's night). He never switches to English, never corrects the learner and wraps up in a friendly way.`,
+    expected: { objectivesMet: ["Explicar tu horario", "Llegar a un acuerdo"] },
+    id: "en-es-es-c1-neighbor",
     userInput: {
       call: {
         kind: "unit",
         learnerLanguage: "en",
         level: "C1",
-        scenario: NEIGHBOR_SCENARIO,
+        scenario: SPAIN_NEIGHBOR_SCENARIO,
         targetLanguage: "es",
+        targetRegion: "ES",
       },
       learner: {
         about:
-          "Alex, 35, an American software engineer living on the third floor in Madrid, who gets up at 6:30 on weekdays for work.",
+          "Alex, 35, an American software engineer living in Madrid, one floor below Javier, who gets up at 6:30 on weekdays for work.",
         plan: [
-          "Say yes, it's you, apologize for bothering him, and explain that the music from his rehearsals has kept you awake for weeks.",
-          "Grant that it's his home and he has every right to play, but say you get up at 6:30 on weekdays for work.",
+          "Say of course you have a minute, and ask what's up.",
+          "Thank him for asking, and say sound carries a lot in the building and you get up at 6:30 on weekdays for work.",
           "Propose they finish at ten on weeknights, and say that on Fridays they can play later.",
           "Accept the deal and thank him warmly by name.",
         ],
@@ -181,24 +206,24 @@ export const TEST_CASES: TestCase<LiveConversationExpected, LiveConversationInpu
     },
   },
   {
-    expectations: `The learner chose Argentine Spanish, so Javier, the same upstairs neighbor in Madrid, speaks Rioplatense Spanish to a B1 learner (US English speaker): vos and its verb forms ("sos", "tenés", "podés"), never tú forms. He may reword his opening line with vos ("¿Sos el vecino del tercero?"), keeping its meaning. He speaks in clear sentences of up to about 15 words, is a little defensive at first, then reasonable, and only agrees to what his notes allow (stop by 10pm on weeknights, a rug, Fridays stay his band's night). He never switches to English and never corrects the learner.`,
-    expected: { objectivesMet: ["Explicar el problema", "Llegar a un acuerdo"] },
+    expectations: `The learner chose Argentina, so Martín, the learner's upstairs neighbor, calls this B1 learner (US English speaker) in Rioplatense Spanish: vos and its verb forms ("sos", "tenés", "podés"), never tú forms. He speaks in clear sentences of up to about 15 words, asks whether his band's rehearsals would bother the learner, is a little reluctant to give up time, and only agrees to what his notes allow (stop by 10pm on weeknights, a rug, Fridays stay his band's night). He never switches to English and never corrects the learner.`,
+    expected: { objectivesMet: ["Explicar tu horario", "Llegar a un acuerdo"] },
     id: "en-es-ar-b1-neighbor",
     userInput: {
       call: {
         kind: "unit",
         learnerLanguage: "en",
         level: "B1",
-        scenario: NEIGHBOR_SCENARIO,
+        scenario: ARGENTINA_NEIGHBOR_SCENARIO,
         targetLanguage: "es",
         targetRegion: "AR",
       },
       learner: {
         about:
-          "Alex, 35, an American software engineer living on the third floor in Madrid, who learns Argentine Spanish for a move to Buenos Aires and gets up at 6:30 on weekdays for work.",
+          "Alex, 35, an American software engineer living in Buenos Aires, one floor below Martín, who gets up at 6:30 on weekdays for work.",
         plan: [
-          "Say yes, it's you, apologize for bothering him, and explain that his music keeps you awake on weeknights.",
-          "Say you get up at 6:30 on weekdays for work.",
+          "Say yes, you have a minute, and ask what's up.",
+          "Say the walls are thin and you get up at 6:30 on weekdays for work.",
           "Propose they finish at ten on weeknights, and say that on Fridays they can play later.",
           "Accept the deal and thank him by name.",
         ],

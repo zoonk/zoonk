@@ -1,44 +1,39 @@
-import { confirmLessonWriter, followRun } from "../../apps/main/e2e/generation-run.ts";
+import { followRun } from "../../apps/main/e2e/generation-run.ts";
 import { personaRunId } from "../../packages/core/src/seed/persona-run-id.ts";
 import { type Steps } from "./record.mts";
 
-const PATH_PATTERN =
-  /^\/(?:[a-z]{2}(?:-[a-zA-Z]{2})?\/)?(?<screen>learn|start)\/(?<id>[a-f\d-]{36})$/u;
+const PATH_PATTERN = /^\/(?:[a-z]{2}(?:-[a-zA-Z]{2})?\/)?start\/(?<id>[a-f\d-]{36})$/u;
 
 const FIRST_STEP_AGE_MS = 16_000;
 const RUNNING_STEP_AGE_MS = 10_000;
 const WAIT_VISIBLE_TIMEOUT_MS = 20_000;
 
 export function capturePersonaWait(path: string): Steps {
-  const { id, screen } = PATH_PATTERN.exec(path)?.groups ?? {};
+  const id = PATH_PATTERN.exec(path)?.groups?.id;
 
-  if (!id || !screen) {
+  if (!id) {
     throw new Error(
-      "--wait needs the /start/<goalId> or /learn/<lessonId> path printed by dev:persona.",
+      "--wait needs the /start/<goalId> path printed by dev:persona --state plan-building. A lesson being written is a real run: capture its /learn path without --wait.",
     );
   }
 
   return async ({ page, shot }) => {
-    const lesson = screen === "learn";
-    const runId = personaRunId(id);
     const now = Date.now();
 
-    const [first, second] = lesson
-      ? ["planLesson", "writeLesson"]
-      : ["understandGoal", "buildSkillGraph"];
-
-    await Promise.all([
-      followRun({
-        events: [
-          { at: now - FIRST_STEP_AGE_MS, entityId: id, status: "started", step: first },
-          { at: now - RUNNING_STEP_AGE_MS, entityId: id, status: "completed", step: first },
-          { at: now - RUNNING_STEP_AGE_MS, entityId: id, status: "started", step: second },
-        ],
-        page,
-        runId,
-      }),
-      lesson && confirmLessonWriter({ lessonId: id, page, runId }),
-    ]);
+    await followRun({
+      events: [
+        { at: now - FIRST_STEP_AGE_MS, entityId: id, status: "started", step: "understandGoal" },
+        {
+          at: now - RUNNING_STEP_AGE_MS,
+          entityId: id,
+          status: "completed",
+          step: "understandGoal",
+        },
+        { at: now - RUNNING_STEP_AGE_MS, entityId: id, status: "started", step: "buildSkillGraph" },
+      ],
+      page,
+      runId: personaRunId(id),
+    });
 
     await page.goto(path);
 
@@ -48,6 +43,6 @@ export function capturePersonaWait(path: string): Steps {
       )
       .waitFor({ timeout: WAIT_VISIBLE_TIMEOUT_MS });
 
-    await shot(lesson ? "Lesson being written" : "Plan being built", { settle: false });
+    await shot("Plan being built", { settle: false });
   };
 }

@@ -252,6 +252,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
     });
 
     const [waiting] = await readWaitingGoals();
+
     expect(waiting?.input.goals[0]?.targetDate).toBeUndefined();
 
     await expect(

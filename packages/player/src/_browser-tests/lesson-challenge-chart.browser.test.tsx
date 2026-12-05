@@ -35,6 +35,7 @@ describe("challenge charts", () => {
     await press("Enter");
 
     const chart = page.getByRole("figure", { name: "Detector scan" });
+
     await expect.element(chart).toBeVisible();
 
     await expect
@@ -60,10 +61,12 @@ describe("challenge charts", () => {
     await press("Enter");
 
     const chart = page.getByRole("figure", { name: "Detector scan" });
+
     await expect.element(chart).toBeVisible();
 
     const title = chart.element().querySelector("figcaption");
     const cell = chart.getByRole("cell", { name: "952 counts/s" });
+
     await expect.element(cell).toBeInTheDocument();
 
     expect(title && containerLive(title)).toBe("polite");
@@ -77,7 +80,9 @@ describe("challenge charts", () => {
         await press("Enter");
 
         const first = page.getByRole("figure", { name: "Detector scan" });
+
         await expect.element(first).toBeVisible();
+
         const drawn = first.element();
         const top = topInLog(drawn);
 
@@ -85,6 +90,7 @@ describe("challenge charts", () => {
         await page.getByRole("button", { name: /^Check/u }).click();
 
         const next = page.getByRole("figure", { name: "Finer scan, B to D" });
+
         await expect.element(next).toBeVisible();
 
         expect(first.element()).toBe(drawn);
@@ -114,10 +120,12 @@ describe("challenge charts", () => {
         await press("Enter");
 
         await expect.element(page.getByRole("figure", { name: "Detector scan" })).toBeVisible();
+
         await page.getByRole("radio", { name: "Scan again in finer steps from B to D" }).click();
         await page.getByRole("button", { name: /^Check/u }).click();
 
         const next = page.getByRole("figure", { name: "Finer scan, B to D" });
+
         await expect.element(next).toBeVisible();
 
         await expect

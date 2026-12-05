@@ -168,6 +168,7 @@ describe(updateMemoryFromActivity, () => {
     });
 
     const replaced = await prisma.memoryFact.findUniqueOrThrow({ where: { id: medicine.id } });
+
     expect(replaced).toMatchObject({ status: "superseded", supersededById: change?.fact?.id });
 
     await undoMemoryChanges({
@@ -205,6 +206,7 @@ describe(updateMemoryFromActivity, () => {
     expect(gateMemoryFact).not.toHaveBeenCalled();
 
     const removed = await prisma.memoryFact.findUniqueOrThrow({ where: { id: football.id } });
+
     expect(removed.status).toBe("deleted");
   });
 
@@ -230,6 +232,7 @@ describe(updateMemoryFromActivity, () => {
     await updateMemoryFromActivity(chat(user.id, "Remember that I have ADHD"));
 
     const stored = await prisma.memoryFact.findFirstOrThrow({ where: { userId: user.id } });
+
     expect(stored).toMatchObject({ sensitive: true, statement: "Has ADHD" });
   });
 
@@ -295,6 +298,7 @@ describe(updateMemoryFromActivity, () => {
     );
 
     const stored = await prisma.memoryFact.findFirstOrThrow({ where: { userId: user.id } });
+
     expect(stored.sourceRef).toStrictEqual({ id: goal.id, kind: "onboarding" });
   });
 
@@ -370,6 +374,7 @@ describe(updateMemoryFromActivity, () => {
     await expect(updateMemoryFromActivity(chat(user.id))).resolves.toStrictEqual([]);
 
     const active = await prisma.memoryFact.count({ where: { status: "active", userId: user.id } });
+
     expect(active).toBe(0);
   });
 });

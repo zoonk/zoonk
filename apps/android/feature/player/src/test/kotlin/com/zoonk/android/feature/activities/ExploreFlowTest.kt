@@ -5,9 +5,11 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.player.LessonPlayerHarness
 import com.zoonk.android.feature.player.steps.activityRenderers
 import com.zoonk.android.feature.player.summaryStep
+import com.zoonk.android.ui.testing.appString
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -33,8 +35,8 @@ class ExploreFlowTest {
         names.forEach { name ->
             assertTrue("$name has no canvas", name.substringBefore('.') in activityRenderers)
             rule.onNodeWithText(name).assertIsDisplayed()
-            rule.onNodeWithText("Check").assertDoesNotExist()
-            harness.tap("Next")
+            rule.onNodeWithText(appString(R.string.player_action_check)).assertDoesNotExist()
+            harness.tap(appString(R.string.player_action_next))
         }
     }
 }

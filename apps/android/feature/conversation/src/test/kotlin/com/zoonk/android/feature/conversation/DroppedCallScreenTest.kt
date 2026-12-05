@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.livecall.LiveCallFailure
 import com.zoonk.android.feature.livecall.LiveCallPhase
 import com.zoonk.android.ui.components.Limit
@@ -17,6 +18,7 @@ import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -49,8 +51,8 @@ class DroppedCallScreenTest {
     fun aCallItsCallTimeEndedIsTitledByWhatRanOutNotAsDropped() {
         showDropped(DroppedCall(DroppedReason.Limit, retry = null), Limit.Reached(LimitTier.Free, LimitPeriod.Rolling30Days))
 
-        compose.onNodeWithText("The call dropped").assertDoesNotExist()
-        compose.onAllNodesWithText("You've used your call time").assertCountEquals(1)
+        compose.onNodeWithText(appString(R.string.conversation_dropped_title)).assertDoesNotExist()
+        compose.onAllNodesWithText(appString(R.string.limit_call_time_used)).assertCountEquals(1)
     }
 
     /** Calls paused for everyone: the title says so, and nothing offers to call again now. */
@@ -58,9 +60,9 @@ class DroppedCallScreenTest {
     fun aCallThatPausedSaysSoAndOffersNoCallAgain() {
         showDropped(droppedCall(continuing = true, LiveCallPhase.Failed, LiveCallFailure.CallsPaused, micBlocked = false)!!)
 
-        compose.onNodeWithText("The call dropped").assertDoesNotExist()
-        compose.onAllNodesWithText("Calls are paused").assertCountEquals(1)
-        compose.onNodeWithText("Call again").assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.conversation_dropped_title)).assertDoesNotExist()
+        compose.onAllNodesWithText(appString(R.string.conversation_paused_title)).assertCountEquals(1)
+        compose.onNodeWithText(appString(R.string.conversation_call_again)).assertDoesNotExist()
     }
 
     /** A call the month's cap cut off: once the day comes, its title says the time is back over "You can try again now.", and Call again. */
@@ -82,17 +84,19 @@ class DroppedCallScreenTest {
             }
         }
 
-        compose.onNodeWithText("You've used your call time").assertExists()
-        compose.onNodeWithText("Call again").assertDoesNotExist()
-        val title = compose.onNodeWithText("You've used your call time").getBoundsInRoot().top
+        compose.onNodeWithText(appString(R.string.limit_call_time_used)).assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_call_again)).assertDoesNotExist()
+        val title = compose.onNodeWithText(appString(R.string.limit_call_time_used)).getBoundsInRoot().top
 
         clock.passOpening()
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Call again").fetchSemanticsNodes().isNotEmpty() }
-        assertEquals(title, compose.onNodeWithText("Your call time is back").getBoundsInRoot().top)
-        compose.onNodeWithText("You've used your call time").assertDoesNotExist()
-        compose.onNodeWithText("The call dropped").assertDoesNotExist()
-        compose.onNodeWithText("You can try again now.").assertExists()
-        compose.onNodeWithText("Call again").performClick()
+        compose.waitUntil(
+            10_000,
+        ) { compose.onAllNodesWithText(appString(R.string.conversation_call_again)).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(title, compose.onNodeWithText(appString(R.string.limit_call_time_back)).getBoundsInRoot().top)
+        compose.onNodeWithText(appString(R.string.limit_call_time_used)).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.conversation_dropped_title)).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.limit_try_again_now)).assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_call_again)).performClick()
 
         assertEquals(1, retries)
     }

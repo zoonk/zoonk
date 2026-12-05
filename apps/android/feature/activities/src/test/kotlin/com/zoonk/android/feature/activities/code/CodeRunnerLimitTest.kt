@@ -14,8 +14,10 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.ui.testing.appString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -55,17 +57,17 @@ class CodeRunnerLimitTest {
     fun aGuestsRefusalPutsCreatingAnAccountInRunsPlace() {
         refuse(403, "SIGN_UP_REQUIRED")
 
-        rule.onNodeWithText("This needs a free account").assertExists()
-        rule.onNodeWithText("Create a free account").assertIsEnabled()
-        rule.onNodeWithText("Run").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.limit_sign_up_required)).assertExists()
+        rule.onNodeWithText(appString(R.string.limit_create_account)).assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.activities_code_run)).assertDoesNotExist()
     }
 
     @Test
     fun theDaysCeilingTurnsRunAndEnterOff() {
         refuse(429, "USAGE_LIMIT_REACHED", """{"limit":{"limit":300,"period":"day","resource":"codeRun","tier":"free"}}""")
 
-        rule.onNodeWithText("Subscribe").assertDoesNotExist()
-        rule.onNodeWithText("Run").assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.activities_code_run)).assertIsNotEnabled()
         pressEnterInTheLine()
         assertEquals(1, runs.requests.size)
     }
@@ -74,16 +76,16 @@ class CodeRunnerLimitTest {
     fun aShortBreakTurnsRunOffUntilItsWaitEnds() {
         refuse(429, "SLOW_DOWN", """{"retryAfterSeconds":30}""")
 
-        rule.onNodeWithText("Run").assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.activities_code_run)).assertIsNotEnabled()
         pressEnterInTheLine()
         assertEquals(1, runs.requests.size)
 
         rule.mainClock.advanceTimeBy(WAIT_MS)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Run").assertIsEnabled()
-        rule.onNodeWithContentDescription("You can try again now.").assertExists()
-        rule.onNodeWithText("Run").performClick()
+        rule.onNodeWithText(appString(R.string.activities_code_run)).assertIsEnabled()
+        rule.onNodeWithContentDescription(appString(R.string.limit_try_again_now)).assertExists()
+        rule.onNodeWithText(appString(R.string.activities_code_run)).performClick()
         rule.waitForIdle()
         assertEquals(2, runs.requests.size)
     }

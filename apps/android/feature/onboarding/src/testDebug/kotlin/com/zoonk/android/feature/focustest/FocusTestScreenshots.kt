@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -47,6 +48,7 @@ import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.questions.NotToday
 import com.zoonk.android.feature.questions.PlacementNote
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -100,12 +102,12 @@ class FocusTestScreenshots(
         )
 
     @Test
-    fun question() = shoot("question", startable(focusSittingOf(answered = 3))) { tap("Start") }
+    fun question() = shoot("question", startable(focusSittingOf(answered = 3))) { tap(appString(R.string.placementtest_start)) }
 
     @Test
     fun questionManyUnknown() =
         shoot("question-many-unknown", startable(focusSittingOf(answered = 5, hint = "manyUnknown"))) {
-            tap("Start")
+            tap(appString(R.string.placementtest_start))
         }
 
     @Test
@@ -212,14 +214,14 @@ class FocusTestScreenshots(
     fun proposalApplied() =
         shoot("proposal-applied", closing(focusOf(state = "proposed", proposal = PROPOSAL)), onPlan = true) {
             seeResult()
-            tap("Update my plan")
+            tap(appString(R.string.focustest_update_plan))
         }
 
     @Test
     fun proposalNotNow() =
         shoot("proposal-not-now", closing(focusOf(state = "proposed", proposal = PROPOSAL)), onPlan = true) {
             seeResult()
-            tap("Not now")
+            tap(appString(R.string.focustest_not_now))
         }
 
     /** Over an exam's test question inside a session; the second one after "Not today" didn't save. */

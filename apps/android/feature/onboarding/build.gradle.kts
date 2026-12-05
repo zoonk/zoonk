@@ -13,6 +13,5 @@ dependencies {
     implementation(libs.androidx.compose.material3.adaptive)
     implementation(libs.androidx.core)
 
-    testImplementation(testFixtures(project(":feature:account")))
     testImplementation(testFixtures(project(":feature:plan")))
 }

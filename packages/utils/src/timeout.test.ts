@@ -30,6 +30,7 @@ describe(settleWithin, () => {
     await expect(settled).resolves.toStrictEqual({ status: "timedOut" });
 
     await vi.advanceTimersByTimeAsync(5000);
+
     await expect(settled).resolves.toStrictEqual({ status: "timedOut" });
   });
 

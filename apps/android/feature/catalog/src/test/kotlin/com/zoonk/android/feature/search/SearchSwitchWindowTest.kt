@@ -29,6 +29,8 @@ import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LearningProfile
 import kotlinx.coroutines.CompletableDeferred
@@ -79,9 +81,9 @@ class SearchSwitchWindowTest {
         try {
             scenario.onActivity { it.compose() }
             rule.runOnIdle { SearchSwitchWindow.navigator.open(AppRoute.Catalog()) }
-            rule.onNodeWithContentDescription("Search or ask").performClick()
-            rule.onNodeWithText("Switch to Learn French").assertExists()
-            rule.onNodeWithText("Switch to Learn French").performClick()
+            rule.onNodeWithContentDescription(appString(R.string.search_open)).performClick()
+            rule.onNodeWithText(appString(R.string.search_switch_goal, "Learn French")).assertExists()
+            rule.onNodeWithText(appString(R.string.search_switch_goal, "Learn French")).performClick()
             rule.waitForIdle()
             assertEquals(1, saves)
             rule.onNodeWithText(failure()).assertExists()
@@ -127,8 +129,8 @@ class SearchSwitchWindowTest {
         try {
             scenario.onActivity { it.compose() }
             rule.runOnIdle { SearchSwitchWindow.navigator.open(AppRoute.Catalog()) }
-            rule.onNodeWithContentDescription("Search or ask").performClick()
-            rule.onNodeWithText("Switch to Learn French").performClick()
+            rule.onNodeWithContentDescription(appString(R.string.search_open)).performClick()
+            rule.onNodeWithText(appString(R.string.search_switch_goal, "Learn French")).performClick()
             rule.waitForIdle()
             assertEquals(listOf(other), asked)
             val visit = switching.visit.number
@@ -139,7 +141,7 @@ class SearchSwitchWindowTest {
                 rule.runOnIdle { SearchSwitchWindow.navigator.open(AppRoute.Lesson("lesson-1")) }
                 rule.waitForIdle()
             } else {
-                RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+                setWindowQualifiers("w1280dp-h900dp")
                 scenario.recreate()
             }
             gate.complete(saved)
@@ -157,7 +159,7 @@ class SearchSwitchWindowTest {
             assertNull(switching.failed.value)
             if (!saved && !leave) rule.onNodeWithText(failure()).assertExists() else rule.onNodeWithText(failure()).assertDoesNotExist()
             rule.runOnIdle { SearchSwitchWindow.navigator.open(AppRoute.Catalog()) }
-            RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+            setWindowQualifiers("w411dp-h891dp")
             scenario.recreate()
             scenario.onActivity { it.compose() }
             rule.waitForIdle()

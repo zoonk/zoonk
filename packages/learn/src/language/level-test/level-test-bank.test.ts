@@ -40,6 +40,7 @@ describe(toBankRun, () => {
 
   it("waits for the run it asked for until it claims the questions", () => {
     const asked = askedBankWait({ preparing: idle, started: true });
+
     expect(run(asked)).toMatchObject({ failure: null, status: "waiting" });
 
     vi.setSystemTime(ASKED_AT + 3000);

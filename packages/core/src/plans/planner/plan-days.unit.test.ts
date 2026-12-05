@@ -122,6 +122,7 @@ describe("a plan's original first day", () => {
     });
 
     expect(describeDay(start)).toMatchObject({ open: false, share: 0 });
+
     const continuationStart = fromIsoDate("2026-10-02");
 
     const continuation = createLearnDays({

@@ -115,6 +115,7 @@ async function createTestOutLearner() {
 async function answerRight(page: Page) {
   const quick = page.getByRole("radio", { exact: true, name: "Right answer" });
   const first = page.getByRole("checkbox", { exact: true, name: RIGHT_PICKS[0] });
+
   await expect(quick.or(first)).toBeVisible();
 
   if (await quick.isVisible()) {
@@ -159,6 +160,7 @@ test.describe("A chapter's test", () => {
 
     // Sending the answers reads the page again, and the result still tells what the test earned.
     const wayOn = page.getByRole("link", { name: /^Continue/u });
+
     await expect(wayOn).toBeHidden();
 
     await pressThrough(
@@ -180,6 +182,7 @@ test.describe("A chapter's test", () => {
     ).resolves.toBe(1);
 
     await page.keyboard.press("Enter");
+
     await expect(page).toHaveURL(new RegExp(`/content/chapters/${chapterId}$`, "u"));
   });
 });

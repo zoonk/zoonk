@@ -48,6 +48,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

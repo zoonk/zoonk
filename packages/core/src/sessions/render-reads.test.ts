@@ -19,6 +19,7 @@ describe("saved session render reads", () => {
       const { goal } = await sessionGoalFixture({ userId: user.id });
       mockSession(user.id);
       const today = await getTodayStudySession({ goalId: goal.id });
+
       expect(today.status).toBe("ready");
 
       if (today.status !== "ready") {
@@ -35,6 +36,7 @@ describe("saved session render reads", () => {
       };
 
       const counts = await countDatabaseStatements<{ status: string }>(readers[name]);
+
       expect(counts.writes).toBe(0);
       expect(counts.result.status).toBe("ready");
     },

@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
@@ -24,7 +25,10 @@ import com.zoonk.android.feature.session.blockId
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.feature.session.studyBlocks
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appLocale
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -110,7 +114,7 @@ class QuestionBlockScreenshots {
         if (open) rule.unfoldBook(folds)
         if (check) {
             rule.onNodeWithText("Moon", substring = true).tapForRender()
-            rule.onNodeWithText("Check").tapForRender()
+            rule.onNodeWithText(appString(R.string.practice_check)).tapForRender()
             rule.waitForIdle()
         }
         write(name)
@@ -321,7 +325,7 @@ class QuestionBlockScreenshots {
         }
         rule.mainClock.advanceTimeBy(10_000)
         if (fold) rule.unfoldBook(folds)
-        rule.onNodeWithText(if (mapReview) "3\u00A0min" else "1\u00A0min").assertExists()
+        rule.onNodeWithText(formatMinutes(if (mapReview) 3 else 1, appLocale())).assertExists()
         write(name)
     }
 

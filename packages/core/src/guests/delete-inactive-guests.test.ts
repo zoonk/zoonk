@@ -204,6 +204,7 @@ describe(deleteInactiveGuests, () => {
     );
 
     await expect(prisma.user.findUnique({ where: { id: guest.id } })).resolves.toBeNull();
+
     vi.unstubAllEnvs();
   });
 

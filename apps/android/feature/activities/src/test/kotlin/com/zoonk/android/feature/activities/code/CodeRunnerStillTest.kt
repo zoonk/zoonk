@@ -10,6 +10,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.height
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.hasAppPlural
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -26,9 +30,13 @@ class CodeRunnerStillTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun run() = rule.onNodeWithText("Run").getUnclippedBoundsInRoot()
+    private fun run() = rule.onNodeWithText(appString(R.string.activities_code_run)).getUnclippedBoundsInRoot()
 
-    private fun panel() = rule.onNode(hasContentDescription("A Java program", substring = true)).getUnclippedBoundsInRoot()
+    private fun panel() =
+        rule
+            .onNode(
+                hasAppPlural(R.plurals.activities_code_runner_summary, 7, "Java", 7, "5050"),
+            ).getUnclippedBoundsInRoot()
 
     private fun editLine(text: String) {
         rule.onNode(hasSetTextAction()).performTextReplacement(text)
@@ -53,15 +61,15 @@ class CodeRunnerStillTest {
         assertEquals("the first edit leaves Run where it was", runAt, run())
         val height = panel().height
 
-        rule.onNodeWithText("Run").performClick()
+        rule.onNodeWithText(appString(R.string.activities_code_run)).performClick()
         rule.mainClock.advanceTimeBy(PAST_THE_PHASE_DELAY)
         rule.waitForIdle()
-        rule.onNodeWithText("Running…").assertExists()
+        rule.onNodeWithText(appString(R.string.activities_code_phase_running)).assertExists()
         assertEquals("a run's phase holds the panel's height", height, panel().height)
 
         held.complete(Unit)
         rule.waitForIdle()
-        rule.onNodeWithText("Running…").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.activities_code_phase_running)).assertDoesNotExist()
         assertEquals("the result holds the panel's height", height, panel().height)
 
         editLine(LOOP)
@@ -70,7 +78,7 @@ class CodeRunnerStillTest {
 
         val again = CompletableDeferred<Unit>()
         runs.gate = again
-        rule.onNodeWithText("Run").performClick()
+        rule.onNodeWithText(appString(R.string.activities_code_run)).performClick()
         rule.waitForIdle()
         rule.onNodeWithText(CHANGED_CODE).assertDoesNotExist()
         again.complete(Unit)
@@ -80,7 +88,7 @@ class CodeRunnerStillTest {
 
     private companion object {
         const val LOOP = "        for (int n = 1; n < 100; n++) total += n;"
-        const val CHANGED_CODE = "You changed the code. Run it again to see the new output."
+        val CHANGED_CODE get() = appString(R.string.activities_code_changed_code)
         const val PAST_THE_PHASE_DELAY = 500L
     }
 }

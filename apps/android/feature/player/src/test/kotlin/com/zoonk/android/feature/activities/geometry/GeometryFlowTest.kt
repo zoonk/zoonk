@@ -7,9 +7,13 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.player.LessonPlayerHarness
 import com.zoonk.android.feature.player.checkResult
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.hasAppPlural
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -36,9 +40,9 @@ class GeometryFlowTest {
     private fun add(element: String) = rule.onNodeWithContentDescription(element).performScrollTo().performClick()
 
     private fun buildCarbonDioxide() {
-        add("Add Carbon")
-        add("Add Oxygen bonded to Carbon 1")
-        add("Add Oxygen bonded to Carbon 1")
+        add(appString(R.string.activities_geometry_molecule_add, carbon))
+        add(appString(R.string.activities_geometry_molecule_add_bonded, oxygen, atom(carbon, 1)))
+        add(appString(R.string.activities_geometry_molecule_add_bonded, oxygen, atom(carbon, 1)))
     }
 
     @Test
@@ -48,9 +52,21 @@ class GeometryFlowTest {
 
         buildCarbonDioxide()
         restoration.emulateSavedInstanceStateRestore()
-        rule.onNodeWithContentDescription("Undo").performScrollTo().performClick()
+        rule.onNodeWithContentDescription(appString(R.string.activities_geometry_molecule_undo)).performScrollTo().performClick()
 
-        rule.onNodeWithContentDescription("Oxygen 2:", substring = true).assertDoesNotExist()
-        rule.onNodeWithContentDescription("Oxygen 1: 1 of 2 bonds").assertExists()
+        rule.onNode(hasAppPlural(R.plurals.activities_geometry_molecule_atom_bonds, 2, atom(oxygen, 2), null, null)).assertDoesNotExist()
+        rule
+            .onNodeWithContentDescription(
+                appPlural(R.plurals.activities_geometry_molecule_atom_bonds, 2, atom(oxygen, 1), 1, 2),
+            ).assertExists()
     }
 }
+
+private val carbon get() = appString(R.string.activities_geometry_element_carbon)
+private val oxygen get() = appString(R.string.activities_geometry_element_oxygen)
+
+/** An atom as the board names it, "Oxygen 1". */
+private fun atom(
+    element: String,
+    number: Int,
+): String = appString(R.string.activities_geometry_molecule_atom, element, "$number")

@@ -26,9 +26,11 @@ describe("material that's still being read, or that has nothing to read", () => 
 
   it("reads an upload's status again, and nothing when it's gone", async () => {
     respond({ id: "s1", readStatus: "unreadable", title: "Notes.jpg" });
+
     await expect(readUploadStatus("s1")).resolves.toBe("unreadable");
 
     respond({ error: { code: "NOT_FOUND", message: "Source not found" } }, 404);
+
     await expect(readUploadStatus("s1")).resolves.toBeNull();
   });
 

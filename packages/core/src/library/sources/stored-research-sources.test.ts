@@ -139,6 +139,7 @@ describe(findStoredResearchSources, () => {
     ]);
 
     acceptOnly([]);
+
     await expect(findStoredResearchSources(request(word, "syllabus"))).resolves.toStrictEqual([]);
   });
 

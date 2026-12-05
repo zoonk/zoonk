@@ -290,6 +290,7 @@ describe("plan changes the buddy proposes", () => {
     const graph = stored.graph as { skills: { area: string | null; skillId: string }[] };
 
     const [first, ...rest] = library.graph.skills.map((entry) => entry.skillId);
+
     expect(graph.skills.map((entry) => entry.skillId)).toStrictEqual([first, skill.id, ...rest]);
     expect(graph.skills[1]?.area).toBe("Math");
 
@@ -512,6 +513,7 @@ describe("plan changes the buddy proposes", () => {
     expect(positions.toSorted((a, b) => a - b)).toStrictEqual(positions);
 
     const gaps = positions.slice(1).map((position, index) => position - (positions[index] ?? 0));
+
     expect(gaps.every((gap) => gap > 1)).toBe(true);
   });
 
@@ -711,6 +713,7 @@ describe("plan changes the buddy proposes", () => {
     );
 
     const last = vi.mocked(interpretPlanEdit).mock.lastCall?.[0];
+
     expect(last?.memory).not.toContain("Works as a nurse");
   });
 
@@ -1298,6 +1301,7 @@ describe("plan changes the buddy proposes", () => {
     });
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(saved.settings).toMatchObject({ focusAreas: [], reducedAreas: ["Math"] });
 
     const asked = await askBuddy({ goalId: goal.id, question: "How is my plan now?" });

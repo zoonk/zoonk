@@ -65,7 +65,9 @@ function isBridgeSession(value: unknown): value is BridgeSession {
 
 async function readSessions({ bridge, request }: { bridge: string; request: APIRequestContext }) {
   const response = await request.get(`${bridge}/control/sessions`);
+
   expect(response.ok()).toBe(true);
+
   const body: unknown = await response.json();
 
   if (!Array.isArray(body) || !body.every((session: unknown) => isBridgeSession(session))) {
@@ -319,6 +321,7 @@ test("the durable deadline hangs up an established WebRTC peer when the client n
   liveCallResources: owned,
 }) => {
   test.setTimeout(DEADLINE_MS + 45_000);
+
   const { bridge, peerContext } = owned;
 
   const { goal, renting, user } = await createLanguageLearner({ withSubscription: true });
@@ -392,7 +395,9 @@ test("the durable deadline hangs up an established WebRTC peer when the client n
   await page.clock.pauseAt(new Date(Date.now() + 1000));
   const first = await reconnectingCheckpoint({ callId: call.id, userId: user.id });
   await callButton.click();
+
   await expect.poll(offeredSession).toBeDefined();
+
   const session = await offeredSession();
 
   if (!session) {
@@ -402,6 +407,7 @@ test("the durable deadline hangs up an established WebRTC peer when the client n
   const native = await startNativePeer({ peer, session });
   const answer = await native.evaluate(({ pc }) => pc.localDescription?.sdp);
   owned.answer = answer ?? null;
+
   expect(answer).toContain("a=candidate:");
 
   const answered = await request.post(`${bridge}/control/sessions/${session.id}/answer`, {
@@ -412,6 +418,7 @@ test("the durable deadline hangs up an established WebRTC peer when the client n
 
   await expect.poll(() => native.evaluate(({ pc }) => pc.connectionState)).toBe("connected");
   await expect.poll(() => native.evaluate(({ channel }) => channel?.readyState)).toBe("open");
+
   // Chromium can lose the first answerer's message if it is sent inside the open callback.
   await native.evaluate(({ channel }, id) => {
     channel?.send(JSON.stringify({ session: { id }, type: "session.started" }));
@@ -461,7 +468,9 @@ test("the durable deadline hangs up an established WebRTC peer when the client n
 
   expect(connection.state).toBe("live");
   expect(connection.conversationId).toBe(call.id);
+
   const underFirst = first.deadlineAt.getTime() - connection.deadlineAt.getTime();
+
   expect(underFirst).toBeGreaterThanOrEqual(0);
   expect(underFirst).toBeLessThan(1000);
 
@@ -477,8 +486,11 @@ test("the durable deadline hangs up an established WebRTC peer when the client n
     .toBe(true);
 
   const requested = await offeredSession();
+
   expect(requested?.closeRequestedAt).toBeGreaterThanOrEqual(connection.deadlineAt.getTime());
+
   const commands = await native.evaluate(({ closeCommands }) => closeCommands);
+
   expect(commands).toBe(0);
   expect(shutdown).toEqual({ complete: 0, end: 0 });
 
@@ -494,6 +506,7 @@ test("the durable deadline hangs up an established WebRTC peer when the client n
     .toMatchObject({ endReason: "deadline", state: "ended" });
 
   const usage = await prisma.usageRecord.findFirstOrThrow({ where: { targetId: connection.id } });
+
   expect(usage.seconds).toBeLessThanOrEqual(connection.heldSeconds);
 
   await native.dispose();

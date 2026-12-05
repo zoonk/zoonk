@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -22,6 +23,7 @@ import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.uploadAskOf
 import com.zoonk.android.ui.components.SuggestionLayout
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -69,18 +71,18 @@ class UploadRequestFlowTest {
     }
 
     private fun openPasteText() {
-        rule.onNodeWithText("Upload the notice").performClick()
-        rule.onNodeWithText("Paste text").performClick()
+        rule.onNodeWithText(appString(R.string.research_notice_action)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_paste_text)).performClick()
     }
 
     private fun pasteText(text: String) {
         openPasteText()
         rule.onNode(hasSetTextAction()).performTextInput(text)
-        rule.onNodeWithText("Add text").performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_add_text)).performClick()
         rule.waitForIdle()
     }
 
-    private fun thanks() = rule.onNodeWithText("Thanks. We're reading it now, and your plan will update in a few minutes.")
+    private fun thanks() = rule.onNodeWithText(appString(R.string.research_upload_thanks))
 
     @Test
     fun wordsTypedStayWhenTheAskMovesBetweenTheSheetAndThePanel() {
@@ -102,7 +104,7 @@ class UploadRequestFlowTest {
 
         pasteText("Edital 2027")
 
-        rule.onNodeWithText("That didn't save. Try again.").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.suggestion_save_failed)).assertIsDisplayed()
         thanks().assertDoesNotExist()
     }
 
@@ -113,7 +115,7 @@ class UploadRequestFlowTest {
 
         pasteText("Edital 2027")
 
-        rule.onNodeWithText("We couldn't read “Edital”. Try a sharper photo or paste the text.").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_material_unread_one, "Edital")).assertIsDisplayed()
         thanks().assertDoesNotExist()
     }
 
@@ -124,7 +126,7 @@ class UploadRequestFlowTest {
 
         pasteText("Edital 2027")
 
-        rule.onNodeWithText("We couldn't read “Edital”. Try a sharper photo or paste the text.").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_material_unread_one, "Edital")).assertIsDisplayed()
         thanks().assertDoesNotExist()
         assertEquals(emptyList<List<UUID>>(), api.researchAnswers)
     }
@@ -134,8 +136,8 @@ class UploadRequestFlowTest {
         request = uploadAskOf(unreadable = "IMG_2041.jpg")
         show()
 
-        rule.onNodeWithText("We couldn't read “IMG_2041.jpg”. Try a sharper photo or paste the text.").assertIsDisplayed()
-        rule.onNodeWithText("Upload the notice").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_material_unread_one, "IMG_2041.jpg")).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.research_notice_action)).assertIsDisplayed()
     }
 
     @Test
@@ -149,8 +151,8 @@ class UploadRequestFlowTest {
         rule.waitForIdle()
 
         thanks().assertDoesNotExist()
-        rule.onNodeWithText("We couldn't read “Edital”. Try a sharper photo or paste the text.").assertIsDisplayed()
-        rule.onNodeWithText("Paste text").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_material_unread_one, "Edital")).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_paste_text)).assertIsDisplayed()
     }
 
     @Test
@@ -164,9 +166,9 @@ class UploadRequestFlowTest {
 
         val adding = CompletableDeferred<Unit>()
         api.attachGate = adding
-        rule.onNodeWithText("Paste text").performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_paste_text)).performClick()
         rule.onNode(hasSetTextAction()).performTextInput("Edital 2027")
-        rule.onNodeWithText("Add text").performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_add_text)).performClick()
         rule.waitForIdle()
 
         thanks().assertDoesNotExist()
@@ -179,7 +181,7 @@ class UploadRequestFlowTest {
         rule.waitForIdle()
 
         thanks().assertDoesNotExist()
-        rule.onNodeWithText("We couldn't read “Edital”. Try a sharper photo or paste the text.").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_material_unread_one, "Edital")).assertIsDisplayed()
         assertEquals(2, api.researchAnswers.size)
     }
 }

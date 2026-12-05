@@ -20,6 +20,7 @@ function braced(expression: string): string {
 describe(repairItem, () => {
   it("leaves an item with nothing to repair as it was", () => {
     const item = generatedMultipleChoice();
+
     expect(repairItem({ item, language: "pt" })).toStrictEqual(item);
   });
 

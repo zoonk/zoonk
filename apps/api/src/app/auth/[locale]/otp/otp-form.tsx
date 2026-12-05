@@ -5,9 +5,9 @@ import { OTPActions, OTPInput, OTPLinks, OTP_LENGTH, OTP_LINK_CLASS } from "@/co
 import { authClient } from "@zoonk/auth/client";
 import { DISPOSABLE_EMAIL_ERROR_CODE } from "@zoonk/auth/email-signup-contract";
 import { BusyContent, Button } from "@zoonk/ui/components/button";
+import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
-import { SendIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { getCallbackHref, type getLoginHref } from "../../_utils/auth-redirect";

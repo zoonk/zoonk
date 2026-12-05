@@ -48,6 +48,7 @@ async function askQuestion(input: Parameters<typeof ask>[0]) {
 
 function asRead({ missionMoment, ...question }: Awaited<ReturnType<typeof askQuestion>>) {
   expect(missionMoment).toBeNull();
+
   return question;
 }
 
@@ -69,6 +70,7 @@ test.describe("Lesson questions API", () => {
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual([401, 401, 401]);
+
     await anonymous.dispose();
   });
 

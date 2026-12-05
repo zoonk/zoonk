@@ -10,7 +10,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -33,7 +35,7 @@ class TabRootScaffoldTest {
                 }
             }
         }
-        val retry = compose.onNodeWithText("Try again")
+        val retry = compose.onNodeWithText(appString(R.string.load_failed_try_again))
         assertTrue(retry.getUnclippedBoundsInRoot().top > compose.onRoot().getUnclippedBoundsInRoot().bottom / 2)
         retry.performClick()
         assertTrue(retried)

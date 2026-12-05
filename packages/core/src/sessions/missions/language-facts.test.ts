@@ -102,6 +102,7 @@ describe("language mission eligibility against real quota and material rows", ()
     ]);
 
     const facts = await load(input);
+
     expect(facts.candidates.some((pick) => pick.kind === "pronunciation")).toBe(false);
   });
 
@@ -114,6 +115,7 @@ describe("language mission eligibility against real quota and material rows", ()
     ]);
 
     const facts = await load(input);
+
     expect(facts.candidates.some((pick) => pick.kind === "pronunciation")).toBe(false);
   });
 
@@ -126,6 +128,7 @@ describe("language mission eligibility against real quota and material rows", ()
     ]);
 
     const facts = await load(input);
+
     expect(facts.candidates.some((pick) => pick.kind === "pronunciation")).toBe(true);
   });
 
@@ -134,6 +137,7 @@ describe("language mission eligibility against real quota and material rows", ()
     await duePronunciation(input, 2, null);
 
     const facts = await load(input);
+
     expect(facts.candidates.some((pick) => pick.kind === "pronunciation")).toBe(false);
   });
 
@@ -149,6 +153,7 @@ describe("language mission eligibility against real quota and material rows", ()
     });
 
     const facts = await load(input);
+
     expect(facts.candidates.some((pick) => pick.kind === "call")).toBe(false);
   });
 

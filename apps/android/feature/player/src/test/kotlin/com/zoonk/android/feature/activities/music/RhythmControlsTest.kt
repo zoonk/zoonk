@@ -10,11 +10,13 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.LayoutPartKey
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -71,12 +73,12 @@ class RhythmControlsTest {
     @Test
     fun startTappingIsTheFilledActionBeforeATry() {
         show(taps = null)
-        assertEquals(LayoutPart.Variant.Filled, variantOf("Start tapping"))
+        assertEquals(LayoutPart.Variant.Filled, variantOf(appString(R.string.activities_music_start_tapping)))
     }
 
     @Test
     fun tryAgainStepsDownOnceATryEnablesCheck() {
         show(taps = listOf(0.0, 500.0))
-        assertEquals(LayoutPart.Variant.Outline, variantOf("Try again"))
+        assertEquals(LayoutPart.Variant.Outline, variantOf(appString(R.string.activities_music_try_again)))
     }
 }

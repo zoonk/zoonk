@@ -79,6 +79,7 @@ describe("a mock exam's questions to review", () => {
     render(<MockReview review={REVIEW} sections={[]} trueFalseLabels="trueFalse" />);
 
     await expect.element(row(7)).toBeVisible();
+
     const before = { first: top(4), pressed: top(7) };
 
     await row(7).click();

@@ -41,6 +41,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -93,9 +94,15 @@ import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.format.languageName
+import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.android.ui.scaffold.pageMargin
+import com.zoonk.android.ui.testing.appLocale
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.captureScreenRender
+import com.zoonk.android.ui.testing.hasAppText
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -134,6 +141,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.util.ReflectionHelpers
 import java.io.File
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -258,7 +266,7 @@ class OnboardingScreenshots {
         val api = setupPlanApi().apply { shownPlan = base.copy(phases = base.phases.dropLast(1) + partial) }
         compose.setContent { ZoonkTheme { Surface { Reveal(api, goal = learnGoal()) } } }
 
-        val count = "2 topics not in your plan"
+        val count = appPlural(R.plurals.plan_left_out_topics, 2, 2)
         compose.onNodeWithText(count).assertIsDisplayed()
         write("reveal-topics-left-out-$name", compose.onRoot().captureRender().asAndroidBitmap())
         compose.onNode(hasText(count) and hasClickAction()).tapForRender()
@@ -279,7 +287,7 @@ class OnboardingScreenshots {
         compose.setContent { ZoonkTheme { Surface { Setup(api) } } }
         compose.waitForIdle()
         write("setup-profile-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
-        compose.onNodeWithContentDescription("More").tapForRender()
+        compose.onNodeWithContentDescription(appString(R.string.onboarding_more)).tapForRender()
         compose.waitForIdle()
         write("setup-profile-menu-phone-screen", compose.captureScreenRender().asAndroidBitmap())
     }
@@ -294,7 +302,7 @@ class OnboardingScreenshots {
                 sitting = { placementOf(status = "waitingForQuestions", next = null).copy(attempt = placementAttemptOf()) }
             }
         compose.setContent { ZoonkTheme { Surface { Placement(api) } } }
-        compose.onNodeWithText("Start").tapForRender()
+        compose.onNodeWithText(appString(R.string.placementtest_start)).tapForRender()
         compose.waitForIdle()
         write("placement-waiting-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
     }
@@ -333,8 +341,9 @@ class OnboardingScreenshots {
         val api = FakeOnboardingApi().apply { draft = understoodDraft(prompt = "biology test next week") }
         compose.setContent { ZoonkTheme { Surface { Start(api, AppRoute.StartGoal(draftId = DRAFT_ID)) } } }
         compose.waitForIdle()
-        compose.onAllNodes(hasContentDescription("Edit", substring = true) and hasClickAction())[0].tapForRender()
+        compose.onAllNodes(hasAppText(R.string.onboarding_edit_fact, null) and hasClickAction())[0].tapForRender()
         compose.waitForIdle()
+        compose.onNode(hasSetTextAction()).assertExists()
         write("understood-editing-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
@@ -750,14 +759,14 @@ class OnboardingScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun uploadAskOpen() {
         compose.setContent { ZoonkTheme { Surface { ResearchNotices(SuggestionLayout.Panel) } } }
-        compose.onNodeWithText("Upload the notice").tapForRender()
+        compose.onNodeWithText(appString(R.string.research_notice_action)).tapForRender()
         compose.waitForIdle()
         write("research-upload-open-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun timeQuestionPicks() = captureTimePicks("phone-screen", Locale.US)
+    fun timeQuestionPicks() = captureTimePicks("phone-screen", appLocale())
 
     @Test
     @Config(qualifiers = "pt-rBR-w411dp-h891dp-xxhdpi")
@@ -770,7 +779,7 @@ class OnboardingScreenshots {
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
-    fun timeQuestionPicksTablet() = captureTimePicks("tablet", Locale.US)
+    fun timeQuestionPicksTablet() = captureTimePicks("tablet", appLocale())
 
     /**
      * The time question as a learner picks: on a goal whose suggestion covers everything, that time, then shorter ones
@@ -875,12 +884,25 @@ class OnboardingScreenshots {
         val levelDetails = if (saved) ""","level":"B1+","levelTest":{"lastResult":$result}""" else ""
         compose.setContent { ZoonkTheme(darkTheme = dark) { Surface { LevelTest(api, levelDetails = levelDetails) } } }
         compose.waitUntil(WAIT_MS) {
-            compose.onAllNodesWithText("Your Italian level").fetchSemanticsNodes().isNotEmpty() ||
-                compose.onAllNodesWithText("Your answers are saved").fetchSemanticsNodes().isNotEmpty()
+            compose
+                .onAllNodesWithText(
+                    appString(R.string.placementtest_your_level, languageName("it", appLocale())),
+                ).fetchSemanticsNodes()
+                .isNotEmpty() ||
+                compose.onAllNodesWithText(appString(R.string.focustest_answers_saved_title)).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("Your Italian level").assertExists()
+        compose.onNodeWithText(appString(R.string.placementtest_your_level, languageName("it", appLocale()))).assertExists()
         assertEquals(if (saved) 0 else 1, api.finishedLevelTests)
-        if (saved) compose.onNodeWithText("Reading B1–B2 · Listening A2–B1", substring = true).assertExists()
+        if (saved) {
+            compose
+                .onNodeWithText(
+                    "${appString(
+                        R.string.placementtest_reading_range,
+                        "B1–B2",
+                    )} · ${appString(R.string.placementtest_listening_range, "A2–B1")}",
+                    substring = true,
+                ).assertExists()
+        }
         write("level-test-result-$name", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
@@ -895,8 +917,8 @@ class OnboardingScreenshots {
                 startedLevelTest = { preparingTestOf(attemptId = ATTEMPT) }
             }
         compose.setContent { ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) { Surface { LevelTest(api) } } }
-        compose.onNodeWithText("Start").tapForRender()
-        compose.onNodeWithText("Getting your test ready").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.placementtest_start)).tapForRender()
+        compose.onNodeWithText(appString(R.string.generation_placement)).assertIsDisplayed()
         write("level-test-waiting-$name", compose.onRoot().captureRender().asAndroidBitmap())
 
         api.levelTest = preparingTestOf(startedAt = "2026-10-29T10:00:03Z", attemptId = ATTEMPT)
@@ -927,10 +949,13 @@ class OnboardingScreenshots {
     fun noStudyDaysPhone() {
         compose.setContent { ZoonkTheme { Surface { FINISH_SCREENS.first().second() } } }
         compose.waitForIdle()
-        listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday").forEach {
-            compose.onNodeWithContentDescription(it).tapForRender()
-            compose.waitForIdle()
-        }
+        listOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
+            .map {
+                weekdayNames(appLocale()).full.getValue(it)
+            }.forEach {
+                compose.onNodeWithContentDescription(it).tapForRender()
+                compose.waitForIdle()
+            }
         // The days fade as each is switched off; the picture is of where they settle.
         compose.mainClock.advanceTimeBy(1_000)
         compose.waitForIdle()

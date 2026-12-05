@@ -85,7 +85,7 @@ describe(startOrResumeResearch, () => {
     expect(getStartMock()).toHaveBeenCalledTimes(2);
 
     expect(getStartMock()).toHaveBeenLastCalledWith(researchWorkflow, [{ goalId: goal.id }], {
-      experimental_hook: { token },
+      hook: { token },
     });
 
     await expect(

@@ -78,7 +78,7 @@ describe("POST /v1/research", () => {
     expect(start).toHaveBeenCalledTimes(2);
 
     expect(start).toHaveBeenCalledWith(researchWorkflow, [{ goalId: GOAL_ID, sourceIds: [] }], {
-      experimental_hook: { token: `research-goal:${GOAL_ID}` },
+      hook: { token: `research-goal:${GOAL_ID}` },
     });
   });
 
@@ -98,7 +98,7 @@ describe("POST /v1/research", () => {
     expect(start).toHaveBeenCalledExactlyOnceWith(
       researchWorkflow,
       [{ goalId: GOAL_ID, sourceIds: [] }],
-      { experimental_hook: { token: `research-goal:${GOAL_ID}` } },
+      { hook: { token: `research-goal:${GOAL_ID}` } },
     );
   });
 

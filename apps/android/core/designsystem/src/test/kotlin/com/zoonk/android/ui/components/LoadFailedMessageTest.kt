@@ -18,8 +18,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -44,7 +46,7 @@ class LoadFailedMessageTest {
                 }
             }
         }
-        val retry = compose.onNodeWithText("Try again")
+        val retry = compose.onNodeWithText(appString(R.string.load_failed_try_again))
         assertTrue(retry.getUnclippedBoundsInRoot().top > compose.onRoot().getUnclippedBoundsInRoot().bottom / 2)
         retry.performClick()
         retry.assertDoesNotExist()
@@ -63,7 +65,7 @@ class LoadFailedMessageTest {
                 }
             }
         }
-        val retry = compose.onNodeWithText("Try again")
+        val retry = compose.onNodeWithText(appString(R.string.load_failed_try_again))
         assertTrue(retry.getUnclippedBoundsInRoot().bottom < compose.onNodeWithText("Continue").getUnclippedBoundsInRoot().top)
         retry.performClick()
         assertTrue(retried)
@@ -80,9 +82,10 @@ class LoadFailedMessageTest {
             }
         }
         assertTrue(
-            compose.onNodeWithText("Try again").getUnclippedBoundsInRoot().top > compose.onRoot().getUnclippedBoundsInRoot().bottom / 2,
+            compose.onNodeWithText(appString(R.string.load_failed_try_again)).getUnclippedBoundsInRoot().top >
+                compose.onRoot().getUnclippedBoundsInRoot().bottom / 2,
         )
-        compose.onNodeWithText("Try again").performClick()
+        compose.onNodeWithText(appString(R.string.load_failed_try_again)).performClick()
         assertTrue(retried)
     }
 
@@ -96,7 +99,8 @@ class LoadFailedMessageTest {
             }
         }
         assertTrue(
-            compose.onNodeWithText("Try again").getUnclippedBoundsInRoot().bottom < compose.onRoot().getUnclippedBoundsInRoot().bottom / 2,
+            compose.onNodeWithText(appString(R.string.load_failed_try_again)).getUnclippedBoundsInRoot().bottom <
+                compose.onRoot().getUnclippedBoundsInRoot().bottom / 2,
         )
     }
 
@@ -115,12 +119,12 @@ class LoadFailedMessageTest {
                 }
             }
         }
-        compose.onAllNodesWithText("Try again").assertCountEquals(1)
-        compose.onNodeWithText("Try again").performClick()
+        compose.onAllNodesWithText(appString(R.string.load_failed_try_again)).assertCountEquals(1)
+        compose.onNodeWithText(appString(R.string.load_failed_try_again)).performClick()
         assertTrue(firstRetries == 1 && secondRetries == 1)
         compose.runOnIdle { secondFailed = false }
-        compose.onAllNodesWithText("Try again").assertCountEquals(1)
-        compose.onNodeWithText("Try again").performClick()
+        compose.onAllNodesWithText(appString(R.string.load_failed_try_again)).assertCountEquals(1)
+        compose.onNodeWithText(appString(R.string.load_failed_try_again)).performClick()
         assertTrue(firstRetries == 2 && secondRetries == 1)
     }
 }

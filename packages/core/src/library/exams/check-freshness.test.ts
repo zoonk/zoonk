@@ -129,6 +129,7 @@ describe(checkFreshness, () => {
     });
 
     const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+
     expect(stored.nextCheckAt).toStrictEqual(daysFromNow(1));
   });
 
@@ -201,6 +202,7 @@ describe(checkFreshness, () => {
     ).resolves.toStrictEqual({ reason: "examPassed", status: "stopped" });
 
     const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+
     expect(stored.nextCheckAt).toBeNull();
   });
 
@@ -222,6 +224,7 @@ describe(checkFreshness, () => {
     });
 
     const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+
     expect(stored.nextCheckAt).toStrictEqual(daysFromNow(7));
   });
 
@@ -238,6 +241,7 @@ describe(checkFreshness, () => {
     ).resolves.toStrictEqual({ reason: "noLearners", status: "stopped" });
 
     const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+
     expect(stored.nextCheckAt).toBeNull();
   });
 
@@ -289,6 +293,7 @@ describe(checkFreshness, () => {
     });
 
     mockDecision(source.id);
+
     await expect(findStoredResearchSources(request)).resolves.toStrictEqual([]);
 
     const check = await checkFreshness({ target: { kind: "source", sourceId: source.id } });

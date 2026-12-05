@@ -73,6 +73,7 @@ describe("mandatory phase notices after missed days", () => {
     ).resolves.toMatchObject({ status: "opened" });
 
     const result = await getTodayView({ goalId: goal.id, timeZone: "UTC" });
+
     expect(result.status).toBe("ready");
 
     const [changes, saved, replaced] = await Promise.all([

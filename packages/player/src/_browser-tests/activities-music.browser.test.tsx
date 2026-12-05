@@ -220,25 +220,33 @@ describe("music activities", () => {
 
   it("keyboard: changing one note turns C major into C minor", async () => {
     openActivity({ template: "keyboardFretboard" });
+
     await expect.element(page.getByText("C major", { exact: true })).toBeVisible();
     await expect.element(pianoKey("E")).toHaveAttribute("aria-pressed", "true");
     await expect.element(page.getByText("Same chord on guitar")).toBeVisible();
+
     await pianoKey("E").click();
     await pianoKey("E flat").click();
+
     await expect.element(page.getByText("Your notes", { exact: true })).toBeVisible();
+
     await expectCount(page.getByText("C minor", { exact: true }), 0);
     await checkActivity();
     await expectVerdict("Correct!");
+
     await expect.element(page.getByText("C minor", { exact: true })).toBeVisible();
     await expect.element(page.getByText("C, E♭, G")).toBeVisible();
   });
 
   it("keyboard: pressing C puts its mark where its letter was, so nothing moves", async () => {
     openActivity({ content: byEar, template: "keyboardFretboard" });
+
     await expect.element(pianoKey("C")).toHaveAttribute("aria-pressed", "false");
+
     const letter = noteCenter("C");
 
     await pianoKey("C").click();
+
     await expect.element(pianoKey("C")).toHaveAttribute("aria-pressed", "true");
     expect(noteCenter("C")).toStrictEqual(letter);
   });
@@ -246,17 +254,22 @@ describe("music activities", () => {
   it("keyboard: adding a note without taking one away isn't minor", async () => {
     openActivity({ template: "keyboardFretboard" });
     await pianoKey("E flat").click();
+
     await expect.element(page.getByText("On the keys: C, E flat, E, G")).toBeInTheDocument();
+
     await checkActivity();
     await expectVerdict("Not quite");
   });
 
   it("notation: the melody plays bar by bar in staff or tab", async () => {
     openActivity({ template: "notationPlayer" });
+
     await expect.element(page.getByText("Ode to Joy")).toBeVisible();
     await expect.element(page.getByText("Beethoven, 1824")).toBeVisible();
     await expect.element(page.getByText(/Bar 1: E, E, F, G\./u)).toBeInTheDocument();
+
     await page.getByRole("radio", { name: "Guitar frets" }).click();
+
     await expect.element(page.getByRole("img", { name: "Ode to Joy" })).toBeVisible();
 
     await expect
@@ -264,7 +277,9 @@ describe("music activities", () => {
       .toBeGreaterThan(0);
 
     await page.getByRole("button", { name: "Play the melody" }).click();
+
     await expect.element(page.getByText(/^Bar \d of 4$/u)).toBeVisible();
+
     await page.getByRole("button", { name: "Stop" }).click();
     await page.getByRole("radio", { name: "By steps" }).click();
     await checkActivity();
@@ -312,20 +327,24 @@ describe("music activities", () => {
       const top = keysTop();
       await checkActivity();
       await expectVerdict("Correct!");
+
       expect(keysTop()).toBeCloseTo(top, 0);
     });
   });
 
   it("keyboard by ear: the sound isn't named until the notes heard are found", async () => {
     openActivity({ content: byEar, template: "keyboardFretboard" });
+
     await expect.element(page.getByText("Your notes", { exact: true })).toBeVisible();
     await expect.element(page.getByText("2 notes", { exact: true })).not.toBeInTheDocument();
     await expect.element(pianoKey("C")).toHaveAttribute("aria-pressed", "false");
+
     await page.getByRole("button", { name: "Play the sound" }).click();
     await pianoKey("C").click();
     await pianoKey("G").click();
     await checkActivity();
     await expectVerdict("Correct!");
+
     await expect.element(page.getByText("2 notes", { exact: true })).toBeVisible();
   });
 
@@ -337,16 +356,21 @@ describe("music activities", () => {
 
     const first = openActivity({ content: descending, template: "keyboardFretboard" });
     await page.getByRole("button", { name: "I can't listen now" }).click();
+
     await expect.element(page.getByRole("button", { name: "I can listen now" })).toHaveFocus();
     await expect.element(page.getByText("The sound plays: G, C").first()).toBeVisible();
+
     await expectCount(page.getByRole("button", { name: "Play the sound" }), 0);
 
     first.unmount();
     openActivity({ content: descending, template: "keyboardFretboard" });
+
     await expect.element(page.getByText("The sound plays: G, C").first()).toBeVisible();
 
     await page.getByRole("button", { name: "I can listen now" }).click();
+
     await expect.element(page.getByRole("button", { name: "Play the sound" })).toBeVisible();
+
     await expectCount(page.getByText("The sound plays: G, C"), 0);
   });
 
@@ -356,6 +380,7 @@ describe("music activities", () => {
     await page.getByRole("radio", { name: /A major chord/u }).click();
     await checkActivity();
     await expectVerdict("Not quite");
+
     await expect.element(page.getByText("A minor", { exact: true })).toBeVisible();
     await expect.element(page.getByRole("group", { name: "Piano keys" })).not.toBeInTheDocument();
   });
@@ -370,6 +395,7 @@ describe("music activities", () => {
       expect(cutOffKeys(["A", "C", "E"])).toStrictEqual([]);
 
       const keys = page.getByRole("group", { name: "Piano keys" }).getByRole("button").elements();
+
       expect(keys.filter((key) => !tapsLandOn(key))).toStrictEqual([]);
     });
   });
@@ -385,10 +411,12 @@ describe("music activities", () => {
 
     await atViewport(PHONE_LANDSCAPE, async () => {
       openActivity({ content: gMajor, template: "keyboardFretboard" });
+
       await expect.element(pianoKey("B")).toHaveAttribute("aria-pressed", "true");
       expect(cutOffKeys(["D", "G", "B"])).toStrictEqual([]);
 
       await page.viewport(PHONE.width, PHONE.height);
+
       await expect.poll(() => cutOffKeys(["D", "G", "B"])).toStrictEqual([]);
     });
   });
@@ -397,18 +425,23 @@ describe("music activities", () => {
     const lesson = buildLesson([activityStep({ content: activityContentFixtures.rhythmTapper })]);
 
     const firstVisit = renderLessonPlayer({ lesson });
+
     await expect.element(page.getByRole("heading", { name: "Set up your sound" })).toBeVisible();
 
     await page.getByRole("button", { name: "Skip for now" }).click();
+
     await expect.element(page.getByRole("button", { name: "Start tapping" })).toBeVisible();
 
     firstVisit.unmount();
     localStorage.setItem(DEVICE_DELAY_KEY, "180");
     renderLessonPlayer({ lesson });
+
     await expect.element(page.getByRole("button", { name: "Start tapping" })).toBeVisible();
+
     await expectCount(page.getByRole("heading", { name: "Set up your sound" }), 0);
 
     await page.getByRole("button", { name: "Check the sound delay again" }).click();
+
     await expect.element(page.getByRole("heading", { name: "Set up your sound" })).toBeVisible();
 
     await expect
@@ -470,6 +503,7 @@ describe("music activities", () => {
     await expect.element(played).toBeDisabled();
 
     const explain = await openExplain();
+
     await expect.element(explain.getByText("One way to play the answer")).toBeVisible();
   });
 
@@ -490,6 +524,7 @@ describe("music activities", () => {
     await checkActivity();
     await expectVerdict("Correct!");
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
   });
 });
@@ -497,13 +532,16 @@ describe("music activities", () => {
 describe("music activities with a keyboard only", () => {
   it("keyboard: changing one note turns C major into C minor", async () => {
     openActivity({ template: "keyboardFretboard" });
+
     await expect.element(page.getByText("C major", { exact: true })).toBeVisible();
     await expect.element(pianoKey("E")).toHaveAttribute("aria-pressed", "true");
     await expect.element(page.getByText("Same chord on guitar")).toBeVisible();
 
     await focusOn(pianoKey("C"));
     await press("ArrowRight", 4);
+
     await expect.element(pianoKey("E")).toHaveFocus();
+
     await press("Enter");
     await press("ArrowLeft");
     await press("Enter");
@@ -511,6 +549,7 @@ describe("music activities with a keyboard only", () => {
     await press("Enter");
 
     await expectVerdict("Correct!");
+
     await expect.element(page.getByText("C, E♭, G")).toBeVisible();
   });
 
@@ -528,6 +567,7 @@ describe("music activities with a keyboard only", () => {
       await press("Enter");
       await press("ArrowLeft");
       await press("Enter");
+
       await expect.element(pianoKey("E flat")).toHaveAttribute("aria-pressed", "true");
       expect(marksOutsideTheirKey()).toStrictEqual([]);
 
@@ -535,6 +575,7 @@ describe("music activities with a keyboard only", () => {
       await focusOn(page.getByRole("button", { name: "Check" }));
       await press("Enter");
       await expectVerdict("Correct!");
+
       expect(marksOutsideTheirKey()).toStrictEqual([]);
       expect(keySpans()).toStrictEqual(answering);
 
@@ -553,6 +594,7 @@ describe("music activities with a keyboard only", () => {
 
     await atViewport(TALL_SMALL_PHONE, async () => {
       openActivity({ template: "keyboardFretboard" });
+
       await expect.element(pianoKey("C")).toBeVisible();
       expect(cutOffKeys(["C", "D", "E", "F", "G", "A", "B"])).not.toStrictEqual([]);
       expect(pointsOffTheKeys()).toStrictEqual([]);

@@ -613,71 +613,6 @@
         }
       }
     },
-    "%@ in %@ of the runs. The exact chance is %@." : {
-      "comment" : "What a simulation found, next to the exact chance",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ in %2$@ der Durchläufe. Die genaue Wahrscheinlichkeit beträgt %3$@."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ in %2$@ of the runs. The exact chance is %3$@."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ en el %2$@ de las simulaciones. La probabilidad exacta es %3$@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ dans %2$@ des essais. La probabilité exacte est de %3$@."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ nel %2$@ delle prove. La probabilità esatta è %3$@."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@となった試行は%2$@でした。正確な確率は%3$@です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ 결과가 전체 시행의 %2$@에서 나왔어요. 정확히 %3$@의 확률이에요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ w %2$@ prób. Dokładne prawdopodobieństwo wynosi %3$@."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ em %2$@ das tentativas. A chance exata é %3$@."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ çıkan denemeler: %2$@. Gerçek olasılık %3$@."
-          }
-        }
-      }
-    },
     "%@ is selected. Pick another atom to bond them, or an element to add one bonded to it." : {
       "localizations" : {
         "de" : {
@@ -11865,6 +11800,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Köşeleri koparıp yan yana koy"
+          }
+        }
+      }
+    },
+    "The exact chance is %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die genaue Wahrscheinlichkeit beträgt %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La probabilidad exacta es %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La probabilité exacte est de %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La probabilità esatta è pari a %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正確な確率は%@です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정확한 확률은 %@예요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokładne prawdopodobieństwo wynosi %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A chance exata é %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olasılığın tam değeri %@."
           }
         }
       }

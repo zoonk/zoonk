@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
@@ -15,6 +16,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.practice.block.Runner
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -110,7 +112,7 @@ class AnswerRowScreenshots {
         }
 
         taps.forEach { rule.onNodeWithText(it, substring = true).tapForRender() }
-        if (check) rule.onNodeWithText("Check").tapForRender()
+        if (check) rule.onNodeWithText(appString(R.string.practice_check)).tapForRender()
         rule.waitForIdle()
         val bitmap = rule.onRoot().captureRender(scenario = name).asAndroidBitmap()
         writeRender(File(folder, "$name.png").apply { parentFile?.mkdirs() }, bitmap)

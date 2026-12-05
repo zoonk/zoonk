@@ -15,6 +15,5 @@ dependencies {
     implementation(libs.androidx.compose.material3.adaptive.layout)
     implementation(libs.coil.compose)
 
-    testImplementation(testFixtures(project(":feature:account")))
     testImplementation(testFixtures(project(":feature:plan")))
 }

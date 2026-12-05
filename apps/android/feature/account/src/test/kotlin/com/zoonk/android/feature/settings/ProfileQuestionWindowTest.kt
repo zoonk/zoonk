@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
@@ -22,6 +23,8 @@ import com.zoonk.android.feature.profile.ProfileQuestionsStore
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.ProfileAnswerInput
 import com.zoonk.api.models.ProfileQuestion
@@ -101,12 +104,12 @@ class ProfileQuestionWindowTest {
         val scenario = ActivityScenario.launch(ProfileQuestionTestActivity::class.java)
         try {
             scenario.onActivity { it.compose() }
-            rule.onNodeWithText("Save").performClick()
+            rule.onNodeWithText(appString(R.string.settings_save)).performClick()
             rule.waitForIdle()
             lateinit var model: ProfileQuestionViewModel
             scenario.onActivity { model = ViewModelProvider(it)[ProfileQuestion.TOOLS.value, ProfileQuestionViewModel::class.java] }
             val visit = model.visit.number
-            RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+            setWindowQualifiers("w1280dp-h900dp")
             scenario.recreate()
             save.complete(Unit)
             shadowOf(android.os.Looper.getMainLooper()).idle()
@@ -125,8 +128,8 @@ class ProfileQuestionWindowTest {
             assertEquals(AppRoute.AboutYou, ProfileQuestionWindow.navigator.currentRoute)
             assertNull(model.answered.value)
             assertFalse(model.failed)
-            rule.onNodeWithText("This page didn't load").assertDoesNotExist()
-            RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+            rule.onNodeWithText(appString(R.string.load_failed_title)).assertDoesNotExist()
+            setWindowQualifiers("w411dp-h891dp")
             scenario.recreate()
             scenario.onActivity { it.compose() }
             rule.waitForIdle()

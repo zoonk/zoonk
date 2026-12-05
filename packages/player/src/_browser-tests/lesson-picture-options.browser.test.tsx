@@ -20,6 +20,7 @@ function option(alt: string) {
 
 async function checkAnswer(expected: "Correct!" | "Not quite") {
   await page.getByRole("button", { name: /^Check/u }).click();
+
   await expect.element(page.getByRole("status").filter({ hasText: expected })).toBeVisible();
 }
 
@@ -34,6 +35,7 @@ describe("picture options", () => {
     await checkAnswer("Correct!");
 
     await expectCount(page.getByRole("radio"), 3);
+
     await expect.element(page.getByText("Gothic", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Romanesque", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Baroque", { exact: true })).toBeVisible();
@@ -43,6 +45,7 @@ describe("picture options", () => {
     renderLessonPlayer({ lesson: buildLesson([pictureCheckStep()]) });
 
     await expect.element(page.getByRole("img", { name: ROMANESQUE?.picture.alt })).toBeVisible();
+
     await press("2");
 
     await expect
@@ -50,6 +53,7 @@ describe("picture options", () => {
       .toHaveAttribute("aria-checked", "true");
 
     await checkAnswer("Not quite");
+
     await expect.element(page.getByText(ROMANESQUE?.reason ?? "")).toBeVisible();
   });
 
@@ -75,8 +79,10 @@ describe("picture options", () => {
       .toBeInTheDocument();
 
     await expect.element(page.getByText(BAROQUE?.picture.alt ?? "")).toBeVisible();
+
     await option(BAROQUE?.picture.alt ?? "").click();
     await checkAnswer("Not quite");
+
     expect(getLessonPictures).toHaveBeenLastCalledWith([step.id]);
 
     getLessonPictures.mockResolvedValue([{ image: drawn, optionId: "baroque", stepId: step.id }]);
@@ -93,10 +99,15 @@ describe("picture options", () => {
     });
 
     const status = option(BAROQUE?.picture.alt ?? "").getByRole("status");
+
     await expect.element(status).toHaveTextContent("Drawing the picture…");
+
     const message = status.element();
+
     expect(message.getBoundingClientRect().width).toBeGreaterThan(1);
+
     const icon = message.closest("[data-slot='media-pending']")?.querySelector("svg");
+
     expect(icon?.getBoundingClientRect().width).toBeGreaterThan(0);
   });
 
@@ -118,9 +129,12 @@ describe("picture options", () => {
       renderLessonPlayer({ lesson: buildLesson([step]) });
 
       const description = option(alt).getByText(alt, { exact: true });
+
       await expect.element(description).toBeVisible();
+
       const paragraph = description.element();
       const placeholder = paragraph.closest("[data-slot='media-pending']")!;
+
       expect(paragraph.scrollHeight).toBe(paragraph.clientHeight);
 
       expect(paragraph.getBoundingClientRect().bottom).toBeLessThanOrEqual(
@@ -139,6 +153,7 @@ describe("picture options", () => {
     });
 
     await expect.element(page.getByText(BAROQUE?.picture.alt ?? "")).toBeVisible();
+
     await option(BAROQUE?.picture.alt ?? "").click();
     await checkAnswer("Not quite");
   });
@@ -167,7 +182,9 @@ describe("picture options", () => {
         renderLessonPlayer({ lesson: buildLesson([step]) });
 
         const description = option(alt).getByText(alt, { exact: true });
+
         await expect.element(description).toBeVisible();
+
         const mark = option(alt).element().querySelector("[data-slot='answer-option-mark']")!;
         const markBox = mark.getBoundingClientRect();
         const range = document.createRange();
@@ -215,6 +232,7 @@ describe("picture options", () => {
 
         await expect.element(romanesque).toBeVisible();
         await expect.poll(sameRow).toBe(columns === 2);
+
         const before = box(romanesque);
 
         await romanesque.click();
@@ -225,6 +243,7 @@ describe("picture options", () => {
 
         const words = document.createRange();
         words.selectNodeContents(page.getByText("Romanesque", { exact: true }).element());
+
         expect(words.getClientRects()).toHaveLength(1);
       });
     },
@@ -235,6 +254,7 @@ describe("picture options", () => {
       renderLessonPlayer({ lesson: buildLesson([pictureCheckStep()]) });
 
       await expect.element(page.getByRole("img", { name: BAROQUE?.picture.alt })).toBeVisible();
+
       await expectAccessibleScreen("picture options");
     });
   });

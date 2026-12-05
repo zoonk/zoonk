@@ -166,7 +166,13 @@ describe("recording a read", () => {
       parseFindings([{ ...SORTED, file: "after/first.png", text: "The fix moved the title" }]) ??
       [];
 
-    await recordReads({ by: "another reader", entries, root });
+    await assert.rejects(
+      recordReads({ by: "another reader", entries, root }),
+      /Answer each finding READ\.md lists for a retake: .* Unanswered: fixed-1/u,
+    );
+
+    const answers = { gone: ["fixed-1"], still: [] };
+    await recordReads({ answers, by: "another reader", entries, root });
     const [retaken] = (await readManifest(folder)) ?? [];
     const read = retaken && readOf(retaken);
 
@@ -199,6 +205,48 @@ describe("recording a read", () => {
     const [retaken] = (await readManifest(folder)) ?? [];
 
     assert.deepEqual(retaken && readOf(retaken)?.findings.map(({ state }) => state), ["open"]);
+  });
+
+  it("takes an answer for one picture of a finding shared by several", async () => {
+    const { folder, root } = twoEqualPictures();
+    const items = (await readManifest(folder)) ?? [];
+    const shared = { ...SORTED, id: "shared-1", state: "open" as const, text: "Cut title" };
+    const earlier = { at: "2026-11-14T12:00:00.000Z", by: "reader", findings: [shared] };
+
+    writeFileSync(
+      join(folder, "capture.json"),
+      JSON.stringify(
+        items.map((item) => ({
+          ...item,
+          retakes: { file: `earlier/${item.file}`, read: earlier },
+        })),
+      ),
+    );
+
+    const answers = { gone: ["shared-1@after/first.png"], still: ["shared-1@after/second.png"] };
+    await recordReads({ answers, by: "another reader", entries: [], root });
+    const read = (await readManifest(folder)) ?? [];
+
+    assert.deepEqual(
+      read.map((item) => readOf(item)?.findings.map(({ state }) => state)),
+      [["fixed"], ["open"]],
+    );
+  });
+
+  it("refuses to close as fixed a finding gone from a retake of the same build", async () => {
+    const { folder, root } = twoEqualPictures();
+    const [first, second] = (await readManifest(folder)) ?? [];
+    const open = { ...SORTED, id: "hidden-1", state: "open" as const, text: "Cut option" };
+    const earlier = { at: "2026-11-14T12:00:00.000Z", by: "reader", findings: [open] };
+    const build = first && "build" in first ? first.build : undefined;
+    const retakes = { build, file: "earlier/first.png", read: earlier };
+    writeFileSync(join(folder, "capture.json"), JSON.stringify([{ ...first, retakes }, second]));
+    const answers = { gone: ["hidden-1"], still: [] };
+
+    await assert.rejects(
+      recordReads({ answers, by: "another reader", entries: [], root }),
+      /already had their fix, so no change fixed these findings: hidden-1@after\/first\.png/u,
+    );
   });
 
   it("keeps a picture's read and findings when it is registered again", async () => {

@@ -119,6 +119,7 @@ test.describe("Saved lessons API", () => {
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual([401, 401, 404, 404, 400]);
+
     await Promise.all([api.dispose(), visitor.dispose()]);
   });
 });

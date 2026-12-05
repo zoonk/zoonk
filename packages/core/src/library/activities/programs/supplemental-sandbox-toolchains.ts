@@ -71,7 +71,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
   dart: {
     ...defaultResources,
     errorLine: /main\.dart:(?<line>\d+):/u,
-    install: `${apt("unzip")} && curl -fsSL https://storage.googleapis.com/dart-archive/channels/stable/release/3.14.1/sdk/dartsdk-linux-x64-release.zip -o dart.zip && echo '759bed01e0aeb50e1a0b0a19474ba5c80c6087ce1d37b3214e475c81a44430e8  dart.zip' | sha256sum -c - && unzip -q -o dart.zip -d /opt && rm dart.zip`,
+    install: `${apt("unzip")} && curl -fsSL https://storage.googleapis.com/dart-archive/channels/stable/release/3.14.2/sdk/dartsdk-linux-x64-release.zip -o dart.zip && echo '0cd47a07ebb8dc45d97ad8451448c08db545441005b4592773441e58640acd61  dart.zip' | sha256sum -c - && unzip -q -o dart.zip -d /opt && rm dart.zip`,
     run: ["/opt/dart-sdk/bin/dart", "--disable-dart-dev", "main.dart"],
     smoke: {
       hello: 'void main() { print("hello"); }',

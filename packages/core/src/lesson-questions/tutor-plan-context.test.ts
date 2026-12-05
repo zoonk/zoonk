@@ -109,6 +109,7 @@ describe("the plan the buddy reads", () => {
 
     const { snapshot } = await askAboutPlan({ goalId: goal.id, userId: user.id });
     const plan = readPlanSnapshot(snapshot);
+
     expect(plan.goal.contentCountry).toBe("Portugal");
     expect(plan.learnerHomeCountry).toBe("Germany");
   });

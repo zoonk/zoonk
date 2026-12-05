@@ -35,6 +35,7 @@ describe(orderPrerequisiteChain, () => {
 
   it("skips a cycle instead of following it", () => {
     const edges = [edge("a", "b"), edge("b", "c"), edge("c", "a")];
+
     expect(orderPrerequisiteChain({ edges, rootId: "a" })).toStrictEqual(["c", "b", "a"]);
   });
 

@@ -741,6 +741,7 @@ describe(answerMistakePractice, () => {
     expect(missed).toMatchObject({ feedback: { isCorrect: false, mistakeStatus: "open" } });
 
     const again = await getMistakePractice({ timeZone: "UTC" });
+
     expect(again).toMatchObject({ practice: [{ mistakeId: mistake.id }], status: "ready" });
 
     const repeated = await answerMistakePractice({
@@ -947,6 +948,7 @@ describe(answerMistakePractice, () => {
     });
 
     const parsed = parseChoiceItem(extra);
+
     expect(parsed).not.toBeNull();
 
     if (!parsed) {

@@ -62,6 +62,7 @@ async function setup() {
   });
 
   expect(proposal.status).toBe("proposed");
+
   return { goal, user };
 }
 
@@ -125,6 +126,7 @@ describe("saved plan reads", () => {
       });
 
       const before = await loadTodayPlanChange({ goal, now: new Date(), timeZone: "UTC" });
+
       expect(before?.id).toBe(proposal.id);
 
       await expect(getCurrentMemoryInsight({ goalId: goal.id })).resolves.toMatchObject({
@@ -141,6 +143,7 @@ describe("saved plan reads", () => {
 
       const build = vi.spyOn(planner, "buildPlan");
       const read = await getGoalPlan(goal.id);
+
       expect(read).toMatchObject({ status: "ready" });
 
       expect(
@@ -336,6 +339,7 @@ describe("saved plan reads", () => {
       };
 
       await readers[surface as keyof typeof readers]();
+
       expect(build).not.toHaveBeenCalled();
 
       await expect(

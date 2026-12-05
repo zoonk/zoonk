@@ -59,6 +59,19 @@ const TJPB_SCORING_LINES = [
   "12.1 Para todos os cargos, a Nota Final será a soma da nota obtida na Prova Objetiva juntamente com a Prova Discursiva.",
 ].join(" … ");
 
+const EGE_PAPER_LINES = [
+  "На выполнение всей экзаменационной работы отводится 3 часа 55 минут (235 минут).",
+  "Часть 1 содержит 20 заданий с кратким ответом, из них 11 заданий с записью ответа в виде числа или двух чисел и 9 заданий на установление соответствия и множественный выбор, в которых ответы необходимо записать в виде последовательности цифр.",
+  "Участникам экзамена разрешается пользоваться непрограммируемым калькулятором и линейкой.",
+  "Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",
+].join(" … ");
+
+const EGE_MARKING_LINE =
+  "Правильное выполнение каждого из заданий 1–4, 7, 8, 11–13, 16, 19 и 20 оценивается 1 баллом.";
+
+const EGE_NOT_WRITTEN =
+  ", not counting its written tasks (essays, worked solutions and other long answers)";
+
 export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams>[] = [
   {
     expected: {
@@ -641,6 +654,43 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           id: "mock.sections.1.day",
           passage: IELTS_UNNAMED_LINES[3],
           statement: 'Exam section "Reading" is on exam day 1',
+        },
+      ],
+    },
+  },
+  {
+    expected: {
+      supportedIds: ["mock.totalQuestions", "mock.sections.0.questions", "mock.scoring.marking.0"],
+    },
+    id: "short-answers-counted-and-marked-apart-from-the-long-answers-timed-with-them",
+    language: "ru",
+    origin: "production",
+    userInput: {
+      facts: [
+        {
+          id: "mock.totalQuestions",
+          passage: EGE_PAPER_LINES,
+          statement: `The exam has 20 questions or items in total${EGE_NOT_WRITTEN}`,
+        },
+        {
+          id: "mock.sections.0.questions",
+          passage: EGE_PAPER_LINES,
+          statement: `Timed part of the exam "Экзаменационная работа" has 20 questions${EGE_NOT_WRITTEN}`,
+        },
+        {
+          id: "mock.wholePaper",
+          passage: EGE_PAPER_LINES,
+          statement: `The exam has 26 questions or items in total${EGE_NOT_WRITTEN}`,
+        },
+        {
+          id: "mock.scoring.marking.0",
+          passage: EGE_MARKING_LINE,
+          statement: "In the whole exam, a right answer to some of its questions earns 1 point",
+        },
+        {
+          id: "mock.scoring.marking.1",
+          passage: EGE_MARKING_LINE,
+          statement: "In the whole exam, a right answer earns 1 point",
         },
       ],
     },

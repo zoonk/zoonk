@@ -233,6 +233,7 @@ describe("app tools the buddy offers", () => {
     });
 
     const lessonsLeft = result.status === "offered" && "lessonsLeft" in result.offer;
+
     expect(lessonsLeft).toBe(true);
 
     await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
@@ -677,6 +678,7 @@ describe("every feature the buddy can suggest", () => {
     });
 
     const profile = await prisma.userLearningProfile.findUnique({ where: { userId: goal.userId } });
+
     expect(profile?.homeCountry ?? null).toBeNull();
 
     await expect(

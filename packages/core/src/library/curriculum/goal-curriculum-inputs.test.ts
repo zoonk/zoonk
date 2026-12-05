@@ -558,6 +558,7 @@ describe(isAwaitingGraphAnswers, () => {
 
       const beforePrompt = toScopedGraphPrompt({ inputs: before, scope });
       const afterPrompt = toScopedGraphPrompt({ inputs: after, scope });
+
       expect(isAwaitingGraphAnswers({ inputs: before, scope })).toBe(readsAnswers);
 
       expect(JSON.stringify(afterPrompt) === JSON.stringify(beforePrompt)).toBe(!readsAnswers);
@@ -592,6 +593,7 @@ describe(isAwaitingGraphAnswers, () => {
       }
 
       const scope = { generalGoal: "Accounting", ownerId: null };
+
       expect(isAwaitingGraphAnswers({ inputs: before, scope })).toBe(true);
       expect(isAwaitingGraphAnswers({ inputs: after, scope })).toBe(false);
 

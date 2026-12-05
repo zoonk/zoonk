@@ -6,6 +6,7 @@ import {
   readJudgedAlignment,
 } from "./alignment-report.mts";
 import { type Body, sectionProblems } from "./device-section.mts";
+import { type History, buildHas } from "./fix-shown.mts";
 import { type BuildInputs, outdatedSince, readInputs } from "./inputs.mts";
 import { isRemote } from "./locate.mts";
 import {
@@ -49,9 +50,7 @@ async function loadManifests(folders: string[]): Promise<Manifest[]> {
   );
 }
 
-type Git = {
-  includes: (commit: string, ancestor: string) => Promise<boolean>;
-  lastAndroidChange: (commit: string) => Promise<Date>;
+type Git = History & {
   outdatedBy: (item: CaptureItem, inputs?: BuildInputs) => Promise<string | undefined>;
 };
 
@@ -104,23 +103,6 @@ async function buildProblems({
   return head === undefined ? [] : [{ detail: head, kind: "stale", picture }];
 }
 
-async function showsFix({ fix, git, item }: { fix: string; git: Git; item: CaptureItem }) {
-  const { commit, id } = buildOf(item);
-
-  if (item.platform !== "android" || !item.device || commit !== "unknown") {
-    return git.includes(commit, fix);
-  }
-
-  const timestamp = /^installed (?<at>\S+), app \S/u.exec(id)?.groups?.at ?? "";
-  const installedAt = new Date(timestamp);
-
-  if (installedAt.toJSON() !== timestamp || !(await git.includes("HEAD", fix))) {
-    return false;
-  }
-
-  return installedAt >= (await git.lastAndroidChange(fix));
-}
-
 async function findingProblems({
   findings,
   git,
@@ -141,7 +123,7 @@ async function findingProblems({
       }
 
       if (finding.state === "fixed") {
-        const shown = await showsFix({ fix: finding.commit, git, item });
+        const shown = await buildHas({ fix: finding.commit, history: git, item });
         return shown ? undefined : { detail, kind: "fixed-not-retaken", picture };
       }
 
@@ -288,18 +270,17 @@ export async function checkPictures({
   const unique = [...new Set([...pictures, ...capturedAfters])];
 
   const drawn = loaded.flatMap(({ folder, items }) => sketchesIn(folder, items));
-  const sketchByHash = new Map(drawn.map(([, path]) => [byPath.get(path)?.item.sha256, path]));
 
-  // A sketch copied beside the body is shown too: like a capture, it is known by its bytes.
-  const copies = await Promise.all(
+  // Known by its bytes, like a capture: a copy beside the body is shown too, wherever it lives.
+  const shown = await Promise.all(
     pictures
-      .filter((picture) => !byPath.has(picture) && !isRemote(picture) && existsSync(picture))
-      .map(async (picture) => sketchByHash.get(await sha256File(picture))),
+      .filter((picture) => !isRemote(picture) && existsSync(picture))
+      .map(async (picture) => sha256File(picture)),
   );
 
   const sketches: Sketches = {
-    byScreen: new Map(drawn),
-    shown: new Set([...pictures, ...copies.flatMap((path) => path ?? [])]),
+    byScreen: Map.groupBy(drawn, ({ screen }) => screen),
+    shown: new Set(shown),
   };
 
   const checked = await Promise.all(

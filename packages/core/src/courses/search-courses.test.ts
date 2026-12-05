@@ -50,11 +50,13 @@ describe(searchCourses, () => {
 
   it("returns empty array for empty query", async () => {
     const result = await searchCourses({ language: "en", query: "" });
+
     expect(result).toStrictEqual([]);
   });
 
   it("returns empty array for whitespace-only query", async () => {
     const result = await searchCourses({ language: "en", query: "   " });
+
     expect(result).toStrictEqual([]);
   });
 
@@ -318,6 +320,7 @@ describe(searchCourses, () => {
 
     const allIds = [...firstPageIds, ...secondPageIds, ...thirdPageIds];
     const uniqueIds = new Set(allIds);
+
     expect(uniqueIds.size).toBe(5);
   });
 

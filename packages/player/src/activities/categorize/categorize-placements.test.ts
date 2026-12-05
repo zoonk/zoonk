@@ -72,6 +72,7 @@ describe(takeBackLastCard, () => {
 
   it("leaves a sort with nothing to take back as it is", () => {
     const sorted = { history: [], placements: { ice: "physical" } };
+
     expect(takeBackLastCard(sorted)).toBe(sorted);
   });
 });

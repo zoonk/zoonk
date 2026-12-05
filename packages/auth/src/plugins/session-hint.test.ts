@@ -127,6 +127,7 @@ describe("session hint", () => {
     });
 
     expectHintBesideSession(brief);
+
     expect(getHint(brief)?.attributes.has("max-age")).toBe(false);
   });
 
@@ -146,6 +147,7 @@ describe("session hint", () => {
     const { user } = await response.clone().json();
 
     expect(user.isAnonymous).toBe(true);
+
     expectHintBesideSession(response);
   });
 
@@ -162,6 +164,7 @@ describe("session hint", () => {
     const response = await request({ body: { token }, path: "/one-time-token/verify" });
 
     expect(response.status).toBe(200);
+
     expectHintBesideSession(response);
   });
 
@@ -181,6 +184,7 @@ describe("session hint", () => {
     });
 
     await expect(response.clone().json()).resolves.toMatchObject({ user: { id: userId } });
+
     expectHintBesideSession(response);
   });
 

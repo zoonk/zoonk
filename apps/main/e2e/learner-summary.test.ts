@@ -89,6 +89,7 @@ test.describe("learner summary", () => {
     const loggedOut = page.waitForEvent("load");
     await logOutInAnotherTab(context);
     await loggedOut;
+
     await expect(gate).toBeVisible();
 
     await context.close();
@@ -122,6 +123,7 @@ async function signInInAnotherTab({ context, user }: { context: BrowserContext; 
   });
 
   expect(signIn.ok()).toBe(true);
+
   const storageState = await auth.storageState();
   await auth.dispose();
 

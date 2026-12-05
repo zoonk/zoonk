@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     "./_utils/block-test-gateway-fetch": "./src/_utils/block-test-gateway-fetch.ts",
+    "./_utils/no-ai-spend-gateway-fetch": "./src/_utils/no-ai-spend-gateway-fetch.ts",
     "./evaluate/classify": "./src/evaluate/classify.ts",
     "./evaluate/decisions": "./src/evaluate/decisions.ts",
     "./evaluate/evaluate-questions": "./src/evaluate/evaluate-questions.ts",
@@ -21,6 +22,7 @@
     "./provider-options": "./src/provider-options.ts",
     "./tasks/_utils/fit-options": "./src/tasks/_utils/fit-options.ts",
     "./tasks/_utils/novice-rules": "./src/tasks/_utils/novice-rules.ts",
+    "./tasks/_utils/screen-length": "./src/tasks/_utils/screen-length.ts",
     "./tasks/audio/_test-utils/wav-fixture": "./src/tasks/audio/_test-utils/wav-fixture.ts",
     "./tasks/audio/check-clip-ending": "./src/tasks/audio/check-clip-ending.ts",
     "./tasks/audio/check-clip-reading": "./src/tasks/audio/check-clip-reading.ts",
@@ -224,11 +226,11 @@
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "4.0.113",
-    "@ai-sdk/gateway": "4.0.160",
-    "@ai-sdk/google": "4.0.130",
-    "@ai-sdk/openai": "4.0.127",
-    "@ai-sdk/provider-utils": "5.0.87",
+    "@ai-sdk/anthropic": "4.0.115",
+    "@ai-sdk/gateway": "4.0.163",
+    "@ai-sdk/google": "4.0.133",
+    "@ai-sdk/openai": "4.0.130",
+    "@ai-sdk/provider-utils": "5.0.88",
     "@audio/decode-wav": "2.0.1",
     "@zoonk/utils": "workspace:*",
     "ai": "catalog:",

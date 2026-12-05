@@ -67,6 +67,7 @@ describe(claimUsage, () => {
 
     await expect(startLesson({ generated: false })).resolves.toStrictEqual({ status: "allowed" });
     await expect(startLesson({ generated: true })).resolves.toStrictEqual({ status: "allowed" });
+
     await usageRecordsFixture({ count: 18, createdAt: NOW, userId: user.id });
 
     await expect(startLesson()).resolves.toStrictEqual({
@@ -99,8 +100,10 @@ describe(claimUsage, () => {
     await usageRecordsFixture({ count: 19, createdAt: EARLIER_THIS_MONTH, userId: user.id });
     const lessonId = randomUUID();
     const decisions = await Promise.all(Array.from({ length: 5 }, () => startLesson({ lessonId })));
+
     expect(decisions.every((decision) => decision.status === "allowed")).toBe(true);
     await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(20);
+
     vi.setSystemTime(new Date("2026-09-30T23:59:59Z"));
 
     await expect(startLesson()).resolves.toMatchObject({
@@ -109,8 +112,11 @@ describe(claimUsage, () => {
     });
 
     vi.setSystemTime(new Date("2026-10-01T00:00:00Z"));
+
     await expect(startLesson()).resolves.toMatchObject({ status: "limitReached" });
+
     vi.setSystemTime(new Date("2026-10-03T09:00:00Z"));
+
     await expect(startLesson()).resolves.toStrictEqual({ status: "allowed" });
   });
 

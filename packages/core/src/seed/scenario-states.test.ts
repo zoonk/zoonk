@@ -7,9 +7,9 @@ import { findReachedUsageLimit } from "../entitlements/_utils/reached-usage-limi
 import { finishMock } from "../exams/mocks/finish-mock";
 import { getMock } from "../exams/mocks/get-mock";
 import { getLanguageConversation } from "../language/conversations/get-language-conversation";
-import { getLessonWaitingState } from "../lookahead/get-lesson-waiting-state";
 import { getOnboarding } from "../view-models/onboarding/get-onboarding";
 import { getTodayView } from "../view-models/today/get-today-view";
+import { finishSeededLessonWriting } from "./finish-seeded-lesson-writing";
 import { SEEDED_MOCK_RUN_ID } from "./persona-run-id";
 import { seedPersonaCopy } from "./seed";
 
@@ -46,8 +46,8 @@ describe("a persona's copy in a named scenario state", () => {
     ).resolves.toMatchObject({ items: [] });
   });
 
-  it("keeps a private lesson in the learner's plan while its writer runs", async () => {
-    const { goalId, userId } = await seedPersonaCopy({
+  it("puts a private lesson with nothing written yet in the learner's plan, for a real writing run to start", async () => {
+    const { goalId, opening, userId } = await seedPersonaCopy({
       copyKey: crypto.randomUUID(),
       email: `lesson-${crypto.randomUUID()}@zoonk.test`,
       persona: "stocks",
@@ -59,20 +59,39 @@ describe("a persona's copy in a named scenario state", () => {
       where: { lesson: { ownerId: userId }, plan: { goalId } },
     });
 
-    const lessonId = item.lessonId ?? "";
+    expect(opening).toStrictEqual({ id: item.lessonId, kind: "lesson-writing" });
 
     expect(item.lesson).toMatchObject({
-      contentRunId: `persona-wait-${lessonId}`,
-      contentStatus: "running",
+      contentRunId: null,
+      contentStatus: "pending",
       visibility: "private",
     });
 
-    mockSession(userId);
-
-    await expect(getLessonWaitingState({ lessonId })).resolves.toMatchObject({
-      state: { status: "generating" },
-      status: "ready",
+    await expect(
+      prisma.goal.findUniqueOrThrow({ include: { warmUp: true }, where: { id: goalId } }),
+    ).resolves.toMatchObject({
+      warmUp: {
+        cards: [expect.any(Object), expect.any(Object), expect.any(Object)],
+        status: "ready",
+      },
     });
+
+    await finishSeededLessonWriting(item.lessonId ?? "");
+
+    const [written, source] = await Promise.all([
+      prisma.lesson.findUniqueOrThrow({
+        include: { _count: { select: { steps: true } } },
+        where: { id: item.lessonId ?? "" },
+      }),
+      prisma.lesson.findFirstOrThrow({
+        include: { _count: { select: { steps: { where: { retiredAt: null, staged: false } } } } },
+        where: { normalizedTitle: item.lesson?.normalizedTitle, ownerId: null },
+      }),
+    ]);
+
+    expect(written).toMatchObject({ contentRunId: null, contentStatus: "completed" });
+    expect(written._count.steps).toBe(source._count.steps);
+    expect(written._count.steps).toBeGreaterThan(0);
   });
 
   it("lands on Today with a settled study day", async () => {
@@ -116,6 +135,7 @@ describe("a persona's copy in a named scenario state", () => {
     });
 
     const deadline = sitting.status === "ready" ? sitting.mock.current?.deadline : undefined;
+
     expect(new Date(deadline ?? 0).getTime()).toBeGreaterThan(Date.now());
 
     await expect(getTodayView({ goalId })).resolves.toMatchObject({
@@ -161,6 +181,7 @@ describe("a persona's copy in a named scenario state", () => {
     expect(finished).toMatchObject({ mock: { status: "finished" }, status: "ready" });
 
     const adapt = finished.status === "ready" ? finished.mock.adapt : null;
+
     expect(adapt?.skip.lessons).toBeGreaterThan(0);
     expect(adapt?.skip.topics.length).toBeGreaterThan(0);
   });

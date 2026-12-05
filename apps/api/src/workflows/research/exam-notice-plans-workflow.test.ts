@@ -93,6 +93,7 @@ describe(examNoticePlansWorkflow, () => {
     ]);
 
     const skills = [{ skillId: required.id, topics: ["Budgets"] }];
+
     expect(updated.graph).toMatchObject({ skills });
     expect(reused.graph).toMatchObject({ skills });
     expect(changes).toMatchObject([{ payload: { effect: { noticeRemoved: ["Strategy"] } } }]);

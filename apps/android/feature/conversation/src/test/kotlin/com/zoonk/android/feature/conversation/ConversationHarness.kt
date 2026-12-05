@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
@@ -28,6 +29,7 @@ import com.zoonk.android.feature.livecall.LiveServerEvent
 import com.zoonk.android.feature.livecall.OngoingCalls
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.CompletedLanguageConversation
@@ -112,7 +114,7 @@ internal class ConversationHarness {
     }
 
     fun goLive(compose: ComposeContentTestRule) {
-        compose.onNodeWithText("Call Lucía").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).performClick()
         compose.waitForIdle()
         transport.onEvent(LiveServerEvent.Started)
         compose.waitForIdle()

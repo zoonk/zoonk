@@ -216,6 +216,7 @@ describe("language level certificates", () => {
     });
 
     await finishLesson(fixture, 1);
+
     await expect(listLevelCertificates(fixture.user.id)).resolves.toStrictEqual([]);
 
     await finishLesson(fixture, 2, new Date("2026-11-03T01:30:00Z"));
@@ -298,6 +299,7 @@ describe("language level certificates", () => {
     });
 
     await finishLesson(trimmed, 1);
+
     await expect(listLevelCertificates(trimmed.user.id)).resolves.toStrictEqual([]);
 
     await finishLesson(whole, 1);
@@ -1339,6 +1341,7 @@ describe("a learner the level test placed high", () => {
     await finishLanguageLevelTest(goal.id);
 
     const placed = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(placed.details).toMatchObject({ skillLevels: { listening: "A2", reading: "A2" } });
 
     const knownId = skills[2]?.id ?? "";

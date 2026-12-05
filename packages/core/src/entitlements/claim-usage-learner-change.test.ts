@@ -28,9 +28,11 @@ describe("usage claims under the learner's lock", () => {
     const targetId = randomUUID();
 
     await makeMindMap(targetId);
+
     await expect(makeMindMap(targetId)).resolves.toMatchObject({ status: "allowed" });
 
     await usageRecordsFixture({ count: 3, kind: "mindMap", userId: user.id });
+
     await expect(makeMindMap()).resolves.toMatchObject({ status: "limitReached" });
     await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(4);
   });
@@ -53,6 +55,7 @@ describe("usage claims under the learner's lock", () => {
     }
 
     const outcomes = await Promise.allSettled([writer.done, claim]);
+
     expect(outcomes.map((outcome) => outcome.status)).toStrictEqual(["fulfilled", "fulfilled"]);
     await expect(claim).resolves.toMatchObject({ status: "allowed" });
   });

@@ -37,14 +37,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -78,6 +76,7 @@ import com.zoonk.android.feature.audio.ListenButton
 import com.zoonk.android.feature.audio.MicrophoneOffNote
 import com.zoonk.android.feature.audio.RecordButton
 import com.zoonk.android.feature.audio.SaidItRight
+import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.audio.SoundsLike
 import com.zoonk.android.feature.audio.SpeakCue
 import com.zoonk.android.feature.audio.SpeechFailedNote
@@ -95,6 +94,7 @@ import com.zoonk.android.feature.audio.disputeVerdictFocus
 import com.zoonk.android.feature.audio.heardWordLabel
 import com.zoonk.android.feature.audio.heardWordStyle
 import com.zoonk.android.feature.audio.recordNote
+import com.zoonk.android.feature.audio.rememberAnswerSounds
 import com.zoonk.android.feature.audio.rememberDisputeFocus
 import com.zoonk.android.feature.audio.rememberRecordTap
 import com.zoonk.android.feature.audio.rememberSpokenAudio
@@ -286,7 +286,6 @@ private fun SentenceStep(
                 model.record()
             },
         )
-    val haptics = LocalHapticFeedback.current
     val segments = remember(sentence.id) { sentence.spoken() }
     // The verdict rises when a take earns it, and is still when the screen comes back to it.
     val arrives = remember(sentence.id, step.grade == null) { step.grade == null }
@@ -312,10 +311,7 @@ private fun SentenceStep(
             }
         }
 
-    LaunchedEffect(step.grade) {
-        val grade = step.grade ?: return@LaunchedEffect
-        haptics.performHapticFeedback(if (grade.isCorrect) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
-    }
+    rememberAnswerSounds(step.grade?.isCorrect, sentence.id to round.attempt)
 
     SpreadScreen {
         TaskScaffold(
@@ -839,6 +835,7 @@ private fun RoundStory(
         lastActions = { main ->
             Button(onClick = navigator::closeTask, modifier = main) { Text(stringResource(R.string.pronunciation_done)) }
         },
+        openingSound = SoundCue.Done.takeIf { result != null },
         opening = { page -> RoundEnd(round, result, page, navigator::closeTask) },
     )
 }

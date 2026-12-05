@@ -12,7 +12,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.plan.SaveFailedText
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Rule
 import org.junit.Test
@@ -34,9 +36,9 @@ class ChapterAnnouncementsTest {
                 }
             }
         }
-        rule.onNodeWithText("Practice this chapter").performClick()
+        rule.onNodeWithText(appString(R.string.goalcontent_practice_chapter)).performClick()
         rule
-            .onNodeWithText("Nothing to practice in this chapter yet.")
+            .onNodeWithText(appString(R.string.goalcontent_practice_nothing))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
     }
 

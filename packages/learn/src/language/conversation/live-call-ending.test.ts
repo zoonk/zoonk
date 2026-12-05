@@ -371,6 +371,7 @@ describe("what the objective check ends", () => {
     });
 
     const progress = log.filter((entry) => entry.type === "progress");
+
     expect(progress.map((entry) => entry.at)).toStrictEqual([16_000]);
   });
 
@@ -395,6 +396,7 @@ describe("what the objective check ends", () => {
     });
 
     const progress = log.filter((entry) => entry.type === "progress");
+
     expect(progress.map((entry) => entry.at)).toStrictEqual([15_200]);
     expect(goodbyes.map((entry) => [entry.at, entry.cue])).toStrictEqual([[18_750, "goodbyeDone"]]);
   });

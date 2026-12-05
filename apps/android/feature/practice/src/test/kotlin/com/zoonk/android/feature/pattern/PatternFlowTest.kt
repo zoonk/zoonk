@@ -10,8 +10,10 @@ import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.practice.FailingSessionContinuation
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.MistakePattern
 import kotlinx.coroutines.CompletableDeferred
@@ -45,7 +47,7 @@ class PatternFlowTest {
 
     private fun answer(option: String) {
         rule.onNodeWithText(option).performClick()
-        rule.onNodeWithText("Check").performClick()
+        rule.onNodeWithText(appString(R.string.practice_check)).performClick()
     }
 
     @Test
@@ -53,16 +55,16 @@ class PatternFlowTest {
         val steps = FailingSessionContinuation()
         show(patternViewModel(steps = steps).also { it.begin(pattern()) })
 
-        rule.onNodeWithText("Practice").performClick()
+        rule.onNodeWithText(appString(R.string.pattern_practice)).performClick()
         answer("partenza")
-        rule.onNodeWithText("Continue").performClick()
+        rule.onNodeWithText(appString(R.string.practice_continue)).performClick()
         answer("salita")
-        rule.onNodeWithText("See result").performClick()
-        rule.onNodeWithText("Continue").performClick()
+        rule.onNodeWithText(appString(R.string.pattern_see_how_it_went)).performClick()
+        rule.onNodeWithText(appString(R.string.practice_continue)).performClick()
 
         assertEquals(1, steps.calls)
-        rule.onNodeWithText("You've got this rule.").assertIsDisplayed()
-        rule.onNodeWithText("We couldn't open the next step. Try again.").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.pattern_got_it)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.player_next_step_failed)).assertIsDisplayed()
     }
 
     @Test
@@ -70,16 +72,16 @@ class PatternFlowTest {
         val api = FakePatternApi(failures = 1)
         show(pattern(), api)
 
-        rule.onNodeWithText("Practice").performClick()
+        rule.onNodeWithText(appString(R.string.pattern_practice)).performClick()
         answer("partenza")
-        rule.onNodeWithText("Continue").performClick()
+        rule.onNodeWithText(appString(R.string.practice_continue)).performClick()
         answer("salita")
-        rule.onNodeWithText("See result").performClick()
+        rule.onNodeWithText(appString(R.string.pattern_see_how_it_went)).performClick()
 
-        rule.onNodeWithText("That didn't go through. Your answers are kept.").assertIsDisplayed()
-        rule.onNodeWithText("Try again").performClick()
+        rule.onNodeWithText(appString(R.string.practice_save_error)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.practice_try_again)).performClick()
 
-        rule.onNodeWithText("You've got this rule.").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.pattern_got_it)).assertIsDisplayed()
         assertEquals(
             1,
             api.practices
@@ -95,12 +97,12 @@ class PatternFlowTest {
         val api = FakePatternApi(gate = CompletableDeferred())
         val viewModel = show(pattern(), api)
 
-        rule.onNodeWithText("Practice").performClick()
+        rule.onNodeWithText(appString(R.string.pattern_practice)).performClick()
         answer("partenza")
-        rule.onNodeWithText("Continue").performClick()
+        rule.onNodeWithText(appString(R.string.practice_continue)).performClick()
         answer("salita")
-        rule.onNodeWithText("See result").performClick()
-        rule.onNodeWithContentDescription("Leave").performClick()
+        rule.onNodeWithText(appString(R.string.pattern_see_how_it_went)).performClick()
+        rule.onNodeWithContentDescription(appString(R.string.task_leave)).performClick()
 
         assertFalse(viewModel.closed.value)
         api.gate?.complete(Unit)
@@ -113,10 +115,10 @@ class PatternFlowTest {
     fun aRightAnswerWithSpacesAroundItIsMarkedRight() {
         show(pattern(firstAnswer = " partenza "), FakePatternApi())
 
-        rule.onNodeWithText("Practice").performClick()
+        rule.onNodeWithText(appString(R.string.pattern_practice)).performClick()
         answer("partenza")
 
-        rule.onNodeWithText("Correct!").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.questions_correct)).assertIsDisplayed()
     }
 
     @Test
@@ -135,10 +137,10 @@ class PatternFlowTest {
         }
 
         show(patternViewModel(api, SavedStateHandle(saved.keys().associateWith { saved.get<Any>(it) })).also { it.begin(pattern()) })
-        rule.onNodeWithText("Correct!").assertIsDisplayed()
-        rule.onNodeWithText("See result").performClick()
+        rule.onNodeWithText(appString(R.string.questions_correct)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.pattern_see_how_it_went)).performClick()
 
-        rule.onNodeWithText("You've got this rule.").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.pattern_got_it)).assertIsDisplayed()
         assertEquals(2, api.practices.size)
         assertEquals(
             1,

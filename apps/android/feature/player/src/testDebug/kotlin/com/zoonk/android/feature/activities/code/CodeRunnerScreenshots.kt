@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.ApiError
@@ -43,6 +44,7 @@ import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.playable
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -322,7 +324,7 @@ class CodeRunnerScreenshots {
             }
             if (scene.updates != null) {
                 // Through its action, not a touch: a touch's ripple would still be drawn when the frame is copied.
-                compose.onNodeWithText("Run").tapForRender()
+                compose.onNodeWithText(appString(R.string.activities_code_run)).tapForRender()
                 compose.waitForIdle()
                 compose.mainClock.advanceTimeBy(PAST_PHASE_DELAY)
                 compose.waitForIdle()

@@ -137,6 +137,7 @@ describe(getTodayView, () => {
 
     await send(started.placement.next.itemId);
     const finished = await finishGoalPlacement({ goalId: goal.id, input: { attemptId } });
+
     expect(finished).toMatchObject({ completion: { lessonsSkipped: 1 }, status: "ready" });
 
     if (finished.status !== "ready" || !finished.completion.changeId) {
@@ -164,6 +165,7 @@ describe(getTodayView, () => {
 
   it("refuses a visitor without a session", async () => {
     mockSession(null);
+
     await expect(getTodayView({})).resolves.toStrictEqual({ status: "unauthorized" });
   });
 
@@ -389,6 +391,7 @@ describe(getTodayView, () => {
     });
 
     const withCopy = await readReadyToday();
+
     expect(withCopy?.progress).toMatchObject({ lessons: { today: planItemIds.length } });
 
     await prisma.planItem.update({

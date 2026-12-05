@@ -27,6 +27,7 @@ describe("GET /v1/me/weekly-recap", () => {
     );
 
     expect(response.status).toBe(200);
+
     const body = weeklyRecapResponseSchema.parse(await response.json());
 
     expect(body.days[0]).toMatchObject({
@@ -61,6 +62,7 @@ describe("GET /v1/me/weekly-recap", () => {
     );
 
     expect(response.status).toBe(200);
+
     const body = weeklyRecapResponseSchema.parse(await response.json());
 
     expect(body.week).toStrictEqual({
@@ -132,7 +134,9 @@ describe("GET /v1/me/weekly-recap", () => {
     );
 
     expect(response.status).toBe(200);
+
     const body = weeklyRecapResponseSchema.parse(await response.json());
+
     expect(body.days).toHaveLength(7);
 
     expect(body.days[0]).toMatchObject({

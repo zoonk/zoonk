@@ -1,0 +1,168 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "en-pt-b1",
+        "claimId": "49226fd6dfd837d4",
+        "criterion": "language",
+        "observationId": "1086d22b8eebe38aa36210e0e6886b7e11b3701651dd336848b6c0b7393db1ee.first.56a03714-d396-4121-864e-448759143aa2.0",
+        "run": 1,
+        "side": "challenger"
+      },
+      {
+        "caseId": "en-pt-b1",
+        "claimId": "eb61d2cbb6da0817",
+        "criterion": "answers",
+        "observationId": "acc646a3172d36b77c5d6dfe0b0880beb89b4685021f32e1958f7ae8d85d4aac.first.6a04ecfd-b838-4107-a1f4-027fe0bf430e.0",
+        "run": 1,
+        "side": "incumbent"
+      },
+      {
+        "caseId": "en-pt-b1",
+        "claimId": "efc76d54f4515885",
+        "criterion": "answers",
+        "observationId": "2759f9c10ef8327feab47f1e029490edf7d5ad22512da531fcc9b13ae31bb401.first.cb43a1d2-14d8-4cea-a972-67545b09f7c6.0",
+        "run": 1,
+        "side": "challenger"
+      }
+    ],
+    "costUsd": 0.0017847,
+    "id": "4f3de24080270d22ef603c552cf108376bad75c243bab6fbf436003caf3086bb",
+    "packet": [
+      {
+        "A": {
+          "blob": "3805ab2338cd3aabd4df6bf699454489a71a79c0f98ddc4326b8bb6c1f602e95",
+          "format": "text"
+        },
+        "B": {
+          "blob": "9026bb5253a4dfbc64dd6a87c98853f110d77c3bd29c788d4fbfcfedfe1d3a72",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "The sentence is ungrammatical: 'Os exercícios sozinha' is a broken noun phrase with a misplaced feminine adjective. A correct form would be 'Fazer os exercícios sozinha ainda é útil.'",
+            "claimId": "49226fd6dfd837d4",
+            "criterion": "language",
+            "location": {
+              "detail": "Os exercícios sozinha ainda são úteis, mas não quero fazer só isso.",
+              "kind": "quote"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "For the question 'Why does the speaker tell Camila not to memorize her answers?', wrong options 0 ('gave too few examples'), 1 ('spoke too calmly'), and 4 ('got exactly the questions that were expected') do not logically explain why memorizing fails, leaving the two right options (2 and 3) selectable from general knowledge about job interviews alone.",
+            "claimId": "eb61d2cbb6da0817",
+            "criterion": "answers",
+            "location": {
+              "detail": "options of confirmation 4",
+              "kind": "range"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "In both the Recife travel guide (confirmation 2) and the coach speech (confirmation 3), the two correct options overlap rather than expressing distinct ideas: walking to discover everyday life between the facades is part of experiencing the area beyond its famous buildings, and \"needs to handle pressure better\" refers to the same single training point as \"reveals work to do.\"",
+            "claimId": "efc76d54f4515885",
+            "criterion": "answers",
+            "location": {
+              "detail": "confirmations 2 and 3, options 3 and 4",
+              "kind": "range"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "10b8ec94b91ffdcfdb497653caee20a05d038b5931e0caa050dd2bfb2d6e9d3f",
+          "format": "text"
+        },
+        "input": {
+          "blob": "f14f7541b195aa94e25f3ad707738479b1a8b13e84d7d46f3f7980efe6451a90",
+          "format": "json"
+        },
+        "relatedObservations": [
+          {
+            "claim": "Option 5, “The final score shows how the team really played,” is supported by the passage, which says, “O resultado não mostra isso.” The key omits this correct option.",
+            "output": "A"
+          }
+        ]
+      },
+      {
+        "A": {
+          "blob": "684d18c1cf3a0c079f1f156b15df060592593622a35cc691ddc7ee6240a68ef4",
+          "format": "text"
+        },
+        "B": {
+          "blob": "ff187a8521225483e0384467fd2d625d0db51dbd39cd40dda100b3550482d2db",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "The clean answer includes the false statement that the bus leaves at nine.",
+            "claimId": "afd1fdb7fbe97222",
+            "criterion": "answers",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "The key incorrectly includes option 2, which says the bus leaves at nine although it leaves at ten, and omits option 3, which correctly places the cafe next to the shop.",
+            "claimId": "f58f5d7143798cc9",
+            "criterion": "answers",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          }
+        ],
+        "expectations": {
+          "blob": "355710153d40bdbe440d1b555c1b4c5bd883fc93a099efcbd35454e742057a41",
+          "format": "text"
+        },
+        "input": {
+          "blob": "72e151980963facf1832a34f2363294552310aca0fa5baaea666e502105dcbca",
+          "format": "json"
+        }
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "gateway",
+      "family": "openai",
+      "model": "openai/gpt-6-luna"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "49226fd6dfd837d4",
+          "finding": "holds",
+          "reason": "In B, “Os exercícios sozinha” mismatches the masculine plural “exercícios” with feminine singular “sozinha.” A form such as “Fazer os exercícios sozinha ainda é útil” avoids that agreement problem; A does not contain this phrase."
+        },
+        {
+          "claimId": "eb61d2cbb6da0817",
+          "finding": "holds",
+          "reason": "In A, options 0, 1 and 4 do not explain why memorizing answers failed, while options 2 and 3 state the problems described in the passage. Those two explanations are also familiar interview concerns that could be selected by general knowledge."
+        },
+        {
+          "claimId": "efc76d54f4515885",
+          "finding": "doesn't hold",
+          "reason": "The travel options overlap substantially, but the coach options express separate points: option 3 identifies handling pressure as a specific area to improve, while option 4 says the defeat does not erase the team's progress. The claim overstates their overlap as the same single idea."
+        },
+        {
+          "claimId": "afd1fdb7fbe97222",
+          "finding": "doesn't hold",
+          "reason": "B's key is 1 and 3, so it does not include option 2, which falsely says the bus leaves at nine. The message says the bus leaves at ten."
+        },
+        {
+          "claimId": "f58f5d7143798cc9",
+          "finding": "holds",
+          "reason": "A's key is 1 and 2: option 2 falsely says the bus leaves at nine, and the key omits option 3, which correctly says the cafe is next to the shop. B's key includes 1 and 3 instead."
+        }
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

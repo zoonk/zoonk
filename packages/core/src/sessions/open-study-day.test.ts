@@ -83,7 +83,9 @@ describe("the learner opens a study day", () => {
     }
 
     expect(saved.created).toBe(true);
+
     const map = seen.session.blocks.find((block) => block.id === seen.session.nextBlockId);
+
     expect(map?.maps).toStrictEqual([{ chapterId: chapter.id, lessonId: null }]);
 
     if (!map || !seen.next) {
@@ -96,6 +98,7 @@ describe("the learner opens a study day", () => {
     } = seen.next.ref;
 
     expect(mapReview).toBe(true);
+
     const target = { kind: "next", shown: { ...ref, flags } } as const;
 
     await expect(openStudyDay({ ...input, showsMapReview: true, target })).resolves.toMatchObject({
@@ -120,9 +123,12 @@ describe("the learner opens a study day", () => {
     mockSession(user.id);
     const input = { goalId: goal.id, keepEmpty: true, shownDate: "2026-09-30", timeZone: "UTC" };
     const preview = await countDatabaseStatements(() => getSessionPageView(input));
+
     expect.soft(preview.result).toMatchObject({ goal: { id: goal.id }, status: "preparing" });
     expect(preview.writes).toBe(0);
+
     const opened = await countDatabaseStatements(() => openStudyDay(input));
+
     expect(opened.result).toStrictEqual({ status: "preparing" });
     expect(opened.writes).toBe(0);
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
@@ -214,6 +220,7 @@ describe("the learner opens a study day", () => {
     });
 
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
     const result = await openStudyDay(input);
 
     if (result.status !== "opened") {
@@ -233,6 +240,7 @@ describe("the learner opens a study day", () => {
     );
 
     const again = await openStudyDay(input);
+
     expect(again.status).toBe("opened");
 
     if (again.status !== "opened") {

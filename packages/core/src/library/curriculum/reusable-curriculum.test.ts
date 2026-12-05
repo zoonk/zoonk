@@ -228,6 +228,7 @@ describe(findReusableCurriculum, () => {
     });
 
     const inputs = await newGoal({ blueprintId: blueprint.id });
+
     await expect(findReusableCurriculum({ inputs, scope: SHARED })).resolves.toBeNull();
 
     await builtGoal({ blueprintId: blueprint.id });
@@ -793,9 +794,11 @@ describe("the part of an exam's graph a started course plans", () => {
       });
 
     await placedChapter({ area: "Matemática", courseId: enem.id, position: 1, skills: [algebra] });
+
     await expect(outline()).resolves.toBe(false);
 
     await placedChapter({ area: "Linguagens", courseId: enem.id, position: 2, skills: [option] });
+
     await expect(outline()).resolves.toBe(true);
   });
 

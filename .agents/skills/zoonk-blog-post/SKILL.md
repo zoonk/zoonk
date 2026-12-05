@@ -11,7 +11,9 @@ A reader should finish a Zoonk post thinking "they solved a problem I actually h
 
 ## 1. Pick what to show
 
-- A release post covers everything shipped since the previous blog post, not only the newest release tag. Pick the three or four changes that solve the biggest learner problems, taken from the release notes' Highlights and Features, and give each its own section. Put the rest in a short list and link to the GitHub releases.
+- A release post covers everything shipped since the previous blog post, not only the newest release tag.
+- **Find the main story first.** Commit titles and release-note bullets weigh every change the same, and one title can hide a redesign of the whole app. Rank the changes by how much of the product a learner sees change and how many learners meet it: the screens a PR's before-and-after pictures cover, what its description says changes for a learner, and how big its diff is. The top one leads: the title makes one clear promise about it, the intro and cover show it, and it gets the first section. When it reshapes most screens, such as a redesign or a new way to study, it is the post: most sections walk it screen by screen in the order a learner meets them, and the other changes follow.
+- Then give two or three more of the changes that solve the biggest learner problems, from the release notes' Highlights and Features, a section each. Put the rest in a short list and link to the GitHub releases.
 - Leave out fixes, polish and speed work unless a reader would notice them right away. A post isn't a changelog.
 - A feature goes in only if a reader can use it on the web today. Leave the Apple and Android apps out until they're in their stores ([the store check](../zoonk-release/SKILL.md#2-read-what-changed)).
 

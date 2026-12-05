@@ -16,6 +16,7 @@ describe("supporting plan render reads", () => {
     };
 
     const counts = await countDatabaseStatements<unknown>(readers[name]);
+
     expect(counts.writes).toBe(0);
 
     expect(counts.result).toMatchObject(

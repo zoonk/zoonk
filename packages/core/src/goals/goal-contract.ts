@@ -63,7 +63,7 @@ const studyDaysSchema = z
 
 const timeZoneSchema = z
   .string()
-  .refine(isValidTimeZone, { message: "Invalid timezone" })
+  .refine(isValidTimeZone, { error: "Invalid timezone" })
   .meta({ description: "The learner's IANA timezone" });
 
 /**
@@ -99,7 +99,7 @@ const detailsSchema = z
   .record(z.string(), z.json())
   .overwrite((details) => withoutCoreDetails(details))
   .refine((details) => JSON.stringify(details).length <= MAX_GOAL_DETAILS_LENGTH, {
-    message: `Details are at most ${MAX_GOAL_DETAILS_LENGTH} characters as JSON`,
+    error: `Details are at most ${MAX_GOAL_DETAILS_LENGTH} characters as JSON`,
   })
   .meta({
     description: `What onboarding understood: exam, date, target score, course or position, level, reason, purpose, role. At most ${MAX_GOAL_DETAILS_LENGTH} characters as JSON`,
@@ -176,11 +176,11 @@ export const goalDraftSchema = z
   })
   .strict()
   .refine((goal) => goal.kind !== "language" || goal.targetLanguage !== undefined, {
-    message: "Language goals need a target language",
+    error: "Language goals need a target language",
     path: ["targetLanguage"],
   })
   .refine((goal) => !goal.targetRegion || isDraftRegion(goal), {
-    message: "A country must be one of a language goal's countries and agree with its tag",
+    error: "A country must be one of a language goal's countries and agree with its tag",
     path: ["targetRegion"],
   })
   .overwrite((goal) => withTargetRegion(goal))
@@ -260,7 +260,7 @@ export const goalUpdateInputSchema = z
   })
   .strict()
   .refine((input) => Object.values(input).some((value) => value !== undefined), {
-    message: "At least one field must be provided",
+    error: "At least one field must be provided",
   })
   .meta({ id: "GoalUpdateInput", override: { minProperties: 1 } });
 

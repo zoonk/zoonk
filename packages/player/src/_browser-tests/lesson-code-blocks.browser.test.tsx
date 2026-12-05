@@ -68,12 +68,14 @@ async function chromeNames(role: string): Promise<string[]> {
 /** Misses, so Check marks the code option `name` as the right answer. */
 async function expectCheckKeepsHeight(name: string, miss: string) {
   const option = page.getByRole("radio", { name });
+
   await expect.element(option).toBeVisible();
 
   const height = option.element().getBoundingClientRect().height;
 
   await page.getByRole("radio", { exact: true, name: miss }).click();
   await page.getByRole("button", { name: /^Check/u }).click();
+
   await expect.element(option).toHaveAttribute("data-result", "right");
 
   expect(option.element().getBoundingClientRect().height).toBe(height);
@@ -112,18 +114,21 @@ describe("code in a lesson", () => {
         .toBeVisible();
 
       const program = page.getByRole("group", { name: "Code" });
+
       await expect.element(program).toBeVisible();
       expect(codeLines(program.element())).toStrictEqual(PROGRAM);
       expect(document.querySelector("h2 [data-slot='code-lines']")).toBeNull();
       expect(noSidewaysScroll()).toBe(true);
 
       const right = page.getByRole("radio", { name: "Line 1: print(1) Line 2: print(2)" });
+
       await expect.element(right).toBeVisible();
       expect(right.element().querySelector("[data-slot='code-snippet']")).not.toBeNull();
 
       await right.click();
       await page.getByRole("button", { name: /^Check/u }).click();
       await page.getByRole("button", { name: /^Continue/u }).click();
+
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
     });
   });
@@ -159,6 +164,7 @@ describe("code in a lesson", () => {
     ]);
 
     renderLessonPlayer({ lesson });
+
     await expect.element(page.getByRole("radio").first()).toBeVisible();
 
     const names = await chromeNames("radio");
@@ -191,6 +197,7 @@ describe("code in a lesson", () => {
     renderLessonPlayer({ lesson });
 
     const frame = page.getByRole("group", { name: "Code" });
+
     await expect.element(frame).toBeVisible();
 
     const scroller = frame.element();
@@ -202,6 +209,7 @@ describe("code in a lesson", () => {
     expect(frameBox?.querySelector("button")).toBeNull();
 
     await expect.poll(() => scroller.getAttribute("tabindex")).toBe("0");
+
     await userEvent.click(scroller);
     await userEvent.keyboard("{End}");
 
@@ -213,11 +221,13 @@ describe("code in a lesson", () => {
     expect(number?.checkVisibility()).toBe(true);
 
     await userEvent.keyboard("{Home}");
+
     await expect.poll(() => scroller.scrollLeft).toBe(0);
 
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     const panel = aside().getByRole("group", { name: "Code" });
+
     await expect.element(panel).toBeVisible();
     expect(panel.element().scrollWidth).toBeLessThanOrEqual(panel.element().clientWidth + 1);
     expect(panel.element().getAttribute("tabindex")).toBeNull();
@@ -292,6 +302,7 @@ describe("code in a lesson", () => {
       await document.fonts.ready;
 
       const option = page.getByRole("radio", { name: /class Exportador/u });
+
       await expect.element(option).toBeVisible();
 
       const lines = [
@@ -321,6 +332,7 @@ describe("code in a lesson", () => {
       }
 
       const [wrapped] = rows;
+
       expect(wrapped?.markTop).toBeCloseTo(wrapped?.rowHeight ?? 0, 0);
       expect(wrapped?.markEnd).toBeLessThan(wrapped?.rest ?? 0);
     });
@@ -339,6 +351,7 @@ describe("code in a lesson", () => {
     renderLessonPlayer({ lesson });
 
     const frame = page.getByRole("group", { name: "Code" });
+
     await expect.element(frame).toBeVisible();
 
     expect(codeLines(frame.element())).toStrictEqual([

@@ -3,6 +3,8 @@ package com.zoonk.android.navigation
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -26,6 +28,6 @@ class WebPageTest {
         val opened = runCatching { rule.runOnIdle { navigator.open(AppRoute.Privacy) } }
 
         assertTrue(opened.exceptionOrNull().toString(), opened.isSuccess)
-        assertEquals("No app can open this page.", ShadowToast.getTextOfLatestToast())
+        assertEquals(appString(R.string.web_page_unavailable), ShadowToast.getTextOfLatestToast())
     }
 }

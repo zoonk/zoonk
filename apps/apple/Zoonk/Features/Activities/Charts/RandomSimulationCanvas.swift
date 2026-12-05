@@ -97,34 +97,34 @@ private struct ChanceSimulationView: View {
     let hits = shown.map { ChanceModel.isHit(fields.model, $0) }
     let share = hits.isEmpty ? 0 : Double(hits.filter { $0 }.count) / Double(hits.count)
     let isDone = !outcomes.isEmpty && shown.count == outcomes.count
-    let runsLabel = String(
-      localized: "\(ActivityNumberFormat.format(Double(fields.runs))) runs of \(fields.trialLabel)",
-      table: "ActivitiesCharts")
-
     ChartsCanvas {
-      HStack(alignment: .top) {
-        VStack(alignment: .leading, spacing: 2) {
-          Text(verbatim: runsLabel).typeStyle(.note).foregroundStyle(.mutedForeground)
-          ChartsCaption(fields.hitLabel)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(verbatim: runsLabel).typeStyle(.note).foregroundStyle(.mutedForeground)
 
-          // Held from the start, so the guess the learner picks shows without moving anything.
-          Text(
-            "Your guess: \(percentText(guess ?? 0))", tableName: "ActivitiesCharts"
-          )
-          .typeStyle(.note.weight(.medium))
-          .opacity(guess == nil ? 0 : 1)
-          .accessibilityHidden(guess == nil)
+        HStack(alignment: .firstTextBaseline) {
+          ChartsCaption(fields.hitLabel)
+          Spacer()
+
+          // As wide as the widest share, so the run filling it in never rewraps the label beside it.
+          ZStack(alignment: .trailing) {
+            ChartsReadout(text: percentText(1)).hidden()
+            ChartsReadout(text: shown.isEmpty ? "–" : percentText(share), style: .vizHighlight)
+          }
+          .accessibilityHidden(true)
         }
 
-        Spacer()
-
-        ChartsReadout(text: percentText(share))
-          .opacity(isRunning ? 1 : 0)
-          .accessibilityHidden(true)
+        if case .choice = context.check, context.phase != .explore {
+          Text(
+            "Your guess: \(guess.map(percentText) ?? "–")", tableName: "ActivitiesCharts"
+          )
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+        }
       }
 
-      // The chart's room is held under the hint, so the check runs it where the hint was.
-      ZStack {
+      // The run's chart and result hold their room before the check, with the hint laid over them,
+      // so the check runs them where the hint was and nothing under the board moves.
+      VStack(alignment: .leading, spacing: 12) {
         Group {
           if case .sharedBirthday = fields.model {
             runningShareChart(hits: hits)
@@ -135,6 +135,22 @@ private struct ChanceSimulationView: View {
         .opacity(isRunning ? 1 : 0)
         .accessibilityHidden(!isRunning)
 
+        ViewThatFits(in: .horizontal) {
+          HStack {
+            Text(verbatim: exactChance).typeStyle(.note.monospacedDigit())
+            Spacer()
+            runAgain
+          }
+          VStack(alignment: .leading, spacing: 12) {
+            Text(verbatim: exactChance).typeStyle(.note.monospacedDigit())
+            runAgain
+          }
+        }
+        .opacity(isDone ? 1 : 0)
+        .disabled(!isDone)
+        .accessibilityHidden(!isDone)
+      }
+      .overlay {
         if !isRunning {
           Text(
             "Pick your guess, then check it to run the simulation.", tableName: "ActivitiesCharts"
@@ -145,25 +161,10 @@ private struct ChanceSimulationView: View {
           .frame(maxWidth: .infinity)
         }
       }
-
-      ViewThatFits(in: .horizontal) {
-        HStack {
-          Text(doneSummary(share: share)).typeStyle(.body.monospaced())
-          Spacer()
-          runAgain
-        }
-        VStack(alignment: .leading, spacing: 12) {
-          Text(doneSummary(share: share)).typeStyle(.body.monospaced())
-          runAgain
-        }
-      }
-      .opacity(isDone ? 1 : 0)
-      .disabled(!isDone)
-      .accessibilityHidden(!isDone)
     }
     // An explored simulation plays its first run as the screen opens.
     .announcesStatus(
-      isDone && (runIndex > 0 || context.phase != .explore) ? doneSummary(share: share) : nil
+      isDone && (runIndex > 0 || context.phase != .explore) ? finished(share: share) : nil
     )
     .task(id: isRunning ? seed : nil) {
       guard isRunning, simulated?.seed != self.seed else {
@@ -183,21 +184,26 @@ private struct ChanceSimulationView: View {
       RevealCount(key: outcomes.isEmpty ? -1 : seed, total: outcomes.count, revealed: $revealed)
     )
     .accessibilityElement(children: .contain)
-    .accessibilityLabel(
-      isRunning
-        ? Text(
-          "\(runsLabel): \(fields.hitLabel) came up in \(percentText(share)) of them.",
-          tableName: "ActivitiesCharts")
-        : Text(verbatim: runsLabel))
+    .accessibilityLabel(Text(verbatim: isRunning ? finished(share: share) : runsLabel))
   }
 
-  private func doneSummary(share: Double) -> String {
-    let exact = percentText(ChanceModel.exactChance(fields.model))
+  private var runsLabel: String {
+    String(
+      localized: "\(ActivityNumberFormat.format(Double(fields.runs))) runs of \(fields.trialLabel)",
+      table: "ActivitiesCharts")
+  }
 
-    return String(
+  private func finished(share: Double) -> String {
+    String(
       localized:
-        "\(fields.hitLabel) in \(percentText(share)) of the runs. The exact chance is \(exact).",
-      table: "ActivitiesCharts", comment: "What a simulation found, next to the exact chance")
+        "\(runsLabel): \(fields.hitLabel) came up in \(percentText(share)) of them.",
+      table: "ActivitiesCharts")
+  }
+
+  private var exactChance: String {
+    String(
+      localized: "The exact chance is \(percentText(ChanceModel.exactChance(fields.model))).",
+      table: "ActivitiesCharts")
   }
 
   private var runAgain: some View {

@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
@@ -19,6 +20,7 @@ import com.zoonk.android.data.StoredSession
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.settle
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -83,7 +85,7 @@ class WebsiteSubscriptionReadsTest {
         rule.onNodeWithText(RENEWAL_FAILED).assertExists()
         rule.runOnIdle { profile = true }
         rule.settle(store.websiteSubscription)
-        rule.onNodeWithText("Deleting your account ends Plus right away.").assertExists()
+        rule.onNodeWithText(appString(R.string.subscription_deletion_notice)).assertExists()
         rule.runOnIdle { profile = false }
         rule.settle(store.websiteSubscription)
 

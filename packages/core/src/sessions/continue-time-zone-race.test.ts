@@ -37,8 +37,10 @@ describe("Continue on an already studied day while another device reads it", () 
     });
 
     expect(saved.blocks.some((block) => block.startedAt !== null)).toBe(true);
+
     mockAccountSession({ user });
     const before = await getStudySession({ input: { timeZone: DEVICE_ZONE }, sessionId: saved.id });
+
     expect(before.status).toBe("ready");
 
     if (before.status !== "ready") {
@@ -53,6 +55,7 @@ describe("Continue on an already studied day while another device reads it", () 
     ]);
 
     expect(followed).toMatchObject({ status: "ready" });
+
     const target = before.session.blocks.find((block) => block.id === before.session.nextBlockId);
 
     expect(target).toMatchObject({

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.height
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
@@ -21,6 +22,7 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.onNodeSaying
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
@@ -36,7 +38,7 @@ class FreeLessonGateTest {
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     private fun waitForReady() =
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("Your next free lesson is ready").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(10_000) { rule.onAllNodesWithText(appString(R.string.limit_lesson_ready)).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun theGateScreenOffersTheLessonOnceItOpensAndNeverStartsItByItself() {
@@ -56,18 +58,18 @@ class FreeLessonGateTest {
             }
         }
 
-        rule.onNodeSaying("You've used your free lessons").assertExists()
-        rule.onNodeWithText("Start").assertDoesNotExist()
-        val title = rule.onNodeSaying("You've used your free lessons").getBoundsInRoot().top
+        rule.onNodeSaying(appString(R.string.limit_lessons_free)).assertExists()
+        rule.onNodeWithText(appString(R.string.player_start_the_lesson)).assertDoesNotExist()
+        val title = rule.onNodeSaying(appString(R.string.limit_lessons_free)).getBoundsInRoot().top
 
         clock.passOpening()
         waitForReady()
         // The gate sits at the top of its page, so its icon and title stay where they were.
-        assertEquals(title, rule.onNodeWithText("Your next free lesson is ready").getBoundsInRoot().top)
-        rule.onNodeWithText("Subscribe").assertDoesNotExist()
+        assertEquals(title, rule.onNodeWithText(appString(R.string.limit_lesson_ready)).getBoundsInRoot().top)
+        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertDoesNotExist()
         assertEquals(0, starts)
 
-        rule.onNodeWithText("Start").performClick()
+        rule.onNodeWithText(appString(R.string.player_start_the_lesson)).performClick()
         assertEquals(1, starts)
     }
 
@@ -94,7 +96,7 @@ class FreeLessonGateTest {
                 }
             }
         }
-        rule.onNodeWithText("Practice mistakes").performClick()
+        rule.onNodeWithText(appString(R.string.mistakes_practice)).performClick()
         assertEquals(AppRoute.Mistakes, opened)
     }
 
@@ -107,7 +109,7 @@ class FreeLessonGateTest {
                     .BrainPowerReward("50", false) { opened = AppRoute.StatsLevel }
             }
         }
-        rule.onNodeWithContentDescription("+50 Brain Power").performClick()
+        rule.onNodeWithContentDescription(appString(R.string.moment_brain_power, "50")).performClick()
         assertEquals(AppRoute.StatsLevel, opened)
     }
 
@@ -132,19 +134,19 @@ class FreeLessonGateTest {
     fun theNoticeInPlaceOffersTheLessonWhereSubscribeWasOnceItOpens() {
         var starts = 0
         showNoticeInPlace(onRetry = { starts++ })
-        rule.onNodeWithText("Start").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.player_start_the_lesson)).assertDoesNotExist()
         val below = rule.onNodeWithText(BELOW).getBoundsInRoot().top
-        val subscribe = rule.onNodeWithText("Subscribe").getBoundsInRoot()
+        val subscribe = rule.onNodeWithText(appString(R.string.subscription_subscribe)).getBoundsInRoot()
 
         clock.passOpening()
         waitForReady()
 
-        val start = rule.onNodeWithText("Start").getBoundsInRoot()
+        val start = rule.onNodeWithText(appString(R.string.player_start_the_lesson)).getBoundsInRoot()
         assertEquals(subscribe.left to subscribe.top, start.left to start.top)
-        rule.onNodeWithText("Subscribe").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertDoesNotExist()
         assertEquals(below, rule.onNodeWithText(BELOW).getBoundsInRoot().top)
         assertEquals(0, starts)
-        rule.onNodeWithText("Start").performClick()
+        rule.onNodeWithText(appString(R.string.player_start_the_lesson)).performClick()
         assertEquals(1, starts)
     }
 
@@ -173,12 +175,12 @@ class FreeLessonGateTest {
                 }
             }
         }
-        rule.onNodeSaying("You've used your messages").assertExists()
+        rule.onNodeSaying(appString(R.string.limit_messages_used)).assertExists()
 
         clock.passOpening()
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("You can try again now.").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeSaying("You've used your messages").assertDoesNotExist()
-        rule.onNodeWithText("Subscribe").assertDoesNotExist()
+        rule.waitUntil(10_000) { rule.onAllNodesWithText(appString(R.string.limit_try_again_now)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeSaying(appString(R.string.limit_messages_used)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertDoesNotExist()
     }
 
     /** E 13.17: a map whose lessons don't fit has its own words, never "You've used your free lessons". */
@@ -205,9 +207,9 @@ class FreeLessonGateTest {
             }
         }
 
-        rule.onNodeSaying("This map needs a subscription").assertExists()
-        rule.onNodeSaying("You can create this map now").assertExists()
-        rule.onNodeSaying("You've used your free lessons").assertDoesNotExist()
+        rule.onNodeSaying(appString(R.string.limit_map_needs_subscription)).assertExists()
+        rule.onNodeSaying(appString(R.string.limit_map_ready)).assertExists()
+        rule.onNodeSaying(appString(R.string.limit_lessons_free)).assertDoesNotExist()
     }
 }
 

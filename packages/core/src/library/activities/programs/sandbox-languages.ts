@@ -8,7 +8,7 @@ const swiftArchive =
   "https://download.swift.org/swift-6.4.3-release/ubuntu2604/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE-ubuntu26.04.tar.gz";
 
 const kotlinArchive =
-  "https://github.com/JetBrains/kotlin/releases/download/v2.4.0/kotlin-compiler-2.4.0.zip";
+  "https://github.com/JetBrains/kotlin/releases/download/v2.5.0/kotlin-compiler-2.5.0.zip";
 
 export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
   ...SUPPLEMENTAL_SANDBOX_TOOLCHAINS,
@@ -83,8 +83,8 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     ...defaultResources,
     compile: ["/opt/kotlinc/bin/kotlinc", "Main.kt", "-d", "main.jar"],
     errorLine: /Main\.kt:(?<line>\d+):/u,
-    install: `${apt("openjdk-25-jdk-headless unzip")} && curl -fsSL ${kotlinArchive} -o kotlin.zip && echo 'ba1b9e6eb6ddc3275079224f2e9ea4a2b02eef7d59ce2d38404f04b22613c20a  kotlin.zip' | sha256sum -c - && unzip -q -o kotlin.zip -d /opt && rm kotlin.zip`,
-    run: ["/opt/kotlinc/bin/kotlin", "-classpath", "main.jar", "MainKt"],
+    install: `${apt("openjdk-25-jdk-headless unzip")} && curl -fsSL ${kotlinArchive} -o kotlin.zip && echo 'eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27  kotlin.zip' | sha256sum -c - && unzip -q -o kotlin.zip -d /opt && rm kotlin.zip`,
+    run: ["/opt/kotlinc/bin/kotlinr", "-classpath", "main.jar", "MainKt"],
     smoke: {
       hello: 'fun main() { println("hello") }',
       invalid: "\n\nfun main() { missing() }",
@@ -153,7 +153,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
       "main.ts",
     ],
     errorLine: /main\.ts\((?<line>\d+),\d+\)/u,
-    install: "npm install --prefix /opt/typescript --no-audit --no-fund typescript@6.0.3",
+    install: "npm install --prefix /opt/typescript --no-audit --no-fund typescript@7.0.2",
     run: ["node", "main.js"],
     smoke: {
       hello: 'const greeting: string = "hello"; console.log(greeting);',

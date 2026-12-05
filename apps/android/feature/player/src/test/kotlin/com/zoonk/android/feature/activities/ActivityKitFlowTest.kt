@@ -15,13 +15,18 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.player.LessonPlayerHarness
 import com.zoonk.android.feature.player.checkResult
 import com.zoonk.android.feature.player.runAnswerJson
+import com.zoonk.android.ui.testing.appLocale
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.hasAppText
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import java.text.DecimalFormatSymbols
 
 /** Main's player tests for the kit's templates, played in the real player with core's expected end states. */
 @RunWith(AndroidJUnit4::class)
@@ -49,11 +54,11 @@ class ActivityKitFlowTest {
         harness.viewModel = harness.openAgain()
         restoration.emulateSavedInstanceStateRestore()
 
-        rule.onNodeWithContentDescription("Step 2 of 2.").assertExists()
-        rule.onNodeWithText("Check").assertIsNotEnabled()
+        rule.onNodeWithContentDescription(appString(R.string.activities_solver_step_of, 2, 2)).assertExists()
+        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsNotEnabled()
         tap("$45")
-        rule.onNodeWithText("Check").assertIsEnabled()
-        harness.tap("Check")
+        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsEnabled()
+        harness.tap(appString(R.string.player_action_check))
         shows("You pay tax on what you pay.")
     }
 
@@ -65,8 +70,8 @@ class ActivityKitFlowTest {
         }
         tap("Take 25% off")
         tap("$45")
-        harness.tap("Check")
-        harness.tap("Continue")
+        harness.tap(appString(R.string.player_action_check))
+        harness.tap(appString(R.string.player_action_continue))
         tap("Take 25% off")
 
         // The server has the missed check, so the run it resumes is rebuilt from it.
@@ -74,10 +79,10 @@ class ActivityKitFlowTest {
         harness.viewModel = harness.openAgain()
         restoration.emulateSavedInstanceStateRestore()
 
-        rule.onNodeWithContentDescription("Step 2 of 2.").assertExists()
-        rule.onNodeWithText("Check").assertIsNotEnabled()
+        rule.onNodeWithContentDescription(appString(R.string.activities_solver_step_of, 2, 2)).assertExists()
+        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsNotEnabled()
         tap("$45")
-        rule.onNodeWithText("Check").assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsEnabled()
     }
 
     @Test
@@ -88,15 +93,15 @@ class ActivityKitFlowTest {
         }
         tap("Take 25% off")
         tap("$45")
-        harness.tap("Check")
+        harness.tap(appString(R.string.player_action_check))
 
         harness.api.runAnswers = "[${runAnswerJson(ACTIVITY, isCorrect = false)}]"
         harness.viewModel = harness.openAgain()
         restoration.emulateSavedInstanceStateRestore()
 
-        rule.onNodeWithContentDescription("Step 1 of 2.").assertExists()
+        rule.onNodeWithContentDescription(appString(R.string.activities_solver_step_of, 1, 2)).assertExists()
         rule.onNodeWithText("Take 25% off").assertHasClickAction()
-        rule.onNodeWithText("Check").assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsNotEnabled()
     }
 
     @Test
@@ -106,12 +111,12 @@ class ActivityKitFlowTest {
             grade = { _, _ -> checkResult(false, expected = ActivityFixtures.expected(calculator), correctAnswer = "252") }
         }
 
-        rule.onNodeWithText("Round to the nearest whole number.").assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("251.6")
-        harness.tap("Check")
+        rule.onNodeWithText(appString(R.string.questions_entry_round_to_whole)).assertExists()
+        rule.onNode(hasSetTextAction()).performTextReplacement(decimalAnswer)
+        harness.tap(appString(R.string.player_action_check))
 
-        rule.onNodeWithText("251.6").assertExists()
-        rule.onNodeWithContentDescription("Right answer: 252").assertExists()
+        rule.onNodeWithText(decimalAnswer).assertExists()
+        rule.onNode(hasAppText(R.string.questions_right_answer, "252")).assertExists()
     }
 
     @Test
@@ -121,14 +126,17 @@ class ActivityKitFlowTest {
             grade = { _, _ -> checkResult(false, expected = ActivityFixtures.expected(calculator), correctAnswer = "252") }
         }
 
-        rule.onNode(hasSetTextAction()).performTextReplacement("251.6")
+        rule.onNode(hasSetTextAction()).performTextReplacement(decimalAnswer)
         rule.onNode(hasSetTextAction()).performImeAction()
 
-        rule.onNodeWithText("251.6").assertExists()
-        rule.onNodeWithContentDescription("Right answer: 252").assertExists()
+        rule.onNodeWithText(decimalAnswer).assertExists()
+        rule.onNode(hasAppText(R.string.questions_right_answer, "252")).assertExists()
     }
 
     private companion object {
         const val ACTIVITY = "00000000-0000-4000-8000-000000000201"
     }
 }
+
+/** 251.6 as the learner types it, with their language's decimal separator. */
+private val decimalAnswer get() = "251${DecimalFormatSymbols.getInstance(appLocale()).decimalSeparator}6"

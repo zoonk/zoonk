@@ -188,6 +188,7 @@ describe(saveLessonContent, () => {
     });
 
     const steps = await prisma.step.findMany({ where: { lessonId: lesson.id } });
+
     expect(steps.map(({ itemId }) => itemId)).toStrictEqual([null, null, null]);
   });
 
@@ -298,6 +299,7 @@ describe(saveLessonContent, () => {
     });
 
     const replaced = await current();
+
     expect(replaced.item).toMatchObject({ format: "multipleChoice" });
     expect(replaced.itemId).not.toBe(first.item.id);
 
@@ -722,7 +724,9 @@ describe(saveLessonContent, () => {
     });
 
     await expect(readMap()).resolves.toStrictEqual(nested);
+
     await publishStagedLessonVersion({ lessonId: lesson.id, version: version ?? 0 });
+
     await expect(readMap()).resolves.toStrictEqual(hub);
   });
 
@@ -749,6 +753,7 @@ describe(saveLessonContent, () => {
     });
 
     const askable = { skillId: skill.id, userId: user.id };
+
     await expect(listAskable(askable)).resolves.toStrictEqual({ checkpoint: [], practice: [] });
 
     await publishStagedLessonVersion({ lessonId: lesson.id, version: version ?? 0 });
@@ -966,6 +971,7 @@ describe(saveLessonContent, () => {
     }
 
     const settled = await Promise.allSettled([publishing, staging]);
+
     expect(settled.map((result) => result.status)).toStrictEqual(["fulfilled", "fulfilled"]);
   });
 

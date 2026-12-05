@@ -16,6 +16,7 @@ describe(toRouting, () => {
     );
 
     const routes = toRouting({ pool, wanted: 10 });
+
     expect(routes.easier.filter((id) => id.startsWith("Info"))).toHaveLength(5);
     expect(routes.harder.filter((id) => id.startsWith("Info"))).toHaveLength(5);
     expect(routes.easier.filter((id) => id.startsWith("Expression"))).toHaveLength(5);
@@ -35,6 +36,7 @@ describe(toRouting, () => {
     }));
 
     const routes = toRouting({ pool, wanted: 2 });
+
     expect([...routes.easier, ...routes.harder].toSorted()).toStrictEqual(["0", "1", "2", "3"]);
   });
 
@@ -49,6 +51,7 @@ describe(toRouting, () => {
     }));
 
     const routes = toRouting({ pool, wanted: 4 });
+
     expect(routes.easier).toHaveLength(Math.min(4, Math.ceil(size / 2)));
     expect(routes.harder).toHaveLength(Math.min(4, Math.floor(size / 2)));
     expect(routes.easier.some((id) => routes.harder.includes(id))).toBe(false);

@@ -43,9 +43,12 @@ describe("POST /v1/today/plan-change/acknowledgments", () => {
     const input = { changeId: notice.id, kind: "stored" };
 
     const response = await acknowledge(input);
+
     expect(response.status).toBe(200);
+
     const result = acknowledgedTodayPlanChangeSchema.parse(await response.json());
     const saved = await prisma.planChange.findUniqueOrThrow({ where: { id: result.changeId } });
+
     expect(saved).toMatchObject({ kind: "missedDays", planId: fixture.plan.id, status: "applied" });
 
     await expect(prisma.studySession.count({ where: { userId: fixture.user.id } })).resolves.toBe(
@@ -53,6 +56,7 @@ describe("POST /v1/today/plan-change/acknowledgments", () => {
     );
 
     const replay = await countDatabaseStatements(() => acknowledge(input));
+
     expect(replay.writes).toBe(0);
     expect(replay.result.status).toBe(200);
     await expect(replay.result.json()).resolves.toStrictEqual(result);

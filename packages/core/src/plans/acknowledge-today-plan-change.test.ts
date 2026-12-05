@@ -39,6 +39,7 @@ describe(acknowledgeTodayPlanChange, () => {
     );
 
     const replay = await countDatabaseStatements(() => acknowledgeTodayPlanChange(input));
+
     expect(replay.writes).toBe(0);
     expect(replay.result).toStrictEqual(results[0]);
   });

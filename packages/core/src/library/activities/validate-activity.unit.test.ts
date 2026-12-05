@@ -134,6 +134,7 @@ describe(validateActivity, () => {
 
     const wrongStep = structuredClone(fixtures.stepSolver);
     wrongStep.fields.steps[1] = { ...wrongStep.fields.steps[1]!, value: 4.8 };
+
     expect(issueCodes(wrongStep)).toContain("answerMismatch");
 
     const wrongGuess = choiceCheck("How often?", [
@@ -228,6 +229,7 @@ describe(validateActivity, () => {
 
   it("requires a cited source or an example label for activities that show data", () => {
     const { check, fields, prompt, template } = fixtures.chartReader;
+
     expect(issueCodes({ check, fields, prompt, template })).toContain("missingDataSource");
     expect(validateActivity({ ...fixtures.chartReader, data: exampleData }).ok).toBe(true);
   });
@@ -243,6 +245,7 @@ describe(validateActivity, () => {
   it("keeps a label past its target as written", () => {
     const longLabel = structuredClone(fixtures.numberLine);
     longLabel.fields.label = "A temperature reading taken every hour at the station";
+
     expect(validateActivity(longLabel).ok).toBe(true);
   });
 

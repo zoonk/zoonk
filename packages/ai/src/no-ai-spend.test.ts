@@ -19,7 +19,7 @@ describe("no AI spend", () => {
     expect(network).not.toHaveBeenCalled();
   });
 
-  it.each(["1", "true"])(
+  it.each(["1", "true", "hold"])(
     "keeps paid providers offline with the switch set to %s",
     async (value) => {
       vi.resetModules();

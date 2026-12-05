@@ -122,6 +122,7 @@ async function openedDuels(kind: CheckpointKind) {
   }
 
   expect(start.destination.blockId).not.toBe(older.blockId);
+
   return { item, newer: start.destination, older, user };
 }
 
@@ -137,6 +138,7 @@ async function win({ blockId, sessionId }: { blockId: string; sessionId: string 
   }
 
   expect(result.completion.checkpoint).toMatchObject({ passed: true });
+
   return result.completion;
 }
 

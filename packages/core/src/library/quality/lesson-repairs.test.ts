@@ -317,6 +317,7 @@ describe(repairWrittenLesson, () => {
 
   it("leaves a lesson with nothing to repair as it was", () => {
     const lesson = writtenTemperatureLesson();
+
     expect(repairWrittenLesson({ language: "en", lesson, spec })).toStrictEqual(lesson);
   });
 

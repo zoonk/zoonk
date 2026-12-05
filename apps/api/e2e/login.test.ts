@@ -45,13 +45,16 @@ test.describe("Login Page", () => {
 
     await page.getByRole("button", { name: /^continue$/iu }).click();
     const redirect = await mainLogin;
+
     expect(redirect.status()).toBe(307);
 
     const signedIn = await page.request.get("/auth/login", { maxRedirects: 0 });
+
     expect(signedIn.status()).toBe(307);
     expect(signedIn.headers().location).toBe("/auth/callback");
 
     const again = await page.request.get("/auth/callback", { maxRedirects: 0 });
+
     expect(again.status()).toBe(307);
     expect(again.headers().location).toBe(`${E2E_MAIN_APP_URL}/login`);
 
@@ -67,8 +70,12 @@ test("requires an email address before continuing", async ({ page }) => {
   await expectHydrated(email);
 
   await expect(next).toBeDisabled();
+
   await email.fill("learner@example.test");
+
   await expect(next).toBeEnabled();
+
   await email.fill(" ");
+
   await expect(next).toBeDisabled();
 });

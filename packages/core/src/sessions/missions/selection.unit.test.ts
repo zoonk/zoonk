@@ -176,6 +176,7 @@ describe(pickMissions, () => {
   it("is deterministic and leaves its inputs unchanged", () => {
     const input = facts(["review", "call", "pronunciation", "askBuddy"]);
     const before = structuredClone(input);
+
     expect(pickMissions(input)).toStrictEqual(pickMissions(input));
     expect(input).toStrictEqual(before);
   });

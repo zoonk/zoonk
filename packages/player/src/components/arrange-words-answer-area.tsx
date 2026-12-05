@@ -15,11 +15,11 @@ import { SortableContext, rectSortingStrategy, useSortable } from "@dnd-kit/sort
 import { CSS } from "@dnd-kit/utilities";
 import { normalizeArrangeWord } from "@zoonk/core/player/contracts/arrange-words-answers";
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
+import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { ANSWER_TONE } from "@zoonk/learn/_components/answer-tone";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useCallback, useId, useMemo, useState } from "react";
-import { usePlayerAnswerFeel } from "../player-context";
 import { type StepResult } from "../step-answer";
 import { removeKeepingFocus } from "./_utils/word-bank-focus";
 import { RomanizationText } from "./romanization-text";
@@ -134,7 +134,7 @@ export function ArrangeWordsAnswerArea({
 }) {
   const t = useExtracted();
   const dndId = useId();
-  const { arrives } = usePlayerAnswerFeel();
+  const { arrives } = useAnswerFeel();
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const sensors = useSensors(

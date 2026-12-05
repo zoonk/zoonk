@@ -11,5 +11,6 @@ test("a page the browser translates keeps working when React replaces the transl
 
   // The certificate's name is bare text, which React replaces itself with each letter typed.
   await page.getByRole("textbox", { exact: true, name: "[Name]" }).fill("a".repeat(151));
+
   await expect(page.getByText("[Use ][150][ characters or fewer.]")).toBeVisible();
 });

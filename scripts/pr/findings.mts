@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { literal } from "./device-section.mts";
+import { buildHas, historyOf } from "./fix-shown.mts";
 import { findManifests } from "./locate.mts";
 import {
   type Finding,
@@ -16,7 +17,6 @@ import {
   readOf,
   writeManifest,
 } from "./media.mts";
-import { commitIncludes } from "./provenance.mts";
 
 /** The read that holds a picture's findings: its own, or, until a retake is read, the one it kept. */
 function heldBy(item: ManifestItem): Read | undefined {
@@ -47,8 +47,8 @@ function closeIn(item: ManifestItem, close: (finding: Finding) => Finding): Mani
 }
 
 /**
- * The build of a picture the finding was read on that already had the commit named as its fix:
- * the reader saw that commit's screen, so it fixed nothing they found.
+ * The device or build of a picture the finding was read on that already had the commit named as
+ * its fix: the reader saw that commit's screen, so it fixed nothing they found.
  */
 async function alreadyShown({
   fix,
@@ -61,17 +61,20 @@ async function alreadyShown({
   items: ManifestItem[];
   repository: string;
 }): Promise<string | undefined> {
-  const builds = items.flatMap((item) =>
-    isRecorded(item) && readOf(item)?.findings.some((finding) => finding.id === id)
-      ? [buildOf(item).commit]
-      : [],
+  const read = items.flatMap((item) =>
+    isRecorded(item) && readOf(item)?.findings.some((finding) => finding.id === id) ? [item] : [],
   );
 
-  const included = await Promise.all(
-    builds.map(async (commit) => commitIncludes({ ancestor: fix, commit, repository })),
-  );
+  const history = historyOf(repository);
+  const shown = await Promise.all(read.map(async (item) => buildHas({ fix, history, item })));
+  const item = read.find((_item, index) => shown[index]);
 
-  return builds.find((_build, index) => included[index]);
+  if (!item) {
+    return undefined;
+  }
+
+  const { commit } = buildOf(item);
+  return commit === "unknown" ? `from ${item.device}` : `built from ${commit.slice(0, 10)}`;
 }
 
 /** An exception names who granted it, and a not-a-fault says why; blank text says neither. */
@@ -139,7 +142,7 @@ export async function resolveFinding({
 
   if (shown) {
     throw new Error(
-      `${id} was read on a picture built from ${shown.slice(0, 10)}, which already has ${state.commit.slice(0, 10)}: that commit fixed nothing the reader saw. Fix it, resolve it with the fix's commit and retake the picture.`,
+      `${id} was read on a picture ${shown}, which already has ${state.commit.slice(0, 10)}: that commit fixed nothing the reader saw. Fix it, resolve it with the fix's commit and retake the picture.`,
     );
   }
 

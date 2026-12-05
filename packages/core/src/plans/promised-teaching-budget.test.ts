@@ -249,6 +249,7 @@ type Fixture = Awaited<ReturnType<typeof setup>>;
 
 async function readPromise(fixture: Fixture) {
   const before = await readSaved(fixture.plan.id);
+
   expect(findChapterInProgress(before.items)).toBe(fixture.activeChapterId);
 
   expect(
@@ -283,6 +284,7 @@ async function readPromise(fixture: Fixture) {
     .find((item) => item.lessonId === nextLesson?.lessonId);
 
   const savedLesson = before.items.find((item) => item.lessonId === nextLesson?.lessonId);
+
   expect(promise?.scheduledFor).toBeTruthy();
 
   if (!promise?.lessonId || !promise.scheduledFor) {
@@ -445,6 +447,7 @@ describe("promised teaching shares the real checkpoint and mock funding budget",
 
     const shown = listShownDays(before.items);
     const kept = listShownDays(after.items);
+
     expect.soft(kept.lessonIds).toStrictEqual(expect.arrayContaining(shown.lessonIds));
     expect.soft(kept.busiest).toBeLessThanOrEqual(shown.busiest);
 

@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
@@ -33,6 +34,7 @@ import com.zoonk.android.feature.mock.runner.runningMock
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -206,7 +208,7 @@ class MockResultScreenshots {
     @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
     fun phoneDetailsUnsure() {
         show(cebraspe())
-        compose.onNodeWithText("Details").tapForRender()
+        compose.onNodeWithText(appString(R.string.mock_result_details)).tapForRender()
         compose.waitForIdle()
         write(
             "result-details-unsure",
@@ -341,7 +343,7 @@ class MockResultScreenshots {
                 afterFinish = essaysOnly(pendingEssay()),
             )
         api.gradeGate = CompletableDeferred()
-        compose.onNodeWithText("See result").tapForRender()
+        compose.onNodeWithText(appString(R.string.mock_see_result)).tapForRender()
         capture("result-essay-grading")
     }
 
@@ -548,7 +550,7 @@ class MockResultScreenshots {
         name: String,
     ) {
         show(finishedMock(result = result(extra = writtenPoints(standing, range))))
-        compose.onNodeWithText("Details").tapForRender()
+        compose.onNodeWithText(appString(R.string.mock_result_details)).tapForRender()
         compose.waitForIdle()
         write(
             name,
@@ -603,7 +605,7 @@ class MockResultScreenshots {
         continues: Int = 0,
     ) {
         repeat(continues) {
-            compose.onNodeWithText("Continue").tapForRender()
+            compose.onNodeWithText(appString(R.string.steps_continue)).tapForRender()
             compose.waitForIdle()
         }
         compose.waitForIdle()

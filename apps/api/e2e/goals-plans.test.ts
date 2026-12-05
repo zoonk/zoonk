@@ -160,6 +160,7 @@ test.describe("Goals and plans API", () => {
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual(responses.map(() => 401));
+
     await apiContext.dispose();
   });
 
@@ -177,6 +178,7 @@ test.describe("Goals and plans API", () => {
     await Promise.all(
       ["changes", "change-previews"].map(async (endpoint) => {
         const response = await apiContext.post(`/v1/goals/${goal.id}/plan/${endpoint}`, { data });
+
         expect(response.status()).toBe(422);
 
         expect(await response.json()).toMatchObject({
@@ -194,6 +196,7 @@ test.describe("Goals and plans API", () => {
     );
 
     await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
+
     await apiContext.dispose();
   });
 
@@ -224,6 +227,7 @@ test.describe("Goals and plans API", () => {
 
     await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(0);
     await expect(prisma.plan.count({ where: { goal: { userId: user.id } } })).resolves.toBe(0);
+
     await apiContext.dispose();
   });
 
@@ -250,6 +254,7 @@ test.describe("Goals and plans API", () => {
     });
 
     await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(0);
+
     await apiContext.dispose();
   });
 
@@ -306,7 +311,9 @@ test.describe("Goals and plans API", () => {
     await expect(fourth.json()).resolves.toMatchObject({ error: { code: "GOAL_LIMIT_REACHED" } });
 
     const invalid = await apiContext.post("/v1/goals", { data: { dailyMinutes: 1, goals: [] } });
+
     expect(invalid.status()).toBe(400);
+
     await apiContext.dispose();
   });
 
@@ -455,6 +462,7 @@ test.describe("Goals and plans API", () => {
     ]);
 
     const saved = await readBody({ response: read, schema: planResponseSchema });
+
     expect(saved.schedule.dailyMinutes).toBe(600);
     expect(saved.schedule.dailyTimes.at(-1)).toBe(480);
     expect(saved.changes).toContainEqual(expect.objectContaining({ id: proposal.id, operations }));
@@ -524,6 +532,7 @@ test.describe("Goals and plans API", () => {
     expect(advice.numbers?.context).toMatchObject({ dailyMinutes: 12, targetDate });
 
     const [everyDayBody, planBody] = await Promise.all([everyDay.json(), plan.json()]);
+
     expect(everyDayBody).not.toHaveProperty("recommendedMinutes");
     expect(planBody).not.toHaveProperty("feasibility.recommendedMinutes");
 
@@ -667,6 +676,7 @@ test.describe("Goals and plans API", () => {
     });
 
     const blank = await apiContext.patch(`/v1/goals/${goal.id}`, { data: { displayName: "  " } });
+
     expect(blank.status()).toBe(400);
 
     await expect(
@@ -777,6 +787,7 @@ test.describe("Goals and plans API", () => {
     ).resolves.toMatchObject({ change: { kind: "resumed" }, goal: { status: "active" } });
 
     expect(hidden.status()).toBe(404);
+
     await apiContext.dispose();
   });
 
@@ -825,6 +836,7 @@ test.describe("Goals and plans API", () => {
     );
 
     const missing = await anonymous.get(`/v1/plan-links/${randomUUID()}`);
+
     expect(missing.status()).toBe(404);
 
     await Promise.all([anonymous.dispose(), visitor.dispose()]);

@@ -14,10 +14,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.feedback.FeedbackSender
 import com.zoonk.android.feature.feedback.FeedbackSheet
 import com.zoonk.android.feature.feedback.rememberSendFeedback
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.After
@@ -54,9 +56,9 @@ class AppSnackbarsTest {
         scenario = ActivityScenario.launch(SnackbarTestActivity::class.java)
 
         rule.runOnIdle { SnackbarTest.sheet.open() }
-        rule.onNodeWithText("Message").performTextInput("The timer skips a second")
-        rule.onNodeWithText("Your email, for our reply").performTextInput("ana@example.com")
-        rule.onNodeWithText("Send message").performClick()
+        rule.onNodeWithText(appString(R.string.feedback_message)).performTextInput("The timer skips a second")
+        rule.onNodeWithText(appString(R.string.feedback_email)).performTextInput("ana@example.com")
+        rule.onNodeWithText(appString(R.string.feedback_send)).performClick()
 
         scenario.recreate()
         answer.complete(Unit)
@@ -67,7 +69,7 @@ class AppSnackbarsTest {
     }
 
     private companion object {
-        const val THANKS = "Thanks! We got your message."
+        val THANKS get() = appString(R.string.feedback_thanks)
     }
 }
 

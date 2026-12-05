@@ -1,0 +1,72 @@
+{
+  "confirmations": [
+    {
+      "answerIndices": [
+        1,
+        3
+      ],
+      "level": "B2",
+      "options": [
+        "O tamanho da foto reflete o quanto a pintura fez diferença para a leitura das crianças.",
+        "A continuidade das atividades de leitura depende de um trabalho que quase não aparece no relatório.",
+        "O aplauso no lançamento compensa o pouco espaço que o relatório dá ao responsável pelo salão.",
+        "A forma de celebrar o voluntariado favorece ações que rendem boas imagens, não as que sustentam a rotina.",
+        "A saída do responsável pelo salão indica que ele preferiu não participar da apresentação do relatório."
+      ],
+      "passage": "En el informe del voluntariado, la foto de veinte personas pintando la biblioteca ocupa media página. Del señor que abre el salón cada martes para que los niños tengan dónde leer apenas hay una línea. Si el sábado de la foto se hubiera cancelado, las paredes habrían seguido igual una semana más. Cuando el señor faltó por gripe, en cambio, hubo niños que se quedaron esperando en la banqueta. En la presentación del informe aplaudimos largamente. Él ya se había ido: le tocaba cerrar la biblioteca.",
+      "question": "Que ideias o autor defende indiretamente ao comparar o mutirão de pintura com o trabalho de quem abre a biblioteca?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        2,
+        4
+      ],
+      "level": "B2",
+      "options": [
+        "A consulta ao caderno da colega fez parte de uma dinâmica de aprendizado em dupla.",
+        "O acabamento diferente do da foto deixou a autora decepcionada com o resultado da oficina.",
+        "A maneira de conduzir a demonstração atrapalhou o acompanhamento de uma parte do preparo.",
+        "A prova do molho serviu para acertar a receita durante a aula, sem deixar um recurso útil para depois.",
+        "A oficina valeu por dar à autora autonomia para ajustar o molho, mesmo sem reproduzir o acabamento da foto."
+      ],
+      "passage": "Me inscribí al taller de cocina en Puebla por el mole de la foto. Al final, el mío quedó bastante menos terso, pero ya en mi departamento fui capaz de corregirlo sin estar mandándole mensajes a nadie. Durante la clase, la instructora nos había hecho probar la salsa antes y después de cada ajuste. Eso sí: mientras tostaba los chiles, explicaba de espaldas y seguía hablando aunque la licuadora estuviera prendida. Para ese tramo de mis apuntes, tuve que asomarme a la libreta de mi vecina.",
+      "question": "Que avaliações sobre a oficina de culinária em Puebla ficam implícitas na resenha?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        0,
+        3
+      ],
+      "level": "B2",
+      "options": [
+        "O alívio em uma parte da cidade veio acompanhado de transtornos em outra.",
+        "A falta de reclamações da escola indica que o barulho não chegou a interferir nas aulas.",
+        "A melhora no sono dos moradores é apresentada como duvidosa por causa do que ocorreu na escola.",
+        "O caso da escola mostra que a contagem de reclamações pode deixar de fora transtornos concretos.",
+        "A queda nas reclamações perto do aeroporto antigo indica que o ruído diminuiu na cidade como um todo."
+      ],
+      "passage": "Mire, desde que abrió el aeropuerto nuevo, hay vecinos de la colonia que por fin duermen sin que les zumben los vidrios. Del otro lado de la ciudad, en cambio, una directora me contaba que ya cambió de salón a dos grupos para que alcancen a oír al maestro. En el reporte que se presentó ayer se festejó que bajara el número de quejas en la zona del aeropuerto anterior. De la escuela no salió ni una queja: salió una mudanza de bancas.",
+      "question": "Que conclusões o convidado do rádio sugere sobre o impacto do novo aeroporto?",
+      "skill": "listening"
+    },
+    {
+      "answerIndices": [
+        0,
+        3
+      ],
+      "level": "B2",
+      "options": [
+        "Quer que Ximena perceba que não precisa continuar se culpando pelo problema no hotel.",
+        "Quer que Ximena veja a escolha de outro hotel como o principal ajuste para a próxima viagem.",
+        "Quer que Ximena entenda a falta de confirmação como uma decisão de não viajar no próximo feriado.",
+        "Quer que Ximena perceba que a próxima viagem seria mais agradável com tempo para momentos sem programação.",
+        "Quer que Ximena veja os horários detalhados do novo roteiro como uma solução para a correria da última viagem."
+      ],
+      "passage": "Ximena, ya llegué de Veracruz. Oye, vi que en el chat volviste a disculparte por el hotel. De todo el fin de semana, el rato más a gusto fue el de la plática contigo en el pasillo cuando nos quedamos sin agua. En cambio, ayer, hasta para sentarnos a tomar un café traíamos el reloj encima. Ya vi el itinerario que mandaron para el próximo puente: hasta dice cuánto tiempo hay para desayunar. Todavía no le he puesto la palomita.",
+      "question": "O que a pessoa que mandou o áudio procura comunicar a Ximena sem dizer diretamente?",
+      "skill": "listening"
+    }
+  ]
+}

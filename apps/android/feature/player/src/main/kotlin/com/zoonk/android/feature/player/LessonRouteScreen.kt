@@ -61,13 +61,16 @@ import com.zoonk.android.feature.account.AccountFailure
 import com.zoonk.android.feature.account.accountFailure
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
+import com.zoonk.android.feature.audio.rememberAnswerSounds
 import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.mindmaps.FinishedChapterMoment
 import com.zoonk.android.feature.mindmaps.item
+import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonRefusal
+import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.showAttemptInView
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonOutline
@@ -271,13 +274,21 @@ internal fun PlayingLesson(
             null
         }
 
-    val soundsOn = profile.value?.soundsEnabled ?: true
+    val active = state?.takeUnless { it.reviewing }
+    val missedTry = active?.missedTry
+    val result =
+        missedTry ?: active?.takeIf { it.phase == LessonPhase.Feedback }?.let { shown ->
+            shown.currentStep?.id?.let(shown.results::get)
+        }
+    val checkKey =
+        result?.attemptId ?: active?.let { shown -> shown.currentStep?.id?.let { Triple(it, shown.round(it), missedTry != null) } }
+    val pickSound = rememberAnswerSounds(result?.isCorrect, checkKey)
     CompositionLocalProvider(
         LocalLessonSpeech provides app.speech,
         LocalCodeSandbox provides app.codeSandbox,
         LocalCodeRuns provides app.codeRuns,
         LocalChallengeTeam provides team,
-        LocalAnswerPick provides rememberPickSound(app.sounds, soundsOn),
+        LocalAnswerPick provides pickSound,
     ) {
         val saveReport = rememberSaveFailureReport(app, "lesson-end")
         // Main reports the screen in view from a lesson's menu, and nothing from a host's lesson (an explanation).
@@ -300,7 +311,6 @@ internal fun PlayingLesson(
             stepReport = stepReport.takeIf { endSlot == null },
             soundsEnabled = profile.value?.soundsEnabled,
         )
-        LessonSounds(state, app.sounds, enabled = soundsOn)
     }
 }
 

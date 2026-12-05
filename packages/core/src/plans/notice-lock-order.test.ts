@@ -63,6 +63,7 @@ describe("notice writes that keep plan inputs, with the planner", () => {
       }
 
       const outcomes = await settled;
+
       expect(outcomes.filter((outcome) => outcome.status === "rejected")).toStrictEqual([]);
 
       await expect(
@@ -114,6 +115,7 @@ describe("notice writes that keep plan inputs, with the planner", () => {
         const settled = Promise.allSettled([planning, notice]);
         release.resolve(null);
         const outcomes = await settled;
+
         expect(outcomes.filter((outcome) => outcome.status === "rejected")).toStrictEqual([]);
       } finally {
         release.resolve(null);

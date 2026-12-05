@@ -24,18 +24,3 @@ export function usePlayerInteractionState(): PlayerInteractionState {
 }
 
 export { PlayerInteractionContext };
-
-/**
- * What a step's answer controls take from the screen that draws them: `arrives` while the verdict
- * shown is the one a press just earned, so its marks draw in once, and `onPick` to answer a pick
- * with the screen's sound and tap.
- */
-type PlayerAnswerFeel = { arrives: boolean; onPick: () => void };
-
-const QUIET_FEEL: PlayerAnswerFeel = { arrives: false, onPick: () => null };
-
-export const PlayerAnswerFeelContext = createContext<PlayerAnswerFeel>(QUIET_FEEL);
-
-export function usePlayerAnswerFeel(): PlayerAnswerFeel {
-  return useContext(PlayerAnswerFeelContext);
-}

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -32,6 +33,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.closeBook
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.TapAnswer
 import kotlinx.coroutines.CoroutineScope
@@ -79,7 +81,7 @@ class QuestionSpreadTest {
                 )
             }
         }
-        rule.onNodeWithText("Start").performClick()
+        rule.onNodeWithText(appString(R.string.placementtest_start)).performClick()
         rule.waitForIdle()
     }
 
@@ -101,7 +103,7 @@ class QuestionSpreadTest {
         for (change in listOf(::open, ::close, ::open, ::recreate, ::open)) {
             change()
             rule.onNodeWithText("A district court").assertIsSelected()
-            rule.onNodeWithText("Confirm").assertIsEnabled()
+            rule.onNodeWithText(appString(R.string.onboarding_placement_confirm)).assertIsEnabled()
         }
     }
 
@@ -119,16 +121,16 @@ class QuestionSpreadTest {
             moveTo(center + shift)
             up()
         }
-        rule.onNodeWithText("Answer").performCustomAccessibilityActionWithLabel("Move up")
+        rule.onNodeWithText("Answer").performCustomAccessibilityActionWithLabel(appString(R.string.activities_sortable_move_up))
 
         for (change in listOf(::open, ::close, ::open, ::recreate, ::open)) {
             change()
             val row = rule.onNodeWithText("Answer").fetchSemanticsNode()
             assertEquals(0, row.config[SemanticsProperties.CollectionItemInfo].rowIndex)
-            rule.onNodeWithText("Confirm").assertIsEnabled()
+            rule.onNodeWithText(appString(R.string.onboarding_placement_confirm)).assertIsEnabled()
         }
         assertEquals(0, api.placementAnswers.size)
-        rule.onNodeWithText("Confirm").performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_placement_confirm)).performClick()
         val answer = api.placementAnswers.single().answer as TapAnswer.OrderAnswerValue
         assertEquals(listOf(1L, 0L, 3L, 2L), answer.value.order)
     }
@@ -141,7 +143,7 @@ class QuestionSpreadTest {
         for ((change, spread) in listOf(::open to true, ::close to false, ::open to true)) {
             change()
             val statement = rule.onNodeWithText("A contract needs consideration to be binding.").fetchSemanticsNode().boundsInRoot
-            val answer = rule.onNodeWithText("True").fetchSemanticsNode().boundsInRoot
+            val answer = rule.onNodeWithText(appString(R.string.questions_true)).fetchSemanticsNode().boundsInRoot
             assertTrue(if (spread) statement.right <= answer.left else statement.bottom <= answer.top)
         }
     }

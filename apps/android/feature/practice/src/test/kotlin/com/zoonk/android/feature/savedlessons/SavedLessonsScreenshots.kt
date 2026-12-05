@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
@@ -21,6 +22,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.completedlessons.CompletedLessonsStore
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -103,7 +105,10 @@ class SavedLessonsScreenshots {
         if (fold) rule.unfoldBook(folds)
         if (removeSecond) {
             rule.waitForIdle()
-            rule.onNodeWithContentDescription("Saved Why the cell membrane lets some things through and keeps others out").tapForRender()
+            rule
+                .onNodeWithContentDescription(
+                    appString(R.string.savedlessons_saved_named, "Why the cell membrane lets some things through and keeps others out"),
+                ).tapForRender()
         }
         rule.mainClock.advanceTimeBy(1_000)
         rule.waitForIdle()

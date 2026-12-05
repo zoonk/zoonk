@@ -129,6 +129,23 @@ describe("pr:media adopt, an Android render into a capture folder", () => {
     assert.deepEqual(item && readOf(item), { ...CLEAN, carriedFrom: sha256("picture") });
   });
 
+  it("refuses to adopt a picture as the other side of the record it already has there", async () => {
+    const clean = { uncommitted: "clean" };
+    const { to } = await adoptAndCheck([render(clean)]);
+
+    await assert.rejects(
+      adoptRenders({ renders: [render(clean)], side: "before", to }),
+      /plan-phone\.png is already recorded on the after side in .*: adopt it as the before picture into a folder of its own/u,
+    );
+
+    const items = (await readManifest(to)) ?? [];
+
+    assert.deepEqual(
+      items.map((item) => item.side),
+      ["after"],
+    );
+  });
+
   it("refuses a picture that isn't the one its layout file measured", async () => {
     await assert.rejects(
       adoptAndCheck([render({ uncommitted: "clean" }, { bytes: "another picture" })]),

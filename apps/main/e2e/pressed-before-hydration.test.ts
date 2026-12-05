@@ -133,6 +133,7 @@ test.describe("Presses made before the page hydrates", () => {
     await message.fill(sent);
     await page.getByRole("textbox", { name: "Your email, for our reply" }).fill(email);
     await send.click();
+
     await expect(send).toHaveAttribute("aria-busy", "true");
 
     await message.fill(`${sent} ${typedAfter}`);
@@ -172,13 +173,18 @@ test.describe("Presses made before the page hydrates", () => {
     await usage.click();
     await remove.click();
     await usage.click();
+
     await expect(usage).toHaveAttribute("aria-busy", "true");
     await expect(remove).toHaveAttribute("aria-busy", "true");
+
     await releasePrivacy();
 
     const confirm = page.getByRole("alertdialog", { name: "Delete your account?" });
+
     await expect(confirm).toBeVisible();
+
     await confirm.getByRole("button", { name: "Cancel" }).click();
+
     await expect(usage).toHaveAttribute("aria-checked", String(!sharing));
 
     await expect
@@ -198,7 +204,9 @@ test.describe("Presses made before the page hydrates", () => {
     const options = page.getByRole("button", { name: `Options for “${statement}”` });
 
     await options.click();
+
     await expect(options).toHaveAttribute("aria-busy", "true");
+
     await releaseMemory();
 
     await expect(page.getByRole("menuitem", { name: "Delete" })).toBeVisible();
@@ -232,9 +240,12 @@ test.describe("Presses made before the page hydrates", () => {
 
     await name.fill("Pip");
     await name.press("Enter");
+
     await expect(next).toHaveAttribute("data-held", "");
+
     await next.click();
     await next.click();
+
     expect(submissions).toHaveLength(0);
     expect(saves).toHaveLength(0);
 
@@ -276,8 +287,10 @@ test.describe("Presses made before the page hydrates", () => {
     await noodle.click();
     await otto.click();
     await noodle.click();
+
     await expect(noodle).toHaveAttribute("data-held", "checked");
     await expect(otto).not.toHaveAttribute("data-held");
+
     await release();
 
     await expect(noodle).toBeChecked();
@@ -316,21 +329,26 @@ test.describe("Presses made before the page hydrates", () => {
 
     const tap = await centerOf(plan);
     await page.mouse.click(tap.x, tap.y);
+
     await expect.poll(() => opening.length).toBe(1);
 
     // Cancelled as the browser's stop button would: the page stays, still showing the tap.
     await opening[0]?.abort("aborted");
     await page.unroute("**/plan");
+
     await expect(plan).toHaveAttribute("data-held", "");
+
     await release();
 
     await expectHydrated(plan);
     await plan.click();
+
     await expect(page).toHaveURL(/\/plan$/u);
     await expect(plan).toHaveAttribute("aria-current", "page");
     await expect(plan).not.toHaveAttribute("data-held");
 
     await today.click();
+
     await expect(page).toHaveURL(/\/today$/u);
     await expect(today).not.toHaveAttribute("data-held");
   });
@@ -351,7 +369,9 @@ test.describe("Presses made before the page hydrates", () => {
     );
 
     await page.goto("/today", { waitUntil: "commit" });
+
     await expect.poll(() => opening.length).toBe(1);
+
     await replaced;
     await opening[0]?.abort("aborted");
 
@@ -373,12 +393,15 @@ test.describe("Presses made before the page hydrates", () => {
 
     await page.goto(path, { waitUntil: "domcontentloaded" });
     const memory = page.getByRole("switch", { name: "Use memory" });
+
     await expect(memory).toBeChecked();
 
     await memory.click();
     await memory.click();
+
     await expect(memory).toHaveAttribute("data-held", "unchecked");
     expect(saves).toHaveLength(0);
+
     await release();
 
     await expect(memory).not.toBeChecked();
@@ -410,12 +433,15 @@ test.describe("Presses made before the page hydrates", () => {
     const time = page.getByLabel("Time a day", { exact: true });
     const next = page.getByRole("button", { exact: true, name: "Continue" });
     await time.selectOption("45");
+
     await expect(page.getByText("45 min", { exact: true }).filter({ visible: true })).toBeVisible();
 
     expect(saves).toHaveLength(0);
+
     await release();
 
     await expectHydrated(time);
+
     await expect(time).toHaveValue("45");
 
     const [saved] = await Promise.all([
@@ -477,8 +503,10 @@ test.describe("Presses made before the page hydrates", () => {
     const next = page.getByRole("button", { name: /^Continue/u });
     await next.tap();
     await next.tap();
+
     await expect(next).toHaveAttribute("data-held", "");
     expect(starts).toHaveLength(0);
+
     await release();
 
     await expect(page.getByText("Reading the cloud", { exact: true })).toBeVisible();
@@ -492,6 +520,7 @@ test.describe("Presses made before the page hydrates", () => {
       .toBe(true);
 
     await expect.poll(() => starts.length).toBe(1);
+
     await context.close();
   });
 
@@ -520,12 +549,17 @@ test.describe("Presses made before the page hydrates", () => {
     const cancel = page.getByRole("button", { exact: true, name: "Cancel Plus" });
     await cancel.click();
     await cancel.click();
+
     await expect(cancel).toHaveAttribute("data-held", "");
+
     await release();
 
     const confirm = page.getByRole("alertdialog", { name: "Cancel Plus?" });
+
     await expect(confirm).toBeVisible();
+
     await confirm.getByRole("button", { name: "Keep Plus" }).click();
+
     await expect(confirm).toBeHidden();
 
     expect(cancellations).toHaveLength(0);
@@ -549,7 +583,9 @@ test.describe("Presses made before the page hydrates", () => {
     // Native required validation allows a space; the app disables the button for a blank goal.
     await field.fill(" ");
     await send.click();
+
     await expect(send).toHaveAttribute("data-held", "");
+
     await release();
 
     await expect(send).toBeDisabled();

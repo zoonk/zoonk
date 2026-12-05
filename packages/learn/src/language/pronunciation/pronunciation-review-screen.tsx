@@ -9,6 +9,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { RotateCcwIcon, SkipForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useQuestionRunFeel } from "../../_components/answer-feel";
 import { AnswersSaveError } from "../../_components/save-error";
 import { TaskHeaderMenu, TaskHeaderTitle } from "../../_components/task-header";
 import { TASK_WRAPPING_ACTION_CLASS, TaskActions } from "../../_components/task-layout";
@@ -109,6 +110,13 @@ function useWordTake({
   return { cue, note, on };
 }
 
+/** A graded take sounds right or wrong once, as a lesson's spoken answer does. */
+function useGradeSound(step: ReturnType<typeof usePronunciationRound>["step"]) {
+  const graded = step.kind === "word" && step.word.kind === "graded" ? step.word.grade : null;
+  useQuestionRunFeel({ check: graded, isCorrect: graded?.isCorrect ?? null });
+  return graded;
+}
+
 export function PronunciationReviewScreen({
   actions,
   buddy,
@@ -127,6 +135,7 @@ export function PronunciationReviewScreen({
   const total = round.segments.length;
   const ready = step.kind === "word" && step.word.kind === "ready" ? step.word : null;
   const take = useWordTake({ mic, pending: round.isPending, ready });
+  const graded = useGradeSound(step);
   const disputeNote = useSpokenDisputeNote(round.graded?.dispute);
 
   const listen = useSentenceListen({
@@ -146,7 +155,6 @@ export function PronunciationReviewScreen({
     );
   }
 
-  const graded = round.graded?.grade ?? null;
   const isLast = round.index + 1 === total;
   // The last sentence of a round with nothing counted ends it with nothing to show.
   const leaveHref = isLast && !round.counted ? exitHref : null;

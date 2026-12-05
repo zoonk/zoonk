@@ -38,7 +38,7 @@ class WholeWordsTextTest {
 
         val node = compose.onNodeWithText(title).fetchSemanticsNode()
         val layouts = mutableListOf<TextLayoutResult>()
-        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val _ = node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         val layout = layouts.single()
         val shown = layout.layoutInput
         val lines =

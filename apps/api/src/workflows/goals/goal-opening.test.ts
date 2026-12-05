@@ -204,6 +204,7 @@ describe("a learn goal's opening", () => {
     vi.mocked(generateWholeSkillGraph).mockImplementation(async () => {
       await vi.waitFor(async () => {
         const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
         expect(saved.openingLessonId).not.toBeNull();
       });
 
@@ -413,6 +414,7 @@ describe("a learn goal's opening", () => {
 
     try {
       await vi.waitFor(() => expect(saving).toBe(true));
+
       expect(generateWholeSkillGraph).not.toHaveBeenCalled();
     } finally {
       release();
@@ -522,6 +524,7 @@ describe("a learn goal's opening", () => {
     });
 
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(saved.openingLessonId).not.toBe(picked.id);
 
     expect(openingLessonStarts().map((input) => input.lessonId)).toStrictEqual([

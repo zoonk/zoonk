@@ -26,8 +26,11 @@ test("shows practice links on Today while the goal is paused", async ({ browser 
   await page.goto("/today");
 
   await expect(page.getByRole("heading", { name: "Paused" })).toBeVisible();
+
   const practice = page.getByRole("region", { name: "Practice anytime" });
+
   await expect(practice.getByRole("link", { name: /Mistakes notebook/u })).toBeVisible();
+
   await page.context().close();
 });
 
@@ -75,8 +78,10 @@ test.describe("Today without a session to start", () => {
     // The saved zone brings another day, which starts Today over; the week sheet opens on that day.
     await page.reload();
     await page.getByRole("button", { name: /days? studied this week$/u }).click();
+
     await expect(page.getByText(`${weekday}: today`, { exact: true })).toBeAttached();
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
     await context.close();
   });
 
@@ -120,6 +125,7 @@ test.describe("Today without a session to start", () => {
     const keepLearning = page.getByRole("button", { name: "Keep learning" });
 
     await keepLearning.click();
+
     await expect(page).toHaveURL(new RegExp(`/learn/${missed[0]?.id}\\?session=`, "u"));
     await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
 
@@ -199,6 +205,7 @@ test("an expanded day highlights only the current lesson on a touch screen", asy
       .filter({ has: page.getByRole("link", { exact: true, name: "Today's lesson 6" }) });
 
     const revealed = list.getByRole("link", { exact: true, name: "Today's lesson 6" });
+
     await expect(revealed).toBeVisible();
 
     // Hold the pseudo-state a touch browser can leave behind, even though it cannot hover.
@@ -257,6 +264,7 @@ test("today's tip is acknowledged in its row with one tap on a phone", async ({ 
 
     const tip = page.getByRole("region", { name: "From your recent answers" });
     await tip.getByRole("button", { name: "Got it" }).tap();
+
     await expect(tip.getByText("Noted.")).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(0);
 

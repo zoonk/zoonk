@@ -67,6 +67,7 @@ async function setupCompletionWindow() {
   expect(session.status).toBe("active");
   expect(session.blocks.length).toBeGreaterThan(0);
   expect(session.blocks.every((block) => block.status === "completed")).toBe(true);
+
   return { goal, session, user };
 }
 
@@ -130,6 +131,7 @@ async function completeDuringRefresh<T>({
 
   const [completion] = await completing;
   const [result] = await refreshing;
+
   expect(completion?.status).toBe("fulfilled");
 
   if (result?.status !== "fulfilled") {

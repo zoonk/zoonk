@@ -20,9 +20,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -67,7 +69,7 @@ class TaskScaffoldTest {
     fun asksBeforeLeavingUnsentWorkOnCloseAndBack() {
         show(confirmation)
 
-        rule.onNodeWithContentDescription("Leave").performClick()
+        rule.onNodeWithContentDescription(appString(R.string.task_leave)).performClick()
         rule.onNodeWithText("Leave your essay?").assertIsDisplayed()
         rule.onNodeWithText("Keep writing").performClick()
         rule.onNodeWithText("Leave your essay?").assertDoesNotExist()

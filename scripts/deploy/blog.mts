@@ -21,7 +21,7 @@ export async function deployBlog(target: "preview" | "production"): Promise<void
     },
     method: "POST",
     path: "/v13/deployments",
-    query: { forceNew: "1", withCache: "1" },
+    query: { forceNew: "1" },
   });
 
   const deployment = z.object({ id: z.string() }).parse(response);

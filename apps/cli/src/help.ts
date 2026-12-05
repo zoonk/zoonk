@@ -52,6 +52,13 @@ Language bands repair
                                            no situations in. --apply rebuilds the plan so its graph
                                            covers every band; finished lessons stay.
 
+Warm-up deck repair
+  staff repair-warm-up <goalId> [--apply]
+                                           Preview whether an active goal with a built plan lacks
+                                           the warm-up deck its first lesson's wait shows. --apply
+                                           prepares the deck for its current exam or subject; a
+                                           shared one is reused.
+
 Shared clip audit
   staff audit-clips <words|sentences> --voiced-before <ISO date> --out <dir>
                                            Start or rejoin an audit of shared recordings voiced before the cutoff:

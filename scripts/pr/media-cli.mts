@@ -45,6 +45,7 @@ function readArguments() {
         exception: { type: "string" },
         findings: { type: "string" },
         fixed: { type: "string" },
+        gone: { default: [], multiple: true, type: "string" },
         help: { default: false, short: "h", type: "boolean" },
         issue: { type: "string" },
         manifests: { default: [], multiple: true, type: "string" },
@@ -54,6 +55,7 @@ function readArguments() {
         root: { type: "string" },
         scan: { type: "string" },
         source: { type: "string" },
+        still: { default: [], multiple: true, type: "string" },
         to: { type: "string" },
       },
     });
@@ -100,9 +102,10 @@ async function recordRead({ positionals: [folder], values }: Arguments) {
   const by = values.by ?? "";
   const root = resolve(folder ?? CAPTURE);
 
-  const { findings, scan } = values;
+  const { findings, gone, scan, still } = values;
   const { entries, scans } = await readAnswers({ findings, scan }).catch(failWith);
-  const { already, read } = await recordReads({ by, entries, root, scans }).catch(failWith);
+  const reading = { answers: { gone, still }, by, entries, repository, root, scans };
+  const { already, read } = await recordReads(reading).catch(failWith);
 
   console.log(
     `Recorded ${by.trim()}'s read of ${read} pictures (${already} already read), ${entries.length} findings.`,
@@ -330,7 +333,7 @@ async function tiles({ positionals: [folder] }: Arguments) {
 
   if (third > 0) {
     console.log(
-      `${third} of them already had their fixes checked once. Don't read them a third time: stop and rethink the fix (AGENTS.md, "When progress stalls").`,
+      `${third} of them already had a fix checked that left a finding open. Don't read them a third time: step back and question the problem instead (.agents/skills/verify/references/screen-coverage.md, step 6).`,
     );
   }
 

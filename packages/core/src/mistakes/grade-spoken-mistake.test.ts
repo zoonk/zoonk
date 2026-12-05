@@ -63,6 +63,7 @@ async function setup() {
 
   mockSession(user.id);
   const replay = await loadMistakeReplay({ mistake, userId: user.id });
+
   expect(replay).not.toBeNull();
 
   await prisma.mistake.update({
@@ -145,6 +146,7 @@ describe("Original notebook questions", () => {
     };
 
     await expect(gradeSpokenAnswer(input)).resolves.toStrictEqual({ status: "notFound" });
+
     mockSession(foreign.id);
 
     await expect(gradeSpokenAnswer({ ...input, stepId: step.id })).resolves.toStrictEqual({
@@ -259,6 +261,7 @@ describe("Original notebook questions", () => {
     }
 
     const recorded = await first;
+
     expect(recorded.status).toBe("graded");
     await expect(gradeSpokenAnswer(input)).resolves.toMatchObject(recorded);
     expect(gradingTranscriptions()).toHaveLength(1);

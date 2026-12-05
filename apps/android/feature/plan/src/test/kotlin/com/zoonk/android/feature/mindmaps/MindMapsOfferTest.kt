@@ -28,6 +28,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import coil3.ImageLoader
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -39,6 +40,9 @@ import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.hasAppPlural
 import com.zoonk.android.ui.testing.onAllNodesSaying
 import com.zoonk.android.ui.testing.onNodeSaying
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -116,7 +120,7 @@ class MindMapsOfferTest {
     fun aStopPastOnArrivalReadsNothingMore() {
         api.mindMaps = { stopped(clock.start.minusSeconds(60)) }
         show()
-        waitFor("You've used your mind maps")
+        waitFor(appString(R.string.limit_mind_maps_used))
         compose.waitForIdle()
         assertEquals(1, api.lists)
     }
@@ -127,19 +131,19 @@ class MindMapsOfferTest {
         api.mindMaps = { if (api.lists == 1) stopped(clock.opening) else fresh }
         show()
 
-        waitFor("You've used your mind maps")
-        compose.onNodeWithText("Create all").assertDoesNotExist()
-        val below = compose.onNodeWithText("No map yet").getBoundsInRoot().top
+        waitFor(appString(R.string.limit_mind_maps_used))
+        compose.onNodeWithText(appString(R.string.mindmaps_create_all)).assertDoesNotExist()
+        val below = compose.onNodeWithText(appString(R.string.mindmaps_other_chapters)).getBoundsInRoot().top
 
         clock.passOpening()
-        waitFor("Create all")
-        compose.onNodeSaying("You've used your mind maps").assertDoesNotExist()
-        compose.onNodeWithText("You can try again now.").assertDoesNotExist()
+        waitFor(appString(R.string.mindmaps_create_all))
+        compose.onNodeSaying(appString(R.string.limit_mind_maps_used)).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.limit_try_again_now)).assertDoesNotExist()
         assertEquals(2, api.lists)
         assertEquals(emptyList<Any>(), api.created)
         assertEquals(0, api.createdAll)
         // The gate's slot holds its height for this visit, so nothing below it moves without a tap.
-        assertEquals(below, compose.onNodeWithText("No map yet").getBoundsInRoot().top)
+        assertEquals(below, compose.onNodeWithText(appString(R.string.mindmaps_other_chapters)).getBoundsInRoot().top)
     }
 
     /**
@@ -152,15 +156,15 @@ class MindMapsOfferTest {
         api.mindMaps = { if (allowed) fresh else stopped(clock.start.minusSeconds(60)) }
         show()
 
-        waitFor("You've used your mind maps")
-        compose.onNodeWithText("You can try again now.").assertDoesNotExist()
-        compose.onNodeWithText("More", substring = true).assertDoesNotExist()
-        compose.onAllNodesWithText("Create").assertCountEquals(0)
+        waitFor(appString(R.string.limit_mind_maps_used))
+        compose.onNodeWithText(appString(R.string.limit_try_again_now)).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.plan_more), substring = true).assertDoesNotExist()
+        compose.onAllNodesWithText(appString(R.string.mindmaps_create)).assertCountEquals(0)
 
         allowed = true
         scope.launch { store.list[UUID.fromString(GOAL)].refresh() }
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Create").fetchSemanticsNodes().size == 3 }
-        compose.onNodeSaying("You've used your mind maps").assertDoesNotExist()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(appString(R.string.mindmaps_create)).fetchSemanticsNodes().size == 3 }
+        compose.onNodeSaying(appString(R.string.limit_mind_maps_used)).assertDoesNotExist()
     }
 
     /** The device's clock is ahead of the server's: Create all's own stop, already past here, keeps its gate through the list read after it. */
@@ -178,12 +182,12 @@ class MindMapsOfferTest {
         }
         show()
 
-        waitFor("Create all")
-        compose.onNodeWithText("Create all").performClick()
-        waitFor("You've used your mind maps")
-        compose.onNodeWithText("You can try again now.").assertDoesNotExist()
-        compose.onNodeWithText("Create all").assertDoesNotExist()
-        compose.onAllNodesWithText("Create").assertCountEquals(0)
+        waitFor(appString(R.string.mindmaps_create_all))
+        compose.onNodeWithText(appString(R.string.mindmaps_create_all)).performClick()
+        waitFor(appString(R.string.limit_mind_maps_used))
+        compose.onNodeWithText(appString(R.string.limit_try_again_now)).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.mindmaps_create_all)).assertDoesNotExist()
+        compose.onAllNodesWithText(appString(R.string.mindmaps_create)).assertCountEquals(0)
     }
 
     /** Create all's stop holds through its own read only: a later read that lets a map start brings the rows' Create back. */
@@ -208,14 +212,14 @@ class MindMapsOfferTest {
             )
         }
         show()
-        waitFor("Create all")
-        compose.onNodeWithText("Create all").performClick()
-        waitFor("You've used your mind maps")
+        waitFor(appString(R.string.mindmaps_create_all))
+        compose.onNodeWithText(appString(R.string.mindmaps_create_all)).performClick()
+        waitFor(appString(R.string.limit_mind_maps_used))
 
         allowanceBack = true
         scope.launch { store.list[UUID.fromString(GOAL)].refresh() }
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Create").fetchSemanticsNodes().size == 3 }
-        compose.onNodeSaying("You've used your mind maps").assertDoesNotExist()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(appString(R.string.mindmaps_create)).fetchSemanticsNodes().size == 3 }
+        compose.onNodeSaying(appString(R.string.limit_mind_maps_used)).assertDoesNotExist()
     }
 
     /** A row refused for the cap on maps stops the page's other Creates and Create all, until a later read lets a map start. */
@@ -235,19 +239,19 @@ class MindMapsOfferTest {
             )
         }
         show()
-        waitFor("Create all")
-        compose.onAllNodesWithText("Create")[0].performClick()
+        waitFor(appString(R.string.mindmaps_create_all))
+        compose.onAllNodesWithText(appString(R.string.mindmaps_create))[0].performClick()
 
-        waitFor("You've used your mind maps")
-        compose.onAllNodesWithText("Create").assertCountEquals(0)
-        compose.onNodeWithText("Create all").assertDoesNotExist()
+        waitFor(appString(R.string.limit_mind_maps_used))
+        compose.onAllNodesWithText(appString(R.string.mindmaps_create)).assertCountEquals(0)
+        compose.onNodeWithText(appString(R.string.mindmaps_create_all)).assertDoesNotExist()
         // The page's stop says it once; the tapped row doesn't repeat it.
-        compose.onAllNodesSaying("You've used your mind maps").assertCountEquals(1)
+        compose.onAllNodesSaying(appString(R.string.limit_mind_maps_used)).assertCountEquals(1)
 
         allowanceBack = true
         scope.launch { store.list[UUID.fromString(GOAL)].refresh() }
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Create").fetchSemanticsNodes().size == 3 }
-        compose.onNodeWithText("Create all").assertExists()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(appString(R.string.mindmaps_create)).fetchSemanticsNodes().size == 3 }
+        compose.onNodeWithText(appString(R.string.mindmaps_create_all)).assertExists()
     }
 
     private fun refuseCreate(
@@ -279,11 +283,11 @@ class MindMapsOfferTest {
         api.mindMaps = { if (api.lists == 1) fresh else noHelp }
         refuseCreate("aiSpend", "day")
         show()
-        waitFor("Create all")
-        compose.onAllNodesWithText("Create")[0].performClick()
+        waitFor(appString(R.string.mindmaps_create_all))
+        compose.onAllNodesWithText(appString(R.string.mindmaps_create))[0].performClick()
 
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Create").fetchSemanticsNodes().isEmpty() }
-        compose.onNodeWithText("Create all").assertDoesNotExist()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(appString(R.string.mindmaps_create)).fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText(appString(R.string.mindmaps_create_all)).assertDoesNotExist()
     }
 
     /** A map whose own lessons don't fit refuses only that map: the others keep their Create. */
@@ -292,11 +296,11 @@ class MindMapsOfferTest {
         api.mindMaps = { fresh }
         refuseCreate("chapterLessons", "total")
         show()
-        waitFor("Create all")
-        compose.onAllNodesWithText("Create")[0].performClick()
+        waitFor(appString(R.string.mindmaps_create_all))
+        compose.onAllNodesWithText(appString(R.string.mindmaps_create))[0].performClick()
 
-        waitFor("This map needs a subscription")
-        compose.onAllNodesWithText("Create").assertCountEquals(2)
+        waitFor(appString(R.string.limit_map_needs_subscription))
+        compose.onAllNodesWithText(appString(R.string.mindmaps_create)).assertCountEquals(2)
     }
 
     /** A finished chapter's map is claimed like any other, so while the maps are stopped the empty list promises none. */
@@ -315,8 +319,8 @@ class MindMapsOfferTest {
             )
         }
         show()
-        waitFor("No chapter maps yet.")
-        compose.onNodeWithText("Every chapter you finish gets one.", substring = true).assertDoesNotExist()
+        waitFor(appString(R.string.mindmaps_empty_stopped))
+        compose.onNodeWithText(appString(R.string.mindmaps_empty)).assertDoesNotExist()
     }
 
     /** On this page the offer owns a refusal that stops every map: once a read allows again, the refused row offers Create too. */
@@ -325,10 +329,10 @@ class MindMapsOfferTest {
         api.mindMaps = { fresh }
         refuseCreate("mindMap", "rolling30Days")
         show()
-        waitFor("Create all")
-        compose.onAllNodesWithText("Create")[0].performClick()
+        waitFor(appString(R.string.mindmaps_create_all))
+        compose.onAllNodesWithText(appString(R.string.mindmaps_create))[0].performClick()
 
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Create").fetchSemanticsNodes().size == 3 }
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(appString(R.string.mindmaps_create)).fetchSemanticsNodes().size == 3 }
     }
 
     @Test
@@ -336,12 +340,12 @@ class MindMapsOfferTest {
         api.mindMaps = { if (api.lists == 1) fresh else stopped(clock.opening) }
         refuseCreate("mindMap", "rolling30Days")
         show()
-        waitFor("Create all")
-        compose.onAllNodesWithText("Create")[0].performClick()
-        waitFor("You've used your mind maps")
+        waitFor(appString(R.string.mindmaps_create_all))
+        compose.onAllNodesWithText(appString(R.string.mindmaps_create))[0].performClick()
+        waitFor(appString(R.string.limit_mind_maps_used))
         compose.waitForIdle()
 
-        compose.onAllNodesSaying("You've used your mind maps").assertCountEquals(1)
+        compose.onAllNodesSaying(appString(R.string.limit_mind_maps_used)).assertCountEquals(1)
     }
 
     /** The refused row's own day passing can't reopen it: the offer still stops every map until a read lifts it. */
@@ -365,13 +369,13 @@ class MindMapsOfferTest {
             )
         }
         show()
-        waitFor("Create all")
-        compose.onAllNodesWithText("Create")[0].performClick()
-        waitFor("You've used your mind maps")
+        waitFor(appString(R.string.mindmaps_create_all))
+        compose.onAllNodesWithText(appString(R.string.mindmaps_create))[0].performClick()
+        waitFor(appString(R.string.limit_mind_maps_used))
 
         clock.passOpening()
         compose.waitForIdle()
-        compose.onAllNodesWithText("Create").assertCountEquals(0)
+        compose.onAllNodesWithText(appString(R.string.mindmaps_create)).assertCountEquals(0)
     }
 
     /** What stops the learner outranks what is on its way: with a map being made and a stop, the line is the stop's. */
@@ -392,8 +396,11 @@ class MindMapsOfferTest {
         }
         show()
 
-        waitFor("You've used your mind maps")
-        compose.onNodeWithText("on the way", substring = true).assertDoesNotExist()
+        waitFor(appString(R.string.limit_mind_maps_used))
+        compose
+            .onNode(
+                hasAppPlural(R.plurals.mindmaps_being_made, 1, null) or hasAppPlural(R.plurals.mindmaps_being_made, 2, null),
+            ).assertDoesNotExist()
     }
 
     /**
@@ -411,7 +418,7 @@ class MindMapsOfferTest {
         show()
 
         waitFor("Lenses")
-        compose.onAllNodesWithText("Try again").assertCountEquals(2)
+        compose.onAllNodesWithText(appString(R.string.mindmaps_try_again)).assertCountEquals(2)
         compose.onNodeWithText("didn't finish", substring = true).assertDoesNotExist()
     }
 
@@ -432,7 +439,7 @@ class MindMapsOfferTest {
         }
         show()
 
-        waitFor("You've used your mind maps")
+        waitFor(appString(R.string.limit_mind_maps_used))
         compose.onNodeWithText("Lenses").assertExists()
         compose.onNodeWithText("didn't finish", substring = true).assertDoesNotExist()
     }
@@ -447,7 +454,7 @@ class MindMapsOfferTest {
         waitFor("Lenses")
         compose.onNodeWithText("Chapter 4").assertExists()
         compose.onNodeWithText("Chapter 5").assertDoesNotExist()
-        compose.onNodeWithText("4 more chapters").assertExists()
+        compose.onNodeWithText(appPlural(R.plurals.plan_more_chapters, 4, 4)).assertExists()
     }
 
     /** As main: the first five chapters show, and the heading counts every chapter without a map. */
@@ -456,13 +463,13 @@ class MindMapsOfferTest {
         api.mindMaps = { goalMindMaps(many(), offer = FRESH_OFFER) }
         show()
 
-        waitFor("No map yet")
+        waitFor(appString(R.string.mindmaps_other_chapters))
         compose.onNodeWithText("8").assertExists()
         compose.onNodeWithText("Chapter 5").assertExists()
         compose.onNodeWithText("Chapter 6").assertDoesNotExist()
-        compose.onNodeWithText("3 more chapters").performClick()
+        compose.onNodeWithText(appPlural(R.plurals.plan_more_chapters, 3, 3)).performClick()
         waitFor("Chapter 8")
-        compose.onNodeWithText("Show fewer chapters").assertExists()
+        compose.onNodeWithText(appString(R.string.plan_show_fewer_chapters)).assertExists()
     }
 
     /** As main: past the first five, a goal's chapters fold by subject, each opening on its own. */
@@ -484,17 +491,17 @@ class MindMapsOfferTest {
         api.mindMaps = { goalMindMaps(many(), offer = FRESH_OFFER) }
         show()
 
-        waitFor("3 more chapters")
+        waitFor(appPlural(R.plurals.plan_more_chapters, 3, 3))
         compose
-            .onNodeWithText("3 more chapters")
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Collapsed"))
+            .onNodeWithText(appPlural(R.plurals.plan_more_chapters, 3, 3))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, appString(R.string.disclosure_collapsed)))
             .assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Expand))
             .performSemanticsAction(SemanticsActions.Expand)
 
         waitFor("Chapter 8")
         compose
-            .onNodeWithText("Show fewer chapters")
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Expanded"))
+            .onNodeWithText(appString(R.string.plan_show_fewer_chapters))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, appString(R.string.disclosure_expanded)))
             .assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
     }
 
@@ -505,17 +512,17 @@ class MindMapsOfferTest {
         api.mindMaps = { goalMindMaps(many(), offer = FRESH_OFFER) }
         show()
 
-        waitFor("3 more chapters")
+        waitFor(appPlural(R.plurals.plan_more_chapters, 3, 3))
         compose.runOnIdle { assertTrue(inputMode.requestInputMode(InputMode.Keyboard)) }
         compose
-            .onNodeWithText("3 more chapters")
+            .onNodeWithText(appPlural(R.plurals.plan_more_chapters, 3, 3))
             .requestFocus()
             .assertIsFocused()
             .performKeyInput { pressKey(Key.Enter) }
         waitFor("Chapter 6")
-        compose.onNodeWithText("Show fewer chapters").performKeyInput { pressKey(Key.Tab) }
+        compose.onNodeWithText(appString(R.string.plan_show_fewer_chapters)).performKeyInput { pressKey(Key.Tab) }
 
-        compose.onAllNodesWithText("Create")[5].assertIsFocused()
+        compose.onAllNodesWithText(appString(R.string.mindmaps_create))[5].assertIsFocused()
     }
 
     /** As main: with no chapter ready to make, the chapters that need their lessons first are listed, not folded. */
@@ -544,7 +551,7 @@ class MindMapsOfferTest {
         }
         show()
 
-        waitFor("1 on the way. You can leave while it's made.")
+        waitFor(appPlural(R.plurals.mindmaps_being_made, 1, "1"))
         compose.onNodeWithText("didn't finish", substring = true).assertDoesNotExist()
     }
 
@@ -558,11 +565,11 @@ class MindMapsOfferTest {
             """.trimIndent()
         api.mindMaps = { goalMindMaps(emptyList(), offer = if (api.lists == 1) stopped else FRESH_OFFER) }
         show()
-        waitFor("No chapter maps yet.")
+        waitFor(appString(R.string.mindmaps_empty_stopped))
         assertEquals(1, api.lists)
 
         clock.passOpening()
-        waitFor("No chapter maps yet. Every chapter you finish gets one.")
+        waitFor(appString(R.string.mindmaps_empty))
         assertEquals(2, api.lists)
     }
 }

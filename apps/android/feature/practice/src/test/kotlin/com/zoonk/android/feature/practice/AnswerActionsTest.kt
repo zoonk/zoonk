@@ -15,12 +15,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -88,32 +90,32 @@ class AnswerActionsTest {
     @Test
     fun checkKeepsFocusAndSpinsWhileItsAnswerIsChecked() {
         show()
-        rule.onNodeWithText("Check").requestFocus().assertIsFocused()
+        rule.onNodeWithText(appString(R.string.practice_check)).requestFocus().assertIsFocused()
 
         checking(AnswerSender.Check)
 
         rule
-            .onNodeWithText("Check")
+            .onNodeWithText(appString(R.string.practice_check))
             .assertIsFocused()
             .assertIsNotEnabled()
             .performClick()
-        rule.assertOnlySpinnerOver("Check")
+        rule.assertOnlySpinnerOver(appString(R.string.practice_check))
         assertEquals(emptyList<AnswerSender>(), sent)
     }
 
     @Test
     fun notSureKeepsFocusAndOnlyCheckSpinsWhileChecksAnswerIsChecked() {
         show()
-        rule.onNodeWithText("I don't know yet").requestFocus().assertIsFocused()
+        rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).requestFocus().assertIsFocused()
 
         checking(AnswerSender.Check)
 
         rule
-            .onNodeWithText("I don't know yet")
+            .onNodeWithText(appString(R.string.questions_dont_know_yet))
             .assertIsFocused()
             .assertIsNotEnabled()
             .performClick()
-        rule.assertOnlySpinnerOver("Check")
+        rule.assertOnlySpinnerOver(appString(R.string.practice_check))
         assertEquals(emptyList<AnswerSender>(), sent)
     }
 

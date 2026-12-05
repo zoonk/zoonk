@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.data.ApiError
@@ -35,6 +36,7 @@ import com.zoonk.android.feature.pronunciation.RECORDING
 import com.zoonk.android.feature.pronunciation.reviews
 import com.zoonk.android.feature.pronunciation.sentence
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -125,7 +127,7 @@ class RecordNoteScreenshots {
     fun spokenMicrophoneUnavailablePhone() =
         spoken("lesson-spoken-mic-unavailable-phone") {
             failToOpenMicrophone()
-            rule.waitUntilExactlyOneExists(hasText("We can't use your microphone", substring = true))
+            rule.waitUntilExactlyOneExists(hasText(appString(R.string.audio_microphone_unavailable)))
         }
 
     @Test
@@ -200,7 +202,7 @@ class RecordNoteScreenshots {
     fun pronunciationMicrophoneUnavailablePhone() =
         pronunciation("pronunciation-mic-unavailable-phone") {
             failToOpenMicrophone()
-            rule.waitUntilExactlyOneExists(hasText("Skip"))
+            rule.waitUntilExactlyOneExists(hasText(appString(R.string.pronunciation_skip)))
         }
 
     @Test
@@ -239,8 +241,8 @@ class RecordNoteScreenshots {
 
     private fun typed(name: String) {
         harness.play(listOf(typedAnswerStep("why"), summaryStep("end"))) { checkFailures = 1 }
-        rule.onNodeWithText("Your answer").performTextInput("Water droplets float")
-        rule.onNodeWithText("Check").tapForRender()
+        rule.onNodeWithText(appString(R.string.player_correction_yours)).performTextInput("Water droplets float")
+        rule.onNodeWithText(appString(R.string.player_action_check)).tapForRender()
         rule.waitUntil {
             harness.viewModel.state.value
                 ?.checkFailed == true
@@ -254,8 +256,8 @@ class RecordNoteScreenshots {
         direction: LayoutDirection? = null,
     ) {
         harness.play(listOf(spokenStep("say"), typedAnswerStep("why"), summaryStep("end")), withSpeech = true, layoutDirection = direction)
-        rule.onNodeWithText("I can't talk now").tapForRender()
-        if (restore) rule.onNodeWithText("Turn back on").tapForRender()
+        rule.onNodeWithText(appString(R.string.player_cant_talk_now)).tapForRender()
+        if (restore) rule.onNodeWithText(appString(R.string.player_turn_back_on)).tapForRender()
         shoot(name)
     }
 
@@ -314,25 +316,25 @@ class RecordNoteScreenshots {
 
     private fun record() {
         shadowOf(rule.activity.application).grantPermissions(Manifest.permission.RECORD_AUDIO)
-        rule.onNodeWithText("Record").tapForRender()
-        rule.waitUntilExactlyOneExists(hasText("Stop"))
+        rule.onNodeWithText(appString(R.string.audio_record)).tapForRender()
+        rule.waitUntilExactlyOneExists(hasText(appString(R.string.audio_record_stop)))
     }
 
     private fun failToOpenMicrophone() {
         shadowOf(rule.activity.application).grantPermissions(Manifest.permission.RECORD_AUDIO)
         val audio = rule.activity.application.getSystemService(AudioManager::class.java)
         shadowOf(audio).setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_FAILED)
-        rule.onNodeWithText("Record").tapForRender()
+        rule.onNodeWithText(appString(R.string.audio_record)).tapForRender()
     }
 
     private fun askForMicrophone() {
         shadowOf(rule.activity.application).denyPermissions(Manifest.permission.RECORD_AUDIO)
-        rule.onNodeWithText("Record").tapForRender()
+        rule.onNodeWithText(appString(R.string.audio_record)).tapForRender()
     }
 
     private fun refuseOnce(lasting: Boolean = false) {
         shadowOf(rule.activity.application).denyPermissions(Manifest.permission.RECORD_AUDIO)
-        rule.onNodeWithText("Record").tapForRender()
+        rule.onNodeWithText(appString(R.string.audio_record)).tapForRender()
         rule.runOnIdle {
             shadowOf(rule.activity.packageManager).setShouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO, !lasting)
             val request = shadowOf(rule.activity).lastRequestedPermission

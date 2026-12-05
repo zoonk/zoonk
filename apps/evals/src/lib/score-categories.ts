@@ -1,9 +1,4 @@
-import {
-  type CategoryScore,
-  type CategoryScoreSummary,
-  type JudgeCategoryScore,
-  type ScoreCategory,
-} from "./types";
+import { type CategoryScore, type JudgeCategoryScore, type ScoreCategory } from "./types";
 
 function validateScoreCategories(categories: ScoreCategory[]): void {
   if (categories.length === 0) {
@@ -86,30 +81,4 @@ export function resolveCategoryScores({
 
     return { ...judgeScore, label: category.label, weight: category.weight };
   });
-}
-
-export function summarizeCategoryScores(
-  scoreGroups: (CategoryScore[] | undefined)[],
-): CategoryScoreSummary[] {
-  const groupedScores = new Map<string, { label: string; scores: number[]; weight: number }>();
-
-  for (const scores of scoreGroups) {
-    for (const score of scores ?? []) {
-      const group = groupedScores.get(score.categoryId) ?? {
-        label: score.label,
-        scores: [],
-        weight: score.weight,
-      };
-
-      group.scores.push(score.score);
-      groupedScores.set(score.categoryId, group);
-    }
-  }
-
-  return [...groupedScores.entries()].map(([categoryId, group]) => ({
-    categoryId,
-    label: group.label,
-    score: group.scores.reduce((total, score) => total + score, 0) / group.scores.length,
-    weight: group.weight,
-  }));
 }

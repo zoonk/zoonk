@@ -44,7 +44,7 @@ describe(startOnce, () => {
     await expect(startOnce(writeLesson, ["lesson-1"], TOKEN)).resolves.toBe("new-run");
 
     expect(getStartMock()).toHaveBeenCalledWith(writeLesson, ["lesson-1"], {
-      experimental_hook: { token: TOKEN },
+      hook: { token: TOKEN },
     });
   });
 

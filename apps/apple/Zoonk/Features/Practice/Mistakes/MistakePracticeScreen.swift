@@ -160,6 +160,7 @@ struct MistakePracticeScreen: View {
             stepActions(step)
           }
           .announcesStatus(checked(step)?.announcement)
+          .answerSounds(answer: draft, verdict: checked(step)?.verdict.sound)
           .environment(\.practiceFocus, focuses)
           .environment(\.answerArrives, true)
           .onChange(of: state.phase) { _, phase in followPress(to: phase) }

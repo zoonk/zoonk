@@ -9,6 +9,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -28,10 +30,10 @@ class DraftConflictDialogTest {
             ZoonkTheme { DraftConflictDialog(onKeepThis = { picks.add("keep") }, onUseOther = { picks.add("replace") }) }
         }
 
-        rule.onNodeWithText("Keep this one").assertIsFocused().performKeyInput { pressKey(Key.Enter) }
+        rule.onNodeWithText(appString(R.string.essay_conflict_keep)).assertIsFocused().performKeyInput { pressKey(Key.Enter) }
         rule.runOnIdle { assertEquals(listOf("keep"), picks) }
 
-        rule.onNodeWithText("Use the other").performClick()
+        rule.onNodeWithText(appString(R.string.essay_conflict_use_other)).performClick()
         rule.runOnIdle { assertEquals(listOf("keep", "replace"), picks) }
     }
 }

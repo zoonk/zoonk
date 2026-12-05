@@ -73,6 +73,7 @@ describe("this week's saved teaching", () => {
       }));
 
       const savedLesson = items.find((item) => item.lessonId === "b1");
+
       expect(savedLesson?.scheduledFor).toStrictEqual(fromIsoDate("2026-10-18"));
 
       const refreshed = buildPlan({
@@ -146,6 +147,7 @@ describe("this week's saved teaching", () => {
 
     const before = await readSaved();
     const savedLesson = before.items.find((item) => item.lessonId === functionLessonId);
+
     expect(savedLesson?.scheduledFor).toStrictEqual(fromIsoDate("2026-10-18"));
     expect(parsePlanSettings(before.settings).pace?.factor).toBe(1);
 
@@ -174,8 +176,10 @@ describe("this week's saved teaching", () => {
     });
 
     const after = await readSaved();
+
     expect(after.version).toBeGreaterThan(before.version);
     expect(parsePlanSettings(after.settings).pace?.factor).toBe(1.02);
+
     const lesson = after.items.find((item) => item.lessonId === functionLessonId);
 
     const continuation = after.items.find(

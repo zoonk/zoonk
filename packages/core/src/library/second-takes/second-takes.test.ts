@@ -181,6 +181,7 @@ describe("second takes across skill merges", () => {
     ).resolves.toMatchObject({ contentStatus: "completed", setAsideAt: expect.any(Date) });
 
     const lessons = await findSecondTakes({ skillIds: [survivor.id], userId: admin.id });
+
     expect(lessons.get(survivor.id)?.lessonId).toBe(kept.id);
   });
 
@@ -213,6 +214,7 @@ describe("second takes across skill merges", () => {
       );
 
       const lessons = await findSecondTakes({ skillIds: [survivor.id], userId: admin.id });
+
       expect(lessons.get(survivor.id)?.lessonId).toBe(written.id);
 
       await expect(
@@ -334,6 +336,7 @@ describe(ensureSecondTake, () => {
     });
 
     await expect(loadLessonReuse({ lessonId: lessonId ?? "" })).resolves.toBe("personal");
+
     await libraryStepFixture({ lessonId: lessonId ?? "", skillId: skill.id });
 
     await prisma.lesson.update({
@@ -342,6 +345,7 @@ describe(ensureSecondTake, () => {
     });
 
     const ready = await findSecondTakes({ skillIds: [skill.id], userId: owner.id });
+
     expect(ready.get(skill.id)?.lessonId).toBe(lessonId);
 
     await expect(
@@ -358,6 +362,7 @@ describe(ensureSecondTake, () => {
     ]);
 
     await lessonSkillFixture({ lessonId: unmapped.id, skillId: skill.id });
+
     await expect(ensureSecondTake({ skillId: skill.id, userId: user.id })).resolves.toBeNull();
 
     await expect(

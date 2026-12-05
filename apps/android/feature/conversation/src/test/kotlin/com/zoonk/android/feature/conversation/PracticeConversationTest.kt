@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.HeldRuns
 import com.zoonk.android.navigation.AppRoute
@@ -19,6 +20,7 @@ import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
 import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LanguagePracticeCall
@@ -59,7 +61,7 @@ class PracticeConversationTest {
                 }
             }
         }
-        compose.onNodeWithText("Practice a conversation").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_practice)).performClick()
     }
 
     @Test
@@ -67,10 +69,10 @@ class PracticeConversationTest {
         val runs = HeldRuns()
         val answers = ArrayDeque(listOf<CallStart>(CallStart.Writing("run-1"), CallStart.Started(started)))
         show(start = starting(answers, runs))
-        compose.onNodeWithText("Start call").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_start)).performClick()
         compose.waitForIdle()
 
-        compose.onNodeWithText("Your call opens as soon as it's ready.").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_opens_when_ready)).assertExists()
         assertEquals(1, requests.size)
 
         runs.write()
@@ -98,7 +100,7 @@ class PracticeConversationTest {
                 PracticeConversation(practiceCall(), chapter, null, starter, { opened += it }, state = state)
             }
         }
-        compose.onNodeWithText("Start call").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_start)).performClick()
         compose.waitForIdle()
         runs.write()
         compose.waitForIdle()
@@ -107,7 +109,7 @@ class PracticeConversationTest {
         compose.waitForIdle()
         compose.runOnIdle { state.sheetOpen = true }
         compose.waitForIdle()
-        compose.onNodeWithText("Start call").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_start)).performClick()
         compose.waitForIdle()
         late.complete(CallStart.Writing("run-2"))
         compose.waitForIdle()
@@ -130,15 +132,17 @@ class PracticeConversationTest {
                     }
                 },
         )
-        compose.onNodeWithText("Start call").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_start)).performClick()
 
-        compose.onNodeWithText("You've used your call time").assertExists()
-        compose.onNodeWithText("More later today, or subscribe to keep going.").assertExists()
+        compose.onNodeWithText(appString(R.string.limit_call_time_used)).assertExists()
+        compose.onNodeWithText(appString(R.string.limit_more_later_today_or_subscribe)).assertExists()
 
         clock.passOpening()
-        compose.waitUntil(LIFT_TIMEOUT) { compose.onAllNodesWithText("Start call").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("You can try again now.").assertDoesNotExist()
-        compose.onNodeWithText("Start call").performClick()
+        compose.waitUntil(
+            LIFT_TIMEOUT,
+        ) { compose.onAllNodesWithText(appString(R.string.conversation_start)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(appString(R.string.limit_try_again_now)).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.conversation_start)).performClick()
         compose.waitForIdle()
 
         assertEquals(2, requests.size)
@@ -157,9 +161,9 @@ class PracticeConversationTest {
         show(refused(), practiceCall(limit = limitJson("free", clock.opening)))
 
         compose.onNodeWithText(minutes(2)).assertExists()
-        compose.onNodeWithText("You've used your call time").assertExists()
-        compose.onNodeWithText("Subscribe").assertExists()
-        compose.onNodeWithText("Start call").assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.limit_call_time_used)).assertExists()
+        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_start)).assertDoesNotExist()
     }
 
     /** A guest's limit has no date and never lifts: Create a free account alone, the same shape. */
@@ -167,9 +171,9 @@ class PracticeConversationTest {
     fun aGuestsLimitOffersAnAccountAlone() {
         show(refused(), practiceCall(limit = """{"period":"total","tier":"guest"}"""))
 
-        compose.onNodeWithText("Create a free account").assertExists()
-        compose.onNodeWithText("Subscribe").assertDoesNotExist()
-        compose.onNodeWithText("Start call").assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.limit_create_account)).assertExists()
+        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.conversation_start)).assertDoesNotExist()
     }
 
     /** With no call time left the server sends no lengths, and the sheet shows neither them nor their label. */
@@ -177,8 +181,8 @@ class PracticeConversationTest {
     fun noLengthsShowNoLabel() {
         show(refused(), practiceCall(limit = limitJson("free", clock.opening), minutes = "[]", plusMinutes = "[]"))
 
-        compose.onNodeWithText("Call length").assertDoesNotExist()
-        compose.onNodeWithText("Subscribe").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_call_length)).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertExists()
     }
 
     /** A Plus learner's lengths wait with Start; the existing pick starts once the limit lifts. */
@@ -192,18 +196,18 @@ class PracticeConversationTest {
             practiceCall(limit = limitJson("plus", clock.opening)),
         )
 
-        compose.onNodeWithText("Start call").assertIsNotEnabled()
-        compose.onNodeWithText("Subscribe").assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.conversation_start)).assertIsNotEnabled()
+        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertDoesNotExist()
         compose.onNodeWithText(minutes(2)).assertIsNotEnabled()
 
         clock.passOpening()
         compose.waitUntil(LIFT_TIMEOUT) {
-            compose.onAllNodesWithText("Start call").fetchSemanticsNodes().any {
+            compose.onAllNodesWithText(appString(R.string.conversation_start)).fetchSemanticsNodes().any {
                 SemanticsProperties.Disabled !in
                     it.config
             }
         }
-        compose.onNodeWithText("Start call").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_start)).performClick()
         compose.waitForIdle()
 
         assertEquals(3L, (requests.single() as CallRequest.Practice).minutes)
@@ -213,16 +217,18 @@ class PracticeConversationTest {
     @Test
     fun nothingMovesWhenTheLimitLifts() {
         show(refused(), practiceCall(limit = limitJson("free", clock.opening)))
-        val title = compose.onAllNodesWithText("Practice a conversation")[1].getBoundsInRoot().top
-        val action = top("Subscribe")
+        val title = compose.onAllNodesWithText(appString(R.string.conversation_practice))[1].getBoundsInRoot().top
+        val action = top(appString(R.string.subscription_subscribe))
         val lengths = top(minutes(1))
 
         clock.passOpening()
-        compose.waitUntil(LIFT_TIMEOUT) { compose.onAllNodesWithText("Start call").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(
+            LIFT_TIMEOUT,
+        ) { compose.onAllNodesWithText(appString(R.string.conversation_start)).fetchSemanticsNodes().isNotEmpty() }
 
-        assertEquals(action, top("Start call"))
+        assertEquals(action, top(appString(R.string.conversation_start)))
         assertEquals(lengths, top(minutes(1)))
-        assertEquals(title, compose.onAllNodesWithText("Practice a conversation")[1].getBoundsInRoot().top)
+        assertEquals(title, compose.onAllNodesWithText(appString(R.string.conversation_practice))[1].getBoundsInRoot().top)
     }
 
     private fun starting(

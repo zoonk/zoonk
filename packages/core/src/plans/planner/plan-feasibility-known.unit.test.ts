@@ -36,6 +36,7 @@ describe(getPlanFeasibility, () => {
     };
 
     const feasibility = getPlanFeasibility({ input });
+
     expect(feasibility.coreFits).toBe(false);
 
     expect(toFeasibilityView(feasibility)).toMatchObject({ coveredShare: 0.99 });

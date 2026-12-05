@@ -550,6 +550,7 @@ describe("lesson question answer route", () => {
     const response = await createAnswerResponse();
 
     await expect(response.text()).rejects.toThrow(EMPTY_ANSWER_MESSAGE);
+
     await Promise.all(afterTasks);
 
     expect(logError).toHaveBeenCalledExactlyOnceWith("[Lesson Question Answer Error]", {

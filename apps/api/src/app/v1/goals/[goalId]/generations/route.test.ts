@@ -62,6 +62,7 @@ describe("POST /v1/goals/{goalId}/generations", () => {
     });
 
     const response = await startRequest(goal.id);
+
     expect(response.status).toBe(202);
     expect(vi.mocked(start).mock.calls[0]?.[0]).toBe(rebuildGoalCurriculumWorkflow);
   });
@@ -79,7 +80,9 @@ describe("POST /v1/goals/{goalId}/generations", () => {
     const response = await startRequest(goal.id);
 
     expect(response.status).toBe(202);
+
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(saved.generationRunId).toBe("wrun_newer");
   });
 
@@ -107,7 +110,9 @@ describe("POST /v1/goals/{goalId}/generations", () => {
 
     expect(response.status).toBe(202);
     expect(vi.mocked(start).mock.calls[0]?.[0]).toBe(rebuildGoalCurriculumWorkflow);
+
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(saved.generationRunId).toBe("wrun_owner");
   });
 
@@ -127,7 +132,9 @@ describe("POST /v1/goals/{goalId}/generations", () => {
       const response = await startRequest(goal.id);
 
       expect(response.status).toBe(202);
+
       const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
       expect(saved.buildFailedAt).toStrictEqual(failedAt);
     },
   );
@@ -150,6 +157,7 @@ describe("POST /v1/goals/{goalId}/generations", () => {
     await expect(response.json()).resolves.toMatchObject({ generationId: `wrun_${goal.id}` });
 
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(saved.generationRunId).toBe(`wrun_${goal.id}`);
   });
 });

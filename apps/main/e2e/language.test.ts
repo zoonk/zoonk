@@ -15,6 +15,7 @@ async function selectLanguage({
   selector: Locator;
 }) {
   await selector.selectOption(locale);
+
   await expect(page).toHaveURL((url) => url.pathname === expectedPath);
 }
 
@@ -27,6 +28,7 @@ test.describe("Language setting in Preferences", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Preferences" })).toBeAttached();
 
     const english = page.getByRole("combobox", { name: "App language" });
+
     await expect(english).toHaveValue("en");
 
     await selectLanguage({
@@ -55,9 +57,11 @@ test.describe("Language setting saves the choice", () => {
     await page.goto("/settings/appearance", { waitUntil: "domcontentloaded" });
     await page.getByRole("combobox", { name: "App language" }).selectOption("pt");
     await release();
+
     await expect(page).toHaveURL(/\/pt\/settings\/appearance$/u);
 
     await page.goto("/courses");
+
     await expect(page).toHaveURL(/\/pt\/courses$/u);
   });
 });

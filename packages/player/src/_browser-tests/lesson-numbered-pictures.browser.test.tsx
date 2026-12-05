@@ -35,6 +35,7 @@ describe("numbered pictures", () => {
 
     await page.getByRole("radio", { name: OVARY?.text }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
   });
 
@@ -103,9 +104,11 @@ describe("numbered pictures", () => {
 
     const seeAnswer = page.getByRole("button", { name: /^See answer/u });
     const revealed = page.getByRole("status").filter({ hasText: "Here's the answer" });
+
     await expect.element(seeAnswer).toBeDisabled();
 
     await press("Enter");
+
     await expect.element(revealed).not.toBeInTheDocument();
 
     getLessonPictures.mockResolvedValue([
@@ -119,6 +122,7 @@ describe("numbered pictures", () => {
       .toBeVisible();
 
     await seeAnswer.click();
+
     await expect.element(revealed).toBeVisible();
   });
 
@@ -152,8 +156,11 @@ describe("numbered pictures", () => {
     ]);
 
     await vi.advanceTimersByTimeAsync(PICTURE_POLL_MS);
+
     await expect.element(page.getByRole("img", { name: heart.fields.picture.alt })).toBeVisible();
+
     await firstSpot.click();
+
     await expect.element(labeled).toBeVisible();
   });
 
@@ -172,6 +179,7 @@ describe("numbered pictures", () => {
     await expect.element(page.getByText(numberedCheckContent.question)).not.toBeInTheDocument();
 
     await press("ArrowLeft");
+
     await expect.element(page.getByText(NEXT.text)).toBeVisible();
   });
 
@@ -191,6 +199,7 @@ describe("numbered pictures", () => {
     await expect.element(key).toBeVisible();
 
     await press("ArrowRight");
+
     await expect.element(page.getByText(NEXT.text)).toBeVisible();
     await expect.element(key).not.toBeInTheDocument();
   });

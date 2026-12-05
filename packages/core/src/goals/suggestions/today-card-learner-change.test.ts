@@ -19,6 +19,7 @@ describe("Today card writes", () => {
     const suggestion = await suggestedGoalFixture({ userId: user.id });
     mockSession(user.id);
     const answer = { input: { status: "accepted" }, suggestionId: suggestion.id } as const;
+
     await expect(respondToSuggestedGoal(answer)).resolves.toMatchObject({ status: "updated" });
 
     await expect(respondToSuggestedGoal(answer)).resolves.toMatchObject({
@@ -26,6 +27,7 @@ describe("Today card writes", () => {
     });
 
     mockSession(other.id);
+
     await expect(respondToSuggestedGoal(answer)).resolves.toMatchObject({ status: "notFound" });
   });
 
@@ -37,6 +39,7 @@ describe("Today card writes", () => {
 
     mockSession(user.id);
     const answer = { input: { quote: null, status: "accepted" }, insightId: insight.id } as const;
+
     await expect(respondToMemoryInsight(answer)).resolves.toMatchObject({ status: "updated" });
 
     await expect(respondToMemoryInsight(answer)).resolves.toMatchObject({

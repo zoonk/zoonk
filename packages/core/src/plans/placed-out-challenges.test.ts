@@ -87,6 +87,7 @@ describe("a placed learner's phase challenges", () => {
 
     for (const boss of bosses) {
       const last = studied(boss.phase).at(-1)?.scheduledFor?.getTime() ?? 0;
+
       expect(boss.scheduledFor?.getTime() ?? 0).toBeGreaterThanOrEqual(last);
     }
   });

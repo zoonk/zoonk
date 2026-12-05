@@ -79,6 +79,7 @@ describe("memory writes under the learner's lock", () => {
     mockGuestSession(user.id);
 
     const added = await addMemoryFact({ fact: newFact(), userId: user.id });
+
     expect(added).not.toBeNull();
 
     const replacement = await replaceMemoryFact({
@@ -197,6 +198,7 @@ describe("memory writes under the learner's lock", () => {
       }
 
       const outcomes = await Promise.allSettled([settings.done, save]);
+
       expect(outcomes.map((outcome) => outcome.status)).toStrictEqual(["fulfilled", "fulfilled"]);
 
       await expect(

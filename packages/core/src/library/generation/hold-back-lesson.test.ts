@@ -71,6 +71,7 @@ describe(holdBackLessonDraft, () => {
     await holdBackLessonDraft(input);
     await holdBackLessonDraft(input);
     const saved = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+
     expect(saved.contentStatus).toBe("pending");
     expect(saved.heldBackDrafts).toHaveLength(1);
     expect(canRedraftLesson(await getLessonGenerationState(lesson.id))).toBe(true);
@@ -173,6 +174,7 @@ describe(holdBackLessonDraft, () => {
     const { session, setAside, user } = await dayWithPrivateLesson({ startedAt: new Date() });
 
     await expect(setAside()).resolves.toStrictEqual({ setAside: true });
+
     await runOwedSettlements(user.id);
 
     await expect(
@@ -184,6 +186,7 @@ describe(holdBackLessonDraft, () => {
     const { session, setAside, user } = await dayWithPrivateLesson({ startedAt: null });
 
     await expect(setAside()).resolves.toStrictEqual({ setAside: true });
+
     await runOwedSettlements(user.id);
 
     await expect(

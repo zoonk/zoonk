@@ -38,6 +38,7 @@ describe("recovering a guest's failed date screen", () => {
     );
 
     const onboarding = await getOnboarding({ goalId: goal.id });
+
     expect(onboarding.status === "ready" && onboarding.onboarding.steps[0]).toBe("targetDate");
 
     await expect(getTodayView({})).resolves.toMatchObject({
@@ -64,6 +65,7 @@ describe("recovering a guest's failed date screen", () => {
     });
 
     const ready = await getTodayView({});
+
     expect(ready.status).toBe("ready");
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
 

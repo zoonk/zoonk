@@ -74,6 +74,7 @@ describe(drawCourseIcon, () => {
     vi.mocked(generateCourseIcon).mockResolvedValue(drawnIcon(await drawTestImage()));
     const icon = await drawCourseIcon({ courseId: course.id });
     await prisma.course.delete({ where: { id: course.id } });
+
     await expect(saveCourseIcon({ courseId: course.id, icon })).resolves.toBeNull();
     expect(put).not.toHaveBeenCalled();
   });
@@ -83,6 +84,7 @@ describe(drawCourseIcon, () => {
     vi.mocked(generateCourseIcon).mockResolvedValue(drawnIcon(await drawTestImage()));
     const icon = await drawCourseIcon({ courseId: course.id });
     vi.mocked(put).mockRejectedValueOnce(new Error("upload failed"));
+
     await expect(saveCourseIcon({ courseId: course.id, icon })).rejects.toThrow("upload failed");
     await expect(saveCourseIcon({ courseId: course.id, icon })).resolves.toBe(ICON_URL);
     expect(generateCourseIcon).toHaveBeenCalledOnce();

@@ -1,5 +1,6 @@
 /** Run it through `pnpm dev:persona`, which passes the URLs `pnpm dev` serves. */
 import { parseArgs } from "node:util";
+import { finishSeededLessonWriting } from "@zoonk/core/seed/finish-seeded-lesson-writing";
 import { SCENARIO_STATES } from "@zoonk/core/seed/seed";
 import { prisma } from "@zoonk/db";
 import { SEED_LANGUAGES, type SeedLanguage } from "@zoonk/db/prisma/seed/_utils/localize";
@@ -15,12 +16,15 @@ import {
   hasPlus,
   listPersonaNames,
 } from "./_utils/personas";
+import { startPersonaWriting } from "./_utils/start-persona-writing";
 import { getTestLearnerRefusal } from "./_utils/test-learners";
 
 const USAGE = [
   "Usage: pnpm dev:persona <name> [--day <n>] [--away <days>] [--plus|--free] [--tz <zone>] [--locale en|pt] [--words-locale en|pt] [--state <state>]",
   "--words-locale sets the language of the learner’s prompt, answers and memory. Defaults to the study locale.",
   "       pnpm dev:persona --from <email> [--day <n> | --away <days>] [--plus|--free] [--tz <zone>]",
+  "       pnpm dev:persona --finish-writing <lesson id>",
+  "--finish-writing gives a --state lesson-writing lesson its written screens with no model call.",
 ].join("\n");
 
 function parseWholeNumber(
@@ -54,6 +58,7 @@ function isSeedLanguage(value: string): value is SeedLanguage {
 
 type ParsedRequest =
   | { kind: "clone"; request: PersonaCloneRequest }
+  | { kind: "finish"; lessonId: string }
   | { kind: "seeded"; request: PersonaRequest };
 
 function parseRequest(): ParsedRequest {
@@ -62,6 +67,7 @@ function parseRequest(): ParsedRequest {
     options: {
       away: { type: "string" },
       day: { type: "string" },
+      "finish-writing": { type: "string" },
       free: { type: "boolean" },
       from: { type: "string" },
       locale: { type: "string" },
@@ -74,6 +80,15 @@ function parseRequest(): ParsedRequest {
 
   const [name] = positionals;
   const wordsLanguage = values["words-locale"];
+  const finishing = values["finish-writing"];
+
+  if (finishing !== undefined) {
+    if (positionals.length > 0 || Object.keys(values).length > 1) {
+      throw new Error("--finish-writing takes only the lesson's id.");
+    }
+
+    return { kind: "finish", lessonId: finishing };
+  }
 
   if (values.tz !== undefined && !isValidTimeZone(values.tz)) {
     throw new Error(`--tz takes a time zone such as America/Sao_Paulo, not "${values.tz}".`);
@@ -180,10 +195,16 @@ async function describePersona({
 
   const path = route && opening ? `/${route}/${opening.id}` : "";
   const url = getMainPageUrl({ locale: goal.language, path });
-  const waiting = opening?.kind === "lesson-writing" || opening?.kind === "plan-building";
+  const simulated = opening?.kind === "plan-building";
 
   const capture =
-    waiting && `pnpm pr:capture after ${new URL(url).pathname} --email ${email} --wait`;
+    simulated && `pnpm pr:capture after ${new URL(url).pathname} --email ${email} --wait`;
+
+  const writing = opening?.kind === "lesson-writing" && [
+    "Its writing starts as the learner's own start does. With paid AI on, it writes the lesson and opens it when done. With the API on ZOONK_NO_AI_SPEND=hold it stays in progress until you finish it:",
+    `  pnpm dev:persona --finish-writing ${opening.id}`,
+    "The wait shows its warm-up quiz only on a learner's first lesson: add --day 1.",
+  ];
 
   return [
     `${goal.user.name}: ${goal.title} (${goal.kind}), ${plus ? "Plus" : "Free"}, ${timeZone}, ${goal.language}`,
@@ -193,10 +214,11 @@ async function describePersona({
     `  Open   ${getMainPageUrl({ locale: goal.language, path: "/login" })}`,
     `  Email  ${email}`,
     `  Code   the newest message in the dev mailbox${mailbox ? `, ${mailbox}` : ""}`,
-    waiting
+    simulated
       ? "To see the simulated wait on the real page, use this capture command."
       : `Then open ${url}`,
     ...(capture ? [`  ${capture}`] : []),
+    ...(writing || []),
     "",
     "Remove it with every other test learner: pnpm dev:remove-test-learners --yes",
   ].join("\n");
@@ -222,9 +244,21 @@ async function writePersona() {
 
   const parsed = parseRequest();
 
+  if (parsed.kind === "finish") {
+    await finishSeededLessonWriting(parsed.lessonId);
+    logInfo("Written: the page waiting on it opens the lesson within a few seconds.");
+    return;
+  }
+
   if (parsed.kind === "seeded") {
     const persona = await createPersona(parsed.request);
     logInfo(await describePersona(persona));
+
+    if (persona.opening?.kind === "lesson-writing") {
+      await startPersonaWriting({ email: persona.email, lessonId: persona.opening.id });
+      logInfo("Writing started.");
+    }
+
     return;
   }
 

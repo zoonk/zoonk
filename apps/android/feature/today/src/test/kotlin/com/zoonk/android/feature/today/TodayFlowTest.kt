@@ -34,6 +34,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
@@ -55,7 +56,12 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.ActOn
+import com.zoonk.android.ui.format.weekdayNames
+import com.zoonk.android.ui.testing.appLocale
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.hasAppText
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -98,6 +104,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.time.DayOfWeek
 import java.util.UUID
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -212,7 +219,7 @@ class TodayFlowTest {
     fun aWaitingDayHasNoProgressBarBeforeAnyLessonIsListed() {
         show("blocks" to JsonArray(emptyList()), "state" to "waiting", "lessonsComing" to true, "minutes" to timeLeft(240.0))
 
-        rule.onAllNodes(normalizedDescription("0 of 0 done")).assertCountEquals(0)
+        rule.onAllNodes(normalizedDescription(appString(R.string.today_steps_done, "0", "0"))).assertCountEquals(0)
     }
 
     @Test
@@ -220,7 +227,7 @@ class TodayFlowTest {
     fun oneLessonAndHeldTimeShowProgress() {
         show("blocks" to sevenMinuteLessons(1), "lessonsComing" to true, "minutes" to timeLeft(30.0))
 
-        rule.onAllNodes(normalizedDescription("0 of 1 done")).assertCountEquals(1)
+        rule.onAllNodes(normalizedDescription(appString(R.string.today_steps_done, "0", "1"))).assertCountEquals(1)
     }
 
     @Test
@@ -228,7 +235,7 @@ class TodayFlowTest {
     fun oneLessonWithoutHeldTimeHasNoProgressBar() {
         show("blocks" to sevenMinuteLessons(1), "minutes" to timeLeft(7.0))
 
-        rule.onAllNodes(normalizedDescription("0 of 1 done")).assertCountEquals(0)
+        rule.onAllNodes(normalizedDescription(appString(R.string.today_steps_done, "0", "1"))).assertCountEquals(0)
     }
 
     private fun normalizedDescription(text: String) =
@@ -340,7 +347,10 @@ class TodayFlowTest {
     @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun renderSegmentPopoverOnAPhone() =
-        renderPopover("today-segment-popover-phone", descriptionContaining(": Up next")) {
+        renderPopover(
+            "today-segment-popover-phone",
+            hasAppText(R.string.today_segment_label, null, appString(R.string.today_segment_up_next)),
+        ) {
             show("lessonsComing" to true)
         }
 
@@ -348,7 +358,10 @@ class TodayFlowTest {
     @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun renderHeldSegmentPopoverOnAPhone() =
-        renderPopover("today-held-segment-popover-phone", descriptionContaining("Your next lessons")) {
+        renderPopover(
+            "today-held-segment-popover-phone",
+            hasAppText(R.string.today_segment_label, appString(R.string.today_coming_title), null),
+        ) {
             show("lessonsComing" to true)
         }
 
@@ -356,7 +369,11 @@ class TodayFlowTest {
     @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun renderWeekDayPopoverOnAPhone() =
-        renderPopover("today-week-day-popover-phone", descriptionContaining("Monday:"), inWeek = true) {
+        renderPopover(
+            "today-week-day-popover-phone",
+            hasAppText(R.string.today_week_day, weekdayNames(appLocale()).full.getValue(DayOfWeek.MONDAY), null),
+            inWeek = true,
+        ) {
             show("week" to studiedWeek(), todayFields = listOf("weeklyActivities" to JsonArray(listOf(trickster("2026-10-26")))))
         }
 
@@ -364,7 +381,11 @@ class TodayFlowTest {
     @Config(qualifiers = "w411dp-h1400dp-night-xxhdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun renderStudiedWeekDayPopoverInDark() =
-        renderPopover("today-week-day-popover-phone-dark", descriptionContaining("Tuesday:"), inWeek = true) {
+        renderPopover(
+            "today-week-day-popover-phone-dark",
+            hasAppText(R.string.today_week_day, weekdayNames(appLocale()).full.getValue(DayOfWeek.TUESDAY), null),
+            inWeek = true,
+        ) {
             show("week" to studiedWeek())
         }
 
@@ -380,7 +401,10 @@ class TodayFlowTest {
         rule.waitForIdle()
         if (folder.isNotEmpty()) save(rule.onRoot(), File(folder, "$name-closed.png"))
         if (inWeek) {
-            rule.onNode(descriptionContaining("studied this week") and hasClickAction()).performClick()
+            rule
+                .onNode(
+                    descriptionContaining(appPlural(R.plurals.standing_days_studied, 2, 2)) and hasClickAction(),
+                ).performClick()
             rule.waitForIdle()
         }
         rule.onNode(anchor and hasClickAction()).tapForRender()
@@ -410,7 +434,7 @@ class TodayFlowTest {
 
     private val gettingReady =
         SemanticsMatcher("getting ready") { node ->
-            node.config.getOrNull(SemanticsProperties.StateDescription)?.contains("Getting ready…") == true
+            node.config.getOrNull(SemanticsProperties.StateDescription)?.contains(appString(R.string.today_step_being_written)) == true
         }
 
     private fun descriptionContaining(text: String) =
@@ -587,11 +611,11 @@ class TodayFlowTest {
         show("blocks" to practiceOnly(), "lessonsComing" to true)
 
         rule.mainClock.advanceTimeBy(10.minutes.plus(30.seconds).inWholeMilliseconds)
-        rule.onNodeWithText("Getting ready…").assertExists()
+        rule.onNodeWithText(appString(R.string.today_step_being_written)).assertExists()
 
         rule.mainClock.advanceTimeBy(5.minutes.inWholeMilliseconds)
-        rule.onNodeWithText("Not ready yet").assertExists()
-        rule.onNodeWithText("Get lessons").assertExists()
+        rule.onNodeWithText(appString(R.string.today_coming_not_written)).assertExists()
+        rule.onNodeWithText(appString(R.string.today_get_lessons)).assertExists()
         val asks = todayApi.asked.size
         assertTrue("asked $asks times", asks >= 180)
         assertEquals(1, todayApi.reads)
@@ -609,10 +633,10 @@ class TodayFlowTest {
         rule.mainClock.advanceTimeBy(10.seconds.inWholeMilliseconds)
         todayApi.changed = false
         rule.mainClock.advanceTimeBy(10.minutes.inWholeMilliseconds)
-        rule.onNodeWithText("Getting ready…").assertExists()
+        rule.onNodeWithText(appString(R.string.today_step_being_written)).assertExists()
 
         rule.mainClock.advanceTimeBy(6.minutes.inWholeMilliseconds)
-        rule.onNodeWithText("Not ready yet").assertExists()
+        rule.onNodeWithText(appString(R.string.today_coming_not_written)).assertExists()
     }
 
     @Test
@@ -623,19 +647,27 @@ class TodayFlowTest {
         rule.waitForIdle()
 
         rule.onAllNodes(spinning, useUnmergedTree = true).assertCountEquals(1)
-        rule.onAllNodes(spinning and hasAnySibling(hasText("Keep learning")), useUnmergedTree = true).assertCountEquals(0)
-        rule.onNodeWithText("Keep learning").assertIsNotEnabled()
+        rule
+            .onAllNodes(
+                spinning and hasAnySibling(hasText(appString(R.string.today_keep_learning))),
+                useUnmergedTree = true,
+            ).assertCountEquals(0)
+        rule.onNodeWithText(appString(R.string.today_keep_learning)).assertIsNotEnabled()
     }
 
     @Test
     fun keepLearningSpinsAloneWhileTheUpNextRowWaits() {
         show("state" to "done", "nextPosition" to null, "extraTime" to upNext())
 
-        rule.onNodeWithText("Keep learning").performClick()
+        rule.onNodeWithText(appString(R.string.today_keep_learning)).performClick()
         rule.waitForIdle()
 
         rule.onAllNodes(spinning, useUnmergedTree = true).assertCountEquals(1)
-        rule.onAllNodes(spinning and hasAnySibling(hasText("Keep learning")), useUnmergedTree = true).assertCountEquals(1)
+        rule
+            .onAllNodes(
+                spinning and hasAnySibling(hasText(appString(R.string.today_keep_learning))),
+                useUnmergedTree = true,
+            ).assertCountEquals(1)
         rule.onNodeWithText("Membranes").assertIsNotEnabled()
     }
 
@@ -645,7 +677,7 @@ class TodayFlowTest {
         rule.runOnIdle { assertTrue(inputMode.requestInputMode(InputMode.Keyboard)) }
         val row = rule.onNodeWithText("Membranes").requestFocus().assertIsFocused()
 
-        rule.onNodeWithText("Keep learning").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithText(appString(R.string.today_keep_learning)).performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
 
         row.assertIsNotEnabled().assertIsFocused()

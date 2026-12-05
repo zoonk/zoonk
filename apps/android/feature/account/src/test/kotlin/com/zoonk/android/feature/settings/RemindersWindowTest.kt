@@ -18,6 +18,7 @@ import com.zoonk.android.feature.reminders.StudyReminderApi
 import com.zoonk.android.feature.reminders.StudyReminderStore
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.api.models.StudyReminder
 import com.zoonk.api.models.StudyReminderOfferClaim
 import com.zoonk.api.models.StudyReminderPhone
@@ -102,9 +103,9 @@ class RemindersWindowTest {
             if (leave) {
                 rule.runOnIdle { RemindersTest.shown.value = false }
             } else {
-                RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+                setWindowQualifiers("w1280dp-h900dp")
                 scenario.recreate()
-                RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+                setWindowQualifiers("w411dp-h891dp")
                 scenario.recreate()
             }
             rule.waitForIdle()

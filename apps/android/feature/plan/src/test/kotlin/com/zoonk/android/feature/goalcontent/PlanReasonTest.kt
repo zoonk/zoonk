@@ -7,6 +7,8 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.Syllabus
@@ -25,13 +27,13 @@ class PlanReasonTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun aKnownPhaseSaysItWasSkippedAsKnown() = reason("known", "Skipped · you already know it")
+    fun aKnownPhaseSaysItWasSkippedAsKnown() = reason("known", appString(R.string.plan_skipped_known))
 
     @Test
-    fun aPastBasicsSubjectDoesNotClaimThereIsTooLittleTime() = reason("pastBasics", "Skipped · you already know the basics")
+    fun aPastBasicsSubjectDoesNotClaimThereIsTooLittleTime() = reason("pastBasics", appString(R.string.plan_outside_past_basics))
 
     @Test
-    fun aSkippedBaseNamesTheLearnersChoice() = reason("skippedBase", "Skipped · your choice")
+    fun aSkippedBaseNamesTheLearnersChoice() = reason("skippedBase", appString(R.string.plan_outside_skipped_base))
 
     @Test
     fun anUnknownFutureReasonStillReadsAsOutsideThePlan() {
@@ -45,8 +47,8 @@ class PlanReasonTest {
         val wire = JsonObject(encoded + ("subjects" to JsonArray(listOf(JsonObject(subject)))))
         val decoded = ApiJson.decodeFromJsonElement(Syllabus.serializer(), wire)
         compose.setContent { ZoonkTheme { PlanSyllabusSection(decoded, {}) } }
-        compose.onNodeWithContentDescription("Not in your plan").assertExists()
-        compose.onNodeWithContentDescription("Not in your plan · other topics come first").assertDoesNotExist()
+        compose.onNodeWithContentDescription(appString(R.string.plan_not_in_your_plan)).assertExists()
+        compose.onNodeWithContentDescription(appString(R.string.plan_outside_others_first)).assertDoesNotExist()
     }
 
     @Test
@@ -74,12 +76,12 @@ class PlanReasonTest {
             }
         }
         for ((value, label) in listOf(
-            "pastBasics" to "Skipped · you already know the basics",
-            "skippedBase" to "Skipped · your choice",
-            "known" to "Skipped · you already know it",
-            "skipped" to "Not in your plan · you took this subject out",
-            "time" to "Not in your plan · other topics come first",
-            "missing" to "Not ready yet",
+            "pastBasics" to appString(R.string.plan_outside_past_basics),
+            "skippedBase" to appString(R.string.plan_outside_skipped_base),
+            "known" to appString(R.string.plan_skipped_known),
+            "skipped" to appString(R.string.plan_outside_skipped),
+            "time" to appString(R.string.plan_outside_others_first),
+            "missing" to appString(R.string.today_coming_not_written),
         )) {
             compose.runOnIdle { reason.value = value }
             compose.onNodeWithText(label).assertExists()
@@ -94,6 +96,6 @@ class PlanReasonTest {
         val syllabus = original.copy(subjects = listOf(original.subjects.first().copy(notPlannedReason = reason)))
         compose.setContent { ZoonkTheme { PlanSyllabusSection(syllabus, {}) } }
         compose.onNodeWithContentDescription(label).assertExists()
-        compose.onNodeWithContentDescription("Not in your plan · other topics come first").assertDoesNotExist()
+        compose.onNodeWithContentDescription(appString(R.string.plan_outside_others_first)).assertDoesNotExist()
     }
 }

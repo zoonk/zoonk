@@ -376,6 +376,7 @@ describe(submitChapterTestOut, () => {
     const input = { answers: await chapterAnswers({ items, taps }), requestId: randomUUID() };
 
     const passed = await submitChapterTestOut({ chapterId, goalId: goal.id, input });
+
     expect(passed).toMatchObject({ outcome: { lessonsSkipped: 4, passed: true }, status: "ready" });
 
     await prisma.item.deleteMany({
@@ -514,6 +515,7 @@ describe(submitChapterTestOut, () => {
     const questions = testOut.status === "ready" ? testOut.testOut.questions : [];
 
     const unasked = [skills[4]?.id, skills[9]?.id];
+
     expect(questions).toHaveLength(32);
     expect(questions.map((question) => question.skillId)).not.toContain(unasked[0]);
 

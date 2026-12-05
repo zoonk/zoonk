@@ -309,6 +309,7 @@ describe(listCertificateUnits, () => {
     expect(finished(units({ levelCourseId: null }))).toStrictEqual(["goal"]);
 
     const elsewhere = TWO_LEVELS.items.map((entry) => ({ ...entry, level: null }));
+
     expect(finished(units({ items: elsewhere }))).toStrictEqual(["goal"]);
   });
 

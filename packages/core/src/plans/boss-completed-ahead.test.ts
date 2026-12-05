@@ -86,6 +86,7 @@ async function setup(timeZone: string) {
   const original = await readItems(plan.id);
   const lessons = original.filter((item) => item.kind === "lesson");
   const bosses = original.filter((item) => item.kind === "boss");
+
   expect(lessons).toHaveLength(2);
   expect(bosses).toHaveLength(2);
 
@@ -183,6 +184,7 @@ async function completeAhead(fixture: Fixture, completionTimes: readonly string[
 async function readDay(fixture: Fixture) {
   await refreshGoalPlan({ goalId: fixture.goal.id, pace: "saved" });
   const view = await getGoalPlan(fixture.goal.id);
+
   expect(view.status).toBe("ready");
 
   const card = await getChallenge({
@@ -284,6 +286,7 @@ async function expectTuesdayStable({
   );
 
   const monday = await readDay(fixture);
+
   expect(teachingFacts(monday.items)).toStrictEqual(teachingFacts(afterChange));
   expect(monday.input.weekdayMinutes).toStrictEqual([0, 30, 30, 30, 30, 30, 0]);
 
@@ -318,6 +321,7 @@ async function expectTuesdayStable({
 
   vi.setSystemTime(new Date(nextMorning));
   const tuesday = await readDay(fixture);
+
   expect(teachingFacts(tuesday.items)).toStrictEqual(teachingFacts(afterChange));
   expect(tuesday.input).toStrictEqual(monday.input);
 

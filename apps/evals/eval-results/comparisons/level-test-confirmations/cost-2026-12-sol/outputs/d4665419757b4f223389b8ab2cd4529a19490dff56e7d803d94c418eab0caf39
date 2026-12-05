@@ -1,0 +1,72 @@
+{
+  "confirmations": [
+    {
+      "answerIndices": [
+        0,
+        2
+      ],
+      "level": "B1",
+      "options": [
+        "Making regular recordings has given the writer a way to notice personal progress.",
+        "Practicing only on Sundays has helped the writer avoid getting tired of the guitar.",
+        "Playing songs the writer can manage and enjoys hearing has made practice less discouraging.",
+        "Trying the songs the writer’s cousin plays has helped the writer stay interested in practicing.",
+        "Keeping up with the writer’s cousin has become the writer’s main measure of improvement."
+      ],
+      "passage": "Quando comecei a aprender violão, eu tentava tocar as mesmas músicas que meu primo, que já toca há anos. Eu errava tanto que nem tinha vontade de pegar no instrumento no dia seguinte. Passei a escolher músicas mais fáceis, mas que eu realmente gosto de ouvir. Também comecei a me gravar todo domingo. Assim, em vez de me comparar com meu primo, posso ouvir o quanto melhorei desde a semana anterior.",
+      "question": "What are the main points of the writer’s post about learning guitar?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        3,
+        4
+      ],
+      "level": "B1",
+      "options": [
+        "Starting there gives visitors time to catch a bus to Praça da Liberdade.",
+        "An early visit lets shoppers get there when the aisles are at their busiest.",
+        "Starting there means visitors will have shade along the walk to Praça da Liberdade.",
+        "An early visit gives shoppers a chance to ask vendors about the cheeses without rushing.",
+        "Visitors can walk from the market to Praça da Liberdade without waiting for transportation."
+      ],
+      "passage": "Se você tem só uma manhã em Belo Horizonte, vale a pena começar pelo Mercado Central. Mais tarde, os corredores ficam cheios, mas logo cedo os vendedores conseguem conversar com calma e explicar de onde vêm os queijos. Além disso, da saída do mercado dá para ir a pé até a Praça da Liberdade, sem perder tempo esperando ônibus. Leve água para o caminho, porque algumas ruas têm pouca sombra.",
+      "question": "Why does the guide recommend starting the morning at Mercado Central?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        1,
+        2
+      ],
+      "level": "B1",
+      "options": [
+        "The team had already scored by attacking out wide in the first half.",
+        "The other team was able to win the ball when they attacked through the middle.",
+        "Players out wide had time to see their options before an opponent reached them.",
+        "The players had little time to look up when they got the ball near the sidelines.",
+        "The opposing players were leaving gaps in the middle when they moved toward the sidelines."
+      ],
+      "passage": "Olha, no primeiro tempo a gente insistiu em atacar pelo meio, mas eles sempre tinham alguém ali pra tomar a bola. Perto das linhas laterais, era outra história: dava até pra receber a bola e levantar a cabeça antes de alguém chegar. Foi por isso que, no intervalo, eu pedi pra vocês atacarem pelos lados. O gol só saiu no fim.",
+      "question": "Why did the coach ask the team to attack down the sides?",
+      "skill": "listening"
+    },
+    {
+      "answerIndices": [
+        2,
+        4
+      ],
+      "level": "B1",
+      "options": [
+        "Practicing a response word for word is better than speaking in your usual way.",
+        "Picking a story with a perfect outcome matters more than describing what you did.",
+        "Explaining your own role matters even if the situation did not turn out perfectly.",
+        "When discussing a problem, it is better to focus on the outcome than on your own contribution.",
+        "Drawing on something that actually happened at work is better than learning a response by heart."
+      ],
+      "passage": "Camila, sobre a entrevista de amanhã: eu acho melhor você pensar em situações que viveu no trabalho, em vez de decorar respostas. Se perguntarem sobre um problema, conte como você ajudou a resolver. Na minha opinião, explicar o que você fez vale mais do que escolher uma história em que deu tudo certo. E fala do seu jeito, como você fala comigo.",
+      "question": "What does Camila’s friend think makes for a good interview answer?",
+      "skill": "listening"
+    }
+  ]
+}

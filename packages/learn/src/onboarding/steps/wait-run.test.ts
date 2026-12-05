@@ -73,16 +73,19 @@ describe(getPlanWait, () => {
 
   it("asks once the plan's run is done, even while the plan says it isn't ready", () => {
     const gate = { last: building, status: "polling" as const };
+
     expect(getPlanWait({ gate, opened: building, run: done })).toBeNull();
   });
 
   it("waits while the exam's notice is read, even once the run is done", () => {
     const gate = { last: reading, status: "polling" as const };
+
     expect(getPlanWait({ gate, opened: ready, run: done })).toBe("notice");
   });
 
   it("stays on the notice's wait when asking about its reading stopped", () => {
     const gate = { last: reading, status: "failed" as const };
+
     expect(getPlanWait({ gate, opened: reading, run: following })).toBe("notice");
   });
 });
@@ -147,6 +150,7 @@ describe(getFirstLesson, () => {
   it("resets a stopped read only when the followed run changes", () => {
     const read = { ...writing, status: "stopped" as const };
     const old = { ...WAITING_RUN, firstLesson: writing, id: "old" };
+
     expect(getFirstLesson({ read, readGenerationId: "old", run: old })?.status).toBe("stopped");
 
     expect(

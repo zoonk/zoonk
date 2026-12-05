@@ -179,7 +179,7 @@ internal fun ColumnScope.PlacementQuestion(
             onAnswer(chosen, SystemClock.elapsedRealtime() - shownAt)
         }
     }
-    val confirm = { answer?.let { send(it, PlacementSender.Confirm) } }
+    val confirm: () -> Unit = { answer?.let { send(it, PlacementSender.Confirm) } }
     val ask: @Composable (StepPart) -> Unit = { part ->
         QuestionAnswer(
             question = item,

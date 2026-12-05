@@ -53,7 +53,9 @@ async function duringPublications<T>(lessonId: string, run: () => Promise<T>): P
   }
 
   await Promise.all([answer, ...Array.from({ length: 3 }, () => publish())]);
+
   expect(publications).toBeGreaterThan(1);
+
   return saving;
 }
 
@@ -158,7 +160,9 @@ async function duringReplans<T>(
   }
 
   await Promise.all([answer, ...Array.from({ length: 3 }, () => refresh())]);
+
   expect(refreshes).toBeGreaterThan(1);
+
   return saving;
 }
 

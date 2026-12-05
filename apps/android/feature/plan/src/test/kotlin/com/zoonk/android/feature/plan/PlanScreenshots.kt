@@ -44,6 +44,8 @@ import com.zoonk.android.feature.onboarding.DAILY_TIMES
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -238,7 +240,7 @@ class PlanScreenshots {
     fun examBelowItsSuggestionSheetPhone() {
         show(exam = examBelowSuggestion())
         compose.waitForIdle()
-        compose.onNodeWithText("See").tapForRender()
+        compose.onNodeWithText(appString(R.string.plan_see)).tapForRender()
         compose.waitForIdle()
         write(
             "plan-exam-suggestion-sheet",
@@ -562,7 +564,7 @@ class PlanScreenshots {
         }
         shown = "plan-change-diff"
         compose.waitForIdle()
-        compose.onNodeWithText("All changes").tapForRender()
+        compose.onNodeWithText(appString(R.string.plan_effect_see_all)).tapForRender()
         compose.waitForIdle()
         write("plan-change-diff-open", compose.onRoot().captureRender().asAndroidBitmap())
     }
@@ -1228,14 +1230,14 @@ class PlanScreenshots {
         compose.waitForIdle()
         write("$prefix-bases-recommended", compose.onRoot().captureRender().asAndroidBitmap())
 
-        compose.onNodeWithText("One short lesson each").tapForRender()
+        compose.onNodeWithText(appString(R.string.plan_base_quick)).tapForRender()
         compose.mainClock.advanceTimeBy(1_000)
         compose.waitForIdle()
         write("$prefix-bases-changed", compose.onRoot().captureRender().asAndroidBitmap())
 
         sheet = "tool"
         compose.waitForIdle()
-        compose.onNodeWithText("I'll set it up").tapForRender()
+        compose.onNodeWithText(appString(R.string.plan_tool_setup)).tapForRender()
         compose.waitForIdle()
         write("$prefix-tool", compose.onRoot().captureRender().asAndroidBitmap())
     }
@@ -1264,7 +1266,7 @@ class PlanScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun partlyPlannedModulesPhone() {
         show(structure = modulesWithTopicsLeftOut())
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText("2 topics not in your plan"))
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText(appPlural(R.plurals.plan_left_out_topics, 2, 2)))
         write("plan-modules-partly-left-out-phone", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
@@ -1281,7 +1283,8 @@ class PlanScreenshots {
                 }
             }
         show(exam = original.copy(plan = original.plan.copy(phases = phases)))
-        val omittedTopics = hasText("2 topics not in your plan") and SemanticsMatcher.keyIsDefined(SemanticsActions.Expand)
+        val omittedTopics =
+            hasText(appPlural(R.plurals.plan_left_out_topics, 2, 2)) and SemanticsMatcher.keyIsDefined(SemanticsActions.Expand)
         // Opened through its expand action, as TalkBack does, so the render shows the row at rest, without a tap's ripple.
         compose.onNode(omittedTopics).performSemanticsAction(SemanticsActions.Expand)
         compose.onNodeWithText("Cleaning messy data").assertExists()
@@ -1302,8 +1305,8 @@ class PlanScreenshots {
                 }
             }
         capture(name, exam = original.copy(plan = original.plan.copy(phases = phases)))
-        compose.onNodeWithText("The Trickster isn't in your plan").assertExists()
-        if (outsideReason == "known") compose.onNodeWithText("Skipped · you already know it").assertExists()
+        compose.onNodeWithText(appString(R.string.plan_trickster_not_in_plan)).assertExists()
+        if (outsideReason == "known") compose.onNodeWithText(appString(R.string.plan_skipped_known)).assertExists()
     }
 
     private fun capture(

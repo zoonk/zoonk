@@ -245,6 +245,7 @@ describe("the notice's day where the exam date shows", () => {
     });
 
     const goalAfter = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(goalAfter.targetDate?.toISOString().slice(0, 10)).toBe("2020-12-20");
   });
 
@@ -266,6 +267,7 @@ describe("the notice's day where the exam date shows", () => {
     expect(aprilExam.noticeDay).toStrictEqual({ date: "2021-04-02", estimated: false });
 
     const february = await plannedExam({ days, targetDate: "2021-02-10" });
+
     await expect(proposeNoticeChange({ goalId: february.id })).resolves.toBe("none");
 
     const [plan, exam] = await Promise.all([readPlan(february.id), readExam(february.id)]);

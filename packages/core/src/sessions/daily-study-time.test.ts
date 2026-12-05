@@ -71,6 +71,7 @@ describe("the learner's daily study time", () => {
       });
 
       await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
       await markPlanRevealed(goal.id);
 
       await expect(read()).resolves.toMatchObject({
@@ -78,6 +79,7 @@ describe("the learner's daily study time", () => {
       });
 
       const opened = await openTodayView({ goalId: goal.id, timeZone: "UTC" });
+
       expect(opened.today.session.minutes).toMatchObject({ left: 240, planned: 240 });
 
       await expect(
@@ -126,6 +128,7 @@ describe("the learner's daily study time", () => {
       });
 
       expect(landed).toHaveLength(30);
+
       const block = opened.today.session.blocks.find((candidate) => candidate.kind === "learn");
 
       if (!block?.lessonId) {

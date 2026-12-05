@@ -33,6 +33,7 @@ describe("R18 course practice", () => {
         );
 
         const newSkills = block.filter((item) => item.skillId !== "current");
+
         expect(newSkills.length).toBeGreaterThanOrEqual(1);
         expect(newSkills.length).toBeLessThanOrEqual(Math.floor(room / 2));
 

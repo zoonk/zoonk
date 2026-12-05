@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
@@ -48,6 +49,7 @@ import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.player.summaryStep
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import kotlinx.coroutines.CoroutineScope
@@ -152,7 +154,7 @@ class LanguageStepsFlowTest {
     fun aWrongPairCountsAndTheLastPairSendsEveryPairWithTheMistakesThenNamesTheMiss() {
         play(listOf(matchColumns("pairs"), summaryStep("end")))
 
-        rule.onNodeWithText("Match the pairs.").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.player_language_match_the_pairs)).assertIsDisplayed()
         tapCard("hola")
         tapCard("cat")
         // The first word stays picked after a miss, so its partner is one tap away, even while the miss still shows.
@@ -166,8 +168,8 @@ class LanguageStepsFlowTest {
             ),
             sent("pairs"),
         )
-        tap("Explain")
-        rule.onNodeWithText("You first matched:").assertExists()
+        tap(appString(R.string.verdict_explain))
+        rule.onNodeWithText(appString(R.string.questions_match_first_tries)).assertExists()
         rule.onNodeWithText("hola → cat").assertExists()
     }
 
@@ -180,22 +182,22 @@ class LanguageStepsFlowTest {
         tapCard("hello")
         tapCard("gato")
         tapCard("cat")
-        tap("Explain")
+        tap(appString(R.string.verdict_explain))
         rule.onNodeWithText("hola → cat").assertExists()
 
         // A rotation: the board's saved work comes back, already checked, with no tap left to make.
         restoration.emulateSavedInstanceStateRestore()
 
-        rule.onNodeWithText("You first matched:").assertExists()
+        rule.onNodeWithText(appString(R.string.questions_match_first_tries)).assertExists()
         rule.onNodeWithText("hola → cat").assertExists()
     }
 
     @Test
     fun aSentenceThatIsItsOwnAnswerIsLeftOutOnceTheLearnerCantListen() {
         play(listOf(dictation("dictation"), listening("listening", "https://audio.zoonk.test/sentence.mp3")))
-        rule.onNodeWithText("What do you hear?").assertExists()
+        rule.onNodeWithText(appString(R.string.player_language_what_do_you_hear)).assertExists()
 
-        tap("I can't listen now")
+        tap(appString(R.string.player_cant_listen_now))
         rule.waitForIdle()
 
         rule.onNodeWithText("Yo veo un gato.").assertExists()
@@ -207,7 +209,7 @@ class LanguageStepsFlowTest {
         play(listOf(reading("read"), summaryStep("end")))
 
         tap("Yo")
-        tap("Check")
+        tap(appString(R.string.player_action_check))
 
         assertEquals(Json.parseToJsonElement("""{"arrangedWords":["Yo"],"kind":"reading"}"""), sent("read"))
     }

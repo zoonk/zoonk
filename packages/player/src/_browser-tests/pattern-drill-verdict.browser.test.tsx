@@ -61,10 +61,12 @@ describe("a pattern drill's verdict on a phone at the largest text size", () => 
           await page.getByRole("button", { name: /^Check/u }).click();
 
           const verdict = page.getByRole("region", { name: "Answer feedback" });
+
           await expect.element(verdict.getByText("Not quite")).toBeInViewport();
           await expect.element(page.getByRole("button", { name: /^See result/u })).toBeInViewport();
 
           const box = bandBox();
+
           expect(box?.clientHeight).toBeLessThanOrEqual(PHONE.height / 2);
           expect(box?.scrollHeight).toBeGreaterThan(box?.clientHeight ?? 0);
 
@@ -73,7 +75,9 @@ describe("a pattern drill's verdict on a phone at the largest text size", () => 
               0) - (box?.getBoundingClientRect().bottom ?? 0);
 
           expect(overflow()).toBeGreaterThan(0);
+
           box?.scrollTo({ top: box.scrollHeight });
+
           await expect.poll(() => overflow()).toBeLessThanOrEqual(0);
           await expect.element(page.getByRole("button", { name: /^See result/u })).toBeInViewport();
         });
