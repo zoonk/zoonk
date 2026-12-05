@@ -24,13 +24,14 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
  * "I said it right" in Say it again is a pure un-count: the take's sentence is neither right nor wrong, a round whose every take
- * was disputed doesn't count, and the end waits for a dispute on its way.
+ * was disputed closes without a result, and the end waits for a dispute on its way.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PronunciationDisputeTest {
@@ -60,18 +61,20 @@ class PronunciationDisputeTest {
             round.record(round.attempt, RECORDING)
             assertEquals(mapOf(0 to TaskSegment.Wrong), round.outcomes)
 
+            assertFalse(round.countsNothing)
+
             round.disputeTake()
 
             assertEquals(mapOf(0 to TaskSegment.Read), round.outcomes)
             assertTrue((round.step as RoundStep.Sentence).disputed)
+            assertTrue(round.countsNothing)
             round.sendTakeRecording()
             assertArrayEquals(RECORDING.audio, api.recordings.single().second)
 
             round.next()
             assertNull(round.dispute)
-            assertEquals(RoundStep.Result(null), round.step)
+            assertEquals(Unit, round.ended.value)
             assertTrue(finished.isEmpty())
-            assertTrue(round.said)
         }
 
     @Test

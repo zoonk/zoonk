@@ -14,7 +14,6 @@
   "pronunciation_no_speech": "77228e3753e80a4aafe793c5f44439945d103a28cb095840bd46d88e898d449f",
   "pronunciation_no_words": "0d772c2b140d834a04aa7c94c4f2dcbbb0a787fb9d16334f3753d73825f5d2ee",
   "pronunciation_no_words_detail": "7acd7fb0322c6109444ac1deeeea6ebbe41b9845ee68178bf7fb87e29e9b17e7",
-  "pronunciation_nothing_said": "6656cc3b5b7ef3b99e49819f736cce229c4d35a5b7031d0d06019859e8c110c2",
   "pronunciation_nothing_today": "03d7c1563e5489ee1f2bafc7eddaf15c237a23cb5176ed5359102d9cb3e36bb4",
   "pronunciation_options": "980992239d93945cd4495f66dd0d88e27575e231ca6c2fbed72ef37760f1e223",
   "pronunciation_position": "285fb76c39758576d0f6e9c43c49c266d938c061aa26e5b6de9e109c8d7ee48c",
@@ -60,6 +59,5 @@
     <string name="pronunciation_nothing_today">Nada que repetir hoy.</string>
     <string name="pronunciation_continue_studying">Seguir estudiando</string>
     <string name="pronunciation_practice_done">Práctica completada</string>
-    <string name="pronunciation_nothing_said">Esta vez no dijiste nada</string>
     <string name="pronunciation_done">Listo</string>
 </resources>

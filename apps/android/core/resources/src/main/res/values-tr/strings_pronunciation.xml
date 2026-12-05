@@ -14,7 +14,6 @@
   "pronunciation_no_speech": "0501a3b82ad2f25d53a08d2be482f6e007b79f88ed14dd2edff987b40f6166ba",
   "pronunciation_no_words": "ffa22b809255546d55e33781476ab9768e622b060707863ae58680bdf0f310d9",
   "pronunciation_no_words_detail": "885bfce67b967de651d26ceef3f813c71b6b0251abf6150f1d4c9bb695ace34b",
-  "pronunciation_nothing_said": "3b1992749193fa57ec2c4084365f6fbd2cfbbe2b6b4764ddc5d014996f8bb3fa",
   "pronunciation_nothing_today": "01033fedaa568d43c5acdef835ba57a1ba47f3b5008f0b2702c9c01328b17247",
   "pronunciation_options": "0686a1580808e94b0d74f6c0f39a0c377d48d890ec45c893e449c983472c46e9",
   "pronunciation_position": "bfdda9477ccc07e32adc98df73a5559eb533d05b3623fb8137f422c867d14b65",
@@ -59,6 +58,5 @@
     <string name="pronunciation_nothing_today">Bugün tekrar söyleyecek bir şey yok.</string>
     <string name="pronunciation_continue_studying">Çalışmaya devam et</string>
     <string name="pronunciation_practice_done">Alıştırma tamamlandı</string>
-    <string name="pronunciation_nothing_said">Bu kez hiçbir şey söylemedin</string>
     <string name="pronunciation_done">Tamamlandı</string>
 </resources>

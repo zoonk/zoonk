@@ -14,7 +14,6 @@
   "pronunciation_no_speech": "beda35a798573d13e02423a06b650f8f00b069e257627a07816e74c331e974d9",
   "pronunciation_no_words": "27960fe20079184c8915d4a1dc7d6e2082f51efe1bc2db34b7f10df513b2cb83",
   "pronunciation_no_words_detail": "4450a00ef465870de5b7886f8a4af9c6fa918629792a7f8b8690386ebc854048",
-  "pronunciation_nothing_said": "6e736d6c78940ee4ad536418cca6d992f5b6b85a069afc126ff2d5e69bdbc9e2",
   "pronunciation_nothing_today": "acace6754448cbbc449f42ce020d6ba33b463cb41c2c320e8862ab8c94ed520f",
   "pronunciation_options": "a7e8e9ad0152d4c9cd26c08cc584ff6bcbea188f6807ad81a45bde2ed64d6e4a",
   "pronunciation_position": "62049189d2e16964cb8147a12aeba78bea26eb030151488bbdd5274c8dc63a0e",
@@ -58,6 +57,5 @@
     <string name="pronunciation_nothing_today">今日はもう一度練習する単語はありません。</string>
     <string name="pronunciation_continue_studying">学習を続ける</string>
     <string name="pronunciation_practice_done">練習完了</string>
-    <string name="pronunciation_nothing_said">今回は発音しませんでした</string>
     <string name="pronunciation_done">完了</string>
 </resources>

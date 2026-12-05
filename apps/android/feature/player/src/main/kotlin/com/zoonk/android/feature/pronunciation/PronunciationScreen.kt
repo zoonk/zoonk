@@ -110,6 +110,7 @@ import com.zoonk.android.feature.story.earnedBeats
 import com.zoonk.android.feature.story.storyMissions
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.AnswerDiffKind
 import com.zoonk.android.ui.components.AnswerDiffPart
@@ -244,6 +245,7 @@ internal fun PronunciationRoundScreen(
     onReportSaveFailure: () -> Unit = {},
 ) {
     VisitOf(round.visit)
+    ActOn(round.ended) { navigator.closeTask() }
     when (val step = round.step) {
         is RoundStep.Result -> {
             RoundStory(round, step.result, navigator)
@@ -765,12 +767,10 @@ private fun SentenceActions(
                 ) {
                     Text(
                         stringResource(
-                            if (round.index + 1 ==
-                                round.sentences.size
-                            ) {
-                                R.string.pronunciation_see_how
-                            } else {
-                                R.string.pronunciation_continue
+                            when {
+                                round.index + 1 < round.sentences.size -> R.string.pronunciation_continue
+                                round.countsNothing -> R.string.pronunciation_done
+                                else -> R.string.pronunciation_see_how
                             },
                         ),
                     )
@@ -850,8 +850,6 @@ private fun RoundEnd(
     val main = { page.next?.invoke(1) ?: onDone() }
     ResultScreen {
         val noWords = round.sentences.isEmpty()
-        // A round whose every take the learner said they said right was said, but nothing of it counts.
-        val title = if (result == null && !round.said) R.string.pronunciation_nothing_said else R.string.pronunciation_practice_done
 
         TaskScaffold(
             onClose = onDone,
@@ -884,7 +882,7 @@ private fun RoundEnd(
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
-                                    stringResource(title),
+                                    stringResource(R.string.pronunciation_practice_done),
                                     Modifier.semantics { heading() },
                                     style = MaterialTheme.typography.headlineSmall,
                                 )

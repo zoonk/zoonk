@@ -30,6 +30,5 @@
     <string name="pronunciation_nothing_today">Nothing to say again today.</string>
     <string name="pronunciation_continue_studying">Continue studying</string>
     <string name="pronunciation_practice_done">Practice done</string>
-    <string name="pronunciation_nothing_said">Nothing said this time</string>
     <string name="pronunciation_done">Done</string>
 </resources>

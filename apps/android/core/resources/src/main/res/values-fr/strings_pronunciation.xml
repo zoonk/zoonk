@@ -14,7 +14,6 @@
   "pronunciation_no_speech": "0e9ac3b29f5ce90eba0b01d84a3a19e719d04a0997c73925520a59af56b5c173",
   "pronunciation_no_words": "21d743b601cbf8113cfb0a68e7fc91befdca16a871b669f88743ca71e5a1b7c6",
   "pronunciation_no_words_detail": "1730756247c355ae85083b230071ecfdf3515ca64c9cf33495e47dcb588fdb8e",
-  "pronunciation_nothing_said": "bb714a5ad84d9336e27fbda3a036c6879fc4f2d4f898fe63389a6a41056f22de",
   "pronunciation_nothing_today": "82bdff7f46b78fcb79d777ffef35889b4e93afbac37270306878d25472b27e9a",
   "pronunciation_options": "35b7bb7ff3a4206bb93b4480d0d1683161f098a325144875dfa4098de178de72",
   "pronunciation_position": "9d2c5bae5b66e4f7b7123c29f86dd19d9dbb8f27efe65b56c47b652d09ee3709",
@@ -60,6 +59,5 @@
     <string name="pronunciation_nothing_today">Rien à répéter aujourd’hui.</string>
     <string name="pronunciation_continue_studying">Continuer à étudier</string>
     <string name="pronunciation_practice_done">Entraînement terminé</string>
-    <string name="pronunciation_nothing_said">Aucun mot prononcé cette fois</string>
     <string name="pronunciation_done">Terminé</string>
 </resources>
