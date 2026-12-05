@@ -340,7 +340,11 @@ private struct PronunciationRoundView: View {
           Button {
             Task { await round.next() }
           } label: {
-            Text("Skip", tableName: "Voice")
+            if round.isLast && round.countsNothing {
+              Text("Done", tableName: "Voice", comment: "Closes the finished round")
+            } else {
+              Text("Skip", tableName: "Voice")
+            }
           }
           .buttonStyle(.mainAction)
           .practiceMainAction()
