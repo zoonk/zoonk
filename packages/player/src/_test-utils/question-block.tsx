@@ -1,6 +1,8 @@
 import { QuestionBlock } from "@zoonk/learn/session/question-block/question-block";
+import { type StudySayIt } from "@zoonk/learn/session/session-types";
 import { type ComponentProps } from "react";
 import { vi } from "vitest";
+import { type SayItActions, SayItStep } from "../lesson/say-it-step";
 import { renderLearnScreen } from "./learn-screen";
 
 type Props = ComponentProps<typeof QuestionBlock>;
@@ -111,6 +113,7 @@ export function openQuestionBlock({
         block: { ...BLOCK, ...block },
         hints: true,
         questions: [question],
+        sayIt: null,
         trueFalseLabels: "trueFalse",
       }}
       exitHref="/today"
@@ -118,4 +121,42 @@ export function openQuestionBlock({
   );
 
   return { answer };
+}
+
+/** A practice block whose say-it replaces its last question, played as the web app plays it. */
+export function openSayItBlock({
+  actions,
+  onAnswer,
+  questions,
+  sayIt,
+}: {
+  actions: SayItActions;
+  onAnswer: Props["actions"]["answer"];
+  questions: Question[];
+  sayIt: StudySayIt;
+}) {
+  const finish = vi.fn<Props["actions"]["finish"]>(() => Promise.withResolvers<never>().promise);
+
+  renderLearnScreen(
+    <QuestionBlock
+      actions={{
+        answer: vi.fn(onAnswer),
+        continueSession: vi.fn(),
+        finish,
+        refresh: vi.fn(),
+        stop: vi.fn(),
+      }}
+      detail={{
+        block: { ...BLOCK, questions: questions.length },
+        hints: true,
+        questions,
+        sayIt,
+        trueFalseLabels: "trueFalse",
+      }}
+      exitHref="/today"
+      renderSayIt={(props) => <SayItStep {...props} actions={actions} runCode={vi.fn()} />}
+    />,
+  );
+
+  return { finish };
 }

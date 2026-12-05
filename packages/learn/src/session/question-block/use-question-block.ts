@@ -9,8 +9,11 @@ import {
   type StudyQuestionAnswer,
 } from "../session-types";
 import {
+  type SayItSlot,
   type SentAnswer,
+  countSlots,
   createQuestionBlockState,
+  getQuestionAt,
   questionBlockReducer,
 } from "./question-block-state";
 
@@ -34,20 +37,22 @@ export type QuestionBlockActions = {
 export function useQuestionBlock({
   actions,
   detail,
+  sayIt = null,
 }: {
   actions: QuestionBlockActions;
   detail: StudyBlockDetail;
+  /** The say-it's place among the questions, when this run plays it. */
+  sayIt?: SayItSlot | null;
 }) {
-  const total = detail.questions.length;
+  const total = countSlots(detail, sayIt);
 
-  const [state, dispatch] = useReducer(
-    questionBlockReducer(total),
-    detail,
-    createQuestionBlockState,
+  const [state, dispatch] = useReducer(questionBlockReducer(total), detail, (initial) =>
+    createQuestionBlockState(initial, sayIt),
   );
 
   const shownAt = useRef(0);
-  const question = detail.questions[state.index] ?? null;
+  const question = getQuestionAt({ index: state.index, questions: detail.questions, sayIt });
+  const sayingIt = sayIt?.index === state.index && state.phase.kind === "answering";
 
   useEffect(() => {
     shownAt.current = performance.now();
@@ -126,6 +131,12 @@ export function useQuestionBlock({
       }
     },
     retryFinish: () => dispatch({ type: "finish" }),
+    /** Ends the say-it's slot with its answer and goes on. */
+    saidIt: ({ isCorrect }: { isCorrect: boolean }) => {
+      shownAt.current = performance.now();
+      dispatch({ isCorrect, type: "saidIt" });
+    },
+    sayingIt,
     skipTestQuestions: actions.skipTestQuestions,
     state,
     submit,

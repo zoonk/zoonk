@@ -76,7 +76,7 @@ const BLOCK: StudyBlockDetail["block"] = {
 };
 
 function detailWith(questions: ReturnType<typeof question>[]): StudyBlockDetail {
-  return { block: BLOCK, hints: true, questions, trueFalseLabels: "trueFalse" };
+  return { block: BLOCK, hints: true, questions, sayIt: null, trueFalseLabels: "trueFalse" };
 }
 
 const feedback: StudyAnswerFeedback = {
@@ -113,6 +113,19 @@ describe(createQuestionBlockState, () => {
     );
 
     expect(state.phase).toStrictEqual({ kind: "finishReady" });
+  });
+
+  it("resumes at the say-it once the questions before it are answered", () => {
+    const detail = detailWith([question("a", { blank: false, isCorrect: true })]);
+
+    expect(createQuestionBlockState(detail, { answered: false, index: 1 })).toMatchObject({
+      index: 1,
+      phase: { kind: "answering" },
+    });
+
+    expect(createQuestionBlockState(detail, { answered: true, index: 1 }).phase).toStrictEqual({
+      kind: "finishReady",
+    });
   });
 });
 
@@ -154,6 +167,22 @@ describe(questionBlockReducer, () => {
     const end = reduce(second, { type: "next" });
 
     expect(end).toMatchObject({ index: 2, phase: { kind: "finishing" } });
+  });
+
+  it("goes on from the say-it with its answer, to the end when it's last", () => {
+    const detail = detailWith([question("a")]);
+    const slot = { answered: false, index: 1 };
+    const atSayIt = reduce(createQuestionBlockState(detail, slot), { type: "next" });
+
+    expect(atSayIt).toMatchObject({ index: 1, phase: { kind: "answering" } });
+
+    const said = reduce(atSayIt, { isCorrect: false, type: "saidIt" });
+
+    expect(said).toMatchObject({
+      index: 2,
+      phase: { kind: "finishing" },
+      saidIt: { isCorrect: false },
+    });
   });
 
   it.each([
