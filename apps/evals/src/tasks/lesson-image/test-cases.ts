@@ -167,4 +167,27 @@ export const TEST_CASES = [
       }),
     },
   },
+  {
+    expectations: `A frontal cut of the uterus over the upper vagina with the numbers 1, 2 and 3. Number 1's line ends in the thick muscular wall itself, not on the pale lining inside it; number 2's line ends on the pale pink lining around the cavity; number 3's line ends on the narrow lower part. A line that ends on another numbered layer, or two lines ending on the same layer, is a major error. ${TEXT_RULE}`,
+    id: "uterus-layers-numbered",
+    userInput: {
+      caseId: "uterus-layers-numbered",
+      category: "health",
+      language: "pt",
+      scene: scene({
+        focalObject:
+          "a frontal cut section of a non-pregnant uterus on top of the upper vagina, with thick muscular side walls, a light pink inner lining around the narrow uterine cavity, and a narrowed lower part with a central canal leading into the vagina",
+        labels: [
+          { target: "pointing at the thick muscular side wall of the uterus", text: "1" },
+          { target: "pointing at the pink inner lining around the uterine cavity", text: "2" },
+          {
+            target: "pointing at the narrow lower part of the uterus with the central canal",
+            text: "3",
+          },
+        ],
+        relation:
+          "The narrow lower part of the uterus sits directly above the upper vagina, with the central canal running through its center into the vagina",
+      }),
+    },
+  },
 ] satisfies { expectations: string; id: string; userInput: LessonImageInput }[];
