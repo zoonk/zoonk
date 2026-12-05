@@ -6,12 +6,14 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.feature.audio.DisputeAnswer
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.player.engine.hyperdriveStreak
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.SpokenAnswerGrade
 import kotlinx.coroutines.CompletableDeferred
@@ -65,13 +67,13 @@ class SpokenDisputeTest {
         tap("I said it right")
         rule.waitUntil { state.results["say"]?.disputed == true }
 
-        rule.onNodeWithText("Not counted").assertExists()
-        rule.onNodeWithText("What we heard").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.audio_not_counted)).assertExists()
+        rule.onNodeWithText(appString(R.string.player_what_we_heard)).assertDoesNotExist()
         assertFalse("say" in state.firstVerdicts)
         assertTrue(state.misses.isEmpty())
 
-        tap("Send recording")
-        rule.onNodeWithText("Recording sent").assertExists()
+        tap(appString(R.string.audio_send_recording))
+        rule.onNodeWithText(appString(R.string.audio_recording_sent)).assertExists()
         assertEquals(listOf(java.util.UUID.fromString(TAKE)), harness.takesApi.disputes)
         assertArrayEquals(
             audio,
@@ -80,7 +82,7 @@ class SpokenDisputeTest {
                 .second,
         )
 
-        tap("Continue")
+        tap(appString(R.string.player_action_continue))
         rule.waitForIdle()
         assertNull(viewModel.disputeFor("say"))
     }
@@ -95,7 +97,7 @@ class SpokenDisputeTest {
         rule.waitForIdle()
 
         rule.onNodeWithText("I said it right").assertDoesNotExist()
-        rule.onNodeWithText("Almost there").assertExists()
+        rule.onNodeWithText(appString(R.string.player_verdict_almost)).assertExists()
         assertEquals(false, state.firstVerdicts["say"])
         assertFalse(state.results.getValue("say").disputed)
     }
@@ -117,7 +119,7 @@ class SpokenDisputeTest {
     fun aTakeWithNothingToDisputeOffersNoAction() {
         sayWrong(disputeId = null)
 
-        rule.onNodeWithText("Almost there").assertExists()
+        rule.onNodeWithText(appString(R.string.player_verdict_almost)).assertExists()
         rule.onNodeWithText("I said it right").assertDoesNotExist()
     }
 
@@ -131,8 +133,8 @@ class SpokenDisputeTest {
         sayWrong(steps = listOf(spokenStep("say"), summaryStep("end")))
 
         tap("I said it right")
-        tap("Continue")
-        tap("Continue")
+        tap(appString(R.string.player_action_continue))
+        tap(appString(R.string.player_action_continue))
         rule.waitForIdle()
         assertTrue(harness.api.completions.isEmpty())
 
@@ -161,12 +163,12 @@ class SpokenDisputeTest {
         assertTrue(state.results.getValue(say).disputed)
 
         tap("Right")
-        tap("Check")
+        tap(appString(R.string.player_action_check))
         rule.waitUntil { state.results.containsKey(last) }
         assertEquals(3, state.hyperdriveStreak(last))
 
-        rule.onNodeWithContentDescription("Previous screen").performClick()
-        rule.onNodeWithText("Not counted").assertExists()
+        rule.onNodeWithContentDescription(appString(R.string.player_previous_screen)).performClick()
+        rule.onNodeWithText(appString(R.string.audio_not_counted)).assertExists()
         rule.onNodeWithText("Tengo ambre").assertDoesNotExist()
         rule.onNodeWithText("I said it right").assertDoesNotExist()
     }
