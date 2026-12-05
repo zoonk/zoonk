@@ -196,7 +196,7 @@ async function describePersona({
     simulated && `pnpm pr:capture after ${new URL(url).pathname} --email ${email} --wait`;
 
   const writing = opening?.kind === "lesson-writing" && [
-    "Its writing started as the learner's own start does. With paid AI on, it writes the lesson and opens it when done. With the API on ZOONK_NO_AI_SPEND=hold it stays in progress until you finish it:",
+    "Its writing starts as the learner's own start does. With paid AI on, it writes the lesson and opens it when done. With the API on ZOONK_NO_AI_SPEND=hold it stays in progress until you finish it:",
     `  pnpm dev:persona --finish-writing ${opening.id}`,
     "The wait shows its warm-up quiz only on a learner's first lesson: add --day 1.",
   ];
@@ -247,12 +247,13 @@ async function writePersona() {
 
   if (parsed.kind === "seeded") {
     const persona = await createPersona(parsed.request);
+    logInfo(await describePersona(persona));
 
     if (persona.opening?.kind === "lesson-writing") {
       await startPersonaWriting({ email: persona.email, lessonId: persona.opening.id });
+      logInfo("Writing started.");
     }
 
-    logInfo(await describePersona(persona));
     return;
   }
 
