@@ -6,6 +6,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
 import { getCutoffTarget } from "../exams/cutoffs/cutoff-target";
+import { formatExamName } from "../exams/exam-name";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { replanWaitingGoal } from "../library/curriculum/replan-waiting-goals";
 import { examStructureSchema } from "../library/exams/blueprint-contract";
@@ -76,7 +77,7 @@ export async function findCourseWeightsLookup({
 
   return {
     course: target.course,
-    exam: blueprint.role ? `${blueprint.name}, ${blueprint.role}` : blueprint.name,
+    exam: formatExamName(blueprint),
     examBlueprintId: blueprint.id,
     institution: target.institution,
     key: target.key,

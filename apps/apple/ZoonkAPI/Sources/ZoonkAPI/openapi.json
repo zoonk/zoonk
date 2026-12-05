@@ -11021,6 +11021,120 @@
         }
       }
     },
+    "/library/lessons/{lessonId}/redrafts": {
+      "post": {
+        "description": "Writes again a shared Library lesson whose drafts were set aside, once a fix for what held them back has shipped: its held-back drafts are cleared, plans that moved on without it may plan it again, and a writing run starts. The run clears the drafts itself, so a lesson stays set aside until its run starts. Staff only, and each request needs their passkey's approval of that lesson.",
+        "operationId": "createLessonRedraft",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Write a set-aside lesson again (admins)",
+        "tags": [
+          "Library lessons"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lessonId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Lesson ID"
+            },
+            "required": true,
+            "description": "Lesson ID"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonRedraftRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The lesson being written",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonRedraft"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not staff, or the passkey step failed: `PASSKEY_REQUIRED` (no passkey yet; add one in Main's settings) or `PASSKEY_APPROVAL_REFUSED` (the signature isn't this person's passkey on this exact write, or it was used or expired; ask again)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "The write waits for the staff person's passkey to sign `options.challenge`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffApprovalRequired"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/library/review-flags/{flagId}/rewrites": {
       "post": {
         "description": "Rewrites what one open review flag names, now instead of in the daily sweep: a lesson built on a source that changed leaves play until its new version, written from the source as it is now, passes the checks; drills on a changed law's article are written again from the new text in place. Staff only, and each rewrite needs their passkey's approval.",
@@ -29637,6 +29751,92 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "LessonRedraftRequest": {
+        "type": "object",
+        "properties": {
+          "approval": {
+            "description": "Leave out to get a challenge for this exact write (`428`); then send the same request again with what the staff person's own passkey signed, on Admin's page",
+            "type": "object",
+            "properties": {
+              "authenticatorAttachment": {
+                "type": "string",
+                "enum": [
+                  "platform",
+                  "cross-platform"
+                ]
+              },
+              "clientExtensionResults": {
+                "default": {},
+                "type": "object",
+                "additionalProperties": {}
+              },
+              "id": {
+                "type": "string",
+                "maxLength": 1364,
+                "format": "base64url",
+                "contentEncoding": "base64url",
+                "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+              },
+              "rawId": {
+                "type": "string",
+                "maxLength": 1364,
+                "format": "base64url",
+                "contentEncoding": "base64url",
+                "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "authenticatorData": {
+                    "type": "string",
+                    "format": "base64url",
+                    "contentEncoding": "base64url",
+                    "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+                  },
+                  "clientDataJSON": {
+                    "type": "string",
+                    "format": "base64url",
+                    "contentEncoding": "base64url",
+                    "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+                  },
+                  "signature": {
+                    "type": "string",
+                    "format": "base64url",
+                    "contentEncoding": "base64url",
+                    "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+                  },
+                  "userHandle": {
+                    "type": "string",
+                    "format": "base64url",
+                    "contentEncoding": "base64url",
+                    "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+                  }
+                },
+                "required": [
+                  "authenticatorData",
+                  "clientDataJSON",
+                  "signature"
+                ],
+                "additionalProperties": false
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "public-key"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "rawId",
+              "response",
+              "type"
+            ],
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
@@ -49315,6 +49515,20 @@
         "required": [
           "options",
           "status"
+        ]
+      },
+      "LessonRedraft": {
+        "type": "object",
+        "properties": {
+          "lessonId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The lesson whose writing run started"
+          }
+        },
+        "required": [
+          "lessonId"
         ]
       },
       "ReviewFlagRewrite": {

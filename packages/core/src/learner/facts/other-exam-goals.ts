@@ -14,7 +14,7 @@ export async function readOtherExamGoals(userId: string, goalId: string): Promis
 
   const goals = await prisma.goal.findMany({
     include: {
-      examBlueprint: { select: { name: true } },
+      examBlueprint: { select: { name: true, role: true } },
       plan: {
         select: {
           items: {

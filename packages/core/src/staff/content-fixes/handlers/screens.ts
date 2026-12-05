@@ -1,14 +1,9 @@
 import { isDeepStrictEqual } from "node:util";
-import { type StepKind, type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
-import { validateActivity } from "../../../library/activities/validate-activity";
 import { normalizeStepContentValue } from "../../../library/steps/contract/normalize-step-content";
-import {
-  describeContentIssues,
-  isRelationKind,
-  safeParseStepContent,
-} from "../../../library/steps/contract/step-contract";
+import { isRelationKind } from "../../../library/steps/contract/step-contract";
 import {
   type Json,
   NOT_CURRENT_SCREEN,
@@ -35,6 +30,7 @@ import {
   toRevertedSet,
   toSetProposal,
 } from "./fix-handler";
+import { screenContentProblem } from "./screen-content";
 
 type ScreenModel = "Step" | "StepVariant";
 
@@ -80,30 +76,6 @@ function copiedFieldProblem({
   return copied
     ? `content.${copied} is copied from Sentence ${step.sentenceId}; fix the sentence instead.`
     : null;
-}
-
-export function screenContentProblem({
-  content,
-  kind,
-}: {
-  content: Json;
-  kind: StepKind;
-}): string | null {
-  const parsed = safeParseStepContent(kind, content);
-
-  if (!parsed.success) {
-    return `content doesn't fit a ${kind} screen: ${describeContentIssues(parsed.error).join("; ")}`;
-  }
-
-  if (kind !== "activity") {
-    return null;
-  }
-
-  const activity = validateActivity(parsed.data);
-
-  return activity.ok
-    ? null
-    : `content isn't a valid activity: ${activity.issues.map((issue) => issue.message).join("; ")}`;
 }
 
 function onlyContent(set: Record<string, Json>, model: ScreenModel) {

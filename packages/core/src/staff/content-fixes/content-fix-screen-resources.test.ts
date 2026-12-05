@@ -429,8 +429,8 @@ describe("resources reviewed with a screen list", () => {
                 key: "acorn",
                 otherSentenceOrders: [],
                 otherTranslationOrders: [],
-                romanization: " I found an acorn ",
-                sentence: "I found an acorn.",
+                romanization: " Našao sam žir ",
+                sentence: "Нашао сам жир.",
                 translation: "Achei uma bolota.",
                 translationDistractors: [],
               },
@@ -469,14 +469,11 @@ describe("resources reviewed with a screen list", () => {
     await expect(
       prisma.lessonSentence.findFirst({
         include: { sentence: true },
-        where: { lessonId: lesson.id, sentence: { sentence: "I found an acorn." } },
+        where: { lessonId: lesson.id, sentence: { sentence: "Нашао сам жир." } },
       }),
     ).resolves.toMatchObject({
       ordersOwedAt: null,
-      sentence: {
-        audioUrl: expect.stringContaining("blob.test"),
-        romanization: "I found an acorn",
-      },
+      sentence: { audioUrl: expect.stringContaining("blob.test"), romanization: "Našao sam žir" },
     });
   });
 
@@ -534,5 +531,109 @@ describe("resources reviewed with a screen list", () => {
       message: expect.stringContaining("10 review units"),
       status: "invalid",
     });
+  });
+
+  it("refuses a declared word or sentence whose romanization repeats its Latin text", async () => {
+    const { lesson, sentence, steps, word } = await languageLessonFixture();
+    const key = crypto.randomUUID();
+    await signInProposer();
+
+    const result = await proposeContentFix(
+      {
+        changes: [
+          {
+            id: lesson.id,
+            model: "Lesson",
+            setScreens: {
+              screens: [
+                ...steps.map(({ id }) => ({ id })),
+                { kind: "vocabulary", word: "jam" },
+                { kind: "reading", sentence: "jam" },
+              ],
+              sentences: [
+                { id: sentence.id },
+                {
+                  distractors: [],
+                  explanation: "Da li pita.",
+                  key: "jam",
+                  otherSentenceOrders: [],
+                  otherTranslationOrders: [],
+                  romanization: `Da li imate džem? ${key}`,
+                  sentence: `Da li imate džem? ${key}`,
+                  translation: "Tem geleia?",
+                  translationDistractors: [],
+                },
+              ],
+              version: 1,
+              words: [
+                { id: word.id },
+                {
+                  distractors: [],
+                  key: "jam",
+                  romanization: `džem${key}`,
+                  translation: "geleia",
+                  word: `džem${key}`,
+                },
+              ],
+            },
+          },
+        ],
+        reason: "Add jam.",
+      },
+      { check: true },
+    );
+
+    expect(result).toMatchObject({ status: "invalid" });
+    const message = "message" in result ? result.message : "";
+    expect(message).toContain("words[1].romanization");
+    expect(message).toContain("sentences[1].romanization");
+  });
+
+  it("refuses a hand-written spoken answer or blank hint whose romanization repeats Latin text", async () => {
+    const { lesson, steps } = await languageLessonFixture();
+    await signInProposer();
+
+    const result = await proposeContentFix(
+      {
+        changes: [
+          {
+            id: lesson.id,
+            model: "Lesson",
+            setScreens: {
+              screens: [
+                ...steps.map(({ id }) => ({ id })),
+                {
+                  content: {
+                    language: "sr",
+                    prompt: "Say good afternoon.",
+                    romanization: "Dobar dan",
+                    targetText: "Dobar dan",
+                  },
+                  kind: "spokenAnswer",
+                },
+                {
+                  content: {
+                    answers: ["dan"],
+                    distractors: ["noć"],
+                    feedback: "Dan means day.",
+                    question: "Complete the greeting.",
+                    romanizations: { "Dobar dan": "Dobar dan" },
+                    template: "Dobar [BLANK]",
+                  },
+                  kind: "fillBlank",
+                },
+              ],
+              version: 1,
+            },
+          },
+        ],
+        reason: "Add speaking and a blank.",
+      },
+      { check: true },
+    );
+
+    expect(result).toMatchObject({ status: "invalid" });
+    const message = "message" in result ? result.message : "";
+    expect(message.match(/takes null/gu)).toHaveLength(2);
   });
 });

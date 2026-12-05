@@ -30,6 +30,7 @@ import { parsePlanGraph } from "@zoonk/core/plans/planner/plan-state";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import {
   brandFixture,
   productFixture,
@@ -41,7 +42,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { NoObjectGeneratedError } from "ai";
 import { Response as PageResponse, fetch } from "undici";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { followWithOutdatedSummary, readFollowerDetails } from "../_test-utils/focus-test-follower";
 import { mockNoticeSubjectWriter } from "../_test-utils/notice-subject-writer";
 import { getStartMock } from "../_test-utils/start-mock";
@@ -307,6 +308,10 @@ function readReleaseTwo() {
 const RECOUNTED = { focusTest: { summary: { inputsKey: expect.any(String), quick: 1, total: 1 } } };
 
 describe(freshnessWorkflow, () => {
+  beforeAll(async () => {
+    await aiOrganizationFixture();
+  });
+
   beforeEach(() => {
     // The stored notice's exam is on 22 November 2026, and a check after that day reads it as passed.
     vi.useFakeTimers({ toFake: ["Date"] });

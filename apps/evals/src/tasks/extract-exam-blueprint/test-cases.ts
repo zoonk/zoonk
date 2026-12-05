@@ -80,7 +80,96 @@ EDITAL Nº 3/2026 – CONCURSO PÚBLICO PARA O CARGO DE ASSISTENTE ADMINISTRATIV
 6 DO CRONOGRAMA
 6.1 As provas serão aplicadas em 15 de março de 2027.`;
 
+/** Every specialty of the TJPB notice, each one test of 40 questions a candidate picks at registration. */
+const TJPB_SPECIALTIES = [
+  "Judiciária",
+  "Desenvolvimento de Sistemas",
+  "Banco de Dados",
+  "Infraestrutura de TI",
+  "Governança de TI",
+  "Segurança da Informação",
+  "Inteligência Artificial",
+  "Ciência e Análise de Dados",
+  "Contabilidade",
+];
+
+/** The documents production read for the Canadian private pilot exam, which it saved with no sections or formats. */
+const TRANSPORT_CANADA_DOCUMENTS = [
+  {
+    title: "Study and Reference Guides/Sample Examinations",
+    url: "https://tc.canada.ca/en/aviation/licensing-pilots-personnel/flight-crew-licences-permits-ratings/study-reference-guides-sample-examinations",
+  },
+  {
+    title:
+      "Study and Reference Guide for Written Examinations for the Commercial Pilot Licence – Aeroplane – TP 12881E (Seventh Edition)",
+    url: "https://tc.canada.ca/sites/default/files/2026-08/FINAL%20v1.3%20CPL%20EN%20-%20August%202026%20-%20TP12881E%20Seventh%20Edition.pdf",
+  },
+  {
+    title:
+      "Study and Reference Guide for Written Examinations for the Private Pilot Licence Aeroplane – TP 12880E",
+    url: "https://tc.canada.ca/sites/default/files/2025-07/TP_12880_E.pdf",
+  },
+  {
+    title:
+      "Civil Aviation - Sample Examination - Recreational Pilot Permit and Private Pilot Licence - Aeroplane - TP 13014",
+    url: "https://tc.canada.ca/en/aviation/publications/civil-aviation-sample-examination-recreational-pilot-permit-private-pilot-licence-aeroplane-tp-13014",
+  },
+  {
+    title:
+      "Aeronautical Information Manual TP 14371E – LRA — Licensing, Registration and Airworthiness",
+    url: "https://tc.canada.ca/sites/default/files/2026-03/aim-2026-1_lra_en.pdf",
+  },
+];
+
 export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
+  {
+    expected: {
+      facts: [
+        { kind: "choice", options: TJPB_SPECIALTIES },
+        { kind: "subject", name: "Língua Portuguesa", questions: 10 },
+        { kind: "questionCount", value: 60 },
+        { format: "multipleChoice", kind: "format" },
+        { kind: "scoring", method: "raw" },
+        { kind: "topic", subject: "Judiciária", topic: "2. Princípios fundamentais" },
+      ],
+    },
+    id: "tjpb-2026-analista-specialties",
+    language: "pt",
+    origin: "production",
+    userInput: {
+      documents: [
+        {
+          title:
+            "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+          url: "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf",
+        },
+      ],
+      exam: "Concurso do Tribunal de Justiça da Paraíba (TJPB)",
+    },
+  },
+  {
+    expected: {
+      facts: [
+        { kind: "subject", name: "Air Law" },
+        { kind: "subject", name: "Navigation" },
+        { kind: "subject", name: "Meteorology" },
+        { kind: "subject", name: "Aeronautics" },
+        { kind: "questionCount", value: 100 },
+        { kind: "timeLimit", minutes: 180 },
+        { format: "multipleChoice", kind: "format" },
+        { kind: "section", minutes: 180, questions: 100 },
+        { kind: "totalMinimum", minimum: { unit: "percent", value: 60 } },
+        { kind: "scoredPart", minimum: { unit: "percent", value: 60 }, part: ["Air Law"] },
+      ],
+    },
+    id: "transport-canada-private-pilot",
+    language: "en",
+    origin: "production",
+    userInput: {
+      documents: TRANSPORT_CANADA_DOCUMENTS,
+      exam: "Transport Canada pilot knowledge examination",
+    },
+  },
   {
     expected: {
       facts: [
@@ -92,6 +181,32 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
     language: "en",
     origin: "production",
     userInput: { documents: FE_DOCUMENTS, exam: "FE Exam" },
+  },
+  {
+    expected: {
+      facts: [
+        { kind: "subject", name: "Механика" },
+        { kind: "subject", name: "Электродинамика" },
+        { kind: "subject", name: "Квантовая физика" },
+        { kind: "questionCount", value: 26 },
+        { kind: "timeLimit", minutes: 235 },
+      ],
+    },
+    id: "ege-physics-paper-2027",
+    language: "ru",
+    userInput: {
+      documents: [
+        {
+          title: "Документы, определяющие структуру и содержание КИМ ЕГЭ 2027 года по физике",
+          url: "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip",
+        },
+        {
+          title: "Демоверсии, спецификации, кодификаторы ЕГЭ 2027 года",
+          url: "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        },
+      ],
+      exam: "ЕГЭ, Физика",
+    },
   },
   {
     expected: {

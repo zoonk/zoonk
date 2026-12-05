@@ -21,7 +21,10 @@ export function estimateCostPer1000Runs({
   return ((sum(runCosts) + failedCost) / runCosts.length) * RUNS_PER_COST_ESTIMATE;
 }
 
-/** Throws for unknown model prices so missing pricing cannot make a model look free. */
+/**
+ * A call the gateway's credits paid for costs what it debited. Otherwise an unknown model price
+ * throws, so missing pricing cannot make a model look free.
+ */
 export function getCallCost({
   gatewayCharge,
   modelId,
@@ -36,14 +39,16 @@ export function getCallCost({
     speed,
   });
 
-  if (!pricing) {
+  const cost = addGatewayCharge({
+    charge: gatewayCharge,
+    usageUsd: pricing && priceCall({ pricing, serviceTier, usage }),
+  });
+
+  if (cost === undefined) {
     throw new Error(`No gateway price for ${modelId}. Run pnpm --filter @zoonk/ai prices:refresh.`);
   }
 
-  return addGatewayCharge({
-    charge: gatewayCharge,
-    usageUsd: priceCall({ pricing, serviceTier, usage }),
-  });
+  return cost;
 }
 
 export function getCallsCost({

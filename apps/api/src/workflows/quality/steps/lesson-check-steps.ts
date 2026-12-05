@@ -14,7 +14,7 @@ import {
 import { setAsidePublishedLesson } from "@zoonk/core/library/quality/set-aside-published-lesson";
 import { prisma } from "@zoonk/db";
 import { type ContentAnalytics } from "../../_shared/content-analytics";
-import { type ImageScope, getImageScope } from "../../lessons/steps/write-lesson-content-step";
+import { type ImageScope, getImageScope } from "../../_shared/image-scope";
 
 type CheckStepInput = {
   analytics?: ContentAnalytics;

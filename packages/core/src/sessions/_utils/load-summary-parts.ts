@@ -5,6 +5,7 @@ import {
   loadAnswersReviewSkillIds,
   loadLessonReviewSkillIds,
 } from "../../learner/_utils/lesson-plan-skills";
+import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
 import { readBlockPayload } from "../block-payload";
 import { capReviewDay, getCapsuleOpening } from "../capsules";
@@ -119,6 +120,12 @@ export async function loadSealedCapsules({
   }));
 }
 
+export function countSessionMistakes({ sessionId, userId }: { sessionId: string; userId: string }) {
+  return prisma.mistake.count({
+    where: { ...visibleMistakeWhere, attempt: { studySessionId: sessionId }, userId },
+  });
+}
+
 export async function loadBuddyMeal({
   answers,
   session,
@@ -132,7 +139,12 @@ export async function loadBuddyMeal({
 
   const fixes = session.startedAt
     ? await prisma.mistake.count({
-        where: { fixedAt: { gte: session.startedAt }, status: "fixed", userId },
+        where: {
+          ...visibleMistakeWhere,
+          fixedAt: { gte: session.startedAt },
+          status: "fixed",
+          userId,
+        },
       })
     : 0;
 

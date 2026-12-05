@@ -4,6 +4,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { loadGoalSkillIds } from "../../../learner/_utils/goal-skill-graph";
 import { getLocalDateInstants } from "../../../learner/_utils/local-time";
+import { visibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../../mistakes/mistake-snapshot";
 import { type RecentActivity } from "./activity-signals";
 
@@ -61,6 +62,7 @@ export async function loadRecentActivity({
       orderBy: { createdAt: "desc" },
       select: { cause: true, skillId: true, snapshot: true },
       where: {
+        ...visibleMistakeWhere,
         createdAt: { gte: new Date(now.getTime() - WINDOW_DAYS * MS_PER_DAY), lte: now },
         userId,
       },

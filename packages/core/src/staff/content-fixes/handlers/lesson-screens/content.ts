@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { checkScreenContentChange } from "../../screen-content-rules";
-import { screenContentProblem } from "../screens";
+import { screenContentProblem } from "../screen-content";
 import { remapBasis } from "./basis";
 import { type mapIdeas } from "./ideas";
 import { type Screen, type ScreenList } from "./schema";

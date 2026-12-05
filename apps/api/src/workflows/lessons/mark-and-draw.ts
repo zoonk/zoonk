@@ -3,12 +3,12 @@ import { PICTURE_WAIT_MS } from "@zoonk/core/lesson-player/picture-wait";
 import { sleep } from "workflow";
 import { start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
+import { type ImageScope } from "../_shared/image-scope";
 import { repeatUntil } from "../_shared/repeat-until";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { lessonMarksWorkflow } from "../marks/lesson-marks-workflow";
 import { lessonProgressStep } from "./steps/lesson-progress-step";
 import { type MarksAndPictures, readMarksAndPicturesStep } from "./steps/lesson-ready-steps";
-import { type ImageScope } from "./steps/write-lesson-content-step";
 
 const SETTLE_POLL_MS = 5000;
 const MAX_SETTLE_POLLS = PICTURE_WAIT_MS / SETTLE_POLL_MS;

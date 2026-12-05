@@ -263,6 +263,18 @@ describe("the points a notice gives", () => {
     expect(scoring?.parts?.[1]).toMatchObject({ maxPoints: 90, minimum: null, name: P2 });
   });
 
+  it("keeps the minimums and rows the check confirmed when it rejected the scoring method", () => {
+    const scoring = readScoring({
+      keep: (id) => id !== "mock.scoring",
+      scoring: { marking: ROWS, parts: PARTS, totalMinimum: TOTAL },
+    });
+
+    expect(scoring?.method).toBe("other");
+    expect(scoring?.marking?.map((row) => row.part)).toStrictEqual([P1, P2]);
+    expect(scoring?.parts?.map((part) => part.minimum?.value)).toStrictEqual([10, 30, 20]);
+    expect(scoring?.totalMinimum).toMatchObject({ unit: "points", value: 50 });
+  });
+
   it("drops a total minimum over 100%", () => {
     const scoring = readScoring({
       scoring: { totalMinimum: { ...TOTAL, unit: "percent", value: 150 } },

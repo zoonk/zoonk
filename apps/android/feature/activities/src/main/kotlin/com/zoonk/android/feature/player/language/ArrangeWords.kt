@@ -79,7 +79,7 @@ internal enum class ArrangeKind { Reading, Listening }
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ArrangeWordsView(
-    answerText: String,
+    correctWords: List<String>,
     kind: ArrangeKind,
     bank: List<WordBankOption>,
     answer: LessonAnswer?,
@@ -91,7 +91,6 @@ internal fun ArrangeWordsView(
     onRestore: (LessonAnswer) -> Unit,
     prompt: @Composable () -> Unit,
 ) {
-    val correctWords = remember(answerText, kind) { acceptedWords(answerText, kind) }
     var placed by rememberSaveable(stateSaver = PlacedWordsSaver) { mutableStateOf(initialPlacement(answer)) }
     val sounds = speech?.let { rememberSpokenAudio(it, language) }
     val checked = result != null
@@ -163,7 +162,8 @@ private fun tileMarks(
     correctWords: List<String>,
 ): List<AnswerResult> =
     placed.mapIndexed { index, word ->
-        if (result.isCorrect || correctWords.getOrNull(index) == word.word) AnswerResult.Right else AnswerResult.Wrong
+        val inPlace = correctWords.getOrNull(index)?.let { arrangeWordKey(it) == arrangeWordKey(word.word) } == true
+        if (result.isCorrect || inPlace) AnswerResult.Right else AnswerResult.Wrong
     }
 
 private fun initialPlacement(answer: LessonAnswer?): List<PlacedWord> {

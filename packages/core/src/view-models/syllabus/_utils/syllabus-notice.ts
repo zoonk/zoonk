@@ -3,6 +3,7 @@ import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
 import { getWrittenTasks } from "../../../exams/_utils/written-tasks";
 import { type ExamPicks, toChosenStructure } from "../../../exams/choices/exam-choices";
 import { loadExamPicks } from "../../../exams/choices/load-exam-choices";
+import { formatExamName } from "../../../exams/exam-name";
 import { getGroupLabel } from "../../../library/exams/group-label";
 import { getPassMarks } from "../../../library/exams/pass-marks";
 import { readBlueprintContent } from "../../../library/exams/save-exam-blueprint";
@@ -80,7 +81,7 @@ export async function loadNotice(
     courseWeights: toCourseWeights(goal.details),
     fromMaterial: blueprint.ownerId !== null,
     passMarks: getPassMarks({ blueprint, goal, structure }),
-    questionsSource: getPastQuestionsSource({ examName: blueprint.name, structure }),
+    questionsSource: getPastQuestionsSource({ examName: formatExamName(blueprint), structure }),
     subjects,
     url: edition.noticeUrl,
   };

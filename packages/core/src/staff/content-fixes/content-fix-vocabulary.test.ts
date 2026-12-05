@@ -558,7 +558,7 @@ describe("word and sentence fixes", () => {
     expect(result).toHaveProperty("message", expect.stringContaining("has no clip to keep"));
 
     await prisma.sentence.update({
-      data: { audioUrl: "https://blob.test/rent.mp3" },
+      data: { audioUrl: "https://blob.test/rent.mp3", romanization: sentence.sentence },
       where: { id: sentence.id },
     });
 
@@ -566,20 +566,66 @@ describe("word and sentence fixes", () => {
       fixes: [
         {
           changes: [
-            {
-              id: sentence.id,
-              keepClip: true,
-              model: "Sentence",
-              set: { romanization: "how much" },
-            },
+            { id: sentence.id, keepClip: true, model: "Sentence", set: { romanization: null } },
           ],
         },
       ],
-      reason: "Add a romanization.",
+      reason: "Drop a romanization that repeats the sentence.",
     });
 
     expect(unchanged).toMatchObject({ status: "invalid" });
     expect(unchanged).toHaveProperty("message", expect.stringContaining("keepClip goes with"));
+  });
+
+  it("refuses a romanization for text in Latin letters, or one that repeats text in another script", async () => {
+    const { sentence, word } = await languageLessonFixture();
+
+    const cyrillic = await wordFixture({
+      organizationId: word.organizationId,
+      targetLanguage: "sr",
+      word: `чај${crypto.randomUUID()}`,
+    });
+
+    await signInProposer();
+
+    const result = await proposeContentFix({
+      fixes: [
+        { changes: [{ id: word.id, model: "Word", set: { romanization: word.word } }] },
+        { changes: [{ id: sentence.id, model: "Sentence", set: { romanization: "Kolko je?" } }] },
+        { changes: [{ id: cyrillic.id, model: "Word", set: { romanization: cyrillic.word } }] },
+      ],
+      reason: "Add romanizations.",
+    });
+
+    expect(result).toMatchObject({ status: "invalid" });
+    const message = "message" in result ? result.message : "";
+    expect(message.match(/takes null/gu)).toHaveLength(3);
+  });
+
+  it("refuses two changes to one word in a fix, so the pair they leave is checked together", async () => {
+    const { word } = await languageLessonFixture();
+    const key = crypto.randomUUID();
+
+    const cyrillic = await wordFixture({
+      organizationId: word.organizationId,
+      targetLanguage: "sr",
+      word: `да${key}`,
+    });
+
+    await signInProposer();
+
+    await expect(
+      proposeContentFix({
+        changes: [
+          { id: cyrillic.id, model: "Word", set: { word: `da${key}` } },
+          { id: cyrillic.id, model: "Word", set: { romanization: `da${key}` } },
+        ],
+        reason: "Typo.",
+      }),
+    ).resolves.toMatchObject({
+      message: expect.stringContaining("Each row appears once in a fix"),
+      status: "invalid",
+    });
   });
 
   it("refuses new text another row of the language already holds, naming it", async () => {
@@ -627,11 +673,12 @@ describe("word and sentence fixes", () => {
       languageLessonFixture({ sentenceText: `Is ${text} cheap?` }),
     ]);
 
+    await prisma.word.update({ data: { romanization: text }, where: { id: word.id } });
     await signInProposer();
 
     await expect(
       proposeContentFix({
-        changes: [{ id: word.id, model: "Word", set: { word: `${text}al` } }],
+        changes: [{ id: word.id, model: "Word", set: { romanization: null, word: `${text}al` } }],
         reason: "Typo.",
       }),
     ).resolves.toMatchObject({
@@ -641,14 +688,16 @@ describe("word and sentence fixes", () => {
 
     await expect(
       proposeFix({
-        changes: [{ id: word.id, model: "Word", set: { romanization: "rent" } }],
-        reason: "Missing romanization.",
+        changes: [{ id: word.id, model: "Word", set: { romanization: null } }],
+        reason: "Drop a romanization that repeats the word.",
       }),
     ).resolves.toMatchObject({ mediaOwed: false });
 
     await expect(
       proposeFix({
-        changes: [{ id: word.id, model: "Word", set: { word: text.toUpperCase() } }],
+        changes: [
+          { id: word.id, model: "Word", set: { romanization: null, word: text.toUpperCase() } },
+        ],
         reason: "The word is an acronym.",
       }),
     ).resolves.toMatchObject({ mediaOwed: true });
@@ -676,6 +725,7 @@ describe("word and sentence fixes", () => {
 
     const word = await wordFixture({
       organizationId: reading.word.organizationId,
+      romanization: text,
       targetLanguage: "en",
       word: text,
     });
@@ -683,8 +733,8 @@ describe("word and sentence fixes", () => {
     await signInProposer();
 
     const fix = await proposeFix({
-      changes: [{ id: word.id, model: "Word", set: { romanization: "rent" } }],
-      reason: "Missing romanization.",
+      changes: [{ id: word.id, model: "Word", set: { romanization: null } }],
+      reason: "Drop a romanization that repeats the word.",
     });
 
     expect(fix.effects).toStrictEqual([
@@ -759,6 +809,7 @@ describe("word and sentence fixes", () => {
 
     const word = await wordFixture({
       organizationId: reading.word.organizationId,
+      romanization: text,
       targetLanguage: "en",
       word: text,
     });
@@ -766,8 +817,8 @@ describe("word and sentence fixes", () => {
     await signInProposer();
 
     const fix = await proposeFix({
-      changes: [{ id: word.id, model: "Word", set: { romanization: "rent" } }],
-      reason: "Missing romanization.",
+      changes: [{ id: word.id, model: "Word", set: { romanization: null } }],
+      reason: "Drop a romanization that repeats the word.",
     });
 
     expect(fix.effects).toStrictEqual([
@@ -873,11 +924,12 @@ describe("word and sentence fixes", () => {
       })),
     });
 
+    await prisma.word.update({ data: { romanization: word.word }, where: { id: word.id } });
     await signInProposer();
 
     const fix = await proposeFix({
       changes: [
-        { id: word.id, model: "Word", set: { romanization: "rent" } },
+        { id: word.id, model: "Word", set: { romanization: null } },
         ...[lesson, ...others].map((shown) => ({
           id: { lessonId: shown.id, wordId: word.id },
           model: "LessonWord",

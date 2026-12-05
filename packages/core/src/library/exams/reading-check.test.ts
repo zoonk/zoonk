@@ -55,6 +55,15 @@ function reading(subjects: { name: string; questions?: number | null }[]): Bluep
 const ETHICS_PASSAGE =
   "Filosofia do Direito, bem como Estatuto da Advocacia e da OAB, seu Regulamento Geral e Código de Ética e Disciplina da OAB.";
 
+function findTotal(subjects: { name: string; questions?: number | null }[]) {
+  return findReadingProblems({
+    checked: [],
+    content: reading(subjects),
+    documents,
+    findings: { missingSubjects: [], statedCounts: [] },
+  });
+}
+
 describe(findReadingProblems, () => {
   it("keeps a subject the notice names that the reading lacks, with the passage code found", () => {
     const content = reading([{ name: "Direitos Humanos" }, { name: "Filosofia do Direito" }]);
@@ -78,6 +87,81 @@ describe(findReadingProblems, () => {
         citation: { passage: ETHICS_PASSAGE, sourceId: "notice" },
         kind: "missingSubject",
         name: "Estatuto da Advocacia e da OAB",
+      },
+    ]);
+  });
+
+  it("drops a subject the reading holds as a heading of another, such as a specialty's disciplines", () => {
+    const passage = "Direitos Humanos terá 6 (seis) questões.";
+    const base = reading([{ name: "Judiciária" }]);
+
+    const content: BlueprintContent = {
+      ...base,
+      structure: {
+        ...base.structure,
+        subjects: base.structure.subjects.map((subject) => ({
+          ...subject,
+          topicGroups: [
+            { name: "Direito Constitucional", topics: [] },
+            { name: "Direitos Humanos e Tutela Coletiva", topics: [] },
+          ],
+        })),
+      },
+    };
+
+    const problems = findReadingProblems({
+      checked: content.structure.subjects,
+      content,
+      documents,
+      findings: {
+        missingSubjects: [
+          { document: 1, name: "Direitos Humanos e Tutela Coletiva", passage },
+          { document: 1, name: "Direitos Humanos", passage },
+          { document: 1, name: "Filosofia do Direito", passage: ETHICS_PASSAGE },
+        ],
+        statedCounts: [],
+      },
+    });
+
+    expect(problems).toStrictEqual([
+      {
+        citation: { passage: ETHICS_PASSAGE, sourceId: "notice" },
+        kind: "missingSubject",
+        name: "Filosofia do Direito",
+      },
+    ]);
+  });
+
+  it("keeps a finding a shorter heading of another subject only shares a word with", () => {
+    const passage = "Direitos Humanos terá 6 (seis) questões.";
+    const base = reading([{ name: "Prática Policial" }]);
+
+    const content: BlueprintContent = {
+      ...base,
+      structure: {
+        ...base.structure,
+        subjects: base.structure.subjects.map((subject) => ({
+          ...subject,
+          topicGroups: [{ name: "Humanos", topics: [] }],
+        })),
+      },
+    };
+
+    const problems = findReadingProblems({
+      checked: content.structure.subjects,
+      content,
+      documents,
+      findings: {
+        missingSubjects: [{ document: 1, name: "Direitos Humanos", passage }],
+        statedCounts: [],
+      },
+    });
+
+    expect(problems).toStrictEqual([
+      {
+        citation: { passage, sourceId: "notice" },
+        kind: "missingSubject",
+        name: "Direitos Humanos",
       },
     ]);
   });
@@ -123,6 +207,21 @@ describe(findReadingProblems, () => {
         findings: { missingSubjects: [], statedCounts: [] },
       }),
     ).toStrictEqual([{ kind: "countsOffTotal", sum: 76, total: 80 }]);
+  });
+
+  it("finds counts that already outnumber the exam's questions, though some are unknown", () => {
+    const specialties = ["Judiciária", "Contabilidade", "Banco de Dados"].map((name) => ({
+      name,
+      questions: 40,
+    }));
+
+    expect(findTotal([{ name: "Língua Portuguesa", questions: 10 }, ...specialties])).toStrictEqual(
+      [{ kind: "countsOffTotal", sum: 130, total: 80 }],
+    );
+
+    expect(
+      findTotal([{ name: "Língua Portuguesa", questions: 40 }, { name: "Raciocínio Lógico" }]),
+    ).toStrictEqual([]);
   });
 
   it("names subjects that each hold the whole exam, an exam taken in one of several versions", () => {

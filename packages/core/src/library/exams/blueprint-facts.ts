@@ -54,6 +54,24 @@ function isTestSubject({ extraction, subject }: { extraction: Extraction; subjec
   );
 }
 
+/**
+ * The check reads "subject" as a discipline: a written test, or a choice's option such as a
+ * specialty's own test, is named as what it is.
+ */
+function describeSubjectKind({
+  extraction,
+  subject,
+}: {
+  extraction: Extraction;
+  subject: Subject;
+}) {
+  if (isTestSubject({ extraction, subject })) {
+    return "Exam test";
+  }
+
+  return subject.choiceGroup ? "Option" : "Subject";
+}
+
 function describeGroup({ group, name, subject }: { group: string; name: string; subject: string }) {
   return namesEither(group, subject) ? `${name} is "${group}"` : `${name} is part of "${group}"`;
 }
@@ -61,7 +79,7 @@ function describeGroup({ group, name, subject }: { group: string; name: string; 
 function subjectFacts({ documents, extraction, found, material }: FactSource): FactEntry[] {
   return extraction.subjects.flatMap((subject, index) => {
     const id = `subjects.${index}`;
-    const kind = isTestSubject({ extraction, subject }) ? "Exam test" : "Subject";
+    const kind = describeSubjectKind({ extraction, subject });
     const name = `${kind} "${subject.name}"`;
     const passages = toPartPassages({ found, name: subject.name, own: subject.passages });
 
@@ -185,18 +203,20 @@ function countFacts({
 function formatFacts({ documents, extraction }: FactSource): FactEntry[] {
   return extraction.formats.flatMap((format, index) => {
     const id = `formats.${index}`;
-    const options = format.options === null ? "" : `, ${format.options} options each`;
     const isOther = format.kind === "other";
+    const kind = isOther ? format.description : FORMAT_WORDS[format.kind];
 
+    // The number of options is its own claim: a notice that names the format without it keeps the format.
     const claims = toFacts({
       claims: [
-        {
-          id,
-          statement: `Question format: ${isOther ? format.description : FORMAT_WORDS[format.kind]}${options}`,
-        },
+        { id, statement: `Question format: ${kind}` },
         !isOther && {
           id: `${id}.description`,
           statement: `Question format: ${format.description}`,
+        },
+        format.options !== null && {
+          id: `${id}.options`,
+          statement: `Question format: ${kind}, ${format.options} options each`,
         },
       ],
       documents,

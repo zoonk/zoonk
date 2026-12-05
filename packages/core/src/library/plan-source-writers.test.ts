@@ -92,6 +92,7 @@ import {
 import { createLibraryLesson } from "./lessons/create-library-lesson";
 import { deleteRetiredSteps } from "./lessons/lesson-versions";
 import { placeChapterLessons } from "./lessons/place-chapter-lessons";
+import { releaseSetAsideLesson } from "./lessons/redraft-set-aside-lesson";
 import { getListeningAudioKey } from "./listening/listening-audio-key";
 import { listeningContentSchema } from "./listening/listening-content";
 import { prepareListeningRecording } from "./listening/voice-listening-set";
@@ -402,6 +403,13 @@ const REGISTRY: Record<string, Registration[]> = {
       verdict: "marks",
       why: "chapter membership and order",
       writes: ["chapterLesson.createMany", "chapterLesson.deleteMany"],
+    },
+  ],
+  "library/lessons/redraft-set-aside-lesson.ts": [
+    {
+      verdict: "marks",
+      why: "a set-aside lesson comes back to plans",
+      writes: ["lesson.updateMany"],
     },
   ],
   "library/listening/voice-listening-set.ts": [
@@ -1059,6 +1067,19 @@ async function setAsideCase(): Promise<WriterCase> {
     plan,
     root: lessonRoot(lesson.id),
     write: () => setAsidePublishedLesson({ lessonId: lesson.id, version: 1 }),
+  };
+}
+
+async function redraftCase(): Promise<WriterCase> {
+  const lesson = await libraryLessonFixture({ contentStatus: "failed", setAsideAt: new Date() });
+  const plan = await planOnLesson(lesson.id);
+
+  return {
+    expectWritten: () => expect(readLesson(lesson.id)).resolves.toMatchObject({ setAsideAt: null }),
+    inputMarks: 1,
+    plan,
+    root: lessonRoot(lesson.id),
+    write: () => releaseSetAsideLesson(lesson.id),
   };
 }
 
@@ -2288,6 +2309,7 @@ const WRITER_CASES: Record<string, Record<string, () => Promise<WriterCase>>> = 
     "deleteRetiredSteps (a question only deleted screens asked)": retiredQuestionCase,
   },
   "library/lessons/place-chapter-lessons.ts": { placeChapterLessons: placeLessonsCase },
+  "library/lessons/redraft-set-aside-lesson.ts": { releaseSetAsideLesson: redraftCase },
   "library/listening/voice-listening-set.ts": { prepareListeningRecording: listeningCase },
   "library/media/check-image-asset.ts": { removeImageAsset: pictureCase },
   "library/quality/set-aside-published-lesson.ts": { setAsidePublishedLesson: setAsideCase },

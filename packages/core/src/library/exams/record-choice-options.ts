@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
+import { formatExamName } from "../../exams/exam-name";
 import { type ExamStructure, examStructureSchema } from "./blueprint-contract";
 
 const RETRY_AFTER_DAYS = 30;
@@ -40,10 +41,7 @@ export async function findChoiceOptionsLookup({
     return null;
   }
 
-  return {
-    board: blueprint.board,
-    exam: blueprint.role ? `${blueprint.name}, ${blueprint.role}` : blueprint.name,
-  };
+  return { board: blueprint.board, exam: formatExamName(blueprint) };
 }
 
 /** Internal workflow bridge: the blueprint must come from the research run that requested the lookup. */

@@ -26,7 +26,7 @@ import { loadTargetCutoff } from "../cutoffs/load-target-cutoff";
 import { loadGoalScoreEstimate } from "../estimates/load-goal-estimate";
 import { loadGoalWrittenProjection } from "../estimates/load-goal-written-projection";
 import { getExamDocument } from "../exam-document";
-import { getExamName } from "../exam-name";
+import { formatExamName, getExamName } from "../exam-name";
 import {
   getDaysToExam,
   getExamDayChecklist,
@@ -80,7 +80,7 @@ async function loadMap({
   const states = new Map(learnerSkills.map((row) => [row.skillId, row.state]));
 
   return buildExamMap({
-    examName: blueprint.name,
+    examName: formatExamName(blueprint),
     frequency: content.topicFrequency,
     skills: [...areas].map(([skillId, area]) => ({ area, state: states.get(skillId) ?? "new" })),
     structure,

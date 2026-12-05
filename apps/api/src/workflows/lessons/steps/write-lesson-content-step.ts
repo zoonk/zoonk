@@ -1,3 +1,4 @@
+import { type ImageScope, getImageScope } from "@/workflows/_shared/image-scope";
 import { createStepStream } from "@/workflows/_shared/stream-status";
 import {
   type CallWait,
@@ -41,8 +42,6 @@ export type LessonWriteOutcome =
   | { redraft: boolean; status: "heldBack" }
   | { status: "notWritten" };
 
-export type ImageScope = "personal" | "shared" | null;
-
 export type LanguageDraftStage = {
   analytics: ReturnType<typeof toContentAnalytics>;
   draft: LanguageLessonDraft;
@@ -81,14 +80,6 @@ type LessonTarget = {
   spec: unknown;
   targetLanguage: string | null;
 };
-
-export function getImageScope(lesson: Pick<LessonTarget, "owner" | "ownerId">): ImageScope {
-  if (lesson.owner?.isAnonymous) {
-    return null;
-  }
-
-  return lesson.ownerId ? "personal" : "shared";
-}
 
 function getPublishedImageScope(lesson: LessonTarget): ImageScope {
   return lesson.targetLanguage || parseChallengeLessonSpec(lesson.spec)

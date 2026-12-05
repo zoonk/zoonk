@@ -970,15 +970,18 @@ final class LessonGradingTests: XCTestCase {
     XCTAssertEqual(unlisted?.isCorrect, false, "only the orders the lesson lists are right")
   }
 
-  func testArrangedWordsCompareWordByWordAsCoreDoes() throws {
+  func testArrangedTextWithoutSpacesIsTheSameAnswerHoweverItsTilesSplitIt() throws {
     let step = try step(japaneseReading)
 
-    let spelled = LessonGrading.grade(
+    let olderSplit = LessonGrading.grade(
       .reading(arrangedWords: ["私", "は", "学", "生", "です。"]), step: step)
     let right = LessonGrading.grade(.reading(arrangedWords: ["私", "は", "学生", "です"]), step: step)
+    let wrong = LessonGrading.grade(.reading(arrangedWords: ["学生", "は", "私", "です"]), step: step)
 
-    XCTAssertEqual(spelled?.isCorrect, false, "two tiles that spell a word aren't that word")
+    XCTAssertEqual(
+      olderSplit?.isCorrect, true, "a bank split before a fix still spells the sentence")
     XCTAssertEqual(right?.isCorrect, true)
+    XCTAssertEqual(wrong?.isCorrect, false)
   }
 
   func testEachArrangedWordIsMarkedAgainstItsPlaceInTheSentence() {

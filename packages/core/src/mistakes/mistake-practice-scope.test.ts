@@ -493,7 +493,7 @@ describe("Scoped mistake practice", () => {
     ).toStrictEqual([earlier.mistake?.id]);
 
     await expect(getMock(mock.id)).resolves.toMatchObject({
-      mock: { practiceAvailable: true },
+      mock: { mistakes: [{ cause: "gap", count: 1 }], practiceAvailable: true },
       status: "ready",
     });
 

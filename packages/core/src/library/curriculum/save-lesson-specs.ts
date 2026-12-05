@@ -5,12 +5,11 @@ import { safeAsync } from "@zoonk/utils/error";
 import { normalizeString } from "@zoonk/utils/string";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
+import { retitleLessonPlanItems } from "../../plans/_utils/retitle-lesson-plan-items";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { getChapterCacheTags, getLessonOutlineCacheTags } from "../chapters/chapter-cache-tags";
 import { type IdentityCourse } from "../identity/_utils/identity-requests";
-import { getDeepeningAnchorId } from "../lessons/deepening-lesson-identity";
-import { isSecondTakeIdentityKey } from "../second-takes/second-take-identity";
 import { type CurriculumAnalytics, type CurriculumScope } from "./curriculum-scope";
 import { resolveScopeLessons } from "./resolve-lesson-skills";
 
@@ -48,17 +47,16 @@ function toSpecData(spec: LessonSpec) {
 }
 
 /**
- * Follow-up lessons start with the topic as a placeholder. The spec names the new lesson.
+ * The plan names what the lesson teaches: a split moves part of the outline's topic to new lessons,
+ * and a follow-up starts with the topic as a placeholder.
  */
-function toLessonData({ rename, spec }: { rename: boolean; spec: LessonSpec }) {
-  return rename
-    ? {
-        ...toSpecData(spec),
-        description: spec.description,
-        normalizedTitle: normalizeString(spec.title),
-        title: spec.title,
-      }
-    : toSpecData(spec);
+function toLessonData(spec: LessonSpec) {
+  return {
+    ...toSpecData(spec),
+    description: spec.description,
+    normalizedTitle: normalizeString(spec.title),
+    title: spec.title,
+  };
 }
 
 async function saveSplitLessons({
@@ -158,7 +156,6 @@ export async function saveLessonSpecs({
   const lesson = await prisma.lesson.findUnique({
     select: {
       homeChapter: { select: { homeCourse: { select: { id: true, title: true } } } },
-      identityKey: true,
       level: true,
     },
     where: { id: lessonId },
@@ -167,9 +164,6 @@ export async function saveLessonSpecs({
   if (!first || !lesson) {
     return { status: "notClaimed" };
   }
-
-  const deepening = getDeepeningAnchorId(lesson.identityKey) !== null;
-  const rename = deepening || isSecondTakeIdentityKey(lesson.identityKey);
 
   const context = {
     analytics,
@@ -220,7 +214,7 @@ export async function saveLessonSpecs({
       }
 
       const updated = await tx.lesson.updateMany({
-        data: { ...toLessonData({ rename, spec: first }), specStatus: "completed" },
+        data: { ...toLessonData(first), specStatus: "completed" },
         where: claim,
       });
 
@@ -228,12 +222,7 @@ export async function saveLessonSpecs({
         throw new SpecClaimLostError();
       }
 
-      if (deepening) {
-        await tx.planItem.updateMany({
-          data: { titleSnapshot: first.title },
-          where: { lessonId, status: "todo" },
-        });
-      }
+      await retitleLessonPlanItems(tx, { lessonId, title: first.title });
     }),
   );
 

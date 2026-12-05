@@ -21,6 +21,8 @@ type Analytics = Parameters<typeof checkLanguageLesson>[0]["analytics"];
 /** `screen` indexes the screens learners see, or is null for the whole lesson. */
 export type LessonProblem = FixLanguageLessonParams["problems"][number];
 
+type EarlierReview = NonNullable<Parameters<typeof checkLanguageLesson>[0]["earlierReview"]>;
+
 type ReviewContext = {
   analytics?: Analytics;
   draft: LanguageLessonDraft;
@@ -60,13 +62,14 @@ function findDigitTiles({ inputs, lesson }: LanguageLessonDraft): LessonProblem[
 
 /** Internal workflow bridge: the errors in a written lesson, before anyone sees it. */
 export async function reviewLanguageLessonDraft(
-  context: ReviewContext & { lessonId?: string },
+  context: ReviewContext & { earlierReview?: EarlierReview; lessonId?: string },
 ): Promise<LessonProblem[]> {
   const { draft } = context;
 
   const { data, provenance } = await checkLanguageLesson({
     ...draft.inputs.writerInput,
     analytics: context.analytics,
+    earlierReview: context.earlierReview,
     screens: listScreens(draft),
     serviceTier: context.serviceTier,
     writerModel: draft.provenance.model,
@@ -124,28 +127,36 @@ export async function fixLanguageLessonDraft({
 }
 
 /**
- * Internal workflow bridge: what still blocks the fixed lesson. A finding the writer saw on a screen
- * it left unchanged is final, matched by screen, not wording; a lesson-wide finding always blocks.
- * A digit in a tile sentence only makes the exercise easier, so its automatic check asks the writer
+ * Internal workflow bridge: what still blocks the fixed lesson. The fix's review sees the earlier
+ * findings and judges only the screens the fix changed: a screen it left as it was already passed
+ * review, or the writer weighed its finding and kept it. Two reviews of one respelling often
+ * disagree, so judging it again could only undo the fix. A lesson-wide finding always blocks. A
+ * digit in a tile sentence only makes the exercise easier, so its automatic check asks the writer
  * once and never holds a lesson back.
  */
 export async function reviewLanguageLessonFix({
   fixed,
-  flaggedScreens,
+  problems: earlier,
   ...context
-}: ReviewContext & { fixed: LanguageLessonDraft; flaggedScreens: (number | null)[] }): Promise<
+}: ReviewContext & { fixed: LanguageLessonDraft; problems: LessonProblem[] }): Promise<
   LessonProblem[]
 > {
   const before = listScreens(context.draft);
   const after = listScreens(fixed);
-  const problems = await reviewLanguageLessonDraft({ ...context, draft: fixed });
+
+  const changedScreens = after.flatMap((screen, index) =>
+    isDeepStrictEqual(before[index], screen) ? [] : [index],
+  );
+
+  const problems = await reviewLanguageLessonDraft({
+    ...context,
+    draft: fixed,
+    earlierReview: { changedScreens, problems: earlier },
+  });
 
   return problems.filter(
     ({ screen, source }) =>
-      source !== "check" &&
-      (screen === null ||
-        !flaggedScreens.includes(screen) ||
-        !isDeepStrictEqual(before[screen], after[screen])),
+      source !== "check" && (screen === null || changedScreens.includes(screen)),
   );
 }
 

@@ -280,6 +280,7 @@ export async function refreshFixedMistakes(
     return;
   }
 
+  // oxlint-disable-next-line zoonk/visible-mistakes -- A content repair updates every saved copy, including one a mock still hides.
   const mistakes = await tx.mistake.findMany({
     select: { attemptId: true, id: true, itemId: true, snapshot: true, stepId: true, userId: true },
     where: {

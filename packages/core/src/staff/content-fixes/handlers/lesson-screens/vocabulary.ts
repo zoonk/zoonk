@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type TransactionClient } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
+import { romanizationProblem } from "../../../../library/language/_utils/romanization";
 import { type ContentFixMediaNeed, clipMediaKey } from "../../media-schema";
 import { translationDistractorEffects } from "../word-distractors";
 import {
@@ -80,16 +81,26 @@ function declarationRomanization({
   path,
   problems,
 }: {
-  entry: { romanization?: string | null };
+  entry: { romanization?: string | null; sentence?: string; word?: string };
   row?: { romanization: string | null };
   model: "Word" | "Sentence";
   path: string;
   problems: string[];
 }) {
+  const text = (model === "Word" ? entry.word : entry.sentence) ?? "";
+
   if (row && entry.romanization !== undefined && entry.romanization !== row.romanization) {
     problems.push(
       `${path}.romanization: this text already exists. Use ${model} set to change its shared romanization.`,
     );
+  }
+
+  const romanization = row
+    ? null
+    : romanizationProblem({ current: null, sent: entry.romanization, text });
+
+  if (romanization) {
+    problems.push(`${path}.romanization: ${romanization}`);
   }
 
   return row ? row.romanization : (entry.romanization ?? null);

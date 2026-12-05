@@ -4,147 +4,6 @@
     {
       "steps": [
         {
-          "conclusion": "Facts kept 6/7 (read 7). passages found 65/65. readings 1, problems left 0. missing: {\"format\":\"essay\",\"kind\":\"format\"}",
-          "kind": "majorErrors",
-          "score": 9.542857142857143
-        },
-        {
-          "conclusion": "Facts kept 6/7 (read 7). passages found 65/65. readings 1, problems left 0. missing: {\"format\":\"essay\",\"kind\":\"format\"}",
-          "kind": "minorErrors",
-          "score": 9.542857142857143
-        },
-        {
-          "conclusion": "Facts kept 6/7 (read 7). passages found 65/65. readings 1, problems left 0. missing: {\"format\":\"essay\",\"kind\":\"format\"}",
-          "kind": "potentialImprovements",
-          "score": 9.542857142857143
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "timeLimit",
-              "minutes": 165
-            },
-            {
-              "kind": "section",
-              "minutes": 30,
-              "questions": 40
-            },
-            {
-              "kind": "section",
-              "minutes": 60,
-              "questions": 40
-            },
-            {
-              "kind": "listeningParts",
-              "parts": 4,
-              "plays": 1,
-              "questions": 10
-            },
-            {
-              "format": "essay",
-              "kind": "format"
-            },
-            {
-              "format": "oral",
-              "kind": "format"
-            },
-            {
-              "kind": "testedLanguage",
-              "language": "en"
-            }
-          ]
-        },
-        "id": "ielts-academic-1",
-        "language": "en",
-        "userInput": {
-          "documents": [
-            {
-              "title": "IELTS Academic test",
-              "url": "https://ielts.org/take-a-test/test-types/ielts-academic-test"
-            },
-            {
-              "title": "IELTS Academic test format in detail",
-              "url": "https://ielts.org/organisations/ielts-for-organisations/test-types/ielts-academic-test"
-            }
-          ],
-          "exam": "IELTS Academic"
-        }
-      }
-    },
-    {
-      "steps": [
-        {
-          "conclusion": "Facts kept 4/4 (read 4). passages found 44/44. readings 1, problems left 0",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 4/4 (read 4). passages found 44/44. readings 1, problems left 0",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 4/4 (read 4). passages found 44/44. readings 1, problems left 0",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "timeLimit",
-              "minutes": 165
-            },
-            {
-              "kind": "section",
-              "minutes": 60,
-              "questions": 40
-            },
-            {
-              "format": "essay",
-              "kind": "format"
-            },
-            {
-              "format": "oral",
-              "kind": "format"
-            }
-          ]
-        },
-        "id": "ielts-academic-research-pages-1",
-        "language": "en",
-        "userInput": {
-          "documents": [
-            {
-              "title": "IELTS Academic test format and sections",
-              "url": "https://ielts.org/take-a-test/test-types/ielts-academic-test"
-            },
-            {
-              "title": "IELTS Academic: Writing test format",
-              "url": "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing"
-            },
-            {
-              "title": "Speaking Band Descriptors",
-              "url": "https://ielts.org/cdn/ielts-guides/ielts-speaking-band-descriptors.pdf"
-            },
-            {
-              "title": "Writing Band Descriptors",
-              "url": "https://ielts.org/cdn/Guides/ielts-writing-band-descriptors.pdf"
-            },
-            {
-              "title": "IELTS Academic: Reading test format",
-              "url": "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading"
-            }
-          ],
-          "exam": "IELTS Academic"
-        }
-      }
-    },
-    {
-      "steps": [
-        {
           "conclusion": "Facts kept 4/4 (read 4). passages found 35/35. readings 1, problems left 0",
           "kind": "majorErrors",
           "score": 10
@@ -863,148 +722,6 @@
             }
           ],
           "exam": "47º Exame de Ordem Unificado (OAB)"
-        }
-      }
-    },
-    {
-      "steps": [
-        {
-          "conclusion": "Facts kept 10/10 (read 10). passages found 80/80. problems left 0",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 10/10 (read 10). passages found 80/80. problems left 0",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 10/10 (read 10). passages found 80/80. problems left 0",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "subject",
-              "name": "Ética"
-            },
-            {
-              "kind": "subject",
-              "name": "Direitos Humanos"
-            },
-            {
-              "kind": "subject",
-              "name": "Filosofia do Direito"
-            },
-            {
-              "kind": "subject",
-              "name": "Direito Eleitoral"
-            },
-            {
-              "kind": "subject",
-              "name": "Direito Civil"
-            },
-            {
-              "kind": "subject",
-              "name": "Direito Processual Penal"
-            },
-            {
-              "kind": "section",
-              "minutes": 300,
-              "questions": 80
-            },
-            {
-              "format": "multipleChoice",
-              "kind": "format"
-            },
-            {
-              "date": "2027-01-10",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "date": "2027-02-28",
-              "dateKind": "other",
-              "kind": "date"
-            }
-          ]
-        },
-        "id": "oab-48-1a-fase-1",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital de abertura do 48º Exame de Ordem Unificado",
-              "url": "https://s.oab.org.br/arquivos/2026/09/fb43fb37-838e-4d33-a863-99fa1f98b921.pdf"
-            }
-          ],
-          "exam": "OAB Exame de Ordem Unificado, 1ª fase"
-        }
-      }
-    },
-    {
-      "steps": [
-        {
-          "conclusion": "Facts kept 4/4 (read 4). passages found 65/65. problems left 0",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 4/4 (read 4). passages found 65/65. problems left 0",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Facts kept 4/4 (read 4). passages found 65/65. problems left 0",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "kind": "subject",
-              "name": "Ética"
-            },
-            {
-              "kind": "subject",
-              "name": "Direitos Humanos"
-            },
-            {
-              "kind": "subject",
-              "name": "Direito Civil"
-            },
-            {
-              "kind": "section",
-              "minutes": 300,
-              "questions": 80
-            }
-          ]
-        },
-        "id": "oab-48-1a-fase-told-ethics-1",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital de abertura do 48º Exame de Ordem Unificado",
-              "url": "https://s.oab.org.br/arquivos/2026/09/fb43fb37-838e-4d33-a863-99fa1f98b921.pdf"
-            }
-          ],
-          "exam": "OAB Exame de Ordem Unificado, 1ª fase",
-          "leftOut": [
-            {
-              "citation": {
-                "passage": "Direito Eleitoral, bem como Estatuto da Advocacia e da OAB, seu Regulamento Geral e Código de Ética e Disciplina da OAB.",
-                "sourceId": "document-1"
-              },
-              "kind": "missingSubject",
-              "name": "Estatuto da Advocacia e da OAB, seu Regulamento Geral e Código de Ética e Disciplina da OAB"
-            }
-          ]
         }
       }
     },
@@ -2997,19 +2714,484 @@
     {
       "steps": [
         {
-          "conclusion": "Facts kept 12/17 (read 17). passages found 67/68. problems left 2. missing: {\"date\":\"2026-11-08\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-11-15\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":30,\"points\":1000,\"total\":true}; {\"kind\":\"writtenTask\",\"points\":1000,\"scales\":[[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200]]}; {\"kind\":\"writtenTask\",\"points\":1000,\"zeroKinds\":[\"blank\",\"offTopic\",\"tooFewLines\",\"wrongForm\"]}",
+          "conclusion": "Facts kept 1/2 (read 2). passages found 38/38. problems left 0. missing: {\"kind\":\"questionCount\",\"value\":110}",
           "kind": "majorErrors",
-          "score": 9.047058823529412
+          "score": 8.4
         },
         {
-          "conclusion": "Facts kept 12/17 (read 17). passages found 67/68. problems left 2. missing: {\"date\":\"2026-11-08\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-11-15\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":30,\"points\":1000,\"total\":true}; {\"kind\":\"writtenTask\",\"points\":1000,\"scales\":[[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200]]}; {\"kind\":\"writtenTask\",\"points\":1000,\"zeroKinds\":[\"blank\",\"offTopic\",\"tooFewLines\",\"wrongForm\"]}",
+          "conclusion": "Facts kept 1/2 (read 2). passages found 38/38. problems left 0. missing: {\"kind\":\"questionCount\",\"value\":110}",
           "kind": "minorErrors",
-          "score": 9.047058823529412
+          "score": 8.4
         },
         {
-          "conclusion": "Facts kept 12/17 (read 17). passages found 67/68. problems left 2. missing: {\"date\":\"2026-11-08\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"date\":\"2026-11-15\",\"dateKind\":\"exam\",\"kind\":\"date\"}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":30,\"points\":1000,\"total\":true}; {\"kind\":\"writtenTask\",\"points\":1000,\"scales\":[[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200]]}; {\"kind\":\"writtenTask\",\"points\":1000,\"zeroKinds\":[\"blank\",\"offTopic\",\"tooFewLines\",\"wrongForm\"]}",
+          "conclusion": "Facts kept 1/2 (read 2). passages found 38/38. problems left 0. missing: {\"kind\":\"questionCount\",\"value\":110}",
           "kind": "potentialImprovements",
-          "score": 9.047058823529412
+          "score": 8.4
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "choice",
+              "options": [
+                "Chemical",
+                "Civil",
+                "Electrical and Computer",
+                "Mechanical"
+              ]
+            },
+            {
+              "kind": "questionCount",
+              "value": 110
+            }
+          ]
+        },
+        "id": "fe-one-discipline-2",
+        "language": "en",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "NCEES Examinee Guide (November 2026)",
+              "url": "https://ncees.org/wp-content/uploads/2026/11/NCEESExamGuide_November-2026_3.pdf"
+            },
+            {
+              "title": "FE Exam | NCEES",
+              "url": "https://ncees.org/exams/fe-exam/"
+            },
+            {
+              "title": "FE Civil CBT Exam Specifications",
+              "url": "https://ncees.org/wp-content/uploads/2022/09/FE-Civil-CBT-specs-1.pdf"
+            },
+            {
+              "title": "FE Mechanical CBT Exam Specifications",
+              "url": "https://ncees.org/wp-content/uploads/FE-Mechanical-CBT-specs.pdf"
+            },
+            {
+              "title": "FE Electrical and Computer CBT Exam Specifications",
+              "url": "https://ncees.org/wp-content/uploads/FE-Electrical-and-Computer-CBT-specs.pdf"
+            },
+            {
+              "title": "FE Chemical CBT Exam Specifications",
+              "url": "https://ncees.org/wp-content/uploads/FE-Che-CBT-specs.pdf"
+            },
+            {
+              "title": "FE Other Disciplines CBT Exam Specifications",
+              "url": "https://ncees.org/wp-content/uploads/2022/09/FE-Other-Disciplines-CBT-specs.pdf"
+            }
+          ],
+          "exam": "FE Exam"
+        }
+      }
+    },
+    {
+      "steps": [
+        {
+          "conclusion": "Facts kept 4/4 (read 4). passages found 18/18. problems left 6",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 4/4 (read 4). passages found 18/18. problems left 6",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 4/4 (read 4). passages found 18/18. problems left 6",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "subject",
+              "name": "Paper 1",
+              "questions": 80
+            },
+            {
+              "kind": "subject",
+              "name": "Paper 2",
+              "questions": 80
+            },
+            {
+              "kind": "noChoice"
+            },
+            {
+              "kind": "questionCount",
+              "value": 160
+            }
+          ]
+        },
+        "id": "two-equal-papers-not-a-choice-2",
+        "language": "en",
+        "userInput": {
+          "documents": [
+            {
+              "text": "NATIONAL TECHNICAL CERTIFICATE IN ACCOUNTING – 2027 EXAMINATION REGULATIONS\n\n3 STRUCTURE OF THE EXAMINATION\n3.1 The examination consists of Paper 1 and Paper 2, taken on the same day with a one-hour break between them.\n3.2 Paper 1: 80 multiple-choice questions, 2 hours.\n3.3 Paper 2: 80 multiple-choice questions, 2 hours.\n3.4 A candidate's result is the total of the marks in both papers, out of 160.\n4 DATES\n4.1 The examination will be held on 14 June 2027.\n\nANNEX A – SYLLABUS\nPaper 1: 1 Double-entry bookkeeping. 2 Bank reconciliations. 3 Financial statements.\nPaper 2: 1 Cost accounting. 2 Budgeting. 3 Variance analysis.",
+              "title": "Examination regulations 2027"
+            }
+          ],
+          "exam": "National Technical Certificate in Accounting"
+        }
+      }
+    },
+    {
+      "outputHash": "d013a19846251db97885e8e112ec94335666361fd2b4c69a347dfa3c6e4d5bae",
+      "steps": [
+        {
+          "conclusion": "Facts kept 9/10 (read 10). passages found 39/40. problems left 0. missing: {\"kind\":\"totalMinimum\",\"minimum\":{\"unit\":\"percent\",\"value\":60}}",
+          "kind": "majorErrors",
+          "score": 9.66
+        },
+        {
+          "conclusion": "Facts kept 9/10 (read 10). passages found 39/40. problems left 0. missing: {\"kind\":\"totalMinimum\",\"minimum\":{\"unit\":\"percent\",\"value\":60}}",
+          "kind": "minorErrors",
+          "score": 9.66
+        },
+        {
+          "conclusion": "Facts kept 9/10 (read 10). passages found 39/40. problems left 0. missing: {\"kind\":\"totalMinimum\",\"minimum\":{\"unit\":\"percent\",\"value\":60}}",
+          "kind": "potentialImprovements",
+          "score": 9.66
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "subject",
+              "name": "Air Law"
+            },
+            {
+              "kind": "subject",
+              "name": "Navigation"
+            },
+            {
+              "kind": "subject",
+              "name": "Meteorology"
+            },
+            {
+              "kind": "subject",
+              "name": "Aeronautics"
+            },
+            {
+              "kind": "questionCount",
+              "value": 100
+            },
+            {
+              "kind": "timeLimit",
+              "minutes": 180
+            },
+            {
+              "format": "multipleChoice",
+              "kind": "format"
+            },
+            {
+              "kind": "section",
+              "minutes": 180,
+              "questions": 100
+            },
+            {
+              "kind": "totalMinimum",
+              "minimum": {
+                "unit": "percent",
+                "value": 60
+              }
+            },
+            {
+              "kind": "scoredPart",
+              "minimum": {
+                "unit": "percent",
+                "value": 60
+              },
+              "part": [
+                "Air Law"
+              ]
+            }
+          ]
+        },
+        "id": "transport-canada-private-pilot-1",
+        "language": "en",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Study and Reference Guides/Sample Examinations",
+              "url": "https://tc.canada.ca/en/aviation/licensing-pilots-personnel/flight-crew-licences-permits-ratings/study-reference-guides-sample-examinations"
+            },
+            {
+              "title": "Study and Reference Guide for Written Examinations for the Commercial Pilot Licence – Aeroplane – TP 12881E (Seventh Edition)",
+              "url": "https://tc.canada.ca/sites/default/files/2026-08/FINAL%20v1.3%20CPL%20EN%20-%20August%202026%20-%20TP12881E%20Seventh%20Edition.pdf"
+            },
+            {
+              "title": "Study and Reference Guide for Written Examinations for the Private Pilot Licence Aeroplane – TP 12880E",
+              "url": "https://tc.canada.ca/sites/default/files/2025-07/TP_12880_E.pdf"
+            },
+            {
+              "title": "Civil Aviation - Sample Examination - Recreational Pilot Permit and Private Pilot Licence - Aeroplane - TP 13014",
+              "url": "https://tc.canada.ca/en/aviation/publications/civil-aviation-sample-examination-recreational-pilot-permit-private-pilot-licence-aeroplane-tp-13014"
+            },
+            {
+              "title": "Aeronautical Information Manual TP 14371E – LRA — Licensing, Registration and Airworthiness",
+              "url": "https://tc.canada.ca/sites/default/files/2026-03/aim-2026-1_lra_en.pdf"
+            }
+          ],
+          "exam": "Transport Canada pilot knowledge examination"
+        }
+      }
+    },
+    {
+      "outputHash": "2ab302aac7ce0d1d39d2d768afb6dbccf24ab56f87397d6db2529a9a7a8cac66",
+      "steps": [
+        {
+          "conclusion": "Facts kept 10/10 (read 10). passages found 34/34. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 10/10 (read 10). passages found 34/34. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 10/10 (read 10). passages found 34/34. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "subject",
+              "name": "Air Law"
+            },
+            {
+              "kind": "subject",
+              "name": "Navigation"
+            },
+            {
+              "kind": "subject",
+              "name": "Meteorology"
+            },
+            {
+              "kind": "subject",
+              "name": "Aeronautics"
+            },
+            {
+              "kind": "questionCount",
+              "value": 100
+            },
+            {
+              "kind": "timeLimit",
+              "minutes": 180
+            },
+            {
+              "format": "multipleChoice",
+              "kind": "format"
+            },
+            {
+              "kind": "section",
+              "minutes": 180,
+              "questions": 100
+            },
+            {
+              "kind": "totalMinimum",
+              "minimum": {
+                "unit": "percent",
+                "value": 60
+              }
+            },
+            {
+              "kind": "scoredPart",
+              "minimum": {
+                "unit": "percent",
+                "value": 60
+              },
+              "part": [
+                "Air Law"
+              ]
+            }
+          ]
+        },
+        "id": "transport-canada-private-pilot-2",
+        "language": "en",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Study and Reference Guides/Sample Examinations",
+              "url": "https://tc.canada.ca/en/aviation/licensing-pilots-personnel/flight-crew-licences-permits-ratings/study-reference-guides-sample-examinations"
+            },
+            {
+              "title": "Study and Reference Guide for Written Examinations for the Commercial Pilot Licence – Aeroplane – TP 12881E (Seventh Edition)",
+              "url": "https://tc.canada.ca/sites/default/files/2026-08/FINAL%20v1.3%20CPL%20EN%20-%20August%202026%20-%20TP12881E%20Seventh%20Edition.pdf"
+            },
+            {
+              "title": "Study and Reference Guide for Written Examinations for the Private Pilot Licence Aeroplane – TP 12880E",
+              "url": "https://tc.canada.ca/sites/default/files/2025-07/TP_12880_E.pdf"
+            },
+            {
+              "title": "Civil Aviation - Sample Examination - Recreational Pilot Permit and Private Pilot Licence - Aeroplane - TP 13014",
+              "url": "https://tc.canada.ca/en/aviation/publications/civil-aviation-sample-examination-recreational-pilot-permit-private-pilot-licence-aeroplane-tp-13014"
+            },
+            {
+              "title": "Aeronautical Information Manual TP 14371E – LRA — Licensing, Registration and Airworthiness",
+              "url": "https://tc.canada.ca/sites/default/files/2026-03/aim-2026-1_lra_en.pdf"
+            }
+          ],
+          "exam": "Transport Canada pilot knowledge examination"
+        }
+      }
+    },
+    {
+      "outputHash": "3790d18383ae2f764101e11d9ee243fbb126c00c47fd88b056375de15b559bf6",
+      "steps": [
+        {
+          "conclusion": "Facts kept 2/2 (read 2). passages found 39/39. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 2/2 (read 2). passages found 39/39. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 2/2 (read 2). passages found 39/39. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "choice",
+              "options": [
+                "Chemical",
+                "Civil",
+                "Electrical and Computer",
+                "Mechanical"
+              ]
+            },
+            {
+              "kind": "questionCount",
+              "value": 110
+            }
+          ]
+        },
+        "id": "fe-one-discipline-1",
+        "language": "en",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "NCEES Examinee Guide (November 2026)",
+              "url": "https://ncees.org/wp-content/uploads/2026/11/NCEESExamGuide_November-2026_3.pdf"
+            },
+            {
+              "title": "FE Exam | NCEES",
+              "url": "https://ncees.org/exams/fe-exam/"
+            },
+            {
+              "title": "FE Civil CBT Exam Specifications",
+              "url": "https://ncees.org/wp-content/uploads/2022/09/FE-Civil-CBT-specs-1.pdf"
+            },
+            {
+              "title": "FE Mechanical CBT Exam Specifications",
+              "url": "https://ncees.org/wp-content/uploads/FE-Mechanical-CBT-specs.pdf"
+            },
+            {
+              "title": "FE Electrical and Computer CBT Exam Specifications",
+              "url": "https://ncees.org/wp-content/uploads/FE-Electrical-and-Computer-CBT-specs.pdf"
+            },
+            {
+              "title": "FE Chemical CBT Exam Specifications",
+              "url": "https://ncees.org/wp-content/uploads/FE-Che-CBT-specs.pdf"
+            },
+            {
+              "title": "FE Other Disciplines CBT Exam Specifications",
+              "url": "https://ncees.org/wp-content/uploads/2022/09/FE-Other-Disciplines-CBT-specs.pdf"
+            }
+          ],
+          "exam": "FE Exam"
+        }
+      }
+    },
+    {
+      "outputHash": "dcf2e86db8bbc52eadd26527294cda66b5454aac283880a3aeda617917641543",
+      "steps": [
+        {
+          "conclusion": "Facts kept 4/4 (read 4). passages found 19/19. problems left 6",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 4/4 (read 4). passages found 19/19. problems left 6",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 4/4 (read 4). passages found 19/19. problems left 6",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "subject",
+              "name": "Paper 1",
+              "questions": 80
+            },
+            {
+              "kind": "subject",
+              "name": "Paper 2",
+              "questions": 80
+            },
+            {
+              "kind": "noChoice"
+            },
+            {
+              "kind": "questionCount",
+              "value": 160
+            }
+          ]
+        },
+        "id": "two-equal-papers-not-a-choice-1",
+        "language": "en",
+        "userInput": {
+          "documents": [
+            {
+              "text": "NATIONAL TECHNICAL CERTIFICATE IN ACCOUNTING – 2027 EXAMINATION REGULATIONS\n\n3 STRUCTURE OF THE EXAMINATION\n3.1 The examination consists of Paper 1 and Paper 2, taken on the same day with a one-hour break between them.\n3.2 Paper 1: 80 multiple-choice questions, 2 hours.\n3.3 Paper 2: 80 multiple-choice questions, 2 hours.\n3.4 A candidate's result is the total of the marks in both papers, out of 160.\n4 DATES\n4.1 The examination will be held on 14 June 2027.\n\nANNEX A – SYLLABUS\nPaper 1: 1 Double-entry bookkeeping. 2 Bank reconciliations. 3 Financial statements.\nPaper 2: 1 Cost accounting. 2 Budgeting. 3 Variance analysis.",
+              "title": "Examination regulations 2027"
+            }
+          ],
+          "exam": "National Technical Certificate in Accounting"
+        }
+      }
+    },
+    {
+      "outputHash": "9891419b497a23e9202c8d72b1e52108d4de70ffadefede460436952ec99cad5",
+      "steps": [
+        {
+          "conclusion": "Facts kept 10/17 (read 17). passages found 53/55. problems left 0. missing: {\"kind\":\"choice\",\"options\":[\"Inglês\",\"Espanhol\"],\"partOf\":\"Linguagens\"}; {\"kind\":\"timeLimit\",\"minutes\":330}; {\"kind\":\"timeLimit\",\"minutes\":300}; {\"kind\":\"sharedClock\"}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":30,\"points\":1000,\"total\":true}; {\"kind\":\"writtenTask\",\"points\":1000,\"scales\":[[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200]]}; {\"kind\":\"writtenTask\",\"points\":1000,\"zeroKinds\":[\"blank\",\"offTopic\",\"tooFewLines\",\"wrongForm\"]}",
+          "kind": "majorErrors",
+          "score": 8.65326203208556
+        },
+        {
+          "conclusion": "Facts kept 10/17 (read 17). passages found 53/55. problems left 0. missing: {\"kind\":\"choice\",\"options\":[\"Inglês\",\"Espanhol\"],\"partOf\":\"Linguagens\"}; {\"kind\":\"timeLimit\",\"minutes\":330}; {\"kind\":\"timeLimit\",\"minutes\":300}; {\"kind\":\"sharedClock\"}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":30,\"points\":1000,\"total\":true}; {\"kind\":\"writtenTask\",\"points\":1000,\"scales\":[[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200]]}; {\"kind\":\"writtenTask\",\"points\":1000,\"zeroKinds\":[\"blank\",\"offTopic\",\"tooFewLines\",\"wrongForm\"]}",
+          "kind": "minorErrors",
+          "score": 8.65326203208556
+        },
+        {
+          "conclusion": "Facts kept 10/17 (read 17). passages found 53/55. problems left 0. missing: {\"kind\":\"choice\",\"options\":[\"Inglês\",\"Espanhol\"],\"partOf\":\"Linguagens\"}; {\"kind\":\"timeLimit\",\"minutes\":330}; {\"kind\":\"timeLimit\",\"minutes\":300}; {\"kind\":\"sharedClock\"}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":30,\"points\":1000,\"total\":true}; {\"kind\":\"writtenTask\",\"points\":1000,\"scales\":[[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200]]}; {\"kind\":\"writtenTask\",\"points\":1000,\"zeroKinds\":[\"blank\",\"offTopic\",\"tooFewLines\",\"wrongForm\"]}",
+          "kind": "potentialImprovements",
+          "score": 8.65326203208556
         }
       ],
       "testCase": {
@@ -3162,19 +3344,20 @@
       }
     },
     {
+      "outputHash": "78b6f3f6d8bcb8286e76a5ad1b42fcf41c2fd920b944576f900e310bf4d9a35b",
       "steps": [
         {
-          "conclusion": "Facts kept 2/2 (read 2). passages found 39/39. problems left 0",
+          "conclusion": "Facts kept 8/8 (read 8). passages found 95/95. problems left 0",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Facts kept 2/2 (read 2). passages found 39/39. problems left 0",
+          "conclusion": "Facts kept 8/8 (read 8). passages found 95/95. problems left 0",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Facts kept 2/2 (read 2). passages found 39/39. problems left 0",
+          "conclusion": "Facts kept 8/8 (read 8). passages found 95/95. problems left 0",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3185,72 +3368,298 @@
             {
               "kind": "choice",
               "options": [
-                "Chemical",
-                "Civil",
-                "Electrical and Computer",
-                "Mechanical"
+                "Auditoria",
+                "Ciência de Dados",
+                "Infraestrutura",
+                "Desenvolvimento de Sistemas"
               ]
             },
             {
-              "kind": "questionCount",
-              "value": 110
+              "kind": "subject",
+              "name": "Desenvolvimento de Sistemas",
+              "questions": 90
+            },
+            {
+              "group": "P3",
+              "kind": "group",
+              "subject": "Desenvolvimento de Sistemas"
+            },
+            {
+              "kind": "topic",
+              "subject": "Desenvolvimento de Sistemas",
+              "topic": "1.2 Requisitos funcionais e não funcionais"
+            },
+            {
+              "kind": "topic",
+              "subject": "Infraestrutura",
+              "topic": "1.1 Modelos TCP/IP e OSI; IPv4 e IPv6, DNS, DHCP, roteamento, segmentação, balanceamento e qualidade de serviço"
+            },
+            {
+              "group": "P1",
+              "kind": "group",
+              "subject": "Estado, Democracia, Direitos e Ciência Política"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Fundamentos de Auditoria Governamental"
+            },
+            {
+              "groups": [
+                "P2"
+              ],
+              "kind": "subjectGroups",
+              "subject": "Fundamentos de Auditoria Governamental"
             }
           ]
         },
-        "id": "fe-one-discipline-1",
-        "language": "en",
-        "origin": "production",
+        "id": "cgu-2026-auditor-specialties-1",
+        "language": "pt",
         "userInput": {
           "documents": [
             {
-              "title": "NCEES Examinee Guide (November 2026)",
-              "url": "https://ncees.org/wp-content/uploads/2026/11/NCEESExamGuide_November-2026_3.pdf"
-            },
-            {
-              "title": "FE Exam | NCEES",
-              "url": "https://ncees.org/exams/fe-exam/"
-            },
-            {
-              "title": "FE Civil CBT Exam Specifications",
-              "url": "https://ncees.org/wp-content/uploads/2022/09/FE-Civil-CBT-specs-1.pdf"
-            },
-            {
-              "title": "FE Mechanical CBT Exam Specifications",
-              "url": "https://ncees.org/wp-content/uploads/FE-Mechanical-CBT-specs.pdf"
-            },
-            {
-              "title": "FE Electrical and Computer CBT Exam Specifications",
-              "url": "https://ncees.org/wp-content/uploads/FE-Electrical-and-Computer-CBT-specs.pdf"
-            },
-            {
-              "title": "FE Chemical CBT Exam Specifications",
-              "url": "https://ncees.org/wp-content/uploads/FE-Che-CBT-specs.pdf"
-            },
-            {
-              "title": "FE Other Disciplines CBT Exam Specifications",
-              "url": "https://ncees.org/wp-content/uploads/2022/09/FE-Other-Disciplines-CBT-specs.pdf"
+              "title": "Edital nº 1 – CGU – AFFC, de 8 de outubro de 2026 (versão atualizada)",
+              "url": "https://cdn.cebraspe.org.br/concursos/cgu_26_affc/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf"
             }
           ],
-          "exam": "FE Exam"
+          "exam": "Concurso CGU 2026, Auditor Federal de Finanças e Controle"
         }
       }
     },
     {
+      "outputHash": "d4980e28fb16bc919cad16c0ea2391fc005950ae999c22ce905de960bd5ea6fa",
       "steps": [
         {
-          "conclusion": "Facts kept 1/2 (read 2). passages found 38/38. problems left 0. missing: {\"kind\":\"questionCount\",\"value\":110}",
+          "conclusion": "Facts kept 9/10 (read 10). passages found 58/58. problems left 0. missing: {\"kind\":\"subject\",\"name\":\"Ética\"}",
           "kind": "majorErrors",
-          "score": 8.4
+          "score": 9.68
         },
         {
-          "conclusion": "Facts kept 1/2 (read 2). passages found 38/38. problems left 0. missing: {\"kind\":\"questionCount\",\"value\":110}",
+          "conclusion": "Facts kept 9/10 (read 10). passages found 58/58. problems left 0. missing: {\"kind\":\"subject\",\"name\":\"Ética\"}",
           "kind": "minorErrors",
-          "score": 8.4
+          "score": 9.68
         },
         {
-          "conclusion": "Facts kept 1/2 (read 2). passages found 38/38. problems left 0. missing: {\"kind\":\"questionCount\",\"value\":110}",
+          "conclusion": "Facts kept 9/10 (read 10). passages found 58/58. problems left 0. missing: {\"kind\":\"subject\",\"name\":\"Ética\"}",
           "kind": "potentialImprovements",
-          "score": 8.4
+          "score": 9.68
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "subject",
+              "name": "Ética"
+            },
+            {
+              "kind": "subject",
+              "name": "Direitos Humanos"
+            },
+            {
+              "kind": "subject",
+              "name": "Filosofia do Direito"
+            },
+            {
+              "kind": "subject",
+              "name": "Direito Eleitoral"
+            },
+            {
+              "kind": "subject",
+              "name": "Direito Civil"
+            },
+            {
+              "kind": "subject",
+              "name": "Direito Processual Penal"
+            },
+            {
+              "kind": "section",
+              "minutes": 300,
+              "questions": 80
+            },
+            {
+              "format": "multipleChoice",
+              "kind": "format"
+            },
+            {
+              "date": "2027-01-10",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "date": "2027-02-28",
+              "dateKind": "other",
+              "kind": "date"
+            }
+          ]
+        },
+        "id": "oab-48-1a-fase-1",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital de abertura do 48º Exame de Ordem Unificado",
+              "url": "https://s.oab.org.br/arquivos/2026/09/fb43fb37-838e-4d33-a863-99fa1f98b921.pdf"
+            }
+          ],
+          "exam": "OAB Exame de Ordem Unificado, 1ª fase"
+        }
+      }
+    },
+    {
+      "outputHash": "c428dea049636e2430fcbd8810cf9bb7b23b1627bed551fc0b84f9e2aa66a6a6",
+      "steps": [
+        {
+          "conclusion": "Facts kept 4/4 (read 4). passages found 44/44. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 4/4 (read 4). passages found 44/44. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 4/4 (read 4). passages found 44/44. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "subject",
+              "name": "Ética"
+            },
+            {
+              "kind": "subject",
+              "name": "Direitos Humanos"
+            },
+            {
+              "kind": "subject",
+              "name": "Direito Civil"
+            },
+            {
+              "kind": "section",
+              "minutes": 300,
+              "questions": 80
+            }
+          ]
+        },
+        "id": "oab-48-1a-fase-told-ethics-1",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital de abertura do 48º Exame de Ordem Unificado",
+              "url": "https://s.oab.org.br/arquivos/2026/09/fb43fb37-838e-4d33-a863-99fa1f98b921.pdf"
+            }
+          ],
+          "exam": "OAB Exame de Ordem Unificado, 1ª fase",
+          "leftOut": [
+            {
+              "citation": {
+                "passage": "Direito Eleitoral, bem como Estatuto da Advocacia e da OAB, seu Regulamento Geral e Código de Ética e Disciplina da OAB.",
+                "sourceId": "document-1"
+              },
+              "kind": "missingSubject",
+              "name": "Estatuto da Advocacia e da OAB, seu Regulamento Geral e Código de Ética e Disciplina da OAB"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "564d90aa607845095920186f65e731c176f30c219f05047c4bf35afe550638d8",
+      "steps": [
+        {
+          "conclusion": "Facts kept 7/7 (read 7). passages found 65/65. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 7/7 (read 7). passages found 65/65. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 7/7 (read 7). passages found 65/65. problems left 0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "timeLimit",
+              "minutes": 165
+            },
+            {
+              "kind": "section",
+              "minutes": 30,
+              "questions": 40
+            },
+            {
+              "kind": "section",
+              "minutes": 60,
+              "questions": 40
+            },
+            {
+              "kind": "listeningParts",
+              "parts": 4,
+              "plays": 1,
+              "questions": 10
+            },
+            {
+              "format": "essay",
+              "kind": "format"
+            },
+            {
+              "format": "oral",
+              "kind": "format"
+            },
+            {
+              "kind": "testedLanguage",
+              "language": "en"
+            }
+          ]
+        },
+        "id": "ielts-academic-1",
+        "language": "en",
+        "userInput": {
+          "documents": [
+            {
+              "title": "IELTS Academic test",
+              "url": "https://ielts.org/take-a-test/test-types/ielts-academic-test"
+            },
+            {
+              "title": "IELTS Academic test format in detail",
+              "url": "https://ielts.org/organisations/ielts-for-organisations/test-types/ielts-academic-test"
+            }
+          ],
+          "exam": "IELTS Academic"
+        }
+      }
+    },
+    {
+      "outputHash": "07de4b0f7bf0431caba62198a26d698d0f4d15ccb32d4991826d69a8ba0df102",
+      "steps": [
+        {
+          "conclusion": "Facts kept 5/6 (read 6). passages found 82/82. problems left 2. missing: {\"kind\":\"subject\",\"name\":\"Língua Portuguesa\",\"questions\":10}",
+          "kind": "majorErrors",
+          "score": 9.466666666666667
+        },
+        {
+          "conclusion": "Facts kept 5/6 (read 6). passages found 82/82. problems left 2. missing: {\"kind\":\"subject\",\"name\":\"Língua Portuguesa\",\"questions\":10}",
+          "kind": "minorErrors",
+          "score": 9.466666666666667
+        },
+        {
+          "conclusion": "Facts kept 5/6 (read 6). passages found 82/82. problems left 2. missing: {\"kind\":\"subject\",\"name\":\"Língua Portuguesa\",\"questions\":10}",
+          "kind": "potentialImprovements",
+          "score": 9.466666666666667
         }
       ],
       "testCase": {
@@ -3259,70 +3668,144 @@
             {
               "kind": "choice",
               "options": [
-                "Chemical",
-                "Civil",
-                "Electrical and Computer",
-                "Mechanical"
+                "Judiciária",
+                "Desenvolvimento de Sistemas",
+                "Banco de Dados",
+                "Infraestrutura de TI",
+                "Governança de TI",
+                "Segurança da Informação",
+                "Inteligência Artificial",
+                "Ciência e Análise de Dados",
+                "Contabilidade"
               ]
             },
             {
+              "kind": "subject",
+              "name": "Língua Portuguesa",
+              "questions": 10
+            },
+            {
               "kind": "questionCount",
-              "value": 110
+              "value": 60
+            },
+            {
+              "format": "multipleChoice",
+              "kind": "format"
+            },
+            {
+              "kind": "scoring",
+              "method": "raw"
+            },
+            {
+              "kind": "topic",
+              "subject": "Judiciária",
+              "topic": "2. Princípios fundamentais"
             }
           ]
         },
-        "id": "fe-one-discipline-2",
-        "language": "en",
+        "id": "tjpb-2026-analista-specialties-2",
+        "language": "pt",
         "origin": "production",
         "userInput": {
           "documents": [
             {
-              "title": "NCEES Examinee Guide (November 2026)",
-              "url": "https://ncees.org/wp-content/uploads/2026/11/NCEESExamGuide_November-2026_3.pdf"
-            },
-            {
-              "title": "FE Exam | NCEES",
-              "url": "https://ncees.org/exams/fe-exam/"
-            },
-            {
-              "title": "FE Civil CBT Exam Specifications",
-              "url": "https://ncees.org/wp-content/uploads/2022/09/FE-Civil-CBT-specs-1.pdf"
-            },
-            {
-              "title": "FE Mechanical CBT Exam Specifications",
-              "url": "https://ncees.org/wp-content/uploads/FE-Mechanical-CBT-specs.pdf"
-            },
-            {
-              "title": "FE Electrical and Computer CBT Exam Specifications",
-              "url": "https://ncees.org/wp-content/uploads/FE-Electrical-and-Computer-CBT-specs.pdf"
-            },
-            {
-              "title": "FE Chemical CBT Exam Specifications",
-              "url": "https://ncees.org/wp-content/uploads/FE-Che-CBT-specs.pdf"
-            },
-            {
-              "title": "FE Other Disciplines CBT Exam Specifications",
-              "url": "https://ncees.org/wp-content/uploads/2022/09/FE-Other-Disciplines-CBT-specs.pdf"
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
             }
           ],
-          "exam": "FE Exam"
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)"
         }
       }
     },
     {
+      "outputHash": "cc9987b733497a16a0d2338c8dedefdf4c495e3e0aa688f241a8b16ac73672c1",
       "steps": [
         {
-          "conclusion": "Facts kept 4/4 (read 4). passages found 24/24. problems left 6",
+          "conclusion": "Facts kept 6/6 (read 6). passages found 83/83. problems left 3",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Facts kept 4/4 (read 4). passages found 24/24. problems left 6",
+          "conclusion": "Facts kept 6/6 (read 6). passages found 83/83. problems left 3",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Facts kept 4/4 (read 4). passages found 24/24. problems left 6",
+          "conclusion": "Facts kept 6/6 (read 6). passages found 83/83. problems left 3",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "kind": "choice",
+              "options": [
+                "Judiciária",
+                "Desenvolvimento de Sistemas",
+                "Banco de Dados",
+                "Infraestrutura de TI",
+                "Governança de TI",
+                "Segurança da Informação",
+                "Inteligência Artificial",
+                "Ciência e Análise de Dados",
+                "Contabilidade"
+              ]
+            },
+            {
+              "kind": "subject",
+              "name": "Língua Portuguesa",
+              "questions": 10
+            },
+            {
+              "kind": "questionCount",
+              "value": 60
+            },
+            {
+              "format": "multipleChoice",
+              "kind": "format"
+            },
+            {
+              "kind": "scoring",
+              "method": "raw"
+            },
+            {
+              "kind": "topic",
+              "subject": "Judiciária",
+              "topic": "2. Princípios fundamentais"
+            }
+          ]
+        },
+        "id": "tjpb-2026-analista-specialties-1",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
+            }
+          ],
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)"
+        }
+      }
+    },
+    {
+      "outputHash": "9bfcc1295dea646573e9ccd880982dddfd83587424639ca2b7b4de2951f68c1a",
+      "steps": [
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 58/58. problems left 0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 58/58. problems left 0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts kept 5/5 (read 5). passages found 58/58. problems left 0",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3332,50 +3815,58 @@
           "facts": [
             {
               "kind": "subject",
-              "name": "Paper 1",
-              "questions": 80
+              "name": "Механика"
             },
             {
               "kind": "subject",
-              "name": "Paper 2",
-              "questions": 80
+              "name": "Электродинамика"
             },
             {
-              "kind": "noChoice"
+              "kind": "subject",
+              "name": "Квантовая физика"
             },
             {
               "kind": "questionCount",
-              "value": 160
+              "value": 26
+            },
+            {
+              "kind": "timeLimit",
+              "minutes": 235
             }
           ]
         },
-        "id": "two-equal-papers-not-a-choice-1",
-        "language": "en",
+        "id": "ege-physics-paper-2027-1",
+        "language": "ru",
         "userInput": {
           "documents": [
             {
-              "text": "NATIONAL TECHNICAL CERTIFICATE IN ACCOUNTING – 2027 EXAMINATION REGULATIONS\n\n3 STRUCTURE OF THE EXAMINATION\n3.1 The examination consists of Paper 1 and Paper 2, taken on the same day with a one-hour break between them.\n3.2 Paper 1: 80 multiple-choice questions, 2 hours.\n3.3 Paper 2: 80 multiple-choice questions, 2 hours.\n3.4 A candidate's result is the total of the marks in both papers, out of 160.\n4 DATES\n4.1 The examination will be held on 14 June 2027.\n\nANNEX A – SYLLABUS\nPaper 1: 1 Double-entry bookkeeping. 2 Bank reconciliations. 3 Financial statements.\nPaper 2: 1 Cost accounting. 2 Budgeting. 3 Variance analysis.",
-              "title": "Examination regulations 2027"
+              "title": "Документы, определяющие структуру и содержание КИМ ЕГЭ 2027 года по физике",
+              "url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip"
+            },
+            {
+              "title": "Демоверсии, спецификации, кодификаторы ЕГЭ 2027 года",
+              "url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
             }
           ],
-          "exam": "National Technical Certificate in Accounting"
+          "exam": "ЕГЭ, Физика"
         }
       }
     },
     {
+      "outputHash": "0b63c9a69604f829d44aa80603faf3865ad38f5dc4e99a93d0b320180f47ce9d",
       "steps": [
         {
-          "conclusion": "Facts kept 4/4 (read 4). passages found 18/18. problems left 6",
+          "conclusion": "Facts kept 5/5 (read 5). passages found 38/38. problems left 1",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Facts kept 4/4 (read 4). passages found 18/18. problems left 6",
+          "conclusion": "Facts kept 5/5 (read 5). passages found 38/38. problems left 1",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Facts kept 4/4 (read 4). passages found 18/18. problems left 6",
+          "conclusion": "Facts kept 5/5 (read 5). passages found 38/38. problems left 1",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3385,33 +3876,40 @@
           "facts": [
             {
               "kind": "subject",
-              "name": "Paper 1",
-              "questions": 80
+              "name": "Механика"
             },
             {
               "kind": "subject",
-              "name": "Paper 2",
-              "questions": 80
+              "name": "Электродинамика"
             },
             {
-              "kind": "noChoice"
+              "kind": "subject",
+              "name": "Квантовая физика"
             },
             {
               "kind": "questionCount",
-              "value": 160
+              "value": 26
+            },
+            {
+              "kind": "timeLimit",
+              "minutes": 235
             }
           ]
         },
-        "id": "two-equal-papers-not-a-choice-2",
-        "language": "en",
+        "id": "ege-physics-paper-2027-2",
+        "language": "ru",
         "userInput": {
           "documents": [
             {
-              "text": "NATIONAL TECHNICAL CERTIFICATE IN ACCOUNTING – 2027 EXAMINATION REGULATIONS\n\n3 STRUCTURE OF THE EXAMINATION\n3.1 The examination consists of Paper 1 and Paper 2, taken on the same day with a one-hour break between them.\n3.2 Paper 1: 80 multiple-choice questions, 2 hours.\n3.3 Paper 2: 80 multiple-choice questions, 2 hours.\n3.4 A candidate's result is the total of the marks in both papers, out of 160.\n4 DATES\n4.1 The examination will be held on 14 June 2027.\n\nANNEX A – SYLLABUS\nPaper 1: 1 Double-entry bookkeeping. 2 Bank reconciliations. 3 Financial statements.\nPaper 2: 1 Cost accounting. 2 Budgeting. 3 Variance analysis.",
-              "title": "Examination regulations 2027"
+              "title": "Документы, определяющие структуру и содержание КИМ ЕГЭ 2027 года по физике",
+              "url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip"
+            },
+            {
+              "title": "Демоверсии, спецификации, кодификаторы ЕГЭ 2027 года",
+              "url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
             }
           ],
-          "exam": "National Technical Certificate in Accounting"
+          "exam": "ЕГЭ, Физика"
         }
       }
     }
