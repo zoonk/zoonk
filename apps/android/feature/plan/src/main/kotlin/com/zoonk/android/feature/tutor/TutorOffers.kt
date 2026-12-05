@@ -59,6 +59,7 @@ import com.zoonk.android.feature.onboarding.goalErrorMessage
 import com.zoonk.android.feature.plan.varietyNote
 import com.zoonk.android.feature.subscription.SubscribeGate
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.KindDot
@@ -231,6 +232,7 @@ private fun StartGoalOffer(
             gate = if (locked) stringResource(R.string.tutor_offer_goal_gate) else null,
             routes,
             busy = sending,
+            filled = true,
             onClick = onStart,
         )
         error?.let { OfferFailure(goalErrorMessage(it)) }
@@ -614,19 +616,22 @@ private fun OfferIcon(
     Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(OFFER_ICON_SIZE * glyphScale()), tint = tint)
 }
 
+/** [filled] for a card that does what the learner just asked for, as a plan change does. */
 @Composable
 private fun OfferButton(
     label: String,
     busy: Boolean = false,
     @DrawableRes icon: Int? = null,
+    filled: Boolean = false,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(
-        onClick = onClick,
-        busy = busy,
-        leadingIcon = icon?.let { { ButtonIcon(it) } },
-        size = ButtonSize.Small,
-    ) { Text(label) }
+    val leadingIcon: (@Composable () -> Unit)? = icon?.let { { ButtonIcon(it) } }
+
+    if (filled) {
+        Button(onClick = onClick, busy = busy, leadingIcon = leadingIcon, size = ButtonSize.Small) { Text(label) }
+    } else {
+        OutlinedButton(onClick = onClick, busy = busy, leadingIcon = leadingIcon, size = ButtonSize.Small) { Text(label) }
+    }
 }
 
 /** The card's usual action; with a [gate], tapping it shows the gate in its place instead. */
@@ -636,6 +641,7 @@ private fun OfferAction(
     gate: String?,
     routes: TutorRoutes,
     busy: Boolean = false,
+    filled: Boolean = false,
     onClick: () -> Unit,
 ) {
     var gated by rememberSaveable { mutableStateOf(false) }
@@ -644,7 +650,7 @@ private fun OfferAction(
         TrackShown(AnalyticsEvent.SubscriptionGateShown)
         SubscribeGate(gate, routes.subscribe)
     } else {
-        OfferButton(label, busy) { if (gate != null) gated = true else onClick() }
+        OfferButton(label, busy, filled = filled) { if (gate != null) gated = true else onClick() }
     }
 }
 

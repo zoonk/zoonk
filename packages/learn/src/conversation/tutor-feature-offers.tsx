@@ -76,6 +76,7 @@ export function StartGoalOffer({
       <OfferAction
         gate={locked ? t("Starting another goal needs a subscription") : null}
         onPress={() => onStart(offer.goal)}
+        variant="default"
       >
         {t("Build my plan")}
       </OfferAction>

@@ -63,7 +63,7 @@ struct TutorToolOfferCard: View {
       } else if let action = content.action {
         switch action {
         case .open(let label, let place):
-          Button {
+          let button = Button {
             if content.gate != nil {
               isGated = true
             } else {
@@ -72,7 +72,13 @@ struct TutorToolOfferCard: View {
           } label: {
             label
           }
-          .buttonStyle(.outline)
+
+          // A card that does what the learner just asked for fills its action, as a plan change does.
+          if case .sendGoal = place {
+            button.buttonStyle(.mainAction)
+          } else {
+            button.buttonStyle(.outline)
+          }
         case .practiceCall(let label):
           Button {
             if case .TutorToolOfferConversationCall(let call) = offer {
