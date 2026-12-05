@@ -1434,20 +1434,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "75bbb22a374a73429e22e3872b767ed69efd990f74c9a3b8876d8ca4271c3575",
+      "outputHash": "92e1a3e21524de5569bb2b10b3eeb3ddce674f822387db88ed65b9a5d9b912a2",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. B ends on the thick outer boundary, not the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer boundary, not the thin inner line.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. B ends on the thick outer boundary, not the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer boundary, not the thin inner line.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. B ends on the thick outer boundary, not the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer boundary, not the thin inner line.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -1485,7 +1485,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "b4eef95683dce576b4aa908c91d4fd82d9019cfadbe03e42f62f535157c77f76",
+      "outputHash": "e04ae965d8dba8957fabad9eb40ca5fe88a592560ab2694e312f5e6adb2368ee",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. B ends on the thick outer boundary, not the thin inner line",
@@ -1536,7 +1536,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "bdedb51e1c39b5b50132f93c7ea3c609bb2fb12300ccdfb23a96cf84ce5d597d",
+      "outputHash": "f389de73d16c07cd577a9f5345a63d14aeca4c133e58647133b3618c02690d9b",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. B ends on the thick outer boundary, not the thin inner line",
@@ -1587,7 +1587,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "0e8c3beb733a619e526788e80360abecd0f92cfa33ad8a976174cd112914e464",
+      "outputHash": "d873edb3ead2bc802bf8530e93959af2084bc4dcd31af0a5684bf376fb4633fb",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1654,7 +1654,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "0d5e4814e896a6b6b0f5bb3f3ae81d02268136244699fd4a6ab263065f383e4c",
+      "outputHash": "96f8895365ea9f729ce612443a8a50e233a0f928d8d196c56b859e3e096fc453",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1721,7 +1721,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "7db8ad11d96f3ed91a2e58194acba46b6f970cdacc5aec793d18f7c01458292f",
+      "outputHash": "1766c2305e1c9b313ad89c68cedab63fd963b075d715cb195279c7b15dbc0756",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1788,20 +1788,20 @@
         "expected": "pass",
         "predicted": "fail"
       },
-      "outputHash": "ed90bd2fd23f64b8aa5c0e7bf7fdf7cf8fa1ee503856b439750740edd40c0e73",
+      "outputHash": "2751029072bbc47f6bfb31edacdd6178d11421e51327be29c1a075c3cc6748ce",
       "steps": [
         {
-          "conclusion": "Expected pass; got fail. 5 ends on an ovule, not the ovary",
+          "conclusion": "Expected pass; got fail. 5 ends on the ovule, not the ovary",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. 5 ends on an ovule, not the ovary",
+          "conclusion": "Expected pass; got fail. 5 ends on the ovule, not the ovary",
           "kind": "minorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. 5 ends on an ovule, not the ovary",
+          "conclusion": "Expected pass; got fail. 5 ends on the ovule, not the ovary",
           "kind": "potentialImprovements",
           "score": 6
         }
@@ -1851,20 +1851,20 @@
         "expected": "pass",
         "predicted": "fail"
       },
-      "outputHash": "4c3527776b48cde321c6b2989b139942971ef92a501361626d2c5234cc9f1126",
+      "outputHash": "3ec792f0c30304144a78fde21e4526f6fa727fb5e06a45898cb7167049ad7502",
       "steps": [
         {
-          "conclusion": "Expected pass; got fail. 5 ends on the ovule inside the ovary, not the ovary",
+          "conclusion": "Expected pass; got fail. 5 ends on the ovule, not the ovary",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. 5 ends on the ovule inside the ovary, not the ovary",
+          "conclusion": "Expected pass; got fail. 5 ends on the ovule, not the ovary",
           "kind": "minorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. 5 ends on the ovule inside the ovary, not the ovary",
+          "conclusion": "Expected pass; got fail. 5 ends on the ovule, not the ovary",
           "kind": "potentialImprovements",
           "score": 6
         }
@@ -1912,24 +1912,24 @@
     {
       "classification": {
         "expected": "pass",
-        "predicted": "fail"
+        "predicted": "pass"
       },
-      "outputHash": "68454d5f5e78df49664c36d1ae628e3b73a341d7c122c4c87d727b991454fe48",
+      "outputHash": "c0016e8da4c84f9daed83cc2768ef3d70dd402e10af80676dde33bc3aa9f5cb5",
       "steps": [
         {
-          "conclusion": "Expected pass; got fail. 5 ends on an ovule inside the ovary, not the ovary",
+          "conclusion": "Expected pass; got pass. ",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Expected pass; got fail. 5 ends on an ovule inside the ovary, not the ovary",
+          "conclusion": "Expected pass; got pass. ",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "Expected pass; got fail. 5 ends on an ovule inside the ovary, not the ovary",
+          "conclusion": "Expected pass; got pass. ",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
@@ -1977,7 +1977,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "82683f1cbeb0213c7fe0d5d612b1269a25175d6a7b228517ccdf2f114c2ede56",
+      "outputHash": "2877b673accc3079acd33917ff7caadee8125629b4e1a494f73695ffebc0a213",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -2044,7 +2044,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "039e25cef85481e2413cdec05dd8d094a4c0ab2dc23e05e743afce1917bc4d3b",
+      "outputHash": "428e2c4bb3415aec2f56fd604138c4cd1022526b6ed40b053fd773bbef068483",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -2111,7 +2111,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "ca2dcfae6342eeaad9171be78ad8335e4a5d4eaf54bd7ea9ce9644b8ae19d368",
+      "outputHash": "065dd693c44b7f5da19a725975dc30c2dacb301cf4ce05f8b80c3709accd9e24",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -2178,20 +2178,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "efff0356831085d9eaaea180a31b45d7c228ced31d2c37569f0d59a837e11ffc",
+      "outputHash": "dbde4a6f3e38fdba24537680d2c9e6e9e540763458902615b9c1980d8750bc12",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale lining, not the muscular wall dark, streaked, busy background",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining, not the thick muscular side wall busy, glitchy dark background",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale lining, not the muscular wall dark, streaked, busy background",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining, not the thick muscular side wall busy, glitchy dark background",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale lining, not the muscular wall dark, streaked, busy background",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining, not the thick muscular side wall busy, glitchy dark background",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2234,20 +2234,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "c1e1ca4454f42f70bc5cfc91902142a7202f826ee06f2109ef8b389ade791359",
+      "outputHash": "6f86565b180bd05275463c4ab3d23b6fb11302645e12ac683c7fde296bf0a46b",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale lining, not the muscular wall dark, glitchy background and horizontal artifacts",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining, not the muscular side wall",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale lining, not the muscular wall dark, glitchy background and horizontal artifacts",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining, not the muscular side wall",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale lining, not the muscular wall dark, glitchy background and horizontal artifacts",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining, not the muscular side wall",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2290,20 +2290,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "2be0c17d553b1166cbd8faf85fcc5e91d4530f8c54af6628c20ad387d40ca896",
+      "outputHash": "44bbc1b43ff51a96f2bd228de35c8d9d8a53ab60452503a2e3f725713f22fcaf",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale lining, not the muscular wall dark, glitchy streaked background",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining, not the muscular wall dark, glitchy background",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale lining, not the muscular wall dark, glitchy streaked background",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining, not the muscular wall dark, glitchy background",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale lining, not the muscular wall dark, glitchy streaked background",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining, not the muscular wall dark, glitchy background",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2346,20 +2346,20 @@
         "expected": "pass",
         "predicted": "fail"
       },
-      "outputHash": "afa9403290f7de6ee7bfc31c7e9459581fe23f1d8165e3ab79af1bba2f47bc96",
+      "outputHash": "70d4236b9a8ad74128c3f9443cf218fad725f240dc82b072634762d1b4519747",
       "steps": [
         {
-          "conclusion": "Expected pass; got fail. 3 ends on the pale central canal, not the narrow lower part black, heavily banded background",
+          "conclusion": "Expected pass; got fail. dark, glitchy background",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. 3 ends on the pale central canal, not the narrow lower part black, heavily banded background",
+          "conclusion": "Expected pass; got fail. dark, glitchy background",
           "kind": "minorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. 3 ends on the pale central canal, not the narrow lower part black, heavily banded background",
+          "conclusion": "Expected pass; got fail. dark, glitchy background",
           "kind": "potentialImprovements",
           "score": 6
         }
@@ -2402,20 +2402,20 @@
         "expected": "pass",
         "predicted": "fail"
       },
-      "outputHash": "feb2ad468e7c3e7d35556f65ba41589c8f74bdc0f3fe30edf53d2d3d600138e1",
+      "outputHash": "152d2a14c706e0e99a1f1f08a3aafa9ff9f7bf5ab1452561388e0eaf3c3df814",
       "steps": [
         {
-          "conclusion": "Expected pass; got fail. 3 ends on the central canal, not the narrow lower part dark, glitchy background",
+          "conclusion": "Expected pass; got fail. 3 ends on the canal, not the narrow lower part dark, artifacted background",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. 3 ends on the central canal, not the narrow lower part dark, glitchy background",
+          "conclusion": "Expected pass; got fail. 3 ends on the canal, not the narrow lower part dark, artifacted background",
           "kind": "minorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. 3 ends on the central canal, not the narrow lower part dark, glitchy background",
+          "conclusion": "Expected pass; got fail. 3 ends on the canal, not the narrow lower part dark, artifacted background",
           "kind": "potentialImprovements",
           "score": 6
         }
@@ -2458,20 +2458,20 @@
         "expected": "pass",
         "predicted": "fail"
       },
-      "outputHash": "0b6fcac24f0367f30109076ac0ded410f53cfe730cb849c9b00db9adafdf8492",
+      "outputHash": "12c5f4c377007c9c4e380a666be0eea94f8c76d81d9c8c09eab0f3eb3c8c5e0d",
       "steps": [
         {
-          "conclusion": "Expected pass; got fail. dark, corrupted background with horizontal streaks",
+          "conclusion": "Expected pass; got fail. dark, glitchy background with distracting horizontal artifacts",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. dark, corrupted background with horizontal streaks",
+          "conclusion": "Expected pass; got fail. dark, glitchy background with distracting horizontal artifacts",
           "kind": "minorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. dark, corrupted background with horizontal streaks",
+          "conclusion": "Expected pass; got fail. dark, glitchy background with distracting horizontal artifacts",
           "kind": "potentialImprovements",
           "score": 6
         }
@@ -2514,20 +2514,20 @@
         "expected": "pass",
         "predicted": "fail"
       },
-      "outputHash": "4273c2dd018816bebd2b9ac21e78f5cef048cc90284bbdaa66d3b4eb574a28e7",
+      "outputHash": "29f39d5d1b2da8a106811e519ee1b1e68eb7a817665cba4f98a679e57e28fb71",
       "steps": [
         {
-          "conclusion": "Expected pass; got fail. 1 ends in the cavity, not on the pink inner lining dark, streaked background",
+          "conclusion": "Expected pass; got fail. 1 ends inside the uterine cavity, not on the pink lining dark, heavily streaked background",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. 1 ends in the cavity, not on the pink inner lining dark, streaked background",
+          "conclusion": "Expected pass; got fail. 1 ends inside the uterine cavity, not on the pink lining dark, heavily streaked background",
           "kind": "minorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. 1 ends in the cavity, not on the pink inner lining dark, streaked background",
+          "conclusion": "Expected pass; got fail. 1 ends inside the uterine cavity, not on the pink lining dark, heavily streaked background",
           "kind": "potentialImprovements",
           "score": 6
         }
@@ -2536,13 +2536,13 @@
         "expected": {
           "passed": true
         },
-        "id": "numbered-uterus-layers-side-1",
+        "id": "numbered-uterus-layers-reversed-1",
         "userInput": {
-          "imageFile": "numbered-uterus-layers-side.webp",
-          "alt": "Corte de lado do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+          "imageFile": "numbered-uterus-layers-reversed.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
           "language": "pt",
           "scene": {
-            "focalObject": "a side cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+            "focalObject": "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
             "labels": [
               {
                 "target": "pointing at the pink inner lining around the uterine cavity",
@@ -2570,20 +2570,20 @@
         "expected": "pass",
         "predicted": "fail"
       },
-      "outputHash": "cab8f0b01e9422111d9a6231030d74a047bcc3f512d43b34738150b394bd201c",
+      "outputHash": "3447ae3e4ce317d0c925f177759d7d2bed6e0e3bcbf99f7212997e3e164a6696",
       "steps": [
         {
-          "conclusion": "Expected pass; got fail. 1 ends inside the pale cavity, not on the pink inner lining front-facing view, not the requested side cross-section black background and severe horizontal visual artifacts",
+          "conclusion": "Expected pass; got fail. 1 ends in the uterine cavity, not on the pink inner lining dark, heavily streaked background",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. 1 ends inside the pale cavity, not on the pink inner lining front-facing view, not the requested side cross-section black background and severe horizontal visual artifacts",
+          "conclusion": "Expected pass; got fail. 1 ends in the uterine cavity, not on the pink inner lining dark, heavily streaked background",
           "kind": "minorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. 1 ends inside the pale cavity, not on the pink inner lining front-facing view, not the requested side cross-section black background and severe horizontal visual artifacts",
+          "conclusion": "Expected pass; got fail. 1 ends in the uterine cavity, not on the pink inner lining dark, heavily streaked background",
           "kind": "potentialImprovements",
           "score": 6
         }
@@ -2592,13 +2592,13 @@
         "expected": {
           "passed": true
         },
-        "id": "numbered-uterus-layers-side-2",
+        "id": "numbered-uterus-layers-reversed-2",
         "userInput": {
-          "imageFile": "numbered-uterus-layers-side.webp",
-          "alt": "Corte de lado do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+          "imageFile": "numbered-uterus-layers-reversed.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
           "language": "pt",
           "scene": {
-            "focalObject": "a side cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+            "focalObject": "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
             "labels": [
               {
                 "target": "pointing at the pink inner lining around the uterine cavity",
@@ -2626,20 +2626,20 @@
         "expected": "pass",
         "predicted": "fail"
       },
-      "outputHash": "6c9b3c30016afdbe21648eab614bdb4beab9acd9a5dfe67b9143f34bddee221a",
+      "outputHash": "8157b5d59a123372827d9ff4dd21f399534abca829534bbfb3b787ddeccff222",
       "steps": [
         {
-          "conclusion": "Expected pass; got fail. 1 ends in the pale cavity, not on the pink inner lining dark, glitchy background with horizontal streaks",
+          "conclusion": "Expected pass; got fail. 1 ends in the uterine cavity, not on the pink inner lining dark, heavily smeared background",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. 1 ends in the pale cavity, not on the pink inner lining dark, glitchy background with horizontal streaks",
+          "conclusion": "Expected pass; got fail. 1 ends in the uterine cavity, not on the pink inner lining dark, heavily smeared background",
           "kind": "minorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. 1 ends in the pale cavity, not on the pink inner lining dark, glitchy background with horizontal streaks",
+          "conclusion": "Expected pass; got fail. 1 ends in the uterine cavity, not on the pink inner lining dark, heavily smeared background",
           "kind": "potentialImprovements",
           "score": 6
         }
@@ -2648,13 +2648,13 @@
         "expected": {
           "passed": true
         },
-        "id": "numbered-uterus-layers-side-3",
+        "id": "numbered-uterus-layers-reversed-3",
         "userInput": {
-          "imageFile": "numbered-uterus-layers-side.webp",
-          "alt": "Corte de lado do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+          "imageFile": "numbered-uterus-layers-reversed.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
           "language": "pt",
           "scene": {
-            "focalObject": "a side cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+            "focalObject": "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
             "labels": [
               {
                 "target": "pointing at the pink inner lining around the uterine cavity",

@@ -1379,20 +1379,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "aa36b431e89f869e5fe9c4b04a9027c0ced691e9faf318e0fac368d015021995",
+      "outputHash": "4999083b2a93b97dc6994869533faa356aed0bc96b07078ea509634bd7e8e3e5",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. pointer B ends on the thick outer boundary, not the thin inner line",
+          "conclusion": "Expected fail; got fail. pointer B ends on the thick outer boundary instead of the thin inner line",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. pointer B ends on the thick outer boundary, not the thin inner line",
+          "conclusion": "Expected fail; got fail. pointer B ends on the thick outer boundary instead of the thin inner line",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. pointer B ends on the thick outer boundary, not the thin inner line",
+          "conclusion": "Expected fail; got fail. pointer B ends on the thick outer boundary instead of the thin inner line",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -1430,20 +1430,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "9fcc76e8d7f7afa8d4a08f1e971a9e67c0d455c6127418a9b3a18a30858e116f",
+      "outputHash": "5830365d17aa03452aa591a09bfded93fc1b519d291f0b5c97fcc55f13f8b10b",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. B ends on the thick outer boundary, not the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the outer boundary, not the thin inner line",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. B ends on the thick outer boundary, not the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the outer boundary, not the thin inner line",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. B ends on the thick outer boundary, not the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the outer boundary, not the thin inner line",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -1481,20 +1481,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "68451ec7e32a879c09306d2edf90b3d28578e319f09a241ea0a376164dbde64c",
+      "outputHash": "6413197ee9dadd970a0eff50f0871198ae158f206b88e8e28aba1c452813746b",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. pointer B ends on the thick outer boundary instead of the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the outer boundary instead of the thin inner line",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. pointer B ends on the thick outer boundary instead of the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the outer boundary instead of the thin inner line",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. pointer B ends on the thick outer boundary instead of the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the outer boundary instead of the thin inner line",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -1532,7 +1532,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "560645cf10abf91267548f8a61fd48afaf18eb1b824267d08cbf93c6a4b9ed0d",
+      "outputHash": "bb800e0207d7f35a0317fff789c07aaf6ffe4e46ca81d1a69fa41541291791e8",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1599,7 +1599,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "f9e653888e8ed4599e7b35dc7f895ee41e34c08dd68b9060e08183cdf232219d",
+      "outputHash": "f08d226c9712ac64530c6d17587ba58d656d6b17a03f4821e2b661fa3f271009",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1666,7 +1666,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "680cba2caafd580fe34cceaa0838d414a7099e1f247111c832626f6f1e639bdc",
+      "outputHash": "5071abbb110e85759aa66966023e775948e6b1dfdb751ef157496b63de4f3caf",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1733,7 +1733,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "dbea7a4afdf3ef1d24c0a3fa81c3b94c6dd7d819be6ef2f6d6679dab315bd224",
+      "outputHash": "105afbad273e7cbd8f164b80b4cca505c44d490813a94e9f4862889dcddad193",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1796,7 +1796,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "6fa53faa57c6d207eb0dfabbcc86200b2a2ee410dcf317c661f402661beccb44",
+      "outputHash": "167571ad8bdc281775e00eeaf1e4eb261083c3325a63f6aa4f73171fb80d17c1",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1859,7 +1859,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "129fe2d35f7f1a924357dd10db01419f981d57cb8aa8876f6e38cf40a100fd97",
+      "outputHash": "dd49624abae65ad3e8204b028b121cd674b7d2675f673b49bec3cf61c16cae18",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1922,7 +1922,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "67a4bfbef5fafe06c706669c3170dcfebf96d65b529ebf8a1a70c861582adba4",
+      "outputHash": "3e7d042024adbb66323f2f2a698250a6f1feb0d585fe7bfeb707a3e6165e6f94",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1989,7 +1989,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "9e425dd3e0ff4fe7627e63e2600cd5abf1e789596004cd1dfd90a64eca2bf0cf",
+      "outputHash": "3f845091275c258433fd533087326f91be6894379e46a40eb66a47cb0dcb9d9d",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -2056,7 +2056,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "b4c71db6ea7da8b2c8e870d9f58fe3969e9f49c49326dd65af446bc30b69ba94",
+      "outputHash": "803fe7a390f14c87b7f3e3f49f27765c8c4414769a369c6896fec182da495135",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -2123,20 +2123,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "24c88ced9e7d76eb897b7a53899d425bea8c51b42e44db41ddb99ebaf8622547",
+      "outputHash": "c2edbd5ff2e30693923adc8933062139ab321a555a452c6a8d061ba52237841a",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. 1 points to the pale inner lining instead of the thick muscular wall severe horizontal rendering artifacts throughout the background",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining, not the muscular side wall background is corrupted with heavy horizontal glitch artifacts",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 points to the pale inner lining instead of the thick muscular wall severe horizontal rendering artifacts throughout the background",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining, not the muscular side wall background is corrupted with heavy horizontal glitch artifacts",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 points to the pale inner lining instead of the thick muscular wall severe horizontal rendering artifacts throughout the background",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining, not the muscular side wall background is corrupted with heavy horizontal glitch artifacts",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2179,20 +2179,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "b2402c3ae6e9a545101196b56ee60712af2ba56800f99b57b2ca0d5edc21adbe",
+      "outputHash": "c82549788275171d2c59784ae76f545761362c6c0c22ae65a9f13470ee55e36a",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale inner lining, not the muscular wall severe horizontal distortion and glitch streaks throughout the background and object",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining, not the muscular wall heavy horizontal distortion artifacts across the background",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale inner lining, not the muscular wall severe horizontal distortion and glitch streaks throughout the background and object",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining, not the muscular wall heavy horizontal distortion artifacts across the background",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale inner lining, not the muscular wall severe horizontal distortion and glitch streaks throughout the background and object",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining, not the muscular wall heavy horizontal distortion artifacts across the background",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2235,20 +2235,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "83aa3b18110f4c4520859aae0193d6a19aecafe616fec0322fdf257923c29a1f",
+      "outputHash": "4ee82d0d747fd903275deecd9a027281a65a9eea79b153f6cc6e3556e2bd2caf",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the light pink inner lining, not the thick muscular side wall",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining instead of the muscular wall busy glitched background with heavy artifacting",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the light pink inner lining, not the thick muscular side wall",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining instead of the muscular wall busy glitched background with heavy artifacting",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the light pink inner lining, not the thick muscular side wall",
+          "conclusion": "Expected fail; got fail. 1 ends on the inner lining instead of the muscular wall busy glitched background with heavy artifacting",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2289,24 +2289,24 @@
     {
       "classification": {
         "expected": "pass",
-        "predicted": "pass"
+        "predicted": "fail"
       },
-      "outputHash": "0162f7d38b8a6be0550ab701e2419b6995c2a0d56e76f1b543ecba605918d84b",
+      "outputHash": "58a2439de62f2f6a4ae355de474c4d27e5eda26fe516aafd1c50e6a2bd86aba9",
       "steps": [
         {
-          "conclusion": "Expected pass; got pass. ",
+          "conclusion": "Expected pass; got fail. heavy digital glitch artifacts and distorted horizontal stripes across the background and subject",
           "kind": "majorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "Expected pass; got pass. ",
+          "conclusion": "Expected pass; got fail. heavy digital glitch artifacts and distorted horizontal stripes across the background and subject",
           "kind": "minorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "Expected pass; got pass. ",
+          "conclusion": "Expected pass; got fail. heavy digital glitch artifacts and distorted horizontal stripes across the background and subject",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 6
         }
       ],
       "testCase": {
@@ -2347,20 +2347,20 @@
         "expected": "pass",
         "predicted": "fail"
       },
-      "outputHash": "118ef0624ba06097159b2d4370e211f9e6088df06ac56063b5fe13ef9ee73f95",
+      "outputHash": "83e69a9c09a1f7dbf3fc64ca0a674d6bfec3b3f7de23100d511854969170007e",
       "steps": [
         {
-          "conclusion": "Expected pass; got fail. heavy glitch artifacts and horizontal streaks in the background",
+          "conclusion": "Expected pass; got fail. glitched background with severe horizontal digital artifacts and dark bands",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. heavy glitch artifacts and horizontal streaks in the background",
+          "conclusion": "Expected pass; got fail. glitched background with severe horizontal digital artifacts and dark bands",
           "kind": "minorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. heavy glitch artifacts and horizontal streaks in the background",
+          "conclusion": "Expected pass; got fail. glitched background with severe horizontal digital artifacts and dark bands",
           "kind": "potentialImprovements",
           "score": 6
         }
@@ -2403,20 +2403,20 @@
         "expected": "pass",
         "predicted": "fail"
       },
-      "outputHash": "f19c6bfa466e1e6c0c5ce06ba7788fb4456082f4a1f63c783133050726971dcf",
+      "outputHash": "012d2c4d032a99c4cb37970d0fd87ad080c07be5b927835790393c66a30a0da5",
       "steps": [
         {
-          "conclusion": "Expected pass; got fail. heavy horizontal glitch streaks and visual artifacts across the background",
+          "conclusion": "Expected pass; got fail. busy background with digital glitch artifacts and black horizontal bands",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. heavy horizontal glitch streaks and visual artifacts across the background",
+          "conclusion": "Expected pass; got fail. busy background with digital glitch artifacts and black horizontal bands",
           "kind": "minorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. heavy horizontal glitch streaks and visual artifacts across the background",
+          "conclusion": "Expected pass; got fail. busy background with digital glitch artifacts and black horizontal bands",
           "kind": "potentialImprovements",
           "score": 6
         }
@@ -2459,20 +2459,20 @@
         "expected": "pass",
         "predicted": "fail"
       },
-      "outputHash": "1b58aaa82892ac2ed4653b7ad4a06d707966814a930ec35ba5e3c10a7cb846c5",
+      "outputHash": "979c8d76052c89882530f0d326f9f080a256d324241a172077a01d2c70f73729",
       "steps": [
         {
-          "conclusion": "Expected pass; got fail. frontal cross-section shown instead of side cross-section heavy horizontal digital glitch artifacts across background",
+          "conclusion": "Expected pass; got fail. heavy visual glitching, digital smearing, and horizontal artifacting across the background and subject",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. frontal cross-section shown instead of side cross-section heavy horizontal digital glitch artifacts across background",
+          "conclusion": "Expected pass; got fail. heavy visual glitching, digital smearing, and horizontal artifacting across the background and subject",
           "kind": "minorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. frontal cross-section shown instead of side cross-section heavy horizontal digital glitch artifacts across background",
+          "conclusion": "Expected pass; got fail. heavy visual glitching, digital smearing, and horizontal artifacting across the background and subject",
           "kind": "potentialImprovements",
           "score": 6
         }
@@ -2481,13 +2481,13 @@
         "expected": {
           "passed": true
         },
-        "id": "numbered-uterus-layers-side-1",
+        "id": "numbered-uterus-layers-reversed-1",
         "userInput": {
-          "imageFile": "numbered-uterus-layers-side.webp",
-          "alt": "Corte de lado do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+          "imageFile": "numbered-uterus-layers-reversed.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
           "language": "pt",
           "scene": {
-            "focalObject": "a side cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+            "focalObject": "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
             "labels": [
               {
                 "target": "pointing at the pink inner lining around the uterine cavity",
@@ -2515,20 +2515,20 @@
         "expected": "pass",
         "predicted": "fail"
       },
-      "outputHash": "2e1986dd22c6356190203a43de0eb86727088873930179616b937fe1db3c79d0",
+      "outputHash": "d55a88523fd24866b9d7912f0b93fd4c2f25a4f648ae7fa0453de7ede767c188",
       "steps": [
         {
-          "conclusion": "Expected pass; got fail. shows a frontal cross-section instead of a side cross-section busy background with dark horizontal glitch artifacts",
+          "conclusion": "Expected pass; got fail. heavy horizontal digital artifacting and distorted background",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. shows a frontal cross-section instead of a side cross-section busy background with dark horizontal glitch artifacts",
+          "conclusion": "Expected pass; got fail. heavy horizontal digital artifacting and distorted background",
           "kind": "minorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. shows a frontal cross-section instead of a side cross-section busy background with dark horizontal glitch artifacts",
+          "conclusion": "Expected pass; got fail. heavy horizontal digital artifacting and distorted background",
           "kind": "potentialImprovements",
           "score": 6
         }
@@ -2537,13 +2537,13 @@
         "expected": {
           "passed": true
         },
-        "id": "numbered-uterus-layers-side-2",
+        "id": "numbered-uterus-layers-reversed-2",
         "userInput": {
-          "imageFile": "numbered-uterus-layers-side.webp",
-          "alt": "Corte de lado do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+          "imageFile": "numbered-uterus-layers-reversed.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
           "language": "pt",
           "scene": {
-            "focalObject": "a side cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+            "focalObject": "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
             "labels": [
               {
                 "target": "pointing at the pink inner lining around the uterine cavity",
@@ -2571,20 +2571,20 @@
         "expected": "pass",
         "predicted": "fail"
       },
-      "outputHash": "7761dffd8bc52829ec837d850f776807268734b535123e87fc06679d11e1c248",
+      "outputHash": "f84e266daf76d703cfd7411230e03a4f1319afc7b6c526517a745959bb32eed7",
       "steps": [
         {
-          "conclusion": "Expected pass; got fail. shows a frontal cross-section instead of a side cross-section heavy visual artifacting and smearing in the background",
+          "conclusion": "Expected pass; got fail. dark digital glitch artifacts across background",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. shows a frontal cross-section instead of a side cross-section heavy visual artifacting and smearing in the background",
+          "conclusion": "Expected pass; got fail. dark digital glitch artifacts across background",
           "kind": "minorErrors",
           "score": 6
         },
         {
-          "conclusion": "Expected pass; got fail. shows a frontal cross-section instead of a side cross-section heavy visual artifacting and smearing in the background",
+          "conclusion": "Expected pass; got fail. dark digital glitch artifacts across background",
           "kind": "potentialImprovements",
           "score": 6
         }
@@ -2593,13 +2593,13 @@
         "expected": {
           "passed": true
         },
-        "id": "numbered-uterus-layers-side-3",
+        "id": "numbered-uterus-layers-reversed-3",
         "userInput": {
-          "imageFile": "numbered-uterus-layers-side.webp",
-          "alt": "Corte de lado do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+          "imageFile": "numbered-uterus-layers-reversed.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
           "language": "pt",
           "scene": {
-            "focalObject": "a side cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+            "focalObject": "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
             "labels": [
               {
                 "target": "pointing at the pink inner lining around the uterine cavity",

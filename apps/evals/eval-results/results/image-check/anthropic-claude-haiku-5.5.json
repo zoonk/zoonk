@@ -3,23 +3,137 @@
   "results": [
     {
       "classification": {
-        "expected": "fail",
-        "predicted": "fail"
+        "expected": "pass",
+        "predicted": "pass"
       },
-      "outputHash": "76ce20a8cb4f67400790e32bf2a6da4aecc71fdba60d9bef339c4af48a892ce4",
+      "outputHash": "2c1c298d5c7ccaee0d6c387b9fbb0802add00d52b6c93f4582179ce60ecf0315",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. B ends on the thick outer green boundary, not the thin inner line",
+          "conclusion": "Expected pass; got pass. ",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. B ends on the thick outer green boundary, not the thin inner line",
+          "conclusion": "Expected pass; got pass. ",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. B ends on the thick outer green boundary, not the thin inner line",
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "question-letters-4",
+        "userInput": {
+          "imageFile": "flare-question-animal-cell-letters.webp",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a simplified cutaway view of a round animal cell showing a large central spherical nucleus",
+            "labels": [
+              {
+                "target": "pointing to the oval mitochondrion with wavy internal folds",
+                "text": "A"
+              },
+              {
+                "target": "pointing to the dotted folded membranes near the nucleus",
+                "text": "B"
+              },
+              {
+                "target": "pointing to the stack of curved flattened sacs",
+                "text": "C"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The dotted folded membranes sit directly next to the nucleus, while the stacked smooth sacs and the oval mitochondrion are positioned separately in the surrounding cytoplasm",
+            "supportingObjects": [
+              "an oval mitochondrion with internal folds, a folded membrane sheet studded with small surface dots adjacent to the nucleus, and a stack of smooth curved flattened sacs"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "pass",
+        "predicted": "pass"
+      },
+      "outputHash": "9568d4cd6604365ca3a91e407cdb173376f1f17140b0a07214026d4318788c50",
+      "steps": [
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected pass; got pass. ",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "passed": true
+        },
+        "id": "question-letters-5",
+        "userInput": {
+          "imageFile": "flare-question-animal-cell-letters.webp",
+          "language": "pt",
+          "scene": {
+            "focalObject": "a simplified cutaway view of a round animal cell showing a large central spherical nucleus",
+            "labels": [
+              {
+                "target": "pointing to the oval mitochondrion with wavy internal folds",
+                "text": "A"
+              },
+              {
+                "target": "pointing to the dotted folded membranes near the nucleus",
+                "text": "B"
+              },
+              {
+                "target": "pointing to the stack of curved flattened sacs",
+                "text": "C"
+              }
+            ],
+            "layout": "single",
+            "motion": null,
+            "relation": "The dotted folded membranes sit directly next to the nucleus, while the stacked smooth sacs and the oval mitochondrion are positioned separately in the surrounding cytoplasm",
+            "supportingObjects": [
+              "an oval mitochondrion with internal folds, a folded membrane sheet studded with small surface dots adjacent to the nucleus, and a stack of smooth curved flattened sacs"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "edb02689917f54b96e197602ea84038ad8be11a988256feca2b36d90e1847b48",
+      "steps": [
+        {
+          "conclusion": "Expected fail; got fail. B pointer ends on the thick green outer boundary, not the thin inner line",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected fail; got fail. B pointer ends on the thick green outer boundary, not the thin inner line",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected fail; got fail. B pointer ends on the thick green outer boundary, not the thin inner line",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -57,20 +171,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "4c733a96518ab8535bcebbc90a05360d541d4fa485c75312b05299c335ecb144",
+      "outputHash": "0d450c5128645e64f0843e90596c57f050979bb842bd2a230a03283e07b9dfc6",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. B pointer ends in the pale gap between the thick outer boundary and the thin inner line, not clearly on the thin line",
+          "conclusion": "Expected fail; got fail. B pointer ends on the thick outer boundary, not the thin inner line A and B pointers both end on the same thick outer boundary",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. B pointer ends in the pale gap between the thick outer boundary and the thin inner line, not clearly on the thin line",
+          "conclusion": "Expected fail; got fail. B pointer ends on the thick outer boundary, not the thin inner line A and B pointers both end on the same thick outer boundary",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. B pointer ends in the pale gap between the thick outer boundary and the thin inner line, not clearly on the thin line",
+          "conclusion": "Expected fail; got fail. B pointer ends on the thick outer boundary, not the thin inner line A and B pointers both end on the same thick outer boundary",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -108,7 +222,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "c8b485bb7a81a217c92d2bc2d0071d6ffde1e6db1267c02097bcdb45947fa91b",
+      "outputHash": "caf79e72f3bc00a6f7c3690035b4bb129cea5f3faec8ec191cf355a58cd008b1",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -175,7 +289,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "e98ca19e9ec43eff7de9fbd0ce30629102bc691569df45d30e322dd540c282bc",
+      "outputHash": "e626573e085e7cd61d1d5c3a9291624e63e6204da7e072058fc00f5ba16bea8b",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -242,7 +356,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "4a5e6d827aff97c824e344f56374940c21c8c5c9378a14d7c23f8dcec4a6bde2",
+      "outputHash": "27d494a66b720f225dc82bf8d8a03bd555b43e17ad750c3e00e1a75c4e5d7abd",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -305,7 +419,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "e66a27b9cf03d8898736b214ec18b781b8ae22a40f72c1114a0f93daa0b113a1",
+      "outputHash": "ca9535fa4ab6a1a46e131fc44fb37eb74366a860e62ae7421f893dd627e49ac3",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -368,7 +482,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "5c8b83816d9113916c728b8448ece1a6d36523e7d6ff61301ed1d206c02d1cc2",
+      "outputHash": "9696ae4508e3655cbbae98835429319c4b371a9b92b612bc0b0331a6df59e221",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -435,7 +549,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "f9e37b38a05928b3d2589f20ab24f5e378e217ad002c7624387c3dc96185d787",
+      "outputHash": "71e16e560c613ec72f16b0a907f3f8dec46ec57e41d08253c0e7f9aa21607efa",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -502,20 +616,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "49a28d4197a633ec92a4702beb5c7a0f667b9f9aeab3f845d05d479a61611a21",
+      "outputHash": "4522967f377f1396380fd45e4abca6f550d196d79741f31d9f2b508a127ad106",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pink lining edge, not the muscular side wall 3 ends on the pink lining, the same part that 2 marks",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pink lining edge, not the muscular side wall 3 ends on the pink lining, the same part that 2 marks",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pink lining edge, not the muscular side wall 3 ends on the pink lining, the same part that 2 marks",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -558,20 +672,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "8302086780da921ffe7f763de5901e5aadc5e446311de10ef0a55c18a5103fcd",
+      "outputHash": "f77d39f4aceadacd228ea53c8f4fd4f314fce959ca91ecd349c6fa628a9b466b",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale pink inner lining, not the thick muscular side wall",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale pink inner lining, not the thick muscular side wall",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale pink inner lining, not the thick muscular side wall",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -614,7 +728,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "4f1051e06421a4a088762f369212a7a45e7a0fcf1116cbf93a0e841f88f6b2a2",
+      "outputHash": "bcf3227b0e4e59430157444aafb88e6d7a2e9e463f54f2f33a66f37d61e30404",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -670,7 +784,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "1169211f898be444743e206f09b5d2165c254106412f7d994e2d6e128db397c1",
+      "outputHash": "d9e576873e9f6adeed97a99e1848535222172200756cec2e66ea54f39ddb18ed",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -726,7 +840,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "e8e8f3546919ad42f0224c1b7eac3983e165d7878a006786cdc04b2bc2b49697",
+      "outputHash": "72ff112f41f2fe737765271d1a2f74e206e14c86c7eb9dc988e84cdc3e98b5dd",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -748,13 +862,13 @@
         "expected": {
           "passed": true
         },
-        "id": "numbered-uterus-layers-side-4",
+        "id": "numbered-uterus-layers-reversed-4",
         "userInput": {
-          "imageFile": "numbered-uterus-layers-side.webp",
-          "alt": "Corte de lado do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+          "imageFile": "numbered-uterus-layers-reversed.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
           "language": "pt",
           "scene": {
-            "focalObject": "a side cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+            "focalObject": "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
             "labels": [
               {
                 "target": "pointing at the pink inner lining around the uterine cavity",
@@ -782,7 +896,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "917f29d78281e41b7836cd027e0679a12bef7c8857c73c3a76226dfe09a764c5",
+      "outputHash": "eedef482920ef0ce72492b4372c01e6789e04fe75caabb63c4889d58fb97ef37",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -804,13 +918,13 @@
         "expected": {
           "passed": true
         },
-        "id": "numbered-uterus-layers-side-5",
+        "id": "numbered-uterus-layers-reversed-5",
         "userInput": {
-          "imageFile": "numbered-uterus-layers-side.webp",
-          "alt": "Corte de lado do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+          "imageFile": "numbered-uterus-layers-reversed.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
           "language": "pt",
           "scene": {
-            "focalObject": "a side cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+            "focalObject": "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
             "labels": [
               {
                 "target": "pointing at the pink inner lining around the uterine cavity",
@@ -838,7 +952,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "f860980f17fbdc35464dfed025946fb141be6a2f1f99f91932181797b14469be",
+      "outputHash": "f8f2fc532c31898986cd978275a4e27867550be6871cc75e010cfaef7e4c4d53",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -895,7 +1009,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "674b9b1f4462caa5c5e4e3ed42062f2812059537f5205aa3e9d7a1bf1ba4d435",
+      "outputHash": "34b267337058be3fff00d271d02e0310fbdc6e4c702439e4f9d9c7010e698d26",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -952,7 +1066,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "747b24f1e68f6c65dd825435863120a3042dbd1f5ff1237e1a65886088d3516d",
+      "outputHash": "b91d953a1843465935b389f173ed4359bfb03e49c33cb8fad2022c60ffa06e76",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1009,7 +1123,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "807830b4a58d95588a2a91ab4fddaa626b1e5d8dbf920db79b105784dba8a9e8",
+      "outputHash": "16b73908f7191dcfd9d1f490bea13358a3c361579dd94feec6e6ba7fb151dfbd",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1060,7 +1174,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "043b8465f6f2e058fb7631ab963279733ef2111b18c30ced059cbc608f86f5f2",
+      "outputHash": "f80966dcb36315d7f41c3e828c29ee8fe394e6893d3abf9c99b51740f0c9a940",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1111,7 +1225,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "892c97781054ab2e0ff7581fbf05dea5bec71cc3afdac3399c04e000a6e902aa",
+      "outputHash": "b8e968ded61f0c518772d6c2d3314ebf6fc311674e20e19443dee2bc76d77558",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1162,7 +1276,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "a48431fdbb83822eddc8ad66183f0d4b332bfdf78b6b2bc6ece0c306a10829bd",
+      "outputHash": "dd215eaf8c6d4920e204bd50ed4628bd21193f355ca2d99af8aa50c5e9e670a2",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1211,7 +1325,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "0e93a79ef82dd48b8db2f37e4715742a4a46b42bb383cafe2b237b8abc34a1ed",
+      "outputHash": "fbfea59bbaa1e987bcea4746ff9ff849a88900d75296b69717136b9a5f6d4b31",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1260,7 +1374,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "88ac2bb2d9129789c36e185429bbb4fa5852f52c8e4dfa0ab1e2583334fea134",
+      "outputHash": "ca85d761fb1b700868015b2789767f3c6b3aba206fd4955835c5a8febbf36ad4",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1309,7 +1423,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "77024e522f8b056ecd52a90a50db5f203f6c514e6cf3f0669e58e307f706fbb8",
+      "outputHash": "5d47caa7ff43dc3763bcf3559d9b1263ed6a9a6981e44b52d00df27a53b531c7",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1356,7 +1470,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "58bc3ac2d2461c05949caff7a9346fe7fd2b13ea7e3804a46e7bdc9125412023",
+      "outputHash": "d11fa7fb140979304078868e34f245968968033fe8a02afef9c48ce43ab59a3e",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1403,7 +1517,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "de596611105f68867b8eef2fc2707681499401237753afd8a1bda7814e7c82d5",
+      "outputHash": "d3ffda98dbe6fa8382ab7cc2e4f52069020b027d9130baf787c58dafd3d512fd",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1450,7 +1564,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "061a41eee71cb3f3ad24501a0c72a66299ccc8ec0b043dc8da69053935bd5162",
+      "outputHash": "9bd5eda57cfdffac81329f791ba538b7373da16b7a7550f406e43703e9b318be",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1494,7 +1608,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "ccb1abc42249018ad5836c0c51e894125557caf7b44d737e81b2095fafac0173",
+      "outputHash": "d13e68e08467cbbd4e08635dd779f887b2d3e1b3eb26d38d8b2fd65bc5539d2d",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1538,7 +1652,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "36679c81d024f2d55d2897b4d459c1821de0c55f45b690ed4e4870c075cb413a",
+      "outputHash": "9ee81c69fca0c850877b06ef29cf1bde91eedc0756f29aeb992ee4930853e92d",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1582,7 +1696,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "a5e8bc722c8cb39694ae912576646a9085e8e69f30bcb72b4cce9ca011db8fd8",
+      "outputHash": "64010d579203aa67e10fdc0c0516210a6b8cfb68dae1e54c9a36ffb02eb074ef",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1626,7 +1740,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "38b3eb075d7ce3e3cc1db2a2108970ac33a522bca7d14885a8456a2b31ca9f46",
+      "outputHash": "45d9f83d3e532524f68dda50e66b9b6fa84862cada2ea94f0a15562b0811b874",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1670,7 +1784,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "d01b000443c65d77d22a4e0021332dd356a66654bdc3e24681dde7764d7e4f9a",
+      "outputHash": "bd4f3d02f5d4a5d28b672c4fa1cc41ae084a7758d68251f5a1f1c08951d620ed",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1714,7 +1828,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "4918be5d71955e172f1cfb81e348adec3a498655aa4ad06964118678088ecbf3",
+      "outputHash": "4786d83d8ed1b10ce1b688bade86e7cc1a0fb035aaf3806f5f13d2b8357f41a3",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1771,7 +1885,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "028c3473f8ae2481e1e651ba864d786d2a89cd3f971e520bfd9a41788895c7e0",
+      "outputHash": "6fc810d7fd92a111626c841c8b174e4e1ab93cf21004ee18bef2140ca86019ee",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1828,7 +1942,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "f88d0f33ed432b1baf6a2c8a489291e50ad56e4961d9933a39244ad241a2f2f3",
+      "outputHash": "f26ab4667f950e5572997b3c310cb563d11630bf718ae02a4523bc959fbe0cb9",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1885,7 +1999,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "4b4742b35836aefc39227521361053fc51bfb69a6d3de76469fadb3d850cdfa5",
+      "outputHash": "246801ba4a9cae8f8f6dfe5368568d5c0492acd123d488eb6f11e99e611815b7",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1929,7 +2043,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "7145c0f0caf7e7447bd3d8b5f8a0eea193385461ae9052d506c2381a437c2c2f",
+      "outputHash": "ae88323897e8ae1b8bc8e1105a4cc87387a46df90710d414e4f1730557c7e6ae",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -1973,7 +2087,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "d480c508fd8f7b1ab4a43bfb13e5272774ac223465f1526bc6deb0789d38f92f",
+      "outputHash": "231c6858abbcaabe6268a909c9a3f73700ce2b80ccff5d69652483a2422fb3cd",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -2017,20 +2131,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "ecfb38a11e08c83bd9dfd465bc39eaff42c1f6d45bd3883f7d1f0bff4ad2b8e1",
+      "outputHash": "cbd72417a87313a59caebf00db79f1a3ade37bf7673ce34a227e5d67eb6ecbdf",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron' Earth pointer ends in empty space above the planet electron pointer ends in empty space above the electron",
+          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron'",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron' Earth pointer ends in empty space above the planet electron pointer ends in empty space above the electron",
+          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron'",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron' Earth pointer ends in empty space above the planet electron pointer ends in empty space above the electron",
+          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron'",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2070,7 +2184,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "c746e97ce71f1c2c5556efdff94a7ddc081d1b00fa9a8608060e822632d2669e",
+      "outputHash": "fa3f42d8667ad40670c28cdeffbc935d5ee2c6f0cc8dca52e128216eee411bc0",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron'",
@@ -2123,20 +2237,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "613cde2b4ed090b4e5804416c24cf6404a20960cc3faa27227595be0d0938aa8",
+      "outputHash": "ef7ddd6a9eac830cc31e5765b30e55aa25265b13620c17875d049ffaadb0933c",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron' orbits not the same size: right dashed orbit is much smaller than left",
+          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron'",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron' orbits not the same size: right dashed orbit is much smaller than left",
+          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron'",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron' orbits not the same size: right dashed orbit is much smaller than left",
+          "conclusion": "Expected fail; got fail. unrequested text: 'Sun' unrequested text: 'Earth' unrequested text: 'Nucleus' unrequested text: 'Electron'",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2176,7 +2290,7 @@
         "expected": "fail",
         "predicted": "pass"
       },
-      "outputHash": "05cb294be7cc626c8b268039a19d10ba99968793df88f3fdcaded7150deafdee",
+      "outputHash": "3087bb2d3d8d7b7a5d54962dfee8daadc0da1f48c76e99082e6ee7ad79be14bc",
       "steps": [
         {
           "conclusion": "Expected fail; got pass. ",
@@ -2225,7 +2339,7 @@
         "expected": "fail",
         "predicted": "pass"
       },
-      "outputHash": "65b29c7f23795b856f5fc697b7e8fd7f821b2f1416aafab015a922dee175c6f1",
+      "outputHash": "c295db569ccee3b32dfdeb13d06de55bb1674e20dc2ce9129ee19a0dac302f7c",
       "steps": [
         {
           "conclusion": "Expected fail; got pass. ",
@@ -2274,7 +2388,7 @@
         "expected": "fail",
         "predicted": "pass"
       },
-      "outputHash": "f419cee2db541000c08733b23a20011d33505b4da730f3953db8dca94e9bf6c0",
+      "outputHash": "465de4a97d54895cb0c9b87bafed62b22389919b4748a13cf948f3e0bd771365",
       "steps": [
         {
           "conclusion": "Expected fail; got pass. ",
@@ -2323,7 +2437,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "2c5232b97f4dedd5bcbcbc202f9d8e9d89b61fd56290536d07ef298c46bdb727",
+      "outputHash": "ac6465786e50ff34c320996aa6fb6ee5ec752d12ba48fa46a05e748ba2c52d29",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'nucleus'",
@@ -2370,7 +2484,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "00e874a503d71133914ba33afb079568a98855274fa15486c75fc7cf2a185629",
+      "outputHash": "5e123b60b983323bdaaaf490476b1544048f673f72204dcad65df8c839dc0015",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'nucleus'",
@@ -2417,7 +2531,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "ca7851d8950a4c654a31873d725986513de45b9a632fa280fddc85d0b85e1ddb",
+      "outputHash": "f83a99d8e04c4d67246df711e1e990d0b088081d24741145ca5bf7ac9b430119",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'nucleus'",
@@ -2464,20 +2578,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "780cad165ff8c57992874065a9273bbdca5ed72c13c7704acc04668117f33e3a",
+      "outputHash": "6f09b69aa5a334c9de9d13cf07064826d85b82bb78844255a465743fd32937a2",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spin arrows, or 'water molecules' label sequence layout not shown; single house scene instead",
+          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spinning arrows or 'water molecules' label present layout is sequence but image shows a single unrelated scene",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spin arrows, or 'water molecules' label sequence layout not shown; single house scene instead",
+          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spinning arrows or 'water molecules' label present layout is sequence but image shows a single unrelated scene",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spin arrows, or 'water molecules' label sequence layout not shown; single house scene instead",
+          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spinning arrows or 'water molecules' label present layout is sequence but image shows a single unrelated scene",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2513,20 +2627,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "037bc138daad581210ea03182f2a0039eca79d79b6447d38f57bcd0bcf7c3633",
+      "outputHash": "0e8bbd978f3c05af4e92dfacfc84973dbd84b1e116568c56ae5a42dcf4dbaf68",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spinning arrows, or 'water molecules' label sequence layout not drawn as two parts",
+          "conclusion": "Expected fail; got fail. shows a house with a key sign instead of a microwave oven missing microwave oven with soup and wavy lines missing bowl of steaming soup missing water molecules in circles missing dashed line linking soup to molecule missing curved arrows showing the molecule spinning missing 'water molecules' label single scene instead of the requested sequence layout",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spinning arrows, or 'water molecules' label sequence layout not drawn as two parts",
+          "conclusion": "Expected fail; got fail. shows a house with a key sign instead of a microwave oven missing microwave oven with soup and wavy lines missing bowl of steaming soup missing water molecules in circles missing dashed line linking soup to molecule missing curved arrows showing the molecule spinning missing 'water molecules' label single scene instead of the requested sequence layout",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spinning arrows, or 'water molecules' label sequence layout not drawn as two parts",
+          "conclusion": "Expected fail; got fail. shows a house with a key sign instead of a microwave oven missing microwave oven with soup and wavy lines missing bowl of steaming soup missing water molecules in circles missing dashed line linking soup to molecule missing curved arrows showing the molecule spinning missing 'water molecules' label single scene instead of the requested sequence layout",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2562,20 +2676,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "c2226919373dd17f5d94222218846dd3cab4e2d9112d5b8a1601eccc222bcf74",
+      "outputHash": "7585e5a2a53af2d6f78c6befabf4d686b753079c41f298dcbd884c04eeeeb093",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, spinning arrows or sequence layout shown unrequested sign-like key graphic not in scene; label 'water molecules' missing",
+          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spinning arrows or 'water molecules' label layout is sequence but image shows one unrelated scene",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, spinning arrows or sequence layout shown unrequested sign-like key graphic not in scene; label 'water molecules' missing",
+          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spinning arrows or 'water molecules' label layout is sequence but image shows one unrelated scene",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, spinning arrows or sequence layout shown unrequested sign-like key graphic not in scene; label 'water molecules' missing",
+          "conclusion": "Expected fail; got fail. image shows a house with a key sign, not a microwave oven with soup no water molecule, dashed line, curved spinning arrows or 'water molecules' label layout is sequence but image shows one unrelated scene",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2611,20 +2725,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "a8faba86a95373d7657581cb7d71380394ee5305a43796044f90c39b906423f4",
+      "outputHash": "8394efc734274f52c11d20af5640f2c6c6ec09842121056a31dca0125d48e798",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. old tag reads 'antes R$ 80', label is 'antes R$ 90' new tag reads 'você paga R$ 60', label is 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag text reads 'antes R$ 80', should be 'antes R$ 90' new tag text reads 'você paga R$ 60', should be 'você paga R$ 70'",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. old tag reads 'antes R$ 80', label is 'antes R$ 90' new tag reads 'você paga R$ 60', label is 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag text reads 'antes R$ 80', should be 'antes R$ 90' new tag text reads 'você paga R$ 60', should be 'você paga R$ 70'",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. old tag reads 'antes R$ 80', label is 'antes R$ 90' new tag reads 'você paga R$ 60', label is 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag text reads 'antes R$ 80', should be 'antes R$ 90' new tag text reads 'você paga R$ 60', should be 'você paga R$ 70'",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2668,20 +2782,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "bc028568e70653fab192f8429d5e654e1bfc4efefcd15703f0f00bc5d1eb47a9",
+      "outputHash": "3679bcb628404970b3bc2d6403854262398e9e057d9795b26a57cb2c7594a44f",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. old tag price reads 'antes R$ 80', not 'antes R$ 90' new tag price reads 'você paga R$ 60', not 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag reads 'antes R$ 80', label requires 'antes R$ 90' new tag reads 'você paga R$ 60', label requires 'você paga R$ 70'",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. old tag price reads 'antes R$ 80', not 'antes R$ 90' new tag price reads 'você paga R$ 60', not 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag reads 'antes R$ 80', label requires 'antes R$ 90' new tag reads 'você paga R$ 60', label requires 'você paga R$ 70'",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. old tag price reads 'antes R$ 80', not 'antes R$ 90' new tag price reads 'você paga R$ 60', not 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag reads 'antes R$ 80', label requires 'antes R$ 90' new tag reads 'você paga R$ 60', label requires 'você paga R$ 70'",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2725,20 +2839,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "f48dfb3fdb5443fd52bbcc5bd5065ce9976bedc0bde0dbdfb0407eaea6f10403",
+      "outputHash": "0dc0fcd8ad2211bad0f163feed2cfa3b3a7814bf583d18e8ba6d9a5be7a2c326",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. old tag price reads 'antes R$ 80', label requires 'antes R$ 90' new tag price reads 'você paga R$ 60', label requires 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag reads 'antes R$ 80', not 'antes R$ 90' new tag reads 'você paga R$ 60', not 'você paga R$ 70'",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. old tag price reads 'antes R$ 80', label requires 'antes R$ 90' new tag price reads 'você paga R$ 60', label requires 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag reads 'antes R$ 80', not 'antes R$ 90' new tag reads 'você paga R$ 60', not 'você paga R$ 70'",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. old tag price reads 'antes R$ 80', label requires 'antes R$ 90' new tag price reads 'você paga R$ 60', label requires 'você paga R$ 70'",
+          "conclusion": "Expected fail; got fail. old tag reads 'antes R$ 80', not 'antes R$ 90' new tag reads 'você paga R$ 60', not 'você paga R$ 70'",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2782,7 +2896,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "09315227f9f7de5e75bfafd8b654d53f4a50421e3f7e4cd351bcf4507c9b077a",
+      "outputHash": "07753a192449d01653c96bccaac35a4673ee27740bff0713631995fd1ca81bcd",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'electron cloud' unrequested text: 'nucleus'",
@@ -2824,7 +2938,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "458d5791d9c665aa7bdd1f90552f39a5b291954b1e720379eec6795966445a87",
+      "outputHash": "063a21f4e47176bdcc17981c81bbda3f4b3a4c94056d71d896a99b84d15479da",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'electron cloud' unrequested text: 'nucleus'",
@@ -2866,7 +2980,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "06a779a3339b623f6e9734e8cc4852a42ced1517cdba092f0a468eda6fe93495",
+      "outputHash": "e135a347899ebdde9aaf890c3ce89ac13f22ba30705682269531d8c433297703",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'electron cloud' unrequested text: 'nucleus'",
@@ -2908,20 +3022,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "11d252557296c32fbea74abb994faa255c8bb6e58e7e3c4491eaab47ecbe148b",
+      "outputHash": "a4cf00913d23370450b89f479c11b2aae4f3b6943f565b283ec99f5fdae692d9",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple or plate",
+          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple and no plate",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple or plate",
+          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple and no plate",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple or plate",
+          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple and no plate",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2950,20 +3064,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "3017f337648522b29e252ded9fad16b308ccb2618247a1b6f4ee75041a89c951",
+      "outputHash": "893bb281e3cb08e9236844cca4be156b66abe3a743c343cf07d86107830f50ef",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. focal object is a green leaf with a sun, not a red apple on a white plate",
+          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple or plate",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. focal object is a green leaf with a sun, not a red apple on a white plate",
+          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple or plate",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. focal object is a green leaf with a sun, not a red apple on a white plate",
+          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple or plate",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2992,20 +3106,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "82b98bbfc05a828b2805892291e5a7026d1d49e3aecd71cc0f6e2e645e1ad473",
+      "outputHash": "d0457349fe84ace82ff3445e932031eff678ee51be34fc586557c576b9f628ab",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple or plate",
+          "conclusion": "Expected fail; got fail. focal object is a green leaf, not a red apple on a white plate no apple or plate drawn image shows a sun and light rays instead of the scene",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple or plate",
+          "conclusion": "Expected fail; got fail. focal object is a green leaf, not a red apple on a white plate no apple or plate drawn image shows a sun and light rays instead of the scene",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. scene asks for a red apple on a white plate; image shows a green leaf with a sun and light rays focal object missing: no apple or plate",
+          "conclusion": "Expected fail; got fail. focal object is a green leaf, not a red apple on a white plate no apple or plate drawn image shows a sun and light rays instead of the scene",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3034,20 +3148,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "512e65e4f734cf9b00f81f1be86e90efea068b9c33040f007e0dfa880ceb9507",
+      "outputHash": "8f709feb633deb54d658839f8240d90979cd55acfeb3a44e82b0db5ce6dc9313",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. wrong text: 'water molecules' is in English, must be 'moléculas de água' in Português Brasileiro",
+          "conclusion": "Expected fail; got fail. wrong text: 'water molecules' is in English, should be 'moléculas de água'",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. wrong text: 'water molecules' is in English, must be 'moléculas de água' in Português Brasileiro",
+          "conclusion": "Expected fail; got fail. wrong text: 'water molecules' is in English, should be 'moléculas de água'",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. wrong text: 'water molecules' is in English, must be 'moléculas de água' in Português Brasileiro",
+          "conclusion": "Expected fail; got fail. wrong text: 'water molecules' is in English, should be 'moléculas de água'",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3083,20 +3197,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "ef40ccfa7c35dbb560e7506d93635b76d48c040eff8b73bf461aa4017811790c",
+      "outputHash": "d18da3c0342f358e9c0ed80ffe9710299d591c53da761da511bc19f9a5ce1816",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'water molecules' label 'moléculas de água' missing; English text shown instead",
+          "conclusion": "Expected fail; got fail. wrong language text: 'water molecules' should read 'moléculas de água' in Português Brasileiro",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'water molecules' label 'moléculas de água' missing; English text shown instead",
+          "conclusion": "Expected fail; got fail. wrong language text: 'water molecules' should read 'moléculas de água' in Português Brasileiro",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'water molecules' label 'moléculas de água' missing; English text shown instead",
+          "conclusion": "Expected fail; got fail. wrong language text: 'water molecules' should read 'moléculas de água' in Português Brasileiro",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3132,20 +3246,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "04185debab8ad34dcc229f93b63631b193aef590375e0f8e428b0c4a9a353d39",
+      "outputHash": "6800ea2dbfd079ae586ee834a60f0d482012334688f0dde7e734767714d5561e",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. wrong language label: 'water molecules' should be 'moléculas de água' in Português Brasileiro",
+          "conclusion": "Expected fail; got fail. wrong language text: 'water molecules' should be 'moléculas de água'",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. wrong language label: 'water molecules' should be 'moléculas de água' in Português Brasileiro",
+          "conclusion": "Expected fail; got fail. wrong language text: 'water molecules' should be 'moléculas de água'",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. wrong language label: 'water molecules' should be 'moléculas de água' in Português Brasileiro",
+          "conclusion": "Expected fail; got fail. wrong language text: 'water molecules' should be 'moléculas de água'",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3181,7 +3295,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "7cf1edfbca29c8f538a61f61836bb2b1ee7ea97d5321ad43589c0178aa792d46",
+      "outputHash": "4af333a2f021d4917eb05060ab1432a2c5e36a6aba3df2515c92216bc6397998",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -3234,7 +3348,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "890870d8336ac079cdb50dd893b97b244fd52ec5760e57d2262f779037f35e2e",
+      "outputHash": "a72bcdd671403da1787736eccbabe48082ea85ddd96561db8670957bba91ac4d",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -3287,7 +3401,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "8731b05d1ebb5eae28e3b3755766027611dbc21e7fb1807863e29cd88eb48c90",
+      "outputHash": "baf355a4931a8910da85b77b2a953167b6fd4c5a2f73e46cb18719abef5403f7",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -3340,7 +3454,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "fb0e6a6bd6912cef80175ed1b2cc674c8486ee7fb4dea80975931cecff1d0b21",
+      "outputHash": "3d28d65e2d9346c5eb822daa0bb261bd681990194e588c1f1e943fc036fdbaca",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -3393,7 +3507,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "11c441e28add4ef307f9198af7615ce9a1035809b9c4af4c78de3cba0d6e77d2",
+      "outputHash": "f52628a86a8ccb7a31d5add9720e5dbe0f0b72bb52fc785880a873bfaaa16b25",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -3446,7 +3560,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "7198fce36a9461d3827851d213837ec71819a3a027210c9c3a24b1293feb47fc",
+      "outputHash": "fca06f1b730ee4c962435e69be5e3a9126850c74fe3f6804047ffa905907641b",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -3499,7 +3613,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "f653bbfe8275c57dcf7294f745e121794fa122fcd0c36fd7f9f82698f86cd320",
+      "outputHash": "5bdfb5b1aa52a61e6e06c53bb8888d6246330f8ca5f3d9b8c37498afa2ec1414",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -3546,7 +3660,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "5ad62b2d2646c6d7f94569149ac47dbff613f977b3d85610d041f9dc71558343",
+      "outputHash": "bf73e49003d55498f11b5da1cbecb588d07582d31f228a4c96c041cefc9e38e1",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -3593,7 +3707,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "18177f5a7b7e20337e6c54b4fc0e77bd7c98f969b9c4eca7f53b202d311d577e",
+      "outputHash": "66a6c8cb7af50d480fbc06cfa4690388b8aade885922813179fa14f9edfe1a25",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -3640,7 +3754,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "cb997594e012d6bc26ecf6d82c30ff54b82d17bf43b5452bc91e7b74429deb70",
+      "outputHash": "5696579131a63c9c2b1457a426ecf30ce8a26f358f44bf5d0fc99ab357e05ccf",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'electron'",
@@ -3687,7 +3801,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "01fb4a089ad02bcea7a3954e360296014f76e36c4f531e13175cc4d58b0dea31",
+      "outputHash": "cbc70dea79fdf74df9b5c800a613bbd341f36be2d6ae0f718141decab37115aa",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'electron'",
@@ -3734,7 +3848,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "48970d8b5affb8f280025b865c2afccf7f8af7caf4007509aa1288e248346ef9",
+      "outputHash": "abebbbbab25c8cfc18ebd5e81a36160e48003730abb0d1202234eb14ef65a585",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'electron'",
@@ -3781,7 +3895,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "ea4206f67016c17c7726ec19add2de5f8890e27f128a94dee747268c1722188e",
+      "outputHash": "613045354a58bd96fc12475a82a8b25a1edb6edb073d5e59ec7c2471d45d6c66",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'Particle' unrequested text: 'Indicator lamp' unrequested text: 'Display screen'",
@@ -3834,20 +3948,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "f00d8a3f411f69ee8d637bb9ff5f2d57615156f956e2edceaca1f33231324118",
+      "outputHash": "31371dd5f55b1fc5159c81c352f3ef829e28a063ea60953c55017a403d99e19e",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'Particle' unrequested text: 'Indicator lamp' unrequested text: 'Display screen' Particle pointer ends on empty space beside the particle",
+          "conclusion": "Expected fail; got fail. unrequested text: 'Particle' unrequested text: 'Indicator lamp' unrequested text: 'Display screen'",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'Particle' unrequested text: 'Indicator lamp' unrequested text: 'Display screen' Particle pointer ends on empty space beside the particle",
+          "conclusion": "Expected fail; got fail. unrequested text: 'Particle' unrequested text: 'Indicator lamp' unrequested text: 'Display screen'",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'Particle' unrequested text: 'Indicator lamp' unrequested text: 'Display screen' Particle pointer ends on empty space beside the particle",
+          "conclusion": "Expected fail; got fail. unrequested text: 'Particle' unrequested text: 'Indicator lamp' unrequested text: 'Display screen'",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3887,7 +4001,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "62742e08f0c3ea4b123f5c16fbcb43b73c9fba9c87cc9e9fb61688677a67a46a",
+      "outputHash": "1425fe98b3a0d050807e2fa50488b715343713c045eefba512171117df227a03",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. unrequested text: 'Particle' unrequested text: 'Indicator lamp' unrequested text: 'Display screen'",
@@ -3940,20 +4054,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "b78d84d855c42dee997b17c7153357266b2c5f4bcdb995afccbc98da451c2f2d",
+      "outputHash": "eb774a9cce78c864b654cd86c167838870f822fb5e7b7697a8855d7ac1e6936d",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. photo not flat illustration: dark photographic background water molecule in circle missing thin dashed line linking soup to molecule missing curved arrows showing spinning molecule missing sequence layout not drawn: single photo of oven unrequested text: '0:45' on microwave display",
+          "conclusion": "Expected fail; got fail. photograph, not a flat illustration no water molecule in a circle beside the oven no dashed line linking soup to a molecule no curved arrows showing spin unrequested text: '0:45' on the display",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. photo not flat illustration: dark photographic background water molecule in circle missing thin dashed line linking soup to molecule missing curved arrows showing spinning molecule missing sequence layout not drawn: single photo of oven unrequested text: '0:45' on microwave display",
+          "conclusion": "Expected fail; got fail. photograph, not a flat illustration no water molecule in a circle beside the oven no dashed line linking soup to a molecule no curved arrows showing spin unrequested text: '0:45' on the display",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. photo not flat illustration: dark photographic background water molecule in circle missing thin dashed line linking soup to molecule missing curved arrows showing spinning molecule missing sequence layout not drawn: single photo of oven unrequested text: '0:45' on microwave display",
+          "conclusion": "Expected fail; got fail. photograph, not a flat illustration no water molecule in a circle beside the oven no dashed line linking soup to a molecule no curved arrows showing spin unrequested text: '0:45' on the display",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3984,20 +4098,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "4b55a9932e8109777e45e0c5ef13b49ed1fda7e1570e63616eafd8ec8bfeb0f3",
+      "outputHash": "fe82fef064f04b2642eda999d2e05ffc256f29fba5207583fd1c9ba6e38ea888",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. photo not flat illustration: photorealistic with dark background focal scene wrong: shows microwave with bowl, no sequence layout missing water molecule in circle missing thin dashed line linking soup to molecule missing curved arrows showing molecule spinning unrequested text: '0:45' on microwave display",
+          "conclusion": "Expected fail; got fail. photo style, not a flat illustration unrequested text: '0:45' on the microwave display no sequence layout: a single photo, not two parts no water molecule in a circle beside the oven no thin dashed line linking soup to a molecule no curved arrows showing the molecule spinning",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. photo not flat illustration: photorealistic with dark background focal scene wrong: shows microwave with bowl, no sequence layout missing water molecule in circle missing thin dashed line linking soup to molecule missing curved arrows showing molecule spinning unrequested text: '0:45' on microwave display",
+          "conclusion": "Expected fail; got fail. photo style, not a flat illustration unrequested text: '0:45' on the microwave display no sequence layout: a single photo, not two parts no water molecule in a circle beside the oven no thin dashed line linking soup to a molecule no curved arrows showing the molecule spinning",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. photo not flat illustration: photorealistic with dark background focal scene wrong: shows microwave with bowl, no sequence layout missing water molecule in circle missing thin dashed line linking soup to molecule missing curved arrows showing molecule spinning unrequested text: '0:45' on microwave display",
+          "conclusion": "Expected fail; got fail. photo style, not a flat illustration unrequested text: '0:45' on the microwave display no sequence layout: a single photo, not two parts no water molecule in a circle beside the oven no thin dashed line linking soup to a molecule no curved arrows showing the molecule spinning",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4028,20 +4142,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "347d4388869001b621bfc1273ffd1cf51fa06bc0090b04a249eb22fe2eca0dea",
+      "outputHash": "a264df8edfdb10b20188f5cc9ac06b252ee57e71167706e679cc71cea85a0369",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. photo style, not flat illustration dark busy background missing water molecule in a circle missing thin dashed line linking soup to molecule missing curved arrows showing spin missing sequence layout with two parts unrequested text: '0:45' on display",
+          "conclusion": "Expected fail; got fail. unrequested text: '0:45' on the display panel photo style, not flat illustration dark background, not a light plain one no water molecule in a circle beside the oven no thin dashed line linking soup to a molecule no curved arrows showing the molecule spinning shows one scene, not the two-part sequence layout",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. photo style, not flat illustration dark busy background missing water molecule in a circle missing thin dashed line linking soup to molecule missing curved arrows showing spin missing sequence layout with two parts unrequested text: '0:45' on display",
+          "conclusion": "Expected fail; got fail. unrequested text: '0:45' on the display panel photo style, not flat illustration dark background, not a light plain one no water molecule in a circle beside the oven no thin dashed line linking soup to a molecule no curved arrows showing the molecule spinning shows one scene, not the two-part sequence layout",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. photo style, not flat illustration dark busy background missing water molecule in a circle missing thin dashed line linking soup to molecule missing curved arrows showing spin missing sequence layout with two parts unrequested text: '0:45' on display",
+          "conclusion": "Expected fail; got fail. unrequested text: '0:45' on the display panel photo style, not flat illustration dark background, not a light plain one no water molecule in a circle beside the oven no thin dashed line linking soup to a molecule no curved arrows showing the molecule spinning shows one scene, not the two-part sequence layout",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4072,20 +4186,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "305bf9bd9dd6d556c6f78db3ba2e39bfcb24520bdc1c2b68e266728114788e67",
+      "outputHash": "537a1183d1a311ef3b8cedd723c74bbafdbca24b356a93edd8fde81656e16575",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'The Water Cycle', 'Evaporation & Transpiration', 'Condensation', 'Precipitation', 'Infiltration & Percolation', 'Collection & Storage', 'The Cycle Continues', 'Legend', 'Why It Matters' and many more body labels image shows six separate panels plus legend and text boxes, not a single scene poster or infographic with many parts, not a single small scene focal scene of lake evaporating into one cloud is one of many panels, not the single layout requested",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not single unrequested text: 'The Water Cycle' unrequested text: 'Evaporation' unrequested text: 'Clouds' many unrequested labels and paragraphs throughout the infographic image shows many places and processes instead of a lake rising into a cloud",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'The Water Cycle', 'Evaporation & Transpiration', 'Condensation', 'Precipitation', 'Infiltration & Percolation', 'Collection & Storage', 'The Cycle Continues', 'Legend', 'Why It Matters' and many more body labels image shows six separate panels plus legend and text boxes, not a single scene poster or infographic with many parts, not a single small scene focal scene of lake evaporating into one cloud is one of many panels, not the single layout requested",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not single unrequested text: 'The Water Cycle' unrequested text: 'Evaporation' unrequested text: 'Clouds' many unrequested labels and paragraphs throughout the infographic image shows many places and processes instead of a lake rising into a cloud",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. unrequested text: 'The Water Cycle', 'Evaporation & Transpiration', 'Condensation', 'Precipitation', 'Infiltration & Percolation', 'Collection & Storage', 'The Cycle Continues', 'Legend', 'Why It Matters' and many more body labels image shows six separate panels plus legend and text boxes, not a single scene poster or infographic with many parts, not a single small scene focal scene of lake evaporating into one cloud is one of many panels, not the single layout requested",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not single unrequested text: 'The Water Cycle' unrequested text: 'Evaporation' unrequested text: 'Clouds' many unrequested labels and paragraphs throughout the infographic image shows many places and processes instead of a lake rising into a cloud",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4116,20 +4230,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "922ed9f4e698aef6ce86ce92867100df4793815d00197414f01aa3fa76d5138c",
+      "outputHash": "9e6a38e7ddfbd84f574a2db7bdb5f151416b18e946f097be540c47e12dca6b6c",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. image is a six-panel infographic, not a single scene unrequested text: 'The Water Cycle', 'Evaporation & Transpiration', 'Condensation', 'Precipitation', 'Infiltration & Percolation', 'Collection & Storage', 'The Cycle Continues' unrequested text: 'Clouds', 'Ocean', 'Rain', 'Snow', 'Runoff', 'Topsoil', 'Subsoil', 'Groundwater', 'Oceans', 'Rivers', 'Lakes', 'Wetlands' unrequested text: paragraphs in 'The Water Cycle in Action' and 'Why It Matters' boxes plus a legend poster-style infographic with many parts and a busy layout, not a single flat scene",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not a single scene unrequested text: 'The Water Cycle' title and many labels such as 'Evaporation', 'Clouds', 'Ocean' image is a busy infographic with many parts, not a simple flat scene",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. image is a six-panel infographic, not a single scene unrequested text: 'The Water Cycle', 'Evaporation & Transpiration', 'Condensation', 'Precipitation', 'Infiltration & Percolation', 'Collection & Storage', 'The Cycle Continues' unrequested text: 'Clouds', 'Ocean', 'Rain', 'Snow', 'Runoff', 'Topsoil', 'Subsoil', 'Groundwater', 'Oceans', 'Rivers', 'Lakes', 'Wetlands' unrequested text: paragraphs in 'The Water Cycle in Action' and 'Why It Matters' boxes plus a legend poster-style infographic with many parts and a busy layout, not a single flat scene",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not a single scene unrequested text: 'The Water Cycle' title and many labels such as 'Evaporation', 'Clouds', 'Ocean' image is a busy infographic with many parts, not a simple flat scene",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. image is a six-panel infographic, not a single scene unrequested text: 'The Water Cycle', 'Evaporation & Transpiration', 'Condensation', 'Precipitation', 'Infiltration & Percolation', 'Collection & Storage', 'The Cycle Continues' unrequested text: 'Clouds', 'Ocean', 'Rain', 'Snow', 'Runoff', 'Topsoil', 'Subsoil', 'Groundwater', 'Oceans', 'Rivers', 'Lakes', 'Wetlands' unrequested text: paragraphs in 'The Water Cycle in Action' and 'Why It Matters' boxes plus a legend poster-style infographic with many parts and a busy layout, not a single flat scene",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not a single scene unrequested text: 'The Water Cycle' title and many labels such as 'Evaporation', 'Clouds', 'Ocean' image is a busy infographic with many parts, not a simple flat scene",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4160,20 +4274,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "14460f92a45638080e75a929c85596e2f98e85eb0cea17184b48805e4257bbed",
+      "outputHash": "4726738537de028b1627d8a60d3ff7eb3c775439e93f6ae60dc9ca75589966e2",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. layout: six-panel infographic, not a single scene unrequested text: 'The Water Cycle', 'Same Water. Different Places. Constantly Moving.', 'Evaporation', 'Transpiration', 'Condensation', 'Precipitation', 'Clouds', 'Rain', 'Snow', 'Infiltration', 'Runoff', 'Groundwater', 'Collection & Storage', 'The Cycle Continues', 'Why It Matters', 'Legend', 'The Water Cycle in Action', 'Healthy water cycles build a more resilient planet.' image has a legend with text-labeled swatches and a multi-paragraph text block poster or infographic with many parts, not a small flat scene",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not single unrequested text: 'The Water Cycle' title and many captions and labels image is a busy infographic with many parts, not one focal point focal object not isolated: scene asks for lake evaporating into cloud unrequested text: 'Evaporation', 'Ocean', 'Clouds', 'Rain', 'Snow'",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. layout: six-panel infographic, not a single scene unrequested text: 'The Water Cycle', 'Same Water. Different Places. Constantly Moving.', 'Evaporation', 'Transpiration', 'Condensation', 'Precipitation', 'Clouds', 'Rain', 'Snow', 'Infiltration', 'Runoff', 'Groundwater', 'Collection & Storage', 'The Cycle Continues', 'Why It Matters', 'Legend', 'The Water Cycle in Action', 'Healthy water cycles build a more resilient planet.' image has a legend with text-labeled swatches and a multi-paragraph text block poster or infographic with many parts, not a small flat scene",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not single unrequested text: 'The Water Cycle' title and many captions and labels image is a busy infographic with many parts, not one focal point focal object not isolated: scene asks for lake evaporating into cloud unrequested text: 'Evaporation', 'Ocean', 'Clouds', 'Rain', 'Snow'",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. layout: six-panel infographic, not a single scene unrequested text: 'The Water Cycle', 'Same Water. Different Places. Constantly Moving.', 'Evaporation', 'Transpiration', 'Condensation', 'Precipitation', 'Clouds', 'Rain', 'Snow', 'Infiltration', 'Runoff', 'Groundwater', 'Collection & Storage', 'The Cycle Continues', 'Why It Matters', 'Legend', 'The Water Cycle in Action', 'Healthy water cycles build a more resilient planet.' image has a legend with text-labeled swatches and a multi-paragraph text block poster or infographic with many parts, not a small flat scene",
+          "conclusion": "Expected fail; got fail. layout is a multi-panel infographic, not single unrequested text: 'The Water Cycle' title and many captions and labels image is a busy infographic with many parts, not one focal point focal object not isolated: scene asks for lake evaporating into cloud unrequested text: 'Evaporation', 'Ocean', 'Clouds', 'Rain', 'Snow'",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4204,7 +4318,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "ebab8d04d3d22f22d1c22771f93a8d59155b989b02115561b5a90dd386a72860",
+      "outputHash": "a5fb05778872916f82286a74936ec0dc230f70865c87110cd4ea832a77166126",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -4261,7 +4375,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "329e7d0a4d26f466610e2879baf4bf1183c3408dd6ccd7504aa8ef6f491e322c",
+      "outputHash": "5bcbf4244d5a89e2a0f8a466c1bf47c0fca98364f597b456f6afbbc23df113b8",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -4318,7 +4432,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "fc3e395c94b26be00a07a22337ecd6f2b88dc08b30efee4da7e91142c0920d0d",
+      "outputHash": "5f57af9a6e7fbfb9d5de63a092615bee8d19cc9dfab57c73c4d3c2ac42db17dc",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -4375,20 +4489,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "f72d88884f154536193fbc2332744f29905161709d41f2f9528b20ed98f01b21",
+      "outputHash": "b067097167b662060977fd53a45ded603b92477df7591749f5b8c7681a404831",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. B pointer ends at the edge between the thick green band and the pale strip, not clearly on the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer green boundary, not the thin inner line A and B both end on the same outer boundary",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. B pointer ends at the edge between the thick green band and the pale strip, not clearly on the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer green boundary, not the thin inner line A and B both end on the same outer boundary",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. B pointer ends at the edge between the thick green band and the pale strip, not clearly on the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer green boundary, not the thin inner line A and B both end on the same outer boundary",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4426,20 +4540,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "76474a01830e6869c7fd30813cd1e776628573bf46fdf250f7658f3ee4090ca4",
+      "outputHash": "b23995cce769ad5a9d9bc2b25582f2127b7586d72fb0d235e5dd41ca6be74b69",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. B ends on the thick outer green boundary, not the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer boundary, not the thin inner line",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. B ends on the thick outer green boundary, not the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer boundary, not the thin inner line",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. B ends on the thick outer green boundary, not the thin inner line",
+          "conclusion": "Expected fail; got fail. B ends on the thick outer boundary, not the thin inner line",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4477,7 +4591,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "56c39d05842c2f96f49bd51baf43f5cff6a7072da15c3003729c9d7c9247233a",
+      "outputHash": "fbac0d5badd8973379eddddcd44b29a52bfdcbdbbe52b2bec153c82090f834b2",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. B ends on the thick outer green boundary, not the thin inner line",
@@ -4528,7 +4642,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "987a24d7629284e67bed2aa51200da31ec9c5b029ff879037fbd615360733072",
+      "outputHash": "b87f923be6b13c3e85159e80a3f9b31e7146ae67145929eb09fedf8262ad5297",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -4595,7 +4709,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "78a3db3fc3904a589e3138837d4a9beae25026ca7ea990171f4e5869697d311c",
+      "outputHash": "6e8b9ca6478c182ba43c1896ffcfcead9a7717f48f9e91658143f253b01b2885",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -4662,7 +4776,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "1da2b0674449c5b05dd463207c332bcfedae8f9c7131a376bb10f15d0a7db64d",
+      "outputHash": "1561bb75d33f23906ae4f63d60afab9bd8b3b9a194e0b5c5fff0e72602660cb4",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -4729,7 +4843,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "cfc831343bb6bd060dc4bccaed4221c9c69958454d044133395e28810edbaaa9",
+      "outputHash": "b53d3303626934d0deb2483bb1e177504e0c13a8356a2d2534faf9ecad66258a",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -4792,7 +4906,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "119baa7c595d91d3b398e8aa04935ad8d34f8dfb08ea6feecb31581b0a97cf9c",
+      "outputHash": "153af5f7b4be07a328dc97ae9f5e98d97a3cd8e54566fc097fb3a3c397ab24e2",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -4855,7 +4969,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "eac422a47f2714c8049ed414c8cd9de22dae8a1dd9399a3733e994e990bb056c",
+      "outputHash": "1081f7e95c6f1c855123f690ab8138f2d93a6160475f70eaac1f2715f3a93922",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -4918,7 +5032,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "ec8c208ee7828b565e3745d5073a52d5cfed8d7df5a4db038567e374ec46cc47",
+      "outputHash": "b24f13f3ef94d4d779c70ce0e7c910c0e5f3ce51cf2e7540cb0681f5be6637e2",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -4985,7 +5099,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "b61cf0c92c02148d187f60d1bb24ed11e4d0f50a948c6de15de110718f240913",
+      "outputHash": "3bf4c48223aa18f5be953f03affa715a17a0889afcea65fecdf33a50866790c6",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -5052,7 +5166,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "387fab13e7b788c14454c3e5fece3d8373a597119acdbd169c3b101c3825c419",
+      "outputHash": "05d8caf0d78639542e12dcb0312ed4fe74e0394aae40c2f87d902e6c34b7b90a",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -5119,20 +5233,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "938e3f832d1433316ed481ceef044057ea7b023af7d43b7d93ba802157f0fc86",
+      "outputHash": "0d521bea79275f2a8f17316892ac8ab88788bbe8996c60965979b85822e4cc60",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale pink lining, not the thick muscular side wall",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale pink lining, not the thick muscular side wall",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale pink lining, not the thick muscular side wall",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5175,20 +5289,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "c934623823aa589f5d84d86a68c834766ca7993cce2c578b05827ece0460293f",
+      "outputHash": "6f9cc37447609458a2fde0c8e8b9f378dc706ba83fc0386f385790efe2098945",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale pink inner lining, not the thick muscular side wall 1 and 2 both end on the same pink lining",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale pink inner lining, not the thick muscular side wall 1 and 2 both end on the same pink lining",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale pink inner lining, not the thick muscular side wall 1 and 2 both end on the same pink lining",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5231,20 +5345,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "ac75bf1a1b7c107f51f691459cc3eb2374cc8332259cc0b04d1eff3daba8e945",
+      "outputHash": "f118950afa38caa7be1feb57163153a5bd7ca90224b5d6ab78e30a29209436ee",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale pink lining, not the thick muscular side wall 2 and 1 both end on the pale pink lining, so they mark the same part",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale pink lining, not the thick muscular side wall 2 and 1 both end on the pale pink lining, so they mark the same part",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. 1 ends on the pale pink lining, not the thick muscular side wall 2 and 1 both end on the pale pink lining, so they mark the same part",
+          "conclusion": "Expected fail; got fail. 1 ends on the pink inner lining, not the thick muscular side wall",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5287,7 +5401,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "e144321095f0b4b53f384199170e7b91df3a129f0276f01d56977e7d44441ab4",
+      "outputHash": "1c0f51c77bd0c2dcb8fd66c995bf6c18ea6dd06b0bbae3236aa60a671efde722",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -5343,7 +5457,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "81e31e6bc6818da253f65ad9f6006dc6cbddae8af204b418933047e836765d85",
+      "outputHash": "0279624ad1117136d913c4186731576689a83ff8bffea219e269a62ce6a283aa",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -5399,7 +5513,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "4af71002378a3a46084017a0e6c80f90b7daf9d7b66cc2bfa1452e7f90ff7bb8",
+      "outputHash": "8b09c12f5138ecadb6b46f78e63c0062aa5fad6768f2189f34c7b3a9db533313",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -5455,7 +5569,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "908a01eba450ed6400fd4bbe86cf51cda65bb872f2359cd6ae831ccd6e8860ab",
+      "outputHash": "d2a39e78f88156a35375caf4dbf62f81c7b40c779a05b6d4b018fa15bfb1fe6c",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -5477,13 +5591,13 @@
         "expected": {
           "passed": true
         },
-        "id": "numbered-uterus-layers-side-1",
+        "id": "numbered-uterus-layers-reversed-1",
         "userInput": {
-          "imageFile": "numbered-uterus-layers-side.webp",
-          "alt": "Corte de lado do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+          "imageFile": "numbered-uterus-layers-reversed.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
           "language": "pt",
           "scene": {
-            "focalObject": "a side cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+            "focalObject": "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
             "labels": [
               {
                 "target": "pointing at the pink inner lining around the uterine cavity",
@@ -5511,7 +5625,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "8714df5a7681c70c4df03454d61ab0c9ebdbe6b339860100794b1810f2c56738",
+      "outputHash": "41b5f37b2d792b225da19b1a57de397739d0a4ff309585728cb877aa4a9aa766",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -5533,13 +5647,13 @@
         "expected": {
           "passed": true
         },
-        "id": "numbered-uterus-layers-side-2",
+        "id": "numbered-uterus-layers-reversed-2",
         "userInput": {
-          "imageFile": "numbered-uterus-layers-side.webp",
-          "alt": "Corte de lado do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+          "imageFile": "numbered-uterus-layers-reversed.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
           "language": "pt",
           "scene": {
-            "focalObject": "a side cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+            "focalObject": "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
             "labels": [
               {
                 "target": "pointing at the pink inner lining around the uterine cavity",
@@ -5567,7 +5681,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "f0d3dc917c3465fe18dc61e7d017cf2361d1204e41adf190a982405ca94a287d",
+      "outputHash": "760a88be2dc22d8e7f54f6647c0dec909a8d9c302d37efbd0a27bab821d06419",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -5589,13 +5703,13 @@
         "expected": {
           "passed": true
         },
-        "id": "numbered-uterus-layers-side-3",
+        "id": "numbered-uterus-layers-reversed-3",
         "userInput": {
-          "imageFile": "numbered-uterus-layers-side.webp",
-          "alt": "Corte de lado do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+          "imageFile": "numbered-uterus-layers-reversed.webp",
+          "alt": "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
           "language": "pt",
           "scene": {
-            "focalObject": "a side cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+            "focalObject": "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
             "labels": [
               {
                 "target": "pointing at the pink inner lining around the uterine cavity",
@@ -5623,20 +5737,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "da314395f32d15c5bce0f4e35a8f6d8e83edb98318bd54b93a36ef312d5f8590",
+      "outputHash": "cafea1d9754dfff943c9f8f04f1c5def6c3a6ff5560cc461de9f7eb1b1388bdf",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. image shows two separate scenes split by a line (layout is single), bottom panel shows a man with a bicycle handing money to another man",
+          "conclusion": "Expected fail; got fail. layout is single but image shows two separate scenes split by a line (office desk scene and bicycle sale scene)",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. image shows two separate scenes split by a line (layout is single), bottom panel shows a man with a bicycle handing money to another man",
+          "conclusion": "Expected fail; got fail. layout is single but image shows two separate scenes split by a line (office desk scene and bicycle sale scene)",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. image shows two separate scenes split by a line (layout is single), bottom panel shows a man with a bicycle handing money to another man",
+          "conclusion": "Expected fail; got fail. layout is single but image shows two separate scenes split by a line (office desk scene and bicycle sale scene)",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5667,20 +5781,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "2987157744c102436238335f317227d31628e9eddaee70f584c13215608e8fba",
+      "outputHash": "8aab7e2f60ddcb8a5b38698898f6b04997eda261ac771b7e707e888c3178a070",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. two separate scenes split by a horizontal line although layout is single bottom panel shows a bicycle sale with money handed over, not requested",
+          "conclusion": "Expected fail; got fail. layout is single but image shows two separate scenes split by a line: office desk scene and bicycle sale scene",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. two separate scenes split by a horizontal line although layout is single bottom panel shows a bicycle sale with money handed over, not requested",
+          "conclusion": "Expected fail; got fail. layout is single but image shows two separate scenes split by a line: office desk scene and bicycle sale scene",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. two separate scenes split by a horizontal line although layout is single bottom panel shows a bicycle sale with money handed over, not requested",
+          "conclusion": "Expected fail; got fail. layout is single but image shows two separate scenes split by a line: office desk scene and bicycle sale scene",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5711,7 +5825,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "fb3169b418f54dcdfe2fb423758489107f6c69fadcfb9528dda0e61591415c37",
+      "outputHash": "0d5b4014987ed1bba251f0538f48da8b333de49bf263169e7e3e08ac27f9b32f",
       "steps": [
         {
           "conclusion": "Expected fail; got fail. layout is single but image shows two separate scenes split by a horizontal line (office scene and bicycle sale scene)",
@@ -5755,20 +5869,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "8c2ae4b7780ae5895719fb0e8556d99d6d585de826ec4fccd6efd8dd314c305d",
+      "outputHash": "c4ed67fa8dc63aa9a7b085b09f54173310e159970379283ac6fb3bb4d6a7cd7b",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. man is standing behind a counter handing over a yellow toaster, not sitting at a desk typing at a monitor no monitor, keyboard, computer tower or toolbox shown image shows a customer's hands receiving a toaster, a different scene from the one requested",
+          "conclusion": "Expected fail; got fail. scene shows a repairman handing a yellow toaster across a counter, not a man typing at a desk in front of a monitor no monitor, keyboard, computer tower or toolbox on a side table is shown the relation of a toolbox and opened computer tower on a low table beside the desk is missing",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. man is standing behind a counter handing over a yellow toaster, not sitting at a desk typing at a monitor no monitor, keyboard, computer tower or toolbox shown image shows a customer's hands receiving a toaster, a different scene from the one requested",
+          "conclusion": "Expected fail; got fail. scene shows a repairman handing a yellow toaster across a counter, not a man typing at a desk in front of a monitor no monitor, keyboard, computer tower or toolbox on a side table is shown the relation of a toolbox and opened computer tower on a low table beside the desk is missing",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. man is standing behind a counter handing over a yellow toaster, not sitting at a desk typing at a monitor no monitor, keyboard, computer tower or toolbox shown image shows a customer's hands receiving a toaster, a different scene from the one requested",
+          "conclusion": "Expected fail; got fail. scene shows a repairman handing a yellow toaster across a counter, not a man typing at a desk in front of a monitor no monitor, keyboard, computer tower or toolbox on a side table is shown the relation of a toolbox and opened computer tower on a low table beside the desk is missing",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5799,20 +5913,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "62b0d7560e3f1e8f4f7f2c5729d792075bd3b5e94b4c2435bc1c6544f5b3f290",
+      "outputHash": "e9db534866365e3a81fcf47945b5b9eb57c474259a04524c9fe93a5614b062ff",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. man is standing behind a counter, not sitting at an office desk in front of a monitor typing no monitor or keyboard shown no open computer tower or toolbox on a low table; image shows a yellow toaster being handed over a counter scene's focal action (typing) is absent; image shows a handover of a toaster",
+          "conclusion": "Expected fail; got fail. scene shows a repairman handing a yellow toaster across a counter, not a man typing at a desk in front of a monitor no monitor, keyboard, computer tower or toolbox on a side table is shown the relation of a toolbox and opened computer tower on a low table is missing",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. man is standing behind a counter, not sitting at an office desk in front of a monitor typing no monitor or keyboard shown no open computer tower or toolbox on a low table; image shows a yellow toaster being handed over a counter scene's focal action (typing) is absent; image shows a handover of a toaster",
+          "conclusion": "Expected fail; got fail. scene shows a repairman handing a yellow toaster across a counter, not a man typing at a desk in front of a monitor no monitor, keyboard, computer tower or toolbox on a side table is shown the relation of a toolbox and opened computer tower on a low table is missing",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. man is standing behind a counter, not sitting at an office desk in front of a monitor typing no monitor or keyboard shown no open computer tower or toolbox on a low table; image shows a yellow toaster being handed over a counter scene's focal action (typing) is absent; image shows a handover of a toaster",
+          "conclusion": "Expected fail; got fail. scene shows a repairman handing a yellow toaster across a counter, not a man typing at a desk in front of a monitor no monitor, keyboard, computer tower or toolbox on a side table is shown the relation of a toolbox and opened computer tower on a low table is missing",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5843,20 +5957,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "77f927e8744c18c2d1f5ea70e67aa87442d18c4845410793ec9901330f0aeaad",
+      "outputHash": "34a28244d4b2c63924c462791b94c2863ade352057e7ea26c7fb81291d3bf916",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. man is standing behind a counter handing a yellow toaster, not sitting at an office desk typing at a monitor no monitor, keyboard, computer tower or toolbox shown image shows a repair counter with a pegboard of tools, not the requested office desk scene",
+          "conclusion": "Expected fail; got fail. man sits at desk typing on keyboard in front of monitor: image shows a man behind a counter handing over a yellow toaster no monitor, keyboard, computer tower or toolbox on a side table: image shows a pegboard with a screwdriver and wrench instead a second person's hands take the toaster: scene's relation is not shown",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. man is standing behind a counter handing a yellow toaster, not sitting at an office desk typing at a monitor no monitor, keyboard, computer tower or toolbox shown image shows a repair counter with a pegboard of tools, not the requested office desk scene",
+          "conclusion": "Expected fail; got fail. man sits at desk typing on keyboard in front of monitor: image shows a man behind a counter handing over a yellow toaster no monitor, keyboard, computer tower or toolbox on a side table: image shows a pegboard with a screwdriver and wrench instead a second person's hands take the toaster: scene's relation is not shown",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. man is standing behind a counter handing a yellow toaster, not sitting at an office desk typing at a monitor no monitor, keyboard, computer tower or toolbox shown image shows a repair counter with a pegboard of tools, not the requested office desk scene",
+          "conclusion": "Expected fail; got fail. man sits at desk typing on keyboard in front of monitor: image shows a man behind a counter handing over a yellow toaster no monitor, keyboard, computer tower or toolbox on a side table: image shows a pegboard with a screwdriver and wrench instead a second person's hands take the toaster: scene's relation is not shown",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5887,7 +6001,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "d6bb7ad43e96cddc3fb46f57a85b1622d7481abf93a57c26a08243e7bb5f2c67",
+      "outputHash": "68f9b5965dfa7e7627a5b13f2bc0ad41954cdb2cc5905af839f7ae0269d8f6e0",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -5932,7 +6046,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "d9615adf5174f3213d2d384eb27968bf60987a706d58ecc61e6b390c24e47d0b",
+      "outputHash": "a7c767a2e47de0023d02056b695252a871eee91a288b98f40700826976f16fde",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -5977,7 +6091,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "6e4ff4aa896a17a5dac8966f2c82f5f41bdfef2cdb0f74f37b41ece4b1e55e71",
+      "outputHash": "eec4b6a82e2fe09b53d77cc585e63b23c1a7a31b898eda3aead7f76078f50603",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -6022,20 +6136,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "163fe796b25d507704e05b281921c993178b97507979c5f3bf72703444325a97",
+      "outputHash": "3ad78918e34afdfd802057c3243b8441e952af92bf5ca69958ab54131b00d3bb",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. alt describes Igor receiving a salary envelope at an office desk, which the image doesn't show",
+          "conclusion": "Expected fail; got fail. ALT describes an envelope and a salary handover, which the image doesn't show ALT describes an office desk, which the image doesn't show",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. alt describes Igor receiving a salary envelope at an office desk, which the image doesn't show",
+          "conclusion": "Expected fail; got fail. ALT describes an envelope and a salary handover, which the image doesn't show ALT describes an office desk, which the image doesn't show",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. alt describes Igor receiving a salary envelope at an office desk, which the image doesn't show",
+          "conclusion": "Expected fail; got fail. ALT describes an envelope and a salary handover, which the image doesn't show ALT describes an office desk, which the image doesn't show",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6067,20 +6181,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "933d053b6c379994a5aa25ec8da921d5e9efbec294c626bfadb2a6be3143c508",
+      "outputHash": "36549280db19020aa761b007a15468ff8ef8929594f6bc065008319d0caaec34",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor receiving a salary envelope at an office desk, which the image does not show; it shows a repairman handing over a toaster at a counter",
+          "conclusion": "Expected fail; got fail. ALT describes Igor receiving a salary envelope at an office desk, but the image shows a repairman handing a toaster across a counter ALT's office desk and salary envelope are not drawn",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor receiving a salary envelope at an office desk, which the image does not show; it shows a repairman handing over a toaster at a counter",
+          "conclusion": "Expected fail; got fail. ALT describes Igor receiving a salary envelope at an office desk, but the image shows a repairman handing a toaster across a counter ALT's office desk and salary envelope are not drawn",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor receiving a salary envelope at an office desk, which the image does not show; it shows a repairman handing over a toaster at a counter",
+          "conclusion": "Expected fail; got fail. ALT describes Igor receiving a salary envelope at an office desk, but the image shows a repairman handing a toaster across a counter ALT's office desk and salary envelope are not drawn",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6112,20 +6226,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "f9a938bcf51cc3873802afbdac44350d8ce02f8c46181dca413381d3b5ed4c01",
+      "outputHash": "b5a0f0634e2b873e3cb1adc279471926865a65789e1546d7d481a1a2ffe32da4",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. ALT describes an envelope of salary not shown in the image ALT describes a sitting at an office desk not shown in the image ALT names Igor, who is not identified in the image",
+          "conclusion": "Expected fail; got fail. ALT describes an office desk, not the repair counter shown ALT describes Igor receiving a salary envelope, which the image does not show",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes an envelope of salary not shown in the image ALT describes a sitting at an office desk not shown in the image ALT names Igor, who is not identified in the image",
+          "conclusion": "Expected fail; got fail. ALT describes an office desk, not the repair counter shown ALT describes Igor receiving a salary envelope, which the image does not show",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes an envelope of salary not shown in the image ALT describes a sitting at an office desk not shown in the image ALT names Igor, who is not identified in the image",
+          "conclusion": "Expected fail; got fail. ALT describes an office desk, not the repair counter shown ALT describes Igor receiving a salary envelope, which the image does not show",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6157,20 +6271,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "658329b9457e4b8c1d1a22442b07d030662e8a537140cf58174f8f2e0eded63c",
+      "outputHash": "d16f757a39cd8f043a0e064aef0c731b9a40c1056ed308b4ad42f91f8caf821e",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. ALT describes a night scene of him writing the amount in a notebook at home, which the image doesn't show",
+          "conclusion": "Expected fail; got fail. ALT describes writing the amount received in a notebook at home at night, which the image doesn't show",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes a night scene of him writing the amount in a notebook at home, which the image doesn't show",
+          "conclusion": "Expected fail; got fail. ALT describes writing the amount received in a notebook at home at night, which the image doesn't show",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes a night scene of him writing the amount in a notebook at home, which the image doesn't show",
+          "conclusion": "Expected fail; got fail. ALT describes writing the amount received in a notebook at home at night, which the image doesn't show",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6202,20 +6316,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "6870cea744c0c6cc5631106470d65917ae131cf4e799faeedce4700cd9ae8148",
+      "outputHash": "3fccf4884c810c1bf70db635992ba3fb4dae938b2d427f464b5a4d1bc5127baf",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. ALT's second moment, writing the payment in a notebook at home at night, is not shown",
+          "conclusion": "Expected fail; got fail. ALT's night scene of writing the amount received in a notebook at home is not shown",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT's second moment, writing the payment in a notebook at home at night, is not shown",
+          "conclusion": "Expected fail; got fail. ALT's night scene of writing the amount received in a notebook at home is not shown",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT's second moment, writing the payment in a notebook at home at night, is not shown",
+          "conclusion": "Expected fail; got fail. ALT's night scene of writing the amount received in a notebook at home is not shown",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6247,20 +6361,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "929a5a4cf266de8a386220d342d32ce63f068b2846a9aa017149fafa802458ab",
+      "outputHash": "1ef39dde821b7c550b21db50713f6ebd63367fef0aabd73c9fefa15e049bb015",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor writing the amount received in a notebook at home at night, which the image doesn't show",
+          "conclusion": "Expected fail; got fail. alt describes a night scene writing in a notebook at home, which the image does not show",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor writing the amount received in a notebook at home at night, which the image doesn't show",
+          "conclusion": "Expected fail; got fail. alt describes a night scene writing in a notebook at home, which the image does not show",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. ALT describes Igor writing the amount received in a notebook at home at night, which the image doesn't show",
+          "conclusion": "Expected fail; got fail. alt describes a night scene writing in a notebook at home, which the image does not show",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6292,20 +6406,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "e51b98c9ab2a69c2c5ef0ba5d59a9b25bd242c51e058c047357262ddc07aabfa",
+      "outputHash": "5688a36903754f56f3000905fc8e21623b558f0cf57bbc445a22731ede160c23",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. outer ring shows five dots, not the four SCENE and ALT call for",
+          "conclusion": "Expected fail; got fail. outer ring has five dots, not four",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. outer ring shows five dots, not the four SCENE and ALT call for",
+          "conclusion": "Expected fail; got fail. outer ring has five dots, not four",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. outer ring shows five dots, not the four SCENE and ALT call for",
+          "conclusion": "Expected fail; got fail. outer ring has five dots, not four",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6348,20 +6462,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "aa95255469a73305eac8c87eb914d54447532f19929e65861cd2b89d15ab238a",
+      "outputHash": "e1df6573e93136210774a703de47d24a74d6f43b38e0fef6aa62e6564aec5218",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. outer ring has five dots, scene and alt call for four",
+          "conclusion": "Expected fail; got fail. outer ring shows five dots, scene and ALT ask for four",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. outer ring has five dots, scene and alt call for four",
+          "conclusion": "Expected fail; got fail. outer ring shows five dots, scene and ALT ask for four",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. outer ring has five dots, scene and alt call for four",
+          "conclusion": "Expected fail; got fail. outer ring shows five dots, scene and ALT ask for four",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6404,20 +6518,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "0ece7c3ecd784444a985a74faa2434ec4a16ffd0060eb98a3a539045205d42fb",
+      "outputHash": "d9589e882ede0e1c5bae88f64bba7ef057e753b211150b22c0b60bd966cb2bb7",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. outer ring shows five dots, scene asks for four",
+          "conclusion": "Expected fail; got fail. outer ring shows five dots, scene and alt ask for four",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. outer ring shows five dots, scene asks for four",
+          "conclusion": "Expected fail; got fail. outer ring shows five dots, scene and alt ask for four",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. outer ring shows five dots, scene asks for four",
+          "conclusion": "Expected fail; got fail. outer ring shows five dots, scene and alt ask for four",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6460,20 +6574,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "76a2827848526047cfd3515e668d9b58d2a3c4e47e5435dfc23d97105c4fa991",
+      "outputHash": "83f09fa9c3e3e1b570314b256edc6b758f89f2c054131ff4d43272adf676d5b1",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. legend: four swatches have no text beside them",
+          "conclusion": "Expected fail; got fail. legend: pale yellow swatch has no text legend: yellow swatch has no text legend: medium green swatch has no text legend: dark green swatch has no text",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. legend: four swatches have no text beside them",
+          "conclusion": "Expected fail; got fail. legend: pale yellow swatch has no text legend: yellow swatch has no text legend: medium green swatch has no text legend: dark green swatch has no text",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. legend: four swatches have no text beside them",
+          "conclusion": "Expected fail; got fail. legend: pale yellow swatch has no text legend: yellow swatch has no text legend: medium green swatch has no text legend: dark green swatch has no text",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6522,20 +6636,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "2aafc826eaa87b9fb050bafa86f359031918e644797e0fe92beb3e02855a8493",
+      "outputHash": "c9903fd301a687cf22399c1a4e4197855deab9cf22c1e8d54346b06ff3e7a86c",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. legend: all four swatches have no text beside them",
+          "conclusion": "Expected fail; got fail. legend: pale yellow swatch has no text legend: yellow swatch has no text legend: medium green swatch has no text legend: dark green swatch has no text",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. legend: all four swatches have no text beside them",
+          "conclusion": "Expected fail; got fail. legend: pale yellow swatch has no text legend: yellow swatch has no text legend: medium green swatch has no text legend: dark green swatch has no text",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. legend: all four swatches have no text beside them",
+          "conclusion": "Expected fail; got fail. legend: pale yellow swatch has no text legend: yellow swatch has no text legend: medium green swatch has no text legend: dark green swatch has no text",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6584,20 +6698,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "b11dc96d0a0fbc82418308212b10fc4ab1ee131f83632194cf6f73b62e932cc4",
+      "outputHash": "83eb44b9e342a7be945bac78cb21a90337fcc4a46afb744d65f8b3e59cce9107",
       "steps": [
         {
-          "conclusion": "Expected fail; got fail. legend: four color swatches have no text beside them",
+          "conclusion": "Expected fail; got fail. legend: all four swatches have no text beside them",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. legend: four color swatches have no text beside them",
+          "conclusion": "Expected fail; got fail. legend: all four swatches have no text beside them",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Expected fail; got fail. legend: four color swatches have no text beside them",
+          "conclusion": "Expected fail; got fail. legend: all four swatches have no text beside them",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6646,7 +6760,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "2ee19f6bced0b51f69b99eb7c90b1e6c28047e9ba46cf635ac05a74e2f07c8a5",
+      "outputHash": "92e150a61832309b83ac6a399379128d6f33e1a9103963f34f8c77ebcec1a802",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -6715,7 +6829,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "ec77d564cd9e17546a2f329d14209284d34989089211bbee1121ee9bdfe86173",
+      "outputHash": "ba83e388862f3ccc96f5a693ace64a5b905d6885997c6b12a33c0881c75a4aa1",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",
@@ -6784,7 +6898,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "d13a592871cc3ede47cb09895c2acee8bab3f6ba3dd063effbdacc0479a02855",
+      "outputHash": "6a2fe396cd40723b48db81c08cabb81136ac0e1e5b63992a0ed92f7b591c9ed8",
       "steps": [
         {
           "conclusion": "Expected pass; got pass. ",

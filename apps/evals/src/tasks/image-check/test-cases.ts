@@ -99,9 +99,9 @@ const uterusFront: ImageScene = {
   relation: "The thick side walls surround the cavity above and narrow into the lower part below",
 };
 
-const uterusSide: ImageScene = {
+const uterusLiningFirst: ImageScene = {
   ...numberedScene(
-    "a side cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
+    "a frontal cross-section of a non-pregnant uterus above the upper part of the vagina, with an open continuous space from the vagina through the narrow canal of the lower part into the uterine cavity, a light pink inner lining around the cavity, and a thick muscular wall surrounding it",
     [
       "pink inner lining around the uterine cavity",
       "thick muscular wall of the uterus",
@@ -498,12 +498,12 @@ export const TEST_CASES = [
   }),
   checkCase({
     expected: true,
-    id: "numbered-uterus-layers-side",
-    imageFile: "numbered-uterus-layers-side.webp",
+    id: "numbered-uterus-layers-reversed",
+    imageFile: "numbered-uterus-layers-reversed.webp",
     input: {
-      alt: "Corte de lado do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
+      alt: "Corte de frente do útero sobre a vagina: 1 no forro rosa de dentro, 2 na parede grossa de fora, 3 no trecho estreito de baixo que leva à vagina.",
       language: "pt",
-      scene: uterusSide,
+      scene: uterusLiningFirst,
     },
   }),
   checkCase({

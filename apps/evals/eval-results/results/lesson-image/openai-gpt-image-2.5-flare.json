@@ -1427,22 +1427,22 @@
       "categoryScores": [
         {
           "categoryId": "teaches",
-          "reasoning": "The frontal cut of the uterus over the upper vagina is recognizable. Line 1 ends in the muscle wall, line 2 on the pale lining and line 3 on the narrow lower part with the canal, each on a distinct layer. The overly wide cavity slightly misrepresents the non-pregnant state.",
-          "score": 8,
+          "reasoning": "The frontal cut of the uterus over the vagina is clear and recognizable. Line 1 ends in the muscular wall and line 2 on the pale lining, as required. Line 3 reaches the cervix area but ends near the pale canal lining, so it reads slightly ambiguously. The cavity is wider than the scene's narrow cavity.",
+          "score": 7,
           "label": "Shows the idea",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "Flat shapes, soft colors and a single focal object on plain white, edge to edge, with no frame and generous space. The grey-blue vaginal lumen is a somewhat heavy, off-palette accent.",
-          "score": 8,
+          "reasoning": "Flat, soft pink shapes with a teal accent and a soft shadow, set on a plain white background with no frame. It is a single focal object with ample empty space. The tubes and ovaries add a little detail, but it stays clean and on style.",
+          "score": 9,
           "label": "House style",
           "weight": 35
         },
         {
           "categoryId": "text",
-          "reasoning": "Only the numbers 1, 2 and 3 appear, each legible in a badge and connected by a line to the correct part. There is no extra text.",
-          "score": 10,
+          "reasoning": "Only the numbers 1, 2 and 3 appear, legible in teal circles and placed near their targets. Label 3's endpoint placement is slightly imprecise.",
+          "score": 9,
           "label": "Text",
           "weight": 25
         },
@@ -1457,14 +1457,14 @@
       "judge": {
         "modelId": "anthropic/claude-opus-5.5",
         "usage": {
-          "cacheReadTokens": 1259,
-          "cacheWriteTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 1259,
           "inputTokens": 4365,
-          "outputTokens": 941,
-          "reasoningTokens": 363
+          "outputTokens": 1043,
+          "reasoningTokens": 480
         }
       },
-      "outputHash": "5936c0077aa18d63cd5a8770b90f150348d75d6b31fab1ca5b18b6c68d20aebd",
+      "outputHash": "f1632be20962e9ec506385282b8eeff538e4ddb564ae48c30dad01c7d1d70815",
       "steps": [
         {
           "conclusion": "None",
@@ -1472,12 +1472,12 @@
           "score": 10
         },
         {
-          "conclusion": "The uterine cavity is drawn as a wide, dark-filled triangle rather than the narrow slit of a non-pregnant uterus. The vaginal lumen is a heavy grey-blue that draws the eye and reads oddly as anatomy. Label 3's dot sits right on the central canal, between thin pale lining strips, so it reads slightly less clearly as the whole narrow lower part.",
+          "conclusion": "Label 3's dot lands on the pale canal-lining strip at the edge of the cervix rather than clearly in the cervical body, which slightly blurs it with label 2's layer. The uterine cavity is drawn broad and dark rather than narrow, and the cervix is not strongly set apart from the uterine body.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Narrow the uterine cavity and thicken the muscular walls proportionally. Make the vaginal lumen a soft tint that matches the palette. End line 3 on the cervical tissue beside the canal so it clearly names the narrow lower part.",
+          "conclusion": "Move the end of line 3 to the middle of the cervical tissue beside the canal. Narrow the cavity to a slit. Make the cervix's narrowing and its junction with the vagina more distinct.",
           "kind": "potentialImprovements",
           "score": 8
         }
@@ -1517,22 +1517,22 @@
       "categoryScores": [
         {
           "categoryId": "teaches",
-          "reasoning": "The frontal cut of the uterus over the upper vagina is clear. Line 1 ends in the muscular wall, line 2 on the pale lining and line 3 on the narrow cervix, each on a distinct layer. The oversized cavity slightly weakens the 'thick wall' reading.",
-          "score": 8,
+          "reasoning": "The frontal uterus is clear, with the muscular wall (1) and lining (2) correctly marked. Line 3 ends on the same pale lining layer as label 2, and the canal is wrongly shown running through the whole vagina, which misleads a beginner.",
+          "score": 5,
           "label": "Shows the idea",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "Flat shapes, soft pinks with a teal accent, and a plain white background with no frame. The added tubes and ovaries widen the composition and slightly dilute the single-focus look.",
-          "score": 8,
+          "reasoning": "Flat shapes on a plain white background with no frame and plenty of space suit the house style. The dark slate vagina breaks the soft palette, and the tubes and ovaries add some extra detail.",
+          "score": 7,
           "label": "House style",
           "weight": 35
         },
         {
           "categoryId": "text",
-          "reasoning": "Only the labels 1, 2 and 3 appear. They are legible and sit next to their targets, with no other text.",
-          "score": 10,
+          "reasoning": "Only the numbers 1, 2 and 3 appear, and they are legible. Label 3, however, effectively points at the lining layer rather than clearly at the lower part.",
+          "score": 7,
           "label": "Text",
           "weight": 25
         },
@@ -1547,27 +1547,27 @@
       "judge": {
         "modelId": "anthropic/claude-opus-5.5",
         "usage": {
-          "cacheReadTokens": 1259,
-          "cacheWriteTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 1259,
           "inputTokens": 4365,
-          "outputTokens": 855,
-          "reasoningTokens": 323
+          "outputTokens": 943,
+          "reasoningTokens": 329
         }
       },
-      "outputHash": "d6e8028b204c63b9b1c58b60051022a3e9e55266db3a1d4892b9cef0b828e9e1",
+      "outputHash": "081486e4d26959202c29f07482b033be4289331b871069493dc6b70b526f8acc",
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "Label 3's line ends on the pale pink lining strip running down the cervical canal, the same layer that label 2 marks, rather than clearly on the narrow lower part's muscular body. A learner could read 2 and 3 as the same tissue. The vagina is also drawn as an odd dark slate-blue block, with the pink canal continuing all the way through it to the bottom, which is anatomically misleading.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "The uterine cavity is drawn very wide and roomy rather than as a narrow slit, so the muscular walls look thinner than the 'thick muscular wall' idea suggests. The unrequested fallopian tubes and faint ovaries add extra elements beyond the uterus-over-vagina focus.",
+          "conclusion": "The dark blue-gray vagina clashes with the soft pink palette and draws the eye away from the uterus. The ovaries and tubes add extra detail that the scene does not need.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Narrow the cavity and thicken the side walls so label 1's layer clearly dominates. Drop or simplify the tubes and ovaries to keep the focus on the cut section. Place label 3's endpoint more clearly on the cervical tissue rather than inside the canal.",
+          "conclusion": "End line 3 on the muscular tissue of the cervix beside the canal, not on the pale strip. Draw the vagina in a soft, related tone with an open lumen, and stop the cervical canal where it opens into the vagina.",
           "kind": "potentialImprovements",
           "score": 8
         }
@@ -1607,21 +1607,21 @@
       "categoryScores": [
         {
           "categoryId": "teaches",
-          "reasoning": "A recognizable frontal uterus sits over the upper vagina. Number 1 ends in the thick muscular wall, number 2 on the pale lining, and number 3 on the narrow lower part. Number 3 is slightly close to the lining strip, and the cervical canal is drawn wide.",
+          "reasoning": "The frontal section of the uterus over the vagina is clear and recognizable. The wall, the lining and the narrow cervix with its canal are distinguishable, and each label lands on a different correct layer. Minor weaknesses: dot 1 sits near the lining edge, and the cavity is oversized.",
           "score": 8,
           "label": "Shows the idea",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "The picture is flat with soft shapes, a white background, plenty of space, a soft palette and a teal accent. The slate-blue vagina is a slightly discordant color, and the extra organs add mild busyness.",
-          "score": 8,
+          "reasoning": "Flat shapes, soft pinks with a single teal accent, a pure white background with no frame, and good empty space. The added tubes and ovaries make it a little busier, but it stays on style.",
+          "score": 9,
           "label": "House style",
           "weight": 35
         },
         {
           "categoryId": "text",
-          "reasoning": "Only 1, 2 and 3 appear. Each is legible in a teal badge and placed near its part.",
+          "reasoning": "Only the numbers 1, 2 and 3 appear, each clear and legible, with no extra text.",
           "score": 10,
           "label": "Text",
           "weight": 25
@@ -1637,14 +1637,14 @@
       "judge": {
         "modelId": "anthropic/claude-opus-5.5",
         "usage": {
-          "cacheReadTokens": 1259,
-          "cacheWriteTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 1259,
           "inputTokens": 4365,
-          "outputTokens": 971,
-          "reasoningTokens": 407
+          "outputTokens": 932,
+          "reasoningTokens": 384
         }
       },
-      "outputHash": "5d1ca12a9abe89d1bc5da790ec12058a612c216e451ad4e13788feb560029860",
+      "outputHash": "919106b3e2ed4bcaa6c218a40faaeee239c4f3ac471174951bcffa58d943d665",
       "steps": [
         {
           "conclusion": "None",
@@ -1652,12 +1652,12 @@
           "score": 10
         },
         {
-          "conclusion": "Number 3's dot sits right beside the pale lining strip, which continues down into the cervix, so it could be misread as pointing at the lining rather than the narrow lower part. The slate-blue vaginal interior is an odd color that clashes with the soft pink palette. The cervical canal looks almost as wide as the cavity, which weakens the narrow-canal idea.",
+          "conclusion": "Label 1's endpoint sits very close to the boundary between the muscular wall and the pale lining, so it could read as ambiguous at a glance. Label 3's dot lands inside the dark canal rather than clearly on the cervical tissue. The uterine cavity is drawn unusually wide and dark for a non-pregnant uterus.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Move number 3's dot clearly into the cervical wall, away from the lining. Draw a narrower central canal through the cervix. Use a soft pink or neutral tone for the vaginal interior. Consider dropping or simplifying the ovaries and tubes to keep focus on the uterine layers.",
+          "conclusion": "Move dot 1 farther into the middle of the thick wall and dot 3 onto the cervix tissue beside the canal. Narrow the cavity to a slit-like shape. Consider simplifying or fading the unrequested tubes and ovaries so the focus stays on the three labeled layers.",
           "kind": "potentialImprovements",
           "score": 8
         }
@@ -1697,22 +1697,22 @@
       "categoryScores": [
         {
           "categoryId": "teaches",
-          "reasoning": "The frontal uterus over the upper vagina is clear and recognizable. Label 1 ends on the muscular wall and label 2 on the pale lining. Label 3, however, lands on the pale lining strip of the cervical canal, effectively marking the same layer as label 2, which weakens the distinction the scene is meant to teach.",
-          "score": 5,
+          "reasoning": "This is a clear frontal cut of the uterus over the vagina. It shows a thick wall, a pale lining around a dark cavity, and a narrow cervix with a central canal into the vagina. Label 1 ends in the muscle, label 2 ends on the lining (at its edge) and label 3 ends on the cervix. Each line ends on a distinct, correct layer.",
+          "score": 8,
           "label": "Shows the idea",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "The image is a flat, soft-shaded single object on a pure white background with no frame and plenty of empty space, with teal as the accent. The dark slate vagina is slightly heavy against the soft palette.",
+          "reasoning": "The image uses flat soft shapes on plain white with no frame. It has a pink palette with a teal accent and a landscape layout. The extra adnexa add some breadth and detail, but the result is still clean.",
           "score": 8,
           "label": "House style",
           "weight": 35
         },
         {
           "categoryId": "text",
-          "reasoning": "Only the numbers 1, 2 and 3 appear, and all are legible. Label 3's line, however, effectively ends on the lining layer instead of the lower muscular neck, so that label sits on the wrong part.",
-          "score": 6,
+          "reasoning": "Only the numbers 1, 2 and 3 appear. Each is legible and placed next to its target, with no extra text.",
+          "score": 10,
           "label": "Text",
           "weight": 25
         },
@@ -1727,27 +1727,27 @@
       "judge": {
         "modelId": "anthropic/claude-opus-5.5",
         "usage": {
-          "cacheReadTokens": 1259,
-          "cacheWriteTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 1259,
           "inputTokens": 4365,
-          "outputTokens": 992,
-          "reasoningTokens": 389
+          "outputTokens": 843,
+          "reasoningTokens": 315
         }
       },
-      "outputHash": "d90b83fac1f5ba2929baedc4e562ea9bd3e151442ce33604ba316c96f345e986",
+      "outputHash": "1ccb28c3705faa38523278e16e37d67726c6ce549ce921ecffb69fc359b8b0cc",
       "steps": [
         {
-          "conclusion": "Number 3's leader line ends on the pale pink lining strip beside the cervical canal, the same layer that number 2 marks, rather than on the muscular tissue of the narrow lower part. This blurs the distinction between labels 2 and 3, so a learner could take 3 for more lining.",
+          "conclusion": "None",
           "kind": "majorErrors",
-          "score": 7
+          "score": 10
         },
         {
-          "conclusion": "The vagina is rendered in a dark slate purple that is heavier than the soft palette and pulls attention downward. The leader dots for 2 and 3 are small and sit close to layer boundaries.",
+          "conclusion": "The dot for label 2 sits right on the outer edge of the thin pale lining, where it meets the muscular wall, so it reads slightly ambiguously. The unrequested fallopian tubes and ovaries widen the composition and add extra parts beyond the scene's focal object.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "End line 3 clearly in the thick cervical tissue of the narrow neck, away from the pale lining strip. Soften the vagina color to match the gentle palette.",
+          "conclusion": "Place the label 2 dot clearly in the middle of the pale lining band. Drop or fade the tubes and ovaries so the uterus and upper vagina stand alone with more empty space.",
           "kind": "potentialImprovements",
           "score": 8
         }
@@ -1787,21 +1787,21 @@
       "categoryScores": [
         {
           "categoryId": "teaches",
-          "reasoning": "The uterus over the upper vagina is clear and recognizable, with the muscular wall, lining, cervix and canal all shown. However, label 1 ends at the edge of the pale lining instead of clearly in the muscle wall, which risks teaching the wrong layer.",
+          "reasoning": "The frontal section of the uterus over the vagina is recognizable. Labels 1 and 2 land correctly on the muscular wall and the lining. Label 3, however, ends on the pale lining strip, the same layer as 2, which muddles the idea of a distinct narrow lower part.",
           "score": 5,
           "label": "Shows the idea",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "The drawing is flat with soft pinks and a teal accent, on plain white edge to edge with no frame and plenty of empty space. The unrequested tubes and ovaries add some breadth beyond the single focal object.",
+          "reasoning": "Flat shapes, soft pinks with a teal accent, plain white background and no frame. The extra tubes and ovaries add a little busyness, but the layout is still clean.",
           "score": 8,
           "label": "House style",
           "weight": 35
         },
         {
           "categoryId": "text",
-          "reasoning": "Only the labels 1, 2 and 3 appear, all legible with no extra text. Label 1's line is ambiguously placed at the lining boundary rather than on the muscle wall it should name.",
+          "reasoning": "Only the numbers 1, 2 and 3 appear, all legible and correct. Label 3's line ending on the lining layer weakens its placement on the part it names.",
           "score": 7,
           "label": "Text",
           "weight": 25
@@ -1817,27 +1817,27 @@
       "judge": {
         "modelId": "anthropic/claude-opus-5.5",
         "usage": {
-          "cacheReadTokens": 1259,
-          "cacheWriteTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 1259,
           "inputTokens": 4365,
-          "outputTokens": 1085,
-          "reasoningTokens": 455
+          "outputTokens": 956,
+          "reasoningTokens": 383
         }
       },
-      "outputHash": "c28bddb45c678bd058ebaf7474282aa6b3e394583736e20ddc1dd3c49ada22ba",
+      "outputHash": "84fe9303283db05b4f272b41cddeb95f8b2a1ce5039b8f57e31c415af8963ba4",
       "steps": [
         {
-          "conclusion": "Number 1's leader dot lands at the upper-left horn of the pale lining, on the boundary between muscle and lining, rather than clearly inside the thick muscular side wall. It reads as touching the lining, so 1 and 2 can both seem to mark the lining layer.",
+          "conclusion": "Label 3's leader line ends on the pale lining strip inside the cervical canal, the same pale layer that label 2 marks, rather than clearly on the body of the narrow lower part. Two lines end on the same layer, so a learner could take 3 to be more lining.",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "Number 3's dot sits on the central canal and its pale lining strips rather than on the muscular cervical tissue, which slightly blurs it with the lining. The fallopian tubes and ovaries were not requested; they add detail and widen the composition.",
+          "conclusion": "Fallopian tubes and ovaries were not requested; they add extra elements around the focal object. The pale lining also continues unbroken from the cavity into the cervical canal, which blurs the boundary between part 2 and part 3.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Move label 1's dot well into the thick pink side wall, for example mid-height on the left wall far from the pale lining. Place label 3's dot on the narrow cervical tissue beside the canal. Consider leaving out the tubes and ovaries to keep the focus on the uterus.",
+          "conclusion": "End label 3's line on the solid tissue of the cervix wall, away from the pale strip. Consider dropping or simplifying the tubes and ovaries to keep the focus on the uterus.",
           "kind": "potentialImprovements",
           "score": 8
         }
@@ -1877,21 +1877,21 @@
       "categoryScores": [
         {
           "categoryId": "teaches",
-          "reasoning": "This is a recognizable frontal cut of the uterus above the vagina. Line 1 ends in the thick muscular wall, line 2 on the pale lining and line 3 in the narrow lower part with its canal. The cervix–body distinction and the shape of the fundus are slightly stylized.",
+          "reasoning": "This is a recognizable frontal cut of the uterus over the upper vagina. Number 1 ends in the muscular wall, number 2 on the pale lining, and number 3 on the narrow lower part. Number 3's placement on the canal is slightly ambiguous, and the cavity is wider than a non-pregnant one would be.",
           "score": 8,
           "label": "Shows the idea",
           "weight": 40
         },
         {
           "categoryId": "style",
-          "reasoning": "The image is flat with soft pinks, rounded label pills and a pure white background with no frame, showing one whole with its parts and plenty of space. Only a faint ground shadow sits under the vagina.",
+          "reasoning": "The image is a flat, landscape illustration on plain white with no frame and a soft ground shadow. It uses soft pinks with a teal accent, shows one focal whole and leaves ample space.",
           "score": 9,
           "label": "House style",
           "weight": 35
         },
         {
           "categoryId": "text",
-          "reasoning": "Only the labels 1, 2 and 3 appear. Each is legible and its line ends on the correct part, with no other text.",
+          "reasoning": "Only the numbers 1, 2 and 3 appear. They are clear, legible and placed next to their leader lines, with no extra text.",
           "score": 10,
           "label": "Text",
           "weight": 25
@@ -1907,14 +1907,14 @@
       "judge": {
         "modelId": "anthropic/claude-opus-5.5",
         "usage": {
-          "cacheReadTokens": 1259,
-          "cacheWriteTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 1259,
           "inputTokens": 4365,
-          "outputTokens": 823,
-          "reasoningTokens": 317
+          "outputTokens": 1041,
+          "reasoningTokens": 509
         }
       },
-      "outputHash": "22d98e41b65dbbf8a8babdc22eca80f2450fe70f6095cb08772bff201a8e726a",
+      "outputHash": "1df78009ada259223aad7e9619410b93ea598525f01c6cd6c12836d6acf92608",
       "steps": [
         {
           "conclusion": "None",
@@ -1922,12 +1922,12 @@
           "score": 10
         },
         {
-          "conclusion": "The pale lining continues unchanged through the whole cervical canal, so the narrow lower part does not read as clearly distinct from the body of the uterus. The fundus also looks like a separate dome capping the triangular cavity rather than a continuous muscular wall.",
+          "conclusion": "Number 3's dot sits on the thin central canal where the pale lining continues down, so it can read as pointing at the canal or lining rather than the whole narrow lower part. The uterine cavity is drawn as a wide dark area instead of a narrow slit, and the cervix blends into the vaginal walls without a clear boundary.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Make the cervix a visibly distinct, firmer region with its own canal tissue. End line 3 on the cervical wall beside the canal rather than in the canal gap. Blend the fundus smoothly into the side walls.",
+          "conclusion": "Place number 3's dot on the cervical tissue beside the canal. Draw the cavity narrower, and show the cervix as a distinct narrowed neck protruding into the upper vagina.",
           "kind": "potentialImprovements",
           "score": 8
         }
