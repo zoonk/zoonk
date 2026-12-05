@@ -353,11 +353,12 @@ enum UnderstoodRows {
       return []
     }
 
-    // A tag that names the alphabet (`sr-Latn`) says it in its own row.
-    let tag = Locale.Language(identifier: target)
-    let script = facts.readingScript ?? tag.script?.identifier
+    // A tag that names the alphabet (`sr-Latn`) says it in its own row; `Locale.Language` would
+    // guess one for every tag.
+    let subtags = target.split(separator: "-").map(String.init)
+    let script = facts.readingScript ?? subtags.dropFirst().first { $0.count == 4 }
     let language = locale.varietyName(
-      language: tag.languageCode?.identifier ?? target, region: facts.targetRegion)
+      language: subtags.first ?? target, region: facts.targetRegion)
     let hasCountry = facts.targetRegion != nil || countryAsked
     let native = text(facts.details?.nativeLanguage) ?? facts.language
     var rows: [UnderstoodRow] = []
