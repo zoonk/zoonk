@@ -24,6 +24,9 @@ export const CHAPTER_PARAM = "chapter";
 
 export const MINUTES_PARAM = "minutes";
 
+/** A Server Action has no route params to read the page's language from, so the start form sends it. */
+export const LOCALE_FIELD = "locale";
+
 /** Why the last start failed, so the page says so after a redirect without JavaScript. */
 export const COURSE_START_ERROR_PARAM = "error";
 

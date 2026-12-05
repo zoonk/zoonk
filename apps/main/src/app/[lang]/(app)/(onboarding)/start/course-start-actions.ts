@@ -1,12 +1,12 @@
 "use server";
 
-import { getAppLocale } from "@/i18n/locale";
 import { redirect } from "@/i18n/navigation";
 import { postAsLearner } from "@/lib/api/learner-api";
 import { loginHref } from "@/lib/auth/login-href";
 import { toGoalStartFailure } from "@/lib/goals/goal-limit-reason";
 import {
   CHAPTER_PARAM,
+  LOCALE_FIELD,
   MINUTES_PARAM,
   getCourseStartHref,
   readDailyMinutes,
@@ -15,7 +15,7 @@ import { courseGoalStartInputSchema } from "@zoonk/core/goals/course-start-contr
 import { findCourseGoalStart } from "@zoonk/core/goals/start-course-goal";
 import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
-import { type SupportedLocale } from "@zoonk/utils/locale";
+import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
 
@@ -132,8 +132,8 @@ export async function startCourseFormAction(formData: FormData): Promise<void> {
   const courseId = readField(formData, "courseId") ?? "";
   const chapterId = readField(formData, CHAPTER_PARAM);
   const minutes = readDailyMinutes(readField(formData, MINUTES_PARAM) ?? undefined);
-
-  const locale = await getAppLocale();
+  const language = readField(formData, LOCALE_FIELD) ?? "";
+  const locale = isValidLocale(language) ? language : DEFAULT_LOCALE;
 
   const outcome = await startCourseAction({
     chapterId,
