@@ -101,18 +101,6 @@ struct TutorPlanChangeCard: View {
     case .proposed:
       // "Change my plan" takes the room "Not now" leaves.
       HStack(spacing: 8) {
-        Button {
-          decide(.declined)
-        } label: {
-          overridesNotice
-            ? Text(
-              "Keep official date", tableName: "Tutor",
-              comment: "Declines a change and keeps the exam's official date")
-            : Text(
-              "Not now", tableName: "Tutor", comment: "Declines a plan change the buddy proposed")
-        }
-        .buttonStyle(.outline)
-
         if change.canApply {
           Button {
             decide(.applied)
@@ -128,6 +116,18 @@ struct TutorPlanChangeCard: View {
           .buttonStyle(.mainAction)
           .buttonSizing(.flexible)
         }
+
+        Button {
+          decide(.declined)
+        } label: {
+          overridesNotice
+            ? Text(
+              "Keep official date", tableName: "Tutor",
+              comment: "Declines a change and keeps the exam's official date")
+            : Text(
+              "Not now", tableName: "Tutor", comment: "Declines a plan change the buddy proposed")
+        }
+        .buttonStyle(.outline)
       }
       .disabled(isSaving)
     case .applied where change.canUndo:
