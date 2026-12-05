@@ -189,7 +189,11 @@ describe(keepOtherArrangeOrders, () => {
 
     expect(
       matchesAcceptedArrangeWords(accepted, ["毎朝", "私は", "コーヒー", "を", "飲みます"]),
-    ).toBe(false);
+    ).toBe(true);
+
+    expect(matchesAcceptedArrangeWords(accepted, ["私は", "コーヒーを", "毎朝", "飲みます"])).toBe(
+      false,
+    );
   });
 
   it("keeps the bank's tile multiset when candidate punctuation changes segmentation", () => {

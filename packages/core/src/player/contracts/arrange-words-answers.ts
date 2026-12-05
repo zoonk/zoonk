@@ -1,4 +1,9 @@
-import { segmentLearnerWords, segmentWords, stripPunctuation } from "@zoonk/utils/string";
+import {
+  NO_SPACE_SCRIPT,
+  segmentLearnerWords,
+  segmentWords,
+  stripPunctuation,
+} from "@zoonk/utils/string";
 
 const SEQUENCE_SEPARATOR = "\u0000";
 
@@ -6,8 +11,14 @@ export function normalizeArrangeWord(word: string): string {
   return stripPunctuation(word).toLowerCase().trim();
 }
 
-function getSequenceKey(words: string[]): string {
-  return words.map((word) => normalizeArrangeWord(word)).join(SEQUENCE_SEPARATOR);
+/**
+ * Text written without spaces reads the same however its tiles split it, so an answer built from
+ * a bank split another way, or an order saved with older tiles, is still that sentence.
+ */
+export type AcceptedArrangeWords = { joiner: string; sequences: string[][] };
+
+function getSequenceKey({ joiner, words }: { joiner: string; words: string[] }): string {
+  return words.map((word) => normalizeArrangeWord(word)).join(joiner);
 }
 
 export type ArrangeText = { kind: "listening" | "reading"; text: string };
@@ -20,32 +31,35 @@ export function segmentArrangeWords({ kind, text }: ArrangeText): string[] {
 /** Blank or punctuation-only text has no accepted sequence. */
 export function buildAcceptedArrangeWordSequences(
   params: ArrangeText & { otherOrders: string[][] },
-): string[][] {
+): AcceptedArrangeWords {
   const words = segmentArrangeWords(params);
+  const joiner = NO_SPACE_SCRIPT.test(params.text) ? "" : SEQUENCE_SEPARATOR;
 
   if (words.length === 0) {
-    return [];
+    return { joiner, sequences: [] };
   }
 
   const sequences = new Map<string, string[]>();
 
   for (const order of [words, ...params.otherOrders]) {
-    const key = getSequenceKey(order);
+    const key = getSequenceKey({ joiner, words: order });
 
     if (!sequences.has(key)) {
       sequences.set(key, order);
     }
   }
 
-  return [...sequences.values()];
+  return { joiner, sequences: [...sequences.values()] };
 }
 
 /** Matching ignores punctuation, casing, and surrounding whitespace. */
 export function matchesAcceptedArrangeWords(
-  acceptedWordSequences: string[][],
+  accepted: AcceptedArrangeWords,
   userWords: string[],
 ): boolean {
-  const userSequenceKey = getSequenceKey(userWords);
+  const userSequenceKey = getSequenceKey({ joiner: accepted.joiner, words: userWords });
 
-  return acceptedWordSequences.some((words) => getSequenceKey(words) === userSequenceKey);
+  return accepted.sequences.some(
+    (words) => getSequenceKey({ joiner: accepted.joiner, words }) === userSequenceKey,
+  );
 }

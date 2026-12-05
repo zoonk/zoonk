@@ -264,10 +264,13 @@ enum LessonGrading {
       }
 
       let isListening = exercise.kind == .listening
-      let key = arrangementKey(words)
-      let isLessonOrder = key == arrangementKey(expected)
+      let text = isListening ? sentence.translation : sentence.sentence
+      let joiner = WordCount.isUnspaced(text) ? "" : "\u{0}"
+      let key = arrangementKey(words, joiner: joiner)
+      let isLessonOrder = key == arrangementKey(expected, joiner: joiner)
       let otherOrders = isListening ? sentence.otherTranslationOrders : sentence.otherSentenceOrders
-      let isCorrect = isLessonOrder || otherOrders.contains { arrangementKey($0) == key }
+      let isCorrect =
+        isLessonOrder || otherOrders.contains { arrangementKey($0, joiner: joiner) == key }
 
       if sentence.ordersPending && !isCorrect {
         return nil
@@ -323,9 +326,10 @@ enum LessonGrading {
     }
   }
 
-  /// Core's `matchesAcceptedArrangeWords`: the same words in the same order.
-  private static func arrangementKey(_ words: [String]) -> [String] {
-    words.map(wordKey)
+  /// Core's `matchesAcceptedArrangeWords`: the same words in the same order, or for text without
+  /// spaces the same letters, however its tiles split them.
+  private static func arrangementKey(_ words: [String], joiner: String) -> String {
+    words.map(wordKey).joined(separator: joiner)
   }
 
   /// Core's `normalizeArrangeWord`: punctuation and case never decide an arranged answer.
