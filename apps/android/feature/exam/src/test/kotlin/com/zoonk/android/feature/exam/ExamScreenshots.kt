@@ -36,6 +36,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.time.LocalDate
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
@@ -63,10 +64,40 @@ class ExamScreenshots {
     fun phoneDarkMoreContrast() = capture("exam-phone-dark-more-contrast", dark = true, moreContrast = true)
 
     @Test
+    @Config(qualifiers = "w411dp-h2600dp-xxhdpi")
+    fun nextYearPhone() = capture("exam-next-year-phone", exam = nextYear())
+
+    @Test
+    @Config(qualifiers = "w1280dp-h1800dp-land-night-xhdpi")
+    fun nextYearWideDark() = capture("exam-next-year-wide-dark", dark = true, exam = nextYear())
+
+    @Test
+    @Config(qualifiers = "w320dp-h5600dp-xhdpi")
+    fun nextYearSmallAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("exam-next-year-small-font200", exam = nextYear())
+    }
+
+    @Test
     @Config(qualifiers = "w411dp-h5200dp-xhdpi")
     fun phoneAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
         capture("exam-phone-font200")
+    }
+
+    /** The narrowest phone at the largest text, where a row's words and the day cards have least room. */
+    @Test
+    @Config(qualifiers = "w320dp-h5600dp-xhdpi")
+    fun smallPhoneAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("exam-small-phone-font200")
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w320dp-h5600dp-xhdpi")
+    fun smallPhoneInPortugueseAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("exam-small-phone-pt-font200")
     }
 
     @Test
@@ -188,12 +219,23 @@ class ExamScreenshots {
     }
 
     private companion object {
+        fun nextYear(): String {
+            val today = LocalDate.now()
+            val first = LocalDate.of(today.year + 1, 11, 14)
+            return PREPARING
+                .replace("2026-11-08", first.toString())
+                .replace("2026-11-15", first.plusWeeks(1).toString())
+                .replace("2026-11-22", first.plusWeeks(2).toString())
+                .replace("2026-11-01", today.plusDays(5).toString())
+                .replace(""""daysLeft":24""", """"daysLeft":${first.toEpochDay() - today.toEpochDay()}""")
+        }
+
         val PREPARING =
             """
             "stage":"finalStretch","daysEstimated":true,"daysLeft":24,
             "days":[{"date":"2026-11-08","label":null,"startTime":"13:30"},{"date":"2026-11-15","label":null,"startTime":"13:30"}],
-            "noticeDay":{"date":"2026-11-15","estimated":true},
-            "nextMock":{"date":"2026-11-01","fullLength":true,"planItemId":"$PLAN_ITEM","questions":90},
+            "noticeDay":{"date":"2026-11-22","estimated":true},
+            "nextMock":{"date":"2026-11-01","fullLength":true,"planItemId":"$PLAN_ITEM","questions":90},"remainingPlannedMocks":11,
             "runningMocks":[{"answered":12,"deadline":"${Clock.System.now() + 80.minutes}","id":"$BLOCK","number":3,"purpose":"practice","questions":45,
              "shape":{"area":"Mathematics","day":null,"kind":"area"}}],
             "mocks":[{"blockId":"$BLOCK","correct":52,"examQuestions":180,"finishedAt":"2026-10-20T15:00:00Z","measure":52,"number":2,
@@ -201,8 +243,8 @@ class ExamScreenshots {
              {"blockId":null,"correct":36.5,"examQuestions":null,"finishedAt":"2026-10-01T15:00:00Z","measure":36.5,"number":1,
               "purpose":"placement","scoring":"irt","shape":null,"total":90}],
             "progress":{"improved":["Mathematics"],"needsWork":["Languages"],
-             "subjects":[{"change":12,"name":"Mathematics","percents":[40,52]},{"change":-3,"name":"Languages","percents":[48,45]},
-              {"change":null,"name":"Natural Sciences","percents":[38]}],
+             "subjects":[{"change":12,"name":"Mathematics","colorKey":"math","percents":[40,52]},{"change":-3,"name":"Languages","colorKey":"languages","percents":[48,45]},
+              {"change":null,"name":"Natural Sciences","colorKey":"general","percents":[38]}],
              "mocks":[{"finishedAt":"2026-10-01T15:00:00Z","number":1,"percent":41,"purpose":"placement","shape":null},
               {"finishedAt":"2026-10-20T15:00:00Z","number":2,"percent":58,"purpose":"practice","shape":{"area":null,"day":1,"kind":"full"}}]},
             "format":[{"date":"2026-11-08","day":1,"minutes":330,"parts":[{"name":"Languages","questions":45,"written":false},
@@ -218,7 +260,8 @@ class ExamScreenshots {
 
         val DAY_BEFORE =
             """
-            "stage":"dayBefore","daysLeft":1,"dayBefore":"review","sessionsDone":42,"prepared":true,
+            "stage":"dayBefore","daysLeft":1,"dayBefore":"review","sessionsDone":42,"prepared":true,"daysEstimated":false,
+            "days":[{"date":"${LocalDate.now().plusDays(1)}","label":null,"startTime":"13:30"}],"noticeDay":null,
             "checklist":["documents","blackPen","route","sleep"],"tools":["A basic calculator"]
             """.trimIndent()
 

@@ -18,7 +18,7 @@ import {
   blockMicrophone,
 } from "./live-peer";
 import { stopTest, testLeave, testQuestion } from "./onboarding-fixtures";
-import { openAs } from "./study-day";
+import { openAs, pressThrough } from "./study-day";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"] as const;
 const GOAL_DAYS_AHEAD = 90;
@@ -187,11 +187,17 @@ test.describe("Language calls", () => {
     await expect(page.getByText("Linda is saying goodbye")).toBeVisible();
 
     await page.clock.fastForward("00:04");
-    await expect(page.getByRole("img", { name: "2 of 3 stars" })).toBeVisible();
+    await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
 
     await expect(
       prisma.languageConversation.findUniqueOrThrow({ where: { id: call.id } }),
     ).resolves.toMatchObject({ status: "completed" });
+
+    // The result is screens the learner presses through, with the way on only on the last one.
+    const wayOn = page.getByRole("link", { name: /^Continue/u });
+    await expect(wayOn).toBeHidden();
+    await pressThrough(page, () => page.keyboard.press("Enter"), wayOn);
+    await expect(page.getByRole("heading", { level: 1, name: "To improve" })).toBeVisible();
 
     // A save that throws away every cached page leaves a page prerendered per link blank.
     await page.goto("/settings/about-you/watch");
@@ -264,7 +270,7 @@ test.describe("Language calls", () => {
     await expect(page.getByRole("button", { exact: true, name: "End" })).toBeVisible();
 
     await page.clock.runFor(1500);
-    await expect(page.getByRole("img", { name: "2 of 3 stars" })).toBeVisible();
+    await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
 
     await page.context().close();
   });

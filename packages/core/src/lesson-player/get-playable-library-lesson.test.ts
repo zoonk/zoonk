@@ -544,7 +544,7 @@ describe(getPlayableLibraryLesson, () => {
     ).toStrictEqual([{ kind: "relative", value: 0.1 }, null]);
   });
 
-  it("sends each numeric activity's answer rounded to the places its hint names, so every app writes it alike", async () => {
+  it("sends each numeric activity's answer as it's written, a scale guess with its picture's places, so every app writes it alike", async () => {
     const { lesson } = await playableLessonFixture({
       steps: [{ content: activityContentFixtures.guessReveal, kind: "activity" }, "activity"],
     });
@@ -555,7 +555,7 @@ describe(getPlayableLibraryLesson, () => {
     expect(
       steps.map((step) => (step.kind === "activity" ? step.roundedAnswer : undefined)),
     ).toStrictEqual([
-      { places: 0, value: 12 },
+      { places: 1, value: 11.6 },
       { places: null, value: 5 },
     ]);
   });

@@ -73,6 +73,12 @@ export const chapterViewSchema = z
             "Open mistakes on the chapter's skills, including today's entries; correction availability comes from the mistakes notebook and its practice capability",
         }),
     }),
+    nextChapterId: uuidSchema()
+      .nullable()
+      .meta({
+        description:
+          "The chapter the plan teaches after this one, the way on once this one is done; null for the plan's last chapter",
+      }),
     skills: z.array(mapSkillSchema).meta({ description: "The chapter's map, in plan order" }),
     summaries: z
       .array(z.object({ ideas: z.array(z.string()), lessonId: uuidSchema(), title: z.string() }))

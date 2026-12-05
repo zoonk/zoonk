@@ -3,6 +3,14 @@ import XCTest
 @testable import Zoonk
 
 final class GenerationWaitTests: XCTestCase {
+  func testPlanBuildBarStartsAReadyLessonEvenWhenThePlanStopped() {
+    let lesson = GenerationWait.FirstLesson(id: "lesson", title: "Dawn", isReady: true)
+
+    XCTAssertEqual(PlanBuildBarAction(stopped: true, firstLesson: lesson), .start(lesson.id))
+    XCTAssertEqual(PlanBuildBarAction(stopped: true, firstLesson: nil), .retry)
+    XCTAssertEqual(PlanBuildBarAction(stopped: false, firstLesson: lesson), .start(lesson.id))
+  }
+
   func testShowsTheExamDatesStepOnlyOnceTheRunReportsIt() {
     var wait = GenerationWait(kind: .understanding)
 

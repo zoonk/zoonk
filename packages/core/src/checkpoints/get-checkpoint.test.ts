@@ -99,14 +99,34 @@ describe(getCheckpoint, () => {
 
     await startStudyBlock({ blockId: block.id, input: {}, sessionId });
     await answerBlockInOrder({ blockId: block.id, sessionId });
-    await finishStudyBlock({ blockId: block.id, input: {}, sessionId });
+    const finished = await finishStudyBlock({ blockId: block.id, input: {}, sessionId });
+
+    if (finished.status !== "ready") {
+      throw new Error("Expected the finished duel");
+    }
+
+    const { brainPower, fullMeal } = finished.completion;
 
     await expect(getCheckpoint(block.id)).resolves.toMatchObject({
       checkpoint: {
         result: { correct: 6, passed: true, total: 6 },
-        reward: { glasses: null },
+        reward: { brainPower: brainPower - (fullMeal.paid ? fullMeal.bonus : 0), glasses: null },
         status: "completed",
       },
+      status: "ready",
+    });
+  });
+
+  it("shows the payout stored for a win settled under the old prize", async () => {
+    const { block, sessionId } = await reachedBoss();
+
+    await startStudyBlock({ blockId: block.id, input: {}, sessionId });
+    await answerBlockInOrder({ blockId: block.id, sessionId });
+    await finishStudyBlock({ blockId: block.id, input: {}, sessionId });
+    await prisma.studySessionBlock.update({ data: { brainPower: 240 }, where: { id: block.id } });
+
+    await expect(getCheckpoint(block.id)).resolves.toMatchObject({
+      checkpoint: { result: { passed: true }, reward: { brainPower: 240 } },
       status: "ready",
     });
   });

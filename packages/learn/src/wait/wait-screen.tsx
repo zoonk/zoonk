@@ -2,6 +2,7 @@
 
 import { type WarmUpSurface } from "@zoonk/core/analytics/events";
 import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
+import { BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
 import { Button, FORWARD_ICON } from "@zoonk/ui/components/button";
 import { useEnterKey, useEscapeClick } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
@@ -63,7 +64,8 @@ export function useWaitBack(): (() => void) | null {
 
 /**
  * One wait screen for every wait: a quiz while the learner waits, and the work's progress one tap
- * away on its status strip. Every wait holds by the same rule (`hold`).
+ * away on its status strip. Every wait holds by the same rule (`hold`). A guess's verdict shows in
+ * the host's own bar, whichever it draws.
  */
 export function WaitScreen({
   aside = false,
@@ -102,7 +104,7 @@ export function WaitScreen({
 
   return (
     <WaitScreenContext value={{ ...view, aside, hold, nextRef, questionRef, quiz, slotShown }}>
-      {children}
+      <BottomBarBandSlot>{children}</BottomBarBandSlot>
     </WaitScreenContext>
   );
 }

@@ -7,10 +7,17 @@ import { evaluateCapture } from "./alignment.mts";
 setUpProbeDom();
 
 test("records the browser's line breaks, rather than the text node's unbroken sentence", () => {
-  document.body.innerHTML = '<h1 data-box="16,0,120,40">Faltam 3 dias</h1>';
+  document.body.innerHTML = '<h1 data-box="16,0,120,40">Faltam só 3 dias</h1>';
 
   vi.spyOn(Range.prototype, "getClientRects").mockImplementation(function rects(this: Range) {
-    const rect = new DOMRect(16, this.startOffset >= 9 ? 20 : 0, 8, 20);
+    const lineStart = this.startOffset >= 12 ? 12 : 0;
+
+    const rect = new DOMRect(
+      16 + 8 * (this.startOffset - lineStart),
+      lineStart > 0 ? 20 : 0,
+      8,
+      20,
+    );
 
     return {
       0: rect,
@@ -25,7 +32,7 @@ test("records the browser's line breaks, rather than the text node's unbroken se
   const capture = read();
 
   assert.deepEqual(capture.elements.find((part) => part.part === "text")?.lineTexts, [
-    "Faltam 3",
+    "Faltam só 3",
     "dias",
   ]);
 
@@ -80,12 +87,13 @@ test("a learner-chosen buddy name may end its last tab line with an ellipsis", (
 
 test("a path row's title is judged even when it is a plain span", () => {
   document.body.innerHTML = `<span data-slot="path-row-words" style="display:flex; flex-direction:column" data-box="88,0,214,120">
-    <span data-box="88,0,214,120">Master quantum physics, from scratch</span>
+    <span data-box="88,0,214,120">Master quantum physics, from zero</span>
   </span>`;
 
   vi.spyOn(Range.prototype, "getClientRects").mockImplementation(function rects(this: Range) {
+    const lineStart = [0, 15, 29].findLast((start) => this.startOffset >= start) ?? 0;
     const top = [15, 29].filter((start) => this.startOffset >= start).length * 40;
-    const rect = new DOMRect(88, top, 8, 40);
+    const rect = new DOMRect(88 + 8 * (this.startOffset - lineStart), top, 8, 40);
 
     return {
       0: rect,

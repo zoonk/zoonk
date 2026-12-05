@@ -1,16 +1,12 @@
-import Charts
 import SwiftUI
 
 /// How ready the learner is lives on the Plan, so it isn't repeated here.
 struct ExamScreen: View {
   @Environment(ExamStore.self) private var store
-  @Environment(LearnerSummaryStore.self) private var learner
 
   var body: some View {
-    Group {
-      if let goalId = learner.summary.value?.activeGoalID {
-        ExamContent(exam: store.exam(goalId: goalId), options: store.mockOptions(goalId: goalId))
-      }
+    ShownGoalPage { goal in
+      ExamContent(exam: store.exam(goalId: goal.id), options: store.mockOptions(goalId: goal.id))
     }
   }
 }
@@ -117,12 +113,13 @@ struct ExamList: View {
       isPresented: $isReporting, context: FeedbackContext(screen: "exam"), isReport: true)
   }
 
-  /// The page's list keeps its sections as the mocks' pane comes and goes beside it, so the date
-  /// note's sheet stays open through a rotation, a resize or a fold.
+  /// Main's wide page: the countdown over the mocks, with the subjects and the exam's rows beside.
+  /// The page's list keeps its sections as that pane comes and goes, so the date note's sheet stays
+  /// open through a rotation, a resize or a fold.
   private var panes: some View {
     PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
       ZoonkList {
-        ExamMocksSection(exam: exam, options: options)
+        ExamSubjectsSection(exam: exam)
         about
       }
     } content: { isBeside in
@@ -130,8 +127,8 @@ struct ExamList: View {
         ForEach(ExamPart.order(isBeside: isBeside), id: \.self) { part in
           switch part {
           case .moment: moment
-          case .mocks: ExamMocksSection(exam: exam, options: options)
-          case .progress: ExamProgressSection(exam: exam)
+          case .mocks: ExamMocksSection(exam: exam)
+          case .subjects: ExamSubjectsSection(exam: exam)
           case .about: about
           }
         }
@@ -151,8 +148,14 @@ struct ExamList: View {
       } label: {
         if options.running != nil {
           Text("Continue", tableName: "Exam", comment: "A running mock")
+        } else if exam.nextMock != nil {
+          Text(
+            "Take an extra mock", tableName: "Exam",
+            comment:
+              "Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming."
+          )
         } else {
-          Text("New mock exam", tableName: "Exam", comment: "Opens the mock chooser")
+          Text("Take a mock exam", tableName: "Exam")
         }
       }
       .buttonStyle(.mainAction)
@@ -206,7 +209,8 @@ struct ExamList: View {
     return limit.isOpen(at: now) ? nil : BarNote(limit.sentence(.callTime, now: now))
   }
 
-  /// Main's order: the map with the mocks, then speaking, then its aside (the format and scoring).
+  /// Main's order: the map with the mocks, then speaking, then its aside: from the day before on
+  /// the mocks as one row, then the format and the scoring as rows that open a sheet.
   @ViewBuilder
   private var about: some View {
     if exam.format.isEmpty, let map = exam.map, !map.subjects.isEmpty {
@@ -215,44 +219,36 @@ struct ExamList: View {
 
     ExamSpeakingSection(exam: exam, callStart: callStart, pinsAction: pinsSpeakingAction)
 
-    if !exam.format.isEmpty {
-      ExamFormatSection(exam: exam)
-    }
+    let offersMock = options?.offersMock == true && exam.runningMocks.isEmpty
+    let mocksRow = exam.isLastDays && (MockColumns.has(exam) || offersMock)
+    let formatRow = !exam.format.isEmpty && !exam.isLastDays
 
-    ExamScoringSection(exam: exam)
+    if mocksRow || formatRow || ExamScoringRow.has(exam) {
+      Section {
+        if mocksRow {
+          ExamMocksRow(exam: exam, offersMock: offersMock)
+        }
+
+        if formatRow {
+          ExamFormatRow(exam: exam)
+        }
+
+        ExamScoringRow(exam: exam)
+      }
+    }
   }
 }
 
 private struct ExamHero: View {
-  @Environment(\.stacksContent) private var isStacked
   @Environment(PlanStore.self) private var plan
   let exam: ExamView
   let change: VisitRequest<Bool>
 
   var body: some View {
     Section {
-      VStack(alignment: .leading, spacing: 0) {
-        PageHeader(Text(exam.examName))
-
-        // Main's `DetailFacts`: mono data under the title, which a header's supporting line isn't.
-        if !facts.isEmpty {
-          Group {
-            if isStacked {
-              VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(facts.enumerated()), id: \.offset) { _, fact in
-                  Text(verbatim: fact.shown.text)
-                    .accessibilityLabel(Text(verbatim: fact.spoken))
-                }
-              }
-            } else {
-              FactSegments(facts: facts.map(\.shown))
-                .accessibilityLabel(Text(verbatim: facts.map(\.spoken).joinedFacts()))
-            }
-          }
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
-        }
-
+      VStack(alignment: .leading, spacing: 24) {
+        PageHeader(exam.examName)
+        ExamDays(exam: exam)
         ExamDateTag(exam: exam)
       }
       .listRowSeparator(.hidden)
@@ -342,61 +338,6 @@ private struct ExamHero: View {
     }
   }
 
-  /// The day before, on the day and after, the moment card says where the learner is instead.
-  private var daysLeft: HeroFact? {
-    guard let days = exam.daysLeft, days > 0, !exam.isLastDays else {
-      return nil
-    }
-
-    let text = daysLeftText(days, estimated: exam.daysEstimated)
-    return HeroFact(shown: .init(text: text.shown), spoken: text.spoken)
-  }
-
-  /// An estimated day reads "About Nov 14", not its "~".
-  private struct HeroFact {
-    let shown: FactSegments.Fact
-    let spoken: String
-
-    init(_ text: String) {
-      shown = .init(text: text)
-      spoken = text
-    }
-
-    init(shown: FactSegments.Fact, spoken: String) {
-      self.shown = shown
-      self.spoken = spoken
-    }
-  }
-
-  private var facts: [HeroFact] {
-    let dates = exam.days.filter { studyDate($0.date) != nil }
-    let today = PlanDate.today()
-    if exam.namedMonth {
-      return
-        (dates.map { PlanDate.format($0.date, .rowMonth, today: today) }
-        .map(HeroFact.init) + [daysLeft].compactMap(\.self))
-    }
-    let times = Set(exam.days.map(\.startTime))
-    let shared = times.count == 1 ? exam.days.first?.startTime : nil
-    var facts = dates.flatMap { day -> [HeroFact] in
-      let time = shared == nil ? day.startTime.flatMap(examTimeOfDay) : nil
-      let date: HeroFact
-      if exam.daysEstimated {
-        let estimate = PlanDate.estimate(day.date, today: today)
-        date = HeroFact(shown: .init(text: estimate.text), spoken: estimate.spoken)
-      } else {
-        let full = PlanDate.text(day.date, today: today, weekday: true)
-        date = HeroFact(
-          shown: .init(text: full, compact: PlanDate.text(day.date, today: today, weekday: false)),
-          spoken: full)
-      }
-      return [date] + (time.map { [HeroFact($0)] } ?? [])
-    }
-    if let shared, let time = examTimeOfDay(shared) { facts.append(HeroFact(time)) }
-    if let daysLeft { facts.append(daysLeft) }
-    return facts
-  }
-
   private func useDate(_ date: String) {
     change.run { [plan, goalId = exam.goalId] in
       switch await plan.change(goalId: goalId, edits: [.targetDate(date)]) {
@@ -406,6 +347,126 @@ private struct ExamHero: View {
       }
     }
   }
+}
+
+/// Main's `Days` in the exam's hero: how many days are left, large, beside a leaf for each exam
+/// day; the day before and on the day, that day's leaf ringed with "Tomorrow" or "Today"; an exam
+/// known only by its month writes the month.
+private struct ExamDays: View {
+  let exam: ExamView
+
+  var body: some View {
+    let days = exam.days.filter { studyDate($0.date) != nil }
+
+    if exam.namedMonth {
+      VStack(alignment: .leading, spacing: 24) {
+        if !days.isEmpty {
+          FactSegments(days.map { monthText($0.date) })
+            .typeStyle(.data)
+            .foregroundStyle(.mutedForeground)
+        }
+
+        countdown
+      }
+    } else if exam.stage == .dayBefore || exam.stage == .examDay, !exam.daysEstimated,
+      let coming = comingDay(days)
+    {
+      comingDayView(coming.day, index: coming.index, count: days.count)
+    } else if !days.isEmpty {
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .bottom, spacing: 16) {
+          countdown
+            .fixedSize()
+            .frame(maxWidth: .infinity, alignment: .leading)
+          leaves(days)
+        }
+
+        VStack(alignment: .leading, spacing: 24) {
+          countdown
+          leaves(days)
+        }
+      }
+    }
+  }
+
+  @ViewBuilder
+  private var countdown: some View {
+    if let days = exam.daysLeft, days > 0 {
+      let text = daysLeftText(days, estimated: exam.daysEstimated)
+
+      BigQuantity(text.shown, style: .examCountdown)
+        .accessibilityLabel(Text(verbatim: text.spoken))
+    }
+  }
+
+  private func leaves(_ days: [ExamView.Day]) -> some View {
+    HStack(alignment: .top, spacing: 8) {
+      ForEach(Array(days.enumerated()), id: \.element.date) { index, day in
+        VStack(spacing: 8) {
+          DateLeaf(isoDate: day.date, today: PlanDate.today())
+
+          if let name = dayName(index, count: days.count) {
+            Text(name)
+              .typeStyle(.meta)
+              .foregroundStyle(.mutedForeground)
+          }
+        }
+        .accessibilityElement(children: .combine)
+      }
+    }
+    .fixedSize()
+  }
+
+  private func comingDay(_ days: [ExamView.Day]) -> (day: ExamView.Day, index: Int)? {
+    let today = PlanDate.today()
+    guard let index = days.firstIndex(where: { $0.date >= today }) else { return nil }
+    return (days[index], index)
+  }
+
+  private func comingDayView(_ day: ExamView.Day, index: Int, count: Int) -> some View {
+    let facts = [day.startTime.flatMap(examTimeOfDay), dayName(index, count: count)]
+      .compactMap(\.self)
+
+    return HStack(spacing: 24) {
+      DateLeaf(isoDate: day.date, size: .page, soon: true, today: PlanDate.today())
+
+      VStack(alignment: .leading, spacing: 8) {
+        Group {
+          if exam.stage == .dayBefore {
+            Text("Tomorrow", tableName: "Exam", comment: "The exam is tomorrow")
+          } else {
+            Text("Today", tableName: "Exam", comment: "The exam is today")
+          }
+        }
+        .typeStyle(.momentReadout)
+        .foregroundStyle(Color(.foreground))
+
+        if !facts.isEmpty {
+          FactSegments(facts)
+            .typeStyle(.data)
+            .foregroundStyle(.mutedForeground)
+        }
+      }
+    }
+    .accessibilityElement(children: .combine)
+  }
+
+  private func dayName(_ index: Int, count: Int) -> String? {
+    count > 1
+      ? String(localized: "Day \(index + 1)", table: "Exam", comment: "An exam day") : nil
+  }
+
+  /// "November 2027": the month alone, as the notice names it.
+  private func monthText(_ isoDate: String) -> String {
+    let text = PlanDate.format(isoDate, .sentenceMonth, today: PlanDate.today(), year: .always)
+    return text.prefix(1).uppercased() + text.dropFirst()
+  }
+}
+
+extension TypeStyle {
+  fileprivate static let examCountdown = TypeStyle(
+    size: 60, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true,
+    lineHeight: 1)
 }
 
 /// Main's `DateTag`: a small tag after the facts that opens one sentence on where the dates come
@@ -635,87 +696,27 @@ private struct ExamResultForm {
   var saved = false
 }
 
+/// Main's `MockColumns`: the mocks as columns, up to the exam's flag, until the day before.
 private struct ExamMocksSection: View {
   @Environment(AppRouter.self) private var router
   let exam: ExamView
-  let options: MockOptions?
 
   var body: some View {
-    if !exam.runningMocks.isEmpty || exam.nextMock != nil || !exam.mocks.isEmpty
-      || offersMockHere
-    {
+    if !exam.isLastDays, MockColumns.has(exam) {
       Section {
-        ForEach(exam.runningMocks) { mock in
-          let isNext = mock.id == exam.runningMocks.first?.id
-
-          Button {
-            router.open(.mock(blockId: mock.id))
-          } label: {
-            ListRow(
-              mockTitle(MockLabels.title(number: mock.number), isNext: isNext),
-              description: Text(
-                "\(mock.answered) of \(mock.questions) answered", tableName: "Exam",
-                comment: "A running mock's progress")
-            ) {
-              StatusMark(status: isNext ? .next : .todo)
-            } trailing: {
-              if let deadline = mock.deadline, deadline > .now {
-                PlanDate.countdown(to: deadline)
-              } else if mock.deadline == nil {
-                Text(
-                  "All parts handed in", tableName: "Exam",
-                  comment: "A running mock's status once every part of it is handed in")
-              } else {
-                Text("Time's up", tableName: "Exam", comment: "A running mock's time ran out")
-              }
-            }
-            .disclosureChevron()
-          }
-          .currentRow(isNext)
-        }
-
-        if let next = exam.nextMock {
-          Button {
-            router.open(.challenge(planItemId: next.planItemId, sessionId: nil))
-          } label: {
-            ListRow(
-              mockTitle(
-                MockLabels.title(number: exam.mocks.count + exam.runningMocks.count + 1),
-                isNext: exam.runningMocks.isEmpty),
-              description: Text(
-                "\(next.questions) questions", tableName: "Exam",
-                comment: "The number of questions in an exam or a mock exam.")
-            ) {
-              StatusMark(status: exam.runningMocks.isEmpty ? .next : .todo)
-            } trailing: {
-              if let date = next.date {
-                Text(PlanDate.text(date, today: PlanDate.today(), weekday: true))
-              }
-            }
-            .disclosureChevron()
-          }
-          .currentRow(exam.runningMocks.isEmpty)
-        }
-
-        ForEach(exam.mocks) { mock in
-          if let blockId = mock.blockId {
-            MockSummaryRow(mock: mock, blockId: blockId)
-          }
-        }
-
-        // From the day before on, the page has no main button: the mock exam waits here, small.
-        if offersMockHere {
-          Button {
-            router.open(.mockChooser)
-          } label: {
-            Text("New mock exam", tableName: "Exam", comment: "Opens the mock chooser")
-          }
-          .buttonStyle(.outline)
-          .controlSize(.small)
-          .listRowSeparator(.hidden)
-        }
+        MockColumns(exam: exam) { router.open($0) }
+          .padding(.vertical, 4)
+          .layoutBlock(.graphic)
       } header: {
-        SectionTitle(Text("Mock exams", tableName: "Exam", comment: "The exam's mocks"))
+        SectionTitle(Text("Mock exams", tableName: "Exam", comment: "The exam's mocks")) {
+          if !exam.mocks.isEmpty {
+            if exam.scoring.method == .net {
+              Text("Score", tableName: "Exam", comment: "What a mock's column measures")
+            } else {
+              Text("Right answers", tableName: "Exam", comment: "What a mock's column measures")
+            }
+          }
+        }
       }
     }
   }
@@ -728,133 +729,98 @@ extension ExamView {
   }
 }
 
-extension ExamMocksSection {
-  fileprivate var offersMockHere: Bool {
-    exam.isLastDays && options?.offersMock == true && exam.runningMocks.isEmpty
-  }
-}
-
-/// The blue mark says which mock is next; VoiceOver hears it in the title.
-private func mockTitle(_ title: String, isNext: Bool) -> Text {
-  Text(title)
-    .accessibilityLabel(
-      isNext
-        ? Text(
-          "Next: \(title)", tableName: "Exam", comment: "Spoken title of the mock to take next")
-        : Text(title))
-}
-
-private struct ExamProgressSection: View {
+/// Main's `ExamSubjects`: each subject's latest share right as a short meter, and the share.
+private struct ExamSubjectsSection: View {
   let exam: ExamView
 
   var body: some View {
-    if let progress = exam.progress, !exam.mocks.isEmpty, let latest = latestMock(progress) {
+    if !exam.isLastDays, let subjects = exam.progress?.subjects, !subjects.isEmpty {
       Section {
-        StatTileGrid(columns: [1], minimumWidth: 0) {
-          StatTile(
-            quantity: (Double(latest.percent) / 100).formatted(.percent.locale(.appLanguage)),
-            detail: latestLine(progress, latest: latest))
-        }
-
-        if let line = progressLine(progress) {
-          Text(line)
-            .typeStyle(.body.weight(.medium))
-            .foregroundStyle(Color(.foreground))
-        }
-
-        if progress.mocks.count > 1, let first = progress.mocks.first {
-          Chart(progress.mocks) { mock in
-            LineMark(
-              x: .value(
-                Text("Mock exam", tableName: "Exam", comment: "Chart axis"), mock.finishedAt),
-              y: .value(Text("Score", tableName: "Exam", comment: "Chart axis"), mock.percent)
-            )
-            .foregroundStyle(.success)
-            PointMark(
-              x: .value(
-                Text("Mock exam", tableName: "Exam", comment: "Chart axis"), mock.finishedAt),
-              y: .value(Text("Score", tableName: "Exam", comment: "Chart axis"), mock.percent)
-            )
-            .foregroundStyle(.success)
-          }
-          .chartYScale(domain: min(0, progress.mocks.map(\.percent).min() ?? 0)...100)
-          .chartYAxis {
-            AxisMarks(values: [0, 50, 100]) { value in
-              AxisGridLine().foregroundStyle(.vizGrid)
-              AxisValueLabel {
-                if let percent = value.as(Int.self) {
-                  Text((Double(percent) / 100).formatted(.percent.locale(.appLanguage)))
-                }
-              }
-            }
-          }
-          .frame(minHeight: 160)
-          .accessibilityElement(children: .ignore)
-          .accessibilityLabel(
-            Text(
-              "Your mock exam scores, from \(first.percent)% to \(latest.percent)%",
-              tableName: "Exam", comment: "The mock score chart"))
-        }
-
-        let trends = progress.subjects.contains { $0.change != nil }
-        ForEach(progress.subjects) { subject in
-          let share = Double(subject.percents.last ?? 0) / 100
-
-          ExamAreaRow(
-            name: subject.name, share: share, change: subject.change, showsChange: trends)
+        ForEach(subjects) { subject in
+          ExamAreaRow(name: subject.name, share: Double(subject.percents.last ?? 0) / 100)
         }
       } header: {
-        SectionTitle(Text("Your progress", tableName: "Exam", comment: "Mock progress section"))
+        SectionTitle(Text("By subject", tableName: "Exam", comment: "Each subject's latest result"))
+      }
+    }
+  }
+}
+
+/// From the day before on, the mocks wait in one row; a column or the chooser opens once the sheet
+/// is down.
+private struct ExamMocksRow: View {
+  @Environment(AppRouter.self) private var router
+  let exam: ExamView
+  let offersMock: Bool
+
+  @State private var isOpen = false
+  @State private var pending: AppRoute?
+
+  var body: some View {
+    ExamSheetRow(
+      title: Text("Mock exams", tableName: "Exam", comment: "The exam's mocks"),
+      systemImage: "timer",
+      trailing: exam.mocks.isEmpty
+        ? nil
+        : Text(
+          "\(exam.mocks.count) taken", tableName: "Exam",
+          comment: "How many mock exams the learner took, after “Mock exams”"),
+      isOpen: $isOpen,
+      onDismiss: openPending
+    ) {
+      Section {
+        if MockColumns.has(exam) {
+          MockColumns(exam: exam) { leave(to: $0) }
+            .padding(.vertical, 4)
+        }
+
+        if offersMock {
+          Button {
+            leave(to: .mockChooser)
+          } label: {
+            Text("New mock exam", tableName: "Exam", comment: "Opens the mock chooser")
+          }
+          .buttonStyle(.outline)
+          .controlSize(.small)
+          .listRowSeparator(.hidden)
+        }
       }
     }
   }
 
-  /// A subject's own mock leads only when there's no other.
-  private func latestMock(_ progress: ExamView.Progress) -> ExamView.Progress.Point? {
-    progress.mocks.last { $0.shape?.kind != .area } ?? progress.mocks.last
+  private func leave(to route: AppRoute) {
+    pending = route
+    isOpen = false
   }
 
-  private func latestLine(_ progress: ExamView.Progress, latest: ExamView.Progress.Point) -> Text {
-    let name = [
-      MockLabels.title(number: latest.number),
-      latest.shape?.kind == .area ? latest.shape?.area : nil,
-    ].compactMap { $0 }.joinedFacts()
-
-    let score =
-      exam.scoring.method == .net
-      ? String(
-        localized: "Score in \(name)", table: "Exam",
-        comment: "The latest score, where a wrong answer takes a point off")
-      : String(
-        localized: "Right answers in \(name)", table: "Exam", comment: "The latest right answers")
-
-    guard progress.mocks.count > 1, let first = progress.mocks.first else {
-      return Text(verbatim: score)
+  private func openPending() {
+    if let route = pending {
+      pending = nil
+      router.open(route)
     }
-    let change = latest.percent - first.percent
-    let since = Text(
-      "\(change > 0 ? "+\(change)" : "\(change)") since the first", tableName: "Exam",
-      comment: "The change since the first mock")
-    let shown = change > 0 ? since.foregroundStyle(.successText) : since
-    return Text("\(Text(verbatim: score))\u{00A0}· \(shown)")
   }
+}
 
-  /// Nothing when no subject moved.
-  private func progressLine(_ progress: ExamView.Progress) -> String? {
-    let improved = progress.improved.formatted(.list(type: .and))
-    let needsWork = progress.needsWork.formatted(.list(type: .and))
+private struct ExamFormatRow: View {
+  let exam: ExamView
+  @State private var isOpen = false
 
-    switch (progress.improved.isEmpty, progress.needsWork.isEmpty) {
-    case (false, false):
-      return String(
-        localized: "Better in \(improved). Work on \(needsWork).", table: "Exam",
-        comment: "Mock trends")
-    case (false, true):
-      return String(localized: "Better in \(improved).", table: "Exam", comment: "Mock trends")
-    case (true, false):
-      return String(localized: "Work on \(needsWork).", table: "Exam", comment: "Mock trends")
-    case (true, true):
-      return nil
+  var body: some View {
+    let questions = exam.format.flatMap(\.parts).reduce(0) {
+      $0 + ($1.written ? 0 : $1.questions ?? 0)
+    }
+
+    ExamSheetRow(
+      title: ExamFormatSection.title(days: exam.format.count),
+      systemImage: "calendar",
+      trailing: questions > 0
+        ? Text(
+          "\(questions) questions", tableName: "Exam",
+          comment: "The number of questions in an exam or a mock exam.")
+        : nil,
+      isOpen: $isOpen
+    ) {
+      ExamFormatSection(exam: exam)
     }
   }
 }
@@ -873,16 +839,14 @@ private struct ExamFormatSection: View {
           EmptyView()
         }
       }
-    } header: {
-      switch exam.format.count {
-      case 1:
-        SectionTitle(Text("The exam day", tableName: "Exam", comment: "A one-day exam's format"))
-      case 2:
-        SectionTitle(Text("The two days", tableName: "Exam", comment: "A two-day exam's format"))
-      default:
-        SectionTitle(
-          Text("The \(exam.format.count) days", tableName: "Exam", comment: "An exam's days"))
-      }
+    }
+  }
+
+  static func title(days: Int) -> Text {
+    switch days {
+    case 1: Text("The exam day", tableName: "Exam", comment: "A one-day exam's format")
+    case 2: Text("The two days", tableName: "Exam", comment: "A two-day exam's format")
+    default: Text("The \(days) days", tableName: "Exam", comment: "An exam's days")
     }
   }
 
@@ -1099,68 +1063,86 @@ private struct ExamSpeakingMockAction: View {
   }
 }
 
-private struct ExamScoringSection: View {
+/// Main's scoring row: titled by the rule, else "How the score works"; the rule, the scale and
+/// what it takes to pass open in its sheet.
+private struct ExamScoringRow: View {
   let exam: ExamView
+  @State private var isOpen = false
+
+  static func has(_ exam: ExamView) -> Bool {
+    exam.scoring.rule != nil || exam.scoring.noticeScale != nil || exam.passMarks != nil
+  }
 
   var body: some View {
+    if Self.has(exam) {
+      ExamSheetRow(
+        title: scoringRule.map { Text($0.title) }
+          ?? Text("How the score works", tableName: "Exam", comment: "The exam's scoring"),
+        systemImage: "scalemass", isOpen: $isOpen
+      ) {
+        Section {
+          sheetRows
+        }
+      }
+    }
+  }
+
+  @ViewBuilder
+  private var sheetRows: some View {
     let rule = scoringRule
 
-    if rule != nil || exam.scoring.noticeScale != nil || exam.passMarks != nil {
-      Section {
-        if let rule {
-          NoteRow(Text(rule.title), systemImage: "scalemass") {
-            Text(rule.rule)
-            if let calibration = exam.calibration,
-              calibration.sure.answered + calibration.unsure.answered > 0
-            {
-              Text(
-                "In your mock exams: \(calibration.sure.right) of \(calibration.sure.answered) right when sure, \(calibration.unsure.right) of \(calibration.unsure.answered) right when not sure.",
-                tableName: "Exam"
-              )
-              .foregroundStyle(Color(.foreground))
-              if calibration.advice == .blankUnsure {
-                Text(
-                  "When you're not sure, leave it blank: those answers cost more than they earn.",
-                  tableName: "Exam")
-              } else if calibration.advice == .keepAnswering {
-                Text(
-                  "When you're not sure, still answer: those answers earn points.",
-                  tableName: "Exam")
-              }
-            }
-          }
-        }
-
-        if let scale = exam.scoring.noticeScale {
-          NoteRow(
-            scale.name.map {
-              Text("Scored on the \($0) scale", tableName: "Exam", comment: "Notice scale")
-            } ?? Text("Scored on its own scale", tableName: "Exam", comment: "Notice scale"),
-            systemImage: "gauge.with.dots.needle.33percent"
-          ) {
+    Group {
+      if let rule {
+        NoteRow(Text(rule.title), systemImage: "scalemass") {
+          Text(rule.rule)
+          if let calibration = exam.calibration,
+            calibration.sure.answered + calibration.unsure.answered > 0
+          {
             Text(
-              "From \(MockLabels.number(scale.min)) to \(MockLabels.number(scale.max)).",
-              tableName: "Exam", comment: "The scale's range")
-            if let pass = scale.passScore {
+              "In your mock exams: \(calibration.sure.right) of \(calibration.sure.answered) right when sure, \(calibration.unsure.right) of \(calibration.unsure.answered) right when not sure.",
+              tableName: "Exam"
+            )
+            .foregroundStyle(Color(.foreground))
+            if calibration.advice == .blankUnsure {
               Text(
-                "To pass: \(MockLabels.number(pass)) or more.", tableName: "Exam",
-                comment: "The pass score")
+                "When you're not sure, leave it blank: those answers cost more than they earn.",
+                tableName: "Exam")
+            } else if calibration.advice == .keepAnswering {
+              Text(
+                "When you're not sure, still answer: those answers earn points.",
+                tableName: "Exam")
             }
           }
         }
+      }
 
-        if let passMarks = exam.passMarks {
-          NoteRow(
-            Text("To pass", tableName: "Exam", comment: "What it takes to pass"),
-            systemImage: "flag"
-          ) {
-            ForEach(passMarks.texts, id: \.self) { text in
-              Text(text)
-            }
+      if let scale = exam.scoring.noticeScale {
+        NoteRow(
+          scale.name.map {
+            Text("Scored on the \($0) scale", tableName: "Exam", comment: "Notice scale")
+          } ?? Text("Scored on its own scale", tableName: "Exam", comment: "Notice scale"),
+          systemImage: "gauge.with.dots.needle.33percent"
+        ) {
+          Text(
+            "From \(MockLabels.number(scale.min)) to \(MockLabels.number(scale.max)).",
+            tableName: "Exam", comment: "The scale's range")
+          if let pass = scale.passScore {
+            Text(
+              "To pass: \(MockLabels.number(pass)) or more.", tableName: "Exam",
+              comment: "The pass score")
           }
         }
-      } header: {
-        SectionTitle(Text("How the score works", tableName: "Exam", comment: "The exam's scoring"))
+      }
+
+      if let passMarks = exam.passMarks {
+        NoteRow(
+          Text("To pass", tableName: "Exam", comment: "What it takes to pass"),
+          systemImage: "flag"
+        ) {
+          ForEach(passMarks.texts, id: \.self) { text in
+            Text(text)
+          }
+        }
       }
     }
   }
@@ -1186,9 +1168,7 @@ private struct ExamScoringSection: View {
       )
     case .irt:
       return (
-        String(
-          localized: "Getting the easy ones right counts more", table: "Exam",
-          comment: "IRT scoring"),
+        String(localized: "Easy questions count more", table: "Exam"),
         String(
           localized:
             "Missing an easy question costs more than missing a hard one, so solve the easy ones first.",
@@ -1206,43 +1186,19 @@ private struct ExamScoringSection: View {
   }
 }
 
-/// Main's `SubjectRow`: an area's name, a short meter and its share on one line, and how it moved
-/// since the first mock once there's more than one. They stack at accessibility sizes.
+/// Main's `ExamSubjects` row, drawn like the Plan's subject rows: the name, then a short meter and
+/// its share. A hue here would key nothing, since every bar is the same measure. They stack at
+/// accessibility sizes.
 private struct ExamAreaRow: View {
   let name: String
   let share: Double
-  let change: Int?
-  let showsChange: Bool
-
-  @ScaledMetric(relativeTo: .caption) private var meterWidth = 80.0
 
   var body: some View {
-    AccessibilityStack(spacing: 12, stackedSpacing: 6) {
-      Text(name)
-        .typeStyle(.rowTitle)
-        .foregroundStyle(Color(.foreground))
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-      HStack(spacing: 12) {
-        Meter(value: min(max(share, 0), 1), fill: .success)
-          .frame(width: meterWidth)
-          .accessibilityHidden(true)
-
-        Text(share.formatted(.percent.locale(.appLanguage)))
-          .foregroundStyle(Color(.foreground))
-
-        if showsChange {
-          Text(change.map { $0 > 0 ? "+\($0)" : "\($0)" } ?? "–")
-            .foregroundStyle(change == nil ? .mutedForeground : Color(.foreground))
-            .accessibilityLabel(
-              change.map {
-                Text("Since the first mock: \($0)", tableName: "Exam", comment: "A change")
-              } ?? Text(""))
-        }
-      }
-      .typeStyle(.data)
+    StatRow(title: Text(name), value: share.formatted(.percent.locale(.appLanguage))) {
+      EmptyView()
+    } drawing: {
+      StatRowMeter(share: min(max(share, 0), 1), color: .success)
     }
-    .accessibilityElement(children: .combine)
   }
 }
 
@@ -1251,10 +1207,10 @@ private struct ExamAreaRow: View {
 private enum ExamPart: Hashable {
   case moment
   case mocks
-  case progress
+  case subjects
   case about
 
   static func order(isBeside: Bool) -> [ExamPart] {
-    isBeside ? [.moment, .progress] : [.moment, .mocks, .progress, .about]
+    isBeside ? [.moment, .mocks] : [.moment, .mocks, .subjects, .about]
   }
 }

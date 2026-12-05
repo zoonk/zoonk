@@ -1,0 +1,167 @@
+"use client";
+
+import { type ReactNode } from "react";
+import { type TestOutStart, TestOutStartLink } from "../../_components/test-out-start-link";
+import { type LearnBuddy } from "../../buddies/use-buddy-name";
+import { useLearnAnalytics } from "../../learn-context";
+import { getQueuedLesson } from "../queued-lesson";
+import { type StoryMoment, type StudyBlock } from "../session-types";
+import { Story, type StoryEnd, type StoryOpening } from "./story";
+import { type StoryBeat, getShownBeats } from "./story-beats";
+import { useStoryHost } from "./story-host";
+import { type StoryScreenFacts } from "./story-screens";
+
+const OWN_START_SCREENS: ReadonlySet<StudyBlock["screen"]> = new Set([
+  "challenge",
+  "essay",
+  "pattern",
+]);
+
+/**
+ * Up next is drawn in place unless the next stop has a screen of its own to open on: a challenge, a
+ * mock, a writing task and a mistake pattern start on theirs, and a lesson still being written
+ * (or one whose writing failed) waits on the session's, which follows its run and holds the wait's
+ * quiz. A cap holds the stop whatever its lesson's state, and its screen waits for nothing, so
+ * that one is drawn in place too.
+ */
+function opensElsewhere({ availability, block }: NonNullable<StoryMoment["next"]>): boolean {
+  if (OWN_START_SCREENS.has(block.screen)) {
+    return true;
+  }
+
+  return availability?.status !== "limitReached" && getQueuedLesson(block) !== "ready";
+}
+
+function getNext(moment: StoryMoment) {
+  return moment.sessionCompleted ? null : moment.next;
+}
+
+/**
+ * After a run of easy lessons core offers the chapter's test; before a new chapter the next
+ * lesson's can be taken. Either way it's one row, the one Today uses.
+ */
+function getTestChapterId(moment: StoryMoment): string | null {
+  if (moment.testOutOffer) {
+    return moment.testOutOffer.chapterId;
+  }
+
+  const block = getNext(moment)?.block;
+  return block?.canTestOut && block.chapterId !== moment.finishedChapterId ? block.chapterId : null;
+}
+
+/**
+ * The story after one of the day's tasks. It ends on Up next, drawn in place from the queue the
+ * result carried. After the day's last task, or before a stop that opens on a screen of its own
+ * (`opensElsewhere`), the last Continue goes there instead (`onContinue`).
+ */
+export function SessionStory({
+  beats,
+  buddy,
+  exitHref,
+  headerEnd,
+  hosted = false,
+  lastActions,
+  moment,
+  offer,
+  onContinue,
+  onStartTestOut,
+  openingSound = true,
+  rematch,
+  renderOpening,
+  secondAction,
+  testedOut = false,
+}: {
+  beats: readonly StoryBeat[];
+  buddy: LearnBuddy | null;
+  exitHref: string;
+  headerEnd?: ReactNode;
+  hosted?: boolean;
+  /** The last screen's own way on, where the host leaves by a link instead of `onContinue`. */
+  lastActions?: ReactNode;
+  moment: StoryMoment;
+  /** An offer to check the learner's level, after a run of easy lessons. */
+  offer?: ReactNode;
+  onContinue?: () => Promise<boolean>;
+  onStartTestOut?: (chapterId: string) => Promise<TestOutStart>;
+  openingSound?: boolean;
+  rematch?: StoryScreenFacts["rematch"];
+  /** The task's own result page, before what it earned. */
+  renderOpening?: (opening: StoryOpening) => ReactNode;
+  secondAction?: (beat: StoryBeat) => ReactNode;
+  testedOut?: boolean;
+}) {
+  const host = useStoryHost();
+  const { track } = useLearnAnalytics();
+  const next = getNext(moment);
+  const upNext = next && !opensElsewhere(next) ? host?.renderUpNext : undefined;
+
+  const testChapterId =
+    onStartTestOut && (upNext || moment.testOutOffer) ? getTestChapterId(moment) : null;
+
+  const extra = (offer || testChapterId) && (
+    <>
+      {offer}
+      {testChapterId && onStartTestOut && (
+        <TestOutStartLink
+          nextChapter={!moment.testOutOffer}
+          onStart={() => onStartTestOut(testChapterId)}
+        />
+      )}
+    </>
+  );
+
+  return (
+    <Story
+      beats={beats}
+      exitHref={exitHref}
+      facts={{
+        buddy,
+        goalId: moment.goalId ?? moment.finishedChapter?.goalId ?? null,
+        rematch,
+        testedOut,
+      }}
+      headerEnd={headerEnd}
+      hosted={hosted}
+      lastActions={lastActions}
+      lastDetail={upNext ? null : extra}
+      live
+      onDone={onContinue}
+      openingSound={openingSound}
+      renderEnd={upNext ? (story) => upNext({ extra, hosted, moment, story }) : undefined}
+      renderOpening={renderOpening}
+      secondAction={secondAction}
+      track={track}
+    />
+  );
+}
+
+/**
+ * A finished task's story read back later (a reload, a second device, Back): it opens on `end`,
+ * still and silent, with the earned screens behind it.
+ */
+export function StoryReadback({
+  beats,
+  buddy,
+  renderEnd,
+  exitHref,
+  goalId,
+}: {
+  beats: readonly StoryBeat[];
+  buddy: LearnBuddy | null;
+  renderEnd: (story: StoryEnd) => ReactNode;
+  exitHref: string;
+  goalId: string;
+}) {
+  const { track } = useLearnAnalytics();
+
+  return (
+    <Story
+      beats={getShownBeats(beats)}
+      renderEnd={renderEnd}
+      exitHref={exitHref}
+      facts={{ buddy, goalId, testedOut: false }}
+      live={false}
+      track={track}
+    />
+  );
+}

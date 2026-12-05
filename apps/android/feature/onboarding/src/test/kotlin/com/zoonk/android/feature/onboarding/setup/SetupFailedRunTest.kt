@@ -12,6 +12,7 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationFailure
+import com.zoonk.android.data.GenerationFirstLesson
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.feature.warmup.WARM_UP_ID
 import com.zoonk.android.feature.warmup.WarmUpStore
@@ -52,6 +53,16 @@ class SetupFailedRunTest {
         rule.onNodeWithText(QUESTION).assertExists()
     }
 
+    @Test
+    fun aStoppedPlanCanBeRetriedWhenTheFirstLessonIsReady() {
+        run = GenerationRun(status = GenerationRun.Status.Failed, failure = GenerationFailure.Generation)
+        show(SetupWaitContext(firstLesson = GenerationFirstLesson("first-lesson", ready = true), onStartLesson = {}))
+
+        rule.onNodeWithText("Start").assertExists()
+        rule.onNodeWithText("Try again").performClick()
+        rule.runOnIdle { org.junit.Assert.assertEquals(GenerationRun.Status.Following, run.status) }
+    }
+
     private fun failWhileQuizzing(answer: Boolean) {
         show()
         rule.onNodeWithText(QUESTION).assertExists()
@@ -65,13 +76,13 @@ class SetupFailedRunTest {
         rule.onNodeWithText(QUESTION).assertDoesNotExist()
     }
 
-    private fun show() {
+    private fun show(context: SetupWaitContext = SetupWaitContext()) {
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
         val warmUps = WarmUpStore({ _, _ -> beekeepingDeck() }, cache, session)
         rule.setContent {
             ZoonkTheme {
-                CompositionLocalProvider(LocalSetupWarmUp provides warmUps) {
+                CompositionLocalProvider(LocalSetupWarmUp provides warmUps, LocalSetupWait provides context) {
                     SetupColumn { PlanBuilding(run, { run = run.copy(status = GenerationRun.Status.Following, failure = null) }) }
                 }
             }

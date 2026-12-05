@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -71,6 +72,8 @@ import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.uploadLimit
+import com.zoonk.android.feature.subscription.ShownAllowance
+import com.zoonk.android.ui.components.AllowanceCells
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
@@ -83,6 +86,8 @@ import com.zoonk.android.ui.components.materialCitationLabel
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MaterialCitation
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
@@ -111,7 +116,7 @@ private fun AttachFailure(
 ) {
     val refusal = (failure as? WriteOutcome.Refused)?.refusal
     if (refusal is Refusal.Limit) {
-        LimitNotice(refusal.limit.reached, LimitSubject.Uploads, onCreateAccount, onSubscribe)
+        LimitNotice(refusal.limit.reached, LimitSubject.Uploads, onCreateAccount, onSubscribe, mark = R.drawable.ic_attach_file)
         return
     }
     Text(
@@ -160,7 +165,10 @@ class AttachDraft(
 @Composable
 fun rememberAttachDraft() = rememberSaveable(saver = AttachDraft.Saver) { AttachDraft() }
 
-/** Shared with Today's research ask. [failure] is the last attempt's; [pendingText] says what [pending] waits for. */
+/**
+ * Shared with Today's research ask. [failure] is the last attempt's; [pendingText] says what [pending] waits for. From
+ * three [uploads] left the controls draw them, and at none the limit takes their place.
+ */
 @Composable
 fun AttachControls(
     pending: Boolean,
@@ -172,7 +180,13 @@ fun AttachControls(
     onSubscribe: () -> Unit,
     pendingText: String? = null,
     draft: AttachDraft = rememberAttachDraft(),
+    uploads: ShownAllowance? = null,
 ) {
+    uploads?.limit?.let { reached ->
+        LimitNotice(reached, LimitSubject.Uploads, onCreateAccount, onSubscribe, allowance = uploads, mark = R.drawable.ic_attach_file)
+        return
+    }
+
     val resolver = LocalContext.current.contentResolver
     val pasting = draft.pasting
     val limit = failure.uploadLimit
@@ -184,6 +198,7 @@ fun AttachControls(
         }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        uploads?.let { UploadsLeft(it) }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             AssistChip(
                 onClick = { picker.launch(ACCEPTED_TYPES) },
@@ -257,6 +272,19 @@ fun AttachControls(
 }
 
 @Composable
+private fun UploadsLeft(uploads: ShownAllowance) {
+    val count = formatNumber(uploads.left.toDouble(), currentLocale())
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        AllowanceCells(uploads.left, uploads.total)
+        Text(
+            pluralStringResource(R.plurals.onboarding_uploads_left, uploads.left, count),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.zoonkType.data.withTabularFigures(),
+        )
+    }
+}
+
+@Composable
 private fun PasteField(
     state: TextFieldState,
     label: String,
@@ -289,6 +317,7 @@ internal fun AttachPanel(
     onLink: (String) -> Unit,
     onCreateAccount: () -> Unit,
     onSubscribe: () -> Unit,
+    uploads: ShownAllowance? = null,
 ) {
     PanelCard {
         Text(stringResource(R.string.onboarding_study_material), fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyLarge)
@@ -297,7 +326,7 @@ internal fun AttachPanel(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )
-        AttachControls(pending, failure, onFile, onText, onLink, onCreateAccount, onSubscribe)
+        AttachControls(pending, failure, onFile, onText, onLink, onCreateAccount, onSubscribe, uploads = uploads)
     }
 }
 

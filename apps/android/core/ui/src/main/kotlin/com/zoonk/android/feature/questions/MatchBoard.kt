@@ -1,29 +1,20 @@
 package com.zoonk.android.feature.questions
 
-import androidx.compose.animation.core.DeferredTargetAnimation
-import androidx.compose.animation.core.VectorConverter
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LookaheadScope
-import androidx.compose.ui.layout.approachLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.round
-import com.zoonk.android.ui.theme.ZoonkMotion
+import com.zoonk.android.feature.activities.slideToPlace
 
 /**
  * The one board for every screen that asks to match these with those (main's `MatchBoard`): the left column beside the
@@ -116,34 +107,6 @@ private fun BoardWidth(
         }
     }
 }
-
-/**
- * A card glides from where it was to its new place, main's base duration on the ease-out, while its size takes the new
- * row's at once, as main's do: only its place moves.
- */
-@Composable
-private fun Modifier.slideToPlace(board: LookaheadScope): Modifier {
-    val place = remember { DeferredTargetAnimation(IntOffset.VectorConverter) }
-    val scope = rememberCoroutineScope()
-    return with(board) {
-        this@slideToPlace.approachLayout(
-            isMeasurementApproachInProgress = { false },
-            isPlacementApproachInProgress = { coordinates ->
-                place.updateTarget(lookaheadScopeCoordinates.localLookaheadPositionOf(coordinates).round(), scope, SLIDE)
-                !place.isIdle
-            },
-        ) { measurable, constraints ->
-            val card = measurable.measure(constraints)
-            layout(card.width, card.height) {
-                val coordinates = coordinates ?: return@layout card.place(0, 0)
-                val shown = place.updateTarget(lookaheadScopeCoordinates.localLookaheadPositionOf(coordinates).round(), scope, SLIDE)
-                card.place(shown - lookaheadScopeCoordinates.localPositionOf(coordinates, Offset.Zero).round())
-            }
-        }
-    }
-}
-
-private val SLIDE = tween<IntOffset>(ZoonkMotion.BASE_MILLIS, easing = ZoonkMotion.EaseOut)
 
 private val SIDE_BY_SIDE_WIDTH = 288.dp
 private val WIDE_BOARD = 600.dp

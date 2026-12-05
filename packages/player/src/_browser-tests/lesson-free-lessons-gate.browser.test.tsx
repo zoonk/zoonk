@@ -12,6 +12,7 @@ function freeLessonsUsed(opensInMs: number): LessonStartOutcome {
     period: "rolling30Days",
     reason: "limitReached",
     tier: "free",
+    total: 25,
   };
 }
 
@@ -35,19 +36,21 @@ describe("the free lessons gate", () => {
       .toBeVisible();
 
     expect(page.getByRole("button", { exact: true, name: "Start" }).query()).toBeNull();
+    await expect.element(page.getByText(/of 25 left/u)).toBeVisible();
+    expect(document.querySelector('[data-face="sleepy"]')).not.toBeNull();
 
     await expect
       .element(page.getByRole("heading", { name: "Your next free lesson is ready" }))
       .toBeVisible();
 
     expect(page.getByRole("link", { name: "Subscribe" }).query()).toBeNull();
+    expect(page.getByText(/of 25 left/u).query()).toBeNull();
+    expect(document.querySelector('[data-face="sleepy"]')).toBeNull();
     await page.getByRole("button", { exact: true, name: "Start" }).click();
 
     await expect.poll(() => startLesson.mock.calls).toHaveLength(2);
 
-    await expect
-      .element(page.getByText(/More tomorrow, or subscribe to keep going\.$/u))
-      .toBeVisible();
+    await expect.element(page.getByText("more tomorrow", { exact: true })).toBeVisible();
   });
 
   it("closes a missing lesson without showing its progress or options", async () => {

@@ -17,11 +17,14 @@ export const ROW_OPEN_CLASS =
 export function RowOpen({
   block,
   children,
+  describedBy,
   isNext,
   label,
 }: {
   block: DayStep;
   children: React.ReactNode;
+  /** The id of what the row's name leaves out, such as why a lesson is back. */
+  describedBy?: string;
   isNext: boolean;
   label: string;
 }) {
@@ -43,8 +46,9 @@ export function RowOpen({
   if (href) {
     return (
       <LearnLink
+        aria-describedby={describedBy}
         aria-label={label}
-        className={cn(ROW_OPEN_CLASS, isNext ? "after:inset-x-0" : "after:-inset-x-2.5")}
+        className={cn(ROW_OPEN_CLASS, isNext ? "after:inset-x-0" : "after:-inset-x-bleed")}
         data-slot="today-row-open"
         href={href}
         lessonWritten
@@ -58,9 +62,10 @@ export function RowOpen({
     <>
       <button
         aria-busy={pending || undefined}
+        aria-describedby={describedBy}
         aria-disabled={pending || undefined}
         aria-label={label}
-        className={cn(ROW_OPEN_CLASS, isNext ? "after:inset-x-0" : "after:-inset-x-2.5")}
+        className={cn(ROW_OPEN_CLASS, isNext ? "after:inset-x-0" : "after:-inset-x-bleed")}
         data-slot="today-row-open"
         onClick={pending ? undefined : open}
         type="button"
@@ -75,10 +80,12 @@ export function RowOpen({
 
 export function LessonAgainLink({
   children,
+  describedBy,
   label,
   lessonId,
 }: {
   children: React.ReactNode;
+  describedBy?: string;
   label: string;
   lessonId: string;
 }) {
@@ -86,8 +93,9 @@ export function LessonAgainLink({
 
   return (
     <LearnLink
+      aria-describedby={describedBy}
       aria-label={label}
-      className={cn(ROW_OPEN_CLASS, "after:-inset-x-2.5")}
+      className={cn(ROW_OPEN_CLASS, "after:-inset-x-bleed")}
       href={actions.lessonAgainHref(lessonId)}
       lessonWritten
     >

@@ -77,6 +77,15 @@ internal object UnitCircleAngle {
         }
     }
 
+    fun answeredAngle(
+        answer: Double?,
+        target: Double,
+        output: Trig,
+    ): Double? {
+        val expected = value(output, target) ?: return null
+        return target.takeIf { answer != null && abs(expected - answer) < ANSWER_SLACK }
+    }
+
     private fun isMultiple(
         value: Double,
         step: Double,
@@ -92,4 +101,5 @@ internal object UnitCircleAngle {
     private const val PAGE_TURN = 45.0
     private const val PI_SLACK = 1e-6
     private const val TANGENT_LIMIT = 1e-9
+    private const val ANSWER_SLACK = 1e-9
 }

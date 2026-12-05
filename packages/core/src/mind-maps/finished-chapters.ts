@@ -68,54 +68,23 @@ export function toFinishedChapterIds(chapter: FinishedChapter | null): Record<st
   return chapter ? { finishedChapterId: chapter.chapterId, finishedGoalId: chapter.goalId } : {};
 }
 
-async function recordFinishedChapter(
-  tx: TransactionClient,
-  { chapter, eventId }: { chapter: FinishedChapter | null; eventId: string },
-): Promise<void> {
-  if (!chapter) {
-    return;
-  }
-
-  const event = await tx.learningEvent.findUniqueOrThrow({
-    select: { contentIds: true },
-    where: { id: eventId },
-  });
-
-  await tx.learningEvent.update({
-    data: {
-      contentIds: {
-        ...(isJsonObject(event.contentIds) ? event.contentIds : {}),
-        ...toFinishedChapterIds(chapter),
-      },
-    },
-    where: { id: eventId },
-  });
-}
-
-/**
- * For a write that completed a lesson's plan items, a replay's included: settles every chapter it
- * finished, in any of the learner's goals, and records on the lesson's learning event the one it
- * reports, which must be in the goal being studied: the session's (`goalId`), else the active one.
- */
+/** Settle every chapter a lesson finished and report the one in the goal being studied. */
 export async function finishLessonChapters(
   tx: TransactionClient,
   {
-    eventId,
     goalId,
     planItemIds,
     userId,
-  }: { eventId: string; goalId: string | null; planItemIds: readonly string[]; userId: string },
-): Promise<void> {
+  }: { goalId: string | null; planItemIds: readonly string[]; userId: string },
+): Promise<FinishedChapter | null> {
   const finished = await settleFinishedChapters(tx, { planItemIds, userId });
 
   if (finished.length === 0) {
-    return;
+    return null;
   }
 
-  const studied = goalId ?? (await findActiveGoalId(userId));
-  const chapter = finished.find((candidate) => candidate.goalId === studied) ?? null;
-
-  await recordFinishedChapter(tx, { chapter, eventId });
+  const studied = goalId ?? (await findActiveGoalId(userId, undefined, tx));
+  return finished.find((candidate) => candidate.goalId === studied) ?? null;
 }
 
 /** Reads the finish a learning event recorded, with the chapter's title as it is now. */

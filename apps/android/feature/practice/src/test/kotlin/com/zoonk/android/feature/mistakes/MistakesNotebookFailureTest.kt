@@ -113,7 +113,7 @@ class MistakesNotebookFailureTest {
         show()
         picture("book-fixed-failed-practice-ready")
         val retry = compose.onNodeWithText("Try again")
-        val practice = compose.onNodeWithText("Practice mistakes")
+        val practice = compose.onNodeWithText("Practice 1 mistake")
         assertTrue(retry.getUnclippedBoundsInRoot().bottom < practice.getUnclippedBoundsInRoot().top)
         val before = requests.getValue(true)
         fixedOffline = false

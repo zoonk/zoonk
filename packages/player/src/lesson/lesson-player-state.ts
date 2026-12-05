@@ -67,10 +67,15 @@ export type LessonPlayerState = {
   hasMap: boolean;
   helped: string[];
   lessonId: string;
+  /**
+   * The first miss on a question the learner fixes themselves, while its verdict shows: its tiles
+   * are marked and the answer stays hidden until "Try again".
+   */
+  missedTry: LessonStepResult | null;
   misses: { skillId: string | null; stepId: string }[];
   /** The screens a finished lesson came back to because the run still needs them. */
   missing: Record<string, MissingReason>;
-  notice: MissingReason | SkipNotice | "selfCorrect" | null;
+  notice: MissingReason | SkipNotice | null;
   phase: LessonPlayerPhase;
   position: number;
   queue: string[];
@@ -143,7 +148,8 @@ export type LessonPlayerAction =
   | { type: "recordingStarted" }
   | { type: "runStarting" }
   | { type: "saveFailed" }
-  | { type: "skipRestored" };
+  | { type: "skipRestored" }
+  | { type: "tryAgain" };
 
 export function createInitialState(
   lesson: Pick<LessonPlayerLesson, "id" | "steps"> & { hasMap: boolean },
@@ -165,6 +171,7 @@ export function createInitialState(
     hasMap: lesson.hasMap,
     helped: [],
     lessonId: lesson.id,
+    missedTry: null,
     misses: [],
     missing: {},
     notice: null,

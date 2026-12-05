@@ -3,10 +3,20 @@ import SwiftUI
 extension ActivityRenderer {
   static let categorize = ActivityRenderer(
     template: "categorize",
-    grade: ActivityExpectedAnswer.grader(CategorizeFields.self) { $0.expected }
-  ) { context, fields in
-    CategorizeCanvas(fields: fields, context: context)
-  }
+    grade: ActivityExpectedAnswer.grader(CategorizeFields.self) { $0.expected },
+    explain: { (checked: ActivityChecked, fields: CategorizeFields) in
+      guard !checked.isCorrect, case .assignment(let expected) = fields.expected else {
+        return nil
+      }
+
+      return AnyView(
+        CategorizeExplain(
+          fields: fields, expected: expected, placements: checked.answer?.pairs ?? [:]))
+    },
+    canvas: { context, fields in
+      CategorizeCanvas(fields: fields, context: context)
+    }
+  )
 }
 
 private struct CategorizeCanvas: View {
@@ -26,6 +36,7 @@ private struct CategorizeCanvas: View {
   @FocusState private var focus: Focus?
   @AccessibilityFocusState private var voiceOverFocus: Focus?
   @State private var targetedGroupId: String?
+  @ScaledMetric(relativeTo: .footnote) private var trailingWidth = 18.0
 
   init(fields: CategorizeFields, context: ActivityCanvasContext) {
     self.fields = fields
@@ -45,33 +56,54 @@ private struct CategorizeCanvas: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      if let expectedPairs {
-        ForEach(fields.groups) { group in
-          sortedGroup(group) { item in
-            checkedRow(item, isRight: expectedPairs[item.id] == group.id)
-          }
-        }
-
-        results(expected: expectedPairs)
-      } else if let card = sorting.cardInHand(from: items) {
+      if expectedPairs == nil, let card = sorting.cardInHand(from: items) {
         dealing(card)
       } else {
-        Text(
-          "All sorted. Choose a card to move it.", tableName: "Activities",
-          comment: "Every card of a sorting activity has a group; choosing a card moves it"
-        )
+        // Checked, the cards stay in the groups the learner chose, marked, and the line above them
+        // says how many are right in the room both lines hold.
+        ZStack(alignment: .topLeading) {
+          Text(
+            "All sorted. Choose a card to move it.", tableName: "Activities",
+            comment: "Every card of a sorting activity has a group; choosing a card moves it"
+          )
+          .opacity(expectedPairs == nil ? 1 : 0)
+          .accessibilityHidden(expectedPairs != nil)
+
+          rightCount
+            .opacity(expectedPairs == nil ? 0 : 1)
+            .accessibilityHidden(expectedPairs == nil)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .typeStyle(.body.weight(.medium))
-        .focusable()
+        .focusable(expectedPairs == nil)
         .focused($focus, equals: .status)
         .accessibilityFocused($voiceOverFocus, equals: .status)
 
         ForEach(fields.groups) { group in
           sortedGroup(group) { item in
-            movableRow(item, from: group)
+            if let expectedPairs {
+              checkedRow(
+                item, isRight: expectedPairs[item.id] == group.id,
+                correction: fields.correction(for: item, placedIn: group.id))
+            } else {
+              movableRow(item, from: group)
+            }
           }
         }
       }
     }
+  }
+
+  private var rightCount: some View {
+    let misplaced = expectedPairs.map {
+      CategorizePlacements.misplaced(items, expected: $0, placements: sorting.placements).count
+    }
+
+    return Text(
+      "\(items.count - (misplaced ?? 0)) of \(items.count) in the right group",
+      tableName: "Activities"
+    )
+    .monospacedDigit()
   }
 
   private func dealing(_ card: CategorizeFields.Item) -> some View {
@@ -302,9 +334,7 @@ private struct CategorizeCanvas: View {
     } label: {
       row(item) {
         Image(systemName: "chevron.up.chevron.down")
-          .typeStyle(.note)
           .foregroundStyle(.secondary)
-          .accessibilityHidden(true)
       }
     }
     .buttonStyle(.plain)
@@ -312,30 +342,56 @@ private struct CategorizeCanvas: View {
     .accessibilityFocused($voiceOverFocus, equals: .card(item.id))
   }
 
-  private func checkedRow(_ item: CategorizeFields.Item, isRight: Bool) -> some View {
+  private func checkedRow(
+    _ item: CategorizeFields.Item, isRight: Bool, correction: String?
+  ) -> some View {
     let mark: ActivityTileMark = isRight ? .right : .wrong
     let color: Color = isRight ? .success : .destructive
 
-    return row(item) {
+    return row(item, correction: correction) {
       if let symbol = mark.symbol {
         Image(systemName: symbol)
           .fontWeight(.semibold)
-          .accessibilityHidden(true)
+          .foregroundStyle(isRight ? Color.successText : Color.destructiveText)
       }
     }
-    .foregroundStyle(color)
-    .background(color.opacity(0.15))
+    .background(color.opacity(0.15), in: .rect)
     .accessibilityElement(children: .combine)
-    .accessibilityValue(mark.verdict ?? Text(verbatim: ""))
+    .accessibilityValue(
+      correction.map {
+        Text(
+          "belongs in \(LessonRichText.spoken($0))", tableName: "Activities",
+          comment:
+            "VoiceOver suffix after a sorting card's text when it is in the wrong group. The placeholder is the correct group's name."
+        )
+      } ?? mark.verdict ?? Text(verbatim: ""))
   }
 
   private func row<Trailing: View>(
-    _ item: CategorizeFields.Item, @ViewBuilder trailing: () -> Trailing
+    _ item: CategorizeFields.Item, correction: String? = nil,
+    @ViewBuilder trailing: () -> Trailing
   ) -> some View {
     HStack(alignment: .firstTextBaseline, spacing: 8) {
-      LessonRichText(item.text)
-        .frame(maxWidth: .infinity, alignment: .leading)
+      VStack(alignment: .leading, spacing: 4) {
+        LessonRichText(item.text)
+
+        ZStack(alignment: .topLeading) {
+          // Sizing every card for the longest label keeps the board still without giving away a match.
+          ForEach(fields.groups) { group in
+            correctionLine(group.label).hidden()
+          }
+          if let correction {
+            correctionLine(correction)
+          }
+        }
+        .accessibilityHidden(true)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      // One box for the menu's mark and the check's, so a check rewraps nothing.
       trailing()
+        .typeStyle(.note)
+        .frame(width: trailingWidth)
+        .accessibilityHidden(true)
     }
     .typeStyle(.body)
     .multilineTextAlignment(.leading)
@@ -343,6 +399,15 @@ private struct CategorizeCanvas: View {
     .padding(.vertical, 10)
     .frame(minHeight: 44)
     .contentShape(.rect)
+  }
+
+  private func correctionLine(_ label: String) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: 4) {
+      Image(systemName: "arrow.right")
+      LessonRichText(label)
+    }
+    .typeStyle(.note)
+    .foregroundStyle(.successText)
   }
 
   private func sort(_ card: CategorizeFields.Item, into group: CategorizeFields.Group) {
@@ -412,31 +477,6 @@ private struct CategorizeCanvas: View {
 
     voiceOverFocus = .card(item.id)
   }
-
-  private func results(expected: [String: String]) -> some View {
-    let misplaced = CategorizePlacements.misplaced(
-      items, expected: expected, placements: sorting.placements)
-
-    return VStack(alignment: .leading, spacing: 8) {
-      Text(
-        "\(items.count - misplaced.count) of \(items.count) in the right group",
-        tableName: "Activities", comment: "After checking a sorting activity"
-      )
-      .typeStyle(.body.weight(.semibold).monospaced())
-
-      ActivityReasonList(
-        reasons: misplaced.map { item in
-          let group = fields.groups.first { $0.id == expected[item.id] }?.label ?? ""
-
-          return ActivityReasonList.Reason(
-            id: item.id,
-            text: String(
-              localized: "\(item.text) belongs in \(group).", table: "Activities",
-              comment: "After the check: where a misplaced item goes"),
-            why: item.why)
-        })
-    }
-  }
 }
 
 extension View {
@@ -444,5 +484,31 @@ extension View {
     padding(.horizontal, 8)
       .padding(.vertical, 3)
       .activityBox(cornerRadius: Radius.sm)
+  }
+}
+
+/// Main's `CategorizeExplain`: the group each misplaced card belongs in, and why.
+private struct CategorizeExplain: View {
+  let fields: CategorizeFields
+  let expected: [String: String]
+  let placements: [String: String]
+
+  var body: some View {
+    ActivityExplainLines {
+      ForEach(
+        CategorizePlacements.misplaced(
+          fields.shuffledItems, expected: expected, placements: placements)
+      ) { item in
+        let group = fields.groups.first { $0.id == expected[item.id] }?.label ?? ""
+
+        ActivityExplainLine {
+          Text(
+            "\(LessonRichText.spoken(item.text)) belongs in \(LessonRichText.spoken(group)).",
+            tableName: "Activities", comment: "After the check: where a misplaced item goes")
+        } note: {
+          LessonRichText(item.why)
+        }
+      }
+    }
   }
 }

@@ -160,15 +160,10 @@ struct MockCurrent: Hashable, Decodable, Sendable {
 
 struct MockResult: Hashable, Decodable, Sendable {
   struct Area: Hashable, Decodable, Sendable {
-    struct Score: Hashable, Decodable, Sendable {
-      var high: Double
-      var low: Double
-      var score: Double
-    }
-
+    var colorKey: ExamAreaColor
     var correct: Double
     var name: String
-    var score: Score?
+    var score: IRT?
     var secondsPerQuestion: Double
     var targetSecondsPerQuestion: Double?
     var total: Int
@@ -181,8 +176,14 @@ struct MockResult: Hashable, Decodable, Sendable {
   }
 
   struct IRT: Hashable, Decodable, Sendable {
+    struct Scale: Hashable, Decodable, Sendable {
+      var max: Double
+      var min: Double
+    }
+
     var high: Double
     var low: Double
+    var scale: Scale
     var score: Double
   }
 
@@ -580,7 +581,6 @@ struct MockView: Hashable, Decodable, Sendable {
   var current: MockCurrent?
   var essays: [MockEssay]
   var examDocument: ExamDocument
-  var examName: String?
   var examQuestions: Int?
   var goalId: String?
   var leftOut: [MockLeftOut]
@@ -666,13 +666,11 @@ struct MockOption: Hashable, OmittableAPIContent, Sendable, Identifiable {
   /// `needsChoice` when its written questions wait for an exam choice.
   var availability: WritingAvailability?
   var areas: [String]
-  var covers: [String]?
   var day: Int?
   var estimatedMinutes: Int
   var kind: MockShape.Kind
   var leftOut: [MockLeftOut]
   var minutes: Int
-  var objectiveOnly: Bool
   var pacing: MockView.Pacing?
   var questions: Int
   var sections: [Section]?
@@ -730,6 +728,8 @@ struct MockOptions: Hashable, Decodable, Sendable {
   }
 
   var access: Access
+  /// Each area's color, by the exact name the options list it under.
+  var areaColors: [String: ExamAreaColor]
   var examDocument: ExamDocument
   var examName: String
   var lastMock: ExamMockSummary?

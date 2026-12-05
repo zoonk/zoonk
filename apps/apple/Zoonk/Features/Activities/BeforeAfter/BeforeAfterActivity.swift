@@ -96,27 +96,36 @@ private struct BeforeAfterCanvas: View {
       }
       .typeStyle(.body)
 
-      if showsAfter {
+      // The after state's room is held from the start, so showing it or checking moves nothing.
+      ZStack {
         stateCard(fields.after, other: fields.before, isAfter: true)
+          .opacity(showsAfter ? 1 : 0)
+          .accessibilityHidden(!showsAfter)
           .accessibilityFocused($isAfterFocused)
-          .onAppear {
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.7)) {
-              isSettled = true
-            }
+
+        if !showsAfter {
+          Button {
+            isRevealed = true
+            isAfterFocused = true
+          } label: {
+            Text(
+              "Show after: \(fields.after.label)", tableName: "Activities",
+              comment: "Reveals the after state of a before-and-after comparison"
+            )
+            .frame(maxWidth: .infinity)
           }
-      } else {
-        Button {
-          isRevealed = true
-          isAfterFocused = true
-        } label: {
-          Text(
-            "Show after: \(fields.after.label)", tableName: "Activities",
-            comment: "Reveals the after state of a before-and-after comparison"
-          )
-          .frame(maxWidth: .infinity)
+          .buttonStyle(.outline)
+          .controlSize(.large)
         }
-        .buttonStyle(.outline)
-        .controlSize(.large)
+      }
+      .onChange(of: showsAfter, initial: true) { _, showsAfter in
+        guard showsAfter, !isSettled else {
+          return
+        }
+
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.7)) {
+          isSettled = true
+        }
       }
     }
   }
@@ -161,7 +170,7 @@ private struct BeforeAfterCanvas: View {
     let own = largest == 0 ? 0 : abs(fact.value) / largest
     let otherShare = largest == 0 ? 0 : abs(other?.value ?? 0) / largest
     let share = isAfter && !isSettled ? otherShare : own
-    let change = isChecked && isAfter ? fields.ratio(fact.id).map(FactChange.init(ratio:)) : nil
+    let change = isAfter ? fields.ratio(fact.id).map(FactChange.init(ratio:)) : nil
 
     return VStack(alignment: .leading, spacing: 4) {
       HStack(alignment: .firstTextBaseline) {
@@ -176,10 +185,13 @@ private struct BeforeAfterCanvas: View {
       Meter(value: share, fill: isAfter ? Color.vizAccent : Color.mutedForeground)
         .accessibilityHidden(true)
 
+      // Its line is held until the check writes the change on it.
       if let change {
         changeText(change)
           .typeStyle(.meta.weight(.semibold).monospaced())
           .foregroundStyle(fact.id == highlightId ? Color.successText : .primary)
+          .opacity(isChecked ? 1 : 0)
+          .accessibilityHidden(!isChecked)
       }
     }
     .accessibilityElement(children: .combine)

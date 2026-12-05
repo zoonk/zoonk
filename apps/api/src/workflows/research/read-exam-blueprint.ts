@@ -50,19 +50,20 @@ export function describeExam(identity: ExamIdentity): string {
 }
 
 export async function updateExamNoticePlans({
+  droppedSkillIds,
   examBlueprintId,
   exceptGoalId,
   movesExamDays,
   noticeId,
 }: {
+  droppedSkillIds?: string[];
   examBlueprintId: string;
   exceptGoalId: string | null;
   movesExamDays: boolean;
   noticeId: string | null;
 }): Promise<void> {
-  const notice = await prepareNoticeGraphRepairStep(examBlueprintId);
-
-  if (!notice) {
+  // Prunes the shared graph once; each plan's repair then reads it as it stands.
+  if (!(await prepareNoticeGraphRepairStep(examBlueprintId))) {
     return;
   }
 
@@ -77,9 +78,9 @@ export async function updateExamNoticePlans({
         // oxlint-disable-next-line no-await-in-loop -- One replan per blueprint at a time.
         await repairNoticePlanStep({
           blueprintId: examBlueprintId,
+          droppedSkillIds,
           goalId,
           movesExamDays,
-          notice,
           noticeId,
         });
       } catch (error) {

@@ -106,5 +106,6 @@ export async function getStudyBlockSkipOffer(blockId: string) {
     },
     goalId: goal.id,
     localDate,
+    sessionId: block.sessionId,
   };
 }

@@ -36,7 +36,8 @@ struct AppDependencies {
     let sessionStore = SessionStore(
       api: AccountAPI(clients: clients),
       credentialStore: SessionCredentialStore(),
-      googleAuthentication: GoogleAuthenticationClient())
+      googleAuthentication: GoogleAuthenticationClient(),
+      buddyTabMemory: BuddyTabMemory(defaults: .standard))
     let codeLanguageAPI = CodeLanguageAPI(clients: clients)
     CodeLanguages.shared.connect { await codeLanguageAPI.fetch() }
 
@@ -90,6 +91,7 @@ struct AppDependencies {
     lessonPlayer = LessonPlayerDependencies(
       api: LessonPlayerAPI(clients: clients), cache: cache,
       preferences: settingsStore.preferences,
+      saveSounds: { await settingsStore.updatePreferences(.soundsEnabled($0)) },
       blockFinished: { studySessionStore.apply($1, sessionID: $0) },
       sessionStarted: { todayStore.lessonStarted(in: $0) },
       runStarting: { savedLessonsStore.runStarting(lessonId: $0) })

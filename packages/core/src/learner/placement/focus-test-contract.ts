@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { examAreaColorKeySchema } from "../../exams/exam-area-colors";
 import { planChangeSchema } from "../../plans/plan-change-contract";
 import { answerTimeZoneSchema } from "../contract";
 import { placementLengthSchema } from "./placement-contract";
@@ -17,6 +18,7 @@ const uncheckedPartSchema = z
 export type UncheckedPart = z.infer<typeof uncheckedPartSchema>;
 
 const subjectNameShape = {
+  colorKey: examAreaColorKeySchema,
   key: z
     .string()
     .meta({ description: "Identifies the subject in lists; `name` is what the subject is called" }),

@@ -2,7 +2,7 @@
 
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { type DayBlockRef } from "@zoonk/core/sessions/day-block";
-import { type MissionLinks } from "@zoonk/learn/buddies/buddy-screen";
+import { type MissionLinks } from "@zoonk/learn/missions/mission-links";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback, useMemo } from "react";
 import { openStudyBlockAction, saveMissionDayAction } from "./study-session-actions";

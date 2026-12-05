@@ -10,7 +10,6 @@
   "belt_brown": "a5a0ffe87440258a80e8cb52d2011aeadbd5d27f1006a2a809694f28ad320a9c",
   "belt_gray": "52c511c0a44dbc07cf431f530b367dde3e451e1f0f1131c1b0466ab49b0abe75",
   "belt_green": "68aae7beeb08f85b7e70c21a0299e968ff06ddfad0974b191d14061ecba7416c",
-  "belt_level": "995f1d61aa15f45070a53a3c2510b8ed8dfd96bece3d9ad2880d59500974cc40",
   "belt_level_description": "6da6ad77747422dc228bdad58041a6b77fe3ce446f940a2c02efa36bbfade358",
   "belt_level_words": "c723e84ad6679cd9758ef2ad4876e7f0d80d429df81e95991d5555e789c0362d",
   "belt_orange": "f932d10bc6bf3e097284d33a8d07f4498c1d7bbba698eb85a51bf369198393c6",
@@ -25,6 +24,8 @@
   "citation_slide": "ccf23d4b9d32c136d0fcd467ce3e63a99f0aa0143cc28c39afb2a0ccaa093989",
   "citation_sources_chip": "95feeeffd8034e8ca76568e44260658eaefc4ba4ab3567990e48cfef0a1f1782",
   "close_sheet": "898abd7647e888b9017a67db1cd4d6c2f92bcd7f5938e7d2b935bd2c2c2b9b89",
+  "daily_time_less": "6deb92a2dd1fab86cbf5ac918158cba3853d3810f613acd44116c718eea68453",
+  "daily_time_more": "7a25e657a8761428b18404899e01fa27a1121f7ab07de0e20a96ca0edd2c61cc",
   "daily_time_suggested": "9284cf40fb4d3545096ff9385c792fd7cdc524a61b219e064e102e035e420a71",
   "diff_line_spoken": "08ff92cf1c881e1ca729470a0829333fa8064c3e3340cb8cc68a11e08859ee2e",
   "disclosure_collapsed": "fcd7630ba4dc71efaab53d712b71e7b3497072e6c3f7bdfb54323dc86bab99ef",
@@ -45,10 +46,8 @@
   "lessons_anytime": "30dbff96a3dd9d976f7efc0e9b646a0300e86424db21e01a86633f4b36844d2a",
   "lessons_coming_up": "3887cc7048b723f97fed5493e898b02d294751b12ebdda1d28455909b9b84716",
   "lessons_done": "ed45acafd4346d70be118aa7c46a954e5298fecaf0d667ed830d83b7dda7e5a3",
-  "lessons_done_count": "ad5702ee631f2c7acedb8691fc52f5378283fce2eb4f856b746023e62fdd83f2",
   "lessons_in_your_plan": "b43d7b26e721428f1cd895bfb7c6c3ae4a1e9169bf0a274c6ccc5be8b099aca2",
   "lessons_position": "3e59a37ab2b3ac57ee27e586470d03d79ff6264b765281211e228b7f845d3b09",
-  "lessons_title": "611781430070778f1b9a4f5ea0c7f1ddf2f3cdbcd0bc82072b6f52c137bd5754",
   "lessons_up_next": "65a1d16af0c02eb445ac3ad9bac09aabe0d9d4d569b5eb01074a650dded1a67d",
   "list_row_states": "c7011c44ae0a07410ef934cd2ab0bd671c21d0edc60b09b9c274dc3f882847a1",
   "load_failed_description": "ff76852872ca28b6b75b42ef19e3c845be00e7ce5e069b70c449fa541f6383f0",
@@ -60,6 +59,7 @@
   "navigation_exam": "4905dcc49fde767dac484ad3c7bde5e9d1c0f7eac9e32c05888729f7949299c8",
   "navigation_mind_maps": "e4844f2b2b3bade305fd95c3cdd2638d3d66964f39aa199f215bbb30d393429d",
   "navigation_mistakes": "5a73fbd5fb16fd8e67067e20d8ab90721659a22811b07bfe5427ff6635af91ee",
+  "navigation_mock_exam": "74214a4486786faaa8df94b1b79746946f0c332e77b7b50b0bb5041bbcf3afde",
   "navigation_plan": "e760a9bfe3a2ddad53377116cb3c6c9737c7a8393d9e8a381d93f0a094b8006c",
   "navigation_saved_lessons": "9dbcffe620ff7de02982c898e663d40a0b43d0ab37a4ebab6f75190cff0b28d8",
   "navigation_speaking": "c23422fcd72be37fb75d08ef7bc9b6db5d5270ef58645d7ea4f19649bc16d902",
@@ -76,9 +76,17 @@
   "suggestion_save_failed": "5cc011d4b7131953d9a5f823412ce23c8c8db104766c9cd7b976a8113cd6117e",
   "suggestion_view": "799e8a8e64f4edb7717e2b3beefe1eceb16653f9c0332451ce582f7fae866997",
   "task_leave": "5bb4b8874aee4d8c407570dac2ed6d6ecb135327e6334f11dab50946e081cb1b",
-  "test_out_skip_chapter": "c53b3ae1a6e4defb2e7482fc000b74b38d7bc9521e8f0e3de2437cc8b21e3ffe",
-  "test_out_skip_unit": "643c966a0099226a3e95bc25023c03e8d3bcd0cfa352954e08271e49619b945b",
+  "test_out_take": "af182a8d534ed0a03e86fc922352d6cee380c9fd5e772db58e4c6542105783df",
   "test_out_title": "acd9c1387dbb5f920ae66bf94e42347cde96e4f41098db48833df29e841708e3",
+  "verdict_count_of": "9a45aa6637536f6d7c5345773c893f7ae9f2849351e82b2ec9f4946a1a5c8c83",
+  "verdict_explain": "faa4c02b4925b6fcdfa13e6584bfe2028d0e5561bf0c8ab06473be1f3b013bce",
+  "verdict_fixed": "8ac18c70dca1efc4dcfca4e8996f885b98d070b8ca42672ff954aec2fe16edee",
+  "verdict_fixed_said": "aa943de7b32f8322447e7ccf5fb87be3ec73741db69ff86337e87b9bf5cf8d8d",
+  "verdict_missing": "8127c4458115723d7db7f7dbb7f8c22a75f521d3c748ae2e9bfdd35124cdbb26",
+  "verdict_right_answer": "b3b429a257add439a3fb5e07ea4140eca6d0130251a760dde0ca40229536ba77",
+  "verdict_saved": "c70e60cced3a0e0913ef4792da948d68990725ea08d90839e5eca70577018d68",
+  "verdict_saved_said": "1fcfc1dab6fd92381529499ca39d98cc80f2b861312fe50870542d51f880d3cd",
+  "verdict_streak": "8fbb3fd0fc6c06d454ad4711d673446582947e2a937fd81a52ab1a28fb475485",
   "web_page_unavailable": "7c4d75c731c0849ec88c59e9103a52474d2c95f774610ce218f0d8170fdeb41a",
   "weekend_time_differs": "83090315fe8b4e2a6020fe327122858e22e6992d22520fd5fc74b1f169ce3923",
   "weekend_time_label": "3785634844a8d05c609a564929df470d6a28a10851bc40fbe2577230b6a259eb"
@@ -93,6 +101,7 @@
     <string name="navigation_saved_lessons">Kaydedilen dersler</string>
     <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished, to do them again. -->
     <string name="navigation_completed_lessons">Tamamlanan dersler</string>
+    <string name="navigation_mock_exam">Deneme sınavı</string>
     <string name="navigation_exam">Sınavın</string>
     <string name="navigation_speaking">Konuşma</string>
     <string name="navigation_mind_maps">Zihin haritaları</string>
@@ -123,8 +132,6 @@
     <string name="belt_red">Kırmızı kuşak</string>
     <string name="belt_gray">Gri kuşak</string>
     <string name="belt_black">Siyah kuşak</string>
-    <!-- A belt and its number from 1 to 10, such as White belt 4. %1$s is the belt's name. -->
-    <string name="belt_level">%1$s %2$s</string>
     <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
     <string name="belt_level_description">%1$s, %2$s. seviye</string>
     <string name="belt_level_words">Seviye %1$s</string>
@@ -150,12 +157,9 @@
     <string name="disclosure_collapsed">Daraltıldı</string>
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
     <string name="diff_line_spoken">%1$s: %2$s</string>
-    <string name="lessons_title">Dersler</string>
     <string name="lessons_in_your_plan">Planında</string>
     <!-- On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it -->
     <string name="lessons_anytime">İstediğin zaman</string>
-    <!-- Lessons done of the total: "2 of 6". -->
-    <string name="lessons_done_count">%1$s / %2$s</string>
     <!-- A lesson's number in its list: "3." -->
     <string name="lessons_position">%1$s.</string>
     <!-- TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
@@ -165,8 +169,8 @@
     <!-- Heads the key ideas of each lesson in a chapter's or unit's summary. -->
     <string name="lesson_summaries_title">Özetler</string>
     <string name="test_out_title">Bunu zaten biliyor musun?</string>
-    <string name="test_out_skip_chapter">Testi çöz ve üniteyi atla</string>
-    <string name="test_out_skip_unit">Testi çöz ve üniteyi atla</string>
+    <!-- At the end of the "Already know this?" row: what pressing it does. -->
+    <string name="test_out_take">Testi çöz</string>
     <string name="not_found_title">Bu sayfayı bulamadık</string>
     <string name="not_found_description">Bağlantı eski veya yanlış yazılmış olabilir.</string>
     <string name="not_found_go_home">Bugün</string>
@@ -177,6 +181,10 @@
     <!-- Replaces Compose's own string of this name, whose Portuguese and German read as closing a spreadsheet. TalkBack's label for the dimmed area behind a bottom sheet, which closes the sheet. "Sheet" means a panel that slides up from the bottom of the screen, not a spreadsheet or a sheet of paper. -->
     <string name="close_sheet" tools:override="true" tools:ignore="UnusedResources">Paneli kapat</string>
     <string name="daily_time_suggested">%1$s (önerilen)</string>
+    <!-- TalkBack's label for the minus button that lowers the daily study time one step. -->
+    <string name="daily_time_less">Süreyi azalt</string>
+    <!-- TalkBack's label for the plus button that raises the daily study time one step. -->
+    <string name="daily_time_more">Süreyi artır</string>
     <!-- When the sources were last checked: %1$s is a month and year, like "Oct 2026", never a day. -->
     <string name="citation_sources_chip">Kaynaklar · Son kontrol: %1$s</string>
     <string name="citation_checked_by">%1$s · Son kontrol: %2$s</string>
@@ -189,4 +197,23 @@
     <string name="player_not_saved_description">Bazı cevapların henüz kaydedilmedi. Bu ders açık kaldığı sürece kaydetmeyi denemeye devam edeceğiz.</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">Birim: %1$s</string>
+    <!-- Read by TalkBack before the right answer in the bar after a check. -->
+    <string name="verdict_right_answer">Doğru cevap:</string>
+    <!-- Read by TalkBack before the point a part-right written answer left out. -->
+    <string name="verdict_missing">Eksik:</string>
+    <!-- One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
+    <string name="verdict_saved">Kaydedildi</string>
+    <!-- "your mistakes" is the learner's Mistakes notebook, in lowercase as in the English. -->
+    <string name="verdict_saved_said">Yanlış defterine kaydedildi</string>
+    <!-- One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <string name="verdict_fixed">Düzeltilenler</string>
+    <string name="verdict_fixed_said">Yanlış düzeltildi. Yanlış defterinden çıkarıldı.</string>
+    <!-- A row in the bar after a check, and the title of what it opens: everything about the answer the bar leaves out. -->
+    <string name="verdict_explain">Açıklama</string>
+    <!-- At a verdict's end: how many parts of a missed answer were right, such as "1 of 3". -->
+    <string name="verdict_count_of">%1$s / %2$s</string>
+    <plurals name="verdict_streak">
+        <item quantity="one">Üst üste %d doğru</item>
+        <item quantity="other">Üst üste %d doğru</item>
+    </plurals>
 </resources>

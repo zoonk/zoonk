@@ -35,7 +35,7 @@ export function FinishedChapterMapProvider({
   return <FinishedChapterMapContext value={map}>{children}</FinishedChapterMapContext>;
 }
 
-/** After the day's moment, when the completion finished a chapter. */
+/** The finished chapter's map, on the screen that says the chapter finished: one row, "Mind map". */
 export function FinishedChapterMoment({ chapter }: { chapter: FinishedChapter | null }) {
   const ChapterMap = use(FinishedChapterMapContext);
 
@@ -81,7 +81,7 @@ function RowSkeleton({ title }: { title: string }) {
   );
 }
 
-type FinishedChapterMapInput = { actions: MindMapActions; chapter: FinishedChapter; plus: boolean };
+type FinishedChapterMapInput = FinishedChapterMapProps & { actions: MindMapActions; plus: boolean };
 
 function ReadChapterMap({
   actions,
@@ -92,6 +92,7 @@ function ReadChapterMap({
   const t = useExtracted();
   const labelId = useId();
   const [view, setView] = useState<ChapterMindMapView | "unreachable" | null>(null);
+  const title = t("Mind map");
 
   useEffect(() => {
     let current = true;
@@ -116,14 +117,16 @@ function ReadChapterMap({
 
   return (
     <section aria-labelledby={labelId} className="flex flex-col gap-1" data-slot="finished-chapter">
-      <PageSectionLabel id={labelId}>{t("Chapter finished")}</PageSectionLabel>
-      {view === null && <RowSkeleton title={chapter.title} />}
-      {view === "unreachable" && <Unreachable onRetry={onRetry} title={chapter.title} />}
+      <PageSectionLabel className="sr-only" id={labelId}>
+        {t("Chapter finished")}
+      </PageSectionLabel>
+      {view === null && <RowSkeleton title={title} />}
+      {view === "unreachable" && <Unreachable onRetry={onRetry} title={title} />}
       {view !== null && view !== "unreachable" && (
         <MindMapRow
           actions={actions}
           onViewChange={setView}
-          place="finish"
+          place="chapter"
           plus={plus}
           view={view}
         />

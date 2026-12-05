@@ -24,16 +24,12 @@ fun SectionHeader(
     detail: String? = null,
 ) {
     if (detail == null) {
-        Text(
-            text = title,
-            modifier = modifier.semantics { heading() },
-            style = MaterialTheme.zoonkType.sectionTitle,
-        )
+        WholeWordsText(title, MaterialTheme.zoonkType.sectionTitle, modifier.semantics { heading() })
         return
     }
 
     FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(title, Modifier.padding(end = 12.dp).alignByBaseline().semantics { heading() }, style = MaterialTheme.zoonkType.sectionTitle)
+        WholeWordsText(title, MaterialTheme.zoonkType.sectionTitle, Modifier.padding(end = 12.dp).alignByBaseline().semantics { heading() })
         Text(
             detail,
             Modifier.alignByBaseline(),

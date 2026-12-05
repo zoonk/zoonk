@@ -9,6 +9,8 @@ struct CompletedLesson: Equatable, Identifiable, Sendable {
   let finishedOn: String
   let available: Bool
   var saved: Bool
+  /// The plan's group it belongs to, as the filter keys it.
+  var group: String?
 
   var id: String { lessonId }
 }
@@ -180,7 +182,8 @@ struct CompletedLessonsAPI: CompletedLessonsAPIClient {
           lessons: list.data.map { lesson in
             CompletedLesson(
               lessonId: lesson.lessonId, title: lesson.title, chapterTitle: lesson.chapterTitle,
-              finishedOn: lesson.finishedOn, available: lesson.available, saved: lesson.saved)
+              finishedOn: lesson.finishedOn, available: lesson.available, saved: lesson.saved,
+              group: lesson.group)
           },
           nextCursor: list.pagination.nextCursor,
           filter: (list.filter?.value1).flatMap(CompletedLessonsFilter.init))

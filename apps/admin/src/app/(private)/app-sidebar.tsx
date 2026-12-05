@@ -15,7 +15,7 @@ import { SidebarSearch, SidebarToggle, SidebarTooltip } from "@zoonk/ui/componen
 import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type AdminAccount, AdminAccountMenu } from "./admin-account-menu";
+import { Suspense } from "react";
 import { adminNavigation } from "./admin-navigation";
 
 function isActive(pathname: string, url: string) {
@@ -29,9 +29,10 @@ function isActive(pathname: string, url: string) {
 /** How many wait in each Inbox queue, drawn after its label. */
 export type AdminNavCounts = Record<InboxQueueName, React.ReactNode>;
 
-function AdminNav({ counts, onNavigate }: { counts: AdminNavCounts; onNavigate?: () => void }) {
-  const pathname = usePathname();
+type AdminNavProps = { counts: AdminNavCounts; onNavigate?: () => void };
 
+/** Null while the address streams in on a first load: the links paint at once, unmarked. */
+function AdminNav({ counts, onNavigate, pathname }: AdminNavProps & { pathname: string | null }) {
   return adminNavigation.map((group) => (
     <SidebarSection
       aria-label={group.label ?? "Home"}
@@ -53,7 +54,7 @@ function AdminNav({ counts, onNavigate }: { counts: AdminNavCounts; onNavigate?:
             }
           >
             <Link
-              aria-current={isActive(pathname, url) ? "page" : undefined}
+              aria-current={pathname && isActive(pathname, url) ? "page" : undefined}
               className={SIDEBAR_ITEM_CLASS}
               data-slot="sidebar-item"
               href={url}
@@ -71,7 +72,12 @@ function AdminNav({ counts, onNavigate }: { counts: AdminNavCounts; onNavigate?:
   ));
 }
 
-type AdminSidebarProps = { account: AdminAccount; counts: AdminNavCounts };
+function CurrentAdminNav(props: AdminNavProps) {
+  return <AdminNav {...props} pathname={usePathname()} />;
+}
+
+/** The account slot streams in apart, so the frame around every page paints at once. */
+type AdminSidebarProps = { account: React.ReactNode; counts: AdminNavCounts };
 
 function AdminSidebarContent({
   account,
@@ -81,13 +87,13 @@ function AdminSidebarContent({
   return (
     <>
       <SidebarBody className="gap-3 lg:gap-2">
-        <AdminNav counts={counts} onNavigate={onNavigate} />
+        <Suspense fallback={<AdminNav counts={counts} onNavigate={onNavigate} pathname={null} />}>
+          <CurrentAdminNav counts={counts} onNavigate={onNavigate} />
+        </Suspense>
       </SidebarBody>
 
       {/* Its hairline keeps the account apart from the navigation that scrolls above it. */}
-      <SidebarFooter className="border-t">
-        <AdminAccountMenu account={account} />
-      </SidebarFooter>
+      <SidebarFooter className="border-t">{account}</SidebarFooter>
     </>
   );
 }

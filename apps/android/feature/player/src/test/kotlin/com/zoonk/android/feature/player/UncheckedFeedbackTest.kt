@@ -23,7 +23,15 @@ class UncheckedFeedbackTest {
     fun anAnswerToAnUpdatedScreenSaysWhyAndNothingElse() {
         val result = StepResult(isCorrect = false, checked = false, answerText = "Hola", feedback = "Because.")
         rule.setContent {
-            ZoonkTheme { LessonStepResultView(translation("s"), result, ResultNext(savedMistake = false, willReturn = false), null) }
+            ZoonkTheme {
+                LessonVerdict(
+                    ShownVerdict(translation("s"), answer = null, result, fixing = false),
+                    next = null,
+                    null,
+                    "en",
+                    onExplain = null,
+                )
+            }
         }
 
         rule.onNodeWithText("Not checked this time").assertExists()

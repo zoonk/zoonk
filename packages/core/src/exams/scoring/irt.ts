@@ -10,7 +10,9 @@ const GRID_MAX = 4;
 const GRID_STEP = 0.05;
 const DEFAULT_DISCRIMINATION = 1;
 
-const ENEM_SCALE = { max: 1000, mean: 500, min: 0, sd: 100 } as const;
+const IRT_SCALE = { max: 1000, mean: 500, min: 0, sd: 100 } as const;
+
+export const IRT_SCORE_BOUNDS = { max: IRT_SCALE.max, min: IRT_SCALE.min };
 
 export const Z_90 = 1.645;
 
@@ -59,7 +61,7 @@ export function estimateAbility(responses: readonly IrtResponse[]): AbilityEstim
 }
 
 function clampScore(score: number): number {
-  return Math.min(ENEM_SCALE.max, Math.max(ENEM_SCALE.min, score));
+  return Math.min(IRT_SCALE.max, Math.max(IRT_SCALE.min, score));
 }
 
 function roundScore(score: number): number {
@@ -67,17 +69,16 @@ function roundScore(score: number): number {
 }
 
 function toScaleScore(theta: number): number {
-  return Math.round(clampScore(ENEM_SCALE.mean + ENEM_SCALE.sd * theta));
+  return Math.round(clampScore(IRT_SCALE.mean + IRT_SCALE.sd * theta));
 }
 
-type ScaleScore = { high: number; low: number; score: number };
-
-export function toScaleRange(estimate: AbilityEstimate): ScaleScore {
+export function toScaleRange(estimate: AbilityEstimate) {
   const margin = Z_90 * estimate.se;
 
   return {
-    high: roundScore(ENEM_SCALE.mean + ENEM_SCALE.sd * (estimate.theta + margin)),
-    low: roundScore(ENEM_SCALE.mean + ENEM_SCALE.sd * (estimate.theta - margin)),
+    high: roundScore(IRT_SCALE.mean + IRT_SCALE.sd * (estimate.theta + margin)),
+    low: roundScore(IRT_SCALE.mean + IRT_SCALE.sd * (estimate.theta - margin)),
+    scale: IRT_SCORE_BOUNDS,
     score: toScaleScore(estimate.theta),
   };
 }

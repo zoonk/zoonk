@@ -29,7 +29,6 @@ export function showSampleAnswer(state: LessonPlayerState, stepId: string): Less
     ...state,
     checkFailed: false,
     checkIssue: null,
-    notice: null,
     phase: "feedback",
     results: { ...state.results, [stepId]: fromSampleAnswer(step.content.sampleAnswer) },
     skippedWritingStepIds: [...new Set([...state.skippedWritingStepIds, stepId])],

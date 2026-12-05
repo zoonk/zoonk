@@ -16,6 +16,7 @@ import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.onAllNodesSaying
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -41,10 +42,10 @@ class SpeakingTaskLimitTest {
 
     private fun tops(text: String): List<Dp> =
         rule
-            .onAllNodesWithText(text)
+            .onAllNodesSaying(text)
             .fetchSemanticsNodes()
             .indices
-            .map { rule.onAllNodesWithText(text)[it].getBoundsInRoot().top }
+            .map { rule.onAllNodesSaying(text)[it].getBoundsInRoot().top }
 
     /** Whether [top] sits under task [index]'s Start and above the next task. */
     private fun underTask(

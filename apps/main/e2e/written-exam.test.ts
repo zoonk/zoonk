@@ -53,9 +53,24 @@ test.describe("Written exam practice", () => {
 
       try {
         await other.goto("/today");
-        await expect(other.getByText("Your draft is saved", { exact: true })).toBeVisible();
 
-        await other.goto(`/essay/${day.blockId}`);
+        await expect(
+          other.getByRole("button", {
+            exact: true,
+            name: "Write the 30-line question, draft saved",
+          }),
+        ).toBeVisible();
+
+        const resume = other.getByRole("button", { exact: true, name: "Continue" });
+
+        await expect(resume).toHaveAccessibleDescription(
+          /^Write the 30-line question ?, draft saved$/u,
+        );
+
+        await resume.click();
+
+        await expect(other).toHaveURL(new RegExp(`/essay/${day.blockId}`, "u"));
+        await expect(other.getByRole("button", { exact: true, name: "Write" })).toBeHidden();
         await other.getByRole("button", { exact: true, name: "Continue" }).click();
         await expect(other.getByLabel("Your answer")).toHaveValue(DRAFT);
 

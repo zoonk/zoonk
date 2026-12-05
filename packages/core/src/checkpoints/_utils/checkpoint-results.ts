@@ -4,6 +4,8 @@ import { z } from "zod";
 import { type CheckpointKind } from "../../sessions/brain-power";
 import { getPassMark, hasPassedCheckpoint } from "../checkpoint-rules";
 
+export const WEEKLY_TRICKSTER_LEDGER_KIND = "weeklyTrickster";
+
 export const CHECKPOINT_LEDGER_KINDS: Readonly<Record<CheckpointKind, string>> = {
   boss: "boss",
   finalBoss: "finalBoss",

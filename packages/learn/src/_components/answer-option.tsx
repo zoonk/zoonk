@@ -4,13 +4,13 @@ import { Kbd } from "@zoonk/ui/components/kbd";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { SCREEN_ENTER, ignoreHeldEnter } from "@zoonk/ui/hooks/use-keyboard";
 import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
-import { CheckIcon, MinusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef } from "react";
 import { SpokenMath } from "../rich-text/spoken-math";
-import { PickMark, getPickMark } from "./answer-pick-mark";
+import { PickMark, RESULT_MARK, getPickMark } from "./answer-pick-mark";
 import {
   ANSWER_HELD_TONE,
+  ANSWER_MARK_CLASS,
   ANSWER_OPTION_CLASS,
   ANSWER_TAG_CLASS,
   ANSWER_TAG_TONE,
@@ -28,15 +28,17 @@ function getRadios(group: HTMLElement): HTMLElement[] {
  * "Pick one" options take one Tab stop, the picked option or else the first, and ↑ and ↓ move
  * between them and pick, as `RadioGroup` and a native radio group do. `arrows="move"` only moves,
  * for a group where a pick is final at once. A `role="group"` of checkboxes keeps a stop each.
+ * `arrives` plays the check on the options, once, for the verdict a press just earned (`answer-tone`).
  */
 export function AnswerOptionGroup({
+  arrives = false,
   arrows = "pick",
   className,
   onKeyDown,
   ref,
   role = "radiogroup",
   ...props
-}: React.ComponentProps<"div"> & { arrows?: "move" | "pick" }) {
+}: React.ComponentProps<"div"> & { arrives?: boolean; arrows?: "move" | "pick" }) {
   const t = useExtracted();
   const group = useRef<HTMLDivElement>(null);
   const single = role === "radiogroup";
@@ -86,6 +88,7 @@ export function AnswerOptionGroup({
     <div
       aria-label={t("Answer options")}
       className={cn("flex flex-col gap-2", className)}
+      data-arrives={arrives ? "" : undefined}
       data-slot="answer-option-group"
       onKeyDown={moveWithArrows}
       ref={mergeRefs(group, ref)}
@@ -148,12 +151,6 @@ function AnswerTag({ className, ...props }: React.ComponentProps<"span">) {
   );
 }
 
-const RESULT_MARK: Record<AnswerOptionResult, React.ReactNode> = {
-  guess: <MinusIcon />,
-  right: <CheckIcon />,
-  wrong: <XIcon />,
-};
-
 /**
  * A number is the row's key, so a touch screen gives up its room (craft E1, B2). On a row without a
  * pick mark, the picked row's key turns ink, as a radio's dot does. Once checked the key does
@@ -188,7 +185,7 @@ export function OptionMarker({
       )}
     >
       {verdict ? (
-        <span className="flex size-5 items-center justify-center [&_svg]:size-4">{verdict}</span>
+        <span className={ANSWER_MARK_CLASS}>{verdict}</span>
       ) : (
         <Kbd
           className={cn(
@@ -294,7 +291,14 @@ export function AnswerOption({
         <SpokenRightAnswer picked={picked} result={result} />
       </TagBesideOrUnder>
 
-      {mark && <PickMark kind={mark} layout={layout} picked={picked} />}
+      {mark && (
+        <PickMark
+          kind={mark}
+          layout={layout}
+          picked={picked}
+          verdict={typeof marker === "number" && result ? RESULT_MARK[result] : undefined}
+        />
+      )}
     </button>
   );
 }

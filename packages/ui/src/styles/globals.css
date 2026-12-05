@@ -38,10 +38,10 @@
  * label edge while its fill still spans the column: the indent is inside the fill.
  */
 @utility row-bleed {
-  --row-reach: calc(--spacing(2.5) + var(--row-indent, 0px));
-  margin-inline: calc(var(--row-reach) * -1) calc(--spacing(2.5) * -1);
-  padding-inline: var(--row-reach) --spacing(2.5);
-  width: calc(100% + var(--row-reach) + --spacing(2.5));
+  --row-reach: calc(var(--spacing-bleed) + var(--row-indent, 0px));
+  margin-inline: calc(var(--row-reach) * -1) calc(var(--spacing-bleed) * -1);
+  padding-inline: var(--row-reach) var(--spacing-bleed);
+  width: calc(100% + var(--row-reach) + var(--spacing-bleed));
 }
 
 /* Rows under a row: everything in it starts at the list's label edge (craft E1: a 16px mark and a 12px gap), and its `row-bleed` rows reach back to the column. */
@@ -103,6 +103,8 @@
   --radius-xl: calc(var(--radius) + 4px);
   /* The frame's one inset from a tablet up (`FRAME_GUTTER_CLASS`): a page's and a task's sides, the bottom bar's room, the right column's and a task panel's sides. */
   --spacing-frame: 1.25rem;
+  /* How far a row's fill passes the column on each side (craft E7). In px, so a 16px gutter still holds it at the largest text. */
+  --spacing-bleed: 10px;
   /* A field's, a chip's and a row's height, and the button's beside them (`--control-height`). */
   --spacing-control: var(--control-height);
   --container-column: 40rem;
@@ -266,6 +268,8 @@
   --animate-pop: pop var(--transition-duration-pop) var(--ease-out);
   --animate-fill: fill var(--transition-duration-fill) var(--ease-out) both;
   --animate-spark: spark var(--transition-duration-burst) var(--ease-out) forwards;
+  --animate-draw: draw var(--transition-duration-base) var(--ease-out) backwards;
+  --animate-dip: dip var(--transition-duration-base) var(--ease-out);
 }
 
 /* What each token means and where it goes: `apps/playground/src/design-system/color.ts`. */
@@ -674,6 +678,8 @@
     --animate-pop: none;
     --animate-fill: none;
     --animate-spark: none;
+    --animate-draw: none;
+    --animate-dip: none;
     --press-scale: 1;
   }
 
@@ -799,6 +805,26 @@
 @keyframes fill {
   from {
     scale: var(--fill-from, 0) 1;
+  }
+}
+
+/* A mark's strokes drawn in (an svg's lines, 24 units at most): `--draw-from: -24` starts from the stroke's end. */
+@keyframes draw {
+  from {
+    stroke-dasharray: 24;
+    stroke-dashoffset: var(--draw-from, 24);
+  }
+
+  to {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* A checked answer giving under its verdict and coming back: a press's size, never a shake. */
+@keyframes dip {
+  40% {
+    scale: 0.98;
   }
 }
 
@@ -987,12 +1013,31 @@
   @apply bg-primary text-primary-foreground;
 }
 
+/*
+ * A big title's word can be wider than a phone's column in German, Polish or Turkish
+ * ("Prüfungsvorbereitung"). Only long words hyphenate, by the page's `lang`, so a title that fits
+ * keeps its words whole. A browser without the language's hyphenation (Turkish in some) still fits
+ * the word because big titles step down a size on the narrowest phones; a word longer than that
+ * breaks at the column rather than running off the screen.
+ */
+@utility long-words {
+  hyphens: auto;
+  hyphenate-limit-chars: 14 6 5;
+  overflow-wrap: break-word;
+}
+
 @utility text-display {
+  @apply long-words;
   font-size: 2.5rem;
   line-height: 2.75rem;
   font-weight: 600;
   letter-spacing: -0.04em;
   text-wrap: balance;
+
+  @media (width < 22.5rem) {
+    font-size: 2.125rem;
+    line-height: 2.375rem;
+  }
 
   @media (width >= 40rem) {
     font-size: 4rem;
@@ -1006,11 +1051,17 @@
 }
 
 @utility text-headline {
+  @apply long-words;
   font-size: 2.125rem;
   line-height: 2.375rem;
   font-weight: 600;
   letter-spacing: -0.035em;
   text-wrap: balance;
+
+  @media (width < 22.5rem) {
+    font-size: 1.875rem;
+    line-height: 2.125rem;
+  }
 
   @media (width >= 40rem) {
     font-size: 3rem;

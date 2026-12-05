@@ -148,7 +148,8 @@ export function StepSolverStep({
           </>
         )}
 
-        {isChecked && firstWrongPick && (
+        {/* Said as soon as the step is done, so a check adds no line under it. */}
+        {status === "done" && firstWrongPick && (
           <p className="text-muted-foreground text-sm">
             <FirstPick text={firstWrongPick.text} />
           </p>

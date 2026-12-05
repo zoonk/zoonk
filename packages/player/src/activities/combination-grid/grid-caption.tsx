@@ -1,16 +1,19 @@
 "use client";
 
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { type GridFill, sameCell, traitCounts } from "./grid-model";
 import { type GridTraits } from "./grid-parts";
 
 export function GridCaption({
+  className,
   counted,
   expected,
   fill,
   outputName,
   traits,
 }: {
+  className?: string;
   counted: number | null;
   expected: readonly string[];
   fill: GridFill;
@@ -62,7 +65,7 @@ export function GridCaption({
   }
 
   return (
-    <p aria-live="polite" className="text-muted-foreground text-sm tabular-nums">
+    <p aria-live="polite" className={cn("text-muted-foreground text-sm tabular-nums", className)}>
       {text()}
     </p>
   );

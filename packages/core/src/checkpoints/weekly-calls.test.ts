@@ -242,6 +242,83 @@ describe("the weekly challenge as a call", () => {
     ).toBe(false);
   });
 
+  it("completes the scheduled conversation with its own stars and no checkpoint prize", async () => {
+    const { goal, user, weekly } = await weeklyLanguageFixture({ plus: true, speaking: 1 });
+
+    await prisma.planItem.update({
+      data: {
+        facts: {
+          minutes: 6,
+          parts: { checkpoint: 0, practice: 0, unwritten: 0, written: 6 },
+          schemaVersion: 1,
+          skillIds: [],
+          weeklyActivity: "conversation",
+        },
+      },
+      where: { id: weekly.id },
+    });
+
+    const { row } = await openWeeklyBlock(goal.id);
+    const conversationId = await startWeeklyCall(row.id);
+    vi.setSystemTime(new Date(Date.now() + 120_000));
+
+    const result = await completeLanguageConversation({
+      conversationId,
+      input: testCallCompletionInput(conversationId, {
+        spokenSeconds: 90,
+        turns: [],
+        usedHelp: false,
+      }),
+      runs: reviewRunsInline,
+    });
+
+    expect(result).toMatchObject({
+      conversation: { challenge: null, kind: "practice", result: { brainPower: 0, stars: 2 } },
+      status: "completed",
+    });
+
+    const [item, event] = await Promise.all([
+      prisma.planItem.findUniqueOrThrow({ where: { id: weekly.id } }),
+      prisma.learningEvent.findFirstOrThrow({ where: { kind: "conversation", userId: user.id } }),
+    ]);
+
+    expect(item.status).toBe("done");
+    expect(event).toMatchObject({ brainPower: 0, lessonKind: null });
+  });
+
+  it("shows that a saved, unstarted conversation requires Plus after it lapses", async () => {
+    const { goal, user, weekly } = await weeklyLanguageFixture({ plus: true, speaking: 1 });
+
+    await prisma.planItem.update({
+      data: {
+        facts: {
+          minutes: 6,
+          parts: { checkpoint: 0, practice: 0, unwritten: 0, written: 6 },
+          schemaVersion: 1,
+          skillIds: [],
+          weeklyActivity: "conversation",
+        },
+      },
+      where: { id: weekly.id },
+    });
+
+    await openWeeklyBlock(goal.id);
+    await cancelPlus(user.id);
+
+    await expect(getTodayView({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({
+      status: "ready",
+      today: {
+        weeklyActivities: [
+          { access: "plusRequired", activity: "conversation", planItemId: weekly.id },
+        ],
+      },
+    });
+
+    await expect(startChallenge({ input: {}, planItemId: weekly.id })).resolves.toStrictEqual({
+      status: "plusRequired",
+    });
+  });
+
   it.each([
     { learner: "a Plus learner at A1", plus: true, speaking: 0 },
     { learner: "a free learner at A2", plus: false, speaking: 1 },

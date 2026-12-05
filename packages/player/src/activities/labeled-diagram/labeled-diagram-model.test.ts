@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   assignmentAnswer,
+  diagramMixUps,
   diagramSlots,
-  mixUpFeedback,
   nextEmptySlot,
   placeName,
   removeName,
@@ -69,16 +69,32 @@ describe(assignmentAnswer, () => {
   });
 });
 
-describe(mixUpFeedback, () => {
-  const mixUps = [{ feedback: "It faces you.", labels: ["Right atrium", "Left atrium"] }];
+describe(diagramMixUps, () => {
+  const fields = {
+    mixUps: [{ feedback: "It faces you.", labels: ["Right atrium", "Left atrium"] }],
+    parts: [
+      { label: "Aorta" },
+      { label: "Right atrium" },
+      { label: "Left atrium" },
+      { label: "Left ventricle" },
+    ],
+  };
+
+  const mixUpsFor = (pairs: Record<string, string>) =>
+    diagramMixUps({ answer: { kind: "assignment", pairs }, fields }).map((mixUp) => ({
+      feedback: mixUp.feedback,
+      placed: mixUp.placed,
+      spot: mixUp.slot.label,
+    }));
 
   it("gives the feedback for exactly the mix-up the learner made", () => {
-    expect(mixUpFeedback({ correct: "Right atrium", mixUps, placed: "Left atrium" })).toBe(
-      "It faces you.",
-    );
+    expect(mixUpsFor({ "1": "Aorta", "2": "Left atrium", "3": "Right atrium" })).toStrictEqual([
+      { feedback: "It faces you.", placed: "Left atrium", spot: "Right atrium" },
+      { feedback: "It faces you.", placed: "Right atrium", spot: "Left atrium" },
+    ]);
 
-    expect(mixUpFeedback({ correct: "Right atrium", mixUps, placed: "Aorta" })).toBeNull();
-    expect(mixUpFeedback({ correct: "Right atrium", mixUps, placed: "Right atrium" })).toBeNull();
-    expect(mixUpFeedback({ correct: "Right atrium", mixUps, placed: undefined })).toBeNull();
+    expect(mixUpsFor({ "2": "Aorta" })).toStrictEqual([]);
+    expect(mixUpsFor({ "2": "Right atrium" })).toStrictEqual([]);
+    expect(diagramMixUps({ answer: null, fields })).toStrictEqual([]);
   });
 });

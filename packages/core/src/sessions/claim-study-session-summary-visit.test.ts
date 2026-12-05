@@ -11,6 +11,8 @@ import { mockSession } from "../_test-utils/mock-session";
 import { sessionGoalFixture } from "./_test-utils/session-goal";
 import { claimStudySessionSummaryVisit } from "./claim-study-session-summary-visit";
 import { getStudySessionSummary } from "./get-study-session-summary";
+import { startStudyBlock } from "./start-study-block";
+import { recordStudySessionStop } from "./stop-study-session";
 
 const FIRST_DAY = new Date("2026-11-19T00:00:00Z");
 const NEXT_DAY = new Date("2026-11-20T00:00:00Z");
@@ -112,12 +114,28 @@ describe(claimStudySessionSummaryVisit, () => {
     await expect(claim(session.id)).resolves.toStrictEqual({ first: false, status: "ready" });
     await expect(prisma.studySummaryVisit.count({ where: { userId: user.id } })).resolves.toBe(1);
 
+    await recordStudySessionStop({ input: {}, sessionId: session.id });
+
+    await expect(
+      claimStudySessionSummaryVisit({
+        input: { kind: "stopped", visitId: randomUUID() },
+        sessionId: session.id,
+      }),
+    ).resolves.toStrictEqual({ first: true, status: "ready" });
+
+    await expect(
+      claimStudySessionSummaryVisit({
+        input: { kind: "finished", visitId: randomUUID() },
+        sessionId: session.id,
+      }),
+    ).resolves.toStrictEqual({ first: false, status: "ready" });
+
     await expect(
       prisma.studySessionBlock.findUnique({ where: { id: extra.id } }),
     ).resolves.toMatchObject({ status: "pending" });
   });
 
-  it("allows a real stop with remaining work and does not replay the visit after more work", async () => {
+  it("elects one visit per stop and one finished visit after resuming", async () => {
     const user = await userFixture();
     const session = await studySessionFixture({ status: "active", userId: user.id });
     const block = await studySessionBlockFixture({ sessionId: session.id });
@@ -125,18 +143,46 @@ describe(claimStudySessionSummaryVisit, () => {
 
     await expect(claim(session.id)).resolves.toStrictEqual({ status: "summaryNotReady" });
 
-    await prisma.studySession.update({
-      data: { stoppedAt: new Date() },
-      where: { id: session.id },
-    });
+    const stop = () =>
+      recordStudySessionStop({ input: { timeZone: "UTC" }, sessionId: session.id });
 
-    await expect(claim(session.id)).resolves.toStrictEqual({ first: true, status: "ready" });
+    const resume = () =>
+      startStudyBlock({ blockId: block.id, input: { timeZone: "UTC" }, sessionId: session.id });
+
+    const claimStop = (visitId = randomUUID()) =>
+      claimStudySessionSummaryVisit({ input: { kind: "stopped", visitId }, sessionId: session.id });
+
+    await stop();
+
+    const visits = [randomUUID(), randomUUID()];
+    const outcomes = await Promise.all(visits.map((visitId) => claimStop(visitId)));
+
+    const winner =
+      visits[outcomes.findIndex((outcome) => outcome.status === "ready" && outcome.first)];
+
+    expect(outcomes).toContainEqual({ first: true, status: "ready" });
+    expect(outcomes).toContainEqual({ first: false, status: "ready" });
+    expect(winner).toBeDefined();
+    await expect(claimStop(winner)).resolves.toStrictEqual({ first: true, status: "ready" });
+    await expect(claim(session.id)).resolves.toStrictEqual({ first: false, status: "ready" });
+
+    await expect(resume()).resolves.toMatchObject({ status: "ready" });
+    await expect(claimStop()).resolves.toStrictEqual({ status: "summaryNotReady" });
+    await stop();
+    await expect(claimStop()).resolves.toStrictEqual({ first: true, status: "ready" });
+    await stop();
+    await expect(claimStop()).resolves.toStrictEqual({ first: false, status: "ready" });
+    await expect(resume()).resolves.toMatchObject({ status: "ready" });
 
     await prisma.studySessionBlock.update({
       data: { brainPower: 100, status: "completed" },
       where: { id: block.id },
     });
 
+    await expect(claimStop()).resolves.toStrictEqual({ status: "summaryNotReady" });
+    const finished = await Promise.all([claim(session.id), claim(session.id)]);
+    expect(finished).toContainEqual({ first: true, status: "ready" });
+    expect(finished).toContainEqual({ first: false, status: "ready" });
     await expect(claim(session.id)).resolves.toStrictEqual({ first: false, status: "ready" });
   });
 

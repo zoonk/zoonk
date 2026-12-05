@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type BuildPlanInput, buildPlan } from "./build-plan";
-import { fromIsoDate, toIsoDate } from "./plan-calendar";
+import { fromIsoDate, getStartOfWeek, toIsoDate } from "./plan-calendar";
 import { getFittedStandInLessons } from "./plan-effect";
 import { type ExistingPlanItem, type PlannedItem } from "./plan-items";
 import { type PlanGraphSkill, parsePlanSettings } from "./plan-state";
@@ -304,5 +304,54 @@ describe("an automatic run on the plan a forced one laid out the same day", () =
 
     expect(rounded(automatic.mockFunding)).toStrictEqual(rounded(forced.mockFunding));
     expect(layout(automatic)).toStrictEqual(layout(forced));
+  });
+});
+
+describe("weekly study activities", () => {
+  const input = planInput({
+    goal: { dailyMinutes: 30, kind: "language", targetDate: null },
+    graph: {
+      phases: [{ milestone: null, name: "Basics" }],
+      skills: [skill("speaking", { lessons: 100 })],
+    },
+    lessons: lessonsOf("speaking", 100),
+    weeklyConversationMinutes: 6,
+  });
+
+  it("budgets a conversation and a fight on different days", () => {
+    const built = buildPlan(input);
+    const fight = built.items.find((item) => item.weeklyActivity === "trickster");
+
+    const conversation = built.items.find(
+      (item) =>
+        item.weeklyActivity === "conversation" &&
+        item.scheduledFor &&
+        fight?.scheduledFor &&
+        getStartOfWeek(item.scheduledFor).getTime() ===
+          getStartOfWeek(fight.scheduledFor).getTime(),
+    );
+
+    expect(fight).toMatchObject({ minutes: 8 });
+    expect(conversation).toMatchObject({ minutes: 6 });
+    expect(conversation?.scheduledFor).not.toStrictEqual(fight?.scheduledFor);
+  });
+
+  it("omits the smaller fight in a week with a phase fight", () => {
+    const built = buildPlan(input);
+    const boss = built.items.find((item) => item.kind === "boss");
+
+    if (!boss?.scheduledFor) {
+      throw new Error("Expected a scheduled phase fight");
+    }
+
+    const phaseWeek = getStartOfWeek(boss.scheduledFor);
+
+    const inWeek = built.items.filter(
+      ({ scheduledFor }) =>
+        scheduledFor && getStartOfWeek(scheduledFor).getTime() === phaseWeek.getTime(),
+    );
+
+    expect(inWeek).toContain(boss);
+    expect(inWeek.some((item) => item.weeklyActivity === "trickster")).toBe(false);
   });
 });

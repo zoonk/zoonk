@@ -36,8 +36,8 @@ class PlanDateTest {
     }
 
     @Test
-    fun anEstimateSaysItsMonthAndItsYearOnlyInAnotherYear() {
-        assertEquals("Dec", formatPlanDate(date("2026-12-02"), today, en, month = true))
+    fun aMonthAlwaysSaysItsYear() {
+        assertEquals("Dec 2026", formatPlanDate(date("2026-12-02"), today, en, month = true))
         assertEquals("Mar 2027", formatPlanDate(date("2027-03-02"), today, en, month = true))
     }
 

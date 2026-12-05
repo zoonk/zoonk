@@ -6,7 +6,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { CoverageBar, CoverageLegend } from "../_components/coverage-bar";
 import {
-  ListRowChevronSpace,
   ListRowDescription,
   ListRowLink,
   ListRowTitle,
@@ -40,52 +39,48 @@ function useSectionTitle(syllabus: SyllabusSectionView): string {
 /** From this width a row shows its exam's question count in a column of its own. */
 const QUESTIONS_COLUMNS_CLASS = "@2xl/subjects:grid-cols-[minmax(0,1fr)_6.5rem_minmax(8rem,14rem)]";
 
+/** One line a subject: its name, then its bar, so the bars sort the subjects by eye. */
 const ROW_GRID_CLASS = cn(
-  // A bar has no leading under it, so a phone's stacked row ending in one keeps the room the name
-  // has over its capitals.
-  "flex min-h-11 min-w-0 flex-1 flex-col justify-center gap-2 py-3 @max-lg/subjects:has-data-[slot=coverage-bar]:pb-4",
-  "@lg/subjects:grid @lg/subjects:grid-cols-[minmax(0,1fr)_minmax(7rem,14rem)] @lg/subjects:items-center @lg/subjects:gap-x-3.5 @lg/subjects:py-2",
+  "grid min-h-11 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(5rem,40%)] items-center gap-x-3.5 py-2",
+  "@lg/subjects:grid-cols-[minmax(0,1fr)_minmax(7rem,14rem)]",
   QUESTIONS_COLUMNS_CLASS,
 );
 
 const SHARE_CLASS = "w-10 shrink-0 justify-end";
 
+/** A module's bar holds what was studied and what was known; an exam's is one fill, which needs no key. */
 function BarsMeaning({ syllabus }: { syllabus: SyllabusSectionView }) {
-  const t = useExtracted();
+  return syllabus.goal.kind === "exam" ? null : <CoverageLegend />;
+}
 
-  if (syllabus.goal.kind !== "exam") {
-    return <CoverageLegend />;
+/**
+ * How far into the subject, as its bar. One the plan leaves out is an empty dashed track, as the
+ * phases the time can't reach are; its reason is on the subject's page and said aloud here.
+ */
+function SubjectMeter({
+  notPlanned,
+  progress,
+}: {
+  notPlanned: boolean;
+  progress: ReturnType<ReturnType<typeof useSubjectProgress>>;
+}) {
+  if (progress.bar) {
+    return <CoverageBar {...progress.bar} />;
   }
 
-  const counted = syllabus.subjects.some((subject) => (subject.questions ?? 0) > 0);
-
-  // Laid out as the rows are, so each heading sits over its column: the questions' column where
-  // rows show it, and the shares' column, which the word may overhang toward the bars.
-  return (
-    <span
-      className="text-muted-foreground text-2xs flex min-w-0 flex-1 items-center justify-end gap-3"
-      data-slot="bars-meaning"
-    >
-      {counted && (
+  if (notPlanned) {
+    return (
+      <span className="flex items-center">
         <span
-          className={cn(
-            "hidden min-w-0 flex-1 gap-x-3.5 @2xl/subjects:grid",
-            QUESTIONS_COLUMNS_CLASS,
-          )}
-        >
-          <span className="col-start-2 text-right">
-            {t({
-              description:
-                'Heads the column of how many questions each subject has on the exam, like "45 questions".',
-              message: "On the exam",
-            })}
-          </span>
-        </span>
-      )}
-      <span className={cn(SHARE_CLASS, "flex whitespace-nowrap")}>{t("Preparation")}</span>
-      <ListRowChevronSpace />
-    </span>
-  );
+          aria-hidden="true"
+          className="border-foreground/35 rounded-meter h-1.5 w-full border border-dashed"
+        />
+        <span className="sr-only">{progress.label}</span>
+      </span>
+    );
+  }
+
+  return <ListRowDescription>{progress.label}</ListRowDescription>;
 }
 
 function SubjectRow({
@@ -122,11 +117,7 @@ function SubjectRow({
           {subject.questions !== null && subject.questions > 0 && questionCount(subject.questions)}
         </span>
 
-        {progress.bar ? (
-          <CoverageBar {...progress.bar} />
-        ) : (
-          <ListRowDescription>{progress.label}</ListRowDescription>
-        )}
+        <SubjectMeter notPlanned={notPlanned} progress={progress} />
       </span>
 
       <ListRowTrailing className={SHARE_CLASS}>

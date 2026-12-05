@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,9 +29,12 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.openWebPage
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.SheetRow
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDuration
@@ -49,52 +51,49 @@ import kotlinx.datetime.toJavaLocalDate
 import java.net.URI
 import java.time.LocalDate
 
-/** What main's aside says about the exam, beside the page or after it. */
-internal enum class AboutSection { Format, Scoring }
-
-internal fun aboutSections(exam: ExamView): List<AboutSection> =
-    listOfNotNull(
-        AboutSection.Format.takeIf { exam.format.isNotEmpty() },
-        AboutSection.Scoring.takeIf {
-            exam.scoring.rule != null || exam.cutoff != null || exam.passMarks != null || exam.scoring.noticeScale != null
-        },
-    )
-
+/** Main's `ExamAbout`: the exam's days and how it's scored, each a row whose sheet holds the rest. */
 @Composable
-internal fun AboutSection(
-    section: AboutSection,
+internal fun ExamAboutRows(
     exam: ExamView,
+    mocks: (@Composable () -> Unit)? = null,
 ) {
-    when (section) {
-        AboutSection.Format -> {
-            ExamFormatSection(exam.format)
-        }
+    val format = exam.format.takeIf { it.isNotEmpty() && mocks == null }
+    val scoring = exam.scoring.rule != null || exam.cutoff != null || exam.passMarks != null || exam.scoring.noticeScale != null
+    if (format == null && !scoring && mocks == null) return
 
-        AboutSection.Scoring -> {
-            ExamScoringSection(exam)
+    Column(Modifier.bleed(LIST_ITEM_INSET)) {
+        mocks?.invoke()
+        format?.let { days ->
+            if (mocks != null) ListDivider()
+            ExamFormatRow(days)
+        }
+        if (scoring) {
+            if (mocks != null || format != null) ListDivider()
+            ExamScoringRow(exam)
         }
     }
 }
 
 @Composable
-private fun ExamFormatSection(format: List<ExamFormatDay>) {
+private fun ExamFormatRow(format: List<ExamFormatDay>) {
     val title =
         when (format.size) {
             1 -> stringResource(R.string.exam_format_one_day)
             2 -> stringResource(R.string.exam_format_two_days)
             else -> pluralStringResource(R.plurals.exam_format_days, format.size, format.size)
         }
-    val parts = format.flatMap { it.parts }
-    val questions = parts.filterNot { it.written }.sumOf { it.questions ?: 0L }.toInt()
-    val detail =
-        (
-            listOfNotNull(questions.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.exam_questions, it, it) }) +
-                parts.filter { it.written }.map { it.name }
-        ).factsLine()
-            .takeIf { it.isNotEmpty() && format.size > 1 }
+    val questions =
+        format
+            .flatMap { it.parts }
+            .filterNot { it.written }
+            .sumOf { it.questions ?: 0L }
+            .toInt()
 
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        SectionHeader(title, detail = detail)
+    SheetRow(
+        R.drawable.ic_calendar_month,
+        title,
+        trailing = questions.takeIf { it > 0 }?.let { { Text(pluralStringResource(R.plurals.exam_questions, it, it)) } },
+    ) {
         Column {
             format.forEachIndexed { index, day ->
                 if (index > 0) HorizontalDivider()
@@ -147,7 +146,7 @@ private fun FormatDayRow(
 }
 
 @Composable
-private fun ExamScoringSection(exam: ExamView) {
+private fun ExamScoringRow(exam: ExamView) {
     val rule = scoringRule(exam.scoring)
     val scale = exam.scoring.noticeScale
     val passMarks = exam.passMarks
@@ -191,9 +190,8 @@ private fun ExamScoringSection(exam: ExamView) {
             cutoff?.let { { CutoffRow(it, exam.targetScore) } },
         )
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.exam_scoring_title))
-        OutlinedCard(Modifier.fillMaxWidth()) {
+    SheetRow(R.drawable.ic_balance, rule?.first ?: stringResource(R.string.exam_scoring_title)) {
+        Column {
             rows.forEachIndexed { index, row ->
                 if (index > 0) HorizontalDivider()
                 row()

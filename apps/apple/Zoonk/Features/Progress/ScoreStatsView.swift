@@ -6,25 +6,26 @@ struct ScoreStatsView: View {
 
   var body: some View {
     StatsContent(state: progress.score.state, retry: { await progress.score.refresh() }) { score in
-      ScoreTiles(performance: score.performance)
+      ScoreReadout(performance: score.performance)
       ScoreTrendChart(score: score)
     }
     .loads(progress.score)
   }
 }
 
-private struct ScoreTiles: View {
+private struct ScoreReadout: View {
   let performance: ScorePerformance
-  @ScaledMetric(relativeTo: .body) private var minimumWidth = 150.0
 
   var body: some View {
-    StatTileGrid(columns: [1], minimumWidth: minimumWidth) {
-      StatTile(
-        quantity: metricPercent(performance.score),
-        detail: Text(
-          "\(performance.correctAnswers.formatted(.number.locale(.appLanguage))) of \(performance.totalAnswers.formatted(.number.locale(.appLanguage))) right in the last \(90) days",
-          tableName: "Progress")
-      )
+    StatRow(
+      title: Text(
+        "\(performance.correctAnswers.formatted(.number.locale(.appLanguage))) of \(performance.totalAnswers.formatted(.number.locale(.appLanguage))) right in the last \(90) days",
+        tableName: "Progress"),
+      value: metricPercent(performance.score)
+    ) {
+      RowSymbol("checkmark.circle").foregroundStyle(.success)
+    } drawing: {
+      StatRowMeter(share: performance.score / 100, color: .success)
     }
   }
 }

@@ -98,11 +98,10 @@ private struct PlanChangePanel: ViewModifier {
 
 /// One thing at a time, with "{count} more" bringing up the next, as main's slot does: "Not now"
 /// puts one off for as long as the app runs.
-/// An answer that changes the plan says what it did, with Undo, for a moment. A change to the plan
-/// (its coverage, an offer, a date that passed) is the whole card at every width, as main's; any other in the
-/// page's column is main's suggestion line, its summary with its own action or "View" opening the
-/// whole suggestion in a sheet, which the screen presents (`sheetItem`); beside the page (`isInline`) it's the whole
-/// suggestion.
+/// An answer that changes the plan says what it did, with Undo, for a moment. In the page's column
+/// each is main's suggestion line, its summary with its own action, or "View" ("See" for a change to
+/// the plan) opening the whole suggestion in a sheet, which the screen presents (`sheetItem`); beside
+/// the page (`isInline`) it's the whole suggestion.
 struct PlanSuggestionSection: View {
   private enum Focus: Hashable {
     case item
@@ -180,12 +179,12 @@ struct PlanSuggestionSection: View {
         // One row whichever shows, so a pointer resting on it stays on it.
         VStack(alignment: .leading, spacing: 8) {
           if let answer, let applied {
-            if isInline || isPlanChange(answer.item) {
+            if isInline {
               result(answer, change: applied.change, sentence: applied.sentence)
             } else {
               resultLine(answer, change: applied.change, sentence: applied.sentence)
             }
-          } else if isInline || isPlanChange(item) {
+          } else if isInline {
             slot(item)
             answerFailure(item)
           } else if isStatement(item) {
@@ -212,8 +211,8 @@ struct PlanSuggestionSection: View {
           }
         }
         .padding(.vertical, isInline ? 4 : 0)
-        // A change to the plan is main's card on its panel, in the page's column and beside it.
-        .modifier(PlanChangePanel(isShown: isPlanChange(item)))
+        // Beside the page a change to the plan is main's card on its panel.
+        .modifier(PlanChangePanel(isShown: isInline && isPlanChange(item)))
         // Beside the page a card's actions sit beside its words, so they're small, as main's
         // panel draws them; the sheet a line opens draws them large.
         .controlSize(isInline ? .small : .regular)
@@ -435,7 +434,7 @@ struct PlanSuggestionSection: View {
     )
   }
 
-  /// Main's `PlanChangeSuggestion`: a change to the plan, one card at every width.
+  /// Main's `PlanChangeSuggestion`: a change to the plan, its card on a panel beside the page.
   private func isPlanChange(_ item: PlanSlotItem) -> Bool {
     switch item {
     case .coverage, .fitLessons, .extraLessons: true
@@ -578,10 +577,15 @@ struct PlanSuggestionSection: View {
         context.show(.suggestion(item))
       }
     default:
-      SuggestionViewButton {
+      SuggestionViewButton(label: isPlanChange(item) ? seeLabel : nil) {
         context.show(.suggestion(item))
       }
     }
+  }
+
+  private var seeLabel: Text {
+    Text(
+      "See", tableName: "Plan", comment: "Opens what a suggested change to the plan would change.")
   }
 
   private var tooTightTitle: String {

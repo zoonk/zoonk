@@ -12,7 +12,7 @@
   "rematch": false,
   "result": null,
   "retry": null,
-  "reward": { "badge": false, "brainPower": 30, "glasses": null, "phaseComplete": true },
+  "reward": { "badge": false, "brainPower": 500, "glasses": null, "phaseComplete": true },
   "sessionId": "1b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
   "status": "active",
   "timeLimitMinutes": null,

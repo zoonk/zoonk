@@ -1,126 +1,15 @@
-import { LearnProvider } from "@zoonk/learn/learn-provider";
-import { QuestionBlock } from "@zoonk/learn/session/question-block/question-block";
-import { type ComponentProps } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { render } from "../_test-utils/render";
+import { choiceQuestion, openQuestionBlock } from "../_test-utils/question-block";
 
-type Detail = ComponentProps<typeof QuestionBlock>["detail"];
-type OptionSelect = NonNullable<Detail["questions"][number]["select"]>;
-
-function detail(select: OptionSelect): Detail {
-  return {
-    block: {
-      answered: 0,
-      areaId: null,
-      areas: [],
-      brainPower: 0,
-      canDo: null,
-      canTestOut: false,
-      capsules: [],
-      chapterId: null,
-      checkpoint: null,
-      estimatedBrainPower: 10,
-      estimatedMinutes: 4,
-      extra: false,
-      fullReview: false,
-      id: "block",
-      kind: "practice",
-      lesson: null,
-      lessonId: null,
-      maps: null,
-      mistakesOnly: false,
-      netScored: false,
-      oftenTested: false,
-      opensInPlayer: false,
-      planItemId: null,
-      planItemKey: null,
-      position: 0,
-      practiceNumber: null,
-      preparing: false,
-      questions: 1,
-      refresh: false,
-      reinforcement: false,
-      screen: "session",
-      skip: "offer",
-      skipRevision: null,
-      status: "active",
-      subject: null,
-      title: null,
-      topics: [],
-      waitReason: null,
-      weakest: false,
-    },
-    hints: true,
-    questions: [
-      {
-        answered: null,
-        capsuleKey: null,
-        citation: null,
-        context: null,
-        drill: null,
-        entry: null,
-        format: "multipleChoice",
-        image: null,
-        itemId: "cities",
-        key: null,
-        left: null,
-        mistakeId: null,
-        options: ["Paris", "Lyon", "Berlin", "Marseille"],
-        placement: false,
-        question: "Which of these cities are in France?",
-        quoted: false,
-        right: null,
-        select,
-        set: null,
-        skillId: "skill",
-        unit: null,
-        visual: null,
-      },
-    ],
-    trueFalseLabels: "trueFalse",
-  };
-}
-
-function openQuestion(select: OptionSelect) {
-  // Pending, so the screen stays on the question it just sent.
-  const answer = vi.fn(() => new Promise<never>(() => {}));
-
-  render(
-    <LearnProvider
-      adapters={{
-        analytics: { track: vi.fn() },
-        linkComponent: ({ children, href, ...props }) => (
-          <a href={href} {...props}>
-            {children}
-          </a>
-        ),
-        loadCountries: async () => [],
-        routes: {
-          buddy: "/buddy",
-          journey: "/plan",
-          signUp: "/login",
-          today: "/today",
-          upgrade: "/plus",
-        },
-      }}
-    >
-      <QuestionBlock
-        actions={{
-          answer,
-          continueSession: vi.fn(),
-          finish: vi.fn(),
-          refresh: vi.fn(),
-          stop: vi.fn(),
-        }}
-        blocks={[]}
-        detail={detail(select)}
-        exitHref="/today"
-      />
-    </LearnProvider>,
-  );
-
-  return { answer };
+function openQuestion(select: 2 | "all") {
+  return openQuestionBlock({
+    question: choiceQuestion({
+      options: ["Paris", "Lyon", "Berlin", "Marseille"],
+      question: "Which of these cities are in France?",
+      select,
+    }),
+  });
 }
 
 describe("a question that takes several answers", () => {

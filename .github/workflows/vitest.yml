@@ -136,6 +136,16 @@ jobs:
           pnpm turbo run test ${{ matrix.filter }} --concurrency=2 --cache=local:,remote: \
             ${{ matrix.args }} --changed=HEAD^1 --passWithNoTests --maxWorkers=2
 
+      # A player run Chrome blocks saves the browser's native stacks before it stops (`stalledRunReporter`).
+      - name: Upload the stalled browser's stacks
+        if: (failure() || cancelled()) && contains(matrix.part, 'player')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stalled-browser-stacks-${{ strategy.job-index }}
+          path: packages/player/.vitest/stalled-run/
+          if-no-files-found: ignore
+          retention-days: 30
+
   # The one check branch protection requires: it passes only when every part passed, or when the
   # pull request changes nothing a suite reads.
   vitest:

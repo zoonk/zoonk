@@ -9,7 +9,7 @@ import { type ReadStudyDay } from "../../../sessions/_utils/read-study-day";
 import { getSelectedCatchUpItems } from "../../../sessions/_utils/selected-day-plan";
 import { type DayView } from "../../../sessions/day-view";
 import { getSyllabusView } from "../../syllabus/get-syllabus-view";
-import { readTodayWeeklyChallenge } from "./weekly-challenge-view";
+import { readTodayWeeklyActivities } from "./weekly-challenge-view";
 
 /** A day not opened yet replays the saved plan, so its lessons are the syllabus the page shows. */
 async function loadLessons({ goalId, kind }: { goalId: string; kind: GoalKind }) {
@@ -41,7 +41,7 @@ export async function loadAroundSession({
 }) {
   const { id: goalId, kind } = owned.goal;
 
-  const [preparation, lessons, insight, challenge] = await Promise.all([
+  const [preparation, lessons, insight, weekly] = await Promise.all([
     selection
       ? getRequestProgressDateContext().then((dateContext) =>
           loadOwnedGoalPreparation({
@@ -58,8 +58,8 @@ export async function loadAroundSession({
       : getGoalPreparation(goalId),
     loadLessons({ goalId, kind }),
     getCurrentMemoryInsight({ goalId }),
-    readTodayWeeklyChallenge({ goalId, selection, session, timeZone }),
+    readTodayWeeklyActivities({ goal: owned.goal, selection, session, timeZone }),
   ]);
 
-  return { challenge, insight, lessons, preparation };
+  return { insight, lessons, preparation, weekly };
 }

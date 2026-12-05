@@ -3,14 +3,19 @@ package com.zoonk.android.feature.player
 import android.Manifest
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -41,6 +46,9 @@ import com.zoonk.android.feature.player.language.reading
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.ui.components.ReservedRoomKey
+import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.SpokenAnswerGrade
 import kotlinx.coroutines.CompletableDeferred
@@ -52,6 +60,8 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class LessonPlayerFlowTest {
@@ -135,6 +145,32 @@ class LessonPlayerFlowTest {
                 ?.get("write")
                 ?.correctAnswer,
         )
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aLongSampleAnswerOpensInExplain() {
+        val sample =
+            "A cloud forms when moist air rises and cools. Water vapor then condenses on tiny particles in the air, " +
+                "creating droplets that scatter light and become visible."
+        play(listOf(typedAnswerStep("write", sample)))
+        tap("I don't know yet")
+        rule.waitUntil {
+            viewModel.state.value
+                ?.results
+                ?.get("write")
+                ?.correctAnswer == sample
+        }
+        rule.onNodeWithText("Here's a good answer").assertIsDisplayed()
+        val shots = System.getProperty("zoonk.shots").orEmpty()
+        if (shots.isNotEmpty()) {
+            writeRender(File(shots, "long-lesson-sample-bar.png"), rule.onRoot().captureRender().asAndroidBitmap())
+        }
+        tap("Explain")
+        rule.onNodeWithText(sample).assertIsDisplayed()
+        if (shots.isNotEmpty()) {
+            writeRender(File(shots, "long-lesson-sample-explain.png"), rule.onNode(isDialog()).captureRender().asAndroidBitmap())
+        }
     }
 
     /** Android closing the app in the background keeps a typed answer the learner hasn't checked. */
@@ -427,6 +463,31 @@ class LessonPlayerFlowTest {
         assertEquals(2, attempts.size)
         assertEquals(1, attempts.distinct().size)
         assertEquals(listOf(RUN_ID), api.completions)
+    }
+
+    @Test
+    fun dismissingTheOnlyFollowUpReturnsToTheLessonEndWithAnExit() {
+        val goalId = harness.chapterKey.goalId
+        play(listOf(checkStep("quiz"), summaryStep("end"))) {
+            completion =
+                COMPLETION.replace(
+                    """"studyBlock":null""",
+                    """"studyBlock":null,"placementOffer":{"kind":"quick","goalId":"$goalId"}""",
+                )
+        }
+
+        tap("Right")
+        tap("Check")
+        tap("Continue")
+        tap("Continue")
+        tap("Continue")
+        tap("Not now")
+
+        rule.onNodeWithText("Lesson complete").assertIsDisplayed()
+        assertEquals(listOf(RUN_ID), api.dismissedOffers)
+        rule.onNodeWithText("Next lesson").assertIsEnabled()
+        tap("Back to chapter")
+        assertEquals(1, closed)
     }
 
     @Test
@@ -967,6 +1028,26 @@ class LessonPlayerFlowTest {
 
         rule.onNodeWithText("2 of 3 sorted").assertExists()
         rule.onNodeWithText("Burning wood").assertExists()
+    }
+
+    @Test
+    fun aCheckedSortingMissNamesTheGroupTheCardBelongsIn() {
+        play(listOf(ActivityFixtures.step("categorize"))) {
+            grade = { _, _ -> checkResult(isCorrect = false, expected = ActivityFixtures.expected("categorize")) }
+        }
+        rule.onRoot().performKeyInput { repeat(3) { pressKey(Key.One) } }
+        tap("Check")
+
+        rule.onNodeWithText("2 of 3 in the right group").assertExists()
+        rule.onNodeWithContentDescription("Melting ice, belongs in Same substance").assertExists()
+        rule
+            .onNode(
+                hasText("Same substance") and
+                    hasAnyAncestor(hasContentDescription("Melting ice, belongs in Same substance")) and
+                    !hasAnyAncestor(SemanticsMatcher.keyIsDefined(ReservedRoomKey)),
+                useUnmergedTree = true,
+            ).performScrollTo()
+            .assertIsDisplayed()
     }
 }
 

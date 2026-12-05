@@ -1,8 +1,8 @@
 "use client";
 
 import { cn } from "@zoonk/ui/lib/utils";
-import { TaskAside, getTaskAsideRootProps } from "../_components/task-layout";
-import { type TaskFrameAside } from "../shell/task-frame";
+import { getTaskAsideRootProps } from "../_components/task-layout";
+import { type TaskFrameAside, TaskFrameAsidePanel } from "../shell/task-frame";
 
 export function SessionFrame({
   aside,
@@ -21,9 +21,7 @@ export function SessionFrame({
     >
       {children}
 
-      <TaskAside footer={aside.footer} label={aside.label} meta={aside.meta} title={aside.title}>
-        {aside.children}
-      </TaskAside>
+      <TaskFrameAsidePanel aside={aside} />
     </div>
   );
 }

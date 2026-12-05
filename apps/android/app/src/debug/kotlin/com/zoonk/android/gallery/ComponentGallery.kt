@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
@@ -68,8 +69,8 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.AnswerTag
 import com.zoonk.android.ui.components.Belt
-import com.zoonk.android.ui.components.BeltDot
 import com.zoonk.android.ui.components.BeltLevel
+import com.zoonk.android.ui.components.BeltMark
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
@@ -78,10 +79,7 @@ import com.zoonk.android.ui.components.DestructiveButton
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.EmptyState
 import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.FeedbackNote
-import com.zoonk.android.ui.components.FeedbackPanel
 import com.zoonk.android.ui.components.FeedbackTone
-import com.zoonk.android.ui.components.FeedbackVerdict
 import com.zoonk.android.ui.components.FilledIconButton
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.GoalExample
@@ -130,6 +128,11 @@ import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.VerdictAnswer
+import com.zoonk.android.ui.components.VerdictBar
+import com.zoonk.android.ui.components.VerdictHeader
+import com.zoonk.android.ui.components.VerdictReason
+import com.zoonk.android.ui.components.VerdictStreak
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
@@ -383,7 +386,7 @@ private fun Fields() {
         GoalBox(state = rememberTextFieldState(""), onSubmit = {})
         GoalBox(state = rememberTextFieldState("Speak Spanish for a job interview"), onSubmit = {})
         GoalExamples(
-            listOf(GoalExample("Pass the ENEM"), GoalExample("How does inflation work?", "Quick explanation · 5 min")),
+            listOf(GoalExample("Pass the ENEM"), GoalExample("How does inflation work?", explains = true)),
             onPick = {},
         )
     }
@@ -476,6 +479,7 @@ private fun Navigation() {
         }
         listOf(
             PlaceIcon.Mistakes to "Mistakes notebook",
+            PlaceIcon.MockExam to "Mock exam",
             PlaceIcon.Exam to "Exam",
             PlaceIcon.Speaking to "Speaking",
             PlaceIcon.MindMaps to "Mind maps",
@@ -639,7 +643,7 @@ private fun Belts() {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Belt.entries.forEach { belt ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    BeltDot(belt)
+                    BeltMark(belt, Modifier.width(22.dp))
                     Text(stringResource(belt.label), style = MaterialTheme.typography.bodyMedium)
                 }
             }
@@ -667,9 +671,10 @@ private fun Answers() {
             FeedbackTone.Almost to "Almost",
             FeedbackTone.Wrong to "Not quite",
         ).forEach { (tone, verdict) ->
-            FeedbackPanel(label = "Feedback") {
-                FeedbackVerdict(verdict, tone, end = "3 right in a row")
-                if (tone == FeedbackTone.Wrong) FeedbackNote("You'll see this one again tomorrow.")
+            VerdictBar(tone) {
+                VerdictHeader(verdict) { VerdictStreak(3) }
+                if (tone == FeedbackTone.Wrong) VerdictAnswer("Mitochondria")
+                VerdictReason("Mitochondria turn food into the energy a cell runs on.")
             }
         }
     }

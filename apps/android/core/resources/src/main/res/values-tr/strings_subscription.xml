@@ -2,6 +2,11 @@
 <!-- eloqnt-fingerprints-v1
 {
   "subscription_active": "3313f6f9d7755d0325736f39d5d0108135a22a8d595087082d44961ac01b9308",
+  "subscription_added_by_zoonk": "e0fb8861fedd597e36fb5a2a7c63e84ff80e69534dda9c14ff4176dca0e220be",
+  "subscription_allowance_goals": "0179e81a37a2a464824da839010d044dbcd33939cd0d88452104453922ab11d1",
+  "subscription_allowance_left": "cfe0e00a2152d938ab9f5324792808461e87ef1f067ce7f7ef78bb7f8db96b11",
+  "subscription_allowance_lessons": "9bcba40ff7f94d49b68c8393584dc038f582b05fa7fec82658d6bbb723e9e5e9",
+  "subscription_allowance_uploads": "6ae3f50391ef4ed01a7ec91f867c68d819b1cc7df16f06b7c1032c64552a37ae",
   "subscription_already_plus": "19822966279764fa2100c6ec644f777be37a1b328b8204ab949b10ef4062866c",
   "subscription_already_plus_apple": "b133804f77c7957c2c1d070114c5b7e4f6f4c659d4c4e4d2f062856ce380ddef",
   "subscription_already_plus_google": "1aee577a25d7ec62df2f1aabb42d703d5e398d3eb2e1b2ff6adb59e7354e5855",
@@ -26,6 +31,9 @@
   "subscription_cancel_anytime": "01286831343c40949bbf7a456c5f87613dc7d964751f59b9dfec6c177a87dd59",
   "subscription_contact_support": "8064f05f931c772f3742264a14010577184faa0e6d2b2463b73ef442933f4e8d",
   "subscription_current_plan": "88443b10dadd6a449d5632a55d43abb90aed882f672aa0c173fbab9ec993bea4",
+  "subscription_date_renews": "998348f93b6eb5643943f78543f783d0ef3a324bedad7f5381f9689e18b792fa",
+  "subscription_date_until": "949e35191bc36ee06bdc8de22cec8a0ba664a8083b3968ac0073f6d9db7ed808",
+  "subscription_days_left": "dd10373e92f0b60248117ec29740bb5cb520100d4b408b7c131cfbab5a2f993e",
   "subscription_deletion_app_store": "aff40d48d948e9a9cd36466344580dbbcabbfc07f1f5ea473b3d11b3b0ed3ee9",
   "subscription_deletion_google_play": "467fd3b734e52bc93b0292a89b7fbbec424f4c1138a0109cdfa0c470f0572f54",
   "subscription_deletion_notice": "7d33a8958869c99d2201da4350e57bbf4f86bd59e8f4396ebf95521be81ae4d9",
@@ -43,9 +51,9 @@
   "subscription_manage_apple": "2089d9b49177a1827441460dcc584e92f83c0ebc1c2983d16c1e2c01ae812719",
   "subscription_manage_google": "66817ecbbc77b214339a036c43f3c92b6f115eafaf3bd0c5b9eef245ae1e74fd",
   "subscription_manage_website": "b5329b016d8d8c1cf3a8fc5a5e2a21b989feb611a8f691e4a9615d10b532d661",
-  "subscription_managed_zoonk": "a740c39efbe3750a7b5f730cf1e29daee1345bd1ef3ffb8b98dfbf71e6ba83f6",
   "subscription_monthly": "d566790a4085b332da1f6d6ccbd1752c583940f764d01050bc5548bb01e8bd5a",
   "subscription_no_card_needed": "dae780cf6cc61f461a778c5aa7374baff3ce9f8e597599f145dac0fece65d03e",
+  "subscription_payment_failed": "c835034cf44bb7e00ac439ada256f4366be6c1e8536a1d20363ccd039009d6f8",
   "subscription_per_month": "ccdcb613fe9dc07e3de6609638ea41486b39aa691ec1f456b36829c3a018d94b",
   "subscription_per_year": "c71fee9d95f1dd2b8798d68310d535eef758fb6a641b6dd9361b7cabc18746c4",
   "subscription_period_ends_on": "275d743e676cd9e3753544b9a3b4656181f9731ca5e2a828c0b1be0eed297223",
@@ -72,6 +80,8 @@
   "subscription_through_google": "aa2cf238e2daa78cf86d071d77a5a877c126398e74f4fa6965cba08ad9091b5f",
   "subscription_through_website": "eb0a7c1a0cc3431828e6cbedaa04afcdca39f03cac774d26130c784f347a04a3",
   "subscription_unavailable": "b178f31398ccfa7b1f2ae05b33e2454635434c9583b32a489ba2aae8f0fb8217",
+  "subscription_whats_included": "38d20598d7f860222f54b4ff651a842f7ec8f5808305274d74287a6930d10f26",
+  "subscription_write_to_us": "1f12ed4d5572d80ac1e2f760ee1691b56b8c9f7f99492bff580804127b154c87",
   "subscription_yearly": "7e420b12f56c492f02e92edfc79833f1d1ffdbc574302cb5a337b5d1545e71a1",
   "subscription_yearly_per_month": "46b896d9645e204a0b5d128dd20bd972bf59ad9a1ec9f47797400243c265bb07"
 }
@@ -86,7 +96,6 @@
     <string name="subscription_renews_on">%1$s tarihinde yenilenecek.</string>
     <!-- %1$s is a date. -->
     <string name="subscription_period_ends_on">Ücreti %1$s tarihine kadar ödendi.</string>
-    <string name="subscription_managed_zoonk">Plus’ı değiştirmek veya iptal etmek için bize yaz.</string>
     <string name="subscription_manage_google">Google Play’de yönet</string>
     <string name="subscription_contact_support">Yardım al</string>
     <!-- Polish button: use the imperative "Zrezygnuj z pakietu Plus" to match the other apps. -->
@@ -196,4 +205,28 @@
     <string name="subscription_through_website">Web sitesi üzerinden</string>
     <string name="subscription_manage_apple">App Store’da yönet</string>
     <string name="subscription_manage_website">Web sitesinden yönet</string>
+    <!-- On the Free card of the subscription page, names the lessons a learner can start in 30 days. -->
+    <string name="subscription_allowance_lessons">Dersler</string>
+    <!-- On the Free card of the subscription page, names how many goals a learner can follow at the same time. -->
+    <string name="subscription_allowance_goals">Aynı anda takip edilebilen hedef</string>
+    <!-- On the Free card of the subscription page, names the files a learner can upload today. -->
+    <string name="subscription_allowance_uploads">Bugünkü yüklemeler</string>
+    <!-- On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”. -->
+    <string name="subscription_allowance_left">%1$s / %2$s kaldı</string>
+    <!-- Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”. -->
+    <string name="subscription_date_renews">Yenileme</string>
+    <!-- Small word before the big date on the Plus card of the subscription page: the last day of Plus, as in “until Nov 27 2027”. -->
+    <string name="subscription_date_until">Bitiş</string>
+    <!-- On the Plus card of the subscription page, beside the big date: how many days are left until it. -->
+    <plurals name="subscription_days_left">
+        <item quantity="one">%d gün kaldı</item>
+        <item quantity="other">%d gün kaldı</item>
+    </plurals>
+    <!-- Beside Plus on the subscription page when the last renewal payment didn't go through. -->
+    <string name="subscription_payment_failed">Ödeme başarısız oldu</string>
+    <!-- A row on the subscription page that opens what Plus includes. -->
+    <string name="subscription_whats_included">Pakete dahil olanlar</string>
+    <!-- On the subscription page, labels Plus that Zoonk added to the learner's account for free. -->
+    <string name="subscription_added_by_zoonk">Zoonk tarafından eklendi</string>
+    <string name="subscription_write_to_us">Bize yaz</string>
 </resources>

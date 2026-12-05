@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "story_answers_right": "cdbccf9b687cb79264b9348e0e21f93e4c7a65db64fa40818e02ac46522c413a",
+  "story_certificate_kind": "8a065489d3b496168a0ffdcc2018d05e94abe952f72cf930f051380008c440ae",
+  "story_kind_call": "f6c3d38ff16cc93b9853878231656e9bc33d455eaeff119fa6c0fe4eaf47f0de",
+  "story_kind_challenge": "6b5fbccf0ad608ede85be373795d73bb782c51d3113bb0b07cf6a5fe6888b39b",
+  "story_kind_lesson": "7fde7895c241b42e2f5577ccf745f3a1753286ee1dc3d9f208159849e7ea8bfd",
+  "story_kind_mind_maps": "b5eba44618c7c44a67817d22d63a92f3a2a1f9aa16ce8b49dd2f374ff0c1a812",
+  "story_kind_mistakes": "6c600b65aa5ad60045b715021bc749636a8161a011857385157bb0fa89555833",
+  "story_kind_mock": "ae8df6ce0f370f66caaa81d937581a01c6df929c03ba0affe3f885dbec2f881c",
+  "story_kind_practice": "5758aaf962849c9de079c1b9671c2df370d595315c58d3ea4c28b81e27793e64",
+  "story_kind_review": "34e65496c542ee1955f393b688000e47040adb6e5c894243e252a4bef2d44009",
+  "story_kind_writing": "aa76c8e60669534c4f4f8a4f051a4ed2fb06f0578217b0b17120ca2fb591b54c",
+  "story_level_brain_power": "9d784329be56c846e47dc1126a2b75d52243cdb2c25fb2a477317648d18f9527",
+  "story_mission_done": "4081759079d380e2310ec55426da7b70c897be911df7765e4af219b51fcc7628",
+  "story_missions_all_done": "ed8de85e955964ad99abe8b1b23f735dfcc1b6a182ec2fb7acab1b3ea3d567d6",
+  "story_missions_done": "3f43608714b3153de44bdfdfec7f4d0ae52787a530ebd15737760ad10135194e",
+  "story_mistakes_fixed": "305d0664a4e793c8feaa0df3a3d0d3a01e39a7c90f9a544f2030aa423fd40830",
+  "story_practice_complete": "886fdaadc3d9de1e613786aef3be33bd509ca1fe87af3072c8cc6d79914ccee4",
+  "story_review_complete": "0d6286c7a4450d75d3051d78f51eb240a866e9d63742e564ae3eb6b226cfd61e",
+  "story_score": "faadac6d96bf4a21e50ebc30d96f1ac643088dc4a0323fa5c221379d87da9429",
+  "story_time": "10b418e66dd30903e142c68e379f160d92a8d3bb4cf96693a81bb3e5418c56f2",
+  "story_view": "01d07959a6fdb58ff6837c872d7b878e2e9b541b241337e628a561e924966c35",
+  "story_writing_complete": "c3831863f636805848485f67284578cbdf7c6c21310b47b3a80127769aa64399"
+}
+-->
+<resources>
+    <!-- A screen's title after a finished review of earlier lessons. -->
+    <string name="story_review_complete">Tekrar tamamlandı</string>
+    <!-- A screen's title after a finished practice. -->
+    <string name="story_practice_complete">Alıştırma tamamlandı</string>
+    <!-- A screen's title after a finished writing task. -->
+    <string name="story_writing_complete">Yazma tamamlandı</string>
+    <!-- Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers. -->
+    <plurals name="story_answers_right">
+        <item quantity="one">%1$s / %2$s doğru</item>
+        <item quantity="other">%1$s / %2$s doğru</item>
+    </plurals>
+    <!-- Under a number: a swipe round's score, its right answers minus its wrong. -->
+    <string name="story_score">puan</string>
+    <!-- Under a duration such as "6 min": how long the task just finished took. -->
+    <string name="story_time">süre</string>
+    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <string name="story_level_brain_power">%1$s Beyin Gücü</string>
+    <!-- Under a row of checks: how many mistakes a practice fixed. -->
+    <plurals name="story_mistakes_fixed">
+        <item quantity="one">%d hata düzeltildi</item>
+        <item quantity="other">%d hata düzeltildi</item>
+    </plurals>
+    <!-- A screen's title when a task finished the last of today's missions. -->
+    <string name="story_missions_all_done">Bugünkü görevler tamamlandı</string>
+    <!-- A story screen's title: the task just finished one mission. -->
+    <string name="story_mission_done">Görev tamamlandı</string>
+    <!-- A screen's title when a task finished more than one of today's missions. -->
+    <plurals name="story_missions_done">
+        <item quantity="one">%d görev tamamlandı</item>
+        <item quantity="other">%d görev tamamlandı</item>
+    </plurals>
+    <!-- Opens the certificate the learner just earned. -->
+    <string name="story_view">Görüntüle</string>
+    <!-- The kind of document, above the learner's name on a drawn certificate. -->
+    <string name="story_certificate_kind">Tamamlama sertifikası</string>
+    <!-- The kind of the day's next stop, as a small chip over its title. -->
+    <string name="story_kind_lesson">Ders</string>
+    <string name="story_kind_review">Tekrar yap</string>
+    <string name="story_kind_practice">Alıştırma</string>
+    <string name="story_kind_mistakes">Yanlışlar</string>
+    <string name="story_kind_mock">Deneme sınavı</string>
+    <string name="story_kind_challenge">Meydan okuma</string>
+    <string name="story_kind_writing">Yazma</string>
+    <string name="story_kind_call">Sohbet</string>
+    <string name="story_kind_mind_maps">Zihin haritaları</string>
+</resources>

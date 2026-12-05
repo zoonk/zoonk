@@ -1,7 +1,8 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { USAGE_PERIODS } from "../entitlements/contract";
 import { type StudyBlockView } from "./_utils/session-view";
-import { studyBlockSchema } from "./block-view-contract";
+import { alternativeStudyBlockPositionSchema, studyBlockSchema } from "./block-view-contract";
 import { openStudyBlockInputSchema } from "./open-block-contract";
 import { type SessionMinutes, sessionMinutesSchema } from "./session-minutes";
 
@@ -52,42 +53,97 @@ const studyDayProgressSchema = z
 
 export type StudyDayProgress = z.infer<typeof studyDayProgressSchema>;
 
+const heldStartSchema = z.object({
+  limit: z.object({
+    availableAt: z.iso.datetime().nullable(),
+    limit: countSchema,
+    period: z.enum(USAGE_PERIODS),
+    resource: z.literal("lessonStart"),
+    tier: z.enum(["free", "guest", "plus"]),
+  }),
+  status: z.literal("limitReached"),
+});
+
+export const studyNextHoldSchema = heldStartSchema
+  .nullable()
+  .meta({
+    description:
+      "The lesson-start cap holding the selected next block, or null when it is not held by that cap or there is no next block.",
+    id: "StudyNextHold",
+  });
+
+const nextStartAvailabilitySchema = z
+  .discriminatedUnion("status", [z.object({ status: z.literal("allowed") }), heldStartSchema])
+  .meta({ id: "StudyNextStartAvailability" });
+
+export type NextStartAvailability = z.infer<typeof nextStartAvailabilitySchema>;
+export type HeldStart = z.infer<typeof heldStartSchema>;
+
+export function getNextHold(availability: NextStartAvailability | undefined): HeldStart | null {
+  return availability?.status === "limitReached" ? availability : null;
+}
+
 export type StudyCompletionQueue = {
+  alternativePosition: number | null;
   blocks: StudyBlockView[];
   dayProgress: StudyDayProgress;
   minutes: SessionMinutes;
   deferredLessonsCount: number;
   sessionId: string;
   goalId: string | null;
+  localDate: string;
   finishedChapterId: string | null;
+  held: HeldStart | null;
   next: {
+    availability?: NextStartAvailability;
     block: StudyBlockView;
     target: { blockId: string; kind: "block" };
     opensInPlayer: boolean;
   } | null;
+  nextBlockId: string | null;
+  sessionBar: { completed: number; total: number };
+  sessionCompleted: boolean;
 };
 
-export const studyCompletionQueueShape = {
-  blocks: z
-    .array(studyBlockSchema)
-    .meta({
+export const studyCompletionQueueSchema = z
+  .object({
+    alternativePosition: alternativeStudyBlockPositionSchema,
+    blocks: z
+      .array(studyBlockSchema)
+      .meta({
+        description:
+          "The authoritative queue after completion. A completion may shorten or extend its unstarted lesson tail to fit today's time.",
+      }),
+    dayProgress: studyDayProgressSchema,
+    deferredLessonsCount: countSchema.meta({
       description:
-        "The authoritative queue after completion. A completion may shorten or extend its unstarted lesson tail to fit today's time.",
+        "Lessons moved from the unstarted tail to a later study day by this completion. Persisted with the completion and replayed on retries. Zero when nothing moved.",
     }),
-  dayProgress: studyDayProgressSchema,
-  deferredLessonsCount: countSchema.meta({
-    description:
-      "Lessons moved from the unstarted tail to a later study day by this completion. Persisted with the completion and replayed on retries. Zero when nothing moved.",
-  }),
-  finishedChapterId: uuidSchema().nullable(),
-  goalId: uuidSchema().nullable(),
-  minutes: sessionMinutesSchema,
-  next: z
-    .object({
-      block: studyBlockSchema,
-      opensInPlayer: z.boolean(),
-      target: openStudyBlockInputSchema.shape.target.options[1],
-    })
-    .nullable(),
-  sessionId: uuidSchema(),
-};
+    finishedChapterId: uuidSchema().nullable(),
+    goalId: uuidSchema().nullable(),
+    held: studyNextHoldSchema,
+    localDate: z.iso.date().meta({ description: "The saved session's learner-local calendar day" }),
+    minutes: sessionMinutesSchema,
+    next: z
+      .object({
+        availability: nextStartAvailabilitySchema.optional(),
+        block: studyBlockSchema,
+        opensInPlayer: z.boolean(),
+        target: openStudyBlockInputSchema.shape.target.options[1],
+      })
+      .nullable(),
+    nextBlockId: uuidSchema().nullable(),
+    sessionBar: z
+      .object({ completed: countSchema, total: countSchema })
+      .meta({
+        description: "Completed day blocks and total day blocks not skipped, excluding extra work.",
+      }),
+    sessionCompleted: z
+      .boolean()
+      .meta({
+        description:
+          "Whether nothing is left to play: the session is completed and no block is next. A finished day with extra work next stays false; dayProgress says the day is complete.",
+      }),
+    sessionId: uuidSchema(),
+  })
+  .meta({ id: "StudyCompletionQueue" });

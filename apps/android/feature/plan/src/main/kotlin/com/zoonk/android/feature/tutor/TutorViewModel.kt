@@ -28,7 +28,6 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.models.PlanChange
 import com.zoonk.api.models.PlanChangeDecisionInput
-import com.zoonk.api.models.StudyMissionMoment
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,7 +60,6 @@ data class TutorConversationState(
     val repricedChanges: Set<UUID> = emptySet(),
     /** A setting card's (variety, content country, where you live) save in flight or failed, by its turn; whether it's saved is the setting itself. */
     val offerSaves: Map<String, OfferSave> = emptyMap(),
-    val missionMoment: StudyMissionMoment? = null,
     val loadingEarlier: Boolean = false,
     val earlierFailed: Boolean = false,
     /** A question whose reply never came: sending again asks it once more, with the same request. */
@@ -493,7 +491,6 @@ class TutorViewModel internal constructor(
                     thread.state.value.value?.let { page ->
                         thread.replace(page.copy(turns = page.turns.filterNot { it.id == asked.turn.id } + asked.turn))
                     }
-                    mutableState.update { it.copy(missionMoment = asked.missionMoment) }
                     if (asked.missionMoment != null) cache.invalidate(setOf(DataDomain.UserSession))
                     if (asked.turn.status == TutorTurn.Status.Pending || asked.turn.status == TutorTurn.Status.Failed) {
                         streamAnswer(asked.turn.id, session)

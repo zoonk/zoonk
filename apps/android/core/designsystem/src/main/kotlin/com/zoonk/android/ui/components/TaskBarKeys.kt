@@ -5,6 +5,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
 
 /** A key a task's bar answers with one of its buttons: [Sound] is P, main's `audio` shortcut, and [Main] is Enter. */
 enum class TaskBarKey { Sound, Main }
@@ -13,7 +14,10 @@ enum class TaskBarKey { Sound, Main }
  * The keys a task's frame, which holds keyboard focus, hands to the buttons in its bar: each button takes its key while it shows
  * ([TakeTaskBarKey]), so the key does exactly what pressing it does, and nothing once it's gone.
  */
-class TaskBarKeys {
+class TaskBarKeys(
+    /** Whether the button in a bar's main slot takes [TaskBarKey.Main] by itself, as main's `EnterButton` does. */
+    val mainButtons: Boolean = false,
+) {
     private val taken = mutableMapOf<TaskBarKey, () -> Unit>()
 
     /** Presses the button that took [key]; false while none shows, so the frame does its own. */
@@ -55,4 +59,13 @@ fun TakeTaskBarKey(
         if (pressable) keys.take(key, press)
         onDispose { keys.release(key, press) }
     }
+}
+
+/** The button in a bar's main slot ([TaskActions]) takes Enter in a frame whose main buttons do ([TaskBarKeys.mainButtons]). */
+@Composable
+internal fun TakeMainKey(
+    modifier: Modifier,
+    onPress: (() -> Unit)?,
+) {
+    if (LocalTaskBarKeys.current?.mainButtons == true && modifier.isTaskMain()) TakeTaskBarKey(TaskBarKey.Main, onPress)
 }

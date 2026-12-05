@@ -61,8 +61,8 @@ extension NamedBlock {
     isCall && challenge?.weekly == true
   }
 
-  /// One name per block (main's `use-block-copy.ts`): "The Trickster", "Rematch", "Weekly
-  /// challenge", "Mock exam", "Call", "Review", or a practice's topic.
+  /// One name per block (main's `use-block-copy.ts`): "The Trickster", "Rematch", "Conversation",
+  /// "Mock exam", "Call", "Review", or a practice's topic.
   var displayTitle: String {
     if let remedialTitle {
       return remedialTitle
@@ -73,9 +73,11 @@ extension NamedBlock {
         return String(localized: "Mock exam", table: "Today", comment: "A mock exam block")
       }
 
-      if challenge.weekly {
+      if challenge.weekly && isCall {
         return String(
-          localized: "Weekly challenge", table: "Today", comment: "The week's challenge block")
+          localized: "Conversation", table: "Today",
+          comment:
+            "The name of a study step: the week's live voice call in the language being learned.")
       }
 
       if isCall {
@@ -350,68 +352,13 @@ extension StudyBlock {
   func subjectLine(document: ExamDocument) -> String? {
     subjectExtra.map { examExtraLabel(hasNotice: $0 == .notice, document: document) } ?? subject
   }
-
-  /// Main's `useStepLabel`: the row's line under its subject on Today's list, what a challenge,
-  /// practice or review is, or why remedial work is in the day.
-  var label: String? {
-    if maps != nil { return detail }
-
-    // A refused start is the one thing to know before tapping it, even while lessons come first.
-    if case .tomorrow = writingAvailability {
-      return writingLine
-    }
-
-    if waitReason != nil {
-      return String(
-        localized: "After today's lessons", table: "Today",
-        comment: "A challenge that opens once the lessons before it are done")
-    }
-
-    if let remedialLine {
-      return remedialLine
-    }
-
-    // A practice's name doesn't say what it's on, so the line counts its topics before naming the
-    // one it asks most: a long name can only cut off its own end.
-    if practisesTopics {
-      let topic = topicWords(topics[0])
-
-      return topics.count == 1
-        ? topic
-        : String(
-          localized: "\(topics.count) topics\u{00A0}· \(topic)", table: "Today",
-          locale: .appLanguage,
-          comment:
-            "Today's line under a practice: how many topics it mixes, then the one it asks most, like \"3 topics · Calculating discounts\"."
-        )
-    }
-
-    if fullReview {
-      return String(
-        localized: "Every topic", table: "Today", comment: "A review that covers every topic")
-    }
-
-    if isWeeklyCall {
-      return weeklyCallLine
-    }
-
-    if checkpoint != nil {
-      return questions == 0
-        ? nil
-        : String(
-          localized: "\(questions) questions", table: "Today",
-          locale: .appLanguage, comment: "A practice block's questions")
-    }
-
-    return kind == .produce ? writingLine : nil
-  }
 }
 
 var weeklyCallLine: String {
   String(
     localized: "A live call", table: "Today",
     comment:
-      "Under \"Weekly challenge\": this week's challenge is a live voice call in the language being learned, not questions."
+      "Under \"Conversation\": this week's item is a live voice call in the language being learned, not questions."
   )
 }
 

@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.ui.components.AlertDialog
+import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.SnackbarHost
 import com.zoonk.android.ui.components.TASK_COLUMN_WIDTH
@@ -172,6 +173,9 @@ fun TaskScaffold(
     note: (@Composable () -> Unit)? = null,
     aside: TaskAside? = null,
     lonePage: Boolean = false,
+    barBand: (@Composable () -> Unit)? = null,
+    barTone: FeedbackTone? = null,
+    barArrives: Boolean = false,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     var isConfirmingExit by rememberSaveable { mutableStateOf(false) }
@@ -185,7 +189,20 @@ fun TaskScaffold(
         WithStatusAction(enabled = bottomBar == null) { retry ->
             Scaffold(
                 topBar = { Box(Modifier.pageBar(focus)) { TaskTopBar(title, actions, onClose = leave, closeLabel, focus.bar) } },
-                bottomBar = { (bottomBar ?: retry)?.let { TaskBottomBar(it, note.takeIf { bottomBar != null }, noteRoom) } },
+                bottomBar = {
+                    // A verdict drawn in the page ([BottomBarBand]) still gets a bar when the task has no buttons left.
+                    val bandOnly = LocalBarBandSlot.current?.band != null
+                    (bottomBar ?: retry ?: NO_BUTTONS.takeIf { bandOnly })?.let {
+                        TaskBottomBar(
+                            it,
+                            note.takeIf { bottomBar != null },
+                            noteRoom,
+                            barBand,
+                            barTone,
+                            barArrives,
+                        )
+                    }
+                },
                 snackbarHost = { if (snackbars) SnackbarHost(LocalSnackbarHostState.current) },
                 content = { padding ->
                     // The note draws over the content just above the bar, so the content's end keeps its room clear.
@@ -198,23 +215,8 @@ fun TaskScaffold(
 
     // The screen's modifier (focus, keys) and its frame stay in one place when an aside comes or goes, as it does across a fold.
     TextStartsOnLayoutStart {
-        Box(Modifier.pageFocus(focus).then(modifier)) {
-            PageWithSupportingPane(
-                supportingPane = aside?.let { { TaskAsideRail(it) } },
-                panesTouch = true,
-                halfWidth = aside?.half == true,
-            ) { beside ->
-                // An aside's footer beside the task holds its actions, so the aside shows its snackbars over them.
-                CompositionLocalProvider(LocalTaskAsideBeside provides beside) {
-                    if (lonePage) {
-                        BeforeFold(Modifier.background(MaterialTheme.colorScheme.background)) { beforeFold ->
-                            Box(beforeFold.fillMaxSize()) { frame(!beside || aside?.footer == null) }
-                        }
-                    } else {
-                        frame(!beside || aside?.footer == null)
-                    }
-                }
-            }
+        BottomBarBandSlot {
+            TaskFrame(Modifier.pageFocus(focus).then(modifier), aside, lonePage, frame)
         }
     }
 
@@ -287,11 +289,16 @@ private fun TaskAsideRail(aside: TaskAside) {
 
 private val ASIDE_MARGIN = 24.dp
 
+private val NO_BUTTONS: @Composable () -> Unit = {}
+
 @Composable
 private fun TaskBottomBar(
     content: @Composable () -> Unit,
     note: (@Composable () -> Unit)? = null,
     noteRoom: BarNoteRoom? = null,
+    band: (@Composable () -> Unit)? = null,
+    tone: FeedbackTone? = null,
+    arrives: Boolean = false,
 ) {
     // Below a wide layout the bar keeps to the task's column, and so does its note; on one it spans the frame.
     BottomBar(
@@ -300,5 +307,36 @@ private fun TaskBottomBar(
         columnAtStart = spreadShows(),
         columnMargin = TASK_MARGIN,
         noteRoom = noteRoom,
+        band = band,
+        tone = tone,
+        arrives = arrives,
     ) { content() }
+}
+
+/** A task's frame beside its aside, or alone; on one page before a fold when [lonePage]. */
+@Composable
+private fun TaskFrame(
+    modifier: Modifier,
+    aside: TaskAside?,
+    lonePage: Boolean,
+    frame: @Composable (snackbars: Boolean) -> Unit,
+) {
+    Box(modifier) {
+        PageWithSupportingPane(
+            supportingPane = aside?.let { { TaskAsideRail(it) } },
+            panesTouch = true,
+            halfWidth = aside?.half == true,
+        ) { beside ->
+            // An aside's footer beside the task holds its actions, so the aside shows its snackbars over them.
+            CompositionLocalProvider(LocalTaskAsideBeside provides beside) {
+                if (lonePage) {
+                    BeforeFold(Modifier.background(MaterialTheme.colorScheme.background)) { beforeFold ->
+                        Box(beforeFold.fillMaxSize()) { frame(!beside || aside?.footer == null) }
+                    }
+                } else {
+                    frame(!beside || aside?.footer == null)
+                }
+            }
+        }
+    }
 }

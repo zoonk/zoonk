@@ -9,7 +9,6 @@
     <string name="subscription_renews_on">Renews on %1$s.</string>
     <!-- %1$s is a date. -->
     <string name="subscription_period_ends_on">Paid until %1$s.</string>
-    <string name="subscription_managed_zoonk">To change or cancel Plus, write to us.</string>
     <string name="subscription_manage_google">Manage in Google Play</string>
     <string name="subscription_contact_support">Get help</string>
     <!-- Polish button: use the imperative "Zrezygnuj z pakietu Plus" to match the other apps. -->
@@ -119,4 +118,28 @@
     <string name="subscription_through_website">Through the website</string>
     <string name="subscription_manage_apple">Manage in App Store</string>
     <string name="subscription_manage_website">Manage on the website</string>
+    <!-- On the Free card of the subscription page, names the lessons a learner can start in 30 days. -->
+    <string name="subscription_allowance_lessons">Lessons</string>
+    <!-- On the Free card of the subscription page, names how many goals a learner can follow at the same time. -->
+    <string name="subscription_allowance_goals">Goals at once</string>
+    <!-- On the Free card of the subscription page, names the files a learner can upload today. -->
+    <string name="subscription_allowance_uploads">Uploads today</string>
+    <!-- On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”. -->
+    <string name="subscription_allowance_left">%1$s of %2$s left</string>
+    <!-- Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”. -->
+    <string name="subscription_date_renews">renews</string>
+    <!-- Small word before the big date on the Plus card of the subscription page: the last day of Plus, as in “until Nov 27 2027”. -->
+    <string name="subscription_date_until">until</string>
+    <!-- On the Plus card of the subscription page, beside the big date: how many days are left until it. -->
+    <plurals name="subscription_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <!-- Beside Plus on the subscription page when the last renewal payment didn't go through. -->
+    <string name="subscription_payment_failed">Payment failed</string>
+    <!-- A row on the subscription page that opens what Plus includes. -->
+    <string name="subscription_whats_included">What\'s included</string>
+    <!-- On the subscription page, labels Plus that Zoonk added to the learner's account for free. -->
+    <string name="subscription_added_by_zoonk">Added by Zoonk</string>
+    <string name="subscription_write_to_us">Write to us</string>
 </resources>

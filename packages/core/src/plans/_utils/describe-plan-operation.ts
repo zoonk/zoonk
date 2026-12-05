@@ -145,7 +145,7 @@ export function describePlanOperation(operation: PlanOperation): string {
     case "addLightWeek":
       return `a light week from ${operation.startDate}, at half the time`;
     case "moveWeeklyEvent":
-      return `the week's challenge or mock moves from ${operation.from} to ${operation.to}`;
+      return `the weekly activity moves from ${operation.from} to ${operation.to}`;
     case "setTargetDate":
       return operation.targetDate
         ? `the date moves to ${operation.targetDate}`

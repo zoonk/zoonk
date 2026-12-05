@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "savedlessons_empty": "06b153d28d792eb2725df9b768046529ca60e92b423566103e32a2969fd1fbf4",
+  "savedlessons_empty": "d39936183ea877efbb9b925ad29e65aee8952c403c6131b90522bfbcae3af607",
   "savedlessons_no_longer_available": "55a37d8ed3971159d7c0dc1cdeab003965b0aa8013c6b1a1bb36c0824ecb9b6d",
   "savedlessons_remove": "8dbb0ace44b4ff7d78d01bc262e4f576321cf447f0c822d4526367af34e3312f",
   "savedlessons_remove_failed": "262141b99c90c294953d482ee6eccdc5d272e89fb2c73f1f7eef6d697c3a1c0c",
@@ -24,7 +24,8 @@
     <string name="savedlessons_saved_named">%1$s 저장됨</string>
     <!-- Takes a lesson out of the saved lessons, from its row's menu or swipe -->
     <string name="savedlessons_unsave">저장 목록에서 삭제</string>
-    <string name="savedlessons_empty">아직 저장한 레슨이 없어요. 레슨의 북마크를 눌러 여기에 저장해 보세요.</string>
+    <!-- Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
+    <string name="savedlessons_empty">아무 레슨에서나 북마크를 눌러 보세요.</string>
     <string name="savedlessons_no_longer_available">더 이상 볼 수 없음</string>
     <string name="savedlessons_remove">삭제</string>
     <!-- What screen readers say for Remove, naming the lesson. -->

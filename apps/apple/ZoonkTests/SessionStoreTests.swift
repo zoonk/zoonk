@@ -4,6 +4,44 @@ import XCTest
 
 final class SessionStoreTests: XCTestCase {
   @MainActor
+  func testBuddyNameFollowsTheRestoredAccountAndClearsOnSignOut() async throws {
+    let suite = UUID().uuidString
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let memory = BuddyTabMemory(defaults: defaults)
+    memory.remember("Milo", accountID: "learner")
+
+    let api = SessionStoreAPIStub(
+      currentAccountResult: .success(makeAccount(userID: "learner")),
+      emailSignInResult: .success("other-session"), signOutResult: .success(()))
+    let credentials = SessionCredentialStoreSpy(token: "stored-session")
+    let session = SessionStore(
+      api: api, credentialStore: credentials,
+      googleAuthentication: GoogleAuthenticationSpy(), buddyTabMemory: memory)
+
+    XCTAssertEqual(session.rememberedBuddyTabName, "Milo")
+    await session.restore()
+    XCTAssertEqual(session.rememberedBuddyTabName, "Milo")
+    XCTAssertNil(memory.name(for: "unrelated"))
+    session.rememberBuddyTabName("Rex", accountID: "unrelated")
+    XCTAssertEqual(session.rememberedBuddyTabName, "Milo")
+
+    let other = makeAccount(userID: "other")
+    api.currentAccountResult = .success(other)
+    await session.signInWithEmailCode(email: other.user.email, code: "123456")
+    XCTAssertEqual(session.account?.user.id, "other")
+    XCTAssertNil(session.rememberedBuddyTabName)
+    XCTAssertNil(memory.lastName)
+
+    session.rememberBuddyTabName("Noodle", accountID: "other")
+    XCTAssertEqual(session.rememberedBuddyTabName, "Noodle")
+    await session.signOut()
+    XCTAssertNil(session.rememberedBuddyTabName)
+    XCTAssertNil(memory.lastName)
+    XCTAssertNil(credentials.token)
+  }
+
+  @MainActor
   func testDeletionCodeGoesToCurrentAccountEmail() async {
     let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
     api.emailCodeResult = .success(())

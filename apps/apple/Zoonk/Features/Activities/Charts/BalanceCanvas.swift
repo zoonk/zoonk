@@ -85,11 +85,14 @@ private struct BlockBalance: View {
         .foregroundStyle(.vizHighlight)
     }
 
-    if !isChecked {
-      controls
-    }
+    // Checked, the controls stay, dimmed, so the steps under them hold their place; the worked
+    // solution is in Explain.
+    controls
+      .disabled(isChecked)
+      .opacity(isChecked ? 0.6 : 1)
+      .accessibilityHidden(isChecked)
 
-    BalanceSteps(steps: stepRows, reached: reached, showsAll: isChecked)
+    BalanceSteps(steps: fields.stepRows(symbol: fields.unknown.symbol), reached: reached)
   }
 
   private var stepStates: [BalanceModel.State?] {
@@ -101,16 +104,6 @@ private struct BlockBalance: View {
   private var reached: Int {
     BalanceModel.reachedSteps(
       current: current, history: history, solution: solution, steps: stepStates)
-  }
-
-  private var stepRows: [(move: String, equation: String)] {
-    zip(fields.steps, stepStates).map { step, state in
-      let text =
-        state.map { equationText($0, symbol: fields.unknown.symbol) } ?? (
-          left: step.left, right: step.right
-        )
-      return (step.move, "\(text.left) = \(text.right)")
-    }
   }
 
   private var controls: some View {
@@ -392,10 +385,6 @@ private struct SymbolicBalance: View {
         .foregroundStyle(.vizHighlight)
     }
 
-    if isChecked {
-      BalanceSteps(
-        steps: steps.map { ($0.move, $0.equation) }, reached: steps.count, showsAll: true)
-    }
   }
 
   private func pick(
@@ -420,17 +409,46 @@ private struct SymbolicBalance: View {
   }
 }
 
+extension BalanceFields {
+  /// Each move of the worked solution with the equation it leaves, written with `symbol`.
+  func stepRows(symbol: String) -> [(move: String, equation: String)] {
+    steps.map { step in
+      let text =
+        BalanceModel.parse(left: step.left, right: step.right, variable: variable).map {
+          equationText($0, symbol: symbol)
+        } ?? (left: step.left, right: step.right)
+      return (step.move, "\(text.left) = \(text.right)")
+    }
+  }
+}
+
+/// Main's `BalanceExplain`: every move of the worked solution, with the equation it leaves.
+struct BalanceExplain: View {
+  let fields: BalanceFields
+
+  var body: some View {
+    let start = BalanceModel.parse(
+      left: fields.equation.left, right: fields.equation.right, variable: fields.variable)
+    let drawsBlocks =
+      start.flatMap { start in
+        BalanceModel.solve(start).map { BalanceModel.canDrawBlocks(start, solution: $0) }
+      } ?? false
+    let steps = fields.stepRows(symbol: drawsBlocks ? fields.unknown.symbol : fields.variable)
+
+    BalanceSteps(steps: steps, reached: steps.count)
+  }
+}
+
 private struct BalanceSteps: View {
   let steps: [(move: String, equation: String)]
   let reached: Int
-  let showsAll: Bool
 
   var body: some View {
-    let visible = showsAll ? steps : Array(steps.prefix(reached + 1))
+    let visible = Array(steps.prefix(reached + 1))
 
     VStack(alignment: .leading, spacing: 6) {
       ForEach(Array(visible.enumerated()), id: \.offset) { index, step in
-        let isDone = showsAll || index < reached
+        let isDone = index < reached
 
         Label {
           isDone

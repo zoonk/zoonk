@@ -2,7 +2,9 @@
 
 import { useExtracted } from "next-intl";
 import { useCheckpointScreen } from "./checkpoint-context";
-import { type ResultRows, getEarnedBrainPower, getResultRows } from "./checkpoint-result";
+import { getEarnedBrainPower } from "./checkpoint-result";
+import { type DuelRematch } from "./duel-showdown";
+import { useIsDuel } from "./use-duel-count";
 
 type Outcome = { correct: number; passed: boolean; total: number };
 
@@ -15,43 +17,57 @@ export function useCheckpointOutcome(): Outcome | null {
     : checkpoint.result;
 }
 
+/** A set of questions with no duel is finished, never lost. */
 export function useIsWon(): boolean {
-  const { checkpoint } = useCheckpointScreen();
+  const isDuel = useIsDuel();
   const outcome = useCheckpointOutcome();
 
-  return outcome !== null && (checkpoint.kind === "weekly" || outcome.passed);
+  return outcome !== null && (!isDuel || outcome.passed);
 }
 
-export function useRetry(): { detail: string | null; passed: boolean; title: string } | null {
+/**
+ * When a lost duel can be fought again. One just lost has no saved answer yet: the week's fight
+ * comes back the same week, a phase's the next day. The short lessons on what the learner missed
+ * come first.
+ */
+export function useRematch(): DuelRematch | null {
   const t = useExtracted();
   const { checkpoint, duel } = useCheckpointScreen();
   const lessons = duel.state.reinforcementLessons;
-  const retry = duel.state.completion ? "tomorrow" : checkpoint.retry;
+  const weekly = checkpoint.kind === "weekly";
+  const fresh = weekly ? "open" : "tomorrow";
+  const retry = duel.state.completion ? fresh : checkpoint.retry;
 
   if (retry === "passed") {
-    return { detail: null, passed: true, title: t("You won the rematch") };
+    return { passed: true, title: t("You won the rematch") };
   }
 
   if (!retry) {
     return null;
   }
 
+  if (retry === "tomorrow") {
+    return {
+      passed: false,
+      title: t(
+        "{lessons, plural, =0 {Rematch tomorrow} one {Rematch tomorrow, after # short lesson} other {Rematch tomorrow, after # short lessons}}",
+        { lessons },
+      ),
+    };
+  }
+
   return {
-    detail: t(
-      "{lessons, plural, =0 {} one {After # short lesson on what tripped you up.} other {After # short lessons on what tripped you up.}}",
-      { lessons },
-    ),
     passed: false,
-    title: retry === "tomorrow" ? t("Rematch tomorrow") : t("Rematch next time you study"),
+    title: weekly
+      ? t(
+          "{lessons, plural, =0 {Rematch this week} one {Rematch this week, after # short lesson} other {Rematch this week, after # short lessons}}",
+          { lessons },
+        )
+      : t(
+          "{lessons, plural, =0 {Rematch next time you study} one {Rematch next time you study, after # short lesson} other {Rematch next time you study, after # short lessons}}",
+          { lessons },
+        ),
   };
-}
-
-export function useResultRows(): ResultRows {
-  const { checkpoint } = useCheckpointScreen();
-  const won = useIsWon();
-  const retry = useRetry();
-
-  return getResultRows({ checkpoint, hasRetry: retry !== null, won });
 }
 
 export function useEarnedBrainPower(): number {
@@ -60,7 +76,7 @@ export function useEarnedBrainPower(): number {
 
   return getEarnedBrainPower({
     completion: duel.state.completion,
-    prize: checkpoint.reward.brainPower,
+    savedBrainPower: checkpoint.reward.brainPower,
     won,
   });
 }

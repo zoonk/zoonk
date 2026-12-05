@@ -6,6 +6,7 @@ import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
 import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
@@ -140,6 +141,8 @@ test.describe("Pronunciation reviews API", () => {
     const { goal, review } = await learnerWithReviews(user.id);
     const roundId = randomUUID();
 
+    await userProgressFixture({ totalBrainPower: 249n, userId: user.id });
+
     await studySessionFixture({
       goalId: goal.id,
       missions: {
@@ -177,7 +180,9 @@ test.describe("Pronunciation reviews API", () => {
 
     expect(first.status()).toBe(200);
 
-    expect(await first.json()).toMatchObject({
+    const completed = await first.json();
+
+    expect(completed).toMatchObject({
       brainPower: 2,
       correct: 1,
       missionMoment: {
@@ -185,6 +190,7 @@ test.describe("Pronunciation reviews API", () => {
         fullMeal: { bonus: 50, paid: true },
         missions: [{ kind: "pronunciation", status: "done" }],
       },
+      reached: { level: { brainPower: 301, color: "white", level: 2 } },
       total: 2,
     });
 
@@ -195,7 +201,11 @@ test.describe("Pronunciation reviews API", () => {
       }),
     ).resolves.toStrictEqual([{ brainPower: 2 }]);
 
-    expect(await again.json()).toStrictEqual(await first.json());
+    expect(await again.json()).toStrictEqual({
+      ...completed,
+      reached: { energy: null, level: null },
+    });
+
     expect(empty.status()).toBe(422);
 
     await expect(

@@ -1,0 +1,91 @@
+package com.zoonk.android.ui.components
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.ui.theme.zoonkType
+
+/**
+ * Main's `SheetRow`: a row that opens a sheet titled [title], as Today's limit, missions and week rows do. [row] draws
+ * the row with the tap it's given; [footer] is the sheet's one action, pinned under what scrolls.
+ */
+@Composable
+fun SheetRow(
+    title: String,
+    row: @Composable (open: () -> Unit) -> Unit,
+    footer: (@Composable (close: () -> Unit) -> Unit)? = null,
+    content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    row { open = true }
+
+    if (open) {
+        val close = { open = false }
+        TitledSheet(title, onDismiss = close, footer = footer?.let { { it(close) } }) { content(close) }
+    }
+}
+
+@Composable
+fun SheetRow(
+    @DrawableRes icon: Int,
+    title: String,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    SheetRow(
+        title = title,
+        row = { open ->
+            ListRow(
+                headline = { Text(title) },
+                modifier = modifier,
+                onClick = open,
+                leading = { MarkIcon(icon) },
+                meta = trailing,
+            )
+        },
+    ) { content() }
+}
+
+/** Main's `DetailsDrawer`: a sheet under its [title], over the page; [footer] stays under what scrolls. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TitledSheet(
+    title: String,
+    onDismiss: () -> Unit,
+    footer: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
+        Column(
+            Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp).navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            WholeWordsText(title, MaterialTheme.zoonkType.sheetTitle, Modifier.semantics { heading() })
+            Column(
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(24.dp),
+                content = content,
+            )
+            footer?.let { Column(Modifier.fillMaxWidth()) { it() } }
+        }
+    }
+}

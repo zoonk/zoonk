@@ -126,7 +126,9 @@ async function readCheckpointCall({
       : { status: "notFound" };
   }
 
-  const challenge = readBlockPayload(block).checkpoint?.kind ?? "boss";
+  const checkpoint = readBlockPayload(block).checkpoint;
+  const challenge = checkpoint?.kind ?? "boss";
+  const conversation = checkpoint?.weeklyActivity === "conversation";
   const level = await getSpeakingLevel({ goal, targetLanguage, userId });
 
   const scenario = await findUnitScenario({
@@ -136,22 +138,28 @@ async function readCheckpointCall({
   });
 
   if (!scenario) {
-    return { challenge, status: "preparing", unitTitle: unit.title };
+    return {
+      challenge,
+      status: "preparing",
+      unitTitle: unit.title,
+      ...(conversation && { weeklyActivity: "conversation" as const }),
+    };
   }
 
   return {
     intro: {
-      challenge,
+      challenge: conversation ? null : challenge,
       character: scenario.character,
       exam: null,
       examTask: null,
-      kind: "checkpoint",
+      kind: conversation ? "practice" : "checkpoint",
       level,
       minutes: getCheckpointMinutes(level),
       objectives: scenario.objectives.map((objective) => ({ ...objective, met: false })),
       situation: scenario.situation,
       targetLanguage,
       title: scenario.title,
+      ...(conversation && { weeklyActivity: "conversation" as const }),
     },
     status: "notStarted",
   };
@@ -223,12 +231,7 @@ export async function openLanguageCheckpointCall(
   }
 
   const completed = await prisma.languageConversation.findFirst({
-    where: {
-      kind: "checkpoint",
-      status: "completed",
-      studyBlockId: blockId,
-      userId: session.user.id,
-    },
+    where: { status: "completed", studyBlockId: blockId, userId: session.user.id },
   });
 
   if (completed) {

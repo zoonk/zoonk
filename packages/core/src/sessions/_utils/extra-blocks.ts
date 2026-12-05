@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { isNetScored } from "../../checkpoints/weekly-challenge-rules";
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
 import { loadGoalSkillIds } from "../../learner/_utils/goal-skill-graph";
@@ -32,9 +33,9 @@ type ExtraDay = Pick<StudySessionRow, "endedAt" | "goal" | "goalId"> & {
   blocks: readonly DayBlockInput[];
 };
 
-async function loadPracticePlan(goalId: string | null) {
+async function loadPracticePlan(goalId: string | null, tx: TransactionClient) {
   const plan = goalId
-    ? await prisma.plan.findUnique({ select: { graph: true, settings: true }, where: { goalId } })
+    ? await tx.plan.findUnique({ select: { graph: true, settings: true }, where: { goalId } })
     : null;
 
   return {
@@ -52,6 +53,7 @@ export async function buildExtraPractice({
   session,
   skillIds,
   title = null,
+  tx = prisma,
   userId,
 }: {
   areaId?: string | null;
@@ -64,15 +66,17 @@ export async function buildExtraPractice({
   };
   skillIds: string[];
   title?: string | null;
+  tx?: TransactionClient;
   userId: string;
 }): Promise<PlannedBlock | null> {
   const used = new Set(session.blocks.flatMap((block) => getBlockItemIds(readBlockPayload(block))));
 
-  const [{ difficultyBias, graph }, structure, listeningSkillIds] = await Promise.all([
-    loadPracticePlan(session.goalId),
-    session.goal ? loadExamStructure(session.goal) : null,
-    session.goalId ? loadListeningSkillIds(session.goalId) : new Set<string>(),
-  ]);
+  const [{ difficultyBias, graph }, structure, listeningSkillIds] = await readDatabaseFacts(
+    tx,
+    () => loadPracticePlan(session.goalId, tx),
+    () => (session.goal ? loadExamStructure(session.goal, { tx }) : null),
+    () => (session.goalId ? loadListeningSkillIds(session.goalId, tx) : new Set<string>()),
+  );
 
   const items = await loadPracticeItems({
     difficultyBias,
@@ -86,6 +90,7 @@ export async function buildExtraPractice({
     picks: getPracticePicks({ goal: session.goal, structure }),
     skillAreaShares: getSkillAreaShares({ graph, structure }),
     skillIds,
+    tx,
     typed: session.goal ? practicesShortAnswers({ goal: session.goal, structure }) : false,
     userId,
   });
@@ -132,12 +137,14 @@ export async function buildExtraLessons({
   lessonLimit,
   planItemIds,
   session,
+  tx = prisma,
 }: {
   areaId?: string | null;
   minutes?: number;
   lessonLimit?: number;
   planItemIds?: readonly string[];
   session: ExtraDay;
+  tx?: TransactionClient;
 }): Promise<PlannedBlock[]> {
   const { goalId } = session;
 
@@ -147,21 +154,24 @@ export async function buildExtraLessons({
 
   const held = getHeldToday(session);
 
-  const [items, plan] = await Promise.all([
-    prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      take: EXTRA_LESSON_WINDOW + held.size,
-      where: {
-        kind: { in: [...LEARN_KINDS] },
-        plan: { goalId },
-        status: "todo",
-        ...(planItemIds && { id: { in: [...planItemIds] } }),
-      },
-    }),
-    prisma.plan.findUnique({ select: { settings: true }, where: { goalId } }),
-  ]);
+  const [items, plan] = await readDatabaseFacts(
+    tx,
+    () =>
+      tx.planItem.findMany({
+        orderBy: { position: "asc" },
+        take: EXTRA_LESSON_WINDOW + held.size,
+        where: {
+          kind: { in: [...LEARN_KINDS] },
+          plan: { goalId },
+          status: "todo",
+          ...(planItemIds && { id: { in: [...planItemIds] } }),
+        },
+      }),
+    () => tx.plan.findUnique({ select: { settings: true }, where: { goalId } }),
+  );
 
   const lessons = await loadPlanLessons({
+    client: tx,
     items: items.filter(
       (item) => !held.has(item.id) && (!item.lessonId || !held.has(item.lessonId)),
     ),
@@ -229,7 +239,7 @@ export async function planExtraBlocks({
   const mockDay = session.blocks.some(isScheduledMock);
   const mockLessonLimit = preview ? 3 : 1;
   const lessonLimit = mockDay ? mockLessonLimit : undefined;
-  const [lesson, ...lessons] = await buildExtraLessons({ lessonLimit, minutes, session });
+  const [lesson, ...lessons] = await buildExtraLessons({ lessonLimit, minutes, session, tx });
 
   if (lesson) {
     return [lesson, ...lessons];
@@ -239,6 +249,7 @@ export async function planExtraBlocks({
     minutes,
     session,
     skillIds: await readSkillIds(),
+    tx,
     userId,
   });
 

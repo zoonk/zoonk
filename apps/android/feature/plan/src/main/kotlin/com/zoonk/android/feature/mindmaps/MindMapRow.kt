@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,10 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -42,7 +37,6 @@ import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.saves.SaveMenu
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonSize
-import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.HeldSlot
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.Limit
@@ -50,8 +44,8 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.listRowWordsStart
@@ -130,9 +124,8 @@ fun chapterMindMapShown(
 }
 
 /**
- * Main's finish moment, after the day's moment: "Chapter finished" over the finished chapter's map
- * row. The map is owed when the chapter's lessons are written, so it opens drawing; Continue never
- * waits for it.
+ * The finished chapter's map row, under the story's "Chapter finished" screen. The map is owed when the chapter's lessons
+ * are written, so it opens drawing; Continue never waits for it.
  */
 @Composable
 fun FinishedChapterMoment(
@@ -145,17 +138,14 @@ fun FinishedChapterMoment(
     val read by app.mindMaps.chapter[ChapterKey(finished.goalId, finished.chapterId)].collectShown()
     val map = read.value?.takeIf { it.status != ChapterMindMap.Status.UNAVAILABLE } ?: return
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        SectionLabel(stringResource(R.string.mindmaps_chapter_finished))
-        ConnectedMindMapRow(
-            map.facts.copy(title = finished.title),
-            finished.goalId,
-            MindMapPlace.Finish,
-            host,
-            navigate,
-            Modifier.bleed(LIST_ITEM_INSET),
-        )
-    }
+    ConnectedMindMapRow(
+        map.facts.copy(title = finished.title),
+        finished.goalId,
+        MindMapPlace.Finish,
+        host,
+        navigate,
+        modifier.bleed(LIST_ITEM_INSET),
+    )
 }
 
 /** A row that makes, follows and opens its map with the screen's maps for [goalId]. */
@@ -350,16 +340,8 @@ private fun MapFacts.statusLine(
 ): String? {
     val library = place == MindMapPlace.Library
     val chapter = place == MindMapPlace.Chapter
-    val offer =
-        stringResource(
-            if (place ==
-                MindMapPlace.Finish
-            ) {
-                R.string.mindmaps_row_description_finish
-            } else {
-                R.string.mindmaps_row_description
-            },
-        )
+    // The chapter's row says no more than its name until there's a cost or a wait to tell.
+    val offer = if (place == MindMapPlace.Finish) stringResource(R.string.mindmaps_row_description_finish) else null
 
     return when (shown) {
         MindMapShown.Available, MindMapShown.Refused -> {
@@ -489,13 +471,7 @@ internal fun MapMark(
 
     val dash = MaterialTheme.colorScheme.outline
     Box(
-        Modifier.size(MARK_SIZE).drawBehind {
-            drawRoundRect(
-                color = dash,
-                cornerRadius = CornerRadius(MARK_CORNER.toPx()),
-                style = Stroke(width = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
-            )
-        },
+        Modifier.size(MARK_SIZE).dashedBorder(1.dp, dash, RoundedCornerShape(MARK_CORNER)),
         contentAlignment = Alignment.Center,
     ) {
         when {

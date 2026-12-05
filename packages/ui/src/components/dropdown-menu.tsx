@@ -51,7 +51,7 @@ function DropdownMenuContent({
       >
         <MenuPrimitive.Popup
           className={cn(
-            "data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2 bg-popover text-popover-foreground ring-foreground/10 data-closed:animate-out data-open:animate-in z-50 max-h-(--available-height) w-(--anchor-width) min-w-48 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-xl p-1 shadow-[0_16px_48px_-12px_rgb(0_0_0/0.35)] ring-1 duration-100 outline-none ring-inset data-closed:overflow-hidden",
+            "data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2 bg-popover text-popover-foreground ring-foreground/10 data-closed:animate-out data-open:animate-in z-50 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-48 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-xl p-1 shadow-[0_16px_48px_-12px_rgb(0_0_0/0.35)] ring-1 duration-100 outline-none ring-inset data-closed:overflow-hidden",
             className,
           )}
           data-slot="dropdown-menu-content"
@@ -130,6 +130,38 @@ function DropdownMenuRadioItem({ className, children, ...props }: MenuPrimitive.
   );
 }
 
+/**
+ * A setting the learner flips without leaving the menu: its state is a switch drawn at the row's
+ * end, and the menu stays open so the change shows.
+ */
+function DropdownMenuSwitchItem({
+  className,
+  children,
+  ...props
+}: MenuPrimitive.CheckboxItem.Props) {
+  return (
+    <MenuPrimitive.CheckboxItem
+      className={cn(
+        "group/dropdown-menu-switch focus:bg-accent focus:text-accent-foreground focus:**:[svg]:text-accent-foreground relative flex min-h-11 cursor-default items-center gap-2.5 rounded-lg px-3 py-2 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 pointer-fine:min-h-9 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        className,
+      )}
+      closeOnClick={false}
+      data-slot="dropdown-menu-switch-item"
+      {...props}
+    >
+      {children}
+
+      <span
+        aria-hidden="true"
+        className="group-data-checked/dropdown-menu-switch:bg-primary bg-foreground/15 contrast-more:bg-foreground/50 contrast-more:group-data-checked/dropdown-menu-switch:bg-primary ms-auto flex h-[18.4px] w-8 shrink-0 items-center rounded-full border border-transparent transition-colors forced-colors:group-data-checked/dropdown-menu-switch:bg-[Highlight]"
+        data-slot="dropdown-menu-switch"
+      >
+        <span className="bg-background dark:bg-muted-foreground dark:group-data-checked/dropdown-menu-switch:bg-background block size-4 rounded-full shadow-xs transition-transform group-data-checked/dropdown-menu-switch:translate-x-[calc(100%-2px)] dark:shadow-none forced-colors:bg-[ButtonText]" />
+      </span>
+    </MenuPrimitive.CheckboxItem>
+  );
+}
+
 function DropdownMenuSeparator({ className, ...props }: MenuPrimitive.Separator.Props) {
   return (
     <MenuPrimitive.Separator
@@ -164,4 +196,5 @@ export {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuSwitchItem,
 };

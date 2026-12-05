@@ -161,15 +161,14 @@ describe("spoken answers", () => {
       period: "rolling30Days",
       reason: "limitReached",
       tier: "free",
+      total: 20,
     });
 
     await expect
       .element(page.getByRole("heading", { name: "You've used your free lessons" }))
       .toBeVisible();
 
-    await expect
-      .element(page.getByText(/More tomorrow, or subscribe to keep going\.$/u))
-      .toBeVisible();
+    await expect.element(page.getByText("more tomorrow", { exact: true })).toBeVisible();
 
     await expect.element(page.getByRole("link", { name: "Subscribe" })).toBeVisible();
     expect(gradeSpokenAnswer).not.toHaveBeenCalled();

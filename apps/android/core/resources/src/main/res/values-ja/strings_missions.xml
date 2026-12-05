@@ -7,21 +7,16 @@
   "missions_brain_power_short": "04eb87327aad4d5d58fa5c1bf492230eeb4a27b0041a2d2e68808ee23f1ee77a",
   "missions_call": "4015918a4cfd6b27782cdb71595d772c6db192841f064e8c6476b27a94febe0a",
   "missions_challenge": "da8cce20cba386cc883f1c6ee94de22d7711b012a4fc27d03cf7b4ba0ee27265",
+  "missions_conversation": "4dc53361ca183112146b95fca7b8f7a4ce9db49685c479af826613f7d05e59d1",
   "missions_done": "f71125cf59d4a696d2b3ac4c200c16cd6bd53449d22345bb33aa410d61457aa9",
-  "missions_earned": "b8bd11f10b75010eb9581995455429503f2d4112439308e19d3fe234c40100c7",
-  "missions_essay": "48d329f7a63fc979fdd92985b18a448a944def054b0ebe18f625429537343758",
+  "missions_essay": "bdde701bb792442c737218fbddf37a6f752e416e67c3917fbb36448a306cd942",
   "missions_finish_chapter": "9d9dcfc9a39679f9e2af4bccad47629fdf19d791eae5544a99750c037c8f9eb2",
   "missions_finish_chapter_named": "9e0b35334ff030799059a5a9784bc17a26187532e50ffdd7e5c2a7a3f7f14b7d",
-  "missions_just_done": "6513d9d2c1f68c59c091643556fefd34131d029dbf26d2dc833362864e2dcfdf",
   "missions_mock": "acc1fd99e69389cd5973b146285fdc1ed4a14a803afbc734725c1e64777e1a01",
-  "missions_moment_all_done": "dbd505f319c1e3b982a3c26ec27c06e34d3e8eddc51a42d066ab3b51693f6072",
-  "missions_moment_done": "a7e37da84d316f4f07df4449bee3a2752c04fdfd227a93c0c324c689a8ac9a8c",
-  "missions_moment_more": "1d6299d18f364701d43b976f3ea64799aa7cfe94e0dd0db5591ef300c55c18a6",
-  "missions_moment_one_done": "ce7ef18cf995e85d5b62593c278810e8e227e627ae1264b40ef6d67d2b0a8568",
-  "missions_open_buddy": "1c6a361b17ca7d4a1762148d6802e6fe1eda80bcde7c4f4ca7994fb22ecd3851",
+  "missions_open_buddy": "e3b40d86499d6fbdb8ffb0d5a7a9363020c95a3e5d40cc57d1256bd078b09223",
   "missions_open_call": "044e0275aaf2d17e4601436e6dbd3c36cbf8e286d724a0c5d54b3596f86464d5",
   "missions_open_challenge": "3693b3a1db68bb6cdf53cd2e2e3723da1b3fd2dcb1977dbd8a36b6f365b25239",
-  "missions_open_chapter": "ec142e4547a0ef1406a7d5ac766756cfcb1c60b8af28f32d9f42c607652ab4f1",
+  "missions_open_chapter": "08947912c46f113e91a086bb83f2a7fb269f23284b529aa29c5bf5e652bae84e",
   "missions_open_essay": "14dc40d4d4c5b61828986211f75af5b4655e96445931314080e7550686fc2012",
   "missions_open_mock": "f233f7c5e71b2b639352811d73b0fd76cc5e88de7a14f964a2ae51b56067878c",
   "missions_open_mock_chooser": "dba0b7123e3c113349743c12bd3bf50a7bc5e360ffb2244fde011e9a079c4241",
@@ -32,31 +27,14 @@
   "missions_points": "f918a0510982795cac966fcc68c9eaa122fe05e07c589f1dd24010b0e8741fe9",
   "missions_practice": "06c902decc555480c6764192e349219e7e4c97c01aeb499cda5157d034e85368",
   "missions_practice_area": "abc283186e5d1bac93b5950bbceefede30d7ca1d067ff2bf495e8a89e29bfbbf",
-  "missions_progress": "c090479909d4f48f3a86db1ed788beaa5b1ede4fe46cc463864b9b9ca45e0e9d",
   "missions_pronunciation": "31f0c9d6f2746010bde665e1f8c004763078129752481ce499fa7571aabbaace",
   "missions_rematch": "81deba1de3e3e4a5580ee8d926f4c21b51761a5a70720fb21ed4adfa4adc5f83",
   "missions_review": "ee2626e6975f5cce59efe4912d33d10068fabce9fe0e17225e11f6140943280b",
-  "missions_something_new": "4154f7870d66674cb4e5bd21d4bd5ba7275ac4b6a2e8142e9c4e9a5846fefc68",
-  "missions_title": "ceef5c7a94a48820a2d61c0eb77e180f07e574114fa164d74e3ea06fd42c133d",
-  "missions_weekly_challenge": "651f58528afa0e195a4a0c5b9ec5d5c1680bd502e4027483a1877441e54da68c"
+  "missions_something_new": "4154f7870d66674cb4e5bd21d4bd5ba7275ac4b6a2e8142e9c4e9a5846fefc68"
 }
 -->
 <resources>
-    <string name="missions_title">今日のミッション</string>
     <string name="missions_done">ミッション達成</string>
-    <!-- %1$s is a formatted number of points. -->
-    <string name="missions_earned">脳力を+%1$s獲得しました。</string>
-    <string name="missions_moment_all_done">今日のミッションをすべて達成しました！</string>
-    <string name="missions_moment_one_done">ミッションを達成しました！</string>
-    <plurals name="missions_moment_done">
-        <item quantity="other">%d個のミッションを達成しました！</item>
-    </plurals>
-    <plurals name="missions_moment_more">
-        <item quantity="other">あと%1$dミッションで脳力+%2$s</item>
-    </plurals>
-    <string name="missions_just_done">たった今達成</string>
-    <!-- Read by TalkBack after the missions' status: "2 of 3 done". -->
-    <string name="missions_progress">完了：%1$s/%2$s</string>
     <string name="missions_brain_power">脳力</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">脳力</string>
@@ -69,9 +47,9 @@
     <string name="missions_finish_chapter">章を終える</string>
     <string name="missions_rematch">トリックスターに再挑戦する</string>
     <string name="missions_challenge">トリックスターを倒す</string>
-    <string name="missions_weekly_challenge">週間チャレンジ</string>
+    <string name="missions_conversation">会話練習をする</string>
     <string name="missions_mock">模試を受ける</string>
-    <string name="missions_essay">書く練習をする</string>
+    <string name="missions_essay">ライティングを練習する</string>
     <!-- A verb: a mission to practice. -->
     <string name="missions_practice">練習する</string>
     <string name="missions_pronunciation">発音を練習する</string>
@@ -84,7 +62,7 @@
     <!-- What TalkBack says a tap on a mission does: "Double tap to go to today's review". -->
     <string name="missions_open_review">今日の復習に進む</string>
     <string name="missions_open_new_lesson">今日の新しいレッスンに進む</string>
-    <string name="missions_open_chapter">この章の次のレッスンに進む</string>
+    <string name="missions_open_chapter">章の次のレッスンに進む</string>
     <string name="missions_open_challenge">チャレンジに進む</string>
     <string name="missions_open_mock_chooser">模試を選ぶ</string>
     <string name="missions_open_mock">今日の模試に進む</string>
@@ -93,5 +71,5 @@
     <string name="missions_open_pronunciation">発音練習に進む</string>
     <string name="missions_open_call">会話を選ぶ</string>
     <!-- %1$s is the learner's buddy's name. -->
-    <string name="missions_open_buddy">%1$sに会いに行く</string>
+    <string name="missions_open_buddy">%1$sのページへ</string>
 </resources>

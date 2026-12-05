@@ -1,6 +1,7 @@
 "use client";
 
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { Button } from "@zoonk/ui/components/button";
 import { ShortcutKbd } from "@zoonk/ui/components/kbd";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -8,7 +9,7 @@ import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { KEEP_TYPING_ATTRIBUTE, KEPT_READOUT_ATTRIBUTE } from "@zoonk/ui/lib/kept-typing-script";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon, MinusIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { getDailyTimes } from "../_utils/daily-times";
@@ -126,10 +127,12 @@ function DailyTimeReadout({
   label,
   minutes,
   onChange,
+  perDay = false,
   saves = false,
   stale = false,
   suggested = null,
-}: DailyTimeProps & { minutes: number }) {
+}: DailyTimeProps & { minutes: number; perDay?: boolean }) {
+  const t = useExtracted();
   const formatDuration = useFormatDuration();
   const times = getDailyTimes(minutes, suggested);
   const { waiting, ...choice } = useTimeChoice({ disabled, minutes, onChange, saves });
@@ -154,11 +157,21 @@ function DailyTimeReadout({
               // Every time is drawn, so the kept-typing script shows one picked before the page hydrates.
               suppressHydrationWarning
             >
-              <BigQuantity className="text-5xl">{formatDuration(time)}</BigQuantity>
+              <BigQuantity className="text-5xl">
+                {perDay
+                  ? t({
+                      description: 'A daily study time, like "45 min a day".',
+                      message: "{time} a day",
+                      values: { time: formatDuration(time) },
+                    })
+                  : formatDuration(time)}
+              </BigQuantity>
             </span>
           ))}
         </span>
-        <ChevronDownIcon className="text-muted-foreground -ms-1.5 size-5 shrink-0 translate-y-1" />
+        {!perDay && (
+          <ChevronDownIcon className="text-muted-foreground -ms-1.5 size-5 shrink-0 translate-y-1" />
+        )}
         {waiting && <ShortcutKbd shortcut="main" />}
       </span>
 
@@ -180,23 +193,76 @@ function DailyTimeReadout({
   );
 }
 
+/**
+ * The day's time between a minus and a plus, each a step through the times there are; the time
+ * itself still opens the whole list.
+ */
+function DailyTimeStepper({ minutes, ...props }: DailyTimeProps & { minutes: number }) {
+  const t = useExtracted();
+  const times = getDailyTimes(minutes, props.suggested ?? null);
+  const at = times.indexOf(minutes);
+  const less = times[at - 1];
+  const more = times[at + 1];
+  const disabled = props.disabled ?? false;
+
+  const step = (next: number | undefined) => {
+    if (next !== undefined && !disabled) {
+      props.onChange(next);
+    }
+  };
+
+  return (
+    <div className="flex items-center justify-between gap-4" data-slot="daily-time-stepper">
+      <Button
+        aria-label={t("Less time")}
+        className="rounded-full"
+        disabled={less === undefined}
+        focusableWhenDisabled
+        onClick={() => step(less)}
+        size="icon-lg"
+        variant="outline"
+      >
+        <MinusIcon aria-hidden="true" />
+      </Button>
+      <DailyTimeReadout minutes={minutes} perDay {...props} />
+      <Button
+        aria-label={t("More time")}
+        className="rounded-full"
+        disabled={more === undefined}
+        focusableWhenDisabled
+        onClick={() => step(more)}
+        size="icon-lg"
+        variant="outline"
+      >
+        <PlusIcon aria-hidden="true" />
+      </Button>
+    </div>
+  );
+}
+
 export function DailyTimePicker({
   aside,
   minutes,
+  stepper = false,
   titled = false,
   ...props
 }: DailyTimeProps & {
   /** What the time picked gets the learner, at the row's end. */
   aside?: React.ReactNode;
   minutes: number | null;
+  /** Between a minus and a plus, as a sheet that sets the time and little else draws it. */
+  stepper?: boolean;
   titled?: boolean;
 }) {
-  const time =
-    minutes === null ? (
-      <Skeleton className="h-12 w-40" />
+  const readout =
+    minutes !== null &&
+    (stepper ? (
+      <DailyTimeStepper minutes={minutes} {...props} />
     ) : (
       <DailyTimeReadout minutes={minutes} {...props} />
-    );
+    ));
+
+  const time = minutes === null ? <Skeleton className="h-12 w-40" /> : readout;
 
   const picker = aside ? (
     <div className="flex items-end justify-between gap-4">

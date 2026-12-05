@@ -3,17 +3,40 @@
 import { createContext, use, useMemo, useState } from "react";
 import { PlayerInteractionContext } from "../player-context";
 import { useTutorBuddy } from "../questions/tutor-buddy";
+import { useLessonPlayer } from "./lesson-player-context";
 
-type LessonInteraction = { isPaused: boolean; setPaused: (isPaused: boolean) => void };
+type LessonInteraction = {
+  /** Explain is open on this screen's checked answer. */
+  explaining: boolean;
+  isPaused: boolean;
+  setExplaining: (explaining: boolean) => void;
+  setPaused: (isPaused: boolean) => void;
+};
 
 const LessonInteractionContext = createContext<LessonInteraction | null>(null);
 
 export function LessonInteractionProvider({ children }: { children: React.ReactNode }) {
   const buddy = useTutorBuddy();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const { screen, state } = useLessonPlayer();
+  const [explained, setExplained] = useState<string | null>(null);
   const isPaused = isSheetOpen || Boolean(buddy?.drawerOpen);
+  const shown = `${state.position}:${screen.step?.id ?? ""}`;
 
-  const interaction = useMemo(() => ({ isPaused, setPaused: setIsSheetOpen }), [isPaused]);
+  // Explain belongs to the screen it opened on: any way off that screen closes it for good.
+  if (explained !== null && explained !== shown) {
+    setExplained(null);
+  }
+
+  const interaction = useMemo(
+    () => ({
+      explaining: explained === shown,
+      isPaused,
+      setExplaining: (explaining: boolean) => setExplained(explaining ? shown : null),
+      setPaused: setIsSheetOpen,
+    }),
+    [explained, isPaused, shown],
+  );
 
   return (
     <LessonInteractionContext value={interaction}>

@@ -21,31 +21,6 @@ import com.zoonk.android.feature.questions.NoteRow
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.OutlinedButton
 
-@Composable
-internal fun PauseSuggestion(viewModel: QuestionBlockViewModel) {
-    val move by viewModel.sessionMove.collectAsStateWithLifecycle()
-
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        NoteRow(R.drawable.ic_local_cafe) { NoteText(stringResource(R.string.practice_pause_text)) }
-        OutlinedButton(
-            onClick = viewModel::stopSession,
-            enabled = !move.busy,
-            busy = move.pending == SessionStep.Stop,
-            leadingIcon = { ButtonIcon(R.drawable.ic_stop_circle) },
-        ) {
-            Text(stringResource(R.string.practice_pause_stop))
-        }
-        if (move.failed == SessionStep.Stop) {
-            Text(
-                text = stringResource(R.string.practice_pause_failed),
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-    }
-}
-
 /** A fully answered block waits for Finish: finishing can prepare the rest of the day. */
 @Composable
 internal fun FinishReady() {

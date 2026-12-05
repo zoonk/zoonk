@@ -2,12 +2,12 @@
 
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowDown, ArrowUp, Minus } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ActivityCanvasLabel, ActivityTextAlternative } from "../_components/activity-canvas";
 import { type ActivityRendererProps } from "../activity-renderer";
-import { type LineOffsets, type ShiftAxis, lineShiftAnswer } from "./line-crossing-model";
+import { type ShiftAxis } from "./line-crossing-model";
 
 type Fields = ActivityRendererProps<"lineCrossing">["content"]["fields"];
 type FieldLine = Fields["lines"][number];
@@ -20,9 +20,19 @@ export function useChangeWords() {
 
   // An axis's label is a name, not a sentence's subject, so each change is its label and a value.
   return (axis: string) => ({
-    down: t("{axis}: down", { axis }),
+    down: t({
+      description:
+        "How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move.",
+      message: "{axis}: down",
+      values: { axis },
+    }),
     same: t("{axis}: no change", { axis }),
-    up: t("{axis}: up", { axis }),
+    up: t({
+      description:
+        "How a chart axis's value where two lines cross changed, like “Eggs sold: up”: the value went up, not a direction to move.",
+      message: "{axis}: up",
+      values: { axis },
+    }),
   });
 }
 
@@ -49,7 +59,8 @@ export function useLineWords() {
   };
 }
 
-function DragHint({ axis }: { axis: ShiftAxis }) {
+/** A hint that leaves at a check keeps its room, so the chart's source and the question stay put. */
+function DragHint({ axis, isHeld }: { axis: ShiftAxis; isHeld: boolean }) {
   const t = useExtracted();
 
   const [drag, withKeys] =
@@ -64,7 +75,7 @@ function DragHint({ axis }: { axis: ShiftAxis }) {
         ];
 
   return (
-    <ActivityCanvasLabel className="text-sm">
+    <ActivityCanvasLabel className={cn("text-sm", isHeld && "invisible")}>
       <span className="lg:pointer-fine:hidden">{drag}</span>
       <span className="hidden lg:pointer-fine:inline">{withKeys}</span>
     </ActivityCanvasLabel>
@@ -89,12 +100,8 @@ export function LineCrossingChanges({
   const changeWords = useChangeWords();
   const [YArrow, XArrow] = [Y_ARROWS[yChange], Y_ARROWS[xChange]];
 
-  if (!moved && isChecked) {
-    return null;
-  }
-
   if (!moved) {
-    return <DragHint axis={axis} />;
+    return <DragHint axis={axis} isHeld={isChecked} />;
   }
 
   return (
@@ -108,49 +115,6 @@ export function LineCrossingChanges({
         {changeWords(fields.xLabel)[xChange]}
       </span>
     </div>
-  );
-}
-
-function wrongMoveFeedback(fields: Fields, offsets: LineOffsets, axis: ShiftAxis): string | null {
-  const answer = lineShiftAnswer(offsets, axis);
-
-  if (answer?.curve === fields.shift.line) {
-    return answer.direction === fields.shift.direction ? null : fields.feedback.wrongDirection;
-  }
-
-  return fields.feedback.wrongLine;
-}
-
-export function LineCrossingAnswer({
-  axis,
-  fields,
-  isInteraction,
-  offsets,
-  realOffset,
-}: {
-  axis: ShiftAxis;
-  fields: Fields;
-  isInteraction: boolean;
-  offsets: LineOffsets;
-  realOffset: number;
-}) {
-  const lineWords = useLineWords();
-  const space = useSentenceSpace();
-  const shifted = fields.lines.find((line) => line.id === fields.shift.line);
-  const feedback = isInteraction ? wrongMoveFeedback(fields, offsets, axis) : null;
-
-  if (!shifted) {
-    return null;
-  }
-
-  return (
-    <p className="text-sm leading-relaxed">
-      <span className="text-success-text font-medium">
-        {lineWords.moved(shifted, realOffset, axis)}
-      </span>
-      {feedback && space}
-      {feedback && <LessonRichText text={feedback} />}
-    </p>
   );
 }
 

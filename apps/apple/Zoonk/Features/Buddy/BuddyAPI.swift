@@ -24,6 +24,7 @@ protocol BuddyAPIClient: Sendable {
   func conversations(goalId: String, cursor: String?, token: String) async throws
     -> BuddyConversations
   func save(_ buddy: BuddyChoice, token: String) async throws
+  func wear(_ glasses: BuddyGlasses, token: String) async throws
   /// The insight as the answer left it; nil when it was answered elsewhere.
   func answer(insightId: String, accepted: Bool, quote: PlanChangeQuote?, token: String)
     async throws -> MemoryInsight?
@@ -65,10 +66,22 @@ struct BuddyAPI: BuddyAPIClient {
   }
 
   func save(_ buddy: BuddyChoice, token: String) async throws {
+    guard let input = buddy.input else { throw APIError.unavailable }
+    try await save(.init(buddy: .init(value1: input)), token: token)
+  }
+
+  func wear(_ glasses: BuddyGlasses, token: String) async throws {
+    guard
+      let input = Components.Schemas.LearningProfileUpdate.BuddyGlassesPayload(
+        rawValue: glasses.rawValue)
+    else { throw APIError.unavailable }
+    try await save(.init(buddyGlasses: input), token: token)
+  }
+
+  private func save(_ update: Components.Schemas.LearningProfileUpdate, token: String) async throws
+  {
     try await clients.perform(token: token) { client in
-      guard let input = buddy.input else { throw APIError.unavailable }
-      let output = try await client.updateCurrentUserLearningProfile(
-        body: .json(.init(buddy: .init(value1: input))))
+      let output = try await client.updateCurrentUserLearningProfile(body: .json(update))
 
       switch output {
       case .ok:

@@ -1,5 +1,6 @@
 "use client";
 
+import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Check, X } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -7,6 +8,9 @@ import { ACTIVITY_HELD_CLASS, ACTIVITY_LINE_CLASS } from "../_components/activit
 import { useActivityDropTarget } from "../_components/activity-drag-drop";
 import { type DiagramSlot } from "./labeled-diagram-model";
 import { SpotNumber, type SpotState } from "./spot-number";
+
+const SLOT_CLASS =
+  "flex min-h-11 w-full items-center gap-3 rounded-xl border px-2.5 py-1.5 text-left text-sm";
 
 function slotState({ isActive, name }: { isActive: boolean; name: string | undefined }): SpotState {
   if (isActive) {
@@ -45,7 +49,8 @@ function SlotButton({
     <button
       aria-pressed={isActive}
       className={cn(
-        "focus-visible:ring-ring/50 flex min-h-11 w-full items-center gap-3 rounded-xl border px-2.5 py-1.5 text-left text-sm outline-none select-none focus-visible:ring-[3px] motion-safe:transition-[border-color,box-shadow,background-color]",
+        SLOT_CLASS,
+        "focus-visible:ring-ring/50 outline-none select-none focus-visible:ring-[3px] motion-safe:transition-[border-color,box-shadow,background-color]",
         ACTIVITY_HELD_CLASS,
         !name && !isActive && "border-dashed",
         name && "bg-background hover:bg-accent",
@@ -70,78 +75,65 @@ function SlotButton({
   );
 }
 
-function CheckedSlot({
-  correct,
-  mixUp,
-  name,
-  slot,
-}: {
-  correct: boolean;
-  mixUp: string | null;
-  name: string | undefined;
-  slot: DiagramSlot;
-}) {
+/** A spot once checked, the size it had as a button: the learner's wrong name struck through beside the right one. */
+function CheckedSlot({ name, slot }: { name: string | undefined; slot: DiagramSlot }) {
   const t = useExtracted();
-  const state: SpotState = correct ? "correct" : "incorrect";
+  const isRight = name === slot.label;
 
   return (
-    <div
+    <p
       className={cn(
-        "flex flex-col gap-1 rounded-xl border px-2.5 py-2 text-sm",
-        correct ? "border-success/50 bg-success/5" : "border-destructive/50 bg-destructive/5",
+        SLOT_CLASS,
+        isRight
+          ? cn(ACTIVITY_LINE_CLASS.right, "bg-success/10")
+          : cn(ACTIVITY_LINE_CLASS.wrong, "bg-destructive/10 in-data-arrives:animate-dip"),
       )}
     >
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <SpotNumber number={slot.number} state={state} />
-        {correct && <span className="min-w-0 flex-1 font-medium">{slot.label}</span>}
-        {correct && <Check aria-hidden="true" className="text-success-text size-4 shrink-0" />}
+      <SpotNumber number={slot.number} state={isRight ? "correct" : "incorrect"} />
 
-        {!correct && name && (
-          <span className="text-muted-foreground line-through">
-            <span className="sr-only">{t("Your answer:")} </span>
-            {name}
-          </span>
-        )}
+      {!isRight && name && (
+        <span className="text-muted-foreground min-w-0 line-through">
+          <span className="sr-only">{t("Your answer:")} </span>
+          {name}
+        </span>
+      )}
 
-        {!correct && (
-          <span className="text-success-text font-medium">
-            <span className="sr-only">{t("Correct answer:")} </span>
-            {slot.label}
-          </span>
-        )}
-      </p>
+      <span className={cn("min-w-0 flex-1 font-medium", !isRight && "text-success-text")}>
+        {!isRight && <span className="sr-only">{t("Correct answer:")} </span>}
+        {slot.label}
+      </span>
 
-      {mixUp && <p className="text-muted-foreground ps-9 leading-snug">{mixUp}</p>}
-    </div>
+      {isRight && (
+        <Check
+          aria-hidden="true"
+          className="text-success-text in-data-arrives:animate-draw size-4 shrink-0 [--draw-from:-24]"
+        />
+      )}
+    </p>
   );
 }
 
 export function DiagramSlots({
   activeKey,
-  checked,
+  isChecked,
   onSelect,
   placements,
   slots,
 }: {
   activeKey: string | null;
-  checked: ReadonlyMap<string, string | null> | null;
+  isChecked: boolean;
   onSelect: (key: string) => void;
   placements: Readonly<Record<string, string>>;
   slots: readonly DiagramSlot[];
 }) {
   const t = useExtracted();
 
-  return (
+  const list = (
     <ol aria-label={t("Spots to label")} className="flex flex-col gap-2">
       {slots.map((slot) => (
         <li key={slot.key}>
-          {checked ? (
-            <CheckedSlot
-              correct={placements[slot.key] === slot.label}
-              mixUp={checked.get(slot.key) ?? null}
-              name={placements[slot.key]}
-              slot={slot}
-            />
+          {isChecked ? (
+            <CheckedSlot name={placements[slot.key]} slot={slot} />
           ) : (
             <SlotButton
               isActive={activeKey === slot.key}
@@ -153,5 +145,16 @@ export function DiagramSlots({
         </li>
       ))}
     </ol>
+  );
+
+  if (!isChecked) {
+    return list;
+  }
+
+  return (
+    <div>
+      {list}
+      <RevealWhenShown />
+    </div>
   );
 }

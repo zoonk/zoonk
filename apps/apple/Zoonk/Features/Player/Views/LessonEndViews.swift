@@ -36,17 +36,10 @@ struct LessonCompletionView: View {
 
   var body: some View {
     end
-      .completionMoments(day)
       .feedbackSheet(
         isPresented: $showsSaveReport,
         context: FeedbackContext(screen: "lesson-end", reportType: .saveFailure), isReport: true
       )
-      .sensoryFeedback(.success, trigger: completion.status == .saved)
-      .onChange(of: completion.status) { _, status in
-        if status == .saved, soundsEnabled {
-          LessonSounds.shared.play(.finish)
-        }
-      }
       .onDisappear {
         stopping.leave()
         offerDismissal.leave()
@@ -55,18 +48,153 @@ struct LessonCompletionView: View {
 
   @ViewBuilder
   private var end: some View {
-    if let ending, completion.status == .saving || completion.status == .saved {
+    if let ending, completion.status == .saving {
       ending.content(completion, correct, answered)
-        .bottomBar {
-          Button(action: ending.done) {
-            Text("Done", tableName: "Player")
+        .bottomBar { endingDone(ending).disabled(true) }
+    } else if let ending, completion.status == .saved {
+      // The host's own page, then what the lesson earned, one screen each.
+      ResultStory(
+        earned: StoryBeat.earned(
+          from: completion.summary?.day,
+          chapter: completion.summary?.finishedChapter.map { ($0.chapterId, $0.title) },
+          id: "lesson:\(lesson?.id ?? "")"),
+        goalID: completion.summary?.finishedChapter?.goalId, soundsOverride: soundsEnabled
+      ) { next in
+        ending.content(completion, correct, answered)
+          .bottomBar {
+            if let next {
+              ResultContinueButton(action: next)
+            } else {
+              endingDone(ending)
+            }
           }
-          .buttonStyle(.mainAction)
-          .keyboardShortcut(.defaultAction)
-          .disabled(completion.status == .saving)
-        }
+      } wayOn: {
+        PracticeMainButton(
+          title: LocalizedStringResource("Done", table: "Player"), action: ending.done)
+      }
+    } else if completion.status == .saved, let summary = completion.summary {
+      if let moment = handsStory(summary) {
+        // The page the save showed stays until the session beneath takes the story over.
+        lessonEnd
+          .task { handOff(moment, beats: beats(summary)) }
+      } else {
+        story(summary)
+      }
     } else {
       lessonEnd
+    }
+  }
+
+  private func endingDone(_ ending: LessonEndSlot) -> some View {
+    Button(action: ending.done) {
+      Text("Done", tableName: "Player")
+    }
+    .buttonStyle(.mainAction)
+    .keyboardShortcut(.defaultAction)
+  }
+
+  /// A day's lesson over the session, with nothing of its own to lead to, leaves its story to the
+  /// session, which ends it on Up next.
+  private func handsStory(_ summary: LessonCompletionSummary) -> BlockMoment? {
+    guard let moment = summary.block, summary.placementOffer == nil, planReveal == nil,
+      guestEnding == nil, router.tasks.dropLast().last == .session
+    else { return nil }
+
+    return moment
+  }
+
+  private func handOff(_ moment: BlockMoment, beats: [StoryBeat]) {
+    var instant = Transaction()
+    instant.disablesAnimations = true
+
+    withTransaction(instant) {
+      router.playback.finish(lesson: moment, beats: beats, soundsEnabled: soundsEnabled)
+      router.dismissTask()
+    }
+  }
+
+  /// A saved lesson tells its story; what it leads to (a test, a level check, the plan, a guest's
+  /// account) is its last page, and without any the last screen holds the way on.
+  private func story(_ summary: LessonCompletionSummary) -> some View {
+    Story(
+      beats: beats(summary), goalID: summary.finishedChapter?.goalId ?? summary.block?.goalId,
+      testedOut: completion.testedOut, live: true, soundsOverride: soundsEnabled,
+      end: hasLeads ? { end in AnyView(leads(end)) } : nil,
+      lastActions: hasLeads ? nil : { AnyView(storyActions) },
+      lastNote: stopFailure)
+  }
+
+  private func beats(_ summary: LessonCompletionSummary) -> [StoryBeat] {
+    if let story = summary.story {
+      return story.shownBeats
+    }
+
+    let id = summary.block?.blockId ?? lesson?.id ?? "lesson"
+    let done = StoryBeat.Done(
+      id: "done:\(id)", brainPower: summary.brainPower, correct: correct, total: answered,
+      netScore: nil, seconds: summary.seconds, taskKind: .learn)
+
+    return [.done(done)]
+      + StoryBeat.earned(
+        from: summary.day, chapter: summary.finishedChapter.map { ($0.chapterId, $0.title) },
+        id: id)
+  }
+
+  private var hasLeads: Bool {
+    block?.testChapterID != nil
+      || (completion.summary?.placementOffer != nil && offerDismissal.outcome != true)
+      || planReveal != nil || guestEnding != nil
+  }
+
+  /// The page after the story when the lesson leads somewhere: its offers over the way on.
+  private func leads(_ end: StoryEnd) -> some View {
+    page {
+      testOut
+      levelCheckOffer
+      planRevealRow
+      guestEndingView
+    }
+    .taskProgressBar(end.dots)
+    .bottomBar(note: stopFailure) {
+      if let back = end.back {
+        StepBackButton(
+          label: Text("Back", tableName: "Session", comment: "Goes to the story's previous screen"),
+          action: back)
+      }
+
+      actionBar
+    }
+  }
+
+  /// The way on in the story's bar: "Stop for today" inside a day, then Continue.
+  @ViewBuilder
+  private var storyActions: some View {
+    if let moment = block, !moment.sessionCompleted {
+      PracticeSecondaryButton(
+        title: LocalizedStringResource(
+          "Stop for today", table: "Session", comment: "Ends the session for today"),
+        icon: nil, isBusy: isStopping
+      ) {
+        stopForToday(sessionID: moment.sessionId)
+      }
+    }
+
+    PracticeMainButton(
+      title: LocalizedStringResource(
+        "Continue", table: "Player", comment: "Leaves the finished lesson"),
+      isDisabled: isStopping, action: goOn)
+  }
+
+  /// The next lesson opens in the player when it's ready; anything else is the session's to open.
+  private func goOn() {
+    if let moment = block, let next = moment.next, !moment.sessionCompleted,
+      next.opensInPlayer, let lessonID = next.block.lessonId, let blockID = next.block.id
+    {
+      router.dismissTask()
+      router.openStudy(
+        .instantLesson(lessonID: lessonID, sessionID: moment.sessionId, opening: .block(blockID)))
+    } else {
+      close()
     }
   }
 
@@ -74,7 +202,6 @@ struct LessonCompletionView: View {
     PaneSplit {
       page {
         moment
-        dayMoment
 
         if let lesson, let summary = lesson.summary {
           LessonMapSection(title: lesson.title, summary: summary)
@@ -91,7 +218,6 @@ struct LessonCompletionView: View {
     } single: {
       page {
         moment
-        dayMoment
         testOut
         levelCheckOffer
         planRevealRow
@@ -136,16 +262,7 @@ struct LessonCompletionView: View {
           comment: "Under the title of a finished lesson whose save failed, above Try again"),
         onReport: { showsSaveReport = true })
     case .saved:
-      if let summary = completion.summary {
-        Group {
-          readouts(summary)
-
-          if let block = summary.block {
-            DayProgressBlock(moment: block)
-          }
-        }
-        .celebratesOnce(id: summary)
-      }
+      EmptyView()
     }
   }
 
@@ -191,17 +308,6 @@ struct LessonCompletionView: View {
         comment: "Under the title of a lesson opened again with every step answered"
       )
       .foregroundStyle(.mutedForeground)
-    }
-  }
-
-  private var day: DayResult? {
-    completion.status == .saved ? completion.summary?.day : nil
-  }
-
-  @ViewBuilder
-  private var dayMoment: some View {
-    if let day {
-      DayMomentSections(result: day, chapter: completion.summary?.finishedChapter)
     }
   }
 
@@ -331,7 +437,7 @@ struct LessonCompletionView: View {
         case .saving, .saved:
           // Inside a day the learner can end it here; the day's last block only goes on.
           if let moment = completion.summary?.block, !moment.sessionCompleted {
-            BusyButton(isBusy: isStopping, icon: .stop) {
+            BusyButton(isBusy: isStopping) {
               stopForToday(sessionID: moment.sessionId)
             } label: {
               Text("Stop for today", tableName: "Session", comment: "Ends the session for today")
@@ -341,19 +447,7 @@ struct LessonCompletionView: View {
             .keyboardShortcut(nil)
           }
 
-          Button {
-            if let moment = completion.summary?.block, let next = moment.next,
-              next.opensInPlayer, let lessonID = next.block.lessonId, let blockID = next.block.id
-            {
-              router.dismissTask()
-              router.openStudy(
-                .instantLesson(
-                  lessonID: lessonID, sessionID: moment.sessionId,
-                  opening: .block(blockID)))
-            } else {
-              close()
-            }
-          } label: {
+          Button(action: goOn) {
             Text("Continue", tableName: "Player", comment: "Leaves the finished lesson")
           }
           .disabled(completion.status == .saving || isStopping)
@@ -417,22 +511,6 @@ struct LessonCompletionView: View {
 
       return outcome
     }
-  }
-
-  /// A lesson opened outside a day also says its time (B2's R1).
-  private func readouts(_ summary: LessonCompletionSummary) -> some View {
-    LessonReadouts(
-      correct: correct, answered: answered, brainPower: summary.brainPower,
-      studied: summary.block == nil ? studied(summary.seconds) : nil)
-  }
-
-  private func studied(_ seconds: Int) -> String? {
-    guard seconds > 0 else { return nil }
-
-    return String(
-      localized: "\(progressLearningTime(seconds)) studied",
-      table: "Player",
-      comment: "The study time this lesson counted; the argument is a duration like '4 min'")
   }
 }
 
@@ -537,6 +615,8 @@ private struct LessonUnavailableBody: View {
             .controlSize(.small)
         }
       }
+    } else if case .limitReached(tier: .free, let period) = refusal {
+      freeLessonsGate(period)
     } else {
       GateScreen(title: Text(title), symbol: symbol, held: refusal.limit?.isOpen(at: now) == false)
       {
@@ -555,16 +635,6 @@ private struct LessonUnavailableBody: View {
             }
             .buttonStyle(.ghost)
             .controlSize(.small)
-          } else if case .limitReached(tier: .free, _) = refusal {
-            Button {
-              router.open(.mistakes)
-            } label: {
-              Text(
-                LocalizedStringResource(
-                  "practiceMistakesAction", defaultValue: "Practice mistakes", table: "Practice",
-                  comment: "Opens practice on the mistakes that are ready to fix."))
-            }
-            .buttonStyle(.ghost)
           }
         }
       }
@@ -576,6 +646,44 @@ private struct LessonUnavailableBody: View {
           retry()
         }
       }
+    }
+  }
+
+  /// Main's free lessons' gate: the buddy asleep over what ran out, the lessons left as cells with
+  /// the day more come back, and the bar's two ways on. Once the next lesson is back the buddy wakes
+  /// and the cells go, since none of them says what's open now.
+  private func freeLessonsGate(_ period: LessonRunRefusal.Period) -> some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: 0) {
+          TitleBuddy(expression: isReady ? nil : .sleepy)
+
+          Text(title)
+            .typeStyle(.pageTitle)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+        }
+
+        if case .last30Days(_, let total?) = period, !isReady {
+          LessonAllowance(allowance: Allowance(left: 0, total: total), limit: refusal.limit)
+        }
+      }
+      .taskColumn(alignment: .leading)
+    }
+    .bottomBar {
+      Button {
+        router.open(.mistakes)
+      } label: {
+        Text(
+          LocalizedStringResource(
+            "practiceMistakesAction", defaultValue: "Practice mistakes", table: "Practice",
+            comment: "Opens practice on the mistakes that are ready to fix."))
+      }
+      .buttonStyle(.outline)
+
+      action
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
     }
   }
 
@@ -662,6 +770,8 @@ private struct LessonUnavailableBody: View {
       return String(
         localized: "Everything you learned comes with you.", table: "Player",
         comment: "A guest used the lessons they can try; signing up keeps their progress")
+    case .limitReached(.free, _):
+      return noticeLine.map { String(localized: $0) }
     case .limitReached:
       let stillFree = String(
         localized: "You can still review and practice your mistakes.", table: "Player")
@@ -756,7 +866,7 @@ extension LessonRunRefusal {
     switch self {
     case .slowDown(let until):
       .slowDown(until: until)
-    case .limitReached(let tier, .last30Days(let availableAt)):
+    case .limitReached(let tier, .last30Days(let availableAt, _)):
       .usedUp(tier: tier.learnerTier, availableAt: availableAt)
     case .limitReached(let tier, let period):
       .limitReached(period: period.helpPeriod, tier: tier.learnerTier)

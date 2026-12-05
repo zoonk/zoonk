@@ -2,6 +2,7 @@ import { AuthGateScreen } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
+import { StoryHostView } from "@/components/session/story-host-view";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { readStudyBlockSkip } from "@/lib/session/read-study-block-skip";
@@ -61,11 +62,13 @@ async function PatternContent({ params, searchParams }: Props) {
   return (
     <MainLearnProvider>
       <TaskStudyBlockSkip offer={skip}>
-        <PatternClient
-          buddy={buddy}
-          continueHref={fromDay ? "/session" : undefined}
-          pattern={result.pattern}
-        />
+        <StoryHostView>
+          <PatternClient
+            buddy={buddy}
+            continueHref={fromDay ? "/session" : undefined}
+            pattern={result.pattern}
+          />
+        </StoryHostView>
       </TaskStudyBlockSkip>
     </MainLearnProvider>
   );

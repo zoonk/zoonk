@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mock_result_estimated_score">Estimated score</string>
-    <!-- Over a score range on a mock exam's result. The exam's name goes last, after the separator, with no article before it. -->
-    <string name="mock_result_estimated_exam_score">Estimated score · %1$s</string>
     <string name="mock_result_net_score">Score out of %1$d</string>
     <string name="mock_result_right_answers">Right answers</string>
     <!-- %1$s can be a decimal, since some questions give partial credit: "41.5 of 60". -->
     <string name="mock_result_of">%1$s of %2$d</string>
     <!-- A score's range, such as "610–680". -->
     <string name="mock_result_range">%1$s–%2$s</string>
+    <!-- A mock exam's estimated score range, like "450–570 estimated": the range large, the word small after it. -->
+    <string name="mock_result_range_estimated">%1$s estimated</string>
+    <!-- How prepared the learner is for the exam, like "18% prepared": the share large, the word small after it. -->
+    <string name="mock_result_prepared">%1$s prepared</string>
     <string name="mock_result_up">+%1$s since the last one</string>
     <!-- %1$s is the drop with its minus sign, such as "−12". -->
     <string name="mock_result_down">%1$s since the last one</string>
@@ -28,6 +29,14 @@
     <string name="mock_result_wrong">Wrong</string>
     <string name="mock_result_partly_right">Partly right</string>
     <string name="mock_result_blank">Blank</string>
+    <!-- After a count of a mock exam's answers in its legend, like "22 right". -->
+    <string name="mock_result_count_right">right</string>
+    <!-- After a count of a mock exam's answers in its legend, like "9 wrong". -->
+    <string name="mock_result_count_wrong">wrong</string>
+    <!-- After a count of a mock exam's answers in its legend, like "2 partly right". -->
+    <string name="mock_result_count_partly_right">partly right</string>
+    <!-- After a count of a mock exam's answers in its legend, like "3 blank". -->
+    <string name="mock_result_count_blank">blank</string>
     <string name="mock_result_blank_wrong">Blank answers count as wrong.</string>
     <string name="mock_result_to_pass">To pass</string>
     <!-- %1$s is a language's name, such as "Portuguese". -->
@@ -210,13 +219,6 @@
     <plurals name="mock_result_skip_title">
         <item quantity="one">Skip %d lesson you already know?</item>
         <item quantity="other">Skip %d lessons you already know?</item>
-    </plurals>
-    <!-- %1$s lists the topics, such as "Fractions, Ratios and 2 more topics". -->
-    <string name="mock_result_skip_line">You got everything right in %1$s.</string>
-    <!-- %1$s names three topics; %2$d counts the rest: "Fractions, Ratios, Areas and 2 more topics". -->
-    <plurals name="mock_result_topics_and_more">
-        <item quantity="one">%1$s and %2$d more topic</item>
-        <item quantity="other">%1$s and %2$d more topics</item>
     </plurals>
     <string name="mock_result_skip_them">Skip them</string>
     <string name="mock_result_keep_them">Keep them</string>

@@ -6,10 +6,23 @@
   "limit_create_account": "1665e96a9f21bccdf2417a64da61dfd3abf6c5345c3c198038196246e7811ba0",
   "limit_explanations_day": "47ef2cd684e387b2324b8c8c182e191b80d5bd51ea4c1cb3aa83fe8177fdf006",
   "limit_explanations_used": "6da31dfa4a3d58236ae00e848726f70f5fde5dbdadd40f9466560fda47c13c0b",
+  "limit_free_lessons": "b5c867fb353cd4fa813ed65b2f70d5f488492b8f06f57d52b2a8636fcfff2a52",
   "limit_goals_used": "44a0bb5ead894e77479fb75320980bd0a85e92b57e688b87795b161a187818f2",
   "limit_help_day": "2ba087c62529a7de99c25604807c28e85c7b8955d2f344fe24440f8ece12b7fa",
   "limit_help_guest": "9a1309d7a9c200c733b7664743554a75a16fe15e4ecf70542b95ec9745840c54",
   "limit_help_used": "08cdb29070f1b34200eb863ca908e38674086e77444ec50b530c4c510517cea5",
+  "limit_label_call_time": "c672906673e4b9b007e3e9a93c127cde0fbf6447b3079d23277c9297ad384020",
+  "limit_label_early_lessons": "a2146f24cafc01f0ce65390fa5c511c523c82ceb07ce9d83fc435bc663b36454",
+  "limit_label_explanations": "73fd67468382000889fe9d1940a97c32c6aa2c83c9cc4cd84cba81e7f458b1e3",
+  "limit_label_limit": "fe4e4206bdd157df6a559f75d2e2db68a02f94e8e27250dd0a37541f62937579",
+  "limit_label_maps": "a2c5c9b4df5580bca939a038273781103452f98ab0f91bbdead52301603f0e72",
+  "limit_label_messages": "50f6bdab840fd46ace9917f3e6d3596c15cb34bdf0cda3286c1bec4a0a2cc68d",
+  "limit_label_new_lessons": "f848f126c675b013694d25de6aa121af038f28d132631a242d09a24a96659b71",
+  "limit_label_questions": "1075c612f187d8cb186a36aba9f81c8e893d3e716fb4080c3f9a4eb091c178ed",
+  "limit_label_runs": "a5db1980aa4df6b93050b31f172e2087e3b82f266292261107752995213c4cdc",
+  "limit_label_uploads": "26b66fbf331f1044960bd77bde7500dc3a2e3981fc217bff308418c9ebf112a0",
+  "limit_left": "ece298ad736b32a44a8fdf5c7ca28f1a75c3451aad5cab95e63ef655ab902729",
+  "limit_left_of_total": "4650b373eb302edd81bda9bb6cd5a1c15de33a39038bcb8277f333e7e4b39660",
   "limit_lesson_ready": "3676d0e1924cb2b74e72885b43a671b73c4cb947ecee60fecffa7131aa4e1836",
   "limit_lessons_day": "8ab172fba4451d7f34fd0a9355e23e0e155bf6fa24cb73331bd84a61bb9c736d",
   "limit_lessons_free": "6b51bc943f5790aa5c6552ae32933b5f3876704e0cfef3d08fadb0a33c7378dc",
@@ -38,6 +51,13 @@
   "limit_questions_day": "7d193e23a908131f43c64622f89c97d26891dafa086ecd700544f34ced72548c",
   "limit_questions_used": "2b6b14c001a4beaeb8d93f11b7d21e84f5f93e1047880e0eed7ac76c1bfd9eb6",
   "limit_quick_explanations_used": "d19b9456b360c5d4e85d44786f338aa1880ad5a6d0c776430907b4e567b45e2a",
+  "limit_readout_later_today": "00945918fca030abca47844a7e2171164e0522b9a454ebfb722e8454b2cffa45",
+  "limit_readout_on": "d77a9da523ced024498422a782d48286d83d4904fbeae2fdbd6491c532bbc563",
+  "limit_readout_tomorrow": "1eb568472d19409e20cee5b3962f4d8bd34b7dbde815e6980b87ecaba6095156",
+  "limit_readout_when": "8be21535c0e142a2be2ff952c8c434eccf6cc98d94e0ac41b48187176f37a818",
+  "limit_row_back_on": "8b3f2db1f871ac70321782b183eeb3857d9bb48564d1d553c713176c3b619e7d",
+  "limit_row_later_today": "d5f80b7b82d810b7d7d0dc156ac850e7cd5d992832b3ff25af8264161a0c19ac",
+  "limit_row_tomorrow": "d06816530839167503c3174f6f03fcb76fa82a01d1dc016941dcf785b126389b",
   "limit_runs_day": "b01e72c7188d6df259cef5d07b751eeb801aab117d24bc115e6c197871256bce",
   "limit_runs_used": "c16346e1d28dae15f56c9dd517338975ff64e42561ab3fd61fa650472f9033eb",
   "limit_sentence": "80406619a4b014f9f5aeebf41a9616ffb200a05163747b5f44b9d2f7801c289d",
@@ -118,4 +138,46 @@
     <string name="limit_outlines_day">今日はこれ以上先取りレッスンを利用できません</string>
     <!-- Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons. -->
     <string name="limit_outlines_used">先取りレッスンを使い切りました</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back tomorrow. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_tomorrow">明日また使える</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back later the same day. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_later_today">今日中にまた使える</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day it comes back, such as “Dec 27”. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_back_on">%1$sにまた使える</string>
+    <!-- Beside what's left of the learner's free lessons, on the screen they plan around them: when more come back. %1$s is "tomorrow" or "later today", drawn big, as in "more tomorrow". -->
+    <string name="limit_readout_when">%1$sに補充</string>
+    <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back tomorrow. -->
+    <string name="limit_readout_tomorrow">明日</string>
+    <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back later the same day. -->
+    <string name="limit_readout_later_today">今日の後半</string>
+    <!-- Beside what's left of the learner's free lessons: the day more come back, as in "more on Dec 31". -->
+    <string name="limit_readout_on">%1$sに補充</string>
+    <!-- What's left of the learner's free lessons, as in "2 of 20 left". -->
+    <string name="limit_left_of_total">残り%1$s/%2$s</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_free_lessons">無料レッスン</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_new_lessons">新しいレッスン</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_messages">メッセージ</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_explanations">解説</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_questions">問題</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_runs">コード実行</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_uploads">アップロード</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_maps">新しいマップ</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_call_time">会話時間</string>
+    <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
+    <string name="limit_label_early_lessons">先行レッスン</string>
+    <!-- On a row that shows the learner used up something for now, where the row can't name what: beside the day more comes back. -->
+    <string name="limit_label_limit">上限に達しました</string>
+    <!-- On Today's row of free lessons, beside their cells: how many are left, as in "2 left". -->
+    <plurals name="limit_left">
+        <item quantity="other">残り%1$s</item>
+    </plurals>
 </resources>

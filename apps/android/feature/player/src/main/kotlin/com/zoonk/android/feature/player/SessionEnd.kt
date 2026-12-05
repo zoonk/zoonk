@@ -4,6 +4,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -11,60 +15,81 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.zoonk.android.R
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.Visit
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
-import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.ActOn
+import com.zoonk.android.ui.VisitOf
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
 
 enum class SessionStep { Continue, Stop }
 
-/** A block's end while [pending] saves, after [failed], or [leaving] for the route it opened. */
 @Immutable
 data class SessionMove(
     val pending: SessionStep? = null,
     val failed: SessionStep? = null,
-    val leaving: AppRoute? = null,
-) {
-    val busy: Boolean get() = pending != null || leaving != null
-}
+    val busy: Boolean = false,
+)
 
+@Stable
 class SessionMover(
-    private val steps: SessionSteps,
-    private val sessionId: UUID,
+    private val steps: SessionSteps?,
     private val scope: CoroutineScope,
 ) {
-    private val mutableMove = MutableStateFlow(SessionMove())
-    val move: StateFlow<SessionMove> = mutableMove.asStateFlow()
+    private var pending by mutableStateOf<SessionStep?>(null)
 
-    fun continueSession() = move(SessionStep.Continue) { steps.continueSession(sessionId) }
+    /** Leaving ends the visit, and with it the wait on its request: the screen shown next starts free. */
+    val visit = Visit(onEnd = { pending = null })
+    val route = visit.outcome<AppRoute>()
+    private val failure = visit.outcome<SessionStep>()
 
-    fun stop() = move(SessionStep.Stop) { steps.stop(sessionId) }
+    val move: SessionMove get() = SessionMove(pending, failure.value, pending != null || route.value != null)
+
+    fun continueSession(sessionId: UUID) {
+        val session = steps ?: return
+        continueWith { session.continueSession(sessionId) }
+    }
+
+    fun continueWith(start: suspend () -> MutationResult<AppRoute>) = move(SessionStep.Continue, start)
+
+    fun stop(sessionId: UUID) {
+        val session = steps ?: return
+        move(SessionStep.Stop) { session.stop(sessionId) }
+    }
 
     private fun move(
         step: SessionStep,
         write: suspend () -> MutationResult<AppRoute>,
     ) {
-        if (mutableMove.value.busy) return
-
-        mutableMove.value = SessionMove(pending = step)
+        if (move.busy) return
+        val started = visit.number
+        pending = step
+        failure.clear()
         scope.launch {
-            mutableMove.value =
+            try {
                 when (val result = write()) {
-                    is MutationResult.Done -> SessionMove(leaving = result.value)
-                    is MutationResult.Failed -> SessionMove(failed = step)
-                    MutationResult.Obsolete -> SessionMove()
+                    is MutationResult.Done -> route.send(started, result.value)
+                    is MutationResult.Failed -> failure.send(started, step)
+                    MutationResult.Obsolete -> Unit
                 }
+            } finally {
+                if (started == visit.number) pending = null
+            }
         }
     }
+}
+
+@Composable
+fun SessionMoveEffects(
+    mover: SessionMover?,
+    onLeave: (AppRoute) -> Unit,
+) {
+    if (mover == null) return
+    VisitOf(mover.visit)
+    ActOn(mover.route, onLeave)
 }
 
 fun AppNavigator.leaveTaskFor(route: AppRoute) {
@@ -72,45 +97,12 @@ fun AppNavigator.leaveTaskFor(route: AppRoute) {
     if (route == AppRoute.Today) showRoot(AppTab.Today) else open(route)
 }
 
-/**
- * Main's `MomentActions`: Stop for today sits above Continue on narrower windows, so a quick second
- * tap after the last answer's Continue never stops the session. A finished session's Continue
- * opens its summary.
- */
 @Composable
-fun SessionEndActions(
-    move: SessionMove,
-    completed: Boolean,
-    canStop: Boolean,
-    onStop: () -> Unit,
-    onContinue: () -> Unit,
-) {
-    move.failed?.let { failed ->
-        Text(
-            stringResource(if (failed == SessionStep.Stop) R.string.player_stop_failed else R.string.player_next_step_failed),
-            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-    TaskActions { width ->
-        if (canStop && !completed) {
-            OutlinedButton(
-                busy = move.pending == SessionStep.Stop,
-                onClick = onStop,
-                enabled = !move.busy,
-                leadingIcon = { ButtonIcon(R.drawable.ic_stop_circle) },
-            ) {
-                Text(stringResource(R.string.player_stop_for_today))
-            }
-        }
-        Button(
-            busy = move.pending == SessionStep.Continue,
-            onClick = onContinue,
-            modifier = width,
-            enabled = !move.busy,
-        ) {
-            Text(stringResource(R.string.player_action_continue))
-        }
-    }
+fun SessionMoveFailure(failed: SessionStep) {
+    Text(
+        stringResource(if (failed == SessionStep.Stop) R.string.player_stop_failed else R.string.player_next_step_failed),
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }

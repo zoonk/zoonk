@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "challenge_after_todays_lessons": "6c940262d2721443b3afbf09907da9bc0ef26d3d18c2362363b1713fe2e6b8d0",
   "challenge_back_to_today": "dec86148d0590131db0f340e2280261815b999743215dbe245c5de5841831ed6",
   "challenge_beat_trickster": "3b34944cb5f93a38ebbd64d6d03550052284a799179997902048b730e06ec909",
   "challenge_call_detail": "27088cb346522508c4c9c4d6dc61890ae77f146d35bbbefca15cac3f60c90e5b",
@@ -19,15 +20,15 @@
   "challenge_mock_gate": "985a216ac299334b9363c45002529eb6a717147412698b37a3d814f83f52808d",
   "challenge_mock_start": "fb96498f1b8967f86e558bc1857cdcca78ecc154eeaca365fb67c8b577ef3862",
   "challenge_move": "3b83e7b5a265ba0d0cb08d209729199637ee24eaaeb1b4a6428e31c32b74574b",
-  "challenge_move_before_monday": "95709bbcf6c985590e94500ea9277ccd58b28a0144f4be6fb236b8395caec64c",
-  "challenge_move_collision": "2c0b75c668bc4d832609b7100d3366bd72d3f2faa869ab5dc85ca7c528b61b39",
+  "challenge_move_before_monday": "461b1ba755e1361b7ba5e9731738385d7906319fccfe8f7263957927b173bbb8",
+  "challenge_move_collision": "db176a0c7a792a807a2e46364c7f35cf0b13c84cb68e7129d9d65f7ea5413444",
   "challenge_move_no_room": "b7ef7eaf3dd5e3865ef0f6bcbfff15dee91462369fe4ba9a4e08a825e4dc63d5",
   "challenge_move_unfunded": "d6253217b8d4691d3e911783f835a6f8a9de50fa2763628c0c3594b57c6a0a58",
   "challenge_moved_detail": "31b7a33e6877851a10d98c46c172c01f9dbefda8ef6e271aad80b710fd22ca90",
   "challenge_moved_title": "6f4c8440a7239f75d25fb8aa899b47eb6646c9c201aef396078fc5d49ca44cb5",
   "challenge_next_session": "cce4bf92d1a55ca88a148ca145d3e32980711d021062ede4f998c4c83dd85079",
   "challenge_not_ready": "ffba56842f35859ce62836c60562ca32e1b356e140a53c275ed59426afdd7c9e",
-  "challenge_opens_after_lessons": "bb2d53f364689e3a1285ee5236a695bc427dc7915f5fb08601e50524750b3862",
+  "challenge_opens_after_lessons": "3720a6029728ccb4734b72f0628b54802bd5b4e853bbbb8a77442c5a99bafe25",
   "challenge_opens_in": "9090cd0eddad5044bcc9ee109c96ce6137e56a3a868083218ed03d926382bcc9",
   "challenge_opens_tomorrow": "fe76081785d9df330b331bd5f484c314f844e2b083caad7f9c39e71d31d1c490",
   "challenge_penalty_cancels": "a2a1aeff3dbda74c9d183fc65c693ea937af017c3af680fd8c8430fe5043096a",
@@ -35,7 +36,6 @@
   "challenge_prize": "d89ef011e01d214068bffb6697c672f0727943fd7832b366080ae16fc1e1ba08",
   "challenge_questions": "6272d4dbd9c9ad6c1077b0a1e9e8573ee6388ccaa643b090f186d3fb2fdd52e5",
   "challenge_result_at_end": "aa70e133d7172f552b503b414988142b581b3ed3bd6b1ae6e6075bb219ffdfcd",
-  "challenge_result_right": "ae4cbf42cfb6261c2cd0dc118195e28f92cb16018c09f4e5601aad7e299ed583",
   "challenge_section_questions": "0d434b9d57392c7fc77837155577407e94309094ad6f44215e4ebabec7f07722",
   "challenge_section_size": "6aaaba40b380f6e4eea08896b8689bc8a36054cb06b134a455c616c3c8a7374b",
   "challenge_see_result": "9a3dbde37631ba30802ddbed3166e1b909bded385d074003c9d718ef6e1b32ba",
@@ -44,15 +44,15 @@
   "challenge_start_slow": "d1ac047fb3e2484528e2758f2b846aa1e3782e6367f53f321aef1206dad8f194",
   "challenge_today": "2e0dd987aa5899d17d30cd9d1da455447efa702bedee16b6bdf154506760f2f6",
   "challenge_tomorrow": "c1a747fc22c58848f384fd1ba33094b4109cd97608647e004f3b073c5a841307",
-  "challenge_topics_asked": "51181d4e8141d06d4804671621e584a4dce2828f41adff1a03ca3012aa12bb50",
+  "challenge_topics_asked": "5948a5cd7cc20353c96ac9d465c142ae72ff022daa2693185f46008ebedf31be",
   "challenge_topics_weekly": "5a578eb30c4f6e2a5425b265efb674ae4e4a3ce9e453a081af83079e3f3f9057",
-  "challenge_topics_will_ask": "faac86a6578ab5b1fa60b2b4abe456ec0a2d6420d3f73690c3008d7330eed784",
-  "challenge_trickster_learned": "01916d9d9515b4b07bbb1cb989027bedf2f033f3c1604c9465cdcc98f9990c81",
-  "challenge_trickster_learned_sized": "973c58acf30dab58fb06a3f053f36eb63332662bec78e911f0d7bff4c96f006a",
-  "challenge_trickster_recordings": "a552393faee7807178eff92d54464179f6443bb4a137b8c966b2a5ccad81f0e8",
-  "challenge_trickster_recordings_sized": "d067792dea8581b5869b0490fd54cca814021bb7b52ede48dd7233ef65ddca7b",
+  "challenge_topics_will_ask": "ce897652de49af46bb5bec50d1f05575c98d5f26f9605f1e3fa30c4389e42244",
   "challenge_undo": "3feb3fe24bcfa8c1815613a8402fb37b917da3813cbf9ff1a2769b3333ab140c",
   "challenge_weekly_detail": "23e733724cf806d7fb53fc5a83cb4fc575d6e82858892ea2d45c77d439c7e304",
+  "challenge_win_line": "f4230c4cd1e36fa160f0ee4964796afbc16379955594d7f23ca20498358476db",
+  "challenge_win_line_misses": "b5550e9291335e9a43af735eb44d35ad2dd6b854d0bcb7634ccbe8341edbc057",
+  "challenge_win_line_recordings": "e423c02146094ccb956cb2543465eacc3aa78b9724ba9f0756a3421a14535723",
+  "challenge_win_line_right": "20d3aa1e9713691e783a27fc940ca0b560fe3bfd8f2fe335cd1cd07e952bb8f5",
   "challenge_writing": "a2b6e2da3700bb12944f7d5d12a9b3f0f64a7eb11102fafd46a83805be2486ef",
   "challenge_writing_detail": "38ead4651ebbf04e9ff4416d4551642c762b766c5cfc2ca242fa5272ab3b4716",
   "challenge_writing_line": "5ee10558e7ba5ba080ab111ce49b10fb30819a7b88d231d25bffca2ae858224e",
@@ -68,35 +68,32 @@
     <string name="challenge_writing_detail">Hazır olduğunda burada başlayacak.</string>
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">Hilebaz’ı yen</string>
-    <!-- What a listening Trickster duel asks, before its count is known. -->
-    <string name="challenge_trickster_recordings">Sınavdaki gibi dinleyeceğin ses kayıtlarıyla ilgili sorular.</string>
-    <!-- What a listening Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
-    <plurals name="challenge_trickster_recordings_sized">
-        <item quantity="one">%1$d soru, sınavdaki gibi çalınan kayıtlarla ilgili. Kazanmak için %2$s soruyu doğru cevapla.</item>
-        <item quantity="other">%1$d soru, sınavdaki gibi çalınan kayıtlarla ilgili. Kazanmak için %2$s soruyu doğru cevapla.</item>
-    </plurals>
-    <!-- What a Trickster duel asks, before its count is known. -->
-    <string name="challenge_trickster_learned">Az önce öğrendiklerinle ilgili sorular.</string>
-    <!-- What a Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
-    <plurals name="challenge_trickster_learned_sized">
-        <item quantity="one">%1$d soru, az önce öğrendiklerinle ilgili. Kazanmak için %2$s soruyu doğru cevapla.</item>
-        <item quantity="other">%1$d soru, az önce öğrendiklerinle ilgili. Kazanmak için %2$s soruyu doğru cevapla.</item>
-    </plurals>
     <string name="challenge_weekly_detail">Bu hafta çalıştığın konularla ilgili sorular.</string>
     <plurals name="challenge_questions">
         <item quantity="one">%d soru</item>
         <item quantity="other">%d soru</item>
     </plurals>
+    <!-- Under a duel's meter of shield plates and miss rings, before it starts: how many right answers win against the Trickster. The first part of challenge_win_line. -->
+    <plurals name="challenge_win_line_right">
+        <item quantity="one">%d doğru cevapla kazanırsın</item>
+        <item quantity="other">%d doğru cevapla kazanırsın</item>
+    </plurals>
+    <!-- Under a duel's meter of shield plates and miss rings, before it starts: how many wrong answers lose against the Trickster. The second part of challenge_win_line. -->
+    <plurals name="challenge_win_line_misses">
+        <item quantity="one">%d yanlış cevapta kaybedersin</item>
+        <item quantity="other">%d yanlış cevapta kaybedersin</item>
+    </plurals>
+    <!-- Under a duel's meter of shield plates and miss rings, before it starts: %1$s is challenge_win_line_right, like "7 right to win"; %2$s is challenge_win_line_misses, like "4 misses lose". -->
+    <string name="challenge_win_line">%1$s, %2$s</string>
+    <!-- As challenge_win_line, when the questions are recordings to listen to. -->
+    <string name="challenge_win_line_recordings">%1$s, %2$s, ses kayıtlarında</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s Beyin Gücü</string>
-    <!-- The learner's right answers (%1$d) out of all of them (%2$d). -->
-    <plurals name="challenge_result_right">
-        <item quantity="one">%1$d/%2$d doğru</item>
-        <item quantity="other">%1$d/%2$d doğru</item>
-    </plurals>
     <string name="challenge_topics_weekly">Bu haftanın konuları</string>
-    <string name="challenge_topics_asked">Sordukları</string>
-    <string name="challenge_topics_will_ask">Soracakları</string>
+    <!-- Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
+    <string name="challenge_topics_asked">Sorduğu konular</string>
+    <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
+    <string name="challenge_topics_will_ask">Soracağı konular</string>
     <string name="challenge_today">Bugün</string>
     <string name="challenge_tomorrow">Yarın</string>
     <!-- %1$s is the day; %2$s is the time it starts, like 9:00 AM. -->
@@ -142,7 +139,8 @@
         <item quantity="one">%d gün sonra açılacak</item>
         <item quantity="other">%d gün sonra açılacak</item>
     </plurals>
-    <string name="challenge_opens_after_lessons">Bu aşamanın dersleri bitince açılır</string>
+    <string name="challenge_opens_after_lessons">Önceki dersleri bitirince açılır</string>
+    <string name="challenge_after_todays_lessons">Bugünkü derslerden sonra</string>
     <string name="challenge_not_ready">Bu meydan okuma henüz hazır değil.</string>
     <string name="challenge_next_session">Bir sonraki çalışmanda</string>
     <string name="challenge_back_to_today">Bugün</string>
@@ -151,8 +149,8 @@
     <string name="challenge_moved_title">%1$s tarihine taşındı</string>
     <string name="challenge_moved_detail">Meydan okumaya yer açmak için planındaki sonraki dersler kaydırıldı.</string>
     <string name="challenge_undo">Geri al</string>
-    <string name="challenge_move_before_monday">Haftalık meydan okuma veya deneme sınavı yalnızca gelecek pazartesiye ya da daha sonraki bir güne alınabilir. Günü değişmiyor.</string>
-    <string name="challenge_move_collision">O gün zaten bir haftalık meydan okuma veya deneme sınavı var. Bu yüzden günü değişmiyor.</string>
+    <string name="challenge_move_before_monday">Bu yalnızca gelecek pazartesiye veya daha sonraki bir güne alınabilir. Olduğu yerde kalıyor.</string>
+    <string name="challenge_move_collision">O gün zaten Hilebaz, bir sohbet ya da deneme sınavı var; bu yüzden bu etkinlik yerinde kalıyor.</string>
     <string name="challenge_move_no_room">Planında bu meydan okuma için pazartesi günü yer açılamıyor. Günü değişmiyor.</string>
     <!-- %1$s is the mock's length, like 5 hr, describing the mock as in "a 5-hour mock exam"; %2$s is the day it would move to, like Nov 3 ("on Nov 3"). -->
     <string name="challenge_move_unfunded">Planında %1$s süren bu deneme sınavı için %2$s tarihinde yer yok. Tarihi değişmiyor.</string>

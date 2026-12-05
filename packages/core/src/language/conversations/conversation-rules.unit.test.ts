@@ -48,7 +48,14 @@ describe(getConversationBrainPower, () => {
   it("adds the boss bonus only when the checkpoint call is won", () => {
     expect(
       getConversationBrainPower({ checkpoint: { kind: "boss", passed: true }, objectivesMet: 3 }),
-    ).toBe(230);
+    ).toBe(530);
+
+    expect(
+      getConversationBrainPower({
+        checkpoint: { kind: "finalBoss", passed: true },
+        objectivesMet: 3,
+      }),
+    ).toBe(830);
 
     expect(
       getConversationBrainPower({ checkpoint: { kind: "boss", passed: false }, objectivesMet: 1 }),

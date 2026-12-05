@@ -15,6 +15,7 @@ import com.zoonk.android.feature.onboarding.UsageLimit
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.onNodeSaying
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -94,41 +95,41 @@ class MaterialLimitNoticeTest {
     @Test
     fun anUploadRefusalIsTheNoticeUntilItsDayComes() {
         uploadRefused()
-        compose.onNodeWithText("You've used your uploads").assertExists()
-        compose.onNodeWithText("More later today, or subscribe to keep going.").assertExists()
+        compose.onNodeSaying("You've used your uploads").assertExists()
+        compose.onNodeSaying("More later today, or subscribe to keep going.").assertExists()
         compose.onNodeWithText("Subscribe").performClick()
         assertEquals(1, subscribes)
 
         clock.passOpening()
         waitForTryAgain()
-        compose.onNodeWithText("You've used your uploads").assertDoesNotExist()
+        compose.onNodeSaying("You've used your uploads").assertDoesNotExist()
         compose.onNodeWithText("Subscribe").assertDoesNotExist()
     }
 
     @Test
     fun aQuestionRefusalIsTheNoticeUntilItsDayComes() {
         questionRefused(clock.opening.toString())
-        compose.onNodeWithText("You've used your questions").assertExists()
+        compose.onNodeSaying("You've used your questions").assertExists()
         compose.onNodeWithText("Subscribe").assertExists()
 
         clock.passOpening()
         waitForTryAgain()
-        compose.onNodeWithText("You've used your questions").assertDoesNotExist()
+        compose.onNodeSaying("You've used your questions").assertDoesNotExist()
         compose.onNodeWithText("Subscribe").assertDoesNotExist()
     }
 
     @Test
     fun aDaysCapOnUploadsComesBackTomorrow() {
         uploadRefused(period = "day", availableAt = null)
-        compose.onNodeWithText("No more material today").assertExists()
-        compose.onNodeWithText("More tomorrow, or subscribe to keep going.").assertExists()
+        compose.onNodeSaying("No more material today").assertExists()
+        compose.onNodeSaying("More tomorrow, or subscribe to keep going.").assertExists()
     }
 
     /** The device's clock is ahead of the server's: a day already past when the refusal arrived is never offered. */
     @Test
     fun aDayPastOnArrivalKeepsTheRefusal() {
         questionRefused(clock.start.minusSeconds(1).toString())
-        compose.onNodeWithText("You've used your questions").assertExists()
+        compose.onNodeSaying("You've used your questions").assertExists()
         compose.onNodeWithText("You can try again now.").assertDoesNotExist()
     }
 }

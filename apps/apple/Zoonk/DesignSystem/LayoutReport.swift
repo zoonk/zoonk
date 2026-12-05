@@ -5,14 +5,14 @@ import SwiftUI
 enum LayoutPiece: String {
   case listGroup = "list-group"
   case choiceList = "choice-list"
-  case planRoadmap = "plan-roadmap"
-  case statTiles = "stat-tiles"
   case weekRings = "week-rings"
 }
 
 enum LayoutBlock: Equatable {
   case card
+  case graphic
   case heading
+  case readout
   case rows(LayoutPiece)
 }
 
@@ -39,6 +39,20 @@ enum LayoutPart: String {
 enum LayoutRole: String {
   case date
   case words
+}
+
+#if DEBUG
+  struct LayoutDecoration: TextAttribute {}
+#endif
+
+extension Text {
+  func layoutDecoration() -> Text {
+    #if DEBUG
+      customAttribute(LayoutDecoration())
+    #else
+      self
+    #endif
+  }
 }
 
 /// Debug builds measure what the shared pieces laid out, for a capture of the screen
@@ -80,6 +94,14 @@ extension View {
   func layoutRow(_ piece: LayoutPiece) -> some View {
     #if DEBUG
       modifier(LayoutRowReporter(piece: piece))
+    #else
+      self
+    #endif
+  }
+
+  func layoutCurrentRow(_ isCurrent: Bool) -> some View {
+    #if DEBUG
+      environment(\.layoutRowIsCurrent, isCurrent)
     #else
       self
     #endif

@@ -13,6 +13,7 @@ import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockAccountSession, mockSession } from "../_test-utils/mock-session";
+import { withOneFreeConnection } from "../_test-utils/one-free-connection";
 import { followGoalTimeZone } from "../learner/follow-goal-time-zone";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../plans/create-goal-plan";
@@ -94,7 +95,25 @@ describe("claiming a study reminder", () => {
     ).resolves.toMatchObject({ processedOn: TODAY });
   });
 
+  it("claims a due day while other requests hold every database connection but one", async () => {
+    const { user } = await learnerWithReminder();
+
+    await expect(
+      withOneFreeConnection(() => claimStudyReminder({ now: AT_SEVEN_TEN, userId: user.id })),
+    ).resolves.toStrictEqual({ ...CLAIM, status: "claimed" });
+  });
+
   it("lets one of two concurrent claims win", async () => {
+    const { user } = await learnerWithReminder();
+    const claim = () => claimStudyReminder({ now: AT_SEVEN_TEN, userId: user.id });
+
+    const results = await Promise.all([claim(), claim()]);
+
+    expect(results.map((result) => result.status).toSorted()).toStrictEqual(["claimed", "notDue"]);
+  });
+
+  it("lets one of two concurrent claims win when every write carries the same timestamp", async () => {
+    freezeClock();
     const { user } = await learnerWithReminder();
     const claim = () => claimStudyReminder({ now: AT_SEVEN_TEN, userId: user.id });
 

@@ -103,12 +103,6 @@ function FindErrorStep({
         >
           <LessonRichText text={text} />
         </span>
-
-        {verdict === "error" && (
-          <span className={cn(ACTIVITY_COLOR.right.text, "font-medium")}>
-            <LessonRichText text={correction} />
-          </span>
-        )}
       </span>
     </button>
   );
@@ -202,22 +196,6 @@ export function FindErrorActivity({
           );
         })}
       </ol>
-
-      {isChecked && (
-        <div className="flex flex-col gap-1.5" data-slot="find-error-why">
-          {pickedId !== errorId && (
-            <p className="text-sm">
-              {t("The wrong step is step {number}.", {
-                number: String(fields.steps.findIndex((step) => step.id === errorId) + 1),
-              })}
-            </p>
-          )}
-
-          <p className="text-muted-foreground text-sm leading-relaxed">
-            <LessonRichText text={fields.why} />
-          </p>
-        </div>
-      )}
 
       <ActivityTextAlternative>
         {isAiAnswer

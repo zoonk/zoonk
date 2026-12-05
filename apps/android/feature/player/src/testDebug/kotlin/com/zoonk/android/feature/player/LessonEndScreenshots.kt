@@ -5,7 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -16,6 +18,7 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.feature.player.engine.HyperdriveStart
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPlayerState
@@ -25,12 +28,16 @@ import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.savedlessons.LessonBookmark
 import com.zoonk.android.feature.session.blockId
+import com.zoonk.android.feature.session.fixture
+import com.zoonk.android.feature.session.opening
 import com.zoonk.android.feature.session.studyBlocks
+import com.zoonk.android.feature.story.storyBeats
 import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -48,6 +55,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
+import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -57,6 +65,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.util.UUID
 import kotlin.time.Instant
 
 /**
@@ -129,7 +138,7 @@ class LessonEndScreenshots {
 
     @Test
     @Config(qualifiers = PHONE)
-    fun phonePlanReveal() = capture("lessonend-plan-reveal-phone", PLAN_REVEAL, LessonEnding(inSession = true))
+    fun phonePlanReveal() = capture("lessonend-plan-reveal-phone", PLAN_REVEAL, LessonEnding())
 
     @Test
     @Config(qualifiers = PHONE)
@@ -228,7 +237,86 @@ class LessonEndScreenshots {
 
     @Test
     @Config(qualifiers = TABLET)
-    fun tabletPlanReveal() = capture("lessonend-plan-reveal-tablet", PLAN_REVEAL, LessonEnding(inSession = true))
+    fun tabletPlanReveal() = capture("lessonend-plan-reveal-tablet", PLAN_REVEAL, LessonEnding())
+
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun dismissLevelOfferPhone() = captureDismissedOffer("level-check-dismissed-phone")
+
+    @Test
+    @Config(qualifiers = "w800dp-h920dp-night-xhdpi", fontScale = 2f)
+    fun dismissLevelOfferExpanded() = captureDismissedOffer("level-check-dismissed-expanded-dark-font200")
+
+    private fun captureDismissedOffer(name: String) {
+        val player = LessonPlayerHarness(compose) { temporary.newFolder() }
+        player.play(steps) { completion = LEVEL_CHECK }
+        listOf("Right", "Check", "Continue", "Continue", "Continue", "Continue", "Continue").forEach {
+            compose.onNodeWithText(it).tapForRender()
+        }
+        write("$name-before", compose.onRoot().captureRender().asAndroidBitmap())
+        compose.onNodeWithText("Not now").tapForRender()
+        write(name, compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun finalSessionLessonKeepsItsOffer() = captureFinalOffer("final-session-level-check-phone")
+
+    @Test
+    @Config(qualifiers = "w800dp-h920dp-night-xhdpi", fontScale = 2f)
+    fun finalSessionLessonKeepsItsOfferAtLargeText() = captureFinalOffer("final-session-level-check-expanded-dark-font200")
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun earnedTestOutAfterTheLastLesson() =
+        capture(
+            "test-out-last-lesson",
+            inSession(DAY_COMPLETE, completed = 1, total = 1, sessionCompleted = true).withTestOut(),
+            IN_SESSION_END,
+            checkTestOut = true,
+        )
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun earnedTestOutBeforeAChallenge() {
+        val next = fixture("study-block", "id" to blockId(1).toString(), "kind" to "checkpoint", "screen" to "challenge")
+        val queue = opening("block", "blockId" to blockId(1).toString())
+        val json =
+            inSession(DAY_BEFORE_MIDPOINT, completed = 1, total = 2)
+                .withTestOut()
+                .replace(""""topHyperdrive":0""", """"next":{"block":$next,"opensInPlayer":false,"target":$queue},"topHyperdrive":0""")
+        capture("test-out-before-challenge", json, IN_SESSION_END, checkTestOut = true)
+    }
+
+    private fun captureFinalOffer(name: String) {
+        val sessionId = UUID.fromString("2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5c")
+        val summary = AppRoute.Session(sessionId = sessionId.toString(), summaryRequested = true)
+        val sessionSteps =
+            object : SessionSteps {
+                override suspend fun continueSession(sessionId: UUID) = MutationResult.Done(summary)
+
+                override suspend fun stop(sessionId: UUID) = error("The day finished")
+            }
+        val player = LessonPlayerHarness(compose) { temporary.newFolder() }
+        player.play(steps, sessionSteps = sessionSteps) {
+            runSessionId = sessionId
+            completion =
+                inSession(DAY_COMPLETE, completed = 1, total = 1, sessionCompleted = true).replaceFirst(
+                    """"studyBlock":""",
+                    """"placementOffer":{"kind":"quick","goalId":"${player.chapterKey.goalId}"},"studyBlock":""",
+                )
+        }
+        (listOf("Right", "Check") + List(6) { "Continue" }).forEach { compose.onNodeWithText(it).tapForRender() }
+
+        compose.onNodeWithText("Take the test").assertIsDisplayed()
+        write(name, compose.onRoot().captureRender().asAndroidBitmap())
+        compose.onNodeWithText("Not now").tapForRender()
+        assertEquals(listOf(RUN_ID), player.api.dismissedOffers)
+        compose.onNodeWithText("Take the test").assertDoesNotExist()
+        write("$name-dismissed", compose.onRoot().captureRender().asAndroidBitmap())
+        compose.onNodeWithText("Continue").tapForRender()
+        compose.runOnIdle { assertEquals(listOf(summary), player.replaced) }
+    }
 
     @Test
     @Config(qualifiers = PHONE)
@@ -247,6 +335,36 @@ class LessonEndScreenshots {
     fun levelOfferTabletDark() = capture("level-check-offer-tablet-dark", LEVEL_CHECK, LessonEnding())
 
     private val steps = listOf(checkStep("quiz"), summaryStep("end"))
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun levelAndEnergy() = captureCoreStory("level-and-energy", "level", "energy")
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun mission() = captureCoreStory("all-missions", "mission")
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun milestone() = captureCoreStory("belt-milestone", "milestone")
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun certificate() = captureCoreStory("certificate", "certificate")
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun chapterFinished() = captureCoreStory("chapter-end", "chapter-finished")
+
+    private fun captureCoreStory(
+        fixture: String,
+        vararg screens: String,
+    ) {
+        val fixtures = ApiJson.parseToJsonElement(File("../../../../packages/core/fixtures/completion-stories.json").readText()).jsonObject
+        val result = ApiJson.parseToJsonElement(IN_SESSION).jsonObject
+        val completion = JsonObject(result + ("studyBlock" to fixtures.getValue(fixture)))
+        capture("story-$fixture", completion.toString(), IN_SESSION_END, following = screens.toList())
+    }
 
     private fun completed(json: String): LessonPlayerState {
         val started =
@@ -270,6 +388,8 @@ class LessonEndScreenshots {
         ending: LessonEnding,
         fold: Boolean = false,
         moreContrast: Boolean = false,
+        checkTestOut: Boolean = false,
+        following: List<String> = emptyList(),
     ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
@@ -287,11 +407,14 @@ class LessonEndScreenshots {
                 drafts,
                 saved = SavedStateHandle(),
             )
+        val opened = mutableListOf<AppRoute>()
         val exits =
             object : LessonPlayerExits {
                 override fun close() = Unit
 
-                override fun open(route: AppRoute) = Unit
+                override fun open(route: AppRoute) {
+                    opened += route
+                }
 
                 override fun replace(route: AppRoute) = Unit
             }
@@ -306,7 +429,7 @@ class LessonEndScreenshots {
                         viewModel,
                         exits,
                         rememberAppNavigator(),
-                        tutor = LessonTutor(TutorIdentity("Sam", look = null)) { _, _, _, _, _ -> },
+                        tutor = LessonTutor(TutorIdentity("Sam", look = null)) { _, _, _, _, _, _ -> },
                         bookmark = { LessonBookmark(saved = true) {} },
                     )
                 }
@@ -315,7 +438,20 @@ class LessonEndScreenshots {
         if (fold) compose.unfoldBook(folds) else compose.waitForIdle()
         compose.mainClock.advanceTimeBy(10_000)
         compose.waitForIdle()
+        if (checkTestOut || json == LEVEL_CHECK || json == PLAN_REVEAL) {
+            val beats = ApiJson.decodeFromString(LibraryLessonCompletion.serializer(), json).storyBeats(LESSON_ID, 2, 3)
+            repeat(if (checkTestOut) beats.lastIndex else beats.size) { compose.onNodeWithText("Continue").tapForRender() }
+        }
         write(name, compose.onRoot().captureRender().asAndroidBitmap())
+        for (screen in following) {
+            compose.onNodeWithText("Continue").tapForRender()
+            write("story-beat-$screen-phone", compose.onRoot().captureRender().asAndroidBitmap())
+        }
+        if (checkTestOut) {
+            compose.onNodeWithText("Already know this chapter?").assertIsDisplayed()
+            compose.onNodeWithText("Take the test").tapForRender()
+            compose.runOnIdle { assertEquals(listOf(AppRoute.TestOut(TEST_OUT_CHAPTER)), opened) }
+        }
     }
 
     private fun write(
@@ -332,12 +468,20 @@ private const val BOOK = "w852dp-h883dp-xhdpi"
 private const val PHONE = "w411dp-h891dp-xxhdpi"
 private const val TABLET = "w1280dp-h800dp-land-xhdpi"
 private const val NEXT_LESSON = "00000000-0000-4000-8000-000000000099"
+private const val TEST_OUT_CHAPTER = "00000000-0000-4000-8000-000000000098"
+
+private fun String.withTestOut(): String =
+    replace(
+        """"testOutOffer":null""",
+        """"testOutOffer":{"chapterId":"$TEST_OUT_CHAPTER","chapterTitle":"Cells","goalId":"00000000-0000-4000-8000-000000000031","lessonsLeft":4}""",
+    )
 
 private val SIGNED_IN =
-    COMPLETION.replace(
-        """"reached":{"energy":null,"level":null}""",
-        """"reached":{"energy":80,"level":{"color":"yellow","level":3}}""",
-    )
+    COMPLETION
+        .replace(
+            """"reached":{"energy":null,"level":null}""",
+            """"reached":{"energy":80,"level":{"brainPower":3501,"color":"yellow","level":3}}""",
+        ).replace(""""totalBrainPower":130""", """"totalBrainPower":3501""")
 
 private val LEVEL_CHECK =
     SIGNED_IN.replace(
@@ -357,10 +501,10 @@ private val IN_SESSION =
         """
         "studyBlock":{"blockId":"2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b","brainPower":50,"capsulesOpened":0,"ceremony":null,"certificates":[],
          "blocks":[],"dayProgress":{"catchUp":null,"lead":"done","lessonsComing":false,"percent":33},"sessionId":"2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5c",
-         "minutes":{"dailyGoal":240,"left":220,"done":5,"planned":240},"deferredLessonsCount":2,
+         "minutes":{"dailyGoal":240,"left":220,"done":5,"planned":240},"deferredLessonsCount":2,"alternativePosition":null,"held":null,"localDate":"2026-09-30",
          "checkpoint":null,"completedMissions":["somethingNew"],"correct":2,"fullMeal":{"bonus":20,"paid":true},
          "milestones":[],"missions":[{"done":1,"kind":"somethingNew","status":"done","total":1},{"done":0,"kind":"review","status":"todo","total":1}],
-         "netScore":null,"nextBlockId":null,"reached":{"energy":80,"level":{"color":"yellow","level":3}},
+         "netScore":null,"nextBlockId":null,"reached":{"energy":80,"level":{"brainPower":3501,"color":"yellow","level":3}},
          "reminderOffer":null,"sessionBar":{"completed":1,"total":3},"sessionCompleted":false,"testOutOffer":null,"topHyperdrive":0,"total":3}
         """.trimIndent(),
     )

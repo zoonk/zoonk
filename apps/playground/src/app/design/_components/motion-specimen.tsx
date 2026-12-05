@@ -19,14 +19,19 @@ export function MotionSpecimen({ children }: React.PropsWithChildren) {
   const [run, setRun] = useState(0);
 
   return (
-    <Specimen className="flex items-start justify-between gap-6">
+    <Specimen className="flex flex-col-reverse gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
       <div className="min-w-0 flex-1" key={run}>
         <Suspense>
           <InBrowser>{children}</InBrowser>
         </Suspense>
       </div>
 
-      <Button onClick={() => setRun((count) => count + 1)} size="sm" variant="outline">
+      <Button
+        className="max-sm:self-end"
+        onClick={() => setRun((count) => count + 1)}
+        size="sm"
+        variant="outline"
+      >
         <RotateCcwIcon aria-hidden="true" />
         Replay
       </Button>

@@ -2,6 +2,7 @@ import { AuthGateScreen } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
+import { MainStoryHost } from "@/components/session/main-story-host";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { redirect } from "@/i18n/navigation";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
@@ -11,6 +12,7 @@ import { withQuery } from "@/lib/with-query";
 import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getCheckpoint } from "@zoonk/core/checkpoints/get-checkpoint";
 import { openLanguageCheckpointCall } from "@zoonk/core/language/conversations/start-language-conversation";
+import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { getSession } from "@zoonk/core/users/get-session";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -90,7 +92,7 @@ async function CheckpointContent({ params, searchParams }: Props) {
     );
   }
 
-  const result = await loadCheckpoint(blockId);
+  const [result, profile] = await Promise.all([loadCheckpoint(blockId), getLearningProfile()]);
 
   if (result.status === "unauthorized") {
     return <AuthGateScreen next={withQuery(`/checkpoint/${blockId}`, query)} />;
@@ -131,11 +133,14 @@ async function CheckpointContent({ params, searchParams }: Props) {
     <MainLearnProvider>
       <TaskStudyBlockSkip offer={skip}>
         <DrawnMath content={checkpoint}>
-          <CheckpointClient
-            buddy={buddy}
-            checkpoint={checkpoint}
-            continueHref={sessionReturn.continueHref}
-          />
+          <MainStoryHost buddy={buddy} soundsEnabled={profile?.soundsEnabled ?? true}>
+            <CheckpointClient
+              buddy={buddy}
+              checkpoint={checkpoint}
+              continueHref={sessionReturn.continueHref}
+              soundsEnabled={profile?.soundsEnabled ?? true}
+            />
+          </MainStoryHost>
         </DrawnMath>
       </TaskStudyBlockSkip>
     </MainLearnProvider>

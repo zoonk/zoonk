@@ -1,5 +1,11 @@
 import "server-only";
-import { type ExamBlueprint, type Goal, type PlanItemStatus, prisma } from "@zoonk/db";
+import {
+  type ExamBlueprint,
+  type Goal,
+  type PlanItemStatus,
+  type TransactionClient,
+  prisma,
+} from "@zoonk/db";
 import { getToolKey, parseChapterTools } from "../../library/chapters/chapter-tools";
 import { examStructureSchema } from "../../library/exams/blueprint-contract";
 import { type PlanToolView } from "../plan-view-contract";
@@ -49,6 +55,7 @@ export function usesTools({
 export async function goalUsesTools(
   goal: Pick<Goal, "examBlueprintId" | "kind">,
   known?: Pick<ExamBlueprint, "structure"> | null,
+  db: TransactionClient = prisma,
 ): Promise<boolean> {
   if (goal.kind !== "exam" || !goal.examBlueprintId) {
     return usesTools({ examStructure: null, kind: goal.kind });
@@ -56,7 +63,7 @@ export async function goalUsesTools(
 
   const blueprint =
     known === undefined
-      ? await prisma.examBlueprint.findUnique({
+      ? await db.examBlueprint.findUnique({
           select: { structure: true },
           where: { id: goal.examBlueprintId },
         })

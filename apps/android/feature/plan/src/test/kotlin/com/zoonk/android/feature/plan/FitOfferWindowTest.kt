@@ -47,8 +47,9 @@ import org.robolectric.annotation.Config
 import java.io.IOException
 
 /**
- * Add to plan on a later day's fit offer checks today's numbers first, from the card that asked, which shows at every
- * width: recreated, it adds the lessons once or says the check failed; left, it adds and says nothing.
+ * Add to plan on a later day's fit offer checks today's numbers first, from the panel or the phone line's sheet that
+ * asked: recreated, it adds the lessons once or says the check failed; left, or recreated where nothing shows the
+ * change, it adds and says nothing.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h891dp")
@@ -77,6 +78,7 @@ class FitOfferWindowTest {
     fun aCheckOutWhileThePhoneCardIsRecreatedAddsTheLessonsOnce() {
         val (held, api) = launchAFitOffer(wide = false)
 
+        rule.onNodeWithText("See").performClick()
         rule.onNodeWithText("Add to plan").performClick()
         scenario.recreate()
         held.complete(Unit)
@@ -86,7 +88,7 @@ class FitOfferWindowTest {
     }
 
     @Test
-    fun aCheckAskedOnAWideWindowThatAnswersAfterAPhoneRecreationAddsTheLessonsOnce() {
+    fun aCheckAskedOnAWideWindowThatAnswersAfterAPhoneRecreationShowingTheLineAddsNothing() {
         val (held, api) = launchAFitOffer(wide = true)
 
         rule.onNodeWithText("Add to plan").performClick()
@@ -96,7 +98,8 @@ class FitOfferWindowTest {
         held.complete(Unit)
         rule.waitForIdle()
 
-        assertEquals(listOf(fitOperations()), api.changes)
+        assertEquals(emptyList<List<PlanOp>>(), api.changes)
+        rule.onNodeWithText("See").assertExists()
     }
 
     @Test

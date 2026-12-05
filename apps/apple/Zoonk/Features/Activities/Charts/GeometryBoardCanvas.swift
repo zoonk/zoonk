@@ -50,7 +50,8 @@ struct GeometryBoardCanvas: View {
       sumLine(reading)
         .accessibilityHidden(true)
 
-      if !isChecked && points != fields.points {
+      // Checked, it stays where it was, disabled; what always holds is in Explain.
+      if points != fields.points {
         Button {
           points = fields.points
         } label: {
@@ -64,11 +65,7 @@ struct GeometryBoardCanvas: View {
         }
         .buttonStyle(.outline)
         .controlSize(.large)
-      }
-
-      if isChecked {
-        LessonRichText(fields.invariant)
-          .typeStyle(.body.weight(.medium))
+        .disabled(isChecked)
       }
     }
   }
@@ -357,10 +354,14 @@ struct GeometryBoardCanvas: View {
       }
     } else {
       VStack(alignment: .leading, spacing: 12) {
-        if fields.measure == .angleSum && !hidesTotal && reading.parts.count <= 4 {
+        // Hidden until the total shows, in room held from the start so a check moves nothing.
+        if fields.measure == .angleSum && reading.parts.count <= 4 {
           AngleFan(
             angles: reading.parts,
-            colors: reading.parts.indices.map { partColor($0, reading: reading) })
+            colors: reading.parts.indices.map { partColor($0, reading: reading) }
+          )
+          .opacity(hidesTotal ? 0 : 1)
+          .accessibilityHidden(hidesTotal)
         }
 
         Text(sumText(reading, total: total, isAnswer: isAnswer))

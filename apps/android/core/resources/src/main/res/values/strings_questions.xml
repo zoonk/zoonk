@@ -34,28 +34,20 @@
     <string name="questions_invalid_number">Type a number, like %1$s.</string>
     <string name="questions_invalid_fraction">Type a fraction, like 2/3, or a number, like %1$s.</string>
     <string name="questions_invalid_integer">Type a whole number, like 12.</string>
-    <string name="questions_feedback_label">Answer feedback</string>
     <string name="questions_correct">Correct!</string>
     <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 Marks the learner's answer as wrong. -->
     <string name="questions_not_quite">Not quite</string>
     <string name="questions_left_blank">Left blank</string>
     <string name="questions_dont_know_yet">I don\'t know yet</string>
-    <plurals name="questions_streak">
-        <item quantity="one">%d right in a row</item>
-        <item quantity="other">%d right in a row</item>
-    </plurals>
     <string name="questions_right_answer">Right answer: %1$s</string>
     <!-- Names the last line of a worked solution for TalkBack, read before it as in "Result: x = 4". -->
     <string name="questions_result">Result</string>
-    <string name="questions_mistake_fixed">Mistake fixed. It leaves your notebook.</string>
     <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
     <plurals name="questions_mistakes_fixed">
         <item quantity="one">%d mistakes fixed. They leave your notebook.</item>
         <item quantity="other">%d mistakes fixed. They leave your notebook.</item>
     </plurals>
-    <!-- "Your mistakes" is the learner's Mistakes notebook. -->
-    <string name="questions_saved">Saved to your mistakes</string>
     <string name="questions_show_less">Show less</string>
     <string name="questions_read_again">Read it all again</string>
     <string name="questions_set_place_audio">Question %1$d of %2$d on this recording</string>
@@ -65,7 +57,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_placement_note">Fine-tuning your plan. A miss here is never saved as a mistake.</string>
     <!-- %1$s names the exam and year the question was printed in. -->
     <string name="questions_quoted_source">Past exam question · %1$s</string>
-    <string name="questions_drill_reteach_ideas">The idea first, then put it to use.</string>
     <string name="questions_drill_spot_the_trap">There\'s a trap in here. Find it before you answer.</string>
     <string name="questions_drill_no_guessing">Only answer when you\'re sure. Saying you\'re not sure is fine.</string>
     <string name="questions_drill_start">Start the questions</string>
@@ -73,4 +64,9 @@ Marks the learner's answer as wrong. -->
     <string name="questions_drill_trap">The trap:</string>
     <string name="questions_drill_not_sure">I\'m not sure</string>
     <string name="questions_drill_open_lesson">Go over the lesson</string>
+    <!-- Over a missed idea's lesson, before its questions come back. %1$s is the formatted number. -->
+    <plurals name="questions_drill_redo">
+        <item quantity="one">%1$s question to redo</item>
+        <item quantity="other">%1$s questions to redo</item>
+    </plurals>
 </resources>

@@ -66,6 +66,77 @@ test.describe("Exams API", () => {
     await api.dispose();
   });
 
+  test("returns overall and subject scale bounds for a saved IRT mock", async () => {
+    const { api, userId } = await createBearerLearner({ baseURL, prefix: "mock-irt-scale" });
+    const range = { high: 680, low: 610, score: 645 };
+
+    const mock = await prisma.mockExam.create({
+      data: {
+        conditions: {
+          day: null,
+          examQuestions: 3,
+          fullLength: false,
+          partialCredit: "allOrNothing",
+          purpose: "practice",
+          reused: 0,
+          scoring: "irt",
+          sections: [],
+          shape: null,
+          startTime: null,
+          timeZone: "UTC",
+          timedOutSections: [],
+          wrongPenalty: 0,
+        },
+        finishedAt: new Date(),
+        result: {
+          areas: [
+            {
+              correct: 2,
+              name: "Mathematics",
+              score: range,
+              secondsPerQuestion: 60,
+              targetSecondsPerQuestion: null,
+              total: 3,
+            },
+          ],
+          blank: 0,
+          calibration: null,
+          coherence: null,
+          correct: 2,
+          irt: { ...range, se: 0.2, theta: 1.45 },
+          minutesUsed: 3,
+          net: null,
+          plannedMinutes: 6,
+          preparation: null,
+          previous: null,
+          scoring: "irt",
+          topics: [],
+          total: 3,
+          unansweredAtTimeout: 0,
+        },
+        sectionStartedAt: new Date(),
+        status: "finished",
+        userId,
+      },
+    });
+
+    try {
+      const view = await readBody({
+        response: await api.get(`/v1/mocks/${mock.id}`),
+        schema: mockViewResponseSchema,
+      });
+
+      const score = { ...range, scale: { max: 1000, min: 0 } };
+
+      expect(view).toMatchObject({
+        result: { areas: [{ name: "Mathematics", score }], irt: score },
+        status: "finished",
+      });
+    } finally {
+      await api.dispose();
+    }
+  });
+
   test("runs a mock in real conditions, then takes the official result after the exam", async () => {
     const [{ api, userId }, other] = await Promise.all([
       createBearerLearner({ baseURL, prefix: "exam" }),

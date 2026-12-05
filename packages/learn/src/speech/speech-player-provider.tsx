@@ -1,5 +1,6 @@
 "use client";
 
+import { holdSounds } from "@zoonk/ui/lib/sounds";
 import { createContext, use, useEffect, useMemo } from "react";
 import { type HelpLimit } from "../_components/help-limit-notice";
 
@@ -20,6 +21,9 @@ export type VoiceText = (input: {
 type PlaybackEnd = "ended" | "failed" | "stopped";
 
 type PlaybackOwner = object;
+
+/** The pace of every "slowly" button. */
+export const SLOW_RATE = 0.7;
 
 /** Where a clip is, in the clip's own time: a slower `rate` stretches both alike. */
 export type PlaybackTime = { elapsedMs: number; totalMs: number };
@@ -92,6 +96,8 @@ function createSpeechPlayer(
     const element = getAudio();
 
     return new Promise<PlaybackEnd>((resolve) => {
+      const releaseSounds = holdSounds();
+
       const tell = () => {
         if (onTime && current === playback && Number.isFinite(element.duration)) {
           onTime({
@@ -105,6 +111,7 @@ function createSpeechPlayer(
         element.removeEventListener("ended", onEnded);
         element.removeEventListener("error", onError);
         element.removeEventListener("timeupdate", tell);
+        releaseSounds();
 
         if (current?.finish === finish) {
           current = null;

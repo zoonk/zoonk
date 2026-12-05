@@ -9,8 +9,8 @@ test("requires a code before a learner can approve or deny a device login", asyn
   await page.goto("/device");
 
   const code = page.getByRole("textbox", { name: "Code from your terminal" });
-  const approve = page.getByRole("button", { name: "Approve" });
-  const deny = page.getByRole("button", { name: "Deny" });
+  const approve = page.getByRole("button", { exact: true, name: "Approve" });
+  const deny = page.getByRole("button", { exact: true, name: "Deny" });
 
   await expectHydrated(code);
   await expect(approve).toBeDisabled();

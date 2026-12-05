@@ -61,7 +61,7 @@ extension View {
 
 private struct SubscriptionHeader: View {
   var body: some View {
-    PageHeader(Text("Subscription", tableName: "Subscriptions"))
+    PageHeader(LocalizedStringResource("Subscription", table: "Subscriptions"))
   }
 }
 
@@ -130,7 +130,8 @@ struct SubscriptionView: View {
     SubscriptionStoreView(productIDs: AppStoreSubscriptionProduct.productIDs) {
       SubscriptionMarketingContent(
         freePlan: settings.freePlan,
-        viewer: settings.allowance.value?.tier == .free ? .free : .subscribed)
+        viewer: settings.allowance.value?.tier == .free ? .free : .subscribed,
+        allowance: settings.allowance.value)
     }
     .subscriptionStoreControlStyle(.prominentPicker)
     .subscriptionStoreButtonLabel(.multiline)
@@ -337,10 +338,15 @@ private enum PlusViewer {
 private struct SubscriptionMarketingContent: View {
   let freePlan: Resource<FreePlan>
   let viewer: PlusViewer
+  var allowance: PlanAllowance?
 
   var body: some View {
+    let current = viewer == .free ? allowance.flatMap(FreeAllowanceCard.init) : nil
+
     VStack(alignment: .leading, spacing: 24) {
       SubscriptionHeader()
+
+      current
 
       VStack(alignment: .leading, spacing: 8) {
         Text(
@@ -364,7 +370,7 @@ private struct SubscriptionMarketingContent: View {
 
       switch freePlan.state {
       case .loaded(let limits):
-        if viewer != .subscribed {
+        if viewer != .subscribed, current == nil {
           FreePlanCard(limits: limits, viewer: viewer)
         }
 
@@ -399,6 +405,8 @@ private struct SubscriptionMarketingContent: View {
 
 /// What Zoonk Plus includes, as main's `PlusBenefits` lists it.
 struct PlusBenefits: View {
+  static let count = 5
+
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       benefit(
@@ -431,6 +439,7 @@ struct PlusStatusView: View {
   @Environment(SettingsStore.self) private var settings
   @Environment(AppStoreSubscriptionStore.self) private var subscriptions
   @State private var isAppStoreManagementPresented = false
+  @State private var isShowingIncluded = false
 
   /// As it was when the screen opened, until the account says otherwise.
   let opened: AccountSubscription
@@ -461,48 +470,65 @@ struct PlusStatusView: View {
       }
 
       Section {
-        VStack(alignment: .leading, spacing: 6) {
-          HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 20) {
+          HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text("Plus", tableName: "Subscriptions", comment: "Zoonk Plus, the plan's name")
               .typeStyle(.section)
               .accessibilityAddTraits(.isHeader)
 
-            Group {
-              isEnding
-                ? Text("Ending", tableName: "Subscriptions", comment: "A subscription set to end")
-                : Text(
-                  "Active", tableName: "Subscriptions", comment: "Status for an active subscription"
-                )
-            }
-            .chip()
+            Spacer(minLength: 0)
+
+            PlanStatus(state: state)
           }
 
           if refusesPurchase, let alreadyHasPlus {
             alreadyHasPlus
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
           }
 
-          if let dateLine {
-            dateLine
+          if let planDate {
+            PlanDateReadout(date: planDate)
+          }
+
+          if state == .unpaid {
+            Text("Your last renewal payment failed.", tableName: "Subscriptions")
+              .typeStyle(.note)
               .foregroundStyle(.mutedForeground)
           }
         }
-        .listRowBackground(Color.clear)
+        .padding(.vertical, 8)
+        .layoutBlock(.readout)
       }
 
       Section {
-        PlusBenefits()
-          .listRowSeparator(.hidden)
-      }
-
-      if isWebsite {
-        if let web {
-          WebPlusSection(web: web, beside: false)
+        if !isWebsite {
+          managedRow
         }
-      } else {
-        managedSection
 
         if let web {
-          WebPlusSection(web: web, beside: true)
+          WebsiteRow(web: web)
+        }
+
+        Button {
+          isShowingIncluded = true
+        } label: {
+          ListRow(Text("What's included", tableName: "Subscriptions")) {
+            RowSymbol("checklist")
+          } trailing: {
+            Text(verbatim: "\(PlusBenefits.count)")
+              .typeStyle(.data)
+          }
+          .disclosureChevron()
+        }
+        .foregroundStyle(.primary)
+      }
+    }
+    .sheet(isPresented: $isShowingIncluded) {
+      DetailsSheet(title: Text("What's included", tableName: "Subscriptions")) {
+        Section {
+          PlusBenefits()
+            .listRowSeparator(.hidden)
         }
       }
     }
@@ -551,84 +577,277 @@ struct PlusStatusView: View {
         "You already have Plus through the Zoonk website.", tableName: "Subscriptions"
       )
     default:
-      dateLine == nil ? Text("You already have Plus.", tableName: "Subscriptions") : nil
+      planDate == nil ? Text("You already have Plus.", tableName: "Subscriptions") : nil
     }
   }
 
-  private var isEnding: Bool {
-    isWebsite ? web?.state == .ending : subscription.endsAt != nil
+  private var state: PlanStatus.State {
+    if isWebsite {
+      switch web?.state {
+      case .ending: return .ending
+      case .unpaid: return .unpaid
+      default: return .active
+      }
+    }
+
+    return subscription.endsAt == nil ? .active : .ending
   }
 
-  private var dateLine: Text? {
+  private var planDate: PlanDateReadout.PlanDay? {
     guard !isWebsite else {
-      return web?.dateLine
+      guard let web, web.state != .unpaid, let end = web.periodEnd else {
+        return nil
+      }
+
+      return PlanDateReadout.PlanDay(kind: web.state == .ending ? .ends : .renews, moment: end)
     }
 
     if let endsAt = subscription.endsAt {
-      return plusEnds(on: endsAt)
+      return PlanDateReadout.PlanDay(kind: .ends, moment: endsAt)
     }
 
     // Nobody pays for a Plus that Zoonk added, so it has an end, not a renewal.
     return subscription.periodEnd.map {
-      StoreSubscriptionProvider(rawValue: subscription.provider) == nil
-        ? Text(
-          "You have Plus until \(day($0)).", tableName: "Subscriptions",
-          comment: "When Plus that Zoonk added to the account ends")
-        : renews(on: $0)
+      PlanDateReadout.PlanDay(
+        kind: StoreSubscriptionProvider(rawValue: subscription.provider) == nil ? .until : .renews,
+        moment: $0)
     }
   }
 
-  /// Main's `ManagedSubscription`: where the purchase was made, and the way to change it.
-  private var managedSection: some View {
-    let provider = StoreSubscriptionProvider(rawValue: subscription.provider)
-
-    return Section {
-      VStack(alignment: .leading, spacing: 16) {
-        Group {
-          switch provider {
-          case .apple:
-            Text(
-              "Through the App Store", tableName: "Subscriptions",
-              comment:
-                "On the subscription page, labels Plus bought in the App Store, where it's managed."
-            )
-          case .google:
-            Text(
-              "Through Google Play", tableName: "Subscriptions",
-              comment:
-                "On the subscription page, labels Plus bought in Google Play, where it's managed.")
-          case nil:
-            Text(
-              "Zoonk added Plus to your account. To change it, write to us.",
-              tableName: "Subscriptions")
-          }
-        }
-        .typeStyle(.body)
-        .foregroundStyle(.mutedForeground)
-
-        switch provider {
-        case .apple:
-          Button {
-            isAppStoreManagementPresented = true
-          } label: {
-            Text(
-              "Manage in App Store", tableName: "Subscriptions"
-            )
-          }
-          .buttonStyle(.outline)
-        case .google:
-          Link(destination: URL(string: "https://play.google.com/store/account/subscriptions")!) {
-            Text("Manage in Google Play", tableName: "Subscriptions")
-          }
-          .buttonStyle(.outline)
-        case nil:
-          Link(destination: AccountLinks.support) {
-            Text("Write to us", tableName: "Subscriptions")
-          }
-          .buttonStyle(.outline)
+  /// Main's `ManagedSourceRow`: where the purchase was made, and the way to change it.
+  @ViewBuilder
+  private var managedRow: some View {
+    switch StoreSubscriptionProvider(rawValue: subscription.provider) {
+    case .apple:
+      Button {
+        isAppStoreManagementPresented = true
+      } label: {
+        SourceRow(
+          title: Text(
+            "Through the App Store", tableName: "Subscriptions",
+            comment:
+              "On the subscription page, labels Plus bought in the App Store, where it's managed."),
+          systemImage: "iphone"
+        ) {
+          Image(systemName: "arrow.up.right.square")
+            .foregroundStyle(.mutedForeground)
         }
       }
-      .listRowSeparator(.hidden)
+      .foregroundStyle(.primary)
+    case .google:
+      Link(destination: URL(string: "https://play.google.com/store/account/subscriptions")!) {
+        SourceRow(
+          title: Text(
+            "Through Google Play", tableName: "Subscriptions",
+            comment:
+              "On the subscription page, labels Plus bought in Google Play, where it's managed."),
+          systemImage: "iphone"
+        ) {
+          Image(systemName: "arrow.up.right.square")
+            .foregroundStyle(.mutedForeground)
+        }
+      }
+      .foregroundStyle(.primary)
+    case nil:
+      SourceRow(
+        title: Text(
+          "Added by Zoonk", tableName: "Subscriptions",
+          comment:
+            "On the subscription page, labels Plus that Zoonk added to the learner's account for free."
+        ),
+        systemImage: "gift"
+      ) {
+        Link(destination: AccountLinks.support) {
+          Label {
+            Text("Write to us", tableName: "Subscriptions")
+          } icon: {
+            Image(systemName: "envelope")
+          }
+        }
+        .buttonStyle(.outline)
+        .controlSize(.small)
+      }
+    }
+  }
+}
+
+/// Main's `PlanStatus`: active quietly in ink; ending or unpaid in amber, which asks for a look.
+private struct PlanStatus: View {
+  enum State {
+    case active
+    case ending
+    case unpaid
+  }
+
+  let state: State
+
+  var body: some View {
+    Label {
+      switch state {
+      case .active:
+        Text("Active", tableName: "Subscriptions", comment: "Status for an active subscription")
+      case .ending:
+        Text("Ending", tableName: "Subscriptions", comment: "A subscription set to end")
+      case .unpaid:
+        Text(
+          "Payment failed", tableName: "Subscriptions",
+          comment:
+            "Beside Plus on the subscription page when the last renewal payment didn't go through.")
+      }
+    } icon: {
+      Image(
+        systemName: state == .active
+          ? "checkmark.circle" : state == .ending ? "pause.circle" : "exclamationmark.circle")
+    }
+    .labelStyle(.titleAndIcon)
+    .typeStyle(.meta.weight(.medium))
+    .foregroundStyle(state == .active ? Color(.foreground) : Color.warningText)
+  }
+}
+
+/// Main's `PlanDateReadout`: the day Plus renews or ends, large, with the days left to it.
+/// VoiceOver hears the plan's sentence instead.
+private struct PlanDateReadout: View {
+  struct PlanDay {
+    enum Kind {
+      case ends
+      case renews
+      case until
+    }
+
+    let kind: Kind
+    let moment: Date
+  }
+
+  let date: PlanDay
+
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibilityWeight
+
+  var body: some View {
+    let unitFont = BigQuantity.unitFont(
+      dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight)
+    let daysLeft = max(0, Int((date.moment.timeIntervalSinceNow / 86_400).rounded(.up)))
+
+    ViewThatFits(in: .horizontal) {
+      HStack(alignment: .firstTextBaseline, spacing: 16) {
+        bigDay(unitFont: unitFont)
+        Spacer(minLength: 0)
+        left(daysLeft)
+      }
+
+      VStack(alignment: .leading, spacing: 4) {
+        bigDay(unitFont: unitFont)
+        left(daysLeft)
+      }
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(sentence)
+  }
+
+  private func bigDay(unitFont: Font) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: 8) {
+      Group {
+        if date.kind == .renews {
+          Text(
+            "renews", tableName: "Subscriptions",
+            comment:
+              "Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”."
+          )
+        } else {
+          Text(
+            "until", tableName: "Subscriptions",
+            comment:
+              "Small word before the big date on the Plus card of the subscription page: the last day of Plus, as in “until Nov 27 2027”."
+          )
+        }
+      }
+      .font(unitFont)
+      .foregroundStyle(.mutedForeground)
+
+      Text(verbatim: PlanDate.moment(date.moment, .row, year: .never))
+        .typeStyle(
+          TypeStyle(
+            size: 48, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04,
+            isTabular: true)
+        )
+        .foregroundStyle(Color(.foreground))
+
+      Text(verbatim: PlanDate.year(date.moment))
+        .typeStyle(TypeStyle(size: 20, relativeTo: .title3, weight: .medium, isTabular: true))
+        .foregroundStyle(.mutedForeground)
+    }
+    .lineLimit(1)
+    .minimumScaleFactor(0.7)
+  }
+
+  private func left(_ days: Int) -> some View {
+    Text(
+      "\(days) days left", tableName: "Subscriptions",
+      comment:
+        "On the Plus card of the subscription page, beside the big date: how many days are left until it."
+    )
+    .typeStyle(.data)
+    .foregroundStyle(.mutedForeground)
+  }
+
+  private var sentence: Text {
+    switch date.kind {
+    case .ends: plusEnds(on: date.moment)
+    case .renews: renews(on: date.moment)
+    case .until:
+      Text(
+        "You have Plus until \(day(date.moment)).", tableName: "Subscriptions",
+        comment: "When Plus that Zoonk added to the account ends")
+    }
+  }
+}
+
+/// A row naming where Plus came from, with what changes it at its end.
+private struct SourceRow<Trailing: View>: View {
+  let title: Text
+  let systemImage: String
+  @ViewBuilder let trailing: Trailing
+
+  var body: some View {
+    ListRow(title, valuePart: .declared) {
+      RowSymbol(systemImage)
+    } trailing: {
+      trailing
+        .layoutPart(.end, words: false)
+    }
+  }
+}
+
+/// Plus bought on the website, which only the website changes.
+private struct WebsiteRow: View {
+  let web: WebPlus
+
+  var body: some View {
+    SourceRow(
+      title: Text(
+        "Through the website", tableName: "Subscriptions",
+        comment:
+          "On the subscription page, labels Plus bought on the Zoonk website, where it's managed."),
+      systemImage: "creditcard"
+    ) {
+      Link(destination: AccountLinks.subscription) {
+        if web.state == .unpaid {
+          Text(
+            "Update payment", tableName: "Subscriptions",
+            comment:
+              "At the end of the “Through the website” row when the last renewal payment failed: opens the website to fix it."
+          )
+        } else {
+          Text(
+            "Manage", tableName: "Subscriptions",
+            comment:
+              "At the end of the “Through the website” row: opens the website, where Plus bought there is changed."
+          )
+        }
+      }
+      .buttonStyle(.outline)
+      .controlSize(.small)
     }
   }
 }
@@ -752,18 +971,7 @@ private struct FreePlanCard: View {
           }
 
           Divider()
-        case .free:
-          Text(
-            "What you have now", tableName: "Subscriptions",
-            comment:
-              "On the Free card, in the button's place, for a learner who doesn't have Plus: it tells them this card is what they have today. Don't call it a “plan” or use your language's word for the learner's study plan."
-          )
-          .typeStyle(.body.weight(.medium))
-          .foregroundStyle(.mutedForeground)
-          .frame(maxWidth: .infinity, minHeight: ZoonkButtonStyle.height(.large))
-
-          Divider()
-        case .visitor, .subscribed:
+        case .visitor, .free, .subscribed:
           EmptyView()
         }
 
@@ -797,6 +1005,8 @@ private struct FreePlanCard: View {
       .frame(maxWidth: .infinity, alignment: .leading)
     } label: {
       Text("Free", tableName: "Subscriptions", comment: "The free plan's name")
+        .typeStyle(.section)
+        .accessibilityAddTraits(.isHeader)
     }
   }
 
@@ -808,6 +1018,122 @@ private struct FreePlanCard: View {
 
   private func item(_ title: Text) -> some View {
     CheckItem(title: title)
+  }
+}
+
+/// Main's `FreeAllowance`: the Free plan a learner is on, leading in the Free card's place, each
+/// allowance drawn as cells with what's left of it.
+private struct FreeAllowanceCard: View {
+  private struct Line: Identifiable {
+    let id: String
+    let title: Text
+    let allowance: Allowance
+  }
+
+  private let lines: [Line]
+
+  init?(_ plan: PlanAllowance) {
+    let items = plan.items?.items ?? []
+
+    func item(_ kind: String, total: (LearnerAllowance.Item) -> Int?) -> Allowance? {
+      guard let item = items.first(where: { $0.kind == kind }), let left = item.remaining,
+        let total = total(item)
+      else {
+        return nil
+      }
+
+      return Allowance(left: left, total: total)
+    }
+
+    let goals = plan.activeGoals.limit.map { limit in
+      Allowance(left: max(0, limit - plan.activeGoals.used), total: limit)
+    }
+
+    lines = [
+      item("lessonStart", total: \.rollingLimit).map {
+        Line(
+          id: "lessons",
+          title: Text(
+            "Lessons", tableName: "Subscriptions",
+            comment:
+              "On the Free card of the subscription page, names the lessons a learner can start in 30 days."
+          ), allowance: $0)
+      },
+      goals.map {
+        Line(
+          id: "goals",
+          title: Text(
+            "Goals at once", tableName: "Subscriptions",
+            comment:
+              "On the Free card of the subscription page, names how many goals a learner can follow at the same time."
+          ), allowance: $0)
+      },
+      item("upload", total: \.dailyLimit).map {
+        Line(
+          id: "uploads",
+          title: Text(
+            "Uploads today", tableName: "Subscriptions",
+            comment:
+              "On the Free card of the subscription page, names the files a learner can upload today."
+          ), allowance: $0)
+      },
+    ].compactMap(\.self)
+
+    if lines.isEmpty {
+      return nil
+    }
+  }
+
+  var body: some View {
+    GroupBox {
+      VStack(alignment: .leading, spacing: 20) {
+        ForEach(lines) { line in
+          VStack(alignment: .leading, spacing: 10) {
+            AccessibilityStack(alignment: .firstTextBaseline, spacing: 12, stackedSpacing: 2) {
+              line.title
+                .typeStyle(.body.weight(.medium))
+
+              Spacer(minLength: 0)
+
+              Text(
+                "\(line.allowance.left) of \(line.allowance.total) left",
+                tableName: "Subscriptions",
+                comment:
+                  "On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”."
+              )
+              .typeStyle(.data)
+              .foregroundStyle(.mutedForeground)
+            }
+            .accessibilityElement(children: .combine)
+
+            AllowanceCells(allowance: line.allowance, size: .screen)
+              .accessibilityHidden(true)
+          }
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.top, 8)
+    } label: {
+      AccessibilityStack(alignment: .firstTextBaseline, spacing: 12, stackedSpacing: 4) {
+        Text("Free", tableName: "Subscriptions", comment: "The free plan's name")
+          .typeStyle(.section)
+          .accessibilityAddTraits(.isHeader)
+
+        Spacer(minLength: 0)
+
+        Label {
+          Text(
+            "What you have now", tableName: "Subscriptions",
+            comment:
+              "On the Free card, for a learner who doesn't have Plus: it tells them this card is what they have today. Don't call it a “plan” or use your language's word for the learner's study plan."
+          )
+        } icon: {
+          Image(systemName: "checkmark.circle")
+        }
+        .typeStyle(.note.weight(.medium))
+        .labelStyle(.titleAndIcon)
+      }
+    }
   }
 }
 
@@ -971,17 +1297,6 @@ extension AttributedString {
   private static func helpLink(_ words: String) -> AttributedString {
     var link = AttributedString(words)
     link.link = AccountLinks.support
-    return link
-  }
-
-  fileprivate static var supportEmail: AttributedString {
-    let address = String(
-      localized: "hello@zoonk.com", table: "Subscriptions",
-      comment:
-        "An email address, not a phrase: keep it unless the style guide gives the language its own inbox"
-    )
-    var link = AttributedString(address)
-    link.link = URL(string: "mailto:\(address)")
     return link
   }
 }

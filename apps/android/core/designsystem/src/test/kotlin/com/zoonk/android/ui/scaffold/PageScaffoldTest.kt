@@ -1,6 +1,7 @@
 package com.zoonk.android.ui.scaffold
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,12 +11,16 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +49,7 @@ import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.theme.ZoonkTheme
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -184,6 +190,36 @@ class PageScaffoldTest {
         val rail = rule.onNodeWithTag("rail").getUnclippedBoundsInRoot()
         assertEquals("the rail includes the 45dp cutout", 125f, (rail.right - rail.left).value, 1f)
         assertEquals("the arrow's ink on the words' edge", words.left.value, (back.left + 12.dp).value, 1f)
+    }
+
+    /** A list's title hands the name to the bar once it scrolls away, though the list keeps it composed just behind the screen. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp")
+    fun aListsTitleHandsTheNameToTheBarOnceItScrollsAway() {
+        val list = LazyListState()
+        rule.setContent {
+            ZoonkTheme {
+                PageScaffold(onBack = {}, title = { Text("An extra mock exam") }) { padding ->
+                    LazyColumn(
+                        Modifier.fillMaxSize().padding(padding),
+                        state = list,
+                        cacheWindow = LazyLayoutCacheWindow(behind = 1000.dp),
+                    ) {
+                        item { PageTitleRow("Take a mock exam") }
+                        item { Box(Modifier.fillMaxWidth().height(3000.dp)) }
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText("An extra mock exam").assertDoesNotExist()
+
+        repeat(20) {
+            rule.runOnIdle { runBlocking { list.scrollBy(40f) } }
+            rule.waitForIdle()
+        }
+
+        rule.onNodeWithText("An extra mock exam").assertIsDisplayed()
     }
 
     private companion object {

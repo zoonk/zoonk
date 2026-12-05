@@ -41,6 +41,7 @@ const SUMMARY: StudySessionSummary = {
   status: "completed",
   tomorrow: null,
   topHyperdrive: 0,
+  week: { days: [] },
 };
 
 describe(serializeStudySessionSummary, () => {

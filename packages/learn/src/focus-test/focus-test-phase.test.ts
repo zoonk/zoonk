@@ -26,7 +26,7 @@ function sittingWith(sitting: Partial<FocusTestSitting> = {}): FocusTestSitting 
     id: "sitting-1",
     minutes: 15,
     questions: 15,
-    subject: { key: "law", name: "Administrative Law", shortName: null },
+    subject: { colorKey: "history", key: "law", name: "Administrative Law", shortName: null },
     ...sitting,
   };
 }

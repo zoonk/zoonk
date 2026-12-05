@@ -29,6 +29,10 @@ async function startScheduledBlock({
 }): Promise<StartMockResult> {
   const started = await startStudyBlock({ blockId: block.id, input, sessionId: block.sessionId });
 
+  if (started.status === "lessonRefused") {
+    return { status: "notFound" };
+  }
+
   if (started.status === "earlierFirst" || started.status === "questionsNeeded") {
     throw new Error(`Mock block ${block.id} was refused by the session start: ${started.status}.`);
   }

@@ -166,7 +166,6 @@
   "onboarding_placement_waiting_time": "abd23a4476c9ac8ed814d2eac43e334dfa95c065b27f4b8751e57bd0c5dd6a42",
   "onboarding_plan_answers_saved": "ff350bfc6d62fef652b807614e17a114fd87bb4548fbef520ac55c91228e4da7",
   "onboarding_plan_not_started": "9639c17f63a47cfa0a03213704b02184040660fde5bffe4dc128dd706e253660",
-  "onboarding_plan_ready_goal": "4cdde6bf6e199f097695525ffe075f74ed9d97e7ea0b86615e5d1e754a85bca8",
   "onboarding_plan_so_far": "8176186c9167ae3ef30b5c30e287c9b70fc9efa627dca4b78b4fd8dbad6b12be",
   "onboarding_plan_stopped": "482f96cc8452da0f4beb52bcdedcd268eede3e3b2e756c94303cf3099694ae09",
   "onboarding_position_label": "947203b54a74c1ca32585c8955512d03261339dbf105335838ae301d057783e3",
@@ -211,11 +210,8 @@
   "onboarding_reason_work_description": "e4d282aaf14aeb61d4878c4e830c71e3e71db37e47e83bf827b751d37ace9031",
   "onboarding_reason_your_words": "aa0e5870452bbdafef463544701364a6115c6e62f588b1b90ca403ac79e16725",
   "onboarding_remove_material": "4bdd4c5d657ce9135004cd1f21b0f329c8c901c9513323f160645f6263d2038a",
-  "onboarding_reveal_a_day": "de71bdf5cef42b37812ef54f27f7ac463d9e345ce8e52162367150614ffdf5b7",
   "onboarding_reveal_building_description": "c96e933fa68dbcdd8a27cd64e02372ac1e849e10f88cac7c15af5ca8a48aa5ff",
   "onboarding_reveal_building_title": "02217615ae2374a8c718a9846c51e70bcb5c61e74b57c2cae014e74b57edd692",
-  "onboarding_reveal_days": "d72dfc155249e4c1fd9853b2f132699e26f8ca18a1dc1489bc419ed1104c0ee2",
-  "onboarding_reveal_days_estimated": "50babd1e8c4ad8487c395195c832ce5cd4e0ffd65b386279620dd7345163e2c2",
   "onboarding_reveal_estimated_finish": "6eb371e4de88f6371b001ca72e23b876186b867dcb5dcff02775615cb2540e55",
   "onboarding_reveal_no_sitting": "80554bdfa1749f17da1d5b064ae0a4792963d8e3def02fa0f54b1e1b73ee686e",
   "onboarding_reveal_notice_day_estimated": "4714b6ff37bbf4b61fdb20f25d0499d6a383784b4fea46983aa69892fbc053d8",
@@ -234,8 +230,6 @@
   "onboarding_reveal_reading_title": "5c82d729e3d6bfcc7b11a4932e22d19cf7fd95843d0493567719b18223ceecca",
   "onboarding_reveal_save_note": "072698f4d7753153944ee898d1f7270ec851072bb12aeffd275ec8543c9a7fa5",
   "onboarding_reveal_start": "fdc11dd0e6a007e94efcd734c929500b6eebb2455b32bdc47465d6b14d3204af",
-  "onboarding_reveal_until_date": "dea8d3ddcd26551bfdb561be02d77f3575fb79dc2de11a13b79aa4b043774ed2",
-  "onboarding_reveal_until_exam": "0546f3e35315be5dd0d80680ff58179859dba31e2ca3e5057b9ff7bac0d32895",
   "onboarding_reveal_usual_structure": "ae747113978d4c2e4ade68f26bb21995965fc9fbc1d8714076c3454bef4c29a1",
   "onboarding_reveal_weekends": "2aca0e01c7ce7446551bf1238f82dc0c93f36dd6a594fed1503472414fa27e41",
   "onboarding_rewrite_hint": "0e7bf9c6a5cebdff6886d1cc2518aeaf6043f7dae02f102fdc8e2dcfd3b6514d",
@@ -297,8 +291,7 @@
   "onboarding_set_end_date": "c9cc0b0a62d5e5f8419a4962c9588cf93ae6232eb2983c872389bc3a301d6e54",
   "onboarding_skip": "b98c9129572f83bfecd3d19575cc47aebe0ec914a57ff97c8771422538b0e10c",
   "onboarding_source": "48941204c2e9deeaf68b143588cc141ed544ac2d5f0cd8b4193b1e5fa0e4cc53",
-  "onboarding_start_description": "0c7b59c254ed98c694dad3c569e35e5828233b45b9d68d35beedf9e470b26301",
-  "onboarding_start_description_shared": "c3381fa7f15f57d5c19cb4d2ecde23f1858051344b32c49e084a17c13aac0079",
+  "onboarding_start_description_shared": "20dab0edf8796317ce0945c0fe50191c8b11561b91e4fe49e50cc5197b4693c1",
   "onboarding_start_free": "6ebb5bc3c6f79f19950f03f0ca64ccda314d15b254c3a7c7c4518e7ea9ce3164",
   "onboarding_start_musicianship": "be034300745fb26cda03de8feada4e8ff6e9c8c6d7fe054170dd9de77e7b209c",
   "onboarding_start_over": "db2e2e78bcc5418c8c8d3ed7f93dae05956077af8e87639864b667e278f6b978",
@@ -306,7 +299,6 @@
   "onboarding_start_over_description": "0ad03e0db5cbfa6098d66fa2756e737d22569d376c63ac59992b4ca0440d395a",
   "onboarding_start_over_title": "4b7a16682b14a0a4693676b44d618baa8b177ea5aef277162e548998af9f63d5",
   "onboarding_start_title": "f4d8f63f1e78c5f251f926b38d662e634a9b424efe387c212aa0f0f2d1409dbd",
-  "onboarding_step_of": "04c72883bc2c08c79421ee240eb8818ff186ea1fb0db686ebf3f2af9d8903602",
   "onboarding_study_days": "40625aae3b47d08b61bde97e9013a6cf59d6c0eb107bf74f59c5f6db1ed9cecc",
   "onboarding_study_material": "cdc4055f3c47b51431bbd84b2a68c89cbfcb2b3b3de1f3380dd97c7a8bec38cd",
   "onboarding_subjects_description": "f11c84d168f18128664ac12af8440bf808e3b3feb0c5b8132dd33e0d3a919ef9",
@@ -320,14 +312,14 @@
   "onboarding_unclear_title": "2417df6bf55ea5352c045fa6d1bf40eab4a68b46976826fbe961d23c0fe2ed90",
   "onboarding_understanding_description": "51ad6b250c2fa909292140ac241aa632cc7d5155322a262d670730b37ae431bb",
   "onboarding_understanding_title": "cbbada112ace713c1a08a70d5959992012e97fe6482b4e7aedc055c57cb59b1e",
-  "onboarding_understood_description": "51089130665494cfcc1cb3025163514914fe3cad088e99ffde0f13bdb1eb1d11",
-  "onboarding_understood_description_shared": "0df1fc1a90cc8f776b17d331056240ddfa67c6fde311d6654833fb39d5abf092",
+  "onboarding_understood_description_shared": "673ba5263840a89342930cc5093e74bfd5e54876759d1e4db2fb0eeee8d8f977",
   "onboarding_understood_free_account_title": "0f0f3b6cdc681147d46608c9841db880a46e707ba027454debc9d20e83ca37dd",
   "onboarding_understood_locked_line_more": "f26e8fc75537c49d5e2193eaa79d5f386b5f85ded4f12aff93b742778e8288a6",
   "onboarding_understood_locked_line_one": "9289d0d7ed147819617719ff97c9f89b936e5f216adf603c6909ce1afb36561a",
   "onboarding_understood_locked_title": "7cd725a06a0d54404b0549640607f2ccb0577c0c0e94f86a0bcb7ed0757487c3",
   "onboarding_understood_title": "20ee9b743cf1e19a3184660b91421189895c02a2bb4deb57bcf2124f7d10814e",
   "onboarding_upload_file": "d01541b890e3c3db306109368d4de283145a716cdbae09068ef1c63876f0ed88",
+  "onboarding_uploads_left": "7b5b576b0d1891213164aca1fb7e46a594327cff06e9887f36e61ccf7b46c1ac",
   "onboarding_use_this_date": "c57b07288d3ebef892e18c179571414728695298cc90d8543a351b7f2940b495",
   "onboarding_variety_description": "fd3a17cd90c41100c16286309d43f7c9844739bd96a202bdc7a195e36b43d79d",
   "onboarding_variety_none": "2e6696f07d954b333200bc6dad45f6dece8fcec99051d94a53efed271b2a1a03",
@@ -347,10 +339,8 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="onboarding_start_title">Quel est ton objectif ?</string>
-    <!-- Under the title. "Tell us in your own words" asks the learner to describe their goal. -->
-    <string name="onboarding_start_description">Dis-le-nous avec tes mots. Nous préparerons ton plan.</string>
-    <!-- Under the title when the goal starts from a plan someone shared. "Tell us in your own words" asks the learner to describe their goal. -->
-    <string name="onboarding_start_description_shared">Dis-le-nous avec tes mots. Ton plan part du plan qu’une personne a partagé avec toi.</string>
+    <!-- Under the title when the goal starts from a plan someone shared. -->
+    <string name="onboarding_start_description_shared">Ton plan est basé sur le plan que quelqu’un a partagé avec toi.</string>
     <!-- Aside on wide screens. -->
     <string name="onboarding_how_it_works">Comment ça marche</string>
     <string name="onboarding_how_it_works_say">Dis ce que tu veux accomplir</string>
@@ -396,9 +386,8 @@
     <string name="onboarding_understanding_title">Compréhension de ton objectif</string>
     <string name="onboarding_understanding_description">Ensuite, nous te montrerons ce que nous avons compris.</string>
     <string name="onboarding_understood_title">Voici ce qu’on a compris</string>
-    <string name="onboarding_understood_description">Tu pourras tout modifier plus tard.</string>
     <!-- When the learner's words became more than one goal. -->
-    <string name="onboarding_understood_description_shared">Ces objectifs se partagent ta durée quotidienne. Tu pourras tout modifier plus tard.</string>
+    <string name="onboarding_understood_description_shared">Ces objectifs se partagent ton temps d’étude quotidien.</string>
     <!-- Under the goals a guest typed past the one they can start: a free account studies more goals at once. -->
     <string name="onboarding_understood_free_account_title">Plus d’objectifs à la fois avec un compte gratuit</string>
     <!-- Under the goals typed past the ones the learner can study at once. -->
@@ -706,8 +695,6 @@
     <string name="onboarding_decide_later">Décider plus tard</string>
     <string name="onboarding_buddy_title">Choisis ton binôme</string>
     <string name="onboarding_buddy_description">Ton binôme grandit à mesure que tu apprends.</string>
-    <!-- Screen reader name of the step dots, like "Step 2 of 6". -->
-    <string name="onboarding_step_of">Étape %1$d sur %2$d</string>
     <string name="onboarding_more">Plus</string>
     <string name="onboarding_finish_later">Terminer plus tard</string>
     <string name="onboarding_finish_later_description">Tes réponses sont conservées</string>
@@ -740,23 +727,7 @@
     <string name="onboarding_reveal_reading_line_dates">Vérification des dates et du format de l’examen…</string>
     <string name="onboarding_reveal_reading_line_fit">Intégration de ces éléments à ton plan…</string>
     <string name="onboarding_see_plan">Voir le plan</string>
-    <string name="onboarding_plan_ready_goal">Ton plan %1$s est prêt.</string>
-    <string name="onboarding_reveal_a_day">par jour</string>
     <string name="onboarding_reveal_weekends">%1$s le week-end</string>
-    <string name="onboarding_reveal_until_exam">avant l’examen</string>
-    <!-- A big number of days over "until the exam" or "until your date". -->
-    <plurals name="onboarding_reveal_days">
-        <item quantity="one">%1$s jour</item>
-        <item quantity="many">%1$s jours</item>
-        <item quantity="other">%1$s jours</item>
-    </plurals>
-    <!-- The same days while the date is an estimate. -->
-    <plurals name="onboarding_reveal_days_estimated">
-        <item quantity="one">~%1$s jour</item>
-        <item quantity="many">~%1$s jours</item>
-        <item quantity="other">~%1$s jours</item>
-    </plurals>
-    <string name="onboarding_reveal_until_date">avant la date prévue</string>
     <string name="onboarding_reveal_estimated_finish">fin estimée</string>
     <string name="onboarding_whats_next">La suite</string>
     <string name="onboarding_your_plan_ready">Ton plan est prêt</string>
@@ -811,4 +782,10 @@
     <!-- A badge beside the content country in "Here's what we understood": the country came from where the learner said they live, as "you said" marks what came from their words. -->
     <string name="onboarding_country_from_home">là où tu vis</string>
     <string name="onboarding_test_question_progress">Question %1$d sur %2$d</string>
+    <!-- Beside the cells of uploads a free learner has left, as in "2 uploads left". -->
+    <plurals name="onboarding_uploads_left">
+        <item quantity="one">%1$s envoi restant</item>
+        <item quantity="many">%1$s envois restants</item>
+        <item quantity="other">%1$s envois restants</item>
+    </plurals>
 </resources>

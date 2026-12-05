@@ -24,7 +24,7 @@ async function next(label = /^Continue/u) {
 }
 
 describe("lesson feedback", () => {
-  it("shows the verdict and one why, with one line on what happens next", async () => {
+  it("shows the verdict and one why, and says the miss was saved and comes back", async () => {
     const lesson = buildLesson([teachingStep("check"), teachingStep("check")]);
     renderLessonPlayer({ lesson });
 
@@ -44,7 +44,7 @@ describe("lesson feedback", () => {
     await next();
     await answer(WRONG_OPTION, "Not quite");
 
-    await expectCount(page.getByRole("radio"), 2);
+    await expectCount(page.getByRole("radio"), 3);
 
     const wrongPick = page.getByRole("radio", { name: WRONG_OPTION });
     await expect.element(wrongPick).toHaveAttribute("data-result", "wrong");
@@ -55,17 +55,12 @@ describe("lesson feedback", () => {
       .toMatchTextContent(/Correct/u);
 
     const panel = page.getByRole("region", { name: "Answer feedback" });
-    await expect.element(panel.getByText("Saved to your mistakes", { exact: false })).toBeVisible();
-
-    const notes = page.getByRole("paragraph").filter({ hasText: "Saved to your mistakes" });
-
-    await expect
-      .element(notes)
-      .toHaveTextContent("Saved to your mistakes · back at the end of this lesson");
+    await expect.element(panel.getByText("Saved", { exact: true })).toBeVisible();
+    await expect.element(panel.getByText("Saved to your mistakes")).toBeInTheDocument();
 
     await expect
-      .element(page.getByText("This question comes back at the end of the lesson"))
-      .not.toBeInTheDocument();
+      .element(panel.getByText("This question comes back at the end of the lesson"))
+      .toBeInTheDocument();
   });
 
   it("shows Hyperdrive quietly from three right answers in a row, counting the session's streak", async () => {

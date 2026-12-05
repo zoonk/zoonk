@@ -61,6 +61,15 @@ describe(getNextStopLesson, () => {
     expect(getNotWritten({ ...facts, lesson })).toStrictEqual({ limit, status: "refused" });
   });
 
+  it("says a cap refused Try again, in place of the try that failed", () => {
+    const limit = { period: "day", status: "limitReached", tier: "free" } as const;
+    const facts = { limit, request: IDLE, step: lessonStep("failed") };
+    const lesson = getNextStopLesson(facts);
+
+    expect(lesson).toBe("failed");
+    expect(getNotWritten({ ...facts, lesson })).toStrictEqual({ limit, status: "refused" });
+  });
+
   it("opens a written lesson even when the address still carries the request that wrote it", () => {
     const facts = { request: ASKED, step: lessonStep("ready") };
 

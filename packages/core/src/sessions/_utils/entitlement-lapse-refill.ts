@@ -4,12 +4,12 @@ import {
   type findActiveSubscription,
   findActiveSubscriptionForUser,
 } from "../../auth/subscription";
-import { loadWeeklyQuiz } from "../../checkpoints/_utils/load-weekly-challenge";
 import {
   arePhaseChallengesRequired,
   shouldRefillAfterEntitlementLapse,
   withoutLockedPhaseChallenges,
 } from "../../checkpoints/_utils/phase-challenge-access";
+import { loadWeeklyQuiz } from "../../checkpoints/_utils/weekly-conversation";
 import { sumBlockMinutes } from "../block-minutes";
 import { readBlockPayload } from "../block-payload";
 import { hasSameBlocks } from "./day-block-content";
@@ -45,7 +45,7 @@ async function toWeeklyQuizzes({
       const payload = readBlockPayload(call);
       const { checkpoint } = payload;
 
-      if (checkpoint?.kind !== "weekly") {
+      if (checkpoint?.kind !== "weekly" || checkpoint.weeklyActivity) {
         return [];
       }
 

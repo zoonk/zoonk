@@ -283,6 +283,8 @@ struct GuitarFretboard: View {
   let nameOf: (Int) -> String
   /// Picking a fret (or nil to mute) for a string; without it the fretboard only shows.
   var onChange: ((Int, Int?) -> Void)?
+  /// A checked neck keeps its pickers' room, as played, but takes no more picks.
+  var isLocked = false
 
   /// How tab and chord charts mark a string that isn't played.
   private static let mutedMark = "×"
@@ -394,6 +396,7 @@ struct GuitarFretboard: View {
       }
     }
     .buttonStyle(.plain)
+    .disabled(isLocked)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(MusicLabels.string(string))
     .accessibilityValue(
@@ -401,6 +404,10 @@ struct GuitarFretboard: View {
         fret: current, midi: current.map { Guitar.noteMidi(string: string, fret: $0) })
     )
     .accessibilityAdjustableAction { direction in
+      guard !isLocked else {
+        return
+      }
+
       let index = options.firstIndex(of: current) ?? 0
       let next = direction == .increment ? min(index + 1, options.count - 1) : max(index - 1, 0)
 
@@ -416,8 +423,12 @@ struct GuitarFretboard: View {
         .fill(.mutedForeground.opacity(0.5))
         .frame(height: 1)
 
+      // Every string holds a mark's room, so a row is as tall with a note on it as without, at
+      // every text size.
       if voicing[string] == fret, fret > 0 {
         NoteMark(kind: markOf(string), label: nameOf(Guitar.noteMidi(string: string, fret: fret)))
+      } else {
+        NoteMark(kind: .new, label: "").hidden()
       }
     }
     .frame(minWidth: 44, maxWidth: .infinity, minHeight: height, maxHeight: .infinity)

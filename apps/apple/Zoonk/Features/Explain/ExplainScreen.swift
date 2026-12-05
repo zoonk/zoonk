@@ -112,7 +112,7 @@ private struct ExplanationOutline: View {
   var body: some View {
     ZoonkList {
       Section {
-        PageHeader(Text(explanation.title), chip: Chip(quickExplanationLabel))
+        PageHeader(explanation.title, chip: Chip(quickExplanationLabel))
           .listRowBackground(Color.clear)
       }
 
@@ -235,8 +235,8 @@ private struct ExplainEnding: View {
       Section {
         VStack(alignment: .leading, spacing: 24) {
           PageHeader(
-            Text(
-              "Now you know", tableName: "Explain",
+            LocalizedStringResource(
+              "Now you know", table: "Explain",
               comment: "Title of a quick explanation's ending; the question shows under it"),
             supporting: Text(explanation.title))
 
@@ -249,10 +249,6 @@ private struct ExplainEnding: View {
           } else if let summary = completion.summary {
             LessonReadouts(correct: correct, answered: answered, brainPower: summary.brainPower)
               .celebratesOnce(id: summary)
-          }
-
-          if !isSaving, let day = completion.summary?.day {
-            DayMomentSections(result: day, chapter: completion.summary?.finishedChapter)
           }
         }
         .listRowBackground(Color.clear)

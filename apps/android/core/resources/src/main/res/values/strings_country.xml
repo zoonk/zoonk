@@ -23,8 +23,6 @@
     <string name="country_content_value">Content country: %1$s</string>
     <!-- A label in the plan: the country of an exam from another country. The country's name follows it as a value. -->
     <string name="country_exam_label">Exam country</string>
-    <!-- A label in the plan: the language lessons use, such as "Portuguese (Brazil)", shown when the content's country speaks the language another way. -->
-    <string name="country_lesson_language_label">Lesson language</string>
     <!-- %1$s is a language with its country, such as "Portuguese (Brazil)"; it always follows the colon, so it never needs an article or a case. -->
     <string name="country_lesson_language_value">Lesson language: %1$s</string>
     <!-- The title of a dialog confirming a new content country for a started plan. -->

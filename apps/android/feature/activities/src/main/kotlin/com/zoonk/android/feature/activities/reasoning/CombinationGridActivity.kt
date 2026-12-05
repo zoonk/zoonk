@@ -72,6 +72,7 @@ import com.zoonk.android.feature.activities.gridAnswer
 import com.zoonk.android.feature.activities.gridCells
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.player.model.ActivityAnswer
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -105,8 +106,9 @@ private fun CombinationGridActivity(props: ActivityProps) {
     }
     var activeCell by rememberSaveable { mutableStateOf(nextEmptyCell(fill, null)) }
     val editable = !props.isLocked && !isReadOnly
-    val counted = if (props.isChecked) countedCells(check, output, grid.cells) else null
     val right = props.expected.gridCells ?: grid.cells
+    val counts = countedCells(check, output, right)
+    val counted = counts.takeIf { props.isChecked }
 
     fun pick(value: String) {
         val cell = activeCell ?: return
@@ -124,20 +126,39 @@ private fun CombinationGridActivity(props: ActivityProps) {
             checked = counted?.let { GridChecked(it, right) },
             onSelectCell = if (editable && !props.isChecked) ({ activeCell = it }) else null,
         )
-        if (!isReadOnly || !counted.isNullOrEmpty() || (grid.isAllele && props.isExploring)) {
+        val caption = captionRoom(grid, props.isExploring, props.isChecked, counts.size)
+        if (caption != CaptionRoom.None) {
             GridCaption(
                 grid = grid,
                 fill = fill,
-                counted = counted?.size?.takeIf { check !is InteractionCheckValue },
+                counted = (counted ?: counts.takeIf { caption == CaptionRoom.Held })?.size?.takeIf { check !is InteractionCheckValue },
                 expected = if (props.isChecked && !isReadOnly) right else emptyList(),
                 outputName = outputName(grid, output),
+                modifier = if (caption == CaptionRoom.Held) Modifier.reservesRoom() else Modifier,
             )
         }
-        if (!props.isChecked && !isReadOnly) {
-            GridPalette(grid, activeCell, enabled = editable, onPick = ::pick)
+        if (!isReadOnly) {
+            GridPalette(grid, activeCell, enabled = editable && !props.isChecked, isChecked = props.isChecked, onPick = ::pick)
         }
     }
 }
+
+private enum class CaptionRoom { Shown, Held, None }
+
+/** A grid read, not filled, says what its check counted; that line's room is held from the start, so the check moves nothing. */
+private fun captionRoom(
+    grid: CombinationGrid,
+    isExploring: Boolean,
+    isChecked: Boolean,
+    counts: Int,
+): CaptionRoom =
+    when {
+        grid.isFillable && !isExploring -> CaptionRoom.Shown
+        isExploring -> if (grid.isAllele) CaptionRoom.Shown else CaptionRoom.None
+        counts == 0 -> CaptionRoom.None
+        isChecked -> CaptionRoom.Shown
+        else -> CaptionRoom.Held
+    }
 
 private val FillSaver = listSaver<GridFill, String?>(save = { it }, restore = { it })
 
@@ -556,6 +577,7 @@ private fun GridCaption(
     counted: Int?,
     expected: List<String>,
     outputName: String?,
+    modifier: Modifier,
 ) {
     val total = fill.size
     val text =
@@ -588,7 +610,7 @@ private fun GridCaption(
 
     Text(
         text,
-        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
         style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
@@ -600,6 +622,7 @@ private fun GridPalette(
     grid: CombinationGrid,
     activeCell: Int?,
     enabled: Boolean,
+    isChecked: Boolean,
     onPick: (String) -> Unit,
 ) {
     val question =
@@ -609,14 +632,19 @@ private fun GridPalette(
             else -> stringResource(R.string.activities_reasoning_grid_what_goes, activeCell + 1)
         }
 
+    // Checked, the values stay where they were, dimmed, with nothing to press, so the page under them holds still.
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(question, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
+        Text(
+            question,
+            Modifier.then(if (isChecked) Modifier.reservesRoom() else Modifier),
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+        )
         ActivitySelectGrid(grid.options, label = question, columns = if (grid.isAllele) 3 else 4) { option ->
             ActivityTile(
                 picked = false,
                 result = null,
                 onClick = { onPick(option) },
-                modifier = Modifier.heightIn(min = 56.dp).alpha(if (activeCell == null) DISABLED_ALPHA else 1f),
+                modifier = Modifier.heightIn(min = 56.dp).alpha(if (activeCell == null || isChecked) DISABLED_ALPHA else 1f),
                 enabled = enabled && activeCell != null,
                 role = Role.Button,
             ) {

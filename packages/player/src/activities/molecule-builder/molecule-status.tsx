@@ -38,10 +38,13 @@ function useBuildState(build: Build) {
 function MoleculeSelectionGuidance({
   build,
   elements,
+  isHeld,
   selectedName,
 }: {
   build: Build;
   elements: readonly string[];
+  /** The guidance leaves at a check and keeps its room. */
+  isHeld: boolean;
   selectedName: string | null;
 }) {
   const t = useExtracted();
@@ -61,7 +64,12 @@ function MoleculeSelectionGuidance({
   ]);
 
   return (
-    <div className="text-muted-foreground grid grid-cols-1 text-xs wrap-anywhere tabular-nums">
+    <div
+      className={cn(
+        "text-muted-foreground grid grid-cols-1 text-xs wrap-anywhere tabular-nums",
+        isHeld && "invisible",
+      )}
+    >
       {/* Size the same grid cell with every possible hint before the learner selects an atom. */}
       {[...variants].map((text) => (
         <span
@@ -103,9 +111,12 @@ export function MoleculeStatus({
         {state.text}
       </p>
 
-      {!isChecked && (
-        <MoleculeSelectionGuidance build={build} elements={elements} selectedName={selectedName} />
-      )}
+      <MoleculeSelectionGuidance
+        build={build}
+        elements={elements}
+        isHeld={isChecked}
+        selectedName={selectedName}
+      />
     </div>
   );
 }

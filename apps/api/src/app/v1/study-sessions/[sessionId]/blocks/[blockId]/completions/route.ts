@@ -6,6 +6,7 @@ import { studySessionError } from "@/lib/study-session-errors";
 import { serializeStudyBlockCompletion } from "@zoonk/core/sessions/completion-contract";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
 import { finishStudyBlock } from "@zoonk/core/sessions/finish-study-block";
+import { getStudyBlockStory } from "@zoonk/core/sessions/get-study-block-story";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createCompletion(
@@ -31,3 +32,14 @@ async function createCompletion(
 }
 
 export const POST = withApiErrorBoundary(createCompletion);
+
+async function readStory(
+  _request: NextRequest,
+  context: RouteContext<"/v1/study-sessions/[sessionId]/blocks/[blockId]/completions">,
+) {
+  const path = await readPathParams(context, studyBlockPathParamsSchema);
+  const outcome = await getStudyBlockStory(path);
+  return outcome.status === "ready" ? NextResponse.json(outcome.story) : studySessionError(outcome);
+}
+
+export const GET = withApiErrorBoundary(readStory);

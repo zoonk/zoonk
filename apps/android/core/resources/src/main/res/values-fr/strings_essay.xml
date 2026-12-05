@@ -63,7 +63,6 @@
   "essay_not_saved": "2f3e59a4afa574435826c880d6c06122af541d1c1fc72247a394445616ee316f",
   "essay_nothing_left": "5442888b5b73c38f339a23169c63df082560d62e3f5fc3ee811e149012e2d70a",
   "essay_nothing_lost": "3e203f1ed8069ecbe3055faa64a6dcafa6999cac1b5bc6f624b8f67519e0d03c",
-  "essay_of_max": "7c8edebc5a3c9d3a0514f6ea3e0129e4ec0024dc3ec1b8301a137f28214fdc08",
   "essay_part_minimum": "64b0b9980d69f638521be607ac9427ce3d6886f6e28b22b33e44d03d4dfcfc7c",
   "essay_part_minimum_points": "0a8b86b4d1d6769a9296350f1f2898c06dcf204a4a6db877bd42ce27cd5b412e",
   "essay_part_minimum_total": "09d44912a0ebc66edfdd063b277a859dd7b958ece77f4e5454ef2b8cd5ab7ab3",
@@ -160,8 +159,8 @@
     <string name="essay_your_answer">Ta réponse</string>
     <!-- A score's range, such as "610–680". -->
     <string name="essay_range">%1$s–%2$s</string>
+    <!-- Estimated points, like “54–61 of 100”: %1$s is the range, which a readout draws large wherever the sentence puts it. -->
     <string name="essay_points_of">%1$s sur %2$s</string>
-    <string name="essay_of_max">sur %1$s</string>
     <!-- A criterion's score, such as "7.13 of 9.5". -->
     <string name="essay_score_of">%1$s sur %2$s</string>
     <string name="essay_not_measured">Pas encore évalué</string>

@@ -6,7 +6,7 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { ProgressContent } from "../_components/progress-content";
 import { ProgressEmptyState } from "../_components/progress-empty-state";
 import { ScoreChart, ScoreChartSkeleton } from "./score-chart";
-import { ScoreTile, ScoreTileSkeleton } from "./score-stats";
+import { ScoreStats, ScoreStatsSkeleton } from "./score-stats";
 
 export async function ScoreContent() {
   const locale = await getAppLocale();
@@ -22,7 +22,7 @@ export async function ScoreContent() {
 
   return (
     <ProgressContent>
-      <ScoreTile performance={history} />
+      <ScoreStats performance={history} />
       <ScoreChart dataPoints={history.dataPoints} performance={history} />
     </ProgressContent>
   );
@@ -31,7 +31,7 @@ export async function ScoreContent() {
 export function ScoreContentSkeleton() {
   return (
     <ProgressContent>
-      <ScoreTileSkeleton />
+      <ScoreStatsSkeleton />
       <ScoreChartSkeleton />
     </ProgressContent>
   );

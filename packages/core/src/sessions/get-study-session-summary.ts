@@ -8,8 +8,10 @@ import { loadVisiblePhaseBlocks } from "../checkpoints/_utils/phase-challenge-ac
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readGoalPlan } from "../learner/_utils/read-goal-plan";
 import { readPreparationInputs } from "../learner/facts/preparation-inputs";
+import { readSavedPlan } from "../learner/facts/saved-plan";
 import { readActiveSubscription } from "../learner/facts/subscription";
 import { loadCeremony } from "../milestones/load-ceremony";
+import { loadStudyWeek } from "../progress/_utils/load-study-week";
 import { findReminderOffer } from "../reminders/_utils/reminder-offer";
 import { type ReminderOffer } from "../reminders/study-reminder-contract";
 import { readGoalLessons } from "../view-models/syllabus/_utils/load-goal-lessons";
@@ -38,11 +40,10 @@ import { EMPTY_WEEK, toStudyBlockViews, toStudySessionView } from "./_utils/sess
 import { type StudySessionRow, findOwnedStudySession } from "./_utils/study-session-access";
 import { scoreAnswers } from "./brain-power";
 import { type StudySessionTimeZoneInput } from "./contract";
+import { type WeekDay, toStudiedMinutes } from "./daily-goal";
 import { type ExtraTime } from "./extra-time";
 import { type Mission } from "./missions";
 import { getDayMissions } from "./missions/get-day-missions";
-
-const SECONDS_PER_MINUTE = 60;
 
 type Change<TValue> = { after: TValue; before: TValue };
 
@@ -81,6 +82,7 @@ type StudySessionSummary = {
   status: "active" | "completed" | "planned";
   tomorrow: { title: string } | null;
   topHyperdrive: number;
+  week: { days: WeekDay[] };
 };
 
 export type StudySessionSummaryResult =
@@ -140,6 +142,40 @@ async function readGoalSkillIds(goalId: string | null): Promise<string[]> {
   return plan.skills.map((skill) => skill.id);
 }
 
+function readSummaryExtra({
+  day,
+  session,
+  showsMapReview,
+  timeZone,
+  userId,
+}: Pick<
+  Parameters<typeof withExtraStudyCheck>[0],
+  "day" | "session" | "showsMapReview" | "timeZone" | "userId"
+>) {
+  return withExtraStudyCheck({
+    day,
+    readSkillIds: () => readGoalSkillIds(session.goalId),
+    session,
+    showsMapReview,
+    timeZone,
+    userId,
+  });
+}
+
+async function readSummaryWeek(session: StudySessionRow) {
+  if (!session.goal) {
+    return EMPTY_WEEK;
+  }
+
+  const plan = await readSavedPlan(session.userId, session.goal.id);
+
+  return loadStudyWeek({
+    goal: session.goal,
+    localDate: session.localDate,
+    planSettings: plan?.settings ?? null,
+  });
+}
+
 /** Requires ownership; completed sessions replay saved end state while stopped sessions reflect current progress. */
 export async function getStudySessionSummary({
   input,
@@ -183,6 +219,7 @@ export async function getStudySessionSummary({
 
   const viewRead = Promise.all([
     answersRead,
+    readSummaryWeek(session),
     loadPreparingMockPositions(session).then(async (preparing) => ({
       missions: await getDayMissions({
         preparing,
@@ -192,7 +229,7 @@ export async function getStudySessionSummary({
       }),
       preparing,
     })),
-  ]).then(([answers, { missions, preparing }]) =>
+  ]).then(([answers, week, { missions, preparing }]) =>
     toStudySessionView({
       answers,
       blockViews: toStudyBlockViews({
@@ -207,7 +244,7 @@ export async function getStudySessionSummary({
       examAccess: { includesMockExams: true },
       missions,
       session,
-      week: EMPTY_WEEK,
+      week,
     }),
   );
 
@@ -218,7 +255,7 @@ export async function getStudySessionSummary({
     moves,
     names,
     mistakesSaved,
-    seconds,
+    minutesWithoutGoal,
     comesBack,
     capsulesSealed,
     buddyAte,
@@ -235,23 +272,14 @@ export async function getStudySessionSummary({
     movesRead,
     movesRead.then((list) => loadSkillNames(list.map((move) => move.skillId))),
     prisma.mistake.count({ where: { attempt: { studySessionId: sessionId }, userId } }),
-    sumSessionSeconds(prisma, { sessionId, userId }),
+    session.goal ? null : sumSessionSeconds(prisma, { sessionId, userId }).then(toStudiedMinutes),
     answersRead.then((list) => loadComesBack({ answers: list, session, timeZone, userId })),
     loadSealedCapsules({ session, timeZone, userId }),
     answersRead.then((list) => loadBuddyMeal({ answers: list, session, userId })),
     loadCeremony(userId),
     loadUnshownCertificates(userId),
     loadTomorrow({ session }),
-    viewRead.then((day) =>
-      withExtraStudyCheck({
-        day,
-        readSkillIds: () => readGoalSkillIds(session.goalId),
-        session,
-        showsMapReview,
-        timeZone,
-        userId,
-      }),
-    ),
+    viewRead.then((day) => readSummaryExtra({ day, session, showsMapReview, timeZone, userId })),
     netScoredItemIds.length > 0
       ? getNetScore({ itemIds: netScoredItemIds, sessionId, userId })
       : null,
@@ -280,7 +308,7 @@ export async function getStudySessionSummary({
       extraTime,
       finished: session.endedAt !== null || view.nextBlockId === null,
       fullMeal: view.fullMeal.earned,
-      minutes: Math.floor(seconds / SECONDS_PER_MINUTE),
+      minutes: minutesWithoutGoal ?? view.week.days.find((day) => day.isToday)?.minutes ?? 0,
       missions: view.missions,
       mistakesSaved,
       netScore,
@@ -300,6 +328,7 @@ export async function getStudySessionSummary({
       status: session.status,
       tomorrow,
       topHyperdrive: scored.topLevel,
+      week: { days: view.week.days },
     },
   };
 }

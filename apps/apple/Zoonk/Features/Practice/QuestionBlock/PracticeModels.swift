@@ -327,7 +327,6 @@ struct PracticeFeedback: Hashable, Sendable, Decodable {
   var hyperdrive: Hyperdrive
   var isCorrect: Bool
   var mistakeFixed: Bool
-  var pauseSuggested: Bool
   var reinforcementLessons: Int?
   var savedToNotebook: Bool
   var transcript: [PracticeTranscriptLine]?
@@ -402,6 +401,8 @@ struct QuestionBlockDetail: Hashable, Sendable, Decodable {
 
 struct PracticeReached: Hashable, Sendable, Decodable {
   struct Level: Hashable, Sendable, Decodable {
+    /// The learner's Brain Power at the crossing, the day's bonus included.
+    let brainPower: Int
     let color: String
     let level: Int
   }

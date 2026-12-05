@@ -10,7 +10,6 @@
   "belt_brown": "eb907ba7cb34e20a988f8ba0360d40dc339ea314485e6aad23450b1ba2908d33",
   "belt_gray": "505e1c83013867c1415bf86fa62913d177b0ba653d387fcb03350dbcbdff7d81",
   "belt_green": "d15ad55b5c2f61595ac38ff2877f73d634a9684008973f63126a9a5338fc3c66",
-  "belt_level": "15b86cc5671573d9f2144302cc7bf99eaaccf383f5f202d83333751b61399b4c",
   "belt_level_description": "31de711d879763a69cfea606d3975cdd6d6112d5a742e9a6ce6283f9517cbe3a",
   "belt_level_words": "c4725346873540fa570967c0ab04f6b7375566089c64d3663d5b6b1dfff6607f",
   "belt_orange": "972289101c9c68ed9793cf2fe5b40d9e0282291ec1021b4b6e9d9b0cf254fca9",
@@ -25,6 +24,8 @@
   "citation_slide": "b652e51a549d27dc0b686763494d6fc9b01c118f1d7c480b9c0b35b0a9688c4d",
   "citation_sources_chip": "57c3ba52944ec2e3575b02273212bbfae2ee65e3c33a3f739423b3dcd6be1ccf",
   "close_sheet": "2226e0bb1dd73bd5f3492587f5d4f2cadd3546ebe1a6eae6515e2ffff8ea0418",
+  "daily_time_less": "3c98d57603b40f800e1dc23ae5714758d98c98ef842ecab3e7c9520314e7feb9",
+  "daily_time_more": "31d29913115284a26bf2d97ef839f276dc3915a26cb38a1d97e4d025bcf802d7",
   "daily_time_suggested": "4c6e8233add2942858ec019bd50aba479510e99796d3ffc0afb9269e8417f19a",
   "diff_line_spoken": "f66f3dacd3e54539f78d1b11c26a47e16c8b32eb8beaa9c1958ff67f5ac38139",
   "disclosure_collapsed": "fa1bad44df758dfa625098ee66aee098f1952e1601d149bb16e36b7a94b449b6",
@@ -45,10 +46,8 @@
   "lessons_anytime": "2aaf0e7357bc1dec932524129861b1549897e02fa1807f6c3459697d0a7c2bf6",
   "lessons_coming_up": "c0ca0eac66c24c7d3ec1eb8d79833d421dd1c4a802b400f6c748d3125e2f573d",
   "lessons_done": "c72bc8d69bf4896de630a2674b1467b23039094adebf73504ccfb5621b0c4506",
-  "lessons_done_count": "748bf7c16824f4045c811a2f84f5cb21d5f7d8116bf4c9690ad78eb32b592dbb",
   "lessons_in_your_plan": "06f0b4be9d0a63b8e45eaba3c47e9c61cf85adeafd97438d62c0d76d24643ad9",
   "lessons_position": "2a657372973f462183545f2f859d01fd617af201d46c1d81c261dcca7bd310a8",
-  "lessons_title": "12443d3790163134d54734bdf11b0254f090569d72b5c87c0821aff89c2cf9be",
   "lessons_up_next": "3d934ae26df298c84ff6ad3e7c8dc0a6a1ed81143bf2c83bf71260d92c691de3",
   "list_row_states": "2e2886527e22ffcb16f2edba9ba71325b4f828eb88ae613ed720ac0a61c4035a",
   "load_failed_description": "da1924863d37b5f5755fa8b9982108e17a8a9ae69e98b5b268b9114744c91812",
@@ -60,6 +59,7 @@
   "navigation_exam": "828203a28f9e28ccbbcfc159d1f0af2d9eb05b3d41a8481be1db67cbd9c0b9b5",
   "navigation_mind_maps": "b1055fb3d20c40e9279c9fa8b6ea86e4c107efe0898763f966e76ce32ec0fa8b",
   "navigation_mistakes": "1f57824caf03c70d707a0fc8563eb96d89bd6c5f2d89f591bfccad8fba00a818",
+  "navigation_mock_exam": "7aa78feb97875ee0ce4600c398089af2df4f612e4cb4f7e61dcbeb6d2aef809a",
   "navigation_plan": "2d96bcc0f5c7d720e9743a360f9059afc1a05ebd06c2c905b23725a0c521881a",
   "navigation_saved_lessons": "f83dd61afe6d5d48c443a19086b7e0eddf0b9a18f1e4c2702c2cf0b9c9392228",
   "navigation_speaking": "3748dc876f90eac9e94c9d3398b10c6b63a9f1c1119d519bfa8b126fbfeac634",
@@ -76,9 +76,17 @@
   "suggestion_save_failed": "02fbee30e383655064d1e2eb7fe48ce9521e4e2fc702ca3eeb5513fe63fa06cf",
   "suggestion_view": "e3a1fb8f637296b1df8426e16ce50ab0f7e50bd50aacf93f195548bbe8f8599a",
   "task_leave": "c1f53a985e7316412400f7f986d42a52663c3a0411340458979daf05c7a44180",
-  "test_out_skip_chapter": "f36c9c347db1421bc4790c959c318d570a9637919c8e020e1a9c8b1afbd640d2",
-  "test_out_skip_unit": "f555ce818d63ffdfec0b697b4ad97fa285ec832970e36a593a4a5ec58894ac01",
+  "test_out_take": "54800a5c836e54c02ff908fac473b2b57cc7346f84f5c90bdcce971589b7d055",
   "test_out_title": "99d0a6baeb202c06b9c436031d22cbe2cd84ecfbbbc4f4d3b79c8ad07e1be040",
+  "verdict_count_of": "e4edfe912d31331940910c9b479aae77ce7b34a910548f7c00eb5aedaf08f091",
+  "verdict_explain": "297da9af0c9b555a58ca47d5a8336c1ed9f13092e374f9c854a69627ec8e4c75",
+  "verdict_fixed": "f98fae17b5f0dcc840ed36909fc1ba40b7ceaba174cd1e22be473b7a06bf0737",
+  "verdict_fixed_said": "2eb60716942c924c71bae8eabaa98fefa69c56e26bbdb4f5b71bf4c9f48c1a03",
+  "verdict_missing": "d11b1a74aaecd8111d67ed05849f8378aa8e06bc11d227aecc1ef45f35b98f1f",
+  "verdict_right_answer": "d958209020a87476b923db1eb68e916363963e4619e0a76f3d67b0c12930fded",
+  "verdict_saved": "e4bb4e81ac6e49cc17a5ebfca846e77618c01ad2925f91d43d8d753a5a0bb934",
+  "verdict_saved_said": "aa74d6678c47ede5337a318ade4d3bf40254dba3f8c1e0747ddf266abebf2f6d",
+  "verdict_streak": "9185984d519a25bc2b15c98e0fb1478a78e46da4a1c2daf551205c82d05a799b",
   "web_page_unavailable": "9412c97ce9e2b4e9954ffc571950465206b6af7a2e17ea4c3a50b7dcf5a5a1c2",
   "weekend_time_differs": "1083582922e27d74f0b0c910453d7466b73b32126e83dcb60a43136a47a7c5a6",
   "weekend_time_label": "0a35cc6691bf0f1e7887d44aebc5153d9270563e1477afe439af7026f3acd83b"
@@ -93,6 +101,7 @@
     <string name="navigation_saved_lessons">저장한 레슨</string>
     <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished, to do them again. -->
     <string name="navigation_completed_lessons">완료한 레슨</string>
+    <string name="navigation_mock_exam">모의고사</string>
     <string name="navigation_exam">내 시험</string>
     <string name="navigation_speaking">말하기</string>
     <string name="navigation_mind_maps">마인드맵</string>
@@ -123,8 +132,6 @@
     <string name="belt_red">빨간띠</string>
     <string name="belt_gray">회색띠</string>
     <string name="belt_black">검은띠</string>
-    <!-- A belt and its number from 1 to 10, such as White belt 4. %1$s is the belt's name. -->
-    <string name="belt_level">%1$s %2$s</string>
     <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
     <string name="belt_level_description">%1$s, 레벨 %2$s</string>
     <string name="belt_level_words">레벨 %1$s</string>
@@ -150,12 +157,9 @@
     <string name="disclosure_collapsed">접힘</string>
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
     <string name="diff_line_spoken">%1$s: %2$s</string>
-    <string name="lessons_title">레슨</string>
     <string name="lessons_in_your_plan">내 계획에 포함</string>
     <!-- On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it -->
     <string name="lessons_anytime">언제든</string>
-    <!-- Lessons done of the total: "2 of 6". -->
-    <string name="lessons_done_count">%1$s/%2$s</string>
     <!-- A lesson's number in its list: "3." -->
     <string name="lessons_position">%1$s.</string>
     <!-- TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
@@ -165,8 +169,8 @@
     <!-- Heads the key ideas of each lesson in a chapter's or unit's summary. -->
     <string name="lesson_summaries_title">요약</string>
     <string name="test_out_title">이미 아는 내용인가요?</string>
-    <string name="test_out_skip_chapter">테스트를 보고 챕터 건너뛰기</string>
-    <string name="test_out_skip_unit">테스트를 보고 단원 건너뛰기</string>
+    <!-- At the end of the "Already know this?" row: what pressing it does. -->
+    <string name="test_out_take">테스트 보기</string>
     <string name="not_found_title">페이지를 찾을 수 없어요</string>
     <string name="not_found_description">오래된 링크이거나 주소가 잘못 입력되었을 수 있어요.</string>
     <string name="not_found_go_home">오늘</string>
@@ -177,6 +181,10 @@
     <!-- Replaces Compose's own string of this name, whose Portuguese and German read as closing a spreadsheet. TalkBack's label for the dimmed area behind a bottom sheet, which closes the sheet. "Sheet" means a panel that slides up from the bottom of the screen, not a spreadsheet or a sheet of paper. -->
     <string name="close_sheet" tools:override="true" tools:ignore="UnusedResources">하단 패널 닫기</string>
     <string name="daily_time_suggested">%1$s (추천)</string>
+    <!-- TalkBack's label for the minus button that lowers the daily study time one step. -->
+    <string name="daily_time_less">시간 줄이기</string>
+    <!-- TalkBack's label for the plus button that raises the daily study time one step. -->
+    <string name="daily_time_more">시간 늘리기</string>
     <!-- When the sources were last checked: %1$s is a month and year, like "Oct 2026", never a day. -->
     <string name="citation_sources_chip">출처 · %1$s 확인</string>
     <string name="citation_checked_by">%1$s · %2$s 확인</string>
@@ -189,4 +197,22 @@
     <string name="player_not_saved_description">일부 답이 아직 저장되지 않았어요. 레슨이 열려 있는 동안 계속 저장을 시도할게요.</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">단위: %1$s</string>
+    <!-- Read by TalkBack before the right answer in the bar after a check. -->
+    <string name="verdict_right_answer">정답:</string>
+    <!-- Read by TalkBack before the point a part-right written answer left out. -->
+    <string name="verdict_missing">빠진 내용:</string>
+    <!-- One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
+    <string name="verdict_saved">저장됨</string>
+    <!-- "your mistakes" is the learner's Mistakes notebook, in lowercase as in the English. -->
+    <string name="verdict_saved_said">오답 노트에 저장했어요</string>
+    <!-- One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <string name="verdict_fixed">고친 문제</string>
+    <string name="verdict_fixed_said">오답을 고쳤어요. 오답 노트에서 지워져요.</string>
+    <!-- A row in the bar after a check, and the title of what it opens: everything about the answer the bar leaves out. -->
+    <string name="verdict_explain">해설</string>
+    <!-- At a verdict's end: how many parts of a missed answer were right, such as "1 of 3". -->
+    <string name="verdict_count_of">%1$s/%2$s</string>
+    <plurals name="verdict_streak">
+        <item quantity="other">%d문제 연속 정답</item>
+    </plurals>
 </resources>

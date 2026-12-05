@@ -15,6 +15,7 @@ fun DisclosureRow(
     leading: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
     count: Int? = null,
+    meta: (@Composable () -> Unit)? = count?.let { { Text(it.toString()) } },
     supporting: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
@@ -25,7 +26,7 @@ fun DisclosureRow(
             expanded = expanded,
             leading = leading,
             supporting = supporting,
-            meta = count?.let { { Text(it.toString()) } },
+            meta = meta,
         )
         if (expanded) Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)) { content() }
     }

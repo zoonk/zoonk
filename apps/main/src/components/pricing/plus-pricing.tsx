@@ -159,16 +159,17 @@ export function PricingClose({ hasChoice }: { hasChoice: boolean }) {
   );
 }
 
+/** `current` is the Free plan the learner is on, drawn with what's left of it: it leads, in the $0 card's place. */
 export function PlusPricing({
+  current,
   defaultPeriod,
   monthlyPrice,
-  usedToday,
   viewerState,
   yearlyPrice,
 }: {
+  current?: ReactNode;
   defaultPeriod?: BillingPeriod;
   monthlyPrice: PriceInfo | null;
-  usedToday?: ReactNode;
   viewerState: PlusViewerState;
   yearlyPrice: PriceInfo | null;
 }) {
@@ -177,6 +178,8 @@ export function PlusPricing({
   return (
     <div className={PLUS_PRICING_CLASS}>
       <div className={PLAN_CARDS_CLASS}>
+        {current}
+
         <PlusPlan
           billingSwitch="subscription-billing"
           defaultPeriod={defaultPeriod}
@@ -185,7 +188,7 @@ export function PlusPricing({
           yearlyPrice={yearlyPrice}
         />
 
-        <FreePlan currency={currency} usedToday={usedToday} viewerState={viewerState} />
+        {!current && <FreePlan currency={currency} viewerState={viewerState} />}
       </div>
 
       <PlusQuestions

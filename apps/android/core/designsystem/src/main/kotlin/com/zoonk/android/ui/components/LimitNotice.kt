@@ -1,21 +1,48 @@
 package com.zoonk.android.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.subscription.CreateAccountButton
-import com.zoonk.android.feature.subscription.GateLayout
+import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.feature.subscription.SubscribeButton
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonkType
 import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.Instant
@@ -30,13 +57,17 @@ data class LimitWords(
     val opened: Boolean = false,
     /** What TalkBack hears in place of a [line] that counts down, so it isn't read again every second. */
     val said: String? = null,
+    /** What's limited in a word or two ("Messages"), for the limit's row. */
+    val label: String? = null,
 )
 
 /**
- * Main's limit notice, the gate's form for a cap: what ran out, when it comes back, and the way on:
- * "Create a free account" for a guest, "Subscribe" on Free, nothing when the limit only waits. Once its day
- * comes it's the one sentence "You can try again now.". An [action] that tries again is its one action, in the
- * way on's box (a slow-down's Try again, a ready lesson's Start).
+ * Main's `LimitNoticeBody`: a cap as its row, where the thing it limits is started. A cap with a day to come back
+ * draws what's limited, the [allowance] as cells where the screen knows it, and that day; TalkBack hears the same as a
+ * sentence. A short break, a missing account or a cap that came back has nothing to draw, so its words are the row's.
+ * The way on ends it: "Create a free account" for a guest, "Subscribe" on Free, nothing when the limit only waits; an
+ * [action] that tries again takes its place (a slow-down's Try again, a ready lesson's Start). [mark] draws what's
+ * limited where a lock would say less (the paperclip for uploads).
  */
 @Composable
 fun LimitNotice(
@@ -47,18 +78,131 @@ fun LimitNotice(
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
     actionSize: ButtonSize = ButtonSize.Small,
+    allowance: ShownAllowance? = null,
+    @DrawableRes mark: Int? = null,
 ) {
     val words = limitWords(limit, subject)
-    val buttons: (@Composable () -> Unit)? =
+    val wayOn: (@Composable () -> Unit)? =
         when {
             action != null -> action
             limit.hasWayOn && !words.opened -> ({ LimitActions(limit, onCreateAccount, onSubscribe, actionSize) })
             else -> null
         }
-    // Its day coming while it shows changes its words and its one action in place: nothing moves for that.
-    val gated = !limitLifted(limit)
-    HeldSlot(gated = gated, modifier) { GateLayout(words.title, words.line, wordsGated = gated, said = words.said, buttons = buttons) }
+    val back = (limit as? Limit.Reached)?.let { comesBackDay(it) }
+    val label = words.label?.takeIf { back != null && !words.opened }
+    val shownMark =
+        when {
+            limit is Limit.SlowDown -> R.drawable.ic_timer
+            words.opened -> R.drawable.ic_lock_open
+            else -> mark ?: R.drawable.ic_lock
+        }
+
+    LimitRow(
+        modifier = modifier,
+        mark = shownMark,
+        label = label,
+        words = words,
+        allowance = allowance.takeIf { label != null },
+        back = back.takeIf { label != null },
+        wayOn = wayOn,
+    )
 }
+
+/**
+ * Main's `LimitRow`: the mark, what's limited (or, with nothing to draw, the [words] themselves), then the cells, the
+ * day more comes back and the way on, which wrap under the words when the line is too short for them.
+ */
+@Composable
+private fun LimitRow(
+    @DrawableRes mark: Int,
+    label: String?,
+    words: LimitWords,
+    allowance: ShownAllowance?,
+    back: String?,
+    wayOn: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val said = sentence(words)
+
+    FlowRow(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 44.dp)
+            .padding(vertical = 6.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painterResource(mark),
+            contentDescription = null,
+            modifier = Modifier.size(MARK_SIZE * glyphScale()),
+            tint = colors.onSurfaceVariant,
+        )
+        val text =
+            if (label != null) {
+                AnnotatedString(label)
+            } else {
+                buildAnnotatedString {
+                    words.title?.let { withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(it) } }
+                    if (words.title != null && words.line != null) append(" ")
+                    words.line?.let { line ->
+                        withStyle(
+                            SpanStyle(
+                                color =
+                                    if (words.title !=
+                                        null
+                                    ) {
+                                        colors.onSurfaceVariant
+                                    } else {
+                                        Color.Unspecified
+                                    },
+                            ),
+                        ) { append(line) }
+                    }
+                }
+            }
+        Text(
+            text,
+            Modifier.widthIn(min = LABEL_BASIS).weight(1f).semantics { contentDescription = said },
+            fontWeight = if (label != null) FontWeight.Medium else null,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        if (allowance != null || back != null || wayOn != null) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                allowance?.let { AllowanceCells(it.left, it.total) }
+                back?.let {
+                    Text(
+                        it,
+                        Modifier.clearAndSetSemantics {},
+                        style = MaterialTheme.zoonkType.data.withTabularFigures(),
+                        maxLines = 1,
+                    )
+                }
+                wayOn?.invoke()
+            }
+        }
+    }
+}
+
+/** The whole fact as TalkBack hears it, the words a row draws in part. */
+@Composable
+private fun sentence(words: LimitWords): String {
+    val line = words.said ?: words.line
+    val title = words.title ?: return line.orEmpty()
+    return gateSentence(title, line)
+}
+
+private val MARK_SIZE = 16.dp
+
+/** Main's `basis-24`: what's limited keeps this much of the line before the rest wraps under it. */
+private val LABEL_BASIS = 96.dp
 
 /** The limit's way on, for a screen that draws its own words; [size] is [ButtonSize.Large] where it takes a large action's place, such as Run. */
 @Composable
@@ -130,6 +274,44 @@ fun comesBackLine(limit: Limit.Reached): String? {
     }
 }
 
+/**
+ * Main's `useComesBackDay`: when a used-up cap comes back, in a few words for a limit's row ("Back tomorrow",
+ * "Back on Dec 31"), nothing once it's back, for a guest, or for a cap that never comes back.
+ */
+@Composable
+fun comesBackDay(limit: Limit.Reached): String? {
+    val day = rememberOpeningDay(limit.availableAt.takeIf { limit.rolling })
+    return when {
+        limit.tier == LimitTier.Guest || limit.period == LimitPeriod.Total -> null
+        !limit.rolling || day == OpeningDay.Tomorrow -> stringResource(R.string.limit_row_tomorrow)
+        day == OpeningDay.Today -> stringResource(R.string.limit_row_later_today)
+        day is OpeningDay.On -> stringResource(R.string.limit_row_back_on, formatDate(day.date, currentLocale(), DateStyle.DayNoYear))
+        else -> null
+    }
+}
+
+/** Words with the part a readout draws big, as main's `<strong>`. */
+data class ReadoutWords(
+    val text: String,
+    val strong: String,
+)
+
+/** Main's `useComesBackReadout`: when more comes back, beside what's left on a limit's own screen ("more on Dec 31"). */
+@Composable
+fun comesBackReadout(limit: Limit.Reached?): ReadoutWords? {
+    val day = rememberOpeningDay(limit?.availableAt?.takeIf { limit.rolling })
+    val strong =
+        when {
+            limit == null || limit.tier == LimitTier.Guest -> return null
+            !limit.rolling || day == OpeningDay.Tomorrow -> stringResource(R.string.limit_readout_tomorrow)
+            day == OpeningDay.Today -> stringResource(R.string.limit_readout_later_today)
+            day is OpeningDay.On -> formatDate(day.date, currentLocale(), DateStyle.DayNoYear)
+            else -> return null
+        }
+    val text = stringResource(if (day is OpeningDay.On) R.string.limit_readout_on else R.string.limit_readout_when, strong)
+    return ReadoutWords(text, strong)
+}
+
 /** A gate in one sentence, where there's room for only one (a toast, an error under a field): "{title}. {line}". */
 @Composable
 fun gateSentence(
@@ -160,10 +342,29 @@ fun freeLessonReady(limit: Limit): Boolean = limit is Limit.Reached && limit.fre
 private fun lessonWords(limit: Limit.Reached): LimitWords {
     val opens = rememberOpeningDay(limit.availableAt.takeIf { limit.freeLessons })
     return when {
-        opens == OpeningDay.Open -> LimitWords(stringResource(R.string.limit_lesson_ready), line = null, opened = true)
-        limit.freeLessons -> LimitWords(stringResource(R.string.limit_lessons_free), comesBackLine(limit))
-        limit.tier == LimitTier.Guest -> LimitWords(stringResource(R.string.limit_lessons_guest), line = null)
-        else -> LimitWords(stringResource(R.string.limit_lessons_day), comesBackLine(limit))
+        opens == OpeningDay.Open -> {
+            LimitWords(stringResource(R.string.limit_lesson_ready), line = null, opened = true)
+        }
+
+        limit.freeLessons -> {
+            LimitWords(
+                stringResource(R.string.limit_lessons_free),
+                comesBackLine(limit),
+                label = stringResource(R.string.limit_free_lessons),
+            )
+        }
+
+        limit.tier == LimitTier.Guest -> {
+            LimitWords(stringResource(R.string.limit_lessons_guest), line = null)
+        }
+
+        else -> {
+            LimitWords(
+                stringResource(R.string.limit_lessons_day),
+                comesBackLine(limit),
+                label = stringResource(R.string.limit_label_new_lessons),
+            )
+        }
     }
 }
 
@@ -196,7 +397,11 @@ fun limitWords(
                     if (limitLifted(limit)) {
                         LimitWords(title = null, line = line, opened = true)
                     } else {
-                        LimitWords(reachedTitle(limit, subject)?.let { stringResource(it) }, line)
+                        LimitWords(
+                            reachedTitle(limit, subject)?.let { stringResource(it) },
+                            line,
+                            label = rowLabel(subject).takeIf { limit.tier != LimitTier.Guest }?.let { stringResource(it) },
+                        )
                     }
                 }
             }
@@ -301,6 +506,23 @@ private fun mapOpensLine(day: OpeningDay?): String? =
 @Composable
 fun stillReviewLine(limit: Limit.Reached): String =
     listOfNotNull(stringResource(R.string.limit_still_review), lessonWords(limit).line).joinToString(" ")
+
+/** Main's `useLimitLabels`: what each cap limits, in a word or two, for its row; a map's lessons have none. */
+@StringRes
+private fun rowLabel(subject: LimitSubject): Int? =
+    when (subject) {
+        LimitSubject.Help -> R.string.limit_label_limit
+        LimitSubject.Messages -> R.string.limit_label_messages
+        LimitSubject.Explanations -> R.string.limit_label_explanations
+        LimitSubject.Lessons -> R.string.limit_label_new_lessons
+        LimitSubject.MapLessons -> null
+        LimitSubject.MindMaps -> R.string.limit_label_maps
+        LimitSubject.Outlines -> R.string.limit_label_early_lessons
+        LimitSubject.Calls -> R.string.limit_label_call_time
+        LimitSubject.Uploads -> R.string.limit_label_uploads
+        LimitSubject.Questions -> R.string.limit_label_questions
+        LimitSubject.Runs -> R.string.limit_label_runs
+    }
 
 /** Lessons read [lessonWords], a map's lessons [mapLessonsWords]. */
 @StringRes

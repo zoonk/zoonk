@@ -9,6 +9,7 @@
     <string name="navigation_saved_lessons">Saved lessons</string>
     <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished, to do them again. -->
     <string name="navigation_completed_lessons">Completed lessons</string>
+    <string name="navigation_mock_exam">Mock exam</string>
     <string name="navigation_exam">Your exam</string>
     <string name="navigation_speaking">Speaking</string>
     <string name="navigation_mind_maps">Mind maps</string>
@@ -39,8 +40,6 @@
     <string name="belt_red">Red belt</string>
     <string name="belt_gray">Gray belt</string>
     <string name="belt_black">Black belt</string>
-    <!-- A belt and its number from 1 to 10, such as White belt 4. %1$s is the belt's name. -->
-    <string name="belt_level">%1$s %2$s</string>
     <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
     <string name="belt_level_description">%1$s, Level %2$s</string>
     <string name="belt_level_words">Level %1$s</string>
@@ -66,12 +65,9 @@
     <string name="disclosure_collapsed">Collapsed</string>
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
     <string name="diff_line_spoken">%1$s: %2$s</string>
-    <string name="lessons_title">Lessons</string>
     <string name="lessons_in_your_plan">In your plan</string>
     <!-- On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it -->
     <string name="lessons_anytime">Anytime</string>
-    <!-- Lessons done of the total: "2 of 6". -->
-    <string name="lessons_done_count">%1$s of %2$s</string>
     <!-- A lesson's number in its list: "3." -->
     <string name="lessons_position">%1$s.</string>
     <!-- TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
@@ -81,8 +77,8 @@
     <!-- Heads the key ideas of each lesson in a chapter's or unit's summary. -->
     <string name="lesson_summaries_title">Summaries</string>
     <string name="test_out_title">Already know this?</string>
-    <string name="test_out_skip_chapter">Take the test and skip the chapter</string>
-    <string name="test_out_skip_unit">Take the test and skip the unit</string>
+    <!-- At the end of the "Already know this?" row: what pressing it does. -->
+    <string name="test_out_take">Take the test</string>
     <string name="not_found_title">We couldn\'t find this page</string>
     <string name="not_found_description">The link may be old or mistyped.</string>
     <string name="not_found_go_home">Today</string>
@@ -93,6 +89,10 @@
     <!-- Replaces Compose's own string of this name, whose Portuguese and German read as closing a spreadsheet. TalkBack's label for the dimmed area behind a bottom sheet, which closes the sheet. "Sheet" means a panel that slides up from the bottom of the screen, not a spreadsheet or a sheet of paper. -->
     <string name="close_sheet" tools:override="true" tools:ignore="UnusedResources">Close sheet</string>
     <string name="daily_time_suggested">%1$s (suggested)</string>
+    <!-- TalkBack's label for the minus button that lowers the daily study time one step. -->
+    <string name="daily_time_less">Less time</string>
+    <!-- TalkBack's label for the plus button that raises the daily study time one step. -->
+    <string name="daily_time_more">More time</string>
     <!-- When the sources were last checked: %1$s is a month and year, like "Oct 2026", never a day. -->
     <string name="citation_sources_chip">Sources · Checked %1$s</string>
     <string name="citation_checked_by">%1$s · Checked %2$s</string>
@@ -105,4 +105,23 @@
     <string name="player_not_saved_description">Some answers aren\'t saved yet. We\'ll keep trying while this lesson is open.</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">Unit: %1$s</string>
+    <!-- Read by TalkBack before the right answer in the bar after a check. -->
+    <string name="verdict_right_answer">Right answer:</string>
+    <!-- Read by TalkBack before the point a part-right written answer left out. -->
+    <string name="verdict_missing">Missing:</string>
+    <!-- One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
+    <string name="verdict_saved">Saved</string>
+    <!-- "your mistakes" is the learner's Mistakes notebook, in lowercase as in the English. -->
+    <string name="verdict_saved_said">Saved to your mistakes</string>
+    <!-- One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <string name="verdict_fixed">Fixed</string>
+    <string name="verdict_fixed_said">Mistake fixed. It leaves your notebook.</string>
+    <!-- A row in the bar after a check, and the title of what it opens: everything about the answer the bar leaves out. -->
+    <string name="verdict_explain">Explain</string>
+    <!-- At a verdict's end: how many parts of a missed answer were right, such as "1 of 3". -->
+    <string name="verdict_count_of">%1$s of %2$s</string>
+    <plurals name="verdict_streak">
+        <item quantity="one">%d right in a row</item>
+        <item quantity="other">%d right in a row</item>
+    </plurals>
 </resources>

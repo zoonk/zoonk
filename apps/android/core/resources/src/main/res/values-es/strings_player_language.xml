@@ -12,7 +12,9 @@
   "player_language_move_earlier": "86f183d881c646186a9673391418a66c466f2c5ce038e1f7f4ff8f9d00b34279",
   "player_language_move_later": "32f683a5948c3f5e441bef3a3117e7cc9e73461e337a5944f3721e56b229ef2a",
   "player_language_pick_words": "21b45987a50a15d20175117932726f08ca2169dce71742f806bdf09ccbfdf343",
+  "player_language_play_again": "7de64dfcf2d6309a01b1bb89200390606d71fa73f2a43c834d44b049a2f5e735",
   "player_language_play_pronunciation": "cdde28721aa82af23572ddd18aa0b684e10a877ceb11edb65195626b4a6b6f4d",
+  "player_language_play_slowly": "727444203ab6a98f20ae85f0d17ee15fa07977c9759d3b6a60bd827e3fa17210",
   "player_language_position": "d2d873ff08985577fd63df0f1800f529773ecf56975ad897bd2a25d70dd689fc",
   "player_language_pronunciation_tip": "0c531cc5ab4afdab04d6d3ea2283a4f164ac06ce71bbb51765c97fbf62bac122",
   "player_language_remove": "21274364169eafc1aeca18b071679aa591b8479301dfb528c1b6ea49de1bb238",
@@ -32,6 +34,10 @@
     <string name="player_language_which_means_this">¿Cuál significa lo mismo?</string>
     <string name="player_language_what_do_you_hear">¿Qué escuchas?</string>
     <string name="player_language_play_pronunciation">Reproducir la pronunciación</string>
+    <!-- Screen reader name of the button that plays a word, letter or sentence again at a slower pace. -->
+    <string name="player_language_play_slowly">Reproducir despacio</string>
+    <!-- Screen reader name of the large button at the top of a question asked by ear, which plays its sentence again. -->
+    <string name="player_language_play_again">Reproducir otra vez</string>
     <!-- Screen reader name of a vocabulary screen; %1$s is the word. -->
     <string name="player_language_vocabulary">Vocabulario: %1$s</string>
     <!-- Screen reader name of an alphabet screen; %1$s is the letter. -->

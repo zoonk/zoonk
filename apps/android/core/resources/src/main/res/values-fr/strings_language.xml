@@ -18,13 +18,10 @@
   "language_estimate_writing": "71ef446a02569200c761645130f76b8a4472e2f765bb379c3b357edaeedfe373",
   "language_estimates_note": "9bf17298ead83ad5446650d76c28464a093838d45e81ef6cf832e8624c21a39f",
   "language_estimates_rose": "88dd2586c06968eaa0f901e2916d0680474c843ad0d09e6eff780f1a20d8e73d",
-  "language_level": "dca000f083126992a2381e14aa3c426653086020324b2faa5f0c27f73a6b19bf",
   "language_level_down": "03ecd4067ac88154d3ad17dad587e66097be9a98fb6c0f219f723ac417098391",
   "language_level_goal": "67dc46da55cac5427e9532cd0af0e3e424195e171e71f1f9b450750a50d9c46b",
   "language_level_goal_by": "24789a397a16a77673d6be5ba0223f42bd8d52727d6362d1ce5252629218cb3f",
-  "language_level_toward": "5bc1154b83f58b77c514eedae46aa9df6efd631b33b9884d8f534814132efe07",
   "language_level_toward_goal": "eaae0fe12fcafac208ee6d2475ef18d115b026e7548c1a2e4ab3d3f984a8e48a",
-  "language_level_toward_spoken": "44d58bb4c1ff6d6ebcc2b4c4cd134a9c045dd4b221749d23b908d0da94045146",
   "language_level_up": "dc4fd4e90bdc227bfd1e4df37ad9bfe9da75229c8c211f1d53dfeaedef404317",
   "language_levels_move": "ba240d6f6ca534bfe1fcd095095b221b71f85df8eadae0870276d4083e8cf75a",
   "language_pattern_noticed": "51a35d866f4338b99c3dfd3c3d38b4b2caacc2ed0262403ab5a1111c5d49bc84",
@@ -33,7 +30,6 @@
   "language_practice_estimates": "c574aba1bb3d66d640b7d98d40e5e2025c10bd00f9bd2149f61bbb23f809309b",
   "language_say_again": "51542f113d7b5d06f5939cf0f9ba4315e89e1e0bc127d340edb3a4019e11ff62",
   "language_say_them": "0433e77d940e51dfa302bfde200d99f289d171ae4d537642c64c438486fe1838",
-  "language_see_your_plan": "2366cc5bf9e2814492d647cfff3faf1ecbfc9eecc99aa8409441d80248ca46a8",
   "language_skill_listening": "ef0c4cfd74971cb7d159f412d8ff5d2f4857bfa3e37e3b66e039c3fbec54c22b",
   "language_skill_reading": "b85e8644ab1a01340c077877ff60b08f3cebca5eabe5eddcf7e3a93aa3bac99e",
   "language_skill_speaking": "3d315cc6ec094c42000a0613911e7144f04c2866dacdd46e20233adda0192d65",
@@ -41,13 +37,12 @@
   "language_skill_writing": "361f95af933795021be5826548fcc023ece8495c818d766a973d0270119af14c",
   "language_unit_about": "3e925ccc1a4be8c42352272b42d4f5e1a810f29b68f81164ec4d3aba4d17bb33",
   "language_unit_continue": "74bde2162165d2a04bf413521d16c1221e5842388313f8e0900df657386f2fc3",
-  "language_unit_eyebrow": "ee6639202bab93e15db095d83e25d772af073f1408b36664bbee8562ef1ee11e",
   "language_unit_grammar_tips": "c3477d28abaf235c8e2e58e76f084a470db995d28f9dffe8f4a8a3c4255d3456",
-  "language_unit_lessons": "ca6b00794f0cc7657787344c163eba3b8f4f7f28cbfeba7d15e3620ed46b4d6f",
   "language_unit_mistakes": "5cc0f8f0d2318872674f72ef7a5ab449b7726b783fae9f9e6342f04a8dbbd443",
+  "language_unit_number": "421d92b76af39e22177d432f1533ff2e8db4be6c6b30ae95e9483564a70e9fbd",
   "language_unit_objectives": "88cfbc0f2e7bcb37152dd425fee666509ddb9a036d8aafc425574691a8a7d45a",
   "language_unit_practice": "9f2ed822359c7494bf5e208420b9d12ee8106122f2c62f6eb207dc9b7ed08b54",
-  "language_unit_progress": "62c3348faaddfeae019b94daf83bbd76a0f557882cecb75c03044e101f39fc58",
+  "language_unit_practice_nothing": "c43d821fb68391e4d58bc52ad0c3632d5b83c3e17dcaecf8f3d2b79c4fdfec6c",
   "language_unit_reference": "2e4f76af2695538b1745616f6beb7eb7ba1ea0c54e682e83337b0a7d22f28ca2",
   "language_unit_start": "7a7a5f63e3398ab5823f4e33a705a67ec81dd448c289e519a717f80653dc2761",
   "language_unit_summary": "e5b585fbb1cbc188aee67cf6c335f33c4987676ef71e5aeefc7b673e830d4a66",
@@ -56,19 +51,13 @@
 }
 -->
 <resources>
-    <!-- A unit's place and its levels: "Unit 3 · A1–A2". -->
-    <string name="language_unit_eyebrow">Unité %1$s · %2$s</string>
-    <plurals name="language_unit_lessons">
-        <item quantity="one">%d leçon</item>
-        <item quantity="many">%d leçons</item>
-        <item quantity="other">%d leçons</item>
-    </plurals>
-    <!-- How much of the unit is done, the unit being the subject: "33% done". -->
+    <!-- Under a unit's lessons meter: where it sits in the course, like "Unit 3". -->
+    <string name="language_unit_number">Unité %1$s</string>
     <string name="language_unit_start">Commencer</string>
     <string name="language_unit_continue">Continuer</string>
     <string name="language_unit_objectives">À la fin de cette unité</string>
-    <string name="language_unit_progress">Progression</string>
     <string name="language_unit_practice">S’entraîner</string>
+    <string name="language_unit_practice_nothing">Rien à travailler dans cette unité pour le moment.</string>
     <string name="language_unit_mistakes">Tes erreurs</string>
     <!-- Heading over material to look things up in, such as grammar tips and words, rather than lessons to do. -->
     <string name="language_unit_reference">À consulter</string>
@@ -139,11 +128,4 @@
     <string name="language_alphabet_skip_failed">L’enregistrement a échoué. Réessaie.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">Dis-les</string>
-    <string name="language_level">Niveau en %1$s</string>
-    <!-- %1$s is the learner's language level now, %2$s the level they aim for: "A2 → B1". -->
-    <string name="language_level_toward">%1$s → %2$s</string>
-    <!-- What TalkBack reads for "A2 → B1": %1$s is the level now, %2$s the level the learner aims for. -->
-    <string name="language_level_toward_spoken">%1$s, objectif %2$s</string>
-    <!-- Opens the Plan from Today's level. -->
-    <string name="language_see_your_plan">Voir le plan</string>
 </resources>

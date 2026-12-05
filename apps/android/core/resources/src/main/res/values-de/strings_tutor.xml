@@ -82,7 +82,7 @@
   "tutor_offer_logbook": "0b37ccdc1df31b596b3384259f9472465010c210cfebeec51019023878e0f22c",
   "tutor_offer_logbook_description": "3004a27fa8b2951df3a646e2dfd34c8c62a72f518af5f3a1ebbe953879d8ca86",
   "tutor_offer_manage": "464ebf4851ccaff156675a11e62da5612cb8278a60ddcd2975684367124bcaf7",
-  "tutor_offer_memory": "a25c8e458f61e5f13ea9ac4aea117f3e7eba4c449759d15f3285200a68f5a493",
+  "tutor_offer_memory": "3258f756cff36c4aa2cb173adc5084e8c30a09230b37f75df9e07665087cc399",
   "tutor_offer_memory_description": "43f7a2a2e1dc06f920c9a4bd48cc67f1cad1dbc0864c0fa4b90b8b9bb39f44e6",
   "tutor_offer_mistakes": "84aaa07838fd7a8afd90cc0f7948159d73ccbd6e01ceb15ea3c97ba9f1f43b7c",
   "tutor_offer_mistakes_open": "04911c45e7849106294465fd2098d0a1a8af3f87c7e568fdf24a932388ce36f3",
@@ -263,7 +263,7 @@
     <string name="tutor_offer_logbook">Logbuch</string>
     <!-- Describes the Logbook: what the learner did this week compared with the week before, and what comes next. -->
     <string name="tutor_offer_logbook_description">Was du diese Woche gemacht hast, wie es im Vergleich zur Vorwoche aussieht und was als Nächstes ansteht.</string>
-    <string name="tutor_offer_memory">Erinnerungen</string>
+    <string name="tutor_offer_memory">Gedächtnis</string>
     <string name="tutor_offer_memory_description">Sieh dir an, was dein Buddy über dich weiß, und korrigiere oder lösche es.</string>
     <string name="tutor_offer_stats">Statistik</string>
     <string name="tutor_offer_stats_description">Energie, Gürtel, richtige Antworten und wann du am besten lernst.</string>

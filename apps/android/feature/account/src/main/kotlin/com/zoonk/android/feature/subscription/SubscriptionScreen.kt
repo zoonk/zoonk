@@ -81,12 +81,17 @@ import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.ForwardIcon
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LoadFailureRetry
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OnFirstLine
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.DateStyle
@@ -97,6 +102,7 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.centeredColumn
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.FreePlan
 import com.zoonk.api.models.MeSubscription
 import com.zoonk.api.models.StripeSubscriptionCancellation
@@ -258,18 +264,50 @@ internal fun WebPlusPlan(
     subscription: StripeSubscriptionCancellation,
     standalone: Boolean = true,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(R.string.subscription_through_website),
-                Modifier.semantics { heading() },
-                style = MaterialTheme.zoonkType.sectionTitle,
-            )
-            if (standalone && subscription.state != State.UNPAID) {
-                val label = if (subscription.state == State.ENDING) R.string.subscription_ending else R.string.subscription_active
-                Eyebrow(stringResource(label))
+    val context = LocalContext.current
+    val language = currentLocale().language
+    val manage = { openWebPage(context, AppLink.webUrl("/subscription", language)) }
+    if (standalone) {
+        val state =
+            when (subscription.state) {
+                State.UNPAID -> PlusState.Unpaid
+                State.ENDING -> PlusState.Ending
+                else -> PlusState.Active
+            }
+        val date =
+            subscription.periodEnd
+                ?.takeIf { state != PlusState.Unpaid }
+                ?.let { PlanDate(if (state == PlusState.Ending) PlanDateKind.Ends else PlanDateKind.Renews, it) }
+        PlusCard(state, date) {
+            if (state == PlusState.Unpaid) {
+                Text(
+                    stringResource(R.string.subscription_renewal_failed),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
+        Column(Modifier.bleed(LIST_ITEM_INSET)) {
+            ListRow(
+                headline = { Text(stringResource(R.string.subscription_through_website)) },
+                onClick = manage,
+                leading = { MarkIcon(R.drawable.ic_credit_card) },
+                supporting = { Text(stringResource(R.string.subscription_manage_website)) },
+                trailing = { MarkIcon(R.drawable.ic_open_in_new, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+            )
+            if (state != PlusState.Unpaid) {
+                ListDivider()
+                PlusIncludedRow()
+            }
+        }
+        return
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.subscription_through_website),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.zoonkType.sectionTitle,
+        )
         val dateLine =
             if (subscription.state == State.UNPAID) {
                 stringResource(R.string.subscription_renewal_failed)
@@ -283,12 +321,7 @@ internal fun WebPlusPlan(
             }
         dateLine?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
     }
-    if (standalone && subscription.state != State.UNPAID) PlusBenefits()
-    val context = LocalContext.current
-    val language = currentLocale().language
-    TextButton(onClick = {
-        openWebPage(context, AppLink.webUrl("/subscription", language))
-    }, trailingIcon = ForwardIcon, edge = ButtonEdge.Start) {
+    TextButton(onClick = manage, trailingIcon = ForwardIcon, edge = ButtonEdge.Start) {
         Text(stringResource(R.string.subscription_manage_website))
     }
 }
@@ -317,43 +350,52 @@ internal fun CurrentPlan(
     val context = LocalContext.current
     val isEnding = subscription.cancelAt != null || subscription.cancelAtPeriodEnd == true
     val provider = subscription.provider
+    val isStore = provider == GOOGLE || provider == APPLE
+    val endingAt = subscription.cancelAt ?: subscription.periodEnd.takeIf { subscription.cancelAtPeriodEnd == true }
+    val date =
+        when {
+            endingAt != null -> PlanDate(PlanDateKind.Ends, endingAt)
+            subscription.periodEnd == null -> null
+            isStore -> PlanDate(PlanDateKind.Renews, subscription.periodEnd!!)
+            else -> PlanDate(PlanDateKind.Until, subscription.periodEnd!!)
+        }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(
-                    if (provider ==
-                        GOOGLE
-                    ) {
-                        R.string.subscription_through_google
-                    } else if (provider ==
-                        APPLE
-                    ) {
-                        R.string.subscription_through_apple
-                    } else {
-                        R.string.subscription_plus
-                    },
-                ),
-                Modifier.semantics { heading() },
-                style = MaterialTheme.zoonkType.sectionTitle,
+    PlusCard(if (isEnding) PlusState.Ending else PlusState.Active, date)
+    Column(Modifier.bleed(LIST_ITEM_INSET)) {
+        if (isStore) {
+            ListRow(
+                headline = {
+                    Text(
+                        stringResource(
+                            if (provider ==
+                                GOOGLE
+                            ) {
+                                R.string.subscription_through_google
+                            } else {
+                                R.string.subscription_through_apple
+                            },
+                        ),
+                    )
+                },
+                leading = { MarkIcon(R.drawable.ic_credit_card) },
             )
-            Eyebrow(stringResource(if (isEnding) R.string.subscription_ending else R.string.subscription_active))
+        } else {
+            ListRow(
+                headline = { Text(stringResource(R.string.subscription_added_by_zoonk)) },
+                leading = { MarkIcon(R.drawable.ic_redeem) },
+                meta = {
+                    OutlinedButton(
+                        onClick = { navigator.open(AppRoute.Help) },
+                        leadingIcon = { ButtonIcon(R.drawable.ic_mail) },
+                    ) { Text(stringResource(R.string.subscription_write_to_us)) }
+                },
+            )
         }
-        dateLine(subscription)?.let {
-            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        }
+        ListDivider()
+        PlusIncludedRow()
     }
 
-    PlusBenefits()
-
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (provider != GOOGLE && provider != APPLE) {
-            Text(
-                stringResource(R.string.subscription_managed_zoonk),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+    if (isStore) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (provider == GOOGLE) {
                 Button(
@@ -364,7 +406,7 @@ internal fun CurrentPlan(
                         )
                     },
                 ) { Text(stringResource(R.string.subscription_manage_google)) }
-            } else if (provider == APPLE) {
+            } else {
                 OutlinedButton(onClick = { openWebPage(context, "https://apps.apple.com/account/subscriptions") }) {
                     Text(stringResource(R.string.subscription_manage_apple))
                 }
@@ -394,18 +436,6 @@ private fun AlreadyPlusMessage(provider: String) {
 }
 
 @Composable
-private fun dateLine(subscription: MeSubscription): String? {
-    val locale = currentLocale()
-    val cancelAt = subscription.cancelAt ?: subscription.periodEnd.takeIf { subscription.cancelAtPeriodEnd == true }
-    val periodEnd = subscription.periodEnd
-    return when {
-        cancelAt != null -> stringResource(R.string.subscription_ends_on, planDate(cancelAt, locale))
-        periodEnd == null -> null
-        else -> stringResource(R.string.subscription_period_ends_on, planDate(periodEnd, locale))
-    }
-}
-
-@Composable
 private fun Offer(
     app: AppContainer,
     navigator: AppNavigator,
@@ -413,6 +443,14 @@ private fun Offer(
 ) {
     val offers by app.subscriptions.offers.collectShown()
     val freePlan by app.subscriptions.freePlan.collectShown()
+    val allowance =
+        if (viewer == PlanViewer.Free) {
+            app.subscriptions.allowance
+                .collectShown()
+                .value
+        } else {
+            null
+        }
     val purchase by app.subscriptions.purchase.collectAsStateWithLifecycle()
     val analytics = LocalEventTracker.current
     val scope = rememberCoroutineScope()
@@ -434,6 +472,8 @@ private fun Offer(
         onSubscribe = onSubscribe,
         onRetryOffers = { scope.launch { app.subscriptions.offers.refresh() } },
         onRetryFreePlan = { scope.launch { app.subscriptions.freePlan.refresh() } },
+        allowance = allowance,
+        onRetryAllowance = { scope.launch { app.subscriptions.allowance.refresh() } },
     )
 }
 
@@ -451,6 +491,8 @@ internal fun PlanOffer(
     onSubscribe: ((PlusOffer) -> Unit)?,
     onRetryOffers: () -> Unit,
     onRetryFreePlan: () -> Unit,
+    allowance: LoadState<AllowanceResponse>? = null,
+    onRetryAllowance: () -> Unit = {},
 ) {
     val limits = freePlan.value
     val hasAccount = viewer == PlanViewer.Free
@@ -459,20 +501,28 @@ internal fun PlanOffer(
         val sideBySide = minOf(maxWidth, TWO_PLANS_WIDTH) >= PLAN_MIN_WIDTH * LocalDensity.current.fontScale * 2 + PLAN_GAP
 
         PageColumn(maxWidth = if (sideBySide) TWO_PLANS_WIDTH else PAGE_WIDTH) {
-            PlanCards(
-                sideBySide,
-                cards =
-                    listOf(
-                        plusPlanRows(offers, purchase, hasAccount, navigator, onSubscribe, onRetryOffers),
-                        freePlanRows(
-                            freePlan,
-                            currency = offers.value?.let { plans -> (plans.monthly ?: plans.yearly)?.currency },
-                            viewer,
-                            navigator,
+            val plus = plusPlanRows(offers, purchase, hasAccount, navigator, onSubscribe, onRetryOffers)
+            if (allowance != null) {
+                PlanColumns(sideBySide, STACKED_PLAN_GAP) {
+                    FreeAllowance(allowance, onRetryAllowance)
+                    PlanCards(sideBySide = false, cards = listOf(plus))
+                }
+            } else {
+                PlanCards(
+                    sideBySide,
+                    cards =
+                        listOf(
+                            plus,
+                            freePlanRows(
+                                freePlan,
+                                currency = offers.value?.let { plans -> (plans.monthly ?: plans.yearly)?.currency },
+                                viewer,
+                                navigator,
+                            ),
                         ),
-                    ),
-            )
-            if (freePlan is LoadState.Failed) LoadFailedMessage(onRetry = onRetryFreePlan, inBar = false)
+                )
+                if (freePlan is LoadState.Failed) LoadFailedMessage(onRetry = onRetryFreePlan, inBar = false)
+            }
 
             CommonQuestions(limits, hasAccount, navigator, sideBySide)
         }
@@ -773,17 +823,19 @@ private fun PurchaseMessage(purchase: PurchaseState) {
 fun PlusBenefits(modifier: Modifier = Modifier) {
     PlanIncludes(
         summary = stringResource(R.string.subscription_benefits_summary),
-        items =
-            listOf(
-                R.string.subscription_benefit_exam,
-                R.string.subscription_benefit_mocks,
-                R.string.subscription_benefit_buddy,
-                R.string.subscription_benefit_calls,
-                R.string.subscription_benefit_certificates,
-            ).map { stringResource(it) },
+        items = PLUS_BENEFITS.map { stringResource(it) },
         modifier = modifier,
     )
 }
+
+internal val PLUS_BENEFITS =
+    listOf(
+        R.string.subscription_benefit_exam,
+        R.string.subscription_benefit_mocks,
+        R.string.subscription_benefit_buddy,
+        R.string.subscription_benefit_calls,
+        R.string.subscription_benefit_certificates,
+    )
 
 /** Main's PlanIncludes: a plan's lead line, then what it includes. */
 @Composable

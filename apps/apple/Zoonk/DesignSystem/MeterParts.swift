@@ -11,6 +11,9 @@ struct MeterParts: View {
       case share(Double, color: Color = .success)
       /// A roadmap phase, with a visible minimum when any of it is complete.
       case phase(Double, current: Bool)
+      /// A part with nothing behind it yet, such as a phase the time left can't cover: an outline
+      /// of dashes.
+      case dashed
     }
 
     var weight = 1.0
@@ -69,6 +72,11 @@ struct MeterParts: View {
             rect, share: filled, with: current ? .success.opacity(0.3) : .success,
             track: !part.ringed, radius: radius,
             rounded: true, in: context)
+        case .dashed:
+          context.stroke(
+            Path(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), cornerRadius: radius),
+            with: .color(Color(.foreground).opacity(0.35)),
+            style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
         }
 
         if part.ringed {

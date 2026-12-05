@@ -102,10 +102,15 @@ struct PlanDateSection: View {
     }
   }
 
-  private var label: Text {
-    goal.kind == .exam
-      ? Text("Exam date", tableName: "Plan", comment: "Setting: the exam's date")
-      : Text("End date", tableName: "Plan", comment: "Setting: the goal's end date")
+  /// Main's date row: the goal's flag before its name.
+  private var label: some View {
+    Label {
+      goal.kind == .exam
+        ? Text("Exam date", tableName: "Plan", comment: "Setting: the exam's date")
+        : Text("End date", tableName: "Plan", comment: "Setting: the goal's end date")
+    } icon: {
+      Image(systemName: "flag")
+    }
   }
 
   /// True once saved.

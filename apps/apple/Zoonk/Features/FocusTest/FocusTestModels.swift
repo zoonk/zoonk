@@ -35,6 +35,7 @@ struct FocusTest: Decodable, Equatable, Sendable {
     }
 
     let key: String
+    let colorKey: ExamAreaColor
     let name: String
     let shortName: String?
     let state: State

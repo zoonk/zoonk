@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -21,6 +22,8 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.feature.player.SessionSteps
+import com.zoonk.android.feature.practice.FailingSessionContinuation
 import com.zoonk.android.feature.practice.IDEAS_LESSON
 import com.zoonk.android.feature.practice.signedInApp
 import com.zoonk.android.feature.session.decodeFixture
@@ -41,6 +44,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -119,6 +123,7 @@ class MistakePracticeScreenshots {
         },
         hasMorePractice: Boolean = false,
         block: Boolean = false,
+        steps: SessionSteps = com.zoonk.android.feature.practice.UnusedSessionSteps,
         finish: suspend (com.zoonk.api.models.MistakePracticeFinishInput) -> com.zoonk.api.models.MistakePracticeCompletion = {
             completion(correct = 1, total = 2, hasMorePractice = hasMorePractice)
         },
@@ -154,7 +159,7 @@ class MistakePracticeScreenshots {
                     api,
                     key = PracticeKey(goalId = null, blockId = java.util.UUID.randomUUID()),
                     sessionId = java.util.UUID.randomUUID(),
-                    steps = com.zoonk.android.feature.practice.UnusedSessionSteps,
+                    steps = steps,
                 )
             } else {
                 practiceViewModel(cache, api)
@@ -184,6 +189,8 @@ class MistakePracticeScreenshots {
         name: String,
         dark: Boolean = false,
         retried: Boolean = false,
+        steps: SessionSteps = com.zoonk.android.feature.practice.UnusedSessionSteps,
+        play: () -> Unit = {},
     ) {
         val api = FakeMistakesApi(practice(), finish = { throw ApiException(ApiError.Network) })
         val cache =
@@ -197,7 +204,7 @@ class MistakePracticeScreenshots {
                 api,
                 key = PracticeKey(goalId = null, blockId = java.util.UUID.randomUUID()),
                 sessionId = java.util.UUID.randomUUID(),
-                steps = com.zoonk.android.feature.practice.UnusedSessionSteps,
+                steps = steps,
             )
         viewModel.beginEmpty()
         if (retried) {
@@ -212,6 +219,7 @@ class MistakePracticeScreenshots {
                 state?.let { PracticeRun(it, viewModel, AppContainer.preview(rule.activity), navigator) }
             }
         }
+        play()
         rule.waitForIdle()
         write(name)
     }
@@ -227,6 +235,11 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneEmptyBlockRetried() = emptyBlock("phone-empty-block-retried", retried = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneEmptyBlockContinueFailed() =
+        emptyBlock("phone-empty-block-continue-failed", retried = true, steps = FailingSessionContinuation(), play = ::failContinue)
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
@@ -248,13 +261,13 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phone() {
-        show("phone-answering")
+        show("mistakes-phone-answering")
     }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneChecked() {
-        show("phone-checked", play = ::check)
+        show("mistakes-phone-checked", play = ::check)
     }
 
     @Test
@@ -383,7 +396,7 @@ class MistakePracticeScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneBlockDone() = show("phone-block-done", play = ::playToEnd, block = true)
+    fun phoneBlockDone() = show("mistakes-phone-block-done", play = ::playToEnd, block = true)
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
@@ -453,6 +466,22 @@ class MistakePracticeScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun needsUpdateBlockContinueFailed() =
+        show(
+            "needs-update-block-continue-failed",
+            entry = unplayableLessonEntry(),
+            block = true,
+            steps = FailingSessionContinuation(),
+            play = ::failContinue,
+        )
+
+    private fun failContinue() {
+        rule.onNodeWithText("Done").tapForRender()
+        rule.onNodeWithText("We couldn't open the next step. Try again.").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun originalLessonPhone() = show("original-lesson-phone", entry = fixture("mistake-practice-lesson-entry"))
 
     @Test
@@ -492,6 +521,37 @@ class MistakePracticeScreenshots {
                     ),
                 ),
         )
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun longSampleAnswerInExplain() {
+        val sample =
+            "A cloud forms when moist air rises and cools. Water vapor then condenses on tiny particles in the air, " +
+                "creating droplets that scatter light and become visible."
+        val feedback = readingFeedback(isCorrect = false)
+        show(
+            "long-mistake-sample-explain",
+            entry =
+                replay(
+                    "typedAnswer",
+                    buildJsonObject {
+                        put("basis", JsonNull)
+                        put("keyPoints", JsonArray(emptyList()))
+                        put("question", JsonPrimitive("Why does a cloud form?"))
+                        put("sampleAnswer", JsonPrimitive(sample))
+                    },
+                ),
+            feedback = { feedback.copy(lessonResult = feedback.lessonResult?.copy(correctAnswer = sample, feedback = null)) },
+            sheet = true,
+            play = {
+                rule.onNodeWithText("I don't know yet").tapForRender()
+                rule.onNodeWithText("Here's a good answer").assertIsDisplayed()
+                write("long-mistake-sample-bar")
+                rule.onNodeWithText("Explain").tapForRender()
+                rule.onNodeWithText(sample).assertIsDisplayed()
+            },
+        )
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -728,13 +788,13 @@ class MistakePracticeScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneLargeFontChecked() {
         RuntimeEnvironment.setFontScale(2f)
-        show("phone-font200-checked", play = ::check)
+        show("mistakes-phone-font200-checked", play = ::check)
     }
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun tabletPassageBeside() {
-        show("tablet-passage", questions = arrayOf(planet("set" to passage)))
+        show("mistakes-tablet-passage", questions = arrayOf(planet("set" to passage)))
     }
 
     @Test

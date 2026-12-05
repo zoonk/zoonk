@@ -121,8 +121,8 @@ struct AccountDeletionView: View {
   private var deletedData: some View {
     Section {
       PageHeader(
-        Text(
-          "Delete your account?", tableName: "Account",
+        LocalizedStringResource(
+          "Delete your account?", table: "Account",
           comment: "Final confirmation title before permanent account deletion"),
         supporting: Text(verbatim: deletedForGood))
     }

@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.memory
 
-import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,24 +9,16 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.data.Visit
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.IOException
-import java.io.OutputStream
 import java.util.UUID
 
-/** [open] gives the stream of a file the learner picked, from the application's content resolver, or null when it can't be opened. */
 @OptIn(SavedStateHandleSaveableApi::class)
 class MemoryViewModel(
     private val store: MemoryStore,
-    private val open: (Uri) -> OutputStream?,
     handle: SavedStateHandle,
 ) : ViewModel() {
-    /** This visit to the page: a download that fails says so only on it. */
+    /** This visit to the page: a change that fails says so only on it. */
     val visit = Visit()
-
-    private val exportFailure = visit.outcome<Unit>()
 
     /** The last deletion, offered for Undo. */
     var lastChange by mutableStateOf<MemoryChangeShown?>(null)
@@ -40,12 +31,6 @@ class MemoryViewModel(
 
     /** A change didn't save on this visit: it was put back. */
     val saveFailed get() = saveFailure.value != null
-
-    var isExporting by mutableStateOf(false)
-        private set
-
-    /** The download didn't save, on this visit. */
-    val exportFailed get() = exportFailure.value != null
 
     fun setEnabled(enabled: Boolean) = save { store.setEnabled(enabled) }
 
@@ -106,39 +91,11 @@ class MemoryViewModel(
         }
     }
 
-    /** Writes the download to the file the learner picked at [to]; it's written even after the page goes. */
-    fun export(to: Uri) {
-        if (isExporting) return
-        isExporting = true
-        exportFailure.clear()
-        val started = visit.number
-        viewModelScope.launch {
-            try {
-                val json = store.export()
-                if (json == null || !withContext(Dispatchers.IO) { write(to, json) }) exportFailure.send(started, Unit)
-            } finally {
-                isExporting = false
-            }
-        }
-    }
-
     private fun save(write: suspend () -> Boolean) {
         saveFailure.clear()
         val started = visit.number
         viewModelScope.launch { if (!write()) saveFailure.send(started, Unit) }
     }
-
-    private fun write(
-        to: Uri,
-        json: String,
-    ): Boolean =
-        try {
-            open(to)?.use { it.write(json.toByteArray()) } != null
-        } catch (e: IOException) {
-            false
-        } catch (e: SecurityException) {
-            false
-        }
 }
 
 data class FactEdit(

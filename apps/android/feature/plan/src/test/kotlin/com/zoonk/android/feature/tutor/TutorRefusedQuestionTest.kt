@@ -23,6 +23,8 @@ import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.onAllNodesSaying
+import com.zoonk.android.ui.testing.onNodeSaying
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,7 +59,7 @@ class TutorRefusedQuestionTest {
                 ),
         )
 
-    private fun waitFor(text: String) = compose.waitUntil(10_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(text: String) = compose.waitUntil(10_000) { compose.onAllNodesSaying(text).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun aRefusedQuestionKeepsItsWordsAndOffersTryAgainOnceItsDayComes() {
@@ -80,7 +82,7 @@ class TutorRefusedQuestionTest {
         waitFor("Try again")
         compose.onNodeWithText("This one wasn't answered.").assertExists()
         compose.onNodeWithText("We couldn't finish this answer.").assertDoesNotExist()
-        compose.onNodeWithText("You've used your messages").assertDoesNotExist()
+        compose.onNodeSaying("You've used your messages").assertDoesNotExist()
 
         compose.onNodeWithText("Try again").performClick()
         waitFor("You've used your messages")

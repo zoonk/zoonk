@@ -817,7 +817,7 @@ describe("missions completed outside a study block", () => {
     });
 
     expect(completed).toMatchObject({
-      conversation: { result: { brainPower: 230 } },
+      conversation: { result: { brainPower: 530 } },
       missionMoment: { completed: ["challenge"], fullMeal: { bonus: 50, paid: true } },
       status: "completed",
     });
@@ -828,11 +828,11 @@ describe("missions completed outside a study block", () => {
 
     await expect(
       prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
-    ).resolves.toMatchObject({ totalBrainPower: 280n });
+    ).resolves.toMatchObject({ totalBrainPower: 580n });
 
     await expect(
       prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-    ).resolves.toMatchObject({ status: "completed" });
+    ).resolves.toMatchObject({ brainPower: 530, status: "completed" });
 
     await expect(
       prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }),

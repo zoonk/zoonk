@@ -1,12 +1,13 @@
 import SwiftUI
 
 struct PronunciationSentenceView: View {
-  let sentence: PronunciationRound.Sentence
+  let listen: SentenceListen
   var grade: PronunciationRound.Grade? = nil
-  let language: String
-  let owner: AnyHashable
   var canListen = true
   var cue: RecordCue? = nil
+
+  private var sentence: PronunciationRound.Sentence { listen.sentence }
+  private var language: String { listen.language }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
@@ -25,7 +26,7 @@ struct PronunciationSentenceView: View {
         SoundsLikeLine(word: sentence.word, respelling: respelling, language: language)
       }
 
-      ListenButtons(sentence: sentence, language: language, owner: owner)
+      ListenButtons(listen: listen)
         .disabled(!canListen)
 
       if let tip = sentence.tip, grade?.isCorrect == false {
@@ -98,37 +99,116 @@ extension Components.Schemas.PronunciationGradedPiece {
   }
 }
 
-private struct ListenButtons: View {
-  @Environment(VoiceServices.self) private var voice
-  @State private var pace = Pace.normal
+enum ListenPace {
+  case normal
+  case slow
+}
 
+/// One sentence's sound for its screen: the buttons under the sentence and the bar's replay are
+/// the same clip, so each shows what another started.
+struct SentenceListen {
   let sentence: PronunciationRound.Sentence
   let language: String
+  /// So leaving the round stops the sentence's sound.
   let owner: AnyHashable
+  let pace: Binding<ListenPace>
 
-  private enum Pace {
-    case normal
-    case slow
+  @MainActor
+  func press(_ value: ListenPace, player: SpeechPlayer) {
+    let state = player.state(for: owner)
+
+    if (state == .loading || state == .playing) && pace.wrappedValue == value {
+      player.stop(owner: owner)
+      return
+    }
+
+    pace.wrappedValue = value
+    let audioURL = sentence.audioUrl.flatMap(URL.init(string:))
+    let text = sentence.text
+
+    Task {
+      await player.play(
+        .word(text, recording: audioURL, language: language),
+        rate: value == .slow ? SpeechPlayer.slowRate : 1,
+        owner: owner,
+        fallback: (text, language))
+    }
   }
+}
+
+/// The sentence again from the bar, beside Record, where the thumb already is.
+struct SentenceReplayButton: View {
+  @Environment(VoiceServices.self) private var voice
+
+  let listen: SentenceListen
 
   var body: some View {
-    let state = voice.player.state(for: owner)
+    Button {
+      listen.press(.normal, player: voice.player)
+    } label: {
+      Label {
+        Text("Hear the sentence again", tableName: "Voice")
+      } icon: {
+        ListenIcon(
+          value: .normal, pace: listen.pace.wrappedValue,
+          state: voice.player.state(for: listen.owner)
+        ) {
+          Image(systemName: "speaker.wave.2")
+        }
+      }
+      .labelStyle(.iconOnly)
+    }
+    .buttonStyle(.outline.icon)
+    .controlSize(.large)
+  }
+}
+
+private struct ListenIcon<Idle: View>: View {
+  let value: ListenPace
+  let pace: ListenPace
+  let state: SpeechPlayer.State
+  @ViewBuilder let idle: Idle
+
+  var body: some View {
+    if pace == value, state == .loading {
+      ProgressView()
+        .controlSize(.mini)
+    } else if pace == value, state == .playing {
+      Image(systemName: "stop.fill")
+    } else {
+      idle
+    }
+  }
+}
+
+private struct ListenButtons: View {
+  @Environment(VoiceServices.self) private var voice
+
+  let listen: SentenceListen
+
+  var body: some View {
+    let state = voice.player.state(for: listen.owner)
+    let pace = listen.pace.wrappedValue
 
     VStack(alignment: .leading, spacing: 8) {
       HStack(spacing: 8) {
-        button(.normal, state: state) {
+        button(.normal) {
           Label {
             Text("Listen", tableName: "Voice", comment: "Plays the word")
           } icon: {
-            icon(for: .normal, state: state) { Image(systemName: "speaker.wave.2") }
+            ListenIcon(value: .normal, pace: pace, state: state) {
+              Image(systemName: "speaker.wave.2")
+            }
           }
         }
 
-        button(.slow, state: state) {
+        button(.slow) {
           Label {
             Text("Listen slowly", tableName: "Voice", comment: "Plays the word slowly")
           } icon: {
-            icon(for: .slow, state: state) { SnailIcon() }
+            ListenIcon(value: .slow, pace: pace, state: state) {
+              SnailIcon()
+            }
           }
         }
       }
@@ -157,46 +237,13 @@ private struct ListenButtons: View {
     return limit
   }
 
-  private func button(
-    _ value: Pace, state: SpeechPlayer.State, @ViewBuilder label: () -> some View
-  ) -> some View {
+  private func button(_ value: ListenPace, @ViewBuilder label: () -> some View) -> some View {
     Button {
-      let isBusy = state == .loading || state == .playing
-
-      if isBusy && pace == value {
-        voice.player.stop(owner: owner)
-        return
-      }
-
-      pace = value
-      let audioURL = sentence.audioUrl.flatMap(URL.init(string:))
-      let text = sentence.text
-
-      Task {
-        await voice.player.play(
-          .word(text, recording: audioURL, language: language),
-          rate: value == .slow ? SpeechPlayer.slowRate : 1,
-          owner: owner,
-          fallback: (text, language))
-      }
+      listen.press(value, player: voice.player)
     } label: {
       label()
     }
     .buttonStyle(.outline)
     .controlSize(.small)
-  }
-
-  @ViewBuilder
-  private func icon(
-    for value: Pace, state: SpeechPlayer.State, @ViewBuilder idle: () -> some View
-  ) -> some View {
-    if pace == value, state == .loading {
-      ProgressView()
-        .controlSize(.mini)
-    } else if pace == value, state == .playing {
-      Image(systemName: "stop.fill")
-    } else {
-      idle()
-    }
   }
 }

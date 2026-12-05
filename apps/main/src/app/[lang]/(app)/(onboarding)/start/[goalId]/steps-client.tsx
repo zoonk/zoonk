@@ -3,6 +3,7 @@
 import { getGoalBasesAdvice } from "@/lib/goals/goal-bases-advice";
 import { findGoalTimeToCover } from "@/lib/goals/goal-time-advice";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
+import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { WebDayStepOpenerProvider } from "@/lib/session/day-step-opener";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
@@ -28,6 +29,8 @@ export function StepsClient(props: {
   const navigation = useOnboardingNavigation();
   const routes = useWebOnboardingRoutes();
   const goalId = props.onboarding.goal.id;
+  // Unknown until the learner's summary reads; the reveal draws no buddy until then.
+  const learner = useLearnerSummary();
 
   const generation = useWorkflowRun({
     generationId: props.onboarding.generationId,
@@ -43,6 +46,7 @@ export function StepsClient(props: {
           <StepsFlow
             {...props}
             actions={WEB_ONBOARDING_ACTIONS}
+            buddy={learner.status === "ready" ? learner.summary.buddy : undefined}
             planActions={{
               ...props.planActions,
               adviseOnBases: () => getGoalBasesAdvice(goalId),

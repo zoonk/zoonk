@@ -20,11 +20,13 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.focustest.unusedFocusTests
+import com.zoonk.android.feature.onboarding.OnboardingLeft
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.session.FakeStudyApi
 import com.zoonk.android.feature.session.StudyOpener
 import com.zoonk.android.feature.session.decodeFixture
+import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.testing.captureRender
@@ -60,14 +62,12 @@ class TodayRestScreenshots {
     @Test
     fun paused() =
         render("today-paused-phone") {
-            TodayAtRest(
+            PausedPage(
                 padding = PaddingValues(),
-                icon = R.drawable.ic_pause,
-                sentence = stringResource(R.string.today_paused_goal, GOAL),
-                clause = stringResource(R.string.today_paused_detail),
-                statusAsCard = true,
+                buddy = BuddyLook(),
                 failure = stringResource(R.string.plan_goal_limit_reached),
                 other = { OutlinedButton(onClick = {}) { Text(stringResource(R.string.gate_start_goal)) } },
+                practice = { TodayPracticeRows(null, null, null, completedLessons = true, navigate = {}) },
             ) { main -> Button(onClick = {}, modifier = main) { Text(stringResource(R.string.today_resume)) } }
         }
 
@@ -75,12 +75,10 @@ class TodayRestScreenshots {
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun pausedTablet() =
         render("today-paused-tablet") {
-            TodayAtRest(
+            PausedPage(
                 padding = PaddingValues(),
-                icon = R.drawable.ic_pause,
-                sentence = stringResource(R.string.today_paused_goal, GOAL),
-                clause = stringResource(R.string.today_paused_detail),
-                statusAsCard = true,
+                buddy = BuddyLook(),
+                failure = null,
                 other = { OutlinedButton(onClick = {}) { Text(stringResource(R.string.gate_start_goal)) } },
             ) { main -> Button(onClick = {}, modifier = main) { Text(stringResource(R.string.today_resume)) } }
         }
@@ -98,21 +96,13 @@ class TodayRestScreenshots {
     @Test
     fun planReady() =
         render("today-plan-ready-phone") {
-            TodayAtRest(
-                padding = PaddingValues(),
-                icon = R.drawable.ic_check,
-                sentence = stringResource(R.string.onboarding_plan_ready_goal, GOAL),
-            ) { main -> Button(onClick = {}, modifier = main) { Text(stringResource(R.string.onboarding_see_plan)) } }
+            SetupLeft(OnboardingLeft.Reveal, questions = 0, BuddyLook(), PaddingValues()) {}
         }
 
     @Test
     fun questionsLeft() =
         render("today-questions-left-phone") {
-            TodayAtRest(
-                padding = PaddingValues(),
-                icon = R.drawable.ic_checklist,
-                sentence = stringResource(R.string.today_setting_up_goal, GOAL),
-            ) { main -> Button(onClick = {}, modifier = main) { Text(stringResource(R.string.today_continue_draft)) } }
+            SetupLeft(OnboardingLeft.Questions, questions = 1, BuddyLook(), PaddingValues()) {}
         }
 
     @Test

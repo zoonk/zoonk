@@ -75,19 +75,21 @@ class LessonSpreadTest {
 
     @Test
     @Config(qualifiers = "w390dp-h844dp")
-    fun aKnowledgeExplanationOnAPhoneKeepsOnlyItsOwnAsk() {
+    fun aKnowledgeExplanationKeepsTheBuddyBesideItsOwnAsk() {
         harness.play(listOf(explanationStep("read")), withTutor = true)
         rule.onNodeWithText("I didn't get this").assertExists()
-        rule.onNodeWithText("Ask buddy").assertDoesNotExist()
+        rule.onNodeWithText("Ask buddy").assertExists().performClick()
+        rule.waitForIdle()
+        assertTrue(harness.tutorOpen)
     }
 
     @Test
     @Config(qualifiers = BOOK)
-    fun aLargeLanguageExplanationKeepsOnlyItsAsideHelp() {
+    fun aLargeLanguageExplanationKeepsTheBuddyBesideItsAsideHelp() {
         harness.play(listOf(explanationStep("read")), withTutor = true, targetLanguage = "es")
         rule.unfoldBook(folds)
         rule.onNodeWithText("Ask for help").assertExists()
-        rule.onNodeWithText("Ask buddy").assertDoesNotExist()
+        rule.onNodeWithText("Ask buddy").assertExists()
     }
 
     @Test

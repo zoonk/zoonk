@@ -4,7 +4,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { ShortcutKbd, TooltipKbd } from "@zoonk/ui/components/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@zoonk/ui/components/tooltip";
 import { useAudioKey } from "@zoonk/ui/hooks/use-keyboard";
-import { PauseIcon, Volume2Icon } from "lucide-react";
+import { PauseIcon, SnailIcon, Volume2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type PromptAudio } from "../player-audio-context";
 
@@ -16,8 +16,9 @@ export function PromptAudioButton({
   variant: "icon" | "inline" | "labeled";
 }) {
   const t = useExtracted();
-  const Icon = audio.isPlaying ? PauseIcon : Volume2Icon;
-  const label = audio.isPlaying ? t("Pause pronunciation") : t("Play pronunciation");
+  const isPlaying = audio.playing === "normal";
+  const Icon = isPlaying ? PauseIcon : Volume2Icon;
+  const label = isPlaying ? t("Pause pronunciation") : t("Play pronunciation");
   const audioKey = useAudioKey(audio.toggle);
 
   const shared = {
@@ -30,7 +31,7 @@ export function PromptAudioButton({
   if (variant === "labeled") {
     return (
       <Button {...shared} className="w-fit" size="lg" variant="outline">
-        {audio.isPlaying ? t("Pause") : t("Play")}
+        {isPlaying ? t("Pause") : t("Play")}
         <ShortcutKbd shortcut="audio" />
       </Button>
     );
@@ -58,5 +59,67 @@ export function PromptAudioButton({
         <TooltipKbd shortcut="audio" />
       </TooltipContent>
     </Tooltip>
+  );
+}
+
+/** A word or a letter read aloud: its sound beside it, and the same sound slowed down. */
+export function PromptAudioInline({ audio }: { audio: PromptAudio }) {
+  const t = useExtracted();
+  const isSlow = audio.playing === "slow";
+  const SlowIcon = isSlow ? PauseIcon : SnailIcon;
+  const label = isSlow ? t("Pause") : t("Play slowly");
+
+  return (
+    <>
+      <PromptAudioButton audio={audio} variant="inline" />
+
+      <Tooltip>
+        <TooltipTrigger
+          aria-label={label}
+          onClick={audio.toggleSlow}
+          render={<Button size="icon" variant="ghost" />}
+          type="button"
+        >
+          <SlowIcon aria-hidden="true" className="size-5" />
+        </TooltipTrigger>
+
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
+    </>
+  );
+}
+
+const PLAYBACK_BUTTON_CLASS = "size-14 rounded-full [&_svg]:size-6";
+
+/** The bar's own button holds the audio key, so these answer a press only. */
+export function PromptAudioControls({ audio }: { audio: PromptAudio }) {
+  const t = useExtracted();
+  const PlayIcon = audio.playing === "normal" ? PauseIcon : Volume2Icon;
+  const SlowIcon = audio.playing === "slow" ? PauseIcon : SnailIcon;
+
+  return (
+    <div className="flex items-center gap-3" data-slot="prompt-audio-controls">
+      <Button
+        aria-label={audio.playing === "normal" ? t("Pause") : t("Play again")}
+        className={PLAYBACK_BUTTON_CLASS}
+        onClick={audio.toggle}
+        size="icon"
+        type="button"
+        variant="outline"
+      >
+        <PlayIcon aria-hidden="true" />
+      </Button>
+
+      <Button
+        aria-label={audio.playing === "slow" ? t("Pause") : t("Play slowly")}
+        className={PLAYBACK_BUTTON_CLASS}
+        onClick={audio.toggleSlow}
+        size="icon"
+        type="button"
+        variant="outline"
+      >
+        <SlowIcon aria-hidden="true" />
+      </Button>
+    </div>
   );
 }

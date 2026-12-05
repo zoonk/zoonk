@@ -6,6 +6,17 @@ struct TodayDisclosures {
   var planChange = false
   var showsDone = false
   var showsMore = false
+  var limit = false
+  var missions = false
+  var week = false
+  /// What a status row's sheet opens over Today, once the sheet is gone.
+  var afterSheet: TodayAfterSheet?
+}
+
+enum TodayAfterSheet {
+  case mission(StudyMission)
+  case open(AppRoute)
+  case subscribe
 }
 
 struct TodaySessionSection: View {
@@ -105,31 +116,25 @@ struct TodaySessionSection: View {
     }
 
     if let next {
-      if next.canTestOut, let chapterID = next.chapterId {
-        VStack(alignment: .blockTitle, spacing: 0) {
-          blockButton(next, isNext: true)
-            .contentShape(.rect)
-
-          TestOutLine {
-            router.open(.testOut(chapterId: chapterID))
-          }
-          .padding(.top, 6)
-        }
-        // A list row with a default-style button sends a tap anywhere in it to one of its buttons,
-        // which opened the test from the lesson's title; borderless, each answers only its own area.
-        .buttonStyle(.borderless)
-        .currentRow()
-      } else {
+      // The next block grows: its title a size up, its subject and its test on a line of their own.
+      UnderBlockTitle(spacing: 10) {
         blockButton(next, isNext: true)
-          .currentRow()
+          .contentShape(.rect)
+
+        NextBlockLine(block: next, view: view) { chapterID in
+          router.open(.testOut(chapterId: chapterID))
+        }
       }
+      // A list row with a default-style button sends a tap anywhere in it to one of its buttons,
+      // which opened the test from the lesson's title; borderless, each answers only its own area.
+      .buttonStyle(.borderless)
+      .currentRow()
     }
 
     ForEach(Array(upcoming.prefix(shownUpcoming)), id: \.position) { block in
       if next == nil {
         rowWithOptions(block) {
-          BlockRow(
-            block: block, view: view, isNext: false, countsTowardMission: false, tagsExtra: true)
+          BlockRow(block: block, view: view, isNext: false, tagsExtra: true)
         }
       } else {
         blockButton(block, isNext: false)
@@ -159,12 +164,13 @@ struct TodaySessionSection: View {
   @ViewBuilder
   private func blockButton(_ block: StudyBlock, isNext: Bool) -> some View {
     let row = BlockRow(
-      block: block, view: view, isNext: isNext, countsTowardMission: countsTowardMission(block),
-      tagsExtra: true, isBusy: busy == .block(block.position),
-      failed: failed == .block(block.position))
+      block: block, view: view, isNext: isNext, tagsExtra: true,
+      isBusy: busy == .block(block.position), failed: failed == .block(block.position))
 
     rowWithOptions(block) {
-      if block.screen != .unknown && block.waitReason == nil && !block.preparing {
+      if block.screen != .unknown && block.waitReason == nil && !block.preparing
+        && !view.cappedPositions.contains(block.position)
+      {
         Button {
           open(block, false)
         } label: {
@@ -221,6 +227,7 @@ struct TodaySessionSection: View {
     Menu(content: actions) {
       Image(systemName: "ellipsis")
         .foregroundStyle(.mutedForeground)
+        .layoutPart(.end, words: false)
         .frame(width: 44, height: 44, alignment: .trailing)
         .contentShape(.rect)
         .padding(.vertical, -12)
@@ -231,8 +238,7 @@ struct TodaySessionSection: View {
 
   @ViewBuilder
   private func doneRow(_ block: StudyBlock) -> some View {
-    let row = BlockRow(
-      block: block, view: view, isNext: false, countsTowardMission: false, tagsExtra: true)
+    let row = BlockRow(block: block, view: view, isNext: false, tagsExtra: true)
 
     rowWithOptions(block) {
       if let route = reopen(block) {
@@ -257,11 +263,6 @@ struct TodaySessionSection: View {
     }
 
     return block.lessonToReopen.map { .lesson(lessonId: $0) }
-  }
-
-  private func countsTowardMission(_ block: StudyBlock) -> Bool {
-    !session.fullMeal.earned
-      && session.missions.contains { !$0.isDone && $0.waitReason == nil && $0.opens(block) }
   }
 
 }
@@ -519,30 +520,36 @@ extension HorizontalAlignment {
   fileprivate static let blockTitle = HorizontalAlignment(BlockTitle.self)
 }
 
+/// Main's `BlockRow`: one line per block, its kind's mark, its title with why it's back or a
+/// draft waiting in it, and its minutes, or a lock where it can't start today. The next block's
+/// title is a size up. A finished row shows no minutes: they were the plan's estimate, not time
+/// studied.
 struct BlockRow: View {
   @Environment(TodayStore.self) private var today
 
   let block: StudyBlock
   let view: TodayView?
   let isNext: Bool
-  let countsTowardMission: Bool
   /// Today's list tags work past the day's own, which never counts toward it.
   var tagsExtra = false
   var isBusy = false
   var failed = false
-  var showsDetail = false
-  /// Said in place of the row's own line, such as a review's first explanations.
-  var lineOverride: String?
 
   var body: some View {
-    RowLayout(alignment: lineCount >= 3 ? .firstTextBaseline : .center) {
+    let title = BlockRowTitle(words: block.displayTitle, marks: titleMarks)
+    let titleStyle: TypeStyle = isNext ? .nextBlockTitle : .rowTitle
+
+    RowLayout(
+      alignment: failed ? .firstTextBaseline : .center,
+      valuePart: isLocked ? .glyphs : .text(Text(studyDuration(minutes: block.estimatedMinutes)))
+    ) {
       mark
     } words: {
       VStack(alignment: .leading, spacing: 2) {
-        Text(block.displayTitle)
-          .layoutPart(.label, text: Text(verbatim: block.displayTitle))
-          .typeStyle(.rowTitle)
-          .foregroundStyle(block.isFinished ? .mutedForeground : .primary)
+        title
+          .typeStyle(titleStyle)
+          .wholeWords(block.displayTitle, in: titleStyle, trailingWidth: title.trailingWidth)
+          .foregroundStyle(block.isFinished || isLocked ? .mutedForeground : .primary)
 
         if failed {
           FailureLine(
@@ -552,48 +559,60 @@ struct BlockRow: View {
           )
           .typeStyle(.note)
         }
-
-        if let subjectLine {
-          Text(subjectLine)
-            .layoutPart(.note)
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-        }
-
-        if let shownLine {
-          Text(shownLine)
-            .layoutPart(.note)
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-        }
       }
       .alignmentGuide(.blockTitle) { $0[.leading] }
     } value: {
       trailing
     }
-    .accessibilityElement(children: .combine)
-    .accessibilityValue(status)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(verbatim: block.displayTitle + spokenState))
+    .accessibilityHint(block.remedialLine.map { Text($0) } ?? Text(verbatim: ""))
+    .accessibilityValue(
+      isNext
+        ? Text("Next", tableName: "Today", comment: "The day's next block") : Text(verbatim: ""))
   }
 
-  private var shownLine: String? {
-    block.isFinished && block.maps == nil ? nil : line
+  private var titleMarks: [String] {
+    [block.remedialLine == nil ? nil : "repeat", block.hasWritingDraft == true ? "doc.text" : nil]
+      .compactMap { $0 }
   }
 
-  /// Main's `RowLines`: on Today's list, the subject on a day of several subjects, or optional
-  /// study, finished rows included.
-  private var subjectLine: String? {
-    guard block.maps == nil, let view, !showsDetail,
-      view.session.showsSubjects || block.subjectExtra != nil
-    else {
-      return nil
+  private var isLocked: Bool {
+    view?.cappedPositions.contains(block.position) == true
+      || block.writingAvailability?.isTomorrow == true
+  }
+
+  /// What the title leaves out that VoiceOver says after it.
+  private var spokenState: String {
+    let draft =
+      block.hasWritingDraft == true
+      ? String(
+        localized: ", draft saved", table: "Today",
+        comment:
+          "Read after a writing block's title on Today when the learner has a draft saved, as in “Write the 30-line question, draft saved”."
+      ) : ""
+
+    switch block.status {
+    case .completed:
+      return draft
+        + String(
+          localized: ", done", table: "Today", comment: "Said after a finished block's title")
+    case .skipped:
+      return draft
+        + String(
+          localized: ", skipped", table: "Today", comment: "Said after a skipped block's title")
+    case .active, .pending:
+      if view?.cappedPositions.contains(block.position) == true {
+        return draft
+          + String(
+            localized: ", locked until more free lessons come back", table: "Today",
+            comment:
+              "Said after the title of a lesson the learner can't start until more free lessons come back"
+          )
+      }
+
+      return draft
     }
-
-    return block.subjectLine(document: view.goal.examDocument ?? .notice)
-  }
-
-  /// The title and the lines under it, for where the mark sits (craft E5).
-  private var lineCount: Int {
-    1 + (failed ? 1 : 0) + (subjectLine == nil ? 0 : 1) + (shownLine == nil ? 0 : 1)
   }
 
   @ViewBuilder
@@ -606,16 +625,13 @@ struct BlockRow: View {
           extraTag
         }
 
-        if countsTowardMission {
-          Image(systemName: "checklist")
-            .foregroundStyle(.brain)
-            .accessibilityLabel(
-              Text(
-                "Counts toward a mission", tableName: "Today",
-                comment: "A block that moves today's missions"))
-        }
-
-        if !block.isAlreadyFixed {
+        if isLocked {
+          Image(systemName: "lock")
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+            .offset(x: 1.5)
+            .accessibilityHidden(true)
+        } else if !block.isAlreadyFixed {
           Text(studyDuration(minutes: block.estimatedMinutes))
             .typeStyle(.data)
             .foregroundStyle(.mutedForeground)
@@ -634,6 +650,7 @@ struct BlockRow: View {
     .chip()
   }
 
+  /// A block still being written wears the wait as its mark.
   @ViewBuilder
   private var mark: some View {
     switch block.status {
@@ -642,29 +659,208 @@ struct BlockRow: View {
     case .skipped:
       StatusMark(status: .skippedBlock)
     case .active, .pending:
-      KindMark(kind: block.learnKind)
-        .frame(minWidth: 20)
+      if today.isGettingReady(block, in: view) {
+        ProgressView()
+          .controlSize(.mini)
+          .frame(minWidth: 20)
+          .accessibilityLabel(Text("Getting ready…", tableName: "Today"))
+      } else {
+        KindMark(kind: block.learnKind)
+          .frame(minWidth: 20)
+      }
+    }
+  }
+}
+
+private struct BlockRowTitle: View {
+  @Environment(\.typeStyle) private var style
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
+
+  let words: String
+  let marks: [String]
+
+  private static let gap = "\u{00A0}\u{2060}"
+
+  var body: some View {
+    let label = Text(verbatim: words)
+    let font = style.uiFont(dynamicTypeSize: dynamicTypeSize, legibility: legibility)
+    let gap = Text(verbatim: Self.gap).layoutDecoration()
+    let title = symbols(for: font).reduce(label) { title, image in
+      let insets = image.alignmentRectInsets
+      let centerFromBottom = (image.size.height - insets.top + insets.bottom) / 2
+      let centered = image.withBaselineOffset(fromBottom: centerFromBottom - font.xHeight / 2)
+      let mark = Text(Image(uiImage: centered).renderingMode(.template))
+        .layoutDecoration()
+        .foregroundStyle(.mutedForeground)
+      return Text("\(title)\(gap)\(mark)")
+    }
+
+    title.layoutPart(.label, text: label)
+  }
+
+  func trailingWidth(_ font: UIFont) -> CGFloat {
+    let gap = (Self.gap as NSString).size(withAttributes: [.font: font]).width
+    return symbols(for: font).reduce(0) { $0 + gap + $1.size.width }
+  }
+
+  private func symbols(for font: UIFont) -> [UIImage] {
+    let configuration = UIImage.SymbolConfiguration(pointSize: font.pointSize, weight: .regular)
+    return marks.compactMap { UIImage(systemName: $0, withConfiguration: configuration) }
+  }
+}
+
+/// Main's `NextLine`: the next block's second line, its subject where the day mixes subjects, why
+/// its writing can't start today, and its test.
+struct NextBlockLine: View {
+  let block: StudyBlock
+  let view: TodayView
+  let takeTest: (String) -> Void
+
+  @ScaledMetric(relativeTo: .footnote) private var testIcon: CGFloat = 14
+
+  var body: some View {
+    if subject != nil || refusal != nil || testChapter != nil {
+      // Main's wrapping line: the test keeps to the end, on a line of its own when there's no room.
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 8) {
+          facts
+          Spacer(minLength: 0)
+          test
+        }
+
+        VStack(alignment: .leading, spacing: 8) {
+          facts
+          test.frame(maxWidth: .infinity, alignment: .trailing)
+        }
+      }
     }
   }
 
-  /// The row's own line, under its subject.
-  private var line: String? {
-    if today.isGettingReady(block, in: view) {
-      return String(localized: "Getting ready…", table: "Today")
-    }
+  @ViewBuilder private var facts: some View {
+    if subject != nil || refusal != nil {
+      HStack(spacing: 8) {
+        if let subject {
+          Text(subject)
+            .chip(filled: true, fill: .surface3)
+            .foregroundStyle(Color(.foreground))
+        }
 
-    return lineOverride ?? (showsDetail ? block.detail : block.label)
+        if let refusal {
+          Text(refusal)
+            .typeStyle(.meta)
+            .foregroundStyle(.mutedForeground)
+        }
+      }
+    }
   }
 
-  private var status: Text {
-    switch block.status {
-    case .completed:
-      Text("Done", tableName: "Today", comment: "A finished block")
-    case .skipped:
-      Text("Skipped", tableName: "Today", comment: "A skipped block")
-    case .active, .pending:
-      isNext ? Text("Next", tableName: "Today", comment: "The day's next block") : Text("")
+  @ViewBuilder private var test: some View {
+    if let testChapter {
+      Button {
+        takeTest(testChapter)
+      } label: {
+        Label {
+          Text("Take the test", tableName: "Today")
+        } icon: {
+          // The button keeps 16pt for its icon, and this glyph runs wider, so it's drawn square.
+          Image(systemName: "forward")
+            .resizable()
+            .scaledToFit()
+            .frame(width: testIcon, height: testIcon)
+        }
+      }
+      .buttonStyle(.outline)
+      .controlSize(.small)
     }
+  }
+
+  private var subject: String? {
+    guard view.session.showsSubjects || block.subjectExtra != nil else {
+      return nil
+    }
+
+    return block.subjectLine(document: view.goal.examDocument ?? .notice)
+  }
+
+  private var refusal: String? {
+    if case .tomorrow(let returnsOn) = block.writingAvailability {
+      return WritingLabels.gradingReturns(returnsOn)
+    }
+
+    return nil
+  }
+
+  private var testChapter: String? {
+    block.canTestOut ? block.chapterId : nil
+  }
+}
+
+/// A row over a line that starts where the row's title does and ends where the row does, so the
+/// line never pushes the row wider than its cell.
+private struct UnderBlockTitle: Layout {
+  var spacing: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let row = subviews.first else { return .zero }
+
+    let rowSize = row.sizeThatFits(proposal)
+    let width = proposal.width ?? rowSize.width
+    let line = lineSize(subviews, row: row, width: width)
+
+    return CGSize(
+      width: width, height: rowSize.height + (line.height > 0 ? spacing + line.height : 0))
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    guard let row = subviews.first else { return }
+
+    let rowProposal = ProposedViewSize(width: bounds.width, height: nil)
+    let rowDimensions = row.dimensions(in: rowProposal)
+    row.place(at: bounds.origin, proposal: rowProposal)
+
+    guard subviews.count > 1 else { return }
+
+    let inset = min(max(0, rowDimensions[.blockTitle]), bounds.width)
+    subviews[1].place(
+      at: CGPoint(x: bounds.minX + inset, y: bounds.minY + rowDimensions.height + spacing),
+      proposal: ProposedViewSize(width: bounds.width - inset, height: nil))
+  }
+
+  private func lineSize(_ subviews: Subviews, row: LayoutSubview, width: CGFloat) -> CGSize {
+    guard subviews.count > 1 else { return .zero }
+
+    let inset = min(
+      max(0, row.dimensions(in: ProposedViewSize(width: width, height: nil))[.blockTitle]), width)
+    return subviews[1].sizeThatFits(ProposedViewSize(width: width - inset, height: nil))
+  }
+}
+
+extension WritingAvailability {
+  var isTomorrow: Bool {
+    if case .tomorrow = self {
+      return true
+    }
+
+    return false
+  }
+}
+
+extension TodayView {
+  /// Main's `getCappedPositions`: the blocks a learner can't start at the cap. Next skips them, so
+  /// the next block is one the learner can start, unless nothing else is left: then it's capped too.
+  var cappedPositions: Set<Int> {
+    guard allowance?.shown("lessonStart")?.limit != nil else {
+      return []
+    }
+
+    return Set(
+      session.blocks.filter {
+        $0.kind == .learn && $0.status == .pending
+          && ($0.position != session.nextPosition || session.held != nil)
+      }.map(\.position))
   }
 }
 
@@ -961,6 +1157,7 @@ struct TodayDayStatus: View {
       Image(systemName: systemImage)
         .foregroundStyle(.mutedForeground)
     }
+    .layoutBlock(.readout, text: Text(verbatim: announcement))
     .typeStyle(.body)
   }
 

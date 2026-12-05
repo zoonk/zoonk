@@ -7,8 +7,11 @@ struct CheckpointScreen: View {
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
   @Environment(\.practiceHooks) private var hooks
+  @Environment(SettingsStore.self) private var settings
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(StudySessionStore.self) private var sessions
+  @Environment(AppRouter.self) private var router
   @Environment(\.dismiss) private var dismiss
-  @Environment(\.horizontalSizeClass) private var sizeClass
   @State private var load: PracticeLoad<CheckpointLoad> = .loading
   @State private var call = CallRead.none
   @State private var state: CheckpointDuelState?
@@ -16,6 +19,7 @@ struct CheckpointScreen: View {
   @State private var shownAt = Date.now
   @State private var showsReview = false
   @State private var showsSaveReport = false
+  @State private var stopping = VisitRequest<MutationResult<Void>>()
 
   private enum CallRead {
     case none
@@ -44,6 +48,8 @@ struct CheckpointScreen: View {
       }
     }
     .task(id: session.authenticatedSession) { await read() }
+    .task { await settings.preferences.load() }
+    .onDisappear { stopping.leave() }
     .feedbackSheet(
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "checkpoint", reportType: .saveFailure), isReport: true)
@@ -75,17 +81,21 @@ struct CheckpointScreen: View {
               PracticeLoadFailureView(error: .notFound) { Task { await read() } }
             case .here:
               if state.isResult {
-                CheckpointResultView(load: loaded, state: state, showsReview: $showsReview) {
+                CheckpointResultView(
+                  load: loaded, state: state, showsReview: $showsReview
+                ) {
                   dismiss()
                 }
-                .completionMoments(
-                  certificates: state.completion?.certificates ?? [],
-                  ceremony: state.completion?.ceremony?.value1)
+                .celebratesOnce(id: "checkpoint:\(blockId)")
               } else {
                 duel(loaded, state: state)
-                  .studySkipOptions(
-                    state.verdicts.isEmpty && !state.isPending
-                      ? .task(.block(blockId), sessionID: sessionId) : nil)
+                  .questionOptions(
+                    nil,
+                    skip: state.verdicts.isEmpty && !state.isPending
+                      ? .task(.block(blockId), sessionID: sessionId) : nil,
+                    stop: state.isDuel ? stopAction : nil
+                  )
+                  .disabled(stopping.isRunning)
               }
             }
           }
@@ -93,6 +103,7 @@ struct CheckpointScreen: View {
       }
       .navigationTitle(Text(title))
       .navigationBarTitleDisplayMode(.inline)
+      .toolbar(removing: state?.isDuel == true ? .title : nil)
       .taskClose {
         PracticeCloseButton { dismiss() }
       }
@@ -122,7 +133,43 @@ struct CheckpointScreen: View {
     return checkpoint.mock ? .mock : .here
   }
 
+  private var soundsEnabled: Bool { settings.preferences.value?.soundsEnabled ?? true }
+
+  private var stopAction: (() -> Void)? {
+    guard let sessionId else { return nil }
+
+    return {
+      guard state?.isPending == false, !stopping.isRunning else { return }
+
+      stopping.run {
+        await sessions.stop(sessionID: sessionId, in: router.playback)
+      } then: { result in
+        guard case .done = result else { return }
+        if !router.tasks.contains(.session) { router.dismissTask() }
+        router.open(.session)
+      }
+    }
+  }
+
+  private var stopFailure: BarNote? {
+    guard case .failed = stopping.outcome else { return nil }
+    return BarNote(
+      LocalizedStringResource(
+        "We couldn't stop for today. Try again.", table: "Session",
+        comment: "Stopping for today failed"))
+  }
+
+  @ViewBuilder
   private func duel(_ loaded: CheckpointLoad, state: CheckpointDuelState) -> some View {
+    if state.isDuel {
+      duelLayout(loaded, state: state)
+        .taskProgressBar(TricksterShieldBar(state: state))
+    } else {
+      duelLayout(loaded, state: state)
+    }
+  }
+
+  private func duelLayout(_ loaded: CheckpointLoad, state: CheckpointDuelState) -> some View {
     let question = state.currentQuestion
     let feedback = state.feedback
     let asked = question.map { question in
@@ -137,74 +184,19 @@ struct CheckpointScreen: View {
         draft: $draft)
     }
 
-    return PracticeTaskLayout(segments: state.segments, index: state.verdicts.count) {
-      if state.kind != .weekly {
-        HStack(spacing: 16) {
-          if sizeClass == .regular {
-            // He reacts to each answer; the one that decides the duel plays its ending.
-            TricksterCharacter(
-              cracks: TricksterCharacter.cracks(right: state.correct, passMark: state.passMark),
-              cue: feedback.map {
-                ActCue(
-                  id: state.verdicts.count,
-                  act: state.decision.map { $0 == .won ? .defeat : .triumph }
-                    ?? ($0.isCorrect ? .sly : .smug))
-              }
-            )
-            .frame(width: 104, height: 104)
-            .overlay(alignment: .topLeading) {
-              if state.decision == .won {
-                ShieldSparks(size: 104, delay: 0.1)
-              }
-            }
-          }
-
-          ShieldGauge(correct: state.correct, passMark: state.passMark, decision: state.decision)
-        }
-      }
-
+    return PracticeTaskLayout(
+      segments: state.isDuel ? nil : state.segments, index: state.verdicts.count,
+      note: stopFailure,
+      band: feedback.map { band($0, state: state) }
+    ) {
       if let asked {
         asked.stimulus
       } else {
-        Text(
-          "Every question is answered.", tableName: "Practice",
-          comment: "A checkpoint with every answer in."
-        )
-        .typeStyle(.section)
+        DuelOver(state: state)
       }
     } response: {
       if let asked {
         asked.response
-
-        if let feedback {
-          PracticeFeedbackPanel(verdict: PracticeVerdict(isCorrect: feedback.isCorrect)) {
-            Group {
-              if let decision = state.decision {
-                Text(
-                  CheckpointCopy.decisionLine(decision))
-              } else if !feedback.isCorrect {
-                Text(seeWhyAtEnd)
-              }
-            }
-            .foregroundStyle(.mutedForeground)
-
-            // On a phone the ending plays here, a beat after the verdict, on the card's text edge.
-            if let decision = state.decision, sizeClass != .regular {
-              TricksterCharacter(
-                beaten: decision == .won, won: decision == .lost, reacts: true,
-                cracks: TricksterCharacter.cracks(right: state.correct, passMark: state.passMark),
-                delay: 0.25
-              )
-              .frame(width: 144, height: 144)
-              .overlay(alignment: .topLeading) {
-                if decision == .won {
-                  ShieldSparks(size: 144, delay: 0.35)
-                }
-              }
-              .accessibilityHidden(true)
-            }
-          }
-        }
       }
     } actions: {
       if state.failure != nil {
@@ -213,27 +205,18 @@ struct CheckpointScreen: View {
           retry: { Task { await retry() } })
       }
 
-      if feedback != nil {
-        PracticeMainButton(
-          title: state.isDone
-            ? LocalizedStringResource(
-              "See result", table: "Practice",
-              comment: "Finishes a checkpoint to see its result.")
-            : LocalizedStringResource(
-              "Next", table: "Practice", comment: "Moves to a checkpoint's next question."),
-          isBusy: state.isPending
-        ) { Task { await next() } }
-      } else if question == nil {
+      // Once an answer is checked the main action is Continue: the fight's beat never holds the
+      // learner.
+      if question == nil || feedback != nil {
         PracticeMainButton(
           title: LocalizedStringResource(
-            "See result", table: "Practice",
-            comment: "Finishes a checkpoint to see its result."),
+            "Continue", table: "Practice", comment: "Moves on after a grade."),
           isBusy: state.isPending
-        ) { Task { await finish() } }
+        ) { Task { await next() } }
       } else {
         PracticeMainButton(
           title: LocalizedStringResource(
-            "Confirm", table: "Practice", comment: "Sends a checkpoint answer."),
+            "Check", table: "Practice", comment: "Sends the answer to be graded."),
           isBusy: state.isPending, isDisabled: question?.answerToSubmit(draft) == nil
         ) { Task { await confirm() } }
       }
@@ -241,10 +224,20 @@ struct CheckpointScreen: View {
     .announcesStatus(verdict(state))
   }
 
-  private var seeWhyAtEnd: String {
-    String(
-      localized: "You'll see why at the end.", table: "Practice",
-      comment: "A checkpoint keeps its answers until it ends.")
+  private func band(_ feedback: CheckpointDuelState.Feedback, state: CheckpointDuelState)
+    -> BarBand
+  {
+    let tone: VerdictTone = feedback.isCorrect ? .right : .wrong
+
+    return BarBand(tone: tone, arrives: true) {
+      if state.isDuel {
+        DuelBand(state: state, isCorrect: feedback.isCorrect)
+      } else {
+        VerdictBar(tone: tone) {
+          VerdictBarHeader(Text(PracticeVerdict(isCorrect: feedback.isCorrect).label))
+        }
+      }
+    }
   }
 
   private func verdict(_ state: CheckpointDuelState) -> String? {
@@ -252,13 +245,16 @@ struct CheckpointScreen: View {
       return nil
     }
 
-    let detail =
-      state.decision.map {
-        CheckpointCopy.decisionLine($0)
-      } ?? (feedback.isCorrect ? nil : seeWhyAtEnd)
+    guard state.isDuel else {
+      return String(localized: PracticeVerdict(isCorrect: feedback.isCorrect).label)
+    }
 
-    return [String(localized: PracticeVerdict(isCorrect: feedback.isCorrect).label), detail]
-      .compactMap(\.self).joinedSentences()
+    let detail =
+      state.decision.map { String(localized: DuelCopy.decisionLine($0)) }
+      ?? DuelCopy.count(isCorrect: feedback.isCorrect, state: state)
+
+    return [String(localized: DuelCopy.word(isCorrect: feedback.isCorrect)), detail]
+      .joinedSentences()
   }
 
   private func read() async {
@@ -332,6 +328,9 @@ struct CheckpointScreen: View {
         answer, isCorrect: feedback.isCorrect, itemId: question.itemId,
         reinforcementLessons: feedback.reinforcementLessons, transcript: feedback.transcript,
         setId: question.set?.id)
+      let plain: SoundCue = feedback.isCorrect ? .right : .miss
+      let beat: SoundCue = feedback.isCorrect ? .crack : .knock
+      Sounds.shared.play(state?.isDuel == true ? beat : plain, silent: !soundsEnabled)
     case .done(.alreadyAnswered), .done(.blockNotActive):
       await read()
     case .refused, .failed:
@@ -342,6 +341,11 @@ struct CheckpointScreen: View {
   }
 
   private func next() async {
+    if state?.currentQuestion == nil {
+      await finish()
+      return
+    }
+
     state?.next()
     draft = nil
     shownAt = .now
@@ -381,257 +385,180 @@ struct CheckpointScreen: View {
   }
 }
 
-private struct ShieldGauge: View {
-  let correct: Int
-  let passMark: Int
-  let decision: DuelDecision?
+/// What shows once every question is in and the fight is decided, until its result opens.
+private struct DuelOver: View {
+  let state: CheckpointDuelState
 
   var body: some View {
-    Gauge(value: Double(min(correct, passMark)), in: 0...Double(max(passMark, 1))) {
-      Label {
-        Text(
-          "The Trickster's shield", tableName: "Practice",
-          comment: "Label of the phase challenge's shield gauge.")
-      } icon: {
-        Image(systemName: "shield.lefthalf.filled")
+    if state.isDuel, let decision = state.decision {
+      VStack(spacing: 16) {
+        TricksterCharacter(
+          cracks: TricksterCharacter.cracks(right: state.broken, passMark: state.plates)
+        )
+        .frame(width: 160, height: 160)
+        .accessibilityHidden(true)
+
+        Text(DuelCopy.decisionLine(decision))
+          .typeStyle(.section)
       }
-    } currentValueLabel: {
-      // The three share one cell, so the track never changes width.
-      ZStack(alignment: .trailing) {
-        ForEach(ShieldLabel.allCases, id: \.self) { label in
-          text(label)
-            .opacity(label == shown ? 1 : 0)
-            .accessibilityHidden(label != shown)
-        }
-      }
-      .monospacedDigit()
-    }
-    .tint(.success)
-    .typeStyle(.body)
-  }
-
-  private enum ShieldLabel: CaseIterable {
-    case toGo, heWon, youWon
-  }
-
-  private var shown: ShieldLabel {
-    switch decision {
-    case .won: .youWon
-    case .lost: .heWon
-    case nil: .toGo
-    }
-  }
-
-  private func text(_ label: ShieldLabel) -> Text {
-    switch label {
-    case .toGo:
+      .frame(maxWidth: .infinity)
+      .padding(.vertical, 32)
+    } else {
       Text(
-        "\(max(passMark - correct, 0)) more to win", tableName: "Practice",
-        comment: "Right answers still needed to break the Trickster's shield")
-    case .heWon:
-      Text("He won", tableName: "Practice", comment: "The Trickster won the duel")
-    case .youWon:
-      Text("You won", tableName: "Practice", comment: "The learner won the duel")
+        "Every question is answered.", tableName: "Practice",
+        comment: "A checkpoint with every answer in."
+      )
+      .typeStyle(.reading)
     }
   }
 }
 
+/// A fight's story opens on the Trickster's own screen, a set of questions with no fight on its
+/// Done; what the questions earned follows, one screen each.
 private struct CheckpointResultView: View {
+  @Environment(StudySessionStore.self) private var sessions
+
   let load: CheckpointLoad
   let state: CheckpointDuelState
   @Binding var showsReview: Bool
   let close: () -> Void
-  var body: some View {
-    let checkpoint = load.checkpoint
-    let result = state.completion?.checkpoint
-    let passed = result?.passed ?? checkpoint.result?.passed ?? false
-    // A weekly challenge has no pass mark: finishing it wins its rewards, as on main.
-    let won = checkpoint.kind == .weekly || passed
-    let correct = result?.correct ?? checkpoint.result?.correct ?? state.correct
-    let total = result?.total ?? checkpoint.result?.total ?? state.questionCount
 
-    PracticeTaskLayout(isResult: true) {
+  private var checkpoint: Components.Schemas.Checkpoint { load.checkpoint }
+  private var fresh: Components.Schemas.StudyBlockCompletion.CheckpointPayload? {
+    state.completion?.checkpoint
+  }
+
+  var body: some View {
+    let moment = state.completion.flatMap { try? StudyJSON.recode($0, as: BlockMoment.self) }
+
+    Group {
       if checkpoint.endedWithoutQuestions == true {
-        PracticeResultTitle(
-          title: LocalizedStringResource(
-            "The questions were removed", table: "Practice",
-            comment: "A checkpoint ended without questions."),
-          detail: LocalizedStringResource(
-            "You hadn't answered any yet, so this challenge isn't scored. Nothing is lost.",
-            table: "Practice",
-            comment: "Why a checkpoint without questions isn't scored."))
+        PracticeTaskLayout(isResult: true) {
+          PracticeResultTitle(
+            title: LocalizedStringResource(
+              "The questions were removed", table: "Practice",
+              comment: "A checkpoint ended without questions."),
+            detail: LocalizedStringResource(
+              "You hadn't answered any yet, so this challenge isn't scored. Nothing is lost.",
+              table: "Practice",
+              comment: "Why a checkpoint without questions isn't scored."))
+        } actions: {
+          continueButton(close)
+        }
       } else {
-        // A result opened again draws him still.
-        if checkpoint.kind != .weekly {
-          // Still: the ending already played on the answer that decided it.
-          TricksterCharacter(
-            beaten: passed, won: !passed,
-            cracks: TricksterCharacter.cracks(
-              right: correct, passMark: result?.passMark ?? state.passMark)
-          )
-          .frame(width: 112, height: 112)
-        }
-
-        PracticeResultTitle(
-          title: CheckpointCopy.resultTitle(kind: checkpoint.kind, passed: passed))
-
-        // A duel stops once it's decided, so the Trickster's score is a count with no total.
-        PracticeResultNumbers(
-          correct: correct, total: checkpoint.kind == .weekly ? total : nil,
-          brainPower: state.completion?.ownBrainPower ?? (won ? checkpoint.reward.brainPower : 0),
-          facts: [],
-          // A lost duel shows no extra moment.
-          day: won
-            ? state.completion.flatMap { try? StudyJSON.recode($0, as: BlockMoment.self) }?.day
-            : nil)
-
-        // A sentence, not a readout: beside the score a number read as "3 more to win".
-        if !won, let passMark = result?.passMark {
-          Text(
-            "You needed \(passMark) right to win.", tableName: "Practice",
-            comment: "Under a lost Trickster duel's score: the right answers it needed"
-          )
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-        }
+        // A result read back later is still and silent, and opens on its last screen.
+        Story(
+          beats: state.resultBeats(for: checkpoint, moment: moment),
+          goalID: moment?.goalId, rematch: state.passed(checkpoint) ? nil : rematch,
+          live: state.completion != nil,
+          end: upNext(for: moment),
+          secondAction: { beat in review(beat) },
+          onDone: close)
       }
-    } response: {
-      if checkpoint.endedWithoutQuestions != true {
-        if won, checkpoint.reward.badge {
-          CheckpointRewards()
-        }
-
-        if !won, let retry = CheckpointRetry(checkpoint: checkpoint, state: state) {
-          CheckpointRetryView(retry: retry)
-        }
-
-        if let answers = result?.answers, !answers.isEmpty {
-          DisclosureGroup(isExpanded: $showsReview) {
-            CheckpointReview(load: load, answers: answers, given: state.given)
-          } label: {
-            Text(
-              "Review the answers", tableName: "Practice",
-              comment: "Opens a finished checkpoint's answers with why."
-            )
-            .typeStyle(.body.weight(.semibold))
-          }
-        }
-      }
-    } actions: {
-      PracticeMainButton(
-        title: LocalizedStringResource(
-          "Continue", table: "Practice", comment: "Moves on after a grade."), action: close)
     }
-  }
-}
-
-private struct CheckpointResultSection<Content: View>: View {
-  let title: Text
-  @ViewBuilder let content: Content
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      title.typeStyle(.body.weight(.semibold))
-      content
-    }
-  }
-}
-
-/// A won duel's rewards beyond its Brain Power: the badge, when it brings one.
-private struct CheckpointRewards: View {
-  var body: some View {
-    CheckpointResultSection(
-      title: Text(
-        "Rewards", tableName: "Practice", comment: "Heading over what a won challenge earned.")
-    ) {
-      Label {
-        Text(
-          "Trap hunter badge", tableName: "Practice", comment: "Reward of a won Trickster duel.")
-      } icon: {
-        Image(systemName: "rosette")
+    .sheet(isPresented: $showsReview) {
+      if let answers = fresh?.answers {
+        CheckpointReviewSheet(load: load, answers: answers, given: state.given) {
+          showsReview = false
+        }
       }
     }
   }
-}
 
-/// When a lost duel comes back, as things stand now; a duel just lost comes back tomorrow.
-private enum CheckpointRetry {
-  case tomorrow(lessons: Int)
-  case nextSession(lessons: Int)
-  case won
+  private func upNext(for moment: BlockMoment?) -> ((StoryEnd) -> AnyView)? {
+    guard state.isDuel, let moment, SessionStoryContinuation.hasUpNextAfterDuel(moment) else {
+      return nil
+    }
 
-  init?(checkpoint: Components.Schemas.Checkpoint, state: CheckpointDuelState) {
+    return { end in
+      let day = sessions.session(id: moment.sessionId)
+      return AnyView(
+        SessionStoryUpNext(session: day, moment: moment, end: end, onLeave: close)
+          .loads(day, refreshable: false))
+    }
+  }
+
+  /// "See answers" beside the fight's own screen, once there are answers to read.
+  private func review(_ beat: StoryBeat) -> AnyView? {
+    guard let answers = fresh?.answers, !answers.isEmpty else { return nil }
+
+    switch beat {
+    case .duelOutcome, .done:
+      return AnyView(
+        PracticeSecondaryButton(
+          title: LocalizedStringResource(
+            "See answers", table: "Practice",
+            comment:
+              "Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start, and not a count of answers."
+          ),
+          icon: nil
+        ) { showsReview = true })
+    default:
+      return nil
+    }
+  }
+
+  private func continueButton(_ action: @escaping () -> Void) -> some View {
+    PracticeMainButton(
+      title: LocalizedStringResource(
+        "Continue", table: "Practice", comment: "Moves on after a grade."), action: action)
+  }
+
+  /// When a lost fight can be had again. One just lost has no saved answer yet: the week's comes
+  /// back the same week, a phase's the next day. The short lessons on what was missed come first.
+  private var rematch: DuelRematch? {
     let lessons = state.reinforcementLessons
+    let weekly = checkpoint.kind == .weekly
+    let retry = state.completion == nil ? checkpoint.retry : weekly ? .open : .tomorrow
 
-    switch state.completion == nil ? checkpoint.retry : .tomorrow {
-    case .unrecognized: return nil
-    case .tomorrow: self = .tomorrow(lessons: lessons)
-    case .open: self = .nextSession(lessons: lessons)
-    case .passed: self = .won
-    case nil: return nil
+    switch retry {
+    case .passed:
+      return DuelRematch(
+        passed: true,
+        title: String(
+          localized: "You won the rematch", table: "Practice",
+          comment: "A lost Trickster duel was won on a later try."))
+    case .tomorrow:
+      return DuelRematch(
+        passed: false,
+        title: lessons == 0
+          ? String(
+            localized: "Rematch tomorrow", table: "Practice",
+            comment: "When a lost Trickster duel comes back.")
+          : String(
+            localized: "Rematch tomorrow, after \(lessons) short lessons", table: "Practice",
+            locale: .appLanguage,
+            comment: "A lost Trickster duel comes back tomorrow, after short lessons."))
+    case .open:
+      return DuelRematch(
+        passed: false, title: CheckpointCopy.rematchOpen(weekly: weekly, lessons: lessons))
+    case .unrecognized, nil:
+      return nil
     }
   }
 }
 
-private struct CheckpointRetryView: View {
-  let retry: CheckpointRetry
+private struct CheckpointReviewSheet: View {
+  let load: CheckpointLoad
+  let answers: [Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload]
+  let given: [String: PracticeAnswer]
+  let close: () -> Void
 
   var body: some View {
-    CheckpointResultSection(
-      title: Text(
-        "What's next", tableName: "Practice",
-        comment: "Heading over when a lost Trickster duel comes back.")
-    ) {
-      Label {
-        VStack(alignment: .leading, spacing: 2) {
-          Text(title).typeStyle(.rowTitle)
-
-          if let detail {
-            Text(detail)
-              .typeStyle(.meta)
-              .foregroundStyle(.secondary)
-          }
-        }
-      } icon: {
-        Image(systemName: retry.isWon ? "checkmark" : "arrow.counterclockwise")
-      }
-    }
-  }
-
-  private var title: LocalizedStringResource {
-    switch retry {
-    case .tomorrow:
-      LocalizedStringResource(
-        "Rematch tomorrow", table: "Practice", comment: "When a lost Trickster duel comes back.")
-    case .nextSession:
-      LocalizedStringResource(
-        "Rematch next time you study", table: "Practice",
-        comment: "A lost Trickster duel is back in the plan for the next session.")
-    case .won:
-      LocalizedStringResource(
-        "You won the rematch", table: "Practice",
-        comment: "A lost Trickster duel was won on a later try.")
-    }
-  }
-
-  private var detail: LocalizedStringResource? {
-    switch retry {
-    case .tomorrow(let lessons), .nextSession(let lessons):
-      lessons == 0
-        ? nil
-        : LocalizedStringResource(
-          "After \(lessons) short lessons on what tripped you up.", table: "Practice",
-          locale: .appLanguage, comment: "Short lessons a learner takes before a Trickster rematch."
+    NavigationStack {
+      CheckpointReview(load: load, answers: answers, given: given)
+        .navigationTitle(
+          Text(
+            "The answers", tableName: "Practice",
+            comment:
+              "Title of the sheet with a finished challenge's questions, the right answers and why."
+          )
         )
-    case .won: nil
+        .toolbarTitleDisplayMode(.inline)
+        .sheetClose(close)
     }
-  }
-}
-
-extension CheckpointRetry {
-  fileprivate var isWon: Bool {
-    if case .won = self { return true }
-    return false
+    .presentationDetents([.large])
+    .zoonkSheet()
   }
 }
 
@@ -642,82 +569,133 @@ private struct CheckpointReview: View {
   let given: [String: PracticeAnswer]
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 20) {
+    ZoonkList {
       ForEach(load.questions) { question in
         if let answer = answers.first(where: { $0.itemId == question.itemId }) {
-          let correctAnswer: PracticeAnswer? = try? PracticeJSON.recode(answer.correctAnswer)
-
-          VStack(alignment: .leading, spacing: 10) {
-            QuestionTitle(text: question.question, isMuted: true)
-
-            if let correctAnswer {
-              PracticeItemView(
-                question: question, labels: load.trueFalseLabels,
-                result: PracticeItemResult(
-                  answer: given[question.itemId] ?? (answer.isCorrect ? correctAnswer : .dontKnow),
-                  correctAnswer: correctAnswer, isCorrect: answer.isCorrect),
-                isLocked: true, showsStatement: false, isReview: true, draft: .constant(nil))
-            }
-
-            PracticeFeedbackPanel(
-              verdict: PracticeVerdict(isCorrect: answer.isCorrect),
-              correctAnswerText: correctAnswer.flatMap {
-                PracticeAnswerText.correctLine(
-                  feedbackIsCorrect: answer.isCorrect, correctAnswer: $0, question: question,
-                  labels: load.trueFalseLabels)
-              },
-              explanation: answer.explanation,
-              workedSteps: answer.isCorrect ? [] : answer.workedSteps)
-          }
+          CheckpointReviewRow(
+            question: question, answer: answer, given: given[question.itemId],
+            labels: load.trueFalseLabels)
         }
       }
     }
-    .padding(.top, 8)
+  }
+}
+
+private struct CheckpointReviewRow: View {
+  let question: PracticeQuestion
+  let answer: Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload
+  let given: PracticeAnswer?
+  let labels: PracticeTrueFalseLabels
+
+  @Environment(\.legibilityWeight) private var legibility
+  @State private var reportsQuestion = false
+
+  var body: some View {
+    let verdict = PracticeVerdict(isCorrect: answer.isCorrect)
+    let correct: PracticeAnswer? = try? PracticeJSON.recode(answer.correctAnswer)
+
+    RowLayout(alignment: .top) {
+      RowSymbol(verdict.tone.symbol)
+        .foregroundStyle(verdict.tone.words)
+    } words: {
+      VStack(alignment: .leading, spacing: 12) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+          LessonRichText(question.question)
+            .typeStyle(.rowTitle)
+            .accessibilityValue(Text(verdict.label))
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+          Menu {
+            Button {
+              reportsQuestion = true
+            } label: {
+              Label {
+                Text("Report a problem", tableName: "Feedback")
+              } icon: {
+                Image(systemName: "flag")
+              }
+            }
+          } label: {
+            Image(systemName: "ellipsis")
+              .typeStyle(.rowTitle)
+              .foregroundStyle(.mutedForeground)
+          }
+          .buttonStyle(.borderless)
+          .accessibilityLabel(Text("Question options", tableName: "Practice"))
+        }
+
+        if let correct {
+          if question.format == .multipleChoice || question.format == .trueFalse {
+            PracticeItemView(
+              question: question, labels: labels,
+              result: PracticeItemResult(
+                answer: given ?? (answer.isCorrect ? correct : .dontKnow),
+                correctAnswer: correct, isCorrect: answer.isCorrect),
+              isLocked: true, showsStatement: false, isReview: true, draft: .constant(nil))
+          } else if let words = PracticeAnswerText.text(
+            for: correct, question: question, labels: labels)
+          {
+            Text(PracticeAnswerText.rightAnswerLine(words), legibility: legibility)
+              .typeStyle(.body)
+          }
+        }
+
+        if let explanation = answer.explanation {
+          LessonTextBlocks(explanation)
+            .typeStyle(.body)
+            .foregroundStyle(.mutedForeground)
+        }
+
+        if !answer.isCorrect, !answer.workedSteps.isEmpty {
+          WorkedStepsView(steps: answer.workedSteps)
+        }
+      }
+    } value: {
+      EmptyView()
+    }
+    .feedbackSheet(
+      isPresented: $reportsQuestion,
+      context: FeedbackContext(
+        contentID: question.itemId, contentKind: .item, screen: "checkpoint-review"),
+      isReport: true)
   }
 }
 
 enum CheckpointCopy {
   static func title(_ checkpoint: Components.Schemas.Checkpoint) -> LocalizedStringResource {
-    switch checkpoint.kind {
-    case .unrecognized: LocalizedStringResource("Challenge", table: "Practice")
-    case .weekly:
-      checkpoint.mock
-        ? LocalizedStringResource(
-          "Mock exam", table: "Practice", comment: "Title of a weekly mock exam block.")
-        : LocalizedStringResource(
-          "Weekly challenge", table: "Practice", comment: "Title of the weekly challenge block.")
-    case .finalBoss, .boss:
-      LocalizedStringResource(
-        "The Trickster", table: "Practice", comment: "Title of a Trickster duel.")
-    }
-  }
-
-  static func resultTitle(kind: Components.Schemas.Checkpoint.KindPayload, passed: Bool)
-    -> LocalizedStringResource
-  {
-    if kind == .weekly {
+    if checkpoint.mock {
       return LocalizedStringResource(
-        "Weekly challenge done", table: "Practice", comment: "End of the weekly challenge.")
+        "Mock exam", table: "Practice", comment: "Title of a weekly mock exam block.")
     }
 
-    return passed
+    return checkpoint.isDuel
       ? LocalizedStringResource(
-        "You beat the Trickster!", table: "Practice", comment: "A won phase challenge.")
+        "The Trickster", table: "Practice", comment: "Title of a Trickster duel.")
       : LocalizedStringResource(
-        "Not this time", table: "Practice", comment: "A lost phase challenge.")
+        "Challenge", table: "Practice", comment: "Names a challenge's screen until it loads")
   }
 
-  /// Under the verdict that decides a duel.
-  static func decisionLine(_ decision: DuelDecision) -> String {
-    switch decision {
-    case .won:
+  /// A lost fight that can be had again now: the week's this week, a phase's the next session.
+  static func rematchOpen(weekly: Bool, lessons: Int) -> String {
+    switch (weekly, lessons == 0) {
+    case (true, true):
       String(
-        localized: "His shield is broken. You won!", table: "Practice",
-        comment: "Under the verdict that wins a Trickster duel.")
-    case .lost:
+        localized: "Rematch this week", table: "Practice",
+        comment: "A lost weekly Trickster fight can be fought again this week.")
+    case (true, false):
       String(
-        localized: "The Trickster won this time.", table: "Practice",
-        comment: "Under the verdict that loses a Trickster duel.")
+        localized: "Rematch this week, after \(lessons) short lessons", table: "Practice",
+        locale: .appLanguage,
+        comment: "A lost weekly Trickster fight comes back this week, after short lessons.")
+    case (false, true):
+      String(
+        localized: "Rematch next time you study", table: "Practice",
+        comment: "A lost Trickster duel is back in the plan for the next session.")
+    case (false, false):
+      String(
+        localized: "Rematch next time you study, after \(lessons) short lessons",
+        table: "Practice", locale: .appLanguage,
+        comment: "A lost Trickster duel is back for the next session, after short lessons.")
     }
   }
 
@@ -728,17 +706,5 @@ enum CheckpointCopy {
       : LocalizedStringResource(
         "Rematch tomorrow, after \(lessons) short lessons.", table: "Practice",
         locale: .appLanguage, comment: "A lost Trickster duel comes back after short lessons.")
-  }
-}
-
-/// A win's gold sparks from the shield's center (73% down, 18% in from the art's leading edge).
-private struct ShieldSparks: View {
-  let size: CGFloat
-  let delay: TimeInterval
-
-  var body: some View {
-    Burst(color: .warning, delay: delay)
-      .position(x: size * 0.18, y: size * 0.73)
-      .frame(width: size, height: size)
   }
 }

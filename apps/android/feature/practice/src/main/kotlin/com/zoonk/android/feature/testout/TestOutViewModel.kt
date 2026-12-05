@@ -12,8 +12,6 @@ import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
-import com.zoonk.android.feature.certificates.CertificateName
-import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.practice.AnswersDraft
 import com.zoonk.android.feature.practice.GradedAnswer
@@ -21,13 +19,14 @@ import com.zoonk.android.feature.practice.UndoState
 import com.zoonk.android.feature.practice.resumableAnswers
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
-import com.zoonk.android.feature.session.ReachedFacts
+import com.zoonk.android.feature.story.ReachedFacts
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.models.ChapterTestOutRecord
 import com.zoonk.api.models.ChapterTestOutResult
 import com.zoonk.api.models.CreateChapterTestOutGeneration200Response
 import com.zoonk.api.models.FinishedChapter
 import com.zoonk.api.models.Milestone
+import com.zoonk.api.models.OwnedCertificateFacts
 import com.zoonk.api.models.SubmitChapterTestOut200Response
 import com.zoonk.api.models.TestOutGeneration
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,7 +49,7 @@ data class TestOutOutcome(
     val changeId: UUID?,
     val ceremony: Milestone? = null,
     val reached: ReachedFacts? = null,
-    val certificates: List<CertificateName> = emptyList(),
+    val certificates: List<OwnedCertificateFacts> = emptyList(),
     /** The chapter this test-out finished, for its mind map; a result opened again names none. */
     val finishedChapter: FinishedChapter? = null,
 )
@@ -320,7 +319,7 @@ private fun ChapterTestOutResult.outcome() =
         changeId = changeId,
         ceremony = ceremony,
         reached = ReachedFacts(reached.level, reached.energy),
-        certificates = certificates.map { it.naming },
+        certificates = certificates,
         finishedChapter = finishedChapter,
     )
 

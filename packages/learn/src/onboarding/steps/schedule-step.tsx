@@ -12,6 +12,7 @@ import { DailyTimePicker } from "../../_components/daily-time-picker";
 import { type FinishForecast, PickedTimeFinish } from "../../_components/finish-readout";
 import { type GoalDate, TimeAnswer } from "../../_components/time-answer";
 import { getSuggestedMinutes } from "../../_utils/time-answer";
+import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { type GenerationFirstLesson, type GenerationRun } from "../../generation/generation-run";
 import { getAimAhead } from "../../language-aim/aim-ahead";
 import { type OnboardingActions } from "../onboarding-actions";
@@ -149,6 +150,7 @@ function ScheduleWeek({ minutes, week }: { minutes: number; week: Schedule["week
 }
 
 export function ScheduleStep({
+  buddy,
   dated,
   draft,
   exam = false,
@@ -170,6 +172,7 @@ export function ScheduleStep({
   startsOnRecommended,
   together,
 }: ScheduleActions & {
+  buddy?: LearnBuddy | null;
   dated: boolean;
   draft: ScheduleDraft | null;
   exam?: boolean;
@@ -210,6 +213,7 @@ export function ScheduleStep({
 
   return (
     <PlanWait
+      buddy={buddy}
       firstLesson={firstLesson}
       lessonHref={lessonHref}
       library={library}

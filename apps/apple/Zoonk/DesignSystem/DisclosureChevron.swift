@@ -7,8 +7,11 @@ struct DisclosureChevron: View {
   /// UIKit's list sets its disclosure glyph's ink 2.33pt in from the content's end (iOS 27.2),
   /// where this glyph's own ink stops 0.67pt in: so both chevrons share one column.
   @ScaledMetric(relativeTo: .body) private var systemInset = 5.0 / 3
+  @ScaledMetric(relativeTo: .body) private var slot = 16.5
 
   var foldIsOpen: Bool?
+  /// Unseen, holding a sibling row's chevron column (`ListRowTrailing`).
+  var holdsRoom = false
 
   var body: some View {
     Image(systemName: foldIsOpen == nil ? "chevron.forward" : "chevron.down")
@@ -18,8 +21,10 @@ struct DisclosureChevron: View {
       .imageScale(.small)
       .foregroundStyle(Color(.tertiaryLabel))
       .padding(.trailing, systemInset)
+      .frame(width: slot, alignment: .trailing)
+      .opacity(holdsRoom ? 0 : 1)
       .accessibilityHidden(true)
-      .layoutPart(.end)
+      .layoutPart(holdsRoom ? .holder : .end)
   }
 }
 
@@ -49,6 +54,7 @@ extension View {
 /// The plus that ends a row starting something new, drawn as `DisclosureChevron` is.
 struct DisclosurePlus: View {
   @ScaledMetric(relativeTo: .body) private var systemInset = 5.0 / 3
+  @ScaledMetric(relativeTo: .body) private var slot = 16.5
 
   var body: some View {
     Image(systemName: "plus")
@@ -56,6 +62,7 @@ struct DisclosurePlus: View {
       .imageScale(.small)
       .foregroundStyle(Color(.tertiaryLabel))
       .padding(.trailing, systemInset)
+      .frame(width: slot, alignment: .trailing)
       .accessibilityHidden(true)
       .layoutPart(.end)
   }

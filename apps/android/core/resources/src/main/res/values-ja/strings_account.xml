@@ -29,7 +29,6 @@
   "account_menu_settings": "21d08ec5f6e0424f0d3581f0fcb71ceb060e6cf07515ed39f7853fa259db3a97",
   "account_menu_subscription": "6d617322af0513eea71ac1b24b6de8204801d2e3243ab0cd2cbda44c99d434d0",
   "account_name": "a971d665052f1cea5a5fa46427cc8b6566eb89ff45ae67cdf7140b08e23e3639",
-  "account_name_description": "98b3286ae4d160ae093bf3a2b64b68d977d3d7b77ad20539236b4c77285e6387",
   "account_name_required": "d2263a53dd605e83453e0d6fba640ee2bb223d183aa43cfcdca62ef87b2328d5",
   "account_name_too_long": "097d61277cca2dd3b6e22a84d03c4160c556afc32e9182c58178ca688e446393",
   "account_new_code_failed": "b0f17daf116254d6c8483e0f461e4fece62dd6ca671833f13e433168b30cef00",
@@ -96,7 +95,6 @@
     <string name="account_failure_sign_in">ログインできませんでした。もう一度試すか、hello@zoonk.comまでメールでお問い合わせください。</string>
     <string name="account_setup_title">何とお呼びすればいいですか？</string>
     <string name="account_name">名前</string>
-    <string name="account_name_description">相棒からの呼びかけや、すべての証明書に使う名前です。</string>
     <string name="account_name_too_long">150文字以内で入力してください。</string>
     <string name="account_username">ユーザー名</string>
     <!-- %1$s is a username. -->

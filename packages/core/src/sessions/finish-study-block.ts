@@ -6,20 +6,18 @@ import { readFinishedChapter } from "../mind-maps/finished-chapters";
 import { getPracticeTimeZone } from "../mistakes/mistake-availability";
 import { findReminderOffer } from "../reminders/_utils/reminder-offer";
 import { completeBlockMoment } from "./_utils/block-completion";
+import { readFocusedBlockSeconds } from "./_utils/block-timing";
 import { finishEmptyBlock } from "./_utils/finish-empty-block";
 import { finishMapReview } from "./_utils/finish-map-review";
 import { finishMistakeBlock } from "./_utils/finish-mistake-block";
 import { findLessonFinish, markLessonBlockDone, readFinishedLessonId } from "./_utils/lesson-block";
 import { getNetScore, getNetScoredItemIds } from "./_utils/net-score";
-import { prepareQuestionBlock } from "./_utils/prepare-question-block";
+import { readSettledQuestionBlock } from "./_utils/read-settled-question-block";
+import { type SessionAnswer } from "./_utils/session-answers";
 import { trackBlockCompleted } from "./_utils/session-events";
 import { gradeSessionAnswer, parseSessionItem, readRecordedAnswer } from "./_utils/session-items";
 import { type ProgressChange } from "./_utils/session-progress";
-import {
-  type QuestionBlockSettlement,
-  countOpenedCapsules,
-  settleQuestionBlock,
-} from "./_utils/settle-question-block";
+import { settleQuestionBlock } from "./_utils/settle-question-block";
 import { type StudySessionRow, findOwnedStudyBlock } from "./_utils/study-session-access";
 import { findTestOutOffer } from "./_utils/test-out-offer";
 import { isMapReview, readBlockPayload } from "./block-payload";
@@ -43,16 +41,6 @@ type OwnedBlock = {
   userId: string;
 };
 
-/** Replayed settlements have no Energy delta because only their first finish celebrates it. */
-type SettledQuestionBlock =
-  | {
-      settlement: Omit<QuestionBlockSettlement, "energy" | "seconds"> & {
-        energy: ProgressChange | null;
-      };
-      status: "ready";
-    }
-  | { status: "blockFinished" };
-
 /** Mock results own their mission moment; other blocks return it through their own completion. */
 async function findMissionSource(
   block: StudySessionBlock,
@@ -70,19 +58,17 @@ async function findMissionSource(
 }
 
 async function toCheckpointResult({
+  blockAnswers,
   blockId,
   checkpoint,
   itemIds,
   keepsStoredOrder,
-  sessionId,
-  userId,
 }: {
+  blockAnswers: readonly SessionAnswer[];
   blockId: string;
   checkpoint: CheckpointOutcome | null;
   keepsStoredOrder?: boolean;
   itemIds: string[];
-  sessionId: string;
-  userId: string;
 }): Promise<CheckpointResultView | null> {
   if (!checkpoint) {
     return null;
@@ -91,15 +77,17 @@ async function toCheckpointResult({
   const [items, attempts] = await Promise.all([
     prisma.item.findMany({ where: { id: { in: itemIds } } }),
     prisma.attempt.findMany({
-      select: { answer: true, isCorrect: true, itemId: true },
-      where: { fromLesson: false, itemId: { in: itemIds }, studySessionId: sessionId, userId },
+      select: { answer: true, id: true },
+      where: { id: { in: blockAnswers.map(({ id }) => id) } },
     }),
   ]);
 
-  const answers = attempts.flatMap((attempt) => {
+  const recorded = new Map(attempts.map(({ answer, id }) => [id, answer]));
+
+  const answers = blockAnswers.flatMap((attempt) => {
     const row = items.find((item) => item.id === attempt.itemId);
     const item = row ? parseSessionItem(row) : null;
-    const answer = readRecordedAnswer(attempt.answer);
+    const answer = readRecordedAnswer(recorded.get(attempt.id));
 
     if (!item || !answer) {
       return [];
@@ -121,39 +109,23 @@ async function toCheckpointResult({
   return { ...checkpoint, answers };
 }
 
-/** Read-only replay of stored rewards; must not write or pay them again. */
-async function readSettledQuestionBlock(owned: OwnedBlock): Promise<SettledQuestionBlock> {
-  const prepared = await prepareQuestionBlock(owned);
-  const reward = readBlockPayload(owned.block).milestoneReward;
-
-  if (typeof prepared === "string" || !reward) {
-    return { status: "blockFinished" };
-  }
-
-  return {
-    settlement: {
-      answers: prepared.own,
-      brainPower: owned.block.brainPower,
-      brainPowerBefore: reward.brainPower.before,
-      capsulesOpened: countOpenedCapsules(prepared),
-      checkpoint: prepared.checkpoint,
-      correct: prepared.correct,
-      energy: null,
-      topHyperdrive: prepared.scored.topLevel,
-      total: prepared.own.length,
-    },
-    status: "ready",
-  };
-}
-
 /** Retries replay the stored moment and resume unfinished day/milestone settlement without paying twice. */
 async function finishQuestionBlock(
   owned: OwnedBlock & { source?: MissionCompletionSource },
 ): Promise<FinishStudyBlockResult> {
-  const settled =
+  const first =
     owned.block.status === "completed"
       ? await readSettledQuestionBlock(owned)
       : await settleQuestionBlock(owned);
+
+  const settled =
+    first.status === "blockFinished" && owned.block.status !== "completed"
+      ? await prisma.studySessionBlock
+          .findUniqueOrThrow({ where: { id: owned.block.id } })
+          .then((block) =>
+            block.status === "completed" ? readSettledQuestionBlock({ ...owned, block }) : first,
+          )
+      : first;
 
   if (settled.status === "emptyBlock") {
     return finishEmptyBlock(owned);
@@ -164,7 +136,7 @@ async function finishQuestionBlock(
   }
 
   const { settlement } = settled;
-  const payload = readBlockPayload(owned.block);
+  const { payload } = settlement;
 
   const answeredItemIds = settlement.answers.flatMap((answer) =>
     answer.itemId ? [answer.itemId] : [],
@@ -176,12 +148,11 @@ async function finishQuestionBlock(
 
   const [checkpoint, netScore] = await Promise.all([
     toCheckpointResult({
+      blockAnswers: settlement.answers,
       blockId: owned.block.id,
       checkpoint: settlement.checkpoint,
       itemIds: answeredItemIds,
       keepsStoredOrder: !payload.shufflesOptions,
-      sessionId: owned.session.id,
-      userId: owned.userId,
     }),
     netItemIds.size > 0
       ? getNetScore({
@@ -209,6 +180,7 @@ async function finishQuestionBlock(
       topHyperdrive: settlement.topHyperdrive,
       total: settlement.total,
     },
+    seconds: readFocusedBlockSeconds(owned.block),
     sessionId: owned.session.id,
     source: owned.source,
     timeZone: owned.timeZone,
@@ -281,6 +253,7 @@ export async function finishLessonBlock({
       topHyperdrive: 0,
       total: finish.correctAnswers + finish.incorrectAnswers,
     },
+    seconds: finish.seconds,
     sessionId: owned.session.id,
     timeZone: owned.timeZone,
     userId: owned.userId,

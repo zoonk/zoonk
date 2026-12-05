@@ -105,11 +105,14 @@ async function addToLockedSession({
     session,
     skillIds,
     title,
+    tx: transaction,
     userId,
   });
 
   const lessons =
-    practice || !planItemIds ? [] : await buildExtraLessons({ areaId, planItemIds, session });
+    practice || !planItemIds
+      ? []
+      : await buildExtraLessons({ areaId, planItemIds, session, tx: transaction });
 
   const planned = practice ?? lessons[0];
 

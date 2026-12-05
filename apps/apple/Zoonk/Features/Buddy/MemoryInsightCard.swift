@@ -50,36 +50,39 @@ struct MemoryInsightCard: View {
     if insight.kind != .unrecognized { card }
   }
 
+  /// A tip is read in its row and answered there; only a plan change opens a sheet, to show what
+  /// changes.
+  @ViewBuilder
   private var card: some View {
-    TodaySuggestionCard(mark: mark) {
+    Group {
       if let answer {
-        SuggestionResult(text: answered(answer))
-          .accessibilityFocused($isResultFocused)
-      } else {
-        VStack(alignment: .leading, spacing: 4) {
+        TodaySuggestionCard(mark: mark) {
+          SuggestionResult(text: answered(answer))
+            .accessibilityFocused($isResultFocused)
+        }
+      } else if insight.kind == .planChange {
+        SuggestionRow(mark: mark, title: Text(insight.message), note: failure.map { BarNote($0) }) {
           SuggestionHeader(title)
           SuggestionDescription(Text(insight.message))
-        }
 
-        if let change = insight.planChange, change.status == .proposed {
-          SuggestionOpen(
-            note: failure.map { BarNote($0) },
-            label: Text("See what changes", tableName: "Today")
-          ) {
-            SuggestionHeader(title)
+          if let change = insight.planChange, change.status == .proposed {
             PlanEffectDiff(
               effect: try? StudyJSON.recode(change.effect, as: PlanEffect.self),
               today: today, options: PlanChangeOptions(dateKind: dateKind),
               repriced: repriced != nil)
-          } actions: {
-            actions.buttonStyle(.mainAction)
           }
-        } else {
-          ButtonRow(wraps: true) {
-            actions
+        } actions: {
+          actions
+            .buttonStyle(.mainAction)
+        }
+      } else {
+        SuggestionRow(mark: mark, title: Text(insight.message)) {
+          Button {
+            save(accepted: true)
+          } label: {
+            acceptLabel
           }
-          .buttonStyle(.outline)
-          .controlSize(.small)
+          .disabled(saving.isRunning)
         }
 
         if let failure {

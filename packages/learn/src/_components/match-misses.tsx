@@ -2,7 +2,6 @@
 
 import { ArrowRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { FeedbackExplanation } from "./feedback-panel";
 import { type MatchSide, type MatchTry, firstMisses } from "./match-board-state";
 
 const SHOWN_MISSES = 3;
@@ -31,7 +30,10 @@ export function MatchMisses({
   }
 
   return (
-    <FeedbackExplanation className="flex flex-col gap-1" data-slot="match-misses">
+    <div
+      className="text-foreground flex flex-col gap-1 text-sm leading-relaxed"
+      data-slot="match-misses"
+    >
       <p>
         {t({
           description:
@@ -52,6 +54,6 @@ export function MatchMisses({
           </li>
         ))}
       </ul>
-    </FeedbackExplanation>
+    </div>
   );
 }

@@ -264,7 +264,7 @@ class LessonPlayerScreenshots {
                     LessonAction.SkipSteps(listOf("quiz", "why", "say")),
                     LessonAction.SelectAnswer("act", LessonAnswer.Activity(choiceAnswer("b"))),
                     LessonAction.CheckStarted("act"),
-                    LessonAction.CheckResolved("act", checkResult(false).toStepResult(null), counts = true),
+                    LessonAction.CheckResolved("act", checkResult(false, correctAnswer = "Line A").toStepResult(null), counts = true),
                 )
             },
             "challenge-intro" to { at(*toQuiz(), LessonAction.SkipSteps(listOf("quiz", "why", "say", "act"))) },
@@ -326,10 +326,11 @@ class LessonPlayerScreenshots {
             "completed" to { completed(COMPLETION) },
             "completed-reached" to {
                 completed(
-                    COMPLETION.replace(
-                        """"reached":{"energy":null,"level":null}""",
-                        """"reached":{"energy":80,"level":{"color":"yellow","level":3}}""",
-                    ),
+                    COMPLETION
+                        .replace(
+                            """"reached":{"energy":null,"level":null}""",
+                            """"reached":{"energy":80,"level":{"brainPower":3501,"color":"yellow","level":3}}""",
+                        ).replace(""""totalBrainPower":130""", """"totalBrainPower":3501"""),
                 )
             },
         )
@@ -405,7 +406,7 @@ class LessonPlayerScreenshots {
             )
         val lesson = playable(steps)
         var index by mutableIntStateOf(0)
-        val tutor = LessonTutor(TutorIdentity("Sam", look = null)) { _, _, _, _, _ -> }
+        val tutor = LessonTutor(TutorIdentity("Sam", look = null)) { _, _, _, _, _, _ -> }
         val exits =
             object : LessonPlayerExits {
                 override fun close() = Unit

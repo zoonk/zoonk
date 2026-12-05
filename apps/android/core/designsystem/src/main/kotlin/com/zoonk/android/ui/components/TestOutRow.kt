@@ -1,37 +1,24 @@
 package com.zoonk.android.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 
-enum class TestOutScope { Chapter, Unit }
-
+/** Main's `TestOutStartRow`: one line, the skip mark, the question, and what pressing it does at its end. */
 @Composable
 fun TestOutRow(
-    scope: TestOutScope,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
+    title: String = stringResource(R.string.test_out_title),
 ) {
     ListRow(
-        headline = { Text(stringResource(R.string.test_out_title)) },
+        headline = { Text(title) },
         modifier = modifier,
         onClick = onOpen,
-        supporting = {
-            Text(
-                stringResource(
-                    when (scope) {
-                        TestOutScope.Chapter -> R.string.test_out_skip_chapter
-                        TestOutScope.Unit -> R.string.test_out_skip_unit
-                    },
-                ),
-            )
-        },
-        leading = { KindDot(LearnKind.Practice) },
+        leading = { MarkIcon(R.drawable.ic_fast_forward) },
+        meta = { Text(stringResource(R.string.test_out_take), style = MaterialTheme.typography.bodyMedium) },
     )
 }

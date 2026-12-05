@@ -2,42 +2,35 @@
 
 import { COLUMN_CONTENT_CLASS } from "@/components/public/column-screen";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { cn } from "@zoonk/ui/lib/utils";
-import {
-  CircleCheckIcon,
-  CircleXIcon,
-  ClockIcon,
-  EyeIcon,
-  FilePenLineIcon,
-  PencilOffIcon,
-  ShieldAlertIcon,
-} from "lucide-react";
+import { CircleCheckIcon, CircleXIcon, ShieldAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useActionState, useId, useState } from "react";
 import { useFormStatus } from "react-dom";
+import { Grant } from "./cli-login-grant";
 import {
   type CliLoginFailure,
   type CliLoginOutcome,
   type CliLoginState,
   decideCliLogin,
 } from "./decide-cli-login";
-
-const LOGIN_COMMAND = "pnpm zoonk login";
+import { LOGIN_COMMAND } from "./login-command";
 
 type FormState = { outcome: CliLoginOutcome } | { failure: CliLoginFailure } | null;
 
+/** The code the terminal shows, large, to hold against it; the form sends it as it is. */
 function CodeReadout({ userCode }: { userCode: string }) {
   const t = useExtracted();
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <p className="font-mono text-3xl font-medium tracking-wider">{userCode}</p>
-      <p className="text-muted-foreground text-sm">
-        {t("Check that it matches the code in your terminal.")}
+    <div className="flex justify-center">
+      <p className="rounded-xl border px-6 py-3 font-mono text-3xl font-medium tracking-[0.2em] sm:text-4xl">
+        <span className="sr-only">{t("Check that it matches the code in your terminal.")} </span>
+        {userCode}
       </p>
       <input name="userCode" type="hidden" value={userCode} />
     </div>
@@ -99,50 +92,6 @@ function CodeField({
   );
 }
 
-function Grant({ email }: { email: string }) {
-  const t = useExtracted();
-  const id = useId();
-
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h2 className="text-sm font-medium" id={id}>
-        {t("If you approve")}
-      </h2>
-
-      <ul className="flex flex-col gap-3 text-sm">
-        <li className="flex gap-3">
-          <EyeIcon aria-hidden="true" className="text-muted-foreground mt-0.5 size-4 shrink-0" />
-          {t("The CLI reads production data as {email}, such as accounts, plans and answers.", {
-            email,
-          })}
-        </li>
-        <li className="flex gap-3">
-          <FilePenLineIcon
-            aria-hidden="true"
-            className="text-muted-foreground mt-0.5 size-4 shrink-0"
-          />
-          {t(
-            "It can propose fixes to course content. Each one waits until a person approves it in Admin with a passkey.",
-          )}
-        </li>
-        <li className="flex gap-3">
-          <PencilOffIcon
-            aria-hidden="true"
-            className="text-muted-foreground mt-0.5 size-4 shrink-0"
-          />
-          {t("It can't change anything by itself.")}
-        </li>
-        <li className="flex gap-3">
-          <ClockIcon aria-hidden="true" className="text-muted-foreground mt-0.5 size-4 shrink-0" />
-          {t(
-            "It stays logged in on that computer until you log out there or leave it unused for 30 days.",
-          )}
-        </li>
-      </ul>
-    </section>
-  );
-}
-
 /** Deny, then Approve as the bar's main action. Enter alone never approves a login: the learner presses it. */
 function DecisionButtons({ approveId, hasCode }: { approveId: string; hasCode: boolean }) {
   const t = useExtracted();
@@ -151,17 +100,15 @@ function DecisionButtons({ approveId, hasCode }: { approveId: string; hasCode: b
 
   return (
     <BottomBarActions>
-      <Button
+      <QuestionSecondAction
         busy={deciding === "deny"}
         disabled={!hasCode || deciding === "approve"}
         name="decision"
-        size="xl"
         type="submit"
         value="deny"
-        variant="outline"
       >
         {t("Deny")}
-      </Button>
+      </QuestionSecondAction>
 
       <EnterButton
         busy={deciding === "approve"}
@@ -269,7 +216,7 @@ export function CliLoginForm({ email, userCode }: { email: string; userCode?: st
 
   return (
     <form action={formAction} className="contents">
-      <div className={cn(COLUMN_CONTENT_CLASS, "mt-2 flex flex-1 flex-col gap-8")}>
+      <div className={cn(COLUMN_CONTENT_CLASS, "flex flex-1 flex-col gap-8")}>
         {userCode ? (
           <CodeReadout userCode={userCode} />
         ) : (
@@ -283,9 +230,13 @@ export function CliLoginForm({ email, userCode }: { email: string; userCode?: st
 
         <Grant email={email} />
 
-        <p className="flex gap-3 text-sm">
-          <ShieldAlertIcon aria-hidden="true" className="text-warning mt-0.5 size-4 shrink-0" />
-          {t("Only approve a login you started yourself. If someone sent you this link, deny it.")}
+        <p className="bg-warning/12 mt-auto flex items-center gap-3 rounded-xl px-4 py-3 text-sm">
+          <ShieldAlertIcon aria-hidden="true" className="text-warning-text size-4 shrink-0" />
+          {t({
+            description:
+              "The warning above Deny and Approve on the CLI login page: someone may have sent the learner this link to get into their account.",
+            message: "Didn't start this login? Deny it.",
+          })}
         </p>
       </div>
 

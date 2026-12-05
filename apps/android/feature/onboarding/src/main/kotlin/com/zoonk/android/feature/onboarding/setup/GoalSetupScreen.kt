@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -28,8 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -45,6 +42,7 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackDeckReceived
 import com.zoonk.android.data.TrackOnboardingQuestion
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.isStopped
 import com.zoonk.android.data.value
 import com.zoonk.android.data.withRead
 import com.zoonk.android.feature.activities.ActivityAnnouncement
@@ -73,13 +71,13 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LoadFailedMessage
-import com.zoonk.android.ui.components.MeterPart
-import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.NotFoundMessage
+import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -112,9 +110,11 @@ fun GoalSetupScreen(
     val levelTestReport = rememberSaveFailureReport(app, "level-test-question")
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val signedIn = session as? SessionState.SignedIn
+    val summary by app.learnerSummary.summary.collectShown()
     CompositionLocalProvider(
         LocalSetupDrafts provides signedIn?.session?.let { SetupDrafts(app.drafts, it, app.sessions) },
         LocalSetupSpeech provides app.speech,
+        LocalSetupBuddy provides summary.value?.buddy?.look(),
     ) {
         GoalSetupScreen(
             route,
@@ -229,32 +229,19 @@ fun GoalSetupScreen(
                 }
 
                 else -> {
-                    view?.let { setupProgress(vm.flow, it.steps) }?.let { StepDots(it) }
+                    view?.let { setupProgress(vm.flow, it.steps) }?.let { StepDots(it.total, it.answered) }
                 }
             }
         },
         actions = {
             if (view != null && inQuestions && testing == null) {
-                if (step.profileQuestion != null && view.steps.any { it != step && it.profileQuestion != null }) {
-                    val skipLabel = stringResource(R.string.profile_questions_skip_all_label)
-                    TextButton(
-                        onClick = { vm.skipProfiles(false) },
-                        enabled = !vm.isSaving && !vm.isStartingOver,
-                        modifier =
-                            Modifier.semantics {
-                                contentDescription =
-                                    skipLabel
-                            },
-                    ) {
-                        Text(stringResource(R.string.profile_questions_skip_all))
-                    }
-                }
+                val profile = step.profileQuestion != null
                 MoreMenu(
                     disabled = vm.isSaving || vm.isStartingOver,
-                    onNeverAsk =
-                        {
-                            vm.skipProfiles(true)
-                        }.takeIf { step.profileQuestion != null },
+                    onSkipAll =
+                        { vm.skipProfiles(false) }
+                            .takeIf { profile && view.steps.any { it != step && it.profileQuestion != null } },
+                    onNeverAsk = { vm.skipProfiles(true) }.takeIf { profile },
                     onFinishLater = { navigator.showRoot(AppTab.Today) },
                     onStartOver = { vm.startOver(view.goalIds.map { it.toString() }) },
                 )
@@ -595,30 +582,9 @@ private fun ColumnScope.QuestionStep(
 }
 
 @Composable
-private fun StepDots(progress: SetupProgress) {
-    val (answered, total) = progress
-    val ink = MaterialTheme.colorScheme.onSurface
-    MeterParts(
-        parts =
-            (0 until total).map { index ->
-                MeterPart(
-                    when {
-                        index < answered -> MeterPart.Fill.Solid(ink.copy(alpha = DONE_ALPHA))
-                        index == answered -> MeterPart.Fill.Solid(ink)
-                        else -> MeterPart.Fill.Track
-                    },
-                )
-            },
-        modifier = Modifier.width(BAR_PROGRESS_WIDTH),
-        height = BAR_PROGRESS_HEIGHT,
-        gap = STEP_DOTS_GAP,
-        contentDescription = stringResource(R.string.onboarding_step_of, answered + 1, total),
-    )
-}
-
-@Composable
 private fun MoreMenu(
     disabled: Boolean,
+    onSkipAll: (() -> Unit)? = null,
     onNeverAsk: (() -> Unit)? = null,
     onFinishLater: () -> Unit,
     onStartOver: () -> Unit,
@@ -629,17 +595,6 @@ private fun MoreMenu(
     Box {
         MoreButton(onClick = { open = true }, contentDescription = stringResource(R.string.onboarding_more), enabled = !disabled)
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            if (onNeverAsk != null) {
-                DropdownMenuItem(text = {
-                    MenuText(
-                        R.string.profile_questions_never_ask,
-                        R.string.profile_questions_never_ask_help,
-                    )
-                }, onClick = {
-                    open = false
-                    onNeverAsk()
-                })
-            }
             DropdownMenuItem(
                 text = { MenuText(R.string.onboarding_finish_later, R.string.onboarding_finish_later_description) },
                 onClick = {
@@ -647,6 +602,24 @@ private fun MoreMenu(
                     onFinishLater()
                 },
             )
+            if (onSkipAll != null) {
+                DropdownMenuItem(
+                    text = { MenuText(R.string.profile_questions_skip_all, R.string.profile_questions_skip_all_label) },
+                    onClick = {
+                        open = false
+                        onSkipAll()
+                    },
+                )
+            }
+            if (onNeverAsk != null) {
+                DropdownMenuItem(
+                    text = { MenuText(R.string.profile_questions_never_ask, R.string.profile_questions_never_ask_help) },
+                    onClick = {
+                        open = false
+                        onNeverAsk()
+                    },
+                )
+            }
             DropdownMenuItem(
                 text = { MenuText(R.string.onboarding_start_over, R.string.onboarding_start_over_description) },
                 onClick = {
@@ -705,10 +678,6 @@ private fun Goal.levelChoice(): LevelChoice? {
 
 private fun Map<String, kotlinx.serialization.json.JsonElement>.texts(key: String): List<String> =
     (get(key) as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
-
-private const val DONE_ALPHA = 0.25f
-
-private val STEP_DOTS_GAP = 3.dp
 
 @Composable
 private fun dayTooShortWords(short: Refusal.DayTooShort): String =

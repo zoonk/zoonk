@@ -113,15 +113,20 @@ export function SubscribeGate({
  * `action`, one way on that isn't paying.
  */
 export function SubscribeMainAction({ action }: { action?: ReactNode }) {
-  const t = useExtracted();
-  const routes = useLearnRoutes();
-
   return (
     <TaskActions>
       {action}
-      <EnterLink href={routes.upgrade}>{t("Subscribe")}</EnterLink>
+      <SubscribeMainLink />
     </TaskActions>
   );
+}
+
+/** Subscribe as a bar's main action, for a row that holds other actions too. */
+export function SubscribeMainLink() {
+  const t = useExtracted();
+  const routes = useLearnRoutes();
+
+  return <EnterLink href={routes.upgrade}>{t("Subscribe")}</EnterLink>;
 }
 
 /** The sign-up gate's one action, as a bar's main action. `href` comes back to where the guest was. */

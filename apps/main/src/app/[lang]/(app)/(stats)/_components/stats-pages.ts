@@ -8,7 +8,7 @@ export function useStatsPages() {
     { label: t("Level"), menu: "level" },
     { label: t("Energy"), menu: "energy" },
     { label: t("Activity"), menu: "activity" },
-    { label: t("Score"), menu: "score" },
+    { label: t("Right answers"), menu: "score" },
     { label: t("Patterns"), menu: "patterns" },
   ] as const;
 }

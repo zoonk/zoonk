@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.focustest
 
-import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,22 +13,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -56,8 +51,6 @@ import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
-import com.zoonk.api.ApiJson
-import com.zoonk.api.models.FocusTest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -68,6 +61,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -167,6 +161,14 @@ class FocusTestScreenshots(
     @Test
     fun result() = shoot("result", closing(focusOf(), lessonsSkipped = 0, sessionQuestions = "on")) { seeResult() }
 
+    /** A small phone at twice the text size: each subject's answers move under its name. */
+    @Test
+    @Config(qualifiers = "w320dp-h1600dp-xxhdpi")
+    fun resultNarrowAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        shoot("result-narrow-font200", closing(focusOf(), lessonsSkipped = 0, sessionQuestions = "on")) { seeResult() }
+    }
+
     @Test
     fun resultLessonsSkipped() = shoot("result-lessons-skipped", closing(focusOf(), sessionQuestions = "on")) { seeResult() }
 
@@ -178,6 +180,12 @@ class FocusTestScreenshots(
 
     @Test
     fun planResult() = shoot("plan-result", closing(focusOf(state = "current"), sessionQuestions = "on"), onPlan = true) { seeResult() }
+
+    /** Tall enough to show the plan's rows under every subject. */
+    @Test
+    @Config(qualifiers = "w411dp-h2200dp-xxhdpi")
+    fun planResultWhole() =
+        shoot("plan-result-whole", closing(focusOf(state = "handPicked"), sessionQuestions = "on"), onPlan = true) { seeResult() }
 
     @Test
     fun planResultPaused() =
@@ -213,17 +221,6 @@ class FocusTestScreenshots(
             seeResult()
             tap("Not now")
         }
-
-    /** The sheet draws in a dialog window these renders don't capture, so its rows render on their own. */
-    @Test
-    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
-    fun subjects() {
-        val test = ApiJson.decodeFromString<FocusTest>(focusTestOf(asked = 6))
-        sheet("plan-result-subjects") {
-            Text(stringResource(R.string.focustest_subjects), style = MaterialTheme.typography.titleLarge)
-            SubjectsList(test.subjects)
-        }
-    }
 
     /** Over an exam's test question inside a session; the second one after "Not today" didn't save. */
     @Test

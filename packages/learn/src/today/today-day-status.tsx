@@ -1,60 +1,12 @@
 "use client";
 
 import { Spinner } from "@zoonk/ui/components/spinner";
-import { CalendarClockIcon, ClockIcon, MoonIcon, SparklesIcon } from "lucide-react";
+import { CalendarClockIcon, ClockIcon, SparklesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { DoneMark } from "../_components/status-mark";
-import { LearnLink } from "../learn-link";
 import { usePastDateText } from "../plan/plan-status-label";
 import { useTodayScreen } from "./today-context";
 import { TodayStatusClause, TodayStatusLine, TodayStatusSentence } from "./today-status-line";
-import {
-  useAllBlocksSkipped,
-  useDayState,
-  useHasNextBlock,
-  useTodayPastDate,
-  useUpNextLessons,
-} from "./use-today-copy";
-
-function DoneStatus({ className }: { className?: string }) {
-  const t = useExtracted();
-  const { actions, today } = useTodayScreen();
-  const hasNext = useHasNextBlock();
-  const keepLearning = useUpNextLessons().length > 0;
-  const restDay = today.session.minutes.dailyGoal === 0;
-
-  return (
-    <TodayStatusLine className={className} icon={<DoneMark />}>
-      <TodayStatusSentence>
-        {restDay ? t("You studied on your day off.") : t("You're done for today.")}
-      </TodayStatusSentence>
-      {(hasNext || keepLearning) && (
-        <LearnLink
-          className="text-muted-foreground hover:text-foreground font-medium underline underline-offset-2"
-          href={actions.summaryHref}
-        >
-          {t("See summary")}
-        </LearnLink>
-      )}
-    </TodayStatusLine>
-  );
-}
-
-function RestStatus({ className }: { className?: string }) {
-  const t = useExtracted();
-  const keepLearning = useUpNextLessons().length > 0;
-
-  return (
-    <TodayStatusLine className={className} icon={<MoonIcon />}>
-      <TodayStatusSentence>{t("No study planned today.")}</TodayStatusSentence>
-      <TodayStatusClause>
-        {keepLearning
-          ? t("Your next lessons are below if you want to study.")
-          : t("Enjoy your day off!")}
-      </TodayStatusClause>
-    </TodayStatusLine>
-  );
-}
+import { useAllBlocksSkipped, useDayState, useTodayPastDate } from "./use-today-copy";
 
 function WaitingStatus({ className }: { className?: string }) {
   const t = useExtracted();
@@ -102,8 +54,6 @@ export function TodayDayStatus({ className }: { className?: string }) {
   const listHolds = today.session.blocks.length > 0;
 
   switch (state) {
-    case "done":
-      return <DoneStatus className={className} />;
     case "waiting":
       return listHolds ? null : <WaitingStatus className={className} />;
     case "prepare":
@@ -112,8 +62,6 @@ export function TodayDayStatus({ className }: { className?: string }) {
           <TodayStatusSentence>{t("Today's lessons aren't ready yet.")}</TodayStatusSentence>
         </TodayStatusLine>
       );
-    case "rest":
-      return <RestStatus className={className} />;
     case "ahead":
       return (
         <TodayStatusLine className={className} icon={<SparklesIcon />}>
@@ -124,6 +72,8 @@ export function TodayDayStatus({ className }: { className?: string }) {
           </TodayStatusSentence>
         </TodayStatusLine>
       );
+    case "done":
+    case "rest":
     case "underway":
       return null;
     default:

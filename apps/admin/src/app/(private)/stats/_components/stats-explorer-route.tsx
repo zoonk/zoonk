@@ -22,7 +22,14 @@ export async function StatsExplorerRoute<Path extends StatsAnalysisPath>({
   searchParams: Promise<StatsSearchParams>;
 }) {
   const params = await searchParams;
-  const statsPeriod = await getStatsPeriod(params);
+  // Only the period's own fields, so the cached read is keyed on them and not the whole URL.
+  const statsPeriod = await getStatsPeriod({
+    end: params.end,
+    offset: params.offset,
+    period: params.period,
+    start: params.start,
+  });
+
   const selectedView = getStatsAnalysisView({ path, value: params.view });
   const periodQuery = buildStatsPeriodQuery(statsPeriod);
 

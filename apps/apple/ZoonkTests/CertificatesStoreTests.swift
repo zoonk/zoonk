@@ -4,29 +4,17 @@ import XCTest
 
 @MainActor
 final class CertificatesStoreTests: XCTestCase {
-  /// See Plus leaves a moment without closing it, so the next task's result plays it again.
-  func testAMomentPlaysUntilContinueClosesIt() async {
+  func testACertificateTheStoryShowedIsReadIntoTheList() async {
     let api = CertificatesAPIStub()
     let store = CertificatesStore(
       api: api, cache: AppCache(session: .preview(account: .certificatesTestAccount)))
-    let course = facts("COURSE000001", locked: true)
-    let level = facts("LEVEL0000001")
     await store.list.load()
 
-    XCTAssertEqual(store.claimMoments([course]), [course])
-    XCTAssertEqual(
-      store.claimMoments([course]), [course],
-      "Expected a moment left through See Plus to play again after the next task")
-
-    store.closeMoments([course.code])
-
-    XCTAssertEqual(
-      store.claimMoments([course, level]), [level],
-      "Expected a closed moment that the next result carries again to play no more")
+    store.closeMoments(["COURSE000001"])
     await store.list.load()
 
     let reads = await api.listReads
-    XCTAssertEqual(reads, 2, "Expected the list to be read again for the certificates just earned")
+    XCTAssertEqual(reads, 2, "Expected the list to be read again for the certificate just earned")
   }
 
   func testALockedCertificateHasNoPictureOrLink() throws {

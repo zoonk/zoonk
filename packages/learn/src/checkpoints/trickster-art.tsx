@@ -3,54 +3,57 @@
 import { Burst } from "@zoonk/ui/components/burst";
 import {
   type ActorHandle,
+  type Reaction,
   type TricksterActName,
   TricksterActor,
 } from "@zoonk/ui/components/trickster-actor";
-import { BEAT_MS, STAGGER_MS } from "@zoonk/ui/lib/motion";
+import { STAGGER_MS } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
 
 /** How a duel ended for the learner. */
 type DuelOutcome = "lost" | "won";
 
 const STILL = { lost: "smug", won: "defeated" } as const;
-const ACT = { lost: "triumph", won: "defeat" } as const;
+
+const SIZE_CLASS = {
+  inline: "size-28 sm:size-32",
+  stage: "size-56 lg:size-64 [@media(height<36em)]:size-28",
+} as const;
 
 /**
  * The Trickster behind his shield. A decided duel draws how it ended: the shield in two halves at
- * his feet, or whole in front of him. `reacts` plays that ending once, as the moment plays, and
- * `breaks` adds the sparks where a duel plays the ending itself.
+ * his feet, or whole in front of him. `reaction` is the act this moment plays once (an answer's
+ * flinch, the showdown's defeat); the shield's break adds its burst. A revisit draws the act's
+ * landing, still.
  */
 export function TricksterArt({
-  breaks = false,
   className,
   cracks = 0,
   outcome,
-  reacts = false,
+  reaction,
   ref,
+  size = "inline",
 }: {
-  breaks?: boolean;
   className?: string;
   cracks?: 0 | 1 | 2;
   outcome?: DuelOutcome;
-  reacts?: boolean;
+  reaction?: Reaction<TricksterActName>;
   ref?: React.Ref<ActorHandle<TricksterActName>>;
+  size?: keyof typeof SIZE_CLASS;
 }) {
-  const act = outcome ? ACT[outcome] : "smug";
-  const wins = reacts && outcome === "won";
-
   return (
     <span className="relative flex shrink-0" data-slot="trickster-art">
       <TricksterActor
-        className={cn("size-28 sm:size-32", className)}
+        className={cn(SIZE_CLASS[size], className)}
         cracks={cracks}
-        expression={outcome && !reacts ? STILL[outcome] : "sly"}
-        reaction={reacts ? { act, delayMs: BEAT_MS } : undefined}
+        expression={outcome && !reaction ? STILL[outcome] : "sly"}
+        reaction={reaction}
         ref={ref}
       />
-      {(breaks || wins) && (
+      {reaction?.act === "defeat" && (
         <Burst
           className="text-warning top-[73%] left-[18%]"
-          delayMs={wins ? BEAT_MS + STAGGER_MS : STAGGER_MS}
+          delayMs={(reaction.delayMs ?? 0) + STAGGER_MS}
         />
       )}
     </span>

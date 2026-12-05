@@ -13,6 +13,7 @@
   "activities_sorting_cause": "ce7f3221f97593ccb15a736638552a1bc54dfcae5c1f3a665baa4acb2fd72c77",
   "activities_sorting_cause_picked": "6400b6f47df9ee307a8d6f4bfa5e507747e7a0bcec8aaa2fe90dda7321b52674",
   "activities_sorting_causes_and_effects": "3d87bdee568f257fd015c4ed6d0a2fd656d9bcbe6fe2f36da8a4cc00a9444324",
+  "activities_sorting_checked_group": "9b6a67b41f6974bdeb526a408af8cccf44032b5e2f4e4a762b47a095bd9a030a",
   "activities_sorting_correct_answer": "1ded5f140673a2b8ecdc789e5efa37a26e619616731b7ad0facf5f2ea8ac2c28",
   "activities_sorting_drag_onto_timeline": "53597caa82f7007d2aa747cee182c48a79afe0ea123881fb76c45ddcb382355f",
   "activities_sorting_drag_steps": "40517eebe0abc5dfcc9b5d14dd04b4ff4f40c9155be49d09893ea56b07fdecfa",
@@ -31,6 +32,8 @@
   "activities_sorting_name_on_spot": "4c2ed47c58ba679d5128707f37eaf83a6f9c0b6168eecad67b7f97314ae5342d",
   "activities_sorting_name_taken_off": "e8001c2f069ae38398c77ad13e4d54d8a45b5470e51c467961b3dd297f81847c",
   "activities_sorting_names": "3df17cec81ce6e51d77d37008c1119cd4b9e349dd7bb837a788ca45f721259e9",
+  "activities_sorting_names_dont_belong": "debcf397d7ad5434e05017c1c0f4e8f2d661935d1c11fcf057da747dad75484f",
+  "activities_sorting_names_left_over": "1770e8d98f2b489b8c29e7fa0681e2e4823a398b2f6b81dd3af397ae38911bd7",
   "activities_sorting_no_cards": "58fb09358ede4cd40f1ee911d149d91dff259cb0e6a083c287037110aaea9df5",
   "activities_sorting_not_a_link": "3f6aad901b0678010d8d5570aa7530351e7868d81f81086deaa3a3339ad00a45",
   "activities_sorting_not_quite": "d5f574e638396786a70f3b4bf6bdc174164c15a2e5d48428098ef687b81f3618",
@@ -42,6 +45,7 @@
   "activities_sorting_put_on_spot": "51de57e0b4378c1ff3a74799a6cc7914c132cbc2a174422cdfc5d886ce3a61a0",
   "activities_sorting_remove_link": "51643c739724072a40578050ffc617e33b1e945bf745b603d060b7c4f80c1541",
   "activities_sorting_removed": "b43b4973b3186cccc07498a964cf89223d3cac18b58de72151b2d1596524b69f",
+  "activities_sorting_right_count": "827c4d69d034ca7b67445ef655a880fdb1c485ad44b56f3364bd323e44604daa",
   "activities_sorting_right_group": "f35be266fcf068cf1f7035925a4ee4bbc302566789fa152f0060efe3a475c401",
   "activities_sorting_right_order": "cf237dc141326ba06594ca17aa7caccb6ce36f5777bc4e6d4f048af93c75d593",
   "activities_sorting_show_real_dates": "458fe6dea26acd83f9da740a7037d248999a5563da08be95eac623f3967ac8ba",
@@ -49,6 +53,8 @@
   "activities_sorting_spot_empty": "3561840f61e8e03959b8da5059b8604a001f6144e0dcca9861c22ffc51aa82e3",
   "activities_sorting_spot_named": "12edde8d0a5e3d71f7aa7acc1b243f1abef3a3856097c2cd990da31e32aaebfc",
   "activities_sorting_spots_to_label": "d31b16b9b7044acffbfbc779b247ad10e4dd6d2e5f092e3acf148ad190ceec07",
+  "activities_sorting_step_where_you_had_it": "de7fc9031a1a4dd2d06c5d6600c89d07509e799c711d88f41723c0a2201aac5f",
+  "activities_sorting_step_you_had_it_at": "6446827b126c1b537d849e1a5cf0fdaaf90cc3ea8aa749efa92ac44fb8f817a7",
   "activities_sorting_steps_in_your_order": "d5eee2794dcf2c7e503fdb4dca3475c6e27162901541361ba02d41fdbdf87997",
   "activities_sorting_tap_a_name": "1f333d432f9678e4b59a376ffe3ae076a22aa2ab204fcf00924f0ac1736ec1a3",
   "activities_sorting_time_between": "73394fbf690e0f3cde3722131993e32db6ad7453782371ac319e1a22eda418cf",
@@ -95,16 +101,25 @@
     <string name="activities_sorting_right_group">%1$s, 올바른 그룹</string>
     <!-- An item once checked, for TalkBack, like "Melting ice, wrong group". -->
     <string name="activities_sorting_wrong_group">%1$s, 잘못된 그룹</string>
-    <!-- How many items were sorted right, like "2 of 3 in the right group". -->
+    <!-- An item in the wrong group once checked, for TalkBack, like "Melting ice, belongs in Same substance". -->
+    <string name="activities_sorting_checked_group">%1$s, %2$s에 들어가요</string>
+    <!-- After the check, in place of the sorting progress: how many items were sorted right, like "2 of 3 in the right group". The form follows the first number. -->
+    <plurals name="activities_sorting_right_count">
+        <item quantity="other">올바르게 분류한 항목 %1$d/%2$d개</item>
+    </plurals>
     <!-- A misplaced item's group, like "Burning wood belongs in New substance." -->
     <string name="activities_sorting_belongs_in">%1$s은(는) %2$s에 속해요.</string>
     <string name="activities_sorting_badge_put_in_order">순서대로 놓기</string>
     <string name="activities_sorting_steps_in_your_order">내가 정한 단계 순서</string>
     <string name="activities_sorting_drag_steps">단계를 길게 눌러 순서대로 끌어 놓으세요.</string>
-    <!-- Above a process's steps in their true order, once checked. -->
+    <!-- In Explain, above a process's steps in their true order with why each comes there. -->
     <string name="activities_sorting_right_order">올바른 순서</string>
     <!-- Where the learner had a step that's out of place, like "You had it at 3". -->
     <string name="activities_sorting_you_had_it_at">내가 놓은 위치: %1$d번째</string>
+    <!-- For TalkBack, before a checked step the learner had in its right place, like "Step 2, where you had it:". -->
+    <string name="activities_sorting_step_where_you_had_it">%1$d단계, 내가 놓은 위치:</string>
+    <!-- For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:". -->
+    <string name="activities_sorting_step_you_had_it_at">단계 %1$d, %2$d번 위치에 있었음:</string>
     <!-- The name of the two columns of cards, for TalkBack. -->
     <string name="activities_sorting_cards_to_match">짝을 맞출 카드</string>
     <!-- Before why a picked pair is wrong, like "Not quite: those two don't go together." The pair is wrong, not almost right. -->
@@ -182,6 +197,12 @@
     <string name="activities_sorting_every_spot_named">모든 자리에 이름이 있어요. 바꾸려면 자리를 누르세요.</string>
     <!-- The name of the list of names to place, for TalkBack. -->
     <string name="activities_sorting_names">이름</string>
+    <!-- The name of the names no spot took, once the diagram is checked, for TalkBack. -->
+    <string name="activities_sorting_names_left_over">남은 이름</string>
+    <!-- After the line above the names, so the learner knows some are left over, like "2 names don't belong on the diagram." -->
+    <plurals name="activities_sorting_names_dont_belong">
+        <item quantity="other">도표에 들어가지 않는 이름이 %1$d개 있어요.</item>
+    </plurals>
     <!-- Puts a name on a numbered spot, like "Put Aorta on spot 5". Also a TalkBack action on each name. -->
     <string name="activities_sorting_put_on_spot">%1$s을(를) %2$d번 자리에 놓기</string>
     <!-- The name of the list of numbered spots, for TalkBack. -->

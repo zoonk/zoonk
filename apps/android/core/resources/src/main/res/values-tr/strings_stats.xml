@@ -6,78 +6,73 @@
   "stats_answer_count": "09e722c8d547c29d34ed83dfae5bc45b52e04b62e26a44d5eb762bd2df843125",
   "stats_answer_more": "13caf8f7fd8f8887486f592ba52a3dcb1782d189bcf121fcc31f38a6b60c29bb",
   "stats_answers_to_count": "8782c47c1258ee446bdf0993028716527cf45fb251246314158f9940137acc87",
-  "stats_any_day": "39efaa08e95a701a19161405d5723e19e51dc04cec5a9f5b06c18f8a00123a86",
-  "stats_any_time": "dadcc8d1aab84362f496b8083d75e8c57ba2f5a0783d2a11fb9f47ca310bea44",
+  "stats_belt_at": "5237a258b4a55515c5a965fed870d25296207bb288c706c650d164c6e4571e93",
   "stats_belt_black": "79eec878b3c55d2aa42c6ab2ab4a49e2ca770ad5227f963439bc907d68634d38",
   "stats_belt_blue": "921ad4c25f1ae4537ce53aeef1cc7e76c472896ce6d9f5a5f116cef27cee45b4",
   "stats_belt_brown": "7db323da3789167248e250ebdb02861b1ec59f9d5076f74a9715026f3e46cd4b",
-  "stats_belt_comes_after": "aebeee5b512d1b45cb40c144fd6aa9988e18e3333275d3fc61c50e81a5406819",
   "stats_belt_coming": "3262a24dd6b551ca1fb3d24d18e234e943b114f2d0232381349ec8c9926f3b96",
   "stats_belt_current": "6ea9c24370d561fe6672990ee6962d211ab0fff2e1f128ec2ea19c4545ae6bf1",
   "stats_belt_earned": "d9f0b7f03c8db5a7ddd09191bb632b3af5f1fd081ef0b1cbfb8120e974f8d075",
   "stats_belt_gray": "199208e46befce3fa0623cf685bea812f7c87da7ddb753514148e585a2dc0970",
   "stats_belt_green": "95f0f9f70c5e07b5029b8b6a26b4c002c230c8caefcaf1d3f5398985dc458e01",
-  "stats_belt_level": "6efc09db7697428dc63c952565c3919ee22f93f8423827dda60e88fc48b7cdf4",
   "stats_belt_orange": "d91d5fab61032c60e01eada356d64f151065662eb5997f9a6359c406217b1aba",
   "stats_belt_purple": "f74a086727ac2c39a43daceedb12234232d75a4fd2216e766cd0ef7ac0c97c63",
   "stats_belt_red": "b7b95e129f7a6f9476a5c191ac55a4a7b3d1c3b114cec7ab18ffd982bcbacb9b",
   "stats_belt_white": "52d42cbcbabd82127ab61c82c5dfdb4cc50da39f009bcca029fe4acd2bf59934",
   "stats_belt_yellow": "72f9c22f0d0b6277293a66e9d4ea4cfc06f5783af1882436c4e35d4a6eb96373",
+  "stats_belts": "cc195d8a346a9005c9c37ccb657eff6f3df05acc24fc1c96bd2f08e44aeca124",
   "stats_best_day": "f79eaed07fc3bb59c4d47f5a94ed8aa32c7b8bad1984326713fe982a4c04ba7c",
-  "stats_best_day_is": "e1b11224c185773ab444f32123fd7bfb48ae094d536f1e2d70f58b64caa4f06c",
-  "stats_best_on": "dcb314b8f9d977e160f36c5cf6eb75c8247c4b1d7b4bebf10159ebe9c20f694a",
+  "stats_best_day_readout": "48eac62c42516d566f4f99dc5eb5094c0014b169e5d9ef132ff04d071fe6d5dd",
+  "stats_best_day_same": "2677b79c5c005a22556fc0381ad8ff59a404b6dc675fc5912d4e4581ec74e677",
   "stats_best_time": "0c081b4588643196ae572582798030434576fc062aaa462a8e3d075108fd8a0a",
-  "stats_best_time_afternoon": "b07ecaea121d0e9e774ecddbdc6fccf89ca23a3f8ddd67bd11d66ccbc69ebb39",
-  "stats_best_time_evening": "a19c1104334061e7d2f82be5e217bdb8c5b5594496dedfc4ac119727fd0f9693",
-  "stats_best_time_morning": "14e867ae9925f6e363f7fc54ee54822e6633fc1cc90dd7dce423dfaff556d3d7",
-  "stats_best_time_night": "4674b5a6bfe1458b0788d5af9171a89a68cd5fce885e16efcc4104845a6d6122",
-  "stats_brain_power_amount": "905925cdd51de9cbc73704f3a76662bf67dd21e8ab5245febdb5511d5afff7a0",
-  "stats_brain_power_to": "6ada5811349723697b2a6210a807017ae8222245f98203df59ed55225cdda1fb",
+  "stats_bp": "25953f6a36ed923b505782803d973eb8d94932f739123dbb6ed8ed3078114627",
+  "stats_bp_to_go": "74b9f7f40025b5364670978bedde7343dbda58b083c94bda4a67f5fea27a8641",
+  "stats_by_day": "b8a91fe3f4c60cc47d588c35f1f9a3507b2642c98d3bdcab583ff656176710d0",
+  "stats_by_time_of_day": "48248db915aab5f7df199cf6632ae36975eb15d5f324dc5c8befc4f4f3b30bc3",
   "stats_calendar_activity_summary": "3fa551a7af988d575161e7442b60cc6d8d5f1dc5c6676ad6caae21ffa57bf91a",
-  "stats_calendar_energy_summary": "5424fee25e2af84cfce5c81cffe813948d5578d87ed8bdc4cde9b3a3e92bf792",
-  "stats_days_at_full": "ed27e116b918d6904d70d99d332d605a095bf9383303be5ac3baa8a291a93860",
-  "stats_days_same": "1dc42f36bc3ed9f46cc0957341d8f9c3c938f2735396539b0919ebd3532105e3",
-  "stats_days_studied": "5d8d9adac39aba821eca2b80461f7850af1e2a30cc3873f5d8c6ad8d4fed9444",
+  "stats_days_studied_count": "e27905589bbc5fe3c168672fdd11fddc6c793cb79987b19993ec6c47fee2f437",
   "stats_empty_line": "12200026bca8fc66a6aaa0eba8a75efc60c6a6c58f8ac388acc94c60f64dba9c",
   "stats_empty_title": "90882f66476fc1c0153e90576be6e7e37ad67201fba6432caef47fa5c5cb23a9",
   "stats_energy": "c6e3bd516586d1d1d4aa0dab6b3cb4eb798e3bd7b636d33dd59dcd3807c08ca5",
   "stats_energy_amount": "01fc97c7452938a2e15eafd22cb0f9e539cc7f8f03f868299d5447ea9b580209",
+  "stats_energy_by_day": "374b4e30e36c191b7b242540949320df124c0e5ca3cfd4148dafe9d146923ac7",
+  "stats_energy_today": "509b4d9bb8274cb0840ddbb9672723a0ad8daa1df2ddd4229a7d6851d0919764",
+  "stats_even_week_readout": "a0125ec2e5240255c7f15d217ca289fb5f0304837f82ea06ef9392b15307dc2a",
+  "stats_even_week_same": "6029653f5af4ad67d3c3eab424fe2db2a59255e9f077f247a630b765f5edba9f",
   "stats_evening": "3673cc394ffc60e6d19ee53990973d095a6acee28d1ea69eb38cdf20d8360c43",
   "stats_every_belt": "3dab0c06d72eb08253063ad48a6d92709bcfcc1af342197e8107754c4b6bde08",
-  "stats_few_answers_legend": "b31deda86d6cf1f11d1e3222b86d5d3a0790510847293dc1ceee8c273d3b29bd",
+  "stats_full_on_days": "c76c5a67b35fe3fac741c5c0f84cfafcf271299ccf30979ca51c3b4db8ab5d5f",
   "stats_go_to_today": "3afb73e7aaee5099f72e04215ff9fe1ae45f36cbc9bba00824e0372c23cf9954",
-  "stats_high": "5c2d93c624e6fdaeab652bcb0faef963c2770e8e1759b141ea2455c557f31513",
   "stats_less": "55fd827ebfb57ed7290d23bd345b6c2b6e81273b4e4dd6ad7ec3472b71c362f4",
   "stats_lesson_count": "a3e9924f7a7be023e9ffb9941f3f30c469c0848a1b2a135a1b2e6f684eb7be47",
-  "stats_lessons": "d07b00f9e5a30775471b31d9eaf13043d7745d76ccdf06da55fd9987542085cc",
   "stats_level": "a5cbaf9af8e5ea128c18aeb14876cf2f738b0114f37e6cfdaffc8dd3f26422ce",
-  "stats_low": "672ee3636db2c03cb00ef159d84f46afe222162abf67adb42105d155c776c2d2",
+  "stats_level_readout": "58aeb58f41629d48896f03f5363591cecb46f60b05c7bf828f60f646f001444e",
   "stats_more": "241bfda52fdff827ae059f9debd733e96d1de3554a9f919fe42fe49abe94cec2",
   "stats_morning": "30d8bd9e6f759a42b328ac38b7537fa742fdcbfb6557181cafe79412d02200fe",
+  "stats_never_full": "9a6069884d06b27e304b1fbc9cb913aa7c7c83063226bed93d36696ed3a924ff",
   "stats_night": "9110a2fbd00ff7e77ce6159f02c96c0d6b1759ee2c964babd4ee8f5c32a64e3e",
   "stats_no_answers": "8db8020f939941722ccfb42b3d262eb5fb3eafdd399bc50b40b9afe91e38411b",
   "stats_no_energy": "ba917f377349c253018dc7686cd5a051a5095bb5d9f229e9328d3c8ea7ea18de",
   "stats_no_study": "439a535a48423aabd1ec27baec573650123e456d6fd0a90eb74b4d9bbda4703a",
+  "stats_not_enough_answers": "481edd46645298e231e0771178f3dfd035723df0728b4adaf574e2e424d15385",
   "stats_not_yet": "c806bee8c96418cc585eeaadba6f2722c4f02d25b92f45b90a38a97adb2311f0",
   "stats_overview": "f27afc28473f6042c82fe3ab032bb7bcdcaeac8bfb96b9090da8ef0b80aa221c",
   "stats_part_failed": "a8f3ccc7646186fa41386b7aae753f32161eea3b67bee75be6e5587058f94ed2",
+  "stats_past_30_days": "0fb8c64c75bf84ac9814a5ec26a6c89cfa5225418cd94c09db7f55c6c6e3434e",
+  "stats_past_3_months": "d83cf48d3ab0b67482cc89ab1e77302d4c3f46b5eaf5413dfee2b8a477d4ca19",
   "stats_past_6_months": "92482f8b07e7f6050a9dfac4a6524b63c15b3e318792e07a38742d41ade58d73",
-  "stats_past_90_days": "2cd4e87582b7b9ec94a6f7e42a08bdf3bd8f1c50e8e4a2e8c1de703b74140a39",
+  "stats_past_month": "ccc3b6c23398a65169ba31d8d4cec7b017a1681fc701edfa1371ee3cfbc85cba",
   "stats_past_year": "97d58686f2b9b25987315cbd1378a370ab1c38e487d062a60862b3d670cb0405",
+  "stats_past_year_period": "0559988fb07341307728f418ababbf1ee2e7b35375e7140ef43706262721cd44",
   "stats_patterns": "80aff82d785203b325a0ccb5281eb8dc9960d8635112c4388ebb1db89a530f31",
-  "stats_patterns_90": "8aa9700fd386fc9428f8ff9ab420b176a75e158aa13faa8f52cb41e159c0a73d",
+  "stats_percent_right_90_days": "2fa4ca0b83ade561f699dea2d33060fd522b7272386b211e93bc9ee2d250c4a3",
   "stats_right_in_last_days": "21232b162c196a1ff48877e5380791588fbdb7727d6a77db4b85f14a2e94d5d7",
-  "stats_score": "f8b6fee8bd3d8e0a57a5569ae35ec1f2e1a96c3039ebf7bcad7f91677a6fec2a",
-  "stats_score_90": "07db224a8ca43cd642599d57cf1e1028fe29ac4c943e3596359ebd3e0e2daec2",
+  "stats_score": "714d9d311b5a7f0f9451396bb3cd4e1b032003fd77f2a73618d265b33e4a4190",
   "stats_score_across": "b2954070728588285b8ec9ec3715bc01a01cc03b5de459aa1d7e7e1b5b79a775",
-  "stats_score_after_answers": "1779da6aee22f0b05cf0a19e4d570fcd2771424b1b24743e5e8f4594c483a0cc",
   "stats_score_trend": "4ffb7ff39ff7f105f02b865167f5cd85a75f77c583d5ea52bd6fa3e4d9ba2d10",
   "stats_score_week": "30dac9a378a43fd4e9ce5c6620df54e7b1c7bf0131350c4d44454ca3997dfff2",
-  "stats_see_all": "1c017d611f25825aa359c1b085afccac0c4e003278ded9d56180b41221081cd7",
-  "stats_throughout_day": "90d862652a6b5d9c7bfe7bee59a294116f373c57aee387572bde3ae876e8f0ed",
-  "stats_throughout_week": "fa1a074bd895c4c627c8695d6992bd007f658d7371564a68e57cce8d818f31cf",
-  "stats_time": "de92879c9ef233feb6bd54ceb9b59a4b7f80f056cccce43d213ec1f5fc866410",
-  "stats_times_same": "7cf65900a026a5810d4b57f2bd9ad5db719899228a93a3f27d05da4765d744ad",
+  "stats_start_lesson": "06298cff933560a4cd9490a972bbe6b1e99d00225845026273f18a51df5b7cfd",
+  "stats_study_time": "686e0442979d969e795bd9a0ed6d8fb89eafb469a8f71a558427545c473a5e26",
   "stats_today": "2581e7769e9ed086fd6af9a47be99c1b32f11d8cc4e9a561672e969d60efb54c",
   "stats_trend_after_two_weeks": "30bec00b73732182681efac7571f7053ba36842f14e9dfd12fe05c2c50fa0898"
 }
@@ -87,31 +82,33 @@
     <string name="stats_level">Seviye</string>
     <string name="stats_energy">Enerji</string>
     <string name="stats_activity">Etkinlik</string>
-    <string name="stats_score">Puan</string>
+    <string name="stats_score">Doğru cevaplar</string>
     <string name="stats_patterns">Eğilimler</string>
     <string name="stats_empty_title">Henüz istatistik yok</string>
     <string name="stats_empty_line">İlk dersinden sonra görünür.</string>
     <string name="stats_go_to_today">Bugün</string>
     <string name="stats_not_yet">Henüz değil</string>
     <string name="stats_part_failed">Bu kısmı yükleyemedik.</string>
-    <string name="stats_days_studied">Çalışılan gün sayısı</string>
-    <string name="stats_score_90">Puan · 90 gün</string>
-    <string name="stats_score_after_answers">İlk cevaplarını verdikten sonra puanın görünür.</string>
-    <!-- The Patterns row on a phone: the weekday the learner answers best, as in "Best on Thursday". -->
-    <string name="stats_best_on">En iyi günün: %1$s</string>
-    <!-- Section header over when the learner answers best, by time of day and weekday, in the last 90 days. Not mistakes. -->
-    <string name="stats_patterns_90">En iyi olduğun zamanlar · 90 gün</string>
-    <string name="stats_see_all">Tümünü gör</string>
     <string name="stats_best_day">En iyi gün</string>
+    <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
+    <string name="stats_best_day_same">Aynı</string>
+    <!-- The Patterns page's readout: the weekday the learner answers best on, big, then a small label, such as “Friday best day”. -->
+    <string name="stats_best_day_readout">%1$s en iyi gün</string>
+    <!-- The Patterns page's readout when the learner scores about the same on every weekday: %1$s is "Same", big, then a small label. -->
+    <string name="stats_even_week_readout">%1$s her gün</string>
+    <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->
+    <string name="stats_even_week_same">Aynı</string>
+    <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
+    <string name="stats_by_day">Güne göre</string>
+    <!-- Heads the Patterns page's rings of the share of answers right at each time of day. -->
+    <string name="stats_by_time_of_day">Günün saatine göre</string>
+    <!-- Says what a chart's bars measure and over how long: the share of answers right in the past 90 days. -->
+    <string name="stats_percent_right_90_days">% doğru · 90 gün</string>
+    <!-- After a dash, under the Patterns charts: a dash marks a group with too few answers to count yet. -->
+    <string name="stats_not_enough_answers">Henüz yeterli cevap yok</string>
     <string name="stats_best_time">En verimli saat</string>
-    <!-- The learner's Brain Power atop the Level page, with the unit's short form from the style guide in parentheses, so learners link the two. Where the short form is the full name, leave the parentheses out. -->
-    <string name="stats_brain_power_amount">%1$s Beyin Gücü (BG)</string>
     <!-- Shown instead of the next belt once the learner has earned every belt. -->
     <string name="stats_every_belt">Tüm kuşaklar kazanıldı</string>
-    <!-- The points still needed for the belt's next number; %2$s is a belt and its number, such as "White belt 4", or the next belt's name. -->
-    <string name="stats_brain_power_to">%1$s Beyin Gücü daha kazanınca %2$s seviyesine ulaşırsın</string>
-    <!-- %1$s and %2$s are belt names, such as "Yellow belt" and "White belt"; %3$s is a belt's last number, 10. -->
-    <string name="stats_belt_comes_after">%1$s, %2$s %3$s sonrasında %4$s Beyin Gücü ile kazanılır</string>
     <string name="stats_belt_earned">Kazanıldı</string>
     <string name="stats_belt_current">Mevcut</string>
     <!-- In place of the weekly score chart while it has fewer than two weeks to draw. -->
@@ -130,17 +127,12 @@
     <string name="stats_belt_gray">Gri</string>
     <string name="stats_belt_black">Siyah</string>
     <string name="stats_today">Bugün</string>
-    <string name="stats_days_at_full">Enerjinin %100 olduğu günler</string>
-    <string name="stats_low">Düşük</string>
-    <string name="stats_high">Yüksek</string>
-    <string name="stats_lessons">Dersler</string>
-    <string name="stats_time">Süre</string>
     <string name="stats_past_year">Son 12 ay</string>
     <!-- Title over a calendar of days on a phone, which shows only its last 26 weeks. -->
     <string name="stats_past_6_months">Son 6 ay</string>
-    <string name="stats_past_90_days">Son 90 gün</string>
     <!-- Under a chart of bars: what a hollow dashed bar means. -->
-    <string name="stats_few_answers_legend">Kesik çizgili çubukta henüz hesaplamaya yetecek kadar cevap yok.</string>
+    <!-- Names the legend of a calendar of study days: a darker square means more minutes studied that day. -->
+    <string name="stats_study_time">Çalışma süresi</string>
     <string name="stats_less">Az</string>
     <string name="stats_more">Çok</string>
     <plurals name="stats_calendar_activity_summary">
@@ -158,7 +150,6 @@
     <string name="stats_no_energy">Enerji kaydı yok</string>
     <!-- A calendar day's value, shown in a small tooltip under the day's date: the buddy's Energy that day, as in "72% Energy". -->
     <string name="stats_energy_amount">%1$s Enerji</string>
-    <string name="stats_calendar_energy_summary">Son 12 aydaki Enerji: bugün %1$s</string>
     <!-- The Score page's one tile, under the percentage: "153 of 197 right in the last 90 days". %3$s is the number of days. -->
     <plurals name="stats_right_in_last_days">
         <item quantity="one">%1$s / %2$s doğru (son %3$s gün)</item>
@@ -183,21 +174,9 @@
         <item quantity="one">%1$s cevap, hesaba katılması için %2$s gerekiyor</item>
         <item quantity="other">%1$s cevap, hesaba katılması için %2$s gerekiyor</item>
     </plurals>
-    <string name="stats_throughout_week">Hafta boyunca</string>
-    <string name="stats_throughout_day">Gün boyunca</string>
-    <string name="stats_any_time">Her zaman</string>
-    <!-- Best day when every day of the week scores about the same -->
-    <string name="stats_any_day">Herhangi bir gün</string>
     <!-- %1$s is a weekday's full name, such as "Thursday". -->
-    <string name="stats_best_day_is">En iyi günün %1$s.</string>
-    <string name="stats_days_same">Cevaplarının doğruluk oranı her gün yaklaşık aynı.</string>
     <!-- Over the patterns charts: the part of the day the learner answers best. Answers from midnight to 6 AM. -->
-    <string name="stats_best_time_night">Gece en iyi performansı gösteriyorsun.</string>
-    <string name="stats_best_time_morning">En iyi cevapları sabah veriyorsun.</string>
-    <string name="stats_best_time_afternoon">En iyi cevapları öğleden sonra veriyorsun.</string>
     <!-- Over the patterns charts: the part of the day the learner answers best. Answers from 6 PM to midnight. -->
-    <string name="stats_best_time_evening">Akşam en iyi performansı gösteriyorsun.</string>
-    <string name="stats_times_same">Günün hangi saati olduğu fark etmiyor.</string>
     <string name="stats_answer_more">En başarılı olduğun zamanları görmek için daha fazla soru cevapla.</string>
     <!-- Answers given from midnight to 6 AM. -->
     <string name="stats_night">Gece</string>
@@ -205,6 +184,40 @@
     <string name="stats_afternoon">Öğleden sonra</string>
     <!-- Answers given from 6 PM to midnight. -->
     <string name="stats_evening">Akşam</string>
-    <!-- A belt and a level inside it, from 1 to 10, as in “Yellow belt · Level 2”. It heads the Level page. -->
-    <string name="stats_belt_level">%1$s · Seviye %2$s</string>
+    <!-- Heads Statistics and Activity as a big number: how many days the learner studied, such as “15 days studied”. -->
+    <plurals name="stats_days_studied_count">
+        <item quantity="one">%1$s gün çalışıldı</item>
+        <item quantity="other">Çalışılan gün sayısı: %1$s</item>
+    </plurals>
+    <!-- The bar's button on Statistics before the learner has studied. -->
+    <string name="stats_start_lesson">Bir derse başla</string>
+    <!-- The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number. -->
+    <string name="stats_level_readout">%1$s %2$s</string>
+    <!-- The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”. -->
+    <string name="stats_bp">%1$s BG</string>
+    <!-- How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”. -->
+    <string name="stats_bp_to_go">%1$s BG kaldı</string>
+    <!-- Section title over every belt in order, on the Level page. -->
+    <string name="stats_belts">Kuşaklar</string>
+    <!-- Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”. -->
+    <string name="stats_belt_at">%2$s BG\'de %1$s</string>
+    <!-- The buddy's Energy now, as a big number, such as “72% today”. -->
+    <string name="stats_energy_today">Bugünkü Enerji: %1$s</string>
+    <!-- Title of the Energy page's chart of the last 30 days. -->
+    <string name="stats_past_30_days">Son 30 gün</string>
+    <!-- Beside the title of an Energy chart of the past 30 days, after a small full battery, when the buddy's Energy never reached 100% in those 30 days. -->
+    <string name="stats_never_full">Hiç tam dolmadı</string>
+    <!-- Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”. -->
+    <plurals name="stats_full_on_days">
+        <item quantity="one">%1$s gün tam doldu</item>
+        <item quantity="other">%1$s gün tam doldu</item>
+    </plurals>
+    <!-- What a screen reader says for the Energy page's bars of the last 30 days. -->
+    <string name="stats_energy_by_day">Günlere göre Enerji</string>
+    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
+    <string name="stats_past_month">Son 1 ay</string>
+    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
+    <string name="stats_past_3_months">Son 3 ay</string>
+    <!-- A period the Activity page shows, picked from a menu beside its readout. -->
+    <string name="stats_past_year_period">Son 1 yıl</string>
 </resources>

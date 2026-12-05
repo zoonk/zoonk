@@ -5,11 +5,17 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { dailyProgressFixtureMany, userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_SECOND } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { withOneFreeConnection } from "../_test-utils/one-free-connection";
 import { markCertificateShown } from "../certificates/mark-certificate-shown";
+import { getTodayView } from "../view-models/today/get-today-view";
 import { getTodayStudySession } from "./_test-utils/open-today";
 import {
   SESSION_NOW,
@@ -17,8 +23,10 @@ import {
   dueSkillFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
+import { keepBlockStory } from "./_utils/completion-story";
 import { addExtraStudyBlock } from "./add-extra-study-block";
 import { finishStudyBlock } from "./finish-study-block";
+import { getStudyBlockStory } from "./get-study-block-story";
 import { getStudySession } from "./get-study-session";
 import { getStudySessionSummary } from "./get-study-session-summary";
 import { scoreLessonAnswers } from "./score-lesson-answers";
@@ -53,6 +61,72 @@ describe("ending a session", () => {
     vi.useRealTimers();
   });
 
+  it.each([
+    { extraSeconds: 0, linkedSeconds: [35], minutes: 1 },
+    { extraSeconds: 50, linkedSeconds: [35, 40], minutes: 2 },
+  ])(
+    "shares Today's $minutes min with the summary after a skip",
+    async ({ extraSeconds, linkedSeconds, minutes }) => {
+      const user = await userFixture();
+      const { goal } = await sessionGoalFixture({ challengesDone: true, userId: user.id });
+
+      const session = await studySessionFixture({
+        endedAt: SESSION_NOW,
+        goalId: goal.id,
+        localDate: SESSION_TODAY,
+        status: "completed",
+        userId: user.id,
+      });
+
+      await Promise.all([
+        ...linkedSeconds.map((seconds, position) =>
+          studySessionBlockFixture({
+            completedAt: SESSION_NOW,
+            position,
+            sessionId: session.id,
+            startedAt: new Date(SESSION_NOW.getTime() - seconds * MS_PER_SECOND),
+            status: "completed",
+          }),
+        ),
+        studySessionBlockFixture({
+          payload: { skippedAt: SESSION_NOW.toISOString() },
+          position: linkedSeconds.length,
+          sessionId: session.id,
+          status: "skipped",
+        }),
+        ...linkedSeconds.map((seconds) =>
+          learningEventFixture({
+            contentIds: { studySessionId: session.id },
+            goalId: goal.id,
+            seconds,
+            userId: user.id,
+          }),
+        ),
+        learningEventFixture({ goalId: goal.id, seconds: extraSeconds, userId: user.id }),
+        learningEventFixture({
+          contentIds: { studySessionId: session.id },
+          goalId: goal.id,
+          kind: "session",
+          seconds: linkedSeconds.reduce((sum, seconds) => sum + seconds, 0),
+          userId: user.id,
+        }),
+      ]);
+
+      mockSession(user.id);
+
+      const [today, end] = await Promise.all([
+        getTodayView({ goalId: goal.id }),
+        getStudySessionSummary({ input: {}, sessionId: session.id }),
+      ]);
+
+      expect(
+        today.status === "ready" && today.today.session.week.days.find((day) => day.isToday),
+      ).toMatchObject({ completed: linkedSeconds.length, minutes, total: linkedSeconds.length });
+
+      expect(end).toMatchObject({ status: "ready", summary: { minutes } });
+    },
+  );
+
   it("stops for today: what was done counts, the rest waits on Today, and the summary says so far", async () => {
     const { lessons, session, user } = await setup();
     const [first, second] = session.blocks;
@@ -75,6 +149,7 @@ describe("ending a session", () => {
         brainPower: 40,
         contentIds: { lessonId: lessons[0]?.id ?? "", studySessionId: session.id },
         endedAt: new Date(),
+        goalId: session.goalId,
         seconds: 125,
         userId: user.id,
       }),
@@ -319,6 +394,78 @@ describe("ending a session", () => {
     ).resolves.toStrictEqual(owed);
   });
 
+  it("stores the earned certificate's sheet and reads it after acknowledgment", async () => {
+    const { session, user } = await setup();
+    const certificate = await certificateFixture({ userId: user.id });
+
+    const block = await studySessionBlockFixture({
+      completedAt: new Date(),
+      kind: "learn",
+      payload: {
+        storyFacts: {
+          brainPower: { after: 15, before: 0 },
+          certificateCodes: [certificate.code],
+          energy: { after: 1, before: 0 },
+          opening: {
+            brainPower: 15,
+            correct: 1,
+            id: "done",
+            kind: "done",
+            netScore: null,
+            seconds: 40,
+            taskKind: "learn",
+            total: 1,
+          },
+        },
+      },
+      sessionId: session.id,
+      status: "completed",
+    });
+
+    const { story } = await keepBlockStory({ blockId: block.id, userId: user.id });
+    const earned = story?.beats.find(({ kind }) => kind === "certificate");
+
+    expect(earned).toMatchObject({
+      certificate: {
+        code: certificate.code,
+        title: certificate.title,
+        topics: ["Light and matter"],
+      },
+      code: certificate.code,
+    });
+
+    await expect(
+      prisma.studySessionBlock.findUnique({ where: { id: block.id } }),
+    ).resolves.toMatchObject({ payload: { story } });
+
+    await markCertificateShown(certificate.code);
+    await prisma.user.update({ data: { name: "Ana Silva" }, where: { id: user.id } });
+
+    await expect(
+      getStudyBlockStory({ blockId: block.id, sessionId: session.id }),
+    ).resolves.toMatchObject({
+      status: "ready",
+      story: {
+        beats: [
+          { kind: "done" },
+          {
+            certificate: {
+              code: certificate.code,
+              recipientName: "Ana Silva",
+              shownAt: expect.any(String),
+              title: certificate.title,
+              topics: ["Light and matter"],
+            },
+            code: certificate.code,
+            id: earned?.id,
+            kind: "certificate",
+            shownAt: expect.any(String),
+          },
+        ],
+      },
+    });
+  });
+
   it("brings back a certificate whose moment was lost, until the learner closes it", async () => {
     const { session, user } = await setup();
     const certificate = await certificateFixture({ userId: user.id });
@@ -439,6 +586,22 @@ describe("ending a session", () => {
 
     await expect(addExtraStudyBlock({ input: {}, sessionId: session.id })).resolves.toMatchObject({
       block: { kind: "learn" },
+      status: "ready",
+    });
+  });
+
+  it("adds the plan's next lesson while other requests hold every database connection but one", async () => {
+    const { lessons, session } = await setup();
+
+    await prisma.studySessionBlock.updateMany({
+      data: { status: "skipped" },
+      where: { sessionId: session.id },
+    });
+
+    await expect(
+      withOneFreeConnection(() => addExtraStudyBlock({ input: {}, sessionId: session.id })),
+    ).resolves.toMatchObject({
+      block: { extra: true, kind: "learn", lessonId: lessons[0]?.id },
       status: "ready",
     });
   });

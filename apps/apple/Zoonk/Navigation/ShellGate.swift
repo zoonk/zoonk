@@ -105,7 +105,7 @@ struct ShellGate<Content: View>: View {
       ZoonkList {
         Section {
           PageHeader(
-            Text(title),
+            title,
             supporting: Text(
               "Tell us what you want to learn, and we'll plan every day until you get there.",
               tableName: "Navigation",
@@ -114,6 +114,36 @@ struct ShellGate<Content: View>: View {
 
         GoalStartEntry(part: .box, goal: $goal)
       }
+    }
+  }
+}
+
+struct ShownGoalPage<Content: View>: View {
+  @Environment(LearnerSummaryStore.self) private var learner
+
+  @ViewBuilder let content: (LearnerGoal) -> Content
+
+  var body: some View {
+    if let goal = learner.summary.value?.shownGoal {
+      content(goal)
+        .id(goal.id)
+    } else if case .failed = learner.summary.state {
+      PageLoadFailure {
+        Label {
+          Text(
+            "Your goals didn't load. Try again", tableName: "Navigation",
+            comment: "Spoken label of the toolbar button shown when the learner's goals didn't load"
+          )
+        } icon: {
+          Image(systemName: "wifi.exclamationmark")
+        }
+      } retry: {
+        await learner.summary.refresh()
+      }
+    } else {
+      ProgressView()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .lonePage()
     }
   }
 }

@@ -3,10 +3,15 @@ import SwiftUI
 extension ActivityRenderer {
   static let labeledDiagram = ActivityRenderer(
     template: "labeledDiagram",
-    grade: ActivityExpectedAnswer.grader(LabeledDiagramFields.self) { $0.expected }
-  ) { context, fields in
-    LabeledDiagramCanvas(fields: fields, context: context)
-  }
+    grade: ActivityExpectedAnswer.grader(LabeledDiagramFields.self) { $0.expected },
+    explain: { (checked: ActivityChecked, fields: LabeledDiagramFields) in
+      let mixUps = fields.mixUps(checked.answer?.pairs ?? [:])
+      return mixUps.isEmpty ? nil : AnyView(LabeledDiagramExplain(mixUps: mixUps))
+    },
+    canvas: { context, fields in
+      LabeledDiagramCanvas(fields: fields, context: context)
+    }
+  )
 }
 
 struct LabeledDiagramFields: Decodable, Hashable, Sendable {
@@ -34,6 +39,24 @@ struct LabeledDiagramFields: Decodable, Hashable, Sendable {
   var expected: ActivityExpectedAnswer {
     .assignment(
       Dictionary(slots.map { ($0.key, $0.label) }, uniquingKeysWith: { first, _ in first }))
+  }
+
+  struct SpotMixUp: Hashable {
+    let key: String
+    let label: String
+    let placed: String
+    let feedback: String
+  }
+
+  /// Main's `diagramMixUps`: each spot the learner named with a name the writer says is mixed up
+  /// with the right one, and why.
+  func mixUps(_ placements: [String: String]) -> [SpotMixUp] {
+    slots.compactMap { slot in
+      let placed = placements[slot.key]
+      return mixUpFeedback(correct: slot.label, placed: placed).map {
+        SpotMixUp(key: slot.key, label: slot.label, placed: placed ?? "", feedback: $0)
+      }
+    }
   }
 
   func mixUpFeedback(correct: String, placed: String?) -> String? {
@@ -86,23 +109,25 @@ private struct LabeledDiagramCanvas: View {
     let activeNumber = isChecked ? nil : activeKey
 
     return VStack(alignment: .leading, spacing: 16) {
-      if !isChecked {
-        VStack(alignment: .leading, spacing: 8) {
-          ActivityCaption(
-            activeNumber.map {
-              Text(
-                "Tap a name for spot \($0), or drag it onto any spot.", tableName: "Activities",
-                comment: "Above the names to put on a picture's numbered spots")
-            }
-              ?? Text(
-                "Every spot has a name. Tap a spot to change it.", tableName: "Activities",
-                comment: "Every numbered spot of a picture has a name"))
+      // Checked, the hint keeps its room and the names left over stay, dimmed, so nothing rises.
+      VStack(alignment: .leading, spacing: 8) {
+        ActivityCaption(
+          activeNumber.map {
+            Text(
+              "Tap a name for spot \($0), or drag it onto any spot.", tableName: "Activities",
+              comment: "Above the names to put on a picture's numbered spots")
+          }
+            ?? Text(
+              "Every spot has a name. Tap a spot to change it.", tableName: "Activities",
+              comment: "Every numbered spot of a picture has a name")
+        )
+        .opacity(isChecked ? 0 : 1)
+        .accessibilityHidden(isChecked)
 
-          // Each name as wide as its words, so a long one stays on one line beside the others.
-          FlowLayout {
-            ForEach(unplaced, id: \.self) { name in
-              nameTile(name, activeNumber: activeNumber)
-            }
+        // Each name as wide as its words, so a long one stays on one line beside the others.
+        FlowLayout {
+          ForEach(unplaced, id: \.self) { name in
+            nameTile(name, activeNumber: activeNumber)
           }
         }
       }
@@ -123,7 +148,8 @@ private struct LabeledDiagramCanvas: View {
     } label: {
       Text(name)
     }
-    .buttonStyle(ActivityTileStyle(mark: .plain))
+    .buttonStyle(ActivityTileStyle(mark: isChecked ? .dimmed : .plain))
+    .disabled(isChecked)
     .draggable(ActivityDragItem(id: name))
     .accessibilityLabel(
       activeNumber.map {
@@ -161,15 +187,14 @@ private struct LabeledDiagramCanvas: View {
 
         VStack(alignment: .leading, spacing: 2) {
           if isChecked {
-            Text(placed ?? "—")
-              .strikethrough(mark == .wrong)
-            if mark == .wrong {
-              Text(slot.label)
-                .typeWeight(.semibold)
-                .foregroundStyle(Color.primary)
-              if let feedback = fields.mixUpFeedback(correct: slot.label, placed: placed) {
-                LessonRichText(feedback)
-                  .foregroundStyle(Color.mutedForeground)
+            // The right name beside the struck one, on the spot's own line.
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+              Text(placed ?? "—")
+                .strikethrough(mark == .wrong)
+              if mark == .wrong {
+                Text(slot.label)
+                  .typeWeight(.semibold)
+                  .foregroundStyle(Color.primary)
               }
             }
           } else if let placed {
@@ -296,5 +321,40 @@ private struct LabeledDiagramCanvas: View {
         .accessibilityElement(children: .combine)
       }
     }
+  }
+}
+
+/// Main's `LabeledDiagramExplain`: why each name the learner mixed up belongs on the other spot.
+private struct LabeledDiagramExplain: View {
+  let mixUps: [LabeledDiagramFields.SpotMixUp]
+
+  var body: some View {
+    ActivityExplainLines {
+      ForEach(mixUps, id: \.key) { mixUp in
+        ActivityExplainLine {
+          Text(mixUp.key)
+            .typeStyle(.body.weight(.semibold).monospaced())
+            .foregroundStyle(.destructiveText)
+        } title: {
+          Text(Self.correction(mixUp))
+            .accessibilityLabel(
+              Text(
+                "Your answer: \(mixUp.placed), correct answer: \(mixUp.label)",
+                tableName: "Activities",
+                comment:
+                  "VoiceOver in Explain: a name the learner put on the wrong spot, then the right one"
+              ))
+        } note: {
+          LessonRichText(mixUp.feedback)
+        }
+      }
+    }
+  }
+
+  private static func correction(_ mixUp: LabeledDiagramFields.SpotMixUp) -> AttributedString {
+    var placed = AttributedString(mixUp.placed)
+    placed.strikethroughStyle = .single
+    placed.foregroundColor = .mutedForeground
+    return placed + AttributedString(" " + mixUp.label)
   }
 }

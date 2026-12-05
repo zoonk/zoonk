@@ -9,7 +9,6 @@ import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
-import com.zoonk.android.feature.player.SessionMove
 import com.zoonk.android.feature.player.SessionMover
 import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.api.models.Essay
@@ -117,8 +116,7 @@ class EssayViewModel(
 
     val essay get() = store.essays[blockId]
 
-    private val mover = SessionMover(steps, sessionId, viewModelScope)
-    val move: StateFlow<SessionMove> = mover.move
+    internal val mover = SessionMover(steps, viewModelScope)
 
     private var keptText: KeptWriting? = null
     private var replacingKept: Job? = null
@@ -294,7 +292,7 @@ class EssayViewModel(
 
     /** Every answer still being graded is recorded first, so the block counts it. */
     fun finish() {
-        if (mutableUi.value.finishing || move.value.busy) return
+        if (mutableUi.value.finishing || mover.move.busy) return
         mutableUi.update { it.copy(finishing = true) }
         viewModelScope.launch {
             sending.values.toList().awaitAll()
@@ -308,7 +306,7 @@ class EssayViewModel(
                     unsent = if (finished) null else it.unsent,
                 )
             }
-            if (finished) mover.continueSession()
+            if (finished) mover.continueSession(sessionId)
         }
     }
 

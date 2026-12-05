@@ -3,6 +3,7 @@ import {
   activityContentFixtures,
   engineModeFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
+import { useState } from "react";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 import {
@@ -12,10 +13,13 @@ import {
   focusOn,
   openActivities,
   openActivity,
+  openExplain,
   press,
 } from "../_test-utils/activity-player";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { useLessonPlayer } from "../lesson/lesson-player-context";
+import { LessonPlayerShell } from "../lesson/lesson-player-shell";
 import { CANT_LISTEN_TODAY } from "../lesson/use-today-choice";
 import { previewEntries } from "../preview/preview-catalog";
 import { buildLesson } from "../preview/preview-lesson";
@@ -52,6 +56,7 @@ const QUICK_RHYTHM = {
 };
 
 const RHYTHM_TAPS_MS = rhythmTapTimes(QUICK_RHYTHM.fields);
+const SAVED_DELAY_MS = 400;
 
 const REAL_TIME_TEST_TIMEOUT_MS = 30_000;
 
@@ -65,14 +70,36 @@ const HALF_TAP_TARGET_PX = 21;
 const KEY_CORNER_PX = 12;
 const SUBPIXEL_PX = 1;
 
-const { byEar, byEarChoice } = engineModeFixtures.keyboardFretboard;
+const { byEar, byEarChoice, guitar: guitarChord } = engineModeFixtures.keyboardFretboard;
 
-const guitarChord = {
-  check: { explanation: "G major is G, B and D.", kind: "interaction" },
-  fields: { instruments: ["guitar"], target: { kind: "chord", quality: "major", root: "G" } },
-  prompt: "Play a G major chord.",
-  template: "keyboardFretboard",
-};
+function OpenSavedRhythm({ stepId }: { stepId: string }) {
+  const { actions } = useLessonPlayer();
+  const [opened, setOpened] = useState(false);
+
+  if (opened) {
+    return <LessonPlayerShell />;
+  }
+
+  return (
+    <button
+      onClick={() => {
+        actions.selectAnswer(stepId, {
+          answer: {
+            deviceDelayMs: SAVED_DELAY_MS,
+            kind: "rhythm",
+            tapTimesMs: RHYTHM_TAPS_MS.map((tap) => tap + SAVED_DELAY_MS),
+          },
+          kind: "activity",
+        });
+
+        setOpened(true);
+      }}
+      type="button"
+    >
+      Open saved rhythm
+    </button>
+  );
+}
 
 function keysTop() {
   const board = document.querySelector('[data-slot="piano-keyboard"]');
@@ -406,6 +433,44 @@ describe("music activities", () => {
 
     await checkActivity();
     await expectVerdict("Correct!");
+  });
+
+  it("rhythm: a saved answer can be checked before this device's sound has been set up", async () => {
+    const step = activityStep({ content: QUICK_RHYTHM });
+
+    renderLessonPlayer({
+      children: <OpenSavedRhythm stepId={step.id} />,
+      lesson: buildLesson([step]),
+    });
+
+    await page.getByRole("button", { name: "Open saved rhythm" }).click();
+
+    await expect.element(page.getByText("2 of 2 taps on time.")).toBeVisible();
+
+    await expect
+      .element(page.getByRole("button", { name: "Start the beat" }))
+      .not.toBeInTheDocument();
+
+    await checkActivity();
+    await expectVerdict("Correct!");
+  });
+
+  it("guitar: a wrong chord stays on the neck as played, and Explain shows one way to play it", async () => {
+    openActivity({ content: guitarChord, template: "keyboardFretboard" });
+    await pickFret({ position: "Fret 3, G", string: "Low E string" });
+    await pickFret({ position: "Fret 1, C", string: "B string" });
+    await checkActivity();
+    await expectVerdict("Not quite");
+
+    const played = page
+      .getByRole("radiogroup", { name: "B string" })
+      .getByRole("radio", { name: "Fret 1, C" });
+
+    await expect.element(played).toBeChecked();
+    await expect.element(played).toBeDisabled();
+
+    const explain = await openExplain();
+    await expect.element(explain.getByText("One way to play the answer")).toBeVisible();
   });
 
   it("musicianship lesson: hear a chord, name it, then play one on guitar", async () => {

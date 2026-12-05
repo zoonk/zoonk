@@ -17,7 +17,7 @@ export function getBlockKind(
   }
 
   if (block.checkpoint) {
-    return "challenge";
+    return block.checkpoint.call ? "conversation" : "challenge";
   }
 
   if (block.maps) {

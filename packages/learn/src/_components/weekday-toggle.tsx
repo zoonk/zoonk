@@ -1,54 +1,18 @@
 "use client";
 
 import { Toggle } from "@zoonk/ui/components/toggle";
-import { useLayoutEffect, useRef } from "react";
 import { useFormatWeekday } from "../_utils/iso-date";
 
-function pixels(value: string): number {
-  return Number(value.replace(/px$/u, ""));
-}
-
+/** The week's seven days in a row across the width they're given. */
 export function WeekdayGrid({ children }: { children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const grid = ref.current;
-    const chip = grid?.firstElementChild;
-
-    if (!grid || !chip) {
-      return;
-    }
-
-    const labels = [...grid.querySelectorAll("[data-slot=weekday-label]")];
-
-    const fit = () => {
-      const { columnGap } = getComputedStyle(grid);
-      const { borderLeftWidth, borderRightWidth } = getComputedStyle(chip);
-      const gapWidth = (labels.length - 1) * pixels(columnGap);
-      const track = (grid.getBoundingClientRect().width - gapWidth) / labels.length;
-      const available = track - pixels(borderLeftWidth) - pixels(borderRightWidth);
-      const wraps = labels.some((label) => label.getBoundingClientRect().width > available);
-      grid.toggleAttribute("data-wrapped", wraps);
-    };
-
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(grid);
-
-    for (const label of labels) {
-      observer.observe(label);
-    }
-
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div ref={ref} className="grid max-w-sm grid-cols-7 gap-1 data-wrapped:grid-cols-4">
-      {children}
-    </div>
-  );
+  return <div className="flex max-w-sm justify-between gap-1">{children}</div>;
 }
 
+/**
+ * A day as a round toggle under its first letter: a study day filled, a day off a dashed ring, so
+ * the week reads at a glance. Its name in full is what a screen reader says. Where seven don't fit
+ * at full size, each shrinks and stays round, so the week keeps one row.
+ */
 export function WeekdayToggle({
   weekday,
   ...props
@@ -59,9 +23,13 @@ export function WeekdayToggle({
   const formatWeekday = useFormatWeekday();
 
   return (
-    <Toggle className="h-control min-w-0 px-0 capitalize" variant="cell" {...props}>
-      <span className="shrink-0 whitespace-nowrap" data-slot="weekday-label">
-        {formatWeekday(weekday, "short")}
+    <Toggle
+      aria-label={formatWeekday(weekday)}
+      className="border-input text-muted-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:hover:bg-foreground/90 data-[held=checked]:border-foreground data-[held=checked]:bg-foreground data-[held=checked]:text-background aspect-square h-auto w-10 min-w-0 shrink rounded-full border border-dashed px-0 capitalize aria-pressed:border-solid data-[held=checked]:border-solid"
+      {...props}
+    >
+      <span aria-hidden="true" data-slot="weekday-label">
+        {formatWeekday(weekday, "narrow")}
       </span>
     </Toggle>
   );

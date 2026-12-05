@@ -76,7 +76,22 @@ async function placeWords(words: string[]) {
 }
 
 const feedback = page.getByRole("region", { name: "Answer feedback" });
+const explain = page.getByRole("region", { name: "Explain" });
 const check = page.getByRole("button", { name: /^Check/u });
+const tryAgain = page.getByRole("button", { name: /^Try again/u });
+
+async function expectOtherVersion(version: string) {
+  await feedback.getByRole("button", { name: "Explain" }).click();
+  await expect.element(explain.getByText("Also correct:")).toBeVisible();
+  await expect.element(explain.getByText(version, { exact: true })).toBeVisible();
+}
+
+/** A first miss says only that it missed: the answer waits for the second try. */
+async function expectFirstMiss() {
+  await expect.element(feedback.getByText("Not quite")).toBeVisible();
+  await expect.element(feedback.getByText("Right answer:")).not.toBeInTheDocument();
+  await expect.element(tryAgain).toBeVisible();
+}
 
 describe("word orders", () => {
   it.each([
@@ -107,8 +122,8 @@ describe("word orders", () => {
         words.length,
       );
 
-      await expect.element(feedback.getByText(`Also correct: ${lessonVersion}`)).toBeVisible();
       await expect.element(feedback.getByText(EXPLANATION)).toBeVisible();
+      await expectOtherVersion(lessonVersion);
     },
   );
 
@@ -119,11 +134,12 @@ describe("word orders", () => {
     await check.click();
 
     await expect.element(feedback.getByText("Correct!")).toBeVisible();
-    await expect.element(feedback.getByText("Also correct:")).not.toBeInTheDocument();
+    await expect.element(feedback.getByText(EXPLANATION)).toBeVisible();
+
+    await expect.element(feedback.getByRole("button", { name: "Explain" })).not.toBeInTheDocument();
   });
 });
 
-const SELF_CORRECT = "Not quite. Look again and fix it yourself, then check.";
 const CHECK_FAILED = "We couldn't check your answer this time. Try again.";
 const CHECK_SLOW = "Still checking. This is taking longer than usual.";
 const WRONG_ORDER = ["pioveva", "Quando", "l'autobus", "è", "arrivato"];
@@ -177,27 +193,19 @@ describe("pending word orders", () => {
       await placeWords(words);
       await check.click();
       await expect.element(check).toHaveAttribute("aria-busy", "true");
-      await expect.element(page.getByText(SELF_CORRECT)).not.toBeInTheDocument();
       await expect.element(feedback).not.toBeInTheDocument();
       const sent = checkStep.mock.calls[0]?.[0];
       expect(sent).toBeDefined();
       reply.resolve(await server.checkStep(sent!));
 
       await expect.element(feedback.getByText("Correct!")).toBeVisible();
-
-      await expect
-        .element(feedback.getByText(`Also correct: ${kind === "reading" ? SENTENCE : TRANSLATION}`))
-        .toBeVisible();
+      await expectOtherVersion(kind === "reading" ? SENTENCE : TRANSLATION);
     },
   );
 
   it.each(["reading", "listening"] as const)(
-    "waits for a real %s miss before offering self-correction",
+    "waits for a real %s miss before offering another try, and shows the answer after the second",
     async (kind) => {
-      const correction = page.getByText(kind === "listening" ? "Listen again" : SELF_CORRECT, {
-        exact: true,
-      });
-
       const step = sentenceStep(kind, true);
       const lesson = buildLesson([step], { language: "pt", targetLanguage: "it" });
       const server = localAdapters(lesson);
@@ -221,9 +229,11 @@ describe("pending word orders", () => {
 
       await check.click();
       await expect.element(check).toHaveAttribute("aria-busy", "true");
-      await expect.element(correction).not.toBeInTheDocument();
+      await expect.element(feedback).not.toBeInTheDocument();
       first.resolve(await server.checkStep(checkStep.mock.calls[0]![0]));
-      await expect.element(correction).toBeVisible();
+      await expectFirstMiss();
+
+      await tryAgain.click();
       await expect.element(feedback).not.toBeInTheDocument();
 
       await check.click();
@@ -232,8 +242,15 @@ describe("pending word orders", () => {
       await expect.element(feedback.getByText("Not quite")).toBeVisible();
 
       await expect
-        .element(feedback.getByText(`Right answer: ${kind === "reading" ? SENTENCE : TRANSLATION}`))
+        .element(
+          feedback.getByText(
+            kind === "reading" ? /^Right answer:.*arrivato$/u : /^Right answer:.*chegou\.$/u,
+          ),
+        )
         .toBeVisible();
+
+      await expect.element(feedback.getByRole("insertion").first()).toBeVisible();
+      await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
     },
   );
 
@@ -256,7 +273,7 @@ describe("pending word orders", () => {
       await placeWords(words);
       await check.click();
       await expect.element(feedback.getByText("Not quite")).toBeVisible();
-      await expect.element(feedback.getByText(`Right answer: ${TRANSLATION}`)).toBeVisible();
+      await expect.element(feedback.getByText(/^Right answer:.*chegou\.$/u)).toBeVisible();
       await page.getByRole("button", { name: "Ask Pip" }).click();
 
       await expect
@@ -295,7 +312,7 @@ describe("pending word orders", () => {
 
     await placeWords(["pioveva", "Quando", "l'autobus", "è", "arrivato"]);
     await check.click();
-    await expect.element(page.getByText(SELF_CORRECT)).toBeVisible();
+    await expectFirstMiss();
   });
 
   it("keeps the words in place while the server checks them, and frees them if the check fails", async () => {
@@ -398,7 +415,7 @@ describe("pending word orders", () => {
       await expect.element(check).toBeEnabled();
 
       await check.click();
-      await expect.element(page.getByText(SELF_CORRECT)).toBeVisible();
+      await expectFirstMiss();
       await expect.element(page.getByText(CHECK_FAILED)).not.toBeInTheDocument();
       expect(checkStep).toHaveBeenCalledTimes(2);
     });
@@ -426,7 +443,7 @@ describe("pending word orders", () => {
       await expect.element(page.getByText(CHECK_SLOW)).toBeVisible();
 
       reply.resolve(await server.checkStep(checkStep.mock.calls[0]![0]));
-      await expect.element(page.getByText(SELF_CORRECT)).toBeVisible();
+      await expectFirstMiss();
       await expect.element(page.getByText(CHECK_SLOW)).not.toBeInTheDocument();
     });
   });

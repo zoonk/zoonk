@@ -47,8 +47,8 @@ internal fun runningMock(
                  "number":3,"passMarks":null,"planItemId":null,"purpose":"practice","questions":3,"reached":{"energy":null,"level":null},
                  "result":null,"reusedQuestions":0,"review":[],"scoreNotes":{"noticeScoring":null,"relative":false,"scale":null},
                  "scoring":"raw","scoringNote":null,
-                 "sections":[{"breakAfterMinutes":null,"essays":0,"index":0,"minutes":30,"name":"Mathematics","navigation":null,"questions":2,"status":"current","tools":null},
-                  {"breakAfterMinutes":null,"essays":0,"index":1,"minutes":30,"name":"Languages","navigation":null,"questions":1,"status":"upcoming","tools":null}],
+                 "sections":[{"breakAfterMinutes":null,"colorKey":"math","essays":0,"index":0,"minutes":30,"name":"Mathematics","navigation":null,"questions":2,"status":"current","tools":null},
+                  {"breakAfterMinutes":null,"colorKey":"languages","essays":0,"index":1,"minutes":30,"name":"Languages","navigation":null,"questions":1,"status":"upcoming","tools":null}],
                  "sessionId":null,"shape":{"area":null,"day":1,"kind":"full"},
                  "sizeSource":{"formats":null,"material":false,"pastEdition":null,"questions":"notice","subjects":null,"time":"notice"},
                  "speaking":null,"startTime":null,"status":"running","timeZone":"UTC","trueFalseLabels":"trueFalse"}
@@ -81,8 +81,8 @@ internal fun navigatedMock(
 ) = runningMock(
     current = current,
     extra =
-        """"sections":[{"breakAfterMinutes":null,"essays":0,"index":0,"minutes":30,"name":"Mathematics","navigation":$navigation,"questions":2,"status":"current","tools":null},
-            {"breakAfterMinutes":null,"essays":0,"index":1,"minutes":30,"name":"Languages","navigation":null,"questions":1,"status":"upcoming","tools":null}]""",
+        """"sections":[{"breakAfterMinutes":null,"colorKey":"math","essays":0,"index":0,"minutes":30,"name":"Mathematics","navigation":$navigation,"questions":2,"status":"current","tools":null},
+            {"breakAfterMinutes":null,"colorKey":"languages","essays":0,"index":1,"minutes":30,"name":"Languages","navigation":null,"questions":1,"status":"upcoming","tools":null}]""",
 )
 
 internal const val FORWARD_ONLY = """{"answerChanges":null,"forwardOnly":true,"itemSeconds":null,"mustAnswer":false}"""
@@ -98,8 +98,8 @@ internal fun secondSection() =
                 questionTotal = 1,
             ),
         extra =
-            """"sections":[{"breakAfterMinutes":null,"essays":0,"index":0,"minutes":30,"name":"Mathematics","navigation":null,"questions":2,"status":"done","tools":null},
-            {"breakAfterMinutes":null,"essays":0,"index":1,"minutes":30,"name":"Languages","navigation":null,"questions":1,"status":"current","tools":null}]""",
+            """"sections":[{"breakAfterMinutes":null,"colorKey":"math","essays":0,"index":0,"minutes":30,"name":"Mathematics","navigation":null,"questions":2,"status":"done","tools":null},
+            {"breakAfterMinutes":null,"colorKey":"languages","essays":0,"index":1,"minutes":30,"name":"Languages","navigation":null,"questions":1,"status":"current","tools":null}]""",
     )
 
 internal class FakeMockRunApi(
