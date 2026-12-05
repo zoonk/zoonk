@@ -100,6 +100,7 @@ const nextConfig: NextConfig = {
     ...(isE2E && !process.env.MAIN_APP_URL ? { MAIN_APP_URL: E2E_MAIN_APP_URL } : {}),
   },
   experimental: {
+    agentFeedback: true,
     // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
     agentUpgrade: false,
     authInterrupts: true,

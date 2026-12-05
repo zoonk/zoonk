@@ -70,6 +70,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   distDir: isE2E ? ".next-e2e" : ".next",
   experimental: {
+    agentFeedback: true,
     // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
     agentUpgrade: false,
     authInterrupts: true,
