@@ -45,7 +45,6 @@
   "activities_guess_too_small": "1175d794db3129cf35722cd071686adb4553743dddcbb910b59f05199a999a9d",
   "activities_guess_yours": "e5fe506a553b0e02fc2863e64a901294c904c347c47620dc1523d1edc7f99904",
   "activities_pattern_blank": "c8c1c19e62b142cc5dee3ecb72c84312a571dd06756aabf09e4338d8ae4775a4",
-  "activities_pattern_correct": "7b5473abc24ad55edcc6e7b08524f347e2878745bebc3a77d40bcb4add433524",
   "activities_pattern_endings": "5f040783c4daec8c2f0a899fce17fb210e4213da25fe08328ea3cdadf4ca2188",
   "activities_pattern_which_ending": "f834917a7f3f00d949292623ff31b2a6411bfe282942536a437edeabe437eedb",
   "activities_solver_first_pick": "53945965ba6c3a9a8d1aa0567652795aeeb2b858ab0f28b1151b6e8fde5ab147",
@@ -113,8 +112,6 @@
     <string name="activities_pattern_which_ending">Quale desinenza si usa con %1$s?</string>
     <string name="activities_pattern_endings">Desinenze per %1$s</string>
     <string name="activities_pattern_blank">%1$s: %2$s, scegli la desinenza</string>
-    <!-- Read after a wrong form, for TalkBack, like "Correct answer: hablamos". -->
-    <string name="activities_pattern_correct">Risposta corretta: %1$s</string>
     <string name="activities_dialogue_conversation">La conversazione fin qui</string>
     <string name="activities_dialogue_they_say">Dice:</string>
     <string name="activities_dialogue_you_said">Hai detto:</string>

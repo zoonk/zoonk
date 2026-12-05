@@ -87,8 +87,6 @@
   "player_idea_position": "4585c24dca5c75fcffde6e7cceb30f58db5f31932afaae66def1b0becc754e63",
   "player_in_your_own_words": "8452c9555d0e7793e4bb17ade24489b46bce419ae4e015e0fe1483728642fab0",
   "player_keep_writing": "1738a521549f9acd86df222980bb7239ebb4b0bfd91131614fd6175ebfcbb35b",
-  "player_key_point_missing": "d1505696ca44eaad9495d0fbece2a1f24a3cc0c8ae8e4c1448bd906d0760120c",
-  "player_key_point_stated": "42bdf777c57d50a6ccc26506c8dc906d6ab052c306018b9fb887405e2d423492",
   "player_key_points": "f99351c756ac5c793185cca40e962a5ab7537d09b48b924cec79a00aff69c7d6",
   "player_know_this": "d9566de302d802b07973af05b0a68f779107274e2938a5a567a66a1f807dd6ff",
   "player_leave_description": "d183221b9c6e03656bd51c6cbfbbd1bfd2c35e503f0bbe073176bb6fe83292b0",
@@ -264,8 +262,6 @@ Marks the learner's answer as wrong. -->
         <item quantity="many">%1$s de %2$s pontos principais</item>
         <item quantity="other">%1$s de %2$s pontos principais</item>
     </plurals>
-    <string name="player_key_point_stated">Você mencionou: %1$s</string>
-    <string name="player_key_point_missing">Faltou: %1$s</string>
     <string name="player_correction_yours">Sua resposta</string>
     <string name="player_correction_right">Resposta correta</string>
     <string name="player_comes_back_at_end">Esta pergunta volta no fim da aula</string>

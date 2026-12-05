@@ -45,7 +45,6 @@
   "activities_guess_too_small": "c31520c23f938c706cb84e487de63f240dba76f772612d1b7003187c45b95c8e",
   "activities_guess_yours": "82f52589ab5348a24f87df9ea729bb4e132f825de99c7881994dcfbea074ede0",
   "activities_pattern_blank": "312db50a13ec7025cb2d5f8c36be301bb4c4afa23146b60c9ec9cd0f19dc485b",
-  "activities_pattern_correct": "15533804bedbf3d1f88a1d5fecaf83ddbed9a2ab6899b73974faa785116892d9",
   "activities_pattern_endings": "e884709a8be0b4ad1148634540aaa4022853afe8f08d90a8c8365a81688ff28e",
   "activities_pattern_which_ending": "7e5d95e7587b6dd771956f7fcadaa75685ddab2f20dccacfacde10ded3faa0c5",
   "activities_solver_first_pick": "56b98eec853292f85560cca8f1789184a02ceebe54521f6691d65a809cca6083",
@@ -113,8 +112,6 @@
     <string name="activities_pattern_which_ending">%1$s에는 어떤 어미가 맞을까요?</string>
     <string name="activities_pattern_endings">%1$s에 맞는 어미</string>
     <string name="activities_pattern_blank">%1$s: %2$s, 어미 고르기</string>
-    <!-- Read after a wrong form, for TalkBack, like "Correct answer: hablamos". -->
-    <string name="activities_pattern_correct">정답: %1$s</string>
     <string name="activities_dialogue_conversation">지금까지의 대화</string>
     <string name="activities_dialogue_they_say">상대의 말:</string>
     <string name="activities_dialogue_you_said">내가 한 말:</string>

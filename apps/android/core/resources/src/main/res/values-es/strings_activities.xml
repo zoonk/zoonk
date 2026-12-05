@@ -45,7 +45,6 @@
   "activities_guess_too_small": "17960b44eeb8a3f95d99dc9536cf083bdc0ad99866dd052b5c9b3cc808352354",
   "activities_guess_yours": "bd5db82b7e134c296de13f1d2fe35b92fe46d210af10f2d5bedb5594c92d1af3",
   "activities_pattern_blank": "4724d378d4b0ee71e28603c202c216357067e0ba1c0b5acd850b36966d61a171",
-  "activities_pattern_correct": "ae377cca71d1d9998fe8bafb59c16b0be1c8057adb35a3acc011fabe455336d9",
   "activities_pattern_endings": "ec593cf138ef69b1b8bad26ecb7ceb747f7d9c8f0e3778507988f2fda034c704",
   "activities_pattern_which_ending": "c6ff217badbb2a9f8ce00e825487691fc09def28940c5f913298cac83d8f0d89",
   "activities_solver_first_pick": "e21137f2c8bdbb5b75f71a739dd18d67760986e82e9c0a049324f65f230982a4",
@@ -113,8 +112,6 @@
     <string name="activities_pattern_which_ending">¿Qué terminación se usa con %1$s?</string>
     <string name="activities_pattern_endings">Terminaciones para %1$s</string>
     <string name="activities_pattern_blank">%1$s: %2$s, elegir la terminación</string>
-    <!-- Read after a wrong form, for TalkBack, like "Correct answer: hablamos". -->
-    <string name="activities_pattern_correct">Respuesta correcta: %1$s</string>
     <string name="activities_dialogue_conversation">La conversación hasta ahora</string>
     <string name="activities_dialogue_they_say">Dice:</string>
     <string name="activities_dialogue_you_said">Dijiste:</string>

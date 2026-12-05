@@ -45,7 +45,6 @@
   "activities_guess_too_small": "1cb76c5dd6969ecd1614f9ca5003ee25478fe6c0433d3d3a0ec720d9925f87d0",
   "activities_guess_yours": "79763d1df6b49a1ba7cf6b0fc61eabd291fc66823dd21527ff3b3dc55eeb8114",
   "activities_pattern_blank": "8e0158bfe34ca28b13e9d32a6cfe0aa72183ff1752cdc8a4221c5a90e2d09d1e",
-  "activities_pattern_correct": "07d58fd3667e0b32a86e19b431d611c7a81f4236eadc941dd74b33477d3bc3c3",
   "activities_pattern_endings": "6e62903d279de5272bd15b8fa8628f429b9ba130acfb48d78fbed8941e936c02",
   "activities_pattern_which_ending": "f61d7cff3fded8f234df7d076d035bb1319b87e279ff8a1fb95680a3f40cf129",
   "activities_solver_first_pick": "b5c4481c0d87ef77ecf675f51bb9fa00ccb5b684000032180f98249fa0652395",
@@ -113,8 +112,6 @@
     <string name="activities_pattern_which_ending">%1$s için hangi ek kullanılır?</string>
     <string name="activities_pattern_endings">%1$s için ekler</string>
     <string name="activities_pattern_blank">%1$s: %2$s, eki seç</string>
-    <!-- Read after a wrong form, for TalkBack, like "Correct answer: hablamos". -->
-    <string name="activities_pattern_correct">Doğru cevap: %1$s</string>
     <string name="activities_dialogue_conversation">Şu ana kadarki konuşma</string>
     <string name="activities_dialogue_they_say">Karşındaki şöyle diyor:</string>
     <string name="activities_dialogue_you_said">Sen şöyle dedin:</string>

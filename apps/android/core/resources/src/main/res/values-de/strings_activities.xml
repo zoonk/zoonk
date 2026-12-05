@@ -45,7 +45,6 @@
   "activities_guess_too_small": "e789716f61b479310b6ec62cf4a86690899545510911cfaa7dd88029c4be50c0",
   "activities_guess_yours": "aed7cfde3c3393c8ad0a03761293584305b6033487989d4503d27a187bb2ea6d",
   "activities_pattern_blank": "734910c7acfec6f0cb56ed52ab97d24eb35ada5667899ed60560fbde7896bd17",
-  "activities_pattern_correct": "b5f9da23eba393755ae2497e4de6e9d27980047f91863d76d585cae819d2c73c",
   "activities_pattern_endings": "4765734c387ca70da5347022cc0f81808fbd0977cc71be7483a9310c332c362c",
   "activities_pattern_which_ending": "ac18cddb1200c20718afe92d16cf5eb1c30c5294abe75f19dae59c47ce466c02",
   "activities_solver_first_pick": "da94632a6afc43adf38e421fc2e2bd366f8f34d6a6f3af4c34f5d6c39f57e142",
@@ -113,8 +112,6 @@
     <string name="activities_pattern_which_ending">Welche Endung bekommt %1$s?</string>
     <string name="activities_pattern_endings">Endungen für %1$s</string>
     <string name="activities_pattern_blank">%1$s: %2$s, wähle die Endung</string>
-    <!-- Read after a wrong form, for TalkBack, like "Correct answer: hablamos". -->
-    <string name="activities_pattern_correct">Richtige Antwort: %1$s</string>
     <string name="activities_dialogue_conversation">Das bisherige Gespräch</string>
     <string name="activities_dialogue_they_say">Dein Gegenüber sagt:</string>
     <string name="activities_dialogue_you_said">Du hast gesagt:</string>

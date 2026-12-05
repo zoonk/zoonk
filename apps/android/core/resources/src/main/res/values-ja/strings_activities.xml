@@ -45,7 +45,6 @@
   "activities_guess_too_small": "c06420557cd05400efb16da64b88de8dc5df9e4b6962664b1a48e8b485ff30bd",
   "activities_guess_yours": "876b5e8afbd7c7296e5b99e18d61a2a9adbd0337003f68e9b9e04bf02899503f",
   "activities_pattern_blank": "951d5d59cf4d0df03d087ba9b15dc171adf419444413b29159c12e3e64a429e0",
-  "activities_pattern_correct": "5b883b598dc7394baa98bdce74c10d57d6ca338ef34071681710717f3cbb18c3",
   "activities_pattern_endings": "3f1bf85e29337e80ac620663742fa42fb81999b16a46232202ca00111f651c9c",
   "activities_pattern_which_ending": "57700f500d2f2ba823ea546ff9f2dddbe1bfd209e2a98d537889ca13a44cb31a",
   "activities_solver_first_pick": "d5d9b67d361b60f13b8be891e31d7d42110350b445876f197559f91d50f892c8",
@@ -113,8 +112,6 @@
     <string name="activities_pattern_which_ending">%1$sにはどの語尾が付きますか？</string>
     <string name="activities_pattern_endings">%1$sの語尾</string>
     <string name="activities_pattern_blank">%1$s：%2$s、語尾を選ぶ</string>
-    <!-- Read after a wrong form, for TalkBack, like "Correct answer: hablamos". -->
-    <string name="activities_pattern_correct">正解：%1$s</string>
     <string name="activities_dialogue_conversation">これまでの会話</string>
     <string name="activities_dialogue_they_say">相手の発言：</string>
     <string name="activities_dialogue_you_said">自分の発言：</string>

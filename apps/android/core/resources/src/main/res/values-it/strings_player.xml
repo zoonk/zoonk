@@ -87,8 +87,6 @@
   "player_idea_position": "04bee26fb88899ef8b1c6135bc4f13bd87f139e17dcd41de12777b05f9bfcf69",
   "player_in_your_own_words": "c6f32f4877774327a482c55aa46166816a99cefb48f88644cab7decfb72c9cbc",
   "player_keep_writing": "dcdfd61af3ae4cd16d4a6845466bad69f9088029a9b88bd204ddfe2d3b04b951",
-  "player_key_point_missing": "d5694859cd6b1ac9633d2abb5248bf64b3d2d49a2d2cfcfd4cb55ca3239d6721",
-  "player_key_point_stated": "98f514093eb6b7d23483b9daaeac8b4e7ecc1e9712cbe9d5de366c3bb1336282",
   "player_key_points": "2359c9ec889fe64ad74325df8c3c82fca1dbd8922db619c1c36373c4a908e4f0",
   "player_know_this": "9df704fda8dddfd9918162e64949434cdbf90a41ca8a4ce2ce52a2601cb60a4d",
   "player_leave_description": "030d0a278cf63fc7a33b2341b22cc78b887dbcca60a96a31097f4e7931d7c072",
@@ -264,8 +262,6 @@ Marks the learner's answer as wrong. -->
         <item quantity="many">%1$s di %2$s punti chiave</item>
         <item quantity="other">%1$s di %2$s punti chiave</item>
     </plurals>
-    <string name="player_key_point_stated">Espresso: %1$s</string>
-    <string name="player_key_point_missing">Mancante: %1$s</string>
     <string name="player_correction_yours">La tua risposta</string>
     <string name="player_correction_right">Risposta corretta</string>
     <string name="player_comes_back_at_end">Ritroverai questa domanda alla fine della lezione</string>

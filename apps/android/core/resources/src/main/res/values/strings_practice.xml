@@ -4,6 +4,7 @@
     <string name="practice_check">Check</string>
     <string name="practice_continue">Continue</string>
     <string name="practice_finish">Finish</string>
+    <string name="practice_leave_saved">Leave. Your answers are saved.</string>
     <string name="practice_next">Next</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Finish with these answers</string>

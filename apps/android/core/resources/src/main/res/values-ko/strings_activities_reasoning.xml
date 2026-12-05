@@ -23,7 +23,6 @@
   "activities_reasoning_grid_value_trait": "82d5b3aa5c3f660b2695236bf3ab23898e114be9f318e39490a0bff3d7632b86",
   "activities_reasoning_grid_what_goes": "4700e390bd0d8f6cc2814f601229e4998cf0a8ee8c00a2df975f2aa3fbb791d3",
   "activities_reasoning_grid_which_genotype": "f296da510adeed67a7c1518bb7129faa3fd13bd0037fd9b0c67aecad472d2c73",
-  "activities_reasoning_grid_your_answer": "cc8fb7c4351984b16b35406b850e34255c078583e01d0a6d07f5ffc3997dbff7",
   "activities_reasoning_map_africa": "d4f98c4aa71df8188b71879b8334f25cad6e1ae6b8912d0707c8cb5becab01b0",
   "activities_reasoning_map_americas": "d05e6aad643e159baf155961479bd125220b1eef65f9b8e8d38218549aaf3692",
   "activities_reasoning_map_asia": "14bf718a2388c1e9d8905ff7dee9e418cd733c5fb754a79e7b67f3adfacd4356",
@@ -99,8 +98,6 @@
     <string name="activities_reasoning_grid_square">%1$d번 칸, %2$s와(과) %3$s: %4$s</string>
     <!-- A genotype and the trait it shows, for TalkBack, like "Pp, Purple". -->
     <string name="activities_reasoning_grid_value_trait">%1$s, %2$s</string>
-    <!-- A checked square the learner filled wrong, for TalkBack: the right value, then the learner's, like "Pp, Purple. Your answer: pp". -->
-    <string name="activities_reasoning_grid_your_answer">%1$s. 내 답: %2$s</string>
     <!-- How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result. -->
     <string name="activities_reasoning_grid_counted">결과가 %3$s인 칸: %1$d/%2$d</string>
     <!-- After the check, like "3 of 4 squares right". -->
