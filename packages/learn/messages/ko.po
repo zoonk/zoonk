@@ -607,7 +607,6 @@ msgid "In your plan"
 msgstr "내 계획에 포함"
 
 #. Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.
-#. Button after sending the learner's recording to our team failed.
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/_components/save-error.tsx
@@ -638,7 +637,6 @@ msgstr "내 계획에 포함"
 #: src/session/next-stop-bar.tsx
 #: src/session/open-next-step.tsx
 #: src/speech/speech-parts.tsx
-#: src/speech/spoken-dispute.tsx
 #: src/topic-outline/far-topic-sheet.tsx
 #: src/writing/writing-start.tsx
 msgctxt "FazwRl"
@@ -13218,6 +13216,12 @@ msgstr "저희 팀에서 이 녹음을 듣고 음성 답변 확인 방식을 개
 msgctxt "4nDomF"
 msgid "Send recording"
 msgstr "녹음 보내기"
+
+#. Button that sends the learner's recording to our team again, after the first send failed.
+#: src/speech/spoken-dispute.tsx
+msgctxt "qs4xBq"
+msgid "Send again"
+msgstr "다시 보내기"
 
 #. After the learner sent the recording of their spoken answer to our team.
 #: src/speech/spoken-dispute.tsx

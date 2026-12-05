@@ -607,7 +607,6 @@ msgid "In your plan"
 msgstr "No seu plano"
 
 #. Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.
-#. Button after sending the learner's recording to our team failed.
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/_components/save-error.tsx
@@ -638,7 +637,6 @@ msgstr "No seu plano"
 #: src/session/next-stop-bar.tsx
 #: src/session/open-next-step.tsx
 #: src/speech/speech-parts.tsx
-#: src/speech/spoken-dispute.tsx
 #: src/topic-outline/far-topic-sheet.tsx
 #: src/writing/writing-start.tsx
 msgctxt "FazwRl"
@@ -13218,6 +13216,12 @@ msgstr "Nossa equipe pode ouvir esta gravação e melhorar a forma como a gente 
 msgctxt "4nDomF"
 msgid "Send recording"
 msgstr "Enviar gravação"
+
+#. Button that sends the learner's recording to our team again, after the first send failed.
+#: src/speech/spoken-dispute.tsx
+msgctxt "qs4xBq"
+msgid "Send again"
+msgstr "Enviar de novo"
 
 #. After the learner sent the recording of their spoken answer to our team.
 #: src/speech/spoken-dispute.tsx
