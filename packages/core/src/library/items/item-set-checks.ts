@@ -20,7 +20,6 @@ const WORD_LIMITS = {
   text: { max: 450, min: 90 },
 };
 
-/** Evidence quotes the stimulus word for word, so both get the same repairs. */
 function repairQuotable(text: string): string {
   return wrapBareLatex({ layout: "blocks", text: replaceEmDashes(text) });
 }
@@ -105,7 +104,6 @@ function formatNumbers({ language, value }: { language: string; value: number })
   return [...new Set([String(value), value.toLocaleString(language)])];
 }
 
-/** What a learner reads on a map: a legend label, a place's name, or a place with its value. */
 function getVisibleMapLabels({
   language,
   visual,

@@ -78,6 +78,7 @@
     "./_components/surface": "./src/_components/surface.tsx",
     "./_components/task-close": "./src/_components/task-close.tsx",
     "./_components/task-foot-height": "./src/_components/task-foot-height.tsx",
+    "./_components/zoom-dialog": "./src/_components/zoom-dialog.tsx",
     "./_components/task-header": "./src/_components/task-header.tsx",
     "./_components/task-layout": "./src/_components/task-layout.tsx",
     "./_components/task-meta": "./src/_components/task-meta.tsx",

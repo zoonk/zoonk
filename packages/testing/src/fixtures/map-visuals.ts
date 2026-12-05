@@ -1,7 +1,6 @@
 /* oxlint-disable no-magic-numbers -- Fixture content is literal lesson data. */
 const LOW_RANGE_LIMIT = 6;
 
-/** A ranges map of Brazil's five regions with values, written in Portuguese. */
 export function brazilRegionsMapFixture() {
   return {
     baseMapId: "brazil-regions" as const,
@@ -38,7 +37,6 @@ function regions(list: readonly Region[]) {
   return list.map(([id, name, value]) => ({ id, name, value }));
 }
 
-/** Ranges with values on every state: four classes, the lowest first. */
 export const LITERACY_MAP = {
   baseMapId: "brazil-states" as const,
   classes: [
@@ -101,7 +99,6 @@ export const LITERACY_MAP = {
   unit: "%",
 };
 
-/** Ordered ranges a source publishes without numbers. */
 export const HUMAN_DEVELOPMENT_MAP = {
   baseMapId: "brazil-states" as const,
   classes: [
@@ -242,7 +239,6 @@ const EASTERN = Object.keys(US_STATE_NAMES).filter(
   (id) => ![...PACIFIC, ...MOUNTAIN, ...CENTRAL, "US-AK", "US-HI"].includes(id),
 );
 
-/** Six categories, one per series color, on a map with insets. */
 export const TIME_ZONES_MAP = {
   baseMapId: "usa-states" as const,
   classes: [

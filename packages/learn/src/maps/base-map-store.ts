@@ -10,11 +10,6 @@ const loads = new Map<string, Promise<Loaded>>();
 const settled = new Map<string, Loaded>();
 const failed = new Set<string>();
 
-/**
- * One drawing per base map, loaded once per page from its own chunk. A drawing that failed to load
- * resolves to null (the figure shows its list instead) and is asked for again the next time a
- * lesson or question set that names it opens (`preloadBaseMaps`).
- */
 function readBaseMap(id: string): Promise<Loaded> {
   const current = loads.get(id);
 
@@ -36,7 +31,6 @@ function readBaseMap(id: string): Promise<Loaded> {
   return load;
 }
 
-/** Starts loading each drawing, asking again for one that failed before; resolves once all settle. */
 export function preloadBaseMaps(ids: Iterable<string>): Promise<Loaded[]> {
   return Promise.all(
     [...ids].map((id) => {
@@ -51,7 +45,6 @@ export function preloadBaseMaps(ids: Iterable<string>): Promise<Loaded[]> {
   );
 }
 
-/** Every base map named anywhere in a lesson's, block's or mock's data: map visuals and map activities. */
 export function findBaseMapIds(data: unknown, found = new Set<string>()): Set<string> {
   if (Array.isArray(data)) {
     for (const item of data) {
@@ -70,17 +63,12 @@ export function findBaseMapIds(data: unknown, found = new Set<string>()): Set<st
   return found;
 }
 
-/**
- * Loads the base maps a lesson, block or mock names as soon as it opens, so a screen with a map
- * draws it with the screen instead of inserting it once its chunk arrives.
- */
 export function usePreloadBaseMaps(data: unknown) {
   useEffect(() => {
     void preloadBaseMaps(findBaseMapIds(data));
   }, [data]);
 }
 
-/** The drawing, suspending only while its chunk is still on its way. Null when it can't load. */
 export function useBaseMap(id: string): Loaded {
   return settled.has(id) ? (settled.get(id) ?? null) : use(readBaseMap(id));
 }

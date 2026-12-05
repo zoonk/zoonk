@@ -21,7 +21,6 @@ export async function getBaseMapGeometry(baseMapId: string) {
   return geometry;
 }
 
-export type BaseMapGeometry = z.infer<typeof baseMapGeometrySchema>;
 export type BaseMapView = z.infer<typeof baseMapViewSchema>;
 
 /**

@@ -19,7 +19,6 @@ type LessonActivityTemplate = { id: string; description: string; schema: string 
 
 export type LessonWritingContext = {
   language: string;
-  /** The country the course is set in; null is the language's own. */
   country: string | null;
   level: CourseLevel;
   courseTitle: string;
@@ -31,14 +30,11 @@ export type LessonWritingContext = {
   sources?: string;
   exams?: LessonExam[];
   setup?: boolean;
-  /** Otherwise the lesson asks only what learners pick (`getWrittenKinds`). */
   shortAnswers?: boolean;
   usedSituations?: readonly string[];
-  /** The region ids of the maps the app draws, given only when the plan shows a map. */
   thematicMaps?: string;
 };
 
-/** `screen` is a 0-based index, or null for the whole lesson. */
 export type LessonProblem = { screen: number | null; problem: string; source?: "check" | "review" };
 
 function formatLessonProblem({ problem, screen, source }: LessonProblem): string {
@@ -68,7 +64,6 @@ const DRAWN_VISUALS: Partial<Record<LessonVisualKind, string>> = {
   timeline: "a timeline the app draws, with the brief's dates",
 };
 
-/** The visual the plan chose, so the writer never has to guess it. */
 function formatVisual({
   index,
   screen,
@@ -136,10 +131,6 @@ function formatTemplates(templates: readonly LessonActivityTemplate[]): string {
     .join("\n");
 }
 
-/**
- * Setup lessons say when their steps were written, since software changes fast; no other lesson
- * reads the date.
- */
 function getToday(): string {
   return new Date().toISOString().slice(0, "yyyy-mm-dd".length);
 }

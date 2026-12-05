@@ -28,17 +28,19 @@ export const THEMATIC_BASE_MAP_IDS = [
   "asia",
 ] as const;
 
-export const mapRegionSchema = z.strictObject({
+const mapRegionSchema = z.strictObject({
   id: z.string(),
   name: label,
   value: z.number().nullable(),
 });
-export const mapClassSchema = z.strictObject({
+
+const mapClassSchema = z.strictObject({
   label,
   upTo: z.number().nullable(),
   regions: z.array(mapRegionSchema).min(1),
 });
-export const mapVisualSchema = z
+
+const mapVisualSchema = z
   .strictObject({
     kind: z.literal("map"),
     title,

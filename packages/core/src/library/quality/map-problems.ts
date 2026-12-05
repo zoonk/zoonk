@@ -57,7 +57,6 @@ function getDisplayNames(language: string): Intl.DisplayNames | null {
   }
 }
 
-/** The names a region goes by: the index's English name and, for a country, its name in the language. */
 function getKnownNames({
   country,
   displayNames,
@@ -193,7 +192,6 @@ function getValueProblems(visual: MapVisual): string[] {
   ].filter((problem) => typeof problem === "string");
 }
 
-/** A value outside its class that `normalizeMapVisual` left there, since moving it would empty a class. */
 function getPlacementProblems(visual: MapVisual): string[] {
   if (!canPlaceByValue(visual, visual.classes)) {
     return [];

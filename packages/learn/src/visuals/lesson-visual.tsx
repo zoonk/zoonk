@@ -12,7 +12,6 @@ export function LessonVisual({
   visual,
 }: {
   className?: string;
-  /** In a question, a map keeps its legend beside it when it fits, so the options stay in view. */
   compact?: boolean;
   visual: LessonVisualData | null | undefined;
 }) {

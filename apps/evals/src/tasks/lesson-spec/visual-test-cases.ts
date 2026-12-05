@@ -6,13 +6,10 @@ import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-temp
 export type LessonSpecExpected = {
   anchorTitle?: string;
   avoidTemplates?: readonly string[];
-  /** Whether some screen plans a map the app draws from data by state, country or region. */
   maps?: "none" | "some";
   pictures?: "any" | "none" | "some";
   practiceTemplates?: readonly string[];
-  /** Answering this lesson's questions means seeing something, so at least one shows it in a picture. */
   questionPicture?: boolean;
-  /** The case's own `secondTake` input again, since the scorer reads only `expected`. */
   secondTake?: SecondTakeInput;
 };
 

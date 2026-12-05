@@ -19,6 +19,7 @@
     "./certificate-links": "./src/certificate-links.ts",
     "./character-target": "./src/character-target.ts",
     "./chart": "./src/chart.ts",
+    "./clamp": "./src/clamp.ts",
     "./chunk": "./src/chunk.ts",
     "./code-fence": "./src/code-fence.ts",
     "./contribution-calendar": "./src/contribution-calendar.ts",

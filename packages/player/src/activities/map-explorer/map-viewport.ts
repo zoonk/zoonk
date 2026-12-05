@@ -1,5 +1,5 @@
 import { type MapPoint } from "@zoonk/learn/maps/map-viewport";
-import { clamp } from "../_utils/snap-value";
+import { clamp } from "@zoonk/utils/clamp";
 
 const RELAX_ROUNDS = 40;
 

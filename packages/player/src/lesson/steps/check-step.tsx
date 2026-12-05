@@ -1,12 +1,11 @@
 "use client";
 
-import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { PlayerChoiceScene, PlayerChoiceScenePrompt } from "../../components/player-choice-scene";
 import { LessonChoiceOptions } from "../_components/lesson-choice-options";
 import { LessonPictureOptions } from "../_components/lesson-picture-options";
 import { LessonStepPicture, useIsRequiredPictureDrawing } from "../_components/lesson-pictures";
-import { LessonContext, LessonQuestion } from "../_components/lesson-step-text";
-import { ScreenSupport } from "../_components/screen-support";
+import { LessonQuestionSupport } from "../_components/lesson-question-support";
+import { LessonQuestion } from "../_components/lesson-step-text";
 import { splitQuestionData } from "../_utils/lesson-aside";
 import { ExplainFirstButton } from "../controls/explain-first-button";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
@@ -30,12 +29,13 @@ export function CheckStepView({
   return (
     <PlayerChoiceScene>
       <PlayerChoiceScenePrompt>
-        <ScreenSupport>
+        <LessonQuestionSupport
+          context={step.content.context}
+          data={data}
+          visual={step.content.visual}
+        >
           <LessonStepPicture asks step={step} />
-          <LessonContext>{step.content.context}</LessonContext>
-          <LessonVisual compact visual={step.content.visual} />
-          <LessonContext>{data ?? undefined}</LessonContext>
-        </ScreenSupport>
+        </LessonQuestionSupport>
         <LessonQuestion>{question}</LessonQuestion>
       </PlayerChoiceScenePrompt>
 

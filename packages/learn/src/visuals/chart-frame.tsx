@@ -13,7 +13,6 @@ export function ChartFigure({
   source,
   title,
 }: {
-  /** One button at the end of the title's row, such as a map's enlarge button. */
   action?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
@@ -105,10 +104,6 @@ export function ValueGrid({
   });
 }
 
-/**
- * Inside a challenge's conversation log, a screen reader announces a new chart by its title alone;
- * its data waits until the learner moves through it.
- */
 export function ScreenReaderData({ children }: { children: React.ReactNode }) {
   return (
     <div aria-live="off" className="sr-only">

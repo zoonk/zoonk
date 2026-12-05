@@ -82,7 +82,6 @@ function SetText({ continued, set }: { continued: boolean; set: ItemSetView }) {
       aria-label={set.title ?? t("Shared text")}
       className={cn(
         "flex flex-col gap-3",
-        // A chart or a map is framed by its own card, so the text's rule would draw a second frame.
         set.kind !== "chart" &&
           "border-border with-aside:group-data-aside/task:border-l-0 with-aside:group-data-aside/task:pl-0 border-l-2 pl-4",
       )}

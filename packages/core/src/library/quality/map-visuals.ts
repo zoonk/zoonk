@@ -42,7 +42,6 @@ function sameEntry(first: MapRegion, second: MapRegion): boolean {
   );
 }
 
-/** A region repeated word for word within one class is the same entry written twice. */
 function dropRepeats(regions: readonly MapRegion[]): MapRegion[] {
   return regions.filter(
     (region, index) =>
@@ -60,7 +59,6 @@ export function hasAnyValue(visual: MapVisual): boolean {
   return visual.classes.some((item) => item.regions.some((region) => region.value !== null));
 }
 
-/** Every limit but the last range's: the shape a ranges map with values needs. */
 export function getLimits(classes: readonly MapClass[]): number[] | null {
   const limits = classes.slice(0, -1).map((item) => item.upTo);
   return limits.every((limit) => limit !== null) ? limits : null;
@@ -70,7 +68,6 @@ export function isAscending(values: readonly number[]): boolean {
   return values.every((value, index) => index === 0 || value > (values[index - 1] ?? value));
 }
 
-/** A legend written high to low: the open top class first, then limits that fall. */
 function reverseDescending(classes: readonly MapClass[]): MapClass[] {
   const [first, ...rest] = classes;
   const limits = rest.map((item) => item.upTo);
@@ -85,7 +82,6 @@ function reverseDescending(classes: readonly MapClass[]): MapClass[] {
   return descends ? classes.toReversed() : [...classes];
 }
 
-/** The class a value falls in: the first whose limit holds it, a value on a limit included. */
 export function findClassFor({
   classes,
   value,
@@ -111,10 +107,6 @@ export function canPlaceByValue(visual: MapVisual, classes: readonly MapClass[])
   );
 }
 
-/**
- * Moves each region to the class its value falls in. A move that would leave a class empty is
- * not made, so the problem check sends it back instead of the legend losing a class.
- */
 function placeByValue(classes: readonly MapClass[]): MapClass[] {
   const moves = classes.flatMap((item, from) =>
     item.regions.flatMap((region) => {
@@ -210,7 +202,6 @@ function formatRegion({
     : `${region.name} ${formatWithUnit({ locale, unit, value: region.value })}`;
 }
 
-/** The map as text: its title, then each class's label with the places in it, lowest first. */
 export function mapAsList({ locale, visual }: { locale: string; visual: MapVisual }): string[] {
   return [
     visual.title,

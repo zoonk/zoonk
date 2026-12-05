@@ -75,7 +75,7 @@
     },
     "packages/player": {
       "entry": [".eloqnt/config.ts"],
-      "project": ["src/**/*.{ts,tsx,css}!", "scripts/**/*.ts!", "!**/_test-utils/**!"]
+      "project": ["src/**/*.{ts,tsx,css}!", "!**/_test-utils/**!"]
     },
     "packages/ui": { "includeEntryExports": false }
   }

@@ -81,11 +81,6 @@ function LoadedMap({ compact, visual }: { compact: boolean; visual: MapVisual })
   return <DrawnMap compact={compact} drawing={drawing} visual={visual} />;
 }
 
-/**
- * A thematic map: regions colored by the range or category they fall in, cropped to the listed
- * regions, with a legend that is also the control. In questions (`compact`), a map about as tall as
- * it is wide keeps its legend beside it so the question stays in view.
- */
 export function MapVisualView({
   className,
   compact = false,

@@ -31,7 +31,6 @@ export type MapFigureState = {
   visual: MapVisual;
 };
 
-/** Where on the drawing a tap at a screen point lands, under the tap rule (`pickMapRegion`). */
 function regionAtTap({
   drawing,
   entries,
@@ -79,11 +78,6 @@ export function createMapTap({ drawing, entries, onSelect, selection }: MapFigur
   };
 }
 
-/**
- * The map's shapes, filled by class: a listed region in its class's tone (muted while another class
- * is picked in the legend), every other region muted, borders as thin gaps in the card's color (the
- * text's with more contrast), and the tapped region outlined in the text's color.
- */
 export function MapVisualShapes({
   drawing,
   entries,
@@ -157,10 +151,6 @@ function Swatch({ className, tone }: { className?: string; tone: MapTone | undef
   );
 }
 
-/**
- * The legend, lowest range first. Each entry is also the control: it shows that class alone on the
- * map and lists its regions under the legend; pressing it again shows every class.
- */
 export function MapLegend({
   column = false,
   readoutId,
@@ -217,7 +207,6 @@ function RegionValue({ entry, visual }: { entry: MapEntry; visual: MapVisual }) 
   return format(entry.value, { unit: visual.unit ?? undefined });
 }
 
-/** One class's regions, by name, with their values, in two columns while they fit. */
 function MapClassRegions({
   label,
   regions,
@@ -246,7 +235,6 @@ function MapClassRegions({
   );
 }
 
-/** Under the legend: the tapped region's value, or the regions of the class picked in the legend. */
 export function MapReadout({ id, state }: { id: string; state: MapFigureState }) {
   const { entries, selection, tones, visual } = state;
   const region = selection?.kind === "region" ? entries.get(selection.id) : undefined;
@@ -279,7 +267,6 @@ export function MapReadout({ id, state }: { id: string; state: MapFigureState })
   );
 }
 
-/** When the drawing can't load: every class with its regions, so the map's data still reads. */
 export function MapAsList({ visual }: { visual: MapVisual }) {
   const tones = mapClassTones(visual);
   const entries = [...mapEntries(visual).values()];

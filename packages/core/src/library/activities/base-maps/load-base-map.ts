@@ -47,7 +47,6 @@ export function loadBaseMap(id: string): Promise<BaseMapDrawing | null> {
 
   const promise = loadDrawing(map.id);
   loaded.set(id, promise);
-  // A chunk that failed to download is asked for again on the next load, not cached as a failure.
   promise.catch(() => loaded.delete(id));
   return promise;
 }

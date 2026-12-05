@@ -1,5 +1,5 @@
+import { clamp } from "@zoonk/utils/clamp";
 import { LABEL_CLEARANCE, touchesSegment } from "../_utils/drawing-label";
-import { clamp } from "../_utils/snap-value";
 
 type Vector = { x: number; y: number };
 type Size = { height: number; width: number };

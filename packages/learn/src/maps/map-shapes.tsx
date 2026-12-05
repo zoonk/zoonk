@@ -3,12 +3,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 
 type MapRegion = BaseMapDrawing["regions"][number];
 
-/**
- * A base map's shapes: its sea (when the drawing has one), one path per region filled as `fill`
- * says (null leaves the region off) and the boxes around its insets, such as Alaska's and Hawaii's.
- * Each region's path carries its id, so a tap knows which region it landed on. Lines draw one
- * screen pixel wide at any zoom.
- */
 export function MapShapes({
   children,
   className,
@@ -21,7 +15,6 @@ export function MapShapes({
   className?: string;
   drawing: Pick<BaseMapDrawing, "insets" | "regions" | "sphere">;
   fill: (region: MapRegion) => string | null;
-  /** The boxes around insets; without it they aren't drawn. */
   insetClassName?: string;
   seaClassName?: string;
 }) {

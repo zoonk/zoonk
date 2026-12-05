@@ -1,3 +1,5 @@
+import { clamp } from "@zoonk/utils/clamp";
+
 export type MapPoint = { x: number; y: number };
 export type MapBox = { height: number; width: number; x: number; y: number };
 
@@ -5,10 +7,6 @@ const MIN_ASPECT = 0.62;
 export const MAP_MAX_ASPECT = 1.05;
 const SPREAD_PADDING = 0.6;
 const EDGE_PADDING = 0.06;
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
-}
 
 function withAspect(
   box: { height: number; width: number },
@@ -25,11 +23,6 @@ function withAspect(
   return aspect < minAspect ? { height: box.width * minAspect, width: box.width } : box;
 }
 
-/**
- * The part of a drawing to show so every point fits with room around it, no closer than the
- * drawing's detail allows (`maxZoom`) and in a shape a phone can show. `spread` is the share of the
- * points' span added around them: pins need room to spread apart, regions only a margin.
- */
 export function fitViewport({
   map,
   maxAspect = MAP_MAX_ASPECT,
