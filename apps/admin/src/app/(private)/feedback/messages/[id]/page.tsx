@@ -20,23 +20,7 @@ import {
 import { MessageActions } from "./message-actions";
 import { type FeedbackMessage, MessageDetail } from "./message-detail";
 
-export async function generateMetadata({
-  params,
-}: PageProps<"/feedback/messages/[id]">): Promise<Metadata> {
-  const { id } = await params;
-
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const record = await getFeedbackMessage(id);
-
-  if (!record) {
-    notFound();
-  }
-
-  return { title: getMessageTitle(record) };
-}
+export const metadata: Metadata = { title: "Feedback" };
 
 const MESSAGE_PARENTS = [{ href: "/feedback/messages", label: "Feedback" }];
 

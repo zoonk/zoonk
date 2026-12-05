@@ -28,21 +28,7 @@ function mediaTitle(asset: AdminMediaAsset): string {
   return lesson ? `${noun} in ${lesson}` : `${noun} not in a lesson`;
 }
 
-export async function generateMetadata({ params }: PageProps<"/media/[id]">): Promise<Metadata> {
-  const { id } = await params;
-
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const record = await getMedia(id);
-
-  if (!record) {
-    notFound();
-  }
-
-  return { title: mediaTitle(record) };
-}
+export const metadata: Metadata = { title: "Media" };
 
 const MEDIA_PARENTS = [{ href: "/media", label: "Media" }];
 

@@ -15,21 +15,7 @@ import { Suspense } from "react";
 import { CourseCurriculum } from "./course-curriculum";
 import { CourseEditButton } from "./course-edit-button";
 
-export async function generateMetadata({ params }: PageProps<"/courses/[id]">): Promise<Metadata> {
-  const { id } = await params;
-
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const record = await getCourse(id);
-
-  if (!record) {
-    notFound();
-  }
-
-  return { title: record.title };
-}
+export const metadata: Metadata = { title: "Course" };
 
 const COURSE_PARENTS = [{ href: "/courses", label: "Courses" }];
 
