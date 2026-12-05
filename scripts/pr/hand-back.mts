@@ -72,7 +72,7 @@ function checksWaiting(pr: PullRequest, starting: boolean): string[] {
 }
 
 function threadLine(thread: Thread): string {
-  return `unresolved review thread from ${thread.author}: ${thread.url} ("${thread.excerpt}")`;
+  return `unresolved review thread from ${thread.author}: ${thread.url}`;
 }
 
 /**

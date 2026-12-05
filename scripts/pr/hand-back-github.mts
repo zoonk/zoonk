@@ -6,12 +6,11 @@ const run = promisify(execFile);
 const CODEX_LOGIN = "chatgpt-codex-connector";
 const CODEX_STATE = /<!-- codex-review-state:v1 (?<state>\{.*?\}) -->/u;
 const FAILED = new Set(["ACTION_REQUIRED", "CANCELLED", "FAILURE", "STARTUP_FAILURE", "TIMED_OUT"]);
-const EXCERPT_LENGTH = 90;
 const MAX_BUFFER = 16_777_216;
 
 export type Check = { app: string; done: boolean; failed: boolean; name: string };
 export type CodexReview = { commit: string; status: string };
-export type Thread = { author: string; excerpt: string; url: string };
+export type Thread = { author: string; url: string };
 
 export type PullRequest = {
   checks: Check[];
@@ -29,7 +28,7 @@ export type PullRequest = {
 
 const THREAD_FIELDS = `
   pageInfo { hasNextPage endCursor }
-  nodes { isResolved comments(first: 1) { nodes { author { login } body url } } }`;
+  nodes { isResolved comments(first: 1) { nodes { author { login } url } } }`;
 
 const FIELDS = `
   number url state isDraft mergeable createdAt
@@ -147,13 +146,7 @@ function toThread(node: unknown): Thread | undefined {
     return undefined;
   }
 
-  const excerpt = text(first, "body")
-    .replaceAll(/<!--[^]*?-->|<[^>]*>|!\[[^\]]*\]\([^)]*\)|[*`#]/gu, "")
-    .replaceAll(/\s+/gu, " ")
-    .trim()
-    .slice(0, EXCERPT_LENGTH);
-
-  return { author: text(first, "author.login") || "someone", excerpt, url: text(first, "url") };
+  return { author: text(first, "author.login") || "someone", url: text(first, "url") };
 }
 
 function earliest(dates: string[]): number | undefined {

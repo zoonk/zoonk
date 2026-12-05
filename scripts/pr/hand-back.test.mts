@@ -72,19 +72,13 @@ describe(judgeHandBack, () => {
   it("lists every unresolved thread and failed check once the reviewers finish", () => {
     const reviewed = pullRequest({
       checks: [ci, cubicDone, { ...ci, failed: true, name: "vitest" }],
-      threads: [
-        {
-          author: "cubic-dev-ai",
-          excerpt: "P2: the tile label differs",
-          url: "https://example.com/1",
-        },
-      ],
+      threads: [{ author: "cubic-dev-ai", url: "https://example.com/1" }],
     });
 
     expect(judge(reviewed)).toStrictEqual({
       problems: [
         "check failed: vitest",
-        'unresolved review thread from cubic-dev-ai: https://example.com/1 ("P2: the tile label differs")',
+        "unresolved review thread from cubic-dev-ai: https://example.com/1",
       ],
       waiting: [],
     });
@@ -117,12 +111,6 @@ describe(toPullRequest, () => {
     "<!-- codex-pull-request-review-summary -->",
     `<!-- codex-review-state:v1 {"code_review":{"commit_sha":"${HEAD}","has_any_findings":false,"status":"completed"},"security_review":{"commit_sha":"${HEAD}","has_any_findings":null,"status":"running"}} -->`,
     "<details>Codex Review Summary</details>",
-  ].join("\n");
-
-  const cubicBody = [
-    "<!-- cubic:v=16af421c -->",
-    '<!-- metadata:{"confidence":7} -->',
-    "P2: `phoneReady` looks up the **day tile** with a Today-screen string.",
   ].join("\n");
 
   const node = {
@@ -178,17 +166,11 @@ describe(toPullRequest, () => {
   };
 
   const threads = [
-    {
-      comments: { nodes: [{ author: { login: "cubic-dev-ai" }, body: cubicBody, url: "u1" }] },
-      isResolved: false,
-    },
-    {
-      comments: { nodes: [{ author: { login: "cubic-dev-ai" }, body: "Fixed", url: "u2" }] },
-      isResolved: true,
-    },
+    { comments: { nodes: [{ author: { login: "cubic-dev-ai" }, url: "u1" }] }, isResolved: false },
+    { comments: { nodes: [{ author: { login: "cubic-dev-ai" }, url: "u2" }] }, isResolved: true },
   ];
 
-  it("reads the reviewers' progress, the checks and the unresolved threads from GitHub's answer", () => {
+  it("reads the reviewers' progress, the checks and the unresolved threads from GitHub's answer, never their text", () => {
     expect(toPullRequest(node, threads)).toStrictEqual({
       checks: [
         { app: "cubic-dev-ai", done: false, failed: false, name: "cubic · AI code reviewer" },
@@ -206,13 +188,7 @@ describe(toPullRequest, () => {
       number: 3825,
       open: true,
       reviewSince: READY_AT,
-      threads: [
-        {
-          author: "cubic-dev-ai",
-          excerpt: "P2: phoneReady looks up the day tile with a Today-screen string.",
-          url: "u1",
-        },
-      ],
+      threads: [{ author: "cubic-dev-ai", url: "u1" }],
       url: "https://github.com/zoonk/zoonk/pull/3825",
     });
   });
