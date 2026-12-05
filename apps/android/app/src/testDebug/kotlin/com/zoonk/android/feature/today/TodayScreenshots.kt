@@ -22,6 +22,7 @@ import androidx.window.layout.FoldingFeature
 import androidx.window.testing.layout.FoldingFeature
 import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.WithTabRootBar
 import com.zoonk.android.data.ANA
@@ -31,6 +32,7 @@ import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.feature.session.toDayView
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.TabRootScaffold
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -200,7 +202,7 @@ class TodayScreenshots {
     fun missedDaysNoticePanel() {
         val read = DAYS.first { it.first == "notice-behind" }.second
         compose.setContent { ZoonkTheme { Screen(read) } }
-        compose.onNodeWithText("See what changes").tapForRender()
+        compose.onNodeWithText(appString(R.string.today_see_changes)).tapForRender()
         compose.waitForIdle()
         write(
             "today-behind-sheet-light",
@@ -251,13 +253,18 @@ class TodayScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun examModulesSheet() = captureNoticeSheet("today-exam-modules-sheet", day = "notice-exam-modules", open = "Choose")
+    fun examModulesSheet() =
+        captureNoticeSheet("today-exam-modules-sheet", day = "notice-exam-modules", open = appString(R.string.today_exam_choice_choose))
 
     @Test
     @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
     fun examModulesSheetAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
-        captureNoticeSheet("today-exam-modules-sheet-font200", day = "notice-exam-modules", open = "Choose")
+        captureNoticeSheet(
+            "today-exam-modules-sheet-font200",
+            day = "notice-exam-modules",
+            open = appString(R.string.today_exam_choice_choose),
+        )
     }
 
     private fun captureNoticeSheet(

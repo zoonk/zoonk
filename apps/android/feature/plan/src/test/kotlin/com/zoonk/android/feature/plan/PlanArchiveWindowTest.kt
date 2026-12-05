@@ -15,6 +15,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.coroutines.CompletableDeferred
@@ -97,7 +98,7 @@ class PlanArchiveWindowTest {
                 switchGoal()
                 assertEquals(AppTab.Plan, PlanArchiveWindow.navigator.selectedTab)
             }
-            RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+            setWindowQualifiers("w1280dp-h900dp")
             scenario.recreate()
             held.complete(Unit)
             shadowOf(android.os.Looper.getMainLooper()).idle()
@@ -116,7 +117,7 @@ class PlanArchiveWindowTest {
             rule.waitForIdle()
             assertEquals(expected, PlanArchiveWindow.navigator.selectedTab)
             assertNull(model.event.value)
-            RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+            setWindowQualifiers("w411dp-h891dp")
             scenario.recreate()
             scenario.onActivity { it.compose() }
             rule.waitForIdle()

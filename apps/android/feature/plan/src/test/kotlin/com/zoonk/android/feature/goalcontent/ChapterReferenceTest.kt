@@ -5,6 +5,8 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -31,7 +33,7 @@ class ChapterReferenceTest {
             }
         }
 
-        val summary = rule.onNodeWithText("Chapter summary").getBoundsInRoot().top
+        val summary = rule.onNodeWithText(appString(R.string.goalcontent_chapter_summary)).getBoundsInRoot().top
         val map = rule.onNodeWithText("Map row").getBoundsInRoot().top
         assertTrue("summary at $summary, map at $map", summary < map)
     }

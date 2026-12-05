@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -20,6 +21,7 @@ import com.zoonk.android.feature.warmup.WarmUpStore
 import com.zoonk.android.feature.warmup.beekeepingDeck
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.Generation
 import com.zoonk.api.models.LessonGenerationStatus
@@ -100,19 +102,19 @@ class NextStopFoldTest {
             }
         }
         rule.waitForIdle()
-        rule.onNodeWithText("Play a quiz").performClick()
+        rule.onNodeWithText(appString(R.string.warm_up_play_quiz)).performClick()
         rule.onNodeWithText("To put the bees to sleep").performScrollTo().performClick()
 
         rule.unfoldBook(folds)
-        val answer = rule.onNodeWithText("Here's the answer").getUnclippedBoundsInRoot()
+        val answer = rule.onNodeWithText(appString(R.string.player_verdict_guess)).getUnclippedBoundsInRoot()
         assertTrue("the guessed card is on the page after the fold: $answer", answer.left >= 426.dp)
 
         // Android recreates the screen as the book folds; window-testing tells the new one of no fold, so it's one column.
         restoration.emulateSavedInstanceStateRestore()
-        rule.onNodeWithText("Here's the answer").assertExists()
+        rule.onNodeWithText(appString(R.string.player_verdict_guess)).assertExists()
 
         rule.unfoldBook(folds)
-        rule.onNodeWithText("Here's the answer").assertExists()
+        rule.onNodeWithText(appString(R.string.player_verdict_guess)).assertExists()
     }
 
     private companion object {

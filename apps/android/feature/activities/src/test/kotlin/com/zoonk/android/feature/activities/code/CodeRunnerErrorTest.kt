@@ -4,8 +4,10 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.activities.code.ScriptedCodeRuns.Companion.ended
 import com.zoonk.android.feature.activities.code.ScriptedCodeRuns.Companion.printed
+import com.zoonk.android.ui.testing.appString
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,7 +23,7 @@ class CodeRunnerErrorTest {
     fun aCompileErrorOnALineShowsOnlyThatLinesError() {
         rule.runJava(ScriptedCodeRuns(listOf(ended(printed("", ProgramStop.Error, ProgramError(4, "';' expected"), COMPILER_OUTPUT)))))
 
-        rule.onNodeWithText("Line 4: ';' expected").assertExists()
+        rule.onNodeWithText(appString(R.string.activities_code_error_line, 4, "';' expected")).assertExists()
         rule.onNodeWithText(COMPILER_OUTPUT).assertDoesNotExist()
     }
 

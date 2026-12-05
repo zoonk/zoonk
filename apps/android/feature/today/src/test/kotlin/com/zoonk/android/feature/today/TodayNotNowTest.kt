@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -18,6 +19,7 @@ import com.zoonk.android.feature.session.day
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.ui.components.SuggestionLayout
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.PlanChangeDecisionInput
 import com.zoonk.api.models.Today
@@ -52,13 +54,13 @@ class TodayNotNowTest {
             )
         show(today)
 
-        rule.onNodeWithText("Change your plan?").performClick()
+        rule.onNodeWithText(appString(R.string.plan_ask_change)).performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("Not now").performClick()
+        rule.onNodeWithText(appString(R.string.today_not_now)).performClick()
         rule.waitForIdle()
 
         assertEquals(listOf(PlanChangeDecisionInput.Status.DECLINED), plans.decisions)
-        rule.onNodeWithText("Your plan stays as it was.").assertExists()
+        rule.onNodeWithText(appString(R.string.today_plan_stays)).assertExists()
     }
 
     @Test
@@ -79,13 +81,13 @@ class TodayNotNowTest {
             )
         show(today)
 
-        rule.onNodeWithText("See what changes").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.today_see_changes)).assertDoesNotExist()
         rule.onNodeWithText("x").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("Undo").performClick()
+        rule.onNodeWithText(appString(R.string.today_undo)).performClick()
         rule.waitForIdle()
 
-        rule.onNodeWithText("Your plan stays as it was.").assertExists()
+        rule.onNodeWithText(appString(R.string.today_plan_stays)).assertExists()
     }
 
     @Test
@@ -99,7 +101,7 @@ class TodayNotNowTest {
             ),
         )
 
-        rule.onNodeWithText("Got it").performClick()
+        rule.onNodeWithText(appString(R.string.today_insight_got_it)).performClick()
         rule.waitForIdle()
 
         rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate), useUnmergedTree = true).assertExists()

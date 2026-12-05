@@ -35,6 +35,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -115,23 +116,27 @@ class WebPlusCancellationTest {
         subscription = plan("google")
         response = { web(State.UNPAID) }
         show()
-        rule.onNodeWithText("Through Google Play").assertExists()
-        rule.onNodeWithText("Manage in Google Play").assertExists()
-        rule.onNodeWithText("Through the website").assertExists()
+        rule.onNodeWithText(appString(R.string.subscription_through_google)).assertExists()
+        rule.onNodeWithText(appString(R.string.subscription_manage_google)).assertExists()
+        rule.onNodeWithText(appString(R.string.subscription_through_website)).assertExists()
         rule.onNodeWithText(RENEWAL_FAILED).assertExists()
-        rule.onNodeWithText("Manage on the website").assertExists()
+        rule.onNodeWithText(appString(R.string.subscription_manage_website)).assertExists()
         rule.onNodeWithText("Cancel Plus").assertDoesNotExist()
     }
 
     @Test
-    fun aRenewingWebsiteSubscriptionOpensManagement() = websiteAction(State.RENEWING, "Manage on the website")
+    @Config(qualifiers = "en")
+    fun aRenewingWebsiteSubscriptionOpensManagement() = websiteAction(State.RENEWING, appString(R.string.subscription_manage_website))
 
     @Test
-    fun anEndingWebsiteSubscriptionOpensManagement() = websiteAction(State.ENDING, "Manage on the website")
+    @Config(qualifiers = "en")
+    fun anEndingWebsiteSubscriptionOpensManagement() = websiteAction(State.ENDING, appString(R.string.subscription_manage_website))
 
     @Test
-    fun aFailedWebsiteRenewalOpensManagement() = websiteAction(State.UNPAID, "Manage on the website")
+    @Config(qualifiers = "en")
+    fun aFailedWebsiteRenewalOpensManagement() = websiteAction(State.UNPAID, appString(R.string.subscription_manage_website))
 
+    /** Opens the website's English address; another language adds its own path, as main's links do. */
     private fun websiteAction(
         state: State,
         label: String,
@@ -153,10 +158,10 @@ class WebPlusCancellationTest {
         subscription = null
         response = { throw ApiException(ApiError.Unavailable, status = 500) }
         show()
-        rule.onNodeWithText("This page didn't load").assertExists()
+        rule.onNodeWithText(appString(R.string.load_failed_title)).assertExists()
         rule.onNodeWithText("Free offer").assertDoesNotExist()
         response = { web(State.UNPAID) }
-        rule.onNodeWithText("Try again").performClick()
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).performClick()
         rule.onNodeWithText(RENEWAL_FAILED).assertExists()
         assertEquals(2, reads)
     }
@@ -212,7 +217,7 @@ class WebPlusCancellationTest {
         subscription = plan("zoonk")
         response = { null }
         show()
-        rule.onNodeWithText("Added by Zoonk").assertExists()
+        rule.onNodeWithText(appString(R.string.subscription_added_by_zoonk)).assertExists()
         capture(folder, "$prefix-zoonk")
         subscription = plan()
         update(State.RENEWING)
@@ -224,10 +229,10 @@ class WebPlusCancellationTest {
         rule.onNodeWithText(RENEWAL_FAILED).assertExists()
         capture(folder, "$prefix-unpaid")
         subscription = plan("google")
-        rule.onNodeWithText("Through Google Play").assertExists()
+        rule.onNodeWithText(appString(R.string.subscription_through_google)).assertExists()
         capture(folder, "$prefix-store-and-website")
         profile = true
-        rule.onNodeWithText("Deleting your account ends Plus right away.").assertExists()
+        rule.onNodeWithText(appString(R.string.subscription_deletion_notice)).assertExists()
         capture(folder, "$prefix-deletion-notice")
     }
 
@@ -263,4 +268,4 @@ class WebPlusCancellationTest {
     }
 }
 
-internal const val RENEWAL_FAILED = "Your last renewal payment failed."
+internal val RENEWAL_FAILED get() = appString(R.string.subscription_renewal_failed)

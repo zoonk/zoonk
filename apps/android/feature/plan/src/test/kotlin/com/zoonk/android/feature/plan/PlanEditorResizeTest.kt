@@ -16,6 +16,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.LearningProfileSuggestedInner
@@ -39,9 +41,9 @@ class PlanEditorResizeTest {
     fun aCountryAwaitingConfirmationStaysAsTheEditorMovesToTheSidePanel() {
         showEditor { PlanEdits() }
 
-        compose.onNodeWithText("Country").performClick()
+        compose.onNodeWithText(appString(R.string.country_label)).performClick()
         compose.onNodeWithText("Portugal").performClick()
-        compose.onNodeWithText("Change country?").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.country_change_title)).assertIsDisplayed()
 
         assertConfirmationSurvivesTurningThePhone()
     }
@@ -56,14 +58,14 @@ class PlanEditorResizeTest {
             )
         }
 
-        compose.onNodeWithText("Country").performClick()
+        compose.onNodeWithText(appString(R.string.country_label)).performClick()
         compose.onNodeWithText("Portugal").performClick()
-        compose.onNodeWithText("Change country").performClick()
+        compose.onNodeWithText(appString(R.string.country_change_confirm)).performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Change country?").assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.country_change_title)).assertDoesNotExist()
 
         compose.onNodeWithText("Portugal").performClick()
-        compose.onNodeWithText("Change country?").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.country_change_title)).assertIsDisplayed()
 
         assertConfirmationSurvivesTurningThePhone()
     }
@@ -102,10 +104,10 @@ class PlanEditorResizeTest {
     private fun assertConfirmationSurvivesTurningThePhone() {
         width = 900.dp
         compose.waitForIdle()
-        compose.onNodeWithText("Change country?").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.country_change_title)).assertIsDisplayed()
 
         restoration.emulateSavedInstanceStateRestore()
         compose.waitForIdle()
-        compose.onNodeWithText("Change country?").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.country_change_title)).assertIsDisplayed()
     }
 }

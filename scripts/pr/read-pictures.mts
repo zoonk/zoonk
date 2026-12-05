@@ -1,7 +1,10 @@
 import { resolve } from "node:path";
 import { findManifests } from "./locate.mts";
 import {
+  type Finding,
+  type ManifestItem,
   type PictureItem,
+  type Read,
   isRecorded,
   isSketch,
   pathWithin,
@@ -31,7 +34,11 @@ export async function collectPictures(
     }),
   );
 
-  const sketches = new Map(loaded.flatMap(({ folder, items }) => sketchesIn(folder, items)));
+  const sketches = new Map(
+    loaded.flatMap(({ folder, items }) =>
+      sketchesIn(folder, items).map(({ path, screen }) => [screen, path] as const),
+    ),
+  );
 
   // A folder that holds only sketches has no side to measure.
   const folders = [...new Set(pictures.map(({ folder }) => folder))];
@@ -40,6 +47,16 @@ export async function collectPictures(
 
 export function sketchOf({ item }: Picture, sketches: ScreenSketches): string | undefined {
   return isRecorded(item) && item.kind === "shot" ? sketches.get(item.name) : undefined;
+}
+
+/** Whether the retake a read checks the fixes of answers for this finding: open, or marked fixed. */
+export function isAsked({ state }: Finding): boolean {
+  return state === "open" || state === "fixed";
+}
+
+/** The read a retake keeps, when its sheet checks the fixes against the picture read before. */
+export function checkedRetake(item: ManifestItem): Read | undefined {
+  return "retakes" in item && item.retakes?.file ? item.retakes.read : undefined;
 }
 
 /** The after pictures a read covers, native ones still pending included. */

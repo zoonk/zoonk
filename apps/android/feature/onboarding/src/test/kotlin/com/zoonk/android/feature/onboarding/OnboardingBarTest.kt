@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -26,6 +27,7 @@ import com.zoonk.android.feature.onboarding.course.CourseStartScreen
 import com.zoonk.android.feature.onboarding.start.StartGoalScreen
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -109,8 +111,11 @@ class OnboardingBarTest {
     fun onAPhoneUnderstoodKeepsItsActionsInReach() {
         showUnderstood()
         write("understood-tall-phone")
-        assertPinned("Here's what we understood", "Looks right")
-        assertEquals(confirmationAction("Fix something").top, confirmationAction("Looks right").top)
+        assertPinned(appString(R.string.onboarding_understood_title), appString(R.string.onboarding_looks_right))
+        assertEquals(
+            confirmationAction(appString(R.string.onboarding_fix_something)).top,
+            confirmationAction(appString(R.string.onboarding_looks_right)).top,
+        )
     }
 
     /** Twice the font size, so the two labels no longer fit one line. */
@@ -120,8 +125,8 @@ class OnboardingBarTest {
         showUnderstood()
         write("understood-tall-phone-large-text")
 
-        val fix = confirmationAction("Fix something")
-        val confirm = confirmationAction("Looks right")
+        val fix = confirmationAction(appString(R.string.onboarding_fix_something))
+        val confirm = confirmationAction(appString(R.string.onboarding_looks_right))
         assertTrue(fix.bottom < confirm.top)
         assertEquals(fix.right - fix.left, confirm.right - confirm.left)
         assertEquals(328.dp, confirm.right - confirm.left)
@@ -134,7 +139,7 @@ class OnboardingBarTest {
     fun onAWideWindowUnderstoodKeepsItsActionsInReach() {
         showUnderstood()
         write("understood-tall-wide")
-        assertPinned("Here's what we understood", "Looks right")
+        assertPinned(appString(R.string.onboarding_understood_title), appString(R.string.onboarding_looks_right))
     }
 
     /** Large text, since the level choices fit a phone at the default size. */
@@ -143,7 +148,7 @@ class OnboardingBarTest {
     fun onAPhoneCourseStartKeepsItsActionsInReach() {
         showCourseStart()
         write("course-start-tall-phone")
-        assertPinned("Atoms", "Build my plan")
+        assertPinned("Atoms", appString(R.string.onboarding_course_build))
     }
 
     /** A short wide window, since the level choices fit a 600dp one over the bar. */
@@ -152,7 +157,7 @@ class OnboardingBarTest {
     fun onAWideWindowCourseStartKeepsItsActionsInReach() {
         showCourseStart()
         write("course-start-tall-wide")
-        assertPinned("Atoms", "Build my plan")
+        assertPinned("Atoms", appString(R.string.onboarding_course_build))
     }
 
     private fun write(name: String) {

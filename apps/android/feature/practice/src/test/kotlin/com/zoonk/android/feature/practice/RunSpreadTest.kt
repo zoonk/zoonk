@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
@@ -29,6 +30,7 @@ import com.zoonk.android.feature.practice.block.Runner
 import com.zoonk.android.feature.tutor.TutorThreadKey
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -105,7 +107,7 @@ class RunSpreadTest {
         rule.unfoldBook(folds)
         assertAfterFold("the pick", text("Mars"))
         rule.onNodeWithText("Mars", substring = true).assertIsSelected()
-        rule.onNodeWithText("Check").assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.practice_check)).assertIsEnabled()
     }
 
     /** Text typed and not yet sent shows again as the book opens and closes, passage and all, so Check never sends hidden words. */
@@ -126,7 +128,7 @@ class RunSpreadTest {
 
         rule.unfoldBook(folds)
         rule.onNode(hasSetTextAction()).assertTextContains("Na")
-        rule.onNodeWithText("Check").assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.practice_check)).assertIsEnabled()
     }
 
     @Test
@@ -135,19 +137,19 @@ class RunSpreadTest {
         val restoration = StateRestorationTester(rule)
         val app = signedInApp(rule.activity, TutorThreadKey.Lesson(IDEAS_LESSON))
         show(planet("drill" to RETEACH, "mistakeId" to MISTAKE), star(), restoration = restoration, app = app)
-        val ask = hasContentDescription("Ask Zu", substring = true)
+        val ask = asksZu()
 
         rule.unfoldBook(folds)
         rule.onNode(ask).assertDoesNotExist()
-        assertAfterFold("the help", text("Explain it more simply"))
+        assertAfterFold("the help", text(appString(R.string.tutor_suggest_simpler)))
 
-        rule.onNodeWithText("Explain it more simply").performClick()
-        rule.onNodeWithText("About “What makes a planet”").assertExists()
-        rule.onNode(hasSetTextAction()).assertTextContains("Explain it more simply")
+        rule.onNodeWithText(appString(R.string.tutor_suggest_simpler)).performClick()
+        rule.onNodeWithText(appString(R.string.tutor_quote, "What makes a planet")).assertExists()
+        rule.onNode(hasSetTextAction()).assertTextContains(appString(R.string.tutor_suggest_simpler))
 
         restoration.emulateSavedInstanceStateRestore()
         rule.waitForIdle()
-        rule.onNodeWithText("About “What makes a planet”").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.tutor_quote, "What makes a planet")).assertDoesNotExist()
         rule.onNode(ask).assertExists()
     }
 

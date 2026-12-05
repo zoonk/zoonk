@@ -22,12 +22,14 @@ import androidx.window.layout.FoldingFeature
 import androidx.window.testing.layout.FoldingFeature
 import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.conversation.CallStart
 import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -152,11 +154,18 @@ class LanguageUnitScreenshots {
         }
         if (fold) unfold()
         shot("unit-top-$name")
-        listOf("Your mistakes", "Words in this unit", "Grammar tips", "Unit summary").forEach { row ->
+        listOf(
+            R.string.language_unit_mistakes,
+            R.string.language_unit_words,
+            R.string.language_unit_grammar_tips,
+            R.string.language_unit_summary,
+        ).map {
+            appString(it)
+        }.forEach { row ->
             scrollTo(row)
             compose.onNodeWithText(row).tapForRender()
         }
-        scrollTo("Unit summary")
+        scrollTo(appString(R.string.language_unit_summary))
         shot("unit-bottom-$name")
     }
 

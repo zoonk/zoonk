@@ -10,6 +10,7 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -26,6 +27,7 @@ import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -89,7 +91,7 @@ class TestTopScreenshots(
     @Test
     fun courseWaysOut() =
         course("course-ways-out", placementAttemptOf(answered = 1, chapter = "When ownership is diluted"), DILUTION) {
-            compose.onNodeWithContentDescription("Leave").tapForRender()
+            compose.onNodeWithContentDescription(appString(R.string.task_leave)).tapForRender()
         }
 
     @Test
@@ -99,21 +101,21 @@ class TestTopScreenshots(
     fun listeningPlaying() =
         language("listening-playing", listeningQuestion(audioUrl = CLIP, durationMs = DURATION)) {
             playing = CompletableDeferred()
-            compose.onNodeWithContentDescription("Play the message").tapForRender()
+            compose.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).tapForRender()
             compose.mainClock.advanceTimeBy(PLAYED_MS)
         }
 
     @Test
     fun listeningHeard() =
         language("listening-heard", listeningQuestion(audioUrl = CLIP, durationMs = DURATION)) {
-            compose.onNodeWithContentDescription("Play the message").tapForRender()
+            compose.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).tapForRender()
         }
 
     /** A message that didn't play: the row's own button is the retry, and the note only says why. */
     @Test
     fun listeningFailed() =
         language("listening-failed", listeningQuestion()) {
-            compose.onNodeWithContentDescription("Play the message").tapForRender()
+            compose.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).tapForRender()
         }
 
     @Test

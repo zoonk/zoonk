@@ -22,6 +22,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
@@ -42,16 +43,16 @@ class VoiceAnswerRecorderTest {
             ZoonkTheme { Recorder(voiceAnswerModel(KEY) { GradeOutcome.Failed }, rememberAppNavigator()) }
         }
 
-        rule.onNodeWithText("Record").performClick()
+        rule.onNodeWithText(appString(R.string.audio_record)).performClick()
         rule.onNodeWithText(IDLE_CUE, useUnmergedTree = true).assertDoesNotExist()
-        rule.onNodeWithText("Stop").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.audio_record_stop)).assertDoesNotExist()
 
         rule.runOnIdle {
             shadowOf(rule.activity.application).grantPermissions(Manifest.permission.RECORD_AUDIO)
             val request = shadowOf(rule.activity).lastRequestedPermission
             rule.activity.activityResultRegistry.dispatchResult(request.requestCode, true)
         }
-        rule.waitUntilExactlyOneExists(hasText("Stop"))
+        rule.waitUntilExactlyOneExists(hasText(appString(R.string.audio_record_stop)))
     }
 
     @Test
@@ -63,17 +64,17 @@ class VoiceAnswerRecorderTest {
                 if (shown) Recorder(voiceAnswerModel(KEY) { GradeOutcome.Failed }, rememberAppNavigator())
             }
         }
-        val record = rule.onNodeWithText("Record").fetchSemanticsNode().id
-        rule.onNodeWithText("Record").performClick()
-        rule.waitUntilExactlyOneExists(hasText("Stop"))
+        val record = rule.onNodeWithText(appString(R.string.audio_record)).fetchSemanticsNode().id
+        rule.onNodeWithText(appString(R.string.audio_record)).performClick()
+        rule.waitUntilExactlyOneExists(hasText(appString(R.string.audio_record_stop)))
         // One button through both states, so TalkBack keeps its focus on it.
-        assertEquals(record, rule.onNodeWithText("Stop").fetchSemanticsNode().id)
+        assertEquals(record, rule.onNodeWithText(appString(R.string.audio_record_stop)).fetchSemanticsNode().id)
 
         shown = false
         rule.waitForIdle()
         shown = true
 
-        rule.onNodeWithText("Record").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.audio_record)).assertIsDisplayed()
         rule.onNodeWithText(IDLE_CUE, useUnmergedTree = true).assertIsDisplayed()
     }
 
@@ -81,15 +82,15 @@ class VoiceAnswerRecorderTest {
     @Test
     fun aRefusalAndroidAsksAboutAgainKeepsRecordAndSaysToAllowTheMicrophone() {
         refuse(asksAgain = true)
-        rule.onNodeWithText("Tap Record and allow the microphone.").assertIsDisplayed()
-        rule.onNodeWithText("Record").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.audio_microphone_ask_again)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.audio_record)).assertIsDisplayed()
     }
 
     @Test
     fun aLastingRefusalPointsToSettings() {
         refuse(asksAgain = false)
-        rule.onNodeWithText("The microphone is off").assertIsDisplayed()
-        rule.onNodeWithText("Tap Record and allow the microphone.").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.audio_microphone_off_title)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.audio_microphone_ask_again)).assertDoesNotExist()
     }
 
     private fun refuse(asksAgain: Boolean) {
@@ -97,7 +98,7 @@ class VoiceAnswerRecorderTest {
         rule.setContent {
             ZoonkTheme { Recorder(voiceAnswerModel(KEY) { GradeOutcome.Failed }, rememberAppNavigator()) }
         }
-        rule.onNodeWithText("Record").performClick()
+        rule.onNodeWithText(appString(R.string.audio_record)).performClick()
         rule.runOnIdle {
             shadowOf(rule.activity.packageManager).setShouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO, asksAgain)
             val request = shadowOf(rule.activity).lastRequestedPermission
@@ -116,15 +117,15 @@ class VoiceAnswerRecorderTest {
             }
         }
         rule.runOnIdle { model.microphoneOff = true }
-        rule.onNodeWithText("The microphone is off").assertIsDisplayed()
-        rule.onNodeWithText("Record").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.audio_microphone_off_title)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.audio_record)).assertDoesNotExist()
 
         shadowOf(rule.activity.application).grantPermissions(Manifest.permission.RECORD_AUDIO)
         rule.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
         rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
 
-        rule.onNodeWithText("Record").assertIsDisplayed()
-        rule.onNodeWithText("The microphone is off").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.audio_record)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.audio_microphone_off_title)).assertDoesNotExist()
     }
 
     @Test
@@ -159,7 +160,7 @@ class VoiceAnswerRecorderTest {
         val first = VoiceRecording(ByteArray(8), 1_200, micStartupMs = 900)
         val retry = VoiceRecording(ByteArray(8), 1_200, micStartupMs = 900)
         rule.runOnIdle { model.check(first) }
-        rule.onNodeWithText("We may have missed the start. Say it again.").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.audio_missed_start)).assertIsDisplayed()
         rule.runOnIdle { model.check(retry) }
         rule.waitForIdle()
 
@@ -196,7 +197,7 @@ class VoiceAnswerRecorderTest {
         rule.waitForIdle()
         shown = true
         rule.waitForIdle()
-        rule.onNodeWithText("We couldn't check your answer this time. Try again.").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.audio_check_failed)).assertDoesNotExist()
     }
 
     /** A guest's limit offers an account; Login opens over the take, and back from it the notice is gone. */
@@ -214,16 +215,16 @@ class VoiceAnswerRecorderTest {
             }
         }
         rule.runOnIdle { model.check(VoiceRecording(ByteArray(8), 1_200)) }
-        rule.onNodeWithText("Create a free account").performClick()
+        rule.onNodeWithText(appString(R.string.limit_create_account)).performClick()
         rule.runOnIdle { navigator.back() }
 
-        rule.onNodeWithText("Create a free account").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.limit_create_account)).assertDoesNotExist()
         rule.onNodeWithText(IDLE_CUE, useUnmergedTree = true).assertIsDisplayed()
     }
 
     private companion object {
         const val KEY = "microphone"
-        const val IDLE_CUE = "Say it when “Speak now” appears"
+        val IDLE_CUE get() = appString(R.string.audio_say_when_cue_appears)
     }
 }
 

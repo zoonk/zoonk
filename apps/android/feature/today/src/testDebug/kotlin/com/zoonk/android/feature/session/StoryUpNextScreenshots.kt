@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.feature.story.Story
@@ -20,6 +21,8 @@ import com.zoonk.android.feature.story.StoryTask
 import com.zoonk.android.feature.story.UpNextStory
 import com.zoonk.android.feature.story.queue
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -74,8 +77,9 @@ class StoryUpNextScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun testOutNextChapter() = capture("test-out-next-chapter", offer = false)
 
+    /** English labels fit one row at twice the font size; longer ones, as German's, put Start on a row of its own. */
     @Test
-    @Config(qualifiers = "w360dp-h800dp-xxhdpi", fontScale = 2f)
+    @Config(qualifiers = "en-w360dp-h800dp-xxhdpi", fontScale = 2f)
     fun testOutNextChapterLargeText() = capture("test-out-next-chapter-font200", verifyRow = true)
 
     @Test
@@ -130,11 +134,11 @@ class StoryUpNextScreenshots {
             }
         }
         if (mistakes) {
-            compose.onNodeWithText("Continue").tapForRender()
-            compose.onNodeWithText("Fix 3 mistakes").assertIsDisplayed()
-            compose.onNodeWithContentDescription("Back").tapForRender()
-            compose.onNodeWithText("Lesson complete").assertIsDisplayed()
-            compose.onNodeWithText("Continue").tapForRender()
+            compose.onNodeWithText(appString(R.string.session_next_continue)).tapForRender()
+            compose.onNodeWithText(appPlural(R.plurals.session_block_fix_mistakes, 3, 3)).assertIsDisplayed()
+            compose.onNodeWithContentDescription(appString(R.string.navigation_back)).tapForRender()
+            compose.onNodeWithText(appString(R.string.player_lesson_complete)).assertIsDisplayed()
+            compose.onNodeWithText(appString(R.string.session_next_continue)).tapForRender()
         }
         compose.waitForIdle()
         val bitmap =

@@ -12,6 +12,7 @@ import com.zoonk.android.feature.player.LessonPlayerHarness
 import com.zoonk.android.feature.player.checkResult
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.steps.activityRenderers
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -102,7 +103,7 @@ class BoardCheckKeepsPlaceTest(
     private val size get() = sizes.first { it.name == sizeName }
 
     @Before
-    fun atSize() = RuntimeEnvironment.setQualifiers(size.qualifiers)
+    fun atSize() = setWindowQualifiers(size.qualifiers)
 
     /** The rhythm tapper's sound set-up stored as skipped, as it is for a learner who skipped it, so its board shows. */
     @Before

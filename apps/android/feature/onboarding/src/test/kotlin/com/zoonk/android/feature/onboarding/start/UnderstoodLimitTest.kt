@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.goalsUnderstanding
@@ -20,6 +21,7 @@ import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.GoalUnderstandingGoals
@@ -69,13 +71,15 @@ class UnderstoodLimitTest {
             }
         }
 
-        compose.onNodeWithText("Looks right").assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.onboarding_looks_right)).assertDoesNotExist()
 
         clock.passOpening()
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Looks right").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("You've started all the new goals you can", substring = true).assertDoesNotExist()
-        compose.onNodeWithText("You can try again now.", substring = true).assertDoesNotExist()
-        compose.onNodeWithText("Looks right").performClick()
+        compose.waitUntil(
+            10_000,
+        ) { compose.onAllNodesWithText(appString(R.string.onboarding_looks_right)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(appString(R.string.limit_goals_used), substring = true).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.limit_try_again_now), substring = true).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
 
         assertEquals(1, confirms)
     }

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -22,6 +23,8 @@ import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PlanPlacementTest
@@ -75,24 +78,24 @@ class PlanCourseOfferTest {
     fun aTestThatCanOpenIsOfferedWithItsSize() {
         show(START)
 
-        rule.onNodeWithText("Up to 8 questions").assertIsDisplayed()
-        rule.onNodeWithText("Start").assertIsDisplayed()
+        rule.onNodeWithText(appPlural(R.plurals.placementtest_up_to_questions, 8, 8)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_start)).assertIsDisplayed()
     }
 
     @Test
     fun aSavedResultWithNoTestToStartOpensThatResultWithDoneAndItsUndo() {
         show(RESULT_WITHOUT_OFFER)
 
-        rule.onNodeWithText("You start here").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_you_start_here)).assertIsDisplayed()
         rule.onNodeWithText("Why prices move").assertIsDisplayed()
-        rule.onNodeWithContentDescription("4 lessons skipped").assertIsDisplayed()
+        rule.onNodeWithContentDescription(appPlural(R.plurals.placementtest_lessons_skipped, 4, 4)).assertIsDisplayed()
         rule.onNodeWithContentDescription("4 of 9 lessons skipped").assertDoesNotExist()
         rule.onNodeWithText("News, results and expectations").assertIsDisplayed()
-        rule.onNodeWithText("Undo").assertIsDisplayed()
-        rule.onNodeWithText("Done").assertIsDisplayed()
-        rule.onNodeWithText("Start").assertDoesNotExist()
-        rule.onNodeWithText("Take the test again").assertDoesNotExist()
-        rule.onNodeWithText("We'll see what you know in your first few days").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.plan_undo)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_done)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_start)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.placementtest_take_test_again)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_placement_unavailable_title)).assertDoesNotExist()
         assertEquals(0, api.sittingsStarted)
     }
 
@@ -101,7 +104,7 @@ class PlanCourseOfferTest {
         show(RESULT_WITHOUT_OFFER.replace(CHANGE, "null"))
 
         rule.onNodeWithText("Why prices move").assertIsDisplayed()
-        rule.onNodeWithText("Undo").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.plan_undo)).assertDoesNotExist()
     }
 
     @Test
@@ -109,15 +112,15 @@ class PlanCourseOfferTest {
         show(RESULT_WITH_OFFER)
 
         rule.onNodeWithText("Why prices move").assertIsDisplayed()
-        rule.onNodeWithText("Undo").assertIsDisplayed()
-        rule.onNodeWithText("Done").assertIsDisplayed()
-        rule.onNodeWithText("Start").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.plan_undo)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_done)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_start)).assertDoesNotExist()
 
-        rule.onNodeWithText("Take the test again").performClick()
+        rule.onNodeWithText(appString(R.string.placementtest_take_test_again)).performClick()
 
-        rule.onNodeWithText("Up to 8 questions").assertIsDisplayed()
-        rule.onNodeWithText("Start").assertIsDisplayed()
-        rule.onNodeWithText("Not now").assertIsDisplayed()
+        rule.onNodeWithText(appPlural(R.plurals.placementtest_up_to_questions, 8, 8)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_start)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_not_now)).assertIsDisplayed()
         rule.onNodeWithText("Why prices move").assertDoesNotExist()
         assertEquals(0, api.sittingsStarted)
     }
@@ -127,12 +130,12 @@ class PlanCourseOfferTest {
         show(RESULT_WITH_OFFER)
         planApi.shownPlan = planWith(RESULT_WITH_OFFER.replace(CHANGE, "null").replace("\"lessonsSkipped\":4", "\"lessonsSkipped\":0"))
 
-        rule.onNodeWithText("Undo").performClick()
+        rule.onNodeWithText(appString(R.string.plan_undo)).performClick()
 
-        rule.onNodeWithText("No lessons skipped").assertIsDisplayed()
-        rule.onNodeWithText("The lessons are back in your plan.").assertIsDisplayed()
-        rule.onNodeWithText("Undo").assertDoesNotExist()
-        rule.onNodeWithText("Take the test again").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_no_lessons_skipped)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.testout_lessons_back_other)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.plan_undo)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.placementtest_take_test_again)).assertIsDisplayed()
     }
 
     @Test
@@ -148,8 +151,8 @@ class PlanCourseOfferTest {
     fun aStartWithNoSavedNameIsCalledWhatThePlanCallsThatStop() {
         show(RESULT_WITHOUT_OFFER.replace("\"chapter\":\"Why prices move\"", "\"chapter\":null"))
 
-        rule.onNodeWithText("You start here").assertIsDisplayed()
-        rule.onNodeWithText("Phase 3").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_you_start_here)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.plan_phase_number, 3)).assertIsDisplayed()
         rule.onNodeWithText("Reading company news").assertDoesNotExist()
     }
 
@@ -163,9 +166,9 @@ class PlanCourseOfferTest {
                 ).replace("\"start\":true", "\"start\":false")
         show(allSkipped)
 
-        rule.onNodeWithText("4 lessons skipped").assertIsDisplayed()
-        rule.onNodeWithContentDescription("4 lessons skipped").assertDoesNotExist()
-        rule.onNodeWithText("You start here").assertDoesNotExist()
+        rule.onNodeWithText(appPlural(R.plurals.placementtest_lessons_skipped, 4, 4)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(appPlural(R.plurals.placementtest_lessons_skipped, 4, 4)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.placementtest_you_start_here)).assertDoesNotExist()
     }
 
     private fun planWith(row: String) = planOf().copy(placementTest = ApiJson.decodeFromString<PlanPlacementTest>(row))

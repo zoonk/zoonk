@@ -2,6 +2,9 @@ package com.zoonk.android.feature.practice
 
 import android.content.Context
 import android.os.Looper
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.ApiError
@@ -22,6 +25,8 @@ import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.feature.tutor.TutorThread
 import com.zoonk.android.feature.tutor.TutorThreadKey
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.hasAppText
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
@@ -189,3 +194,14 @@ internal class FailingSessionContinuation : SessionSteps {
 
     override suspend fun stop(sessionId: UUID): MutationResult<AppRoute> = error("Not a stop")
 }
+
+/** The button that asks Zu about what's shown, whichever thing it names ("Ask Zu about this screen"). */
+fun asksZu(): SemanticsMatcher =
+    listOf(
+        R.string.tutor_ask,
+        R.string.tutor_ask_answer,
+        R.string.tutor_ask_question,
+        R.string.tutor_ask_screen,
+    ).map { hasAppText(it, appString(R.string.buddy_name_zu)) }
+        .reduce(SemanticsMatcher::or)
+        .and(SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription))

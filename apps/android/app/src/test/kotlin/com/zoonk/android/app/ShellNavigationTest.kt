@@ -13,7 +13,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.testing.appString
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -50,17 +52,17 @@ class ShellNavigationTest {
     @Test
     fun tabSwitchesKeepEachTabsStackScrollAndViewModel() {
         rule.onNodeWithTag("list:today").performScrollToIndex(50)
-        tab("Plan").performClick()
+        tab(appString(R.string.navigation_plan)).performClick()
         open(AppRoute.Chapter("chapter-1"))
         rule.onNodeWithText("Chapter(chapterId=chapter-1)").assertIsDisplayed()
 
-        tab("Today").performClick()
+        tab(appString(R.string.navigation_today)).performClick()
         rule.onNodeWithTag("row:today:50").assertIsDisplayed()
         rule.onNodeWithTag("row:today:0").assertDoesNotExist()
 
-        tab("Plan").performClick()
+        tab(appString(R.string.navigation_plan)).performClick()
         rule.onNodeWithText("Chapter(chapterId=chapter-1)").assertIsDisplayed()
-        tab("Plan").assertIsSelected()
+        tab(appString(R.string.navigation_plan)).assertIsSelected()
 
         assertEquals(mapOf("today" to 1, "plan" to 1, "chapter:chapter-1" to 1), ShellTest.viewModelsCreated)
         assertEquals(emptyList<String>(), ShellTest.viewModelsCleared)
@@ -68,7 +70,7 @@ class ShellNavigationTest {
 
     @Test
     fun backFollowsTheStackThenGoesHomeThenLeaves() {
-        tab("Plan").performClick()
+        tab(appString(R.string.navigation_plan)).performClick()
         open(AppRoute.Chapter("chapter-1"))
         rule.onNodeWithText("Chapter(chapterId=chapter-1)").assertIsDisplayed()
 
@@ -77,7 +79,7 @@ class ShellNavigationTest {
 
         pressBack()
         rule.onNodeWithTag("row:today:0").assertIsDisplayed()
-        tab("Today").assertIsSelected()
+        tab(appString(R.string.navigation_today)).assertIsSelected()
         assertEquals(listOf("chapter:chapter-1"), ShellTest.viewModelsCleared)
 
         pressBack()
@@ -106,7 +108,7 @@ class ShellNavigationTest {
 
     @Test
     fun sectionsCloseToWhereTheyOpened() {
-        tab("Plan").performClick()
+        tab(appString(R.string.navigation_plan)).performClick()
         open(AppRoute.Chapter("chapter-1"))
         open(AppRoute.Settings)
         open(AppRoute.Profile)
@@ -118,7 +120,7 @@ class ShellNavigationTest {
     @Test
     fun recreationKeepsTabsStacksScrollAndViewModels() {
         rule.onNodeWithTag("list:today").performScrollToIndex(40)
-        tab("Plan").performClick()
+        tab(appString(R.string.navigation_plan)).performClick()
         rule.onNodeWithTag("list:plan").performScrollToIndex(30)
         open(AppRoute.Chapter("chapter-1"))
         rule.waitForIdle()
@@ -128,7 +130,7 @@ class ShellNavigationTest {
         rule.onNodeWithText("Chapter(chapterId=chapter-1)").assertIsDisplayed()
         pressBack()
         rule.onNodeWithTag("row:plan:30").assertIsDisplayed()
-        tab("Today").performClick()
+        tab(appString(R.string.navigation_today)).performClick()
         rule.onNodeWithTag("row:today:40").assertIsDisplayed()
 
         // Recreation kept every ViewModel; only the page back left was cleared.
@@ -139,10 +141,10 @@ class ShellNavigationTest {
     @Test
     fun theSamePageOnTwoTabsKeepsTwoViewModels() {
         open(AppRoute.Chapter("chapter-1"))
-        tab("Plan").performClick()
+        tab(appString(R.string.navigation_plan)).performClick()
         open(AppRoute.Chapter("chapter-1"))
         rule.onNodeWithText("Chapter(chapterId=chapter-1)").assertIsDisplayed()
-        tab("Today").performClick()
+        tab(appString(R.string.navigation_today)).performClick()
         rule.onNodeWithText("Chapter(chapterId=chapter-1)").assertIsDisplayed()
 
         assertEquals(2, ShellTest.viewModelsCreated["chapter:chapter-1"])
@@ -150,7 +152,7 @@ class ShellNavigationTest {
         pressBack()
         rule.waitForIdle()
         assertEquals(listOf("chapter:chapter-1"), ShellTest.viewModelsCleared)
-        tab("Plan").performClick()
+        tab(appString(R.string.navigation_plan)).performClick()
         rule.onNodeWithText("Chapter(chapterId=chapter-1)").assertIsDisplayed()
         assertEquals(2, ShellTest.viewModelsCreated["chapter:chapter-1"])
     }

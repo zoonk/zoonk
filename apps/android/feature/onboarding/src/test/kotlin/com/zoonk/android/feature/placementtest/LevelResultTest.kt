@@ -7,7 +7,13 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
+import com.zoonk.android.ui.format.languageName
+import com.zoonk.android.ui.testing.appLocale
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.hasAppPlural
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LanguageLevelTestResult
@@ -27,18 +33,20 @@ class LevelResultTest {
     fun aResultThatSkippedLessonsSaysHowManyUnderItsLevelsAndNotAsASentence() {
         show(SKIPPED)
 
-        rule.onNodeWithContentDescription("12 lessons skipped").assertIsDisplayed()
-        rule.onNodeWithText("Skipped 12 lessons you already know.").assertDoesNotExist()
-        rule.onNodeWithText("Up next").assertIsDisplayed()
+        rule.onNodeWithContentDescription(appPlural(R.plurals.placementtest_lessons_skipped, 12, 12)).assertIsDisplayed()
+        rule.onNodeWithText(appPlural(R.plurals.plan_change_tested_out, 12, 12)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.placementtest_up_next)).assertIsDisplayed()
     }
 
     @Test
     fun aResultWithNoNextLessonShowsNoUpNextRow() {
         show(NO_NEXT_LESSON)
 
-        rule.onNodeWithText("Your Italian level").assertIsDisplayed()
-        rule.onNodeWithText("Up next").assertDoesNotExist()
-        rule.onNodeWithContentDescription("lessons skipped", substring = true).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.placementtest_your_level, languageName("it", appLocale()))).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_up_next)).assertDoesNotExist()
+        val skipped =
+            hasAppPlural(R.plurals.placementtest_lessons_skipped, 1, null) or hasAppPlural(R.plurals.placementtest_lessons_skipped, 2, null)
+        rule.onNode(skipped).assertDoesNotExist()
         rule.onNodeWithText("Done").assertIsDisplayed()
     }
 

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.conversation.CallStart
 import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.ui.components.Limit
@@ -16,6 +17,7 @@ import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.onAllNodesSaying
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
@@ -35,10 +37,10 @@ class SpeakingTaskLimitTest {
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     private val clock by lazy { TestClock(rule.mainClock) }
-    private val notice = "You've used your call time"
-    private val failed = "The task didn't start. Try again in a moment."
+    private val notice get() = appString(R.string.limit_call_time_used)
+    private val failed get() = appString(R.string.speaking_start_failed)
 
-    private fun startAt(index: Int) = rule.onAllNodesWithText("Start")[index]
+    private fun startAt(index: Int) = rule.onAllNodesWithText(appString(R.string.speaking_start_task))[index]
 
     private fun tops(text: String): List<Dp> =
         rule
