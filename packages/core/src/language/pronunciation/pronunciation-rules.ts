@@ -23,15 +23,16 @@ function startOfLocalDayAfter({
   return getStartOfLocalDay({ localDate: new Date(today.getTime() + days * MS_PER_DAY), timeZone });
 }
 
-export function schedulePronunciationMiss({
-  now,
-  timeZone,
-}: {
+export function nextPronunciationDay({ now, timeZone }: { now: Date; timeZone: string }): Date {
+  const [firstWait] = PRONUNCIATION_LADDER_DAYS;
+  return startOfLocalDayAfter({ days: firstWait, now, timeZone });
+}
+
+export function schedulePronunciationMiss(input: {
   now: Date;
   timeZone: string;
 }): PronunciationSchedule {
-  const [firstWait] = PRONUNCIATION_LADDER_DAYS;
-  return { dueAt: startOfLocalDayAfter({ days: firstWait, now, timeZone }), stage: 0 };
+  return { dueAt: nextPronunciationDay(input), stage: 0 };
 }
 
 export function nextPronunciationReview({

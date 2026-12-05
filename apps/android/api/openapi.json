@@ -9696,7 +9696,7 @@
         "tags": [
           "Language"
         ],
-        "description": "The learner said a take right that was heard as wrong, in a lesson, a notebook replay or a pronunciation review. Takes the grade's `disputeId`. A disputed take never counts: no answer, notebook mistake, word to practice, language evidence or lower score comes from it, and a pronunciation review keeps its stage and due day. Help used to grade it stays used. A take counts when the learner moves on without disputing it, and a dispute that arrives after that answers `counted` and changes nothing. Repeating it answers the same. `404` for a take that isn't the learner's, was heard as right, or no longer exists.",
+        "description": "The learner said a take right that was heard as wrong, in a lesson, a notebook replay or a pronunciation review. Takes the grade's `disputeId`. A disputed take never counts: no answer, notebook mistake, word to practice, language evidence or lower score comes from it. A due pronunciation review moves to the start of the learner's next local day and keeps its stage and last reviewed time. Help used to grade it stays used. A take counts when the learner moves on without disputing it, and a dispute that arrives after that answers `counted` and changes nothing. Repeating it answers the same. `404` for a take that isn't the learner's, was heard as right, or no longer exists.",
         "operationId": "disputeSpokenTake",
         "summary": "Dispute a spoken take",
         "parameters": [
