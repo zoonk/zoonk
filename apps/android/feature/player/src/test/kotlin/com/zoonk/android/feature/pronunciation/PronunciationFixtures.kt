@@ -6,40 +6,76 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PronunciationAnswerGrade
-import com.zoonk.api.models.PronunciationReviewWord
+import com.zoonk.api.models.PronunciationReviewSentence
 import com.zoonk.api.models.PronunciationReviews
 import com.zoonk.api.models.PronunciationRoundResult
+import com.zoonk.api.models.PronunciationSentencePiece
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import java.util.UUID
 
 internal const val GOAL_ID = "00000000-0000-4000-8000-000000000047"
 
-internal val RECORDING = VoiceRecording(byteArrayOf(1), 800)
+internal val RECORDING = VoiceRecording(byteArrayOf(1), 800, micStartupMs = 900)
 
-internal fun word(
+internal fun sentence(
     number: Int,
-    text: String,
+    word: String,
+    text: String = word,
     respelling: String? = null,
     tip: String? = null,
-): ReviewWord =
-    PronunciationReviewWord(
+    romanization: String? = null,
+): ReviewSentence =
+    PronunciationReviewSentence(
         audioUrl = null,
         id = UUID.fromString("00000000-0000-4000-8000-00000000000$number"),
+        pieces =
+            text
+                .split(word)
+                .flatMapIndexed {
+                    index,
+                    rest,
+                    ->
+                    listOfNotNull(PronunciationSentencePiece(true, word).takeIf { index > 0 }, PronunciationSentencePiece(false, rest))
+                }.filter { it.text.isNotEmpty() },
         respelling = respelling,
-        romanization = null,
+        romanization = romanization,
         tip = tip,
-        word = text,
+        word = word,
     )
 
-internal fun reviews(vararg words: ReviewWord) = PronunciationReviews(UUID.fromString(GOAL_ID), "es", words.toList())
+internal fun reviews(
+    vararg sentences: ReviewSentence,
+    language: String = "es",
+) = PronunciationReviews(UUID.fromString(GOAL_ID), language, sentences.toList())
 
 internal fun grade(
     isCorrect: Boolean,
-    transcript: String = "a",
-): PronunciationAnswerGrade =
-    ApiJson.decodeFromString(
+    heard: String? = null,
+    of: ReviewSentence = sentence(1, "a"),
+): PronunciationAnswerGrade {
+    val status =
+        if (isCorrect) {
+            "correct"
+        } else if (heard != null) {
+            "different"
+        } else {
+            "missed"
+        }
+    val pieces =
+        of.pieces.map { piece ->
+            buildJsonObject {
+                put("text", piece.text)
+                put("status", if (piece.focus) status else null)
+                put("heard", if (piece.focus && !isCorrect) heard else null)
+            }
+        }
+    return ApiJson.decodeFromString(
         PronunciationAnswerGrade.serializer(),
-        """{"attemptId":"00000000-0000-4000-8000-000000000099","isCorrect":$isCorrect,"transcript":"$transcript"}""",
+        """{"attemptId":"00000000-0000-4000-8000-000000000099","isCorrect":$isCorrect,"pieces":${JsonArray(pieces)}}""",
     )
+}
 
 internal val RESULT: PronunciationRoundResult =
     ApiJson.decodeFromString(
@@ -55,7 +91,7 @@ internal val RESULT: PronunciationRoundResult =
 
 /** Answers with [grades] in order; a null one is a recording without words. */
 internal class FakePronunciationApi(
-    var words: PronunciationReviews = reviews(),
+    var sentences: PronunciationReviews = reviews(),
     vararg grades: PronunciationAnswerGrade?,
 ) : PronunciationApi {
     private val grades = grades.toMutableList()
@@ -67,7 +103,7 @@ internal class FakePronunciationApi(
         goalId: String,
     ): PronunciationReviews {
         if (reviewsFail) throw ApiException(ApiError.Network)
-        return words
+        return sentences
     }
 
     override suspend fun answer(

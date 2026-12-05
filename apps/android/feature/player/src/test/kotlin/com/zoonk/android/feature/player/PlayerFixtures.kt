@@ -128,6 +128,8 @@ fun numberAnswerStep(id: String) =
 fun spokenStep(
     id: String,
     heardInstead: Boolean = false,
+    targetText: String = "Tengo hambre",
+    translation: String = "I'm hungry",
 ) = LessonStep(
     id,
     null,
@@ -135,8 +137,8 @@ fun spokenStep(
         SpokenAnswerStepContent(
             language = "es",
             prompt = "Say that you're hungry",
-            targetText = "Tengo hambre",
-            translation = "I'm hungry",
+            targetText = targetText,
+            translation = translation,
         ),
         listening = (fillBlankStep("$id-heard").content as StepContent.Language).exercise.takeIf { heardInstead },
     ),

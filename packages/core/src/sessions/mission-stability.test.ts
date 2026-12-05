@@ -72,7 +72,7 @@ describe("stored daily missions", () => {
     await learningProfileFixture({ activeGoalId: input.goal.id, userId: input.user.id });
     mockSession(input.user.id);
     const empty = await getPronunciationReviews({ goalId: input.goal.id });
-    expect(empty.status === "ready" && empty.reviews.words).toStrictEqual([]);
+    expect(empty.status === "ready" && empty.reviews.sentences).toStrictEqual([]);
     const first = await getTodayStudySession({ goalId: input.goal.id, timeZone: "UTC" });
     expect(first.status).toBe("ready");
 
@@ -92,7 +92,7 @@ describe("stored daily missions", () => {
     await prisma.studySession.update({ data: { missions }, where: { id: first.session.id } });
     const before = await getTodayStudySession({ goalId: input.goal.id, timeZone: "UTC" });
     const due = await getPronunciationReviews({ goalId: input.goal.id });
-    expect(due.status === "ready" ? due.reviews.words.length : 0).toBe(1);
+    expect(due.status === "ready" ? due.reviews.sentences.length : 0).toBe(1);
 
     vi.setSystemTime(new Date("2026-10-13T10:01:00Z"));
     const after = await getTodayStudySession({ goalId: input.goal.id, timeZone: "UTC" });

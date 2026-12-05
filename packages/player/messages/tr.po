@@ -3234,24 +3234,9 @@ msgid "{count} right in a row"
 msgstr "Üst üste {count} doğru"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "xdf2SR"
-msgid "(not heard)"
-msgstr "(duyulmadı)"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "aUHSNM"
-msgid "(heard as {heard})"
-msgstr "({heard} olarak duyuldu)"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "D2EMZM"
 msgid "How to say {word}"
 msgstr "{word} nasıl söylenir"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "ilXsym"
-msgid "sounds like {respelling}"
-msgstr "{respelling} gibi okunur"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 #: src/lesson/steps/spoken-answer-step.tsx

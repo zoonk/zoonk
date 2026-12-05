@@ -48,6 +48,24 @@ final class StudyAPITests: XCTestCase {
     }
   }
 
+  func testAPronunciationTakeSendsItsOwnAttemptID() async throws {
+    let transport = StudyRecordingTransport()
+    let api = VoiceAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+    let take = VoiceRecording(audio: Data([1]), durationMs: 800)
+    let next = VoiceRecording(audio: Data([1]), durationMs: 800)
+
+    for recording in [take, take, next] {
+      _ = try? await api.answerPronunciation(
+        reviewId: UUID().uuidString, goalId: UUID().uuidString, roundId: UUID().uuidString,
+        recording: recording, token: "token")
+    }
+
+    XCTAssertNotEqual(take.attemptId, next.attemptId)
+    XCTAssertEqual(
+      transport.sent.value.map { Self.formValue("attemptId", in: $0.body) },
+      [take.attemptId, take.attemptId, next.attemptId])
+  }
+
   func testASpokenAnswerSendsItsMicrophoneStartOnlyWhenMeasured() async throws {
     let transport = StudyRecordingTransport()
     let api = VoiceAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
@@ -57,14 +75,14 @@ final class StudyAPITests: XCTestCase {
     for recording in [measured, unmeasured] {
       _ = try? await api.answerSpokenStep(
         stepId: UUID().uuidString, studySessionId: nil, recording: recording, token: "token")
+      _ = try? await api.answerPronunciation(
+        reviewId: UUID().uuidString, goalId: UUID().uuidString, roundId: UUID().uuidString,
+        recording: recording, token: "token")
     }
 
-    let bodies = transport.sent.value.map { String(decoding: $0.body, as: UTF8.self) }
-    XCTAssertEqual(bodies.count, 2)
-    let part = bodies[0].components(separatedBy: "name=\"micStartupMs\"").dropFirst().first
-    let value = part?.components(separatedBy: "\r\n\r\n").dropFirst().first
-    XCTAssertEqual(value?.components(separatedBy: "\r\n").first, "640")
-    XCTAssertFalse(bodies[1].contains("micStartupMs"))
+    XCTAssertEqual(
+      transport.sent.value.map { Self.formValue("micStartupMs", in: $0.body) },
+      ["640", "640", nil, nil])
   }
 
   func testReviewMatchDecodesItsKeyAndKeepsTheOrderOfMisses() throws {
@@ -462,6 +480,13 @@ final class StudyAPITests: XCTestCase {
     }
 
     XCTAssertEqual(transport.sent.value.count, 2)
+  }
+
+  private static func formValue(_ name: String, in body: Data) -> String? {
+    let part = String(decoding: body, as: UTF8.self)
+      .components(separatedBy: "name=\"\(name)\"").dropFirst().first
+    let value = part?.components(separatedBy: "\r\n\r\n").dropFirst().first
+    return value?.components(separatedBy: "\r\n").first
   }
 
   private static let baseURL = URL(string: "https://api.zoonk.test")!

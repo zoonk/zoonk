@@ -56,7 +56,7 @@ class PronunciationFlowTest {
         val round =
             PronunciationRound(
                 "es",
-                listOf(word(1, "hola")),
+                listOf(sentence(1, "Hola", "¡Hola, Ana!")),
                 answer = {
                     _,
                     _,
@@ -87,33 +87,33 @@ class PronunciationFlowTest {
     }
 
     @Test
-    fun reopeningAfterARoundShowsTheWordsDueNowNotTheCachedOnes() {
-        val api = FakePronunciationApi(reviews(word(1, "hola")))
+    fun reopeningAfterARoundShowsTheSentencesDueNowNotTheCachedOnes() {
+        val api = FakePronunciationApi(reviews(sentence(1, "hola", "Hola, Ana.")))
         val store = store(api)
         runBlocking { store.reviews(GOAL_ID).refresh() }
-        api.words = reviews(word(2, "gracias"))
+        api.sentences = reviews(sentence(2, "gracias", "Muchas gracias."))
 
         open(api, store)
 
-        rule.onNodeWithText("gracias").assertIsDisplayed()
-        rule.onNodeWithText("hola").assertDoesNotExist()
+        rule.onNodeWithText("Muchas gracias.").assertIsDisplayed()
+        rule.onNodeWithText("Hola, Ana.").assertDoesNotExist()
     }
 
     @Test
-    fun aFailedReadNeverStartsTheRoundFromTheCachedWords() {
-        val api = FakePronunciationApi(reviews(word(1, "hola")))
+    fun aFailedReadNeverStartsTheRoundFromTheCachedSentences() {
+        val api = FakePronunciationApi(reviews(sentence(1, "hola", "Hola, Ana.")))
         val store = store(api)
         runBlocking { store.reviews(GOAL_ID).refresh() }
-        api.words = reviews(word(2, "gracias"))
+        api.sentences = reviews(sentence(2, "gracias", "Muchas gracias."))
         api.reviewsFail = true
 
         open(api, store)
 
         rule.onNodeWithText("This page didn't load").assertIsDisplayed()
-        rule.onNodeWithText("hola").assertDoesNotExist()
+        rule.onNodeWithText("Hola, Ana.").assertDoesNotExist()
 
         api.reviewsFail = false
         rule.onNodeWithText("Try again").performClick()
-        rule.onNodeWithText("gracias").assertIsDisplayed()
+        rule.onNodeWithText("Muchas gracias.").assertIsDisplayed()
     }
 }

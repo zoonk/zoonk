@@ -34,7 +34,7 @@ struct PronunciationScreen: View {
         return
       }
 
-      // A round reads its words once, when it opens: what grading changes later isn't this round's.
+      // Read once: what grading changes belongs to the next round.
       reviews = voice.cache.resource(audience: .signedIn) { [api = voice.api] session in
         guard let session else {
           return nil
@@ -63,7 +63,7 @@ struct PronunciationScreen: View {
       PageLoadFailure {
         Label {
           Text(
-            "The words didn't load", tableName: "Voice",
+            "The sentences didn't load", tableName: "Voice",
             comment: "Loading the pronunciation round failed")
         } icon: {
           Image(systemName: "wifi.exclamationmark")
@@ -98,7 +98,7 @@ private struct PronunciationRoundView: View {
       }
     }
     .onAppear {
-      round = round ?? PronunciationRound(words: reviews.words, actions: actions)
+      round = round ?? PronunciationRound(sentences: reviews.sentences, actions: actions)
     }
     .feedbackSheet(
       isPresented: $showsSaveReport,
@@ -134,11 +134,11 @@ private struct PronunciationRoundView: View {
   private func roundView(_ round: PronunciationRound) -> some View {
     switch round.step {
     case .result(let result):
-      PronunciationResultView(isEmpty: round.words.isEmpty, result: result) {
+      PronunciationResultView(isEmpty: round.sentences.isEmpty, result: result) {
         dismiss()
       }
-    case .word(_, let state):
-      if let word = round.current {
+    case .sentence(_, let state):
+      if let sentence = round.current {
         let canRecord = canRecord(state)
 
         QuestionSpread(
@@ -149,21 +149,23 @@ private struct PronunciationRoundView: View {
         } stimulus: {
           RoundMeter(round: round)
 
-          PronunciationWordView(
-            word: word, language: reviews.language, owner: reviews.goalId,
-            canListen: !isTakeOn,
-            cue: canRecord ? RecordCue(recorder: recorder, isChecking: round.isPending) : nil
+          PronunciationSentenceView(
+            sentence: sentence, grade: state.grade, language: reviews.language,
+            owner: reviews.goalId, canListen: !isTakeOn,
+            cue: canRecord
+              ? RecordCue(recorder: recorder, isChecking: round.isPending, prompt: prompt(state))
+              : nil
           )
-          .id(word.id)
+          .id(sentence.id)
         } response: {
-          wordStatus(state)
+          sentenceStatus(state, word: sentence.word)
         } actions: {
           VStack(spacing: 12) {
             if round.finishFailures > 0, !round.isPending {
               finishError(round)
             }
 
-            wordActions(round, state: state)
+            sentenceActions(round, state: state)
           }
         }
         .taskOptions(
@@ -179,14 +181,26 @@ private struct PronunciationRoundView: View {
 
           return grade.isCorrect ? .success : .error
         }
-        .announcesStatus(announcement(state))
+        .announcesStatus(announcement(state, word: sentence.word))
         .slowCheck(round.isPending, isSlow: $isSlow)
         .onChange(of: round.index) { recorder.clearStartFailure() }
       }
     }
   }
 
-  private func canRecord(_ state: PronunciationRound.WordState) -> Bool {
+  private func prompt(_ state: PronunciationRound.SentenceState) -> Text? {
+    guard case .ready(nil) = state else {
+      return nil
+    }
+
+    return Text(
+      "Say the sentence after “Speak now”", tableName: "Voice",
+      comment:
+        "Before recording a sentence. “Speak now” must match the cue shown when the microphone is on."
+    )
+  }
+
+  private func canRecord(_ state: PronunciationRound.SentenceState) -> Bool {
     if case .ready = state { return recorder.microphoneProblem == nil }
     return false
   }
@@ -209,10 +223,12 @@ private struct PronunciationRoundView: View {
   }
 
   @ViewBuilder
-  private func wordStatus(_ state: PronunciationRound.WordState) -> some View {
+  private func sentenceStatus(_ state: PronunciationRound.SentenceState, word: String)
+    -> some View
+  {
     switch state {
     case .graded(let grade):
-      GradeNote(grade: grade)
+      PronunciationGradeNote(verdict: grade.verdict, word: word)
     case .ready(let notice):
       if case .limit(let limit) = notice, !recorder.isRecording {
         LimitNotice(limit: limit)
@@ -221,7 +237,7 @@ private struct PronunciationRoundView: View {
   }
 
   /// The bar's line over Record, in the words every screen that records uses.
-  private func note(_ state: PronunciationRound.WordState) -> RecordNote? {
+  private func note(_ state: PronunciationRound.SentenceState) -> RecordNote? {
     guard case .ready(let notice) = state else {
       return nil
     }
@@ -233,8 +249,8 @@ private struct PronunciationRoundView: View {
       return .microphoneOff(
         String(
           localized:
-            "Turn on the microphone for Zoonk in Settings to say the word. You can skip it for now.",
-          table: "Voice", comment: "How to say a word when the microphone is off"))
+            "Turn on the microphone for Zoonk in Settings to say the sentence. You can skip it for now.",
+          table: "Voice", comment: "How to say a sentence when the microphone is off"))
     case nil:
       break
     }
@@ -248,7 +264,7 @@ private struct PronunciationRoundView: View {
     }
 
     switch notice {
-    case .noSpeech: return .noSpeech
+    case .noSpeech: return .noWholeSentence
     case .missedStart: return .missedStart
     case .failed: return .failed
     case .limit, nil: return nil
@@ -256,10 +272,10 @@ private struct PronunciationRoundView: View {
   }
 
   /// The verdict and a limit; the bar reads its own line.
-  private func announcement(_ state: PronunciationRound.WordState) -> String? {
+  private func announcement(_ state: PronunciationRound.SentenceState, word: String) -> String? {
     switch state {
     case .graded(let grade):
-      return grade.verdict
+      return grade.verdict.line(word: word)
     case .ready(let notice):
       guard !recorder.isRecording, case .limit(let limit) = notice else {
         return nil
@@ -270,9 +286,9 @@ private struct PronunciationRoundView: View {
   }
 
   @ViewBuilder
-  private func wordActions(_ round: PronunciationRound, state: PronunciationRound.WordState)
-    -> some View
-  {
+  private func sentenceActions(
+    _ round: PronunciationRound, state: PronunciationRound.SentenceState
+  ) -> some View {
     switch state {
     case .graded(let grade):
       ButtonRow(spacing: 12) {
@@ -355,60 +371,61 @@ private struct RoundMeter: View {
   let round: PronunciationRound
 
   var body: some View {
-    ZStack {
-      MeterParts(
-        parts: round.words.indices.map { position in
-          switch round.outcomes[position] {
-          case .right:
-            .init(fill: .color(.success))
-          case .wrong:
-            .init(fill: .color(.destructive))
-          case .skipped:
-            .init(fill: .color(Color.faint))
-          case nil:
-            .init(fill: position == round.index ? .current : .track)
-          }
+    TaskSegments(
+      segments: round.sentences.indices.map { position in
+        switch round.outcomes[position] {
+        case .right: .right
+        case .wrong: .wrong
+        case .skipped: .read
+        case nil: position == round.index ? .current : .ahead
         }
-      )
-    }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(
-      Text(
-        "Word \(round.index + 1) of \(round.words.count)", tableName: "Voice",
-        comment: "Where the learner is in the round"))
+      },
+      label: Text("Sentence \(round.index + 1) of \(round.sentences.count)", tableName: "Voice"))
   }
 }
 
-private struct GradeNote: View {
-  let grade: PronunciationRound.Grade
+struct PronunciationGradeNote: View {
+  let verdict: PronunciationRound.Verdict
+  let word: String
 
   var body: some View {
-    if grade.isCorrect {
-      Label {
-        Text(grade.verdict)
-      } icon: {
-        Image(systemName: "checkmark.circle.fill")
-      }
-      .typeStyle(.body.weight(.semibold))
-      .foregroundStyle(.successText)
+    if verdict == .right {
+      FeedbackVerdict(Text(verdict.line(word: word)), tone: .right)
     } else {
-      Text(grade.verdict)
+      Text(verdict.line(word: word))
         .typeStyle(.body.weight(.semibold))
     }
   }
 }
 
-extension PronunciationRound.Grade {
-  fileprivate var verdict: String {
-    isCorrect
-      ? String(localized: "That sounded right", table: "Voice", comment: "A word said right")
-      : String(
-        localized: "We heard “\(transcript)”", table: "Voice",
+extension PronunciationRound.Verdict {
+  fileprivate func line(word: String) -> String {
+    switch self {
+    case .right:
+      String(localized: "That sounded right", table: "Voice", comment: "A word said right")
+    case .heard(let heard):
+      String(
+        localized: "We heard “\(heard)”", table: "Voice",
         comment: "What the grader heard when a word didn't sound right")
+    case .notHeard:
+      String(localized: "We didn't hear “\(word)”", table: "Voice")
+    }
+  }
+}
+
+extension PronunciationRound.SentenceState {
+  fileprivate var grade: PronunciationRound.Grade? {
+    if case .graded(let grade) = self {
+      return grade
+    }
+
+    return nil
   }
 }
 
 private struct PronunciationResultView: View {
+  @Environment(AppRouter.self) private var router
+
   let isEmpty: Bool
   let result: PronunciationRound.Result?
   let done: () -> Void
@@ -421,14 +438,14 @@ private struct PronunciationResultView: View {
     if isEmpty {
       StateMessage {
         Label {
-          Text(
-            "No words to say again today.", tableName: "Voice",
-            comment: "Nothing due in a pronunciation round")
+          Text("No words to say again today", tableName: "Voice")
         } icon: {
           Image(systemName: "checkmark.circle")
         }
+      } description: {
+        Text("Words that were hard to say come back here to practice.", tableName: "Voice")
       }
-      .bottomBar { doneButton }
+      .bottomBar { todayButton }
       .lonePage()
     } else {
       PaneSplit {
@@ -498,6 +515,16 @@ private struct PronunciationResultView: View {
     if let day {
       DayMomentSections(result: day)
     }
+  }
+
+  private var todayButton: some View {
+    Button {
+      router.showRoot(of: .today)
+    } label: {
+      Text("Today", tableName: "Voice")
+    }
+    .buttonStyle(.mainAction)
+    .keyboardShortcut(.defaultAction)
   }
 
   private var doneButton: some View {

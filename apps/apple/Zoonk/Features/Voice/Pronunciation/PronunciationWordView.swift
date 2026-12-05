@@ -1,11 +1,9 @@
 import SwiftUI
 
-struct PronunciationWordView: View {
-  @Environment(\.self) private var environment
-
-  let word: PronunciationRound.Word
+struct PronunciationSentenceView: View {
+  let sentence: PronunciationRound.Sentence
+  var grade: PronunciationRound.Grade? = nil
   let language: String
-  /// So leaving the round stops the word's sound.
   let owner: AnyHashable
   var canListen = true
   var cue: RecordCue? = nil
@@ -13,29 +11,24 @@ struct PronunciationWordView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       VStack(alignment: .leading, spacing: 4) {
-        Text(word.word)
-          .typeStyle(.heroTitle)
+        SentencePieces(sentence: sentence, grade: grade)
+          .typeStyle(.spokenSentence)
           .typesettingLanguage(.init(identifier: language))
 
-        if let romanization = word.romanization {
+        if let romanization = sentence.romanization {
           Text(romanization)
             .foregroundStyle(.mutedForeground)
         }
-
-        if let respelling = word.respelling {
-          Text(
-            "Say it like \(Text(respelling).font(TypeStyle.note.monospaced().weight(.medium).font(in: environment)).foregroundStyle(.primary))",
-            tableName: "Voice", comment: "Introduces how to spell the word's sound"
-          )
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-        }
       }
 
-      ListenButtons(word: word, language: language, owner: owner)
+      if let respelling = sentence.respelling {
+        SoundsLikeLine(word: sentence.word, respelling: respelling, language: language)
+      }
+
+      ListenButtons(sentence: sentence, language: language, owner: owner)
         .disabled(!canListen)
 
-      if let tip = word.tip {
+      if let tip = sentence.tip, grade?.isCorrect == false {
         Text(tip)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
@@ -44,6 +37,64 @@ struct PronunciationWordView: View {
       cue
     }
     .accessibilityElement(children: .contain)
+    .accessibilityLabel(Text("The sentence to say", tableName: "Voice"))
+  }
+}
+
+/// One `Text`, so the marked words wrap with the sentence.
+private struct SentencePieces: View {
+  @Environment(\.legibilityWeight) private var legibility
+
+  let sentence: PronunciationRound.Sentence
+  let grade: PronunciationRound.Grade?
+
+  var body: some View {
+    joined(pieces.map(\.text))
+      .textRenderer(WordMarks())
+      .accessibilityLabel(joined(pieces.map(\.label)))
+  }
+
+  private var pieces: [(text: Text, label: Text)] {
+    guard let grade else {
+      return sentence.pieces.map { piece in
+        guard piece.focus else {
+          return (Text(verbatim: piece.text), Text(verbatim: piece.text))
+        }
+
+        let mark = WordMark(
+          fill: Color(.primary).opacity(0.1), line: .solid(Color(.foreground)))
+        let text = Text(verbatim: piece.text)
+          .typeWeight(.bold, legibility: legibility)
+          .customAttribute(mark)
+
+        return (text, Text(verbatim: piece.text))
+      }
+    }
+
+    return grade.pieces.map { piece in
+      guard let word = piece.heardWord else {
+        return (Text(verbatim: piece.text), Text(verbatim: piece.text))
+      }
+
+      let fill: Color = word.status == .correct ? .success.opacity(0.1) : .destructive.opacity(0.1)
+      let text = word.heardText(fill: fill).typeWeight(.bold, legibility: legibility)
+
+      return (text, word.heardLabel)
+    }
+  }
+
+  private func joined(_ texts: [Text]) -> Text {
+    texts.reduce(Text(verbatim: "")) { line, piece in Text("\(line)\(piece)") }
+  }
+}
+
+extension Components.Schemas.PronunciationGradedPiece {
+  fileprivate var heardWord: SpokenHeard.Word? {
+    status.map { status in
+      SpokenHeard.Word(
+        text: text, status: SpokenHeard.Word.Status(rawValue: status.rawValue) ?? .missed,
+        heard: heard)
+    }
   }
 }
 
@@ -51,7 +102,7 @@ private struct ListenButtons: View {
   @Environment(VoiceServices.self) private var voice
   @State private var pace = Pace.normal
 
-  let word: PronunciationRound.Word
+  let sentence: PronunciationRound.Sentence
   let language: String
   let owner: AnyHashable
 
@@ -69,7 +120,7 @@ private struct ListenButtons: View {
           Label {
             Text("Listen", tableName: "Voice", comment: "Plays the word")
           } icon: {
-            icon(for: .normal, state: state, idle: "speaker.wave.2")
+            icon(for: .normal, state: state) { Image(systemName: "speaker.wave.2") }
           }
         }
 
@@ -77,7 +128,7 @@ private struct ListenButtons: View {
           Label {
             Text("Listen slowly", tableName: "Voice", comment: "Plays the word slowly")
           } icon: {
-            icon(for: .slow, state: state, idle: "tortoise")
+            icon(for: .slow, state: state) { SnailIcon() }
           }
         }
       }
@@ -118,14 +169,15 @@ private struct ListenButtons: View {
       }
 
       pace = value
-      let audioURL = word.audioUrl.flatMap(URL.init(string:))
+      let audioURL = sentence.audioUrl.flatMap(URL.init(string:))
+      let text = sentence.text
 
       Task {
         await voice.player.play(
-          .word(word.word, recording: audioURL, language: language),
+          .word(text, recording: audioURL, language: language),
           rate: value == .slow ? SpeechPlayer.slowRate : 1,
           owner: owner,
-          fallback: (word.word, language))
+          fallback: (text, language))
       }
     } label: {
       label()
@@ -135,14 +187,16 @@ private struct ListenButtons: View {
   }
 
   @ViewBuilder
-  private func icon(for value: Pace, state: SpeechPlayer.State, idle: String) -> some View {
+  private func icon(
+    for value: Pace, state: SpeechPlayer.State, @ViewBuilder idle: () -> some View
+  ) -> some View {
     if pace == value, state == .loading {
       ProgressView()
         .controlSize(.mini)
     } else if pace == value, state == .playing {
       Image(systemName: "stop.fill")
     } else {
-      Image(systemName: idle)
+      idle()
     }
   }
 }

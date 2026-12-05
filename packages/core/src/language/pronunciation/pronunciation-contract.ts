@@ -1,35 +1,50 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { answerTimeZoneSchema } from "../../learner/contract";
+import {
+  MAX_SPOKEN_ANSWER_DURATION_MS,
+  micStartupMsSchema,
+} from "../../library/language/spoken-answer-contract";
 import { activityBrainPowerSchema, missionMomentSchema } from "../../sessions/completion-contract";
 import { progressCelebrationShape } from "../../sessions/progress-celebration";
 
-const MAX_WORD_RECORDING_MS = 30_000;
-
-const pronunciationWordSchema = z
+const sentencePieceSchema = z
   .object({
-    audioUrl: z.string().nullable().meta({ description: "A native speaker's recording" }),
+    focus: z.boolean().meta({ description: "This piece is the word to practice" }),
+    text: z.string(),
+  })
+  .meta({ id: "PronunciationSentencePiece" });
+
+const pronunciationSentenceSchema = z
+  .object({
+    audioUrl: z.string().nullable().meta({ description: "A native speaker reading the sentence" }),
     id: uuidSchema().meta({ description: "The review's id" }),
+    pieces: z
+      .array(sentencePieceSchema)
+      .meta({
+        description:
+          "The sentence to say, split around each occurrence of the word; joined, they are the sentence exactly",
+      }),
     respelling: z
       .string()
       .nullable()
-      .meta({ description: "How to say it, spelled for the learner's language" }),
-    romanization: z.string().nullable(),
+      .meta({ description: "How to say the word, spelled for the learner's language" }),
+    romanization: z.string().nullable().meta({ description: "The sentence's romanization" }),
     tip: z
       .string()
       .nullable()
       .meta({ description: "The sound speakers of the learner's language tend to get wrong" }),
-    word: z.string(),
+    word: z.string().meta({ description: "The word to practice" }),
   })
-  .meta({ id: "PronunciationReviewWord" });
+  .meta({ id: "PronunciationReviewSentence" });
 
 export const pronunciationReviewsViewSchema = z
   .object({
     goalId: uuidSchema(),
-    language: z.string().meta({ description: "The language the words are in" }),
-    words: z
-      .array(pronunciationWordSchema)
-      .meta({ description: "Words due today, at most a round's worth" }),
+    language: z.string().meta({ description: "The language the sentences are in" }),
+    sentences: z
+      .array(pronunciationSentenceSchema)
+      .meta({ description: "Sentences due today, at most a round's worth" }),
   })
   .meta({ id: "PronunciationReviews" });
 
@@ -37,15 +52,20 @@ export type PronunciationReviewsView = z.infer<typeof pronunciationReviewsViewSc
 
 export const pronunciationAnswerFieldsSchema = z
   .object({
+    attemptId: uuidSchema().meta({
+      description:
+        "ID for this recording. A retry after grading returns the saved result without using more help. While grading is in progress, a retry can return 429.",
+    }),
     durationMs: z.coerce
       .number()
       .int()
       .min(0)
-      .max(MAX_WORD_RECORDING_MS)
+      .max(MAX_SPOKEN_ANSWER_DURATION_MS)
       .meta({ description: "How long the learner spoke, in milliseconds" }),
     goalId: uuidSchema().meta({
       description: "The goal the round is for, as its completion names it",
     }),
+    micStartupMs: micStartupMsSchema,
     roundId: uuidSchema().meta({
       description: "Groups the answers of one round, for its completion",
     }),
@@ -55,11 +75,29 @@ export const pronunciationAnswerFieldsSchema = z
 
 export type PronunciationAnswerFields = z.infer<typeof pronunciationAnswerFieldsSchema>;
 
+const gradedSentencePieceSchema = z
+  .object({
+    heard: z
+      .string()
+      .nullable()
+      .meta({ description: "What we heard in the word's place; null when right or not heard" }),
+    status: z
+      .enum(["correct", "different", "missed"])
+      .nullable()
+      .meta({ description: "How the word was heard; null for the rest of the sentence" }),
+    text: z.string(),
+  })
+  .meta({ id: "PronunciationGradedPiece" });
+
 export const pronunciationAnswerGradeSchema = z
   .object({
     attemptId: uuidSchema(),
-    isCorrect: z.boolean().meta({ description: "The word was heard as expected" }),
-    transcript: z.string().meta({ description: "What we heard" }),
+    isCorrect: z
+      .boolean()
+      .meta({ description: "Every occurrence of the word was heard as expected" }),
+    pieces: z
+      .array(gradedSentencePieceSchema)
+      .meta({ description: "The sentence's pieces, each occurrence of the word with its grade" }),
   })
   .meta({ id: "PronunciationAnswerGrade" });
 

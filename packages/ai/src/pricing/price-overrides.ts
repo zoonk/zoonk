@@ -26,8 +26,17 @@ function perMillionCharacters(usd: number): ModelPricing {
   return { input: 0, output: 0, perCharacter: usd / TOKENS_PER_MILLION };
 }
 
+/** Azure's retail price list for fast transcription (4 Dec 2026), billed by the second. */
+const AZURE_FAST_TRANSCRIPTION_USD_PER_HOUR = 0.36;
+const SECONDS_PER_HOUR = 3600;
+
 /** Models the gateway's list doesn't price, from the providers' pricing pages (6 Oct 2026). */
 export const PRICE_OVERRIDES: Readonly<Record<string, ModelPricing>> = {
+  "azure/fast-transcription": {
+    input: 0,
+    output: 0,
+    perSecond: AZURE_FAST_TRANSCRIPTION_USD_PER_HOUR / SECONDS_PER_HOUR,
+  },
   "google/gemini-2.5-flash-preview-tts": geminiSpeech({ audio: 10, text: 0.5 }),
   "google/gemini-3.8-flash-lite-tts": geminiSpeech({ audio: 6, text: 0.5 }),
   "google/gemini-3.8-flash-tts": geminiSpeech({ audio: 9, text: 0.5 }),

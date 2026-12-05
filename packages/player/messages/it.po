@@ -3234,24 +3234,9 @@ msgid "{count} right in a row"
 msgstr "{count} risposte corrette di fila"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "xdf2SR"
-msgid "(not heard)"
-msgstr "(non rilevata)"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "aUHSNM"
-msgid "(heard as {heard})"
-msgstr "(rilevata come {heard})"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "D2EMZM"
 msgid "How to say {word}"
 msgstr "Come dire {word}"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "ilXsym"
-msgid "sounds like {respelling}"
-msgstr "si pronuncia come {respelling}"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 #: src/lesson/steps/spoken-answer-step.tsx

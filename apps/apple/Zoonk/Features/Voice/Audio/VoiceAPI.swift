@@ -87,13 +87,18 @@ struct VoiceAPI: Sendable {
     token: String
   ) async throws -> Refusable<Components.Schemas.PronunciationAnswerGrade> {
     try await clients.perform(token: token) { client in
-      let parts: [Components.Schemas.PronunciationAnswerRequest] = [
+      var parts: [Components.Schemas.PronunciationAnswerRequest] = [
+        .attemptId(.init(payload: .init(body: HTTPBody(recording.attemptId)))),
         .durationMs(.init(payload: .init(body: HTTPBody(String(recording.durationMs))))),
         .goalId(.init(payload: .init(body: HTTPBody(goalId)))),
         .roundId(.init(payload: .init(body: HTTPBody(roundId)))),
         .timeZone(.init(payload: .init(body: HTTPBody(TimeZone.current.identifier)))),
-        .audio(.init(payload: .init(body: HTTPBody(recording.audio)), filename: "word.m4a")),
+        .audio(.init(payload: .init(body: HTTPBody(recording.audio)), filename: "answer.m4a")),
       ]
+
+      if let micStartupMs = recording.micStartupMs {
+        parts.append(.micStartupMs(.init(payload: .init(body: HTTPBody(String(micStartupMs))))))
+      }
 
       let output = try await client.answerPronunciationReview(
         path: .init(reviewId: reviewId), body: .multipartForm(.init(parts)))

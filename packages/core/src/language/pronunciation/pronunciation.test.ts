@@ -4,12 +4,14 @@ import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
 import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { wordFixture } from "@zoonk/testing/fixtures/words";
+import { sentenceFixture, wordFixture } from "@zoonk/testing/fixtures/words";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { GUEST_OUT_OF_HELP } from "../../_test-utils/guest-out-of-help";
@@ -34,21 +36,41 @@ function mockTranscripts(...texts: string[]) {
   }
 }
 
+/** The sentence a fixture review is said in (`pronunciationReviewFixture`'s default). */
+function sentenceOf(word: string) {
+  return `I said ${word} today.`;
+}
+
 function mockHeard({ heard, word }: { heard: string; word: string }) {
   const isCorrect = heard === word;
-  mockTranscripts(heard, heard);
+  const transcript = sentenceOf(heard);
+  mockTranscripts(transcript, transcript);
 
   judgeHears({
-    transcript: heard,
-    words: [
-      {
-        heard: isCorrect ? null : heard,
-        issue: isCorrect ? null : "sound",
-        status: isCorrect ? "correct" : "different",
-        text: word,
-      },
-    ],
+    transcript,
+    words: sentenceOf(word)
+      .split(" ")
+      .map((text) =>
+        text === word && !isCorrect
+          ? { heard, issue: "sound", status: "different", text }
+          : { heard: null, issue: null, status: "correct", text },
+      ),
   });
+}
+
+async function spokenStep({
+  organizationId,
+  sentence,
+}: {
+  organizationId: string;
+  sentence: string;
+}) {
+  const [lesson, row] = await Promise.all([
+    libraryLessonFixture({ targetLanguage: "en" }),
+    sentenceFixture({ organizationId, sentence }),
+  ]);
+
+  return libraryStepFixture({ kind: "spokenAnswer", lessonId: lesson.id, sentenceId: row.id });
 }
 
 async function learnerWithWord(text = `rent${crypto.randomUUID().slice(0, 8)}`) {
@@ -71,15 +93,19 @@ async function learnerWithWord(text = `rent${crypto.randomUUID().slice(0, 8)}`) 
 }
 
 describe(schedulePronunciationReviews, () => {
-  it("brings mispronounced words back tomorrow, restarting a word already under review", async () => {
+  it("brings mispronounced words back tomorrow in the sentence they were missed in", async () => {
     const { user, word } = await learnerWithWord();
     const newWord = `deposit${crypto.randomUUID().slice(0, 8)}`;
 
     await pronunciationReviewFixture({ stage: 2, userId: user.id, wordId: word.id });
 
+    const missedIn = `The ${newWord} covers the ${word.word.toUpperCase()}?`;
+    await spokenStep({ organizationId: word.organizationId, sentence: missedIn });
+
     vi.useFakeTimers({ now: new Date("2026-09-28T00:30:00.000Z"), toFake: ["Date"] });
 
     const ids = await schedulePronunciationReviews({
+      missedIn,
       targetLanguage: "en",
       timeZone: TIME_ZONE,
       userId: user.id,
@@ -90,14 +116,26 @@ describe(schedulePronunciationReviews, () => {
     vi.useRealTimers();
 
     const reviews = await prisma.pronunciationReview.findMany({
-      include: { word: true },
+      include: { sentence: true, word: true },
       where: { id: { in: ids } },
     });
 
-    expect(reviews.map((review) => [review.word.word, review.stage, review.dueAt])).toStrictEqual(
+    expect(
+      reviews.map((review) => [
+        review.word.word,
+        review.stage,
+        review.dueAt,
+        review.sentence?.sentence,
+      ]),
+    ).toStrictEqual(
       expect.arrayContaining([
-        [word.word, 0, new Date("2026-09-28T03:00:00.000Z")],
-        [newWord, 0, new Date("2026-09-28T03:00:00.000Z")],
+        [word.word, 0, new Date("2026-09-28T03:00:00.000Z"), sentenceOf(word.word)],
+        [
+          newWord,
+          0,
+          new Date("2026-09-28T03:00:00.000Z"),
+          `The ${newWord} covers the ${word.word.toUpperCase()}?`,
+        ],
       ]),
     );
 
@@ -119,7 +157,23 @@ describe(schedulePronunciationReviews, () => {
       word: `İyi-${key}`,
     });
 
+    const [lesson, sentence] = await Promise.all([
+      libraryLessonFixture({ targetLanguage: "tr" }),
+      sentenceFixture({
+        organizationId: organization.id,
+        sentence: `Çok iyi-${key} bir gün.`,
+        targetLanguage: "tr",
+      }),
+    ]);
+
+    await libraryStepFixture({
+      kind: "spokenAnswer",
+      lessonId: lesson.id,
+      sentenceId: sentence.id,
+    });
+
     const ids = await schedulePronunciationReviews({
+      missedIn: sentence.sentence,
       targetLanguage: "tr",
       timeZone: TIME_ZONE,
       userId: user.id,
@@ -128,7 +182,67 @@ describe(schedulePronunciationReviews, () => {
     });
 
     const reviews = await prisma.pronunciationReview.findMany({ where: { id: { in: ids } } });
-    expect(reviews.map((review) => review.wordId)).toStrictEqual([voiced.id]);
+
+    expect(reviews.map((review) => [review.wordId, review.sentenceId])).toStrictEqual([
+      [voiced.id, sentence.id],
+    ]);
+  });
+
+  it("adds no review for a word with no sentence to say it in, nor for a sentence that's only the word", async () => {
+    const { user, word } = await learnerWithWord();
+
+    await spokenStep({ organizationId: word.organizationId, sentence: `${word.word}!` });
+
+    const schedule = (missedIn: string | null) =>
+      schedulePronunciationReviews({
+        missedIn,
+        targetLanguage: "en",
+        timeZone: TIME_ZONE,
+        userId: user.id,
+        userLanguage: "pt",
+        words: [word.word],
+      });
+
+    await expect(schedule(null)).resolves.toStrictEqual([]);
+    await expect(schedule(`${word.word}!`)).resolves.toStrictEqual([]);
+    await expect(prisma.pronunciationReview.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
+  it("keeps a review's sentence while it holds the word, and replaces one that lost it", async () => {
+    const { user, word } = await learnerWithWord();
+    const review = await pronunciationReviewFixture({ userId: user.id, wordId: word.id });
+
+    const elsewhere = await spokenStep({
+      organizationId: word.organizationId,
+      sentence: `We paid the ${word.word} early.`,
+    });
+
+    const schedule = () =>
+      schedulePronunciationReviews({
+        missedIn: `We paid the ${word.word} early.`,
+        targetLanguage: "en",
+        timeZone: TIME_ZONE,
+        userId: user.id,
+        userLanguage: "pt",
+        words: [word.word],
+      });
+
+    await schedule();
+
+    await expect(
+      prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
+    ).resolves.toMatchObject({ sentenceId: review.sentenceId });
+
+    await prisma.sentence.update({
+      data: { sentence: "I said nothing today." },
+      where: { id: review.sentenceId ?? "" },
+    });
+
+    await schedule();
+
+    await expect(
+      prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
+    ).resolves.toMatchObject({ sentenceId: elsewhere.sentenceId });
   });
 });
 
@@ -136,8 +250,11 @@ describe("pronunciation review writes", () => {
   it("changes nothing when a word already coming back tomorrow is missed again today", async () => {
     const { user, word } = await learnerWithWord();
 
+    await spokenStep({ organizationId: word.organizationId, sentence: sentenceOf(word.word) });
+
     const schedule = () =>
       schedulePronunciationReviews({
+        missedIn: sentenceOf(word.word),
         targetLanguage: "en",
         timeZone: TIME_ZONE,
         userId: user.id,
@@ -158,7 +275,7 @@ describe("pronunciation review writes", () => {
 });
 
 describe(getPronunciationReviews, () => {
-  it("lists the goal language's due words with the respelling and tip for the learner", async () => {
+  it("lists the goal language's due sentences, marking the word, with its respelling and tip", async () => {
     const { goal, user, word } = await learnerWithWord();
     const other = await userFixture();
 
@@ -166,10 +283,11 @@ describe(getPronunciationReviews, () => {
       data: { pronunciation: "RÉNT", tip: "O r é suave.", userLanguage: "pt", wordId: word.id },
     });
 
-    const [later, learned, spanish] = await Promise.all([
+    const [later, learned, spanish, dormant] = await Promise.all([
       wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
       wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
       wordFixture({ organizationId: word.organizationId, targetLanguage: "es" }),
+      wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
     ]);
 
     const [due] = await Promise.all([
@@ -182,7 +300,12 @@ describe(getPronunciationReviews, () => {
       pronunciationReviewFixture({ dueAt: null, stage: 3, userId: user.id, wordId: learned.id }),
       pronunciationReviewFixture({ language: "es", userId: user.id, wordId: spanish.id }),
       pronunciationReviewFixture({ userId: other.id, wordId: word.id }),
+      pronunciationReviewFixture({ sentenceId: null, userId: user.id, wordId: dormant.id }),
     ]);
+
+    const sentence = await prisma.sentence.findUniqueOrThrow({
+      where: { id: due.sentenceId ?? "" },
+    });
 
     const result = await getPronunciationReviews({ goalId: goal.id });
 
@@ -190,10 +313,15 @@ describe(getPronunciationReviews, () => {
       reviews: {
         goalId: goal.id,
         language: "en",
-        words: [
+        sentences: [
           {
-            audioUrl: word.audioUrl,
+            audioUrl: sentence.audioUrl,
             id: due.id,
+            pieces: [
+              { focus: false, text: "I said " },
+              { focus: true, text: word.word },
+              { focus: false, text: " today." },
+            ],
             respelling: "RÉNT",
             romanization: null,
             tip: "O r é suave.",
@@ -234,6 +362,7 @@ describe(answerPronunciationReview, () => {
       answerPronunciationReview({
         audio: AUDIO,
         fields: {
+          attemptId: crypto.randomUUID(),
           durationMs: 1200,
           goalId: goal.id,
           roundId: crypto.randomUUID(),
@@ -246,7 +375,7 @@ describe(answerPronunciationReview, () => {
     expect(assessPronunciation).not.toHaveBeenCalled();
   });
 
-  it("climbs a rung when the word is said right and records it as time spoken", async () => {
+  it("climbs a rung when the word is said right in its sentence and records it as time spoken", async () => {
     const { goal, user, word } = await learnerWithWord();
     const review = await pronunciationReviewFixture({ userId: user.id, wordId: word.id });
     const roundId = crypto.randomUUID();
@@ -255,7 +384,13 @@ describe(answerPronunciationReview, () => {
 
     const result = await answerPronunciationReview({
       audio: AUDIO,
-      fields: { durationMs: 1200, goalId: goal.id, roundId, timeZone: TIME_ZONE },
+      fields: {
+        attemptId: crypto.randomUUID(),
+        durationMs: 1200,
+        goalId: goal.id,
+        roundId,
+        timeZone: TIME_ZONE,
+      },
       reviewId: review.id,
     });
 
@@ -270,12 +405,51 @@ describe(answerPronunciationReview, () => {
     expect(updated.dueAt?.getTime()).toBeGreaterThan(Date.now() + MS_PER_DAY);
 
     expect(attempt).toMatchObject({
-      answer: { kind: "spoken", pronunciationReviewId: review.id, roundId, transcript: word.word },
+      answer: {
+        kind: "spoken",
+        pronunciationReviewId: review.id,
+        roundId,
+        transcript: sentenceOf(word.word),
+      },
       durationMs: 1200,
       evidence: null,
       isCorrect: true,
       targetLanguage: "en",
     });
+  });
+
+  it("grades and counts a recording sent twice only once, on one use of help", async () => {
+    const { goal, user, word } = await learnerWithWord();
+    const review = await pronunciationReviewFixture({ userId: user.id, wordId: word.id });
+
+    const fields = {
+      attemptId: crypto.randomUUID(),
+      durationMs: 1200,
+      goalId: goal.id,
+      roundId: crypto.randomUUID(),
+      timeZone: TIME_ZONE,
+    };
+
+    mockHeard({ heard: word.word, word: word.word });
+
+    const first = await answerPronunciationReview({ audio: AUDIO, fields, reviewId: review.id });
+    const again = await answerPronunciationReview({ audio: AUDIO, fields, reviewId: review.id });
+
+    expect(again).toStrictEqual(first);
+
+    const [attempts, help, updated] = await Promise.all([
+      prisma.attempt.count({ where: { userId: user.id } }),
+      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+      prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
+    ]);
+
+    expect({ attempts, help, stage: updated.stage }).toStrictEqual({
+      attempts: 1,
+      help: 1,
+      stage: 1,
+    });
+
+    expect(transcribeSpeech).toHaveBeenCalledTimes(2);
   });
 
   it("starts the word over when it still sounds different", async () => {
@@ -287,6 +461,7 @@ describe(answerPronunciationReview, () => {
     const result = await answerPronunciationReview({
       audio: AUDIO,
       fields: {
+        attemptId: crypto.randomUUID(),
         durationMs: 900,
         goalId: goal.id,
         roundId: crypto.randomUUID(),
@@ -295,13 +470,118 @@ describe(answerPronunciationReview, () => {
       reviewId: review.id,
     });
 
-    expect(result).toMatchObject({ grade: { isCorrect: false, transcript: "hent" } });
+    expect(result).toMatchObject({
+      grade: {
+        isCorrect: false,
+        pieces: [
+          { heard: null, status: null, text: "I said " },
+          { heard: "hent", status: "different", text: word.word },
+          { heard: null, status: null, text: " today." },
+        ],
+      },
+    });
 
     await expect(
       prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
     ).resolves.toMatchObject({ stage: 0 });
 
     await expect(prisma.mistake.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
+  it("grades only the word: a slip around it still climbs, and a lone word changes nothing", async () => {
+    const { goal, user, word } = await learnerWithWord();
+    const review = await pronunciationReviewFixture({ userId: user.id, wordId: word.id });
+
+    const fields = {
+      durationMs: 900,
+      goalId: goal.id,
+      roundId: crypto.randomUUID(),
+      timeZone: TIME_ZONE,
+    };
+
+    const neighborSlip = `I sad ${word.word} today.`;
+
+    mockTranscripts(word.word, word.word);
+
+    judgeHears({
+      transcript: word.word,
+      words: sentenceOf(word.word)
+        .split(" ")
+        .map((text) =>
+          text === word.word
+            ? { heard: null, issue: null, status: "correct", text }
+            : { heard: null, issue: null, status: "missed", text },
+        ),
+    });
+
+    await expect(
+      answerPronunciationReview({
+        audio: AUDIO,
+        fields: { ...fields, attemptId: crypto.randomUUID() },
+        reviewId: review.id,
+      }),
+    ).resolves.toStrictEqual({ status: "noSpeech" });
+
+    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    mockTranscripts(neighborSlip, neighborSlip);
+
+    judgeHears({
+      transcript: neighborSlip,
+      words: sentenceOf(word.word)
+        .split(" ")
+        .map((text) =>
+          text === "said"
+            ? { heard: "sad", issue: "sound", status: "different", text }
+            : { heard: null, issue: null, status: "correct", text },
+        ),
+    });
+
+    await expect(
+      answerPronunciationReview({
+        audio: AUDIO,
+        fields: { ...fields, attemptId: crypto.randomUUID() },
+        reviewId: review.id,
+      }),
+    ).resolves.toMatchObject({ grade: { isCorrect: true }, status: "graded" });
+
+    await expect(
+      prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
+    ).resolves.toMatchObject({ stage: 1 });
+  });
+
+  it("grades a take whose opening the microphone clipped when the word itself was heard", async () => {
+    const { goal, user, word } = await learnerWithWord();
+    const review = await pronunciationReviewFixture({ userId: user.id, wordId: word.id });
+    const clipped = `${word.word} today.`;
+
+    mockTranscripts(clipped, clipped);
+
+    judgeHears({
+      transcript: clipped,
+      words: sentenceOf(word.word)
+        .split(" ")
+        .map((text) =>
+          text === "I" || text === "said"
+            ? { heard: null, issue: null, status: "missed", text }
+            : { heard: null, issue: null, status: "correct", text },
+        ),
+    });
+
+    await expect(
+      answerPronunciationReview({
+        audio: AUDIO,
+        fields: {
+          attemptId: crypto.randomUUID(),
+          durationMs: 900,
+          goalId: goal.id,
+          micStartupMs: 900,
+          roundId: crypto.randomUUID(),
+          timeZone: TIME_ZONE,
+        },
+        reviewId: review.id,
+      }),
+    ).resolves.toMatchObject({ grade: { isCorrect: true }, status: "graded" });
   });
 
   it("passes a matching transcript when the audio model fails, but never fails on spelling alone", async () => {
@@ -311,11 +591,12 @@ describe(answerPronunciationReview, () => {
     const answer = (text: string) => {
       const outage = new Error("provider down");
       vi.mocked(assessPronunciation).mockRejectedValueOnce(outage).mockRejectedValueOnce(outage);
-      mockTranscripts(text, text);
+      mockTranscripts(sentenceOf(text), sentenceOf(text));
 
       return answerPronunciationReview({
         audio: AUDIO,
         fields: {
+          attemptId: crypto.randomUUID(),
           durationMs: 900,
           goalId: goal.id,
           roundId: crypto.randomUUID(),
@@ -345,13 +626,17 @@ describe(answerPronunciationReview, () => {
     };
 
     await expect(
-      answerPronunciationReview({ audio: AUDIO, fields, reviewId: review.id }),
+      answerPronunciationReview({
+        audio: AUDIO,
+        fields: { ...fields, attemptId: crypto.randomUUID() },
+        reviewId: review.id,
+      }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(
       answerPronunciationReview({
         audio: { bytes: new Uint8Array(), mediaType: "audio/webm" },
-        fields,
+        fields: { ...fields, attemptId: crypto.randomUUID() },
         reviewId: review.id,
       }),
     ).resolves.toStrictEqual({ status: "invalidAudio" });
@@ -374,10 +659,20 @@ describe(finishPronunciationRound, () => {
     const fields = { durationMs: 1500, goalId: goal.id, roundId, timeZone: TIME_ZONE };
 
     mockHeard({ heard: word.word, word: word.word });
-    await answerPronunciationReview({ audio: AUDIO, fields, reviewId: first.id });
+
+    await answerPronunciationReview({
+      audio: AUDIO,
+      fields: { ...fields, attemptId: crypto.randomUUID() },
+      reviewId: first.id,
+    });
 
     mockHeard({ heard: "wrong", word: second.word });
-    await answerPronunciationReview({ audio: AUDIO, fields, reviewId: next.id });
+
+    await answerPronunciationReview({
+      audio: AUDIO,
+      fields: { ...fields, attemptId: crypto.randomUUID() },
+      reviewId: next.id,
+    });
 
     const input = { goalId: goal.id, timeZone: TIME_ZONE };
 
@@ -429,7 +724,13 @@ describe(finishPronunciationRound, () => {
 
     await answerPronunciationReview({
       audio: AUDIO,
-      fields: { durationMs: 1500, goalId: goal.id, roundId, timeZone: TIME_ZONE },
+      fields: {
+        attemptId: crypto.randomUUID(),
+        durationMs: 1500,
+        goalId: goal.id,
+        roundId,
+        timeZone: TIME_ZONE,
+      },
       reviewId: review.id,
     });
 

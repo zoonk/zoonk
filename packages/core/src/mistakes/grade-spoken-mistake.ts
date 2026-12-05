@@ -308,6 +308,7 @@ async function recordSpokenPractice({
 
   if (outcome.status === "recorded" && outcome.recorded.attempt.evidence === "replay") {
     await schedulePronunciationReviews({
+      missedIn: step.content.targetText,
       targetLanguage: step.content.language,
       timeZone,
       userId,

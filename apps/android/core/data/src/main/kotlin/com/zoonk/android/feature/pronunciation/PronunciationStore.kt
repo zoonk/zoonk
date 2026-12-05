@@ -11,13 +11,13 @@ import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.toGradeOutcome
 import com.zoonk.api.models.PronunciationAnswerGrade
-import com.zoonk.api.models.PronunciationReviewWord
+import com.zoonk.api.models.PronunciationReviewSentence
 import com.zoonk.api.models.PronunciationReviews
 import com.zoonk.api.models.PronunciationRoundInput
 import com.zoonk.api.models.PronunciationRoundResult
 import java.util.UUID
 
-typealias ReviewWord = PronunciationReviewWord
+typealias ReviewSentence = PronunciationReviewSentence
 
 interface PronunciationApi {
     suspend fun reviews(
@@ -61,10 +61,12 @@ class LivePronunciationApi(
     ) = perform {
         api.streamingClients(session).language.answerPronunciationReview(
             reviewId = UUID.fromString(reviewId),
+            attemptId = recording.attemptId,
             durationMs = recording.durationMs,
             goalId = UUID.fromString(goalId),
             roundId = UUID.fromString(roundId),
             audio = recording.part(),
+            micStartupMs = recording.micStartupMs,
             timeZone = timeZone,
         )
     }
@@ -82,7 +84,6 @@ class LivePronunciationApi(
     }
 }
 
-/** The words due to say again, per goal. An answer changes them, so they follow the learner model. */
 class PronunciationStore(
     private val api: PronunciationApi,
     private val cache: AppCache,

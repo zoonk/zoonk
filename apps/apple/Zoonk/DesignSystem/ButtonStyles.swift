@@ -120,7 +120,7 @@ private struct ZoonkButton: View {
       // A button's icon stays at its words when they wrap, never above them as a row's does.
       .environment(\.labelIconStacks, false)
       // A list would set the icon in a column of its own, far from its words.
-      .labelReservedIconWidth(16)
+      .labelReservedIconWidth(iconBox)
       .labelIconToTitleSpacing(ZoonkButtonStyle.iconGap(controlSize))
       .typeStyle(typeStyle)
       .multilineTextAlignment(.center)
@@ -168,6 +168,10 @@ private struct ZoonkButton: View {
   private var isDestructive: Bool { configuration.role == .destructive }
 
   private var typeStyle: TypeStyle { isSmall ? .smallButton : .button }
+
+  private var iconBox: CGFloat {
+    16 * typeStyle.pointSize(dynamicTypeSize) / typeStyle.size
+  }
 
   private let verticalPadding: CGFloat = 6
 

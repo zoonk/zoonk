@@ -29,6 +29,10 @@
               DebugComposer()
             } else if section == "lessonBar" {
               DebugLessonBar()
+            } else if section == "pronunciation" {
+              DebugPronunciation()
+            } else if section == "emptyCatalog" {
+              DebugEmptyCatalog()
             } else if section == "unitPlan" || section == "unitPlanDone" {
               DebugUnitPlan(doneLeftOut: section == "unitPlanDone")
             } else if let writing = DebugLessonWait.writing(section) {
@@ -790,6 +794,125 @@
           "startDate": "2027-02-17", "state": "\(index == 0 ? "current" : "upcoming")" }
         """
       return try! JSONDecoder().decode(PlanPhase.self, from: Data(json.utf8))
+    }
+  }
+
+  /// `ZOONK_DEBUG_GALLERY=emptyCatalog` opens the catalog on a category with no courses.
+  private struct DebugEmptyCatalog: View {
+    @State private var catalog = CourseCatalogStore(
+      api: EmptyCatalogAPI(), language: "en", cache: AppCache(session: .preview()))
+    @State private var category: CourseCategory? = .law
+
+    var body: some View {
+      AllCoursesView(category: $category)
+        .environment(catalog)
+        .barTitleAfterHero(String(localized: catalogTitle(category)))
+    }
+  }
+
+  private struct EmptyCatalogAPI: CourseCatalogAPIClient {
+    func countCourses(language: String) async throws -> CourseCategoryCounts {
+      CourseCategoryCounts(counts: [.science: 12, .languages: 8, .math: 5], total: 25)
+    }
+
+    func listCourses(query: CourseCatalogQuery) async throws -> CourseCatalogPage {
+      CourseCatalogPage(courses: [], hasMore: false, nextCursor: nil)
+    }
+
+    func getCourse(id: String) async throws -> Course { throw APIError.notFound }
+    func getChapter(_ key: CatalogChapterKey) async throws -> CourseChapter {
+      throw APIError.notFound
+    }
+    func listCourseChapters(courseID: String) async throws -> [CourseChapter] { [] }
+    func listChapterLessons(_ key: CatalogChapterKey) async throws -> [CourseLesson] { [] }
+    func getLesson(_ key: CatalogLessonKey) async throws -> CatalogLesson {
+      throw APIError.notFound
+    }
+    func searchCatalog(query: CatalogSearchQuery) async throws -> CatalogSearchResults {
+      throw APIError.notFound
+    }
+  }
+
+  /// `ZOONK_DEBUG_GALLERY=pronunciation` draws a round's sentence in each state of its grade.
+  private struct DebugPronunciation: View {
+    private typealias Piece = Components.Schemas.PronunciationGradedPiece
+
+    private static let sentence = PronunciationRound.Sentence(
+      audioUrl: nil, id: "debug",
+      pieces: [
+        .init(focus: true, text: "Mia"),
+        .init(focus: false, text: " sorella dice che la "),
+        .init(focus: true, text: "mia"),
+        .init(focus: false, text: " casa è troppo piccola."),
+      ],
+      respelling: "MEE-ah", romanization: nil,
+      tip: "Italian has no long “ee”: keep the i short and open.", word: "mia")
+
+    private static let states: [(title: String, grade: PronunciationRound.Grade?)] = [
+      ("Ready", nil),
+      ("Right", grade(first: .correct, second: .correct)),
+      ("Heard as another word", grade(first: .correct, second: .different)),
+      ("Not heard", grade(first: .missed, second: .correct)),
+    ]
+
+    private static let heard = SpokenHeard(
+      words: [
+        .init(text: "Mia", status: .correct, heard: nil),
+        .init(text: "sorella", status: .missed, heard: nil),
+        .init(text: "dice", status: .correct, heard: nil),
+        .init(text: "mia", status: .different, heard: "Livia"),
+      ],
+      wordsToPractice: [
+        .init(text: "mia", audioUrl: nil, respelling: "MEE-ah", tip: nil),
+        .init(text: "sorella", audioUrl: nil, respelling: "so-REL-lah", tip: nil),
+      ])
+
+    private static func grade(first: Piece.StatusPayload, second: Piece.StatusPayload)
+      -> PronunciationRound.Grade
+    {
+      let heard = { (status: Piece.StatusPayload) in status == .different ? "Livia" : nil }
+
+      return PronunciationRound.Grade(
+        attemptId: "debug", isCorrect: first == .correct && second == .correct,
+        pieces: [
+          .init(heard: heard(first), status: first, text: "Mia"),
+          .init(heard: nil, status: nil, text: " sorella dice che la "),
+          .init(heard: heard(second), status: second, text: "mia"),
+          .init(heard: nil, status: nil, text: " casa è troppo piccola."),
+        ])
+    }
+
+    var body: some View {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 40) {
+          ForEach(Self.states, id: \.title) { state in
+            VStack(alignment: .leading, spacing: 12) {
+              Text(verbatim: state.title)
+                .typeStyle(.label)
+                .foregroundStyle(.mutedForeground)
+
+              PronunciationSentenceView(
+                sentence: Self.sentence, grade: state.grade, language: "it", owner: state.title)
+
+              if let grade = state.grade {
+                PronunciationGradeNote(verdict: grade.verdict, word: Self.sentence.word)
+              }
+            }
+          }
+
+          VStack(alignment: .leading, spacing: 12) {
+            Text(verbatim: "A lesson's words as heard")
+              .typeStyle(.label)
+              .foregroundStyle(.mutedForeground)
+
+            LessonSpokenWordsView(heard: Self.heard, language: "it")
+          }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .taskColumn()
+      }
+      .navigationTitle(Text(verbatim: "Say it again"))
+      .navigationBarTitleDisplayMode(.inline)
     }
   }
 

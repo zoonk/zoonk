@@ -31,6 +31,7 @@ import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.PrivateImages
 import com.zoonk.android.feature.activities.choiceAnswer
+import com.zoonk.android.feature.audio.previewSpeech
 import com.zoonk.android.feature.player.engine.HyperdriveStart
 import com.zoonk.android.feature.player.engine.LESSON_MAP_STEP_ID
 import com.zoonk.android.feature.player.engine.LessonAction
@@ -145,7 +146,7 @@ class LessonPlayerScreenshots {
             workedExampleStep("worked"),
             checkStep("quiz"),
             typedAnswerStep("why"),
-            spokenStep("say"),
+            spokenStep("say", targetText = "Tengo mucha hambre", translation = "I'm very hungry"),
             activityStep("act"),
             challengeStep("case"),
             summaryStep("end"),
@@ -246,10 +247,10 @@ class LessonPlayerScreenshots {
                             SpokenAnswerGrade.serializer(),
                             """
                             {"attemptId":"00000000-0000-4000-8000-000000000021","explanation":"Keep the h silent and start with the vowel sound.","isCorrect":false,"score":0.5,
-                             "transcript":"Tengo ambre","words":[{"heard":"Tengo","status":"correct","text":"Tengo"},{"heard":"ambre","status":"different","text":"hambre"}],
+                             "transcript":"Tengo ambre","words":[{"heard":"Tengo","status":"correct","text":"Tengo"},{"heard":null,"status":"missed","text":"mucha"},{"heard":"ambre","status":"different","text":"hambre"}],
                              "wordsToPractice":[{"audioUrl":null,"heard":"ambre","respelling":"AHM-breh","status":"different","text":"hambre","tip":"The h is silent in Spanish."}]}
                             """.trimIndent(),
-                        ).toStepResult("Tengo hambre")
+                        ).toStepResult("Tengo mucha hambre")
                 at(
                     *toQuiz(),
                     LessonAction.SkipSteps(listOf("quiz", "why")),
@@ -422,6 +423,7 @@ class LessonPlayerScreenshots {
                     LocalSnackbarHostState provides SnackbarHostState(),
                     LocalPrivatePictures provides pictures,
                     LocalChallengeTeam provides listOf("Priya"),
+                    LocalLessonSpeech provides previewSpeech(),
                 ) {
                     key(index) {
                         LessonPlayer(

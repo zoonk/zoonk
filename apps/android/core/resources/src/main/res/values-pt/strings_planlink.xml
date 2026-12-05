@@ -7,8 +7,6 @@
   "planlink_failed": "6074884771de4c8494ca4c140d7bf271ca7110f074962bb0b546abef739ccd3c",
   "planlink_make_it_yours": "238f1ae151de8194b6950aa85c2441ecde597ec99c1468469e790162c5edaaf3",
   "planlink_minutes_label": "91bd7353e9adfd5c61de55a210580070497e67405b48d4c85e6e4a2dc996d611",
-  "planlink_not_found": "3220e0a28dd328e59584e11b617bcec8f3ecccd21881f289b6e0c1b62947b9a6",
-  "planlink_not_found_description": "de3f538552ebd92c4e06a8a86be56beafa61df74304608a3e6ce51edba3d5508",
   "planlink_phases": "9649b043fad0df683df12ee7b4a4fd9679c762dcbd9deac943f9cba4c69cd84f",
   "planlink_refused": "d5e1fd4349cdc59c3a031fbd1455e36a1d472774d8d5c9b02aee72f4480aafbb",
   "planlink_skills": "daef5c8fde9a93b7a332589939c05ca860ee2206aa4edb5cdc3e7b9eeeb0e8da",
@@ -41,6 +39,4 @@
     </plurals>
     <!-- A phase's approximate study time. %1$s is a duration, such as "2 hr". -->
     <string name="planlink_about">~%1$s</string>
-    <string name="planlink_not_found">Este plano não está disponível</string>
-    <string name="planlink_not_found_description">O link pode ser antigo ou a pessoa que criou o plano parou de compartilhar.</string>
 </resources>

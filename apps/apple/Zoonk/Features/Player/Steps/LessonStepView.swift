@@ -567,7 +567,7 @@ private struct SpokenAnswerStepView: View {
     ClosingColumn(spacing: 12) {
       VStack(alignment: .leading, spacing: 4) {
         Text(content.targetText)
-          .typeStyle(.section.weight(.medium))
+          .typeStyle(.spokenSentence)
           .accessibilityAddTraits(.isHeader)
         if let romanization = content.romanization {
           Text(romanization).foregroundStyle(.mutedForeground)

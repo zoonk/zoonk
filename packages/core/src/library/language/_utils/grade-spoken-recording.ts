@@ -34,6 +34,7 @@ export async function gradeSpokenRecording({
     audio,
     expected: step.targetText,
     language: step.targetLanguage,
+    learnerLanguage: step.learnerLanguage,
     romanization: step.romanization,
     userId,
   });

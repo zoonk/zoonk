@@ -14,6 +14,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -122,8 +123,7 @@ internal fun DrawScope.drawTextMarks(
     ink: Color,
     code: Color,
 ) {
-    val fontSize = layout.layoutInput.style.fontSize
-    val em = (if (fontSize.isSpecified) fontSize else 16.sp).toPx()
+    val em = layout.em()
 
     marks.forEach { mark ->
         val spans = layout.lineSpans(mark.start, mark.end)
@@ -162,6 +162,68 @@ private fun DrawScope.drawCodeChip(
             cornerRadius = CornerRadius(ZoonkRadius.sm.toPx()),
         )
     }
+}
+
+/**
+ * Only spaces take the room: Android spreads letter spacing on both sides of a character, which would open a gap
+ * inside punctuation or an unspaced script.
+ */
+fun withWordBoxRoom(
+    text: AnnotatedString,
+    words: List<Pair<Int, Int>>,
+): AnnotatedString {
+    val spaces = words.flatMap { (start, end) -> listOf(start - 1, end) }.filter { it in text.indices && text[it] == ' ' }.distinct()
+    if (spaces.isEmpty()) return text
+    return AnnotatedString
+        .Builder(text)
+        .apply { spaces.forEach { addStyle(SpanStyle(letterSpacing = HIGHLIGHT_OUTSET.em), it, it + 1) } }
+        .toAnnotatedString()
+}
+
+fun DrawScope.drawWordBox(
+    layout: TextLayoutResult,
+    start: Int,
+    end: Int,
+    color: Color,
+) {
+    val em = layout.em()
+    layout.lineSpans(start, end).forEach { drawHighlight(it, em, color) }
+}
+
+fun DrawScope.drawWordLine(
+    layout: TextLayoutResult,
+    start: Int,
+    end: Int,
+    color: Color,
+    wavy: Boolean = false,
+) {
+    val em = layout.em()
+    layout.lineSpans(start, end).forEach { span ->
+        if (!wavy) {
+            val y = span.baseline + em * WORD_LINE_DROP_EM
+            drawLine(color, Offset(span.left, y), Offset(span.right, y), strokeWidth = 2.dp.toPx())
+            return@forEach
+        }
+        val center = span.baseline + em * WORD_WAVE_DROP_EM
+        val length = em * WORD_WAVE_LENGTH_EM
+        val step = length / WAVE_SAMPLES_PER_LENGTH
+        val path = Path().apply { moveTo(span.left, center) }
+        var x = span.left
+        while (x < span.right) {
+            x = minOf(x + step, span.right)
+            path.lineTo(x, center + em * WORD_WAVE_HEIGHT_EM * sin(TAU * (x - span.left) / length))
+        }
+        drawPath(
+            path,
+            color,
+            style = Stroke(maxOf(em * WORD_WAVE_STROKE_EM, 1.5.dp.toPx()), cap = StrokeCap.Round, join = StrokeJoin.Round),
+        )
+    }
+}
+
+private fun TextLayoutResult.em(): Float {
+    val fontSize = layoutInput.style.fontSize
+    return with(layoutInput.density) { (if (fontSize.isSpecified) fontSize else 16.sp).toPx() }
 }
 
 /** A box from the cap height to below the baseline, a little past the words, with soft corners: a marker stroke. */
@@ -241,3 +303,10 @@ private const val RIPPLE_WAVE = 3.7f
 private const val CURL_LENGTH = 0.7f
 private const val CURL_LIFT = 0.12f
 private const val UNDERLINE_WIDTH = 0.12f
+
+private const val WORD_LINE_DROP_EM = 0.17f
+private const val WORD_WAVE_DROP_EM = 0.24f
+private const val WORD_WAVE_HEIGHT_EM = 0.07f
+private const val WORD_WAVE_LENGTH_EM = 0.4f
+private const val WORD_WAVE_STROKE_EM = 0.065f
+private const val WAVE_SAMPLES_PER_LENGTH = 8
