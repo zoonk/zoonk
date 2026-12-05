@@ -56,4 +56,20 @@ describe(readPage, () => {
       url: "https://doc.fipi.ru/ege/fi_11_2027.zip",
     });
   });
+
+  it("keeps a picture's download link and resolves links from the page's base", async () => {
+    serve({
+      body: `<html><head><base href="/archives/"></head><body>
+        <h2>Physics paper</h2>
+        <a href="physics.pdf"><img src="/icons/pdf.png" alt="Download"></a>
+      </body></html>`,
+      contentType: "text/html",
+    });
+
+    const reading = await readPage("https://board.example.org/exams/index.html");
+
+    expect(reading.kind === "page" && reading.text).toContain(
+      "[Download](https://board.example.org/archives/physics.pdf)",
+    );
+  });
 });

@@ -7,16 +7,36 @@ import { type FetchedDocument, fetchDocument } from "./fetch-document";
 /** FIPI's page of every ЕГЭ paper's files, menus included, is about 45,000 characters. */
 const MAX_PAGE_LENGTH = 60_000;
 
-/** A page's own links are relative to it; a reader outside the page needs where they lead. */
-function resolveLinks({ nodes, url }: { nodes: OfficeContentNode[]; url: string }): void {
+const BASE_HREF = /<base\b[^>]*\bhref\s*=\s*["']?(?<href>[^"'\s>]+)/iu;
+
+/** Where the page's relative links start: its `<base>` when it names one, else its own address. */
+function findBaseUrl({ page, url }: { page: string; url: string }): string {
+  const href = BASE_HREF.exec(page)?.groups?.href;
+  return href && URL.canParse(href, url) ? new URL(href, url).toString() : url;
+}
+
+function resolveLink({ base, link }: { base: string; link: string }): string {
+  return URL.canParse(link, base) ? new URL(link, base).toString() : link;
+}
+
+/**
+ * A page's own links are relative to it, and a reader outside the page needs where they lead. A
+ * linked picture (a PDF icon as the download button) becomes its words, since pictures are dropped.
+ */
+function resolveLinks({ base, nodes }: { base: string; nodes: OfficeContentNode[] }): void {
   for (const node of nodes) {
     if (node.type === "text" && node.metadata?.link && node.metadata.linkType !== "internal") {
-      node.metadata.link = URL.canParse(node.metadata.link, url)
-        ? new URL(node.metadata.link, url).toString()
-        : node.metadata.link;
+      node.metadata.link = resolveLink({ base, link: node.metadata.link });
     }
 
-    resolveLinks({ nodes: node.children ?? [], url });
+    if (node.type === "image" && node.metadata?.link && node.metadata.linkType !== "internal") {
+      const link = resolveLink({ base, link: node.metadata.link });
+      const text = node.metadata.altText || node.metadata.title || link;
+
+      Object.assign(node, { metadata: { link, linkType: "external" }, text, type: "text" });
+    }
+
+    resolveLinks({ base, nodes: node.children ?? [] });
   }
 }
 
@@ -28,7 +48,7 @@ async function readPageLinks(document: FetchedDocument): Promise<PageReading> {
   const page = decodePage({ bytes: document.bytes, charset: document.charset, isHtml: true });
   const ast = await parseOffice(Buffer.from(page), { fileType: "html", ignorePageGeometry: true });
 
-  resolveLinks({ nodes: ast.content, url: document.url });
+  resolveLinks({ base: findBaseUrl({ page, url: document.url }), nodes: ast.content });
 
   const { value } = await ast.to("markdown", {
     generateIds: false,

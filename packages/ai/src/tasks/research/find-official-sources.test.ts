@@ -36,6 +36,41 @@ function boardDocument(documentType: string, index: number) {
   };
 }
 
+/** The model reads `page` once, then returns `documents`; only search found board.example.org. */
+async function searchReadingPage({
+  documents,
+  page,
+}: {
+  documents: ReturnType<typeof boardDocument>[];
+  page: string;
+}) {
+  vi.mocked(generateText).mockImplementation(async ({ tools }) => {
+    const input = { url: page };
+
+    const output = await tools?.read_page?.execute?.(input as never, {
+      context: {},
+      messages: [],
+      toolCallId: "1",
+    });
+
+    const result = createGenerateTextResult({ board: "Board", documents, officialFound: true });
+
+    const step = {
+      ...result.finalStep,
+      toolCalls: [{ input, toolName: "read_page" }],
+      toolResults: [{ input, output, toolName: "read_page" }],
+    };
+
+    return { ...result, sources: [{ url: "https://board.example.org/" }], steps: [step] } as never;
+  });
+
+  return findOfficialSources({
+    plan: { country: "RU", name: "ЕГЭ", officialDomains: ["fipi.ru"], queries: ["ЕГЭ физика"] },
+    readPage,
+    topic: "exam",
+  });
+}
+
 function readPlan(userPrompt: string): unknown {
   return JSON.parse(userPrompt.slice(userPrompt.indexOf("PLAN:\n") + "PLAN:\n".length));
 }
@@ -164,38 +199,26 @@ describe(findOfficialSources, () => {
       url: page,
     });
 
-    vi.mocked(generateText).mockImplementation(async ({ tools }) => {
-      const output = await tools?.read_page?.execute?.({ url: page } as never, {
-        context: {},
-        messages: [],
-        toolCallId: "1",
-      });
-
-      const result = createGenerateTextResult({
-        board: "ФИПИ",
-        documents: [
-          { ...boardDocument("syllabus", 1), title: "Физика", url: archive },
-          { ...boardDocument("pastPaper", 1), url: "https://invented.example.org/fi.zip" },
-        ],
-        officialFound: true,
-      });
-
-      const step = {
-        ...result.finalStep,
-        toolCalls: [{ toolName: "read_page" }],
-        toolResults: [{ output }],
-      };
-
-      return { ...result, sources: [{ url: page }], steps: [step] } as never;
-    });
-
-    const { data } = await findOfficialSources({
-      plan: { country: "RU", name: "ЕГЭ", officialDomains: ["fipi.ru"], queries: ["ЕГЭ физика"] },
-      readPage,
-      topic: "exam",
+    const { data } = await searchReadingPage({
+      documents: [
+        { ...boardDocument("syllabus", 1), title: "Физика", url: archive },
+        { ...boardDocument("pastPaper", 1), url: "https://invented.example.org/fi.zip" },
+      ],
+      page,
     });
 
     expect(readPage).toHaveBeenCalledWith(page);
     expect(data.documents.map((document) => document.url)).toStrictEqual([archive]);
+  });
+
+  it("never trusts a site only because the model asked to read it", async () => {
+    readPage.mockRejectedValue(new Error("Fetching failed with status 404"));
+
+    const { data } = await searchReadingPage({
+      documents: [{ ...boardDocument("notice", 1), url: "https://elsewhere.example.org/e.pdf" }],
+      page: "https://elsewhere.example.org/exam",
+    });
+
+    expect(data.documents).toStrictEqual([]);
   });
 });

@@ -11,17 +11,14 @@ describe(collectSearchedHosts, () => {
   it("collects sites from native sources and gateway tool results, without www", () => {
     const hosts = collectSearchedHosts({
       sources: [{ sourceType: "url", url: "https://www.gov.br/inep/pt-br/areas-de-atuacao/enem" }],
-      toolResults: [
+      toolOutputs: [
         {
-          output: {
-            results: [
-              {
-                title: "Edital",
-                url: "https://download.inep.gov.br/edital/2026/edital_enem_2026.pdf",
-              },
-            ],
-          },
-          type: "tool-result",
+          results: [
+            {
+              title: "Edital",
+              url: "https://download.inep.gov.br/edital/2026/edital_enem_2026.pdf",
+            },
+          ],
         },
       ],
     });

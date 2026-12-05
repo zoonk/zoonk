@@ -77,7 +77,9 @@ export async function runSearchTask<T>({
 
   const hosts = collectSearchedHosts({
     sources: result.sources,
-    toolResults: result.steps.flatMap((step) => step.toolResults),
+    toolOutputs: result.steps.flatMap((step): unknown[] =>
+      step.toolResults.map((tool): unknown => tool.output),
+    ),
   });
 
   return {
