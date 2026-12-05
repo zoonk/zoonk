@@ -191,7 +191,7 @@ private struct ListenButtons: View {
     let pace = listen.pace.wrappedValue
 
     VStack(alignment: .leading, spacing: 8) {
-      HStack(spacing: 8) {
+      ButtonRow(spacing: 8, wraps: true) {
         button(.normal) {
           Label {
             Text("Listen", tableName: "Voice")
