@@ -121,6 +121,13 @@ describe("planning the checks a diff needs", () => {
       "pnpm dev:queue pnpm --filter @zoonk/core test src/goals",
     );
 
+    const root = plan([file("packages/core/vitest.config.mts")]);
+
+    assert.equal(
+      commands(root)["test:@zoonk/core"],
+      "pnpm dev:queue pnpm --filter @zoonk/core test",
+    );
+
     const bare = plan([file("packages/core/src/goals/_utils/order.ts")], { tracked: [] });
 
     assert.equal(commands(bare)["test:@zoonk/core"], undefined);
@@ -199,16 +206,29 @@ describe("planning the checks a diff needs", () => {
 
     assert.equal(unitOnly["test:workflow:api"], undefined);
 
-    const noIntegrationBeside = lessons([
-      "apps/api/src/workflows/lessons/steps/claim-lesson-content-step.ts",
-    ]);
+    const step = lessons(["apps/api/src/workflows/lessons/steps/claim-lesson-content-step.ts"]);
+
+    assert.equal(step["test:api"], "pnpm dev:queue pnpm --filter api test src/workflows/lessons");
 
     assert.equal(
-      noIntegrationBeside["test:api"],
-      "pnpm dev:queue pnpm --filter api test src/workflows/lessons",
+      step["test:workflow:api"],
+      "pnpm dev:queue pnpm --filter api test:workflow src/workflows/lessons",
     );
 
-    assert.equal(noIntegrationBeside["test:workflow:api"], undefined);
+    const setup = lessons(["apps/api/setup-workflow-tests.ts"]);
+
+    assert.equal(setup["test:api"], "pnpm dev:queue pnpm --filter api test");
+    assert.equal(setup["test:workflow:api"], "pnpm dev:queue pnpm --filter api test:workflow");
+
+    const deleted = commands(
+      plan([file("apps/api/src/workflows/lessons/lesson-content-workflow.ts")], {
+        deleted: ["apps/api/src/workflows/lessons/lesson-content-retries.integration.test.ts"],
+        tracked,
+        workspaces: [...WORKSPACES, api],
+      }),
+    );
+
+    assert.equal(deleted["test:workflow:api"], undefined);
   });
 
   it("measures the pages a route file belongs to and asks what only a reader can tell", () => {
