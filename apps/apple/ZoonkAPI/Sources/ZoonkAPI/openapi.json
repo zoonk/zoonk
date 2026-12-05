@@ -31634,6 +31634,9 @@
             "$ref": "#/components/schemas/OnboardingDraftEditTargetRegion"
           },
           {
+            "$ref": "#/components/schemas/OnboardingDraftEditReadingScript"
+          },
+          {
             "$ref": "#/components/schemas/OnboardingDraftEditStudyTime"
           }
         ],
@@ -73614,6 +73617,37 @@
             "description": "One of the goal's `regionChoices`, or null for none",
             "type": "string",
             "pattern": "^[A-Z]{2}$"
+          }
+        },
+        "required": [
+          "field",
+          "goal",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "OnboardingDraftEditReadingScript": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "readingScript"
+            ]
+          },
+          "goal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9,
+            "description": "Which goal of the card, in order: 0 is the main goal"
+          },
+          "value": {
+            "description": "The script a language goal's learner reads it in, one of `getScriptChoices` for its language. Refused for a language written one way",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadingScript"
+              }
+            ]
           }
         },
         "required": [
