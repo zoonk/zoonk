@@ -270,6 +270,7 @@ filter:
     - updateCurrentUserMemorySettings
     - updateCurrentUserStudyReminder
     - updateGoal
+    - setCurrentUserReadingScript
     - updateGoalFocusTest
     - updateLibraryLessonClock
     - updateMemoryFact
