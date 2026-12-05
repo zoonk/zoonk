@@ -167,7 +167,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           directory="$RUNNER_TEMP/first-load-js"
-          [ -f "$directory/main.json" ] || jq '.["/[lang]/today"] -= 60000' "$directory/head.json" > "$directory/main.json"
+          [ -f "$directory/main.json" ] || cp "$directory/head.json" "$directory/main.json"
           node scripts/perf/first-load-js.mts compare --base "$directory/main.json" \
             --head "$directory/head.json" --base-commit "${BASE_SHA:0:10}" \
             --head-commit "${HEAD_SHA:0:10}" --out "$directory/report.md" >> "$GITHUB_OUTPUT"
