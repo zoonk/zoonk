@@ -55,10 +55,7 @@ import com.zoonk.android.ui.theme.zoonkType
 /** A group with too few answers to count draws no result: a dash for its value, and among the rings a dashed circle. */
 internal enum class PatternState { Best, Counted, Empty }
 
-/**
- * [value] and [note] are the tooltip's lines; [label] is the name under the column, [name] in full, with its [hours] beside it.
- * A ring holds its [icon].
- */
+/** [value] and [note] are the tooltip's lines; [label] is the name under the column, [name] in full, with its [hours] beside it. */
 internal data class PatternColumn(
     val name: String,
     val label: String,
@@ -140,7 +137,6 @@ internal fun PatternChart(
     }
 }
 
-/** What a dash stands for, under the chart that shows one. */
 @Composable
 internal fun PatternLegend(text: String) {
     Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
@@ -275,7 +271,6 @@ private fun PatternPlot(
     }
 }
 
-/** The ring is its share right around the time's icon: solid for the best time, quieter for the others, as the bars are. */
 @Composable
 private fun TimeRing(column: PatternColumn) {
     val scheme = MaterialTheme.colorScheme
