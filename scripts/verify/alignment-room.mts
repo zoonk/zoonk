@@ -12,12 +12,15 @@ import {
 /**
  * A bar's note sits as far from its line as the buttons sit from the note (craft S2): from the
  * note's line to the top of what it draws first, its first line or a taller control beside it,
- * and from the note's box to the buttons. A bar with no note shown has nothing to judge.
+ * and from the note's box to the buttons. Over a verdict's band the band is what sits under the
+ * note, inside the note's box: from its last line to the band. A bar with no note shown has
+ * nothing to judge.
  */
 export function roomLeads(context: Context, read: Group): AlignmentFinding[] {
   const placed = read.parts.filter((part) => part.row === null);
   const note = placed.find((part) => part.part === "note");
   const buttons = placed.find((part) => part.part === "end");
+  const band = placed.find((part) => part.part === "band");
 
   if (!note) {
     return [];
@@ -52,7 +55,12 @@ export function roomLeads(context: Context, read: Group): AlignmentFinding[] {
   }
 
   const above = Math.min(note.firstLine[1], ink.top) - note.bounds[1];
-  const below = buttons.bounds[1] - (note.bounds[1] + note.bounds[3]);
+  const lines = typeof note.lines === "number" ? note.lines : 1;
+  const lastLineBottom = note.firstLine[1] + lines * note.firstLine[3];
+
+  const below = band
+    ? band.bounds[1] - Math.max(lastLineBottom, ink.bottom)
+    : buttons.bounds[1] - (note.bounds[1] + note.bounds[3]);
 
   if (Math.abs(above - below) <= EDGE) {
     return [];
