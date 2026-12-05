@@ -19,7 +19,11 @@ enum SoundCue: String, CaseIterable, Sendable {
     switch self {
     case .crack: [SoundHapticStep(at: 0, kind: .rigid)]
     case .day: [SoundHapticStep(at: 0, kind: .success)]
-    case .done: [SoundHapticStep(at: 0, kind: .success)]
+    case .done:
+      [
+        SoundHapticStep(at: 0, kind: .light),
+        SoundHapticStep(at: 0.18, kind: .success),
+      ]
     case .encore: [SoundHapticStep(at: 0, kind: .soft)]
     case .fanfare:
       [
@@ -27,9 +31,17 @@ enum SoundCue: String, CaseIterable, Sendable {
         SoundHapticStep(at: 0.46, kind: .light),
       ]
     case .knock: [SoundHapticStep(at: 0, kind: .soft)]
-    case .level: [SoundHapticStep(at: 0, kind: .success)]
+    case .level:
+      [
+        SoundHapticStep(at: 0, kind: .light),
+        SoundHapticStep(at: 0.26, kind: .success),
+      ]
     case .miss: [SoundHapticStep(at: 0, kind: .soft)]
-    case .mission: [SoundHapticStep(at: 0, kind: .light)]
+    case .mission:
+      [
+        SoundHapticStep(at: 0, kind: .light),
+        SoundHapticStep(at: 0.12, kind: .light),
+      ]
     case .right:
       [
         SoundHapticStep(at: 0, kind: .light),

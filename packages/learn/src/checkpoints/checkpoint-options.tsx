@@ -3,6 +3,7 @@
 import { type CheckpointQuestion } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
+import { useAnswerFeel } from "../_components/answer-feel";
 import { AnswerOption, AnswerOptionGroup } from "../_components/answer-option";
 import { ItemLine } from "../questions/item-text";
 import { useTrueFalseLabels } from "../questions/use-true-false-labels";
@@ -50,6 +51,7 @@ export function CheckpointOptions({
   verdict: Verdict;
 }) {
   const { checkpoint } = useCheckpointScreen();
+  const { onPick } = useAnswerFeel();
   const { answerLabel } = useTrueFalseLabels(checkpoint.trueFalseLabels);
   const isLocked = locked || verdict !== null;
 
@@ -64,6 +66,7 @@ export function CheckpointOptions({
     }
 
     const answer = toAnswer({ format: question.format, index });
+    onPick();
     onSelect(isPicked({ answer: selected, index }) ? null : answer);
     return undefined;
   }

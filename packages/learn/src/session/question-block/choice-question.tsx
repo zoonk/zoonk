@@ -3,6 +3,7 @@
 import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { useRef, useState } from "react";
+import { useAnswerFeel } from "../../_components/answer-feel";
 import { AnswerOption, AnswerOptionGroup } from "../../_components/answer-option";
 import { useFocusMainActionWhenComplete } from "../../_components/question-actions";
 import { ItemLine } from "../../questions/item-text";
@@ -49,6 +50,7 @@ export function ChoiceQuestion({
   const locked = disabled || result !== null;
   const multi = isMultiPick(select);
   const shownPicks = result?.picked ?? picks;
+  const { onPick } = useAnswerFeel();
 
   // "Select all that apply" counts as answered after one pick, while the learner may still pick more.
   useFocusMainActionWhenComplete({
@@ -57,6 +59,8 @@ export function ChoiceQuestion({
   });
 
   const pick = (index: number) => {
+    onPick();
+
     if (multi) {
       const next = togglePick(picks, index);
       setPicks(next);

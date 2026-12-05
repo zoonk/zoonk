@@ -339,11 +339,10 @@ struct LessonStageView: View {
       .slowCheck(state.phase == .checking, isSlow: $isCheckSlow)
       .simultaneousGesture(TapGesture().onEnded { store.touches += 1 })
       .scrollDismissesKeyboard(.interactively)
-      .onChange(of: state.countedVerdict(step.id)) { _, isCorrect in
-        if let isCorrect, !state.reviewing {
-          Sounds.shared.play(isCorrect ? .right : .miss, silent: !store.soundsEnabled)
-        }
-      }
+      .answerSounds(
+        verdict: state.countedVerdict(step.id).map(SoundCue.verdict), live: !state.reviewing,
+        soundsEnabled: store.soundsEnabled
+      )
       .onChange(of: shown?.fixing == true) { _, isFixing in
         if isFixing, !state.reviewing {
           Sounds.shared.play(.miss, silent: !store.soundsEnabled)

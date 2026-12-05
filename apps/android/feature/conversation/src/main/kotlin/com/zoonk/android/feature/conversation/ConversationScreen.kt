@@ -33,6 +33,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.livecall.LiveCall
@@ -256,6 +257,7 @@ private fun Conversation(
             navigate = exits::open,
             goalId = conversation.goalId,
             lastActions = { main -> Button(onClick = wayOn, modifier = main) { Text(stringResource(wayOnLabel)) } },
+            openingSound = SoundCue.Done,
             opening = { page ->
                 when {
                     conversation.kind == LanguageConversation.Kind.SPEAKING_MOCK -> {

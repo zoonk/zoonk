@@ -1,12 +1,13 @@
 "use client";
 
+import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { AnswerOption, AnswerOptionGroup } from "@zoonk/learn/_components/answer-option";
 import { type AnswerOptionResult } from "@zoonk/learn/_components/answer-tone";
 import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { usePlayerAnswerFeel, usePlayerInteractionState } from "../player-context";
+import { usePlayerInteractionState } from "../player-context";
 import { PlayerRichText } from "./player-rich-text";
 import { ContextText, QuestionText } from "./question-text";
 import { InteractiveStepLayout } from "./step-layouts";
@@ -100,7 +101,7 @@ export function PlayerChoiceSceneOptions({
   const t = useExtracted();
   const interactionState = usePlayerInteractionState();
   const isDisabled = isLocked || isChecked;
-  const { arrives, onPick } = usePlayerAnswerFeel();
+  const { arrives, onPick } = useAnswerFeel();
 
   const pick = (key: string) => {
     onPick();

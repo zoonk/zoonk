@@ -8,7 +8,7 @@ One set of thirteen sounds, the same on web, iOS and Android, each with its hapt
 | ------------------- | ------------------------------------------------------------------------------------------------- |
 | `select`            | The learner picks an option: the quietest and shortest, its pitch a little different on each play |
 | `right`, `miss`     | A check lands; `miss` is softer than `right` and never scolds                                     |
-| `done`              | A task's Done screen opens                                                                        |
+| `done`              | A task's Done screen, or a result's own page, opens                                               |
 | `mission`           | A mission's screen, or a tenth of Energy                                                          |
 | `level`             | A level, a finished chapter, today's missions all done                                            |
 | `fanfare`           | A milestone or a certificate                                                                      |
@@ -30,5 +30,6 @@ A new moment takes the sound of the kind it belongs to. A fourteenth sound needs
 ## In code
 
 - **The score is the source:** `packages/ui/src/lib/sound-score.ts` holds each sound's notes, haptic and pitch variation as plain data. `pnpm sounds` renders the WAVs for the three apps and writes the iOS and Android lists; a test fails when a committed file differs from a fresh render, so a sound changes in one place.
+- **Every question run sounds the same.** On the web a run gives its answer controls `AnswerFeelContext` from `useQuestionRunFeel` (`@zoonk/learn/_components/answer-feel`): picks play `select`, each check `right` or `miss` once. A result's own page plays `done` as `ResultStory` opens it; a story's other screens play their beat's sound. iOS and Android follow the same rules.
 - **One player per app.** On the web, `playSound(name, { silent })` (`@zoonk/ui/lib/sounds`) plays the sound and its haptic; `silent` is the learner's setting, and every caller passes it. Lint refuses `new Audio`, `new AudioContext` and `navigator.vibrate` outside the player and the speech and recording code. iOS and Android have the same player over the generated list.
 - **Loudness.** No sound is louder than `right`, and all sit well under speech. Judge a new or changed sound by ear on a phone's speaker, and by its loudness and spectrogram on the playground's page.
