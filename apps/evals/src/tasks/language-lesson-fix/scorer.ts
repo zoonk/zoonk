@@ -52,6 +52,13 @@ export const scoreLanguageLessonFix: TaskScorer<LanguageLessonFixExpected> = ({
     return createFixedScore({ conclusion: `Left “${expected.gone}” in its ${field}.`, score: 4 });
   }
 
+  if (expected.wanted && !JSON.stringify(value).includes(expected.wanted)) {
+    return createFixedScore({
+      conclusion: `Its ${field} doesn't write “${expected.wanted}”.`,
+      score: 4,
+    });
+  }
+
   return changed > MAX_CHANGED_ITEMS
     ? createFixedScore({ conclusion: `Fixed it, but changed ${changed} parts.`, score: 7 })
     : createFixedScore({ conclusion: "Fixed only what the finding names.", score: 10 });

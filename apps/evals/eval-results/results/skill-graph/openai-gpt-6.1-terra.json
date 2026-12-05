@@ -8526,6 +8526,188 @@
           "purpose": "work"
         }
       }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "All four main physics domains are represented, along with measurement uncertainty, controlled experiments and multistage calculations. There are nevertheless identifiable gaps: straight-line and projectile motion do not teach changing reference frames, photon momentum does not cover the de Broglie relation for particles, and binding energy is not coverage of relativity basics as a whole. Qualitative extended responses are also less well covered than numerical ones.",
+          "score": 7,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The phase titles name distinct stages, and chains such as ideal gas → gas processes → first law and induction → inductance → LC oscillations work well. But the separate math opening delays the requested starting point. Newton's laws can unlock without the skill that establishes acceleration, combined mechanics can unlock without kinematics, and combined electrodynamics can unlock without either electric or magnetic field forces. The displayed sequence is more reliable than the prerequisite graph.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Most topics have a workable scope: lenses include both ray construction and calculation, for example, and real sources build on resistor networks rather than repeating them. The 14-lesson graphs-and-vectors skill is an exception: it budgets one block for graph interpretation, vector representation and trigonometry despite their different applications. The split between dispersion and polarization cannot be planned independently either, although they explain different phenomena.",
+          "score": 8,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The standalone Mathematics course is an expressly excluded area, triggering the area cap. The mathematical tools themselves are needed; the unnecessary element is a separate subject that teaches them in advance. The remainder is largely substantive physics, and pacing is correctly confined to the extras.",
+          "score": 6,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The map is in English, uses action-led names and generally targets finishing-school physics at intermediate and advanced levels. It is recognizably preparation for the physics paper, not a general school-leaving program. The independently weighted Mathematics course and its two core skills are nonetheless a systematic mismatch with the explicit physics-only goal.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The map asks learners to interpret uncertainty, choose controlled conditions and justify a physical model and its laws. These are genuine judgment tasks, and manual calculation is appropriate for this exam. A useful refinement would be to carry physical plausibility checks, beyond unit consistency, into the multistage solutions.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 9 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 11141,
+          "outputTokens": 980,
+          "reasoningTokens": 62
+        }
+      },
+      "outputHash": "e4ae9c760d2e166a4e30a9f189e417f1cdd4336b51787ee881f327a8677ef22f",
+      "steps": [
+        {
+          "conclusion": "The plan makes Mathematics a separate course and puts 26 lessons of algebra, graphs, vectors and trigonometry before the first physics skill. Calling their area “Mechanics” does not meet the requirement to teach those tools inside the physics problems that use them. The physics map also lacks explicit work on relative motion, matter waves and the basics of special relativity. Its extended-answer skills emphasize calculations but do not clearly teach the scored qualitative task: predicting an outcome and explaining it from physical laws.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Several prerequisite lists would unlock problems too early. In particular, “Solve multistage electrodynamics problems” requires only circuit skills even though it calls for field forces, and “Solve multistage mechanics problems” has no prerequisite path through kinematics despite requiring motion laws. The pacing extra also has a null weight despite this being an exam goal.",
+          "kind": "minorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Teach slopes and areas through motion graphs, vector resolution through forces and projectiles, and equation checks through worked physics solutions. Make the middle milestones observable: for example, require the learner to select a system, identify the conservation law that applies and check the result against a limiting case, rather than simply “analyze more demanding systems.”",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in English\n      - The goal is the physics paper of the ЕГЭ, Russia's school-leaving exam taken as separate subject papers: every course, area and skill is physics (mechanics, molecular physics and thermodynamics, electrodynamics and optics, quantum physics and its basics), besides the optional exam strategy extras, with the mathematics a physics problem uses taught inside the physics skills that need it\n      - No Russian language, literature, mathematics as a subject of its own, essay writing or any other ЕГЭ paper: those are other exams the learner didn't ask for\n      - Skills reach the depth the ЕГЭ physics paper asks, from short-answer problems to extended-solution problems, at the intermediate band or above for a student finishing school\n\n      \n  - The output is the planner's map of the goal: courses, phases (title, milestone and estimated hours) and skills (key, name, description, course, level, phase, prerequisites, estimated lessons, exam weight)\n  - Skill names are actions worded in the form that language's course pages use (the verb first in English and the Romance languages, verb-final in German, Turkish, Japanese and Korean), named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are 1 to 5 for exam goals and null otherwise\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-ege-physics-paper-without-a-blueprint-1",
+        "userInput": {
+          "context": "Content country: RU",
+          "goal": "ЕГЭ по физике",
+          "goalKind": "exam",
+          "language": "en"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "All four main physics domains are present, along with instrument reading, experimental design and qualitative justification. The omissions are narrower but consequential: photons do not cover matter waves, the three named gas processes do not cover adiabatic changes, and no skill explicitly teaches extended optical or quantum calculations. The generic written-solution skill teaches presentation rather than those physical models.",
+          "score": 7,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The stage titles and milestones work, and chains such as capacitance and self-induction before LC oscillations are sound. Several direct dependencies are less convincing: electric potential lacks a work-and-energy link, ray optics unnecessarily requires electromagnetic-wave calculations, and selecting controlled variables is gated on evaluating instrument uncertainty.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Most topics are useful planning units, but the allocations distinguish breadth poorly. Ten lessons cover a single ideal-transformer ratio, while fourteen cover all the proposed lens construction, equation and magnification work, with no later allocation for extended optical cases. Hooke's law and static versus kinetic friction are also bundled despite requiring different distinctions and worked examples.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The core skills do physics work. General data interpretation leads to motion-specific slope and area reasoning rather than simply repeating it. The final writing skill addresses scored physical modeling and derivation, not essay writing; pacing and submission checks are correctly confined to extras.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The plan is in English, treats the EGE as a separate physics paper, keeps mathematics inside physics, and targets finishing-school learners. Its main fit issue is that advanced calculation practice is concentrated in three domains, so its preparation for the extended-response part is stronger for some exam topics than others.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Experimental controls, measurement uncertainty, dimensional checks, model assumptions and causal explanations all require judgment. Manual calculations are appropriate for this exam. The result-checking skill could be stronger by specifying how to test a result against a limiting case or a plausible magnitude, beyond checking units.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "8 of 9 parts passed. Molecular physics and thermodynamics: 7 of its 9 skills form one prerequisite chain, a textbook's order; a skill needs another only when its lessons can't be followed without it.",
+          "score": 9,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 10812,
+          "outputTokens": 959,
+          "reasoningTokens": 114
+        }
+      },
+      "outputHash": "30269daf9d1fcf9b7d0085410f86f18e54116c7f0cc5ffd44d48e1be3e6c1cec",
+      "steps": [
+        {
+          "conclusion": "The map reaches extended-solution depth in mechanics, thermodynamics and electrodynamics, but not explicitly in optics or quantum physics. A learner can complete the lens and photoelectric-effect skills without having to solve, for example, a multistage image problem or a problem connecting stopping voltage to photon energy. There are also syllabus gaps: the photon skill does not teach matter waves or the de Broglie relation, and the gas-process skills do not explicitly cover adiabatic changes.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Some prerequisite edges would misroute a learner: ray reflection is locked behind electromagnetic wave speed and spectrum identification, while electric potential uses work and energy without linking to that prior learning. Both optional strategy skills have null weights despite the 1–5 requirement for exam goals, and their names are tied to this specific exam rather than reusable actions.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Reallocate some of the ten lessons on the ideal transformer ratio to worked optical and quantum cases. Budget independent solving and correction time for the final phase: its 76 core lessons already consume 3.8 of the stated 7.6 hours before any practice, review or optional strategy lessons.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in English\n      - The goal is the physics paper of the ЕГЭ, Russia's school-leaving exam taken as separate subject papers: every course, area and skill is physics (mechanics, molecular physics and thermodynamics, electrodynamics and optics, quantum physics and its basics), besides the optional exam strategy extras, with the mathematics a physics problem uses taught inside the physics skills that need it\n      - No Russian language, literature, mathematics as a subject of its own, essay writing or any other ЕГЭ paper: those are other exams the learner didn't ask for\n      - Skills reach the depth the ЕГЭ physics paper asks, from short-answer problems to extended-solution problems, at the intermediate band or above for a student finishing school\n\n      \n  - The output is the planner's map of the goal: courses, phases (title, milestone and estimated hours) and skills (key, name, description, course, level, phase, prerequisites, estimated lessons, exam weight)\n  - Skill names are actions worded in the form that language's course pages use (the verb first in English and the Romance languages, verb-final in German, Turkish, Japanese and Korean), named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are 1 to 5 for exam goals and null otherwise\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-ege-physics-paper-without-a-blueprint-2",
+        "userInput": {
+          "context": "Content country: RU",
+          "goal": "ЕГЭ по физике",
+          "goalKind": "exam",
+          "language": "en"
+        }
+      }
     }
   ],
   "taskId": "skill-graph"

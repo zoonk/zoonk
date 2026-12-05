@@ -349,6 +349,17 @@ describe(generateLanguageAudio, () => {
     expect(checkWordPronunciationMock).not.toHaveBeenCalled();
   });
 
+  it("checks a Serbian word in Latin letters for an English reading, but never one in Cyrillic or digits", async () => {
+    writeWordIpaMock.mockResolvedValue(wordIpa({ englishIpa: null, ipa: "ˈdʒem" }));
+    generateSpeechWithProviderMock.mockRejectedValue(new Error("unavailable"));
+
+    await generateLanguageAudio({ language: "sr", text: "džem" });
+    await generateLanguageAudio({ language: "sr", text: "џем" });
+    await generateLanguageAudio({ language: "ja", text: "12" });
+
+    expect(writeWordIpaMock).toHaveBeenCalledExactlyOnceWith({ language: "sr", word: "džem" });
+  });
+
   it("voices a look-alike word English says with the same sounds like any other word", async () => {
     writeWordIpaMock.mockResolvedValue(wordIpa({ englishIpa: "æn", ipa: "ˈæn" }));
     generateSpeechWithProviderMock.mockRejectedValue(new Error("unavailable"));

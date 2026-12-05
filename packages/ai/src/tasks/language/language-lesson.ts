@@ -1,5 +1,5 @@
 import "server-only";
-import { isSameLanguage, usesNonLatinScript } from "@zoonk/utils/languages";
+import { isSameLanguage } from "@zoonk/utils/languages";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -203,7 +203,6 @@ export function formatLanguageLessonInputs(params: LanguageLessonInputs): string
     TARGET_LANGUAGE: ${languages.targetLanguageName}
     LEARNER_LANGUAGE: ${languages.userLanguageName}
 ${formatLocalContext({ country: null, language: params.targetLanguage, register: false })}
-    NEEDS_ROMANIZATION: ${usesNonLatinScript(params.targetLanguage) ? "yes" : "no"}
     LEVEL: ${params.level}
     UNIT: ${params.unitTitle}
     UNIT_CAN_DOS:

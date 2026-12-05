@@ -54,6 +54,14 @@ describe(parseInvocation, () => {
       method: "POST",
       path: "/staff/exam-goal-repair",
     });
+
+    expect(
+      sentRequest(["staff", "repair-exam-goal", "goal-1", "--paper", "ЕГЭ по физике"]),
+    ).toStrictEqual({
+      body: { apply: false, goalId: "goal-1", paper: "ЕГЭ по физике" },
+      method: "POST",
+      path: "/staff/exam-goal-repair",
+    });
   });
 
   it("previews a goal breadth repair by default and refuses an unknown breadth", () => {
@@ -98,7 +106,7 @@ describe(parseInvocation, () => {
 
   it("refuses an exam goal repair that names no answer or two", () => {
     expect(() => parseInvocation(["staff", "repair-exam-goal", "goal-1"])).toThrow(
-      "either --country or --choice",
+      "one of --country, --choice or --paper",
     );
 
     expect(() =>
@@ -111,7 +119,11 @@ describe(parseInvocation, () => {
         "--choice",
         "Discipline=Mechanical",
       ]),
-    ).toThrow("either --country or --choice");
+    ).toThrow("one of --country, --choice or --paper");
+
+    expect(() =>
+      parseInvocation(["staff", "repair-exam-goal", "goal-1", "--country", "RU", "--paper", "ЕГЭ"]),
+    ).toThrow("one of --country, --choice or --paper");
 
     expect(() =>
       parseInvocation(["staff", "repair-exam-goal", "goal-1", "--choice", "Mechanical"]),

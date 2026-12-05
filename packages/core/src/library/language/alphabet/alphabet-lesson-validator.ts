@@ -4,13 +4,13 @@ import {
   listAlphabetScreens,
   pickWholeLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
+import { hasLatinLetter } from "@zoonk/utils/languages";
 import { buildAlphabetLessonSteps } from "./alphabet-lesson-steps";
 
 export type AlphabetCheck = { passed: boolean; problem: string };
 
 type Letter = PublishedAlphabetLesson["letters"][number];
 
-const LATIN_LETTER = /\p{Script=Latin}/u;
 const MAX_FORMS = 4;
 const JOINING_SCRIPTS = new Set(["Adlm", "Arab", "Mong", "Nkoo", "Syrc"]);
 const FINAL_FORM_SCRIPTS = new Set(["Grek", "Hebr"]);
@@ -20,7 +20,7 @@ function comparable(text: string): string {
 }
 
 function isScriptText(text: string): boolean {
-  return text.trim().length > 0 && !LATIN_LETTER.test(text);
+  return text.trim().length > 0 && !hasLatinLetter(text);
 }
 
 function showsItsSyllable(letter: Letter): boolean {
@@ -90,7 +90,7 @@ export function checkAlphabetLesson({
       problem: "A symbol is empty or written in Latin letters.",
     },
     {
-      passed: lesson.letters.every((letter) => LATIN_LETTER.test(letter.readingAid)),
+      passed: lesson.letters.every((letter) => hasLatinLetter(letter.readingAid)),
       problem: "A letter's romanization has no Latin letters.",
     },
     {

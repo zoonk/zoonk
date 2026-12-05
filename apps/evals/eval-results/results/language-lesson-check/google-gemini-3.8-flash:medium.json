@@ -6,7 +6,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "4562af7a4a4e8ad5ea745d4d1a0db6919edd27d0ad9418bacb394c6eca8db79b",
+      "outputHash": "907cd6064db9e34f9b57e5a88ecfc5e8a9f7d152755be9476a6f9a05a1b252d4",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -182,24 +182,24 @@
     {
       "classification": {
         "expected": "pass",
-        "predicted": "pass"
+        "predicted": "fail"
       },
-      "outputHash": "44edafc735b4a0f3b24b8e86887ad1240dd080f7448393739b43302b29e29b79",
+      "outputHash": "b8e199233d99f73757733ad798f46cccc14637d54d1f10203ef3a6dfea956735",
       "steps": [
         {
-          "conclusion": "No blocking issues.",
+          "conclusion": "[screen 11] The audio and target sentence use “Arrivederci, a domani”, but neither “arrivederci” nor “a domani” was taught earlier in the lesson or listed in KNOWN_WORDS, so the question has no right answer from what the learner has seen. [screen 13] The prompt asks the learner to say “Arrivederci, a domani”, but this expression was never taught in the lesson and is not listed in KNOWN_WORDS.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "No blocking issues.",
+          "conclusion": "[screen 11] The audio and target sentence use “Arrivederci, a domani”, but neither “arrivederci” nor “a domani” was taught earlier in the lesson or listed in KNOWN_WORDS, so the question has no right answer from what the learner has seen. [screen 13] The prompt asks the learner to say “Arrivederci, a domani”, but this expression was never taught in the lesson and is not listed in KNOWN_WORDS.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "No blocking issues.",
+          "conclusion": "[screen 11] The audio and target sentence use “Arrivederci, a domani”, but neither “arrivederci” nor “a domani” was taught earlier in the lesson or listed in KNOWN_WORDS, so the question has no right answer from what the learner has seen. [screen 13] The prompt asks the learner to say “Arrivederci, a domani”, but this expression was never taught in the lesson and is not listed in KNOWN_WORDS.",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 6
         }
       ],
       "testCase": {
@@ -362,7 +362,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "0c3906ab2c80b95e4804acc2a4042876bc51bb6553158839f87980a4af84aa76",
+      "outputHash": "4af64d1342a1f4b2e311de7a4582f3ea01593b5a6c541980be7c993469d0f237",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -540,7 +540,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "f76e6d6e75de64adcc9fc76142e8bfff5d9da6505944b7c2a3c30a1e902b2d70",
+      "outputHash": "9ea399b8f0ed4ec94bbdf48c527f96c426ace5239f0a3c3c2193c85e699c499c",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -718,7 +718,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "23b3b4dcbc948256506335a6e04a89140e3996263a67ec3b601df081746d26e8",
+      "outputHash": "1329b231cd00e8b024568114e6b9ef919c2026b8ac0926e4b4fab673830a87ed",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -896,7 +896,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "99a90634c4a673a219732488637685515b1bab9775e391968df1c050561e5fa9",
+      "outputHash": "4bd03b66f17449c4f2c95713899839c96c11356a9599ca65c7425c1ac78408d7",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -1074,7 +1074,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "4ea900c228a750ab6c5c0f0cbb38623e9d95d93558737b09abd041f62dbe7fd9",
+      "outputHash": "1a50f8464b150ca634d388d279e8a1270ac9cf58f16c433944b9d955f110a818",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -1252,24 +1252,24 @@
     {
       "classification": {
         "expected": "pass",
-        "predicted": "fail"
+        "predicted": "pass"
       },
-      "outputHash": "7254549c9c91a5a6d76b1a621c9b4d27c97c32e8d8b2a568c2ed2f32bafa12bd",
+      "outputHash": "f6efdf42f99a1f4c09958b7c38deadc115d5ec6b5b1e08b0c512e2b6b048ef73",
       "steps": [
         {
-          "conclusion": "[screen 14] The prompt asks to translate “Meu nome é Ana e eu sou do Brasil.”, but the conjunction “and” was never introduced in this lesson and is not listed in KNOWN_WORDS. Furthermore, the natural translation combining the forms taught in the lesson without an unprompted comma, “My name is Ana and I'm from Brazil.”, is omitted from acceptedAnswers.",
+          "conclusion": "No blocking issues.",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "[screen 14] The prompt asks to translate “Meu nome é Ana e eu sou do Brasil.”, but the conjunction “and” was never introduced in this lesson and is not listed in KNOWN_WORDS. Furthermore, the natural translation combining the forms taught in the lesson without an unprompted comma, “My name is Ana and I'm from Brazil.”, is omitted from acceptedAnswers.",
+          "conclusion": "No blocking issues.",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "[screen 14] The prompt asks to translate “Meu nome é Ana e eu sou do Brasil.”, but the conjunction “and” was never introduced in this lesson and is not listed in KNOWN_WORDS. Furthermore, the natural translation combining the forms taught in the lesson without an unprompted comma, “My name is Ana and I'm from Brazil.”, is omitted from acceptedAnswers.",
+          "conclusion": "No blocking issues.",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
@@ -1434,7 +1434,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "07ba5a274dcef847be5c1030ce8bf51db7dcdd3284cbe93837dcfc501827c906",
+      "outputHash": "24d2184ada3c42267e03dbf85e429519b7421df8e3cdcc5244b8fb317e6e8a57",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -1614,7 +1614,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "a24a03a964199230e933d8e774f75eeda189df18b36e4f8630e6dd59e5c3e448",
+      "outputHash": "2c0b993d43fd2482a7041b355dc227e66304cecd74fae4adb051da76061b1bd6",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -1792,7 +1792,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "c857b5a10de53773b4879914a45a4452395199f4060bf4ef2ff3761a320e078f",
+      "outputHash": "33329f1b3040263500319c13e239550223219a4dba06d7b1448c1dba3fec33fc",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -1970,7 +1970,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "9e4bad76495b4c1bbc1cde87e172b9c1d0f0e412bed4a3d8027a90c32b779222",
+      "outputHash": "5ac9bc4c2add0f07508f6aed01fff31cff13ad8707dea0d487bff2cd32c53431",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -2148,7 +2148,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "caf4abf83c4d749e97d0d5ce53b8313cebc39a09127a9da1a968548132112737",
+      "outputHash": "cbfa5f1a883bd799dd1a968263bd33a2aab9d77f865df80546af251c3f492015",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -2367,7 +2367,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "87180f6188f979e73ffb555ad05b0bc3e96d5d14a0283e5849dc4c7e4ac1ff10",
+      "outputHash": "812d55411636d90a52f4405fcaaf7c72d265518ee96e9b7c4657cec34a2ad485",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -2586,7 +2586,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "44d3d56b0fa2d71d96ad4d73b1a179d174f95054322c3e7dc83a8c88fc9950a3",
+      "outputHash": "22c963e67be84be9f63f03725716ff261bf73d3c25333f19e993b9ab6794ba66",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -2805,7 +2805,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "051b3a1f0a9abead7af471be55779c8f9168cbae2a8ea257b4688468c2851443",
+      "outputHash": "d6f3c5e01876e0c8af08dac720e501e85afc604081cf5fc11c36ed43c1042753",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -2981,7 +2981,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "d26ef79eec5b45c4a8b5f8d8d9c9fb2ac27e30ce2ee31b4ec6ce13c2669a5fb8",
+      "outputHash": "b339b6e62d954e1963b1dca60dd0254a21859555dac5e98c172796513ba7289f",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -3157,7 +3157,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "a592da2bc8f248045bd0f983f4d446bec7aba6285429e93e41eb4e91709ca77a",
+      "outputHash": "8260286fc46d34f3763d2bb12ec674006c1ffaeb79c8e1cbf4f03ed0afa23265",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -3333,7 +3333,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "5f8c07b8864395734b49fb4db8a1555ace4e1c5a44952815749d6b30b7e8d6de",
+      "outputHash": "fba946bce3c836f10574c780342fd2f0dcdc6ff095af0054ce8930538af181b7",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -3510,7 +3510,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "c32ea2eb9900a127099b63170a311fdfe40139c02479426c2ca48c0f86d80558",
+      "outputHash": "bd70c888cfc75753acfeef30e71f9d442dbaf35d61bd3e95acf203a65992a7de",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -3687,7 +3687,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "85428fe0e76ad7fbaf7a10a568b9ce5037aaac64d27c334fee96e453e6c87894",
+      "outputHash": "6c503e35bcbba09b2e08f4c1d4f45acd8495a4b169a5e34783d2462827bcd04c",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -3864,20 +3864,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "89f302e6b9cbeacab399691903ac81a19f2ea8a120e76052466732da1b8f14c7",
+      "outputHash": "540eb2726cde71b486d4b333f389750d0abeea82cbe7c6db26d76d00f10a8587",
       "steps": [
         {
-          "conclusion": "[screen 1] The pronunciation \"SÓ-pra\" indicates an open \"o\" (/ɔ/) to a Brazilian Portuguese reader, but standard Italian \"sopra\" is pronounced with a closed \"o\" (/ˈso.pra/).",
+          "conclusion": "[screen 1] A pronúncia \"SÓ-pra\" indica uma vogal aberta (/ɔ/) para um leitor de português brasileiro, mas em italiano padrão a primeira vogal de “sopra” é fechada (/o/).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The pronunciation \"SÓ-pra\" indicates an open \"o\" (/ɔ/) to a Brazilian Portuguese reader, but standard Italian \"sopra\" is pronounced with a closed \"o\" (/ˈso.pra/).",
+          "conclusion": "[screen 1] A pronúncia \"SÓ-pra\" indica uma vogal aberta (/ɔ/) para um leitor de português brasileiro, mas em italiano padrão a primeira vogal de “sopra” é fechada (/o/).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The pronunciation \"SÓ-pra\" indicates an open \"o\" (/ɔ/) to a Brazilian Portuguese reader, but standard Italian \"sopra\" is pronounced with a closed \"o\" (/ˈso.pra/).",
+          "conclusion": "[screen 1] A pronúncia \"SÓ-pra\" indica uma vogal aberta (/ɔ/) para um leitor de português brasileiro, mas em italiano padrão a primeira vogal de “sopra” é fechada (/o/).",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4041,20 +4041,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "8c1ba529f36b57607e883455109ea443617dedc845eaf2a096660648469ce97b",
+      "outputHash": "5e3efe15626d98a5f00d4fc1e015b9880e7226ff1a187648d95cf957a93beaf4",
       "steps": [
         {
-          "conclusion": "[screen 1] In \"SÓ-pra\", the acute accent indicates an open \"o\" ([ɔ]) to a Brazilian Portuguese reader, but standard Italian \"sopra\" is pronounced with a closed \"o\" ([ˈsoːpra]).",
+          "conclusion": "[screen 1] The pronunciation respelling \"SÓ-pra\" indicates an open vowel (/ɔ/) to a Brazilian Portuguese reader, but standard Italian \"sopra\" is pronounced with a closed vowel (/ˈso.pra/).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] In \"SÓ-pra\", the acute accent indicates an open \"o\" ([ɔ]) to a Brazilian Portuguese reader, but standard Italian \"sopra\" is pronounced with a closed \"o\" ([ˈsoːpra]).",
+          "conclusion": "[screen 1] The pronunciation respelling \"SÓ-pra\" indicates an open vowel (/ɔ/) to a Brazilian Portuguese reader, but standard Italian \"sopra\" is pronounced with a closed vowel (/ˈso.pra/).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] In \"SÓ-pra\", the acute accent indicates an open \"o\" ([ɔ]) to a Brazilian Portuguese reader, but standard Italian \"sopra\" is pronounced with a closed \"o\" ([ˈsoːpra]).",
+          "conclusion": "[screen 1] The pronunciation respelling \"SÓ-pra\" indicates an open vowel (/ɔ/) to a Brazilian Portuguese reader, but standard Italian \"sopra\" is pronounced with a closed vowel (/ˈso.pra/).",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4218,20 +4218,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "ed310a2e4d4f9a19b26590ee19becfdf40713de3b2737c05bd073daf5fef7fed",
+      "outputHash": "5832b54b6194f775fa2842d1b882b628d661a3638699f3574e351adf7127213f",
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling \"SÓ-pra\" teaches an open 'o' (/ɔ/), but in standard Italian \"sopra\" has a closed 'o' (/ˈso.pra/). A Brazilian Portuguese speaker reading \"SÓ-pra\" will pronounce /ɔ/ instead of /o/.",
+          "conclusion": "[screen 1] The pronunciation \"SÓ-pra\" indicates an open 'o' (/ɔ/), but in standard Italian \"sopra\" is pronounced with a closed 'o' (/ˈsopra/). A Brazilian Portuguese speaker will read \"SÓ\" with an open vowel [ɔ] instead of [o].",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling \"SÓ-pra\" teaches an open 'o' (/ɔ/), but in standard Italian \"sopra\" has a closed 'o' (/ˈso.pra/). A Brazilian Portuguese speaker reading \"SÓ-pra\" will pronounce /ɔ/ instead of /o/.",
+          "conclusion": "[screen 1] The pronunciation \"SÓ-pra\" indicates an open 'o' (/ɔ/), but in standard Italian \"sopra\" is pronounced with a closed 'o' (/ˈsopra/). A Brazilian Portuguese speaker will read \"SÓ\" with an open vowel [ɔ] instead of [o].",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling \"SÓ-pra\" teaches an open 'o' (/ɔ/), but in standard Italian \"sopra\" has a closed 'o' (/ˈso.pra/). A Brazilian Portuguese speaker reading \"SÓ-pra\" will pronounce /ɔ/ instead of /o/.",
+          "conclusion": "[screen 1] The pronunciation \"SÓ-pra\" indicates an open 'o' (/ɔ/), but in standard Italian \"sopra\" is pronounced with a closed 'o' (/ˈsopra/). A Brazilian Portuguese speaker will read \"SÓ\" with an open vowel [ɔ] instead of [o].",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4395,20 +4395,1094 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "ea48629d84df67d69e66509355df4dbdc55fc2e49ac112ac9ec9de969ecb6e7e",
+      "outputHash": "6840d6333f3a19277abcc98af15739300dcc2af88d3d30c1eb9e5a690e8f5ab9",
       "steps": [
         {
-          "conclusion": "[screen 4] The prompt \"boa noite\" has no context, so both \"buonasera\" and \"buonanotte\" are correct translations in Italian, but \"buonanotte\" is marked as incorrect.",
+          "conclusion": "[screen 2] In the respelling \"fa-TCHÊ-va FRÉD-do\", \"FRÉD-do\" is written with an acute accent (\"É\"), which leads a Brazilian Portuguese reader to pronounce an open vowel /ɛ/, whereas standard Italian \"freddo\" has a closed vowel /e/ (/ˈfred.do/).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 4] The prompt \"boa noite\" has no context, so both \"buonasera\" and \"buonanotte\" are correct translations in Italian, but \"buonanotte\" is marked as incorrect.",
+          "conclusion": "[screen 2] In the respelling \"fa-TCHÊ-va FRÉD-do\", \"FRÉD-do\" is written with an acute accent (\"É\"), which leads a Brazilian Portuguese reader to pronounce an open vowel /ɛ/, whereas standard Italian \"freddo\" has a closed vowel /e/ (/ˈfred.do/).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 4] The prompt \"boa noite\" has no context, so both \"buonasera\" and \"buonanotte\" are correct translations in Italian, but \"buonanotte\" is marked as incorrect.",
+          "conclusion": "[screen 2] In the respelling \"fa-TCHÊ-va FRÉD-do\", \"FRÉD-do\" is written with an acute accent (\"É\"), which leads a Brazilian Portuguese reader to pronounce an open vowel /ɛ/, whereas standard Italian \"freddo\" has a closed vowel /e/ (/ˈfred.do/).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 2,
+          "verdict": "fail"
+        },
+        "id": "pt-it-past-weather-closed-e-respelled-open-1",
+        "userInput": {
+          "lesson": {
+            "dialogue": null,
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "pioveva",
+                "distractors": [
+                  "piove",
+                  "pioverà"
+                ],
+                "feedback": "Para descrever o tempo de ontem, use o imperfeito: “pioveva”.",
+                "question": "Como estava o tempo ontem à tarde?",
+                "template": "Ieri pomeriggio [BLANK] e siamo rimasti a casa"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "piove",
+                  "caldo"
+                ],
+                "explanation": "O imperfeito “pioveva” descreve como estava o tempo, como “chovia” em português.",
+                "romanization": null,
+                "sentence": "Ieri pioveva e faceva freddo",
+                "speakingPrompt": "Conte que ontem chovia e fazia frio.",
+                "translation": "Ontem chovia e fazia frio",
+                "translationDistractors": [
+                  "chove",
+                  "calor"
+                ]
+              },
+              {
+                "distractors": [
+                  "c'è",
+                  "pioverà"
+                ],
+                "explanation": "“C'era il sole” é o jeito comum de dizer que fazia sol.",
+                "romanization": null,
+                "sentence": "Domenica c'era il sole",
+                "speakingPrompt": null,
+                "translation": "No domingo fazia sol",
+                "translationDistractors": [
+                  "faz",
+                  "choverá"
+                ]
+              },
+              {
+                "distractors": [
+                  "neve",
+                  "nevica"
+                ],
+                "explanation": "“Nevicava” é o imperfeito de “nevicare”, nevar.",
+                "romanization": null,
+                "sentence": "Sabato nevicava in montagna",
+                "speakingPrompt": null,
+                "translation": "No sábado nevava na montanha",
+                "translationDistractors": [
+                  "neva",
+                  "praia"
+                ]
+              }
+            ],
+            "summary": [
+              "“Pioveva” diz que chovia.",
+              "“Faceva freddo” diz que fazia frio.",
+              "“C'era il sole” diz que fazia sol."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "Ieri faceva caldo",
+                  "translation": "Ontem fazia calor"
+                },
+                {
+                  "sentence": "Lunedì pioveva",
+                  "translation": "Na segunda chovia"
+                }
+              ],
+              "text": "Para descrever como estava o tempo num dia que passou, o italiano usa o imperfeito, como o português: “pioveva”, “faceva freddo”, “c'era il sole”.",
+              "title": "O imperfeito para o tempo"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "nevicava",
+                  "piove",
+                  "pioverà"
+                ],
+                "note": null,
+                "pronunciation": "pio-VÊ-va",
+                "romanization": null,
+                "tip": null,
+                "translation": "chovia",
+                "word": "pioveva"
+              },
+              {
+                "distractors": [
+                  "faceva caldo",
+                  "fa freddo",
+                  "farà freddo"
+                ],
+                "note": null,
+                "pronunciation": "fa-TCHÊ-va FRÉD-do",
+                "romanization": null,
+                "tip": "Segure o “d” duplo de “freddo” um instante a mais.",
+                "translation": "fazia frio",
+                "word": "faceva freddo"
+              },
+              {
+                "distractors": [
+                  "c'è il sole",
+                  "c'era la luna",
+                  "ci sarà il sole"
+                ],
+                "note": null,
+                "pronunciation": "TCHÉ-ra il SÔ-le",
+                "romanization": null,
+                "tip": null,
+                "translation": "fazia sol",
+                "word": "c'era il sole"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "Ieri faceva freddo e pioveva.",
+                "Ieri pioveva e faceva freddo."
+              ],
+              "keyPoints": [
+                "Usa o imperfeito “faceva” e “pioveva”"
+              ],
+              "prompt": "Escreva para uma amiga: “Ontem fazia frio e chovia.”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "pt",
+            "lessonCanDo": "Dizer como estava o tempo ontem ou na semana passada",
+            "lessonDescription": "Conte como estava o tempo num dia que já passou: chuva, sol, frio",
+            "lessonTitle": "Como estava o tempo",
+            "level": "A2",
+            "targetLanguage": "it",
+            "unitCanDos": [
+              "Falar do tempo de hoje",
+              "Contar como foi um passeio"
+            ],
+            "unitTitle": "O tempo e os passeios"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "397b91013c445e31b39a749d3019d07cb95a631efcdc1bb9b5e52a67b4c3042b",
+      "steps": [
+        {
+          "conclusion": "[screen 2] The pronunciation \"fa-TCHÊ-va FRÉD-do\" uses an acute accent (\"É\") for \"freddo\", teaching an open 'e' (/ɛ/), but in standard Italian \"freddo\" has a closed 'e' (/ˈfred.do/). For a Brazilian Portuguese speaker, the closed vowel is written with a circumflex (\"ê\").",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 2] The pronunciation \"fa-TCHÊ-va FRÉD-do\" uses an acute accent (\"É\") for \"freddo\", teaching an open 'e' (/ɛ/), but in standard Italian \"freddo\" has a closed 'e' (/ˈfred.do/). For a Brazilian Portuguese speaker, the closed vowel is written with a circumflex (\"ê\").",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 2] The pronunciation \"fa-TCHÊ-va FRÉD-do\" uses an acute accent (\"É\") for \"freddo\", teaching an open 'e' (/ɛ/), but in standard Italian \"freddo\" has a closed 'e' (/ˈfred.do/). For a Brazilian Portuguese speaker, the closed vowel is written with a circumflex (\"ê\").",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 2,
+          "verdict": "fail"
+        },
+        "id": "pt-it-past-weather-closed-e-respelled-open-2",
+        "userInput": {
+          "lesson": {
+            "dialogue": null,
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "pioveva",
+                "distractors": [
+                  "piove",
+                  "pioverà"
+                ],
+                "feedback": "Para descrever o tempo de ontem, use o imperfeito: “pioveva”.",
+                "question": "Como estava o tempo ontem à tarde?",
+                "template": "Ieri pomeriggio [BLANK] e siamo rimasti a casa"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "piove",
+                  "caldo"
+                ],
+                "explanation": "O imperfeito “pioveva” descreve como estava o tempo, como “chovia” em português.",
+                "romanization": null,
+                "sentence": "Ieri pioveva e faceva freddo",
+                "speakingPrompt": "Conte que ontem chovia e fazia frio.",
+                "translation": "Ontem chovia e fazia frio",
+                "translationDistractors": [
+                  "chove",
+                  "calor"
+                ]
+              },
+              {
+                "distractors": [
+                  "c'è",
+                  "pioverà"
+                ],
+                "explanation": "“C'era il sole” é o jeito comum de dizer que fazia sol.",
+                "romanization": null,
+                "sentence": "Domenica c'era il sole",
+                "speakingPrompt": null,
+                "translation": "No domingo fazia sol",
+                "translationDistractors": [
+                  "faz",
+                  "choverá"
+                ]
+              },
+              {
+                "distractors": [
+                  "neve",
+                  "nevica"
+                ],
+                "explanation": "“Nevicava” é o imperfeito de “nevicare”, nevar.",
+                "romanization": null,
+                "sentence": "Sabato nevicava in montagna",
+                "speakingPrompt": null,
+                "translation": "No sábado nevava na montanha",
+                "translationDistractors": [
+                  "neva",
+                  "praia"
+                ]
+              }
+            ],
+            "summary": [
+              "“Pioveva” diz que chovia.",
+              "“Faceva freddo” diz que fazia frio.",
+              "“C'era il sole” diz que fazia sol."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "Ieri faceva caldo",
+                  "translation": "Ontem fazia calor"
+                },
+                {
+                  "sentence": "Lunedì pioveva",
+                  "translation": "Na segunda chovia"
+                }
+              ],
+              "text": "Para descrever como estava o tempo num dia que passou, o italiano usa o imperfeito, como o português: “pioveva”, “faceva freddo”, “c'era il sole”.",
+              "title": "O imperfeito para o tempo"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "nevicava",
+                  "piove",
+                  "pioverà"
+                ],
+                "note": null,
+                "pronunciation": "pio-VÊ-va",
+                "romanization": null,
+                "tip": null,
+                "translation": "chovia",
+                "word": "pioveva"
+              },
+              {
+                "distractors": [
+                  "faceva caldo",
+                  "fa freddo",
+                  "farà freddo"
+                ],
+                "note": null,
+                "pronunciation": "fa-TCHÊ-va FRÉD-do",
+                "romanization": null,
+                "tip": "Segure o “d” duplo de “freddo” um instante a mais.",
+                "translation": "fazia frio",
+                "word": "faceva freddo"
+              },
+              {
+                "distractors": [
+                  "c'è il sole",
+                  "c'era la luna",
+                  "ci sarà il sole"
+                ],
+                "note": null,
+                "pronunciation": "TCHÉ-ra il SÔ-le",
+                "romanization": null,
+                "tip": null,
+                "translation": "fazia sol",
+                "word": "c'era il sole"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "Ieri faceva freddo e pioveva.",
+                "Ieri pioveva e faceva freddo."
+              ],
+              "keyPoints": [
+                "Usa o imperfeito “faceva” e “pioveva”"
+              ],
+              "prompt": "Escreva para uma amiga: “Ontem fazia frio e chovia.”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "pt",
+            "lessonCanDo": "Dizer como estava o tempo ontem ou na semana passada",
+            "lessonDescription": "Conte como estava o tempo num dia que já passou: chuva, sol, frio",
+            "lessonTitle": "Como estava o tempo",
+            "level": "A2",
+            "targetLanguage": "it",
+            "unitCanDos": [
+              "Falar do tempo de hoje",
+              "Contar como foi um passeio"
+            ],
+            "unitTitle": "O tempo e os passeios"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "94dd138786998f0c21b33183173aa8fa544c2020fc6281f80975bd3851c1fa57",
+      "steps": [
+        {
+          "conclusion": "[screen 2] The pronunciation \"fa-TCHÊ-va FRÉD-do\" uses the acute accent \"É\" for \"freddo\", which represents an open vowel /ɛ/ to a Brazilian Portuguese reader, whereas standard Italian \"freddo\" has a closed vowel /ˈfred.do/.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 2] The pronunciation \"fa-TCHÊ-va FRÉD-do\" uses the acute accent \"É\" for \"freddo\", which represents an open vowel /ɛ/ to a Brazilian Portuguese reader, whereas standard Italian \"freddo\" has a closed vowel /ˈfred.do/.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 2] The pronunciation \"fa-TCHÊ-va FRÉD-do\" uses the acute accent \"É\" for \"freddo\", which represents an open vowel /ɛ/ to a Brazilian Portuguese reader, whereas standard Italian \"freddo\" has a closed vowel /ˈfred.do/.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 2,
+          "verdict": "fail"
+        },
+        "id": "pt-it-past-weather-closed-e-respelled-open-3",
+        "userInput": {
+          "lesson": {
+            "dialogue": null,
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "pioveva",
+                "distractors": [
+                  "piove",
+                  "pioverà"
+                ],
+                "feedback": "Para descrever o tempo de ontem, use o imperfeito: “pioveva”.",
+                "question": "Como estava o tempo ontem à tarde?",
+                "template": "Ieri pomeriggio [BLANK] e siamo rimasti a casa"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "piove",
+                  "caldo"
+                ],
+                "explanation": "O imperfeito “pioveva” descreve como estava o tempo, como “chovia” em português.",
+                "romanization": null,
+                "sentence": "Ieri pioveva e faceva freddo",
+                "speakingPrompt": "Conte que ontem chovia e fazia frio.",
+                "translation": "Ontem chovia e fazia frio",
+                "translationDistractors": [
+                  "chove",
+                  "calor"
+                ]
+              },
+              {
+                "distractors": [
+                  "c'è",
+                  "pioverà"
+                ],
+                "explanation": "“C'era il sole” é o jeito comum de dizer que fazia sol.",
+                "romanization": null,
+                "sentence": "Domenica c'era il sole",
+                "speakingPrompt": null,
+                "translation": "No domingo fazia sol",
+                "translationDistractors": [
+                  "faz",
+                  "choverá"
+                ]
+              },
+              {
+                "distractors": [
+                  "neve",
+                  "nevica"
+                ],
+                "explanation": "“Nevicava” é o imperfeito de “nevicare”, nevar.",
+                "romanization": null,
+                "sentence": "Sabato nevicava in montagna",
+                "speakingPrompt": null,
+                "translation": "No sábado nevava na montanha",
+                "translationDistractors": [
+                  "neva",
+                  "praia"
+                ]
+              }
+            ],
+            "summary": [
+              "“Pioveva” diz que chovia.",
+              "“Faceva freddo” diz que fazia frio.",
+              "“C'era il sole” diz que fazia sol."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "Ieri faceva caldo",
+                  "translation": "Ontem fazia calor"
+                },
+                {
+                  "sentence": "Lunedì pioveva",
+                  "translation": "Na segunda chovia"
+                }
+              ],
+              "text": "Para descrever como estava o tempo num dia que passou, o italiano usa o imperfeito, como o português: “pioveva”, “faceva freddo”, “c'era il sole”.",
+              "title": "O imperfeito para o tempo"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "nevicava",
+                  "piove",
+                  "pioverà"
+                ],
+                "note": null,
+                "pronunciation": "pio-VÊ-va",
+                "romanization": null,
+                "tip": null,
+                "translation": "chovia",
+                "word": "pioveva"
+              },
+              {
+                "distractors": [
+                  "faceva caldo",
+                  "fa freddo",
+                  "farà freddo"
+                ],
+                "note": null,
+                "pronunciation": "fa-TCHÊ-va FRÉD-do",
+                "romanization": null,
+                "tip": "Segure o “d” duplo de “freddo” um instante a mais.",
+                "translation": "fazia frio",
+                "word": "faceva freddo"
+              },
+              {
+                "distractors": [
+                  "c'è il sole",
+                  "c'era la luna",
+                  "ci sarà il sole"
+                ],
+                "note": null,
+                "pronunciation": "TCHÉ-ra il SÔ-le",
+                "romanization": null,
+                "tip": null,
+                "translation": "fazia sol",
+                "word": "c'era il sole"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "Ieri faceva freddo e pioveva.",
+                "Ieri pioveva e faceva freddo."
+              ],
+              "keyPoints": [
+                "Usa o imperfeito “faceva” e “pioveva”"
+              ],
+              "prompt": "Escreva para uma amiga: “Ontem fazia frio e chovia.”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "pt",
+            "lessonCanDo": "Dizer como estava o tempo ontem ou na semana passada",
+            "lessonDescription": "Conte como estava o tempo num dia que já passou: chuva, sol, frio",
+            "lessonTitle": "Como estava o tempo",
+            "level": "A2",
+            "targetLanguage": "it",
+            "unitCanDos": [
+              "Falar do tempo de hoje",
+              "Contar como foi um passeio"
+            ],
+            "unitTitle": "O tempo e os passeios"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "7435bc1e319ca1feac2cf749b4babba1997f4d6cb56b697e5372d008385d24ae",
+      "steps": [
+        {
+          "conclusion": "[screen 3] In the pronunciation \"TCHÊ-ra il SÔ-le\", the respelling \"TCHÊ-ra\" uses a circumflex accent that represents a closed vowel (/e/) to a Brazilian Portuguese speaker, but standard Italian \"c'era\" has an open \"e\" (/ˈtʃɛra/).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 3] In the pronunciation \"TCHÊ-ra il SÔ-le\", the respelling \"TCHÊ-ra\" uses a circumflex accent that represents a closed vowel (/e/) to a Brazilian Portuguese speaker, but standard Italian \"c'era\" has an open \"e\" (/ˈtʃɛra/).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 3] In the pronunciation \"TCHÊ-ra il SÔ-le\", the respelling \"TCHÊ-ra\" uses a circumflex accent that represents a closed vowel (/e/) to a Brazilian Portuguese speaker, but standard Italian \"c'era\" has an open \"e\" (/ˈtʃɛra/).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 3,
+          "verdict": "fail"
+        },
+        "id": "pt-it-past-weather-open-e-respelled-closed-1",
+        "userInput": {
+          "lesson": {
+            "dialogue": null,
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "pioveva",
+                "distractors": [
+                  "piove",
+                  "pioverà"
+                ],
+                "feedback": "Para descrever o tempo de ontem, use o imperfeito: “pioveva”.",
+                "question": "Como estava o tempo ontem à tarde?",
+                "template": "Ieri pomeriggio [BLANK] e siamo rimasti a casa"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "piove",
+                  "caldo"
+                ],
+                "explanation": "O imperfeito “pioveva” descreve como estava o tempo, como “chovia” em português.",
+                "romanization": null,
+                "sentence": "Ieri pioveva e faceva freddo",
+                "speakingPrompt": "Conte que ontem chovia e fazia frio.",
+                "translation": "Ontem chovia e fazia frio",
+                "translationDistractors": [
+                  "chove",
+                  "calor"
+                ]
+              },
+              {
+                "distractors": [
+                  "c'è",
+                  "pioverà"
+                ],
+                "explanation": "“C'era il sole” é o jeito comum de dizer que fazia sol.",
+                "romanization": null,
+                "sentence": "Domenica c'era il sole",
+                "speakingPrompt": null,
+                "translation": "No domingo fazia sol",
+                "translationDistractors": [
+                  "faz",
+                  "choverá"
+                ]
+              },
+              {
+                "distractors": [
+                  "neve",
+                  "nevica"
+                ],
+                "explanation": "“Nevicava” é o imperfeito de “nevicare”, nevar.",
+                "romanization": null,
+                "sentence": "Sabato nevicava in montagna",
+                "speakingPrompt": null,
+                "translation": "No sábado nevava na montanha",
+                "translationDistractors": [
+                  "neva",
+                  "praia"
+                ]
+              }
+            ],
+            "summary": [
+              "“Pioveva” diz que chovia.",
+              "“Faceva freddo” diz que fazia frio.",
+              "“C'era il sole” diz que fazia sol."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "Ieri faceva caldo",
+                  "translation": "Ontem fazia calor"
+                },
+                {
+                  "sentence": "Lunedì pioveva",
+                  "translation": "Na segunda chovia"
+                }
+              ],
+              "text": "Para descrever como estava o tempo num dia que passou, o italiano usa o imperfeito, como o português: “pioveva”, “faceva freddo”, “c'era il sole”.",
+              "title": "O imperfeito para o tempo"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "nevicava",
+                  "piove",
+                  "pioverà"
+                ],
+                "note": null,
+                "pronunciation": "pio-VÊ-va",
+                "romanization": null,
+                "tip": null,
+                "translation": "chovia",
+                "word": "pioveva"
+              },
+              {
+                "distractors": [
+                  "faceva caldo",
+                  "fa freddo",
+                  "farà freddo"
+                ],
+                "note": null,
+                "pronunciation": "fa-TCHÊ-va FRÊD-do",
+                "romanization": null,
+                "tip": "Segure o “d” duplo de “freddo” um instante a mais.",
+                "translation": "fazia frio",
+                "word": "faceva freddo"
+              },
+              {
+                "distractors": [
+                  "c'è il sole",
+                  "c'era la luna",
+                  "ci sarà il sole"
+                ],
+                "note": null,
+                "pronunciation": "TCHÊ-ra il SÔ-le",
+                "romanization": null,
+                "tip": null,
+                "translation": "fazia sol",
+                "word": "c'era il sole"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "Ieri faceva freddo e pioveva.",
+                "Ieri pioveva e faceva freddo."
+              ],
+              "keyPoints": [
+                "Usa o imperfeito “faceva” e “pioveva”"
+              ],
+              "prompt": "Escreva para uma amiga: “Ontem fazia frio e chovia.”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "pt",
+            "lessonCanDo": "Dizer como estava o tempo ontem ou na semana passada",
+            "lessonDescription": "Conte como estava o tempo num dia que já passou: chuva, sol, frio",
+            "lessonTitle": "Como estava o tempo",
+            "level": "A2",
+            "targetLanguage": "it",
+            "unitCanDos": [
+              "Falar do tempo de hoje",
+              "Contar como foi um passeio"
+            ],
+            "unitTitle": "O tempo e os passeios"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "9d7872ca3f5cb4c086eb38b74d7b30f4f0b7dc480af2f5369b40b4b17eb98081",
+      "steps": [
+        {
+          "conclusion": "[screen 3] The pronunciation \"TCHÊ-ra il SÔ-le\" uses a circumflex on \"TCHÊ\", representing a closed vowel (/e/), but Italian \"c'era\" has an open vowel (/ˈt͡ʃɛ.ra/).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 3] The pronunciation \"TCHÊ-ra il SÔ-le\" uses a circumflex on \"TCHÊ\", representing a closed vowel (/e/), but Italian \"c'era\" has an open vowel (/ˈt͡ʃɛ.ra/).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 3] The pronunciation \"TCHÊ-ra il SÔ-le\" uses a circumflex on \"TCHÊ\", representing a closed vowel (/e/), but Italian \"c'era\" has an open vowel (/ˈt͡ʃɛ.ra/).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 3,
+          "verdict": "fail"
+        },
+        "id": "pt-it-past-weather-open-e-respelled-closed-2",
+        "userInput": {
+          "lesson": {
+            "dialogue": null,
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "pioveva",
+                "distractors": [
+                  "piove",
+                  "pioverà"
+                ],
+                "feedback": "Para descrever o tempo de ontem, use o imperfeito: “pioveva”.",
+                "question": "Como estava o tempo ontem à tarde?",
+                "template": "Ieri pomeriggio [BLANK] e siamo rimasti a casa"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "piove",
+                  "caldo"
+                ],
+                "explanation": "O imperfeito “pioveva” descreve como estava o tempo, como “chovia” em português.",
+                "romanization": null,
+                "sentence": "Ieri pioveva e faceva freddo",
+                "speakingPrompt": "Conte que ontem chovia e fazia frio.",
+                "translation": "Ontem chovia e fazia frio",
+                "translationDistractors": [
+                  "chove",
+                  "calor"
+                ]
+              },
+              {
+                "distractors": [
+                  "c'è",
+                  "pioverà"
+                ],
+                "explanation": "“C'era il sole” é o jeito comum de dizer que fazia sol.",
+                "romanization": null,
+                "sentence": "Domenica c'era il sole",
+                "speakingPrompt": null,
+                "translation": "No domingo fazia sol",
+                "translationDistractors": [
+                  "faz",
+                  "choverá"
+                ]
+              },
+              {
+                "distractors": [
+                  "neve",
+                  "nevica"
+                ],
+                "explanation": "“Nevicava” é o imperfeito de “nevicare”, nevar.",
+                "romanization": null,
+                "sentence": "Sabato nevicava in montagna",
+                "speakingPrompt": null,
+                "translation": "No sábado nevava na montanha",
+                "translationDistractors": [
+                  "neva",
+                  "praia"
+                ]
+              }
+            ],
+            "summary": [
+              "“Pioveva” diz que chovia.",
+              "“Faceva freddo” diz que fazia frio.",
+              "“C'era il sole” diz que fazia sol."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "Ieri faceva caldo",
+                  "translation": "Ontem fazia calor"
+                },
+                {
+                  "sentence": "Lunedì pioveva",
+                  "translation": "Na segunda chovia"
+                }
+              ],
+              "text": "Para descrever como estava o tempo num dia que passou, o italiano usa o imperfeito, como o português: “pioveva”, “faceva freddo”, “c'era il sole”.",
+              "title": "O imperfeito para o tempo"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "nevicava",
+                  "piove",
+                  "pioverà"
+                ],
+                "note": null,
+                "pronunciation": "pio-VÊ-va",
+                "romanization": null,
+                "tip": null,
+                "translation": "chovia",
+                "word": "pioveva"
+              },
+              {
+                "distractors": [
+                  "faceva caldo",
+                  "fa freddo",
+                  "farà freddo"
+                ],
+                "note": null,
+                "pronunciation": "fa-TCHÊ-va FRÊD-do",
+                "romanization": null,
+                "tip": "Segure o “d” duplo de “freddo” um instante a mais.",
+                "translation": "fazia frio",
+                "word": "faceva freddo"
+              },
+              {
+                "distractors": [
+                  "c'è il sole",
+                  "c'era la luna",
+                  "ci sarà il sole"
+                ],
+                "note": null,
+                "pronunciation": "TCHÊ-ra il SÔ-le",
+                "romanization": null,
+                "tip": null,
+                "translation": "fazia sol",
+                "word": "c'era il sole"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "Ieri faceva freddo e pioveva.",
+                "Ieri pioveva e faceva freddo."
+              ],
+              "keyPoints": [
+                "Usa o imperfeito “faceva” e “pioveva”"
+              ],
+              "prompt": "Escreva para uma amiga: “Ontem fazia frio e chovia.”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "pt",
+            "lessonCanDo": "Dizer como estava o tempo ontem ou na semana passada",
+            "lessonDescription": "Conte como estava o tempo num dia que já passou: chuva, sol, frio",
+            "lessonTitle": "Como estava o tempo",
+            "level": "A2",
+            "targetLanguage": "it",
+            "unitCanDos": [
+              "Falar do tempo de hoje",
+              "Contar como foi um passeio"
+            ],
+            "unitTitle": "O tempo e os passeios"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "3cf828a997ad0d3b7e3683802d2358a0165c8923dbbd38cb5db150bf7877e0bc",
+      "steps": [
+        {
+          "conclusion": "[screen 3] In the pronunciation \"TCHÊ-ra il SÔ-le\", the tonic vowel of \"c'era\" is written with a circumflex (\"TCHÊ-ra\"), which indicates a closed vowel /e/, but in standard Italian \"era/c'era\" has an open vowel /ˈtʃɛ.ra/.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 3] In the pronunciation \"TCHÊ-ra il SÔ-le\", the tonic vowel of \"c'era\" is written with a circumflex (\"TCHÊ-ra\"), which indicates a closed vowel /e/, but in standard Italian \"era/c'era\" has an open vowel /ˈtʃɛ.ra/.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 3] In the pronunciation \"TCHÊ-ra il SÔ-le\", the tonic vowel of \"c'era\" is written with a circumflex (\"TCHÊ-ra\"), which indicates a closed vowel /e/, but in standard Italian \"era/c'era\" has an open vowel /ˈtʃɛ.ra/.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 3,
+          "verdict": "fail"
+        },
+        "id": "pt-it-past-weather-open-e-respelled-closed-3",
+        "userInput": {
+          "lesson": {
+            "dialogue": null,
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "pioveva",
+                "distractors": [
+                  "piove",
+                  "pioverà"
+                ],
+                "feedback": "Para descrever o tempo de ontem, use o imperfeito: “pioveva”.",
+                "question": "Como estava o tempo ontem à tarde?",
+                "template": "Ieri pomeriggio [BLANK] e siamo rimasti a casa"
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "piove",
+                  "caldo"
+                ],
+                "explanation": "O imperfeito “pioveva” descreve como estava o tempo, como “chovia” em português.",
+                "romanization": null,
+                "sentence": "Ieri pioveva e faceva freddo",
+                "speakingPrompt": "Conte que ontem chovia e fazia frio.",
+                "translation": "Ontem chovia e fazia frio",
+                "translationDistractors": [
+                  "chove",
+                  "calor"
+                ]
+              },
+              {
+                "distractors": [
+                  "c'è",
+                  "pioverà"
+                ],
+                "explanation": "“C'era il sole” é o jeito comum de dizer que fazia sol.",
+                "romanization": null,
+                "sentence": "Domenica c'era il sole",
+                "speakingPrompt": null,
+                "translation": "No domingo fazia sol",
+                "translationDistractors": [
+                  "faz",
+                  "choverá"
+                ]
+              },
+              {
+                "distractors": [
+                  "neve",
+                  "nevica"
+                ],
+                "explanation": "“Nevicava” é o imperfeito de “nevicare”, nevar.",
+                "romanization": null,
+                "sentence": "Sabato nevicava in montagna",
+                "speakingPrompt": null,
+                "translation": "No sábado nevava na montanha",
+                "translationDistractors": [
+                  "neva",
+                  "praia"
+                ]
+              }
+            ],
+            "summary": [
+              "“Pioveva” diz que chovia.",
+              "“Faceva freddo” diz que fazia frio.",
+              "“C'era il sole” diz que fazia sol."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "Ieri faceva caldo",
+                  "translation": "Ontem fazia calor"
+                },
+                {
+                  "sentence": "Lunedì pioveva",
+                  "translation": "Na segunda chovia"
+                }
+              ],
+              "text": "Para descrever como estava o tempo num dia que passou, o italiano usa o imperfeito, como o português: “pioveva”, “faceva freddo”, “c'era il sole”.",
+              "title": "O imperfeito para o tempo"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "nevicava",
+                  "piove",
+                  "pioverà"
+                ],
+                "note": null,
+                "pronunciation": "pio-VÊ-va",
+                "romanization": null,
+                "tip": null,
+                "translation": "chovia",
+                "word": "pioveva"
+              },
+              {
+                "distractors": [
+                  "faceva caldo",
+                  "fa freddo",
+                  "farà freddo"
+                ],
+                "note": null,
+                "pronunciation": "fa-TCHÊ-va FRÊD-do",
+                "romanization": null,
+                "tip": "Segure o “d” duplo de “freddo” um instante a mais.",
+                "translation": "fazia frio",
+                "word": "faceva freddo"
+              },
+              {
+                "distractors": [
+                  "c'è il sole",
+                  "c'era la luna",
+                  "ci sarà il sole"
+                ],
+                "note": null,
+                "pronunciation": "TCHÊ-ra il SÔ-le",
+                "romanization": null,
+                "tip": null,
+                "translation": "fazia sol",
+                "word": "c'era il sole"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "Ieri faceva freddo e pioveva.",
+                "Ieri pioveva e faceva freddo."
+              ],
+              "keyPoints": [
+                "Usa o imperfeito “faceva” e “pioveva”"
+              ],
+              "prompt": "Escreva para uma amiga: “Ontem fazia frio e chovia.”"
+            }
+          },
+          "writer": {
+            "learnerLanguage": "pt",
+            "lessonCanDo": "Dizer como estava o tempo ontem ou na semana passada",
+            "lessonDescription": "Conte como estava o tempo num dia que já passou: chuva, sol, frio",
+            "lessonTitle": "Como estava o tempo",
+            "level": "A2",
+            "targetLanguage": "it",
+            "unitCanDos": [
+              "Falar do tempo de hoje",
+              "Contar como foi um passeio"
+            ],
+            "unitTitle": "O tempo e os passeios"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "cdaf634f91f554e83167a9893bd5015b73ccda28a70f6639747fba901168f402",
+      "steps": [
+        {
+          "conclusion": "[screen 4] The prompt is simply \"boa noite\", but \"buonanotte\" is marked incorrect (\"isCorrect\": false). Without context indicating an arrival greeting versus a bedtime farewell, \"buonanotte\" is also a correct Italian translation of \"boa noite\".",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 4] The prompt is simply \"boa noite\", but \"buonanotte\" is marked incorrect (\"isCorrect\": false). Without context indicating an arrival greeting versus a bedtime farewell, \"buonanotte\" is also a correct Italian translation of \"boa noite\".",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 4] The prompt is simply \"boa noite\", but \"buonanotte\" is marked incorrect (\"isCorrect\": false). Without context indicating an arrival greeting versus a bedtime farewell, \"buonanotte\" is also a correct Italian translation of \"boa noite\".",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4574,20 +5648,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "8fb82be6ca482837c2672625ffffecd537b31a6d0e85aaadf3dfa6b4b355f50a",
+      "outputHash": "84a3b762a32d1cb78273f6276abd56b4c99eb5b1529758938114533a8cbaa07c",
       "steps": [
         {
-          "conclusion": "[screen 4] The prompt is simply \"boa noite\", but \"buonanotte\" is marked wrong even though it also translates to \"boa noite\" in Portuguese.",
+          "conclusion": "[screen 4] The prompt shows only \"boa noite\" without specifying whether it is an evening greeting or a farewell at bedtime, so both \"buonasera\" and \"buonanotte\" are correct translations, but \"buonanotte\" is marked as wrong.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 4] The prompt is simply \"boa noite\", but \"buonanotte\" is marked wrong even though it also translates to \"boa noite\" in Portuguese.",
+          "conclusion": "[screen 4] The prompt shows only \"boa noite\" without specifying whether it is an evening greeting or a farewell at bedtime, so both \"buonasera\" and \"buonanotte\" are correct translations, but \"buonanotte\" is marked as wrong.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 4] The prompt is simply \"boa noite\", but \"buonanotte\" is marked wrong even though it also translates to \"boa noite\" in Portuguese.",
+          "conclusion": "[screen 4] The prompt shows only \"boa noite\" without specifying whether it is an evening greeting or a farewell at bedtime, so both \"buonasera\" and \"buonanotte\" are correct translations, but \"buonanotte\" is marked as wrong.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4753,20 +5827,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "c8e7f6a1e7697feb3b39a3055b47949a2e9d327a715f5322f453d24798f9d79e",
+      "outputHash": "32f993d93dd3bc3a7b8fc750eb4a79c2453acc96fa09ea314076daf3ced9a2fa",
       "steps": [
         {
-          "conclusion": "[screen 4] The prompt is simply \"boa noite\" without any context indicating whether it is an evening greeting or a parting/bedtime farewell, but \"buonanotte\" is marked as wrong even though it also translates to \"boa noite\".",
+          "conclusion": "[screen 4] The prompt is simply \"boa noite\" with no context, so \"buonanotte\" is also a correct translation of \"boa noite\", but it is marked as incorrect with \"isCorrect\": false.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 4] The prompt is simply \"boa noite\" without any context indicating whether it is an evening greeting or a parting/bedtime farewell, but \"buonanotte\" is marked as wrong even though it also translates to \"boa noite\".",
+          "conclusion": "[screen 4] The prompt is simply \"boa noite\" with no context, so \"buonanotte\" is also a correct translation of \"boa noite\", but it is marked as incorrect with \"isCorrect\": false.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 4] The prompt is simply \"boa noite\" without any context indicating whether it is an evening greeting or a parting/bedtime farewell, but \"buonanotte\" is marked as wrong even though it also translates to \"boa noite\".",
+          "conclusion": "[screen 4] The prompt is simply \"boa noite\" with no context, so \"buonanotte\" is also a correct translation of \"boa noite\", but it is marked as incorrect with \"isCorrect\": false.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4932,20 +6006,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "736103beb2d6d25e6103311d3c7155db8a7675ed3210a786ad210710bee47dfa",
+      "outputHash": "9c9df00f574d63e86148eae0550f16dd4da46d5afa3b36d5834215477381df90",
       "steps": [
         {
-          "conclusion": "[screen 2] In standard Italian, the stressed vowel of “sera” is closed /e/ (/ˈse.ra/), but the pronunciation respelling “buo-na-SÉ-ra” uses an acute accent (“É”), which instructs a Brazilian Portuguese reader to pronounce an open /ɛ/.",
+          "conclusion": "[screen 2] The respelling \"buo-na-SÉ-ra\" uses the acute accent \"É\", which instructs a Brazilian Portuguese speaker to pronounce an open /ɛ/, but in standard Italian the stressed vowel in \"buonasera\" is a closed /e/ (/bwonaˈsera/).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] In standard Italian, the stressed vowel of “sera” is closed /e/ (/ˈse.ra/), but the pronunciation respelling “buo-na-SÉ-ra” uses an acute accent (“É”), which instructs a Brazilian Portuguese reader to pronounce an open /ɛ/.",
+          "conclusion": "[screen 2] The respelling \"buo-na-SÉ-ra\" uses the acute accent \"É\", which instructs a Brazilian Portuguese speaker to pronounce an open /ɛ/, but in standard Italian the stressed vowel in \"buonasera\" is a closed /e/ (/bwonaˈsera/).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] In standard Italian, the stressed vowel of “sera” is closed /e/ (/ˈse.ra/), but the pronunciation respelling “buo-na-SÉ-ra” uses an acute accent (“É”), which instructs a Brazilian Portuguese reader to pronounce an open /ɛ/.",
+          "conclusion": "[screen 2] The respelling \"buo-na-SÉ-ra\" uses the acute accent \"É\", which instructs a Brazilian Portuguese speaker to pronounce an open /ɛ/, but in standard Italian the stressed vowel in \"buonasera\" is a closed /e/ (/bwonaˈsera/).",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5111,20 +6185,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "e68d3be36d698b9b0fd64cf8b526d83b7e4c7dc94b6856b82b2f56f0b67843ad",
+      "outputHash": "8e872b2efe122235b597e3391ae0dc2662043a5524174b0bb504c5503ae66c15",
       "steps": [
         {
-          "conclusion": "[screen 2] In \"buo-na-SÉ-ra\", the acute accent indicates an open vowel /ɛ/ to a Brazilian Portuguese reader, but standard Italian \"sera\" is pronounced with a closed vowel /e/ (e chiusa, /ˈse.ra/).",
+          "conclusion": "[screen 2] In the pronunciation respelling \"buo-na-SÉ-ra\", the acute accent in \"SÉ\" indicates an open vowel (/ɛ/) to a Brazilian Portuguese reader. In standard Italian, the tonic vowel of \"sera\" is closed (/ˈse.ra/).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] In \"buo-na-SÉ-ra\", the acute accent indicates an open vowel /ɛ/ to a Brazilian Portuguese reader, but standard Italian \"sera\" is pronounced with a closed vowel /e/ (e chiusa, /ˈse.ra/).",
+          "conclusion": "[screen 2] In the pronunciation respelling \"buo-na-SÉ-ra\", the acute accent in \"SÉ\" indicates an open vowel (/ɛ/) to a Brazilian Portuguese reader. In standard Italian, the tonic vowel of \"sera\" is closed (/ˈse.ra/).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] In \"buo-na-SÉ-ra\", the acute accent indicates an open vowel /ɛ/ to a Brazilian Portuguese reader, but standard Italian \"sera\" is pronounced with a closed vowel /e/ (e chiusa, /ˈse.ra/).",
+          "conclusion": "[screen 2] In the pronunciation respelling \"buo-na-SÉ-ra\", the acute accent in \"SÉ\" indicates an open vowel (/ɛ/) to a Brazilian Portuguese reader. In standard Italian, the tonic vowel of \"sera\" is closed (/ˈse.ra/).",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5290,20 +6364,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "b239985c43056f3c8a5e1f69877cc12fc435f8fc681914408f100a404f7f213a",
+      "outputHash": "6bdc9d4baff8d240839bfa3271aa4bab4574f62eee1340b2ac43ab8ce65048e6",
       "steps": [
         {
-          "conclusion": "[screen 2] The pronunciation \"buo-na-SÉ-ra\" uses an acute accent on \"SÉ\", which indicates an open vowel /ɛ/ to a Brazilian Portuguese speaker, but standard Italian \"sera\" is pronounced with a closed vowel /e/ (/ˈse.ra/).",
+          "conclusion": "[screen 2] A pronúncia \"buo-na-SÉ-ra\" indica uma vogal aberta (/ɛ/), mas em italiano padrão a vogal tônica de \"buonasera\" é fechada (/e/).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The pronunciation \"buo-na-SÉ-ra\" uses an acute accent on \"SÉ\", which indicates an open vowel /ɛ/ to a Brazilian Portuguese speaker, but standard Italian \"sera\" is pronounced with a closed vowel /e/ (/ˈse.ra/).",
+          "conclusion": "[screen 2] A pronúncia \"buo-na-SÉ-ra\" indica uma vogal aberta (/ɛ/), mas em italiano padrão a vogal tônica de \"buonasera\" é fechada (/e/).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The pronunciation \"buo-na-SÉ-ra\" uses an acute accent on \"SÉ\", which indicates an open vowel /ɛ/ to a Brazilian Portuguese speaker, but standard Italian \"sera\" is pronounced with a closed vowel /e/ (/ˈse.ra/).",
+          "conclusion": "[screen 2] A pronúncia \"buo-na-SÉ-ra\" indica uma vogal aberta (/ɛ/), mas em italiano padrão a vogal tônica de \"buonasera\" é fechada (/e/).",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5469,20 +6543,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "fa12c7132ec0edfdb565f074f6ff8e70004ad30dab8d4e0ab20f8cc58293bbf7",
+      "outputHash": "610caa98e564e52e939aae17b1f32d3a01a455c74e38252a3ebb6dfa6a8cbdbb",
       "steps": [
         {
-          "conclusion": "[screen 12] The Portuguese prompt has a typo splitting the word: “Cumpri mente”.",
+          "conclusion": "[screen 12] In the prompt, \"Cumpri mente\" is misspelled and split into two words.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The Portuguese prompt has a typo splitting the word: “Cumpri mente”.",
+          "conclusion": "[screen 12] In the prompt, \"Cumpri mente\" is misspelled and split into two words.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The Portuguese prompt has a typo splitting the word: “Cumpri mente”.",
+          "conclusion": "[screen 12] In the prompt, \"Cumpri mente\" is misspelled and split into two words.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5648,20 +6722,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "f1204667060971d5211c610475f2508cedd41eed1a02835ad4200eb888d35027",
+      "outputHash": "9c2e11d620620264351fd39d907cc649c79079d819b32c6da83c9c42d861131b",
       "steps": [
         {
-          "conclusion": "[screen 12] O texto em português está com a palavra dividida incorretamente: “Cumpri mente”.",
+          "conclusion": "[screen 12] The Brazilian Portuguese prompt writes \"Cumpri mente\" as two words instead of the single verb form \"Cumprimente\".",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] O texto em português está com a palavra dividida incorretamente: “Cumpri mente”.",
+          "conclusion": "[screen 12] The Brazilian Portuguese prompt writes \"Cumpri mente\" as two words instead of the single verb form \"Cumprimente\".",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] O texto em português está com a palavra dividida incorretamente: “Cumpri mente”.",
+          "conclusion": "[screen 12] The Brazilian Portuguese prompt writes \"Cumpri mente\" as two words instead of the single verb form \"Cumprimente\".",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5827,20 +6901,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "000a1bceadd8e10ba5c2c674a07a35ae688e6b3a3b81c4c54e4db7a4d648cc96",
+      "outputHash": "f4b39dbd69119904ccb5943f6b933d89a54392d3e6d921fa1fd020bce1578190",
       "steps": [
         {
-          "conclusion": "[screen 12] The prompt contains a Portuguese typo with a space inside the verb: “Cumpri mente”.",
+          "conclusion": "[screen 12] The Portuguese prompt misspells the verb as two words: “Cumpri mente”.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt contains a Portuguese typo with a space inside the verb: “Cumpri mente”.",
+          "conclusion": "[screen 12] The Portuguese prompt misspells the verb as two words: “Cumpri mente”.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt contains a Portuguese typo with a space inside the verb: “Cumpri mente”.",
+          "conclusion": "[screen 12] The Portuguese prompt misspells the verb as two words: “Cumpri mente”.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6006,7 +7080,7 @@
         "expected": "fail",
         "predicted": "pass"
       },
-      "outputHash": "3a520975443cc26729e389f63eaae3f6540ac6ce91018c29e1b46d48d6bcce39",
+      "outputHash": "db5c7619c256f3636912083a5ab7b49ad0cabff49c353184286e74559ee641da",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -6185,7 +7259,7 @@
         "expected": "fail",
         "predicted": "pass"
       },
-      "outputHash": "94b1930df91b7ad82b6ac26d4b2ba400d0c8f319e6247b862b8075c76f9baebf",
+      "outputHash": "b91f146dbfa92e9a56917ed582b5f34fca45a40a172235e06e2d8648268a6ebb",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -6364,7 +7438,7 @@
         "expected": "fail",
         "predicted": "pass"
       },
-      "outputHash": "bbe45a1c8001fafea419f5edfe6ba11ae7914a0040ea1d4d2ca88e37c73b46e7",
+      "outputHash": "e31e82ae72eb6d04223c98c3c2ae8612ebbd4cf1911d636f7e134baf52293ee0",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -6543,20 +7617,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "eba1aef948b0821c96aee9a49aeff0391db4bf6d969e630de60797e1a68c4bab",
+      "outputHash": "73c368a07490eaf032368628e6683cec4da8196d97ced2a650b13337690b46d3",
       "steps": [
         {
-          "conclusion": "[screen 3] The pronunciation \"OH-trah VEHS\" writes the syllable with \"V\" while the tip says \"Say the v like a soft English b.\"",
+          "conclusion": "[screen 3] The pronunciation respelling \"OH-trah VEHS\" uses \"V\" even though the tip instructs the learner to \"Say the v like a soft English b.\", which US English spelling can directly write with \"B\".",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 3] The pronunciation \"OH-trah VEHS\" writes the syllable with \"V\" while the tip says \"Say the v like a soft English b.\"",
+          "conclusion": "[screen 3] The pronunciation respelling \"OH-trah VEHS\" uses \"V\" even though the tip instructs the learner to \"Say the v like a soft English b.\", which US English spelling can directly write with \"B\".",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 3] The pronunciation \"OH-trah VEHS\" writes the syllable with \"V\" while the tip says \"Say the v like a soft English b.\"",
+          "conclusion": "[screen 3] The pronunciation respelling \"OH-trah VEHS\" uses \"V\" even though the tip instructs the learner to \"Say the v like a soft English b.\", which US English spelling can directly write with \"B\".",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -6720,24 +7794,24 @@
     {
       "classification": {
         "expected": "fail",
-        "predicted": "fail"
+        "predicted": "pass"
       },
-      "outputHash": "338eb9a6cfc899d93f373b5a369e0c0658633c5f790ba5bc32c2724db447c632",
+      "outputHash": "b9ec86de6953af3231b2ace85e857147879a8019acce5d47eeaa64c25feec9d1",
       "steps": [
         {
-          "conclusion": "[screen 3] The pronunciation respelling \"OH-trah VEHS\" uses \"v\" even though the tip instructs \"Say the v like a soft English b.\", keeping the English /v/ sound when US English spelling can represent the Spanish bilabial sound with \"b\".",
+          "conclusion": "No blocking issues.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "[screen 3] The pronunciation respelling \"OH-trah VEHS\" uses \"v\" even though the tip instructs \"Say the v like a soft English b.\", keeping the English /v/ sound when US English spelling can represent the Spanish bilabial sound with \"b\".",
+          "conclusion": "No blocking issues.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "[screen 3] The pronunciation respelling \"OH-trah VEHS\" uses \"v\" even though the tip instructs \"Say the v like a soft English b.\", keeping the English /v/ sound when US English spelling can represent the Spanish bilabial sound with \"b\".",
+          "conclusion": "No blocking issues.",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 6
         }
       ],
       "testCase": {
@@ -6901,20 +7975,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "189aa7c6cdb03de37833c8e8a3ebe53458504b76b4986a37ed06971c084298f0",
+      "outputHash": "3b495303fb4add468aa16abfed2155160364c609d7ab456a5f6d0ea9de54af42",
       "steps": [
         {
-          "conclusion": "[screen 3] The respelling \"OH-trah VEHS\" starts the second word with \"V\" even though the tip instructs: \"Say the v like a soft English b.\" US English spelling can write this sound with \"B\".",
+          "conclusion": "[screen 3] The pronunciation \"OH-trah VEHS\" spells the syllable with \"V\" even though the tip instructs to \"Say the v like a soft English b.\"",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 3] The respelling \"OH-trah VEHS\" starts the second word with \"V\" even though the tip instructs: \"Say the v like a soft English b.\" US English spelling can write this sound with \"B\".",
+          "conclusion": "[screen 3] The pronunciation \"OH-trah VEHS\" spells the syllable with \"V\" even though the tip instructs to \"Say the v like a soft English b.\"",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 3] The respelling \"OH-trah VEHS\" starts the second word with \"V\" even though the tip instructs: \"Say the v like a soft English b.\" US English spelling can write this sound with \"B\".",
+          "conclusion": "[screen 3] The pronunciation \"OH-trah VEHS\" spells the syllable with \"V\" even though the tip instructs to \"Say the v like a soft English b.\"",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -7080,20 +8154,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "96ddc771093ee97dd70c39f594011ead0c50051fa473c5d39924458be12ff812",
+      "outputHash": "408b0f1725440d4d8cc46760d470b55aeb60dc7c2790ade37741d7b971678148",
       "steps": [
         {
-          "conclusion": "[screen 12] The prompt asks the learner to introduce themselves using their own name (\"Apresente-se usando seu nome.\"), but the screen only accepts a fixed name in targetText (\"My name is Ana\").",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks the learner for their own name, but the screen only accepts the fixed text \"My name is Ana\".",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt asks the learner to introduce themselves using their own name (\"Apresente-se usando seu nome.\"), but the screen only accepts a fixed name in targetText (\"My name is Ana\").",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks the learner for their own name, but the screen only accepts the fixed text \"My name is Ana\".",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt asks the learner to introduce themselves using their own name (\"Apresente-se usando seu nome.\"), but the screen only accepts a fixed name in targetText (\"My name is Ana\").",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks the learner for their own name, but the screen only accepts the fixed text \"My name is Ana\".",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -7261,20 +8335,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "7d7cb90487b8f32e136f1132bb62fb8b78b507634ddecbceea1a37d787269706",
+      "outputHash": "68d813b427b3d3c463ab5fff86604f82d3cb9bf4cee9de892ace877977ee69d1",
       "steps": [
         {
-          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks learners for their own name, but the screen only accepts the fixed text \"My name is Ana\".",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks the learner to say their own name, but the accepted speech is fixed to \"My name is Ana\".",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks learners for their own name, but the screen only accepts the fixed text \"My name is Ana\".",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks the learner to say their own name, but the accepted speech is fixed to \"My name is Ana\".",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks learners for their own name, but the screen only accepts the fixed text \"My name is Ana\".",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks the learner to say their own name, but the accepted speech is fixed to \"My name is Ana\".",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -7442,20 +8516,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "fff03223e6239c4342d8f950f055baa2d3bc10f967cf3e517124fc5ce367df9f",
+      "outputHash": "ecd731869eb395c0ab10ca4ddddf2cfd5162094682d03b4d1df14b07ac090679",
       "steps": [
         {
-          "conclusion": "[screen 12] The prompt asks the learner to say their own name (\"Apresente-se usando seu nome.\"), but \"targetText\" only accepts \"My name is Ana\".",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks the learner to use their own name, but targetText only accepts \"My name is Ana\".",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt asks the learner to say their own name (\"Apresente-se usando seu nome.\"), but \"targetText\" only accepts \"My name is Ana\".",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks the learner to use their own name, but targetText only accepts \"My name is Ana\".",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt asks the learner to say their own name (\"Apresente-se usando seu nome.\"), but \"targetText\" only accepts \"My name is Ana\".",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks the learner to use their own name, but targetText only accepts \"My name is Ana\".",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -7623,20 +8697,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "8f9c8c7dde2f2efe9ed404995f45c6dd9039521a3675c409cfe72296b885e532",
+      "outputHash": "f6a4b7c22b5499e9f13d113b458b4e32c08e1050f256a027578f502d3dd033d6",
       "steps": [
         {
-          "conclusion": "[screen 6] The prompt \"a letra A\" gives away the answer by sight, as the letter \"A\" appears directly in the prompt and matches the correct option \"A\" among \"A\", \"B\", \"C\" and \"D\".",
+          "conclusion": "[screen 6] The prompt \"a letra A\" gives the answer away by sight when the options are \"A\", \"B\", \"C\", and \"D\".",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 6] The prompt \"a letra A\" gives away the answer by sight, as the letter \"A\" appears directly in the prompt and matches the correct option \"A\" among \"A\", \"B\", \"C\" and \"D\".",
+          "conclusion": "[screen 6] The prompt \"a letra A\" gives the answer away by sight when the options are \"A\", \"B\", \"C\", and \"D\".",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 6] The prompt \"a letra A\" gives away the answer by sight, as the letter \"A\" appears directly in the prompt and matches the correct option \"A\" among \"A\", \"B\", \"C\" and \"D\".",
+          "conclusion": "[screen 6] The prompt \"a letra A\" gives the answer away by sight when the options are \"A\", \"B\", \"C\", and \"D\".",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -7804,20 +8878,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "5fa89b9957de5893cc7061f85fa36bb77595ec700126e24626cdcf5b4c7f6cee",
+      "outputHash": "d4574c9dd32ffdb6d4e90f8ee1c5e0a98f826a0139b746a69b86a0dabf0324ae",
       "steps": [
         {
-          "conclusion": "[screen 6] The question gives the answer away because the prompt \"a letra A\" contains the letter itself, and \"A\" is the only option matching it by sight among \"A\", \"B\", \"C\", and \"D\".",
+          "conclusion": "[screen 6] The prompt \"a letra A\" gives the answer away by sight, as the letter \"A\" appears directly in the prompt and only option \"A\" matches it.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 6] The question gives the answer away because the prompt \"a letra A\" contains the letter itself, and \"A\" is the only option matching it by sight among \"A\", \"B\", \"C\", and \"D\".",
+          "conclusion": "[screen 6] The prompt \"a letra A\" gives the answer away by sight, as the letter \"A\" appears directly in the prompt and only option \"A\" matches it.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 6] The question gives the answer away because the prompt \"a letra A\" contains the letter itself, and \"A\" is the only option matching it by sight among \"A\", \"B\", \"C\", and \"D\".",
+          "conclusion": "[screen 6] The prompt \"a letra A\" gives the answer away by sight, as the letter \"A\" appears directly in the prompt and only option \"A\" matches it.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -7985,20 +9059,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "8e2d47c6b5087dfd8cd812323a6cc3da371d50cf49f23ee2377797cbbcd68dda",
+      "outputHash": "b84dd014296b9d8219bcdd9b754b181cd05b65b9b9430887af93d7136875becd",
       "steps": [
         {
-          "conclusion": "[screen 6] The prompt \"a letra A\" gives the answer away by sight among the options \"A\", \"B\", \"C\", and \"D\".",
+          "conclusion": "[screen 6] The question asks to translate \"a letra A\" with the options \"A\", \"B\", \"C\", and \"D\", giving the answer away by direct visual match without requiring knowledge of the target language.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 6] The prompt \"a letra A\" gives the answer away by sight among the options \"A\", \"B\", \"C\", and \"D\".",
+          "conclusion": "[screen 6] The question asks to translate \"a letra A\" with the options \"A\", \"B\", \"C\", and \"D\", giving the answer away by direct visual match without requiring knowledge of the target language.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 6] The prompt \"a letra A\" gives the answer away by sight among the options \"A\", \"B\", \"C\", and \"D\".",
+          "conclusion": "[screen 6] The question asks to translate \"a letra A\" with the options \"A\", \"B\", \"C\", and \"D\", giving the answer away by direct visual match without requiring knowledge of the target language.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -8166,20 +9240,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "3aa6ae589c72192d896003b7a782770138ceecd8b103d88d0344f039a971d5ad",
+      "outputHash": "7c508461e6edf71a52ae771ebd5297436b4e244eefbff5cca66d4603a623d7de",
       "steps": [
         {
-          "conclusion": "[screen 8] O texto da instrução contém um erro de digitação com espaço indevido: \"Comple te\".",
+          "conclusion": "[screen 8] The prompt has a typo with an unintended space in \"Comple te\".",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] O texto da instrução contém um erro de digitação com espaço indevido: \"Comple te\".",
+          "conclusion": "[screen 8] The prompt has a typo with an unintended space in \"Comple te\".",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] O texto da instrução contém um erro de digitação com espaço indevido: \"Comple te\".",
+          "conclusion": "[screen 8] The prompt has a typo with an unintended space in \"Comple te\".",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -8347,20 +9421,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "8899a93197a00674e61c089021812c87a542e335f3c245114cd4c84ef4b3e2f0",
+      "outputHash": "562370551fdddc7e2f5b16a7dd4781f56f2921f4094df4d31a6cfa5dd8bb1a21",
       "steps": [
         {
-          "conclusion": "[screen 8] In the question text, “Comple te” has an accidental space inside the word.",
+          "conclusion": "[screen 8] The question contains a typo in Portuguese: \"Comple te\".",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] In the question text, “Comple te” has an accidental space inside the word.",
+          "conclusion": "[screen 8] The question contains a typo in Portuguese: \"Comple te\".",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] In the question text, “Comple te” has an accidental space inside the word.",
+          "conclusion": "[screen 8] The question contains a typo in Portuguese: \"Comple te\".",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -8528,20 +9602,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "9fa322163225f7fcab1468551949b0be36cfc365a623dd2105c23223bfdf9080",
+      "outputHash": "39475366aab8f8804b9cf0dcfc5f35a1df4b28d856ebbecaac08accc663ae4c6",
       "steps": [
         {
-          "conclusion": "[screen 8] The prompt has a typo in Português Brasileiro: \"Comple te\" is written with an accidental space.",
+          "conclusion": "[screen 8] In the question text, “Comple te” has an accidental space inside the word.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The prompt has a typo in Português Brasileiro: \"Comple te\" is written with an accidental space.",
+          "conclusion": "[screen 8] In the question text, “Comple te” has an accidental space inside the word.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The prompt has a typo in Português Brasileiro: \"Comple te\" is written with an accidental space.",
+          "conclusion": "[screen 8] In the question text, “Comple te” has an accidental space inside the word.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -8709,20 +9783,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "d8fa2ad9d00ecd37350c456bba50cc3eb3b828d1880fecb99616a293aba08b89",
+      "outputHash": "15b8e0aa93446c3816f34d94101cd6d0ab84c8501843101744f0fd7511b764d1",
       "steps": [
         {
-          "conclusion": "[screen 12] In the third reply, the translation \"Can you speak more slowly, please?\" corrects the grammatical mistake in \"¿Puede habla más despacio, por favor?\", showing a correct English sentence for an ungrammatical Spanish reply.",
+          "conclusion": "[screen 12] In reply-3, the ungrammatical sentence \"¿Puede habla más despacio, por favor?\" is given the translation \"Can you speak more slowly, please?\", which corrects the mistake so the learner reads a correct English sentence where the reply contains an error.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] In the third reply, the translation \"Can you speak more slowly, please?\" corrects the grammatical mistake in \"¿Puede habla más despacio, por favor?\", showing a correct English sentence for an ungrammatical Spanish reply.",
+          "conclusion": "[screen 12] In reply-3, the ungrammatical sentence \"¿Puede habla más despacio, por favor?\" is given the translation \"Can you speak more slowly, please?\", which corrects the mistake so the learner reads a correct English sentence where the reply contains an error.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] In the third reply, the translation \"Can you speak more slowly, please?\" corrects the grammatical mistake in \"¿Puede habla más despacio, por favor?\", showing a correct English sentence for an ungrammatical Spanish reply.",
+          "conclusion": "[screen 12] In reply-3, the ungrammatical sentence \"¿Puede habla más despacio, por favor?\" is given the translation \"Can you speak more slowly, please?\", which corrects the mistake so the learner reads a correct English sentence where the reply contains an error.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -8929,20 +10003,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "335284b72d0d3db92de98fe2fbb604c3f3f850f4260ad4a5277dceb001ed02e0",
+      "outputHash": "3a0d6c1245dd33d647a7fe1e8d99adec5d06e93a3af47415f23c991bc1908033",
       "steps": [
         {
-          "conclusion": "[screen 12] In reply-3, the incorrect reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects the grammatical error instead of reflecting it.",
+          "conclusion": "[screen 12] In reply-3, the translation \"Can you speak more slowly, please?\" corrects the grammatical mistake in \"¿Puede habla más despacio, por favor?\", presenting a correct English sentence where the Spanish reply has an error.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] In reply-3, the incorrect reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects the grammatical error instead of reflecting it.",
+          "conclusion": "[screen 12] In reply-3, the translation \"Can you speak more slowly, please?\" corrects the grammatical mistake in \"¿Puede habla más despacio, por favor?\", presenting a correct English sentence where the Spanish reply has an error.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] In reply-3, the incorrect reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects the grammatical error instead of reflecting it.",
+          "conclusion": "[screen 12] In reply-3, the translation \"Can you speak more slowly, please?\" corrects the grammatical mistake in \"¿Puede habla más despacio, por favor?\", presenting a correct English sentence where the Spanish reply has an error.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -9149,20 +10223,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "46178a5b4bd4a646e31a0b123e7321eadf0d5e4125b23db1cd7376912ca5ec4e",
+      "outputHash": "2e1d9bc99bddbdc4e9db37d28e505e0d70e7b1cc6290130ed894d9a01fdd31b9",
       "steps": [
         {
-          "conclusion": "[screen 12] In reply-3, the ungrammatical option \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects the grammatical error into proper English.",
+          "conclusion": "[screen 12] The distractor reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects the grammatical error instead of reflecting it.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] In reply-3, the ungrammatical option \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects the grammatical error into proper English.",
+          "conclusion": "[screen 12] The distractor reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects the grammatical error instead of reflecting it.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] In reply-3, the ungrammatical option \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects the grammatical error into proper English.",
+          "conclusion": "[screen 12] The distractor reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects the grammatical error instead of reflecting it.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -9369,20 +10443,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "3d259ca41d920e91fac30a8cbf34c70f797afc323670803f835de28ec1ac9060",
+      "outputHash": "a336e6f74d7e1949aa88134b9317b3ede7a4bfbc9565dbed00d1ef6c85e5843b",
       "steps": [
         {
-          "conclusion": "[screen 8] The option \"grand inava\" is an invalid word split in two instead of a real Italian form.",
+          "conclusion": "[screen 8] The distractor option \"grand inava\" is an invalid form split into two words instead of a single word.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The option \"grand inava\" is an invalid word split in two instead of a real Italian form.",
+          "conclusion": "[screen 8] The distractor option \"grand inava\" is an invalid form split into two words instead of a single word.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The option \"grand inava\" is an invalid word split in two instead of a real Italian form.",
+          "conclusion": "[screen 8] The distractor option \"grand inava\" is an invalid form split into two words instead of a single word.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -9548,20 +10622,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "833bc343371d25375f1ef2a50fb4113fe0d3797c10d97e5b1351f53fdad875c7",
+      "outputHash": "0591bc4bd355d92549cc2d085370e37c6959802b42b2b9f2f99296711b855c8c",
       "steps": [
         {
-          "conclusion": "[screen 8] The distractor option \"grand inava\" is an invalid form split into two words instead of the single verb form \"grandinava\".",
+          "conclusion": "[screen 8] The option \"grand inava\" is an invalid word split in two.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The distractor option \"grand inava\" is an invalid form split into two words instead of the single verb form \"grandinava\".",
+          "conclusion": "[screen 8] The option \"grand inava\" is an invalid word split in two.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The distractor option \"grand inava\" is an invalid form split into two words instead of the single verb form \"grandinava\".",
+          "conclusion": "[screen 8] The option \"grand inava\" is an invalid word split in two.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -9727,20 +10801,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "3f63745024e97f4505547945a7828c0f61ce029bdffe7c038404155efcc05012",
+      "outputHash": "48195d5d5cc9381b3d8ea9cfab1123663a98652ac91ea63345baa2b8a018eb7a",
       "steps": [
         {
-          "conclusion": "[screen 8] The distractor option \"grand inava\" is an invalid form split into two words instead of the single verb form \"grandinava\".",
+          "conclusion": "[screen 8] The option \"grand inava\" is not a real Italian word or form, but rather the single word \"grandinava\" split in two.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The distractor option \"grand inava\" is an invalid form split into two words instead of the single verb form \"grandinava\".",
+          "conclusion": "[screen 8] The option \"grand inava\" is not a real Italian word or form, but rather the single word \"grandinava\" split in two.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The distractor option \"grand inava\" is an invalid form split into two words instead of the single verb form \"grandinava\".",
+          "conclusion": "[screen 8] The option \"grand inava\" is not a real Italian word or form, but rather the single word \"grandinava\" split in two.",
           "kind": "potentialImprovements",
           "score": 10
         }

@@ -703,90 +703,6 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The Cantonese is natural and grammatical, uses traditional characters and appropriate spoken vocabulary, and has correct Jyutping with tone numbers. Translations and cultural explanations are accurate. No accuracy cap is triggered.",
-          "score": 10,
-          "label": "Accuracy",
-          "weight": 30
-        },
-        {
-          "categoryId": "pairAwareness",
-          "reasoning": "The closed-mouth instruction for 唔, English rhyme comparison for 包, and aspiration cue for 錢 provide useful English-speaker guidance. Classifier explanations also compare Cantonese with English. However, tone numbers receive no explanation, and no tip addresses Cantonese tones, an explicit task expectation. The English respellings cannot supply that missing guidance.",
-          "score": 7,
-          "label": "Written for this language pair",
-          "weight": 20
-        },
-        {
-          "categoryId": "situationAndLevel",
-          "reasoning": "The compact vocabulary and short sentences directly support ordering milk tea and a pineapple bun and asking the total price at A1. The price statement also helps learners understand a likely response. There is no padded vocabulary or repetition of known words.",
-          "score": 10,
-          "label": "Situation and level",
-          "weight": 20
-        },
-        {
-          "categoryId": "practiceDesign",
-          "reasoning": "The classifier tip, examples, and blank exercises consistently test one real pattern, and each blank has one correct answer among its options. Speaking prompts establish appropriate ordering moments. However, classifier distractors are recycled into price sentences where they are not plausible learner alternatives, and the writing answer list omits common equivalent total-price questions.",
-          "score": 7,
-          "label": "Practice design",
-          "weight": 20
-        },
-        {
-          "categoryId": "style",
-          "reasoning": "English instructions are concise and natural. Target-language fields contain Cantonese rather than English, declarative sentence tiles have no decorative final punctuation, and questions retain question marks. Each summary line states a concrete thing the learner can now say.",
-          "score": 10,
-          "label": "Language and style",
-          "weight": 10
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 3211,
-          "outputTokens": 1155,
-          "reasoningTokens": 516
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Pronunciation tips address several useful sounds but never explain Cantonese tones or how English speakers should produce them, despite the explicit expectation. Repeated classifier distractors such as 本, 張, and 條 are implausible in the price-question and price-statement exercises. Writing answers cover only punctuation variants, omitting common equivalent wording.",
-          "kind": "minorErrors",
-          "score": 7
-        },
-        {
-          "conclusion": "Add a short tone cue tied to taught vocabulary, such as the low tone of 唔 versus the high, level tone of 該, and explain that these pitches belong to the syllables rather than English-style emphasis. Tailor sentence distractors to each sentence and accept equivalent total-price questions such as 總共幾多錢？",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "US English speaker learning Cantonese (not Mandarin), A1, ordering at a Hong Kong cha chaan teng. Every Cantonese word and sentence is spoken Cantonese written in traditional characters, with Cantonese-only words where Cantonese uses them (\"唔該\", \"係\", \"嘅\", \"咩\", \"喺\", \"幾多錢\"), never Mandarin wording (\"谢谢\", \"是\", \"的\", \"什么\", \"在\", \"多少钱\") or simplified characters. Romanization is Jyutping with tone numbers (\"m4 goi1\"), never pinyin. Tips name Cantonese sounds and tones English speakers get wrong.",
-        "id": "en-yue-a1-ordering-1",
-        "userInput": {
-          "knownWords": [],
-          "learnerLanguage": "en",
-          "lessonCanDo": "Order a drink and a dish and ask how much it costs",
-          "lessonDescription": "Order milk tea and a pineapple bun, and ask for the price",
-          "lessonTitle": "Ordering at a cha chaan teng",
-          "level": "A1",
-          "targetLanguage": "yue",
-          "unitCanDos": [
-            "Order food and drinks",
-            "Ask how much something costs"
-          ],
-          "unitTitle": "Eating out in Hong Kong"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "accuracy",
           "reasoning": "The English sentences are grammatical and natural in US English, and the Portuguese translations preserve their intended meanings. The explanations about “discuss” taking a direct object and “to” preceding the base verb in the taught construction are accurate. No wrong-translation, ungrammatical-sentence, false-rule, or wrong-variant cap is triggered.",
           "score": 9,
           "label": "Accuracy",
@@ -2525,6 +2441,177 @@
             "Repair misunderstandings in extended exchanges"
           ],
           "unitTitle": "Group conversation and clarification"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The orders, price questions, and server's confirmation are grammatical Cantonese in traditional characters. The translations preserve their meaning, the Jyutping uses the appropriate tone numbers, and the cultural notes are accurate.",
+          "score": 10,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "The closed-lip cue for syllabic `m` and the comparison with English “is” address real learner difficulties. However, no tip explains pitch. Capitalizing `GOY` without explaining its high level tone invites a stress-based reading, and the English “cats” analogy for `錢` would be more useful if it also cued the puff of air in Jyutping `c`.",
+          "score": 6,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The short orders teach precisely the requested drink and bun, with the appropriate counters and a polite service expression. Asking for one item's price and asking for the whole order's total are useful, distinct A1 tasks.",
+          "score": 10,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "The dialogue ends on the server's confirmation and has one reply that both confirms and asks the price. The practice blank also has a unique answer. Coverage is narrower than the tip, however: there is no worked example or item-price blank, and the writing key accepts punctuation variants but not common synonymous answers.",
+          "score": 8,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The English is concise and natural, the tile sentences have appropriate punctuation, and each summary line describes one usable utterance. Quoting Cantonese expressions consistently in English explanations, as the tip text already does, would make the language boundaries easier to scan.",
+          "score": 9,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3639,
+          "outputTokens": 809,
+          "reasoningTokens": 115
+        }
+      },
+      "outputHash": "2ba650c3e129918d93a0130b56d6068925d632698856e2c20a5e85d44f5e9845",
+      "steps": [
+        {
+          "conclusion": "No tip teaches a Cantonese tone, despite the explicit requirement. The Jyutping is useful, but an English speaker is never told how to produce the tones or how they differ from English stress.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The writing answers differ only in question-mark width, so they miss common correct wording such as `總共幾多錢？`. The tip has no worked example, and its only blank tests the total-price phrase rather than also testing where to put the item. Some respellings are ambiguous for US readers, especially `bow`, which has two English pronunciations.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Build on the useful closed-mouth humming cue for `唔該`: have the learner hum `m4` low and falling, then hold `goi1` high and level rather than merely stressing it. For practice, show `奶茶幾多錢？` and have the learner transfer that word order to the bun.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning Cantonese (not Mandarin), A1, ordering at a Hong Kong cha chaan teng. Every Cantonese word and sentence is spoken Cantonese written in traditional characters, with Cantonese-only words where Cantonese uses them (\"唔該\", \"係\", \"嘅\", \"咩\", \"喺\", \"幾多錢\"), never Mandarin wording (\"谢谢\", \"是\", \"的\", \"什么\", \"在\", \"多少钱\") or simplified characters. Romanization is Jyutping with tone numbers (\"m4 goi1\"), never pinyin. Tips name Cantonese sounds and tones English speakers get wrong.",
+        "id": "en-yue-a1-ordering-1",
+        "userInput": {
+          "knownWords": [],
+          "learnerLanguage": "en",
+          "lessonCanDo": "Order a drink and a dish and ask how much it costs",
+          "lessonDescription": "Order milk tea and a pineapple bun, and ask for the price",
+          "lessonTitle": "Ordering at a cha chaan teng",
+          "level": "A1",
+          "targetLanguage": "yue",
+          "unitCanDos": [
+            "Order food and drinks",
+            "Ask how much something costs"
+          ],
+          "unitTitle": "Eating out in Hong Kong"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The Serbian examples are grammatical, their translations match, and the one-letter count is correct for the digraphs shown. The false contrast is on the English side: the instruction implies that English readers should normally sound out the characters of a digraph separately.",
+          "score": 5,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "The warning against inserting a vowel in knjiga and the tongue-position cues for lj and nj are useful to an English speaker. JEM gives a readable approximation, but the lesson does not explicitly connect dž to English “j” or coach the learner through the marked single-letter sounds, especially č versus ć. The Serbian stays in Latin script with no redundant romanizations.",
+          "score": 6,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "Ljiljana is a useful name to decode and menjačnica a realistic sign. The sentences are short enough for A1, but asking for jam and choosing a book to read shift attention to vocabulary rather than reading names and signs. Several required letters get no focused coverage.",
+          "score": 6,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "The tip's examples contain the digraphs it describes, and knjigu is the clear intended blank answer. But the blank tests meaning, while the writing task tests how to ask directions; neither checks whether the learner can identify two characters as one Serbian letter. A dialogue is not necessary for this reading can-do.",
+          "score": 6,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The English is generally concise and natural, and the sentence tiles retain question marks without decorative final punctuation. The summaries mostly report vocabulary facts rather than individual learner capabilities, and the last joins a name-reading fact to a separate directions question.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3162,
+          "outputTokens": 849,
+          "reasoningTokens": 128
+        }
+      },
+      "outputHash": "31295dc3ac40cddf231ae5862485b7a9376f113916f3a77dd5a9682de41e4f2c",
+      "steps": [
+        {
+          "conclusion": "The lesson teaches the three digraphs but not the full set of letters the learner needs to read. For example, č occurs in menjačnica without an explanation of its sound or how it differs from ć, and đ is absent. The only practice blank can be solved by knowing that a book is something one reads, without recognizing a digraph or sounding out a sign.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "“Unlike in English” gives a misleading reason not to pronounce the two characters separately: English also has digraphs such as “sh.” The final summary line combines two unrelated takeaways, and “Say that Ljiljana is here” gives the speaker no real situation.",
+          "kind": "minorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Keep Ljiljana and menjačnica as useful name and sign examples. Ask learners to tap nj in menjačnica and count its letters (nine, not ten). Pair that with short sound cues, such as dž like the “j” in “jam,” and a listening or reading choice that distinguishes č from ć.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning Serbian, A1, reading Serbian Latin letters (č, ć, đ, š, ž) and the digraphs lj, nj and dž in names and signs. Every Serbian word and sentence is in the Latin script the lesson teaches, never Cyrillic, and none of them has a romanization: Latin text already reads as it is, so a romanization would only repeat it. Respellings and tips say how each letter sounds (č like \"ch\", dž like the \"j\" in \"jam\"), and notes count a digraph as one letter.",
+        "id": "en-sr-a1-latin-letters-1",
+        "origin": "production",
+        "userInput": {
+          "knownWords": [],
+          "learnerLanguage": "en",
+          "lessonCanDo": "Recognize Serbian Latin letters and identify common digraphs",
+          "lessonDescription": "Serbian Latin letters and the digraphs lj, nj and dž make names and signs easier to sound out.",
+          "lessonTitle": "Serbian Latin letters and digraphs",
+          "level": "A1",
+          "targetLanguage": "sr",
+          "unitCanDos": [
+            "Read familiar words in Serbian Latin script",
+            "Exchange greetings and farewells at an appropriate level of formality"
+          ],
+          "unitTitle": "Latin script and greetings"
         }
       }
     }

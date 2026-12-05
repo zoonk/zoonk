@@ -117,6 +117,24 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
     text: "SÓ-pra",
   }),
   slip({
+    id: "pt-it-past-weather-closed-e-respelled-open",
+    input: plantSlip(italianPastWeather, (lesson) => ({
+      ...lesson,
+      words: patchAt(lesson.words, 1, { pronunciation: "fa-TCHÊ-va FRÉD-do" }),
+    })),
+    kind: "vocabulary",
+    text: "FRÉD-do",
+  }),
+  slip({
+    id: "pt-it-past-weather-open-e-respelled-closed",
+    input: plantSlip(italianPastWeather, (lesson) => ({
+      ...lesson,
+      words: patchAt(lesson.words, 2, { pronunciation: "TCHÊ-ra il SÔ-le" }),
+    })),
+    kind: "vocabulary",
+    text: "TCHÊ-ra",
+  }),
+  slip({
     id: "pt-it-greetings-buonanotte-also-right",
     input: plantSlip(italianGreetings, (lesson) => ({
       ...lesson,

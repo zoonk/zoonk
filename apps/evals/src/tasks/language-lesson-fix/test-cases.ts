@@ -11,8 +11,13 @@ export type LanguageLessonFixInput = Omit<
 
 type Item = { field: string; index: number; list: "practice" | "sentences" | "words" };
 
-/** `gone`: text a right fix removes from the flagged field. `kept`: a wrong finding, so nothing changes. */
-export type LanguageLessonFixExpected = { gone: string; item: Item } | { kept: string };
+/**
+ * `gone`: text a right fix removes from the flagged field, and `wanted`, when set, text it must write
+ * there. `kept`: a wrong finding, so nothing changes.
+ */
+export type LanguageLessonFixExpected =
+  | { gone: string; item: Item; wanted?: string }
+  | { kept: string };
 
 const { italianFurniture, italianGreetings, italianPastWeather, spanishSlowly, swedishNames } =
   LANGUAGE_LESSONS;
@@ -108,6 +113,24 @@ export const TEST_CASES: TestCase<LanguageLessonFixExpected, LanguageLessonFixIn
       screen: 0,
       text: "The respelling “SÔ-pra” uses a closed ô, but Italian “sopra” has an open stressed o, /ˈsɔpra/. Fix: “SÓ-pra”.",
     }),
+  },
+  {
+    expected: {
+      gone: "SÓT-to",
+      item: { field: "pronunciation", index: 1, list: "words" },
+      wanted: "SÔ",
+    },
+    id: "pt-it-furniture-open-o-respelling-on-closed-o",
+    userInput: toInput(
+      plantSlip(italianFurniture, (lesson) => ({
+        ...lesson,
+        words: patchAt(lesson.words, 1, { pronunciation: "SÓT-to" }),
+      })),
+      {
+        screen: 1,
+        text: "The respelling “SÓT-to” uses an acute accent, which a Brazilian reader says as an open o [ɔ]. Standard Italian “sotto” has a closed o, /ˈsotto/. Fix: “SÔT-to”.",
+      },
+    ),
   },
   {
     expected: { kept: "HAY-ter" },

@@ -704,6 +704,39 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     goal: "1月の共通テストで英語と数学を伸ばしたい",
     language: "ja",
   }),
+  testCase("ru-ege-one-paper-is-the-exam", {
+    expected: {
+      goals: [{ examName: /ЕГЭ.*физик/iu, examSubjects: null, examYear: 2027, kind: "exam" }],
+      route: "goals",
+    },
+    goal: "Сдать ЕГЭ по физике в 2027 году на максимальный балл",
+    language: "ru",
+  }),
+  testCase("en-ege-one-paper-is-the-exam", {
+    expected: {
+      goals: [
+        {
+          examName: /(?:EGE|ЕГЭ|Unified State).*(?:physics|физик)/iu,
+          examSubjects: null,
+          kind: "exam",
+        },
+      ],
+      route: "goals",
+    },
+    goal: "I want the maximum score on the Russian EGE in physics next year",
+    language: "en",
+  }),
+  testCase("ru-ege-two-papers-are-two-goals", {
+    expected: {
+      goals: [
+        { examName: /ЕГЭ.*математ/iu, examSubjects: null, kind: "exam" },
+        { examName: /ЕГЭ.*физик/iu, examSubjects: null, kind: "exam" },
+      ],
+      route: "goals",
+    },
+    goal: "Готовлюсь к ЕГЭ по математике и физике",
+    language: "ru",
+  }),
   testCase("es-exam-career-is-not-a-subject", {
     expected: {
       goals: [

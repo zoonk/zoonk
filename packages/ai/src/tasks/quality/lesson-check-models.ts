@@ -29,14 +29,17 @@ const ALPHABET_REVIEWERS = [
 ] as const;
 
 /**
- * On 9 slips learners met (#2506, #2414) and 4 clean lessons, 3 runs each (11 Nov 2026), Sonnet 5.5
- * caught 26 of 27 slips on their screen and blocked no clean lesson, at $18 per 1k reviews; Gemini
- * 3.8 Flash caught 24, blocked 2 and costs about the same, with a 76 s p95. Haiku 5.5 and Gemini
- * 3.5 Flash-Lite missed a third of the slips. Luna, Terra and Sol blocked 9 to 12 of the 12 clean
- * runs over respelling conventions, so no OpenAI model reviews these lessons. Gemini 4 Hydrogen
- * caught 26 of 27 slips but blocked 8 of 12 clean runs (18 Nov 2026).
+ * Italian spells open and closed e and o alike. On the review eval's 23 cases x 3 runs (5 Dec 2026,
+ * #3835), Opus 5.5 at medium reasoning caught all 42 slips and flagged 3 of 27 clean runs over
+ * arguable points, at $29 per 1k reviews (14 s p95). Sonnet 5.5 ($17) caught 38 and flagged right
+ * Italian vowels ("SÔ-pra" for "sopra") in 5 clean runs, and in real runs let a wrong vowel from
+ * Terra's draft through in 5 of 6 lessons, where Opus caught every one. Gemini 3.8 Flash, the
+ * fallback, caught 38 at its default reasoning and at medium ($13, 61 s p95). Asked for IPA of 55
+ * Italian words, Grok 4.7, Kimi K3.1 and Flash-Lite read nearly every closed e and o as open. Luna,
+ * Terra and Sol blocked 9 to 12 of 12 clean runs over respelling conventions (11 Nov 2026), so no
+ * OpenAI model reviews these lessons.
  */
-const LANGUAGE_REVIEWERS = ["anthropic/claude-sonnet-5.5", "google/gemini-3.8-flash"] as const;
+const LANGUAGE_REVIEWERS = ["anthropic/claude-opus-5.5", "google/gemini-3.8-flash"] as const;
 
 const REVIEWERS = {
   alphabet: ALPHABET_REVIEWERS,

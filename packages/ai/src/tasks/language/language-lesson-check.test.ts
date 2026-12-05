@@ -54,7 +54,8 @@ describe(checkLanguageLesson, () => {
     const { data } = await checkLanguageLesson({ ...LESSON, writerModel: "openai/gpt-6.1-terra" });
 
     expect(vi.mocked(generateText).mock.calls[0]?.[0]).toMatchObject({
-      model: "anthropic/claude-sonnet-5.5",
+      model: "anthropic/claude-opus-5.5",
+      reasoning: "medium",
     });
 
     expect(data.issues.map((issue) => issue.screen)).toStrictEqual([1, null]);

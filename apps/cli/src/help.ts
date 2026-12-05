@@ -31,10 +31,14 @@ Written exam preparation repair
                                            or reopens unsupported writing claims.
 
 Exam goal repair
-  staff repair-exam-goal <goalId> (--country <code> | --choice "<group>=<option>") [--apply]
+  staff repair-exam-goal <goalId> (--country <code> | --choice "<group>=<option>" | --paper "<exam name>") [--apply]
                                            Preview filling the exam country or option a goal is
                                            missing, from the learner's own words, as their answer
                                            would. --apply saves it; a learner's answer stays.
+                                           --paper names the one subject the learner prepares of an
+                                           exam taken as separate papers (such as "ЕГЭ по физике")
+                                           as the goal's exam; --apply re-researches it and rebuilds
+                                           the plan for that paper; finished lessons stay.
 
 Goal breadth repair
   staff repair-goal-breadth <goalId> --breadth <bounded|field> [--apply]
