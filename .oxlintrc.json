@@ -451,7 +451,10 @@
       "rules": { "zoonk/motion-reduced-form": "error", "zoonk/story-not-dialog": "error" }
     },
     {
-      "files": ["packages/learn/src/mind-maps/mind-map-viewer.tsx"],
+      "files": [
+        "packages/learn/src/mind-maps/mind-map-viewer.tsx",
+        "packages/learn/src/visuals/map-enlarged.tsx"
+      ],
       "rules": { "zoonk/story-not-dialog": "off" }
     },
     {

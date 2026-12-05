@@ -35,7 +35,7 @@ export function TypedAnswerStepView({
         )}
         <ScreenSupport>
           <LessonContext>{step.content.context}</LessonContext>
-          <LessonVisual visual={step.content.visual} />
+          <LessonVisual compact visual={step.content.visual} />
           <LessonContext>{data ?? undefined}</LessonContext>
         </ScreenSupport>
         <LessonQuestion>{question}</LessonQuestion>

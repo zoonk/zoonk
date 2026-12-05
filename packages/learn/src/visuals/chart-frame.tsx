@@ -6,12 +6,15 @@ import { LABEL_GAP } from "./_utils/chart-layout";
 import { type ChartSize, LABEL_FONT_SIZE } from "./_utils/use-chart-size";
 
 export function ChartFigure({
+  action,
   children,
   className,
   slot,
   source,
   title,
 }: {
+  /** One button at the end of the title's row, such as a map's enlarge button. */
+  action?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
   slot: string;
@@ -23,13 +26,18 @@ export function ChartFigure({
   return (
     <figure
       aria-label={title}
-      className={cn(SURFACE_CLASS, "flex w-full flex-col gap-3 p-4", className)}
+      className={cn(SURFACE_CLASS, "relative flex w-full flex-col gap-3 p-4", className)}
       data-slot={slot}
     >
       {/* The figure's name already announces the title. */}
-      <figcaption aria-hidden="true" className="text-foreground text-sm font-semibold text-balance">
+      <figcaption
+        aria-hidden="true"
+        className={cn("text-foreground text-sm font-semibold text-balance", action && "pe-10")}
+      >
         {title}
       </figcaption>
+
+      {action && <div className="absolute inset-e-2 top-2">{action}</div>}
 
       {children}
 
