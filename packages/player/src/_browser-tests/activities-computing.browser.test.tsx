@@ -429,6 +429,9 @@ describe("computing activities", () => {
       });
 
       const formula = page.getByRole("textbox", { name: "Your formula" });
+
+      await expect.element(page.getByRole("table")).toBeVisible();
+
       const table = page.getByRole("table").element();
       const tops: number[] = [];
 
@@ -463,6 +466,8 @@ describe("computing activities", () => {
 
     const firstTop = () =>
       shouldMatch.getByRole("listitem").first().element().getBoundingClientRect().top;
+
+    await expect.element(shouldMatch.getByRole("listitem").first()).toBeVisible();
 
     const empty = firstTop();
 

@@ -130,9 +130,9 @@ async function beforeOverAHandle(names: readonly string[]): Promise<string[]> {
   const overlaps: string[] = [];
 
   for (const name of names) {
-    const slider = page.getByRole("slider", { name: `Move the line ${name}` }).element();
     // oxlint-disable-next-line no-await-in-loop -- Each line walks its range in turn.
     await pressOnSlider(`Move the line ${name}`, "Home", 1);
+    const slider = page.getByRole("slider", { name: `Move the line ${name}` }).element();
     let previous: string | null = null;
 
     while (slider.getAttribute("aria-valuenow") !== previous) {
@@ -501,6 +501,9 @@ describe("line crossing chart", () => {
     await atViewport(NARROW, async () => {
       openActivity({ content: flatCostDown, template: "lineCrossing" });
       const revenue = page.getByRole("slider", { name: "Move the line Revenue" });
+
+      await expect.element(revenue).toBeVisible();
+
       const start = boxCenter(revenue.element().getBoundingClientRect());
 
       await pressOnSlider("Move the line Revenue", "ArrowUp", 1);
