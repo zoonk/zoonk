@@ -60,62 +60,77 @@ const OTHER_LIBRARY_COURSES: LibraryCourse[] = [
 ];
 
 /** The two AL-CE exams' budget courses, each with the skills its exam placed in it. */
-const BUDGET_COURSES: Record<string, LibraryCourse> = {
-  "Administração Financeira e Orçamentária": {
-    skills: [
-      "Relacionar PPA, LDO e LOA",
-      "Analisar ciclo orçamentário e créditos adicionais",
-      "Classificar receitas e despesas orçamentárias",
-      "Analisar execução da receita e da despesa",
-      "Aplicar regras fiscais de receitas e despesas",
-      "Aplicar regras fiscais de planejamento",
-    ],
-    title: "Administração Financeira e Orçamentária",
-  },
-  "Orçamento Público": {
-    skills: [
-      "Distinguir instrumentos constitucionais de orçamento",
-      "Analisar o processo orçamentário",
-      "Classificar receitas públicas",
-      "Classificar despesas por categoria econômica",
-      "Distinguir estágios da despesa pública",
-      "Aplicar limites e controles fiscais",
-    ],
-    title: "Orçamento Público",
-  },
+const AFO_COURSE: LibraryCourse = {
+  skills: [
+    "Relacionar PPA, LDO e LOA",
+    "Analisar ciclo orçamentário e créditos adicionais",
+    "Classificar receitas e despesas orçamentárias",
+    "Analisar execução da receita e da despesa",
+    "Aplicar regras fiscais de receitas e despesas",
+    "Aplicar regras fiscais de planejamento",
+  ],
+  title: "Administração Financeira e Orçamentária",
 };
+
+const PUBLIC_BUDGET_COURSE: LibraryCourse = {
+  skills: [
+    "Distinguir instrumentos constitucionais de orçamento",
+    "Analisar o processo orçamentário",
+    "Classificar receitas públicas",
+    "Classificar despesas por categoria econômica",
+    "Distinguir estágios da despesa pública",
+    "Aplicar limites e controles fiscais",
+  ],
+  title: "Orçamento Público",
+};
+
+/** The two neighbors every budget notice here also tests, as another exam already titles them. */
+const NEIGHBOR_COURSES: LibraryCourse[] = [
+  {
+    skills: [
+      "Aplicar normas gerais da Lei 4.320/1964",
+      "Distinguir competências em direito financeiro",
+    ],
+    title: "Direito Financeiro",
+  },
+  {
+    skills: ["Elaborar demonstrações contábeis aplicadas ao setor público"],
+    title: "Contabilidade Pública",
+  },
+];
 
 const SEPARATE_DISCIPLINES = `
     - Direito Financeiro and Contabilidade Pública are different disciplines from the budget one: each keeps its own course and skills. Their relationship to budgeting does not make them aliases of it.
     - Every notice topic is taught in its own discipline's course. Areas retain the notice's exact subject names.
 `;
 
+const BUDGET_TITLES = [PUBLIC_BUDGET_COURSE.title, AFO_COURSE.title];
+const ACCOUNTING_TITLES = ["Contabilidade Pública", "Contabilidade Aplicada ao Setor Público"];
+
 /**
  * The public-budget discipline is known as Orçamento Público, Administração Financeira e
  * Orçamentária and AFO. Whichever name an earlier exam's course took, a later exam that names it
- * differently shares that course, so the listed title decides, in either direction.
+ * differently shares that course, so the listed course decides, in either direction.
  */
 const BUDGET_LIBRARY_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
-  { listed: "Administração Financeira e Orçamentária", notice: "Orçamento Público" },
-  { listed: "Administração Financeira e Orçamentária", notice: "AFO" },
-  { listed: "Orçamento Público", notice: "Administração Financeira e Orçamentária" },
+  { listed: AFO_COURSE, notice: "Orçamento Público" },
+  { listed: AFO_COURSE, notice: "AFO" },
+  { listed: PUBLIC_BUDGET_COURSE, notice: "Administração Financeira e Orçamentária" },
 ].map(({ listed, notice }, index) => ({
   expectations: `
     - Write in Brazilian Portuguese.
-    - The notice's ${notice} is the public-budget discipline, also known as Orçamento Público, Administração Financeira e Orçamentária and AFO. Another exam already teaches it in the course listed in LIBRARY_COURSES as ${listed}, so its course is titled exactly ${listed}, with no second budget course under another of its names.
+    - The notice's ${notice} is the public-budget discipline, also known as Orçamento Público, Administração Financeira e Orçamentária and AFO. Another exam already teaches it in the course listed in LIBRARY_COURSES as ${listed.title}, so its course is titled exactly ${listed.title}, with no second budget course under another of its names.
     - Administração Pública is listed too, but it is a broader field: no budget skill goes in a course with that title.
     ${SEPARATE_DISCIPLINES}
   `,
   expected: {
-    courses: [[listed], ["Direito Financeiro"], ["Contabilidade Pública"]],
+    courses: [[listed.title], ["Direito Financeiro"], ["Contabilidade Pública"]],
     coursesByArea: {
       "Contabilidade Pública": ["Contabilidade Pública"],
       "Direito Financeiro": ["Direito Financeiro"],
-      [notice]: [listed],
+      [notice]: [listed.title],
     },
-    noCourses: ["Orçamento Público", "Administração Financeira e Orçamentária", "AFO"].filter(
-      (title) => title !== listed,
-    ),
+    noCourses: [...BUDGET_TITLES, "AFO"].filter((title) => title !== listed.title),
   },
   id: `pt-alce-budget-library-${index + 1}`,
   userInput: {
@@ -123,21 +138,16 @@ const BUDGET_LIBRARY_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
     goal: "Preparação para concurso público",
     goalKind: "exam",
     language: "pt",
-    libraryCourses: [
-      ...OTHER_LIBRARY_COURSES,
-      BUDGET_COURSES[listed] ?? { skills: [], title: listed },
-    ],
+    libraryCourses: [...OTHER_LIBRARY_COURSES, ...NEIGHBOR_COURSES, listed],
   },
 }));
-
-const BUDGET_TITLES = ["Orçamento Público", "Administração Financeira e Orçamentária"];
 
 const BUDGET_UNLISTED_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   {
     expectations: `
       - Write in Brazilian Portuguese.
       - The notice's budget subject (also known as Orçamento Público and Administração Financeira e Orçamentária) is a discipline no listed course teaches. It gets one course with a catalog title for it, either of those two names, never the abbreviation AFO.
-      - Administração Pública and Contabilidade Pública in LIBRARY_COURSES are not the budget discipline: Administração Pública is a broader field, so no budget skill goes in a course with that title. The notice's Contabilidade Pública takes the listed Contabilidade Pública course.
+      - Administração Pública in LIBRARY_COURSES is not the budget discipline but a broader field, so no budget skill goes in a course with that title. The notice's Direito Financeiro and Contabilidade Pública take the listed courses of those titles.
       ${SEPARATE_DISCIPLINES}
     `,
     expected: {
@@ -155,26 +165,20 @@ const BUDGET_UNLISTED_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       goal: "Preparação para concurso público",
       goalKind: "exam",
       language: "pt",
-      libraryCourses: [
-        ...OTHER_LIBRARY_COURSES,
-        {
-          skills: ["Elaborar demonstrações contábeis aplicadas ao setor público"],
-          title: "Contabilidade Pública",
-        },
-      ],
+      libraryCourses: [...OTHER_LIBRARY_COURSES, ...NEIGHBOR_COURSES],
     },
   },
   {
     expectations: `
       - Write in Brazilian Portuguese.
-      - No other exam's courses are given, so the budget subject gets one course with a catalog title for its discipline, Orçamento Público or Administração Financeira e Orçamentária, never the abbreviation AFO.
+      - No other exam's courses are given, so each discipline gets a catalog title of its own: the budget subject Orçamento Público or Administração Financeira e Orçamentária, never the abbreviation AFO; public accounting Contabilidade Pública or Contabilidade Aplicada ao Setor Público.
       ${SEPARATE_DISCIPLINES}
     `,
     expected: {
-      courses: [BUDGET_TITLES, ["Direito Financeiro"], ["Contabilidade Pública"]],
+      courses: [BUDGET_TITLES, ["Direito Financeiro"], ACCOUNTING_TITLES],
       coursesByArea: {
         AFO: BUDGET_TITLES,
-        "Contabilidade Pública": ["Contabilidade Pública"],
+        "Contabilidade Pública": ACCOUNTING_TITLES,
         "Direito Financeiro": ["Direito Financeiro"],
       },
       noCourses: ["AFO"],
@@ -185,6 +189,25 @@ const BUDGET_UNLISTED_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       goal: "Preparação para concurso público",
       goalKind: "exam",
       language: "pt",
+      libraryCourses: [],
+    },
+  },
+  {
+    expectations: `
+      - Write in Brazilian Portuguese.
+      - The exam's notice isn't known yet, only that it tests the budget discipline, here called AFO. Another exam already teaches that discipline in the course listed in LIBRARY_COURSES as Orçamento Público, so the budget course is titled exactly Orçamento Público, with no second budget course under another of its names.
+      - Administração Pública is listed too, but it is a broader field: no budget skill goes in a course with that title.
+    `,
+    expected: {
+      courses: [[PUBLIC_BUDGET_COURSE.title]],
+      noCourses: [AFO_COURSE.title, "AFO", "Administração Pública"],
+    },
+    id: "pt-afo-exam-before-notice",
+    userInput: {
+      goal: "Prova de AFO (Administração Financeira e Orçamentária) para concursos",
+      goalKind: "exam",
+      language: "pt",
+      libraryCourses: [...OTHER_LIBRARY_COURSES, PUBLIC_BUDGET_COURSE],
     },
   },
 ];

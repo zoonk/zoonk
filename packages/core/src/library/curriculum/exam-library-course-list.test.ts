@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { aiOrganizationFixture, organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture, skillsFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -41,7 +41,7 @@ describe(listExamCourses, () => {
     // A language of its own, so the courses other tests save never show up here.
     const language = `t${randomUUID().slice(0, 8)}`;
     const organization = await aiOrganizationFixture();
-    const owner = await userFixture();
+    const [owner, brand] = await Promise.all([userFixture(), organizationFixture()]);
 
     const course = (attrs: Partial<Parameters<typeof courseFixture>[0]> & { title: string }) =>
       courseFixture({
@@ -58,6 +58,7 @@ describe(listExamCourses, () => {
     await course({ title: "Orçamento Público" });
     const otherLanguage = await course({ language: "en", title: "Public Budgeting" });
     const spanish = await course({ targetLanguage: "es", title: "Espanhol" });
+    const brandBudget = await course({ organizationId: brand.id, title: budget.title });
 
     const own = await course({
       organizationId: null,
@@ -66,8 +67,13 @@ describe(listExamCourses, () => {
       visibility: "private",
     });
 
-    const [cycle, revenue, rights] = await skillsFixture(
-      ["Analisar o ciclo orçamentário", "Classificar receitas públicas", "Aplicar direitos"],
+    const [cycle, revenue, rights, brandSkill] = await skillsFixture(
+      [
+        "Analisar o ciclo orçamentário",
+        "Classificar receitas públicas",
+        "Aplicar direitos",
+        "Montar o orçamento da marca",
+      ],
       { language },
     );
 
@@ -78,6 +84,9 @@ describe(listExamCourses, () => {
       revenue: revenue?.id ?? "",
       rights: rights?.id ?? "",
     };
+
+    // Another organization's course of the same title lends the listed course none of its skills.
+    await saveExamGraph([{ courseId: brandBudget.id, skillId: brandSkill?.id ?? "" }]);
 
     await saveExamGraph([
       { courseId: budget.id, skillId: placements.cycle },

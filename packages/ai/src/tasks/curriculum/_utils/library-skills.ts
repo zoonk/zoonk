@@ -51,13 +51,20 @@ function formatLibraryCourse({ skills, title }: LibraryCourse): string {
   return skills.length > 0 ? `- ${title}: ${skills.join("; ")}` : `- ${title}`;
 }
 
-/** Only the frame names courses, so only it reads the courses other exams use. */
-export function formatFramePart(libraryCourses: readonly LibraryCourse[] = []): string {
+/** Only the calls that name courses read the courses other exams use. */
+export function formatCoursesPart({
+  kind,
+  libraryCourses = [],
+}: {
+  kind: "frame" | "whole";
+  libraryCourses?: readonly LibraryCourse[];
+}): string {
   if (libraryCourses.length === 0) {
-    return "SECTION: frame";
+    return `SECTION: ${kind}`;
   }
 
-  return `SECTION: frame\nLIBRARY_COURSES:\n${libraryCourses.map((course) => formatLibraryCourse(course)).join("\n")}`;
+  const listed = libraryCourses.map((course) => formatLibraryCourse(course));
+  return `SECTION: ${kind}\nLIBRARY_COURSES:\n${listed.join("\n")}`;
 }
 
 const toRef = (index: number) => `L${index + 1}`;

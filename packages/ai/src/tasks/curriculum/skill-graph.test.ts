@@ -587,6 +587,57 @@ describe(generateSkillGraph, () => {
     expect(provenance.promptVersion).toBe(SKILL_GRAPH_PROMPT_VERSION);
   });
 
+  it("shows an exam graph written whole the courses other exams use, since it names its courses too", async () => {
+    vi.mocked(streamText).mockReset();
+    vi.mocked(streamText).mockReturnValue(answer(WHOLE_GRAPH) as never);
+
+    await generateSkillGraph({
+      goal: "Prova de AFO",
+      goalKind: "exam",
+      language: "pt",
+      libraryCourses: [{ skills: ["Relacionar PPA, LDO e LOA"], title: "Orçamento Público" }],
+    });
+
+    const [sent] = sentPrompts();
+
+    expect(sent?.prompt).toContain(
+      "SECTION: whole\nLIBRARY_COURSES:\n- Orçamento Público: Relacionar PPA, LDO e LOA",
+    );
+  });
+
+  it("looks a big exam's courses up in the country scope each one names", async () => {
+    vi.mocked(streamText).mockReset();
+
+    const frame = {
+      ...FRAME,
+      courses: FRAME.courses.map((course) => ({ ...course, countrySpecific: true })),
+    };
+
+    vi.mocked(streamText).mockImplementation(({ prompt }) => {
+      const text = typeof prompt === "string" ? prompt : "";
+
+      return (
+        text.includes("SECTION: frame") ? answer(frame) : answer(writeSections(text))
+      ) as never;
+    });
+
+    const findLibrarySkills = vi.fn(async () => ({ courseIdsByKey: {}, courses: [], skills: [] }));
+
+    await generateSkillGraph({
+      examBlueprint: NOTICE,
+      findLibrarySkills,
+      goal: "Passar no concurso",
+      goalKind: "exam",
+      language: "pt",
+    });
+
+    expect(findLibrarySkills).toHaveBeenCalledWith(
+      expect.objectContaining({
+        courses: [expect.objectContaining({ countrySpecific: true, key: "concurso" })],
+      }),
+    );
+  });
+
   it("adds the material and lesson budget rules to a test from the learner's own notes", async () => {
     vi.mocked(streamText).mockReset();
     vi.mocked(streamText).mockReturnValue(answer(WHOLE_GRAPH) as never);

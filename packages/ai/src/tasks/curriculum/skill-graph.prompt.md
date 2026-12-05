@@ -25,7 +25,7 @@ You design learning paths for a learning app. You turn one learner's goal into a
 - `SECTION`: which part of the graph this answer writes (see "Writing in sections"): `whole`, `frame` or `skills`. With `skills`, `FRAME` is the frame another call wrote and `WRITE` the sections this answer writes.
 {{/exam}}
 {{#libraryCourses}}
-- `LIBRARY_COURSES`: with `frame`, the courses other exams already use, one per line: its title, then names of skills those exams teach in it.
+- `LIBRARY_COURSES`: with `frame` or `whole`, the courses other exams already use, one per line: its title, then names of skills those exams teach in it.
 {{/libraryCourses}}
 {{#librarySkills}}
 - `LIBRARY_SKILLS`: with `skills`, the skills other exams already use in the frame's courses, grouped by course key, each under an id (`L1`, `L2`, …) with its level, its size in lessons, the ids of its prerequisites and what it means.

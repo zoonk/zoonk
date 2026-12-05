@@ -11,7 +11,7 @@ import { getVerbForm } from "../_utils/verb-form";
 import { buildsBoundedPath, getGraphCourseLevel } from "./_utils/bounded-path";
 import { COURSE_LEVELS } from "./_utils/course-levels";
 import { normalizeDraft } from "./_utils/graph-drafts";
-import { type ExamLibrary, type LibraryCourse, formatFramePart } from "./_utils/library-skills";
+import { type ExamLibrary, type LibraryCourse, formatCoursesPart } from "./_utils/library-skills";
 import { writesExamExtras } from "./_utils/skill-graph-extras";
 import { type GraphFrameSection } from "./_utils/skill-graph-sections";
 import { type OnSkillNamed, finishStreamedPart } from "./_utils/streamed-skill-names";
@@ -148,7 +148,7 @@ export type SkillGraphParams = {
    * once the frame names them, so the sections reuse those skills instead of cutting them anew.
    */
   findLibrarySkills?: (frame: {
-    courses: readonly { key: string; title: string }[];
+    courses: readonly { countrySpecific: boolean; key: string; title: string }[];
     provenance: TaskProvenance;
   }) => Promise<ExamLibrary>;
 };
@@ -203,7 +203,7 @@ function formatPart({ params, part }: { params: SkillGraphParams; part: GraphPar
     return `SECTION: skills\n${formatSkillsPart(part)}`;
   }
 
-  return part.kind === "frame" ? formatFramePart(params.libraryCourses) : "SECTION: whole";
+  return formatCoursesPart({ kind: part.kind, libraryCourses: params.libraryCourses });
 }
 
 function formatTargetLanguage(params: SkillGraphParams): string {
