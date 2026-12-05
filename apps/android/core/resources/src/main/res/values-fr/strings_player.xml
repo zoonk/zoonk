@@ -97,7 +97,7 @@
   "player_lesson_not_saved": "f14523a1a0d0a4704d18c46f5a7ec11b73071616bdb265c86f783a470ce111f3",
   "player_lesson_of": "2cca02e8bb2d4a5925e506f368b57a442f0b2203eaba854c1207ad8cc4f7c059",
   "player_lesson_ready": "6af5fe19979e5b3c84c2f9d10c57ff24862a60e7db77ceae901a5a0c9be55944",
-  "player_listen": "affad46b1d70ba435def2b34c5dd21ad2bafb647fa73b743fac24ca8e6461d0f",
+  "player_listen": "33c25f4330c7d879754a4b64be21df831570adff59c8eed9c194d146ccfb27f9",
   "player_next_lesson": "b00fccbe9c29eda0ceab8b948e61124faa4f9af58d7b524a2308fe1e70986da2",
   "player_next_step_failed": "d1f777100b36305bacc4330dc1ed5e3cfee66e865e09636d4960db9b71bdb7b2",
   "player_not_found_description": "d1d27b40335119d21104d8254348200acb58d8b5cb8678cb4255c9b51de623b2",
@@ -352,7 +352,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_word_heard_as">%1$s (entendu comme %2$s)</string>
     <string name="player_how_to_say">Comment prononcer %1$s</string>
     <string name="player_sounds_like">se prononce comme %1$s</string>
-    <string name="player_listen">Écoute</string>
+    <string name="player_listen">Écouter</string>
     <string name="player_slowly">Lentement</string>
     <string name="player_activity_example_data">Chiffres donnés à titre d’exemple, pas des données réelles</string>
     <string name="player_activity_source">Source : %1$s</string>

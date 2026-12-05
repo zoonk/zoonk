@@ -3258,7 +3258,7 @@ msgstr "Como falar {word}"
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "zhvWvI"
 msgid "Listen"
-msgstr "Ouça"
+msgstr "Ouvir"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "BvZ66J"
