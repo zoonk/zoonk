@@ -423,11 +423,13 @@ struct PronunciationGradeVerdict: View {
     let verdict = PracticeVerdict(isCorrect: grade.isCorrect)
 
     VerdictBar(tone: verdict.tone) {
-      VerdictBarHeader(Text(verdict.label)) {
-        if let dispute {
-          SpokenDisputeAction(dispute: dispute)
-        }
-      }
+      VerdictBarHeader(
+        Text(verdict.label),
+        action: {
+          if let dispute {
+            SpokenDisputeAction(dispute: dispute)
+          }
+        })
 
       switch grade.verdict {
       case .right:

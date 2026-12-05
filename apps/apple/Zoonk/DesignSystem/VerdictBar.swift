@@ -85,40 +85,34 @@ struct VerdictBar<Content: View>: View {
 }
 
 /// The verdict's word, and what ends its line. At an accessibility text size what ends it moves
-/// under the word instead of squeezing it, and the bar grows.
-struct VerdictBarHeader<End: View>: View {
+/// under the word instead of squeezing it, and the bar grows. Beside an action the word stays
+/// whole, and an action too wide for what's left takes the next line, at its end.
+struct VerdictBarHeader<End: View, Action: View>: View {
   let word: Text
   var focus: AccessibilityFocusState<Bool>.Binding?
   @ViewBuilder var end: End
+  @ViewBuilder var action: Action
 
   @Environment(\.verdictTone) private var tone
   @Environment(\.stacksContent) private var isStacked
 
   init(
     _ word: Text, focus: AccessibilityFocusState<Bool>.Binding? = nil,
-    @ViewBuilder end: () -> End = { EmptyView() }
+    @ViewBuilder end: () -> End = { EmptyView() },
+    @ViewBuilder action: () -> Action = { EmptyView() }
   ) {
     self.word = word
     self.focus = focus
     self.end = end()
+    self.action = action()
   }
 
   var body: some View {
-    if isStacked, End.self != EmptyView.self {
-      VStack(alignment: .leading, spacing: 8) {
-        HStack(alignment: .center, spacing: 8) {
-          VerdictBarMark(tone: tone)
-          verdictWord
-        }
-
-        ending
-      }
-    } else {
-      HStack(alignment: .center, spacing: 8) {
-        VerdictBarMark(tone: tone)
-        verdictWord
-        ending
-      }
+    VerdictLineLayout(stacksEnd: isStacked) {
+      VerdictBarMark(tone: tone)
+      verdictWord
+      HStack(spacing: 6) { end }.modifier(VerdictEndStyle())
+      ZStack { action }.modifier(VerdictEndStyle())
     }
   }
 
@@ -128,7 +122,6 @@ struct VerdictBarHeader<End: View>: View {
       .typeStyle(.verdictWord)
       .foregroundStyle(tone.words)
       .accessibilityAddTraits(.isHeader)
-      .frame(maxWidth: .infinity, alignment: .leading)
 
     if let focus {
       styled.accessibilityFocused(focus)
@@ -136,13 +129,100 @@ struct VerdictBarHeader<End: View>: View {
       styled
     }
   }
+}
 
-  private var ending: some View {
-    HStack(spacing: 6) {
-      end
+private struct VerdictEndStyle: ViewModifier {
+  func body(content: Content) -> some View {
+    content
+      .typeStyle(.meta.weight(.medium))
+      .foregroundStyle(.mutedForeground)
+  }
+}
+
+/// The header's mark, word, end and action, in that order. The word takes what the end leaves;
+/// the action sits at the line's end while the whole word fits beside it, and otherwise on a line
+/// of its own, at its end. With `stacksEnd` the end takes its own line under the word.
+private struct VerdictLineLayout: Layout {
+  let stacksEnd: Bool
+  private let spacing: CGFloat = 8
+
+  private struct Plan {
+    var frames: [CGRect]
+    var size: CGSize
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    plan(width: proposal.width, subviews).size
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    for (subview, frame) in zip(subviews, plan(width: bounds.width, subviews).frames) {
+      subview.place(
+        at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+        anchor: .topLeading, proposal: ProposedViewSize(frame.size))
     }
-    .typeStyle(.meta.weight(.medium))
-    .foregroundStyle(.mutedForeground)
+  }
+
+  private func plan(width proposed: CGFloat?, _ subviews: Subviews) -> Plan {
+    guard subviews.count == 4 else { return Plan(frames: [], size: .zero) }
+    let (markView, wordView, endView, actionView) = (
+      subviews[0], subviews[1], subviews[2], subviews[3]
+    )
+
+    let mark = markView.sizeThatFits(.unspecified)
+    let endIdeal = endView.sizeThatFits(.unspecified)
+    let actionIdeal = actionView.sizeThatFits(.unspecified)
+    let wordIdeal = wordView.sizeThatFits(.unspecified)
+    let hasEnd = endIdeal.width > 0
+    let hasAction = actionIdeal.width > 0
+    let endInLine = hasEnd && !stacksEnd
+
+    let width =
+      proposed
+      ?? mark.width + spacing + wordIdeal.width + (hasEnd ? spacing + endIdeal.width : 0)
+      + (hasAction ? spacing + actionIdeal.width : 0)
+    let room = max(0, width - mark.width - spacing)
+    let end = endView.sizeThatFits(
+      ProposedViewSize(width: min(endIdeal.width, endInLine ? room : width), height: nil))
+    let endRoom = endInLine ? spacing + end.width : 0
+    let actionRoom = hasAction ? spacing + actionIdeal.width : 0
+    let wordRoom = max(0, room - endRoom)
+    let besideWord = wordIdeal.width + actionRoom <= wordRoom
+    let word = wordView.sizeThatFits(
+      ProposedViewSize(width: besideWord ? wordRoom - actionRoom : wordRoom, height: nil))
+    let action =
+      besideWord
+      ? actionIdeal : actionView.sizeThatFits(ProposedViewSize(width: width, height: nil))
+
+    let lineHeight = max(
+      mark.height, word.height, endInLine ? end.height : 0, besideWord ? action.height : 0)
+    let lineEnd = width - (besideWord ? actionRoom : 0)
+    var bottom = lineHeight
+
+    func centered(_ size: CGSize, x: CGFloat) -> CGRect {
+      CGRect(origin: CGPoint(x: x, y: (lineHeight - size.height) / 2), size: size)
+    }
+
+    var endFrame = centered(end, x: lineEnd - end.width)
+    if hasEnd, !endInLine {
+      endFrame = CGRect(origin: CGPoint(x: 0, y: bottom + spacing), size: end)
+      bottom = endFrame.maxY
+    }
+
+    var actionFrame = centered(action, x: width - action.width)
+    if hasAction, !besideWord {
+      actionFrame = CGRect(
+        origin: CGPoint(x: width - action.width, y: bottom + spacing), size: action)
+      bottom = actionFrame.maxY
+    }
+
+    return Plan(
+      frames: [
+        centered(mark, x: 0), centered(word, x: mark.width + spacing), endFrame, actionFrame,
+      ],
+      size: CGSize(width: width, height: bottom))
   }
 }
 

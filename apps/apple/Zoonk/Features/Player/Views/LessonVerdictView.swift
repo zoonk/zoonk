@@ -215,7 +215,7 @@ struct LessonBarVerdict: View {
         } else if shown.count == nil, let streak {
           VerdictBarStreak(count: streak)
         }
-
+      } action: {
         if let dispute, shown.result?.isCorrect == false {
           SpokenDisputeAction(dispute: dispute)
         }
