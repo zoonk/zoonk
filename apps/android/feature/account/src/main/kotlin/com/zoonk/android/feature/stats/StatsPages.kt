@@ -845,6 +845,10 @@ internal fun PatternsPage(context: StatsContext) {
     val summary = patternsSummary(patterns)
     val bestDay = (summary.days as? Verdict.Best)?.key
     val bestTime = (summary.times as? Verdict.Best)?.key
+    // One line says what a dash means: under both charts when a weekday has one, under the times when only they do.
+    val weekHasDash = patterns.weekdays.any { it.totalAnswers < patterns.minimumAnswers }
+    val timesHaveDash = patterns.times.any { it.totalAnswers < patterns.minimumAnswers }
+    val legend = "$PATTERN_DASH ${stringResource(R.string.stats_not_enough_answers)}"
 
     val week: @Composable (Modifier) -> Unit = { modifier ->
         PatternChart(
@@ -883,6 +887,7 @@ internal fun PatternsPage(context: StatsContext) {
             drawing = PatternDrawing.Rings,
             inspector = context.inspector,
             modifier = modifier,
+            legend = legend.takeIf { timesHaveDash && !weekHasDash },
         )
     }
 
@@ -903,16 +908,7 @@ internal fun PatternsPage(context: StatsContext) {
                     }
                 }
             }
-            val tooFew =
-                patterns.weekdays.any { it.totalAnswers < patterns.minimumAnswers } ||
-                    patterns.times.any { it.totalAnswers < patterns.minimumAnswers }
-            if (tooFew) {
-                Text(
-                    "$PATTERN_DASH ${stringResource(R.string.stats_not_enough_answers)}",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
+            if (weekHasDash) PatternLegend(legend)
         }
     }
 }

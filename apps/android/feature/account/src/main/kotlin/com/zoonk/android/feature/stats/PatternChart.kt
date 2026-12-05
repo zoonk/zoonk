@@ -87,6 +87,7 @@ internal fun PatternChart(
     inspector: ChartInspector,
     modifier: Modifier = Modifier,
     detail: String? = null,
+    legend: String? = null,
 ) {
     if (columns.isEmpty()) return
 
@@ -134,7 +135,15 @@ internal fun PatternChart(
                 }
             }
         }
+
+        legend?.let { PatternLegend(it) }
     }
+}
+
+/** What a dash stands for, under the chart that shows one. */
+@Composable
+internal fun PatternLegend(text: String) {
+    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
