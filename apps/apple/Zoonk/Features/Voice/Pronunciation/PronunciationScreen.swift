@@ -558,9 +558,9 @@ private struct PronunciationEmpty: View {
 
       VStack(alignment: .leading, spacing: 8) {
         Text(
-          "\(nextDay.count) words come back", tableName: "Voice",
+          "\(nextDay.count) hard words come back", tableName: "Voice",
           comment:
-            "Under the date the learner's hard words come back to the Say it again practice: how many come back that day."
+            "Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day."
         )
         .typeStyle(.pageTitle)
         .foregroundStyle(Color(.foreground))

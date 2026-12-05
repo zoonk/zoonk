@@ -981,8 +981,8 @@
         }
       }
     },
-    "%lld words come back" : {
-      "comment" : "Under the date the learner's hard words come back to the Say it again practice: how many come back that day.",
+    "%lld hard words come back" : {
+      "comment" : "Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -990,13 +990,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "%lld word comes back"
+                  "value" : "%lld hard word comes back"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "%lld words come back"
+                  "value" : "%lld hard words come back"
                 }
               }
             }
@@ -1008,13 +1008,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Wort kommt zurück"
+                  "value" : "%lld schwer auszusprechendes Wort kommt wieder"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Wörter kommen zurück"
+                  "value" : "%lld schwer auszusprechende Wörter kommen wieder"
                 }
               }
             }
@@ -1026,13 +1026,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Vuelve %lld palabra"
+                  "value" : "Vuelve %lld palabra difícil de pronunciar"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Vuelven %lld palabras"
+                  "value" : "Vuelven %lld palabras difíciles de pronunciar"
                 }
               }
             }
@@ -1044,13 +1044,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld mot revient"
+                  "value" : "%lld mot difficile à prononcer revient"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld mots reviennent"
+                  "value" : "%lld mots difficiles à prononcer reviennent"
                 }
               }
             }
@@ -1062,13 +1062,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld parola torna"
+                  "value" : "%lld parola difficile da pronunciare torna"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld parole tornano"
+                  "value" : "%lld parole difficili da pronunciare tornano"
                 }
               }
             }
@@ -1080,7 +1080,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld語がもう一度練習に戻ります"
+                  "value" : "言いにくかった単語が%lld個、もう一度練習に出てきます"
                 }
               }
             }
@@ -1092,7 +1092,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "다시 연습할 단어 %lld개"
+                  "value" : "%lld개의 발음하기 어려웠던 단어가 다시 나와요"
                 }
               }
             }
@@ -1104,25 +1104,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld słowo wraca"
+                  "value" : "Wraca %lld trudne słowo"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld słowa wracają"
+                  "value" : "Wracają %lld trudne słowa"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld słów wraca"
+                  "value" : "Wraca %lld trudnych słów"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld słowa wraca"
+                  "value" : "Wraca %lld trudnego słowa"
                 }
               }
             }
@@ -1134,13 +1134,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld palavra volta"
+                  "value" : "%lld palavra difícil de falar volta"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld palavras voltam"
+                  "value" : "%lld palavras difíceis de falar voltam"
                 }
               }
             }
@@ -1149,16 +1149,10 @@
         "tr" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld kelime tekrar geliyor"
-                }
-              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld kelime yeniden karşına çıkıyor"
+                  "value" : "%lld zor kelime tekrar geliyor"
                 }
               }
             }
