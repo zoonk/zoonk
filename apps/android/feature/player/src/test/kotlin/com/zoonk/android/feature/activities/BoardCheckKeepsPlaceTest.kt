@@ -55,11 +55,13 @@ private class Size(
     val name: String,
     val qualifiers: String,
     val isPhone: Boolean,
+    val fontScale: Float = 1f,
 )
 
 private val sizes =
     listOf(
         Size("on a phone", "w411dp-h891dp-xxhdpi", isPhone = true),
+        Size("on a phone at 200% text", "w411dp-h891dp-xxhdpi", isPhone = true, fontScale = 2f),
         Size("on a wide screen", "w1280dp-h800dp-land-xhdpi", isPhone = false),
     )
 
@@ -102,7 +104,10 @@ class BoardCheckKeepsPlaceTest(
     private val size get() = sizes.first { it.name == sizeName }
 
     @Before
-    fun atSize() = RuntimeEnvironment.setQualifiers(size.qualifiers)
+    fun atSize() {
+        RuntimeEnvironment.setQualifiers(size.qualifiers)
+        RuntimeEnvironment.setFontScale(size.fontScale)
+    }
 
     /** The rhythm tapper's sound set-up stored as skipped, as it is for a learner who skipped it, so its board shows. */
     @Before

@@ -1,5 +1,5 @@
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { onDevice } from "../_test-utils/device-media";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
@@ -11,8 +11,9 @@ import { type PreviewEntry } from "../preview/preview-entry";
 import { localAdapters } from "../preview/preview-lesson";
 
 const SIZES = [
-  { height: 844, name: "on a phone", width: 390 },
-  { height: 800, name: "on a wide screen", width: 1280 },
+  { fontSize: "100%", height: 844, name: "on a phone", width: 390 },
+  { fontSize: "200%", height: 844, name: "on a phone at 200% text", width: 390 },
+  { fontSize: "100%", height: 800, name: "on a wide screen", width: 1280 },
 ] as const;
 
 type Size = (typeof SIZES)[number];
@@ -323,6 +324,8 @@ describe("what's on a question's screen when its answer is checked", () => {
 
   it.each(CASES)("stays where it was: $id, $try, $sizeName", async ({ entry, missed, size }) => {
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    document.documentElement.style.fontSize = size.fontSize;
+    onTestFinished(() => document.documentElement.style.removeProperty("font-size"));
 
     await onDevice({ reducedMotion: "reduce" }, () =>
       atViewport(size, async () => {
