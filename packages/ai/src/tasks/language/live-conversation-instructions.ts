@@ -18,7 +18,11 @@ import speakingMockTemplate from "./live-conversation-speaking-mock.prompt.md";
  * The same limits the scenario's opening line and hints follow, so the call sounds like the unit.
  */
 const LEVEL_RULES: Record<CefrLevel, string> = {
-  A1: 'The learner is a beginner (A1). Use very short sentences of about 3 to 6 words, the most common everyday words and the present tense, with no clause inside another (no "do you want me to…", "if…" or "because…"). Speak slowly and clearly. When a question is hard, offer a choice.',
+  A1: [
+    "The learner is a beginner (A1). Use very short sentences of about 3 to 6 words, the most common everyday words and the present tense. Speak slowly and clearly. When a question is hard, offer a choice.",
+    'Keep each sentence to one clause, in whatever language you speak: no "if…", "because…" or "that…" clause, and no subjunctive. The set polite phrases beginners learn first ("Would you like…?", "I\'d like…") are fine.',
+    'To offer to do something, use two short sentences: say what you can do, then check with a yes-or-no question ("I can help you. Okay?"). Never "do you want me to…" or its equivalent in your language.',
+  ].join("\n- "),
   A2: "The learner is at A2. Use short, simple sentences of up to about 10 words and common everyday words. Simple past and future forms are fine; avoid idioms and slang. Speak slowly and clearly.",
   B1: "The learner is at B1. Use clear, natural sentences of up to about 15 words and common vocabulary. Avoid rare idioms and slang. Speak at a relaxed pace.",
   B2: "The learner is at B2. Speak naturally at a normal pace, with some less common words and everyday idioms when they fit.",
