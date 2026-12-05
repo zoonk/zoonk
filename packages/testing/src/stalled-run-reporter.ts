@@ -1,5 +1,5 @@
 import { type Reporter, type TestCase, type TestModule } from "vitest/node";
-import { writeBrowserStacks } from "./browser-stacks";
+import { writeBrowserStacks } from "./browser-stacks.ts";
 
 function moduleName(testModule: TestModule) {
   return `${testModule.project.name} › ${testModule.relativeModuleId}`;
