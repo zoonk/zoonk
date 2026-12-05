@@ -62,7 +62,7 @@ async function MockContent({ params, searchParams }: Props) {
 
   const sessionReturn = mock.sessionId
     ? getSessionBlockReturn({ query, sessionId: mock.sessionId })
-    : { continueHref: "/today", search: "" };
+    : { continueHref: "/today", query: {}, search: "" };
 
   if (mock.status === "ready") {
     if (!mock.planItemId) {
@@ -73,7 +73,10 @@ async function MockContent({ params, searchParams }: Props) {
       );
     }
 
-    redirect({ href: `/challenge/${mock.planItemId}${sessionReturn.search}`, locale: lang });
+    redirect({
+      href: { pathname: `/challenge/${mock.planItemId}`, query: sessionReturn.query },
+      locale: lang,
+    });
   }
 
   const continueHref =

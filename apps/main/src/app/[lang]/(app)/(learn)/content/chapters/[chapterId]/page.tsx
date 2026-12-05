@@ -73,7 +73,10 @@ async function ChapterBody({ params, searchParams }: Props) {
     return (
       <AuthGatePage
         description={t("A chapter of your plan, with its lessons and how far you are.")}
-        next={{ pathname: `/content/chapters/${chapterId}`, query: from ? { from } : "" }}
+        next={{
+          pathname: `/content/chapters/${chapterId}`,
+          query: from === undefined ? "" : { from },
+        }}
         title={t("Chapter")}
       />
     );

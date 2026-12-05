@@ -73,7 +73,10 @@ async function ChallengeContent({ params, searchParams }: Props) {
 
   if (challenge.call && challenge.blockId && challenge.status !== "done" && !challenge.locked) {
     redirect({
-      href: `/checkpoint/${challenge.blockId}${sessionId ? `?${STUDY_SESSION_PARAM}=${sessionId}` : ""}`,
+      href: {
+        pathname: `/checkpoint/${challenge.blockId}`,
+        query: sessionId ? { [STUDY_SESSION_PARAM]: sessionId } : "",
+      },
       locale: lang,
     });
   }

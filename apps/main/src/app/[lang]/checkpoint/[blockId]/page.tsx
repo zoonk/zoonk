@@ -121,11 +121,14 @@ async function CheckpointContent({ params, searchParams }: Props) {
       );
     }
 
-    redirect({ href: `/challenge/${checkpoint.planItemId}${sessionReturn.search}`, locale: lang });
+    redirect({
+      href: { pathname: `/challenge/${checkpoint.planItemId}`, query: sessionReturn.query },
+      locale: lang,
+    });
   }
 
   if (checkpoint.mock) {
-    redirect({ href: `/mock/${blockId}${sessionReturn.search}`, locale: lang });
+    redirect({ href: { pathname: `/mock/${blockId}`, query: sessionReturn.query }, locale: lang });
   }
 
   return (
