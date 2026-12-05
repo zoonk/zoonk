@@ -115,3 +115,51 @@ export function toOwnFileUrl({ baseUrl, url }: { baseUrl: string; url: string })
     .map((segment) => encodeURIComponent(segment))
     .join("/")}`;
 }
+
+/** Keys whose values are stored files a learner opens: pictures and the recordings they sent. */
+const FILE_URL_KEYS = new Set(["image", "imageUrl", "logo", "recordingUrl", "thumbnailUrl"]);
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  const prototype: unknown = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+function rewriteFileObject(
+  value: Record<string, unknown>,
+  toUrl: (url: string) => string,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(value).map(([key, entry]): [string, unknown] => {
+      if (typeof entry === "string" && FILE_URL_KEYS.has(key)) {
+        return [key, toUrl(entry)];
+      }
+
+      if (key === "image" && isPlainObject(entry) && typeof entry.url === "string") {
+        return [key, { ...rewriteFileObject(entry, toUrl), url: toUrl(entry.url) }];
+      }
+
+      return [key, rewriteFileUrls(entry, toUrl)];
+    }),
+  );
+}
+
+function rewriteFileUrls(value: unknown, toUrl: (url: string) => string): unknown {
+  if (Array.isArray(value)) {
+    return value.map((item) => rewriteFileUrls(item, toUrl));
+  }
+
+  return isPlainObject(value) ? rewriteFileObject(value, toUrl) : value;
+}
+
+/**
+ * Rewrites every stored file a body nests, at the keys that hold one, with `toUrl`, which turns a
+ * stored address into one its reader can open, such as the owner file route of the API or of Main.
+ * Everything else is left as it was.
+ */
+export function withFileUrls(body: unknown, toUrl: (url: string) => string): unknown {
+  return rewriteFileUrls(body, toUrl);
+}

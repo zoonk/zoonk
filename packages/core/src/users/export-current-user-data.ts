@@ -138,5 +138,3 @@ export async function exportCurrentUserData() {
     usage,
   };
 }
-
-export type AccountDataExport = NonNullable<Awaited<ReturnType<typeof exportCurrentUserData>>>;
