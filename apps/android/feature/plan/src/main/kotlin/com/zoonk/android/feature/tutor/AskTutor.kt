@@ -61,6 +61,7 @@ fun TutorAskButton(
     onOfferTaken: () -> Unit = {},
     quote: String? = null,
     nudged: Boolean = false,
+    asksWhy: Boolean = false,
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val identity = tutorIdentity(summary.value)
@@ -80,7 +81,18 @@ fun TutorAskButton(
     }
 
     if (open) {
-        TutorSheet(scope, app, navigator, identity, onDismiss = { onOpenChange(false) }, lessonSuggestions, offer, onOfferTaken, quote)
+        TutorSheet(
+            scope,
+            app,
+            navigator,
+            identity,
+            onDismiss = { onOpenChange(false) },
+            lessonSuggestions,
+            offer,
+            onOfferTaken,
+            quote,
+            asksWhy,
+        )
     }
 }
 

@@ -79,6 +79,7 @@
     <string name="tutor_suggest_simpler">Explain it more simply</string>
     <string name="tutor_suggest_deeper">I want to go deeper</string>
     <string name="tutor_suggest_example">Give me another example</string>
+    <string name="tutor_suggest_why">Why am I studying this?</string>
 
     <string name="tutor_link_title">Open this link?</string>
     <string name="tutor_link_description">This link opens a website outside Zoonk.</string>

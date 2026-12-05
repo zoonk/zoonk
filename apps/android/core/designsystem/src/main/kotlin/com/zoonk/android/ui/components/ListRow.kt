@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
@@ -47,6 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -464,6 +466,19 @@ fun listRowDescription(
     text: String?,
     color: Color = Color.Unspecified,
 ): (@Composable () -> Unit)? = text?.takeUnless(::isBlankWords)?.let { { Text(it, color = color) } }
+
+/**
+ * A row's description that is a sentence, such as why a lesson is in the learner's path: it fills its lines and only
+ * avoids a lone last word, as main's `text-pretty` does, where a row's other descriptions balance theirs.
+ */
+@Composable
+fun ListRowSentence(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    val style = LocalTextStyle.current
+    Text(text, modifier, style = style.copy(lineBreak = style.lineBreak.copy(strategy = LineBreak.Strategy.HighQuality)))
+}
 
 /** Says nothing: empty, or only spaces and invisible characters (a zero-width space, a joiner). */
 fun isBlankWords(text: String): Boolean =

@@ -168,7 +168,16 @@ class TutorScreenshots {
             )
         compose.setContent {
             ZoonkTheme(darkTheme = dark) {
-                Surface { TutorPanel(vm, TutorAccess.Ask, TutorIdentity("Zu", BuddyLook()), ROUTES, lessonSuggestions = suggestions) }
+                Surface {
+                    TutorPanel(
+                        vm,
+                        TutorAccess.Ask,
+                        TutorIdentity("Zu", BuddyLook()),
+                        ROUTES,
+                        lessonSuggestions = suggestions,
+                        asksWhy = true,
+                    )
+                }
             }
         }
         write("tutor-lesson-suggestions-$size")

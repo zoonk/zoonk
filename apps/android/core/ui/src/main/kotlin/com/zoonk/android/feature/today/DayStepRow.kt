@@ -42,8 +42,10 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.ListRowSentence
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SubjectLabel
+import com.zoonk.android.ui.components.isBlankWords
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.zoonkType
@@ -53,7 +55,8 @@ import com.zoonk.api.models.StudyBlock
 
 /**
  * Main's `BlockRow`: one line per block, its kind's mark, its title, its minutes and "⋯". The next block grows: its
- * title a size up, its subject and its test on a line of their own. Why a lesson is back and a saved draft are marks
+ * title a size up, what a narrow goal's lesson settles in the learner's question under it, then its subject and its
+ * test on a line of their own. Why a lesson is back and a saved draft are marks
  * beside the title, their words for TalkBack. A [locked] block (past the free lessons, or writing whose grade comes
  * back first) shows a lock in place of its minutes, and a finished one no minutes: they were the plan's estimate.
  */
@@ -74,6 +77,8 @@ fun DayStepRow(
 ) {
     val finished = step.isFinished
     val locked = locked || step.writing == WritingRow.Tomorrow
+    val connection = step.nextConnection?.takeIf { isNext && !finished }
+    val line = if (isNext && !finished) nextLine(day, step, examDocument, onTestOut) else null
     val reason = remedialLine(step)
     val draft = step.writing == WritingRow.DraftSaved
     val state =
@@ -108,7 +113,14 @@ fun DayStepRow(
         supporting =
             when {
                 openFailed -> ({ StepOpenFailed() })
-                isNext && !finished -> nextLine(day, step, examDocument, onTestOut)
+
+                connection != null || line != null -> (
+                    {
+                        connection?.let { ListRowSentence(it, Modifier.padding(top = 6.dp)) }
+                        line?.invoke()
+                    }
+                )
+
                 else -> null
             },
         meta =
@@ -184,6 +196,13 @@ fun stepDescription(step: DayStep): String =
         blockTitle(step),
         stringResource(R.string.today_step_draft_saved).takeIf { step.writing == WritingRow.DraftSaved },
     ).joinToString(", ")
+
+/**
+ * Main's `NextConnection`: a narrow goal's next lesson says what it settles in the learner's question before they start
+ * it, since the lesson itself was written for everyone who needs that skill.
+ */
+private val DayStep.nextConnection: String?
+    get() = goalConnection?.takeUnless { kind != StudyBlock.Kind.LEARN || reinforcement || isGettingReady || isBlankWords(it) }
 
 /** Main's `showSubject`: a row names its subject only on a day that mixes subjects. */
 private val DayView.mixesSubjects: Boolean

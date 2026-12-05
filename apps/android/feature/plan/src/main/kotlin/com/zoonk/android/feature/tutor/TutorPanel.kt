@@ -140,8 +140,9 @@ fun TutorPanel(
     modifier: Modifier = Modifier,
     lessonSuggestions: List<TutorSuggestion> = emptyList(),
     page: TutorPage? = null,
+    asksWhy: Boolean = false,
 ) {
-    val suggestions = page?.suggestions ?: tutorSuggestions(vm.scope, lessonSuggestions)
+    val suggestions = page?.suggestions ?: tutorSuggestions(vm.scope, lessonSuggestions, asksWhy)
     val composerPadding = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
 
     Column(modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 720.dp)) {
@@ -287,6 +288,7 @@ internal fun TutorSheet(
     offer: TutorOffer? = null,
     onOfferTaken: () -> Unit = {},
     quote: String? = null,
+    asksWhy: Boolean = false,
 ) {
     val vm = rememberTutor(scope, app)
     // Taken once, so a sheet made again by a fold keeps what the learner made of it.
@@ -346,15 +348,21 @@ internal fun TutorSheet(
             }
             HorizontalDivider()
             quote?.let { TutorQuote(scope, it, Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp)) }
-            TutorPanel(vm, rememberTutorAccess(app), identity, routes, Modifier.weight(1f), lessonSuggestions)
+            TutorPanel(vm, rememberTutorAccess(app), identity, routes, Modifier.weight(1f), lessonSuggestions, asksWhy = asksWhy)
         }
     }
 }
 
+/**
+ * Main's `useTutorSuggestions`. Where the learner's goal asks one narrow question and this lesson settles part of it
+ * ([asksWhy]), a lesson's screens also offer "Why am I studying this?", which has no id: it goes as the learner's own
+ * question, so it's answered for their goal and never shared.
+ */
 @Composable
 private fun tutorSuggestions(
     scope: TutorScope,
     lessonSuggestions: List<TutorSuggestion>,
+    asksWhy: Boolean,
 ): List<TutorSuggestion> =
     when (scope) {
         is TutorScope.Answer -> {
@@ -366,7 +374,7 @@ private fun tutorSuggestions(
         }
 
         is TutorScope.Lesson, is TutorScope.Step -> {
-            lessonSuggestions
+            if (asksWhy) lessonSuggestions + suggestion(R.string.tutor_suggest_why) else lessonSuggestions
         }
 
         is TutorScope.Mock -> {
