@@ -1,15 +1,19 @@
 package com.zoonk.android.feature.today
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -40,6 +44,7 @@ import com.zoonk.android.feature.session.blockTitle
 import com.zoonk.android.feature.session.remedialLine
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.FOOTER_GAP
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowSentence
@@ -110,18 +115,17 @@ fun DayStepRow(
             }
         },
         trailing = trailing,
-        supporting =
-            when {
-                openFailed -> ({ StepOpenFailed() })
-
-                connection != null || line != null -> (
-                    {
-                        connection?.let { ListRowSentence(it, Modifier.padding(top = 6.dp)) }
+        supporting = if (openFailed) ({ StepOpenFailed() }) else null,
+        footer =
+            if (!openFailed && (connection != null || line != null)) {
+                {
+                    Column(verticalArrangement = Arrangement.spacedBy(FOOTER_GAP)) {
+                        connection?.let { ListRowSentence(it) }
                         line?.invoke()
                     }
-                )
-
-                else -> null
+                }
+            } else {
+                null
             },
         meta =
             if (finished && !step.extra) {
@@ -223,7 +227,7 @@ private fun nextLine(
 
     return {
         FlowRow(
-            Modifier.fillMaxWidth().padding(top = 6.dp),
+            Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
@@ -232,11 +236,20 @@ private fun nextLine(
             name?.let { SubjectLabel(it) }
             if (refuses) blockDetail(step)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             if (onTestOut != null) {
-                OutlinedButton(
-                    onClick = onTestOut,
-                    size = ButtonSize.Small,
-                    leadingIcon = { Icon(painterResource(R.drawable.ic_fast_forward), contentDescription = null) },
-                ) { Text(stringResource(R.string.today_take_the_test)) }
+                // Main's `ms-auto`: the test ends the line, or the next one when it wraps, whole.
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    OutlinedButton(
+                        onClick = onTestOut,
+                        modifier = Modifier.width(IntrinsicSize.Max),
+                        size = ButtonSize.Small,
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_fast_forward), contentDescription = null) },
+                        colors =
+                            ButtonDefaults.outlinedButtonColors(
+                                containerColor = MaterialTheme.colorScheme.background,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ),
+                    ) { Text(stringResource(R.string.today_take_the_test)) }
+                }
             }
         }
     }
@@ -257,6 +270,7 @@ fun DayQueueRow(
     divider: Boolean = true,
     stateDescription: String? = null,
     supporting: (@Composable () -> Unit)? = null,
+    footer: (@Composable () -> Unit)? = null,
     meta: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     headline: @Composable () -> Unit,
@@ -272,6 +286,7 @@ fun DayQueueRow(
             stateDescription = stateDescription,
             leading = leading,
             supporting = supporting,
+            footer = footer,
             meta = meta,
             trailing = trailing,
             chevron = false,
