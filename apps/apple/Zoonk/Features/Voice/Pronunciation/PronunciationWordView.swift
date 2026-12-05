@@ -204,7 +204,7 @@ private struct ListenButtons: View {
 
         button(.slow) {
           Label {
-            Text("Listen slowly", tableName: "Voice")
+            Text("Slowly", tableName: "Player")
           } icon: {
             ListenIcon(value: .slow, pace: pace, state: state) {
               SnailIcon()
