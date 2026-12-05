@@ -9,14 +9,26 @@ const MISSED_SCORE = 2;
 const FALSE_ALARM_SCORE = 6;
 const WRONG_SOUNDS_SCORE = 2;
 const MIN_SIMILARITY = 0.75;
+const PRIMARY_STRESS = "ˈ";
+const VOWEL = /[aeɛioɔuɐəɨʊɪæœøyɑɒʌɜɘɵɤɯʉ]/u;
 
 function toLabel(isLookAlike: boolean): string {
   return isLookAlike ? "look-alike" : "own word";
 }
 
+/** The first vowel after the primary stress mark, or the word's first vowel when it has none. */
+function getStressedVowel(ipa: string): string | undefined {
+  const stressed = ipa.slice(ipa.lastIndexOf(PRIMARY_STRESS) + 1).normalize("NFD");
+  return VOWEL.exec(stressed)?.[0];
+}
+
 function hasRightSounds({ expected, ipa }: { expected: WordIpaExpected; ipa: string }): boolean {
   if (!expected.native) {
     return true;
+  }
+
+  if (expected.stressedVowel && getStressedVowel(ipa) !== getStressedVowel(expected.native)) {
+    return false;
   }
 
   const nativeSimilarity = getIpaSimilarity(ipa, expected.native);

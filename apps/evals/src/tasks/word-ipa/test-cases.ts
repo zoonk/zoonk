@@ -1,7 +1,13 @@
 import { type TestCase } from "@/lib/types";
 import { type WordIpaParams } from "@zoonk/ai/tasks/language/word-ipa";
 
-export type WordIpaExpected = { isLookAlike: boolean; native?: string; english?: string };
+export type WordIpaExpected = {
+  isLookAlike: boolean;
+  native?: string;
+  english?: string;
+  /** The stressed vowel must match `native`'s: these words differ from others by an open or closed vowel. */
+  stressedVowel?: boolean;
+};
 
 type WordIpaInput = Pick<WordIpaParams, "language" | "word">;
 
@@ -18,6 +24,23 @@ function ipaCase(
 ): TestCase<WordIpaExpected, WordIpaInput> {
   return {
     expected: { isLookAlike: english !== null, native, ...(english ? { english } : {}) },
+    id,
+    userInput: { language: getLanguage(id), word },
+  };
+}
+
+/**
+ * Italian and Portuguese spell an open and a closed e or o alike, so a model can write a word's
+ * sounds close to right with the wrong vowel. Each `native` follows Wiktionary's entry, which for
+ * Italian cites DiPI ("sópra", "sètte"); Portuguese is Brazilian.
+ */
+function stressedVowelCase(
+  id: string,
+  word: string,
+  native: string,
+): TestCase<WordIpaExpected, WordIpaInput> {
+  return {
+    expected: { isLookAlike: false, native, stressedVowel: true },
     id,
     userInput: { language: getLanguage(id), word },
   };
@@ -64,6 +87,89 @@ export const TEST_CASES: TestCase<WordIpaExpected, WordIpaInput>[] = [
   ipaCase("it-farfalla", "farfalla", "farˈfalla", null),
   ipaCase("pt-borboleta", "borboleta", "boʁboˈletɐ", null),
   ipaCase("nl-vlinder", "vlinder", "ˈvlɪndər", null),
+  stressedVowelCase("it-vowel-sopra", "sopra", "ˈsopra"),
+  stressedVowelCase("it-vowel-sotto", "sotto", "ˈsotto"),
+  stressedVowelCase("it-vowel-freddo", "freddo", "ˈfreddo"),
+  stressedVowelCase("it-vowel-mondo", "mondo", "ˈmondo"),
+  stressedVowelCase("it-vowel-molto", "molto", "ˈmolto"),
+  stressedVowelCase("it-vowel-bocca", "bocca", "ˈbokka"),
+  stressedVowelCase("it-vowel-rosso", "rosso", "ˈrosso"),
+  stressedVowelCase("it-vowel-fiore", "fiore", "ˈfjoːre"),
+  stressedVowelCase("it-vowel-voce", "voce", "ˈvoːtʃe"),
+  stressedVowelCase("it-vowel-pesce", "pesce", "ˈpeʃʃe"),
+  stressedVowelCase("it-vowel-questo", "questo", "ˈkwesto"),
+  stressedVowelCase("it-vowel-quello", "quello", "ˈkwello"),
+  stressedVowelCase("it-vowel-vero", "vero", "ˈveːro"),
+  stressedVowelCase("it-vowel-tetto", "tetto", "ˈtetto"),
+  stressedVowelCase("it-vowel-stesso", "stesso", "ˈstesso"),
+  stressedVowelCase("it-vowel-sera", "sera", "ˈseːra"),
+  stressedVowelCase("it-vowel-mela", "mela", "ˈmeːla"),
+  stressedVowelCase("it-vowel-pera", "pera", "ˈpeːra"),
+  stressedVowelCase("it-vowel-secco", "secco", "ˈsekko"),
+  stressedVowelCase("it-vowel-meno", "meno", "ˈmeːno"),
+  stressedVowelCase("it-vowel-lavoro", "lavoro", "laˈvoːro"),
+  stressedVowelCase("it-vowel-poltrona", "poltrona", "polˈtroːna"),
+  stressedVowelCase("it-vowel-parete", "parete", "paˈreːte"),
+  stressedVowelCase("it-vowel-fresco", "fresco", "ˈfresko"),
+  stressedVowelCase("it-vowel-verde", "verde", "ˈverde"),
+  stressedVowelCase("it-vowel-mese", "mese", "ˈmeːse"),
+  stressedVowelCase("it-vowel-sette", "sette", "ˈsɛtte"),
+  stressedVowelCase("it-vowel-oggi", "oggi", "ˈɔddʒi"),
+  stressedVowelCase("it-vowel-bene", "bene", "ˈbɛːne"),
+  stressedVowelCase("it-vowel-nuovo", "nuovo", "ˈnwɔːvo"),
+  stressedVowelCase("it-vowel-letto", "letto", "ˈlɛtto"),
+  stressedVowelCase("it-vowel-donna", "donna", "ˈdɔnna"),
+  stressedVowelCase("it-vowel-scuola", "scuola", "ˈskwɔːla"),
+  stressedVowelCase("it-vowel-poco", "poco", "ˈpɔːko"),
+  stressedVowelCase("it-vowel-festa", "festa", "ˈfɛsta"),
+  stressedVowelCase("it-vowel-tempo", "tempo", "ˈtɛmpo"),
+  stressedVowelCase("it-vowel-otto", "otto", "ˈɔtto"),
+  stressedVowelCase("it-vowel-nove", "nove", "ˈnɔːve"),
+  stressedVowelCase("it-vowel-testa", "testa", "ˈtɛsta"),
+  stressedVowelCase("it-vowel-bicchiere", "bicchiere", "bikˈkjɛːre"),
+  stressedVowelCase("it-vowel-bello", "bello", "ˈbɛllo"),
+  stressedVowelCase("it-vowel-cuore", "cuore", "ˈkwɔːre"),
+  stressedVowelCase("it-vowel-notte", "notte", "ˈnɔtte"),
+  stressedVowelCase("it-vowel-specchio", "specchio", "ˈspɛkkjo"),
+  stressedVowelCase("it-vowel-fuori", "fuori", "ˈfwɔːri"),
+  stressedVowelCase("it-vowel-sempre", "sempre", "ˈsɛmpre"),
+  stressedVowelCase("it-vowel-centro", "centro", "ˈtʃɛntro"),
+  stressedVowelCase("it-vowel-finestra", "finestra", "fiˈnɛstra"),
+  stressedVowelCase("it-vowel-tenda", "tenda", "ˈtɛnda"),
+  stressedVowelCase("it-vowel-treno", "treno", "ˈtrɛːno"),
+  stressedVowelCase("it-vowel-negozio", "negozio", "neˈɡɔttsjo"),
+  stressedVowelCase("it-vowel-troppo", "troppo", "ˈtrɔppo"),
+  stressedVowelCase("it-vowel-orologio", "orologio", "oroˈlɔːdʒo"),
+  stressedVowelCase("it-vowel-cappotto", "cappotto", "kapˈpɔtto"),
+  stressedVowelCase("it-vowel-coperta", "coperta", "koˈpɛrta"),
+  stressedVowelCase("pt-vowel-dedo", "dedo", "ˈdedu"),
+  stressedVowelCase("pt-vowel-cedo", "cedo", "ˈsedu"),
+  stressedVowelCase("pt-vowel-fogo", "fogo", "ˈfoɡu"),
+  stressedVowelCase("pt-vowel-bolsa", "bolsa", "ˈbowsɐ"),
+  stressedVowelCase("pt-vowel-sopa", "sopa", "ˈsopɐ"),
+  stressedVowelCase("pt-vowel-sogro", "sogro", "ˈsoɡɾu"),
+  stressedVowelCase("pt-vowel-moca", "moça", "ˈmosɐ"),
+  stressedVowelCase("pt-vowel-porco", "porco", "ˈpoʁku"),
+  stressedVowelCase("pt-vowel-poltrona", "poltrona", "powˈtɾonɐ"),
+  stressedVowelCase("pt-vowel-novo", "novo", "ˈnovu"),
+  stressedVowelCase("pt-vowel-cerveja", "cerveja", "seʁˈveʒɐ"),
+  stressedVowelCase("pt-vowel-vermelho", "vermelho", "veʁˈmeʎu"),
+  stressedVowelCase("pt-vowel-espelho", "espelho", "isˈpeʎu"),
+  stressedVowelCase("pt-vowel-cabelo", "cabelo", "kaˈbelu"),
+  stressedVowelCase("pt-vowel-sobremesa", "sobremesa", "sobɾeˈmezɐ"),
+  stressedVowelCase("pt-vowel-porta", "porta", "ˈpɔʁtɐ"),
+  stressedVowelCase("pt-vowel-hora", "hora", "ˈɔɾɐ"),
+  stressedVowelCase("pt-vowel-certo", "certo", "ˈsɛʁtu"),
+  stressedVowelCase("pt-vowel-escola", "escola", "isˈkɔlɐ"),
+  stressedVowelCase("pt-vowel-copo", "copo", "ˈkɔpu"),
+  stressedVowelCase("pt-vowel-festa", "festa", "ˈfɛstɐ"),
+  stressedVowelCase("pt-vowel-amarelo", "amarelo", "amaˈɾɛlu"),
+  stressedVowelCase("pt-vowel-janela", "janela", "ʒaˈnɛlɐ"),
+  stressedVowelCase("pt-vowel-pedra", "pedra", "ˈpɛdɾɐ"),
+  stressedVowelCase("pt-vowel-perto", "perto", "ˈpɛʁtu"),
+  stressedVowelCase("pt-vowel-sogra", "sogra", "ˈsɔɡɾɐ"),
+  stressedVowelCase("pt-vowel-esperto", "esperto", "isˈpɛʁtu"),
+  stressedVowelCase("pt-vowel-porcos", "porcos", "ˈpɔʁkus"),
   lookAlikeCase("de-gift", "Gift", true),
   lookAlikeCase("de-brief", "Brief", true),
   lookAlikeCase("de-rock", "Rock", true),
