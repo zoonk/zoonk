@@ -126,7 +126,7 @@ fun BottomBar(
             // bar's hairline.
             Box(
                 Modifier
-                    .aboveBar(room, overlap = (columnMargin - BAR_NOTE_GAP).coerceAtLeast(0.dp)) { barTop }
+                    .aboveBar(room, overlap = if (shownTone == null) (columnMargin - BAR_NOTE_GAP).coerceAtLeast(0.dp) else 0.dp) { barTop }
                     .zIndex(1f)
                     .fillMaxWidth()
                     .semantics { liveRegion = LiveRegionMode.Polite },
@@ -140,7 +140,14 @@ fun BottomBar(
                                 foldEnd = foldEnd,
                                 columnWidth = columnWidth,
                                 columnAtStart = columnAtStart,
-                                padding = PaddingValues(start = columnMargin, top = columnMargin, end = columnMargin),
+                                // Over a verdict's band, the same room under it as above, clear of the verdict's line.
+                                padding =
+                                    PaddingValues(
+                                        start = columnMargin,
+                                        top = columnMargin,
+                                        end = columnMargin,
+                                        bottom = if (shownTone == null) 0.dp else columnMargin,
+                                    ),
                                 alignment = if (noteAtEnd) Alignment.End else Alignment.Start,
                             ) { CompositionLocalProvider(LocalBarNoteAtEnd provides noteAtEnd) { it() } }
                         }
