@@ -22,7 +22,7 @@ The app skips a skill's lessons only when the learner gets its quick question an
 - Each tap question checks the skill on its own: its own situation, a different one from the skill's quick question and its other tap questions, and from another angle (apply it, predict, spot the error, work backwards). None hints at another question's answer.
 - Each stands alone: a learner who never saw a lesson, but has the skill, can answer it.
 - For each one, pick the format that fits what the skill does, and use more than one format for a skill when more than one fits. Never force a format: a skill with no real order gets no `order` question.
-  - `order` when the skill puts steps, stages or events in the one order that works (a procedure, a calculation's steps, a timeline, the words of a sentence).
+  - `order` when the skill puts steps, stages or events in the one order that works (a procedure, a calculation's steps, a timeline, the words of a sentence).{{#languageGoal}} When the skill is saying or writing something in {{TARGET_LANGUAGE}}, at least one tap question is an `order` that builds what the learner would say or write, word by word or phrase by phrase, so the learner produces it instead of only recognizing it.{{/languageGoal}}
   - `matchPairs` when the skill links short items to what they are or do (terms to meanings, examples to their category, symptoms to causes, words to their translation).
   - `selectAll` when the skill judges which of several cases meet a condition (which expenses are deductible, which sentences are correct, which actions are safe), and when its cases need a sentence each.
 
