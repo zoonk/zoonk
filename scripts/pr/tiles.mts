@@ -22,7 +22,7 @@ const MAX_SIDE = 1568;
 /** Enough for a row cut by one tile's edge to show whole in the next. */
 const OVERLAP = 96;
 
-export type Tile = { height: number; left: number; top: number; width: number };
+type Tile = { height: number; left: number; top: number; width: number };
 
 type Span = { size: number; start: number };
 
@@ -39,7 +39,7 @@ function spans(length: number, max: number): Span[] {
   }));
 }
 
-export function tileBoxes({ height, width }: { height: number; width: number }): Tile[] {
+function tileBoxes({ height, width }: { height: number; width: number }): Tile[] {
   const columns = spans(width, MAX_SIDE);
   const tileWidth = columns[0]?.size ?? width;
   const rows = spans(height, Math.min(MAX_SIDE, Math.floor(MAX_PIXELS / tileWidth)));

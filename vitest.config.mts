@@ -14,7 +14,6 @@ export default defineConfig({
     globalSetup: ["./scripts/test-temp-folder.mts"],
     include: [
       "apps/apple/scripts/*.test.mts",
-      "apps/evals/src/**/*.test.ts",
       "scripts/agents/*.test.mts",
       "scripts/characters/*.test.mts",
       "scripts/deploy/*.test.mts",

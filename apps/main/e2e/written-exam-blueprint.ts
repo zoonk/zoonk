@@ -28,7 +28,7 @@ export function task(key: "long" | "short") {
   return { count: 1, description, grading: GRADING, key, lines, points };
 }
 
-export const WRITTEN_SPECIALTY = "Specialty";
+const WRITTEN_SPECIALTY = "Specialty";
 const SPECIALTIES = ["Systems", "Accounting"];
 
 export function getWrittenExamStructure({ specialty }: { specialty: boolean }) {

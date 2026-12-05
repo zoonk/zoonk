@@ -1,8 +1,5 @@
 const NUMERIC_TOLERANCE = 0.01;
 
-/** Placeholder words for a test that doesn't read them. A fixture people see says why with `explained`. */
-export const interactionCheck = { explanation: "Here is why.", kind: "interaction" } as const;
-
 export function explained(explanation: string) {
   return { explanation, kind: "interaction" as const };
 }

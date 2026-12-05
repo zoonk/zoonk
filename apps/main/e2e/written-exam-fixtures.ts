@@ -15,12 +15,11 @@ import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { CRITERIA, GRADING, getWrittenExamStructure, task } from "./written-exam-blueprint";
 
-export const SHORT_TITLE = "Internal and external control";
+const SHORT_TITLE = "Internal and external control";
 const SHORT_OTHER_TITLE = "Accountability of public agents";
 
 /** The bank holds two 30-line prompts, and a start may admit either. */
 export const SHORT_TITLES = new RegExp(`^(${SHORT_TITLE}|${SHORT_OTHER_TITLE})$`, "u");
-const DAILY_EXTRA_WRITES = 6;
 const DAYS_TO_EXAM = 23;
 
 function promptContent({
@@ -62,13 +61,7 @@ function promptContent({
   };
 }
 
-export function addWrittenExamPrompts({
-  blueprintId,
-  skillId,
-}: {
-  blueprintId: string;
-  skillId: string;
-}) {
+function addWrittenExamPrompts({ blueprintId, skillId }: { blueprintId: string; skillId: string }) {
   return Promise.all(
     [
       { key: "short" as const, title: SHORT_TITLE },
@@ -286,45 +279,4 @@ export async function addGradedAnswer({
   });
 
   return { attemptId: attempt.id, grade, submittedAt: attempt.answeredAt, text };
-}
-
-/** A drill on the same task after the answer, as a lesson of a written skill leaves one. */
-export async function addWritingDrill({
-  sessionId,
-  skillId,
-}: {
-  sessionId: string;
-  skillId: string;
-}): Promise<string> {
-  const block = await studySessionBlockFixture({
-    estimatedMinutes: 8,
-    kind: "produce",
-    payload: {
-      itemIds: [],
-      skillIds: [skillId],
-      title: "The 30-line question",
-      writing: { admissionId: null, draft: null, taskKey: "short", unit: "drill" },
-      writingPacing: "estimated",
-    },
-    position: 1,
-    sessionId,
-    status: "pending",
-  });
-
-  return block.id;
-}
-
-/** Every extra grade of the day used, as six rewrites or "Write now" starts would. */
-export async function useTodayExtraGrades(userId: string) {
-  const today = toUTCMidnight(new Date());
-
-  await prisma.writingAdmission.createMany({
-    data: Array.from({ length: DAILY_EXTRA_WRITES }, () => ({
-      extra: true,
-      id: randomUUID(),
-      itemIds: [],
-      localDate: today,
-      userId,
-    })),
-  });
 }

@@ -17,7 +17,7 @@ const SKILL_NAMES = ["Discounts", "Ratios"];
 const QUESTIONS_PER_SKILL = 3;
 
 export const CHECKPOINT_QUESTIONS = SKILL_NAMES.length * QUESTIONS_PER_SKILL;
-export const CHECKPOINT_PASS_MARK = 5;
+const CHECKPOINT_PASS_MARK = 5;
 
 /** A course written for the learner certifies their plan whole, named by its title. */
 async function createGoalLearner() {
@@ -116,7 +116,7 @@ export async function createCheckpointLearner() {
   return { block, boss, user };
 }
 
-export async function checkDuelQuestion(page: Page, number: number) {
+async function checkDuelQuestion(page: Page, number: number) {
   await expect(
     page.getByRole("progressbar", { name: `Question ${number} of ${CHECKPOINT_QUESTIONS}` }),
   ).toBeAttached();
