@@ -1,0 +1,1974 @@
+{
+  "modelId": "google/gemini-3.8-flash:low",
+  "results": [
+    {
+      "outputHash": "ff88b4503800ce19fec58ae400738410c473ac58e63809b2e0cd300415912ecf",
+      "steps": [
+        {
+          "conclusion": "Facts 5/5. 21 distinct topics (at least 15 expected). topics found in the documents 21/21",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 5/5. 21 distinct topics (at least 15 expected). topics found in the documents 21/21",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 5/5. 21 distinct topics (at least 15 expected). topics found in the documents 21/21",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "estruturas logicas",
+            "conjuntos numericos"
+          ],
+          "minTopics": 15,
+          "present": [
+            "dominio da ortografia oficial",
+            "emprego de elementos de referenciacao"
+          ]
+        },
+        "id": "pt-tjpb-lingua-portuguesa-1",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
+            }
+          ],
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)",
+          "subject": 0,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Ética e Gestão no Serviço Público"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Noções de Informática e Proteção de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Raciocínio Lógico e Matemático"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Judiciária"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Contabilidade"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Gestão de Governança de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Segurança da Informação"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Ciência e Análise de Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Inteligência Artificial"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Desenvolvimento de Sistemas"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Infraestrutura de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Banco de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Prova Discursiva",
+              "name": "Prova Discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "453d5e5da2fb0df6613853a81e396cc678a7f9dbaf0d595499029ea64878ff6a",
+      "steps": [
+        {
+          "conclusion": "Facts 5/5. 21 distinct topics (at least 15 expected). topics found in the documents 21/21",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 5/5. 21 distinct topics (at least 15 expected). topics found in the documents 21/21",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 5/5. 21 distinct topics (at least 15 expected). topics found in the documents 21/21",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "estruturas logicas",
+            "conjuntos numericos"
+          ],
+          "minTopics": 15,
+          "present": [
+            "dominio da ortografia oficial",
+            "emprego de elementos de referenciacao"
+          ]
+        },
+        "id": "pt-tjpb-lingua-portuguesa-2",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
+            }
+          ],
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)",
+          "subject": 0,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Ética e Gestão no Serviço Público"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Noções de Informática e Proteção de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Raciocínio Lógico e Matemático"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Judiciária"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Contabilidade"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Gestão de Governança de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Segurança da Informação"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Ciência e Análise de Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Inteligência Artificial"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Desenvolvimento de Sistemas"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Infraestrutura de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Banco de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Prova Discursiva",
+              "name": "Prova Discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "95e40cd7420083e53c0110b01b18f7fb681c72bb04e255cec23a65e940107405",
+      "steps": [
+        {
+          "conclusion": "Facts 5/5. 21 distinct topics (at least 15 expected). topics found in the documents 21/21",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 5/5. 21 distinct topics (at least 15 expected). topics found in the documents 21/21",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 5/5. 21 distinct topics (at least 15 expected). topics found in the documents 21/21",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "estruturas logicas",
+            "conjuntos numericos"
+          ],
+          "minTopics": 15,
+          "present": [
+            "dominio da ortografia oficial",
+            "emprego de elementos de referenciacao"
+          ]
+        },
+        "id": "pt-tjpb-lingua-portuguesa-3",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
+            }
+          ],
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)",
+          "subject": 0,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Ética e Gestão no Serviço Público"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Noções de Informática e Proteção de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Raciocínio Lógico e Matemático"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Judiciária"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Contabilidade"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Gestão de Governança de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Segurança da Informação"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Ciência e Análise de Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Inteligência Artificial"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Desenvolvimento de Sistemas"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Infraestrutura de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Banco de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Prova Discursiva",
+              "name": "Prova Discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "3d7cea30026bb0821ff0dfa00740ae87d68492af09c9dcc1c9fa5179076f5942",
+      "steps": [
+        {
+          "conclusion": "Facts 9/9. 271 distinct topics (at least 260 expected). topics found in the documents 271/271",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 9/9. 271 distinct topics (at least 260 expected). topics found in the documents 271/271",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 9/9. 271 distinct topics (at least 260 expected). topics found in the documents 271/271",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "juros simples",
+            "governanca e estrutura das sociedades",
+            "garantias fundamentais: 3.1"
+          ],
+          "headings": [
+            "direito constitucional",
+            "direito penal"
+          ],
+          "minTopics": 260,
+          "present": [
+            "principios fundamentais",
+            "codigo de processo civil",
+            "teoria geral dos direitos humanos"
+          ]
+        },
+        "id": "pt-tjpb-judiciaria-specialty-1",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
+            }
+          ],
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)",
+          "subject": 4,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Ética e Gestão no Serviço Público"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Noções de Informática e Proteção de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Raciocínio Lógico e Matemático"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Judiciária"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Contabilidade"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Gestão de Governança de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Segurança da Informação"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Ciência e Análise de Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Inteligência Artificial"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Desenvolvimento de Sistemas"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Infraestrutura de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Banco de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Prova Discursiva",
+              "name": "Prova Discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "d2961edb598be009681d178493a0f47b3e0765a737756a3cc3f0850b03953721",
+      "steps": [
+        {
+          "conclusion": "Facts 9/9. 274 distinct topics (at least 260 expected). topics found in the documents 274/274",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 9/9. 274 distinct topics (at least 260 expected). topics found in the documents 274/274",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 9/9. 274 distinct topics (at least 260 expected). topics found in the documents 274/274",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "juros simples",
+            "governanca e estrutura das sociedades",
+            "garantias fundamentais: 3.1"
+          ],
+          "headings": [
+            "direito constitucional",
+            "direito penal"
+          ],
+          "minTopics": 260,
+          "present": [
+            "principios fundamentais",
+            "codigo de processo civil",
+            "teoria geral dos direitos humanos"
+          ]
+        },
+        "id": "pt-tjpb-judiciaria-specialty-2",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
+            }
+          ],
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)",
+          "subject": 4,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Ética e Gestão no Serviço Público"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Noções de Informática e Proteção de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Raciocínio Lógico e Matemático"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Judiciária"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Contabilidade"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Gestão de Governança de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Segurança da Informação"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Ciência e Análise de Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Inteligência Artificial"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Desenvolvimento de Sistemas"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Infraestrutura de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Banco de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Prova Discursiva",
+              "name": "Prova Discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "28d122b52c2fdce3455bbbdebbf67c64fda86d92335bc9c7d2a682c11917b8a9",
+      "steps": [
+        {
+          "conclusion": "Facts 9/9. 274 distinct topics (at least 260 expected). topics found in the documents 274/274",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 9/9. 274 distinct topics (at least 260 expected). topics found in the documents 274/274",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 9/9. 274 distinct topics (at least 260 expected). topics found in the documents 274/274",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "juros simples",
+            "governanca e estrutura das sociedades",
+            "garantias fundamentais: 3.1"
+          ],
+          "headings": [
+            "direito constitucional",
+            "direito penal"
+          ],
+          "minTopics": 260,
+          "present": [
+            "principios fundamentais",
+            "codigo de processo civil",
+            "teoria geral dos direitos humanos"
+          ]
+        },
+        "id": "pt-tjpb-judiciaria-specialty-3",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
+            }
+          ],
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)",
+          "subject": 4,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Ética e Gestão no Serviço Público"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Noções de Informática e Proteção de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Raciocínio Lógico e Matemático"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Judiciária"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Contabilidade"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Gestão de Governança de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Segurança da Informação"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Ciência e Análise de Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Inteligência Artificial"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Desenvolvimento de Sistemas"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Infraestrutura de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Banco de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Prova Discursiva",
+              "name": "Prova Discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "347cb1653c85ceb4ab16d87a124569d05a51db2151d4d615f867a4773d64ed6a",
+      "steps": [
+        {
+          "conclusion": "Facts 6/6. 122 distinct topics (at least 30 expected). topics found in the documents 122/122",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 6/6. 122 distinct topics (at least 30 expected). topics found in the documents 122/122",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 6/6. 122 distinct topics (at least 30 expected). topics found in the documents 122/122",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "metodologias de elaboracao, revisao, acompanhamento e desdobramento",
+            "taxa de congestionamento"
+          ],
+          "minTopics": 30,
+          "present": [
+            "padroes de projeto gof",
+            "aplicacoes moveis",
+            "arquitetura de computadores"
+          ]
+        },
+        "id": "pt-tjpb-ti-desenvolvimento-specialty-1",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
+            }
+          ],
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)",
+          "subject": 10,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Ética e Gestão no Serviço Público"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Noções de Informática e Proteção de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Raciocínio Lógico e Matemático"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Judiciária"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Contabilidade"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Gestão de Governança de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Segurança da Informação"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Ciência e Análise de Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Inteligência Artificial"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Desenvolvimento de Sistemas"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Infraestrutura de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Banco de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Prova Discursiva",
+              "name": "Prova Discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "ba074aaf7f07ad09ba43d22eade996b5532ded8c2eb60662fdb85ac9b9af7d38",
+      "steps": [
+        {
+          "conclusion": "Facts 6/6. 122 distinct topics (at least 30 expected). topics found in the documents 122/122",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 6/6. 122 distinct topics (at least 30 expected). topics found in the documents 122/122",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 6/6. 122 distinct topics (at least 30 expected). topics found in the documents 122/122",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "metodologias de elaboracao, revisao, acompanhamento e desdobramento",
+            "taxa de congestionamento"
+          ],
+          "minTopics": 30,
+          "present": [
+            "padroes de projeto gof",
+            "aplicacoes moveis",
+            "arquitetura de computadores"
+          ]
+        },
+        "id": "pt-tjpb-ti-desenvolvimento-specialty-2",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
+            }
+          ],
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)",
+          "subject": 10,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Ética e Gestão no Serviço Público"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Noções de Informática e Proteção de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Raciocínio Lógico e Matemático"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Judiciária"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Contabilidade"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Gestão de Governança de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Segurança da Informação"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Ciência e Análise de Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Inteligência Artificial"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Desenvolvimento de Sistemas"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Infraestrutura de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Banco de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Prova Discursiva",
+              "name": "Prova Discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "198a8a82f7703c5374849cb5486ffa4c487c64bca51e7552b020378277dd9d68",
+      "steps": [
+        {
+          "conclusion": "Facts 6/6. 122 distinct topics (at least 30 expected). topics found in the documents 122/122",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 6/6. 122 distinct topics (at least 30 expected). topics found in the documents 122/122",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 6/6. 122 distinct topics (at least 30 expected). topics found in the documents 122/122",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "metodologias de elaboracao, revisao, acompanhamento e desdobramento",
+            "taxa de congestionamento"
+          ],
+          "minTopics": 30,
+          "present": [
+            "padroes de projeto gof",
+            "aplicacoes moveis",
+            "arquitetura de computadores"
+          ]
+        },
+        "id": "pt-tjpb-ti-desenvolvimento-specialty-3",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+              "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf"
+            }
+          ],
+          "exam": "Concurso do Tribunal de Justiça da Paraíba (TJPB)",
+          "subject": 10,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Ética e Gestão no Serviço Público"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Noções de Informática e Proteção de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Módulo de Conhecimentos Gerais",
+              "name": "Raciocínio Lógico e Matemático"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Judiciária"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "Contabilidade"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Gestão de Governança de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Segurança da Informação"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Ciência e Análise de Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Inteligência Artificial"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Desenvolvimento de Sistemas"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Infraestrutura de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Módulo de Conhecimentos Específicos",
+              "name": "TI – Banco de Dados"
+            },
+            {
+              "choiceGroup": null,
+              "group": "Prova Discursiva",
+              "name": "Prova Discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "9b4e783671a79f609493a5fbfb4b4bf8f063cb498892ff3e4a536d31ac07d25a",
+      "steps": [
+        {
+          "conclusion": "Facts 6/6. 5 distinct topics (at least 5 expected). topics found in the documents 5/5",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 6/6. 5 distinct topics (at least 5 expected). topics found in the documents 5/5",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 6/6. 5 distinct topics (at least 5 expected). topics found in the documents 5/5",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "desigualdades",
+            "fatoracao"
+          ],
+          "minTopics": 5,
+          "present": [
+            "conhecimentos numericos",
+            "conhecimentos geometricos",
+            "conhecimentos algebricos"
+          ]
+        },
+        "id": "pt-enem-matriz-matematica-1",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Matriz de Referência Enem",
+              "url": "https://download.inep.gov.br/download/enem/matriz_referencia.pdf"
+            }
+          ],
+          "exam": "ENEM",
+          "subject": 1,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Linguagens, Códigos e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Matemática e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Ciências da Natureza e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Ciências Humanas e suas Tecnologias"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "18aaca2dc09adf7559fc9a1152d380989556ea482ca2063b8e23044d700faf46",
+      "steps": [
+        {
+          "conclusion": "Facts 6/6. 5 distinct topics (at least 5 expected). topics found in the documents 5/5",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 6/6. 5 distinct topics (at least 5 expected). topics found in the documents 5/5",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 6/6. 5 distinct topics (at least 5 expected). topics found in the documents 5/5",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "desigualdades",
+            "fatoracao"
+          ],
+          "minTopics": 5,
+          "present": [
+            "conhecimentos numericos",
+            "conhecimentos geometricos",
+            "conhecimentos algebricos"
+          ]
+        },
+        "id": "pt-enem-matriz-matematica-2",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Matriz de Referência Enem",
+              "url": "https://download.inep.gov.br/download/enem/matriz_referencia.pdf"
+            }
+          ],
+          "exam": "ENEM",
+          "subject": 1,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Linguagens, Códigos e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Matemática e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Ciências da Natureza e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Ciências Humanas e suas Tecnologias"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "ca6d5f79c92583a76c8fa8ccae407123c3968b4b9a3ef7d471f7d216dc67a5b7",
+      "steps": [
+        {
+          "conclusion": "Facts 6/6. 5 distinct topics (at least 5 expected). topics found in the documents 5/5",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 6/6. 5 distinct topics (at least 5 expected). topics found in the documents 5/5",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 6/6. 5 distinct topics (at least 5 expected). topics found in the documents 5/5",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "desigualdades",
+            "fatoracao"
+          ],
+          "minTopics": 5,
+          "present": [
+            "conhecimentos numericos",
+            "conhecimentos geometricos",
+            "conhecimentos algebricos"
+          ]
+        },
+        "id": "pt-enem-matriz-matematica-3",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Matriz de Referência Enem",
+              "url": "https://download.inep.gov.br/download/enem/matriz_referencia.pdf"
+            }
+          ],
+          "exam": "ENEM",
+          "subject": 1,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Linguagens, Códigos e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Matemática e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Ciências da Natureza e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Ciências Humanas e suas Tecnologias"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "042f7e4d5a075dc9e917aed010a30c67135a59656aad921fa53c9e44edbbb15d",
+      "steps": [
+        {
+          "conclusion": "Facts 2/2. 5 distinct topics (at least 4 expected). topics found in the documents 5/5",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 2/2. 5 distinct topics (at least 4 expected). topics found in the documents 5/5",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 2/2. 5 distinct topics (at least 4 expected). topics found in the documents 5/5",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [],
+          "minTopics": 4,
+          "present": [
+            "diversidade cultural, conflitos e vida em sociedade"
+          ]
+        },
+        "id": "pt-enem-matriz-humanas-1",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Matriz de Referência Enem",
+              "url": "https://download.inep.gov.br/download/enem/matriz_referencia.pdf"
+            }
+          ],
+          "exam": "ENEM",
+          "subject": 3,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Linguagens, Códigos e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Matemática e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Ciências da Natureza e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Ciências Humanas e suas Tecnologias"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "7fb80b97a5f49fdaa7745c97ce0e22e93a699191649f968f05f3550488a1300f",
+      "steps": [
+        {
+          "conclusion": "Facts 2/2. 5 distinct topics (at least 4 expected). topics found in the documents 5/5",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 2/2. 5 distinct topics (at least 4 expected). topics found in the documents 5/5",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 2/2. 5 distinct topics (at least 4 expected). topics found in the documents 5/5",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [],
+          "minTopics": 4,
+          "present": [
+            "diversidade cultural, conflitos e vida em sociedade"
+          ]
+        },
+        "id": "pt-enem-matriz-humanas-2",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Matriz de Referência Enem",
+              "url": "https://download.inep.gov.br/download/enem/matriz_referencia.pdf"
+            }
+          ],
+          "exam": "ENEM",
+          "subject": 3,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Linguagens, Códigos e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Matemática e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Ciências da Natureza e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Ciências Humanas e suas Tecnologias"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "dc8b9c82d70a56fa7642e6d0a4c921322761a681b711b87cf02b0880dfd9ebd2",
+      "steps": [
+        {
+          "conclusion": "Facts 2/2. 5 distinct topics (at least 4 expected). topics found in the documents 5/5",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 2/2. 5 distinct topics (at least 4 expected). topics found in the documents 5/5",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 2/2. 5 distinct topics (at least 4 expected). topics found in the documents 5/5",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [],
+          "minTopics": 4,
+          "present": [
+            "diversidade cultural, conflitos e vida em sociedade"
+          ]
+        },
+        "id": "pt-enem-matriz-humanas-3",
+        "language": "pt",
+        "origin": "production",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Matriz de Referência Enem",
+              "url": "https://download.inep.gov.br/download/enem/matriz_referencia.pdf"
+            }
+          ],
+          "exam": "ENEM",
+          "subject": 3,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Linguagens, Códigos e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Matemática e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Ciências da Natureza e suas Tecnologias"
+            },
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Ciências Humanas e suas Tecnologias"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "15c54796ca0f9b61587760ac8ad89169d6b926fa550cfdfd4ee301645a6f917d",
+      "steps": [
+        {
+          "conclusion": "Facts 7/7. 6 distinct topics (at least 5 expected). topics found in the documents 6/6",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 6 distinct topics (at least 5 expected). topics found in the documents 6/6",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 6 distinct topics (at least 5 expected). topics found in the documents 6/6",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "hemacia",
+            "antibiotico"
+          ],
+          "minTopics": 5,
+          "present": [
+            "teoria celular",
+            "membrana plasmatica",
+            "organelas",
+            "virus"
+          ]
+        },
+        "id": "pt-class-notes-biologia-celular-1",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "text": "BIOLOGIA - 1º ANO B - Prof.ª Juliana\nResumo pra prova de sexta (9/10): A CÉLULA\n\n1) Teoria celular\n- Todo ser vivo é formado por células (exceto vírus!)\n- A célula é a menor unidade da vida\n- Toda célula vem de outra célula (Virchow)\n- Hooke viu as \"celas\" na cortiça (1665)\n\n2) Procarionte x eucarionte\n- Procarionte: sem núcleo (DNA solto no citoplasma = nucleoide), sem organelas membranosas. Ex: bactérias\n- Eucarionte: núcleo com carioteca + organelas. Ex: animais, plantas, fungos, protozoários\n- As duas têm: membrana plasmática, citoplasma, ribossomos, DNA\n\n3) Membrana plasmática\n- Bicamada de fosfolipídios + proteínas (mosaico fluido)\n- Permeabilidade seletiva\n- Transporte passivo (sem gasto de ATP): difusão simples, difusão facilitada, osmose\n- Osmose: água vai do meio hipotônico (menos concentrado) para o hipertônico (mais concentrado)\n- Hemácia em água pura incha e estoura (hemólise); em solução muito salgada murcha\n- Transporte ativo: gasta ATP, contra o gradiente. Ex: bomba de sódio e potássio\n- Endocitose (fagocitose e pinocitose) e exocitose\n\n4) Organelas (CAI MUITO!!)\n- Mitocôndria: respiração celular, produz ATP\n- Cloroplasto: fotossíntese (só em plantas e algas)\n- Ribossomos: síntese de proteínas\n- RE rugoso: tem ribossomos, faz proteínas / RE liso: lipídios, desintoxicação\n- Complexo golgiense: modifica, empacota e secreta\n- Lisossomo: digestão intracelular\n- Vacúolo: grande na célula vegetal\n- Parede celular: célula vegetal (celulose)\n\n5) Núcleo\n- Carioteca (envoltório nuclear com poros)\n- Cromatina = DNA + proteínas\n- Nucléolo: produz ribossomos\n\n6) Vírus\n- Acelulares, só se reproduzem dentro de células (parasitas intracelulares obrigatórios)\n- Capsídeo de proteína + material genético (DNA ou RNA)\n- Antibiótico NÃO funciona contra vírus\n\nA prof disse: vai ter questão de completar a tabela das organelas e uma dissertativa sobre osmose!",
+              "title": "Resumo pra prova de biologia"
+            }
+          ],
+          "exam": "Prova de biologia (1º ano), a célula",
+          "subject": 0,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "A célula"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "fb1ab009ba009909b73a86595a33811ff808154e68e77a7ae4a6479e4ff344e0",
+      "steps": [
+        {
+          "conclusion": "Facts 7/7. 6 distinct topics (at least 5 expected). topics found in the documents 6/6",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 6 distinct topics (at least 5 expected). topics found in the documents 6/6",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 6 distinct topics (at least 5 expected). topics found in the documents 6/6",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "hemacia",
+            "antibiotico"
+          ],
+          "minTopics": 5,
+          "present": [
+            "teoria celular",
+            "membrana plasmatica",
+            "organelas",
+            "virus"
+          ]
+        },
+        "id": "pt-class-notes-biologia-celular-2",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "text": "BIOLOGIA - 1º ANO B - Prof.ª Juliana\nResumo pra prova de sexta (9/10): A CÉLULA\n\n1) Teoria celular\n- Todo ser vivo é formado por células (exceto vírus!)\n- A célula é a menor unidade da vida\n- Toda célula vem de outra célula (Virchow)\n- Hooke viu as \"celas\" na cortiça (1665)\n\n2) Procarionte x eucarionte\n- Procarionte: sem núcleo (DNA solto no citoplasma = nucleoide), sem organelas membranosas. Ex: bactérias\n- Eucarionte: núcleo com carioteca + organelas. Ex: animais, plantas, fungos, protozoários\n- As duas têm: membrana plasmática, citoplasma, ribossomos, DNA\n\n3) Membrana plasmática\n- Bicamada de fosfolipídios + proteínas (mosaico fluido)\n- Permeabilidade seletiva\n- Transporte passivo (sem gasto de ATP): difusão simples, difusão facilitada, osmose\n- Osmose: água vai do meio hipotônico (menos concentrado) para o hipertônico (mais concentrado)\n- Hemácia em água pura incha e estoura (hemólise); em solução muito salgada murcha\n- Transporte ativo: gasta ATP, contra o gradiente. Ex: bomba de sódio e potássio\n- Endocitose (fagocitose e pinocitose) e exocitose\n\n4) Organelas (CAI MUITO!!)\n- Mitocôndria: respiração celular, produz ATP\n- Cloroplasto: fotossíntese (só em plantas e algas)\n- Ribossomos: síntese de proteínas\n- RE rugoso: tem ribossomos, faz proteínas / RE liso: lipídios, desintoxicação\n- Complexo golgiense: modifica, empacota e secreta\n- Lisossomo: digestão intracelular\n- Vacúolo: grande na célula vegetal\n- Parede celular: célula vegetal (celulose)\n\n5) Núcleo\n- Carioteca (envoltório nuclear com poros)\n- Cromatina = DNA + proteínas\n- Nucléolo: produz ribossomos\n\n6) Vírus\n- Acelulares, só se reproduzem dentro de células (parasitas intracelulares obrigatórios)\n- Capsídeo de proteína + material genético (DNA ou RNA)\n- Antibiótico NÃO funciona contra vírus\n\nA prof disse: vai ter questão de completar a tabela das organelas e uma dissertativa sobre osmose!",
+              "title": "Resumo pra prova de biologia"
+            }
+          ],
+          "exam": "Prova de biologia (1º ano), a célula",
+          "subject": 0,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "A célula"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "33d73857864f6bc0bb10b129398e63eaffaa039a4ad84cc9acb468730b9206b6",
+      "steps": [
+        {
+          "conclusion": "Facts 7/7. 6 distinct topics (at least 5 expected). topics found in the documents 6/6",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 6 distinct topics (at least 5 expected). topics found in the documents 6/6",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 6 distinct topics (at least 5 expected). topics found in the documents 6/6",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "hemacia",
+            "antibiotico"
+          ],
+          "minTopics": 5,
+          "present": [
+            "teoria celular",
+            "membrana plasmatica",
+            "organelas",
+            "virus"
+          ]
+        },
+        "id": "pt-class-notes-biologia-celular-3",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "text": "BIOLOGIA - 1º ANO B - Prof.ª Juliana\nResumo pra prova de sexta (9/10): A CÉLULA\n\n1) Teoria celular\n- Todo ser vivo é formado por células (exceto vírus!)\n- A célula é a menor unidade da vida\n- Toda célula vem de outra célula (Virchow)\n- Hooke viu as \"celas\" na cortiça (1665)\n\n2) Procarionte x eucarionte\n- Procarionte: sem núcleo (DNA solto no citoplasma = nucleoide), sem organelas membranosas. Ex: bactérias\n- Eucarionte: núcleo com carioteca + organelas. Ex: animais, plantas, fungos, protozoários\n- As duas têm: membrana plasmática, citoplasma, ribossomos, DNA\n\n3) Membrana plasmática\n- Bicamada de fosfolipídios + proteínas (mosaico fluido)\n- Permeabilidade seletiva\n- Transporte passivo (sem gasto de ATP): difusão simples, difusão facilitada, osmose\n- Osmose: água vai do meio hipotônico (menos concentrado) para o hipertônico (mais concentrado)\n- Hemácia em água pura incha e estoura (hemólise); em solução muito salgada murcha\n- Transporte ativo: gasta ATP, contra o gradiente. Ex: bomba de sódio e potássio\n- Endocitose (fagocitose e pinocitose) e exocitose\n\n4) Organelas (CAI MUITO!!)\n- Mitocôndria: respiração celular, produz ATP\n- Cloroplasto: fotossíntese (só em plantas e algas)\n- Ribossomos: síntese de proteínas\n- RE rugoso: tem ribossomos, faz proteínas / RE liso: lipídios, desintoxicação\n- Complexo golgiense: modifica, empacota e secreta\n- Lisossomo: digestão intracelular\n- Vacúolo: grande na célula vegetal\n- Parede celular: célula vegetal (celulose)\n\n5) Núcleo\n- Carioteca (envoltório nuclear com poros)\n- Cromatina = DNA + proteínas\n- Nucléolo: produz ribossomos\n\n6) Vírus\n- Acelulares, só se reproduzem dentro de células (parasitas intracelulares obrigatórios)\n- Capsídeo de proteína + material genético (DNA ou RNA)\n- Antibiótico NÃO funciona contra vírus\n\nA prof disse: vai ter questão de completar a tabela das organelas e uma dissertativa sobre osmose!",
+              "title": "Resumo pra prova de biologia"
+            }
+          ],
+          "exam": "Prova de biologia (1º ano), a célula",
+          "subject": 0,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "A célula"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "35ede269750b8a2bb13907945bf52135f328b2fbecd729cf757d125e6743cd02",
+      "steps": [
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "fluid mosaic",
+            "sodium-potassium"
+          ],
+          "minTopics": 4,
+          "present": [
+            "cell size",
+            "membrane structure",
+            "membrane transport",
+            "compartmentalization"
+          ]
+        },
+        "id": "en-class-notes-ap-biology-unit-2-1",
+        "language": "en",
+        "userInput": {
+          "documents": [
+            {
+              "text": "AP Biology - Mr. Daniels - Unit 2 review (test on Thursday)\n\n1. Cell size and surface area-to-volume ratio\n- Smaller cells exchange materials faster: higher SA:V\n- Calculate SA:V for a cube (side 1 cm vs 3 cm)\n\n2. Membrane structure\n- Phospholipid bilayer, fluid mosaic model\n- Cholesterol keeps the membrane fluid at low temperatures\n\n3. Membrane transport\n- Passive: simple diffusion, facilitated diffusion, osmosis\n- Tonicity: hypotonic, isotonic, hypertonic solutions\n- Active transport uses ATP (sodium-potassium pump)\n\n4. Compartmentalization\n- Endomembrane system: ER, Golgi, lysosomes\n- Endosymbiotic theory (mitochondria and chloroplasts)\n\nTest format: 20 multiple choice questions (four choices each) plus one free-response essay where you design an experiment on osmosis in potato cores. Calculators allowed.",
+              "title": "Unit 2 review"
+            }
+          ],
+          "exam": "AP Biology unit 2 test",
+          "subject": 0,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Unit 2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "444b0b19f65ecaaa2f54b84fd0804e7ade9adf2c8dfaa4f642aea6370b464691",
+      "steps": [
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "fluid mosaic",
+            "sodium-potassium"
+          ],
+          "minTopics": 4,
+          "present": [
+            "cell size",
+            "membrane structure",
+            "membrane transport",
+            "compartmentalization"
+          ]
+        },
+        "id": "en-class-notes-ap-biology-unit-2-2",
+        "language": "en",
+        "userInput": {
+          "documents": [
+            {
+              "text": "AP Biology - Mr. Daniels - Unit 2 review (test on Thursday)\n\n1. Cell size and surface area-to-volume ratio\n- Smaller cells exchange materials faster: higher SA:V\n- Calculate SA:V for a cube (side 1 cm vs 3 cm)\n\n2. Membrane structure\n- Phospholipid bilayer, fluid mosaic model\n- Cholesterol keeps the membrane fluid at low temperatures\n\n3. Membrane transport\n- Passive: simple diffusion, facilitated diffusion, osmosis\n- Tonicity: hypotonic, isotonic, hypertonic solutions\n- Active transport uses ATP (sodium-potassium pump)\n\n4. Compartmentalization\n- Endomembrane system: ER, Golgi, lysosomes\n- Endosymbiotic theory (mitochondria and chloroplasts)\n\nTest format: 20 multiple choice questions (four choices each) plus one free-response essay where you design an experiment on osmosis in potato cores. Calculators allowed.",
+              "title": "Unit 2 review"
+            }
+          ],
+          "exam": "AP Biology unit 2 test",
+          "subject": 0,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Unit 2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "e46b0d26c0bd6c6ca5c833246b74b1a8573810db2eb91a8558cc57718114841b",
+      "steps": [
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "fluid mosaic",
+            "sodium-potassium"
+          ],
+          "minTopics": 4,
+          "present": [
+            "cell size",
+            "membrane structure",
+            "membrane transport",
+            "compartmentalization"
+          ]
+        },
+        "id": "en-class-notes-ap-biology-unit-2-3",
+        "language": "en",
+        "userInput": {
+          "documents": [
+            {
+              "text": "AP Biology - Mr. Daniels - Unit 2 review (test on Thursday)\n\n1. Cell size and surface area-to-volume ratio\n- Smaller cells exchange materials faster: higher SA:V\n- Calculate SA:V for a cube (side 1 cm vs 3 cm)\n\n2. Membrane structure\n- Phospholipid bilayer, fluid mosaic model\n- Cholesterol keeps the membrane fluid at low temperatures\n\n3. Membrane transport\n- Passive: simple diffusion, facilitated diffusion, osmosis\n- Tonicity: hypotonic, isotonic, hypertonic solutions\n- Active transport uses ATP (sodium-potassium pump)\n\n4. Compartmentalization\n- Endomembrane system: ER, Golgi, lysosomes\n- Endosymbiotic theory (mitochondria and chloroplasts)\n\nTest format: 20 multiple choice questions (four choices each) plus one free-response essay where you design an experiment on osmosis in potato cores. Calculators allowed.",
+              "title": "Unit 2 review"
+            }
+          ],
+          "exam": "AP Biology unit 2 test",
+          "subject": 0,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Unit 2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "fe824bce829bcfbcf3780e35936c5f59f1273fbf8418f6c6cda0c70c2906a979",
+      "steps": [
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "battery",
+            "electricity - circuits"
+          ],
+          "minTopics": 4,
+          "present": [
+            "current",
+            "ohm's law",
+            "power",
+            "series circuit"
+          ]
+        },
+        "id": "en-photo-notes-under-one-title-1",
+        "language": "en",
+        "userInput": {
+          "documents": [
+            {
+              "text": "# Electricity - circuits\n\nCurrent: $I = Q / t$ (unit: ampere)\n\nOhm's law: $V = I \\cdot R$\n\nEx.: $R = 6\\,\\Omega$, $I = 2$ A → $V = 12$ V\n\nPower: $P = V \\cdot I$\n\nSeries circuit: same current through every resistor, $R_{total} = R_1 + R_2$\n\nQ3: a 9 V battery drives 0.5 A. What is the resistance?",
+              "title": "Photo of physics notes"
+            }
+          ],
+          "exam": "Physics test on circuits",
+          "subject": 0,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Electricity"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "7a3e398d2cc5822c3363a59fd2dcec5fe25ce53f3a763dc9eef68ec82f969a3e",
+      "steps": [
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "battery",
+            "electricity - circuits"
+          ],
+          "minTopics": 4,
+          "present": [
+            "current",
+            "ohm's law",
+            "power",
+            "series circuit"
+          ]
+        },
+        "id": "en-photo-notes-under-one-title-2",
+        "language": "en",
+        "userInput": {
+          "documents": [
+            {
+              "text": "# Electricity - circuits\n\nCurrent: $I = Q / t$ (unit: ampere)\n\nOhm's law: $V = I \\cdot R$\n\nEx.: $R = 6\\,\\Omega$, $I = 2$ A → $V = 12$ V\n\nPower: $P = V \\cdot I$\n\nSeries circuit: same current through every resistor, $R_{total} = R_1 + R_2$\n\nQ3: a 9 V battery drives 0.5 A. What is the resistance?",
+              "title": "Photo of physics notes"
+            }
+          ],
+          "exam": "Physics test on circuits",
+          "subject": 0,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Electricity"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "ec5a152d162093f3b9e7e43a06f3cf3d0706c9824f7d59cfe52d1a452904f89c",
+      "steps": [
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Facts 7/7. 4 distinct topics (at least 4 expected). topics found in the documents 4/4",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "absent": [
+            "battery",
+            "electricity - circuits"
+          ],
+          "minTopics": 4,
+          "present": [
+            "current",
+            "ohm's law",
+            "power",
+            "series circuit"
+          ]
+        },
+        "id": "en-photo-notes-under-one-title-3",
+        "language": "en",
+        "userInput": {
+          "documents": [
+            {
+              "text": "# Electricity - circuits\n\nCurrent: $I = Q / t$ (unit: ampere)\n\nOhm's law: $V = I \\cdot R$\n\nEx.: $R = 6\\,\\Omega$, $I = 2$ A → $V = 12$ V\n\nPower: $P = V \\cdot I$\n\nSeries circuit: same current through every resistor, $R_{total} = R_1 + R_2$\n\nQ3: a 9 V battery drives 0.5 A. What is the resistance?",
+              "title": "Photo of physics notes"
+            }
+          ],
+          "exam": "Physics test on circuits",
+          "subject": 0,
+          "subjects": [
+            {
+              "choiceGroup": null,
+              "group": null,
+              "name": "Electricity"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "taskId": "read-subject-topics"
+}
