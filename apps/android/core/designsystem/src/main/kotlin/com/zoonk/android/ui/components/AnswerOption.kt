@@ -274,12 +274,15 @@ private fun AnswerMark(
         contentAlignment = Alignment.Center,
     ) {
         if (!onPicture) Text(" ", style = line)
+        // The control keeps its room under a verdict, so the words beside it keep their width and their lines.
+        val control = (if (verdict != null) Modifier.reservesRoom() else Modifier).controlInk(vertically = true)
+        if (several) {
+            Checkbox(checked = picked, onCheckedChange = null, modifier = control)
+        } else {
+            RadioButton(selected = picked, onClick = null, modifier = control)
+        }
         if (verdict != null) {
             Icon(verdict, contentDescription = null, modifier = Modifier.drawnIn(drawn).size(16.dp), tint = LocalContentColor.current)
-        } else if (several) {
-            Checkbox(checked = picked, onCheckedChange = null, modifier = Modifier.controlInk(vertically = true))
-        } else {
-            RadioButton(selected = picked, onClick = null, modifier = Modifier.controlInk(vertically = true))
         }
     }
 }

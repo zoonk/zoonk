@@ -47,6 +47,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityCanvas
@@ -128,8 +129,10 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     // Run and Enter can retain a callback from an older composition.
     val readProgram by rememberUpdatedState(newValue = { currentProgram() })
     val matches = run?.let { sameOutput(it.output, fields.expectedOutput) } == true
-    val needsHint = !props.isChecked && !props.isExploring && !matches && !editorRun.isStale && run?.stop == ProgramStop.Done
-    val mistake = run?.takeIf { needsHint }?.let { mistakeFor(it.output, fields.mistakes)?.feedback }
+    // An authored hint still describes the run on the screen once a miss is checked, so it stays.
+    val comparesOutput = !props.isExploring && !matches && !editorRun.isStale && run?.stop == ProgramStop.Done
+    val needsHint = comparesOutput && !props.isChecked
+    val mistake = run?.takeIf { comparesOutput }?.let { mistakeFor(it.output, fields.mistakes)?.feedback }
     val displayedOutput = run?.output?.withoutLastLineEnding()
     val expectedOutput = fields.expectedOutput.withoutLastLineEnding().takeUnless { props.isExploring }
     val difference =
@@ -218,6 +221,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val status = runStatus(isRunning, server?.phase ?: runtime?.status?.runPhase())
     val canRevealSolution = props.isChecked && props.isCorrect == false
     val showsWorkingCode = canRevealSolution && showsSolution
+    val toggleLabel = if (showsWorkingCode) R.string.activities_code_show_yours else R.string.activities_code_show_working
 
     ActivityCanvas(description = summary) {
         CodePanel(
@@ -236,24 +240,38 @@ private fun CodeRunnerActivity(props: ActivityProps) {
         Box {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (canRevealSolution || limit?.hasWayOn != true) {
-                    // After a miss, the working code's toggle takes the bar's place, over its held room, so nothing below moves.
-                    Box(if (canRevealSolution) Modifier.reservesRoom() else Modifier) {
-                        SandboxRunBar(
-                            hasRun = run != null,
-                            isExploring = props.isExploring,
-                            isRunning = isRunning,
-                            onRun = ::runProgram,
-                            onReset = if (program == original && run == null) null else ::reset,
-                            canRun = !props.isLocked && limit == null,
-                            canReset = !props.isLocked,
-                            onRetry =
-                                when {
-                                    props.isLocked -> null
-                                    issue == ServerRunIssue.Offline || issue == ServerRunIssue.Unavailable -> ::runProgram
-                                    runtimeFailed -> runtime::retry
-                                    else -> null
-                                },
-                        )
+                    // After a miss, the working code's toggle takes the bar's place. Each holds its room in both states, so
+                    // whichever is taller at the learner's text size keeps the output below in place. The one shown lies on top,
+                    // so a tap reaches it and never the held one under it.
+                    Box {
+                        Box(if (canRevealSolution) Modifier.reservesRoom() else Modifier.zIndex(1f)) {
+                            SandboxRunBar(
+                                hasRun = run != null,
+                                isExploring = props.isExploring,
+                                isRunning = isRunning,
+                                onRun = ::runProgram,
+                                onReset = if (program == original && run == null) null else ::reset,
+                                canRun = !props.isLocked && limit == null,
+                                canReset = !props.isLocked,
+                                onRetry =
+                                    when {
+                                        issue == ServerRunIssue.Offline || issue == ServerRunIssue.Unavailable -> ::runProgram
+                                        runtimeFailed -> runtime::retry
+                                        else -> null
+                                    },
+                                canRetry = !props.isLocked,
+                            )
+                        }
+                        if (!props.isExploring) {
+                            OutlinedButton(
+                                onClick = { showsSolution = !showsSolution },
+                                modifier = if (canRevealSolution) Modifier.zIndex(1f) else Modifier.reservesRoom(),
+                                enabled = canRevealSolution,
+                                size = ButtonSize.Large,
+                            ) {
+                                Text(stringResource(toggleLabel))
+                            }
+                        }
                     }
                 }
                 if (limit != null && !props.isChecked) {
@@ -264,15 +282,6 @@ private fun CodeRunnerActivity(props: ActivityProps) {
                         onSubscribe = { props.navigator?.open(AppRoute.Subscription) },
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         actionSize = ButtonSize.Large,
-                    )
-                }
-            }
-            if (canRevealSolution) {
-                OutlinedButton(onClick = { showsSolution = !showsSolution }, size = ButtonSize.Large) {
-                    Text(
-                        stringResource(
-                            if (showsWorkingCode) R.string.activities_code_show_yours else R.string.activities_code_show_working,
-                        ),
                     )
                 }
             }

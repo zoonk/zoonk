@@ -359,11 +359,17 @@ internal fun SandboxRunBar(
     canRun: Boolean = true,
     canReset: Boolean = true,
     onRetry: (() -> Unit)? = null,
+    canRetry: Boolean = true,
 ) {
     // Start over wraps under Run when the row can't hold both, as at the largest text sizes.
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (onRetry != null) {
-            OutlinedButton(onClick = onRetry, leadingIcon = { ButtonIcon(R.drawable.ic_refresh) }, size = ButtonSize.Large) {
+            OutlinedButton(
+                onClick = onRetry,
+                enabled = canRetry,
+                leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
+                size = ButtonSize.Large,
+            ) {
                 Text(stringResource(R.string.load_failed_try_again))
             }
             return@FlowRow

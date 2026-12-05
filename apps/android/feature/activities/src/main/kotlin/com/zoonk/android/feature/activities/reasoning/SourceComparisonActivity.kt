@@ -118,18 +118,14 @@ private fun SourceComparisonActivity(props: ActivityProps) {
                 )
             }
         }
-        // The legend's line is held from the start; with nothing missed or wrong it stays empty.
-        Box {
-            LegendEntry(stringResource(R.string.activities_reasoning_source_missed), Modifier.reservesRoom()) {}
-            if (props.isChecked) {
-                val passages = fields.sources.flatMap { it.passages }
-                Legend(
-                    found = passages.any { it.isTarget && it.id in marked },
-                    missed = passages.any { it.isTarget && it.id !in marked },
-                    wrong = passages.any { !it.isTarget && it.id in marked },
-                )
-            }
-        }
+        // The key the current marks would show is laid out from the start, held unseen and unsaid, so the check moves nothing.
+        val passages = fields.sources.flatMap { it.passages }
+        Legend(
+            found = passages.any { it.isTarget && it.id in marked },
+            missed = passages.any { it.isTarget && it.id !in marked },
+            wrong = passages.any { !it.isTarget && it.id in marked },
+            modifier = if (props.isChecked) Modifier else Modifier.reservesRoom(),
+        )
     }
 }
 
@@ -446,11 +442,12 @@ private fun Legend(
     found: Boolean,
     missed: Boolean,
     wrong: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     val dash = MaterialTheme.colorScheme.onTertiaryContainer
 
     FlowRow(
-        Modifier.clearAndSetSemantics {},
+        modifier.clearAndSetSemantics {},
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -485,10 +482,9 @@ private fun Legend(
 @Composable
 private fun LegendEntry(
     label: String,
-    modifier: Modifier = Modifier,
     swatch: @Composable () -> Unit,
 ) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         swatch()
         Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }
