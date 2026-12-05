@@ -18,7 +18,7 @@ import {
 import { NextStepCard, NothingLeftComment } from "./writing-next-step";
 import { PointsHeader, ZeroHeader } from "./writing-points-header";
 import { WritingMarkedText } from "./writing-text";
-import { useZeroStepCopy } from "./writing-zero-step";
+import { useZeroStepTitle } from "./writing-zero-step";
 
 type Points = Extract<WritingResult, { kind: "points" }>;
 
@@ -32,7 +32,7 @@ function WritingNextStep({
   text: string;
 }) {
   const t = useExtracted();
-  const zeroCopy = useZeroStepCopy();
+  const zeroTitle = useZeroStepTitle();
   const step = getNextStep({ grade, text });
 
   if (step.kind === "done") {
@@ -70,14 +70,16 @@ function WritingNextStep({
   }
 
   if (step.kind === "zero") {
-    const copy = zeroCopy(step.zeroKind);
+    const title = zeroTitle(step.zeroKind);
 
-    return (
+    return title ? (
+      <NextStepCard example={null} quote={null} title={title} />
+    ) : (
       <NextStepCard
         example={null}
         quote={null}
-        text={copy?.text ?? (step.text || t("Rewrite it following the rule above."))}
-        title={copy?.title ?? t("Answer the question asked")}
+        text={step.text || t("Rewrite it following the rule above.")}
+        title={t("Answer the question asked")}
       />
     );
   }

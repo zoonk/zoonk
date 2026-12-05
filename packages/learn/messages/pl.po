@@ -14708,35 +14708,15 @@ msgid "Rewrite what needs work"
 msgstr "Popraw fragmenty, które tego wymagają"
 
 #: src/writing/writing-zero-step.ts
-msgctxt "7Q6f_R"
-msgid "Start with the points the question asks for."
-msgstr "Zacznij od punktów, o które pyta polecenie."
-
-#: src/writing/writing-zero-step.ts
 msgctxt "QMI2b6"
 msgid "Write an answer"
 msgstr "Napisz odpowiedź"
-
-#: src/writing/writing-zero-step.ts
-msgctxt "ympxc-"
-msgid "Reread the question and write about what it asks."
-msgstr "Przeczytaj polecenie jeszcze raz i napisz o tym, o co w nim pyta."
-
-#: src/writing/writing-zero-step.ts
-msgctxt "uYf4Eh"
-msgid "Check what kind of text the question asks for, and write that."
-msgstr "Sprawdź, jakiej formy tekstu wymaga polecenie, i napisz tekst w tej formie."
 
 #. The next step of a written answer zeroed for being in the wrong form, such as a list where an essay was asked.
 #: src/writing/writing-zero-step.ts
 msgctxt "bzU48P"
 msgid "Write it in the form asked"
 msgstr "Napisz odpowiedź w wymaganej formie"
-
-#: src/writing/writing-zero-step.ts
-msgctxt "aIyijN"
-msgid "Develop each point the question asks for until you reach it."
-msgstr "Rozwiń każdy punkt z polecenia, aż osiągniesz wymaganą długość."
 
 #. The next step of a written answer zeroed for being shorter than the exam's minimum number of lines.
 #: src/writing/writing-zero-step.ts
@@ -14745,19 +14725,9 @@ msgid "Reach the minimum length"
 msgstr "Osiągnij minimalną długość"
 
 #: src/writing/writing-zero-step.ts
-msgctxt "taNC0x"
-msgid "Take the support text as a starting point, not as your answer."
-msgstr "Potraktuj tekst pomocniczy jako punkt wyjścia, a nie gotową odpowiedź."
-
-#: src/writing/writing-zero-step.ts
 msgctxt "iQwWzc"
 msgid "Use your own words"
 msgstr "Użyj własnych słów"
-
-#: src/writing/writing-zero-step.ts
-msgctxt "1L_DMq"
-msgid "Remove names, signatures and marks that aren't part of the answer."
-msgstr "Usuń imiona i nazwiska, podpisy oraz oznaczenia, które nie są częścią odpowiedzi."
 
 #: src/writing/writing-zero-step.ts
 msgctxt "DsBKHH"

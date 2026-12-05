@@ -14708,35 +14708,15 @@ msgid "Rewrite what needs work"
 msgstr "Reescreva o que precisa melhorar"
 
 #: src/writing/writing-zero-step.ts
-msgctxt "7Q6f_R"
-msgid "Start with the points the question asks for."
-msgstr "Comece pelos pontos pedidos na questão."
-
-#: src/writing/writing-zero-step.ts
 msgctxt "QMI2b6"
 msgid "Write an answer"
 msgstr "Escreva uma resposta"
-
-#: src/writing/writing-zero-step.ts
-msgctxt "ympxc-"
-msgid "Reread the question and write about what it asks."
-msgstr "Releia a questão e escreva sobre o que ela pede."
-
-#: src/writing/writing-zero-step.ts
-msgctxt "uYf4Eh"
-msgid "Check what kind of text the question asks for, and write that."
-msgstr "Confira que tipo de texto a questão pede e escreva nesse formato."
 
 #. The next step of a written answer zeroed for being in the wrong form, such as a list where an essay was asked.
 #: src/writing/writing-zero-step.ts
 msgctxt "bzU48P"
 msgid "Write it in the form asked"
 msgstr "Escreva no formato pedido"
-
-#: src/writing/writing-zero-step.ts
-msgctxt "aIyijN"
-msgid "Develop each point the question asks for until you reach it."
-msgstr "Desenvolva cada ponto pedido na questão até atingir o mínimo."
 
 #. The next step of a written answer zeroed for being shorter than the exam's minimum number of lines.
 #: src/writing/writing-zero-step.ts
@@ -14745,19 +14725,9 @@ msgid "Reach the minimum length"
 msgstr "Atinja o número mínimo de linhas"
 
 #: src/writing/writing-zero-step.ts
-msgctxt "taNC0x"
-msgid "Take the support text as a starting point, not as your answer."
-msgstr "Use o texto de apoio como ponto de partida, não como resposta."
-
-#: src/writing/writing-zero-step.ts
 msgctxt "iQwWzc"
 msgid "Use your own words"
 msgstr "Use suas próprias palavras"
-
-#: src/writing/writing-zero-step.ts
-msgctxt "1L_DMq"
-msgid "Remove names, signatures and marks that aren't part of the answer."
-msgstr "Remova nomes, assinaturas e marcas que não fazem parte da resposta."
 
 #: src/writing/writing-zero-step.ts
 msgctxt "DsBKHH"
