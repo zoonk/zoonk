@@ -20,16 +20,17 @@ export const RECORDING_LABELS: Record<SpokenTakeLabel, string> = {
 /** Under a week left: the recording goes before the queue reaches it unless someone labels it. */
 const SOON_DAYS = 7;
 
-function daysUntil(date: Date, now = new Date()): number {
+function daysUntil(date: Date, now: Date): number {
   return Math.max(0, Math.ceil((date.getTime() - now.getTime()) / MS_PER_DAY));
 }
 
-export function isDeletedSoon(deletesAt: Date): boolean {
-  return daysUntil(deletesAt) < SOON_DAYS;
+/** `now` is the request's instant (`getRequestInstant`), never the clock read during a render. */
+export function isDeletedSoon(deletesAt: Date, now: Date): boolean {
+  return daysUntil(deletesAt, now) < SOON_DAYS;
 }
 
-export function formatDaysLeft(deletesAt: Date): string {
-  const days = daysUntil(deletesAt);
+export function formatDaysLeft(deletesAt: Date, now: Date): string {
+  const days = daysUntil(deletesAt, now);
 
   if (days === 0) {
     return "Today";

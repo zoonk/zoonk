@@ -8,7 +8,15 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { RECORDING_LABELS, formatDaysLeft, isDeletedSoon } from "./_utils/recording-labels";
 
 /** A row leads with the sentence the learner read, so staff can tell one recording from the next. */
-export function RecordingRow({ showLabel, take }: { showLabel: boolean; take: DisputedTakeRow }) {
+export function RecordingRow({
+  now,
+  showLabel,
+  take,
+}: {
+  now: Date;
+  showLabel: boolean;
+  take: DisputedTakeRow;
+}) {
   return (
     <AdminTableRow>
       <AdminNameCell
@@ -19,9 +27,9 @@ export function RecordingRow({ showLabel, take }: { showLabel: boolean; take: Di
       {showLabel ? <TableCell>{take.label ? RECORDING_LABELS[take.label] : "—"}</TableCell> : null}
       <TableCell>{formatDate(take.disputedAt)}</TableCell>
       <TableCell
-        className={cn("tabular-nums", isDeletedSoon(take.expiresAt) && "text-warning-text")}
+        className={cn("tabular-nums", isDeletedSoon(take.expiresAt, now) && "text-warning-text")}
       >
-        {formatDaysLeft(take.expiresAt)}
+        {formatDaysLeft(take.expiresAt, now)}
       </TableCell>
     </AdminTableRow>
   );

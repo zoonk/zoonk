@@ -57,9 +57,17 @@ function wordList(words: string[]): string {
 }
 
 /** The marks in words too, so the row reads without its colors. */
-function MarksInWords({ flagged, unscored }: { flagged: string[]; unscored: string[] }) {
+function MarksInWords({
+  flagged,
+  flaggedAs,
+  unscored,
+}: {
+  flagged: string[];
+  flaggedAs: string;
+  unscored: string[];
+}) {
   const parts = [
-    flagged.length > 0 ? `Wouldn't understand ${wordList(flagged)}` : null,
+    flagged.length > 0 ? `${flaggedAs} ${wordList(flagged)}` : null,
     unscored.length > 0 ? `Left out ${wordList(unscored)}` : null,
   ].filter(Boolean);
 
@@ -78,7 +86,7 @@ function VerdictRow({
   who: string;
 }) {
   return (
-    <div className="grid gap-2 py-4 first:pt-0 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6">
+    <div className="grid gap-2 py-4 first:pt-0 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
       <div className="flex flex-col">
         <span className="text-muted-foreground text-sm">{who}</span>
         <span className="font-medium">{title}</span>
@@ -137,7 +145,11 @@ export function RecordingVerdicts({ take }: { take: DisputedRecording }) {
                 }}
                 text={take.sentence}
               />
-              <MarksInWords flagged={labeled.flaggedWords} unscored={labeled.unscoredWords} />
+              <MarksInWords
+                flagged={labeled.flaggedWords}
+                flaggedAs="Wouldn't understand"
+                unscored={labeled.unscoredWords}
+              />
             </>
           )}
         </VerdictRow>
@@ -151,7 +163,7 @@ export function RecordingVerdicts({ take }: { take: DisputedRecording }) {
             }}
             text={take.sentence}
           />
-          <MarksInWords flagged={graderFlagged} unscored={[]} />
+          <MarksInWords flagged={graderFlagged} flaggedAs="Marked wrong" unscored={[]} />
           <p className={cn("text-sm", !grader.transcript && "text-muted-foreground")}>
             {grader.transcript ? (
               <>

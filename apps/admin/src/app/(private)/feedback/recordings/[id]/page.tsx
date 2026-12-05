@@ -5,17 +5,17 @@ import {
   AdminDetailPage,
 } from "@/components/admin-detail";
 import { ClipPlayer } from "@/components/clip-player";
+import { MainActionBar } from "@/components/main-action-bar";
 import { getDisputedRecording } from "@/data/disputed-recordings/get-disputed-recording";
 import { listDisputedRecordings } from "@/data/disputed-recordings/list-disputed-recordings";
 import { formatDate } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { readQueryParam } from "@/lib/query-param";
-import { BottomBar, BottomBarActions, BottomBarSkeleton } from "@zoonk/ui/components/bottom-bar";
-import { EnterLink } from "@zoonk/ui/components/enter-button";
+import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
+import { BottomBarSkeleton } from "@zoonk/ui/components/bottom-bar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { formatDaysLeft } from "../_utils/recording-labels";
@@ -52,15 +52,7 @@ async function NextRecordingBar({ currentId }: { currentId: string }) {
     return null;
   }
 
-  return (
-    <BottomBar>
-      <BottomBarActions>
-        <EnterLink href={`/feedback/recordings/${next.id}`} link={Link} size="xl">
-          Next recording
-        </EnterLink>
-      </BottomBarActions>
-    </BottomBar>
-  );
+  return <MainActionBar href={`/feedback/recordings/${next.id}`}>Next recording</MainActionBar>;
 }
 
 async function RecordingContent({
@@ -73,7 +65,7 @@ async function RecordingContent({
     notFound();
   }
 
-  const take = await getDisputedRecording(id);
+  const [take, now] = await Promise.all([getDisputedRecording(id), getRequestInstant()]);
 
   if (!take) {
     notFound();
@@ -84,7 +76,7 @@ async function RecordingContent({
       facts={[
         languageName(take.language),
         `Disputed ${formatDate(take.disputedAt)}`,
-        `Deleted in ${formatDaysLeft(take.expiresAt).toLowerCase()}`,
+        `Deleted in ${formatDaysLeft(take.expiresAt, now).toLowerCase()}`,
       ]}
       parents={RECORDING_PARENTS}
       title={take.sentence}

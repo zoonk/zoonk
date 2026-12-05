@@ -9,6 +9,7 @@ import { listDisputedRecordings } from "@/data/disputed-recordings/list-disputed
 import { getInbox } from "@/data/inbox/get-inbox";
 import { buildAdminHref } from "@/lib/admin-href";
 import { parseSearchParams } from "@/lib/parse-search-params";
+import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
 import { RECORDING_VIEWS, type RecordingView, parseRecordingView } from "./_utils/recording-labels";
 import { RecordingRow } from "./recording-row";
 
@@ -63,7 +64,11 @@ export async function RecordingList({
   const params = await searchParams;
   const { page } = parseSearchParams(params);
   const view = parseRecordingView(params);
-  const { pageSize, takes, total } = await listDisputedRecordings(view, page);
+
+  const [{ pageSize, takes, total }, now] = await Promise.all([
+    listDisputedRecordings(view, page),
+    getRequestInstant(),
+  ]);
 
   return (
     <>
@@ -73,7 +78,7 @@ export async function RecordingList({
         isEmpty={takes.length === 0}
       >
         {takes.map((take) => (
-          <RecordingRow key={take.id} showLabel={view === "labeled"} take={take} />
+          <RecordingRow key={take.id} now={now} showLabel={view === "labeled"} take={take} />
         ))}
       </AdminTableColumns>
 
