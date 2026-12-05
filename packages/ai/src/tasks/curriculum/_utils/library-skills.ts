@@ -44,7 +44,6 @@ export function addLibraryCourses<TFrame extends Pick<RawSkillGraph, "courses">>
   return { ...frame, courses: [...frame.courses, ...added] };
 }
 
-/** A course other exams use, with names of the skills they teach in it. */
 export type LibraryCourse = { skills: readonly string[]; title: string };
 
 function formatLibraryCourse({ skills, title }: LibraryCourse): string {

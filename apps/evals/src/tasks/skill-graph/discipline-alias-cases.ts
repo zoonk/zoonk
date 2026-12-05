@@ -34,7 +34,6 @@ function budgetNotice(name: string): NonNullable<SkillGraphCase["examBlueprint"]
   };
 }
 
-/** Courses other exams use that no budget heading is: a broader field and some neighbors. */
 const OTHER_LIBRARY_COURSES: LibraryCourse[] = [
   {
     skills: [
@@ -84,7 +83,6 @@ const PUBLIC_BUDGET_COURSE: LibraryCourse = {
   title: "Orçamento Público",
 };
 
-/** The two neighbors every budget notice here also tests, as another exam already titles them. */
 const NEIGHBOR_COURSES: LibraryCourse[] = [
   {
     skills: [
@@ -214,7 +212,6 @@ const BUDGET_UNLISTED_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
 
 const ETHICS_TITLE = "Ética Profissional e Estatuto da Advocacia";
 
-/** The OAB exam's ethics discipline, under the shorter heading another notice gives it. */
 const OAB_ETHICS_CASE: TestCase<SkillGraphExpected, SkillGraphCase> = {
   expectations: `
     - Write in Brazilian Portuguese.

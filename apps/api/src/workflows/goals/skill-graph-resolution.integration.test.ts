@@ -112,7 +112,6 @@ describe("skill graph retries and course resolution", () => {
       userId: user.id,
     });
 
-    // Another exam's graph already placed a skill in the course this discipline goes by.
     const title = `Orçamento Público ${randomUUID().slice(0, 8)}`;
 
     const [listed, taught] = await Promise.all([
@@ -149,7 +148,6 @@ describe("skill graph retries and course resolution", () => {
       },
     });
 
-    // The model titles its budget course as the list does.
     vi.mocked(generateSkillGraphFrame).mockImplementation(async (params) => {
       const copied = params.libraryCourses?.find((course) => course.title === title)?.title;
 
