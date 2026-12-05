@@ -28,12 +28,12 @@ final class SpokenDisputeShots: XCTestCase {
         let suffix = "\(stage.rawValue)\(size == .large ? "" : "-largest-text")"
         try await write(
           { _ in LessonPlayerScreen(lessonId: SpokenServer.lessonId) },
-          recording: FakeTake.recording(practice: false, stage: stage), size: size,
-          name: "lesson-\(suffix)", in: folder)
+          recording: FakeTake.recording(practice: false, stage: stage), stage: stage,
+          size: size, name: "lesson-\(suffix)", in: folder)
 
         try await write(
           { _ in MistakePracticeScreen() },
-          recording: FakeTake.recording(practice: true, stage: stage),
+          recording: FakeTake.recording(practice: true, stage: stage), stage: stage,
           size: size, name: "replay-\(suffix)", in: folder)
 
         try await write(
@@ -44,18 +44,19 @@ final class SpokenDisputeShots: XCTestCase {
             await round.record(VoiceRecording(audio: Data([1]), durationMs: 1_800))
             await stage.drive(round.dispute)
             return PronunciationScreen(goalId: SpokenServer.goalId, round: round)
-          }, recording: .typed, size: size, name: "pronunciation-\(suffix)", in: folder)
+          }, recording: .typed, stage: stage, size: size, name: "pronunciation-\(suffix)",
+          in: folder)
       }
     }
   }
 
   private func write<Screen: View>(
     _ screen: (VoiceServices) async throws -> Screen, recording: SpokenAnswerRecording,
-    size: DynamicTypeSize, name: String, in folder: URL
+    stage: DisputeStage, size: DynamicTypeSize, name: String, in folder: URL
   ) async throws {
     let dependencies = AppDependencies(
       clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: SpokenServer()),
+        baseURL: URL(string: "https://api.zoonk.test")!, transport: SpokenServer(stage: stage)),
       session: .preview(account: .planTestAccount), imageLoader: .live(),
       subscriptionStore: .live(), learnerSummaryAPI: OneGoalSummary(kind: .learn))
     await dependencies.learnerSummaryStore.summary.load()
@@ -150,6 +151,9 @@ private struct SpokenServer: ClientTransport {
   static let replayTarget = "Is the apartment still available?"
   static let takeId = "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a99"
 
+  /// How the server answers "I said it right": disputed, already counted, or not at all.
+  var stage = DisputeStage.wrong
+
   static func verdict(
     target: String, wrong: String, heard: String, respelling: String, tip: String,
     explanation: String?
@@ -204,7 +208,12 @@ private struct SpokenServer: ClientTransport {
     case "getCurrentUserMistakePractice": json = Self.practice
     case "listPronunciationReviews": json = Self.reviews
     case "answerPronunciationReview": json = Self.pronunciationGrade
-    case "disputeSpokenTake": json = #"{"status": "disputed", "recording": "wanted"}"#
+    case "disputeSpokenTake":
+      switch stage {
+      case .failed: throw APIError.network
+      case .counted: json = #"{"status": "counted", "recording": "notWanted"}"#
+      case .wrong, .disputed, .sent: json = #"{"status": "disputed", "recording": "wanted"}"#
+      }
     case "shareSpokenTakeRecording": json = #"{"status": "stored"}"#
     default: throw APIError.network
     }
@@ -271,11 +280,14 @@ private struct SpokenServer: ClientTransport {
     """#
 }
 
-/// How far "I said it right" has gone in a picture.
+/// How far "I said it right" has gone in a picture, and how the server answered it: `counted` when
+/// the take had already counted, `failed` when the request didn't get through.
 private enum DisputeStage: String, CaseIterable {
   case wrong
   case disputed
   case sent
+  case counted
+  case failed
 
   @MainActor
   func drive(_ dispute: SpokenTakeDispute?) async {
