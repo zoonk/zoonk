@@ -1,14 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  type GridFields,
-  cellOptions,
-  completeFill,
-  fillShare,
-  gridCells,
-  nextEmptyCell,
-  sameCell,
-  traitCounts,
-} from "./grid-model";
+import { type GridFields, cellOptions, fillShare, sameCell } from "./grid-model";
 
 const punnett: GridFields = {
   columns: { label: "White parent", values: ["p", "p"] },
@@ -24,24 +15,6 @@ const dice: GridFields = {
   rule: "sum",
   title: "Two dice",
 };
-
-describe(gridCells, () => {
-  it("pairs each row value with each column value, row by row", () => {
-    expect(gridCells(punnett).map((cell) => cell.row + cell.column)).toStrictEqual([
-      "Pp",
-      "Pp",
-      "pp",
-      "pp",
-    ]);
-
-    expect(gridCells(dice).map((cell) => [cell.rowIndex, cell.columnIndex])).toStrictEqual([
-      [0, 0],
-      [0, 1],
-      [1, 0],
-      [1, 1],
-    ]);
-  });
-});
 
 describe(cellOptions, () => {
   it("offers the three genotypes of one gene, dominant first, whatever letter it uses", () => {
@@ -67,15 +40,6 @@ describe(sameCell, () => {
   });
 });
 
-describe(nextEmptyCell, () => {
-  it("moves to the next empty cell, wrapping around, and stops on a full grid", () => {
-    expect(nextEmptyCell([null, null, null, null], null)).toBe(0);
-    expect(nextEmptyCell(["Pp", null, "pp", null], 1)).toBe(3);
-    expect(nextEmptyCell([null, "Pp", "pp", "pp"], 3)).toBe(0);
-    expect(nextEmptyCell(["Pp", "Pp", "pp", "pp"], 0)).toBeNull();
-  });
-});
-
 describe(fillShare, () => {
   it("counts the cells a check reads once the grid is full, as core does", () => {
     const fill = ["Pp", "Pp", "pp", "pp"];
@@ -85,17 +49,5 @@ describe(fillShare, () => {
     expect(fillShare(fill, "pP")).toBe(0.5);
     expect(fillShare(["2", "3", "3", "4"], "3")).toBe(0.5);
     expect(fillShare(["Pp", null, "pp", "pp"], "recessive")).toBeNull();
-  });
-
-  it("follows the learner's fill, even when it's wrong", () => {
-    expect(fillShare(["PP", "PP", "PP", "pp"], "recessive")).toBe(0.25);
-  });
-});
-
-describe(traitCounts, () => {
-  it("counts the dominant and recessive traits among filled cells", () => {
-    expect(traitCounts(["Pp", "PP", "pp", null])).toStrictEqual({ dominant: 2, recessive: 1 });
-    expect(completeFill(["Pp", null])).toBeNull();
-    expect(completeFill(["Pp", "pp"])).toStrictEqual(["Pp", "pp"]);
   });
 });

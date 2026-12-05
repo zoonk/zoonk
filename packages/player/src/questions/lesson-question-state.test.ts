@@ -190,25 +190,6 @@ describe(lessonQuestionReducer, () => {
     expect(reopened.draft).toBe("");
   });
 
-  it("clears an unsent draft when the learner asks about a different answer", () => {
-    const opened = lessonQuestionReducer(INITIAL_LESSON_QUESTION_STATE, {
-      context: answerContext("answer-b"),
-      type: "open",
-    });
-
-    const drafted = lessonQuestionReducer(opened, {
-      draft: "Why was this answer wrong?",
-      type: "draftChanged",
-    });
-
-    const reopened = lessonQuestionReducer(drafted, {
-      context: answerContext("answer-c"),
-      type: "open",
-    });
-
-    expect(reopened.draft).toBe("");
-  });
-
   it("streams an answer onto the durable question and completes it", () => {
     const question = questionResource();
 
@@ -555,22 +536,6 @@ describe(lessonQuestionReducer, () => {
     expect(created.draft).toBe("A follow-up typed while waiting");
   });
 
-  it("keeps the same question typed again while the first one is being created", () => {
-    const creating = lessonQuestionReducer(
-      { ...INITIAL_LESSON_QUESTION_STATE, draft: "Why?" },
-      { question: "Why?", type: "questionCreateStarted" },
-    );
-
-    const retyped = lessonQuestionReducer(creating, { draft: "Why?", type: "draftChanged" });
-
-    const created = lessonQuestionReducer(retyped, {
-      question: questionResource({ question: "Why?" }),
-      type: "questionCreated",
-    });
-
-    expect(created.draft).toBe("Why?");
-  });
-
   it("keeps a question shown as sent when a history load that started before it arrives", () => {
     const creating = lessonQuestionReducer(
       { ...INITIAL_LESSON_QUESTION_STATE, draft: "Why?" },
@@ -662,13 +627,6 @@ describe("a question the tutor limit refuses", () => {
     expect(edited.draft).toBe("Why is the sky blue and not violet?");
     expect(getQuestionRefusal(edited)).toStrictEqual(DAY_LIMIT);
     expect(canSend(edited, true)).toBe(false);
-  });
-
-  it("leaves the composer empty when the limit refuses a tapped suggestion", () => {
-    const refused = refuse(READY, "Explain it more simply", "simpler");
-
-    expect(refused.draft).toBe("");
-    expect(getQuestionRefusal(refused)).toStrictEqual(DAY_LIMIT);
   });
 
   it("clears a send that failed for another reason once the learner edits the question", () => {

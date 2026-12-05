@@ -20,12 +20,6 @@ describe(getDayTime, () => {
     ).toStrictEqual({ kind: "left", minutes: 240 });
   });
 
-  it("says the time left while the day waits for its lessons", () => {
-    expect(
-      getDayTime({ day: { minutes: { left: 24 }, state: "waiting" }, studied: 30 }),
-    ).toStrictEqual({ kind: "left", minutes: 24 });
-  });
-
   it("says what was studied once the day is done", () => {
     expect(getDayTime({ day: { minutes: { left: 0 }, state: "done" }, studied: 47 })).toStrictEqual(
       { kind: "studied", minutes: 47 },

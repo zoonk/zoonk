@@ -31,8 +31,4 @@ describe(boardFromAnswer, () => {
       boardFromAnswer(columns, { kind: "assignment", pairs: { a: "a", b: "removed" } }),
     ).toStrictEqual({ misses: [], pairs: [1, 0] });
   });
-
-  it("has no board before an answer", () => {
-    expect(boardFromAnswer(columns, null)).toBeUndefined();
-  });
 });

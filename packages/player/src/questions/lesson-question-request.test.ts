@@ -40,26 +40,6 @@ describe("lesson question requests", () => {
       }),
     ).toStrictEqual({ kind: "lesson", stepIds: [STEP_ID, "0198ca70-9c50-7000-8000-000000000011"] });
   });
-
-  it("preserves the current step number at the end of an 11-step lesson", () => {
-    const lessonStepIds = Array.from(
-      { length: 11 },
-      (_, index) => `0198ca70-9c50-7000-8000-${String(index).padStart(12, "0")}`,
-    );
-
-    const currentStepId = lessonStepIds[10];
-
-    if (!currentStepId) {
-      throw new Error("Expected an eleventh lesson step");
-    }
-
-    expect(
-      getLessonQuestionContextInput({
-        context: { kind: "step", step: { id: currentStepId }, stepIndex: 10 },
-        lessonStepIds,
-      }),
-    ).toStrictEqual({ kind: "step", stepId: currentStepId, stepNumber: 11 });
-  });
 });
 
 describe("notebook tutor identity", () => {

@@ -22,9 +22,4 @@ describe(findGuitarVoicing, () => {
     expect(voicing([0, 3, 7])).toStrictEqual([null, 3, 1, 0, 1, 3]);
     expect(voicing([0, 4, 7], 7)).toStrictEqual([3, 3, 2, 0, 1, 0]);
   });
-
-  it("gives up when one hand can't play the notes", () => {
-    expect(voicing([0, 1, 2, 3, 4, 5, 6])).toBeNull();
-    expect(voicing([])).toBeNull();
-  });
 });

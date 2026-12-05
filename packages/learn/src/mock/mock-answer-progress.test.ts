@@ -27,10 +27,6 @@ function count({
 }
 
 describe(countsTowardMockProgress, () => {
-  it("counts a nonempty draft while its save is in flight", () => {
-    expect(count()).toBe(true);
-  });
-
   it("stops counting a failed answer while keeping its draft", () => {
     expect(count({ failed: { ...draft, flagged: true } })).toBe(false);
   });

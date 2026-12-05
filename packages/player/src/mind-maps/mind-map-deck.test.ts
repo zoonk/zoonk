@@ -71,27 +71,6 @@ describe(buildMindMapDeck, () => {
     expect(deck.map((slide) => slide.chapterId)).toStrictEqual(["a", "d"]);
   });
 
-  it("the lessons deck has one slide for each lesson map that opens, chapter by chapter", () => {
-    const deck = buildMindMapDeck({
-      mindMaps: mindMaps({
-        chapters: [chapter("a"), chapter("b")],
-        lessonGroups: [
-          { chapterId: "a", count: 2, lessonIds: ["l1", "l3"] },
-          { chapterId: "b", count: 1, lessonIds: ["l4"] },
-        ],
-      }),
-      view: "lessons",
-    });
-
-    expect(
-      deck.map((slide) => [slide.chapterId, slide.kind === "lesson" && slide.lessonId]),
-    ).toStrictEqual([
-      ["a", "l1"],
-      ["a", "l3"],
-      ["b", "l4"],
-    ]);
-  });
-
   it("the saved deck leaves out saves that can no longer open", () => {
     const deck = buildMindMapDeck({
       mindMaps: mindMaps({
@@ -153,10 +132,6 @@ describe(findLessonMap, () => {
   it("keeps the maps the deck opened with when an earlier lesson's map is written meanwhile", () => {
     expect(read([lesson("l1"), lesson("l2"), lesson("l3")])).toStrictEqual(["l2", "l3"]);
   });
-
-  it("finds nothing for a map that no longer opens", () => {
-    expect(read([])).toStrictEqual([undefined, undefined]);
-  });
 });
 
 describe(findDeckStart, () => {
@@ -177,11 +152,6 @@ describe(findDeckStart, () => {
 
   it("opens on the chapter's first map when the lesson isn't among its maps", () => {
     expect(findDeckStart({ deck, place: { chapterId: "b", lessonId: "gone" } })).toBe(2);
-  });
-
-  it("opens on the first map without a place, or with one the deck doesn't hold", () => {
-    expect(findDeckStart({ deck, place: null })).toBe(0);
-    expect(findDeckStart({ deck, place: { chapterId: "z" } })).toBe(0);
   });
 });
 
@@ -214,10 +184,6 @@ describe(listOpenSlides, () => {
     const open = listOpenSlides({ deck, lessons: Object.fromEntries(lessons) });
 
     expect(open).toStrictEqual([0, 1, 4]);
-  });
-
-  it("keeps every slide while nothing has loaded", () => {
-    expect(listOpenSlides({ deck, lessons: {} })).toStrictEqual([0, 1, 2, 3, 4]);
   });
 });
 

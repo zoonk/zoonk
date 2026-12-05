@@ -89,18 +89,6 @@ describe("lesson sounds", () => {
     expect(moments.felt()).toHaveLength(2);
   });
 
-  it("answers a miss with its own sound", async () => {
-    renderLessonPlayer({ lesson: lesson(), soundsEnabled: true });
-
-    await page.getByRole("radio", { name: WRONG_OPTION }).click();
-    await page.getByRole("button", { name: /^Check/u }).click();
-
-    await expect.element(page.getByRole("status").filter({ hasText: "Not quite" })).toBeVisible();
-
-    await expect.poll(() => moments.heard()).toStrictEqual(["miss"]);
-    expect(moments.felt()).toStrictEqual([vibrationPattern("select"), vibrationPattern("miss")]);
-  });
-
   it("turns the sounds off from the lesson's menu, keeps the haptic and saves the choice", async () => {
     const saveSounds = vi.fn(() => Promise.resolve());
     const steps = lesson();

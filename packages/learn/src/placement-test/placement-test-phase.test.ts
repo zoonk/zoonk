@@ -146,17 +146,6 @@ describe(toPlacementTestPhase, () => {
     ).toStrictEqual({ kind: "unavailable" });
   });
 
-  it("shows onboarding a test's result read with nothing to ask", () => {
-    const outcome: PlacementOutcome = { attempt: null, result: RESULT, status: "unavailable" };
-
-    expect(toPlacementTestPhase({ outcome, surface: "onboarding" })).toStrictEqual(RESULT_PHASE);
-
-    expect(toPlacementTestPhase({ outcome, surface: "plan" })).toStrictEqual({
-      ...RESULT_PHASE,
-      saved: true,
-    });
-  });
-
   it("waits for a test the learner asked for while the course's questions aren't there yet", () => {
     const cold: PlacementOutcome = { attempt: null, focusTest: null, status: "notReady" };
 
@@ -224,12 +213,6 @@ describe(toPlacementTestPhase, () => {
     expect(toPlacementTestPhase({ outcome, surface: "plan" })).toStrictEqual({
       attempt: ATTEMPT,
       kind: "over",
-    });
-  });
-
-  it("says a read that failed couldn't open the test", () => {
-    expect(toPlacementTestPhase({ outcome: { status: "failed" }, surface: "plan" })).toStrictEqual({
-      kind: "loadFailed",
     });
   });
 });

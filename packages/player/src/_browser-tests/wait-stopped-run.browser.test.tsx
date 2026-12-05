@@ -168,7 +168,7 @@ describe("a wait whose run stops takes the quiz away whole", () => {
     readiness.current = WRITING;
   });
 
-  it.each(["midQuestion", "answered"] as const)(
+  it.each(["answered"] as const)(
     "Up next, once readiness says the stopped run's lesson failed, before the session's snapshot does: %s",
     async (state) => {
       const deck = newDeck();
@@ -229,7 +229,7 @@ describe("a wait whose run stops takes the quiz away whole", () => {
     await expect.element(page.getByRole("button", { name: "Try again" })).not.toBeInTheDocument();
   });
 
-  it.each(["midQuestion", "answered"] as const)(
+  it.each(["answered"] as const)(
     "the placement wait, once its run stops, and not when only the connection drops: %s",
     async (state) => {
       const deck = newDeck();

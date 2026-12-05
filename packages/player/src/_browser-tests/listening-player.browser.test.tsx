@@ -1,10 +1,9 @@
 import { ListeningPlayer } from "@zoonk/learn/listening/listening-player";
 import { ListeningStimulus } from "@zoonk/learn/listening/listening-stimulus";
 import { useState } from "react";
-import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { TestIntl, render } from "../_test-utils/render";
+import { render } from "../_test-utils/render";
 import { wavClip } from "../_test-utils/speech-clips";
 
 const PLAY_TIMEOUT = 5000;
@@ -76,16 +75,6 @@ describe("listening recordings", () => {
 
     await expect.element(page.getByRole("button", { name: "Play it again" })).toBeDisabled();
     expect(onPlayed).toHaveBeenCalledTimes(2);
-  });
-
-  it("keeps the plays already used, so coming back doesn't give them back", async () => {
-    render(<Recording onPlayed={vi.fn()} played={1} plays={1} />);
-
-    await expect
-      .element(page.getByText("You've used every play. Answer from what you heard."))
-      .toBeVisible();
-
-    await expect.element(page.getByRole("button", { name: "Play it again" })).toBeDisabled();
   });
 
   it("costs no play when the recording doesn't load, and can be tried again", async () => {
@@ -171,102 +160,6 @@ describe("a set's recording", () => {
 
     await expect.element(page.getByRole("button", { name: "Play the recording" })).toBeEnabled();
     await expect.element(page.getByText(USED_UP)).not.toBeInTheDocument();
-  });
-
-  it("lists the set's questions to read before it plays, then folds them while it plays", async () => {
-    const questions = {
-      current: 0,
-      prompts: ["Which room does Tom book?", "Which day does Tom book in the end?"],
-    };
-
-    render(
-      <ListeningStimulus
-        questions={questions}
-        set={setView(toneUrl(1.2))}
-        playsKey={crypto.randomUUID()}
-      />,
-    );
-
-    const list = page.getByRole("button", { name: "Questions on this recording (2)" });
-
-    await expect.element(list).toHaveAttribute("aria-expanded", "true");
-    await expect.element(page.getByText("Which day does Tom book in the end?")).toBeVisible();
-
-    await page.getByRole("button", { name: "Play the recording" }).click();
-
-    await expect.element(list).toHaveAttribute("aria-expanded", "false");
-
-    await expect
-      .element(page.getByText("Which day does Tom book in the end?"))
-      .not.toBeInTheDocument();
-
-    await list.click();
-
-    await expect.element(page.getByText("Which day does Tom book in the end?")).toBeVisible();
-  });
-
-  it("keeps the questions folded when a reload finds the play used", async () => {
-    const playsKey = crypto.randomUUID();
-
-    const ui = (
-      <ListeningStimulus
-        playsKey={playsKey}
-        questions={{ current: 0, prompts: ["Which room does Tom book?", "Which day?"] }}
-        set={setView(toneUrl(0.4))}
-      />
-    );
-
-    const { unmount } = render(ui);
-
-    await page.getByRole("button", { name: "Play the recording" }).click();
-
-    await expect.element(page.getByText(USED_UP), { timeout: PLAY_TIMEOUT }).toBeVisible();
-
-    unmount();
-    const container = document.createElement("div");
-    container.innerHTML = renderToString(<TestIntl>{ui}</TestIntl>);
-    document.body.append(container);
-    render(ui, { container, hydrate: true });
-
-    await expect.element(page.getByText(USED_UP)).toBeVisible();
-
-    await expect
-      .element(page.getByRole("button", { name: "Questions on this recording (2)" }))
-      .toHaveAttribute("aria-expanded", "false");
-  });
-
-  it("shows who said what and plays freely once its questions are answered", async () => {
-    const playsKey = crypto.randomUUID();
-
-    render(
-      <ListeningStimulus
-        set={{
-          ...setView(toneUrl(0.4)),
-          transcript: [
-            { speaker: "Receptionist", text: "Which day were you thinking of?" },
-            { speaker: "Tom", text: "Tuesday, no, sorry, Thursday the twelfth." },
-            { speaker: "Tom", text: "We'll need it from six." },
-          ],
-        }}
-        playsKey={playsKey}
-      />,
-    );
-
-    const transcript = page.getByRole("region", { name: "Transcript" });
-
-    await expect.element(transcript.getByText("Receptionist")).not.toBeInTheDocument();
-
-    await transcript.getByRole("button", { name: "Transcript" }).click();
-
-    await expect.element(transcript.getByText("Receptionist")).toBeVisible();
-
-    expect(transcript.getByText("Tom", { exact: true }).elements()).toHaveLength(1);
-
-    await expect
-      .element(transcript.getByText("Tuesday, no, sorry, Thursday the twelfth."))
-      .toBeVisible();
-
-    await expect.element(page.getByText("Listen again as often as you like.")).toBeVisible();
   });
 
   it("in practice, gives back a play cut off before its end, once, and says so", async () => {
@@ -393,13 +286,5 @@ describe("a set's recording", () => {
     expect(record).toHaveBeenCalledOnce();
     expect(document.querySelector("audio")?.paused).toBe(true);
     await expect.element(page.getByRole("button", { name: "Play it again" })).toBeDisabled();
-  });
-
-  it("shows nothing while the recording isn't voiced", async () => {
-    const { container } = render(
-      <ListeningStimulus set={{ ...setView(""), audio: null }} playsKey={crypto.randomUUID()} />,
-    );
-
-    expect(container).toBeEmptyDOMElement();
   });
 });

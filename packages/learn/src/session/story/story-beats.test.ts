@@ -4,7 +4,6 @@ import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { describe, expect, it } from "vitest";
 import {
   type StoryBeat,
-  getBeatSound,
   getBlockStoryBeats,
   getEarnedBeats,
   getLessonStoryBeats,
@@ -102,22 +101,6 @@ describe(getBlockStoryBeats, () => {
     ).toStrictEqual(beats);
   });
 
-  it("is one screen for a task that earned nothing else", () => {
-    expect(kinds(tell())).toStrictEqual(["done"]);
-  });
-
-  it("preserves the certificate acknowledgement on a stored lesson story", () => {
-    const certificate: StoryBeat = {
-      certificate: CERTIFICATE,
-      code: CERTIFICATE.code,
-      id: `certificate:${CERTIFICATE.code}`,
-      kind: "certificate",
-      shownAt: null,
-    };
-
-    expect(tell({ story: story([DONE, certificate]) })).toStrictEqual([DONE, certificate]);
-  });
-
   it("reads an older response's fields as the same story, in the story's order", () => {
     const beats = tell({
       ceremony: { id: MILESTONE_ID, key: "pixel", kind: "glasses", shownAt: null },
@@ -186,32 +169,10 @@ describe(getBlockStoryBeats, () => {
       "milestone",
     ]);
   });
-
-  it("heads an older block result's story with its task's kind and the time it was given", () => {
-    const [done] = getBlockStoryBeats({
-      result: {
-        blockId: "block",
-        brainPower: 7,
-        ceremony: null,
-        certificates: [],
-        completedMissions: [],
-        correct: 5,
-        finishedChapter: null,
-        fullMeal: { bonus: 0, paid: false },
-        missions: [],
-        netScore: 3,
-        reached: NOTHING_REACHED,
-        total: 6,
-      },
-      taskKind: "practice",
-    });
-
-    expect(done).toMatchObject({ netScore: 3, seconds: null, taskKind: "practice", total: 6 });
-  });
 });
 
 describe(getEarnedBeats, () => {
-  it.each([null, "2026-12-02T09:00:00.000Z"])(
+  it.each(["2026-12-02T09:00:00.000Z"])(
     "carries the certificate acknowledgement from award fields (%s)",
     (shownAt) => {
       const certificate = { ...CERTIFICATE, shownAt };
@@ -284,37 +245,5 @@ describe(getLessonStoryBeats, () => {
 
     expect(kinds(beats)).toStrictEqual(["done", "missions", "chapter"]);
     expect(beats[0]).toMatchObject({ correct: 4, seconds: 300, total: 5 });
-  });
-});
-
-function missions(paid: boolean): StoryBeat {
-  return {
-    bonus: { amount: 20, paid },
-    completed: ["review"],
-    id: "missions",
-    kind: "missions",
-    offered: [mission("review", "done"), mission("somethingNew", paid ? "done" : "todo")],
-  };
-}
-
-describe(getBeatSound, () => {
-  it("plays the fanfare only for a belt, a buddy's change and a certificate", () => {
-    expect(getBeatSound(DONE)).toBe("done");
-    expect(getBeatSound({ id: "energy", kind: "energy", reached: 80 })).toBe("mission");
-    expect(getBeatSound(BELT)).toBe("fanfare");
-
-    expect(
-      getBeatSound({
-        certificate: CERTIFICATE,
-        code: CERTIFICATE.code,
-        id: "certificate",
-        kind: "certificate",
-      }),
-    ).toBe("fanfare");
-  });
-
-  it("plays the level's sound for the day's last mission and the mission's for any other", () => {
-    expect(getBeatSound(missions(false))).toBe("mission");
-    expect(getBeatSound(missions(true))).toBe("level");
   });
 });

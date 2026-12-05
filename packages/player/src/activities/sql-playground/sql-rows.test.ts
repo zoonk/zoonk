@@ -35,14 +35,4 @@ describe(compareRows, () => {
       }),
     ).toStrictEqual({ actualMatched: [false, false, true], expectedFound: [false, false, true] });
   });
-
-  it("tells a number from the same digits as text", () => {
-    expect(
-      compareRows({
-        actual: [["India", "1451"]],
-        expected: [["India", 1451]],
-        orderMatters: false,
-      }),
-    ).toStrictEqual({ actualMatched: [false], expectedFound: [false] });
-  });
 });

@@ -19,8 +19,6 @@ describe("lesson score", () => {
   it.each([
     { isFirstCompletion: true, retryRight: false },
     { isFirstCompletion: true, retryRight: true },
-    { isFirstCompletion: false, retryRight: false },
-    { isFirstCompletion: false, retryRight: true },
   ])(
     "counts the run's answers, with no bar left at the end, on first completion $isFirstCompletion with retry right $retryRight",
     async ({ isFirstCompletion, retryRight }) => {

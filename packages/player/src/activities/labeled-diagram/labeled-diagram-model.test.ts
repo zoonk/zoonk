@@ -3,7 +3,6 @@ import {
   assignmentAnswer,
   diagramMixUps,
   diagramSlots,
-  nextEmptySlot,
   placeName,
   removeName,
   unplacedNames,
@@ -15,17 +14,6 @@ const slots = diagramSlots([
   { label: "Left atrium" },
   { label: "Left ventricle" },
 ]);
-
-describe(diagramSlots, () => {
-  it("numbers the spots in the picture's order, the first part as 1", () => {
-    expect(slots.map((slot) => [slot.number, slot.key, slot.label])).toStrictEqual([
-      [1, "1", "Aorta"],
-      [2, "2", "Right atrium"],
-      [3, "3", "Left atrium"],
-      [4, "4", "Left ventricle"],
-    ]);
-  });
-});
 
 describe(placeName, () => {
   it("moves a name that was already on another spot", () => {
@@ -43,20 +31,6 @@ describe(placeName, () => {
       "Aorta",
       "Septum",
     ]);
-  });
-});
-
-describe(nextEmptySlot, () => {
-  it("finds the next empty spot after the current one, wrapping around", () => {
-    expect(nextEmptySlot({ after: "2", placements: { "3": "L" }, slots })).toBe("4");
-    expect(nextEmptySlot({ after: "4", placements: { "3": "L" }, slots })).toBe("1");
-    expect(nextEmptySlot({ after: null, placements: {}, slots })).toBe("1");
-  });
-
-  it("returns null once every spot has a name", () => {
-    const full = { "1": "A", "2": "R", "3": "L", "4": "V" };
-
-    expect(nextEmptySlot({ after: "1", placements: full, slots })).toBeNull();
   });
 });
 

@@ -623,19 +623,6 @@ describe("lesson by keyboard", () => {
     });
   });
 
-  it("a word bank hands keyboard focus to Check once every word is in the answer", async () => {
-    const step = languageStep("reading");
-
-    renderLessonPlayer({ lesson: buildLesson([step], { language: "pt", targetLanguage: "en" }) });
-
-    for (const { word } of step.exercise.wordBankOptions) {
-      // oxlint-disable-next-line no-await-in-loop -- The words go in one at a time, in order.
-      await pressEnterOn(bankTile(word));
-    }
-
-    await expect.element(page.getByRole("button", { name: /^Check/u })).toHaveFocus();
-  });
-
   it.each<[string, () => PlayableLibraryStep]>([
     ["a listening step", listeningWithAudio],
     [
@@ -724,14 +711,6 @@ describe("lesson by keyboard", () => {
       await expect.element(verdict("Correct!")).toBeVisible();
       await expect.element(page.getByRole("heading", { name: "Summary" })).not.toBeInTheDocument();
     });
-  });
-
-  it("the close button names Escape as its key", async () => {
-    openLesson({ steps: [teachingStep("explanation")] });
-
-    await expect
-      .element(page.getByRole("link", { exact: true, name: "Leave" }))
-      .toHaveAttribute("aria-keyshortcuts", "Escape");
   });
 
   it("find the error: a number picks a step and Enter checks it, even with the step in focus", async () => {

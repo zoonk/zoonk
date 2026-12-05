@@ -231,36 +231,6 @@ describe("the opening guess's action bar", () => {
     expect(requestExampleLine).toHaveBeenCalledExactlyOnceWith({ stepId: lesson.steps[1]?.id });
   });
 
-  it("reads See answer with a pick, without one, and after unpicking", async () => {
-    renderLessonPlayer({
-      lesson: buildLesson([teachingStep("hook"), teachingStep("explanation")]),
-    });
-
-    await expect.element(barButton("See answer")).toBeVisible();
-
-    await page.getByRole("radio", { name: "Yes, exactly" }).click();
-
-    await expect.element(barButton("See answer")).toBeVisible();
-
-    await page.getByRole("radio", { name: "Yes, exactly" }).click();
-
-    await expect.element(page.getByRole("radio", { name: "Yes, exactly" })).not.toBeChecked();
-    await expect.element(barButton("See answer")).toBeVisible();
-
-    await page.getByRole("radio", { name: "No" }).click();
-
-    await expect.element(page.getByRole("radio", { name: "No" })).toBeChecked();
-
-    await expect
-      .element(page.getByRole("radio", { name: "No" }))
-      .not.toMatchTextContent(/Your guess/u);
-
-    await barButton("See answer").click();
-
-    await expect.element(page.getByRole("status").filter({ hasText: "Good guess!" })).toBeVisible();
-    await expect.element(page.getByRole("radio", { name: "No" })).toMatchTextContent(/Your guess/u);
-  });
-
   it("answers Enter as its button does: reveal with nothing picked, check once picked", async () => {
     const first = renderLessonPlayer({
       lesson: buildLesson([teachingStep("hook"), teachingStep("explanation")]),

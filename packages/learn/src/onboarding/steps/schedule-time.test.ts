@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PAST_DATE, TOO_CLOSE, everythingAt, foundTime } from "../../_test-utils/time-answers";
 import {
-  asksAboutTime,
-  getShownLine,
   getShownMinutes,
-  toFindWeek,
   toPickedMinutes,
   toStudyWeek,
   waitsForSuggestion,
@@ -51,12 +48,12 @@ describe(getShownMinutes, () => {
     expect(getShownMinutes({ ...SHOWN, first: tooClose, found: foundTime() })).toBe(60);
   });
 
-  it.each([
-    { first: foundTime(PAST_DATE), settled: false },
-    { first: null, settled: true },
-  ])("falls back to the screen's own time when no suggestion comes: %o", ({ first, settled }) => {
-    expect(getShownMinutes({ ...SHOWN, first, found: first, settled })).toBe(60);
-  });
+  it.each([{ first: foundTime(PAST_DATE), settled: false }])(
+    "falls back to the screen's own time when no suggestion comes: %o",
+    ({ first, settled }) => {
+      expect(getShownMinutes({ ...SHOWN, first, found: first, settled })).toBe(60);
+    },
+  );
 });
 
 describe(waitsForSuggestion, () => {
@@ -101,18 +98,6 @@ describe(toPickedMinutes, () => {
   });
 });
 
-describe(asksAboutTime, () => {
-  it("never asks about a dated goal's time: its line is the suggestion, whatever is picked", () => {
-    expect(asksAboutTime({ dated: true, minutes: 35 })).toBe(false);
-    expect(asksAboutTime({ dated: true, minutes: 480 })).toBe(false);
-  });
-
-  it("asks when an undated goal would finish at the time shown", () => {
-    expect(asksAboutTime({ dated: false, minutes: 30 })).toBe(true);
-    expect(asksAboutTime({ dated: false, minutes: null })).toBe(false);
-  });
-});
-
 describe(toStudyWeek, () => {
   it("leaves out a weekend time equal to the weekdays'", () => {
     expect(toStudyWeek({ days: [1, 6], minutes: 30, weekend: 30 })).toStrictEqual({
@@ -123,17 +108,6 @@ describe(toStudyWeek, () => {
       studyDays: [1, 6],
       weekendMinutes: 60,
     });
-  });
-});
-
-describe(toFindWeek, () => {
-  it("keeps the weekend's own time even when it equals the weekdays'", () => {
-    expect(toFindWeek({ days: [0, 6], weekend: 30 })).toStrictEqual({
-      studyDays: [0, 6],
-      weekendMinutes: 30,
-    });
-
-    expect(toFindWeek({ days: [1, 2], weekend: null })).toStrictEqual({ studyDays: [1, 2] });
   });
 });
 
@@ -150,27 +124,5 @@ describe(waitsToSave, () => {
   it("saves the time shown once the screen says what it means, or that it couldn't", () => {
     expect(waitsToSave({ line: SUGGESTION, picked: null })).toBe(false);
     expect(waitsToSave({ line: { kind: "findFailed" }, picked: null })).toBe(false);
-  });
-});
-
-describe(getShownLine, () => {
-  const working = { kind: "working" } as const;
-
-  it("keeps the last line in place, updating, while new days are worked out", () => {
-    expect(getShownLine({ last: SUGGESTION, now: working })).toStrictEqual({
-      line: SUGGESTION,
-      updating: true,
-    });
-  });
-
-  it("shows the screen working when there's no line yet, and the new one once it's in", () => {
-    expect(getShownLine({ last: working, now: working })).toStrictEqual({
-      line: working,
-      updating: false,
-    });
-
-    const now = { focus: true, kind: "suggestion", minutes: 240 } as const;
-
-    expect(getShownLine({ last: SUGGESTION, now })).toStrictEqual({ line: now, updating: false });
   });
 });

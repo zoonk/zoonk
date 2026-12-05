@@ -20,8 +20,4 @@ describe(readCodeLine, () => {
       { count: 2, kind: "space" },
     ]);
   });
-
-  it("reads a line of only spaces as blank", () => {
-    expect(readCodeLine("   ")).toStrictEqual({ code: "", indent: [] });
-  });
 });

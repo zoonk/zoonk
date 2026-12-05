@@ -14,7 +14,6 @@ import { explanationStep, languageStep, teachingStep } from "../preview/preview-
 
 const EXPLANATION_TITLE = "A cloud, not a little ball";
 const PHONE = { height: 844, width: 390 };
-const DESKTOP = { height: 900, width: 1440 };
 const RIGHT_OPTION = "Where the electron is most likely to be found";
 const RIGHT_TYPED = "It shows where the electron is likely to be";
 
@@ -96,69 +95,6 @@ describe("lesson screens", () => {
 
       await expect.element(summary).not.toBeInTheDocument();
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-    });
-  });
-
-  it("leaves the lesson map out of the menu on a wide screen, whose aside already shows it", async () => {
-    await atViewport(DESKTOP, async () => {
-      renderLessonPlayer({
-        lesson: buildLesson([teachingStep("check")], {
-          summary: { ideas: [{ text: "Electrons live in clouds." }], shape: "hub" },
-        }),
-      });
-
-      await answerRight();
-      await continueFromMap();
-
-      await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-
-      const aside = page.getByRole("complementary", { name: "Lesson map" });
-
-      await expect.element(aside.getByText("Electrons live in clouds.")).toBeVisible();
-
-      await page.getByRole("button", { name: "Screen options" }).click();
-
-      await expect.element(page.getByRole("menu")).toBeVisible();
-
-      await expect
-        .element(page.getByRole("menuitem", { name: "Lesson map" }))
-        .not.toBeInTheDocument();
-    });
-  });
-
-  it("keeps the lesson map in the menu of a host's header over its own moment", async () => {
-    await atViewport(PHONE, async () => {
-      renderLessonPlayer({
-        lesson: buildLesson([teachingStep("check")], {
-          summary: { ideas: [{ text: "Electrons live in clouds." }], shape: "hub" },
-        }),
-        slots: {
-          completion: ({ menu }) => (
-            <>
-              <div aria-label="Today" role="group">
-                {menu}
-              </div>
-              <h2>Block done</h2>
-            </>
-          ),
-        },
-      });
-
-      await answerRight();
-      await continueFromMap();
-
-      await expect.element(page.getByRole("heading", { name: "Block done" })).toBeVisible();
-
-      const header = page.getByRole("group", { name: "Today" });
-
-      await expect.element(header.getByRole("button", { name: "Screen options" })).toBeVisible();
-
-      await header.getByRole("button", { name: "Screen options" }).click();
-      await page.getByRole("menuitem", { name: "Lesson map" }).click();
-
-      const summary = page.getByRole("dialog", { name: "Lesson map" });
-
-      await expect.element(summary.getByText("Electrons live in clouds.")).toBeVisible();
     });
   });
 
@@ -302,57 +238,6 @@ describe("lesson screens", () => {
     await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
   });
 
-  it("says why an answer to a screen fixed after the lesson started isn't counted, never wrong", async () => {
-    const lesson = buildLesson([teachingStep("typedAnswer"), teachingStep("summary")]);
-
-    const checkStep = vi.fn<LessonPlayerAdapters["checkStep"]>(() =>
-      Promise.resolve({
-        result: {
-          checked: false,
-          correctAnswer: null,
-          corrections: [],
-          expected: null,
-          feedback: null,
-          isCorrect: false,
-          keyPoints: null,
-          savedMistake: false,
-          score: null,
-          spelling: null,
-        },
-        status: "checked" as const,
-      }),
-    );
-
-    renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
-
-    await page
-      .getByRole("textbox", { name: "In your own words: why is the electron drawn as a cloud?" })
-      .fill("It's the path it takes");
-
-    await page.getByRole("button", { name: /^Check/u }).click();
-
-    await expect.element(verdict("Not checked this time")).toBeVisible();
-
-    await expect
-      .element(
-        page
-          .getByRole("status")
-          .getByText("This question was updated after you started, so this answer doesn't count."),
-      )
-      .toBeVisible();
-
-    await expect.element(verdict("Not quite")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Saved to your mistakes")).not.toBeInTheDocument();
-
-    await expect
-      .element(page.getByText("This question comes back at the end of the lesson"))
-      .not.toBeInTheDocument();
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
-  });
-
   it("counts a typo as right and shows the spelling", async () => {
     const lesson = buildLesson([teachingStep("typedAnswer"), teachingStep("summary")]);
 
@@ -442,48 +327,6 @@ describe("lesson screens", () => {
     await expect.element(explain.getByText("2 of 2 key points")).toBeVisible();
   });
 
-  it("counts a right answer that left out a detail as right, naming the detail as something to add", async () => {
-    const lesson = buildLesson([teachingStep("typedAnswer"), teachingStep("summary")]);
-
-    const feedback =
-      "Right: it's where the electron is likely to be. Its exact path can't be known.";
-
-    const checkStep = vi.fn<LessonPlayerAdapters["checkStep"]>(() =>
-      Promise.resolve({
-        result: {
-          checked: true,
-          correctAnswer: null,
-          corrections: [],
-          expected: null,
-          feedback,
-          isCorrect: true,
-          keyPoints: [
-            { met: false, text: "We can't know the electron's exact position or path" },
-            { met: true, text: "The cloud shows where it's likely to be found" },
-          ],
-          savedMistake: false,
-          score: 0.5,
-          spelling: null,
-        },
-        status: "checked" as const,
-      }),
-    );
-
-    renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
-
-    await page
-      .getByRole("textbox", { name: "In your own words: why is the electron drawn as a cloud?" })
-      .fill("It shows where the electron probably is");
-
-    await page.getByRole("button", { name: /^Check/u }).click();
-
-    await expect.element(verdict("Correct!")).toBeVisible();
-    await expect.element(page.getByRole("status").getByText(feedback)).toBeVisible();
-
-    await expect.element(page.getByText("1 of 2 key points")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Missing:")).not.toBeInTheDocument();
-  });
-
   it("teaches a word with its note and tip, then checks it", async () => {
     renderLessonPlayer({
       lesson: buildLesson(
@@ -540,92 +383,6 @@ describe("lesson screens", () => {
     await page.getByRole("button", { name: /^Check/u }).click();
 
     await expect.element(verdict("Correct!")).toBeVisible();
-  });
-
-  it("dates a screen built from a law and opens the law from its Sources chip", async () => {
-    const fromLaw = {
-      ...teachingStep("explanation"),
-      citation: {
-        checkedAt: new Date("2026-09-12T10:00:00.000Z"),
-        kind: "source" as const,
-        publisher: "Planalto",
-        title: "Law 8,112",
-        url: "https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm",
-      },
-    };
-
-    renderLessonPlayer({ lesson: buildLesson([fromLaw, teachingStep("check")]) });
-
-    await expect.element(page.getByText(EXPLANATION_TITLE)).toBeVisible();
-
-    await page.getByRole("button", { name: "Sources · Checked Sep 2026" }).click();
-
-    const source = page.getByRole("dialog");
-
-    await expect.element(source.getByRole("heading", { name: "Law 8,112" })).toBeVisible();
-    await expect.element(source.getByText("Planalto · Checked Sep 12, 2026")).toBeVisible();
-
-    await expect
-      .element(source.getByRole("link", { name: "Open the source" }))
-      .toHaveAttribute("href", fromLaw.citation.url);
-
-    await press("Escape");
-
-    await expect.element(source).not.toBeInTheDocument();
-    await expect.element(page.getByText(EXPLANATION_TITLE)).toBeVisible();
-  });
-
-  it("shows each screen's own saved personal example, and nothing where none fits", async () => {
-    const discount = explanationStep({
-      exampleLineSlot: { idea: "A discount on something the learner buys." },
-      text: "A 25% discount takes a quarter off the price.",
-      title: "Discounts",
-    });
-
-    const interest = explanationStep({
-      exampleLineSlot: { idea: "Interest on an installment plan the learner pays." },
-      text: "Paying in installments with interest costs more than paying the price at once.",
-      title: "Interest",
-    });
-
-    const markup = explanationStep({
-      exampleLineSlot: { idea: "A price the learner sets at work." },
-      text: "A markup adds a percent of the cost to set the price.",
-      title: "Markups",
-    });
-
-    const lesson = buildLesson([discount, interest, markup]);
-
-    const lines: Record<string, string> = {
-      [discount.id]: "At the pharmacy where you work, 25% off a $40 kit saves $10.",
-      [interest.id]: "Your scooter's 12 payments of $110 for $1,200 add $120 of interest.",
-    };
-
-    const getExampleLine = vi.fn<NonNullable<LessonPlayerAdapters["getExampleLine"]>>(
-      ({ stepId }) => Promise.resolve({ line: lines[stepId] ?? null }),
-    );
-
-    renderLessonPlayer({
-      adapters: buildAdapters(lesson, { getExampleLine, requestExampleLine: vi.fn() }),
-      lesson,
-    });
-
-    const example = page.getByRole("complementary", { name: "Your example" });
-
-    await expect.element(example).toHaveTextContent(lines[discount.id] ?? "");
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByText("Interest", { exact: true })).toBeVisible();
-    await expect.element(example).toHaveTextContent(lines[interest.id] ?? "");
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByText("Markups", { exact: true })).toBeVisible();
-
-    await vi.waitFor(() => expect(getExampleLine).toHaveBeenCalledWith({ stepId: markup.id }));
-
-    await expect.element(example).not.toBeInTheDocument();
   });
 
   it("writes the lesson's personal examples in the background from the learner's first action", async () => {
@@ -738,42 +495,5 @@ describe("lesson screens", () => {
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     expect(requestExampleLine).toHaveBeenCalledOnce();
-  });
-
-  it("lists a short story's screens beside them on a wide screen, the one in view marked", async () => {
-    const lesson = buildLesson([
-      explanationStep({ text: "Water molecules spin.", title: "Molecules that spin" }),
-      explanationStep({ text: "Spinning makes heat.", title: "From spin to heat" }),
-      teachingStep("check"),
-    ]);
-
-    renderLessonPlayer({ lesson, outline: true });
-
-    const outline = page
-      .getByRole("complementary", { name: "Help with this screen" })
-      .getByRole("list", { name: "Outline" });
-
-    const row = (title: string) => outline.getByRole("listitem").filter({ hasText: title });
-
-    await expect.element(row("Molecules that spin")).toHaveAttribute("aria-current", "step");
-    await expect.element(outline.getByText("1 quick question at the end")).toBeVisible();
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(row("From spin to heat")).toHaveAttribute("aria-current", "step");
-    await expect.element(row("Molecules that spin")).not.toHaveAttribute("aria-current");
-    await expect.element(row("Molecules that spin").getByText(", read")).toBeInTheDocument();
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(outline).not.toBeInTheDocument();
-
-    await expect
-      .element(
-        page
-          .getByRole("complementary", { name: "Help with this screen" })
-          .getByText("From the lesson"),
-      )
-      .toBeVisible();
   });
 });

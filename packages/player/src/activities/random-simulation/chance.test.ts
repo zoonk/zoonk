@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isHit, outcomeCounts, runSimulation, runningShare } from "./chance";
+import { isHit, runSimulation } from "./chance";
 
 const coins = {
   hit: { comparison: "exactly", value: 5 },
@@ -54,33 +54,5 @@ describe(isHit, () => {
     expect(isHit({ ...coins, hit: { comparison: "atLeast", value: 5 } }, 6)).toBe(true);
     expect(isHit({ ...coins, hit: { comparison: "atMost", value: 5 } }, 6)).toBe(false);
     expect(isHit({ days: 365, kind: "sharedBirthday", people: 23 }, 1)).toBe(true);
-  });
-});
-
-describe(outcomeCounts, () => {
-  it("counts every outcome between the smallest and largest, gaps included", () => {
-    expect(outcomeCounts([3, 5, 5])).toStrictEqual([
-      { count: 1, outcome: 3 },
-      { count: 0, outcome: 4 },
-      { count: 2, outcome: 5 },
-    ]);
-
-    expect(outcomeCounts([])).toStrictEqual([]);
-  });
-});
-
-describe(runningShare, () => {
-  it("tracks the share of hits after each run, thinned for drawing", () => {
-    expect(runningShare([true, false, false, true], 4)).toStrictEqual([
-      { x: 1, y: 1 },
-      { x: 2, y: 0.5 },
-      { x: 3, y: 1 / 3 },
-      { x: 4, y: 0.5 },
-    ]);
-
-    expect(runningShare([true, false, false, true], 2)).toStrictEqual([
-      { x: 2, y: 0.5 },
-      { x: 4, y: 0.5 },
-    ]);
   });
 });

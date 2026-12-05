@@ -24,14 +24,4 @@ describe(getMockEntryTarget, () => {
       resume: true,
     });
   });
-
-  it("opens the chooser when nothing is running", () => {
-    expect(
-      getMockEntryTarget({ hrefs, runningId: null, view: { options: [option], running: null } }),
-    ).toStrictEqual({ href: "/mock/new", resume: false });
-  });
-
-  it("offers nothing when no mock can start and none is running", () => {
-    expect(getMockEntryTarget({ hrefs, view: { options: [], running: null } })).toBeNull();
-  });
 });

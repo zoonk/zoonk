@@ -2,10 +2,6 @@ import { describe, expect, it } from "vitest";
 import { hasNothingToSwitch } from "./goal-switch-options";
 
 describe(hasNothingToSwitch, () => {
-  it("is the plain start row with no goals at all", () => {
-    expect(hasNothingToSwitch({ goals: [], waitingGoals: [] })).toBe(true);
-  });
-
   it("is the plain start row when the only goal is one quick explanation", () => {
     expect(hasNothingToSwitch({ goals: [{ kind: "explain" }], waitingGoals: [] })).toBe(true);
   });

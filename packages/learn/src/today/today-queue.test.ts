@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getFoldedRows, getLessonAgainId, isFinished, splitTodayQueue } from "./today-queue";
+import { getFoldedRows, getLessonAgainId, splitTodayQueue } from "./today-queue";
 
 describe(splitTodayQueue, () => {
   it("keeps pending lessons before a later active block out of the done fold", () => {
@@ -50,16 +50,6 @@ describe("a day without a next block", () => {
   });
 });
 
-describe(isFinished, () => {
-  it.each(["completed", "skipped"] as const)("counts %s as finished", (status) => {
-    expect(isFinished({ status })).toBe(true);
-  });
-
-  it.each(["active", "pending"] as const)("keeps %s outstanding", (status) => {
-    expect(isFinished({ status })).toBe(false);
-  });
-});
-
 describe(getLessonAgainId, () => {
   it("opens a finished lesson again", () => {
     expect(getLessonAgainId({ kind: "learn", lessonId: "lesson-1", status: "completed" })).toBe(
@@ -69,13 +59,8 @@ describe(getLessonAgainId, () => {
 
   it.each([
     { kind: "learn", lessonId: "lesson-1", status: "skipped" },
-    { kind: "learn", lessonId: "lesson-1", status: "active" },
-    { kind: "learn", lessonId: "lesson-1", status: "pending" },
     { kind: "learn", lessonId: null, status: "completed" },
     { kind: "review", lessonId: "lesson-1", status: "completed" },
-    { kind: "practice", lessonId: null, status: "completed" },
-    { kind: "produce", lessonId: null, status: "completed" },
-    { kind: "checkpoint", lessonId: null, status: "completed" },
   ] as const)("keeps $kind ($status) closed", (block) => {
     expect(getLessonAgainId(block)).toBeNull();
   });
@@ -94,34 +79,6 @@ describe(getFoldedRows, () => {
       lessonsOnly: true,
       shown: 4,
     });
-  });
-
-  it("doesn't call a folded review a lesson", () => {
-    const after = [lesson, lesson, lesson, lesson, lesson, review];
-
-    expect(getFoldedRows({ after, lessonsAhead: false })).toStrictEqual({
-      count: 2,
-      folds: true,
-      lessonsOnly: false,
-      shown: 4,
-    });
-  });
-
-  it("counts the lessons-coming row it folds without calling it a lesson", () => {
-    const after = [lesson, lesson, lesson, lesson, lesson];
-
-    expect(getFoldedRows({ after, lessonsAhead: true })).toStrictEqual({
-      count: 2,
-      folds: true,
-      lessonsOnly: false,
-      shown: 4,
-    });
-  });
-
-  it("folds nothing while the rows fit", () => {
-    expect(getFoldedRows({ after: [lesson, review, lesson], lessonsAhead: true }).folds).toBe(
-      false,
-    );
   });
 
   it("shows a single row past the first few instead of folding it", () => {

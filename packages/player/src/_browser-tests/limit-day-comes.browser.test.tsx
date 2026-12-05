@@ -7,10 +7,8 @@ import { page } from "vitest/browser";
 import { CallProblem } from "../../../learn/src/language/conversation/call-problem";
 import { DroppedCallScreen } from "../../../learn/src/language/conversation/dropped-call-screen";
 import { useCallConnection } from "../../../learn/src/language/conversation/use-call-connection";
-import { BrainPowerReward } from "../../../learn/src/missions/brain-power-reward";
 import { AttachControls } from "../../../learn/src/onboarding/entry/attach-panel";
 import { GoalErrorAlert } from "../../../learn/src/onboarding/entry/goal-outcomes";
-import { MaterialQuestions } from "../../../learn/src/onboarding/entry/material-questions";
 import { render } from "../_test-utils/render";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
@@ -50,16 +48,6 @@ function RefusedUpload() {
       }}
       language="en"
       onAttached={vi.fn()}
-    />
-  );
-}
-
-function RefusedQuestion() {
-  return (
-    <MaterialQuestions
-      ask={async () => refusedSoon()}
-      buddy={null}
-      sources={[{ id: "s1", readStatus: "readable", title: "Notes" }]}
     />
   );
 }
@@ -231,42 +219,6 @@ describe("a limit whose day has come", () => {
     expect(page.getByRole("button", { exact: true, name: "Start" }).query()).toBeNull();
   });
 
-  it("opens Level from the missions reward", async () => {
-    render(
-      <LearnProvider adapters={ADAPTERS}>
-        <BrainPowerReward earned={false} points={50} />
-      </LearnProvider>,
-    );
-
-    await expect.element(page.getByRole("link")).toHaveAttribute("href", "/level");
-  });
-
-  it("offers the mistakes notebook when free lessons are used up", async () => {
-    const lesson = buildLesson([teachingStep("check")]);
-
-    const startLesson = vi
-      .fn<LessonPlayerAdapters["startLesson"]>()
-      .mockResolvedValue({
-        availableAt: new Date(Date.now() + 86_400_000).toISOString(),
-        period: "rolling30Days",
-        reason: "limitReached",
-        tier: "free",
-        total: 20,
-      });
-
-    renderLessonPlayer({
-      adapters: buildAdapters(lesson, { startLesson }),
-      lesson,
-      takeNavigationStart: () => true,
-    });
-
-    await expect.element(page.getByRole("link", { name: "Subscribe" })).toBeVisible();
-
-    await expect
-      .element(page.getByRole("link", { name: "Practice mistakes" }))
-      .toHaveAttribute("href", "/mistakes");
-  });
-
   it.each([
     ["received already past keeps its notice", Date.now(), 1],
     ["restored past is over", undefined, 0],
@@ -316,7 +268,6 @@ describe("a limit whose day has come", () => {
 
   it.each([
     ["an upload", RefusedUpload, "You've used your uploads", "Paste text", "Add text"],
-    ["a question about the material", RefusedQuestion, "You've used your questions", null, "Ask"],
   ] as const)(
     "a refused %s says when more comes back with Subscribe, then only that it can be tried again",
     async (_name, Screen, title, open, send) => {

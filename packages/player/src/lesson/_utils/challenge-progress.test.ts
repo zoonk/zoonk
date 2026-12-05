@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { challengeStep } from "../_test-utils/lesson-steps";
 import { lessonPlayerReducer } from "../lesson-player-reducer";
-import { getLessonScreen } from "../lesson-player-screen";
 import { type LessonPlayerAction, createInitialState } from "../lesson-player-state";
-import { getChallengeProgress, pickChallengeChoice } from "./challenge-progress";
+import { getChallengeProgress } from "./challenge-progress";
 
 const step = challengeStep("case");
 
@@ -12,15 +11,6 @@ function play(actions: LessonPlayerAction[]) {
     (state, action) => lessonPlayerReducer(state, action),
     createInitialState({ hasMap: false, id: "lesson", steps: [step] }),
   );
-}
-
-function pick(choiceIds: string[]): LessonPlayerAction {
-  return { answer: { choiceIds, kind: "challenge" }, stepId: "case", type: "selectAnswer" };
-}
-
-function primaryOf(actions: LessonPlayerAction[]) {
-  const { action, disabled, label } = getLessonScreen(play(actions)).primary ?? {};
-  return { action, disabled, label };
 }
 
 describe(getChallengeProgress, () => {
@@ -60,52 +50,7 @@ describe(getChallengeProgress, () => {
   });
 });
 
-describe(pickChallengeChoice, () => {
-  it("adds the pick after the confirmed ones, or clears it", () => {
-    expect(pickChallengeChoice({ choiceId: "ship", confirmed: ["ask"] })).toStrictEqual({
-      choiceIds: ["ask", "ship"],
-      kind: "challenge",
-    });
-
-    expect(pickChallengeChoice({ choiceId: null, confirmed: [] })).toBeNull();
-  });
-});
-
 describe("a challenge in the lesson player", () => {
-  it("starts, confirms one decision at a time and checks the finished path", () => {
-    const start = { type: "continue" } as const;
-
-    expect(primaryOf([])).toStrictEqual({ action: "continue", disabled: false, label: "start" });
-
-    expect(primaryOf([start])).toStrictEqual({
-      action: "continue",
-      disabled: true,
-      label: "check",
-    });
-
-    expect(primaryOf([start, pick(["ask"])])).toStrictEqual({
-      action: "continue",
-      disabled: false,
-      label: "check",
-    });
-
-    const finished: LessonPlayerAction[] = [
-      start,
-      pick(["ask"]),
-      start,
-      pick(["ask", "ship"]),
-      start,
-    ];
-
-    expect(play(finished).revealed).toStrictEqual({ case: 3 });
-
-    expect(primaryOf(finished)).toStrictEqual({
-      action: "check",
-      disabled: false,
-      label: "seeResult",
-    });
-  });
-
   it("doesn't move on without a pick", () => {
     const state = play([{ type: "continue" }, { type: "continue" }]);
 

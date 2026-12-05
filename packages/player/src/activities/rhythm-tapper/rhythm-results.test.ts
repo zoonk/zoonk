@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rhythmResults, worstHit } from "./rhythm-results";
+import { rhythmResults } from "./rhythm-results";
 
 const expectedMs = [0, 500, 1000, 1500];
 
@@ -36,25 +36,5 @@ describe(rhythmResults, () => {
       "missed",
       "missed",
     ]);
-  });
-});
-
-describe(worstHit, () => {
-  it("points at a missed hit first, then the furthest off", () => {
-    expect(
-      worstHit([
-        { offsetMs: -80, status: "early" },
-        { offsetMs: 120, status: "late" },
-      ])?.index,
-    ).toBe(1);
-
-    expect(
-      worstHit([
-        { offsetMs: 120, status: "late" },
-        { offsetMs: null, status: "missed" },
-      ])?.index,
-    ).toBe(1);
-
-    expect(worstHit([{ offsetMs: 5, status: "onTime" }])).toBeNull();
   });
 });

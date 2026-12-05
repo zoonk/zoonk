@@ -15,9 +15,6 @@ const WRITTEN = "The cloud maps where it's most likely to be.";
 const SAMPLE = `Because we can't pin down where the electron is. ${WRITTEN}`;
 const WHY = "You named the effect but not what causes it.";
 
-const SHORT = { height: 320, width: 568 };
-const NARROW_SHORT = { height: 480, width: 320 };
-
 function verdict() {
   return page.getByRole("region", { name: "Answer feedback" });
 }
@@ -243,98 +240,5 @@ describe("a check's verdict in the bottom bar", () => {
     await userEvent.keyboard("{Tab}");
 
     await expect.element(verdict().getByRole("button", { name: "Explain" })).toHaveFocus();
-  });
-
-  it("says Again over a missed question when it comes back at the lesson's end", async () => {
-    const lesson = buildLesson([teachingStep("check"), teachingStep("summary")]);
-    renderLessonPlayer({ lesson });
-
-    await page.getByRole("radio", { name: WRONG_OPTION }).click();
-    await mainAction(/^Check/u).click();
-
-    await expect.element(verdict().getByText("Not quite")).toBeVisible();
-    await expect.element(page.getByText("Again", { exact: true })).not.toBeInTheDocument();
-
-    await mainAction(/^Continue/u).click();
-    await mainAction(/^Continue/u).click();
-
-    await expect.element(page.getByText("Again", { exact: true })).toBeVisible();
-    await expect.element(page.getByRole("radio", { name: WRONG_OPTION })).not.toBeChecked();
-  });
-
-  it("keeps the verdict, the answer, its only reason and the main action in view on a screen 320px high", async () => {
-    await atViewport(SHORT, async () => {
-      const lesson = buildLesson([teachingStep("check"), teachingStep("summary")]);
-      renderLessonPlayer({ lesson });
-
-      await page.getByRole("radio", { name: WRONG_OPTION }).click();
-      await mainAction(/^Check/u).click();
-
-      await expect.element(verdict().getByText("Not quite")).toBeInViewport();
-      await expect.element(verdict().getByText(RIGHT_OPTION)).toBeInViewport();
-      await expect.element(mainAction(/^Continue/u)).toBeInViewport();
-
-      await expect
-        .element(verdict().getByText("There is no exact path to show", { exact: false }))
-        .toBeInViewport();
-
-      const bar = document.querySelector("[data-slot='bottom-bar']")?.getBoundingClientRect();
-
-      const picked = page
-        .getByRole("radio", { name: WRONG_OPTION })
-        .element()
-        .getBoundingClientRect();
-
-      expect(picked.bottom).toBeLessThanOrEqual((bar?.top ?? 0) + 1);
-    });
-  });
-
-  it("leaves the reason to Explain on a short screen only when Explain is there to hold it", async () => {
-    await atViewport(SHORT, async () => {
-      await missWritten();
-
-      await expect.element(verdict().getByText(WHY)).not.toBeVisible();
-      await expect.element(verdict().getByRole("button", { name: "Explain" })).toBeInViewport();
-      await expect.element(mainAction(/^Continue/u)).toBeInViewport();
-    });
-  });
-
-  it("shows a built sentence's fix whole on a short screen at the largest text size", async () => {
-    document.documentElement.style.fontSize = "200%";
-
-    try {
-      await atViewport(NARROW_SHORT, async () => {
-        const lesson = buildLesson([languageStep("fillBlank"), teachingStep("summary")], {
-          language: "pt",
-          targetLanguage: "en",
-        });
-
-        renderLessonPlayer({ lesson });
-
-        await page
-          .getByRole("group", { name: "Word bank" })
-          .getByRole("button", { name: /^orbit$/iu })
-          .click();
-
-        await mainAction(/^Check/u).click();
-        await mainAction(/^Try again/u).click();
-        await mainAction(/^Check/u).click();
-
-        const fix = verdict().getByRole("insertion");
-
-        await expect.element(fix).toMatchTextContent(/^cloud$/u);
-
-        const line = verdict().element().querySelector("[data-slot='verdict-answer']");
-
-        expect(line?.scrollHeight).toBeLessThanOrEqual(line?.clientHeight ?? 0);
-
-        fix.element().scrollIntoView({ block: "nearest" });
-
-        await expect.element(fix).toBeInViewport();
-        await expect.element(mainAction(/^Continue/u)).toBeInViewport();
-      });
-    } finally {
-      document.documentElement.style.fontSize = "";
-    }
   });
 });

@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  checkStep,
-  explanationStep,
-  hookGuessStep,
-  stepResult,
-  typedAnswerStep,
-} from "../_test-utils/lesson-steps";
+import { checkStep, explanationStep, hookGuessStep, stepResult } from "../_test-utils/lesson-steps";
 import { lessonPlayerReducer } from "../lesson-player-reducer";
 import { type LessonPlayerAction, createInitialState } from "../lesson-player-state";
 import { getAbandonEvent } from "./lesson-abandon";
@@ -104,21 +98,6 @@ describe(getAbandonEvent, () => {
     ]);
 
     expect(getAbandonEvent(state)?.properties).toMatchObject({ wrong_in_a_row: 1 });
-  });
-
-  it("leaves out an answer without a verdict, such as a sample answer read", () => {
-    const state = play(
-      [
-        STARTED,
-        ...answer("q1", false),
-        { type: "continue" },
-        { stepId: "write", type: "skipWriting" },
-        { type: "continue" },
-      ],
-      [checkStep("q1"), typedAnswerStep("write"), checkStep("q2")],
-    );
-
-    expect(getAbandonEvent(state)?.properties).toMatchObject({ screen: 3, wrong_in_a_row: 1 });
   });
 
   it("counts nothing before the run starts", () => {

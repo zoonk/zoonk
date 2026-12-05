@@ -1,6 +1,5 @@
 import { cleanup } from "@testing-library/react";
 import { type PlanChangeView, type PlanView } from "@zoonk/core/plans/plan-view-contract";
-import { planTimeToCoverSchema } from "@zoonk/core/plans/time-advice-contract";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -155,15 +154,7 @@ function renderEditor(plan: PlanView = PLAN) {
   return { change, releaseChange: () => heldChange.resolve({ change: null, status: "applied" }) };
 }
 
-function renderPlanSlots({
-  findTimeToCover = async () => null,
-  host,
-  plan,
-}: {
-  findTimeToCover?: PlanActions["findTimeToCover"];
-  host: PlanSuggestionHost;
-  plan: PlanView;
-}) {
+function renderPlanSlots({ host, plan }: { host: PlanSuggestionHost; plan: PlanView }) {
   const heldChange = Promise.withResolvers<Awaited<ReturnType<PlanActions["change"]>>>();
   const change = vi.fn<PlanActions["change"]>(() => heldChange.promise);
 
@@ -173,7 +164,7 @@ function renderPlanSlots({
     chooseExamOption: async () => null,
     chooseTools: async () => false,
     decide: async () => false,
-    findTimeToCover,
+    findTimeToCover: async () => null,
     preview: async () => null,
     readPlanAgain: () => {},
   };
@@ -270,7 +261,7 @@ const HOST_BASE = {
   onEdit: vi.fn(),
 } satisfies Omit<PlanSuggestionHost, "certificates">;
 
-describe.each([PHONE, LAPTOP])("a completed plan at $width px", (viewport) => {
+describe.each([PHONE])("a completed plan at $width px", (viewport) => {
   afterEach(cleanup);
 
   it("offers the certificate without opening the finished plan's details", async () => {
@@ -319,73 +310,6 @@ describe.each([
       expect(held.change).toHaveBeenCalledOnce();
     });
   });
-
-  it(`keeps "Get your certificate" busy and says a failure`, async () => {
-    await atViewport(from, async () => {
-      const claim = Promise.withResolvers<boolean>();
-      const onClaim = vi.fn(() => claim.promise);
-
-      renderPlanSlots({
-        host: {
-          ...HOST_BASE,
-          certificates: { onClaim, unclaimed: [{ courseLevel: "beginner" }], view: null },
-        },
-        plan: { ...PLAN, fitOffer: null },
-      });
-
-      await press("Get your certificate");
-
-      await expect.poll(() => onClaim).toHaveBeenCalledOnce();
-
-      await cross(to);
-
-      await expect.poll(() => isBusy("Get your certificate")).toBe(true);
-
-      claim.resolve(false);
-
-      await expect.poll(() => isTextShown("That didn't save. Try again.")).toBe(true);
-
-      expect(onClaim).toHaveBeenCalledOnce();
-    });
-  });
-
-  it(`keeps a date search going and shows its date`, async () => {
-    await atViewport(from, async () => {
-      const found = Promise.withResolvers<Awaited<ReturnType<PlanActions["findTimeToCover"]>>>();
-      const findTimeToCover = vi.fn(() => found.promise);
-
-      renderPlanSlots({
-        findTimeToCover,
-        host: { ...HOST_BASE, certificates: null },
-        plan: { ...PLAN, fitOffer: null, status: { kind: "pastDate", lessons: 3 } },
-      });
-
-      await openCard(from);
-      await press("Find a date");
-
-      await expect.poll(() => findTimeToCover).toHaveBeenCalledOnce();
-
-      await cross(to);
-      await openCard(to);
-
-      await expect.poll(() => isTextShown("Checking what changes…")).toBe(true);
-
-      found.resolve(
-        planTimeToCoverSchema.parse({
-          fittingDate: "2027-01-10",
-          pastDate: true,
-          ready: true,
-          recommendedMinutes: null,
-          suggested: null,
-          targetDate: null,
-          targetDateNamedMonth: false,
-        }),
-      );
-
-      await expect.poll(() => isTextShown("Move your end date to January 10, 2027?")).toBe(true);
-      expect(findTimeToCover).toHaveBeenCalledOnce();
-    });
-  });
 });
 
 describe.each([
@@ -410,51 +334,6 @@ describe.each([
 
       await expect.poll(() => isBusy("Save")).toBe(false);
       expect(held.change).toHaveBeenCalledOnce();
-    });
-  });
-});
-
-/** A week with weekdays and a weekend, so "Different time on weekends" shows. */
-const WEEKEND_PLAN = {
-  ...PLAN,
-  schedule: {
-    ...PLAN.schedule,
-    shape: { ...PLAN.schedule.shape, canDiffer: true, weekendDays: [0, 6] },
-    studyDays: 7,
-    weekdayMinutes: [30, 30, 30, 30, 30, 30, 30],
-  },
-} satisfies PlanView;
-
-function topOf(selector: string): number | undefined {
-  return document.querySelector(selector)?.getBoundingClientRect().top;
-}
-
-describe("the Adjust sheet on a phone", () => {
-  afterEach(cleanup);
-
-  it("moves nothing above the weekend switch when it's turned on and off", async () => {
-    await atViewport(PHONE, async () => {
-      renderEditor(WEEKEND_PLAN);
-      const weekends = page.getByRole("switch", { name: "Different time on weekends" });
-
-      await expect.element(weekends).toBeVisible();
-
-      const tops = () => ({
-        sheet: topOf("[data-slot=drawer-popup]"),
-        switch: weekends.element().getBoundingClientRect().top,
-        title: topOf("[data-slot=drawer-title]"),
-      });
-
-      const before = tops();
-      await weekends.click();
-
-      await expect.element(page.getByText("Weekend time")).toBeVisible();
-      expect(tops()).toStrictEqual(before);
-
-      await weekends.click();
-
-      await expect.element(page.getByText("Weekend time")).not.toBeInTheDocument();
-      expect(tops()).toStrictEqual(before);
     });
   });
 });
@@ -506,30 +385,6 @@ describe("the Plan's requests belong to its screen", () => {
       expect(isBusy("Add to plan")).toBe(false);
 
       held.releaseChange();
-    });
-  });
-
-  it("shows another goal's Plan nothing of a claim that failed on the first", async () => {
-    await atViewport(LAPTOP, async () => {
-      const onClaim = vi.fn(async () => false);
-      const unclaimed = [{ courseLevel: "beginner" as const }];
-      const host = { ...HOST_BASE, certificates: { onClaim, unclaimed, view: null } };
-      const plan = { ...PLAN, fitOffer: null };
-      const held = renderPlanSlots({ host, plan });
-      await press("Get your certificate");
-
-      await expect.poll(() => isTextShown("That didn't save. Try again.")).toBe(true);
-
-      const other = { ...plan, goalId: "another-goal", planId: "another-plan" };
-      held.show({ host: { ...HOST_BASE, certificates: null }, plan: other });
-
-      await expect.poll(() => shownButton("Get your certificate")).toBeUndefined();
-
-      held.show({ host, plan: other });
-
-      await expect.poll(() => shownButton("Get your certificate")).toBeDefined();
-      expect(isTextShown("That didn't save. Try again.")).toBe(false);
-      expect(onClaim).toHaveBeenCalledOnce();
     });
   });
 

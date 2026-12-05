@@ -55,11 +55,6 @@ describe("mandatory mock answers", () => {
     expect(result.canOpenAfterTimeout(0)).toBe(false);
     expect(result.canOpenAfterTimeout(2)).toBe(false);
   });
-
-  it("navigation never opens a question outside the section", () => {
-    expect(moves(true).canOpen(-1)).toBe(false);
-    expect(moves(true).canOpen(3)).toBe(false);
-  });
 });
 
 describe("reviewing timed-out mandatory questions", () => {

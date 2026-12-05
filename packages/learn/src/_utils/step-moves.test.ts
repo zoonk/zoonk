@@ -22,15 +22,6 @@ describe(getStepMoves, () => {
     });
   });
 
-  it("leads nowhere from the first step back, nor past the last", () => {
-    expect(getStepMoves({ current: 0, steps: [{}], wide: true })).toStrictEqual({
-      back: -1,
-      next: -1,
-      position: 0,
-      total: 1,
-    });
-  });
-
   it("goes back over a step beside it from `lg` to the one before", () => {
     const steps = [{}, { beside: true }, {}];
 

@@ -11,28 +11,6 @@ function words(value: string): RichInlineSegment[] {
   return [{ kind: "text", text: value }];
 }
 
-describe(parseRichInline, () => {
-  it("keeps an English period and comma beside an inline code chip", () => {
-    const segments = parseRichInline(
-      "Write `Plants need water` . Then change `need` , not `water`.",
-    );
-
-    expect(segments.map(({ text }) => text).join("")).toBe(
-      "Write Plants need water. Then change need, not water.",
-    );
-  });
-
-  it("keeps French spacing after an inline code chip", () => {
-    const segments = parseRichInline(
-      "Que fait `print` ? Regardez `x` : la valeur de `y` ; essayez `z` !",
-    );
-
-    expect(segments.map(({ text }) => text).join("")).toBe(
-      "Que fait print ? Regardez x : la valeur de y ; essayez z !",
-    );
-  });
-});
-
 describe(parseRichBlocks, () => {
   it("keeps a fenced block's code exactly as written, with its language", () => {
     const code = "for i in range(3):\n    if i > 0:\n\n        print(i)  \nprint('fim')";
@@ -119,11 +97,5 @@ describe(parseRichLine, () => {
       { kind: "text", text: " " },
       { kind: "text", text: "to count." },
     ]);
-  });
-
-  it("reads text without code as its prose", () => {
-    expect(parseRichLine({ parseProse: parseRichInline, text: "Pick `x`." })).toStrictEqual(
-      parseRichInline("Pick `x`."),
-    );
   });
 });

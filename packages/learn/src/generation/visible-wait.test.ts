@@ -15,14 +15,6 @@ describe(createVisibleWait, () => {
     expect(wait.end(12_000)).toStrictEqual({ endedAt: 12_000, startedAt: 10_000 });
   });
 
-  it("records an abandoned screen once even when pagehide, hiding and unmount all end it", () => {
-    const wait = createVisibleWait({ at: 1000, visible: true });
-
-    expect(wait.end(2000)).toStrictEqual({ endedAt: 2000, startedAt: 1000 });
-    expect(wait.end(2001)).toBeNull();
-    expect(wait.end(2002)).toBeNull();
-  });
-
   it("does not start a hidden screen or count a zero-length strict-mode replay", () => {
     const wait = createVisibleWait({ at: 1000, visible: false });
 

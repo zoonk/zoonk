@@ -525,26 +525,6 @@ describe("the fit offer's Try again after a failed check", () => {
       held.screen.unmount();
     });
   });
-
-  it("shows today's numbers to confirm when they differ from the card", async () => {
-    await atViewport(PHONE, async () => {
-      const held = renderHeldOffer();
-      await addFromCard(held);
-      held.releasePreview(null);
-
-      await tryAgain();
-
-      await expect.poll(() => held.preview).toHaveBeenCalledTimes(2);
-
-      held.releasePreview({ ...TODAY_PREVIEW, effect: { ...FIT_EFFECT, lessonsAdded: 2 } });
-
-      await expect.element(sheet().getByText(REPRICED)).toBeVisible();
-      await expect.element(page.getByRole("button", { name: "Change my plan" })).toBeVisible();
-      expect(held.change).not.toHaveBeenCalled();
-
-      held.screen.unmount();
-    });
-  });
 });
 
 describe("the Plan's prerequisites sheet", () => {

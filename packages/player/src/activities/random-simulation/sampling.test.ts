@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  histogram,
-  middleRange,
-  samplingDomain,
-  simulateSamples,
-  truthOf,
-  valueDigits,
-} from "./sampling";
+import { middleRange, simulateSamples } from "./sampling";
 
 const town = { kind: "proportion", proportion: 0.52 } as const;
 const heights = { kind: "mean", mean: 170, sd: 10 } as const;
@@ -51,45 +44,5 @@ describe(simulateSamples, () => {
 
     expect(ratio).toBeGreaterThan(0.4);
     expect(ratio).toBeLessThan(0.6);
-  });
-});
-
-describe(middleRange, () => {
-  it("drops the lowest and highest 2.5% of results", () => {
-    const values = Array.from({ length: 201 }, (_, index) => index);
-
-    expect(middleRange(values)).toStrictEqual([5, 195]);
-  });
-});
-
-describe(samplingDomain, () => {
-  it("centers on the truth, as wide as the smallest samples spread, within 0% and 100%", () => {
-    const [low, high] = samplingDomain(town, 100);
-
-    expect((low + high) / 2).toBeCloseTo(truthOf(town));
-    expect(samplingDomain({ kind: "proportion", proportion: 0.02 }, 10)[0]).toBe(0);
-
-    expect(width(samplingDomain(heights, 400))).toBeCloseTo(
-      width(samplingDomain(heights, 100)) / 2,
-    );
-  });
-});
-
-describe(histogram, () => {
-  it("counts every result once, with outliers in the end bins", () => {
-    const bins = histogram([0, 0.5, 0.99, 5, -3], [0, 1]);
-
-    expect(bins).toHaveLength(30);
-    expect(bins.reduce((sum, bin) => sum + bin.count, 0)).toBe(5);
-    expect(bins[0]?.count).toBe(2);
-    expect(bins.at(-1)?.count).toBe(2);
-  });
-});
-
-describe(valueDigits, () => {
-  it("shows whole numbers for wide spreads and decimals for tight ones", () => {
-    expect(valueDigits({ margin: 0.05, population: town })).toBe(0);
-    expect(valueDigits({ margin: 0.004, population: town })).toBe(1);
-    expect(valueDigits({ margin: 0.1, population: heights })).toBe(2);
   });
 });

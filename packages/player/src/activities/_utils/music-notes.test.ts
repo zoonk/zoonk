@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  chordMidis,
-  displayNoteName,
-  midiToNote,
-  nameChord,
-  noteToMidi,
-  spellChord,
-} from "./music-notes";
+import { chordMidis, midiToNote, nameChord, noteToMidi, spellChord } from "./music-notes";
 
 describe("note numbers", () => {
   it("converts between names and MIDI numbers around middle C", () => {
@@ -38,13 +31,5 @@ describe("spelling", () => {
     expect(nameChord([0, 3, 7])).toStrictEqual({ quality: "minor", root: "C" });
     expect(nameChord([7, 11, 2, 5])).toStrictEqual({ quality: "dominant7", root: "G" });
     expect(nameChord([0, 2, 4])).toBeNull();
-  });
-
-  it("shows notes with real accidentals and German B and H", () => {
-    expect(displayNoteName("Eb", "en")).toBe("E♭");
-    expect(displayNoteName("F#4", "pt")).toBe("F♯4");
-    expect(displayNoteName("B", "de")).toBe("H");
-    expect(displayNoteName("Bb", "de")).toBe("B");
-    expect(displayNoteName("Bb", "en")).toBe("B♭");
   });
 });

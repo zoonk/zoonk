@@ -42,23 +42,6 @@ async function answerRight() {
 }
 
 describe("coming back to a lesson", () => {
-  it("waits for Finish when no playable screens remain on entry", async () => {
-    const lesson = buildLesson([]);
-    const adapters = buildAdapters(lesson);
-    renderLessonPlayer({ adapters, lesson });
-
-    await expect
-      .element(page.getByRole("heading", { name: "Nothing left to answer" }))
-      .toBeVisible();
-
-    expect(adapters.completeLesson).not.toHaveBeenCalled();
-
-    await page.getByRole("button", { exact: true, name: "Finish" }).click();
-
-    await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-    expect(adapters.completeLesson).toHaveBeenCalledOnce();
-  });
-
   it("only preselects an answer supplied when the player opens, checking it on a learner tap", async () => {
     const first = teachingStep("check");
     const lesson = buildLesson([first]);

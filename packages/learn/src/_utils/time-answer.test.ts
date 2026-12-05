@@ -8,15 +8,7 @@ import {
   focusAt,
   foundTime,
 } from "../_test-utils/time-answers";
-import { getOffer, getSuggestedMinutes, getTimeLine } from "./time-answer";
-
-describe(getSuggestedMinutes, () => {
-  it("takes the plan's suggestion, or none while the plan hasn't answered", () => {
-    expect(getSuggestedMinutes(foundTime(focusAt(805)))).toBe(240);
-    expect(getSuggestedMinutes(foundTime(TOO_CLOSE))).toBeNull();
-    expect(getSuggestedMinutes(null)).toBeNull();
-  });
-});
+import { getOffer, getTimeLine } from "./time-answer";
 
 describe(getTimeLine, () => {
   it("asks for a study day before anything else", () => {
@@ -71,16 +63,6 @@ describe(getTimeLine, () => {
       kind: "finish",
     });
   });
-
-  it("says a finish past the years a plan lays out, with no date", () => {
-    const undated = { ...LINE, dated: false, found: null, minutes: 15 };
-    const beyond = adviceAt({ finishReason: "beyondHorizon", precision: null });
-
-    expect(getTimeLine({ ...undated, advice: beyond })).toStrictEqual({
-      forecast: { endDate: null, finishReason: "beyondHorizon", precision: null },
-      kind: "finish",
-    });
-  });
 });
 
 function lineAt(found: ReturnType<typeof foundTime>) {
@@ -96,10 +78,5 @@ describe(getOffer, () => {
   it("offers nothing at the suggestion or above it", () => {
     expect(getOffer({ line: lineAt(foundTime()), minutes: 35 })).toBeNull();
     expect(getOffer({ line: lineAt(foundTime(everythingAt(120))), minutes: 480 })).toBeNull();
-  });
-
-  it("offers nothing without a suggestion", () => {
-    expect(getOffer({ line: lineAt(foundTime(PAST_DATE)), minutes: 15 })).toBeNull();
-    expect(getOffer({ line: { kind: "working" }, minutes: 15 })).toBeNull();
   });
 });

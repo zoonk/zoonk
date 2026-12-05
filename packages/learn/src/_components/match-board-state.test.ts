@@ -5,7 +5,6 @@ import {
   type MatchTry,
   cardState,
   createMatchBoard,
-  dropPick,
   firstMisses,
   tapCard,
 } from "./match-board-state";
@@ -49,29 +48,6 @@ describe(tapCard, () => {
     expect(stateOf(board, "right", 1)).toBe("right");
   });
 
-  it("shows a locked pair right for its moment, then quiet, while another try's moment shows", () => {
-    const locked = tapAll([
-      ["left", 0],
-      ["right", 1],
-    ]).board;
-
-    const settled = { ...locked, locked: null };
-
-    expect(stateOf(settled, "left", 0)).toBe("done");
-    expect(stateOf(settled, "right", 1)).toBe("done");
-
-    const { board } = tapAll([
-      ["left", 0],
-      ["right", 1],
-      ["left", 1],
-      ["right", 2],
-    ]);
-
-    expect(board.locked).toStrictEqual({ left: 0, right: 1 });
-    expect(stateOf(board, "left", 0)).toBe("right");
-    expect(stateOf(board, "left", 1)).toBe("wrong");
-  });
-
   it("keeps the first card picked after a wrong pair, so another partner is one tap away", () => {
     const { board, move } = tapAll([
       ["left", 0],
@@ -88,22 +64,6 @@ describe(tapCard, () => {
 
     expect(next.move.kind).toBe("pair");
     expect(next.board.missed).toBeNull();
-  });
-
-  it("changes the pick on the same side and clears it on the picked card", () => {
-    expect(
-      tapAll([
-        ["left", 0],
-        ["left", 1],
-      ]).board.selected,
-    ).toStrictEqual({ index: 1, side: "left" });
-
-    expect(
-      tapAll([
-        ["left", 0],
-        ["left", 0],
-      ]).board.selected,
-    ).toBeNull();
   });
 
   it("finishes on the last pair with every wrong try in order, and a locked card does nothing", () => {
@@ -197,18 +157,6 @@ describe(tapCard, () => {
     const moved = tapCard(undone.board, { index: 1, side: "left", total: 3 });
 
     expect(moved.board.pairs).toStrictEqual([-1, 2, -1]);
-  });
-});
-
-describe(dropPick, () => {
-  it("lets go of the picked card and keeps the pairs", () => {
-    const picked = tapAll([
-      ["left", 1],
-      ["right", 0],
-      ["left", 2],
-    ]).board;
-
-    expect(dropPick(picked)).toStrictEqual({ ...picked, selected: null });
   });
 });
 

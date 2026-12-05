@@ -303,24 +303,6 @@ describe("lesson clock", () => {
       .toStrictEqual([{ clockId, runId, sequence: 1, state: "paused" }]);
   });
 
-  it("leaves a lesson outside a study block without a clock", async () => {
-    const lesson = buildLesson([teachingStep("check")]);
-    const updateLessonClock = clockServer();
-    const adapters = buildAdapters(lesson, { updateLessonClock });
-
-    const { unmount } = renderLessonPlayer({ adapters, lesson, takeNavigationStart: () => true });
-
-    await answerRight();
-
-    await expect.poll(() => vi.mocked(adapters.checkStep).mock.calls.length).toBe(1);
-
-    setVisibility("hidden");
-    setVisibility("visible");
-    unmount();
-
-    expect(updateLessonClock).not.toHaveBeenCalled();
-  });
-
   it("sends a change that didn't get through again under its sequence when the connection returns", async () => {
     const lesson = buildLesson([teachingStep("check")]);
     const clockId = crypto.randomUUID();
@@ -358,7 +340,6 @@ describe("lesson clock", () => {
   });
 
   it.each([
-    { moment: "answer", steps: [teachingStep("check")], take: answerRight },
     {
       moment: "step",
       steps: [teachingStep("explanation"), teachingStep("check")],

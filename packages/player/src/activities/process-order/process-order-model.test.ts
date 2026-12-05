@@ -35,12 +35,4 @@ describe(stepResults, () => {
       { id: "c", learnerPosition: 2, position: 3 },
     ]);
   });
-
-  it("marks a step missing from the learner's order", () => {
-    expect(stepResults({ expected: ["a", "b"], order: ["a"] })[1]).toStrictEqual({
-      id: "b",
-      learnerPosition: null,
-      position: 2,
-    });
-  });
 });

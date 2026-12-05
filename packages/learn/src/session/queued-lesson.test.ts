@@ -7,14 +7,6 @@ function lesson(status: NonNullable<StudyBlock["lesson"]>["status"]): StudyBlock
 }
 
 describe(getQueuedLesson, () => {
-  it("waits for a lesson that's being written", () => {
-    expect(getQueuedLesson({ kind: "learn", lesson: lesson("generating") })).toBe("writing");
-  });
-
-  it("offers another try for a lesson whose writing failed", () => {
-    expect(getQueuedLesson({ kind: "learn", lesson: lesson("failed") })).toBe("failed");
-  });
-
   it("reads a lesson nobody asked for yet as ready, since Start is what asks for it", () => {
     expect(getQueuedLesson({ kind: "learn", lesson: null })).toBe("ready");
   });

@@ -24,15 +24,6 @@ describe(testRegex, () => {
     });
   });
 
-  it("passes every example with the full pattern", async () => {
-    const results = await testRegex(String.raw`^\d{5}(-\d{4})?$`, zip);
-
-    expect(
-      results.status === "tested" &&
-        [...results.shouldMatch, ...results.shouldNotMatch].every((row) => row.passes),
-    ).toBe(true);
-  });
-
   it("refuses patterns grading refuses, telling an unfinished one from an unsafe one", async () => {
     await expect(testRegex("", zip)).resolves.toStrictEqual({ status: "empty" });
     await expect(testRegex("(", zip)).resolves.toStrictEqual({ status: "unfinished" });

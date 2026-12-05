@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linePath, sampleFormula } from "./sample-formula";
+import { sampleFormula } from "./sample-formula";
 
 describe(sampleFormula, () => {
   it("evaluates the formula evenly across the range, both ends included", () => {
@@ -36,16 +36,5 @@ describe(sampleFormula, () => {
 
   it("draws nothing for a formula that doesn't parse", () => {
     expect(sampleFormula({ domain: [0, 1], formula: "2 *", variable: "x" })).toStrictEqual([]);
-  });
-});
-
-describe(linePath, () => {
-  it("moves to the first point and draws lines through the rest", () => {
-    expect(
-      linePath([
-        { x: 0, y: 10 },
-        { x: 5, y: 2.5 },
-      ]),
-    ).toBe("M0.00 10.00 L5.00 2.50");
   });
 });

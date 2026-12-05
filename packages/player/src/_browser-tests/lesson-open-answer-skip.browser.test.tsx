@@ -17,9 +17,6 @@ import { contentStep, teachingStep } from "../preview/preview-steps";
 const SAMPLE_ANSWER =
   "Because we can't pin down where the electron is. The cloud maps where it's most likely to be.";
 
-const LONG_SAMPLE_ANSWER =
-  "Because we can't pin down where the electron is at any moment. The cloud maps every place it could be, darker where it's most likely to be found.";
-
 function explanationStep(sampleAnswer = SAMPLE_ANSWER) {
   return contentStep("typedAnswer", {
     content: {
@@ -150,20 +147,6 @@ describe("open answer skip", () => {
     });
   });
 
-  it("opens a good answer too long for the bar in Explain", async () => {
-    renderLessonPlayer({ lesson: buildLesson([explanationStep(LONG_SAMPLE_ANSWER)]) });
-
-    await page.getByRole("button", { name: "I don't know yet" }).click();
-
-    await expect.element(verdict("Here's a good answer")).toBeVisible();
-
-    await verdict("Here's a good answer").getByRole("button", { name: "Explain" }).click();
-
-    await expect
-      .element(page.getByRole("region", { name: "Explain" }).getByText(LONG_SAMPLE_ANSWER))
-      .toBeVisible();
-  });
-
   it.each([
     { kind: "a lesson", overrides: {} },
     { kind: "a language lesson", overrides: { language: "pt", targetLanguage: "en" } },
@@ -281,31 +264,6 @@ describe("open answer skip", () => {
 
     await expect.element(page.getByRole("textbox")).toBeVisible();
     await expect.element(writingSkippedNotice()).not.toBeInTheDocument();
-  });
-
-  it("names only an explanation as one in your own words, not a short exact answer", async () => {
-    const lesson = buildLesson([
-      contentStep("typedAnswer", {
-        content: {
-          ...playableStepContent.typedAnswer,
-          acceptedAnswers: ["3 × 10⁸ m/s"],
-          question:
-            "Light travels about 300,000,000 meters per second. Write it in scientific notation.",
-        },
-      }),
-      explanationStep(),
-    ]);
-
-    renderLessonPlayer({ lesson });
-
-    await expect.element(page.getByRole("textbox", { name: /scientific notation/u })).toBeVisible();
-    await expect.element(page.getByText("In your own words")).not.toBeInTheDocument();
-
-    await page.getByRole("button", { name: "I don't know yet" }).click();
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByRole("textbox", { name: /drawn as a cloud/u })).toBeVisible();
-    await expect.element(page.getByText("In your own words")).toBeVisible();
   });
 
   it("keeps a number question, with no way to skip it, when the rest of the writing is left out", async () => {

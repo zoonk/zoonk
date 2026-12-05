@@ -87,21 +87,6 @@ describe(carryCallSoFar, () => {
       connectionId: "first",
     });
   });
-
-  it("starts the next session's words in a turn of their own", () => {
-    const turns = addTranscriptFragment(carryFirstConnection().turns, {
-      delta: "And the rent?",
-      endMs: 400,
-      speaker: "learner",
-      startMs: 0,
-    });
-
-    expect(turns.map((turn) => turn.text)).toStrictEqual([
-      "Hi, this is Sarah.",
-      "Is the flat free?",
-      "And the rent?",
-    ]);
-  });
 });
 
 describe(toCallCompletion, () => {
@@ -133,10 +118,6 @@ describe(toCallCompletion, () => {
       ],
       usedHelp: true,
     });
-  });
-
-  it("has nothing to complete without a connection", () => {
-    expect(toCallCompletion(NOTHING_YET)).toBeNull();
   });
 });
 

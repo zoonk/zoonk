@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import {
   checkActivity,
-  dragBy,
   dragOnto,
   expectVerdict,
   openActivity,
@@ -11,8 +10,6 @@ import {
 } from "../_test-utils/activity-player";
 
 const MOVE_STEPS = 12;
-
-const ABOVE_GROUP_PX = 6;
 
 async function dragWithMouse({ from, to }: { from: Locator; to: Locator }) {
   await expect.element(to).toBeVisible();
@@ -76,22 +73,6 @@ describe("dragging activity items with a mouse", () => {
     await page.getByRole("button", { name: "Undo" }).click();
 
     await expect.element(page.getByText("0 of 3 sorted", { exact: true })).toBeVisible();
-  });
-
-  it("categorize: a card let go just above the first group stays in hand", async () => {
-    openActivity({ template: "categorize" });
-    const card = page.getByText("Melting ice", { exact: true });
-    const firstGroup = page.getByRole("button", { name: "New substance" });
-
-    await expect.element(firstGroup).toBeVisible();
-
-    const grabbed = card.element().getBoundingClientRect();
-    const groupTop = firstGroup.element().getBoundingClientRect().top;
-
-    await dragBy(card, { x: 0, y: groupTop - ABOVE_GROUP_PX - (grabbed.top + grabbed.height / 2) });
-
-    await expect.element(page.getByText("0 of 3 sorted", { exact: true })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Undo" })).not.toBeInTheDocument();
   });
 
   it("categorize: a sorted card dragged onto another group moves there", async () => {

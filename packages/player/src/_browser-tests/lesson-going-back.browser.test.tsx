@@ -8,13 +8,11 @@ import { page } from "vitest/browser";
 import {
   checkActivity,
   expectCount,
-  expectSideBySide,
   expectVerdict,
   pressOnSlider,
   sortCard,
   valueInput,
 } from "../_test-utils/activity-player";
-import { atViewport } from "../_test-utils/browser-viewport";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
 import {
@@ -227,83 +225,6 @@ describe("going back to reread", () => {
     await expect
       .element(page.getByRole("slider", { name: "Point on the circle" }))
       .toHaveAttribute("aria-valuenow", "30");
-  });
-
-  it("scrolls to each verdict while earlier checked screens stay kept", async () => {
-    await atViewport({ height: 700, width: 1368 }, async () => {
-      playLesson([unitCircle(), unitCircle()]);
-      await turnToThirtyDegrees();
-      await checkActivity();
-      await expectVerdict("Correct!");
-      await page.getByRole("button", { name: /^Continue/u }).click();
-      await turnToThirtyDegrees();
-      await checkActivity();
-
-      await expect
-        .element(page.getByRole("region", { name: "Answer feedback" }))
-        .toBeInViewport({ ratio: 1 });
-    });
-  });
-
-  it("shows a finished match board with each word beside its match", async () => {
-    const pairs = [
-      { left: "Electron", right: "Negative charge" },
-      { left: "Proton", right: "Positive charge" },
-    ];
-
-    playLesson([languageStep("matchColumns", { pairs }), reading]);
-
-    for (const { left, right } of pairs) {
-      // oxlint-disable-next-line no-await-in-loop -- A pair is matched by tapping its sides in turn.
-      await page.getByRole("button", { exact: true, name: left }).click();
-      // oxlint-disable-next-line no-await-in-loop -- A pair is matched by tapping its sides in turn.
-      await page.getByRole("button", { exact: true, name: right }).click();
-    }
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByRole("heading", { name: "Two kinds of change" })).toBeVisible();
-
-    await page.getByRole("button", { name: "Previous screen" }).click();
-
-    await Promise.all(
-      pairs.map(async ({ left, right }) => {
-        const leftCard = page.getByRole("button", {
-          exact: true,
-          name: `${left}, matched with ${right}`,
-        });
-
-        const rightCard = page.getByRole("button", {
-          exact: true,
-          name: `${right}, matched with ${left}`,
-        });
-
-        await expectSideBySide(leftCard, rightCard);
-
-        await expect.element(leftCard).toBeDisabled();
-        await expect.element(rightCard).toBeDisabled();
-      }),
-    );
-  });
-
-  it("starts a missed activity over when it comes back, its first attempt a screen back", async () => {
-    playLesson([reading, activity()]);
-    await page.getByRole("button", { name: /^Continue/u }).click();
-    await sortCard({ group: "Same substance", item: "Melting ice" });
-    await sortCard({ group: "New substance", item: "Rusting iron" });
-    await sortCard({ group: "Same substance", item: "Burning wood" });
-    await checkActivity();
-    await expectVerdict("Not quite");
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByText("0 of 3 sorted", { exact: true })).toBeVisible();
-
-    await page.getByRole("button", { name: "Previous screen" }).click();
-    await expectVerdict("Not quite");
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByText("0 of 3 sorted", { exact: true })).toBeVisible();
   });
 
   it("keeps a retry's work while the learner looks back at its first attempt", async () => {

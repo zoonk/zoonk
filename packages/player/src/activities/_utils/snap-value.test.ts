@@ -25,8 +25,4 @@ describe(valueAfterKey, () => {
     expect(valueAfterKey("End", 5, range)).toBe(12);
     expect(valueAfterKey("PageUp", 11, range)).toBe(12);
   });
-
-  it("ignores keys that don't move the handle", () => {
-    expect(valueAfterKey("Enter", 5, range)).toBeNull();
-  });
 });

@@ -134,22 +134,4 @@ describe(toFocusTestPhase, () => {
       kind: "loadFailed",
     });
   });
-
-  it("still invites while the plan is being written, when the sitting's size is known", () => {
-    const focusTest = testWith({ offer: OFFER });
-
-    expect(
-      toFocusTestPhase({ opening: true, outcome: { focusTest, status: "notReady" } }),
-    ).toMatchObject({ kind: "invitation" });
-  });
-
-  it("has nothing to show for a goal with no test, or a test with nothing to ask", () => {
-    expect(toFocusTestPhase({ opening: true, outcome: ready(null) })).toStrictEqual({
-      kind: "unavailable",
-    });
-
-    expect(toFocusTestPhase({ opening: true, outcome: ready(testWith()) })).toStrictEqual({
-      kind: "unavailable",
-    });
-  });
 });

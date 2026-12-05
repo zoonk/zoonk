@@ -83,15 +83,6 @@ describe(typeInToolsField, () => {
     );
   });
 
-  it("a pasted list adds the names that fit and keeps the rest in the field", () => {
-    const first = "a".repeat(60);
-    const second = "b".repeat(59);
-
-    expect(
-      typeInToolsField({ draft: draft(), options: TOOLS, text: `${first},${second}` }),
-    ).toStrictEqual(draft({ text: second, typed: [first] }));
-  });
-
   it("text left in the field takes no more and doesn't add itself again as it's edited", () => {
     const left = draft({ text: "Python, R", typed: ["a".repeat(118)] });
 

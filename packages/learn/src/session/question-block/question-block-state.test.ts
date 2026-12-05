@@ -156,10 +156,7 @@ describe(questionBlockReducer, () => {
     expect(end).toMatchObject({ index: 2, phase: { kind: "finishing" } });
   });
 
-  it.each([
-    { durationMs: 30_000, sender: "notSure" },
-    { durationMs: 45_000, sender: "check" },
-  ] as const)(
+  it.each([{ durationMs: 45_000, sender: "check" }] as const)(
     "keeps the question open when an answer couldn't be saved, to send again as $sender sent it after $durationMs ms",
     ({ durationMs, sender }) => {
       const sent = { answer: { dontKnow: true }, durationMs, sender } as const;

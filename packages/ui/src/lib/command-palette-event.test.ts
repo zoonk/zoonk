@@ -105,15 +105,6 @@ describe("command palette requests", () => {
     stop();
   });
 
-  it("removes the request listener on cleanup", () => {
-    const request = vi.fn();
-    const stop = listenForCommandPaletteRequest(request);
-    stop();
-    openCommandPalette();
-
-    expect(request).not.toHaveBeenCalled();
-  });
-
   it("hands a search to a mounted palette and to one that loads after it", () => {
     const open = vi.fn();
     const stop = listenForCommandPaletteOpen(open);

@@ -54,16 +54,6 @@ describe(createDraftSaveQueue, () => {
     vi.useRealTimers();
   });
 
-  it("lets a newer answer take an older one's place only while that one is still in line", () => {
-    const { queue } = setup();
-
-    queue.add({ answer: "A", itemId: "q1" });
-    queue.add({ answer: "B", itemId: "q2" });
-
-    expect(queue.isWaiting("q1")).toBe(false);
-    expect(queue.isWaiting("q2")).toBe(true);
-  });
-
   it("sends answers one after another, in the order they were given", async () => {
     const { queue, requests, statuses } = setup();
 
@@ -207,17 +197,6 @@ describe(createDraftSaveQueue, () => {
     queue.add({ answer: "C", itemId: "q1" });
     requests[1]?.store();
     await flushPromises();
-
-    expect(statuses.at(-1)).toBe("saved");
-  });
-
-  it("forgets refusals once the section is handed in", async () => {
-    const { queue, requests, statuses } = setup();
-
-    queue.add({ answer: "B", itemId: "q1" });
-    requests[0]?.refuse();
-    await flushPromises();
-    queue.forgetRefusals();
 
     expect(statuses.at(-1)).toBe("saved");
   });

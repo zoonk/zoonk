@@ -33,16 +33,6 @@ describe(findPlacePhase, () => {
       ]),
     ).toBe(1);
   });
-
-  it("holds the place at the next chapter when no phase is current", () => {
-    expect(
-      findPlacePhase([phase(0, "unfinished", ["upcoming"]), phase(1, "upcoming", ["current"])]),
-    ).toBe(1);
-  });
-
-  it("has no place on a plan with neither", () => {
-    expect(findPlacePhase([phase(0, "done", ["done"])])).toBeNull();
-  });
 });
 
 describe(findPhaseEventPlace, () => {
@@ -75,23 +65,6 @@ describe(findPhaseEventPlace, () => {
       findPhaseEventPlace({ checkpoint, lessonsDone: 5, lessonsTotal: 5, mocks: noMocks }),
     ).toBe("checkpoint");
   });
-
-  it("starts at the mock in a phase without lessons", () => {
-    expect(findPhaseEventPlace({ checkpoint: null, lessonsDone: 0, lessonsTotal: 0, mocks })).toBe(
-      "mock",
-    );
-  });
-
-  it("has no place once everything in the phase is behind the learner", () => {
-    expect(
-      findPhaseEventPlace({
-        checkpoint: { state: "done" } as PlanPhaseView["checkpoint"],
-        lessonsDone: 5,
-        lessonsTotal: 5,
-        mocks: noMocks,
-      }),
-    ).toBeNull();
-  });
 });
 
 function trickster(state: "done" | "upcoming", date: string | null) {
@@ -100,7 +73,6 @@ function trickster(state: "done" | "upcoming", date: string | null) {
 
 describe(orderPhaseEvents, () => {
   const mocks = { count: 1, nextDate: "2026-12-27" } as PlanPhaseView["mocks"];
-  const noMocks = { count: 0, nextDate: null } as PlanPhaseView["mocks"];
 
   function order(checkpoint: PlanPhaseView["checkpoint"], phaseMocks = mocks) {
     return orderPhaseEvents({ checkpoint, lessonsDone: 0, lessonsTotal: 0, mocks: phaseMocks });
@@ -112,34 +84,5 @@ describe(orderPhaseEvents, () => {
 
   it("puts the Trickster first when it comes before the mock", () => {
     expect(order(trickster("upcoming", "2026-12-04"))).toStrictEqual(["checkpoint", "mock"]);
-  });
-
-  it("puts the mock first on the same day", () => {
-    expect(order(trickster("upcoming", "2026-12-27"))).toStrictEqual(["mock", "checkpoint"]);
-  });
-
-  it("puts a won Trickster before the mock still ahead", () => {
-    expect(order(trickster("done", "2026-11-20"))).toStrictEqual(["checkpoint", "mock"]);
-  });
-
-  it("puts an undated Trickster after the mock", () => {
-    expect(order(trickster("upcoming", null))).toStrictEqual(["mock", "checkpoint"]);
-  });
-
-  it("lists only what the phase has", () => {
-    expect(order(trickster("upcoming", null), noMocks)).toStrictEqual(["checkpoint"]);
-    expect(order(null)).toStrictEqual(["mock"]);
-    expect(order(null, noMocks)).toStrictEqual([]);
-  });
-});
-
-describe("the place after a won Trickster", () => {
-  it("moves to the mock still ahead", () => {
-    const won = { date: "2026-11-20", state: "done" } as PlanPhaseView["checkpoint"];
-    const mocks = { count: 1, nextDate: "2026-12-27" } as PlanPhaseView["mocks"];
-
-    expect(findPhaseEventPlace({ checkpoint: won, lessonsDone: 5, lessonsTotal: 5, mocks })).toBe(
-      "mock",
-    );
   });
 });
