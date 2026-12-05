@@ -17,6 +17,7 @@ import {
   recordSpokenPracticeAnswer,
   spokenPracticeAnswerSchema,
 } from "../../mistakes/_utils/record-spoken-practice";
+import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { HELD_TAKE_GONE, claimHeldTake, dropHeldTake } from "./held-takes";
 
 type Counting = { platform?: AnalyticsPlatform | null; take: SpokenTake };
@@ -63,7 +64,9 @@ async function countReplayTake({ platform, take }: Counting) {
   const answer = readAnswer(take, spokenPracticeAnswerSchema);
 
   const mistake = answer
-    ? await prisma.mistake.findFirst({ where: { id: take.questionId, userId: take.userId } })
+    ? await prisma.mistake.findFirst({
+        where: { ...visibleMistakeWhere, id: take.questionId, userId: take.userId },
+      })
     : null;
 
   if (!answer || !mistake) {
