@@ -7,7 +7,7 @@ export function SoundsLike({
   respelling,
   word,
 }: {
-  language?: string;
+  language: string;
   respelling: string | null;
   word: string;
 }) {

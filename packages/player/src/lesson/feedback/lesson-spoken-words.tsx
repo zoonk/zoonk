@@ -46,10 +46,12 @@ function PracticeWordButton({
 
 function PracticePanel({
   id,
+  language,
   onPlay,
   word,
 }: {
   id: string;
+  language: string;
   onPlay: (slow: boolean) => void;
   word: PracticeWord;
 }) {
@@ -63,7 +65,7 @@ function PracticePanel({
       role="region"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <SoundsLike respelling={word.respelling} word={word.text} />
+        <SoundsLike language={language} respelling={word.respelling} word={word.text} />
         <span className="flex gap-1.5">
           <Button onClick={() => onPlay(false)} size="sm" variant="outline">
             <Volume2Icon aria-hidden="true" />
@@ -140,7 +142,12 @@ export function LessonSpokenWords({
         })}
       </p>
       {word && (
-        <PracticePanel id={panelId} onPlay={(slow) => audio.play(word, { slow })} word={word} />
+        <PracticePanel
+          id={panelId}
+          language={language}
+          onPlay={(slow) => audio.play(word, { slow })}
+          word={word}
+        />
       )}
     </div>
   );
