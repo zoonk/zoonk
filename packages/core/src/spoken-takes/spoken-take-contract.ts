@@ -54,7 +54,7 @@ export const spokenTakeRecordingSchema = z
   })
   .meta({ id: "SpokenTakeRecording" });
 
-type SpokenTakeRecording = z.infer<typeof spokenTakeRecordingSchema>;
+export type SpokenTakeRecording = z.infer<typeof spokenTakeRecordingSchema>;
 
 export type ShareDisputedTakeResult =
   | SpokenTakeRecording
@@ -65,7 +65,7 @@ export const SPOKEN_TAKE_LABELS = ["understandable", "notUnderstandable", "unusa
 
 const spokenTakeLabelSchema = z.enum(SPOKEN_TAKE_LABELS);
 
-type SpokenTakeLabel = z.infer<typeof spokenTakeLabelSchema>;
+export type SpokenTakeLabel = z.infer<typeof spokenTakeLabelSchema>;
 
 const MAX_LABELED_WORDS = 50;
 const MAX_LABELED_WORD_LENGTH = 100;
@@ -164,7 +164,7 @@ export type DisputedTakeRecording = {
 };
 
 /** What the grader eval needs to grade a labeled take again, the shape of its real-voice cases. */
-const labeledDisputedTakeSchema = z.object({
+export const labeledDisputedTakeSchema = z.object({
   flaggedWords: z.array(z.string()),
   id: uuidSchema(),
   label: z.enum(["understandable", "notUnderstandable"]),
@@ -175,9 +175,7 @@ const labeledDisputedTakeSchema = z.object({
   unscoredWords: z.array(z.string()),
 });
 
-export type LabeledDisputedTake = z.infer<typeof labeledDisputedTakeSchema>;
-
-export const labeledDisputedTakesPageSchema = z.object({
+const labeledDisputedTakesPageSchema = z.object({
   nextCursor: uuidSchema().nullable(),
   takes: z.array(labeledDisputedTakeSchema),
 });

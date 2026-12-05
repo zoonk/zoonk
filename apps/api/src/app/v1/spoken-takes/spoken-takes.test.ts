@@ -3,6 +3,7 @@ import { put } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../../../../packages/core/src/_test-utils/mock-session";
 import { POST as dispute } from "./[takeId]/dispute/route";
@@ -53,7 +54,7 @@ function postRecording(takeId: string, bytes: Uint8Array) {
   form.set("audio", new File([new Uint8Array(bytes)], "take.webm", { type: "audio/webm" }));
 
   return sendRecording(
-    new Request(`http://localhost/v1/spoken-takes/${takeId}/recording`, {
+    new NextRequest(`http://localhost/v1/spoken-takes/${takeId}/recording`, {
       body: form,
       method: "POST",
     }),
