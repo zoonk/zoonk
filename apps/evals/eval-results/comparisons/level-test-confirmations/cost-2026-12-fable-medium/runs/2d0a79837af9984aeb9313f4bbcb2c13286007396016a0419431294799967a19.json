@@ -1,0 +1,19 @@
+{
+  "caseId": "pt-es-b2",
+  "challenger": {
+    "costUsd": 0.3046374,
+    "durationMs": 64245.82025,
+    "hash": "0aafee669627ca9a40ffbdbe6dc9233950cd3ad1e5cdc88f85ac34e3061c2114",
+    "systemPromptHash": "b54d2a21980033f5b0f239ba0776e73ef5efb1d17f98250822bb6c82d9294e72",
+    "userPromptHash": "09c7eca8e36507e233b68c6b4a185ef9c522ed6ac62709e13a89b77719518328"
+  },
+  "failures": [],
+  "incumbent": {
+    "costUsd": 0.649916,
+    "durationMs": 132208.13225,
+    "hash": "6bd3d38f22811d2aab6d939b618fb435de9ed279517f2bb6aa39cf781a9f6ba2",
+    "systemPromptHash": "62432ae7b26b42f4c302aeabeb13efcbb13c11faf5a5aaa6050e923f6991528f",
+    "userPromptHash": "09c7eca8e36507e233b68c6b4a185ef9c522ed6ac62709e13a89b77719518328"
+  },
+  "run": 1
+}

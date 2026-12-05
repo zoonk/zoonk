@@ -1,0 +1,11 @@
+{
+  "costUsd": 0.022600000000000002,
+  "keyFlaws": [
+    {
+      "itemLocator": "confirmations[0]",
+      "keyedAnswer": "[2, 3]",
+      "kind": "wrongKey",
+      "workedAnswer": "Only option 2 is supported. The writer says tutorials help a lot at first but does not compare their usefulness across stages. Option 3 adds that comparison with “primarily.”"
+    }
+  ]
+}
