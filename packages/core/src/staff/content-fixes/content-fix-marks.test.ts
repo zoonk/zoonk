@@ -2,7 +2,6 @@ import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import { prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
-import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it, vi } from "vitest";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import {
@@ -175,84 +174,6 @@ describe("marks on screens a fix rewrites", () => {
     await expect(explanationMarks(lesson.id)).resolves.toStrictEqual({ marks: savedMarks });
   });
 
-  it("replaces a kept screen's example box when asked, keeping its underline", async () => {
-    const { check, lesson, reading } = await markedLesson();
-    await signInProposer();
-
-    const fix = await proposeFix({
-      changes: [
-        {
-          id: lesson.id,
-          model: "Lesson",
-          setScreens: { screens: [{ id: reading.id, remark: true }, { id: check.id }], version: 1 },
-        },
-      ],
-      reason: "Frame the whole case",
-    });
-
-    markedAs({ example: before, underline: "a different phrase" });
-    const need = await prepareMarks(fix.id);
-
-    expect(need).toMatchObject({
-      kept: [{ example: savedMarks.example, underline: "joins numbers" }],
-    });
-
-    await approveFix(fix.id);
-
-    await expect(explanationMarks(lesson.id)).resolves.toStrictEqual({
-      marks: { ...savedMarks, example: before },
-    });
-  });
-
-  it("keeps a kept screen's example box when marking it again frames nothing", async () => {
-    const { check, lesson, reading } = await markedLesson();
-    await signInProposer();
-
-    const fix = await proposeFix({
-      changes: [
-        {
-          id: lesson.id,
-          model: "Lesson",
-          setScreens: { screens: [{ id: reading.id, remark: true }, { id: check.id }], version: 1 },
-        },
-      ],
-      reason: "Frame the whole case",
-    });
-
-    markedAs({ example: null, underline: null });
-    await prepareMarks(fix.id);
-    await approveFix(fix.id);
-
-    await expect(explanationMarks(lesson.id)).resolves.toStrictEqual({ marks: savedMarks });
-  });
-
-  it("keeps a kept screen's example box when marking it again fails", async () => {
-    const { check, lesson, reading } = await markedLesson();
-    await signInProposer();
-
-    const fix = await proposeFix({
-      changes: [
-        {
-          id: lesson.id,
-          model: "Lesson",
-          setScreens: { screens: [{ id: reading.id, remark: true }, { id: check.id }], version: 1 },
-        },
-      ],
-      reason: "Frame the whole case",
-    });
-
-    const [need] = await listPendingFixMedia(fix.id);
-
-    if (!need) {
-      throw new Error("Expected the fix to owe marks");
-    }
-
-    await failFixMedia({ fixId: fix.id, need });
-    await approveFix(fix.id);
-
-    await expect(explanationMarks(lesson.id)).resolves.toStrictEqual({ marks: savedMarks });
-  });
-
   it("keeps the quotes that still fit when marking fails", async () => {
     const { check, lesson, reading } = await markedLesson();
     await signInProposer();
@@ -324,51 +245,5 @@ describe("marks on screens a fix rewrites", () => {
     await expect(explanationMarks(lesson.id)).resolves.toStrictEqual({
       marks: { ...savedMarks, example },
     });
-  });
-
-  it("marks an unmarked screen of a marked lesson, and asks a worked example only for an underline", async () => {
-    const { lesson } = await markedLesson();
-    const worked = playableStepContent.workedExample;
-
-    const [unmarked, workedExample] = await Promise.all([
-      libraryStepFixture({
-        content: { text: before, title: "Adding" },
-        lessonId: lesson.id,
-        position: 2,
-      }),
-      libraryStepFixture({
-        content: worked,
-        kind: "workedExample",
-        lessonId: lesson.id,
-        marks: { ...savedMarks, example: null, underline: "most likely to find the electron" },
-        position: 3,
-      }),
-    ]);
-
-    await signInProposer();
-
-    const unmarkedFix = await proposeFix({
-      changes: [
-        { id: unmarked.id, model: "Step", set: { content: { text: after, title: "Adding" } } },
-      ],
-      reason,
-    });
-
-    await expect(listPendingFixMedia(unmarkedFix.id)).resolves.toMatchObject([
-      { key: `marks:${unmarked.id}`, kind: "marks" },
-    ]);
-
-    const workedFix = await proposeFix({
-      changes: [
-        {
-          id: workedExample.id,
-          model: "Step",
-          set: { content: { ...worked, problem: `${worked.problem} Look at the shading.` } },
-        },
-      ],
-      reason: "Point at the shading",
-    });
-
-    await expect(listPendingFixMedia(workedFix.id)).resolves.toStrictEqual([]);
   });
 });

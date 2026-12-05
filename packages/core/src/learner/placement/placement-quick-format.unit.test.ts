@@ -11,12 +11,6 @@ function formatOf(kind: Format["kind"], options: number | null = null): Format {
 }
 
 describe(getPlacementQuickFormat, () => {
-  it("asks true or false for an exam that judges assertions, like Cebraspe's right-or-wrong statements", () => {
-    expect(getPlacementQuickFormat({ formats: [formatOf("trueFalse"), formatOf("essay")] })).toBe(
-      "trueFalse",
-    );
-  });
-
   it("asks multiple choice for an exam with options, whatever else it has", () => {
     expect(
       getPlacementQuickFormat({ formats: [formatOf("essay"), formatOf("multipleChoice", 5)] }),

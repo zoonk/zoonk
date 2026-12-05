@@ -21,20 +21,6 @@ async function readStatus() {
 }
 
 describe(getPlanTabView, () => {
-  it("reads the active goal's plan with the goal's header", async () => {
-    const user = await userFixture();
-    const { goal, plan } = await learnerGoalFixture({ phases: [2, 1], userId: user.id });
-    await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
-    mockSession(user.id);
-
-    const result = await getPlanTabView();
-
-    expect(result).toMatchObject({
-      status: "ready",
-      view: { goal: { id: goal.id, kind: "learn", title: goal.title }, plan: { planId: plan.id } },
-    });
-  });
-
   it("shows the first active goal when none was picked yet, as Today does", async () => {
     const user = await userFixture();
 

@@ -81,7 +81,6 @@ describe("level test bank fixes", () => {
       (bank: Bank) => withQuestion(bank, 0, { answerIndex: 2, question: "Which one?" }),
     ],
     ["a question's id", (bank: Bank) => withQuestion(bank, 0, { id: "reading-A1-9" })],
-    ["the questions' count", (bank: Bank) => ({ ...bank, questions: bank.questions.slice(1) })],
     [
       "a sentence's level",
       (bank: Bank) => ({

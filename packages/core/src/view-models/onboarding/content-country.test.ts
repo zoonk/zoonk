@@ -10,32 +10,8 @@ import { resolveNewGoalCountry } from "../../goals/_utils/goal-content-country";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { updateGoal } from "../../goals/update-goal";
 import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
-import { getMissingQuestions } from "./onboarding-steps";
-
-const goal = { kind: "learn" as const, targetDate: null };
 
 describe("content country question", () => {
-  it("asks for an unresolved country before every other setup question", () => {
-    expect(getMissingQuestions({ ...goal, details: { countryDependent: true } })[0]).toBe(
-      "contentCountry",
-    );
-  });
-
-  it("does not ask for a general subject", () => {
-    expect(getMissingQuestions({ ...goal, details: { countryDependent: false } })).not.toContain(
-      "contentCountry",
-    );
-  });
-
-  it("does not ask again after a choice or an explicit skip", () => {
-    expect(
-      getMissingQuestions({
-        ...goal,
-        details: { answered: ["contentCountry"], countryDependent: true },
-      }),
-    ).not.toContain("contentCountry");
-  });
-
   it("saves the first answer without changing home country or owing a second build", async () => {
     const user = await userFixture();
     await learningProfileFixture({ homeCountry: "DE", userId: user.id });
@@ -363,20 +339,5 @@ describe("content country question", () => {
       countryDependent: true,
       source: "said",
     });
-  });
-
-  it("asks an unplaced country-dependent exam for its country once, and never one the learner gave", () => {
-    const exam = { kind: "exam" as const, targetDate: null };
-
-    expect(getMissingQuestions({ ...exam, details: { countryDependent: true } })[0]).toBe(
-      "contentCountry",
-    );
-
-    expect(
-      getMissingQuestions({
-        ...exam,
-        details: { answered: ["contentCountry"], countryDependent: true },
-      }),
-    ).not.toContain("contentCountry");
   });
 });

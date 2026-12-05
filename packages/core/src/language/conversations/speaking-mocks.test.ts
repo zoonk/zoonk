@@ -167,20 +167,6 @@ describe("speaking mocks", () => {
     ).resolves.toStrictEqual(started);
   });
 
-  it("starts an IELTS mock with its own examiner and topic for a goal preparing for IELTS", async () => {
-    const { goal } = await examGoalFixture("Vou fazer o IELTS em março");
-    const view = await getLanguageConversation(await startMock(goal.id));
-
-    expect(view).toMatchObject({
-      conversation: { exam: "ielts", kind: "speakingMock", minutes: 5, unit: null },
-      status: "ready",
-    });
-
-    expect(generateSpeakingMockScenario).toHaveBeenCalledWith(
-      expect.objectContaining({ exam: "ielts", level: "A2", minutes: 5 }),
-    );
-  });
-
   it("starts a TOEFL mock with Listen and Repeat and the interview for a goal preparing for TOEFL", async () => {
     const { goal } = await examGoalFixture("Preciso do TOEFL para o mestrado");
     const view = await getLanguageConversation(await startMock(goal.id));

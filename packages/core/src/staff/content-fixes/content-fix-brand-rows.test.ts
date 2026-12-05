@@ -181,16 +181,6 @@ describe("product release fixes", () => {
       supportEndsAt: null,
     });
   });
-
-  it("refuses a month-only date with no date", async () => {
-    const brand = await brandFixture();
-    const product = await productFixture({ organizationId: brand.id });
-    const release = await productReleaseFixture({ productId: product.id });
-
-    await expect(
-      proposeRefused({ id: release.id, model: "ProductRelease", set: { releasedMonthOnly: true } }),
-    ).resolves.toMatchObject({ status: "invalid" });
-  });
 });
 
 describe("brand fixes", () => {

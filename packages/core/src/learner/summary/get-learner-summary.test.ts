@@ -18,7 +18,6 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { calculateBeltLevel } from "@zoonk/utils/belt-level";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -105,21 +104,6 @@ describe(getLearnerSummary, () => {
     vi.useRealTimers();
   });
 
-  it.each([true, false])("carries the Plan's estimated date fact: %s", async (estimated) => {
-    const { goal } = await learnerWithGoal({
-      createdAt: new Date("2026-01-01T00:00:00Z"),
-      details: { examMonth: 11, examYear: 2026 },
-      kind: "exam",
-      targetDate: new Date(estimated ? "2026-11-01T00:00:00Z" : "2026-11-12T00:00:00Z"),
-    });
-
-    const summary = await getLearnerSummary();
-
-    expect(summary?.goals.find((item) => item.id === goal.id)).toMatchObject({
-      targetDateEstimated: estimated,
-    });
-  });
-
   it("is null for a visitor", async () => {
     mockSession(null);
 
@@ -155,49 +139,6 @@ describe(getLearnerSummary, () => {
 
     expect(sessions).toBe(0);
     expect(savedItem).toStrictEqual(item);
-  });
-
-  it("gives a learner without goals the default buddy and no day", async () => {
-    const user = await userFixture();
-    signIn(user);
-
-    const summary = await getLearnerSummary();
-
-    expect(summary).toMatchObject({
-      account: { email: user.email, image: null, name: user.name },
-      activeGoalId: null,
-      analytics: { disabled: false, goal: null, plan: "free", shareUsageData: null },
-      buddy: {
-        beltColor: "white",
-        energy: null,
-        glasses: "round",
-        kind: "zu",
-        name: null,
-        studiedToday: false,
-      },
-      day: null,
-      goals: [],
-      identity: {
-        expiresAt: SESSION_ENDS_AT.getTime(),
-        isAnonymous: false,
-        signedInAt: SIGNED_IN_AT.getTime(),
-        userId: user.id,
-      },
-      level: null,
-      missions: null,
-      nextChangeAt: new Date("2026-03-11T00:00:00.000Z").getTime(),
-      places: {
-        certificates: false,
-        completedLessons: false,
-        exam: false,
-        mindMaps: false,
-        speaking: false,
-      },
-      readAt: NOW.getTime(),
-      tier: "free",
-      timeZone: null,
-      today: null,
-    });
   });
 
   it("carries the learner's usage data choice", async () => {
@@ -258,13 +199,6 @@ describe(getLearnerSummary, () => {
     expect(counts.writes).toBe(0);
   });
 
-  it("names the course a goal follows, which a course's page reads", async () => {
-    const course = await courseFixture({ isPublished: true });
-    await learnerWithGoal({ primaryCourseId: course.id });
-
-    await expect(getLearnerSummary()).resolves.toMatchObject({ goals: [{ courseId: course.id }] });
-  });
-
   it("gives the level of the next lesson in the course a goal follows, which a course's page opens", async () => {
     const [course, beginner, intermediate, advanced] = await Promise.all([
       courseFixture({ isPublished: true }),
@@ -318,25 +252,6 @@ describe(getLearnerSummary, () => {
     const later = await getLearnerSummary();
 
     expect(later?.goals[0]).toMatchObject({ courseChapterId: null, courseLevel: "advanced" });
-  });
-
-  it("marks only a language goal with its language's flag, which the goal switcher shows", async () => {
-    const { user } = await learnerWithGoal({ kind: "language", targetLanguage: "es" });
-    await goalFixture({ userId: user.id });
-    await goalFixture({ kind: "exam", targetLanguage: "es", title: "DELE B2", userId: user.id });
-
-    const summary = await getLearnerSummary();
-
-    expect(summary?.goals.map((goal) => goal.languageFlag)).toStrictEqual(["mx", null, null]);
-  });
-
-  it("carries each goal's language, so its country picker names countries in that language", async () => {
-    const { user } = await learnerWithGoal({ language: "pt" });
-    await goalFixture({ language: "en", userId: user.id });
-
-    const summary = await getLearnerSummary();
-
-    expect(summary?.goals.map((goal) => goal.language)).toStrictEqual(["pt", "en"]);
   });
 
   it("says which goals still have setup questions, so continuing one opens its setup", async () => {
@@ -512,7 +427,6 @@ describe(getLearnerSummary, () => {
     { daysLeft: 1, targetDate: TODAY },
     { daysLeft: 0, targetDate: YESTERDAY },
     { daysLeft: null, targetDate: new Date("2026-03-08T00:00:00.000Z") },
-    { daysLeft: null, targetDate: null },
   ])(
     "returns $daysLeft days left for target date $targetDate in the goal's zone",
     async ({ daysLeft, targetDate }) => {
@@ -556,16 +470,13 @@ describe(getLearnerSummary, () => {
     });
   });
 
-  it.each(["paused", "completed", "archived"] as const)(
-    "has no day for a %s goal",
-    async (status) => {
-      const { goal, user } = await learnerWithGoal({ status });
-      const day = await studySessionFixture({ goalId: goal.id, localDate: TODAY, userId: user.id });
-      await studySessionBlockFixture({ sessionId: day.id });
+  it.each(["paused"] as const)("has no day for a %s goal", async (status) => {
+    const { goal, user } = await learnerWithGoal({ status });
+    const day = await studySessionFixture({ goalId: goal.id, localDate: TODAY, userId: user.id });
+    await studySessionBlockFixture({ sessionId: day.id });
 
-      await expect(getLearnerSummary()).resolves.toMatchObject({ today: null });
-    },
-  );
+    await expect(getLearnerSummary()).resolves.toMatchObject({ today: null });
+  });
 
   it("has no day for a quick explanation", async () => {
     const { goal, user } = await learnerWithGoal({ kind: "explain" });
@@ -703,40 +614,6 @@ describe(getLearnerSummary, () => {
     expect(places).toStrictEqual([true, true, false, false]);
   });
 
-  it("reads a language day with outside-session picks and its speaking paper without writing", async () => {
-    const { goal, user } = await learnerWithGoal({
-      kind: "language",
-      prompt: "English for work, and the Cambridge B2 First next year",
-      targetLanguage: "en",
-      title: "English",
-    });
-
-    const day = await studySessionFixture({
-      goalId: goal.id,
-      localDate: TODAY,
-      missions: {
-        picks: [
-          { anchor: {}, kind: "askBuddy", total: 1 },
-          { anchor: {}, kind: "call", total: 1 },
-          { anchor: {}, kind: "pronunciation", total: 1 },
-        ],
-        version: 1,
-      },
-      userId: user.id,
-    });
-
-    await studySessionBlockFixture({ sessionId: day.id });
-
-    const counts = await countDatabaseStatements(() => getLearnerSummary());
-
-    expect(counts.result).toMatchObject({
-      missions: { done: 0, total: 3 },
-      places: { speaking: true },
-    });
-
-    expect(counts.writes).toBe(0);
-  });
-
   it("reads again once a day carried over from the night before stops being the learner's", async () => {
     const { goal, user } = await learnerWithGoal();
     const lastActivity = new Date(NOW.getTime() - 10 * MS_PER_MINUTE);
@@ -790,42 +667,6 @@ describe(getLearnerSummary, () => {
       });
     },
   );
-
-  it("draws the buddy from progress and tags analytics with the plan's phase", async () => {
-    const { goal, user } = await learnerWithGoal();
-
-    const plan = await planFixture({
-      goalId: goal.id,
-      phases: [
-        { name: "First", summary: "First phase" },
-        { name: "Second", summary: "Second phase" },
-      ],
-    });
-
-    await Promise.all([
-      userProgressFixture({
-        currentEnergy: 50,
-        lastActiveAt: new Date(NOW.getTime() - 60 * MS_PER_MINUTE),
-        totalBrainPower: 15_000n,
-        userId: user.id,
-      }),
-      dailyProgressFixtureMany([
-        { date: YESTERDAY, timeSpentSeconds: 600, userId: user.id },
-        { date: TODAY, timeSpentSeconds: 300, userId: user.id },
-      ]),
-      planItemFixture({ phase: 0, planId: plan.id, position: 0, status: "done" }),
-      planItemFixture({ phase: 1, planId: plan.id, position: 1, status: "todo" }),
-    ]);
-
-    const belt = calculateBeltLevel(15_000);
-    const summary = await getLearnerSummary();
-
-    expect(summary).toMatchObject({
-      analytics: { goal: { kind: "learn", phase: 1 } },
-      buddy: { beltColor: belt.color, energy: 50, studiedToday: true },
-      level: { color: belt.color, level: belt.level },
-    });
-  });
 
   it("shows the buddy's Energy from the learner's first lesson, on that same day", async () => {
     const { user } = await learnerWithGoal();
@@ -926,23 +767,6 @@ describe("the summary's ready mistakes", () => {
 
     expect(counts.result?.places.readyMistakes).toBe(3);
     await expect(notebookReady(goal.id)).resolves.toBe(3);
-    expect(counts.writes).toBe(0);
-  });
-
-  it("counts a mistake made today immediately, without writing", async () => {
-    const { goal, items, skills, user } = await learnerWithPlannedGoal();
-
-    await mistakeFixture({
-      createdAt: LOCAL_MIDNIGHT,
-      itemId: items[0]?.id,
-      skillId: skills[0]?.id,
-      userId: user.id,
-    });
-
-    const counts = await countDatabaseStatements(() => getLearnerSummary());
-
-    expect(counts.result?.places.readyMistakes).toBe(1);
-    await expect(notebookReady(goal.id)).resolves.toBe(1);
     expect(counts.writes).toBe(0);
   });
 

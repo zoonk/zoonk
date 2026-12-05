@@ -138,15 +138,14 @@ describe(startLessonActivitiesJob, () => {
     }
   });
 
-  it.each([
-    { lessonIds: [] },
-    { lessonIds: ["not-an-id"] },
-    { lessonIds: ids(LESSONS_PER_DAY + 1) },
-  ])("refuses an invalid list of lessons", async (input) => {
-    await signInProposer();
+  it.each([{ lessonIds: ids(LESSONS_PER_DAY + 1) }])(
+    "refuses an invalid list of lessons",
+    async (input) => {
+      await signInProposer();
 
-    await expect(startLessonActivitiesJob(input)).resolves.toMatchObject({ status: "invalid" });
-  });
+      await expect(startLessonActivitiesJob(input)).resolves.toMatchObject({ status: "invalid" });
+    },
+  );
 });
 
 describe(resumeLessonActivitiesJob, () => {

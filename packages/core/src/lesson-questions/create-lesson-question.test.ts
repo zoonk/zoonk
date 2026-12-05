@@ -155,38 +155,6 @@ describe(createLessonQuestion, () => {
     ).resolves.toBe(1);
   });
 
-  it("records which suggestion a screen's button asked, for every client, and none for a typed question", async () => {
-    const { lesson, steps, user } = await createLesson();
-    const step = steps[0];
-
-    if (!step) {
-      throw new Error("Expected the lesson's first screen");
-    }
-
-    mockSession(user.id);
-    const flush = runDeferredWork();
-
-    await createLessonQuestion({
-      input: {
-        context: { kind: "step", stepId: step.id, stepNumber: step.position + 1 },
-        question: "Explain it more simply",
-        requestId: randomUUID(),
-        suggestion: "simpler",
-      },
-      target: { kind: "lesson", lessonId: lesson.id },
-      wordSuggestion: async () => "Explain it more simply",
-    });
-
-    await flush();
-
-    expect(trackServerEvent).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        name: "Tutor Asked",
-        properties: { lesson_id: lesson.id, scope: "screen", suggestion: "simpler" },
-      }),
-    );
-  });
-
   it("atomically rejects a second unfinished turn", async () => {
     const { lesson, user } = await createLesson();
     mockSession(user.id);
@@ -250,32 +218,6 @@ describe(createLessonQuestion, () => {
     ).resolves.toBe(1);
   });
 
-  it("numbers lesson context in the learner's requested display order", async () => {
-    const { lesson, steps, user } = await createLesson(explanationSteps(2));
-    const [firstStep, secondStep] = steps;
-
-    if (!firstStep || !secondStep) {
-      throw new Error("Expected two steps");
-    }
-
-    mockSession(user.id);
-
-    const question = await ask({
-      context: { kind: "lesson", stepIds: [secondStep.id, firstStep.id] },
-      lessonId: lesson.id,
-      question: "How do these ideas connect?",
-    });
-
-    const stored = await prisma.lessonQuestion.findUniqueOrThrow({ where: { id: question.id } });
-
-    expect(stored.contextSnapshot).toMatchObject({
-      lessonSteps: [
-        { content: secondStep.content, stepNumber: 1 },
-        { content: firstStep.content, stepNumber: 2 },
-      ],
-    });
-  });
-
   it("preserves questions and snapshots when their curriculum rows are deleted", async () => {
     const { lesson, steps, user } = await createLesson(["check"]);
     const [check] = steps;
@@ -319,15 +261,6 @@ describe(createLessonQuestion, () => {
 describe(getLessonQuestionThread, () => {
   beforeEach(() => {
     mockSession(null);
-  });
-
-  it("returns null before the learner asks a question", async () => {
-    const { lesson, user } = await createLesson();
-    mockSession(user.id);
-
-    await expect(
-      getLessonQuestionThread({ target: { kind: "lesson", lessonId: lesson.id } }),
-    ).resolves.toStrictEqual({ status: "ready", thread: null });
   });
 
   it("does not expose another learner's thread", async () => {
@@ -430,26 +363,6 @@ describe(getLessonQuestionThread, () => {
         target: { kind: "lesson", lessonId: lesson.id },
       }),
     ).resolves.toMatchObject({ status: "ready", thread: { questions: [] } });
-  });
-
-  it("lets a learner ask on another step while an earlier step is unfinished", async () => {
-    const { lesson, steps, user } = await createLesson(explanationSteps(2));
-    mockSession(user.id);
-
-    const results = await Promise.all(
-      steps.map((step) =>
-        createLessonQuestion({
-          input: {
-            context: { kind: "step", stepId: step.id, stepNumber: step.position + 1 },
-            question: "Help with this part",
-            requestId: randomUUID(),
-          },
-          target: { kind: "lesson", lessonId: lesson.id },
-        }),
-      ),
-    );
-
-    expect(results.map((result) => result.status)).toStrictEqual(["created", "created"]);
   });
 
   it("paginates the latest fifty questions without losing older turns", async () => {

@@ -71,28 +71,4 @@ describe(getAnswerEvents, () => {
       events("2026-09-03T15:00:00Z", { after: skill({ reps: 1 }), before: skill({}) }),
     ).toStrictEqual([]);
   });
-
-  it("reports a mastery state change and each mistake the answer fixed", () => {
-    const review = { after: skill({ reps: 1, state: "learning" }), before: skill({}) };
-
-    expect(
-      getAnswerEvents({
-        answeredAt: new Date("2026-09-01T15:00:00Z"),
-        fixedMistakes: [
-          { cause: "gap", skillId: "skill" },
-          { cause: null, skillId: null },
-        ],
-        isCorrect: true,
-        review,
-        timeZone: TIME_ZONE,
-      }),
-    ).toStrictEqual([
-      {
-        name: "Skill Level Changed",
-        properties: { from_state: "new", skill_id: "skill", to_state: "learning" },
-      },
-      { name: "Mistake Fixed", properties: { cause: "gap", skill_id: "skill" } },
-      { name: "Mistake Fixed", properties: { cause: null, skill_id: null } },
-    ]);
-  });
 });

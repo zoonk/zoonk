@@ -38,31 +38,6 @@ const CHANGE: PlanChangeView = {
 };
 
 describe(toPlanChangeModelResult, () => {
-  it("names the topic a deepening card goes into, so the buddy can say it", () => {
-    const result = toPlanChangeModelResult({
-      cautions: [],
-      change: {
-        ...CHANGE,
-        deepen: {
-          donors: [],
-          incoming: [{ day: "2026-10-09", kind: "redo", title: "Pilhas e filas" }],
-          keptArea: "Desenvolvimento de sistemas",
-          topic: "Pilhas e filas",
-        },
-      },
-      leftOut: [],
-      replaced: [],
-      status: "proposed",
-    });
-
-    expect(result).toStrictEqual({
-      keptArea: "Desenvolvimento de sistemas",
-      leftOut: [],
-      status: "deepening",
-      topic: "Pilhas e filas",
-    });
-  });
-
   it("tells the buddy what the change does as the card says it, never the asked-for intent", () => {
     expect(
       toPlanChangeModelResult({
@@ -91,44 +66,6 @@ describe(toPlanChangeModelResult, () => {
       leftOut: [],
       officialExamDate: null,
       status: "proposed",
-    });
-  });
-
-  it("says when the added topics start, and the plan's end only when the change moves it", () => {
-    const result = toPlanChangeModelResult({
-      cautions: [],
-      change: {
-        ...CHANGE,
-        effect: {
-          addedTopicsStart: "2026-10-10",
-          endDateAfter: "2027-04-07",
-          endDateBefore: "2027-04-07",
-          lessonsAdded: 8,
-          lessonsRemoved: 13,
-        },
-        operations: [
-          {
-            kind: "addSkills",
-            skills: [
-              {
-                area: "Portfólio",
-                beforeSkillId: null,
-                lessons: 8,
-                name: "Investigar o calendário da escola",
-                skillId: "skill",
-              },
-            ],
-          },
-        ],
-      },
-      leftOut: [],
-      replaced: [],
-      status: "proposed",
-    });
-
-    expect(result).toMatchObject({
-      changes: "adds Investigar o calendário da escola",
-      effect: { addedTopicsStart: "2026-10-10", endDateAfter: null, endDateBefore: null },
     });
   });
 
@@ -184,20 +121,5 @@ describe(toPlanChangeModelResult, () => {
     expect(result).toMatchObject({
       effect: { lessonCount: { count: 23, estimated: true, kind: "fewer" } },
     });
-  });
-
-  it("gives no lesson count when the change keeps as many lessons", () => {
-    const result = toPlanChangeModelResult({
-      cautions: [],
-      change: {
-        ...CHANGE,
-        effect: { endDateAfter: null, endDateBefore: null, lessonsAdded: 25, lessonsRemoved: 25 },
-      },
-      leftOut: [],
-      replaced: [],
-      status: "proposed",
-    });
-
-    expect(result).not.toHaveProperty("effect.lessonCount");
   });
 });

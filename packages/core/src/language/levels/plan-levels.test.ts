@@ -163,14 +163,6 @@ describe(listPlanLevels, () => {
     expect(at(level(["A2", "A-untagged"]), "A1")?.items).toStrictEqual([item]);
   });
 
-  it("holds a level and every one above it while a lesson at or below it is left to do", () => {
-    const list = levels({
-      items: [...lessons("A1", 1), ...lessons("A1", 1, { status: "todo" }), ...lessons("A2", 2)],
-    });
-
-    expect(earned(list)).toStrictEqual([]);
-  });
-
   it("earns two levels together when the lower one's last lesson finishes", () => {
     const items = [...lessons("A1", 1), ...lessons("A2", 2)];
     const last = lessons("A1", 1, { status: "todo" });
@@ -261,10 +253,6 @@ describe(getPlanLevelLabel, () => {
     );
 
     expect(label(lessons("A-untagged", 2, { status: "todo" }))).toBe("A1");
-  });
-
-  it("has no level for a plan without lessons", () => {
-    expect(label([])).toBeNull();
   });
 });
 

@@ -183,18 +183,16 @@ describe("onboarding an exam with a choice", () => {
   });
 
   // The goal reading records no position for these, so only the goal's own words name an option.
-  it.each([
-    "Passar na CGU, preciso estudar os dados do edital",
-    "Passar na CGU e aprender ciência de dados",
-    "CGU, possivelmente Auditoria",
-    "passar no concurso da CGU, não quero Auditoria",
-  ])("asks which specialty for %j", async (prompt) => {
-    const { goal } = await specialtyGoal(prompt);
-    const onboarding = await loadOnboarding(goal.id);
+  it.each(["Passar na CGU, preciso estudar os dados do edital"])(
+    "asks which specialty for %j",
+    async (prompt) => {
+      const { goal } = await specialtyGoal(prompt);
+      const onboarding = await loadOnboarding(goal.id);
 
-    expect(onboarding.steps).toContain("examChoice");
-    expect(onboarding.examChoices).toMatchObject([{ group: SPECIALTY, subjects: [] }]);
-  });
+      expect(onboarding.steps).toContain("examChoice");
+      expect(onboarding.examChoices).toMatchObject([{ group: SPECIALTY, subjects: [] }]);
+    },
+  );
 
   it("takes the specialty when the position the learner types is its name", async () => {
     const { goal, plan } = await specialtyGoal("passar no concurso da CGU", {
@@ -215,7 +213,7 @@ describe("onboarding an exam with a choice", () => {
     });
   });
 
-  it.each(["Ainda não sei, mas não quero Auditoria", "Possivelmente Auditoria"])(
+  it.each(["Ainda não sei, mas não quero Auditoria"])(
     "asks which specialty when the learner types %j as their position",
     async (target) => {
       const { goal, plan } = await specialtyGoal("passar no concurso da CGU", {

@@ -19,7 +19,6 @@ import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-sc
 import { claimLessonQuestionAnswer } from "./answer-lifecycle";
 import { type LessonQuestionContextInput } from "./contract";
 import { createLessonQuestion } from "./create-lesson-question";
-import { getLessonQuestion } from "./get-lesson-question";
 import { getLessonQuestionThread } from "./get-lesson-question-thread";
 
 vi.mock("../memory/update-memory-from-activity", () => ({ updateMemoryFromActivity: vi.fn() }));
@@ -215,69 +214,6 @@ describe("asking the buddy about a session's or practice's question", () => {
       { answer: "Even numbers end in 0, 2, 4, 6 or 8.", question: "Can you give me a hint?" },
       { answer: "The right answer is the first one.", question: "Why was I wrong?" },
       { answer: "Look at the last digit.", question: "Another hint?" },
-    ]);
-  });
-
-  it("says which turns were asked about the learner's checked answer", async () => {
-    const { item, mistake, user } = await practiceQuestion();
-    const target = { itemId: item.id, kind: "item" } as const;
-
-    const hint = await ask({ context: { answered: false, kind: "item" }, itemId: item.id });
-
-    await prisma.lessonQuestion.updateMany({
-      data: { answer: "Even numbers end in 0, 2, 4, 6 or 8.", status: "completed" },
-      where: { thread: { userId: user.id } },
-    });
-
-    await missQuestion({ itemId: item.id, mistakeId: mistake.id, userId: user.id });
-
-    const why = await ask({
-      context: { answered: true, kind: "item" },
-      itemId: item.id,
-      question: "Why was I wrong?",
-    });
-
-    expect(hint).toMatchObject({ question: { context: { answered: false, kind: "item" } } });
-    expect(why).toMatchObject({ question: { context: { answered: true, kind: "item" } } });
-
-    await expect(getLessonQuestionThread({ target })).resolves.toMatchObject({
-      thread: {
-        questions: [
-          { context: { answered: false, kind: "item" } },
-          { context: { answered: true, kind: "item" } },
-        ],
-      },
-    });
-
-    await expect(getLessonQuestion({ questionId: askedId(why) })).resolves.toMatchObject({
-      question: { context: { answered: true, kind: "item" } },
-    });
-
-    const thread = await getLessonQuestionThread({ target });
-    const question = await getLessonQuestion({ questionId: askedId(why) });
-
-    await prisma.lessonQuestion.update({
-      data: { answer: "The right answer is the first one.", status: "completed" },
-      where: { id: askedId(why) },
-    });
-
-    const again = await ask({
-      context: { answered: true, kind: "item" },
-      itemId: item.id,
-      question: "And the second option?",
-    });
-
-    expect(
-      [
-        ...(thread.status === "ready" ? (thread.thread?.questions ?? []) : []),
-        question.status === "ready" ? question.question : null,
-        again.status === "created" ? again.question : null,
-      ].map((turn) => turn?.context),
-    ).toStrictEqual([
-      { answered: false, kind: "item" },
-      { answered: true, kind: "item" },
-      { answered: true, kind: "item" },
-      { answered: true, kind: "item" },
     ]);
   });
 

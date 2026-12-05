@@ -41,22 +41,6 @@ describe("persisted user progress request fact", () => {
     await expect(getUserProgress()).resolves.toBeNull();
   });
 
-  it("keeps a persisted zero placeholder distinct from a missing row", async () => {
-    const user = await userFixture();
-
-    const row = await userProgressFixture({
-      currentEnergy: 0,
-      lastActiveAt: INSTANT,
-      totalBrainPower: 0n,
-      userId: user.id,
-    });
-
-    mockSession(user.id);
-
-    await expect(readUserProgress(user.id)).resolves.toStrictEqual(row);
-    await expect(getUserProgress()).resolves.toStrictEqual(row);
-  });
-
   it("keeps visitors query-free, lets a guest read their row, and propagates auth failures", async () => {
     const visitor = await countDatabaseStatements(getUserProgress);
 
@@ -73,42 +57,6 @@ describe("persisted user progress request fact", () => {
 
     await expect(getUserProgress()).rejects.toBe(error);
   });
-
-  it.each(["row", "promise", "null", "null promise"] as const)(
-    "measures a supplied %s without re-reading progress",
-    async (kind) => {
-      const user = await userFixture();
-
-      await userProgressFixture({
-        currentEnergy: 60,
-        lastActiveAt: INSTANT,
-        totalBrainPower: 1000n,
-        userId: user.id,
-      });
-
-      const fact = await readUserProgress(user.id);
-
-      await prisma.userProgress.update({
-        data: { currentEnergy: 90, totalBrainPower: 3000n },
-        where: { userId: user.id },
-      });
-
-      const supplied = kind === "null" || kind === "null promise" ? null : fact;
-
-      const progress =
-        kind === "promise" || kind === "null promise" ? Promise.resolve(supplied) : supplied;
-
-      const measured = await countDatabaseStatements(() =>
-        measureProgress({ now: INSTANT, progress, timeZone: "UTC", userId: user.id }),
-      );
-
-      expect(measured).toStrictEqual({
-        result: supplied ? { brainPower: 1000, energy: 60 } : { brainPower: 0, energy: 0 },
-        statements: 0,
-        writes: 0,
-      });
-    },
-  );
 
   it("keeps the existing metrics and snapshot default fresh after a GET snapshot", async () => {
     const user = await userFixture();

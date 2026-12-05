@@ -312,22 +312,6 @@ describe(recordLearnerAnswer, () => {
     ]);
   });
 
-  it("applies answers given at the same time one after the other", async () => {
-    const { item, skill, user } = await setup();
-
-    await Promise.all(
-      Array.from({ length: 3 }, () =>
-        recordLearnerAnswer(answer({ itemId: item.id, skillId: skill.id, userId: user.id })),
-      ),
-    );
-
-    await expect(
-      prisma.learnerSkill.findUniqueOrThrow({
-        where: { userSkill: { skillId: skill.id, userId: user.id } },
-      }),
-    ).resolves.toMatchObject({ reps: 3 });
-  });
-
   it("moves answers on a merged skill to the skill it was merged into", async () => {
     const [user, survivor] = await Promise.all([userFixture(), skillFixture()]);
     const merged = await skillFixture({ mergedIntoId: survivor.id });

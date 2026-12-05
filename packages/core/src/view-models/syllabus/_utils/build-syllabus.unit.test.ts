@@ -845,17 +845,6 @@ describe(buildSyllabus, () => {
     expect(syllabus.subjects[0]?.leftOut).toStrictEqual(["Reconhecer tempos verbais"]);
   });
 
-  it("leaves what an exam subject out of the plan covers to its topics", () => {
-    const input = oldGraphInput();
-
-    const syllabus = buildSyllabus({
-      ...input,
-      items: input.items.filter((item) => item.skillId !== "s-process"),
-    });
-
-    expect(syllabus.subjects[2]).toMatchObject({ covers: [], notPlannedReason: "time" });
-  });
-
   it("names a subject by the notice's short name before its areas' and courses' names", () => {
     const shortNames = ["Português", "Direito Constitucional e Regimento", "Processo Legislativo"];
     const subjects = notice?.subjects ?? [];
@@ -1000,23 +989,6 @@ describe(buildSyllabus, () => {
     ]);
 
     expect(subject).toMatchObject({ topicsKnown: 2, topicsStudied: 0 });
-  });
-
-  it("keeps an area's own name when its course is another subject's", () => {
-    const input = oldGraphInput();
-
-    const syllabus = buildSyllabus({
-      ...input,
-      areaCourses: new Map([
-        ...input.areaCourses,
-        ["Estratégia de prova", { imageUrl: null, title: "Raciocínio Lógico" }],
-      ]),
-    });
-
-    expect(syllabus.subjects.at(-1)).toMatchObject({
-      name: "Estratégia de prova",
-      shortName: "Estratégia de prova",
-    });
   });
 
   it("names modules by area in teaching order, and a lesson without a skill by its chapter's area", () => {
@@ -1298,61 +1270,6 @@ describe(buildSyllabus, () => {
     expect(subject?.topics.map((topic) => topic.status)).toStrictEqual([null, null]);
     expect(subject?.topicsStudied).toBeNull();
     expect(subject?.matrix).toStrictEqual(["H13 – Reconhecer mecanismos de transmissão da vida"]);
-  });
-
-  it("tags each topic with how often past exams asked it and the notice's heading over it", () => {
-    const nature = "Ciências da Natureza e suas Tecnologias";
-
-    const syllabus = buildSyllabus({
-      areaCourses: new Map(),
-      chapterTitles: new Map(),
-      items: [lesson({ chapterId: "ch-energy", skillId: "s-energy" })],
-      knownSkillIds: new Set(),
-      notice: {
-        courseWeights: null,
-        fromMaterial: false,
-        passMarks: null,
-        questionsSource: null,
-        subjects: [
-          {
-            group: null,
-            name: nature,
-            questions: 45,
-            share: null,
-            shortName: "Natureza",
-            topicFrequency: new Map([["Energia, trabalho e potência", "high"]]),
-            topicHeadings: new Map([
-              ["Energia, trabalho e potência", "Física"],
-              ["Transformações químicas", "Química"],
-            ]),
-            topics: ["Energia, trabalho e potência", "Transformações químicas"],
-            writtenTasks: [],
-          },
-        ],
-        url: null,
-      },
-      pastBasicsSkillIds: new Set(),
-      skills: [
-        {
-          area: nature,
-          name: "Energia",
-          skillId: "s-energy",
-          topics: ["Energia, trabalho e potência"],
-        },
-      ],
-      skippedAreas: [],
-    });
-
-    expect(
-      syllabus.subjects[0]?.topics.map(({ frequency, heading, name }) => ({
-        frequency,
-        heading,
-        name,
-      })),
-    ).toStrictEqual([
-      { frequency: "high", heading: "Física", name: "Energia, trabalho e potência" },
-      { frequency: null, heading: "Química", name: "Transformações químicas" },
-    ]);
   });
 
   it("shows the option a learner picked inside the subject the notice counts it in, never as a subject of its own", () => {

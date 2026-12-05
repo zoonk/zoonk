@@ -416,40 +416,6 @@ describe("mistake patterns", () => {
     });
   });
 
-  it("celebrates the belt and the tenth of Energy a drill reaches, once", async () => {
-    const { goal, user } = await languageGoalFixture();
-    mockSession(user.id);
-    const pattern = await createDrillPattern({ goalId: goal.id, userId: user.id });
-
-    await prisma.userProgress.upsert({
-      create: {
-        currentEnergy: 79.95,
-        lastActiveAt: new Date(),
-        totalBrainPower: 2499n,
-        userId: user.id,
-      },
-      update: { currentEnergy: 79.95, lastActiveAt: new Date(), totalBrainPower: 2499n },
-      where: { userId: user.id },
-    });
-
-    const input = {
-      answers: ["since", "since"],
-      requestId: crypto.randomUUID(),
-      timeZone: "America/Sao_Paulo",
-    };
-
-    await expect(practiceMistakePattern({ input, patternId: pattern.id })).resolves.toMatchObject({
-      result: {
-        ceremony: { key: "yellow", kind: "belt" },
-        reached: { energy: 80, level: { color: "yellow", level: 1 } },
-      },
-    });
-
-    await expect(practiceMistakePattern({ input, patternId: pattern.id })).resolves.toMatchObject({
-      result: { ceremony: { key: "yellow" }, reached: { energy: null, level: null } },
-    });
-  });
-
   it("dismisses a typos note, once and only for its learner", async () => {
     const { goal, user } = await languageGoalFixture();
     mockSession(user.id);

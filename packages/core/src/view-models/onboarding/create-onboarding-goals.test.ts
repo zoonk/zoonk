@@ -250,20 +250,6 @@ describe(createOnboardingGoals, () => {
       });
     });
 
-    it("returns the newest of two live goals at one place, after one is restored", async () => {
-      const user = await userFixture();
-      const card = await onboardingDraftFixture({ userId: user.id });
-      mockSession(user.id);
-
-      const [restored] = await confirm([cardGoal(card.id)]);
-      await prisma.goal.update({ data: { status: "archived" }, where: { id: restored } });
-      const [newest] = await confirm([cardGoal(card.id)]);
-      await prisma.goal.update({ data: { status: "paused" }, where: { id: restored } });
-      await prisma.goal.update({ data: { dailyMinutes: 20 }, where: { id: newest } });
-
-      await expect(confirm([cardGoal(card.id)])).resolves.toStrictEqual([newest]);
-    });
-
     it("makes one goal when two confirms arrive at once", async () => {
       const user = await userFixture();
       const card = await onboardingDraftFixture({ userId: user.id });

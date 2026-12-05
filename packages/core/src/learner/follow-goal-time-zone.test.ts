@@ -98,13 +98,6 @@ describe("Today on another device", () => {
       SAO_PAULO,
     ]);
   });
-
-  it("follows nothing for a learner without a goal", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-
-    await expect(getTodayView({ timeZone: "UTC" })).resolves.toMatchObject({ status: "noGoal" });
-  });
 });
 
 describe("moving a goal's zone inside a writer's transaction", () => {

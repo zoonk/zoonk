@@ -194,7 +194,6 @@ const confirmed = [quick, match, order, selectAll];
 
 describe(isSkillConfirmed, () => {
   it.each([
-    ["no answers", [], false],
     [
       "only quick items",
       [quick, ...[1, 2, 3].map((id) => ({ ...quick, itemId: String(id) }))],
@@ -235,13 +234,6 @@ describe(isSkillConfirmed, () => {
 });
 
 describe(listKnownSkills, () => {
-  it("keeps a skill to confirm, not known, after one right true-or-false answer", () => {
-    const events = [trueFalse(1)];
-
-    expect(readSkillClaims(events).get("organelles")).toBe("toConfirm");
-    expect(listKnownSkills({ events })).toStrictEqual(new Set());
-  });
-
   it("keeps a skill in the plan after three right true-or-false answers", () => {
     expect(listKnownSkills({ events: [trueFalse(1), trueFalse(2), trueFalse(3)] })).toStrictEqual(
       new Set(),

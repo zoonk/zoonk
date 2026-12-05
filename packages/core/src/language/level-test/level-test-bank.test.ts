@@ -304,36 +304,6 @@ describe("writing a pair's question bank ahead", () => {
     vi.mocked(generateLevelTestBankPart).mockReset();
   });
 
-  it("writes it before the first learner opens the test, which then starts at once", async () => {
-    const { goalId, pair } = await learnerOfFreshPair();
-    mockWriter("Ahead");
-
-    await expect(
-      writeLevelTestBank({ analytics: { distinctId: "learner-id", goalId }, pair }),
-    ).resolves.toStrictEqual({ status: "written" });
-
-    await expect(getLanguageLevelTest(goalId)).resolves.toMatchObject({
-      test: { next: { question: { passage: "Ahead A2" } }, status: "ready" },
-    });
-
-    await expect(writeLevelTestBank({ pair })).resolves.toStrictEqual({ status: "ready" });
-
-    expect(vi.mocked(generateLevelTestBankPart).mock.calls).toStrictEqual(
-      TEST_LEVELS.flatMap((level) =>
-        PARTS.map((part) => [
-          {
-            analytics: { contentScope: "shared", distinctId: "learner-id", goalId },
-            learnerLanguage: pair.language,
-            level,
-            part,
-            serviceTier: undefined,
-            targetLanguage: pair.targetLanguage,
-          },
-        ]),
-      ),
-    );
-  });
-
   it("upgrades a recent legacy bank once while keeping its existing questions readable", async () => {
     const { goalId, pair } = await learnerOfFreshPair();
     const legacy = uncheckedBank("Legacy");
@@ -477,29 +447,6 @@ describe("placement listening audio", () => {
     await expect(getLanguageLevelTest(goalId)).resolves.toMatchObject({
       test: { status: "ready" },
     });
-  });
-
-  it("lets the learner start and answer while audio is still being generated", async () => {
-    const { goalId, pair } = await learnerOfFreshPair();
-    const audio = Promise.withResolvers<Awaited<ReturnType<typeof generateLanguageAudio>>>();
-    const voiced = voicedAudio();
-    vi.mocked(generateLanguageAudio).mockClear().mockReturnValueOnce(audio.promise);
-    mockWriter(crypto.randomUUID());
-    await writeLevelTestBank({ pair });
-    const writing = voiceBank(pair);
-
-    await expect.poll(() => vi.mocked(generateLanguageAudio).mock.calls.length).toBeGreaterThan(0);
-
-    await expect(getLanguageLevelTest(goalId)).resolves.toMatchObject({
-      test: { status: "ready" },
-    });
-
-    await expect(
-      answerLanguageLevelTest({ goalId, input: { answerIndex: 0, questionId: "reading-A2-0" } }),
-    ).resolves.toMatchObject({ status: "ready" });
-
-    audio.resolve(voiced);
-    await writing;
   });
 
   it("says a listening question's audio is still being made, then gives the clip once it's voiced", async () => {

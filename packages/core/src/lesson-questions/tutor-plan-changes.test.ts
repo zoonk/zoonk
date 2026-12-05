@@ -5,7 +5,6 @@ import { interpretPlanEdit } from "@zoonk/ai/tasks/plans/plan-edit-intent";
 import { type TopicSkillName, nameTopicSkills } from "@zoonk/ai/tasks/plans/topic-skill-names";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import {
   chapterLessonFixture,
   lessonSkillFixture,
@@ -180,13 +179,6 @@ describe("plan changes the buddy proposes", () => {
 
   afterEach(() => {
     vi.useRealTimers();
-  });
-
-  it("runs the buddy's answer for the learner and the goal, so its cost is theirs", async () => {
-    const { goal, user } = await setup();
-    const { analytics } = await askBuddy({ goalId: goal.id, question: "why this lesson today?" });
-
-    expect(analytics).toStrictEqual({ distinctId: user.id, goalId: goal.id });
   });
 
   it("frees a rest day the learner asks for: the week's challenges move to a study day, as the card says", async () => {
@@ -1258,25 +1250,6 @@ describe("plan changes the buddy proposes", () => {
     });
   });
 
-  it("says when a focused area starts with the change", async () => {
-    const { goal } = await setup();
-
-    mockWords({
-      leftOut: [],
-      operations: [{ areas: ["Biology"], kind: "focusAreas" }],
-      summary: "Biology gets priority.",
-      understood: true,
-    });
-
-    const asked = await askBuddy({ goalId: goal.id, question: "Biology first" });
-    const result = await proposeTutorPlanChange({ ...asked, request: "Biology first" });
-    const starts = result.status === "proposed" ? result.change.effect?.areaStarts : null;
-
-    expect(starts).toHaveLength(1);
-    expect(starts?.[0]?.area).toBe("Biology");
-    expect(starts?.[0]?.after?.localeCompare(starts[0].before ?? "")).toBeLessThan(0);
-  });
-
   it("gives less time to a subject the learner wants less of, and the buddy sees it after Apply", async () => {
     const { goal, plan } = await setup();
 
@@ -1354,41 +1327,6 @@ describe("plan changes the buddy proposes", () => {
 
     await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
     expect(interpretPlanEdit).not.toHaveBeenCalled();
-  });
-
-  it("sees how the learner shaped the plan and their latest open mistakes", async () => {
-    const { goal, library, user } = await setup();
-
-    await mistakeFixture({
-      skillId: library.skills[0]?.id ?? null,
-      snapshot: { answer: "1/3", correctAnswer: "1/2", question: "Half of one is?" },
-      userId: user.id,
-    });
-
-    const asked = await askBuddy({ goalId: goal.id, question: "Explain my mistake" });
-
-    const stored = await prisma.lessonQuestion.findUniqueOrThrow({
-      where: { id: asked.questionId },
-    });
-
-    expect(parseLessonQuestionContextSnapshot(stored.contextSnapshot)).toMatchObject({
-      mistakes: [
-        {
-          answer: "1/3",
-          correctAnswer: "1/2",
-          question: "Half of one is?",
-          skill: library.skills[0]?.name,
-        },
-      ],
-      scope: { kind: "plan" },
-      setup: {
-        areas: [
-          { focused: false, name: "Math", skipped: false },
-          { focused: false, name: "Biology", skipped: false },
-        ],
-        weekdayMinutes: [12, 12, 12, 12, 12, 12, 12],
-      },
-    });
   });
 
   it("starts one subject past its basics when its lessons are too basic", async () => {

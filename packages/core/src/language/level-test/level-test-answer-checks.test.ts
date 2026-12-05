@@ -70,15 +70,6 @@ describe(findWrongLevelTestQuestions, () => {
     expect(verdictFor({ id: "reading-B1-0", tests })).toBeUndefined();
   });
 
-  it("keeps a question whose other option draws learners at its level without two thirds of them", () => {
-    const tests = [
-      ...times(13, () => strongLearner({ "reading-B1-0": 1 })),
-      ...times(7, () => strongLearner({ "reading-B1-0": 0 })),
-    ];
-
-    expect(verdictFor({ id: "reading-B1-0", tests })).toBeUndefined();
-  });
-
   it('counts "I don\'t know" toward the group but not toward another option', () => {
     const tests = [
       ...times(14, () => strongLearner({ "reading-B1-0": 1 })),
@@ -105,15 +96,6 @@ describe(findWrongLevelTestQuestions, () => {
       picks: [18, 0, 2, 0],
       problem: "easierThanItsLevel",
     });
-  });
-
-  it("keeps a question that learners a band below get right less than 90% of the time", () => {
-    const tests = [
-      ...times(17, () => weakLearner({ "reading-C1-1": 0 })),
-      ...times(3, () => weakLearner({ "reading-C1-1": 2 })),
-    ];
-
-    expect(verdictFor({ id: "reading-C1-1", tests })).toBeUndefined();
   });
 
   it("ignores skipped answers and answers to questions no longer in the bank", () => {

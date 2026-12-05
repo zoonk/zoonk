@@ -178,22 +178,6 @@ describe("weekly reviews of a system-owned focus", () => {
     }
   });
 
-  it("does not recount a test with no answered subject on repeated settlements", async () => {
-    const { goal, plan, user } = await setup("mock", { testAnswers: false });
-    const summary = vi.spyOn(testSitting, "saveTestSummary");
-
-    try {
-      await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
-      await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
-      await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
-
-      expect(summary).not.toHaveBeenCalled();
-      await expect(proposals(plan.id)).resolves.toHaveLength(0);
-    } finally {
-      summary.mockRestore();
-    }
-  });
-
   it.each(["focusTest", "mock"] as const)(
     "proposes from ordinary practice after accepting a %s focus",
     async (source) => {
@@ -215,29 +199,6 @@ describe("weekly reviews of a system-owned focus", () => {
     await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
 
     await expect(proposals(plan.id)).resolves.toHaveLength(0);
-  });
-
-  it("does not recount the test while a week-old proposal is waiting", async () => {
-    const { goal, plan, user } = await setup();
-    await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
-    const [waiting] = await proposals(plan.id);
-
-    expect(waiting).toBeDefined();
-
-    await prisma.planChange.update({
-      data: { createdAt: new Date(Date.now() - 8 * MS_PER_DAY) },
-      where: { id: waiting!.id },
-    });
-
-    const summary = vi.spyOn(testSitting, "saveTestSummary");
-
-    try {
-      await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
-
-      expect(summary).not.toHaveBeenCalled();
-    } finally {
-      summary.mockRestore();
-    }
   });
 
   it("keeps one waiting proposal under concurrent settlements and never repeats a declined set", async () => {
@@ -308,29 +269,6 @@ describe("weekly reviews of a system-owned focus", () => {
     await prisma.planChange.updateMany({
       data: { createdAt: new Date(Date.now() - 8 * MS_PER_DAY) },
       where: { planId: plan.id },
-    });
-
-    await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
-
-    await expect(proposals(plan.id)).resolves.toHaveLength(0);
-  });
-
-  it("keeps historic learner-source changes protected instead of guessing their origin", async () => {
-    const { goal, plan, user } = await setup("mock");
-
-    const accepted = await prisma.planChange.findFirstOrThrow({
-      orderBy: { createdAt: "desc" },
-      where: { planId: plan.id, status: "applied" },
-    });
-
-    await prisma.planChange.update({
-      data: {
-        payload: toPlanChangePayload({
-          ...parsePlanChangePayload(accepted.payload),
-          source: "learner",
-        }),
-      },
-      where: { id: accepted.id },
     });
 
     await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });

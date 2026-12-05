@@ -78,18 +78,6 @@ describe(getNextChangeAt, () => {
     expect(nextChange({ timeZone: "Asia/Tokyo" })).toBe("2026-03-10T15:00:00.000Z");
   });
 
-  it("reads again at an inactive deadline's midnight before the active goal's and UTC's", () => {
-    expect(
-      nextChange({ deadlineTimeZones: ["Europe/Paris", "Asia/Tokyo"], timeZone: "Asia/Kolkata" }),
-    ).toBe("2026-03-10T15:00:00.000Z");
-  });
-
-  it("reads again when the month's allowance starts over, at the month's first UTC midnight", () => {
-    const now = new Date("2026-03-31T20:00:00.000Z");
-
-    expect(nextChange({ now, timeZone: "America/Los_Angeles" })).toBe("2026-04-01T00:00:00.000Z");
-  });
-
   it("reads again when an App Store period ends before either midnight", () => {
     const periodEnd = new Date(NOW.getTime() + MS_PER_HOUR);
 

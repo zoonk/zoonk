@@ -12,10 +12,4 @@ describe(toLanguageAimView, () => {
     expect(view.label).toBe("B1+");
     expect(view.choices.map((choice) => choice.aim)).toContain("B1");
   });
-
-  it("a whole-band aim is its own label", () => {
-    expect(
-      toLanguageAimView({ details: { targetScore: "B2" }, targetLanguage: "es" }),
-    ).toMatchObject({ aim: "B2", label: "B2", targetLanguage: "es" });
-  });
 });

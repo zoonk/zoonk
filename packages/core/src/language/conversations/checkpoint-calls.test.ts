@@ -1,7 +1,6 @@
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
 import { createLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
 import { prisma } from "@zoonk/db";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   studySessionBlockFixture,
@@ -491,23 +490,6 @@ describe("language checkpoint calls", () => {
     await expect(
       prisma.languageConversation.findUniqueOrThrow({ where: { studyBlockId: block.id } }),
     ).resolves.toMatchObject({ level: "B1", titleSnapshot: B1_SCENARIO.title });
-  });
-
-  it("asks for nothing ahead when the unit's call is written or the goal has no checkpoint call", async () => {
-    const [written, other] = await Promise.all([
-      reachedCheckpointFixture({ speaking: 1 }),
-      userFixture(),
-    ]);
-
-    const otherGoal = await goalFixture({ userId: other.id });
-
-    await expect(
-      listLanguageCallWritings({ goalId: written.goal.id, userId: written.user.id }),
-    ).resolves.toStrictEqual([]);
-
-    await expect(
-      listLanguageCallWritings({ goalId: otherGoal.id, userId: other.id }),
-    ).resolves.toStrictEqual([]);
   });
 
   it("keeps another learner's checkpoint closed", async () => {

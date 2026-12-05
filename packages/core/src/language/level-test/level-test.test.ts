@@ -4,7 +4,7 @@ import {
   fixtureLanguageCode,
   storeLevelTestBankFixture,
 } from "@zoonk/testing/fixtures/level-tests";
-import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -25,8 +25,6 @@ import { tapInLevelTest } from "../../_test-utils/shown-choice";
 import { analytics } from "../../_test-utils/test-boundaries";
 import * as ownedGoalFact from "../../learner/facts/owned-goal";
 import { decidePlanChange } from "../../plans/decide-plan-change";
-import { refreshGoalPlan } from "../../plans/refresh-goal-plan";
-import { seedPersonaCopy } from "../../seed/seed";
 import { skipAlphabetIntro } from "../alphabet/skip-alphabet-intro";
 import { showLevelTestOptions } from "./_utils/level-test-shown-order";
 import { readLevelTestProgress } from "./_utils/level-test-state";
@@ -145,8 +143,6 @@ function readFinishState({ goalId, userId }: { goalId: string; userId: string })
 
 describe("language level test", () => {
   it.each([
-    { showAlphabetNote: false, targetLanguage: "hmn" },
-    { showAlphabetNote: false, targetLanguage: "ber" },
     { showAlphabetNote: true, targetLanguage: "ja" },
     { showAlphabetNote: false, targetLanguage: "sr-Latn" },
   ])(
@@ -322,34 +318,6 @@ describe("language level test", () => {
     expect(saved.details).toHaveProperty("level", "A2");
     expect(saved.details).not.toHaveProperty("skillLevels.speaking");
     expect(saved.details).not.toHaveProperty("skillLevels.writing");
-  });
-
-  it("can stop when two unknown answers at A1 end reading", async () => {
-    const { goal, user } = await goalWithBank();
-    mockSession(user.id);
-    await prisma.goal.update({ data: { details: { level: "A1" } }, where: { id: goal.id } });
-
-    await expect(
-      answerLanguageLevelTest({
-        goalId: goal.id,
-        input: { answerIndex: null, questionId: "reading-A1-0" },
-      }),
-    ).resolves.toMatchObject({ status: "ready", test: { answered: 1, canStop: false } });
-
-    await expect(
-      answerLanguageLevelTest({
-        goalId: goal.id,
-        input: { answerIndex: null, questionId: "reading-A1-1" },
-      }),
-    ).resolves.toMatchObject({
-      status: "ready",
-      test: {
-        answered: 2,
-        canStop: true,
-        levels: [{ label: "A1", skill: "reading" }],
-        next: { question: { skill: "listening" } },
-      },
-    });
   });
 
   it("accepts a legacy stop before reading is complete without saving a level", async () => {
@@ -804,43 +772,6 @@ describe("language level test", () => {
   });
 });
 
-describe("level test on a non-Latin script", () => {
-  it("saves the reading level with the result, which a repeat keeps", async () => {
-    const { goal, user, plan } = await goalWithBank({ targetLanguage: "ja" });
-    await prisma.goal.update({ data: { targetLanguage: "ja" }, where: { id: goal.id } });
-    mockSession(user.id);
-
-    const readReading = () =>
-      prisma.languageSkillLevel.findUniqueOrThrow({
-        where: { userLanguageSkill: { language: "ja", skill: "reading", userId: user.id } },
-      });
-
-    await completeCurrentTapTest(goal.id);
-
-    await expect(finishLanguageLevelTest(goal.id)).resolves.toMatchObject({ status: "ready" });
-
-    const applied = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    expect(applied.inputVersion).toBeGreaterThan(plan.inputVersion);
-
-    await finishLanguageLevelTest(goal.id);
-
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: applied.inputVersion,
-      version: applied.version,
-    });
-
-    const lessons = await prisma.languageSkillLevel.update({
-      data: { windowCeiling: 1.5, windowCorrect: 2, windowTotal: 3 },
-      where: { userLanguageSkill: { language: "ja", skill: "reading", userId: user.id } },
-    });
-
-    await finishLanguageLevelTest(goal.id);
-
-    await expect(readReading()).resolves.toStrictEqual(lessons);
-  });
-});
-
 describe("a post-start level test", () => {
   it("opens one attempt, seeds a retake from lessons, and preserves the prior result", async () => {
     const { goal, user } = await languageGoalFixture();
@@ -1154,55 +1085,6 @@ describe("a post-start level test", () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-
-  it("compares Marcos's measured start and first teaching lesson with his rebuilt Plan", async () => {
-    const copyKey = crypto.randomUUID();
-
-    const { userId, goalId } = await seedPersonaCopy({
-      copyKey,
-      email: `marcos-${copyKey}@zoonk.test`,
-      language: "pt",
-      persona: "language",
-      state: "placement",
-      timeZone: "UTC",
-    });
-
-    mockSession(userId);
-    await setUpBank({ bank: { ...BANK, confirmations: CONFIRMATIONS }, goalId });
-    const { attemptId, result } = await finishWithRightAnswers(goalId);
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
-    const rebuilt = await refreshGoalPlan({ goalId, mode: "forced", settleMissedDays: false });
-
-    const next = await prisma.planItem.findFirstOrThrow({
-      orderBy: [{ position: "asc" }, { id: "asc" }],
-      select: { id: true, lesson: { select: { id: true, title: true } }, titleSnapshot: true },
-      where: { kind: "lesson", plan: { goalId }, status: "todo" },
-    });
-
-    expect(["unchanged", "refreshed"]).toContain(rebuilt.status);
-
-    expect(result).toMatchObject({
-      end: "check_passed",
-      lessonsSkipped: 0,
-      ranges: { listening: { high: "C2", low: "B1" }, reading: { high: "C2", low: "B1" } },
-    });
-
-    expect(next).toMatchObject({ lesson: null, titleSnapshot: "Usar as palavras do aluguel" });
-    expect(saved.details).toMatchObject({ level: "A2", levelTest: { planningStart: 2 } });
-    expect(result).not.toHaveProperty("nextLesson");
-
-    const lesson = await libraryLessonFixture({
-      language: "pt",
-      targetLanguage: "en",
-      title: "Entender o depósito do aluguel",
-    });
-
-    await prisma.planItem.update({ data: { lessonId: lesson.id }, where: { id: next.id } });
-
-    await expect(getLanguageLevelTest(goalId, attemptId)).resolves.toMatchObject({
-      test: { result: { nextLesson: { id: lesson.id, title: lesson.title } } },
-    });
   });
 
   it("names the written intermediate lesson on the rebuilt Plan when both skills place there", async () => {

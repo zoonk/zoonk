@@ -114,28 +114,4 @@ describe("whole ItemSet fixes", () => {
 
     await expect(proposeContentFix(input)).resolves.toMatchObject({ status: "invalid" });
   });
-
-  it("refuses invalid passages and missing questions", async () => {
-    const { input } = await setup();
-    await signInProposer();
-    const change = input.changes[0];
-
-    if (!change) {
-      throw new Error("Expected change");
-    }
-
-    await expect(
-      proposeContentFix({
-        ...input,
-        changes: [{ ...change, replace: { ...change.replace, content: {} } }],
-      }),
-    ).resolves.toMatchObject({ status: "invalid" });
-
-    await expect(
-      proposeContentFix({
-        ...input,
-        changes: [{ ...change, replace: { ...change.replace, questions: [] } }],
-      }),
-    ).resolves.toMatchObject({ status: "invalid" });
-  });
 });

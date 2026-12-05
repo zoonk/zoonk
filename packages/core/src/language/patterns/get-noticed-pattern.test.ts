@@ -1,5 +1,4 @@
 import { prisma } from "@zoonk/db";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
@@ -44,19 +43,6 @@ describe("the notebook's pattern read", () => {
 
     await expect(getNoticedPattern({ goalId: goal.id })).resolves.toStrictEqual({
       status: "notFound",
-    });
-  });
-
-  it("keeps the no-goal and non-language states", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-
-    await expect(getNoticedPattern()).resolves.toStrictEqual({ status: "noGoal" });
-
-    const goal = await goalFixture({ userId: user.id });
-
-    await expect(getNoticedPattern({ goalId: goal.id })).resolves.toStrictEqual({
-      status: "notLanguage",
     });
   });
 

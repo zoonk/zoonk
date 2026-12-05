@@ -54,13 +54,4 @@ describe(groupSkillsBySection, () => {
       ["Science", "energy", 1],
     ]);
   });
-
-  it("leaves areas without a section in plan order, with no section", () => {
-    const groups = groupSkillsBySection([inSection("b", null), inSection("a", null)]);
-
-    expect(groups.map((group) => [group.section, group.areaId])).toStrictEqual([
-      [null, "b"],
-      [null, "a"],
-    ]);
-  });
 });

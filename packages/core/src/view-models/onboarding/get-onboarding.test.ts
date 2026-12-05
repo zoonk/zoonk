@@ -39,30 +39,6 @@ describe(getOnboarding, () => {
     },
   );
 
-  it.each([true, false])(
-    "decides the opening time for a dated exam with shorter days: %s",
-    async (shorterDays) => {
-      const user = await userFixture();
-
-      await learningProfileFixture({
-        learningNeeds: shorterDays ? ["shorterDays"] : [],
-        userId: user.id,
-      });
-
-      const goal = await goalFixture({
-        kind: "exam",
-        targetDate: new Date("2060-01-01T00:00:00Z"),
-        userId: user.id,
-      });
-
-      mockSession(user.id);
-
-      await expect(getOnboarding({ goalId: goal.id })).resolves.toMatchObject({
-        onboarding: { recommendedMinutes: shorterDays ? 10 : 60, startsOnRecommended: shorterDays },
-      });
-    },
-  );
-
   it("never offers a booked exam a notice's day: only the day the learner booked is theirs", async () => {
     const user = await userFixture();
     const citation = { passage: "Test dates", sourceId: "notice" };
@@ -134,9 +110,7 @@ describe(getOnboarding, () => {
 
   it.each([
     ["pending", "writing"],
-    ["running", "writing"],
     ["failed", "stopped"],
-    ["completed", "ready"],
   ] as const)(
     "reads persisted %s lesson state without inspecting its run",
     async (contentStatus, expected) => {

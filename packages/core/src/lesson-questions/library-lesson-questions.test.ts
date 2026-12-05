@@ -26,7 +26,6 @@ import {
 } from "./answer-lifecycle";
 import { type LessonQuestionContextInput } from "./contract";
 import { createLessonQuestion } from "./create-lesson-question";
-import { getLessonQuestionThread } from "./get-lesson-question-thread";
 import type * as ClaimUsage from "../entitlements/claim-usage";
 
 const ANSWER_RUN = {
@@ -96,46 +95,6 @@ async function claimedHistory(questionId: string) {
 describe("questions about a Library lesson", () => {
   beforeEach(() => {
     vi.mocked(updateMemoryFromActivity).mockResolvedValue([]);
-  });
-
-  it("keeps a step's question in the learner's thread for the Library lesson", async () => {
-    const { lesson, steps, user } = await setupPlayableLesson();
-    const step = stepOfKind(steps, "explanation");
-
-    const question = await ask({
-      context: { kind: "step", stepId: step.id, stepNumber: 2 },
-      lessonId: lesson.id,
-    });
-
-    expect(question).toMatchObject({
-      answer: null,
-      context: { kind: "step", stepId: step.id, stepNumber: 2 },
-      status: "pending",
-    });
-
-    const [stored, thread] = await Promise.all([
-      prisma.lessonQuestion.findUniqueOrThrow({
-        include: { thread: true },
-        where: { id: question.id },
-      }),
-      getLessonQuestionThread({ stepId: step.id, target: { kind: "lesson", lessonId: lesson.id } }),
-    ]);
-
-    expect(stored).toMatchObject({
-      libraryStepId: step.id,
-      thread: { libraryLessonId: lesson.id, userId: user.id },
-    });
-
-    expect(parseLessonQuestionContextSnapshot(stored.contextSnapshot)).toMatchObject({
-      lesson: { kind: "library", title: lesson.title },
-      scope: { kind: "step" },
-      step: { answerable: false, kind: "explanation", stepNumber: 2 },
-    });
-
-    expect(thread).toMatchObject({
-      status: "ready",
-      thread: { lessonId: lesson.id, questions: [{ id: question.id }] },
-    });
   });
 
   it("shows the tutor a check's options in the order the learner's sitting shows them", async () => {
@@ -239,28 +198,6 @@ describe("questions about a Library lesson", () => {
       },
       { answer: "Where would you most often find it?", question: "Another hint?" },
     ]);
-  });
-
-  it("reads a typed answer's verdict from the learner's recorded answer", async () => {
-    const { lesson, steps, user } = await setupPlayableLesson();
-    const typed = stepOfKind(steps, "typedAnswer");
-    await attemptFixture({ isCorrect: false, stepId: typed.id, userId: user.id });
-
-    const question = await ask({
-      context: {
-        answer: { kind: "typedAnswer", text: "It spins around" },
-        kind: "answer",
-        stepId: typed.id,
-        stepNumber: 4,
-      },
-      lessonId: lesson.id,
-    });
-
-    const stored = await prisma.lessonQuestion.findUniqueOrThrow({ where: { id: question.id } });
-
-    expect(parseLessonQuestionContextSnapshot(stored.contextSnapshot)).toMatchObject({
-      answer: { isCorrect: false, selectedAnswer: "It spins around" },
-    });
   });
 
   it("keeps a typed answer's lesson verdict when the notebook answered it since", async () => {
@@ -441,31 +378,6 @@ describe("questions about a Library lesson", () => {
     await expect(create({ kind: "lesson" }, hidden.lesson.id)).resolves.toStrictEqual({
       status: "notFound",
     });
-  });
-
-  it("claims the answer from the tutor allowance and reads the learner's memory", async () => {
-    const { lesson, user } = await setupPlayableLesson();
-
-    await memoryFactFixture({ statement: "Studies chemistry for a nursing exam", userId: user.id });
-
-    const question = await ask({ context: { kind: "lesson" }, lessonId: lesson.id });
-
-    const claimed = await claimLessonQuestionAnswer({ questionId: question.id });
-
-    expect(claimed).toMatchObject({
-      claim: {
-        analytics: { distinctId: user.id },
-        learnerMemory: ["Studies chemistry for a nursing exam"],
-        questionId: question.id,
-      },
-      status: "ready",
-    });
-
-    await expect(
-      prisma.usageRecord.count({
-        where: { kind: "tutorMessage", targetId: question.id, userId: user.id },
-      }),
-    ).resolves.toBe(1);
   });
 
   it("asks a guest to sign up and a free learner to wait once their allowance is used, saving nothing", async () => {

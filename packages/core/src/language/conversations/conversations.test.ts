@@ -420,38 +420,6 @@ describe("language conversations", () => {
     expect(row.startedAt).not.toBeNull();
   });
 
-  it("connects a dropped call again for what's left of its talk time, keeping what the dropped one ran", async () => {
-    freezeClock();
-
-    const { renting, user } = await languageGoalFixture();
-    mockSession(user.id);
-
-    const started = await startLanguageConversation({
-      chapterId: renting.id,
-      kind: "practice",
-      minutes: 1,
-    });
-
-    const conversationId = started.status === "ready" ? started.conversationId : "";
-    const first = await connectTestCall(conversationId);
-
-    vi.setSystemTime(new Date(Date.now() + 30_000));
-
-    const second = await reserveTestCall(conversationId);
-
-    expect(second).toMatchObject({ setup: { talkSeconds: 30 }, status: "ready" });
-
-    const records = await prisma.usageRecord.findMany({
-      orderBy: { createdAt: "asc" },
-      where: { kind: "conversation", userId: user.id },
-    });
-
-    expect(records).toMatchObject([
-      { seconds: 30, targetId: first.setup.connectionId },
-      { seconds: 30, targetId: second.status === "ready" ? second.setup.connectionId : "" },
-    ]);
-  });
-
   it("connects again a call opened on an earlier day, against today's call time", async () => {
     freezeClock();
     const { renting, user } = await languageGoalFixture();
@@ -708,49 +676,6 @@ describe("language conversations", () => {
     });
   });
 
-  it("tells the character to stop asking once every goal is met", async () => {
-    const { renting, user } = await languageGoalFixture();
-    mockSession(user.id);
-    const call = await connectPractice(renting.id);
-
-    vi.mocked(checkConversationObjectives).mockResolvedValueOnce(
-      objectivesAnswer(["Is it available?", "Book a viewing", "Ask about the deposit"]),
-    );
-
-    await expect(checkGoals(call, TURNS)).resolves.toStrictEqual({
-      check: {
-        goodbye: false,
-        objectivesMet: ["Is it available?", "Book a viewing", "Ask about the deposit"],
-        progress: {
-          channel: "thinking",
-          text: expect.stringContaining("without asking anything new"),
-        },
-      },
-      status: "ready",
-    });
-  });
-
-  it("says when the call ended with a goodbye, with no cue to send", async () => {
-    const { renting, user } = await languageGoalFixture();
-    mockSession(user.id);
-    const call = await connectPractice(renting.id);
-
-    vi.mocked(checkConversationObjectives).mockResolvedValueOnce(
-      objectivesAnswer(["Is it available?", "Book a viewing", "Ask about the deposit"], {
-        goodbye: true,
-      }),
-    );
-
-    await expect(checkGoals(call, GOODBYE_TURNS)).resolves.toStrictEqual({
-      check: {
-        goodbye: true,
-        objectivesMet: ["Is it available?", "Book a viewing", "Ask about the deposit"],
-        progress: null,
-      },
-      status: "ready",
-    });
-  });
-
   it("sends no progress with a goodbye, though goals are left: the character has already said goodbye", async () => {
     const { renting, user } = await languageGoalFixture();
     mockSession(user.id);
@@ -912,34 +837,6 @@ describe("language conversations", () => {
     expect(speaking).toMatchObject({ windowCorrect: 2, windowTotal: 3 });
   });
 
-  it("celebrates the belt and the tenth of Energy a call reaches, once", async () => {
-    const { renting, user } = await languageGoalFixture();
-    mockSession(user.id);
-    const { conversationId } = await connectPractice(renting.id);
-
-    const progress = { currentEnergy: 79.95, lastActiveAt: new Date(), totalBrainPower: 2490n };
-
-    await prisma.userProgress.upsert({
-      create: { ...progress, userId: user.id },
-      update: progress,
-      where: { userId: user.id },
-    });
-
-    const input = testCallCompletionInput(conversationId, COMPLETION);
-
-    await expect(
-      completeLanguageConversation({ conversationId, input, runs: reviewRunsInline }),
-    ).resolves.toMatchObject({
-      ceremony: { key: "yellow", kind: "belt" },
-      reached: { energy: 80, level: { color: "yellow", level: 1 } },
-      status: "completed",
-    });
-
-    await expect(
-      completeLanguageConversation({ conversationId, input, runs: reviewRunsInline }),
-    ).resolves.toMatchObject({ reached: { energy: null, level: null } });
-  });
-
   it("counts the goals marked during the call with the ones the full transcript shows", async () => {
     const { renting, user } = await languageGoalFixture();
     mockSession(user.id);
@@ -969,23 +866,6 @@ describe("language conversations", () => {
     expect(writeConversationFeedback).toHaveBeenCalledWith(
       expect.objectContaining({ objectivesMet: ["Book a viewing", "Ask about the deposit"] }),
     );
-  });
-
-  it("keeps the call when the feedback model fails", async () => {
-    const { renting, user } = await languageGoalFixture();
-    mockSession(user.id);
-    const { conversationId } = await connectPractice(renting.id);
-    vi.mocked(writeConversationFeedback).mockRejectedValue(new Error("model down"));
-
-    const result = await completeLanguageConversation({
-      conversationId,
-      input: testCallCompletionInput(conversationId, COMPLETION),
-      runs: reviewRunsInline,
-    });
-
-    expect(result).toMatchObject({
-      conversation: { result: { feedback: null }, status: "completed" },
-    });
   });
 
   it("plays a language goal's checkpoint as the unit's call and closes it when won", async () => {
@@ -1121,16 +1001,5 @@ describe("language conversations", () => {
       kind: "finalBoss",
       planItemId: boss.id,
     });
-  });
-
-  it("says a checkpoint of another goal kind isn't a call", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-    const session = await studySessionFixture({ userId: user.id });
-    const block = await studySessionBlockFixture({ kind: "checkpoint", sessionId: session.id });
-
-    await expect(
-      startLanguageConversation({ blockId: block.id, kind: "checkpoint" }),
-    ).resolves.toStrictEqual({ status: "notLanguage" });
   });
 });

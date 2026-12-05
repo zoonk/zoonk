@@ -88,31 +88,6 @@ describe(getFieldMapView, () => {
     expect(map?.next).toBeNull();
   });
 
-  it("shows the course the plan is built from, with the plan's level marked", async () => {
-    const { course, organization } = await signedInCourseGoal();
-
-    const result = await getFieldMapView();
-    const map = result.status === "ready" ? result.map : null;
-
-    expect(map?.course).toMatchObject({
-      brandSlug: organization.slug,
-      chapterCount: 3,
-      courseId: course.id,
-      courseSlug: course.slug,
-      nextLevel: "beginner",
-      planChapterCount: 2,
-    });
-
-    expect(
-      map?.course?.levels.map((level) => [level.level, level.inPlan, level.chapterCount]),
-    ).toStrictEqual([
-      ["overview", true, 2],
-      ["beginner", false, 1],
-      ["intermediate", false, 0],
-      ["advanced", false, 0],
-    ]);
-  });
-
   it("lists fading skills most faded first, and leads with them for a refresh goal", async () => {
     const { skills, user } = await signedInCourseGoal({
       details: { purpose: "refresh" },

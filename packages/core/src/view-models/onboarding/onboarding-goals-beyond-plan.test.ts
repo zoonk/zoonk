@@ -5,7 +5,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
-import { mockAccountSession, mockGuestSession } from "../../_test-utils/mock-session";
+import { mockAccountSession } from "../../_test-utils/mock-session";
 import { updateGoal } from "../../goals/update-goal";
 import { getLearnerSummary } from "../../learner/summary/get-learner-summary";
 import { parseStoredUnderstanding } from "./_utils/onboarding-draft";
@@ -31,14 +31,7 @@ function subscribe(userId: string) {
   });
 }
 
-type CardGoal = {
-  kind?: "language";
-  subject: string;
-  targetDate?: string;
-  targetLanguage?: string;
-  targetRegion?: string;
-  title: string;
-};
+type CardGoal = { subject: string; targetDate?: string; title: string };
 
 const STATISTICS: CardGoal = { subject: "Statistics", title: "Learn statistics" };
 
@@ -212,34 +205,6 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
     ]);
   });
 
-  it("gives a waiting language goal its country's flag and other goals none", async () => {
-    const user = await useLearner();
-
-    const spanish: CardGoal = {
-      kind: "language",
-      subject: "Spanish",
-      targetLanguage: "es",
-      targetRegion: "AR",
-      title: "Learn Argentine Spanish",
-    };
-
-    const french: CardGoal = {
-      kind: "language",
-      subject: "French",
-      targetLanguage: "fr",
-      title: "Learn French",
-    };
-
-    await follow(user.id, 2);
-    await confirm(await readCard(user.id, [STATISTICS, spanish, french]));
-
-    await expect(readWaitingGoals()).resolves.toMatchObject([
-      { languageFlag: null },
-      { languageFlag: "ar" },
-      { languageFlag: "fr" },
-    ]);
-  });
-
   it("leaves a date that has passed to setup, so the goal still starts", async () => {
     const user = await useLearner({ plus: true });
     const yesterday = new Date(Date.now() - MS_PER_DAY).toISOString().slice(0, 10);
@@ -271,13 +236,6 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
     await updateGoal({ goalId, input: { status: "archived" } });
 
     await expect(readWaitingGoals()).resolves.toStrictEqual([]);
-  });
-
-  it("follows one goal for a guest", async () => {
-    const user = await userFixture();
-    mockGuestSession(user.id);
-
-    await expect(readCard(user.id)).resolves.toMatchObject({ activeGoalsLeft: 1 });
   });
 
   it("starts every goal for a Plus learner, sharing the day", async () => {

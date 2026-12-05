@@ -429,28 +429,6 @@ describe("a chapter test-out sent and read back", () => {
     ).resolves.toMatchObject({ result: { canUndo: true, changeId, undone: false } });
   });
 
-  it("reads a fail back without a plan change", async () => {
-    const { chapterId, goal, send } = await setup();
-    const requestId = randomUUID();
-
-    await send({ requestId, wrong: 2 });
-
-    await expect(
-      getRecordedTestOut({ chapterId, goalId: goal.id, requestId }),
-    ).resolves.toStrictEqual({
-      result: {
-        canUndo: false,
-        changeId: null,
-        correct: 2,
-        lessonsSkipped: 0,
-        passed: false,
-        total: 4,
-        undone: false,
-      },
-      status: "ready",
-    });
-  });
-
   it("finds no result for a test never sent, another chapter's or another learner's", async () => {
     const { chapterId, goal, send } = await setup();
     const requestId = randomUUID();

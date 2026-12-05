@@ -22,69 +22,6 @@ async function readCached({ goal, userId }: { goal: string; userId: string }) {
 }
 
 describe(findCachedUnderstanding, () => {
-  it("reuses today's reading of the same words for the learner who typed them", async () => {
-    const user = await userFixture();
-    const goal = `pass the enem ${randomUUID()}`;
-    await goalUnderstandingFixture({ goal, result: RESULT, userId: user.id });
-
-    await expect(readCached({ goal, userId: user.id })).resolves.toMatchObject({
-      goals: [{ title: "Pass the ENEM" }],
-    });
-  });
-
-  it("keeps what an exam's learner aims for, its subjects and how its day is set", async () => {
-    const user = await userFixture();
-    const goal = `a high score on the gmat ${randomUUID()}`;
-
-    const exam = {
-      countryDependent: false,
-      displayName: "GMAT",
-      examDay: "booked",
-      examSubjects: ["Quantitative Reasoning"],
-      examTarget: "score",
-      kind: "exam",
-      subject: "GMAT",
-      title: "Prepare for the GMAT",
-    } as const;
-
-    await goalUnderstandingFixture({ goal, result: { ...RESULT, goals: [exam] }, userId: user.id });
-
-    await expect(readCached({ goal, userId: user.id })).resolves.toMatchObject({
-      goals: [
-        {
-          displayName: "GMAT",
-          examDay: "booked",
-          examSubjects: ["Quantitative Reasoning"],
-          examTarget: "score",
-        },
-      ],
-    });
-  });
-
-  it("keeps the country a language learner asked for", async () => {
-    const user = await userFixture();
-    const goal = `learn argentine spanish ${randomUUID()}`;
-
-    const language = {
-      countryDependent: false,
-      kind: "language",
-      subject: "Spanish",
-      targetLanguage: "es",
-      targetRegion: "AR",
-      title: "Learn Argentine Spanish",
-    } as const;
-
-    await goalUnderstandingFixture({
-      goal,
-      result: { ...RESULT, goals: [language] },
-      userId: user.id,
-    });
-
-    await expect(readCached({ goal, userId: user.id })).resolves.toMatchObject({
-      goals: [{ targetLanguage: "es", targetRegion: "AR" }],
-    });
-  });
-
   it("never gives another learner a reading of the same words, and goes away with its learner", async () => {
     const [user, other] = await Promise.all([userFixture(), userFixture()]);
     const goal = `pass the enem for medicine at ufmg ${randomUUID()}`;

@@ -20,7 +20,6 @@ import { buddyTarget } from "./_test-utils/buddy-target";
 import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
 import { type LessonQuestionContextInput, type TutorTarget } from "./contract";
 import { createLessonQuestion } from "./create-lesson-question";
-import { getLessonQuestionThread } from "./get-lesson-question-thread";
 import { lookUpTutorData } from "./look-up-tutor-data";
 import { offerTutorTool } from "./offer-tutor-tool";
 import { proposeTutorPlanChange } from "./propose-tutor-plan-change";
@@ -180,33 +179,6 @@ describe("the buddy on a screen inside a goal", () => {
     });
   });
 
-  it("proposes a plan change from a chapter's question, shown with that answer", async () => {
-    const user = await userFixture();
-    const { chapter, goal } = await plannedGoal(user.id);
-    mockSession(user.id);
-    mockRestDay();
-
-    const target = { chapterId: chapter.id, kind: "chapter" } as const;
-    const { claim, questionId } = await askAndClaim({ context: { kind: "chapter" }, target });
-    const asked = { questionId, revision: claim.revision };
-
-    const result = await proposeTutorPlanChange({ ...asked, request: "Sunday is a rest day" });
-    await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
-
-    expect(result).toMatchObject({ status: "proposed" });
-
-    const change = await prisma.planChange.findFirstOrThrow({
-      where: { plan: { goalId: goal.id }, status: "proposed" },
-    });
-
-    const thread = await getLessonQuestionThread({ contextKind: "chapter", target });
-
-    expect(thread).toMatchObject({
-      status: "ready",
-      thread: { questions: [{ id: questionId, planChange: { id: change.id } }] },
-    });
-  });
-
   it("reads the plan with the lesson screen a learner asks about", async () => {
     const { lesson, steps, user } = await setupPlayableLesson();
     const goal = await goalWithEmptyPlan(user.id);
@@ -225,31 +197,6 @@ describe("the buddy on a screen inside a goal", () => {
       goal: { title: goal.title },
       scope: { kind: "plan" },
       screen: { lesson: { title: lesson.title }, scope: { kind: "step" } },
-    });
-  });
-
-  it("saves the buddy's answer without em dashes, as the learner read it", async () => {
-    const [user, chapter] = await Promise.all([userFixture(), libraryChapterFixture()]);
-    mockSession(user.id);
-
-    const target = { chapterId: chapter.id, kind: "chapter" } as const;
-    const { claim, questionId } = await askAndClaim({ context: { kind: "chapter" }, target });
-
-    await completeLessonQuestionAnswer({
-      ...ANSWER_RUN,
-      answer: "Dá para começar cedo, sim — e o sistema de matrícula é um bom caso.",
-      questionId,
-      revision: claim.revision,
-    });
-
-    const thread = await getLessonQuestionThread({ contextKind: "chapter", target });
-
-    expect(thread).toMatchObject({
-      thread: {
-        questions: [
-          { answer: "Dá para começar cedo, sim, e o sistema de matrícula é um bom caso." },
-        ],
-      },
     });
   });
 

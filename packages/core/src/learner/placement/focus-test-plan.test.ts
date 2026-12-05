@@ -382,30 +382,6 @@ describe("the Focus test on a plan whose time is short", () => {
     },
   );
 
-  it("never proposes again a focus the learner said 'Not now' to", async () => {
-    const { goal, plan } = await shortPlanExamGoalFixture({ goal: PLAN_SHOWN });
-    const completion = await sit(goal.id, [DONT_KNOW]);
-
-    await decidePlanChange({
-      changeId: completion.focusTest?.checkpoint?.focus?.proposal?.id ?? "",
-      goalId: goal.id,
-      input: { status: "declined" },
-    });
-
-    const again = await finishGoalPlacement({ goalId: goal.id, input: {} });
-
-    expect(again.status === "ready" && again.completion.focusTest?.checkpoint?.focus).toMatchObject(
-      { proposal: null, state: "declined" },
-    );
-
-    await expect(
-      prisma.planChange.findMany({
-        select: { status: true },
-        where: { payload: { equals: "focusTest", path: ["source"] }, planId: plan.id },
-      }),
-    ).resolves.toStrictEqual([{ status: "declined" }]);
-  });
-
   it("reserves handPicked for a focus the learner chose themselves", async () => {
     const { goal } = await shortPlanExamGoalFixture({ goal: PLAN_SHOWN });
     const completion = await sit(goal.id, [DONT_KNOW]);

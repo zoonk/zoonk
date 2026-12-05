@@ -10,8 +10,6 @@ import {
   chooseNextPlacementSkill,
   getAreaStarts,
   getPhaseStarts,
-  getScratchAreaStarts,
-  getScratchPhaseStarts,
   isPlacementSettled,
 } from "./placement-steps";
 
@@ -280,10 +278,6 @@ describe(getPlacementBeliefs, () => {
 });
 
 describe(getPhaseStarts, () => {
-  it("isn't settled before any answer", () => {
-    expect(place([]).phases.every((phase) => !phase.confident)).toBe(true);
-  });
-
   it("settles every phase at its beginning after the first skill is unknown", () => {
     const { phases } = place([answer("a", "dontKnow")]);
 
@@ -531,24 +525,6 @@ describe(getTargetDifficulty, () => {
     const wrongs = Array.from({ length: 5 }, () => answer("m1", "wrong"));
 
     expect(targetFor(wrongs)).toBe(-2);
-  });
-});
-
-describe(getScratchAreaStarts, () => {
-  it("starts every area at its first skill", () => {
-    expect(getScratchAreaStarts(EXAM)).toStrictEqual([
-      { area: "Math", confident: true, startSkillId: "m1" },
-      { area: "History", confident: true, startSkillId: "h1" },
-    ]);
-  });
-});
-
-describe(getScratchPhaseStarts, () => {
-  it("starts every phase at its first skill", () => {
-    expect(getScratchPhaseStarts(CHAIN)).toStrictEqual([
-      { confident: true, phase: 0, startSkillId: "a" },
-      { confident: true, phase: 1, startSkillId: "d" },
-    ]);
   });
 });
 

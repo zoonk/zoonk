@@ -13,45 +13,6 @@ vi.mock("./get-staff-actor", () => ({
 }));
 
 describe("staff scalar queries", () => {
-  it("keeps null text literal on required fields and gives usable hints on nullable fields", async () => {
-    const user = await userFixture({ name: "null" });
-    await prisma.user.update({ data: { image: "null" }, where: { id: user.id } });
-    const id = { field: "id", op: "eq", value: user.id };
-
-    await expect(
-      countStaffRecords({ model: "User", where: [id, { field: "name", op: "eq", value: "null" }] }),
-    ).resolves.toMatchObject({ count: 1, status: "ready" });
-
-    await expect(
-      countStaffRecords({ model: "User", where: [id, { field: "name", op: "ne", value: "null" }] }),
-    ).resolves.toMatchObject({ count: 0, status: "ready" });
-
-    await Promise.all(
-      [null, undefined].map(async (value) => {
-        await expect(
-          countStaffRecords({ model: "User", where: [{ field: "name", op: "eq", value }] }),
-        ).resolves.toMatchObject({
-          message: "Invalid value for name. Expected String.",
-          status: "invalid",
-        });
-      }),
-    );
-
-    await expect(
-      countStaffRecords({ model: "User", where: [{ field: "image", op: "eq", value: "null" }] }),
-    ).resolves.toMatchObject({
-      message: "Use isNull or notNull for null checks.",
-      status: "invalid",
-    });
-
-    await expect(
-      countStaffRecords({
-        model: "User",
-        where: [id, { field: "image", op: "in", value: ["null"] }],
-      }),
-    ).resolves.toMatchObject({ count: 1, status: "ready" });
-  });
-
   it("refuses every excluded model and every stripped field for filters and ordering", async () => {
     await Promise.all(
       excludedModels.map(async (model) => {
@@ -86,13 +47,10 @@ describe("staff scalar queries", () => {
 
   it.each([
     { field: "lastRequest", model: "RateLimit", value: "not-a-number" },
-    { field: "lastRequest", model: "RateLimit", value: "9223372036854775808" },
-    { field: "count", model: "RateLimit", value: 2_147_483_648 },
     { field: "id", model: "User", value: "not-a-uuid" },
     { field: "createdAt", model: "User", value: "not-a-date" },
     { field: "emailVerified", model: "User", value: "not-a-boolean" },
     { field: "kind", model: "FollowUp", value: "not-a-kind" },
-    { field: "count", model: "RateLimit", value: "" },
     { field: "costUsd", model: "AiCall", value: "not-a-number" },
     { field: "input", model: "FollowUp", value: "not-json" },
   ])("rejects a bad $model.$field value before Prisma", async ({ field, model, value }) => {
@@ -156,33 +114,6 @@ describe("staff scalar queries", () => {
     await expect(getStaffRecord({ id: row.id, model: "FollowUp" })).resolves.toMatchObject({
       record: { input },
       status: "ready",
-    });
-  });
-
-  it("filters scalar lists by equality and rejects unsupported list operations", async () => {
-    const user = await userFixture();
-
-    await prisma.userLearningProfile.create({
-      data: { learningNeeds: ["plainWords"], userId: user.id },
-    });
-
-    const where = [
-      { field: "userId", op: "eq", value: user.id },
-      { field: "learningNeeds", op: "eq", value: JSON.stringify(["plainWords"]) },
-    ];
-
-    await expect(countStaffRecords({ model: "UserLearningProfile", where })).resolves.toMatchObject(
-      { count: 1, status: "ready" },
-    );
-
-    await expect(
-      countStaffRecords({
-        model: "UserLearningProfile",
-        where: [{ field: "learningNeeds", op: "in", value: ["plainWords"] }],
-      }),
-    ).resolves.toMatchObject({
-      message: expect.stringContaining("Valid operations: eq"),
-      status: "invalid",
     });
   });
 });

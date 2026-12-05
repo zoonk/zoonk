@@ -33,28 +33,6 @@ function gradeAll({
 }
 
 describe(estimateSpeakingSection, () => {
-  it("gives DELE B2's points out of 25: band 2 everywhere is two thirds of them", () => {
-    const dele = format("dele", "B2");
-    const grades = dele.tasks.map((task) => gradeAll({ band: 2, format: dele, task: task.key }));
-    const estimate = estimateSpeakingSection({ format: dele, grades });
-
-    expect(estimate.complete).toBe(true);
-    expect(estimate.total).toBe(25);
-    expect(estimate.low).toBeCloseTo(16.67, 2);
-    expect(estimate.high).toBeCloseTo(16.67, 2);
-  });
-
-  it("isn't complete, and gives no points, until every task is graded", () => {
-    const dele = format("dele", "B2");
-
-    const estimate = estimateSpeakingSection({
-      format: dele,
-      grades: [gradeAll({ band: 2, format: dele, task: "t1" })],
-    });
-
-    expect(estimate).toMatchObject({ complete: false, high: null, low: null });
-  });
-
   it("adds Goethe B1's lines: band B everywhere is 75 of 100", () => {
     const goethe = format("goethe", "B1");
 

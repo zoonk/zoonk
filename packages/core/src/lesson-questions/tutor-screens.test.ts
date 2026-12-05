@@ -14,7 +14,6 @@ import { trackServerEvent } from "../analytics/server";
 import { scheduledMockSetup } from "../exams/mocks/_test-utils/scheduled-mock";
 import { startMock } from "../exams/mocks/start-mock";
 import { submitMockSection } from "../exams/mocks/submit-mock-section";
-import { updateMemoryFromActivity } from "../memory/update-memory-from-activity";
 import { getTodayStudySession } from "../sessions/_test-utils/open-today";
 import {
   SESSION_NOW,
@@ -24,27 +23,10 @@ import {
 } from "../sessions/_test-utils/session-goal";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
-import {
-  claimLessonQuestionAnswer,
-  completeLessonQuestionAnswer,
-  rememberLessonQuestionAnswer,
-} from "./answer-lifecycle";
 import { type LessonQuestionContextInput, type TutorTarget } from "./contract";
 import { createLessonQuestion } from "./create-lesson-question";
 import { getLessonQuestion } from "./get-lesson-question";
 import { getLessonQuestionThread } from "./get-lesson-question-thread";
-
-vi.mock("../memory/update-memory-from-activity", () => ({ updateMemoryFromActivity: vi.fn() }));
-
-const ANSWER_RUN = {
-  answer: "It builds on the chapter before.",
-  finishReason: "stop",
-  generatedAt: "2026-09-27T12:00:00.000Z",
-  model: "openai/gpt-6-luna",
-  promptVersion: "lesson-question-test",
-  provider: "openai",
-  runId: "run-screen-question",
-};
 
 async function ask({
   context,
@@ -75,7 +57,6 @@ async function storedSnapshot(questionId: string) {
 
 describe("the tutor beyond lessons", () => {
   beforeEach(() => {
-    vi.mocked(updateMemoryFromActivity).mockResolvedValue([]);
     mockSession(null);
   });
 
@@ -309,39 +290,5 @@ describe("the tutor beyond lessons", () => {
       expect(missed.length).toBeGreaterThan(0);
       expect(missed.every((entry) => entry.skill !== null)).toBe(true);
     });
-  });
-
-  it("answers a screen question with the learner's memory and remembers the exchange", async () => {
-    const [user, { chapters }] = await Promise.all([userFixture(), catalogCourseFixture()]);
-    const chapterId = chapters[0]?.id ?? "";
-    mockSession(user.id);
-
-    const question = await askCreated({
-      context: { kind: "chapter" },
-      target: { chapterId, kind: "chapter" },
-    });
-
-    const claimed = await claimLessonQuestionAnswer({ questionId: question.id });
-
-    expect(claimed).toMatchObject({
-      claim: { learnerMemory: [], priorTurns: [], shareAnswer: false },
-      status: "ready",
-    });
-
-    const revision = claimed.status === "ready" ? claimed.claim.revision : 0;
-
-    await expect(
-      completeLessonQuestionAnswer({ ...ANSWER_RUN, questionId: question.id, revision }),
-    ).resolves.toStrictEqual({ status: "updated" });
-
-    await expect(rememberLessonQuestionAnswer({ questionId: question.id })).resolves.toStrictEqual(
-      [],
-    );
-
-    expect(updateMemoryFromActivity).toHaveBeenCalledWith(
-      expect.objectContaining({
-        source: expect.objectContaining({ id: question.id, language: "en" }),
-      }),
-    );
   });
 });

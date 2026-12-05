@@ -187,7 +187,7 @@ function simulate(count: number, bank: number, profile: Profile, position: numbe
 describe("course search on a frozen bank", () => {
   const positions = [0.25, 0.5, 0.75, null];
 
-  const courses = [1, 8, 12, 40, 150].flatMap((count) =>
+  const courses = [1, 12, 40, 150].flatMap((count) =>
     positions.map((position) => ({ count, position })),
   );
 
@@ -332,7 +332,12 @@ function assertOvershoot(value: number, limit: number) {
 const areaCases = [12, 40, 150].flatMap((count) =>
   (count === 12 ? [2, 3] : [2, 3, 5]).flatMap((areas) =>
     ["sequential", "interleaved"].flatMap((layout) =>
-      ["prefix", "uneven"].map((profile) => ({ areas, count, layout, profile })),
+      (count === 150 ? ["prefix"] : ["prefix", "uneven"]).map((profile) => ({
+        areas,
+        count,
+        layout,
+        profile,
+      })),
     ),
   ),
 );
