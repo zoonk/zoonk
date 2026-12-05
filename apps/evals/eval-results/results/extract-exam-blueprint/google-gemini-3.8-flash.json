@@ -3792,20 +3792,20 @@
       }
     },
     {
-      "outputHash": "bc03d707d0d1e379e358c1f00bdad9622bb6b40bf461f31a66e079e2bae527b3",
+      "outputHash": "9bfcc1295dea646573e9ccd880982dddfd83587424639ca2b7b4de2951f68c1a",
       "steps": [
         {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 65/65. problems left 1",
+          "conclusion": "Facts kept 5/5 (read 5). passages found 58/58. problems left 0",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 65/65. problems left 1",
+          "conclusion": "Facts kept 5/5 (read 5). passages found 58/58. problems left 0",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 65/65. problems left 1",
+          "conclusion": "Facts kept 5/5 (read 5). passages found 58/58. problems left 0",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3824,11 +3824,6 @@
             {
               "kind": "subject",
               "name": "Квантовая физика"
-            },
-            {
-              "kind": "topic",
-              "subject": "Механика",
-              "topic": "1.1.2 Материальная точка"
             },
             {
               "kind": "questionCount",
@@ -3858,20 +3853,20 @@
       }
     },
     {
-      "outputHash": "99d47192c741b2e9d25d615b9775c8e9aaf15276fbda6e79a1754fe13f28598b",
+      "outputHash": "0b63c9a69604f829d44aa80603faf3865ad38f5dc4e99a93d0b320180f47ce9d",
       "steps": [
         {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 72/72. problems left 1",
+          "conclusion": "Facts kept 5/5 (read 5). passages found 38/38. problems left 1",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 72/72. problems left 1",
+          "conclusion": "Facts kept 5/5 (read 5). passages found 38/38. problems left 1",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Facts kept 6/6 (read 6). passages found 72/72. problems left 1",
+          "conclusion": "Facts kept 5/5 (read 5). passages found 38/38. problems left 1",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3890,11 +3885,6 @@
             {
               "kind": "subject",
               "name": "Квантовая физика"
-            },
-            {
-              "kind": "topic",
-              "subject": "Механика",
-              "topic": "1.1.2 Материальная точка"
             },
             {
               "kind": "questionCount",

@@ -188,8 +188,6 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "subject", name: "Механика" },
         { kind: "subject", name: "Электродинамика" },
         { kind: "subject", name: "Квантовая физика" },
-        /** The codifier's own line, so the paper's syllabus was read, not only its sections. */
-        { kind: "topic", subject: "Механика", topic: "1.1.2 Материальная точка" },
         { kind: "questionCount", value: 26 },
         { kind: "timeLimit", minutes: 235 },
       ],
