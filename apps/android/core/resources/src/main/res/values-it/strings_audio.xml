@@ -4,6 +4,8 @@
   "audio_check_failed": "004120dfe51ab5d27fff0b8632adeebde0276c417d4235baf83a08ad5304956e",
   "audio_checking_slow": "89ba8158e8d3d8342cafd61741ae0ca5d88c507964fc2f6a1712dc5ead3c98d8",
   "audio_did_not_play": "114379d12f7dd0d26f2899fce8a4dd9ad8aefa1f869dfc3b945c1055f49a5ada",
+  "audio_dispute_counted": "469d16ff4e31fe2576eb98b3be8a7bf6e579879581dae0e188a4a27b28b40e41",
+  "audio_dispute_failed": "4af4e2c9e22d9200851b826d7fede4008b2e4a311c245280295403f3a31b96a3",
   "audio_getting_ready": "67f07e24b6fc6dba259570961ba82acb113da806e3f46b12cd7b29bfda2c5bc4",
   "audio_here_is_what_it_says": "3d023a62e9951d4ebad166624ee4b54fa9540da6aa1c0176818d37ce2958e750",
   "audio_microphone_ask_again": "837b100145a26b79f6f1d2052f99be1dff877fb7255b2c7f68adb9dd9ceb40f6",
@@ -60,7 +62,7 @@
     <string name="audio_open_settings">Apri Impostazioni</string>
     <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
     <string name="audio_said_it_right">L’ho detto bene</string>
-    <!-- Verdict once the learner said their spoken answer was right: that recording counts neither as right nor as wrong. -->
+    <!-- Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score. -->
     <string name="audio_not_counted">Non conteggiata</string>
     <!-- After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer. -->
     <string name="audio_recording_ask">Il nostro team può ascoltare questa registrazione e migliorare il modo in cui valutiamo le risposte orali.</string>
@@ -70,4 +72,7 @@
     <string name="audio_recording_sent">Registrazione inviata</string>
     <!-- Button after sending the learner's recording to our team failed. -->
     <string name="audio_send_recording_again">Riprova</string>
+    <string name="audio_dispute_failed">Qualcosa non ha funzionato. Riprova tra un attimo.</string>
+    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer. -->
+    <string name="audio_dispute_counted">Questa risposta è già stata conteggiata.</string>
 </resources>

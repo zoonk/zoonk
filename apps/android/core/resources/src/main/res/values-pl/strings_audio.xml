@@ -4,6 +4,8 @@
   "audio_check_failed": "9653d7a0063ba4d4e5fa478146aab4ea2e4a73fa53a6d3a2bac56fee216273c7",
   "audio_checking_slow": "3755b414776afeb9af9d85d4db6aabc8ae955d7f17f6117bf8b766e7d32cc914",
   "audio_did_not_play": "557643e5074bbdca402951dbe843856ac0a121d25a69e04e578c38ba5e98ac91",
+  "audio_dispute_counted": "3a6f90044009f4bd39c7adb2d5908839ac308a4e450a4d9cdce4ef2ea974d408",
+  "audio_dispute_failed": "9e2b1019ef3b32f05adc0145c70d835c8fa35a200bba391beba2afd3011da9af",
   "audio_getting_ready": "fec41db744ca04e6e16e3e3e112ccaa9ff09df363e1bb9bbd54334c127544fc8",
   "audio_here_is_what_it_says": "38fa4ce53cff2e983ca7282512e401ebd563073439f9ae16355d16fbdcd3c90a",
   "audio_microphone_ask_again": "88e01571b5c4eba5aa77a68a4bda5397edcae125e419d1eca7c4942dbce1f68f",
@@ -60,7 +62,7 @@
     <string name="audio_open_settings">Otwórz ustawienia</string>
     <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
     <string name="audio_said_it_right">Moja odpowiedź była poprawna</string>
-    <!-- Verdict once the learner said their spoken answer was right: that recording counts neither as right nor as wrong. -->
+    <!-- Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score. -->
     <string name="audio_not_counted">Nie liczy się</string>
     <!-- After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer. -->
     <string name="audio_recording_ask">Nasz zespół może odsłuchać to nagranie i poprawić sposób oceniania odpowiedzi ustnych.</string>
@@ -70,4 +72,7 @@
     <string name="audio_recording_sent">Wysłano nagranie</string>
     <!-- Button after sending the learner's recording to our team failed. -->
     <string name="audio_send_recording_again">Spróbuj ponownie</string>
+    <string name="audio_dispute_failed">Nie udało się. Spróbuj ponownie za chwilę.</string>
+    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer. -->
+    <string name="audio_dispute_counted">Ta odpowiedź nadal liczy się jako błędna.</string>
 </resources>

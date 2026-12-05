@@ -30,7 +30,7 @@
     <string name="audio_open_settings">Open Settings</string>
     <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
     <string name="audio_said_it_right">I said it right</string>
-    <!-- Verdict once the learner said their spoken answer was right: that recording counts neither as right nor as wrong. -->
+    <!-- Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score. -->
     <string name="audio_not_counted">Not counted</string>
     <!-- After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer. -->
     <string name="audio_recording_ask">Our team can listen to this recording and fix how we check speech.</string>
@@ -41,6 +41,6 @@
     <!-- Button after sending the learner's recording to our team failed. -->
     <string name="audio_send_recording_again">Try again</string>
     <string name="audio_dispute_failed">That didn\'t go through. Try again in a moment.</string>
-    <!-- After the learner tapped “I said it right” on a spoken answer that had already been recorded, so it still counts as it was checked. -->
+    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer. -->
     <string name="audio_dispute_counted">This answer already counted.</string>
 </resources>

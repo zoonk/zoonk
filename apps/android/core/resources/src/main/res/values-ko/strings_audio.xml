@@ -4,6 +4,8 @@
   "audio_check_failed": "81d3989a239d90878db53b0cddc786977c2e81f8de1afd4128e144fbc322ef35",
   "audio_checking_slow": "fed9bc56ed22dc0f405c5f32df4f7d50510c867836ff0e7c7a18e9f41473e03e",
   "audio_did_not_play": "b212106f729e6f53f96f467be8f436d73019227340af37fdd495d40ee8c0d9b8",
+  "audio_dispute_counted": "a940e9b1d0cb79cfac4cf23426a2afdc4c7a2e321ec8ac0b403bc11583fef638",
+  "audio_dispute_failed": "1e8f75345771c3e1dc0fde24939db8d3a9cf1880ff151d38c5caf97912a9d9b5",
   "audio_getting_ready": "6a3cb635bc2c931d425df52230fac0f642a557532182b3fa61a3dc8c6556ccc6",
   "audio_here_is_what_it_says": "28b64a90050a314345a8c6bfeb9c3549ffb801cba0f54a4da588418d3e9f4363",
   "audio_microphone_ask_again": "88f8abc41bb261f1ec9e2260dcf75c6278455503556f1b1538a0d1d3c123b270",
@@ -13,7 +15,7 @@
   "audio_microphone_unavailable": "d9284deb7eb6a13347ea96ef0d318df9a5ce2afea0a1e902480c9794311d1d0d",
   "audio_missed_start": "e03856193f20ca92e8b149647640ed0abc90d3f799ba147eede5d7e4fa89f26d",
   "audio_no_speech": "0bd0f847da0e1aaca98415ed733588e8598fe58fd1c5da2c4b34acbfdf0555dc",
-  "audio_not_counted": "0d70619532929395aab34207ce48d91c55b4627567849e995d67906128d92c0e",
+  "audio_not_counted": "edc8d69297d1788167083773f2ea19ffae5e74592eb2c179db89f7139afa140c",
   "audio_open_settings": "eea75fb9dbe49ddac9b9946d4e166e152c92eba47c6cccb7f2af796986284eb4",
   "audio_record": "214eb82843e16b3b63e71183c9bff02c1f74065e254ded9bf87eed3f187df17f",
   "audio_record_stop": "efc0ddcbb14e1301f15acf5957f1510ca00513920407c79480dcf9df84e1c89e",
@@ -60,8 +62,8 @@
     <string name="audio_open_settings">설정 열기</string>
     <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
     <string name="audio_said_it_right">맞게 말했어요</string>
-    <!-- Verdict once the learner said their spoken answer was right: that recording counts neither as right nor as wrong. -->
-    <string name="audio_not_counted">집계되지 않음</string>
+    <!-- Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score. -->
+    <string name="audio_not_counted">점수에 반영되지 않음</string>
     <!-- After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer. -->
     <string name="audio_recording_ask">저희 팀에서 이 녹음을 듣고 음성 답변 확인 방식을 개선할 수 있어요.</string>
     <!-- Button that sends the recording of the learner's spoken answer to our team. -->
@@ -70,4 +72,7 @@
     <string name="audio_recording_sent">녹음을 보냈어요</string>
     <!-- Button after sending the learner's recording to our team failed. -->
     <string name="audio_send_recording_again">다시 시도</string>
+    <string name="audio_dispute_failed">처리하지 못했어요. 잠시 후에 다시 시도해 보세요.</string>
+    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer. -->
+    <string name="audio_dispute_counted">이 답변은 이미 오답으로 처리됐어요.</string>
 </resources>

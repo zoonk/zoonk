@@ -4,6 +4,8 @@
   "audio_check_failed": "22d97be83a0d24716329dc37cb21d748d96aeabdf7282892a64e144e7ce1da0b",
   "audio_checking_slow": "375d912322590a9e4563bb34e0b863d96e7bdbcd8d63b2728359afbdc00217af",
   "audio_did_not_play": "8250a46d60ed026af53bede419abe509f2f9ed35c3b75b42516cd3c0705acffa",
+  "audio_dispute_counted": "8004f965f3c64d99ffb591d8c2efcb6d0d8543734883422782da50b1427d925f",
+  "audio_dispute_failed": "f1d33643d188fdc9a43de6b964da89a89cd48ade140144bf9e39141d43bff8fe",
   "audio_getting_ready": "1722e249d4a172d8a6cf8fc31ab290e671407e87e166b0b12a1c9393fb99c71b",
   "audio_here_is_what_it_says": "84efdf9dd73f874beff22db55a43cfd4a339510d4805c2cfa84b9f6333fd3dbb",
   "audio_microphone_ask_again": "df3cc4f2ad5a5ea1fe23ae70947487d2ba621f78e289842086711833289789b7",
@@ -13,7 +15,7 @@
   "audio_microphone_unavailable": "5de247d648a66ae89936fa99d21112c777a499d38dac0aeedde21c692b00af0a",
   "audio_missed_start": "e14fa8658bc56ebf7a942f4a3ff57114eacce0e4ae3b4cf22502c887d560fd1d",
   "audio_no_speech": "999c7c583ef97744f274e58bc0189e9320fd760ee8f463fe32e5ee061a2eab33",
-  "audio_not_counted": "62460d3defc4241245489d6d6c390cb6c7a9957016d68b9ce8a7f78453e0465b",
+  "audio_not_counted": "3dcfddca6b6827bbf2e8fc60ffc18e4535eb569b28d8a5cb420427d23891ea62",
   "audio_open_settings": "ce465fd3cb68788fef20ceaf1d10801f036200b3cbf9e67d175248e8c8e54019",
   "audio_record": "d8969302d4661d7415b1863799a5602232d71fe91004411b856126b367c5781e",
   "audio_record_stop": "85f61ec41fdc6a206520522e96629a73873dd7a91635cdc9e7f908f0d9e205bd",
@@ -60,8 +62,8 @@
     <string name="audio_open_settings">Abrir configurações</string>
     <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
     <string name="audio_said_it_right">Eu falei certo</string>
-    <!-- Verdict once the learner said their spoken answer was right: that recording counts neither as right nor as wrong. -->
-    <string name="audio_not_counted">Não foi contabilizada</string>
+    <!-- Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score. -->
+    <string name="audio_not_counted">Não contou</string>
     <!-- After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer. -->
     <string name="audio_recording_ask">Nossa equipe pode ouvir esta gravação e melhorar a forma como a gente avalia a fala.</string>
     <!-- Button that sends the recording of the learner's spoken answer to our team. -->
@@ -70,4 +72,7 @@
     <string name="audio_recording_sent">Gravação enviada</string>
     <!-- Button after sending the learner's recording to our team failed. -->
     <string name="audio_send_recording_again">Tentar de novo</string>
+    <string name="audio_dispute_failed">Não foi possível concluir. Tente de novo em instantes.</string>
+    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer. -->
+    <string name="audio_dispute_counted">Essa resposta já contou.</string>
 </resources>
