@@ -784,7 +784,15 @@ private fun SentenceActions(
                     onClick = model::next,
                     modifier = width,
                 ) {
-                    Text(stringResource(R.string.pronunciation_skip))
+                    Text(
+                        stringResource(
+                            if (round.index + 1 >= round.sentences.size && round.countsNothing) {
+                                R.string.pronunciation_done
+                            } else {
+                                R.string.pronunciation_skip
+                            },
+                        ),
+                    )
                 }
             }
         }
