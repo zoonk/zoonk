@@ -83,6 +83,7 @@
     "./_components/title-row": "./src/_components/title-row.tsx",
     "./_components/use-match-board": "./src/_components/use-match-board.ts",
     "./_components/verdict-bar": "./src/_components/verdict-bar.tsx",
+    "./_components/verdict-bar-end": "./src/_components/verdict-bar-end.tsx",
     "./_components/verdict-explain": "./src/_components/verdict-explain.tsx",
     "./_components/week-row": "./src/_components/week-row.tsx",
     "./_utils/clock": "./src/_utils/clock.ts",

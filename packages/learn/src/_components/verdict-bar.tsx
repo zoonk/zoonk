@@ -6,6 +6,7 @@ import { CheckIcon, MinusIcon, NotebookPenIcon, XIcon, ZapIcon } from "lucide-re
 import { useExtracted } from "next-intl";
 import { createContext, use, useRef } from "react";
 import { findNextBarControl, useFocusOnRemovedControl } from "./suggestion-focus";
+import { VERDICT_END_CLASS } from "./verdict-bar-end";
 
 export type VerdictTone = BottomBarTone;
 
@@ -150,9 +151,8 @@ function VerdictMark() {
 }
 
 /**
- * The verdict's line: its mark, the word, and what ends it (a count, a streak, the notebook's
- * mark). Beside an action, the word keeps its line, and an action too wide for what's left takes
- * the next one, at its end.
+ * The verdict's line: its mark, the word, and what ends it (`VerdictBarEnd`). Beside an action the
+ * word keeps its line, and an end too wide for what's left takes the next one, at its end.
  */
 export function VerdictBarHeader({ children, className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -202,10 +202,6 @@ export function VerdictBarVerdict({
 }: Omit<React.ComponentProps<"h2">, "children" | "className"> & { verdict: Verdict }) {
   return <VerdictBarWord {...props}>{useVerdictWord(verdict)}</VerdictBarWord>;
 }
-
-/** What ends the verdict's line. A second one (a count, then the notebook's mark) follows the first. */
-export const VERDICT_END_CLASS =
-  "text-muted-foreground ms-auto text-xs font-medium [[data-verdict-end]~&]:ms-1";
 
 /** A count at the row's end ("2 of 3"), in the data face. */
 export function VerdictBarCount({ className, ...props }: React.ComponentProps<"p">) {
