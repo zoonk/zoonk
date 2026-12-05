@@ -40,13 +40,16 @@ export function withEmptyTopics<
   };
 }
 
-/** `found` holds each subject's read by its index; a subject whose read failed keeps what it has. */
+/**
+ * `found` holds each subject's read by its index. A read that keeps failing fails the reading
+ * instead, since a subject saved without its syllabus would replace the one learners have.
+ */
 export function applySubjectTopics({
   extraction,
   found,
 }: {
   extraction: BlueprintExtraction;
-  found: readonly (SubjectTopics | null)[];
+  found: readonly SubjectTopics[];
 }): BlueprintExtraction {
   return {
     ...extraction,

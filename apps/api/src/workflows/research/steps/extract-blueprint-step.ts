@@ -222,7 +222,7 @@ export async function extractBlueprint({
           earlierUnconfirmed: unconfirmedTopics.includes(name),
           subject,
           subjects,
-        }).catch(() => null),
+        }),
       ),
     ),
     readBlueprintFormatsStep({ ...reads, extraction: draft.data }).catch(() => draft.data),

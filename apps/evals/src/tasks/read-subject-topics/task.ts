@@ -10,7 +10,8 @@ import { TEST_CASES } from "./test-cases";
 
 /**
  * Words some topic holds, without accents and in lowercase. `present`: the subject's own; `absent`:
- * another subject's; `headings`: its own headings; `minTopics`: the fewest a whole copy has.
+ * another subject's, or items run together; `headings`: its own headings; `minTopics`: the fewest
+ * distinct topics a whole copy has.
  */
 export type SubjectTopicsExpected = {
   absent: string[];
@@ -56,7 +57,8 @@ const scoreTopics: TaskScorer<SubjectTopicsExpected> = ({ output, testCase }) =>
     (pattern) => !anyMatches({ items: headings, pattern }),
   );
 
-  const isWhole = parsed.topics.length >= expected.minTopics;
+  const distinct = new Set(parsed.topics.map((topic) => normalizeString(topic))).size;
+  const isWhole = distinct >= expected.minTopics;
 
   const facts =
     expected.present.length + expected.absent.length + (expected.headings?.length ?? 0) + 1;
@@ -67,7 +69,7 @@ const scoreTopics: TaskScorer<SubjectTopicsExpected> = ({ output, testCase }) =>
 
   const conclusion = [
     `Facts ${kept}/${facts}`,
-    `${parsed.topics.length} topics (at least ${expected.minTopics} expected)`,
+    `${distinct} distinct topics (at least ${expected.minTopics} expected)`,
     `topics found in the documents ${found}/${total}`,
     missing.length > 0 ? `missing: ${missing.join("; ")}` : "",
     wrong.length > 0 ? `another subject's: ${wrong.join("; ")}` : "",

@@ -72,8 +72,11 @@ export function toDocumentParts(
 }
 
 /**
- * A read that copies words reads them from the text, which its check compares with: Luna counts
- * the TJPB's notice as a PDF at 196,584 input tokens and as text at about 43,000 (5 Dec 2026).
+ * A read that copies words reads them from the text, which its check compares with; Luna, its
+ * fallback, counts the TJPB's notice as a PDF at 196,584 input tokens and as text at about 43,000
+ * (5 Dec 2026). The API loads them this way itself (`preferText`), which also keeps an upload's
+ * PDF when its text covers only some pages; this is for documents read without it, as the evals'
+ * are.
  */
 export function preferDocumentText(documents: ResearchDocument[]): ResearchDocument[] {
   return documents.map((document) =>

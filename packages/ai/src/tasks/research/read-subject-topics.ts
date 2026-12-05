@@ -1,10 +1,12 @@
-import { Output, type TextPart, generateText } from "ai";
+import { safeAsync } from "@zoonk/utils/error";
+import { NoObjectGeneratedError, Output, type TextPart, generateText } from "ai";
 import "server-only";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import taskPrompt from "./read-subject-topics.prompt.md";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
 import { type SubjectTopics, type TopicSubject } from "./subject-topics";
@@ -12,12 +14,12 @@ import { type SubjectTopics, type TopicSubject } from "./subject-topics";
 /**
  * Each subject's syllabus is read on its own: a long notice's whole syllabus (787 topics in the
  * TJPB's) and Gemini 3.8 Flash's thinking overran its 65,535 output tokens in one reading (5 Dec
- * 2026). On 6 cases run twice from the documents' text (5 Dec 2026), Luna at low reasoning and
- * Gemini 3.8 Flash at low both scored 10.00, Luna at $2.96/1k and Flash at $22.29/1k, which copied
- * 227 of the TJPB's Judiciária topics where Luna copied 271.
+ * 2026). On 8 cases run three times from the documents' text (5 Dec 2026), Gemini 3.8 Flash at low
+ * reasoning scored 10.00 at $18.71/1k; Luna at low scored 9.81 at $2.59/1k, leaving out the TI
+ * specialties' shared fundamentals and, once, two of the Judiciária specialty's disciplines.
  */
-const defaultModel = "openai/gpt-6-luna";
-const fallbackModels = ["google/gemini-3.8-flash"] as const;
+const defaultModel = "google/gemini-3.8-flash";
+const fallbackModels = ["openai/gpt-6-luna"] as const;
 const defaultReasoning: Reasoning = "low";
 const TIMEOUT_MS = 180_000;
 
@@ -73,8 +75,32 @@ function toSubjectPart({
   return { text, type: "text" };
 }
 
-/** One subject's topics, headings and matrix, copied from its syllabus in the documents. */
-export async function readSubjectTopics({
+/**
+ * One subject's topics, headings and matrix, copied from its syllabus in the documents. Gemini can
+ * stop a word-for-word copy as a recitation, and the gateway falls back only on errors, so that
+ * subject is read again with the next model.
+ */
+export async function readSubjectTopics(params: ReadSubjectTopicsParams) {
+  const { model = defaultModel, useFallback = true } = params;
+  const read = await safeAsync(() => readTopics({ ...params, model, useFallback }));
+
+  if (read.data) {
+    return read.data;
+  }
+
+  const next = useFallback ? fallbackModels.find((candidate) => candidate !== model) : undefined;
+
+  const isFiltered =
+    NoObjectGeneratedError.isInstance(read.error) && read.error.finishReason === "content-filter";
+
+  if (isFiltered && next) {
+    return readTopics({ ...params, model: next, useFallback: false });
+  }
+
+  throw read.error;
+}
+
+async function readTopics({
   analytics,
   documents,
   earlierUnconfirmed = false,
@@ -91,30 +117,38 @@ export async function readSubjectTopics({
   const { provenance, result } = await runTaskGeneration({
     analytics,
     generate: () =>
-      generateText({
-        instructions: taskPrompt,
-        model,
-        output: Output.object({ schema: topicsSchema }),
-        prompt: [
-          {
-            content: [
-              { text: intro, type: "text" },
-              // A syllabus sits in the annexes: the TJPB's specialties start at character 135,103.
-              ...toDocumentParts(documents, { wholeText: true }),
-              toSubjectPart({ earlierUnconfirmed, subject, subjects }),
-            ],
-            role: "user",
-          },
-        ],
-        providerOptions: buildProviderOptions({ fallbackModels, model, serviceTier, useFallback }),
-        reasoning,
-        timeout: { totalMs: TIMEOUT_MS },
-      }),
+      failUnfinishedAnswer(
+        generateText({
+          instructions: taskPrompt,
+          model,
+          output: Output.object({ schema: topicsSchema }),
+          prompt: [
+            {
+              content: [
+                { text: intro, type: "text" },
+                // A syllabus sits in the annexes: the TJPB's specialties start at character 135,103.
+                ...toDocumentParts(documents, { wholeText: true }),
+                toSubjectPart({ earlierUnconfirmed, subject, subjects }),
+              ],
+              role: "user",
+            },
+          ],
+          providerOptions: buildProviderOptions({
+            fallbackModels,
+            model,
+            serviceTier,
+            useFallback,
+          }),
+          reasoning,
+          timeout: { totalMs: TIMEOUT_MS },
+        }),
+      ),
     libraryInput: true,
     systemPrompt: taskPrompt,
     task: "read-subject-topics",
   });
 
+  failFilteredAnswer(result);
   const data: SubjectTopics = result.output;
   return { data, provenance, systemPrompt: taskPrompt, usage: result.usage, userPrompt: intro };
 }

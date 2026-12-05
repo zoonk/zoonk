@@ -42,6 +42,27 @@ function tjpbInput(name: string): SubjectTopicsEvalInput {
   };
 }
 
+const ENEM_AREAS = [
+  "Linguagens, Códigos e suas Tecnologias",
+  "Matemática e suas Tecnologias",
+  "Ciências da Natureza e suas Tecnologias",
+  "Ciências Humanas e suas Tecnologias",
+].map((name) => ({ choiceGroup: null, group: null, name }));
+
+function enemMatrixInput(name: string): SubjectTopicsEvalInput {
+  return {
+    documents: [
+      {
+        title: "Matriz de Referência Enem",
+        url: "https://download.inep.gov.br/download/enem/matriz_referencia.pdf",
+      },
+    ],
+    exam: "ENEM",
+    subject: ENEM_AREAS.findIndex((area) => area.name === name),
+    subjects: ENEM_AREAS,
+  };
+}
+
 function materialInput({
   exam,
   subject,
@@ -75,9 +96,14 @@ export const TEST_CASES: TopicsCase[] = [
   },
   {
     expected: {
-      absent: ["juros simples", "governanca e estrutura das sociedades"],
+      // The last one is an item run together with its first sub-item, which is a topic of its own.
+      absent: [
+        "juros simples",
+        "governanca e estrutura das sociedades",
+        "garantias fundamentais: 3.1",
+      ],
       headings: ["direito constitucional", "direito penal"],
-      minTopics: 150,
+      minTopics: 260,
       present: [
         "principios fundamentais",
         "codigo de processo civil",
@@ -102,6 +128,29 @@ export const TEST_CASES: TopicsCase[] = [
     language: "pt",
     origin: "production",
     userInput: tjpbInput("TI – Desenvolvimento de Sistemas"),
+  },
+  {
+    expected: {
+      // A content's description lists items under its name, which is the topic itself.
+      absent: ["desigualdades", "fatoracao"],
+      minTopics: 5,
+      present: ["conhecimentos numericos", "conhecimentos geometricos", "conhecimentos algebricos"],
+    },
+    id: "pt-enem-matriz-matematica",
+    language: "pt",
+    origin: "production",
+    userInput: enemMatrixInput("Matemática e suas Tecnologias"),
+  },
+  {
+    expected: {
+      absent: [],
+      minTopics: 4,
+      present: ["diversidade cultural, conflitos e vida em sociedade"],
+    },
+    id: "pt-enem-matriz-humanas",
+    language: "pt",
+    origin: "production",
+    userInput: enemMatrixInput("Ciências Humanas e suas Tecnologias"),
   },
   {
     expected: {

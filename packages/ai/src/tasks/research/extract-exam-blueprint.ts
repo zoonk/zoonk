@@ -17,6 +17,7 @@ import { applyQuestionFormats, questionFormatSchema } from "./extract-question-f
 import { getReadingReasoning } from "./reading-reasoning";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
 import { type SubjectTopics, isTopicsCorrection, withEmptyTopics } from "./subject-topics";
+import { withWrittenTestSubjects } from "./written-test-subjects";
 
 /**
  * On 12 notices (8 Nov 2026), Flash scored 9.61 on the 10 it read, at $149.75/1k, and kept the CGU
@@ -220,7 +221,8 @@ export async function extractExamBlueprint(
   Omit<Awaited<ReturnType<typeof readBlueprint>>, "data"> & { data: BlueprintExtraction }
 > {
   const reading = await readWithFallback(params);
-  const extraction = withEmptyTopics(reading.data);
+  // The written tests the formats add as subjects get their topics read too, as in the API's steps.
+  const extraction = withWrittenTestSubjects(withEmptyTopics(reading.data));
 
   const data =
     params.readFollowUps === false

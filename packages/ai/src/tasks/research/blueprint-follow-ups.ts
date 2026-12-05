@@ -19,7 +19,7 @@ import {
 import { preferDocumentText } from "./research-documents";
 import { applySubjectTopics, isTopicsCorrection, listTopicSubjects } from "./subject-topics";
 
-/** Each subject's topics, by its index; null for a subject whose read failed. */
+/** Each subject's topics, by its index; one that fails fails the reading, as the API's step does. */
 function readAllSubjectTopics({
   extraction,
   params,
@@ -32,22 +32,20 @@ function readAllSubjectTopics({
 
   return Promise.all(
     subjects.map(async ({ name }, subject) => {
-      const read = await safeAsync(() =>
-        readSubjectTopics({
-          analytics,
-          documents: preferDocumentText(documents),
-          earlierUnconfirmed: corrections.some(
-            (correction) => isTopicsCorrection(correction) && correction.subject === name,
-          ),
-          exam,
-          serviceTier,
-          subject,
-          subjects,
-          useFallback,
-        }),
-      );
+      const read = await readSubjectTopics({
+        analytics,
+        documents: preferDocumentText(documents),
+        earlierUnconfirmed: corrections.some(
+          (correction) => isTopicsCorrection(correction) && correction.subject === name,
+        ),
+        exam,
+        serviceTier,
+        subject,
+        subjects,
+        useFallback,
+      });
 
-      return read.data?.data ?? null;
+      return read.data;
     }),
   );
 }
@@ -55,7 +53,7 @@ function readAllSubjectTopics({
 /**
  * The reads after the blueprint reading, tied to what it found: each subject's topics, the question
  * formats, which lead the reading's, then the subjects each written task is on and how its answers
- * are marked. Any of them failing leaves the reading as it is.
+ * are marked. A topics read failing fails the reading; any other leaves the reading as it is.
  */
 export async function readFollowUps({
   extraction,
