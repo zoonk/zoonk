@@ -338,13 +338,13 @@
           },
           {
             "description": null,
-            "id": "other",
-            "label": "Another field"
+            "id": "school",
+            "label": "Middle or high school"
           },
           {
             "description": null,
-            "id": "school",
-            "label": "Middle or high school"
+            "id": "other",
+            "label": "Another field"
           }
         ],
         "saved": {
