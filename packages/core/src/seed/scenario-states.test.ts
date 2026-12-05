@@ -254,6 +254,32 @@ describe("a persona's copy in a named scenario state", () => {
     ]);
   });
 
+  it("asks one narrow question, its day's next lesson saying what it settles in it", async () => {
+    const { goalId, userId } = await seedPersonaCopy({
+      copyKey: crypto.randomUUID().slice(0, 8),
+      email: `narrow-${crypto.randomUUID()}@zoonk.test`,
+      persona: "stocks",
+      state: "narrow-goal",
+    });
+
+    mockSession(userId);
+
+    const [goal, today] = await Promise.all([
+      prisma.goal.findUniqueOrThrow({ include: { plan: true }, where: { id: goalId } }),
+      getTodayView({ goalId }),
+    ]);
+
+    expect(goal).toMatchObject({
+      details: expect.objectContaining({ breadth: "bounded" }),
+      plan: { connectionsCheckedAt: expect.any(Date) },
+      title: "Viver de dividendos",
+    });
+
+    const blocks = today.status === "ready" ? today.today.session.blocks : [];
+
+    expect(blocks.filter((block) => block.goalConnection).length).toBeGreaterThan(0);
+  });
+
   it("has used up the free lessons or the day's mind maps, as the product's own check reads it", async () => {
     const used = await Promise.all(
       (["lessons-used-up", "maps-used-up"] as const).map(async (state) => {
