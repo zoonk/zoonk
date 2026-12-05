@@ -3418,6 +3418,11 @@ msgid "Sounds"
 msgstr "효과음"
 
 #: src/lesson/lesson-screen-menu.tsx
+msgctxt "3-xPzy"
+msgid "Latin letters"
+msgstr ""
+
+#: src/lesson/lesson-screen-menu.tsx
 msgctxt "GscVFm"
 msgid "Skip writing questions today"
 msgstr "오늘 쓰기 문제 건너뛰기"

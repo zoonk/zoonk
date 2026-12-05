@@ -3418,6 +3418,11 @@ msgid "Sounds"
 msgstr "Dźwięki"
 
 #: src/lesson/lesson-screen-menu.tsx
+msgctxt "3-xPzy"
+msgid "Latin letters"
+msgstr ""
+
+#: src/lesson/lesson-screen-menu.tsx
 msgctxt "GscVFm"
 msgid "Skip writing questions today"
 msgstr "Pomiń dziś pytania wymagające pisania"
