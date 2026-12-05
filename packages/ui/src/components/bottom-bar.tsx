@@ -73,9 +73,10 @@ function BottomBar({
       {...props}
     >
       {/* Mounted while empty: a screen reader reads a line added to a live region it already knows. */}
+      {/* Over a verdict it sits above the verdict's 3px line, which it would otherwise cover. */}
       <div
         aria-live="polite"
-        className="absolute inset-x-0 bottom-full"
+        className="absolute inset-x-0 bottom-full in-data-tone:bottom-[calc(100%+3px)]"
         data-slot="bottom-bar-note"
       >
         {note && (
