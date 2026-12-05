@@ -152,6 +152,15 @@ class EssayScreenshots {
     @Config(qualifiers = "w390dp-h844dp-xxhdpi")
     fun resultWithPointsFirstScreen() = result("05-result-scale", POINTS_RESULT)
 
+    /** Languages whose sentence orders the range and its scale unlike English's "54–61 of 100". */
+    @Test
+    @Config(qualifiers = "ko-w390dp-h844dp-xxhdpi")
+    fun resultWithPointsInKorean() = result("05-result-scale-ko", POINTS_RESULT)
+
+    @Test
+    @Config(qualifiers = "tr-w390dp-h844dp-xxhdpi")
+    fun resultWithPointsInTurkish() = result("05-result-scale-tr", POINTS_RESULT)
+
     @Test
     @Config(qualifiers = "w390dp-h2400dp-night-xxhdpi")
     fun resultWithPointsDark() = result("05b-result-scale-dark-full", POINTS_RESULT, dark = true)

@@ -1,6 +1,7 @@
 package com.zoonk.android.data
 
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.Buddy
 import com.zoonk.api.models.LearningProfile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -99,6 +100,23 @@ class LearningProfileStoreTest {
             assertTrue(
                 store.profile.state.value.value!!
                     .soundsEnabled,
+            )
+        }
+
+    @Test
+    fun earnedGlassesAreSentAloneAndKeepAConcurrentRename() =
+        runTest {
+            val store = loaded()
+            val old = api.current.buddy
+            api.current = api.current.copy(buddy = old.copy(name = "Fern", kind = Buddy.Kind.BEEP, glasses = Buddy.Glasses.STAR))
+
+            assertTrue(store.setBuddyGlasses(Buddy.Glasses.STAR))
+
+            assertEquals("""{"buddyGlasses":"star"}""", api.changes.single().toString())
+            assertEquals(
+                api.current.buddy,
+                store.profile.state.value.value
+                    ?.buddy,
             )
         }
 

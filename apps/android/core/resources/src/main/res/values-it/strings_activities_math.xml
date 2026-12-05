@@ -30,9 +30,9 @@
   "activities_math_balance_take_right": "23cd88a8fa5eedc440f2dbaf70e5dd4fa27d152b863ec4c41de70485c55604fc",
   "activities_math_balance_undo": "fe92c0d5e41ea2a59a3ea7ad7b4f09419db31193ea6a4dce1d06e82e21dc9672",
   "activities_math_chance_description": "161241f297274ef09ba2683639897bef77522fb4906a8c76fe7b3edd487f764b",
+  "activities_math_chance_exact": "e2be25b437b0fc6317395db7488146e186661c0de9827335ae10a385ff378bf0",
   "activities_math_chance_no": "c87211e05a7f0c22de9bdacfe290fca460d08bcd36f712665685664e0aadaece",
   "activities_math_chance_pick_first": "8415c831b1faf4866d7de02710395be7886ebd9cd1337cca9bffb823dc2c0d71",
-  "activities_math_chance_result": "be05ecce3a8414c6fe21984d5239289c5124abbca595d0fab5e6f23ca6dc8b39",
   "activities_math_chance_runs": "4e555b59eb82de3679d58a797d88b3f3f2ce6bb4fd52d871f18bc42a91337476",
   "activities_math_chance_yes": "93dde79d8baf773e1bdd2eb23a2d4b7555ffa7545a4290aded540c1a587cebb5",
   "activities_math_chance_your_guess": "93fe78ad8857ba1a4fc791378421fc6906680ab9f932841837c911ce0b5cfeb5",
@@ -203,8 +203,8 @@
     <string name="activities_math_chance_your_guess">La tua stima: %1$s</string>
     <!-- Shown where the simulation's chart will be, before the learner checks a guess. -->
     <string name="activities_math_chance_pick_first">Scegli la tua stima, poi controllala per avviare la simulazione.</string>
-    <!-- Once the runs are in: the event, how often it came up, and its exact chance, like "Exactly 5 heads in 24% of the runs. The exact chance is 25%." -->
-    <string name="activities_math_chance_result">%1$s: %2$s delle prove. La probabilità esatta è %3$s.</string>
+    <!-- Once the runs are in, beside "Run again": the event's exact chance, like "The exact chance is 25%." -->
+    <string name="activities_math_chance_exact">La probabilità esatta è pari a %1$s.</string>
     <!-- What the simulation shows, for TalkBack: the runs, the event and how often it came up, like "1,000 runs of 10 flips: Exactly 5 heads came up in 24% of them." -->
     <string name="activities_math_chance_description">%1$s: %2$s. Percentuale di prove con questo risultato: %3$s.</string>
     <!-- Under a chart of runs with two outcomes, the bar for runs where the event happened. -->

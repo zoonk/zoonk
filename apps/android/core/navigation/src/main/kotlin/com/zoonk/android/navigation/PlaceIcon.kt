@@ -29,6 +29,9 @@ enum class PlaceIcon(
     /** lucide Award, SF rosette. */
     Certificates(R.drawable.ic_workspace_premium, R.drawable.ic_workspace_premium_filled),
 
+    /** lucide Timer, SF timer; Material's filled timer is the same drawing. */
+    MockExam(R.drawable.ic_timer, R.drawable.ic_timer),
+
     /** lucide GraduationCap, SF graduationcap. */
     Exam(R.drawable.ic_school, R.drawable.ic_school_filled),
 

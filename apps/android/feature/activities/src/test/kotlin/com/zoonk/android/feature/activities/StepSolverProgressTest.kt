@@ -24,4 +24,12 @@ class StepSolverProgressTest {
         assertEquals(mapOf("s1" to listOf("a")), addPick(mapOf("s1" to listOf("a")), "s1", "a"))
         assertEquals(mapOf("s1" to listOf("a", "b")), addPick(mapOf("s1" to listOf("a")), "s1", "b"))
     }
+
+    @Test
+    fun aSavedAnswerRebuildsItsPicksWithTheRightMoveAfterAWrongFirstPick() {
+        val picks = picksFromFirst(steps, mapOf("s1" to "a", "s2" to "c"))
+
+        assertEquals(mapOf("s1" to listOf("a", "b"), "s2" to listOf("c")), picks)
+        assertEquals(mapOf("s1" to "a", "s2" to "c"), firstPicks(steps, picks))
+    }
 }

@@ -38,18 +38,19 @@
   "activities_geometry_element_phosphorus": "8e342031c550df42a9c9e0296a7ade20ff1fa5ebf22ac523cc0b4360309bd316",
   "activities_geometry_element_silicon": "4c3b7a0af7e30f49d72bd9c03f4caee1ddec6932a9c33921fc9bb1f6318b4c70",
   "activities_geometry_element_sulfur": "45e0764aca52d0181757c50baa91f71f98a5034caf45f6218b258319608718a8",
+  "activities_geometry_line_axis_down": "5cbce9ba64b0f77dd891fa2dfd36dff0a14e72ead392ca83f264535842297532",
+  "activities_geometry_line_axis_same": "045ab8e078284152d37eb968ed7475cf29c496448ce31a8b5cd499da9d6417f7",
+  "activities_geometry_line_axis_up": "7b3f9d3dc0f55a40b467fa28c253602df842fc6dba59c3c9298a0f936e8e2d06",
   "activities_geometry_line_before": "e27c4994ebe79651f3406b9a834ab518dddfca27d280a51d18586b1afb116f4e",
   "activities_geometry_line_description": "244bdb0476c5e6996b707f4c74b4419ac8e60050af1f66c84ae3be2c455deb52",
-  "activities_geometry_line_goes_down": "ecf024b17854fcc913168c39f7c64702c09f2ca391f011f6ec41b9dbb2c2e05b",
-  "activities_geometry_line_goes_up": "7cdd2025faf3621639e51bf5ad61de554a5381f486503d53d48899f450d65b04",
-  "activities_geometry_line_hint": "2e9f9870928df6082c4a7734d595d833c7da94fd3d59ca969a8a9db78b1d4c4d",
+  "activities_geometry_line_hint_sideways": "8c136657816c40a4aee724fc4204bc2b9030eae3b965a5c71424a452e0520e64",
+  "activities_geometry_line_hint_up_down": "d1f00b7c0ad2a183fb9f231451d363524960de7fb3bfa69ff793f5ecbc6baa4d",
   "activities_geometry_line_move": "e93a8dab712c1e2bb46ecbb74ddcca9601bc5282b7f83546593de8e2292d9401",
   "activities_geometry_line_moved_down": "b7fb6a33742bacb44d9b65f5dbf052ab1471c5d902e642af01b795b1e68a447b",
   "activities_geometry_line_moved_left": "432fdabc97295562cb07416c71db48fccc1f5bb36c535b150844a9a05355d8d2",
   "activities_geometry_line_moved_right": "a734e5f559b23ae81475a66c4e047dc328cd8522cbfcc9693cf3f5778c5074bc",
   "activities_geometry_line_moved_up": "2239d3e930e82d899350cdd563b95a3a5d27e5b7315bcd395a2ef2aae06c3692",
   "activities_geometry_line_new_crossing": "126d5aac4431d519b308470ee32187fc25419e9094cc89321f017565434aca69",
-  "activities_geometry_line_stays": "1128641b8e636d874a1d27b03517bcdb84218f63b54d67849e043760b5c14fc4",
   "activities_geometry_line_unmoved": "e78ce8d205836f1c0f63e046b5bac8bb6a86194499e03fbb20a24b1c105e6f91",
   "activities_geometry_line_unmoved_line": "d3d483a0966498aed1e1bfe6af0bda87f27dfa39f3c4b347d325abdcd89bf773",
   "activities_geometry_line_what_happened": "7f4b871ddef0df2722d274339a5fe3147b38d4101f071acb651eff0caf0d1b5d",
@@ -237,14 +238,16 @@
     <string name="activities_geometry_line_moved_up">%1$s(이)가 위로 이동했어요.</string>
     <!-- A line on a chart dragged down, like "Cost moved down." -->
     <string name="activities_geometry_line_moved_down">%1$s(이)가 아래로 이동했어요.</string>
-    <!-- How a chart axis's value where two lines cross changed, like "Price per dozen goes up." -->
-    <string name="activities_geometry_line_goes_up">%1$s(이)가 올라가요.</string>
-    <!-- How a chart axis's value where two lines cross changed, like "Eggs sold goes down." -->
-    <string name="activities_geometry_line_goes_down">%1$s(이)가 내려가요.</string>
-    <!-- How a chart axis's value where two lines cross changed, like "Eggs sold stays the same." -->
-    <string name="activities_geometry_line_stays">%1$s(은)는 그대로예요.</string>
-    <!-- A hint under a chart of two lines, before the learner moves either. -->
-    <string name="activities_geometry_line_hint">손잡이를 잡고 선을 끌어 보세요.</string>
+    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: up". -->
+    <string name="activities_geometry_line_axis_up">%1$s: 증가</string>
+    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: down". -->
+    <string name="activities_geometry_line_axis_down">%1$s: 감소</string>
+    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: no change". -->
+    <string name="activities_geometry_line_axis_same">%1$s: 변화 없음</string>
+    <!-- A hint under a chart of two lines, before the learner moves either, when a line moves sideways. -->
+    <string name="activities_geometry_line_hint_sideways">손잡이를 잡고 선을 좌우로 옮기세요.</string>
+    <!-- A hint under a chart of two lines, before the learner moves either, when a line moves up and down. -->
+    <string name="activities_geometry_line_hint_up_down">손잡이를 잡고 선을 위아래로 옮기세요.</string>
     <!-- Beside the dashed line showing where a line was before the learner moved it. -->
     <string name="activities_geometry_line_before">이동 전</string>
     <!-- Beside the dashed line showing how the line really moved, after checking the answer. -->

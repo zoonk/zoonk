@@ -89,6 +89,7 @@
     <string name="search_profile">Profil</string>
     <string name="search_memory">Bellek</string>
     <string name="search_subscription">Abonelik</string>
+    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="search_preferences">Tercihler</string>
     <string name="search_appearance">Görünüm</string>
     <string name="search_language">Dil</string>

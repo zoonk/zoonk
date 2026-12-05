@@ -49,7 +49,7 @@ function checkpoint(overrides: Partial<CheckpointView> = {}): CheckpointView {
     rematch: false,
     result: null,
     retry: null,
-    reward: { badge: true, brainPower: 200, glasses: null, phaseComplete: true },
+    reward: { badge: true, brainPower: 500, glasses: null, phaseComplete: true },
     sessionId: "session",
     status: "active",
     timeLimitMinutes: null,
@@ -121,7 +121,7 @@ describe(checkpointDuelReducer, () => {
     });
   });
 
-  it("ends a boss's duel once the shield breaks, and only a boss's", () => {
+  it("ends a duel once the shield breaks, and never an older weekly set of questions", () => {
     const right = { blank: false, isCorrect: true };
     const questions = [question("a", right), question("b"), question("c")];
     const boss = checkpoint({ questions });
@@ -149,6 +149,13 @@ describe(checkpointDuelReducer, () => {
     const after = checkpointDuelReducer(winning, { type: "next" });
     expect(getCurrentQuestion({ checkpoint: boss, state: after })).toBeNull();
 
+    const weeklyFight = checkpoint({ kind: "weekly", questions, weeklyActivity: "trickster" });
+
+    expect(getDuelScore({ checkpoint: weeklyFight, state: winning })).toMatchObject({
+      decision: "won",
+      done: true,
+    });
+
     const weekly = checkpoint({ kind: "weekly", questions });
     const weeklyAfter = checkpointDuelReducer(winning, { type: "next" });
 
@@ -160,7 +167,7 @@ describe(checkpointDuelReducer, () => {
     expect(getCurrentQuestion({ checkpoint: weekly, state: weeklyAfter })?.itemId).toBe("c");
   });
 
-  it("ends a boss's duel once it can't be won anymore, and only a boss's", () => {
+  it("ends a duel once it can't be won anymore, and never an older weekly set of questions", () => {
     const wrong = { blank: false, isCorrect: false };
     const questions = [question("a", wrong), question("b"), question("c")];
     const boss = checkpoint({ questions });
@@ -197,6 +204,35 @@ describe(checkpointDuelReducer, () => {
     });
 
     expect(getCurrentQuestion({ checkpoint: weekly, state: after })?.itemId).toBe("c");
+  });
+
+  it("counts the right answers in a row, from where the learner left the duel", () => {
+    const right = { blank: false, isCorrect: true };
+    const wrong = { blank: false, isCorrect: false };
+
+    const view = checkpoint({
+      passMark: 4,
+      questions: [
+        question("a", wrong),
+        question("b", right),
+        question("c"),
+        question("d"),
+        question("e"),
+      ],
+    });
+
+    const resumed = createDuelState(view);
+    expect(resumed.streak).toBe(1);
+
+    const answer = (state: typeof resumed, itemId: string, isCorrect: boolean) =>
+      checkpointDuelReducer(
+        checkpointDuelReducer(state, { answer: { selectedIndex: 0 }, type: "confirm" }),
+        { isCorrect, itemId, recording: null, reinforcementLessons: null, type: "answered" },
+      );
+
+    const hit = answer(resumed, "c", true);
+    expect(hit.streak).toBe(2);
+    expect(answer(hit, "d", false).streak).toBe(0);
   });
 
   it("keeps a recording's transcript from the answer that finished its questions", () => {

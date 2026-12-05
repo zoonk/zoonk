@@ -15,9 +15,7 @@
   "certificates_caption_level": "a83c370c0100fe326d4057c2dd33e6defb3fea9f1ee0008c247b29dd17de3689",
   "certificates_certificate": "e3af2d7b468a84822394f664c66fbd66e9a092149dcc3291d4d9556c16f6e078",
   "certificates_change": "b931a8fef4fce8717149064007fc3ce078ff50134ec0699e3fad5059fa01f710",
-  "certificates_change_name": "3f3270985246257ed7fe9435369129f03046f394856e6b66803803bdb927f1cb",
   "certificates_check_the_link": "4bbcdaadad0ef1a947c3439011e0e7b6cc0043f462fa1c71330a83aa8cc358d5",
-  "certificates_continue": "4acd2fa2b77525c97fd1b0c9da30cc1fbda3a0f00da98ced5ac0e32ee545a872",
   "certificates_continue_learning": "c9145094cad1cda24f3ef4f934665dda192c9ffa605416fbf273c8f8258ca903",
   "certificates_copied": "1ecab19db4276f8f086744cff81ae10f78d646e95f663aa5c42c80a0e378b5f9",
   "certificates_copy": "8bd216df4e8530ef548032303faa42740c41f199a41e46a90cc2b9b5fb473ffd",
@@ -25,7 +23,6 @@
   "certificates_course_complete": "945d1e067ac5a72e5770ac6eda77f6628ddfd3dd312a8388b7a3a5ad3afdc80c",
   "certificates_course_level": "c8aac7731b122dbed32de4ccd2bc54baf8bfbc1455ca15c06be83af94ad74830",
   "certificates_course_on_zoonk": "0f529ee2a4da259f000a1a9a59d025c3b74de2b94da0187498f0272507407718",
-  "certificates_course_ready": "e64282b5ea9566578aabb7217c408c4ef16053dd32fc1ccd2b503f9086a15f4a",
   "certificates_detail_completed": "eaa728e35178f35266228b45dd20b619a2c2063a16e8ca5ec1637753cbc3aaa2",
   "certificates_detail_id": "c70d55d43962bb154d37cfdead611490935c92baf8a9c510180c67184f168f41",
   "certificates_detail_lessons_studied": "cc709926189738ac32c34bdf3ab1507975ef6acde3dae552f8505c8de141fbc0",
@@ -36,14 +33,11 @@
   "certificates_details": "15a5c1c44c8d09f62a4c87c83e9b0060a642f7edbb838e3417fccf0384a0a786",
   "certificates_download": "4a8cb1d0e0febc08787effb793df9e83dbd6d5e86de1736c11e600f88b576f71",
   "certificates_downloaded": "973bba8d52b22bd9abbd44579071eee5d91d0afeba5ceb575a74d9b604965466",
-  "certificates_earned": "cec49473a8e7ec122829555cde8b2db37115390163c82b652082932c61bd6f24",
   "certificates_empty_title": "95e2dbbdd4e9eb95dd5d20208d1f3a342f11830c43c597152f9b1c63a32f692d",
   "certificates_gate_title": "310af9ad813d6d80d99318ceabdd956aba324e5ff4a13057ee66759b7f2e4953",
   "certificates_get": "0c3deb156c492ad36b6fe0a3d82cb8887e4ed16bd89c1de0a9bf0f1ae00dc58e",
   "certificates_issued_on": "661a75c0cb2d99a1bc099cb9561be46bed0ca1eb5e211b95b4b59c6954c9c9fd",
   "certificates_language_level": "9ff7875ed82879df14c030832652480a94dcb12b44804079573510d78c82d374",
-  "certificates_language_ready": "68a2a0810d0837e4584bab24907da11b345d91a86f876246dc461b62dcdaaeb2",
-  "certificates_lead": "f4f4dae7a8fc970265980836425821889eadb2b01a2555ba661f812cf98a5510",
   "certificates_lessons": "856539d83e713903bd6a04ee6d912328a67ee3dccbe00e7c9f1ca07d3141d77d",
   "certificates_level_complete": "f8a3ab8cde5629ac22e91a3f04d053f104342b40545921e714e5a2bf6058e434",
   "certificates_level_on_zoonk": "506731ef8c4cd2e00299400260ed4f179acc5ab010e5eb99cb9df4dea3b30788",
@@ -71,15 +65,12 @@
   "certificates_name_placeholder": "313293facd288ad069f7e9a147eb971276429b8819ef39f9515dac70a88b847e",
   "certificates_name_save_failed": "200fdc0e632b4df5a8e2ccf1fe47f640de60e2dc5186d4f4f1e207374445ff2a",
   "certificates_not_found": "9ba4e80f5bed16ac49ee2d42d49b3c8f15c77800534fcf104576affbed4248ba",
-  "certificates_on_your_certificate": "66ccb6c86a6fec74ae0642bf04d83eadf82400e106371bdee062d9285759f2f0",
+  "certificates_of_completion": "b37dbdb7f661ad55a9824c18c0dbfabb4dc6a95c22f395f83a98769513a6a8f9",
   "certificates_picture_failed": "3a739dd63d7cb60f70a04dcecddd09ab5cbae74cf30ff94073250314c17e1dbb",
+  "certificates_plan_share": "7364a7e0da43430ea8150e45e79110072acad61dcbf6b5363861cd4d3be23e62",
   "certificates_print": "1fbcec4f33c5c4b5d604b87589895cabceb5e11558a298c349cabd1f638b6707",
   "certificates_recipient_name": "817b7c8a7b19f8a6fe4627d12c360b273a54a277d2dd8cedde3d66e055057066",
   "certificates_save": "3613a60f977e7daaf8f1d1c7181836f2b20edde317a222163dab7069f37eb201",
-  "certificates_saved_one": "8ce318dd5e1f37a30853057e934fb048cfc0d4af2f1ffb68283dd48077b027c0",
-  "certificates_saved_several": "e14cabc368e249cc09b19210569ea82f61dfef74e6d97f8af39161304f11cefb",
-  "certificates_see_yours": "d2dee6a566d4feb629623a6e53bab797aa95c5d4302e0f2d4401a699d0045b2f",
-  "certificates_several_ready": "13cb7d38a4b764d20dbb100d57bc90c6a3db02c38f09333d13b2845e4d4309e5",
   "certificates_share": "729d731cda2858dded768005f1ce34735cde99aaff95b8ab88c44cf92c3ee810",
   "certificates_title": "ac813ce4e18294aa493d99a32d68b1d6d7fd07f1337edc8a445f69abc7bba662",
   "certificates_topics_covered": "b1a6f13a7435cd30843c8cb44c4f7da714ed3b271a6feb2d4246d6d3a7612d7a",
@@ -92,7 +83,6 @@
 <resources>
     <!-- A place name, like "Completed lessons": the page listing the learner's completion certificates, to print, download or share. -->
     <string name="certificates_title">Certificados</string>
-    <string name="certificates_lead">Um certificado para cada nível de curso, nível de idioma e plano que você concluir.</string>
     <!-- A language certificate's name: %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
     <string name="certificates_language_level">%1$s %2$s</string>
     <!-- A course level's certificate name, such as "Python · Beginner": the course's title, then the level's name. -->
@@ -100,8 +90,11 @@
     <string name="certificates_empty_title">Ainda sem certificados</string>
     <string name="certificates_continue_learning">Continuar aprendendo</string>
     <string name="certificates_your_next">Seu próximo certificado</string>
+    <!-- Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”. -->
+    <string name="certificates_plan_share">%1$s do seu plano</string>
+    <!-- The kind of document, above the learner's name on a certificate. -->
+    <string name="certificates_of_completion">Certificado de conclusão</string>
     <string name="certificates_gate_title">Certificados exigem uma assinatura</string>
-    <string name="certificates_see_yours">Ver certificado</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">Ver certificado</string>
     <string name="certificates_view_several">Ver certificados</string>
@@ -110,24 +103,8 @@
     <!-- The title of a full screen shown once, right after the learner finishes every lesson of a course. -->
     <string name="certificates_course_complete">Curso concluído!</string>
     <string name="certificates_level_complete">%1$s concluído!</string>
-    <!-- The title when the learner earned two or more certificates at once. -->
-    <plurals name="certificates_earned">
-        <item quantity="one">%1$d certificado conquistado</item>
-        <item quantity="many">%1$d certificados conquistados</item>
-        <item quantity="other">%1$d certificados conquistados</item>
-    </plurals>
-    <!-- %1$s is the course's title. -->
-    <string name="certificates_course_ready">Seu certificado de %1$s está pronto.</string>
-    <!-- %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
-    <string name="certificates_language_ready">Seu certificado de %1$s %2$s está pronto.</string>
-    <!-- %1$s lists the certificates' names, such as "Spanish A2 and B1" or "Python and Spanish B1". -->
-    <string name="certificates_several_ready">Seus certificados de %1$s estão prontos.</string>
-    <!-- %1$s is the learner's name, as printed on their certificate. -->
-    <string name="certificates_on_your_certificate">No seu certificado: %1$s</string>
     <!-- A short button beside the learner's name, to edit the name printed on their certificates. -->
     <string name="certificates_change">Alterar</string>
-    <!-- TalkBack's name for the Change button beside the learner's name. -->
-    <string name="certificates_change_name">Alterar o nome nos seus certificados</string>
     <!-- The label of a field where a learner without a name types it for the first time. -->
     <string name="certificates_name_label_new">Seu nome, como deve aparecer</string>
     <!-- The label of the field with the learner's current name, when they change it. -->
@@ -141,11 +118,6 @@
     <string name="certificates_share">Compartilhar</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">Adicionar ao LinkedIn</string>
-    <!-- "Certificates" is the place name. -->
-    <string name="certificates_saved_one">Está salvo em Certificados.</string>
-    <!-- "Certificates" is the place name. -->
-    <string name="certificates_saved_several">Estão salvos em Certificados.</string>
-    <string name="certificates_continue">Continuar</string>
     <!-- The title of the screen showing one certificate. -->
     <string name="certificates_certificate">Certificado</string>
     <!-- Prints the certificate, or saves it as a PDF from the printing screen. -->

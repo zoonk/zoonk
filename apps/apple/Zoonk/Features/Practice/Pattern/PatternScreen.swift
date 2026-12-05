@@ -51,9 +51,6 @@ struct PatternScreen: View {
         PracticeCloseButton { close() }
       }
     }
-    .completionMoments(
-      certificates: finished?.certificates ?? [], ceremony: finished?.ceremony?.value1
-    )
     .task(id: session.authenticatedSession) { await read() }
     .feedbackSheet(
       isPresented: $showsSaveReport,
@@ -114,19 +111,28 @@ struct PatternScreen: View {
       case .question(let index):
         drillQuestion(pattern, index: index)
       case .result(let result):
-        PracticeTaskLayout(isResult: true) {
-          PracticeResultTitle(
-            title: LocalizedStringResource(
-              "Practice done", table: "Practice", comment: "End of a practice run."),
-            detail: result.correct == result.total
-              ? LocalizedStringResource(
-                "You've got this rule.", table: "Practice",
-                comment: "End of a pattern drill, all right.")
-              : nil)
-          PracticeResultNumbers(
-            correct: result.correct, total: result.total, brainPower: result.brainPower,
-            day: DayResult(result))
-        } actions: {
+        ResultStory(earned: StoryBeat.earned(from: DayResult(result), id: "pattern:\(pattern.id)"))
+        {
+          next in
+          PracticeTaskLayout(isResult: true) {
+            PracticeResultTitle(
+              title: LocalizedStringResource(
+                "Practice done", table: "Practice", comment: "End of a practice run."),
+              detail: result.correct == result.total
+                ? LocalizedStringResource(
+                  "You've got this rule.", table: "Practice",
+                  comment: "End of a pattern drill, all right.")
+                : nil)
+            PracticeResultNumbers(
+              correct: result.correct, total: result.total, brainPower: result.brainPower)
+          } actions: {
+            if let next {
+              ResultContinueButton(action: next)
+            } else {
+              doneButton
+            }
+          }
+        } wayOn: {
           doneButton
         }
         .navigationTitle(Text(pattern.title))
@@ -153,15 +159,39 @@ struct PatternScreen: View {
       question: question, translation: item.translation, labels: .trueFalse, result: result,
       draft: $draft)
 
-    return PracticeTaskLayout(segments: segments(pattern, index: index), index: index) {
+    let checkedQuestion = result.map {
+      CheckedQuestion(
+        answer: $0.answer, question: question, labels: .trueFalse, isCorrect: $0.isCorrect,
+        correctAnswer: $0.correctAnswer, explanation: item.feedback)
+    }
+
+    let goOn = PracticeMainButton(
+      title: isLast
+        ? LocalizedStringResource(
+          "See result", table: "Practice",
+          comment: "Ends a pattern drill to see its result.")
+        : LocalizedStringResource(
+          "Continue", table: "Practice", comment: "Moves on after a grade."),
+      isBusy: isSaving
+    ) {
+      if isLast {
+        Task { await save(pattern) }
+      } else {
+        checked = nil
+        draft = nil
+        step = .question(index + 1)
+      }
+    }
+
+    return PracticeTaskLayout(
+      segments: segments(pattern, index: index), index: index,
+      band: checkedQuestion.map { checked in
+        BarBand(checked, explain: nil, wholeReason: true) {}
+      }
+    ) {
       asked.stimulus
     } response: {
       asked.response
-
-      if let result {
-        PracticeFeedbackPanel(
-          verdict: PracticeVerdict(isCorrect: result.isCorrect), explanation: item.feedback)
-      }
     } actions: {
       if saveFailures > 0, !isSaving {
         PracticeSaveError(
@@ -170,23 +200,7 @@ struct PatternScreen: View {
       }
 
       if result != nil {
-        PracticeMainButton(
-          title: isLast
-            ? LocalizedStringResource(
-              "See result", table: "Practice",
-              comment: "Ends a pattern drill to see its result.")
-            : LocalizedStringResource(
-              "Continue", table: "Practice", comment: "Moves on after a grade."),
-          isBusy: isSaving
-        ) {
-          if isLast {
-            Task { await save(pattern) }
-          } else {
-            checked = nil
-            draft = nil
-            step = .question(index + 1)
-          }
-        }
+        goOn
       } else {
         PracticeMainButton(
           title: LocalizedStringResource(
@@ -199,12 +213,8 @@ struct PatternScreen: View {
         }
       }
     }
-    .announcesStatus(
-      result.map {
-        [String(localized: PracticeVerdict(isCorrect: $0.isCorrect).label), item.feedback]
-          .compactMap(\.self).joinedSentences()
-      }
-    )
+    .environment(\.answerArrives, true)
+    .announcesStatus(checkedQuestion?.announcement)
     .navigationTitle(
       Text("Mistake pattern", tableName: "Practice", comment: "Title of a mistake pattern screen.")
     )
@@ -312,92 +322,166 @@ struct PatternScreen: View {
 
 }
 
+/// Main's `PatternIntro`: the pattern's name with how often it came up, where the learner slipped
+/// with the changed words marked, the rule and its contrast.
 private struct PatternIntroView: View {
   let pattern: Components.Schemas.MistakePattern
 
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
-      VStack(alignment: .leading, spacing: 8) {
-        Text(pattern.title).typeStyle(.heroTitle)
-        Text(
-          "It came up \(pattern.occurrences) times in your recent answers.", tableName: "Practice",
-          comment: "How often a mistake pattern came up."
-        )
-        .foregroundStyle(.mutedForeground)
-      }
+      HStack(alignment: .top, spacing: 16) {
+        Text(pattern.title)
+          .typeStyle(.heroTitle)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .accessibilityAddTraits(.isHeader)
 
-      PatternRuleView(pattern: pattern)
-
-      if pattern.examples.count > 1 {
-        VStack(alignment: .leading, spacing: 8) {
+        if pattern.occurrences > 1 {
           Text(
-            "Also came up in", tableName: "Practice",
-            comment: "Heading over the other answers a pattern came up in."
+            "\(pattern.occurrences)×", tableName: "Practice",
+            comment:
+              "A small badge beside a mistake pattern's title: how many times it came up, such as “2×”."
           )
-          .typeStyle(.body.weight(.semibold))
-          ForEach(Array(pattern.examples.dropFirst().enumerated()), id: \.offset) { _, example in
-            Text("“\(example.answer)”").foregroundStyle(.mutedForeground)
-          }
+          .typeStyle(.data.weight(.medium))
+          .foregroundStyle(.destructiveText)
+          .padding(.horizontal, 8)
+          .padding(.vertical, 4)
+          .background(Color.destructive.opacity(0.12), in: .rect(cornerRadius: 6))
+          .padding(.top, 8)
+          .accessibilityLabel(
+            Text(
+              "It came up \(pattern.occurrences) times in your recent answers.",
+              tableName: "Practice", comment: "How often a mistake pattern came up."))
         }
       }
+
+      PatternCases(examples: pattern.examples)
+
+      LessonTextBlocks(pattern.rule)
+
+      PatternContrast(contrast: pattern.contrast)
     }
   }
 }
 
+/// The rule beside the drill: its contrast, the rule, then where the learner slipped.
 private struct PatternRuleView: View {
   let pattern: Components.Schemas.MistakePattern
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      if let example = pattern.examples.first {
-        VStack(alignment: .leading, spacing: 6) {
-          Label {
-            Text(example.answer).strikethrough()
-          } icon: {
-            Text(
-              "You said", tableName: "Practice",
-              comment: "Label of the learner's slip in a pattern.")
-          }
-          .foregroundStyle(.destructiveText)
-
-          Label {
-            Text(example.correctAnswer)
-          } icon: {
-            Text(
-              "Correct version", tableName: "Practice",
-              comment: "Label of the corrected sentence in a pattern.")
-          }
-          .foregroundStyle(.successText)
-        }
-        .labelStyle(PatternChangeLabelStyle())
-        .typeStyle(.reading)
-      }
-
+      PatternContrast(contrast: pattern.contrast)
       LessonTextBlocks(pattern.rule)
-
-      if !pattern.contrast.isEmpty {
-        VStack(alignment: .leading, spacing: 0) {
-          ForEach(Array(pattern.contrast.enumerated()), id: \.offset) { index, row in
-            if index > 0 { Divider() }
-            HStack(alignment: .firstTextBaseline) {
-              Text(row.label).typeStyle(.note.weight(.medium))
-              Spacer()
-              Text(row.example).typeStyle(.note).foregroundStyle(.mutedForeground)
-                .multilineTextAlignment(.trailing)
-            }
-            .padding(.vertical, 8)
-          }
-        }
-      }
+      PatternCases(examples: pattern.examples)
     }
   }
 }
 
-private struct PatternChangeLabelStyle: LabelStyle {
-  func makeBody(configuration: Configuration) -> some View {
-    VStack(alignment: .leading, spacing: 2) {
-      configuration.icon.typeStyle(.meta.weight(.semibold))
-      configuration.title.foregroundStyle(.primary)
+/// Where the learner slipped, with the changed words marked: the first case with its fix, the
+/// others as said.
+private struct PatternCases: View {
+  let examples: [Components.Schemas.MistakePattern.ExamplesPayloadPayload]
+
+  var body: some View {
+    if let first = examples.first {
+      let parts = ChangedWords.of(answer: first.answer, correct: first.correctAnswer)
+
+      VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 8) {
+          PatternCaseLine(parts: parts.answer, isRight: false)
+          PatternCaseLine(parts: parts.correct, isRight: true)
+        }
+
+        ForEach(Array(examples.dropFirst().enumerated()), id: \.offset) { _, example in
+          Divider()
+          PatternCaseLine(
+            parts: ChangedWords.of(answer: example.answer, correct: example.correctAnswer).answer,
+            isRight: false)
+        }
+      }
+      .typeStyle(.lead)
     }
+  }
+}
+
+private struct PatternCaseLine: View {
+  let parts: ChangedWords
+  let isRight: Bool
+
+  var body: some View {
+    HStack(alignment: .firstTextBaseline, spacing: 12) {
+      Image(systemName: isRight ? "checkmark" : "xmark")
+        .typeStyle(.note.weight(.semibold))
+        .foregroundStyle(isRight ? Color.success : .destructive)
+        .accessibilityHidden(true)
+
+      Text(sentence)
+        .foregroundStyle(Color(.foreground))
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(
+      isRight
+        ? Text(
+          "Correct version", tableName: "Practice",
+          comment: "Label of the corrected sentence in a pattern.")
+        : Text(
+          "You said", tableName: "Practice", comment: "Label of the learner's slip in a pattern.")
+    )
+    .accessibilityValue(Text(parts.before + parts.changed + parts.after))
+  }
+
+  /// The changed run keeps its spacing outside the mark, so the mark hugs the words.
+  private var sentence: AttributedString {
+    let words = String(parts.changed.reversed().drop { $0.isWhitespace }.reversed())
+    var marked = AttributedString(words)
+    marked.backgroundColor = (isRight ? Color.success : .destructive).opacity(0.12)
+    marked.foregroundColor = isRight ? .successText : .destructiveText
+
+    if !isRight {
+      marked.strikethroughStyle = .single
+    }
+
+    return AttributedString(parts.before) + marked
+      + AttributedString(String(parts.changed.dropFirst(words.count)))
+      + AttributedString(parts.after)
+  }
+}
+
+/// Main's `ContrastRows`: each form with what it goes with, and an example at the row's end.
+private struct PatternContrast: View {
+  let contrast: [Components.Schemas.MistakePattern.ContrastPayloadPayload]
+
+  var body: some View {
+    if !contrast.isEmpty {
+      VStack(alignment: .leading, spacing: 0) {
+        ForEach(Array(contrast.enumerated()), id: \.offset) { index, row in
+          if index > 0 { Divider() }
+
+          HStack(alignment: .firstTextBaseline, spacing: 12) {
+            label(row.label)
+              .frame(maxWidth: .infinity, alignment: .leading)
+
+            Text(row.example)
+              .foregroundStyle(.mutedForeground)
+              .multilineTextAlignment(.trailing)
+          }
+          .typeStyle(.note)
+          .padding(.vertical, 10)
+        }
+      }
+    }
+  }
+
+  /// "since + quando começou": the form in ink, what it goes with quiet.
+  private func label(_ label: String) -> Text {
+    let parts = label.components(separatedBy: " + ")
+    let head = Text(parts.first ?? label).fontWeight(.semibold).foregroundStyle(Color(.foreground))
+
+    guard parts.count > 1 else {
+      return head
+    }
+
+    return Text(
+      "\(head)\(Text(verbatim: " + " + parts.dropFirst().joined(separator: " + ")).foregroundStyle(.mutedForeground))"
+    )
   }
 }

@@ -46,18 +46,20 @@ private struct CompletedLessonsList: View {
       if let filter {
         ZoonkList {
           CompletedLessonGroupsSection(filter: filter, selection: $group)
+            .environment(\.groupTones, filter.tones)
         }
       }
     } content: { isBeside in
       content(lessons, query: query, chips: isBeside ? nil : filter)
+        .environment(\.groupTones, filter?.tones ?? [:])
     }
     .loads(lessons)
     .lessonSaveVisit()
   }
 
-  private var title: Text {
-    Text(
-      "Completed lessons", tableName: "CompletedLessons",
+  private var title: LocalizedStringResource {
+    LocalizedStringResource(
+      "Completed lessons", table: "CompletedLessons",
       comment: "Title of the page listing the lessons the learner finished")
   }
 
@@ -100,7 +102,6 @@ private struct CompletedLessonsList: View {
           Section {
             CompletedLessonGroupChips(filter: chips, selection: $group)
           }
-          .listRowInsets(.vertical, 0)
           .listRowBackground(Color.clear)
         }
 
@@ -120,10 +121,12 @@ private struct CompletedLessonsList: View {
       ForEach(months(page.lessons)) { month in
         Section {
           ForEach(month.lessons) { lesson in
-            CompletedLessonRow(lesson: lesson, goalId: goalId, today: today)
+            CompletedLessonRow(lesson: lesson, goalId: goalId)
           }
         } header: {
-          SectionTitle(Text(month.title))
+          SectionTitle(Text(month.title)) {
+            Text(month.lessons.count, format: .number)
+          }
         }
       }
 
@@ -208,6 +211,7 @@ private struct CompletedLessonGroupChips: View {
       let group = filter.groups.first { $0.key == key }
 
       if let group {
+        GroupDot(group: group.key)
         Text(group.name)
       } else {
         everyLessonTitle
@@ -241,6 +245,10 @@ private struct CompletedLessonGroupsSection: View {
       selection = key
     } label: {
       HStack(spacing: 12) {
+        if let key {
+          GroupDot(group: key)
+        }
+
         title
           .foregroundStyle(.primary)
           .lineLimit(1)
@@ -256,13 +264,14 @@ private struct CompletedLessonGroupsSection: View {
   }
 }
 
-/// Opens the lesson to do again; its bookmark saves it without opening it.
+/// Opens the lesson to do again; its bookmark saves it without opening it. Its group's dot leads
+/// it where the plan has groups, and its day ends it.
 private struct CompletedLessonRow: View {
   @Environment(AppRouter.self) private var router
+  @Environment(\.groupTones) private var tones
 
   let lesson: CompletedLesson
   let goalId: String
-  let today: String
 
   var body: some View {
     if lesson.available {
@@ -286,23 +295,57 @@ private struct CompletedLessonRow: View {
 
   private var row: some View {
     HStack(spacing: 12) {
-      VStack(alignment: .leading, spacing: 2) {
-        Text(lesson.title)
-          .foregroundStyle(.primary)
-
-        if let chapterTitle = lesson.chapterTitle {
-          Text(chapterTitle)
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-        }
+      if !tones.isEmpty {
+        GroupDot(group: lesson.group)
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
 
-      Text(PlanDate.format(lesson.finishedOn, today: today))
+      Text(lesson.title)
+        .foregroundStyle(.primary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+      Text(dayNumber)
         .typeStyle(.data)
         .foregroundStyle(.mutedForeground)
+        .accessibilityLabel(Text(PlanDate.longText(lesson.finishedOn)))
     }
   }
+
+  private var dayNumber: String {
+    (Int(lesson.finishedOn.suffix(2)) ?? 0).formatted(.number.locale(.appLanguage))
+  }
+}
+
+/// Main's `GroupDot`: a group's color, on its filter choice and on each of its lessons; a lesson
+/// outside every group keeps the dot's room.
+private struct GroupDot: View {
+  @Environment(\.groupTones) private var tones
+
+  let group: String?
+
+  var body: some View {
+    Circle()
+      .fill(group.flatMap { tones[$0] } ?? .clear)
+      .frame(width: 8, height: 8)
+      .accessibilityHidden(true)
+  }
+}
+
+extension CompletedLessonsFilter {
+  /// One color per group, in the filter's order, as main's `GROUP_TONES`.
+  fileprivate var tones: [String: Color] {
+    let palette: [Color] = [
+      .vizAccent, .vizSecondary, .vizHighlight, .vizSeries4, .vizSeries5, .vizSeries6,
+    ]
+
+    return Dictionary(
+      uniqueKeysWithValues: groups.enumerated().map { index, group in
+        (group.key, palette[index % palette.count])
+      })
+  }
+}
+
+extension EnvironmentValues {
+  @Entry fileprivate var groupTones: [String: Color] = [:]
 }
 
 private struct NextPageTrigger: Equatable {

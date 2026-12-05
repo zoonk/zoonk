@@ -23,7 +23,9 @@ import com.zoonk.android.feature.onboarding.CheckList
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.MenuSelect
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.Suggestion
 import com.zoonk.android.ui.components.SuggestionAction
 import com.zoonk.android.ui.components.SuggestionDescription
@@ -32,10 +34,14 @@ import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionSaveError
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.api.models.ExamChoice
 
-/** Main's `PlanExamChoices`: each choice's options under its group's name, saved as they're picked. */
+/**
+ * Main's `PlanExamChoices`: the choices of one as a list's rows, each opening its options; a choice of several under
+ * its group's name, its options saved together.
+ */
 @Composable
 internal fun PlanExamChoices(
     page: PlanPageState,
@@ -44,41 +50,58 @@ internal fun PlanExamChoices(
 ) {
     val choices = page.plan.examChoices
     if (choices.isEmpty()) return
+    val (single, many) = choices.partition { it.take <= 1 }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(28.dp)) {
-        choices.forEach { choice -> key(choice.group) { ExamChoiceOptions(choice, edits) } }
+        if (single.isNotEmpty()) {
+            Column(Modifier.bleed(LIST_ITEM_INSET)) {
+                single.forEachIndexed { index, choice ->
+                    key(choice.group) {
+                        if (index > 0) ListDivider()
+                        OneOptionChoice(choice, edits)
+                    }
+                }
+            }
+        }
+        many.forEach { choice -> key(choice.group) { ManyOptionsChoice(choice, edits) } }
         if (edits.hasFailed(PlanPart.ExamChoices)) SaveFailedText()
     }
 }
 
 @Composable
-private fun ExamChoiceOptions(
+private fun OneOptionChoice(
+    choice: ExamChoice,
+    edits: PlanEdits,
+) {
+    val shown = edits.askedExamChoice(choice.group)?.subjects ?: choice.subjects
+    val picked = choice.options.firstOrNull { it.name in shown }
+
+    SelectRow(
+        icon = R.drawable.ic_signpost,
+        label = choice.group,
+        shown = picked?.let { it.shortName ?: it.name } ?: stringResource(R.string.plan_exam_choice_not_set),
+        options = choice.options,
+        optionLabel = { it.shortName ?: it.name },
+        onPick = { if (it.name !in shown) edits.chooseExamOption(choice.group, listOf(it.name), null) },
+        pending = edits.isPending(PlanPart.ExamChoices),
+    )
+}
+
+@Composable
+private fun ManyOptionsChoice(
     choice: ExamChoice,
     edits: PlanEdits,
 ) {
     val pending = edits.isPending(PlanPart.ExamChoices)
     val asked = edits.askedExamChoice(choice.group)
 
-    if (choice.take > 1) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionLabel(choice.group)
-            ExamPickLimit(choice.take)
-            ExamChoicePicks(
-                choice,
-                saving = asked != null,
-                enabled = !pending || asked != null,
-                onSave = { edits.chooseExamOption(choice.group, it, null) },
-            )
-        }
-    } else {
-        val shown = asked?.subjects ?: choice.subjects
-        MenuSelect(
-            label = choice.group,
-            options = choice.options,
-            value = choice.options.firstOrNull { it.name in shown },
-            optionLabel = { it.shortName ?: it.name },
-            onPick = { if (it.name !in shown) edits.chooseExamOption(choice.group, listOf(it.name), null) },
-            enabled = !pending,
-            placeholder = stringResource(R.string.plan_exam_choice_not_set),
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionLabel(choice.group)
+        ExamPickLimit(choice.take)
+        ExamChoicePicks(
+            choice,
+            saving = asked != null,
+            enabled = !pending || asked != null,
+            onSave = { edits.chooseExamOption(choice.group, it, null) },
         )
     }
 }

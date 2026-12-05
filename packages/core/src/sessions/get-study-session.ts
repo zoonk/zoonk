@@ -1,5 +1,6 @@
 import "server-only";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
+import { withCappedNext } from "./_utils/capped-next";
 import { loadStudySessionView } from "./_utils/load-session-view";
 import { type StudySessionView } from "./_utils/session-view";
 import { findOwnedStudySession } from "./_utils/study-session-access";
@@ -26,13 +27,13 @@ export async function getStudySession({
     return owned;
   }
 
-  return {
-    session: await loadStudySessionView({
-      session: owned.session,
-      showsMapReview,
-      timeZone: getAnswerTimeZone({ goal: owned.session.goal, timeZone: input.timeZone }),
-      userId: owned.userId,
-    }),
-    status: "ready",
-  };
+  const view = await loadStudySessionView({
+    session: owned.session,
+    showsMapReview,
+    timeZone: getAnswerTimeZone({ goal: owned.session.goal, timeZone: input.timeZone }),
+    userId: owned.userId,
+  });
+
+  const { view: session } = await withCappedNext({ userId: owned.userId, view });
+  return { session, status: "ready" };
 }

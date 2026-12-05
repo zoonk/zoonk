@@ -42,6 +42,20 @@ export const pronunciationReviewsViewSchema = z
   .object({
     goalId: uuidSchema(),
     language: z.string().meta({ description: "The language the sentences are in" }),
+    nextDay: z
+      .object({
+        count: z
+          .number()
+          .int()
+          .min(1)
+          .meta({ description: "How many hard words come back that day" }),
+        day: z.iso.date().meta({ description: "The learner's local day the next words come back" }),
+      })
+      .nullable()
+      .meta({
+        description:
+          "With nothing due now: the next day hard words come back and how many; null when nothing is scheduled",
+      }),
     sentences: z
       .array(pronunciationSentenceSchema)
       .meta({ description: "Sentences due today, at most a round's worth" }),

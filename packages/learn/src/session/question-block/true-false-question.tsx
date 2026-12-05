@@ -54,14 +54,6 @@ function getOptionResult({ option, result }: { option: Option; result: TrueFalse
   return isSameAnswer(result.answer, option.answer) && "isTrue" in option.answer ? "wrong" : null;
 }
 
-function isShown({ option, result }: { option: Option; result: TrueFalseResult | null }) {
-  if (!result) {
-    return true;
-  }
-
-  return getOptionResult({ option, result }) !== null || isSameAnswer(result.answer, option.answer);
-}
-
 function useSwipe({ enabled, onSwipe }: { enabled: boolean; onSwipe: (isTrue: boolean) => void }) {
   const [drag, setDrag] = useState<{ originX: number; x: number } | null>(null);
   const offset = drag ? drag.x - drag.originX : 0;
@@ -177,21 +169,19 @@ export function TrueFalseQuestion({
       </div>
 
       <AnswerOptionGroup aria-label={spoken.blocks(statement)}>
-        {options.map((option, index) =>
-          isShown({ option, result }) ? (
-            <AnswerOption
-              aria-keyshortcuts={shortcutKeys("pick", index)}
-              disabled={locked}
-              key={option.key}
-              marker={index + 1}
-              onClick={() => pick(option.answer)}
-              picked={isSameAnswer(shownPick, option.answer)}
-              result={getOptionResult({ option, result })}
-            >
-              {"isTrue" in option.answer ? answerLabel(option.answer.isTrue) : t("Leave blank")}
-            </AnswerOption>
-          ) : null,
-        )}
+        {options.map((option, index) => (
+          <AnswerOption
+            aria-keyshortcuts={shortcutKeys("pick", index)}
+            disabled={locked}
+            key={option.key}
+            marker={index + 1}
+            onClick={() => pick(option.answer)}
+            picked={isSameAnswer(shownPick, option.answer)}
+            result={getOptionResult({ option, result })}
+          >
+            {"isTrue" in option.answer ? answerLabel(option.answer.isTrue) : t("Leave blank")}
+          </AnswerOption>
+        ))}
       </AnswerOptionGroup>
     </div>
   );

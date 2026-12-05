@@ -2,7 +2,7 @@
 
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { type NoteTimingEvent, type TimingCallbacks, type TuneObject, type renderAbc } from "abcjs";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type SoundEvent } from "../_utils/sound-events";
 import { notationToDraw } from "./notation-text";
 
@@ -13,8 +13,6 @@ export type NotationView = "staff" | "tab";
 type NotationStatus = "failed" | "loading" | "ready";
 
 const SECONDS_PER_MINUTE = 60;
-const DEFAULT_WIDTH = 320;
-
 const STAFF_MARGIN = 12;
 const WIDE_STAFF = 480;
 const BARS_PER_NARROW_LINE = 2;
@@ -112,7 +110,8 @@ export function useAbcNotation({
   notation: string;
   view: NotationView;
 }) {
-  const { ref: containerRef, width } = useMeasuredWidth<HTMLDivElement>(DEFAULT_WIDTH);
+  const { ref: canvasRef, width } = useMeasuredWidth<HTMLElement>(0, { measureBeforePaint: true });
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const [loaded, setLoaded] = useState<{
     abcjs: Abcjs;
@@ -123,6 +122,10 @@ export function useAbcNotation({
   const [status, setStatus] = useState<NotationStatus>("loading");
 
   useEffect(() => {
+    if (width === 0) {
+      return;
+    }
+
     const controller = new AbortController();
 
     import("abcjs").then(
@@ -160,6 +163,7 @@ export function useAbcNotation({
 
   return {
     abcjs: loaded?.abcjs ?? null,
+    canvasRef,
     containerRef,
     outline: loaded?.outline ?? [],
     status,

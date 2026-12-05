@@ -17,7 +17,10 @@ export const SCENARIO_STATES = [
   "lesson-writing",
   "day-done",
   "rest-day",
+  "mock-ready",
   "mock-in-progress",
+  "mock-answered",
+  "call-result",
   "lessons-used-up",
   "maps-used-up",
 ] as const;
@@ -57,6 +60,21 @@ async function owePlacement(goalId: string) {
     data: { details: { ...details, answered }, planRevealedAt: null },
     where: { id: goalId },
   });
+}
+
+/** The copy's newest finished call that met a goal, so its result has stars and what it earned. */
+export async function findSeededCallResult(goalId: string): Promise<string> {
+  const call = await prisma.languageConversation.findFirst({
+    orderBy: { endedAt: "desc" },
+    select: { id: true },
+    where: { goalId, objectivesMet: { isEmpty: false }, status: "completed" },
+  });
+
+  if (!call) {
+    throw new Error("--state call-result needs a persona with a finished call. Try Marcos.");
+  }
+
+  return call.id;
 }
 
 export async function writeScenarioState({

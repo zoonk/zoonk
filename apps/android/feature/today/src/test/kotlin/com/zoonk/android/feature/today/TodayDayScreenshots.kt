@@ -229,6 +229,15 @@ class TodayDayScreenshots {
     @Config(qualifiers = "w411dp-h1100dp-night-xxhdpi")
     fun mockExamPhoneDark() = render("today-mock-exam-phone-dark", mockExam(), schedule = true)
 
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun lessonCapWithAWaitingCheckpoint() = render("today-held-lesson", Day(capDay(held = true), listOf("allowance" to CAPPED_LESSONS)))
+
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun lessonCapWithAnAvailablePractice() =
+        render("today-practice-at-lesson-cap", Day(capDay(held = false, practiceAvailable = true), listOf("allowance" to CAPPED_LESSONS)))
+
     private class Day(
         val session: JsonObject,
         val today: List<Pair<String, Any?>> = emptyList(),
@@ -450,9 +459,9 @@ class TodayDayScreenshots {
                     lesson(7, "Mendel's laws", "subject" to "Genetics"),
                 ),
                 next = 1,
-                left = 32,
+                left = 41,
                 done = 6,
-                dailyGoal = 38,
+                dailyGoal = 47,
             ),
         )
 

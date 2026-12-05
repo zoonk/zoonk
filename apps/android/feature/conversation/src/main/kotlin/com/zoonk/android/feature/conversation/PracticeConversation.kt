@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,6 +23,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -57,6 +60,7 @@ import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.WritingWait
 import com.zoonk.android.ui.components.comesBackLine
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.hasWayOn
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.needsAccount
@@ -199,12 +203,27 @@ fun PracticeConversation(
 ) {
     val with = call.character?.let { stringResource(R.string.conversation_practice_with, it.name, it.role) }
 
+    if (call.paused) {
+        // One line: the calls can't start, so the row is muted and says why at its end.
+        ListRow(
+            headline = { Text(stringResource(R.string.conversation_practice), color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            modifier = modifier,
+            leading = { KindDot(LearnKind.Conversation) },
+            meta = {
+                Icon(painterResource(R.drawable.ic_pause_filled), contentDescription = null, modifier = Modifier.size(14.dp * glyphScale()))
+                Text(stringResource(R.string.conversation_row_paused), style = MaterialTheme.typography.bodyMedium)
+            },
+            chevron = false,
+        )
+        return
+    }
+
     ListRow(
         headline = { Text(stringResource(R.string.conversation_practice)) },
         modifier = modifier,
-        onClick = if (call.paused) null else ({ state.sheetOpen = true }),
+        onClick = { state.sheetOpen = true },
         leading = { KindDot(LearnKind.Conversation) },
-        supporting = (if (call.paused) stringResource(R.string.conversation_paused_title) else with)?.let { text -> { Text(text) } },
+        supporting = with?.let { text -> { Text(text) } },
     )
 
     PracticeCallSheet(call, chapterId, goalId, start, open, state)

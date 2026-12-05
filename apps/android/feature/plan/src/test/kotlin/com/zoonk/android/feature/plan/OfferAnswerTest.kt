@@ -27,7 +27,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** An offer the learner adds leaves the plan it was read from, and its card still says what it did, with Undo. */
+/** An offer the learner adds leaves the plan it was read from, and its card or line still says what it did, with Undo. */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h891dp")
 class OfferAnswerTest {
@@ -80,6 +80,23 @@ class OfferAnswerTest {
         compose.onNodeWithText("Undo").assertExists()
     }
 
+    @Test
+    fun anOfferAddedFromThePhoneLineTakesTheLinesPlaceWithUndo() {
+        show(
+            """"fitOffer":{"canApply":true,"fits":false,"operations":[{"kind":"fitLessons"}],"effect":{"lessonsAdded":6,""" +
+                """"lessonsRemoved":0,"topicsAdded":[{"area":"Web apps","topics":["Flask"]}]}}""",
+            SuggestionLayout.Line,
+        )
+        compose.onNodeWithText("Add to plan").assertDoesNotExist()
+
+        compose.onNodeWithText("See").performClick()
+        addAndReadThePlanAgain()
+
+        compose.onNodeWithText("Add to plan").assertDoesNotExist()
+        compose.onNodeWithText("See").assertDoesNotExist()
+        compose.onNodeWithText("Undo").assertExists()
+    }
+
     private fun addAndReadThePlanAgain() {
         compose.onNodeWithText("Add to plan").performClick()
         compose.waitForIdle()
@@ -87,7 +104,10 @@ class OfferAnswerTest {
         compose.waitForIdle()
     }
 
-    private fun show(offer: String) {
+    private fun show(
+        offer: String,
+        layout: SuggestionLayout = SuggestionLayout.Panel,
+    ) {
         page = page.copy(plan = plan(offer))
         api.shownPlan = page.plan
         runBlocking(Dispatchers.Main.immediate) { store.plan[page.goal.id].refresh() }
@@ -101,7 +121,7 @@ class OfferAnswerTest {
                     edits = PlanEdits(pending = pending, change = viewModel::change, outcomes = viewModel.outcomes),
                     links = PlanLinks(navigator, page),
                     onAdjust = {},
-                    layout = SuggestionLayout.Panel,
+                    layout = layout,
                     host =
                         SlotHost(
                             preview = preview,

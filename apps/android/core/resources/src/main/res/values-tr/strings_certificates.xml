@@ -15,9 +15,7 @@
   "certificates_caption_level": "0c86d55e7af6d68a3742c3464e8f69b8db81379e9b77c92d8bf8a4067ed4883b",
   "certificates_certificate": "f3f6f206110190eabe20dfdb1dc4f3e365909d5b2931625b3ff73a90cf556637",
   "certificates_change": "aad274e3c6d839c5b27b7c7e847c00775e5e4eb8c687ac89046106d7ed34e0e4",
-  "certificates_change_name": "71009da3e87b8d4c8aa6ba61d3a587baa118ee95cd5003e103355298d1ab4bb8",
   "certificates_check_the_link": "346c7d6859717995d9d2f82a2c664180edf8a7d336bf2f87a251986d8fb12e73",
-  "certificates_continue": "7ee8c65abfc7dc5af7d600ffddecb0c5fcb3ad7dac8beb202a8bb0f5ea5ae89d",
   "certificates_continue_learning": "5094b58c35bc2b4a5daf772e3b897a8cd17f77b357016c27b6734806e749fef2",
   "certificates_copied": "f4379c3f093f69ae620aba2396f1dd641b9cc55d6b4d2759e5e538eec2c94256",
   "certificates_copy": "5dc25a580e2022398f735cc014bdde838431e7c059db1f05ede69389d910e841",
@@ -25,7 +23,6 @@
   "certificates_course_complete": "564a6e2eab423579d8f08f89fba33873946bf9aa1f854bf7bea8c1eeed7a67e8",
   "certificates_course_level": "c47f3c2e94cf30d6f5779e2915e78e9bfc53d3735d1ef0cbaf6af7faf563c900",
   "certificates_course_on_zoonk": "74723160bf3abc3036cc464843af246b0218ebbcd94a5bd40a65e57ff7eac59f",
-  "certificates_course_ready": "9b893d7f9d83692a846d89cd82984e883818668bdbcf9e0835d1a1488d93c00d",
   "certificates_detail_completed": "1baab4aa1179f8c8d6c4d04b89b36040e67013f6f8cf6f1e99057e255f63b23f",
   "certificates_detail_id": "b0a2f5f7e625353957a112a8cde5c346f801878802ad8d718bd2306d2facf66b",
   "certificates_detail_lessons_studied": "0362ab07defdeb80c7f06cdf78c14033c53d4c8c52bc9b6b26fbdba89b49c832",
@@ -36,14 +33,11 @@
   "certificates_details": "d19a3ece9f8c3c106f0ede9e2dbb4e77fe0161a3f6b777ad2af4a9053e1ab495",
   "certificates_download": "eb6e1e11f5ff6d31905645cb6acecb49c1c167e70d5187e828ab830ec9209020",
   "certificates_downloaded": "6c150eb7c3b809be23c078b3dc8f27b1da93db1f0b377834a2014de8d4c2834e",
-  "certificates_earned": "014b3ffd2bcbb6d17061123bf8ed3c754e8d6ffc0ee17e7f29fb09b748adfc7f",
   "certificates_empty_title": "c52e11f81ea5d868b3e5e6dfab5208f296228425fb79eaaeb6e676408f9d2bff",
   "certificates_gate_title": "e974dc64dc3829737c37c8c116d35e51d53c19070368969607e354eba4e0593f",
   "certificates_get": "d08cb9679a701fbe4fdaf80a72ee9d77334278d8007c0e705705be9b0b9e78f3",
   "certificates_issued_on": "4366a6379e28caa5f0ddfe4b9ecf247d851e75ca0e07df94c796859c7e239f79",
   "certificates_language_level": "942070bd341fcc34f5cf7e3d7133194d944054a0e70eba1f2aa380b4ae35c408",
-  "certificates_language_ready": "f1444af26c07163b7c9f7ca80d324f541d4239ef28905f69e156a6330248502f",
-  "certificates_lead": "9714eb5be80630411f6aca637f512cea26499a9c42d3f2a1fcaced3e47eb0be6",
   "certificates_lessons": "c1ff000e889b6cf45614b278202ef229ed8c42ae3550c3459a01eb1e6e30be8d",
   "certificates_level_complete": "a13652607fbf5370bbe837c527761a65554c4be84de994cda021428105e00968",
   "certificates_level_on_zoonk": "41d443b1e5ddbe94fb9d0040dcb012e52b6c81280bbbcda3eeec309f7300c08b",
@@ -71,15 +65,12 @@
   "certificates_name_placeholder": "de59cd4f1ebcaec302d7ea735a764dc994038c3efa5585f116c363b66aaa2593",
   "certificates_name_save_failed": "fee682ad51bfa141dd76e373f4b3771896a4b6356d5531a2ded9c8df21af2c7e",
   "certificates_not_found": "f0443b9fcad5b26800a1c836e4d1f06014ccefc6252938e6d3dc7bd5abe0f3d8",
-  "certificates_on_your_certificate": "fa472d989f62466ffa1532d5ebecc7c0c25505681a412efc069552cd5d31f2ec",
+  "certificates_of_completion": "4c5ca8cccfff7d424f45ad075e39668c2e97ed23f281b7c8e1efe9282a3147e3",
   "certificates_picture_failed": "73ef0451ea37fad5495f434e63ea8206c8f1b2ced5c8329edbe70f0842f00b8f",
+  "certificates_plan_share": "c8666e8874358dcabef55b4eff5a7e300b8311a7cb4ed308e944db26904f2daa",
   "certificates_print": "103aeacea9c31618fc4f79c27929acea6f62a38fdaad99df69e13125db974f2f",
   "certificates_recipient_name": "96e9761e6480d1f7fbdd962b3455dc7339b4fa428a06291435642e191e0cf950",
   "certificates_save": "fa64e3ff34da391c213ef64a868468feaf6bb9c54333f85f824b46e50a19fd28",
-  "certificates_saved_one": "cb9a0eff88b9afea06d79f3ce15b58dfc7ef8c6a39d1ef65bfdc922882d76c3c",
-  "certificates_saved_several": "c1b76c21d2aeb5f701b7ee77114a23c29774a289af4d72aeb16a2b3b2b0b2765",
-  "certificates_see_yours": "382c3fdada50d54f6f663217b021595c5b093cddbbd0f23098cf258825424d7c",
-  "certificates_several_ready": "2aa8ab946b2b14b1dbcf771c081d35db61950cb5cd5e80db356996bdef743c30",
   "certificates_share": "1667a04a3fa87ab77b2af29918c4e5937c3ed9b0dd266072e1aa943c71739091",
   "certificates_title": "e7dd358dc931effbbf24d9491bf7d473b1db8e856c697ea1209be98ea816e65c",
   "certificates_topics_covered": "0090afe0bb5329a502e5847116df80cbda15ab483a4fcd977b5d905a5908de0a",
@@ -92,7 +83,6 @@
 <resources>
     <!-- A place name, like "Completed lessons": the page listing the learner's completion certificates, to print, download or share. -->
     <string name="certificates_title">Sertifikalar</string>
-    <string name="certificates_lead">Tamamladığın her kurs seviyesi, dil seviyesi ve plan için bir sertifika.</string>
     <!-- A language certificate's name: %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
     <string name="certificates_language_level">%1$s %2$s</string>
     <!-- A course level's certificate name, such as "Python · Beginner": the course's title, then the level's name. -->
@@ -100,8 +90,11 @@
     <string name="certificates_empty_title">Henüz sertifikan yok</string>
     <string name="certificates_continue_learning">Öğrenmeye devam et</string>
     <string name="certificates_your_next">Sıradaki sertifikan</string>
+    <!-- Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”. -->
+    <string name="certificates_plan_share">Planının %1$s kadarı</string>
+    <!-- The kind of document, above the learner's name on a certificate. -->
+    <string name="certificates_of_completion">Tamamlama sertifikası</string>
     <string name="certificates_gate_title">Sertifikalar için abonelik gerekiyor</string>
-    <string name="certificates_see_yours">Sertifikayı gör</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">Sertifikayı görüntüle</string>
     <string name="certificates_view_several">Sertifikaları görüntüle</string>
@@ -110,23 +103,8 @@
     <!-- The title of a full screen shown once, right after the learner finishes every lesson of a course. -->
     <string name="certificates_course_complete">Kurs tamamlandı!</string>
     <string name="certificates_level_complete">%1$s tamamlandı!</string>
-    <!-- The title when the learner earned two or more certificates at once. -->
-    <plurals name="certificates_earned">
-        <item quantity="one">%1$d sertifika kazandın</item>
-        <item quantity="other">%1$d sertifika kazandın</item>
-    </plurals>
-    <!-- %1$s is the course's title. -->
-    <string name="certificates_course_ready">%1$s için sertifikan hazır.</string>
-    <!-- %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
-    <string name="certificates_language_ready">%1$s %2$s sertifikan hazır.</string>
-    <!-- %1$s lists the certificates' names, such as "Spanish A2 and B1" or "Python and Spanish B1". -->
-    <string name="certificates_several_ready">%1$s sertifikaların hazır.</string>
-    <!-- %1$s is the learner's name, as printed on their certificate. -->
-    <string name="certificates_on_your_certificate">Sertifikandaki ad: %1$s</string>
     <!-- A short button beside the learner's name, to edit the name printed on their certificates. -->
     <string name="certificates_change">Değiştir</string>
-    <!-- TalkBack's name for the Change button beside the learner's name. -->
-    <string name="certificates_change_name">Sertifikalarındaki adını değiştir</string>
     <!-- The label of a field where a learner without a name types it for the first time. -->
     <string name="certificates_name_label_new">Sertifikanda görünecek adın</string>
     <!-- The label of the field with the learner's current name, when they change it. -->
@@ -140,11 +118,6 @@
     <string name="certificates_share">Paylaş</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">LinkedIn’e ekle</string>
-    <!-- "Certificates" is the place name. -->
-    <string name="certificates_saved_one">Sertifikalar bölümüne kaydedildi.</string>
-    <!-- "Certificates" is the place name. -->
-    <string name="certificates_saved_several">Sertifikalar bölümüne kaydedildi.</string>
-    <string name="certificates_continue">Devam et</string>
     <!-- The title of the screen showing one certificate. -->
     <string name="certificates_certificate">Sertifika</string>
     <!-- Prints the certificate, or saves it as a PDF from the printing screen. -->

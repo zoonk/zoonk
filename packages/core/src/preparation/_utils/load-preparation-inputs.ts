@@ -9,8 +9,12 @@ import {
   prisma,
   sql,
 } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { findActiveSubscription } from "../../auth/subscription";
-import { CHECKPOINT_LEDGER_KINDS } from "../../checkpoints/_utils/checkpoint-results";
+import {
+  CHECKPOINT_LEDGER_KINDS,
+  WEEKLY_TRICKSTER_LEDGER_KIND,
+} from "../../checkpoints/_utils/checkpoint-results";
 import { getExamPrepAccess as getTierExamPrep } from "../../entitlements/limits";
 import { loadAnswerPerItem } from "../../learner/_utils/answer-per-item";
 import { getSkillOwners, loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
@@ -173,7 +177,10 @@ function getTestEvents(kind: PreparationTestKind) {
     case "mockExams":
       return { kind: "mock" as const };
     case "weeklyChallenges":
-      return { kind: "checkpoint" as const, lessonKind: CHECKPOINT_LEDGER_KINDS.weekly };
+      return {
+        kind: "checkpoint" as const,
+        lessonKind: { in: [CHECKPOINT_LEDGER_KINDS.weekly, WEEKLY_TRICKSTER_LEDGER_KIND] },
+      };
     default:
       return kind satisfies never;
   }
@@ -192,32 +199,38 @@ async function loadTests({
 
   const events = await prisma.learningEvent.findMany({
     orderBy: { endedAt: "desc" },
-    select: { correctAnswers: true, endedAt: true, incorrectAnswers: true, kind: true },
+    select: {
+      contentIds: kind === "weeklyChallenges",
+      correctAnswers: true,
+      endedAt: true,
+      incorrectAnswers: true,
+      kind: true,
+      lessonKind: true,
+    },
     where: { endedAt: { not: null }, goalId, userId, ...getTestEvents(kind) },
   });
 
-  const tests = events.flatMap((event) =>
-    event.endedAt
+  const toResult = (event: (typeof events)[number]): MockResult[] => {
+    const planItemId =
+      event.lessonKind === WEEKLY_TRICKSTER_LEDGER_KIND && isJsonObject(event.contentIds)
+        ? event.contentIds.planItemId
+        : null;
+
+    return event.endedAt
       ? [
           {
             correct: event.correctAnswers,
             endedAt: event.endedAt,
-            isMock: event.kind === "mock",
+            ...(typeof planItemId === "string" && { planItemId }),
             total: event.correctAnswers + event.incorrectAnswers,
           },
         ]
-      : [],
-  );
-
-  const toResult = ({ correct, endedAt, total }: (typeof tests)[number]) => ({
-    correct,
-    endedAt,
-    total,
-  });
+      : [];
+  };
 
   return {
-    mocks: tests.filter((entry) => entry.isMock).map((entry) => toResult(entry)),
-    tests: tests.map((entry) => toResult(entry)),
+    mocks: events.filter((event) => event.kind === "mock").flatMap((event) => toResult(event)),
+    tests: events.flatMap((event) => toResult(event)),
   };
 }
 

@@ -3,7 +3,6 @@ package com.zoonk.android.feature.today
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
@@ -12,7 +11,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -36,6 +34,9 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.mock.ChangeMockSchedule
 import com.zoonk.android.feature.plan.shortDayRange
 import com.zoonk.android.feature.session.FreshStart
+import com.zoonk.android.ui.characters.BuddyExpression
+import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.characters.TitleBuddy
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PageTitleRow
@@ -47,7 +48,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.spaceAfterSentence
-import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.ExamMoment
 import com.zoonk.api.models.PlanStatus
 import com.zoonk.api.models.StudySession
@@ -56,35 +56,53 @@ import com.zoonk.api.models.TodayProgress
 import kotlinx.datetime.toJavaLocalDate
 import java.util.UUID
 
+/** The page's title, under the buddy where [buddy] is given, wearing [expression]. */
 @Composable
 internal fun TodayPageHeader(
     title: String,
     modifier: Modifier = Modifier,
+    buddy: BuddyLook? = null,
+    expression: BuddyExpression? = null,
 ) {
-    PageTitleRow(title, modifier)
+    Column(modifier) {
+        buddy?.let { TitleBuddy(it, expression ?: it.everydayExpression) }
+        PageTitleRow(title)
+    }
 }
 
-/** "Today" with the day's time, and under it one line at most: only what changes today, so a normal day has none. */
+/**
+ * Main's `TodayHeading`: the title says where the day stands (a day off under the sleeping buddy, a done day, a return
+ * after days away), with the day's time beside it, and under it one line at most: only what changes today.
+ */
 @Composable
 internal fun TodayHeading(
     model: TodayDayModel,
+    buddy: BuddyLook,
     onAdjustPlan: () -> Unit,
     modifier: Modifier = Modifier,
     schedule: ((UUID) -> Unit)? = null,
 ) {
+    val title =
+        stringResource(
+            when {
+                model.allSkipped -> R.string.today_nothing_left
+                model.dayOff -> R.string.today_day_off
+                model.state == StudySession.State.DONE -> R.string.today_done_title
+                model.welcomesBack -> R.string.today_welcome_back
+                else -> R.string.today_title
+            },
+        )
+
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (model.allSkipped) {
-            PageTitleRow(stringResource(R.string.today_nothing_left))
-        } else {
-            PageTitleRow(
-                stringResource(R.string.today_title),
-            ) { DayTime(model, MaterialTheme.typography.headlineSmall, schedule = schedule) }
-            TodayLine(model, onAdjustPlan)
+        if (model.dayOff) TitleBuddy(buddy, BuddyExpression.Sleepy)
+        PageTitleRow(title) {
+            if (!model.allSkipped) DayTime(model, MaterialTheme.typography.headlineSmall, schedule = schedule)
         }
+        if (!model.allSkipped) TodayLine(model, onAdjustPlan)
     }
 }
 
-/** A return after days away leads with its welcome, so the plan's state waits for the learner to start. */
+/** One line at most, and only what changes today: a normal day has none. A return after days away leads with its title. */
 @Composable
 private fun TodayLine(
     model: TodayDayModel,
@@ -96,15 +114,13 @@ private fun TodayLine(
     val short = today.shortPlan
 
     when {
-        model.welcomesBack -> {
-            Supporting(stringResource(R.string.today_welcome_back_line))
-        }
+        model.welcomesBack -> {}
 
         short != null -> {
             Supporting(shortDayRange(short.days.toInt(), short.day.toInt()))
         }
 
-        today.progress?.status is PlanStatus.PlanStatusNeedsAdjustingValue && !model.welcomesBack -> {
+        today.progress?.status is PlanStatus.PlanStatusNeedsAdjustingValue -> {
             NotEnoughTime(onAdjustPlan)
         }
 
@@ -137,7 +153,7 @@ private fun NotEnoughTime(onAdjustPlan: () -> Unit) {
                 },
             ) {
                 append(link)
-                appendInlineContent(CHEVRON)
+                appendInlineContent(CHEVRON, " ")
             }
         }
     val chevron =
@@ -183,7 +199,7 @@ internal fun DayTime(
 ) {
     val locale = currentLocale()
     val studied = model.day.studiedToday()
-    val left = model.day.minutes.left
+    val left = model.openMinutesLeft
 
     val text =
         when {

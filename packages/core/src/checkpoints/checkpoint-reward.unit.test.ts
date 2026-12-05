@@ -38,16 +38,31 @@ describe(getCheckpointReward, () => {
     });
   });
 
-  it("pays a Big Challenge for finishing it, with the Aviator glasses the first time", () => {
-    expect(getCheckpointReward({ counts: NOTHING_YET, kind: "weekly" })).toStrictEqual({
-      badge: false,
+  it("offers the Aviator glasses for the first weekly Trickster fight", () => {
+    expect(
+      getCheckpointReward({ counts: NOTHING_YET, kind: "weekly", weeklyActivity: "trickster" }),
+    ).toStrictEqual({
+      badge: true,
       brainPower: BRAIN_POWER_BONUS.weeklyChallenge,
       glasses: "aviator",
       phaseComplete: false,
     });
 
     expect(
-      getCheckpointReward({ counts: { ...NOTHING_YET, bigChallenges: 1 }, kind: "weekly" }),
+      getCheckpointReward({
+        counts: { ...NOTHING_YET, bigChallenges: 1 },
+        kind: "weekly",
+        weeklyActivity: "trickster",
+      }),
     ).toMatchObject({ glasses: null });
   });
+
+  it.each(["conversation", "mockExam", undefined] as const)(
+    "offers no Aviator glasses for weekly activity %s",
+    (weeklyActivity) => {
+      expect(
+        getCheckpointReward({ counts: NOTHING_YET, kind: "weekly", weeklyActivity }),
+      ).toMatchObject({ glasses: null });
+    },
+  );
 });

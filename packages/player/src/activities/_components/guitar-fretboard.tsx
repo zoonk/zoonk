@@ -15,6 +15,8 @@ export const FRETBOARD_SPAN = 4;
 const STRINGS_TOP_DOWN = GUITAR_TUNING.map((_, index) => index).toReversed();
 
 type FretboardProps = {
+  /** A checked neck keeps its picker's size, so a check moves nothing on it or under it. */
+  disabled?: boolean;
   firstFret: number;
   label: string;
   markOf?: (stringIndex: number) => NoteMarkKind;
@@ -47,6 +49,7 @@ function OpenOrMuted({ fret }: { fret: number | null | undefined }) {
 }
 
 function StringPicker({
+  disabled,
   firstFret,
   markOf,
   name,
@@ -79,7 +82,8 @@ function StringPicker({
         return (
           <label
             className={cn(
-              "relative flex h-11 cursor-pointer items-center justify-center",
+              "relative flex h-11 items-center justify-center",
+              !disabled && "cursor-pointer",
               column === 1 && firstFret === 1 && "border-foreground/70 border-r-4",
               column === 1 && firstFret > 1 && "border-viz-grid border-r-2",
               column > 1 && "border-viz-grid border-r-2",
@@ -90,7 +94,8 @@ function StringPicker({
             <RadioInput
               aria-label={positionLabel(fret, midi)}
               checked={isChecked}
-              className="absolute inset-0 z-10 m-0 cursor-pointer opacity-0"
+              className="absolute inset-0 z-10 m-0 cursor-pointer opacity-0 disabled:cursor-default"
+              disabled={disabled}
               name={name}
               onChange={() => onChange(stringIndex, fret)}
             />

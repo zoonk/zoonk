@@ -7,7 +7,7 @@ import { useExtracted } from "next-intl";
 import { type Lang } from "../story";
 import { DEFAULT_BP, buddyStatus, tabBuddy } from "./buddy-energy";
 import { EnergyChart } from "./buddy-main-energy-chart";
-import { EnergyTiles } from "./buddy-main-energy-stats";
+import { EnergyToday } from "./buddy-main-energy-today";
 import { LevelProgression } from "./buddy-main-level-progression";
 import { SectionPage } from "./buddy-main-section-page";
 import { StatsPage } from "./buddy-main-stats-page";
@@ -112,19 +112,11 @@ function energyDays(current: number) {
 
 function EnergyBody({ current }: { current: number }) {
   const t = useExtracted();
-  const days = energyDays(current);
-  const active = days.filter((day) => day.energy !== null) as { energy: number }[];
-  const average = active.reduce((sum, day) => sum + day.energy, 0) / active.length;
-  const full = active.filter((day) => day.energy >= 100).length;
-
   return (
     <StatsPage title={t("Energy")}>
       <ProgressContent>
-        <EnergyTiles
-          currentEnergy={current}
-          insights={{ averageEnergy: average, fullEnergyDays: full }}
-        />
-        <EnergyChart days={days} />
+        <EnergyToday currentEnergy={current} />
+        <EnergyChart days={energyDays(current)} />
       </ProgressContent>
     </StatsPage>
   );

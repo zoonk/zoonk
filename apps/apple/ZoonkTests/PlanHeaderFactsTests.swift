@@ -6,26 +6,27 @@ final class PlanHeaderFactsTests: XCTestCase {
   func testAPausedGoalCountsNoDaysToItsOwnDate() throws {
     let plan = try goalPlanFixture(targetDate: "2027-03-05")
 
-    XCTAssertEqual(planDaysLeft(plan, goal: goal(.learn, .active))?.shown, "60 days left")
-    XCTAssertNil(planDaysLeft(plan, goal: goal(.learn, .paused)))
-    XCTAssertNil(planDaysLeft(plan, goal: goal(.language, .paused)))
+    XCTAssertEqual(plan.daysLeft(isExam: false, isPaused: false), 60)
+    XCTAssertNil(plan.daysLeft(isExam: false, isPaused: true))
   }
 
   func testAPausedExamStillCountsDownToItsDay() throws {
     let plan = try goalPlanFixture(targetDate: "2027-03-05")
 
-    XCTAssertEqual(planDaysLeft(plan, goal: goal(.exam, .paused))?.shown, "60 days left")
+    XCTAssertEqual(plan.daysLeft(isExam: true, isPaused: true), 60)
   }
 
-  func testAMonthsYearIsSmallWithItsOwnUnitAndTheGapBesideIt() {
+  func testAMonthsYearIsSmallWithItsOwnUnitAndJoiningWord() {
     let cases = [
-      ("en_US", "Dec", " 2026"), ("pt_BR", "dez. de", " 2026"), ("ko_KR", "12월", "2026년 "),
-      ("ja_JP", "12月", "2026年"),
+      ("en", "Dec", " 2026"), ("es", "dic", " 2026"), ("pt", "dez.", " de 2026"),
+      ("fr", "déc.", " 2026"), ("de", "Dez.", " 2026"), ("it", "dic", " 2026"),
+      ("ja", "12月", "2026年"), ("ko", "12월", "2026년 "), ("tr", "Ara", " 2026"),
+      ("pl", "gru", " 2026"),
     ]
 
     for (identifier, month, year) in cases {
       let (text, range) = PlanDate.monthAndYear(
-        "2026-12-14", locale: Locale(identifier: identifier))
+        "2026-12-14", locale: formattingLocale(identifier))
       let small = range.map { String(text[$0]) }
 
       XCTAssertEqual(small, year, identifier)
@@ -48,11 +49,12 @@ final class PlanHeaderFactsTests: XCTestCase {
     let nextYearsMonth = PlanEndDateValue(
       target: nil, finish: ("2028-04-20", .month), isExam: false, today: "2027-01-04")
 
-    XCTAssertEqual(day.shown, "~Jan 22")
+    XCTAssertEqual(day.shown, "Jan 22", "an estimate is said aloud, never marked")
     XCTAssertEqual(day.spoken, "About Jan 22")
     XCTAssertTrue(day.isDate)
-    XCTAssertEqual(month.shown, "~Apr", "a month names its year only when it isn't this year's")
-    XCTAssertEqual(nextYearsMonth.shown, "~Apr 2028")
+    XCTAssertEqual(month.shown, "Apr 2027", "a month always names its year")
+    XCTAssertEqual(month.spoken, "About Apr 2027")
+    XCTAssertEqual(nextYearsMonth.shown, "Apr 2028")
   }
 
   func testAnEndDateNotSetSaysTenPlusYearsPastTheYearsAPlanLaysOut() {
@@ -65,6 +67,16 @@ final class PlanHeaderFactsTests: XCTestCase {
 
   func testTheFinishReadoutNamesItsMonthsYearEvenInThisYear() {
     XCTAssertEqual(PlanDate.finishText("2027-04-20", grain: .month), "April 2027")
+  }
+
+  func testTheExamAxisAndDateLeafNameOnlyYearsOtherThanToday() {
+    let today = "2026-12-03"
+
+    XCTAssertEqual(PlanDate.text("2026-12-27", today: today), "Dec 27")
+    XCTAssertNil(PlanDate.leaf("2026-12-27", today: today).year)
+    XCTAssertEqual(PlanDate.text("2027-11-14", today: today), "Nov 14, 2027")
+    XCTAssertEqual(PlanDate.leaf("2027-11-14", today: today).year, "2027")
+    XCTAssertEqual(PlanDate.longDay("2027-11-14", today: today), "November 14, 2027")
   }
 
   func testASetEndDateWinsOverTheEstimatedFinish() {
@@ -92,12 +104,6 @@ final class PlanHeaderFactsTests: XCTestCase {
     XCTAssertEqual(dailyTimeText(weekdays, perDay: true).text, "20\u{00A0}min a day")
     XCTAssertEqual(
       dailyTimeText(both, perDay: true).text, "20\u{00A0}min · 30\u{00A0}min weekends")
-  }
-
-  private func goal(_ kind: LearnerGoal.Kind, _ status: LearnerGoal.Status) -> LearnerGoal {
-    LearnerGoal(
-      dailyMinutes: 30, id: "goal", kind: kind, language: "en", status: status,
-      targetDate: "2027-03-05", displayName: "Goal", title: "Goal")
   }
 
   private func shape(weekend: Int?) throws -> GoalPlan.WeekShape {

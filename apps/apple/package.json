@@ -6,6 +6,7 @@
     "i18n:lint": "eloqnt lint --strict",
     "i18n:sync": "node scripts/check-strings.mts --write",
     "i18n": "pnpm i18n:sync && reuse-translations && eloqnt translate",
+    "fixtures:boards": "tsx scripts/activity-boards.mts",
     "palette": "node scripts/generate-palette.mts",
     "typecheck": "tsrs --noEmit"
   },
@@ -14,7 +15,9 @@
     "@eloqnt/format-apple-xcstrings": "catalog:",
     "@types/node": "catalog:",
     "@zoonk/i18n": "workspace:*",
+    "@zoonk/player": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
+    "tsx": "catalog:",
     "typescript": "catalog:"
   }
 }

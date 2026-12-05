@@ -142,7 +142,8 @@ struct PatternTableCanvas: View {
       .padding(12)
       .background(.boxBackground, in: .rect(cornerRadius: Radius.xl, style: .continuous))
 
-      if !isChecked, let active, fields.rows.indices.contains(active) {
+      // Checked, the endings stay, dimmed, so the board keeps its size.
+      if let active, fields.rows.indices.contains(active) {
         let row = fields.rows[active]
 
         Text(
@@ -150,6 +151,8 @@ struct PatternTableCanvas: View {
           comment: "Above a pattern table's endings, like Which ending does nosotros take?"
         )
         .typeStyle(.body.weight(.medium))
+        .opacity(isChecked ? 0.6 : 1)
+        .accessibilityHidden(isChecked)
 
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 88), spacing: 8)], spacing: 8) {
           ForEach(fields.choices, id: \.self) { choice in
@@ -168,7 +171,11 @@ struct PatternTableCanvas: View {
         .accessibilityLabel(
           Text(
             "Endings for \(row.label)", tableName: "ActivitiesCharts",
-            comment: "The group of endings to pick from"))
+            comment: "The group of endings to pick from")
+        )
+        .disabled(isChecked)
+        .opacity(isChecked ? 0.6 : 1)
+        .accessibilityHidden(isChecked)
       }
     }
   }

@@ -18,8 +18,6 @@ struct LessonPlayerState: Equatable, Sendable {
   }
 
   enum Notice: Hashable, Sendable {
-    /// A wrong language answer the learner built stays for one more try.
-    case selfCorrect
     /// An answer never reached the server, so the lesson came back to its screen.
     case answerNotSaved
     /// A question left out because its picture never came is back, since the picture came.
@@ -29,9 +27,6 @@ struct LessonPlayerState: Equatable, Sendable {
     /// "I can't talk now" left out the spoken screens nobody can listen to instead; "Turn back on"
     /// puts them back.
     case speakingSkipped
-
-    /// Every notice but "fix it yourself", which follows the answer it's about.
-    var showsOverScreen: Bool { self != .selfCorrect }
   }
 
   struct Completion: Equatable, Sendable {
@@ -105,6 +100,7 @@ struct LessonPlayerState: Equatable, Sendable {
   private var firstAttempts: [String: Attempt] = [:]
   /// Language answers that already had their one chance to self-correct.
   private(set) var selfCorrected: Set<String> = []
+  private var missedTries: [String: LessonStepResult] = [:]
   /// How many parts of a worked example, or decisions of a challenge, are shown.
   private(set) var revealed: [String: Int] = [:]
   /// Screens that can't be played after all (a question about a picture that never came, a spoken
@@ -126,7 +122,10 @@ struct LessonPlayerState: Equatable, Sendable {
   /// Hyperdrive never carries over from another day.
   private(set) var hyperdriveStart = LessonHyperdriveStart.none
   private(set) var carriedStepIds: Set<String> = []
+  /// A line about the screen in view; it lasts as long as the screen, through its verdict.
   private(set) var notice: Notice?
+  /// A wrong language answer the learner built stays for one more try.
+  private(set) var isSelfCorrecting = false
   /// After a finish the server refused: each screen it's missing, with why, until it's answered.
   /// Nil otherwise.
   private var recovery: [String: Notice]?
@@ -246,7 +245,7 @@ struct LessonPlayerState: Equatable, Sendable {
       return 1
     }
 
-    let done = segments.filter { $0 != .ahead && $0 != .current }.count
+    let done = segments.filter { ![.ahead, .current, .returns].contains($0) }.count
     return Double(done) / Double(segments.count)
   }
 
@@ -258,16 +257,19 @@ struct LessonPlayerState: Equatable, Sendable {
         return .current
       }
 
+      let id = queue[index]
+      let isFirstCopy = queue.firstIndex(of: id) == index
+
       if index > position, phase != .completed, !hasRunAnswer(index), continueStopsAt(index) {
-        return .ahead
+        return isFirstCopy ? .ahead : .returns
       }
 
-      let id = queue[index]
-      let verdict = queue.firstIndex(of: id) == index ? firstVerdicts[id] : results[id]?.isCorrect
+      let verdict = isFirstCopy ? firstVerdicts[id] : results[id]?.isCorrect
+      let shown = isFirstCopy ? (firstAttempts[id]?.result ?? results[id]) : results[id]
 
       return switch verdict {
       case true?: .right
-      case false?: .wrong
+      case false?: (shown?.score ?? 0) > 0 ? .almost : .wrong
       case nil: .read
       }
     }
@@ -408,7 +410,29 @@ struct LessonPlayerState: Equatable, Sendable {
       return
     }
 
+    if isSelfCorrecting, answers[stepId] != answer {
+      isSelfCorrecting = false
+    }
+
     answers[stepId] = answer
+  }
+
+  mutating func tryAgain() {
+    guard phase == .playing, isSelfCorrecting else {
+      return
+    }
+
+    isSelfCorrecting = false
+  }
+
+  var missedTry: LessonStepResult? {
+    guard phase == .playing, isSelfCorrecting, let id = currentStep?.id else { return nil }
+    return missedTries[id]
+  }
+
+  var isSecondTry: Bool {
+    guard quickCheck == nil, let id = currentStep?.id else { return false }
+    return (queue.firstIndex(of: id) ?? position) < position
   }
 
   mutating func continueLesson(now: Date = .now) {
@@ -442,6 +466,7 @@ struct LessonPlayerState: Equatable, Sendable {
 
     checkFailed = false
     notice = nil
+    isSelfCorrecting = false
     reviewing = hasAttempt(at: position - 1)
     phase = reviewing ? .feedback : .playing
     position -= 1
@@ -487,7 +512,6 @@ struct LessonPlayerState: Equatable, Sendable {
     switch step.content {
     case .typedAnswer(let content):
       checkFailed = false
-      notice = nil
       recovery?[stepId] = nil
       phase = .feedback
       results[stepId] = .sampleAnswer(content.sampleAnswer)
@@ -634,7 +658,7 @@ struct LessonPlayerState: Equatable, Sendable {
 
     let isFirst = counts && firstVerdicts[stepId] == nil
     let isMiss = counts && !result.isCorrect
-    let wasMissing = recovery?.removeValue(forKey: stepId) != nil
+    recovery?[stepId] = nil
 
     if pendingCheck?.stepId == stepId {
       pendingCheck = nil
@@ -646,9 +670,10 @@ struct LessonPlayerState: Equatable, Sendable {
       }
 
       checkFailed = false
-      notice = .selfCorrect
+      isSelfCorrecting = true
       phase = .playing
       selfCorrected.insert(stepId)
+      missedTries[stepId] = result
       return
     }
 
@@ -672,9 +697,7 @@ struct LessonPlayerState: Equatable, Sendable {
     phase = .feedback
     results[stepId] = result
 
-    if notice == .selfCorrect || wasMissing {
-      notice = nil
-    }
+    isSelfCorrecting = false
 
     if willRetry {
       queue.append(stepId)
@@ -700,12 +723,12 @@ struct LessonPlayerState: Equatable, Sendable {
     }
 
     // A first try sent back to self-correct was right after all, and its answer is still on screen.
-    if verdict.isCorrect, notice == .selfCorrect, phase == .playing, currentStep?.id == stepId,
+    if verdict.isCorrect, isSelfCorrecting, phase == .playing, currentStep?.id == stepId,
       answers[stepId] == answer
     {
       var result = verdict
       result.attemptId = attemptId
-      notice = nil
+      isSelfCorrecting = false
       phase = .feedback
       results[stepId] = result
       return
@@ -912,10 +935,10 @@ struct LessonPlayerState: Equatable, Sendable {
       startOver(id)
     }
 
+    isSelfCorrecting = !hasAttempt(at: newPosition) && selfCorrected.contains(id)
+
     if hasAttempt(at: newPosition) {
       notice = nil
-    } else if selfCorrected.contains(id) {
-      notice = .selfCorrect
     } else if let reason = recovery?[id] {
       notice = reason
     }
@@ -1180,6 +1203,7 @@ struct LessonPlayerState: Equatable, Sendable {
     quickCheck = nil
     skipRestore = nil
     notice = nil
+    isSelfCorrecting = false
     completion = nil
     reviewing = false
   }

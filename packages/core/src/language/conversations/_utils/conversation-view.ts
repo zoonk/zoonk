@@ -138,11 +138,13 @@ function toResult({
   examTask,
   objectives,
   row,
+  settledBrainPower,
 }: {
   checkpointKind: CheckpointKind;
   examTask: ExamTaskView | null;
   objectives: number;
   row: ConversationRow;
+  settledBrainPower?: number;
 }): LanguageConversationView["result"] {
   if (row.status !== "completed") {
     return null;
@@ -152,7 +154,9 @@ function toResult({
   const feedback = conversationFeedbackSchema.safeParse(row.feedback);
 
   return {
-    brainPower: getConversationBrainPower({ checkpoint, objectivesMet: row.objectivesMet.length }),
+    brainPower:
+      settledBrainPower ??
+      getConversationBrainPower({ checkpoint, objectivesMet: row.objectivesMet.length }),
     feedback: feedback.success ? toFeedbackView({ examTask, feedback: feedback.data }) : null,
     passed:
       checkpoint?.passed ??
@@ -215,9 +219,13 @@ export function getLiveCallBuilder({
 export function toConversationView({
   checkpointKind = "boss",
   row,
+  settledBrainPower,
+  weeklyActivity,
 }: {
   checkpointKind?: CheckpointKind;
   row: ConversationRow;
+  settledBrainPower?: number;
+  weeklyActivity?: LanguageConversationView["weeklyActivity"];
 }): LanguageConversationView | null {
   const data = readSavedScenario(row);
   const role = data ? toLiveRole(data) : null;
@@ -249,11 +257,18 @@ export function toConversationView({
       met: met.has(objective.label),
     })),
     openingLine: data.openingLine,
-    result: toResult({ checkpointKind, examTask, objectives: data.objectives.length, row }),
+    result: toResult({
+      checkpointKind,
+      examTask,
+      objectives: data.objectives.length,
+      row,
+      settledBrainPower,
+    }),
     situation: data.situation,
     status: row.status,
     targetLanguage: row.targetLanguage,
     title: data.title,
     unit: row.chapter ? { chapterId: row.chapter.id, title: row.chapter.title } : null,
+    ...(weeklyActivity && { weeklyActivity }),
   };
 }

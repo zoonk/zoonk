@@ -26,11 +26,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performImeAction
@@ -63,6 +65,7 @@ import com.zoonk.android.feature.onboarding.course.CourseStartScreen
 import com.zoonk.android.feature.onboarding.noAllowance
 import com.zoonk.android.feature.onboarding.placementAttemptOf
 import com.zoonk.android.feature.onboarding.setup.GoalSetupScreen
+import com.zoonk.android.feature.onboarding.setup.LocalSetupBuddy
 import com.zoonk.android.feature.onboarding.setup.LocalSetupSpeech
 import com.zoonk.android.feature.onboarding.setup.PlanRevealStep
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
@@ -75,16 +78,24 @@ import com.zoonk.android.feature.placementtest.PlacementSetup
 import com.zoonk.android.feature.placementtest.PlacementSetupEnd
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.plan.learnerSummary
+import com.zoonk.android.feature.planlink.PlanLinkRoom
 import com.zoonk.android.feature.planlink.PlanLinkScreen
 import com.zoonk.android.feature.research.SourceChangeNotice
 import com.zoonk.android.feature.research.UploadRequestNotice
+import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.GenerationWait
+import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.components.LimitPeriod
+import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.captureScreenRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -93,11 +104,15 @@ import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestPreparingResult
 import com.zoonk.api.models.LanguageLevelTestResult
+import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.OnboardingDraft
 import com.zoonk.api.models.PlanFinishPrecision
 import com.zoonk.api.models.PlanFinishReason
 import com.zoonk.api.models.PlanPhaseChaptersInner
 import com.zoonk.api.models.PlanTimeAdvice
+import com.zoonk.api.models.ProfileQuestion
+import com.zoonk.api.models.ProfileQuestionView
+import com.zoonk.api.models.ProfileQuestionViewSaved
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.TodayUploadRequest
 import kotlinx.coroutines.CoroutineScope
@@ -168,6 +183,37 @@ class OnboardingScreenshots {
     fun tablet() = capture("tablet")
 
     @Test
+    @Config(qualifiers = "w411dp-h1200dp-xxhdpi")
+    fun revealBuddyPhone() = revealBuddy("phone")
+
+    @Test
+    @Config(qualifiers = "w1280dp-h1000dp-land-night-xhdpi")
+    fun revealBuddyWideDark() = revealBuddy("wide-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h2100dp-xxhdpi")
+    fun revealBuddyAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        revealBuddy("phone-font200")
+    }
+
+    private fun revealBuddy(
+        name: String,
+        dark: Boolean = false,
+    ) {
+        val api = setupPlanApi()
+        var buddy by mutableStateOf<BuddyLook?>(null)
+        compose.setContent {
+            ZoonkTheme(darkTheme = dark) { Surface { Reveal(api, buddy = buddy) } }
+        }
+        compose.waitForIdle()
+        write("reveal-buddy-loading-$name", compose.onRoot().captureRender().asAndroidBitmap())
+        compose.runOnIdle { buddy = BuddyLook() }
+        compose.waitForIdle()
+        write("reveal-buddy-ready-$name", compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
+    @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun revealWritingChapters() {
         val end = LocalDate.now().plusDays(30)
@@ -221,6 +267,23 @@ class OnboardingScreenshots {
         write("reveal-topics-left-out-open-$name", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun profileQuestionMenu() {
+        val questions =
+            listOf(ProfileQuestion.WATCH, ProfileQuestion.READ).map {
+                ProfileQuestionView(it, emptyList(), ProfileQuestionViewSaved(emptyList(), emptyList(), ""), null, 1)
+            }
+        val view = setupView(listOf("watch", "read", "plan")).let { it.copy(profile = it.profile.copy(questions = questions)) }
+        val api = FakeOnboardingApi().apply { setup = { view } }
+        compose.setContent { ZoonkTheme { Surface { Setup(api) } } }
+        compose.waitForIdle()
+        write("setup-profile-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
+        compose.onNodeWithContentDescription("More").tapForRender()
+        compose.waitForIdle()
+        write("setup-profile-menu-phone-screen", compose.captureScreenRender().asAndroidBitmap())
+    }
+
     /** Questions still being written wait for the learner's Start, so it's tapped first. */
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -262,6 +325,17 @@ class OnboardingScreenshots {
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
         write("start-material-full-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun understoodEditing() {
+        val api = FakeOnboardingApi().apply { draft = understoodDraft(prompt = "biology test next week") }
+        compose.setContent { ZoonkTheme { Surface { Start(api, AppRoute.StartGoal(draftId = DRAFT_ID)) } } }
+        compose.waitForIdle()
+        compose.onAllNodes(hasContentDescription("Edit", substring = true) and hasClickAction())[0].tapForRender()
+        compose.waitForIdle()
+        write("understood-editing-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
     /** A class test has no exam notice, so the card asks for its date when the learner knows it. */
@@ -689,6 +763,11 @@ class OnboardingScreenshots {
     @Config(qualifiers = "pt-rBR-w411dp-h891dp-xxhdpi")
     fun timeQuestionPicksInPortuguese() = captureTimePicks("pt-phone-screen", Locale.forLanguageTag("pt-BR"))
 
+    /** German's longer units ("2 Std. 30 Min.") at the largest text, where they must stay small beside the number. */
+    @Test
+    @Config(qualifiers = "de-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun timeQuestionPicksInGermanAtTwiceTheFontSize() = captureTimePicks("de-phone-screen-font200", Locale.GERMANY)
+
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun timeQuestionPicksTablet() = captureTimePicks("tablet", Locale.US)
@@ -848,11 +927,11 @@ class OnboardingScreenshots {
     fun noStudyDaysPhone() {
         compose.setContent { ZoonkTheme { Surface { FINISH_SCREENS.first().second() } } }
         compose.waitForIdle()
-        listOf("Mon", "Tue", "Wed", "Thu", "Fri").forEach {
-            compose.onNodeWithText(it).tapForRender()
+        listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday").forEach {
+            compose.onNodeWithContentDescription(it).tapForRender()
             compose.waitForIdle()
         }
-        // The chips fade as each is switched off; the picture is of where they settle.
+        // The days fade as each is switched off; the picture is of where they settle.
         compose.mainClock.advanceTimeBy(1_000)
         compose.waitForIdle()
         write("time-no-days-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
@@ -1090,6 +1169,17 @@ class OnboardingScreenshots {
                             ),
                     )
                 },
+                "reveal-stopped" to {
+                    Reveal(
+                        setupPlanApi().apply { shownPlan = planOf(ready = false) },
+                        run =
+                            GenerationRun(
+                                status = GenerationRun.Status.Failed,
+                                failure = GenerationFailure.Generation,
+                                steps = mapOf("understandGoal" to StepState.Completed, "buildSkillGraph" to StepState.Started),
+                            ),
+                    )
+                },
                 "reveal-mapping" to {
                     Reveal(
                         setupPlanApi().apply { shownPlan = planOf(ready = false) },
@@ -1225,6 +1315,7 @@ class OnboardingScreenshots {
                 },
                 "setup-buddy" to { Setup(FakeOnboardingApi().apply { setup = { setupView(listOf("buddy", "plan")) } }) },
                 "plan-link" to { PlanLink(FakeOnboardingApi()) },
+                "plan-link-at-limit" to { PlanLink(FakeOnboardingApi(), room = PlanLinkRoom(heldGoals()) { true }) },
                 "course-start" to { CourseStart(AppRoute.CourseStart(COURSE)) },
                 "course-start-chapter" to { CourseStart(AppRoute.CourseStart(COURSE, chapterId = CHAPTER_ONE, dailyMinutes = 15)) },
                 "course-start-goals-at-once" to { CourseStart(AppRoute.CourseStart(COURSE), AT_THE_LIMIT) },
@@ -1296,12 +1387,36 @@ class OnboardingScreenshots {
         }
 
         @Composable
-        private fun PlanLink(api: FakeOnboardingApi) {
+        private fun PlanLink(
+            api: FakeOnboardingApi,
+            room: PlanLinkRoom? = null,
+        ) {
             PlanLinkScreen(
                 AppRoute.PlanLink("3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f"),
                 rememberStore(api),
                 signedIn = true,
                 rememberAppNavigator(),
+                room = room,
+            )
+        }
+
+        private fun heldGoals(): List<LearnerSummaryGoal> {
+            val goal = learnerSummary().goals.single()
+            return listOf(
+                goal,
+                goal.copy(
+                    id = UUID.fromString("5b2d7e14-8c3a-4f6b-9d0e-1a2b3c4d5e6f"),
+                    title = "Spanish",
+                    displayName = "Spanish",
+                    kind = LearnerSummaryGoal.Kind.LANGUAGE,
+                    targetLanguage = "es",
+                ),
+                goal.copy(
+                    id = UUID.fromString("6c3e8f25-9d4b-4a7c-8e1f-2b3c4d5e6f70"),
+                    title = "SAT Math",
+                    displayName = "SAT Math",
+                    kind = LearnerSummaryGoal.Kind.EXAM,
+                ),
             )
         }
 
@@ -1337,6 +1452,17 @@ class OnboardingScreenshots {
             ) = WriteOutcome.Refused(Refusal.Limit(UsageLimit(period, resource, "free", availableAt).received(Instant.now())))
             Column(Modifier.padding(horizontal = pageMargin(), vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                 AttachPanel(false, refused("upload", "rolling30Days", opens), {}, {}, {}, onCreateAccount = {}, onSubscribe = {})
+                AttachPanel(false, null, {}, {}, {}, onCreateAccount = {}, onSubscribe = {}, uploads = ShownAllowance(2, 3, null))
+                AttachPanel(
+                    false,
+                    null,
+                    {},
+                    {},
+                    {},
+                    onCreateAccount = {},
+                    onSubscribe = {},
+                    uploads = ShownAllowance(0, 3, Limit.Reached(LimitTier.Free, LimitPeriod.Day)),
+                )
                 MaterialAnswer(refused("materialQuestion", "rolling30Days", opens), onCreateAccount = {}, onSubscribe = {})
                 MaterialAnswer(refused("materialQuestion", "day", null), onCreateAccount = {}, onSubscribe = {})
             }
@@ -1428,6 +1554,7 @@ class OnboardingScreenshots {
             isGuest: Boolean = false,
             run: GenerationRun = GenerationRun(status = GenerationRun.Status.Following),
             goal: com.zoonk.api.models.Goal = examGoal(),
+            buddy: BuddyLook? = BuddyLook(),
         ) {
             val preview =
                 remember {
@@ -1435,16 +1562,18 @@ class OnboardingScreenshots {
                     AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
                         .resource<com.zoonk.api.models.PlanRevealToday>(com.zoonk.android.data.Audience.SignedIn) { revealTodayOf() }
                 }
-            SetupColumn {
-                PlanRevealStep(
-                    goal,
-                    isGuest,
-                    run,
-                    onRetryRun = {},
-                    rememberPlans(api),
-                    rememberAppNavigator(),
-                    today = preview,
-                )
+            CompositionLocalProvider(LocalSetupBuddy provides buddy) {
+                SetupColumn {
+                    PlanRevealStep(
+                        goal,
+                        isGuest,
+                        run,
+                        onRetryRun = {},
+                        rememberPlans(api),
+                        rememberAppNavigator(),
+                        today = preview,
+                    )
+                }
             }
         }
 

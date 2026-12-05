@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="focustest_title">Focus test</string>
     <string name="focustest_find_focus">Find what to study most</string>
     <string name="focustest_find_start">Already know some of this?</string>
@@ -13,27 +13,15 @@
     <string name="focustest_see_my_result">See my result</string>
     <string name="focustest_many_unknown">Haven\'t studied most of this yet? That\'s fine. You can stop here and start learning.</string>
     <string name="focustest_answers_saved_title">Your answers are saved</string>
-    <!-- The test's result: the exam subjects that need the most study time, most needed first. -->
-    <string name="focustest_result_title">Here\'s where to focus</string>
-    <string name="focustest_result_description">Based on your answers and what counts most in your exam. Focusing never removes a subject.</string>
     <plurals name="focustest_also_skips">
         <item quantity="one">Your plan also skips %d lesson you already know.</item>
         <item quantity="other">Your plan also skips %d lessons you already know.</item>
     </plurals>
-    <!-- The test's result when it suggests no subjects to focus on: where the plan starts. -->
-    <string name="focustest_starting_point_title">Your starting point is set</string>
-    <plurals name="focustest_lessons_skipped">
-        <item quantity="one">Your plan skips %d lesson you already know.</item>
-        <item quantity="other">Your plan skips %d lessons you already know.</item>
-    </plurals>
-    <string name="focustest_from_basics">Your plan starts each subject from the basics.</string>
     <string name="focustest_result_current">Your plan gives these subjects more time.</string>
-    <string name="focustest_result_hand_picked">Your plan keeps the focus you chose. This is what the test suggests.</string>
+    <string name="focustest_result_hand_picked">Your plan keeps the focus you chose.</string>
     <!-- The learner answered “Not now” to giving these subjects more time, or undid it. -->
-    <string name="focustest_result_declined">You kept your plan as it is. This is what the test suggests.</string>
+    <string name="focustest_result_declined">Your plan stays as it is.</string>
     <string name="focustest_change_focus">Change focus</string>
-    <!-- Opens the list of every exam subject with how its Focus test questions went. -->
-    <string name="focustest_see_all_subjects">See all subjects</string>
     <string name="focustest_subjects">Subjects</string>
     <!-- Label of an on/off switch on the Focus test's result: the test's questions keep coming, a few at a time, in the learner's lessons. -->
     <string name="focustest_session_questions">Ask a few more questions as I study</string>
@@ -73,4 +61,40 @@
     <string name="focustest_suggestion_dismissed">Noted. You can take the test from your plan.</string>
     <string name="focustest_not_today">Not today</string>
     <string name="focustest_not_today_failed">That didn\'t save. Try again.</string>
+    <!-- The Focus test's result headline when the plan gives these subjects more time. -->
+    <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Focus on this subject</item>
+        <item quantity="other">Focus on these %d subjects</item>
+    </plurals>
+    <!-- The Focus test's result headline when the learner's plan keeps its own focus: the test only suggests these. -->
+    <plurals name="focustest_title_suggests" tools:ignore="ImpliedQuantity">
+        <item quantity="one">The test suggests this subject</item>
+        <item quantity="other">The test suggests these %d subjects</item>
+    </plurals>
+    <!-- The Focus test's result headline when it found no subject to focus on but lessons the learner already knows. -->
+    <plurals name="focustest_title_skips">
+        <item quantity="one">Your plan skips %d lesson you already know</item>
+        <item quantity="other">Your plan skips %d lessons you already know</item>
+    </plurals>
+    <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
+    <string name="focustest_title_basics">Your plan starts from the basics</string>
+    <!-- Over the subjects outside the focus on the Focus test's result. -->
+    <string name="focustest_other_subjects">Other subjects</string>
+    <!-- Beside a subject the Focus test's questions can't ask about, such as the essay. -->
+    <string name="focustest_not_in_test">not in this test</string>
+    <!-- Beside a subject on the Focus test's result: how many of the questions answered were right, such as "1 of 4". -->
+    <string name="focustest_right_of">%1$d of %2$d</string>
+    <!-- A row on the Focus test's result that opens what the learner's plan does with the focus. -->
+    <string name="focustest_plan_focus">Your plan\'s focus</string>
+    <string name="focustest_chip_current_single">This subject</string>
+    <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
+        <item quantity="one">This subject</item>
+        <item quantity="other">These %d</item>
+    </plurals>
+    <!-- Beside "Your plan's focus": the focus is one the learner picked. -->
+    <string name="focustest_chip_hand_picked">Your choice</string>
+    <!-- Beside "Your plan's focus": the plan gives no subject more time. -->
+    <string name="focustest_chip_declined">None</string>
+    <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
+    <string name="focustest_more_questions">More questions</string>
 </resources>

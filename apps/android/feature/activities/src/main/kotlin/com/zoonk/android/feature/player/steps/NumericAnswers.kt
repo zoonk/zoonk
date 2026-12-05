@@ -12,25 +12,6 @@ import java.math.RoundingMode
 import kotlin.math.abs
 import kotlin.math.pow
 
-/** A number as the screen writes it: [value] to at most [digits] decimals. */
-internal data class WrittenNumber(
-    val value: Double,
-    val digits: Int,
-)
-
-/**
- * The right answer every app writes for a numeric check: core's rounded answer at the places its
- * hint names, or, for a whole-number answer, the answer with the digits that tell it from the
- * learner's [value].
- */
-internal fun NumericCheck.rightAnswer(
-    rounded: ActivityRoundedAnswer?,
-    value: Double? = null,
-): WrittenNumber {
-    val places = rounded?.places?.toInt()
-    return if (rounded == null || places == null) WrittenNumber(answer, answerDigits(value)) else WrittenNumber(rounded.`value`, places)
-}
-
 /**
  * Core's `getCheckedAnswerDigits`: a checked learner's number is written to the hint's places when the rounded number
  * keeps its grade, else to the fewest of its own digits that do, so the number shown never reads as the other verdict.

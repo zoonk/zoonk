@@ -20,6 +20,7 @@ type BlockToOpen = {
     | "status"
   >;
   goalId: string | null;
+  expectedLessonId?: string;
   showsMapReview?: boolean;
   sessionId: string;
   timeZone: string | undefined;
@@ -51,6 +52,15 @@ function afterStart({
       return openingResult(opening);
     case "blockFinished":
       return openingResult({ blockId: null, kind: "session", sessionId });
+    case "lessonRefused":
+      return {
+        lessonRefusal: started.refusal,
+        opening:
+          opening.kind === "lesson" && started.refusal.status === "limitReached"
+            ? { blockId: opening.blockId, kind: "session", sessionId }
+            : opening,
+        status: "ready",
+      };
     case "earlierFirst":
       return openingResult({ kind: "today" });
     case "notFound":
@@ -161,7 +171,14 @@ function toStartedOpening({ block, sessionId }: BlockToOpen): StudyBlockOpening 
  * allowance. If its former lesson was deleted, the goal can ask for its lessons again.
  */
 export async function openSessionBlock(toOpen: BlockToOpen): Promise<OpenStudyBlockResult> {
-  const { block, goalId, sessionId, showsMapReview, timeZone, userId } = toOpen;
+  const { block, expectedLessonId, goalId, sessionId, showsMapReview, timeZone, userId } = toOpen;
+
+  if (
+    expectedLessonId !== undefined &&
+    (block.kind !== "learn" || block.lessonId !== expectedLessonId)
+  ) {
+    return openingResult({ blockId: null, kind: "session", sessionId });
+  }
 
   if (showsMapReview && block.maps && block.status === "completed") {
     return openingResult(toStartedOpening(toOpen));
@@ -191,6 +208,7 @@ export async function openSessionBlock(toOpen: BlockToOpen): Promise<OpenStudyBl
 
   const started = await startStudyBlock({
     blockId: block.id,
+    expectedLessonId: block.kind === "learn" ? (block.lessonId ?? undefined) : undefined,
     input: { timeZone },
     sessionId,
     showsMapReview,

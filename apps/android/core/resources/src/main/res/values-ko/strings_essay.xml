@@ -63,7 +63,6 @@
   "essay_not_saved": "70d7d956bf4a840c6374d189d9db9a17f6c2fbefe33e171052b1e7c936919d92",
   "essay_nothing_left": "41ec9b30e45ad0795ba3a7d3bf97676ab8e2f724f4a276737c3d1050abac50ab",
   "essay_nothing_lost": "a9db8f9f176fd9a93fc18eb46a871f09684b71e1a23a082e02d4924d5a20d456",
-  "essay_of_max": "4f88ff36b1286b8066104cb1e9f62510d1cb106e7762d63872caafe23011b27b",
   "essay_part_minimum": "8fe510a8d584aa66023896110e048e4a2dc21938dc8039e021d8cb87c531b25b",
   "essay_part_minimum_points": "bfff3ab5848a5cb2eb8c6a8347f4a7af68eceeaade803f09fa1a90ef9924dc48",
   "essay_part_minimum_total": "92557ee09a736e0da35a84cc912271255ede51dea8d174cd3beda6e1aa31246f",
@@ -160,8 +159,8 @@
     <string name="essay_your_answer">내 답</string>
     <!-- A score's range, such as "610–680". -->
     <string name="essay_range">%1$s–%2$s</string>
+    <!-- Estimated points, like “54–61 of 100”: %1$s is the range, which a readout draws large wherever the sentence puts it. -->
     <string name="essay_points_of">%1$s / %2$s</string>
-    <string name="essay_of_max">총 %1$s점 중</string>
     <!-- A criterion's score, such as "7.13 of 9.5". -->
     <string name="essay_score_of">%1$s / %2$s</string>
     <string name="essay_not_measured">아직 측정되지 않았어요</string>

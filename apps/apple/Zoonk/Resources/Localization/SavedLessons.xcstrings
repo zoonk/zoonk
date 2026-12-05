@@ -1,6 +1,64 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Completed lessons" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgeschlossene Lektionen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecciones completadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leçons terminées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lezioni completate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了したレッスン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료한 레슨"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończone lekcje"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aulas concluídas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlanan dersler"
+          }
+        }
+      }
+    },
     "Couldn't remove this lesson. Try again." : {
       "comment" : "Taking the lesson out of the saved lessons didn't work, so it's still saved.",
       "localizations" : {
@@ -172,65 +230,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Artık kullanılamıyor"
-          }
-        }
-      }
-    },
-    "Nothing saved yet" : {
-      "comment" : "Title when the learner hasn't saved a lesson for this goal",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch nichts gespeichert"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no guardaste ninguna lección"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune leçon enregistrée pour le moment"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nessuna lezione salvata per ora"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "まだ保存されたレッスンはありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 저장한 레슨이 없어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeszcze nic nie zapisano"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nada salvo ainda"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz kaydedilen ders yok"
           }
         }
       }
@@ -761,61 +760,61 @@
         }
       }
     },
-    "Tap the bookmark on a lesson to keep it here." : {
-      "comment" : "Explains how a lesson gets on the saved lessons page, before there's any",
+    "Tap the bookmark in any lesson." : {
+      "comment" : "Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe bei einer Lektion auf das Lesezeichen, um sie hier zu speichern."
+            "value" : "Tippe in einer beliebigen Lektion auf das Lesezeichen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca el marcador de una lección para guardarla aquí."
+            "value" : "Toca el marcador en cualquier lección."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appuie sur le marque-page d’une leçon pour la retrouver ici."
+            "value" : "Appuie sur le signet de n’importe quelle leçon."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca il segnalibro di una lezione per ritrovarla qui."
+            "value" : "Tocca il segnalibro in una lezione qualsiasi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レッスンのブックマークをタップすると、ここに保存できます。"
+            "value" : "どのレッスンでもブックマークをタップしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "레슨에서 북마크를 누르면 여기에 저장돼요."
+            "value" : "아무 레슨에서나 북마크를 눌러 보세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stuknij ikonę zakładki przy lekcji, aby ją tutaj zachować."
+            "value" : "Stuknij ikonę zakładki w dowolnej lekcji."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque no ícone de salvar de uma aula para ela ficar aqui."
+            "value" : "Toque no ícone de salvar em qualquer aula."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burada tutmak için dersin üzerindeki yer imi simgesine dokun."
+            "value" : "Herhangi bir derste yer imi simgesine dokun."
           }
         }
       }

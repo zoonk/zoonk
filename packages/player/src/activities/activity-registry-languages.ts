@@ -5,6 +5,13 @@ import {
 
 export const languageRenderers: ActivityRendererMap<"dialogueSimulator" | "patternTable"> = {
   dialogueSimulator: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./dialogue-simulator/dialogue-simulator-explain").then(
+          (module) => module.DialogueSimulatorExplain,
+        ),
+      when: () => true,
+    },
     load: () =>
       import("./dialogue-simulator/dialogue-simulator-activity").then(
         (module) => module.DialogueSimulatorActivity,

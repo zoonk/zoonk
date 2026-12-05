@@ -3,6 +3,7 @@ import { loadStartView } from "@/app/[lang]/(app)/(onboarding)/start/start-view"
 import { LessonPlayerPreload } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
 import { AuthGatePage } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
+import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { ReadAgainAtDayEnd } from "@/lib/learn/read-again-at-day-end";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
@@ -19,7 +20,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { Page, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
+import { TitleBuddy, TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
 import { TodayShell } from "@zoonk/learn/today/today-shell";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { PlayIcon } from "lucide-react";
@@ -42,11 +43,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function WelcomeBack({ suggestion }: { suggestion: SuggestedGoalView }) {
-  const t = await getExtracted();
+  const [t, buddy] = await Promise.all([getExtracted(), getLearnerBuddy()]);
 
   return (
     <Page className="gap-5">
-      <TodayPageHeader title={t("Welcome back")} />
+      <TodayPageHeader art={<TitleBuddy buddy={buddy} />} title={t("Welcome back")} />
       <SuggestedGoalClient suggestion={suggestion} />
     </Page>
   );
@@ -111,10 +112,11 @@ async function loadFirstGoalView(draftId: string | null) {
 async function TodayFirstGoal({ draftId }: { draftId: string | null }) {
   const t = await getExtracted();
   const { start, explanation } = await loadFirstGoalView(draftId);
-  const { canAttach, draft, goalLimit, needsAccount } = start;
+  const { allowance, canAttach, draft, goalLimit, needsAccount } = start;
 
   return (
     <LazyStartClient
+      allowance={allowance}
       canAttach={canAttach}
       defaultGoal=""
       embedded

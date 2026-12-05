@@ -38,7 +38,6 @@
     <string name="account_failure_sign_in">We couldn\'t log you in. Try again or email hello@zoonk.com.</string>
     <string name="account_setup_title">What should we call you?</string>
     <string name="account_name">Name</string>
-    <string name="account_name_description">Your buddy and all your certificates use this name.</string>
     <string name="account_name_too_long">Use 150 characters or fewer.</string>
     <string name="account_username">Username</string>
     <!-- %1$s is a username. -->

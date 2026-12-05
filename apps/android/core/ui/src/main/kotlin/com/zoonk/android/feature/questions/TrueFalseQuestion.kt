@@ -92,8 +92,6 @@ fun TrueFalseQuestion(
                 AnswerOptionGroup {
                     sides.forEachIndexed { index, side ->
                         val result = sideResult(side, check)
-                        if (check != null && result == null && shown != side) return@forEachIndexed
-
                         AnswerOption(
                             marker = index + 1,
                             picked = shown == side,

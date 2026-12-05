@@ -5,13 +5,11 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { withoutLockedPhaseChallenges } from "../checkpoints/_utils/phase-challenge-access";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { loadRecordedBlockPractice } from "../mistakes/_utils/practice-runs";
-import { settleLockedPracticeRun } from "../mistakes/_utils/settle-practice-run";
+import { settleMistakePracticeBlock } from "../mistakes/_utils/settle-practice-run";
 import { toIsoDate } from "../plans/planner/plan-calendar";
 import { getSession } from "../users/get-session";
 import { isStudyBlockSkipDayOpen } from "./_utils/block-skip";
 import { lockStudyBlockClocks, pausedBlockTiming } from "./_utils/block-timing";
-import { completeDrillBlock } from "./_utils/complete-drill-block";
 import { loadBlockSkip } from "./_utils/load-block-skip";
 import { oweStartedDaySettlements } from "./_utils/owe-started-day-settlements";
 import { trackQuestionBlockCompleted } from "./_utils/session-events";
@@ -50,15 +48,15 @@ async function settleBeforeSkip(
   const { block, payload, session, timeZone, userId } = input;
 
   if (payload.mistakeIds.length > 0) {
-    const answers = await loadRecordedBlockPractice(tx, block, userId);
+    const completed = await settleMistakePracticeBlock(tx, {
+      block,
+      goalId: session.goalId,
+      settledBySkip: true,
+      timeZone,
+      userId,
+    });
 
-    if (answers.length === 0) {
-      return null;
-    }
-
-    await settleLockedPracticeRun(tx, { answers, goalId: session.goalId, timeZone, userId });
-    await completeDrillBlock(tx, { ...input, now: new Date(), settledBySkip: true });
-    return { status: "settled" as const };
+    return completed ? { status: "settled" as const } : null;
   }
 
   if (block.kind !== "review" && block.kind !== "practice") {

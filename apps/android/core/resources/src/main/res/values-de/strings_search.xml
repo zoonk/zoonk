@@ -27,13 +27,13 @@
   "search_log_in": "5f2c956b029eb784e0a64e2f0424db7c72d16e580508c21e1ad34546d8ba2526",
   "search_log_out": "7cafac042cae3c9127a8002a25ffc068900d6a5a726f8b64b48aefddf52e87dc",
   "search_logbook": "a5cd6a3a102faa4b181be40f2f6583e74b1f9a28e376e483b7e0f7bcfcc18b5d",
-  "search_memory": "8180e532b0f05f73279526b39afa51a90942c8d7b5a4c4bfca16775dac1e0840",
+  "search_memory": "9970f62e86e6ded9c2ce10b376ca109ca03536b8c5b3de041781097483029717",
   "search_mistakes_notebook": "4e3e946372cf6019819a1d6a0d8530864a281f48605e14d40def3a13c40a4d0b",
   "search_mock_exam": "22b7d5f321102ffa7a5596a8ee45ca79b775af0ce29618d43fda4679e934eb46",
   "search_open": "77284e5a0eef0dc347488af1ebfda5e2f476d434a2aad40be9cdce61b4e05a31",
   "search_placeholder": "9305695887aea9f4d7b289c4f4a44edca73d161f2189b07365268678cb3fe9d1",
   "search_practice_mistakes": "b1c409d0952301240e9a87aecc1498086ba020bad01b5f922a88c71750364b78",
-  "search_preferences": "c34ea9baafd85a102c9cade13ddd6efecbee9a2abebe77991b47728841cce6fa",
+  "search_preferences": "9a6e3e35eea487d7b37d15c56f36a299bfe467a19fc78cf493b15b371345f565",
   "search_pricing": "5bc6f3f84daccda90a5952fde20b358858931d45b20ae2b7a00e3fdce39e1e24",
   "search_profile": "bbd0527292b09a3a993ee87d5d9a33a0a1f821b4fedf92a20ad305da434deb44",
   "search_send_feedback_keywords": "8a61bf7d9033bcbdb556a70e8949f0c1619293bf1c8feeeb8ca50be289c860b8",
@@ -87,9 +87,10 @@
     <string name="search_help">Hilfe</string>
     <string name="search_settings">Einstellungen</string>
     <string name="search_profile">Profil</string>
-    <string name="search_memory">Erinnerungen</string>
+    <string name="search_memory">Gedächtnis</string>
     <string name="search_subscription">Abonnement</string>
-    <string name="search_preferences">Vorlieben</string>
+    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <string name="search_preferences">Personalisierung</string>
     <string name="search_appearance">Erscheinungsbild</string>
     <string name="search_language">Sprache</string>
     <string name="search_ask_question">Frag %1$s: „%2$s“</string>

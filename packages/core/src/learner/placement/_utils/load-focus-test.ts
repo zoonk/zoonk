@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { type ExamAreaColor } from "../../../exams/exam-area-colors";
 import { loadPlanChangeView } from "../../../plans/_utils/owned-plan";
 import { toIsoDate } from "../../../plans/planner/plan-calendar";
 import { type GoalPlan } from "../../_utils/goal-skill-graph";
@@ -8,6 +9,7 @@ import { getAnswerTimeZone } from "../../_utils/owned-goal";
 import { type FocusRow, type FocusTestView } from "../focus-test-contract";
 import { type SubjectProgress } from "../focus-test-progress";
 import { getSessionQuestions } from "../focus-test-rules";
+import { type SittingOffer, getOffer, isSittingOver } from "../focus-test-sitting";
 import {
   type FocusTestSummaryRecord,
   isFocusTestStarted,
@@ -15,9 +17,6 @@ import {
 } from "../focus-test-state";
 import {
   type FocusPlan,
-  type SittingOffer,
-  getOffer,
-  isSittingOver,
   listFocusRows,
   toFocusTestSummary,
   toFocusTestView,
@@ -28,6 +27,7 @@ import { loadFocusOwnership, loadFocusProposalFacts } from "./focus-proposal-fac
 import { type TestTurn } from "./focus-test-setup";
 
 type FocusTestLoad = {
+  colorFor: ExamAreaColor;
   planId: string;
   plan: FocusPlan;
   sittingId: string | null;
@@ -121,6 +121,7 @@ async function loadTurnFocusTest({
   };
 
   return {
+    colorFor: setup.colorFor,
     dueFocus: focusPlan.due,
     offer,
     plan: focusPlan,
@@ -139,6 +140,7 @@ async function loadTurnFocusTest({
     }),
     view: toFocusTestView({
       asking,
+      colorFor: setup.colorFor,
       dated,
       lessonsSkipped: plan.items.filter((item) => item.status === "testedOut").length,
       offer,

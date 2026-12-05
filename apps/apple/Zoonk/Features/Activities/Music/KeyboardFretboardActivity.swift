@@ -6,10 +6,26 @@ extension ActivityRenderer {
     badge: .by { content in
       (try? content.fields(as: KeyboardFretboardFields.self))?.isByEar == true
         ? .earTraining : nil
-    }, grade: KeyboardFretboard.grade, canAnswer: \.hasPlayableInstrument
-  ) { context, fields in
-    KeyboardFretboardCanvas(fields: fields, context: context)
-  }
+    }, grade: KeyboardFretboard.grade, canAnswer: \.hasPlayableInstrument,
+    explain: { (checked: ActivityChecked, fields: KeyboardFretboardFields) in
+      let isInteraction = if case .interaction = checked.content.check { true } else { false }
+
+      guard !checked.isCorrect, !fields.showsPiano, isInteraction || fields.isByEar else {
+        return nil
+      }
+
+      return AnyView(
+        GuitarMirror(
+          pitches: fields.target.pitches,
+          spell: KeyboardFretboard.spelling([fields.target, fields.start]), isChecked: true,
+          caption: Text(
+            "One way to play the answer", tableName: "ActivitiesMusic",
+            comment: "Above a guitar shape that plays the right notes, after the check")))
+    },
+    canvas: { context, fields in
+      KeyboardFretboardCanvas(fields: fields, context: context)
+    }
+  )
 }
 
 /// The answer is the notes pressed, graded by pitch class. With a choice check the instrument is
@@ -23,7 +39,9 @@ private struct KeyboardFretboardCanvas: View {
 
   var body: some View {
     MusicCanvas(audio: audio) {
-      if fields.showsPiano {
+      if isPickedByEar {
+        ByEarChoiceBoard(fields: fields, context: context, audio: audio, cantListen: $cantListen)
+      } else if fields.showsPiano {
         PianoBoard(fields: fields, context: context, audio: audio, cantListen: $cantListen)
       } else {
         GuitarOnlyBoard(fields: fields, context: context, audio: audio, cantListen: $cantListen)
@@ -36,6 +54,97 @@ private struct KeyboardFretboardCanvas: View {
       }
     }
     .onDisappear { audio.close() }
+  }
+
+  /// A sound to name by ear from choices needs no instrument, as on main: only the sound.
+  private var isPickedByEar: Bool {
+    guard fields.isByEar, context.phase != .explore else {
+      return false
+    }
+
+    if case .choice = context.check { return true }
+    return false
+  }
+}
+
+/// Main's by-ear choice board: the sound to play, and its name at the check in the room its hint
+/// had, so the choices under it hold still.
+private struct ByEarChoiceBoard: View {
+  let fields: KeyboardFretboardFields
+  let context: ActivityCanvasContext
+  let audio: MusicAudio
+  @Binding var cantListen: Bool
+
+  private var isChecked: Bool {
+    if case .checked = context.phase { true } else { false }
+  }
+
+  var body: some View {
+    let readsSound = cantListen || audio.isUnavailable
+
+    VStack(alignment: .leading, spacing: 12) {
+      if !cantListen {
+        MusicSoundButton(
+          title: Text(
+            "Play the sound", tableName: "ActivitiesMusic",
+            comment: "Plays the chord or notes to find by ear")
+        ) {
+          audio.play(
+            KeyboardFretboard.targetSound(fields.target),
+            on: fields.showsPiano ? .piano : .guitar)
+        }
+      }
+
+      ZStack(alignment: .leading) {
+        Group {
+          if readsSound {
+            Text(
+              "The sound plays: \(fields.target.spelling.map(MusicLabels.display).joined(separator: ", "))",
+              tableName: "ActivitiesMusic",
+              comment:
+                "The notes a sound to find by ear plays, in order, for a learner who can't listen, like “The sound plays: G, C”"
+            )
+            .accessibilityLabel(SoundAsText.spoken(fields.target.spelling))
+          } else {
+            Text(
+              "Play the sound, then pick.", tableName: "ActivitiesMusic",
+              comment: "Before a sound to name by ear, above its choices"
+            )
+            .foregroundStyle(.mutedForeground)
+          }
+        }
+        .typeStyle(.body)
+        .opacity(isChecked ? 0 : 1)
+        .accessibilityHidden(isChecked)
+
+        Text(targetName)
+          .typeStyle(.section)
+          .opacity(isChecked ? 1 : 0)
+          .accessibilityHidden(!isChecked)
+      }
+
+      if cantListen || !audio.isUnavailable {
+        CantListenButton(cantListen: cantListen) {
+          cantListen.toggle()
+
+          if cantListen {
+            announcePolitely(SoundAsText.spoken(fields.target.spelling))
+          }
+        }
+        .disabled(isChecked)
+      }
+    }
+  }
+
+  private var targetName: String {
+    switch fields.target {
+    case .chord(let root, let quality):
+      MusicLabels.chord(root: root, quality: quality)
+    case .notes(let notes):
+      String(
+        localized: "\(notes.count) notes", table: "ActivitiesMusic",
+        comment: "How many notes the target has, like “2 notes”")
+    }
   }
 }
 
@@ -127,10 +236,15 @@ private struct PianoBoard: View {
       isPressed: { pressed.contains($0 % MusicNotes.octave) },
       onPress: state.isChecked ? nil : { press($0) })
 
-    if fields.isByEar, !state.isChecked {
+    // Checked, the sound's words keep their room, so the name landing in the header moves nothing.
+    if fields.isByEar {
       SoundAsText(
-        cantListen: $cantListen, isAnswering: context.phase == .answering,
-        notes: fields.target.spelling, isSoundUnavailable: audio.isUnavailable)
+        cantListen: $cantListen, isAnswering: context.phase == .answering || state.isChecked,
+        notes: fields.target.spelling, isSoundUnavailable: audio.isUnavailable
+      )
+      .opacity(state.isChecked ? 0 : 1)
+      .disabled(state.isChecked)
+      .accessibilityHidden(state.isChecked)
     }
 
     if fields.showsGuitar {
@@ -200,7 +314,7 @@ private struct GuitarOnlyBoard: View {
     GuitarFretboard(
       firstFret: firstFret, voicing: voicing, markOf: { markOf(string: $0, state: state) },
       nameOf: { MusicLabels.display(spell($0)) },
-      onChange: state.isChecked ? nil : { change(string: $0, fret: $1) }
+      onChange: { change(string: $0, fret: $1) }, isLocked: state.isChecked
     )
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
@@ -208,63 +322,60 @@ private struct GuitarOnlyBoard: View {
         "Guitar strings", tableName: "ActivitiesMusic", comment: "VoiceOver name of the guitar neck"
       ))
 
-    if fields.isByEar, !state.isChecked {
+    // Checked, the sound's words keep their room, so the name landing in the header moves nothing.
+    if fields.isByEar {
       SoundAsText(
-        cantListen: $cantListen, isAnswering: context.phase == .answering,
-        notes: fields.target.spelling, isSoundUnavailable: audio.isUnavailable)
+        cantListen: $cantListen, isAnswering: context.phase == .answering || state.isChecked,
+        notes: fields.target.spelling, isSoundUnavailable: audio.isUnavailable
+      )
+      .opacity(state.isChecked ? 0 : 1)
+      .disabled(state.isChecked)
+      .accessibilityHidden(state.isChecked)
     }
 
-    if !state.isChecked {
-      HStack {
-        Button {
-          firstFret -= 1
-        } label: {
-          Label {
-            Text(
-              "Lower frets", tableName: "ActivitiesMusic",
-              comment: "Moves the guitar neck's window toward the nut")
-          } icon: {
-            Image(systemName: "chevron.left")
-          }
-          .labelStyle(.iconOnly)
+    // Checked, the neck stays as played, its window locked.
+    HStack {
+      Button {
+        firstFret -= 1
+      } label: {
+        Label {
+          Text(
+            "Lower frets", tableName: "ActivitiesMusic",
+            comment: "Moves the guitar neck's window toward the nut")
+        } icon: {
+          Image(systemName: "chevron.left")
         }
-        .disabled(firstFret <= 1)
-
-        Spacer()
-
-        Text(fretWindow)
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
-
-        Spacer()
-
-        Button {
-          firstFret += 1
-        } label: {
-          Label {
-            Text(
-              "Higher frets", tableName: "ActivitiesMusic",
-              comment: "Moves the guitar neck's window up the neck")
-          } icon: {
-            Image(systemName: "chevron.right")
-          }
-          .labelStyle(.iconOnly)
-        }
-        .disabled(firstFret >= Guitar.highestWindow)
+        .labelStyle(.iconOnly)
       }
-      .buttonStyle(.outline)
-      .buttonBorderShape(.circle)
-      .controlSize(.large)
-      .announcesStatus(fretWindow)
-    }
+      .disabled(firstFret <= 1)
 
-    if state.showsAnswer {
-      GuitarMirror(
-        pitches: fields.target.pitches, spell: spell, isChecked: true,
-        caption: Text(
-          "One way to play the answer", tableName: "ActivitiesMusic",
-          comment: "Above a guitar shape that plays the right notes, after the check"))
+      Spacer()
+
+      Text(fretWindow)
+        .typeStyle(.data)
+        .foregroundStyle(.mutedForeground)
+
+      Spacer()
+
+      Button {
+        firstFret += 1
+      } label: {
+        Label {
+          Text(
+            "Higher frets", tableName: "ActivitiesMusic",
+            comment: "Moves the guitar neck's window up the neck")
+        } icon: {
+          Image(systemName: "chevron.right")
+        }
+        .labelStyle(.iconOnly)
+      }
+      .disabled(firstFret >= Guitar.highestWindow)
     }
+    .buttonStyle(.outline)
+    .buttonBorderShape(.circle)
+    .controlSize(.large)
+    .disabled(state.isChecked)
+    .announcesStatus(fretWindow)
   }
 
   private var fretWindow: String {
@@ -284,6 +395,10 @@ private struct GuitarOnlyBoard: View {
   }
 
   private func change(string: Int, fret: Int?) {
+    guard !KeyboardFretboardState(fields: fields, context: context).isChecked else {
+      return
+    }
+
     var next = voicing
     next[string] = fret
     voicing = next

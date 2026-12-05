@@ -8,7 +8,7 @@ import { EnterButton } from "../../_components/enter-button";
 import { useFormatScore } from "../../essay/essay-labels";
 import { useWriteNow } from "../../learn-context";
 import { getMinimumPoints, getMinimumShare } from "../../writing/minimum-points";
-import { PointsMeter, PointsReadout, usePointsEstimate } from "../../writing/points-readout";
+import { PointsMeter, PointsReadout } from "../../writing/points-readout";
 import { useWritingTaskName } from "../../writing/writing-header";
 import { useFormatPointsRange } from "../../writing/writing-labels";
 import { WrittenStandingLine } from "../../writing/written-standing";
@@ -47,20 +47,14 @@ function ScoreRow({
   written?: boolean;
 }) {
   const t = useExtracted();
-  const estimate = usePointsEstimate();
   const formatRange = useFormatPointsRange();
   const formatScore = useFormatScore();
 
   const value = () => {
     if (range && max !== null) {
-      if (written) {
-        const { scale, score } = estimate({ decimals, max, range });
-        return `${score} ${scale}`;
-      }
-
       return t("{range} of {max}", {
         max: formatScore(max),
-        range: formatRange(range, { decimals }),
+        range: formatRange(range, { decimals, kind: written ? "estimate" : undefined }),
       });
     }
 

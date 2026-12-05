@@ -1,17 +1,19 @@
 import SwiftUI
 
-/// A waiting goal the free plan has no room for: pausing one of the learner's goals starts it in the
-/// same request, so a start the server refuses pauses nothing.
+/// A goal the free plan has no room for, a waiting one or a shared plan: pausing one of the learner's
+/// goals makes the room, and `start` does both in the way the place it opens from needs.
 struct MakeRoomSheet: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
-  @Environment(OnboardingStore.self) private var onboarding
   @State private var pausingGoalID: String?
-  private var failed: Bool { start.outcome ?? false }
-  @State private var start = VisitRequest<Bool>()
+  private var failed: Bool { request.outcome ?? false }
+  @State private var request = VisitRequest<Bool>()
 
-  let waitingGoal: LearnerWaitingGoal
+  /// The goal there's no room for.
+  let displayName: String
+  /// Pauses the goal with this id and starts the one there's no room for; a throw says it didn't.
+  let start: (String) async throws -> Void
 
   var body: some View {
     NavigationStack {
@@ -63,7 +65,7 @@ struct MakeRoomSheet: View {
       }
       .navigationTitle(
         Text(
-          "Make room for \(waitingGoal.displayName)", tableName: "Navigation",
+          "Make room for \(displayName)", tableName: "Navigation",
           comment:
             "Title of the sheet where a learner pauses a goal to start the waiting goal named here")
       )
@@ -73,7 +75,7 @@ struct MakeRoomSheet: View {
     .presentationDetents([.medium, .large])
     .interactiveDismissDisabled(pausingGoalID != nil)
     .onDisappear {
-      start.leave()
+      request.leave()
       pausingGoalID = nil
     }
   }
@@ -109,22 +111,37 @@ struct MakeRoomSheet: View {
     }
 
     pausingGoalID = goal.id
-    start.run {
+    request.run { [start] in
       var outcome: Bool = false
 
       defer { if !Task.isCancelled { pausingGoalID = nil } }
 
       do {
-        let goalID = try await onboarding.startWaitingGoal(waitingGoal, pausing: goal.id)
-        guard !Task.isCancelled else { return nil }
-        router.sheet = nil
-        router.open(.goalSetup(goalId: goalID))
+        try await start(goal.id)
       } catch is CancellationError {
       } catch {
         outcome = true
       }
 
       return outcome
+    }
+  }
+}
+
+/// A goal the learner started while every slot was taken, waiting in the goal switcher: pausing a
+/// goal starts it in the same request, so a start the server refuses pauses nothing.
+struct WaitingGoalRoomSheet: View {
+  @Environment(AppRouter.self) private var router
+  @Environment(OnboardingStore.self) private var onboarding
+
+  let waitingGoal: LearnerWaitingGoal
+
+  var body: some View {
+    MakeRoomSheet(displayName: waitingGoal.displayName) { pausing in
+      let goalID = try await onboarding.startWaitingGoal(waitingGoal, pausing: pausing)
+      try Task.checkCancellation()
+      router.sheet = nil
+      router.open(.goalSetup(goalId: goalID))
     }
   }
 }

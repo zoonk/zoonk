@@ -4,18 +4,26 @@
   "feedback_email": "991efa769c4873178885c8011f995720196dd922284bf26056c4a7f1d1925346",
   "feedback_email_optional": "999ddddc6a485a80e5d1d8789b86ffe449c55ca9e3e7fac3216eb99efe861aec",
   "feedback_failed": "a5a2b7324043d86684caa24d375ee30ecedd16495c97de8baf9eeb5781b863e2",
-  "feedback_follow_us": "de1131ca4110b9504332f220ae458ca0c334d7a0ee93b0d467ccdff39fc713a1",
+  "feedback_follow_places": "4c8f34409c2309aa637ba1e839b224a6e48662335fa219c32d1a97283163809c",
+  "feedback_follow_zoonk": "090d31dec081e527c8b8a65c6799e1acce12664fb3aa2ef83879170ecfef742c",
+  "feedback_help_by_email": "200b80dcf45d033f95be1685018bfb6370c721a3698ec6ba374c5b9c0b2669ab",
   "feedback_help_description": "8d9c294e3b84217ce9383051152a89c4dab4e57b007b6cb436703e7f8b30b093",
   "feedback_message": "b73c807fce9191842849556c5224c1d7828de27acfc9b699cad8ccc8b6fcee69",
   "feedback_message_placeholder": "e9ba33e2d653273ed9f321a14bd07595dad52fa04fd7c18871d5c0fa1fbebc68",
   "feedback_more": "567d8709c6b5c739928a41d6b6e36f0338fb2168d6f96df099518fd7a853e4cf",
+  "feedback_placeholder_idea": "d5bd9559dab6e17e95c3177c5395389958a4e2024bdf8d904f13c7e2423dce72",
+  "feedback_placeholder_problem": "1461b390366a15c558d42a9e1898b59dcbe83daa722a067c69b7c9cb6a58cca1",
   "feedback_report_problem": "4a0d96223665991b88f5b31eaedb0777797e7495961e9be9e3887be410eb7306",
   "feedback_save_failure_message": "8b624deb3b16732486626c6b45b5a75521eea43e85d3abb7d912a8122f6faa49",
   "feedback_screen_attached": "91444966084060645ebd80fe0c194152fd01042d670899dca8607fd677a30fe7",
   "feedback_send": "e102e8ce929cb346697ed4ef6ceed9fcb807cb6a443efa20b43a09e7f053b4af",
   "feedback_send_feedback": "d2c87e9250bf6576ed0d2b86d9dddf0f84908b6d8a3c280e12efa00930077e5a",
   "feedback_sent": "b7dc5b7fdc5f9e73a26d68ddb0e2b1091d7801f08e0d94a5e98585822d541664",
-  "feedback_thanks": "1fa2df1f49c9c72c33ad102661315dd7aab8e7fa1874e72f5d5958870390e27c"
+  "feedback_thanks": "1fa2df1f49c9c72c33ad102661315dd7aab8e7fa1874e72f5d5958870390e27c",
+  "feedback_topic_idea": "405d6d03cce91e48a76c946e0f57a3f138b27d8662dd8257ab3f8f51e659eff4",
+  "feedback_topic_problem": "9cdb3940bf5e315ccad442e3e781112b84241e72bff3711ec98602a976d2b885",
+  "feedback_topic_question": "5a1af565a8eb96f9aa9969feee6ea0fd3703934e6a1ef6b54ab514a0ddd06f09",
+  "feedback_topics": "0f42b60e963b9cbc5b66fa6b04cedf9836ba3a130bdb2d5de433f70932cabad3"
 }
 -->
 <resources>
@@ -27,11 +35,30 @@
     <string name="feedback_send">Enviar mensagem</string>
     <string name="feedback_sent">Mensagem enviada! A gente responde em breve.</string>
     <string name="feedback_failed">Não conseguimos enviar sua mensagem. Tente de novo ou mande um e-mail para contato@zoonk.com.</string>
-    <string name="feedback_follow_us">Siga a gente</string>
+    <!-- Under the Help page's title; the Question, Problem and Idea choices under it say what a message can be about. -->
+    <string name="feedback_help_by_email">A gente responde por e-mail.</string>
+    <!-- A row on the Help page that opens the list of Zoonk's blog and social media profiles. -->
+    <string name="feedback_follow_zoonk">Siga o Zoonk</string>
+    <!-- At the end of the Follow Zoonk row on the Help page: how many blog and social media profiles it lists. -->
+    <plurals name="feedback_follow_places">
+        <item quantity="one">%1$s perfil</item>
+        <item quantity="many">%1$s perfis</item>
+        <item quantity="other">%1$s perfis</item>
+    </plurals>
     <string name="feedback_report_problem">Relatar um problema</string>
     <string name="feedback_send_feedback">Enviar feedback</string>
     <string name="feedback_thanks">Obrigado! Recebemos sua mensagem.</string>
     <string name="feedback_more">Mais opções</string>
     <string name="feedback_save_failure_message">Não consegui salvar minhas respostas.</string>
     <string name="feedback_email_optional">Seu e-mail, se quiser uma resposta</string>
+    <!-- Names the Question, Problem and Idea choices on the Help page. -->
+    <string name="feedback_topics">Sobre o que é sua mensagem?</string>
+    <!-- A kind of message on the Help page: a question about Zoonk. -->
+    <string name="feedback_topic_question">Pergunta</string>
+    <!-- A kind of message on the Help page: something in Zoonk that went wrong. -->
+    <string name="feedback_topic_problem">Problema</string>
+    <!-- A kind of message on the Help page: an idea for Zoonk. -->
+    <string name="feedback_topic_idea">Ideia</string>
+    <string name="feedback_placeholder_problem">O que deu errado e o que você estava fazendo?</string>
+    <string name="feedback_placeholder_idea">O que faria o Zoonk ser melhor para você?</string>
 </resources>

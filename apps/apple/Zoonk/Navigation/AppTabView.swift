@@ -23,11 +23,13 @@ struct AppTabView: View {
         if previous != nil, previous != current, previous != guestID {
           router.popToRoots()
         }
+        learner.rememberBuddyTabName()
       }
-      .onChange(of: learner.summary.value?.identity, initial: true) { _, identity in
-        if let identity {
+      .onChange(of: learner.summary.value, initial: true) { _, summary in
+        if let identity = summary?.identity {
           guestID = identity.isAnonymous ? identity.userID : nil
         }
+        learner.rememberBuddyTabName()
       }
       .onChange(of: isStudyShown) {
         if !isStudyShown {
@@ -67,11 +69,7 @@ struct AppTabView: View {
         TabRoot(tab: .buddy, tabBarPlacement: $tabBarPlacement)
       } label: {
         Label {
-          if let name = learner.summary.value?.buddyDisplayName {
-            Text(name)
-          } else {
-            Text(AppTab.buddy.title)
-          }
+          Text(verbatim: learner.buddyTabName)
         } icon: {
           BuddyTabIcon()
             .frame(width: 20)
@@ -226,7 +224,7 @@ struct AppSheetView: View {
       case .feedback(let screen):
         FeedbackSheet(api: FeedbackAPI.live(), context: FeedbackContext(screen: screen))
       case .makeRoom(let waitingGoal):
-        MakeRoomSheet(waitingGoal: waitingGoal)
+        WaitingGoalRoomSheet(waitingGoal: waitingGoal)
       case .mockSchedule(let itemId, let today):
         MockScheduleSheet(planItemId: itemId, today: today)
       case .signIn:

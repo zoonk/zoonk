@@ -4,21 +4,9 @@
     <string name="reminders_channel_name">Study reminders</string>
     <!-- Under the channel's name in Android's settings. -->
     <string name="reminders_channel_description">One reminder on your study days, if you\'re not done for the day.</string>
-    <!-- Under the reminders page's title: what reminders do; %1$s is the link "study days", which opens the Plan. -->
-    <string name="reminders_line">One reminder on your %1$s, if you\'re not done for the day.</string>
-    <!-- Link to the Plan inside "One reminder on your study days…" -->
-    <string name="reminders_study_days">study days</string>
-    <!-- A card under a finished lesson's result, offering a daily study reminder on the phone. -->
-    <string name="reminders_offer_title">Want a study reminder?</string>
-    <!-- %1$s is a time of day, such as "7:00 PM". -->
-    <string name="reminders_offer_body">At %1$s on your study days.</string>
     <string name="reminders_remind_me">Remind me</string>
-    <!-- Declines the offer, which isn't shown again. Portuguese: "Agora não" (ungendered). -->
-    <string name="reminders_no_thanks">No thanks</string>
-    <!-- After the learner said yes to reminders on the phone. -->
-    <string name="reminders_on">Reminders are on.</string>
-    <!-- After the learner chose email reminders instead. -->
-    <string name="reminders_email_on">Email reminders are on.</string>
+    <!-- Under "Remind me" on the day's end: when the study reminder comes. -->
+    <string name="reminders_row_detail">On your study days</string>
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">Notifications are off for Zoonk.</string>
     <!-- Opens Android's notification settings for Zoonk. -->
@@ -38,6 +26,12 @@
     <string name="reminders_title">Reminders</string>
     <!-- The time of day a reminder goes out, not an amount of time. -->
     <string name="reminders_time">Time</string>
+    <!-- Opens the list of times to pick when the study reminder goes out. -->
+    <string name="reminders_change">Change</string>
+    <!-- Small label over the seven weekday marks on Reminders: the days the learner's plan has them study. -->
+    <string name="reminders_study_days_label">Study days</string>
+    <!-- Names the row of study day marks on Reminders, which opens the plan to change them, such as "Study days: Monday, Tuesday. Change them in your plan". -->
+    <string name="reminders_study_days_open">Study days: %1$s. Change them in your plan</string>
     <string name="reminders_email">Email reminders</string>
     <!-- Guests have no email address yet. -->
     <string name="reminders_email_needs_account">Create an account to get email reminders</string>

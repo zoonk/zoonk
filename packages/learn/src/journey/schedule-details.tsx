@@ -17,9 +17,9 @@ import { useFormatWeekday } from "../_utils/iso-date";
 import { useFormatDuration } from "../_utils/time-format";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
+import { DailyTimeValue } from "../plan/daily-time-value";
 import { usePlanScreen } from "../plan/plan-context";
 import { usePlanStateLine } from "../plan/plan-notice";
-import { DailyTimeValue } from "../plan/plan-properties";
 import { type PlanStatus, usePlanStatusText } from "../plan/plan-status-label";
 import { showsPausedSchedule } from "./schedule-state";
 
@@ -84,45 +84,6 @@ function usePausedText() {
       description: "The plan's schedule while the learner has paused the goal.",
       message: "Paused",
     }),
-  };
-}
-
-export function useScheduleNumber({
-  paused,
-  status,
-  timeShownBeside,
-}: {
-  paused: boolean;
-  status: PlanStatus;
-  timeShownBeside: boolean;
-}) {
-  const t = useExtracted();
-  const statusText = usePlanStatusText();
-  const pausedText = usePausedText();
-  const label = t("Schedule");
-
-  if (showsPausedSchedule({ paused, status })) {
-    return { detail: pausedText.detail, label, value: pausedText.value };
-  }
-
-  if (status.kind === "pastDate") {
-    return {
-      detail: t("{count, plural, one {# lesson left} other {# lessons left}}", {
-        count: status.lessons,
-      }),
-      label,
-      value: statusText(status),
-    };
-  }
-
-  if (status.kind === "finished" || status.kind === "challengesLeft") {
-    return { detail: null, label, value: statusText(status) };
-  }
-
-  return {
-    detail: status.kind === "needsAdjusting" || timeShownBeside ? null : <DailyTimeValue perDay />,
-    label,
-    value: statusText(status),
   };
 }
 

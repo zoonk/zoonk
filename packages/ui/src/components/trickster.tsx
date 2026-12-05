@@ -74,6 +74,20 @@ const SHIELD_CRACKS = [
   "M9.7 121.5 L16 119.4 L15.3 114 L19.3 112",
 ];
 
+const SPARK_CENTERS = [
+  [29, 110],
+  [40.7, 102.5],
+  [15, 116.8],
+] as const;
+
+const SPARK = "M0 -3.2 Q0.6 -0.6 3.2 0 Q0.6 0.6 0 3.2 Q-0.6 0.6 -3.2 0 Q-0.6 -0.6 0 -3.2 Z";
+
+const SPARKS = [
+  { scale: 2, x: -8, y: -7 },
+  { scale: 1.5, x: 8.5, y: -4 },
+  { scale: 1.2, x: 1, y: 8.5 },
+] as const;
+
 const NO_SWAPS: readonly TricksterExpression[] = [];
 
 function TricksterDefs({ uid }: { uid: string }) {
@@ -445,6 +459,25 @@ function ShieldDrawing({
   );
 }
 
+function ShieldSparks({ cracks }: { cracks: number }) {
+  const [x, y] = SPARK_CENTERS[cracks] ?? SPARK_CENTERS[0];
+
+  return (
+    <Part name="shield-sparks" pivot={[x, y]} pose={{ opacity: 0 }}>
+      {SPARKS.map((spark) => (
+        <path
+          d={SPARK}
+          fill="#ffd34d"
+          key={spark.x}
+          stroke="#c7861c"
+          strokeWidth=".3"
+          transform={`translate(${x + spark.x} ${y + spark.y}) scale(${spark.scale})`}
+        />
+      ))}
+    </Part>
+  );
+}
+
 /**
  * His shield, in two halves that sit together until he is beaten. Each half carries the whole
  * drawing behind its own clip, so the pieces keep their marks as they fall apart.
@@ -475,6 +508,7 @@ function Shield({
           <path d="M22 88 L31 88 L21 148 L12 148 Z" fill="#fff" />
         </Part>
       </g>
+      <ShieldSparks cracks={cracks} />
     </Part>
   );
 }

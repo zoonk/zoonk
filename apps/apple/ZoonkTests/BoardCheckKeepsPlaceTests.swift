@@ -1,0 +1,222 @@
+import Observation
+import SwiftUI
+import XCTest
+
+@testable import Zoonk
+
+/// Main's board sweep (`check-keeps-place.browser.test.tsx`): every board main's preview plays,
+/// answered with the miss main's sweep holds (`ZoonkTests/Fixtures/activity-boards.json`, written
+/// by `pnpm --filter apple fixtures:boards`), keeps every piece of text that was on its screen in
+/// place when that miss is checked, and keeps its size. The board draws the right state on what is
+/// already there; the words a check adds go to the bar or to Explain.
+///
+/// Named exceptions, as on main: the process order's steps and the timeline's events move into
+/// place on purpose, and a pattern table's last column on a phone puts the right form beside a wrong
+/// one. The argument builder, the guitar chord, the molecule builder and the SQL playground keep
+/// their right state in Explain, so they hold still like the rest. Match pairs are judged pair by
+/// pair, so their check is the last pair's, and they hold still too.
+@MainActor
+final class BoardCheckKeepsPlaceTests: XCTestCase {
+  private static let movesOnPurpose: [String: (JSONValue) -> Set<String>] = [
+    // The steps slide into the right order, in a list that keeps its size.
+    "activity-processOrder": { texts($0["steps"], "text") },
+    // The events land on their real dates on the line, which keeps its size.
+    "activity-timeline": { texts($0["events"], "label") },
+    // A wrong ending stays in its cell, struck through, with the right form beside it.
+    "activity-patternTable": { texts($0["rows"], "answer").union(texts($0["rows"], "form")) },
+  ]
+
+  /// At the accessibility text sizes a labeled diagram's wrong spot can't hold the struck name and
+  /// the right one on one line, so its row grows to hold both.
+  private static let growsAtAccessibilitySizes: Set<String> = ["activity-labeledDiagram"]
+
+  /// A cause-effect chain adds the links the learner missed under theirs, as dashed rows, so the
+  /// board grows below what was on the screen and moves none of it.
+  private static let growsBelowAtCheck: Set<String> = ["activity-causeEffectChain"]
+
+  func testAMissedCheckKeepsWhatWasOnTheScreenInPlace() async throws {
+    try await readsWhatVoiceOverReads()
+    let boards = try Self.boards()
+    XCTAssertGreaterThan(boards.count, 40, "The fixtures lost their boards")
+    var failures: [String] = []
+
+    // The rhythm tapper's sound check stored as skipped, as for a learner who skipped it, so the
+    // tapper shows its board rather than the check.
+    let delayKey = "rhythmDeviceDelay"
+    let storedDelay = UserDefaults.standard.string(forKey: delayKey)
+    UserDefaults.standard.set("skipped", forKey: delayKey)
+    defer { UserDefaults.standard.set(storedDelay, forKey: delayKey) }
+
+    for size in [DynamicTypeSize.large, .accessibility3] {
+      for board in boards {
+        failures += try await moves(board, size: size)
+      }
+    }
+
+    XCTAssert(failures.isEmpty, failures.joined(separator: "\n"))
+  }
+
+  private func moves(_ board: Board, size: DynamicTypeSize) async throws -> [String] {
+    if size.isAccessibilitySize, Self.growsAtAccessibilitySizes.contains(board.id) {
+      return []
+    }
+
+    let fields: JSONValue?
+    switch board.step.content {
+    case .activity(let content):
+      guard ActivityRendererRegistry.app.renderer(for: content.template) != nil else { return [] }
+      fields = content.payload["fields"]
+    case .check:
+      fields = nil
+    default:
+      return []
+    }
+
+    let check = BoardCheck(answer: board.missed)
+    let window = try show(
+      BoardScreen(step: board.step, check: check)
+        .appDependencies(.hosted())
+        .zoonkStyles()
+        .dynamicTypeSize(size))
+    try await waitForTestCondition("\(board.id) never drew") { check.height > 0 }
+    let before = try await settled(in: window, check: check)
+
+    check.miss()
+    let after = try await settled(in: window, check: check)
+    window.isHidden = true
+
+    let onPurpose = fields.flatMap { Self.movesOnPurpose[board.id]?($0) } ?? []
+    let named = "\(board.id) at \(size)"
+    var moved = before.places.compactMap { place -> String? in
+      guard !onPurpose.contains(place.text),
+        let now = after.places.filter({ $0.text == place.text }).min(by: {
+          abs($0.top - place.top) < abs($1.top - place.top)
+        }), abs(now.top - place.top) >= 1
+      else {
+        return nil
+      }
+
+      return
+        "\(named): “\(place.text.prefix(48))” moved \(Int((now.top - place.top).rounded()))pt from \(Int(place.top.rounded()))"
+    }
+
+    if abs(after.height - before.height) >= 1, !Self.growsBelowAtCheck.contains(board.id) {
+      moved.append(
+        "\(named): the board went from \(Int(before.height.rounded()))pt to \(Int(after.height.rounded()))pt"
+      )
+    }
+
+    return moved
+  }
+
+  /// Waits for the screen to stop moving: a picture loading or a board measuring itself.
+  private func settled(in window: UIWindow, check: BoardCheck) async throws -> Reading {
+    var last: Reading?
+    var reading = read(window, check: check)
+    var stillFor = 0
+
+    for _ in 0..<40 where stillFor < 3 {
+      try await Task.sleep(for: .milliseconds(120))
+      last = reading
+      reading = read(window, check: check)
+      stillFor = reading == last ? stillFor + 1 : 0
+    }
+
+    return reading
+  }
+
+  private func read(_ window: UIWindow, check: BoardCheck) -> Reading {
+    let places = accessibilityElements(in: window).compactMap { element -> Place? in
+      guard element.isAccessibilityElement, let label = element.accessibilityLabel,
+        !label.isEmpty, element.accessibilityFrame.height > 0
+      else {
+        return nil
+      }
+
+      return Place(text: label, top: element.accessibilityFrame.minY)
+    }
+
+    return Reading(places: places, height: check.height)
+  }
+
+  private static func texts(_ list: JSONValue?, _ key: String) -> Set<String> {
+    guard case .array(let items) = list else { return [] }
+    return Set(
+      items.compactMap {
+        if case .string(let text) = $0[key] { return text }
+        return nil
+      })
+  }
+
+  private static func boards() throws -> [Board] {
+    let url = try XCTUnwrap(
+      Bundle(for: Self.self).url(forResource: "activity-boards", withExtension: "json"),
+      "Run pnpm --filter apple fixtures:boards")
+    return try JSONDecoder().decode([Board].self, from: Data(contentsOf: url))
+  }
+}
+
+private struct Board: Decodable {
+  let id: String
+  let step: LessonStep
+  let missed: LessonAnswer
+}
+
+private struct Place: Equatable {
+  let text: String
+  let top: CGFloat
+}
+
+private struct Reading: Equatable {
+  let places: [Place]
+  let height: CGFloat
+}
+
+@MainActor
+@Observable
+private final class BoardCheck {
+  let answer: LessonAnswer
+  var result: LessonStepResult?
+  var height: CGFloat = 0
+
+  init(answer: LessonAnswer) {
+    self.answer = answer
+  }
+
+  func miss() {
+    result = LessonStepResult(
+      LocalGrade(isCorrect: false, answerText: nil, correctAnswer: nil, feedback: nil))
+  }
+}
+
+/// The player's one column: the screen, then the learner's turn, as the stage stacks them.
+private struct BoardScreen: View {
+  let step: LessonStep
+  let check: BoardCheck
+
+  @State private var work = ActivityWork()
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 20) {
+        part(.screen)
+        part(.turn)
+      }
+      .padding()
+      .onGeometryChange(for: CGFloat.self, of: \.size.height) { check.height = $0 }
+    }
+    .environment(work)
+    .environment(\.activityRenderers, .app)
+  }
+
+  @ViewBuilder
+  private func part(_ part: LessonStepPart) -> some View {
+    LessonQuestionStepView(
+      step: step, state: LessonPlayerState(lessonId: "board", steps: [step]),
+      context: LessonStepContext(
+        lessonId: "board", answer: check.answer, result: check.result,
+        isLocked: check.result != nil, waitsForPicture: false, select: { _ in },
+        resolveSpoken: { _ in }, check: nil, complete: { _ in }),
+      part: part, cantTalk: .constant(false), cantListen: .constant(false))
+  }
+}

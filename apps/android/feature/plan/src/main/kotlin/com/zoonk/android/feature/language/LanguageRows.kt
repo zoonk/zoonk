@@ -1,11 +1,13 @@
 package com.zoonk.android.feature.language
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
@@ -15,29 +17,31 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.DOT_SHARE
+import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.theme.zoonk
 
-/** Decorative: its line says what the learner can do. */
+/** An open circle until it's earned, then a check; decorative: its line says what the learner can do. */
 @Composable
 fun CanDoMark(
     done: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val fill = MaterialTheme.colorScheme.tertiary
-    val ring = MaterialTheme.colorScheme.onSurfaceVariant
+    val ring = MaterialTheme.colorScheme.onSurface.copy(alpha = RING_ALPHA)
 
-    Canvas(modifier.size(markSize())) {
-        val radius = size.minDimension * DOT_SHARE / 2
+    Box(modifier.size(markSize()), contentAlignment = Alignment.Center) {
         if (done) {
-            drawCircle(fill, radius)
+            DoneMark()
         } else {
-            val width = RING.toPx()
-            drawCircle(ring, radius - width / 2, style = Stroke(width))
+            Canvas(Modifier.size(RING_SIZE * glyphScale())) {
+                val width = RING.toPx()
+                drawCircle(ring, (size.minDimension - width) / 2, style = Stroke(width))
+            }
         }
     }
 }
@@ -82,6 +86,8 @@ fun PronunciationRow(
 }
 
 private val RING = 1.5.dp
+private val RING_SIZE = 14.dp
+private const val RING_ALPHA = 0.3f
 
 /** Main's `ListRowIcon`: a row's symbol at 16dp. */
 private val MARK = 16.dp

@@ -304,7 +304,7 @@ class MockRunnerScreenshots {
             current = "null",
             extra =
                 """"breakUntil":"${Clock.System.now() + 9.minutes}",
-                "sections":[{"breakAfterMinutes":null,"essays":0,"index":0,"minutes":30,"name":"Languages","navigation":null,"questions":1,"status":"current","tools":"Pen and paper"}]""",
+                "sections":[{"breakAfterMinutes":null,"colorKey":"languages","essays":0,"index":0,"minutes":30,"name":"Languages","navigation":null,"questions":1,"status":"current","tools":"Pen and paper"}]""",
         )
 
     /** A speaking section, its second task still to do; with [paper] `null`, before it starts. */
@@ -314,7 +314,7 @@ class MockRunnerScreenshots {
             extra =
                 """
                 "speaking":$paper,
-                "sections":[{"breakAfterMinutes":null,"essays":0,"index":0,"minutes":60,"name":"Spanish speaking",
+                "sections":[{"breakAfterMinutes":null,"colorKey":"languages","essays":0,"index":0,"minutes":60,"name":"Spanish speaking",
                   "navigation":null,"questions":0,"status":"current","tools":null}]
                 """.trimIndent(),
         )

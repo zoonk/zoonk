@@ -65,7 +65,11 @@ export function getNotWritten({
   request: LessonRequest;
   step: DayStep;
 }): LessonNotWritten | null {
-  if ((lesson === "notStarted" || lesson === "failed") && request.status === "setAside") {
+  if (lesson !== "notStarted" && lesson !== "failed") {
+    return null;
+  }
+
+  if (request.status === "setAside") {
     return request;
   }
 
@@ -73,5 +77,5 @@ export function getNotWritten({
     return { status: "setAside" };
   }
 
-  return lesson === "notStarted" && limit ? { limit, status: "refused" } : null;
+  return limit ? { limit, status: "refused" } : null;
 }

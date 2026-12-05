@@ -10,11 +10,14 @@
   "mock_break_time_left": "d0d583ef1f721ef6afe5cd51cc304dac780c65f961537e6a431ab24fc3e09616",
   "mock_cell_answered": "54c0769e569f82484ed0630821996817e51dea945cb8faa40ac1f4766a843f70",
   "mock_cell_unsure": "519cc892e500fd82654cbe44eacaf0d28c811639e34f367ee4571d51fb55b6f3",
+  "mock_change_date": "7f1ef41aa59500f122b577208e08bf7f8fc8c2c9b7b5f0ce0ecf2c819c94c2ef",
   "mock_continue": "8070e48e065069e0eea5e6091113ae8af12721bd7b3de437712a0c01fb68c95c",
   "mock_continue_section": "f4c54908fdc13388c7c72283863cdbbcc07d605292dda053a726bb0e1553a721",
   "mock_every_answered": "e1e118db165191d00883314a79ffda807dc90b8d8a260afbe54d625c3be2b254",
   "mock_expired_detail": "f375b0d65761a801a23d90717b1c73ed5e40e3a87dbf34c81432588f2c4747aa",
   "mock_expired_title": "d48c5403e49f7e90586679c83af168cf899f4ba8bba91350b92eae6f4b6c78c0",
+  "mock_full_length": "ea76eb772621b8d64a48fc6465760708a2ca748acd84abcdfdc72236bb74712a",
+  "mock_half_length": "cb6340cff1dc80ea37090c5240637baa2fbfe9a610a59d0bd91f25223d2cfe27",
   "mock_hand_in": "da6099b9171ccf94a927aa63a020b8f9e2906a1d8a6f1d57ffab1bbc82672932",
   "mock_hand_in_final": "936549898c739f7c9d4485f59b7124a631172b7772630f4c28a59e9052289a59",
   "mock_hand_in_mock_title": "0d8f008ec4d3d987bfc5dabdfad121ba97bc93fffa6eb2f7b1bac585544cba3d",
@@ -44,6 +47,7 @@
   "mock_not_sure": "a3f177d906ede4771d12ddaf093981d049c32a7c91ebf749d3318228d1821642",
   "mock_not_sure_tip": "def6288cfda870984bdf493565870297a7f261eedaf9cca88e2e67f1fb7cad59",
   "mock_not_sure_tip_forward_only": "b61c148a1ffb8fafb765f55b6ec99c44006727d35b7075d54c474f0f4195873d",
+  "mock_opens_at": "04bea2c35e8d1f3239d1158c412a792020c301689075e4953ef6fb34cc38b1b8",
   "mock_place": "a3548fd6737b525c95e7c31890377fb6462ec90d34e26b250ed4d2686f5ca1ff",
   "mock_points_of": "51a9eccb09c7cd652a0230c441f1e992e3356ec099f5546d95f4f51036b0c0b8",
   "mock_preparing_chooser_title": "13dc847dd854555cb14eeb79baa9ccbee19f0fd3729bf470406fe57ec221ca04",
@@ -87,6 +91,8 @@
   "mock_step_slow": "04d2178f33926cdfe638db475670f062f9816fc099eba6738de5c3ffda38e44a",
   "mock_take": "39543e3cf84dcfd82c7bddb01d1390348d81fadd0145b6ba4e2db8974457ae0f",
   "mock_take_another": "d689582841fb0593b60b0d9e2b01b941a50cd01cb6a4c13a27ad8037521abea9",
+  "mock_take_exam": "b5d4e24ea9348891c9baf1b211c2064bea72cc6636068c9664940dd52402a974",
+  "mock_take_extra": "1097223c34c51caa78037200bf64242dfaec830caee94bd863b767d0f6bc36dd",
   "mock_time_left_caption": "97030723846c3124f0bc7e0e52a40089f319bde35bc6c93d12285a6023f651a5",
   "mock_time_left_label": "9ef2cdc869b54706d3ae928ba63a311a1179ec8ae719c386011ee35d89a788eb",
   "mock_time_left_question": "3c1da89e4f06b00227b38d8ca15335569629f4a43256677031a2f29945865efa",
@@ -109,6 +115,14 @@
 -->
 <resources>
     <string name="mock_title">Probeprüfung %1$d</string>
+    <!-- A scheduled mock's start time, before it opens: "Opens 1:30 PM". -->
+    <string name="mock_opens_at">Öffnet %1$s</string>
+    <!-- A scheduled mock that is as long as the real exam. -->
+    <string name="mock_full_length">Volle Länge</string>
+    <!-- A scheduled mock that is half as long as the real exam. -->
+    <string name="mock_half_length">Halbe Länge</string>
+    <!-- A row on a scheduled mock's page that opens the sheet to move it to another day. -->
+    <string name="mock_change_date">Termin ändern</string>
     <!-- A mock's net score where wrong answers cancel right ones: "Net 32.5 of 60". -->
     <string name="mock_net_score">Netto %1$s von %2$d</string>
     <!-- %1$s is a whole count of right answers: "41 of 60 right". -->
@@ -124,6 +138,9 @@
     <!-- Two facts about a mock, such as its date and what it covered: "Oct 28 · Mathematics". -->
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">Neue Probeprüfung</string>
+    <string name="mock_take_exam">Probeprüfung ablegen</string>
+    <!-- Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming. -->
+    <string name="mock_take_extra">Zusätzliche Probeprüfung machen</string>
     <string name="mock_continue">Weiter</string>
     <string name="mock_label">Probeprüfung</string>
     <!-- %1$s is the one subject the mock exam covers, such as "Mathematics". -->

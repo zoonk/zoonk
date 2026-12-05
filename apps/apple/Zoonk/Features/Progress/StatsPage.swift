@@ -9,7 +9,7 @@ struct StatsPage<Content: View>: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 28) {
         if let section {
-          PageHeader(Text(section.title))
+          PageHeader(section.title)
         }
 
         content
@@ -153,18 +153,29 @@ struct StatsBlock<Trailing: View, Content: View>: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      HStack(alignment: .firstTextBaseline) {
-        title
-          .typeStyle(.body.weight(.semibold))
-          .accessibilityAddTraits(.isHeader)
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .firstTextBaseline) {
+          heading
 
-        Spacer(minLength: 12)
+          Spacer(minLength: 12)
 
-        trailing
+          trailing
+        }
+
+        VStack(alignment: .leading, spacing: 4) {
+          heading
+          trailing
+        }
       }
 
       content
     }
+  }
+
+  private var heading: some View {
+    title
+      .typeStyle(.body.weight(.semibold))
+      .accessibilityAddTraits(.isHeader)
   }
 }
 

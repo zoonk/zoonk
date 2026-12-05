@@ -13,7 +13,9 @@ import { CHIP_CLASS } from "../../_components/chip";
 import { Eyebrow } from "../../_components/eyebrow";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../../_components/step-card";
 import { Steps, type StepsItem } from "../../_components/steps";
-import { StepWithDayMoment } from "../../session/day-moment";
+import { type LearnBuddy } from "../../buddies/use-buddy-name";
+import { ResultStory } from "../../session/story/result-story";
+import { type StoryBeat } from "../../session/story/story-beats";
 import { TaskMainLink } from "../../shell/task-frame";
 import { CallNote } from "../conversation/call-note";
 import { EstimateNote, ResultRow, ResultRows } from "../conversation/result-rows";
@@ -206,9 +208,9 @@ function NoGradeStep() {
 }
 
 export function ExamSpeakingResult({
-  ceremony,
+  buddy,
   conversation,
-  dayMoment,
+  earned,
   examTask,
   exitHref,
   feedback,
@@ -216,9 +218,10 @@ export function ExamSpeakingResult({
   nextTaskHref,
   onTryAgain,
 }: {
-  ceremony?: StepsItem["moment"];
+  buddy: LearnBuddy | null | undefined;
   conversation: LanguageConversationView;
-  dayMoment: React.ReactNode;
+  /** What the call earned, one screen each after its result. */
+  earned: readonly StoryBeat[];
   examTask: ExamTaskView;
   exitHref: string;
   feedback: ExamSpeakingFeedbackView | null;
@@ -237,54 +240,47 @@ export function ExamSpeakingResult({
       ? [
           {
             content: (
-              <StepWithDayMoment dayMoment={dayMoment}>
-                <CriteriaStep conversation={conversation} examTask={examTask} feedback={feedback} />
-              </StepWithDayMoment>
+              <CriteriaStep conversation={conversation} examTask={examTask} feedback={feedback} />
             ),
             id: "criteria",
-            moment: ceremony,
           },
           focus && { content: <FocusStep focus={focus} language={language} />, id: "focus" },
         ].filter((item) => item !== undefined)
-      : [
-          {
-            content: (
-              <StepWithDayMoment dayMoment={dayMoment}>
-                <NoGradeStep />
-              </StepWithDayMoment>
-            ),
-            id: "noGrade",
-            moment: ceremony,
-          },
-        ];
+      : [{ content: <NoGradeStep />, id: "noGrade" }];
+
+  const wayOn = nextTaskHref ? (
+    <TaskMainLink href={nextTaskHref}>{t("Next task")}</TaskMainLink>
+  ) : (
+    <TaskMainLink href={nextHref}>{t("Continue")}</TaskMainLink>
+  );
 
   return (
-    <Steps
-      exitHref={exitHref}
-      finalAction={
-        nextTaskHref ? (
-          <TaskMainLink href={nextTaskHref}>{t("Next task")}</TaskMainLink>
-        ) : (
-          <TaskMainLink href={nextHref}>{t("Continue")}</TaskMainLink>
-        )
-      }
-      finalOptions={
-        <>
-          {onTryAgain && (
-            <TryCallAgain
-              hint={t("Your task opens as soon as its card is ready.")}
-              kind="examSpeaking"
-              onTryAgain={onTryAgain}
-            >
-              {t("Try again")}
-            </TryCallAgain>
-          )}
-          {graded.length > 0 && (
-            <CriteriaDetails graded={graded} language={language} level={examTask.level} />
-          )}
-        </>
-      }
-      items={items}
-    />
+    <ResultStory buddy={buddy} earned={earned} exitHref={exitHref} wayOn={wayOn}>
+      {(page) => (
+        <Steps
+          after={page.after}
+          exitHref={exitHref}
+          finalAction={page.next ?? wayOn}
+          finalOptions={
+            <>
+              {onTryAgain && (
+                <TryCallAgain
+                  hint={t("Your task opens as soon as its card is ready.")}
+                  kind="examSpeaking"
+                  onTryAgain={onTryAgain}
+                >
+                  {t("Try again")}
+                </TryCallAgain>
+              )}
+              {graded.length > 0 && (
+                <CriteriaDetails graded={graded} language={language} level={examTask.level} />
+              )}
+            </>
+          }
+          items={items}
+          startAtEnd={page.startAtEnd}
+        />
+      )}
+    </ResultStory>
   );
 }

@@ -61,7 +61,8 @@ import kotlin.math.roundToInt
  * Main's `ListRow`, as every list draws its rows: a mark, the title (`ListRowTitle`) over its
  * description, and mono data at its end (`ListRowTrailing`), 11dp above and below the words and at
  * least 48dp tall. [highlighted] is the learner's place, on `muted` with `lg` corners reaching 10dp
- * past the words, as main's, or on [highlightColor] where the list's own surface is already `muted` (search's results); a row with [expanded] opens what's under it, TalkBack hearing whether
+ * past the words, as main's, or on [highlightColor] where the list's own surface is already `muted` (search's results), in
+ * [highlightShape] where a list rounds its rows more; a row with [expanded] opens what's under it, TalkBack hearing whether
  * it's open after [stateDescription]. [meta] (numbers, a date, the Plus mark) ends the headline and
  * moves under it when the words would get too little room. [trailing] is a control at the row's end,
  * such as a switch or a button (main's `SettingRow`). [leading] is a mark at least a line tall, or a
@@ -90,6 +91,7 @@ fun ListRow(
     busy: Boolean = false,
     highlighted: Boolean = false,
     highlightColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    highlightShape: Shape = RoundedCornerShape(ZoonkRadius.lg),
     interactionSource: MutableInteractionSource? = null,
     indent: Dp = 0.dp,
     expanded: Boolean? = null,
@@ -152,7 +154,7 @@ fun ListRow(
                         if (expanded) collapse(action = toggle) else expand(action = toggle)
                     }
                 }.padding(horizontal = LIST_ITEM_INSET - HIGHLIGHT_OUTSET, vertical = HIGHLIGHT_INSET)
-                .clipDrawing(RoundedCornerShape(ZoonkRadius.lg))
+                .clipDrawing(highlightShape)
                 .background(if (highlighted) highlightColor else Color.Transparent)
                 .indication(interaction, ripple())
                 .alpha(if (onClick != null && !enabled && !busy) DISABLED_ALPHA else 1f)
@@ -340,7 +342,7 @@ fun MarkedLine(
  * A row's mark, title, value and descriptions, placed as E5 and E6 say. The value sits at the end, past
  * [VALUE_GAP], so a list's values keep one column however its titles wrap, and moves under the title only
  * when the title would get less than [headlineBasis] (or what it needs) or the words are narrower than
- * [STACKED_WIDTH], as main's title row wraps. Beside one or two lines (the title however it wraps, a value moved under it, each description)
+ * [STACKED_REMS], as main's title row wraps. Beside one or two lines (the title however it wraps, a value moved under it, each description)
  * the mark is centered on the words; beside three or more, or as a text lead ([leadingOnFirstLine]), it is
  * centered on the first line, a line as tall as [firstLine]'s at this text size. A value beside the words
  * sits on the row's center.
@@ -372,11 +374,12 @@ private fun RowContent(
         val titleMeasurable = titles.first()
         val room = width - (valuePlaceable?.let { it.width + VALUE_GAP.roundToPx() } ?: 0)
         val notesMeasurable = notes.firstOrNull()
-        val basis = headlineBasis?.roundToPx() ?: TITLE_BASIS.roundToPx()
+        val rem = REM.toPx()
+        val basis = headlineBasis?.roundToPx() ?: (TITLE_BASIS_REMS * rem).roundToInt()
         val beside =
             valuePlaceable == null ||
                 (
-                    width >= STACKED_WIDTH.roundToPx() &&
+                    width >= STACKED_REMS * rem &&
                         room >= titleMeasurable.minIntrinsicWidth(Constraints.Infinity) &&
                         room >= (notesMeasurable?.minIntrinsicWidth(Constraints.Infinity) ?: 0) &&
                         room >= minOf(titleMeasurable.maxIntrinsicWidth(Constraints.Infinity), basis)
@@ -394,13 +397,15 @@ private fun RowContent(
         // Whichever reaches higher above the middle sets the top.
         val markTop = ((middle - markHeight) / 2f).coerceAtLeast(0f).roundToInt()
         val wordsTop = ((markHeight - middle) / 2f).coerceAtLeast(0f).roundToInt()
-        val drawn = maxOf(markTop + markHeight, wordsTop + wordsHeight, if (beside) valuePlaceable?.height ?: 0 else 0)
+        val wordsAndMarkHeight = maxOf(markTop + markHeight, wordsTop + wordsHeight)
+        val drawn = maxOf(wordsAndMarkHeight, if (beside) valuePlaceable?.height ?: 0 else 0)
         // Taller than what it draws (the row's touch height): the mark and words stay together in the middle.
         val height = maxOf(drawn, constraints.minHeight)
         val inset = (height - drawn) / 2
         layout(constraints.maxWidth, height) {
-            markPlaceable?.placeRelative(0, inset + markTop)
-            var y = inset + wordsTop
+            val wordsInset = inset + (drawn - wordsAndMarkHeight) / 2
+            markPlaceable?.placeRelative(0, wordsInset + markTop)
+            var y = wordsInset + wordsTop
             titlePlaceable.placeRelative(wordsStart, y)
             y += titlePlaceable.height
             under?.let {
@@ -508,9 +513,13 @@ private val END_SLOT = 16.dp
 /** Main's `gap-3` between a row's title and the value at its end. */
 private val VALUE_GAP = 12.dp
 
-/** Main's title row: the title keeps 6rem beside a value, and words narrower than 11rem stack. */
-private val TITLE_BASIS = 96.sp
-private val STACKED_WIDTH = 176.sp
+/**
+ * Main's title row: the title keeps 6rem beside a value, and words narrower than 11rem stack. Counted in the body's
+ * text size, as a rem is, since Android grows a large sp, such as 96sp, far less than the 16sp words it holds.
+ */
+private val REM = 16.sp
+private const val TITLE_BASIS_REMS = 6
+private const val STACKED_REMS = 11
 
 /** E5: beside three lines or more, a row's mark goes with the first. */
 private const val THREE_LINES = 3

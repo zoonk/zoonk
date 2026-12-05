@@ -2,7 +2,7 @@
 
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { safeAsync } from "@zoonk/utils/error";
-import { CalendarMinusIcon, CalendarPlusIcon } from "lucide-react";
+import { CalendarMinusIcon, CalendarPlusIcon, CircleStopIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use, useTransition } from "react";
 import { TaskHeaderMenu } from "../_components/task-header";
@@ -14,7 +14,8 @@ type SkipStudyBlock = (beforeSkip?: () => Promise<boolean>) => Promise<void>;
 /** What a skip takes off the day, named as its screen names it, so "this" never reads as one question. */
 export type SkipNoun = "call" | "challenge" | "lesson" | "practice" | "review" | "writing";
 
-type StudyBlockSkipOffer = { noun: SkipNoun; skip: SkipStudyBlock };
+/** `stop` ends the day from inside the task, where the task belongs to a day already begun. */
+type StudyBlockSkipOffer = { noun: SkipNoun; skip: SkipStudyBlock; stop?: SkipStudyBlock };
 
 export const StudyBlockSkipContext = createContext<StudyBlockSkipOffer | null>(null);
 
@@ -96,35 +97,72 @@ export function StudyBlockSkipItem({
   );
 }
 
-/** The task's own skip, inside a menu that holds other items; nothing when the task can't be skipped. */
-export function TaskStudyBlockSkipItem({ beforeSkip }: { beforeSkip?: () => Promise<boolean> }) {
+/** The day's other way out of a task: the day ends here, and what's left waits on Today. */
+export function StopForTodayItem({ onSelect }: { onSelect: () => Promise<void> }) {
+  const t = useExtracted();
+  const [pending, startTransition] = useTransition();
+
+  return (
+    <DropdownMenuItem
+      disabled={pending}
+      onClick={() =>
+        startTransition(async () => {
+          await safeAsync(onSelect);
+        })
+      }
+    >
+      <CircleStopIcon aria-hidden="true" />
+      {t("Stop for today")}
+    </DropdownMenuItem>
+  );
+}
+
+/**
+ * The task's own skip and the day's stop, inside a menu that holds other items; nothing when the
+ * task can't be skipped. `canSkip` is false once the task is too far in to take off the day.
+ */
+export function TaskStudyBlockSkipItem({
+  beforeSkip,
+  canSkip = true,
+}: {
+  beforeSkip?: () => Promise<boolean>;
+  canSkip?: boolean;
+}) {
   const offer = useStudyBlockSkip();
+  const stop = offer?.stop;
 
   if (!offer) {
     return null;
   }
 
-  return <StudyBlockSkipItem noun={offer.noun} onSelect={() => offer.skip(beforeSkip)} />;
+  return (
+    <>
+      {canSkip && <StudyBlockSkipItem noun={offer.noun} onSelect={() => offer.skip(beforeSkip)} />}
+      {stop && <StopForTodayItem onSelect={() => stop(beforeSkip)} />}
+    </>
+  );
 }
 
 export function TaskStudyBlockSkipMenu({
   beforeSkip,
+  canSkip = true,
   disabled = false,
   label,
 }: {
   beforeSkip?: () => Promise<boolean>;
+  canSkip?: boolean;
   disabled?: boolean;
   label?: string;
 }) {
   const offer = useStudyBlockSkip();
 
-  if (!offer || disabled) {
+  if (!offer || disabled || (!canSkip && !offer.stop)) {
     return null;
   }
 
   return (
     <TaskHeaderMenu label={label}>
-      <TaskStudyBlockSkipItem beforeSkip={beforeSkip} />
+      <TaskStudyBlockSkipItem beforeSkip={beforeSkip} canSkip={canSkip} />
     </TaskHeaderMenu>
   );
 }

@@ -62,10 +62,9 @@ extension View {
   }
 }
 
+/// Only a row that offers the save reads the screen's visit, so a map's row on a page without one,
+/// such as a chapter's, draws no save and needs none.
 private struct SavesMindMap: ViewModifier {
-  @Environment(MindMapsStore.self) private var store
-  @Environment(SaveVisit<SaveTarget>.self) private var visit
-
   let target: SaveTarget
   let goalId: String
   let server: Bool
@@ -73,18 +72,31 @@ private struct SavesMindMap: ViewModifier {
 
   func body(content: Content) -> some View {
     if isAvailable {
-      let isSaved = store.saves.isSaved(target.key, server: server)
-
-      content.savesFromRow(
-        isSaved: isSaved, save: MindMapSaveWords.save,
-        remove: Text(
-          "Remove from saved", tableName: "MindMaps",
-          comment: "Takes a map out of the learner's saved maps")
-      ) {
-        visit.set(!isSaved, target, goalId: goalId, in: store.saves)
-      }
+      content.modifier(SavesMindMapFromRow(target: target, goalId: goalId, server: server))
     } else {
       content
+    }
+  }
+}
+
+private struct SavesMindMapFromRow: ViewModifier {
+  @Environment(MindMapsStore.self) private var store
+  @Environment(SaveVisit<SaveTarget>.self) private var visit
+
+  let target: SaveTarget
+  let goalId: String
+  let server: Bool
+
+  func body(content: Content) -> some View {
+    let isSaved = store.saves.isSaved(target.key, server: server)
+
+    content.savesFromRow(
+      isSaved: isSaved, save: MindMapSaveWords.save,
+      remove: Text(
+        "Remove from saved", tableName: "MindMaps",
+        comment: "Takes a map out of the learner's saved maps")
+    ) {
+      visit.set(!isSaved, target, goalId: goalId, in: store.saves)
     }
   }
 }

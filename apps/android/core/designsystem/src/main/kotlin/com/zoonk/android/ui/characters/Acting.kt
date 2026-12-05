@@ -39,8 +39,17 @@ enum class CharacterPart {
     Snore,
     Sweat,
     Crown,
-    Sign,
     Tail,
+    Folds,
+    TentacleLeft,
+    TentacleMiddle,
+    TentacleRight,
+    Shield,
+    ShieldLeft,
+    ShieldRight,
+    ShieldFracture,
+    ShieldGlint,
+    ShieldSparks,
 }
 
 @Immutable

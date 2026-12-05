@@ -28,6 +28,7 @@ import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.SpokenAnswerGrade
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.serialization.json.JsonPrimitive
 import java.util.UUID
 
 const val LESSON_ID = "00000000-0000-4000-8000-0000000000aa"
@@ -58,15 +59,16 @@ fun checkResult(
     keyPoints: String = "null",
     checked: Boolean = true,
     expected: ActivityExpected? = null,
+    correctAnswer: String? = null,
 ): LessonStepCheckResult =
     ApiJson.decodeFromString(
         """
-        {"checked":$checked,"correctAnswer":null,"corrections":[],"expected":${expected?.let {
+        {"checked":$checked,"correctAnswer":${JsonPrimitive(correctAnswer)},"corrections":[],"expected":${expected?.let {
             ApiJson.encodeToString(
                 ActivityExpected.serializer(),
                 it,
             )
-        }},"feedback":${feedback?.let { "\"$it\"" } ?: "null"},
+        }},"feedback":${JsonPrimitive(feedback)},
          "isCorrect":$isCorrect,"keyPoints":$keyPoints,"savedMistake":false,"score":null,"spelling":null}
         """.trimIndent(),
     )
@@ -107,6 +109,7 @@ class FakeLessonPlayerApi(
     val unplayableSent = mutableListOf<List<String>>()
     var optionalStepIds = "[]"
     var runAnswers = "[]"
+    var runSessionId: UUID? = null
     var clockId: UUID? = null
     val clockUpdates = mutableListOf<Pair<AuthenticatedSession, LessonClockInput>>()
     var clockResponse: suspend (LessonClockInput) -> LessonClockResult = { LessonClockResult(LessonClockResult.Status.UPDATED) }
@@ -117,6 +120,7 @@ class FakeLessonPlayerApi(
     var checkFailures = 0
     var completeFailures = 0
     var completeGate: CompletableDeferred<Unit>? = null
+    var completion = COMPLETION
     var grade: (String, LessonStepCheckInput) -> LessonStepCheckResult = { _, _ -> checkResult(isCorrect = true) }
     var gate: CompletableDeferred<Unit>? = null
     var lessonGate: CompletableDeferred<Unit>? = null
@@ -171,7 +175,9 @@ class FakeLessonPlayerApi(
                 """
                 {"clockId":${clockId?.let {
                     "\"$it\""
-                } ?: "null"},"sessionId":null,"answers":$runAnswers,"hyperdrive":{"knownStepIds":[],"streak":0},"optionalStepIds":$optionalStepIds,"runId":"$RUN_ID",
+                } ?: "null"},"sessionId":${runSessionId?.let {
+                    "\"$it\""
+                }},"answers":$runAnswers,"hyperdrive":{"knownStepIds":[],"streak":0},"optionalStepIds":$optionalStepIds,"runId":"$RUN_ID",
                  "replay":false,"saved":false,"startedAt":"2026-10-28T10:00:00Z","support":$support}
                 """.trimIndent(),
             ),
@@ -231,7 +237,7 @@ class FakeLessonPlayerApi(
         }
         completions += runId
         unplayableSent += unplayableStepIds
-        return ApiJson.decodeFromString(COMPLETION)
+        return ApiJson.decodeFromString(completion)
     }
 
     val dismissedOffers = mutableListOf<String>()

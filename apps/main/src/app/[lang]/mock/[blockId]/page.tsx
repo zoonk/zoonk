@@ -2,6 +2,7 @@ import { AuthGateScreen } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
+import { StoryHostView } from "@/components/session/story-host-view";
 import { redirect } from "@/i18n/navigation";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
@@ -88,12 +89,14 @@ async function MockContent({ params, searchParams }: Props) {
   return (
     <MainLearnProvider>
       <DrawnMath content={mock}>
-        <MockClient
-          againHref={againHref}
-          continueHref={continueHref}
-          mock={mock}
-          tutor={{ ...tutor, goalId: mock.goalId ?? tutor.goalId }}
-        />
+        <StoryHostView>
+          <MockClient
+            againHref={againHref}
+            continueHref={continueHref}
+            mock={mock}
+            tutor={{ ...tutor, goalId: mock.goalId ?? tutor.goalId }}
+          />
+        </StoryHostView>
       </DrawnMath>
     </MainLearnProvider>
   );

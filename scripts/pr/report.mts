@@ -122,7 +122,7 @@ const STATES = [
   ["fixed", "fixed"],
   ["issue", "filed in an issue"],
   ["not-a-fault", "not a fault"],
-  ["exception", "by an exception the user granted"],
+  ["exception", "by an exception the PR's owner recorded"],
 ] as const satisfies [FindingState["state"], string][];
 
 function findingsLine(findings: Finding[] = []): string | false {

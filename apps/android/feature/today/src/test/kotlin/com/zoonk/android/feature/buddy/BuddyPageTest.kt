@@ -55,27 +55,6 @@ class BuddyPageTest {
         compose.onNode(hasSetTextAction()).assert(hasDraft(""))
     }
 
-    @Test
-    fun theEnergyBesideTheNameOpensTheBuddyDay() {
-        var opened = false
-        compose.setContent {
-            ZoonkTheme {
-                BuddyTodayLine(
-                    STATUS,
-                    com.zoonk.android.ui.characters
-                        .BuddyLook(),
-                    "Zu",
-                    BuddyDayTaps({}),
-                    false,
-                    { opened = it },
-                    rememberAppNavigator(),
-                )
-            }
-        }
-        compose.onNodeWithContentDescription("Zu's Energy 64%").performClick()
-        assertEquals(true, opened)
-    }
-
     @Composable
     private fun Page() {
         val context = LocalContext.current

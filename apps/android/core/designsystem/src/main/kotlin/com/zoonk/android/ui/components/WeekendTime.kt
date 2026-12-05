@@ -1,10 +1,12 @@
 package com.zoonk.android.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,7 +35,7 @@ private fun isWeekendDay(day: Int) = day == 0 || day == 6
 /**
  * Main's `WeekendTime`: the switch shows once the week has a weekend day and a weekday ([missing] names the days it
  * still needs), and the weekend's time shows only while it's on, right under it; off, the weekend takes the weekdays'
- * time. [timeEnabled] off waits for a save.
+ * time. [timeEnabled] off waits for a save. With an [icon], the switch is one of a list's rows, its mark before it.
  */
 @Composable
 fun WeekendTime(
@@ -46,21 +48,31 @@ fun WeekendTime(
     modifier: Modifier = Modifier,
     labelStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     timeEnabled: Boolean = true,
+    @DrawableRes icon: Int? = null,
 ) {
     if (missing != null) return
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .toggleable(checked, role = Role.Switch, onValueChange = onCheckedChange),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(stringResource(R.string.weekend_time_differs), Modifier.weight(1f), style = labelStyle)
-            Switch(checked = checked, onCheckedChange = null)
+        if (icon != null) {
+            ListRow(
+                headline = { Text(stringResource(R.string.weekend_time_differs)) },
+                modifier = Modifier.toggleable(checked, role = Role.Switch, onValueChange = onCheckedChange),
+                leading = { MarkIcon(icon) },
+                trailing = { Switch(checked = checked, onCheckedChange = null) },
+            )
+        } else {
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .toggleable(checked, role = Role.Switch, onValueChange = onCheckedChange),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(stringResource(R.string.weekend_time_differs), Modifier.weight(1f), style = labelStyle)
+                Switch(checked = checked, onCheckedChange = null)
+            }
         }
         if (checked) {
             TimeSelect(
@@ -68,6 +80,7 @@ fun WeekendTime(
                 times = times,
                 value = minutes,
                 onPick = onPick,
+                modifier = if (icon != null) Modifier.padding(horizontal = LIST_ITEM_INSET) else Modifier,
                 enabled = timeEnabled,
             )
         }

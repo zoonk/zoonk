@@ -12,10 +12,9 @@ import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step
 import { Steps } from "../_components/steps";
 import { TaskMeta } from "../_components/task-meta";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { FinishedChapterMoment } from "../mind-maps/finished-chapter-map";
 import { useSkippedLessonsSentences } from "../plan/use-skipped-lessons-sentences";
-import { DayMoment, StepWithDayMoment } from "../session/day-moment";
-import { type MomentCeremony, getCeremonyMoment } from "../session/moment-ceremony";
+import { ResultStory } from "../session/story/result-story";
+import { getEarnedBeats } from "../session/story/story-beats";
 import { TaskMainLink } from "../shell/task-frame";
 import { clearAnswerDraft, keepDraftRequestId } from "./_utils/answer-draft";
 import { type ChoiceQuestionView } from "./choice-question";
@@ -67,50 +66,28 @@ function useResultDetail({ outcome, undone }: { outcome: GradedTestOut; undone: 
   });
 }
 
-function ResultStep({
-  buddy,
-  outcome,
-  undone,
-}: {
-  buddy?: LearnBuddy | null;
-  outcome: GradedTestOut;
-  undone: boolean;
-}) {
+function ResultStep({ outcome, undone }: { outcome: GradedTestOut; undone: boolean }) {
   const t = useExtracted();
   const detail = useResultDetail({ outcome, undone });
 
   return (
-    <StepWithDayMoment
-      dayMoment={
-        <>
-          <DayMoment
-            buddy={buddy}
-            ceremony={outcome.ceremony}
-            missionMoment={null}
-            reached={outcome.reached}
-          />
-          {!undone && <FinishedChapterMoment chapter={outcome.finishedChapter} />}
-        </>
-      }
-    >
-      <StepCard aria-live="polite" role="status">
-        <StepHeader>
-          <StepTitle>
-            {outcome.passed ? t("You passed the test") : t("Not yet, and that's fine")}
-          </StepTitle>
-          <StepDetail>{detail}</StepDetail>
-        </StepHeader>
+    <StepCard aria-live="polite" role="status">
+      <StepHeader>
+        <StepTitle>
+          {outcome.passed ? t("You passed the test") : t("Not yet, and that's fine")}
+        </StepTitle>
+        <StepDetail>{detail}</StepDetail>
+      </StepHeader>
 
-        <TaskMeta
-          facts={[
-            t(
-              "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}",
-              { correct: outcome.correct, total: outcome.total },
-            ),
-          ]}
-        />
-      </StepCard>
-    </StepWithDayMoment>
+      <TaskMeta
+        facts={[
+          t(
+            "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}",
+            { correct: outcome.correct, total: outcome.total },
+          ),
+        ]}
+      />
+    </StepCard>
   );
 }
 
@@ -119,14 +96,12 @@ function TestOutResult({
   closeHref,
   onUndo,
   outcome,
-  renderCeremony,
   undone = false,
 }: {
   buddy?: LearnBuddy | null;
   closeHref: string;
   onUndo: (changeId: string) => Promise<boolean>;
   outcome: GradedTestOut;
-  renderCeremony?: MomentCeremony;
   undone?: boolean;
 }) {
   const t = useExtracted();
@@ -145,25 +120,45 @@ function TestOutResult({
     });
   };
 
+  // An undone test put the chapter back in the plan, so it isn't finished.
+  const earned = getEarnedBeats({
+    ceremony: outcome.ceremony,
+    certificates: outcome.certificates,
+    finishedChapter: undo === "done" ? null : outcome.finishedChapter,
+    id: "test-out",
+    missions: null,
+    reached: outcome.reached,
+  });
+
+  const wayOn = <TaskMainLink href={closeHref}>{t("Continue")}</TaskMainLink>;
+
   return (
-    <Steps
+    <ResultStory
+      buddy={buddy}
+      earned={earned}
       exitHref={closeHref}
-      finalAction={
-        <>
-          {changeId && undo !== "done" && (
-            <UndoButton failed={undo === "failed"} onUndo={runUndo} pending={isPending} />
-          )}
-          <TaskMainLink href={closeHref}>{t("Continue")}</TaskMainLink>
-        </>
-      }
-      items={[
-        {
-          content: <ResultStep buddy={buddy} outcome={outcome} undone={undo === "done"} />,
-          id: "result",
-          moment: getCeremonyMoment({ moments: outcome, render: renderCeremony }),
-        },
-      ]}
-    />
+      goalId={outcome.finishedChapter?.goalId}
+      wayOn={wayOn}
+    >
+      {(page) => (
+        <Steps
+          after={page.after}
+          exitHref={closeHref}
+          finalAction={
+            <>
+              {changeId && undo !== "done" && (
+                <UndoButton failed={undo === "failed"} onUndo={runUndo} pending={isPending} />
+              )}
+              {page.next ?? wayOn}
+            </>
+          }
+          items={[
+            { content: <ResultStep outcome={outcome} undone={undo === "done"} />, id: "result" },
+          ]}
+          startAtEnd={page.startAtEnd}
+        />
+      )}
+    </ResultStory>
   );
 }
 
@@ -218,7 +213,6 @@ export function TestOutRun({
   onSubmit,
   onUndo,
   recorded = null,
-  renderCeremony,
   test,
 }: {
   buddy?: LearnBuddy | null;
@@ -237,7 +231,6 @@ export function TestOutRun({
   /** False when it didn't work. */
   onUndo: (changeId: string) => Promise<boolean>;
   recorded?: TestOutRecord | null;
-  renderCeremony?: MomentCeremony;
   test: TestOutTest | null;
 }) {
   const [outcome, setOutcome] = useState<GradedTestOut | null>(null);
@@ -278,7 +271,6 @@ export function TestOutRun({
           closeHref={closeHref}
           onUndo={onUndo}
           outcome={shown}
-          renderCeremony={renderCeremony}
           undone={!outcome && recorded?.undone}
         />
       </CelebrationScope>

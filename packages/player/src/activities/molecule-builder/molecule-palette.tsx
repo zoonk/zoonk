@@ -35,14 +35,19 @@ function ElementSwatch({ element }: { element: string }) {
   );
 }
 
+/** A checked build keeps its elements and tools where they were, out of reach. */
+const LOCKED_CLASS = "opacity-60";
+
 export function MoleculeElements({
   canAdd,
   elements,
+  isLocked,
   onAdd,
   selectedName,
 }: {
   canAdd: boolean;
   elements: readonly string[];
+  isLocked: boolean;
   onAdd: (element: string) => void;
   selectedName: string | null;
 }) {
@@ -50,7 +55,13 @@ export function MoleculeElements({
   const nameOf = useElementName();
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
+    <div
+      className={cn(
+        "grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2",
+        isLocked && LOCKED_CLASS,
+      )}
+      inert={isLocked}
+    >
       {elements.map((element) => (
         <button
           className={cn(
@@ -83,11 +94,13 @@ export function MoleculeElements({
 
 export function MoleculeTools({
   canUndo,
+  isLocked,
   onRemove,
   onUndo,
   selectedName,
 }: {
   canUndo: boolean;
+  isLocked: boolean;
   onRemove: () => void;
   onUndo: () => void;
   selectedName: string | null;
@@ -95,7 +108,7 @@ export function MoleculeTools({
   const t = useExtracted();
 
   return (
-    <div className="flex shrink-0 gap-2">
+    <div className={cn("flex shrink-0 gap-2", isLocked && LOCKED_CLASS)} inert={isLocked}>
       <Button
         disabled={!canUndo}
         icon={<Undo2 aria-hidden="true" />}

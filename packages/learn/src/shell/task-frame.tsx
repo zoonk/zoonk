@@ -23,7 +23,6 @@ import {
   TaskBody,
   getTaskAsideRootProps,
 } from "../_components/task-layout";
-import { useSteady } from "../_utils/use-steady";
 import { goBackToApp } from "./app-history";
 import { type TaskExitConfirmation, type TaskExitDialog } from "./task-exit-dialog";
 
@@ -47,6 +46,7 @@ export function TaskFrame({
   beforeExit,
   children,
   confirmExit = null,
+  escHeld = false,
   exitAsk,
   exitDialog,
   exitHref,
@@ -68,6 +68,8 @@ export function TaskFrame({
   children: React.ReactNode;
   /** Asked first, by the ✕ and by Esc, while leaving would lose something. */
   confirmExit?: TaskExitConfirmation | null;
+  /** `TaskClose`'s `escHeld`. */
+  escHeld?: boolean;
   /** `TaskClose`'s `ask`. */
   exitAsk?: React.ReactNode;
   exitDialog?: typeof TaskExitDialog;
@@ -123,6 +125,7 @@ export function TaskFrame({
               beforeExit={beforeExit}
               confirm={confirmExit}
               confirmationDialog={exitDialog}
+              escHeld={escHeld}
               href={exitHref}
               toApp={exitToApp}
             />
@@ -166,12 +169,17 @@ export function TaskFrame({
         </TaskActionBar>
       )}
 
-      {aside && (
-        <TaskAside footer={aside.footer} label={aside.label} meta={aside.meta} title={aside.title}>
-          {aside.children}
-        </TaskAside>
-      )}
+      {aside && <TaskFrameAsidePanel aside={aside} />}
     </div>
+  );
+}
+
+/** A task's aside, drawn from what its screen passes as `aside`. */
+export function TaskFrameAsidePanel({ aside }: { aside: TaskFrameAside }) {
+  return (
+    <TaskAside footer={aside.footer} label={aside.label} meta={aside.meta} title={aside.title}>
+      {aside.children}
+    </TaskAside>
   );
 }
 
@@ -208,23 +216,9 @@ export function TaskMainLink({
   children,
   className,
   href,
-  steadyMs = 0,
   toApp = false,
-}: NoGlyph & {
-  children: React.ReactNode;
-  className?: string;
-  href: string;
-  steadyMs?: number;
-  toApp?: boolean;
-}) {
-  const isSteady = useSteady(steadyMs);
-
+}: NoGlyph & { children: React.ReactNode; className?: string; href: string; toApp?: boolean }) {
   const onClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!isSteady()) {
-      event.preventDefault();
-      return;
-    }
-
     const isPlainClick =
       event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 

@@ -11,6 +11,7 @@ import {
   expectVerdict,
   focusOn,
   openActivity,
+  openExplain,
   press,
   pressOnSlider,
   valueInput,
@@ -47,7 +48,8 @@ describe("geometry and data activities", () => {
 
     await checkActivity();
     await expectVerdict("Correct!");
-    await expect.element(page.getByText("The angles always add to 180°.")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("The angles always add to 180°.")).toBeVisible();
   });
 
   it("geometry board: the total a choice asks for waits for the check", async () => {
@@ -296,9 +298,10 @@ describe("geometry and data activities", () => {
     await page.getByRole("radio", { name: /Half as big/u }).click();
     await checkActivity();
     await expectVerdict("Correct!");
+    const explain = await openExplain();
 
     await expect
-      .element(page.getByText("From 100 to 400, the margin shrinks to 50% of its size."))
+      .element(explain.getByText("From 100 to 400, the margin shrinks to 50% of its size."))
       .toBeVisible();
   });
 

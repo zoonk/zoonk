@@ -483,7 +483,7 @@ describe("coming back to a lesson", () => {
     await expect.element(page.getByRole("link", { name: /^Continue/u })).not.toBeInTheDocument();
     await userEvent.keyboard("{Enter}");
 
-    await expect.element(page.getByText("+10 Brain Power")).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
     await expect.element(page.getByRole("link", { name: /^Continue/u })).toBeVisible();
   });
 

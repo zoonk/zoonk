@@ -710,7 +710,7 @@ private actor MockTransport: ClientTransport {
         "scoring": "raw", "scoringNote": null,
         "sections": [
           {
-            "breakAfterMinutes": null, "essays": 0, "index": 0, "minutes": 30, "name": "Part 1",
+            "breakAfterMinutes": null, "colorKey": "general", "essays": 0, "index": 0, "minutes": 30, "name": "Part 1",
             "navigation": \(navigation), "questions": \(itemIds.count), "status": "current",
             "tools": null
           }

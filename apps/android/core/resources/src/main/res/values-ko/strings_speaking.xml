@@ -19,7 +19,6 @@
   "speaking_prep": "5cc1050dbe9c14bb62a62f1212ea2d68e920c1033f519b56775ad46361f1701a",
   "speaking_prep_shared": "909d25a3c9bf89c393ded8a63363a42c0303d2a4fe1b4cfa2f76b32a69e76167",
   "speaking_rated_on": "3c70d8df18b780c9b1f56d62ecf06eceea71015da6d6bfa96da3faf056e7c12c",
-  "speaking_row": "063f79c428274dba0efa3a3233377c6627964a31bfd983574413f1489fc6ef62",
   "speaking_section": "36cfd0cff6683a7b6ff6e1bd3714af925cae12c07d6d8c760b1620ffcdfc568d",
   "speaking_start_failed": "082aa6df1830b407c90c00b05452e141eceb6d3a292a155d9c727fead21d892e",
   "speaking_start_task": "14c58f6716419765c1af1614d03fcebfc189988579ac27938f47143d54856d10",
@@ -60,8 +59,6 @@
     <string name="speaking_prep">%1$s 동안 준비</string>
     <!-- The criteria the exam rates, listed, such as "Rated on fluency, vocabulary and grammar." -->
     <string name="speaking_rated_on">%1$s 항목을 평가해요.</string>
-    <!-- A row into the speaking paper's practice: the exam and level, such as "DELE B2 tasks on a call". -->
-    <string name="speaking_row">대화로 %1$s 과제 연습하기</string>
     <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_ielts">면접관과 짧은 말하기 시험을 봐요. 시험 후에는 평가 항목별 예상 밴드를 확인할 수 있어요.</string>
     <!-- A band is the exam's score for each criterion. -->

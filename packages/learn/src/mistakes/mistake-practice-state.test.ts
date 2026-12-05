@@ -52,7 +52,7 @@ function graded(answerId: string, fixed = false) {
     correctAnswer: { selectedIndex: 0 },
     explanation: null,
     fixed,
-    fixedMistakeIds: [],
+    fixedMistakeIds: fixed ? [answerId] : [],
     isCorrect: true,
     lessonResult: null,
     mistakeStatus: fixed ? ("fixed" as const) : ("open" as const),
@@ -63,6 +63,8 @@ function graded(answerId: string, fixed = false) {
   };
 }
 
+const COMPLETION_ID = "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4aff";
+
 const SUMMARY: MistakePracticeSummary = {
   brainPower: 20,
   ceremony: null,
@@ -70,8 +72,10 @@ const SUMMARY: MistakePracticeSummary = {
   correct: 2,
   hasMorePractice: false,
   missionMoment: null,
+  queue: null,
   reached: NOTHING_REACHED,
   seconds: 60,
+  story: { beats: [], completionId: COMPLETION_ID, version: 1 as const },
   total: 2,
 };
 
@@ -190,33 +194,6 @@ describe(practiceReducer, () => {
     });
 
     expect(unknown.answerIds).toStrictEqual(["a1", "a2"]);
-  });
-
-  it("celebrates at its end what every count of the run reached, not only the last", () => {
-    const answer = { selectedIndex: 0 };
-
-    const played = [
-      { answer, durationMs: 4000, sender: "check", type: "check" },
-      { feedback: { ...graded("a1"), reached: { energy: 60, level: null } }, type: "answered" },
-      { type: "next" },
-      { answer, durationMs: 4000, sender: "check", type: "check" },
-      {
-        feedback: {
-          ...graded("a2"),
-          reached: { energy: null, level: { color: "yellow", level: 1 } },
-        },
-        type: "answered",
-      },
-      { type: "end" },
-      { summary: SUMMARY, type: "ended" },
-    ] as const;
-
-    const state = played.reduce(
-      (current, action) => practiceReducer(current, action),
-      createPracticeState([entry("first")]),
-    );
-
-    expect(state.reached).toStrictEqual({ energy: 60, level: { color: "yellow", level: 1 } });
   });
 
   it.each(["notSure", "check"] as const)(
@@ -369,10 +346,10 @@ describe(canPracticeAgain, () => {
     expect(canPracticeAgain(end(false, ...unfixed))).toBe(false);
   });
 
-  it("scores the run from its own answers, whatever the finish counted", () => {
+  it("scores the run from its own answers and the mistakes they fixed, whatever the finish counted", () => {
     const ended = end(false, ...answered("first", true), ...answered("second", false));
 
-    expect(getPracticeScore(ended)).toStrictEqual({ answered: 2, correct: 2 });
+    expect(getPracticeScore(ended)).toStrictEqual({ answered: 2, correct: 2, fixed: 1 });
   });
 
   it("starts the fresh batch it's given", () => {

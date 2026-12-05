@@ -7,28 +7,14 @@
   "buddy_page_conversations_more_failed": "2e008b483c48909f75f78f72f65688c6dfc10409694ba2e411f7236ba3a5e17a",
   "buddy_page_count": "18a6c66a41b134088ebb3c4b0c1c1f06b656419a34566c280218cadb90869500",
   "buddy_page_energy_named": "6031315612c9d07bc4e45256d3e2fe2672359a6ccee2e7d8e3ff0363d587005f",
-  "buddy_page_energy_napping": "736ec1b677f7575dd675e59fbdbd3cdc0a4fcde0a8506d94e0e7e2b6334d773f",
-  "buddy_page_energy_starts": "20d88ceb7469387211430ad48329af8736eebf6625b0c7c9df37651ed66e53ff",
-  "buddy_page_energy_study": "13d5bad7a27f481b547f4b1f0b12d98597f0d2d48df57137a4a8d9c9eace43bf",
-  "buddy_page_first_ask": "20e414100e4194699173706e90f1b8c4f393488163a3898d462192f2da462128",
-  "buddy_page_first_call": "8d76bf12e14b8db1a76e222f9a6a8a458168ccf5a513a99bb523aeac5f5e9c54",
-  "buddy_page_first_challenge": "d5e862bfe489800b39e9d7448a9582a947ee81fbe32a1b59c94f314a5a0ce16a",
-  "buddy_page_first_essay": "338973462b9e99b6d1575d27bc1715b241776ba53a4d215937eeabc1525f1861",
-  "buddy_page_first_lesson": "17989da014649413182fe8471891b6acad64349f6da1d05f6e4c86fbbd06de36",
-  "buddy_page_first_mock": "d15c071d26c604b80e8ce0e6fedbbb9d301307ae7f638faba348bcd897c9fc54",
-  "buddy_page_first_review": "37d4ea755bd96d75377153145f7ccb468396f187024944dade05925115bad0e9",
-  "buddy_page_first_steps": "b6b88bd28187a70d23cb94a018dd09a5ec281aebbd8734bc7dbbdb22f292a894",
-  "buddy_page_first_steps_done": "699098a4371d46b930c2dc6735939bc11c12bf3f312757c85ded12b5512747a8",
-  "buddy_page_first_steps_later": "1331455133325bb7f4ac7f8e543cc237c81f186f15aa1c2897ad4658c5d95a32",
-  "buddy_page_fully_grown": "59d37ed5cb33d9e398e87064c3d552c8f2ede0a8d0b6fc151a62371f0045e7aa",
   "buddy_page_glasses_description": "5dca1f714c1889820871381dee7c9e4dd70fffe1da42602844455c70b13e7b41",
+  "buddy_page_glasses_named": "4872ac02a9ee71ffea52c2895bd6b4b318a6931f099b95605fe34010b621f5a2",
   "buddy_page_goal_greeting": "8218087f86b872ba9dbb36b5a9b7a41c2fdcb503e8d31d6b4c3557c3d5568cb7",
   "buddy_page_goal_label": "fbfe6b95c0e76d2ee6c64be9f52e1b059c66e108ff8bc537fc6a0f397948155f",
   "buddy_page_goal_placeholder": "8a9f1af2bcd8d4b300b0401f0f32537b758f3a9fa1fbf6418e2b9b2b71dc5d65",
   "buddy_page_greeting": "e4960d04fe68f7ae39f3078ddfce04173f8f95243057514df8657ea1b16b5fe9",
-  "buddy_page_grows": "c1a7575dc4527b7e39ef2b23cb77d66ea43fcf57ab9a58d43bf3156355d65b4f",
-  "buddy_page_more": "a224f7a0872df540ada5c9b74117306021790fb337e940ad0297659d6aa06625",
   "buddy_page_new_conversation": "106b0b7626dd9fdfc57538ca3c6a4d884baed0ab4bda257aae4c6673b8b5e23c",
+  "buddy_page_past_conversations": "3cce5914719e10d8bd39b197f88908cbe9ada6dddee397c774cd327fbb79ffc1",
   "buddy_page_placeholder": "79edfb1f8ed18302379d62a4e36b190ddda301be9771d9840e7777f74a6b7210",
   "buddy_page_remembers": "1a3a50148b621ea0cd9ba98a4273d0f43437c8d9ad317085931770cd8857b36e",
   "buddy_page_save_failed": "8fe0c98e2359543eb35841d3413781c6acd21685b9806f54dcd20104000a4b27",
@@ -37,15 +23,16 @@
   "buddy_page_suggest_lighter": "cf307e1cbed3a0a1e62df72d9f59b088f0d32b340ce62a0d7c8edda150b46a19",
   "buddy_page_suggest_mistake": "e666c51c5b448be7ef49a73ecb20740826b5dc518a88374d686e0d9f3272603e",
   "buddy_page_suggest_plan_today": "705d9265e98e4e65d8982e9cc80f18b923ab7a01e41939da42ef516c0ed6a94e",
-  "buddy_page_today": "e11cda3d71a47881f4e525e619e7f3a1bdfb663c79c31cd835c536f0fc2710ce",
   "buddy_page_weekly_summary": "d5fc1307a41b143db5cd4c2bdbaffe2798d004c62076ea5f9a85f8907c7c6767"
 }
 -->
 <resources>
-    <string name="buddy_page_more">Mehr über %1$s</string>
     <string name="buddy_page_change">%1$s wechseln</string>
     <string name="buddy_page_choose">Wähle deinen Buddy</string>
     <string name="buddy_page_weekly_summary">Wochenübersicht</string>
+    <!-- Names the glasses the learner has collected for their study buddy, as a menu item that opens them; %1$s is the buddy's name. A name, not an action. -->
+    <string name="buddy_page_glasses_named">Brillen von %1$s</string>
+    <string name="buddy_page_past_conversations">Frühere Chats</string>
     <string name="buddy_page_count">%1$s von %2$s</string>
     <string name="buddy_page_save_failed">Das wurde nicht gespeichert. Versuch es noch einmal.</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
@@ -65,29 +52,9 @@
     <!-- A button under a list that loads more of its rows. -->
     <string name="buddy_page_show_more">Mehr anzeigen</string>
     <string name="buddy_page_conversations_more_failed">Weitere Chats konnten nicht geladen werden. Versuch es noch einmal.</string>
-    <string name="buddy_page_today">%1$s heute</string>
     <!-- The title of the buddy's Energy meter; %1$s is the buddy's name. -->
     <string name="buddy_page_energy_named">Energie von %1$s</string>
-    <string name="buddy_page_energy_starts">Mit deiner ersten Lektion geht’s los.</string>
-    <string name="buddy_page_energy_napping">%1$s macht ein Nickerchen. Lern, um deinen Buddy aufzuwecken.</string>
-    <string name="buddy_page_energy_study">Lern heute, damit deine Energy oben bleibt.</string>
-    <string name="buddy_page_fully_grown">Ausgewachsen</string>
-    <!-- %1$s is a belt, like "Orange belt". -->
-    <string name="buddy_page_grows">Wächst, sobald du diesen Gürtel erreichst: %1$s</string>
     <string name="buddy_page_remembers">Woran sich %1$s erinnert</string>
     <!-- Under the buddy's glasses: the learner picks a pair they've earned, and the buddy wears it. -->
     <string name="buddy_page_glasses_description">Wähl eine Brille aus, die du dir verdient hast.</string>
-    <string name="buddy_page_first_steps">Erste Schritte</string>
-    <plurals name="buddy_page_first_steps_later">
-        <item quantity="one">Beim Lernen schaltest du %1$d weitere Aufgabe frei</item>
-        <item quantity="other">Beim Lernen schaltest du %1$d weitere Aufgaben frei</item>
-    </plurals>
-    <string name="buddy_page_first_steps_done">Du hast alles ausprobiert.</string>
-    <string name="buddy_page_first_lesson">Deine erste Lektion abschließen</string>
-    <string name="buddy_page_first_review">Deine erste Wiederholung machen</string>
-    <string name="buddy_page_first_ask">%1$s etwas fragen</string>
-    <string name="buddy_page_first_essay">Deinen ersten Aufsatz schreiben</string>
-    <string name="buddy_page_first_call">Dein erstes Gespräch führen</string>
-    <string name="buddy_page_first_mock">Absolviere deine erste Probeprüfung</string>
-    <string name="buddy_page_first_challenge">Den Trickser besiegen</string>
 </resources>

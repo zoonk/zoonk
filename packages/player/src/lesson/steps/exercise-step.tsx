@@ -52,10 +52,12 @@ function useDefinesWords(): boolean {
 
 function ListeningWayOuts({
   canListen,
+  isLocked,
   onCantListenChange,
   wayOut,
 }: {
   canListen: boolean;
+  isLocked: boolean;
   onCantListenChange?: () => void;
   wayOut: React.ReactNode;
 }) {
@@ -68,7 +70,9 @@ function ListeningWayOuts({
 
   return (
     <>
-      {canListen && <CantListenSwitch cantListen={cantListen} onChange={change} />}
+      {canListen && (
+        <CantListenSwitch cantListen={cantListen} disabled={isLocked} onChange={change} />
+      )}
       {wayOut}
     </>
   );
@@ -120,7 +124,7 @@ export function ExerciseStepView({
         </VocabularyStep>
       );
     case "fillBlank":
-      return <FillBlankStep {...shared} result={stepResult} />;
+      return <FillBlankStep {...shared} isLocked={isLocked} result={stepResult} />;
     case "listening":
       return (
         <ListeningStep
@@ -129,7 +133,8 @@ export function ExerciseStepView({
           result={stepResult}
           wayOuts={
             <ListeningWayOuts
-              canListen={!isLocked && getPlayerStepAudioUrl(exercise) !== null}
+              canListen={getPlayerStepAudioUrl(exercise) !== null}
+              isLocked={isLocked}
               onCantListenChange={onCantListenChange}
               wayOut={wayOut}
             />

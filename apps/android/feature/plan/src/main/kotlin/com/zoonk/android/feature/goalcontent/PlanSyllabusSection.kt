@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -24,11 +28,11 @@ import com.zoonk.android.feature.plan.LeftOutTopicsLine
 import com.zoonk.android.feature.plan.optionalStudyLabel
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.ListRowChevronSpace
 import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.theme.layoutEnd
@@ -53,27 +57,13 @@ fun PlanSyllabusSection(
     val extraLabel = optionalStudyLabel(syllabus.hasNotice == true, syllabus.examDocument)
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val layout =
-            when {
-                maxWidth >= QUESTIONS_FROM -> RowLayout.WithQuestions
-                maxWidth >= BAR_BESIDE_FROM -> RowLayout.BarBeside
-                else -> RowLayout.Stacked
-            }
+        val questions = maxWidth >= QUESTIONS_FROM
         val barWidth = (maxWidth * BAR_SHARE).coerceIn(BAR_MIN, BAR_MAX)
 
         Column {
             if (exam) {
-                // Main's legend for the bars (`bars-meaning`): quiet words, not a mono fact.
-                SectionHeader(stringResource(R.string.goalcontent_subjects), Modifier.padding(horizontal = PAGE_PADDING)) {
-                    BarsMeaning(
-                        questionsWidth =
-                            QUESTIONS_WIDTH.takeIf {
-                                layout == RowLayout.WithQuestions &&
-                                    syllabus.subjects.any { (it.questions ?: 0) > 0 }
-                            },
-                        shareColumn = barWidth + COLUMN_GAP + SHARE_WIDTH,
-                    )
-                }
+                // An exam's bar is one fill, which needs no key.
+                SectionHeader(stringResource(R.string.goalcontent_subjects), Modifier.padding(horizontal = PAGE_PADDING))
                 SharedExamsNote(syllabus.sharedExams, Modifier.padding(top = 8.dp))
             } else {
                 SectionHeader(stringResource(R.string.goalcontent_modules), Modifier.padding(horizontal = PAGE_PADDING)) {
@@ -89,7 +79,7 @@ fun PlanSyllabusSection(
                     SubjectRow(
                         subject = subject,
                         alsoIn = alsoInLine(syllabus.sharedExams, subject.sharedWith),
-                        layout = layout,
+                        questions = questions,
                         barWidth = barWidth,
                         module = !exam,
                         onClick = { onOpenSubject(subject.key) },
@@ -110,47 +100,11 @@ fun PlanSyllabusSection(
     }
 }
 
-private enum class RowLayout { Stacked, BarBeside, WithQuestions }
-
-/**
- * Main's `BarsMeaning`: each heading over its column, laid out as the rows are. "On the exam" ends where the
- * question counts end, when rows show them ([questionsWidth]); "Preparation" ends where the shares end, before
- * the chevron's slot, and may overhang toward the bars.
- */
-@Composable
-private fun BarsMeaning(
-    questionsWidth: Dp?,
-    shareColumn: Dp,
-) {
-    val words = @Composable { text: String, modifier: Modifier ->
-        Text(
-            text,
-            modifier,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
-            textAlign = layoutEnd(),
-            maxLines = 1,
-        )
-    }
-
-    Row(horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP), verticalAlignment = Alignment.CenterVertically) {
-        if (questionsWidth != null) {
-            words(stringResource(R.string.goalcontent_on_the_exam), Modifier.width(questionsWidth))
-            Box(Modifier.width(shareColumn), contentAlignment = Alignment.CenterEnd) {
-                words(stringResource(R.string.goalcontent_preparation), Modifier)
-            }
-        } else {
-            words(stringResource(R.string.goalcontent_preparation), Modifier)
-        }
-        ListRowChevronSpace()
-    }
-}
-
 @Composable
 private fun SubjectRow(
     subject: SyllabusSubject,
     alsoIn: String?,
-    layout: RowLayout,
+    questions: Boolean,
     barWidth: Dp,
     module: Boolean,
     onClick: () -> Unit,
@@ -161,7 +115,7 @@ private fun SubjectRow(
     val share = bar?.share ?: subject.preparation
     val locale = currentLocale()
     val progressText = if (subject.isExtra) "" else share?.let { formatProgressShare(it, locale) }.orEmpty()
-    val questions = subject.questions?.takeIf { it > 0 }?.toInt()
+    val questionCount = subject.questions?.takeIf { it > 0 }?.toInt()
 
     val name: @Composable (Modifier) -> Unit = { nameModifier ->
         Column(nameModifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -176,41 +130,46 @@ private fun SubjectRow(
         }
     }
     val progress: @Composable (Modifier) -> Unit = { progressModifier ->
-        if (bar != null) {
-            CoverageBar(studied = bar.studied, known = bar.known, modifier = progressModifier)
-        } else {
-            Text(
-                if (subject.isExtra) lessonsDoneText(subject) else planOutsideReason(subject.notPlannedReason, module),
-                progressModifier,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
+        when {
+            bar != null -> {
+                CoverageBar(studied = bar.studied, known = bar.known, modifier = progressModifier)
+            }
+
+            notPlanned -> {
+                val reason = planOutsideReason(subject.notPlannedReason, module)
+                DashedTrack(progressModifier.semantics { contentDescription = reason })
+            }
+
+            else -> {
+                Text(
+                    lessonsDoneText(subject),
+                    progressModifier,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
     }
 
+    // Main's one line a subject: its name, then its bar, so the bars sort the subjects by eye.
     ListRow(
         headline = {
-            if (layout == RowLayout.Stacked) {
-                name(Modifier)
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    name(Modifier.weight(1f))
-                    if (layout == RowLayout.WithQuestions) {
-                        Text(
-                            text = questions?.let { pluralStringResource(R.plurals.goalcontent_question_count, it, it) }.orEmpty(),
-                            modifier = Modifier.width(QUESTIONS_WIDTH),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = factsStyle(),
-                            textAlign = layoutEnd(),
-                            maxLines = 1,
-                        )
-                    }
-                    if (!notPlanned) progress(Modifier.width(barWidth))
+            Row(horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP), verticalAlignment = Alignment.CenterVertically) {
+                name(Modifier.weight(1f))
+                if (questions) {
+                    Text(
+                        text = questionCount?.let { pluralStringResource(R.plurals.goalcontent_question_count, it, it) }.orEmpty(),
+                        modifier = Modifier.width(QUESTIONS_WIDTH),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = factsStyle(),
+                        textAlign = layoutEnd(),
+                        maxLines = 1,
+                    )
                 }
+                progress(Modifier.width(barWidth))
             }
         },
         onClick = onClick,
-        supporting = if (layout == RowLayout.Stacked || notPlanned) ({ progress(Modifier.padding(top = 8.dp)) }) else null,
         meta = {
             Text(
                 text = progressText,
@@ -222,6 +181,16 @@ private fun SubjectRow(
         },
     )
 }
+
+/** Main's track for a subject the plan leaves out: empty and dashed, as the phases the time can't reach are. */
+@Composable
+private fun DashedTrack(modifier: Modifier) {
+    val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = DASHED_ALPHA)
+    Box(modifier.height(TRACK_HEIGHT).dashedBorder(1.dp, ink, CircleShape))
+}
+
+private const val DASHED_ALPHA = 0.35f
+private val TRACK_HEIGHT = 6.dp
 
 /** Optional study isn't on the exam, so its row counts the lessons done instead of a readiness share. */
 @Composable
@@ -274,17 +243,14 @@ private fun CourseWeightsNote(
     SectionNote(annotate(text, publisher to LinkTarget(source.url)), modifier)
 }
 
-/** Main's container widths: the bar beside the name from 32rem, the question count too from 42rem. */
-private val BAR_BESIDE_FROM = 512.dp
+/** Main's container width for the question count's own column, 42rem. */
 private val QUESTIONS_FROM = 672.dp
 private const val BAR_SHARE = 0.3f
-private val BAR_MIN = 112.dp
+private val BAR_MIN = 80.dp
 private val BAR_MAX = 224.dp
 private val QUESTIONS_WIDTH = 104.dp
 private val SHARE_WIDTH = 40.dp
-
-/** The gap between a row's columns: the headline's own, and the list row's before its value and its chevron. */
-private val COLUMN_GAP = 12.dp
+private val COLUMN_GAP = 14.dp
 
 /** Why a row isn't in the plan; one the learner took out names it as its list does, a [module] or a subject. */
 @Composable

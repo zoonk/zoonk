@@ -13,7 +13,7 @@ struct AllCoursesView: View {
     ZoonkList {
       Section {
         PageHeader(
-          Text(catalogTitle(category)),
+          catalogTitle(category),
           supporting: hasCourses
             ? Text(
               "Start from a course, or tell Zoonk what you're getting ready for.",
@@ -32,7 +32,6 @@ struct AllCoursesView: View {
             categories: populatedCategories(counts: counts, open: category),
             selection: $category)
         }
-        .listRowInsets(.vertical, 0)
         .listRowBackground(Color.clear)
         .listSectionMargins(.trailing, leadingPageMargin)
       }

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,7 +40,9 @@ import com.zoonk.android.feature.player.LocalLessonSpeech
 import com.zoonk.android.feature.player.steps.ChoiceOption
 import com.zoonk.android.feature.player.steps.ChoiceOptions
 import com.zoonk.android.feature.questions.itemLine
+import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.LearnerBubble
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.richtext.RichTextLine
 import com.zoonk.android.ui.richtext.SpokenText
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -61,6 +64,7 @@ val dialogueSimulatorRenderer =
                 .getOrNull(index)
                 ?.let { selectionAnswer(listOf(it.id)) }
         },
+        explain = ActivityExplain { DialogueSimulatorExplain(it) },
     )
 
 @Composable
@@ -96,15 +100,19 @@ private fun DialogueSimulatorActivity(props: ActivityProps) {
             isChecked = props.isChecked,
             isGuess = false,
             locked = props.isLocked,
-            keepsEveryOption = true,
             onSelect = { id -> props.onAnswerChange(id?.let { selectionAnswer(listOf(it)) }) },
             label = stringResource(R.string.activities_dialogue_your_reply),
         ) { option ->
-            ReplyContent(fields.replies.first { it.id == option.id }, fields.language, props.isChecked)
+            Text(spoken(fields.replies.first { it.id == option.id }.text, fields.language), style = MaterialTheme.typography.bodyLarge)
         }
-        if (props.isChecked && speech != null && best != null) {
+        // The best reply's sound keeps its room from the start, so it showing at the check moves nothing.
+        if (speech != null && best != null) {
             val label = stringResource(R.string.activities_dialogue_hear_best)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                if (props.isChecked) Modifier else Modifier.reservesRoom(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 ActivitySpeakButton(rememberSpokenAudio(speech, fields.language), best.text, label)
                 Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
@@ -171,34 +179,49 @@ private fun ChatLine(
     }
 }
 
+/** Main's `DialogueSimulatorExplain`: what each reply means and why it fits or doesn't, the best one named whichever was picked. */
 @Composable
-private fun ReplyContent(
-    reply: PlayableLibraryStepActivityContentDialogueSimulatorFieldsRepliesInner,
-    language: String,
-    isChecked: Boolean,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(spoken(reply.text, language), style = MaterialTheme.typography.bodyLarge)
-        if (isChecked) {
-            Text(reply.translation, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-            // Every reply stays to say why, so the best one is named, whichever was picked.
-            val lead = stringResource(R.string.activities_dialogue_best_reply).takeIf { reply.isBest }
-            val why = itemLine(reply.why)
-            val line =
-                buildAnnotatedString {
-                    lead?.let {
-                        withStyle(
-                            SpanStyle(color = MaterialTheme.colorScheme.onTertiaryContainer, fontWeight = FontWeight.Medium),
-                        ) { append(it) }
-                        append(" ")
+private fun DialogueSimulatorExplain(checked: ActivityChecked) {
+    val fields = (checked.content as DialogueContent).value.fields
+    val pickedId = checked.answer.selectionIds?.firstOrNull()
+    val yours = stringResource(R.string.answer_tag_your_answer)
+    ExplainLines {
+        fields.replies.forEach { reply ->
+            val picked = reply.id == pickedId
+            ExplainLine(
+                lead = {
+                    ExplainMark(
+                        when {
+                            reply.isBest -> AnswerResult.Right
+                            picked -> AnswerResult.Wrong
+                            else -> null
+                        },
+                        if (picked) Modifier.semantics { contentDescription = yours } else Modifier,
+                    )
+                },
+                note = {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(reply.translation)
+                        val lead = stringResource(R.string.activities_dialogue_best_reply).takeIf { reply.isBest }
+                        val why = itemLine(reply.why)
+                        val line =
+                            buildAnnotatedString {
+                                lead?.let {
+                                    withStyle(
+                                        SpanStyle(color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Medium),
+                                    ) { append(it) }
+                                    append(" ")
+                                }
+                                append(why.text)
+                            }
+                        RichTextLine(
+                            SpokenText(line, why.spoken?.let { listOfNotNull(lead, it).joinToString(" ") }),
+                            Modifier,
+                            LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.onSurface),
+                        )
                     }
-                    append(why.text)
-                }
-            RichTextLine(
-                SpokenText(line, why.spoken?.let { listOfNotNull(lead, it).joinToString(" ") }),
-                Modifier,
-                MaterialTheme.typography.bodyMedium,
-            )
+                },
+            ) { Text(spoken(reply.text, fields.language)) }
         }
     }
 }

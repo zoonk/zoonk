@@ -1,5 +1,6 @@
 "use client";
 
+import { sumBlockMinutes } from "@zoonk/core/sessions/block-minutes";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { METER_PARTS_CLASS } from "@zoonk/ui/components/meter";
 import {
@@ -36,7 +37,7 @@ const moveBetweenSegments = moveFocusWithArrows(DAY_SEGMENT_SLOT);
 
 export function DayProgress({ className }: { className?: string }) {
   const t = useExtracted();
-  const { today } = useTodayScreen();
+  const { capped, today } = useTodayScreen();
   const { blocks, nextPosition, sessionBar } = today.session;
   const next = blocks.find((block) => block.position === nextPosition);
   const held = getHeldMinutes(today.session);
@@ -66,7 +67,12 @@ export function DayProgress({ className }: { className?: string }) {
       role="group"
     >
       {parts.map((part) => (
-        <BlockSegment focusable={part.block.position === focusPosition} key={part.id} part={part} />
+        <BlockSegment
+          capped={capped.has(part.block.position)}
+          focusable={part.block.position === focusPosition}
+          key={part.id}
+          part={part}
+        />
       ))}
       {held > 0 && <HeldSegment minutes={held} />}
     </div>
@@ -79,11 +85,28 @@ function useStudiedToday(): number {
   return today.session.week.days.find((day) => day.isToday)?.minutes ?? 0;
 }
 
+/** At the cap, the time left counts only blocks the learner can start, never minutes they can't study. */
+function useOpenMinutesLeft(): number {
+  const { capped, today } = useTodayScreen();
+  const { blocks, minutes } = today.session;
+
+  const cappedMinutes = sumBlockMinutes(
+    blocks.filter((block) => capped.has(block.position) && !block.extra),
+  );
+
+  return Math.max(0, minutes.left - cappedMinutes);
+}
+
 function DayTimeReadout({ className }: { className?: string }) {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
   const { today } = useTodayScreen();
-  const time = getDayTime({ day: today.session, studied: useStudiedToday() });
+  const left = useOpenMinutesLeft();
+
+  const time = getDayTime({
+    day: { ...today.session, minutes: { ...today.session.minutes, left } },
+    studied: useStudiedToday(),
+  });
 
   if (!time) {
     return null;
@@ -93,7 +116,12 @@ function DayTimeReadout({ className }: { className?: string }) {
     <BigQuantity className={className}>
       {time.kind === "studied"
         ? t("{time} studied", { time: formatDuration(time.minutes) })
-        : t("{time} left", { time: formatDuration(time.minutes) })}
+        : t({
+            description:
+              "The study time left today, such as “25 min left”: {time} is always a duration, drawn large wherever your language puts it.",
+            message: "{time} left",
+            values: { time: formatDuration(time.minutes) },
+          })}
     </BigQuantity>
   );
 }

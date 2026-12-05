@@ -73,11 +73,12 @@ test("code ids may wrap at hyphens, while a title leaving one word still fails",
   document.body.innerHTML = `<h2 data-box="16,0,120,40">describe-a-function-output</h2>`;
 
   vi.spyOn(Range.prototype, "getClientRects").mockImplementation(function rects(this: Range) {
-    return rectList(new DOMRect(16, this.startOffset >= 20 ? 20 : 0, 8, 20));
+    const lineStart = this.startOffset >= 20 ? 20 : 0;
+    return rectList(new DOMRect(16 + 8 * (this.startOffset - lineStart), lineStart, 8, 20));
   });
 
   assert.deepEqual(faults("lone-word"), []);
-  document.body.innerHTML = `<h2 data-box="16,0,120,40">Describe a function output</h2>`;
+  document.body.innerHTML = `<h2 data-box="16,0,200,40">Describe a function output</h2>`;
   assert.equal(faults("lone-word").length, 1);
 });
 

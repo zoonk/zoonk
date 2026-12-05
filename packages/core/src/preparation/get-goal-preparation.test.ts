@@ -358,6 +358,7 @@ describe(getGoalPreparation, () => {
     expect(preparation?.components.mastery).toMatchObject({ answered: 6, correct: 5 });
 
     expect(preparation?.components.mocks).toStrictEqual({
+      activity: "mockExam",
       kind: "mockExams",
       taken: 1,
       value: 0.6,
@@ -768,10 +769,27 @@ describe(getGoalPreparation, () => {
     );
   });
 
-  it("tests other goals with their weekly challenges, with no score estimate", async () => {
+  it("uses Trickster fights and legacy quiz history to measure other goals", async () => {
     const { goal, user } = await setup();
 
     await Promise.all([
+      learningEventFixture({
+        correctAnswers: 4,
+        endedAt: daysAgo(1),
+        goalId: goal.id,
+        incorrectAnswers: 1,
+        kind: "checkpoint",
+        lessonKind: "weeklyTrickster",
+        userId: user.id,
+      }),
+      learningEventFixture({
+        correctAnswers: 0,
+        endedAt: daysAgo(1),
+        goalId: goal.id,
+        incorrectAnswers: 4,
+        kind: "conversation",
+        userId: user.id,
+      }),
       learningEventFixture({
         correctAnswers: 8,
         endedAt: daysAgo(2),
@@ -804,8 +822,9 @@ describe(getGoalPreparation, () => {
     const preparation = result.status === "ready" ? result.preparation : null;
 
     expect(preparation?.components.mocks).toStrictEqual({
+      activity: "trickster",
       kind: "weeklyChallenges",
-      taken: 1,
+      taken: 2,
       value: 0.8,
     });
 
@@ -820,6 +839,7 @@ describe(getGoalPreparation, () => {
     const before = await getGoalPreparation(goal.id);
 
     expect(before.status === "ready" && before.preparation.components.mocks).toStrictEqual({
+      activity: "fullReview",
       kind: "fullReviews",
       taken: 0,
       value: null,
@@ -850,6 +870,7 @@ describe(getGoalPreparation, () => {
     const preparation = result.status === "ready" ? result.preparation : null;
 
     expect(preparation?.components.mocks).toStrictEqual({
+      activity: "fullReview",
       kind: "fullReviews",
       taken: 1,
       value: 0.8,

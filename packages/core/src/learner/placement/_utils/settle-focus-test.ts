@@ -6,7 +6,8 @@ import { proposePlanChange } from "../../../plans/propose-plan-change";
 import { loadPlacementPlan } from "../../_utils/goal-skill-graph";
 import { getAnswerTimeZone } from "../../_utils/owned-goal";
 import { FOCUS_TEST_SOURCE } from "../focus-test-contract";
-import { type SittingOffer, toFocus } from "../focus-test-view";
+import { type SittingOffer } from "../focus-test-sitting";
+import { toFocus } from "../focus-test-view";
 import { type PlacementState, loadPlacementState } from "./load-placement-state";
 import { saveTestSummary } from "./test-sitting";
 
@@ -80,7 +81,7 @@ export async function settleFocusTest({
   }
 
   const proposal = await loadPlanChangeView(proposed.changeId);
-  const { plan, rows, subjects } = focusTest;
+  const { colorFor, plan, rows, subjects } = focusTest;
 
   return {
     offer,
@@ -90,7 +91,7 @@ export async function settleFocusTest({
         ...state.focusTest,
         checkpoint: {
           ...checkpoint,
-          focus: toFocus({ plan: { ...plan, proposal }, rows, subjects }),
+          focus: toFocus({ colorFor, plan: { ...plan, proposal }, rows, subjects }),
         },
       },
     },

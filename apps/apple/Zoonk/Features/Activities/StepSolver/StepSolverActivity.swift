@@ -182,7 +182,8 @@ private struct StepSolverCanvas: View {
             .foregroundStyle(.mutedForeground)
         }
 
-        if isChecked, isFirstPickWrong,
+        // As soon as the step is done, so the check adds nothing under it.
+        if isDone, isFirstPickWrong,
           let first = step.choices.first(where: { $0.id == stepPicks.first })
         {
           let picked = LessonRichText.typeset(first.text)
@@ -200,7 +201,7 @@ private struct StepSolverCanvas: View {
   private func firstPick(_ choice: Text) -> Text {
     Text(
       "Your first pick: \(choice)", tableName: "Activities",
-      comment: "After the check: the move the learner first picked on a step, which was wrong")
+      comment: "Under a solved step: the move the learner first picked on it, which was wrong")
   }
 
   private func pick(_ choiceId: String, on step: StepSolverFields.Step) {

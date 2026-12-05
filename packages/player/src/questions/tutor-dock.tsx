@@ -1,5 +1,6 @@
 "use client";
 
+import { type LessonScreenSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { useTaskFootHeight } from "@zoonk/learn/_components/task-foot-height";
 import {
   TASK_ASIDE_HEADER_CLASS,
@@ -132,6 +133,7 @@ function DockedConversation({ buddy }: { buddy: TutorBuddy }) {
         "bg-background with-aside:top-0 with-aside:bottom-(--task-aside-bottom) with-aside:z-40 with-aside:flex with-aside:flex-col hidden",
         TASK_ASIDE_PLACE_CLASS,
       )}
+      data-aside-cover=""
       data-slot="tutor-docked-conversation"
     >
       <div className={TASK_ASIDE_HEADER_CLASS}>
@@ -256,9 +258,11 @@ export function TutorConversationLink({ fallback = null }: { fallback?: React.Re
 
 /**
  * One size in every state, so a miss never resizes the main action beside it. On a phone it's the
- * buddy's face alone, leaving the row's room to the main action.
+ * buddy's face alone, leaving the row's room to the main action. `offer` is what the buddy opens
+ * ready to answer: another way to explain an idea the learner keeps missing. The button shows it
+ * has that until it's opened: the face glances once, a dot stays on its corner and its name says so.
  */
-export function TutorAskButton() {
+export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
   const t = useExtracted();
   const buddy = useTutorBuddy();
 
@@ -266,16 +270,26 @@ export function TutorAskButton() {
     return null;
   }
 
-  const label = t("Ask {name}", { name: buddy.identity.name });
+  const { name } = buddy.identity;
+  const offers = offer !== undefined && !buddy.opened;
+
+  const label = offers
+    ? t({
+        description:
+          "Accessible name of the button that opens the learner's buddy, after two misses on the same idea. {name} is the buddy's name.",
+        message: "Ask {name}. {name} can explain this another way.",
+        values: { name },
+      })
+    : t("Ask {name}", { name });
 
   return (
     <Tooltip>
       <TooltipTrigger
         aria-label={label}
-        onClick={() => buddy.open()}
+        onClick={() => buddy.open(offer)}
         render={
           <Button
-            className="with-aside:hidden h-11 shrink-0 max-lg:w-11 max-lg:px-0"
+            className="with-aside:hidden relative h-11 shrink-0 max-lg:w-11 max-lg:px-0"
             data-slot="question-ask"
             size="lg"
             type="button"
@@ -283,8 +297,15 @@ export function TutorAskButton() {
           />
         }
       >
-        <AskTutorFace identity={buddy.identity} />
+        <AskTutorFace identity={buddy.identity} offers={offers} />
         <span className="max-lg:hidden">{t("Ask")}</span>
+        {offers && (
+          <span
+            aria-hidden="true"
+            className="bg-selected absolute top-1 right-1 size-2 rounded-full"
+            data-slot="question-ask-offer"
+          />
+        )}
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>

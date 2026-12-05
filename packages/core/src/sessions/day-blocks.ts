@@ -1,6 +1,6 @@
 import { isLearnerSkipped } from "./block-payload";
 
-type QueueBlock = {
+export type QueueBlock = {
   extra?: boolean;
   payload?: unknown;
   position: number;
@@ -44,12 +44,16 @@ export function hasOnlySkippedBlocks(
  * A block that can't start now keeps its place in the order but is never played next: a mock whose
  * questions aren't written yet, or writing whose grading returns tomorrow.
  */
-export function getNextBlock<Block extends QueueBlock>(
-  blocks: readonly Block[],
-): Block | undefined {
-  return getPlayOrder(blocks).find(
+export function getPlayableBlocks<Block extends QueueBlock>(blocks: readonly Block[]): Block[] {
+  return getPlayOrder(blocks).filter(
     (block) =>
       !block.preparing &&
       (block.status === "active" || block.writingAvailability?.status !== "tomorrow"),
   );
+}
+
+export function getNextBlock<Block extends QueueBlock>(
+  blocks: readonly Block[],
+): Block | undefined {
+  return getPlayableBlocks(blocks)[0];
 }

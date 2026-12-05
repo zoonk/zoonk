@@ -1,12 +1,12 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { BRAND_NAME } from "@/lib/brand";
 import { FONT_WEIGHTS } from "@/lib/certificates/certificate-spec";
 
 /** Read while the module loads, as `shareCardFonts` are. */
 const ICON = await readFile(join(process.cwd(), "src/app/icon.svg"), "utf8");
 
-const BRAND_NAME = "Zoonk";
 const NAME_SCALE = 0.8;
 const GAP_SCALE = 0.3;
 

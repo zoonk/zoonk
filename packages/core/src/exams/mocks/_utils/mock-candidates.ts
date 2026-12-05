@@ -65,11 +65,11 @@ async function loadAreaLessonSkills({
   });
 }
 
-export async function loadSkillAreas(
+export async function loadExamPlanAreas(
   goalId: string,
   known?: Pick<Plan, "graph"> & { items: Pick<PlanItem, "chapterId" | "lessonId" | "skillId">[] },
   client: TransactionClient = prisma,
-): Promise<Map<string, string>> {
+) {
   const plan =
     known ??
     (await client.plan.findUnique({
@@ -80,10 +80,10 @@ export async function loadSkillAreas(
       where: { goalId },
     }));
 
+  const graph = parsePlanGraph(plan?.graph);
+
   const graphAreas = new Map(
-    parsePlanGraph(plan?.graph).skills.flatMap((skill) =>
-      skill.area ? [[skill.skillId, skill.area] as const] : [],
-    ),
+    graph.skills.flatMap((skill) => (skill.area ? [[skill.skillId, skill.area] as const] : [])),
   );
 
   const lessonAreas = getLessonAreas({ graphAreas, items: plan?.items ?? [] });
@@ -99,7 +99,14 @@ export async function loadSkillAreas(
     return area ? [[row.skillId, area] as const] : [];
   });
 
-  return new Map([...taughtAreas.toReversed(), ...graphAreas]);
+  return { areas: new Map([...taughtAreas.toReversed(), ...graphAreas]), graph };
+}
+
+export async function loadSkillAreas(
+  ...input: Parameters<typeof loadExamPlanAreas>
+): Promise<Map<string, string>> {
+  const { areas } = await loadExamPlanAreas(...input);
+  return areas;
 }
 
 function listTypedFormats(structure: ExamStructure | null): ItemFormat[] {

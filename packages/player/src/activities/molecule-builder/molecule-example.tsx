@@ -52,8 +52,8 @@ export function MoleculeExample({ target }: { target: ElementCounts }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 border-t pt-3">
-      <p className="text-sm font-medium">{t("One correct build")}</p>
+    <div className="flex flex-col gap-2" data-slot="activity-explain">
+      <p className="text-muted-foreground text-sm font-medium">{t("One correct build")}</p>
       <MoleculeStructure showsBondStatus structure={structure} />
     </div>
   );

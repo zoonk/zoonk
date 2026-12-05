@@ -34,10 +34,42 @@ export const DESIGN_RULES: Rule[] = [
   },
   {
     files: UI,
-    line: /\banimate-(?!none)|\bmotion\.|\buseSpring\(|@keyframes/u,
+    line: /\banimate-(?!none)|\bmotion\.|\buseSpring\(|\.animate\(|@keyframes/u,
     name: "Motion",
     question:
-      "Does zoonk-motion allow it here (everyday screens stay still), and does it have a calm reduced-motion version?",
+      "Which job in zoonk-motion's \"When\" does it do (feedback for a press, a story's beat, a peak, a character's act)? It plays once, for the press that earned it, never holds the next press, and a reload, Back and Reduce Motion show the finished state.",
+    role: "design",
+  },
+  {
+    files: UI,
+    line: /\bplaySound\(|\bpreloadSounds\(/u,
+    name: "Sound",
+    question:
+      "Is it one sound from the set for one event, on the press that earned it, and silent on a reload, Back and a result opened again (zoonk-motion's sound reference)?",
+    role: "design",
+  },
+  {
+    files: UI,
+    line: /<VerdictBar\b|<BottomBarBand\b|\bband=\{|\bisCorrect\b/u,
+    name: "After a check",
+    question:
+      "Is everything the check says in the bar's band (`VerdictBar`: a small word, the right answer as its heaviest line, one reason, Explain for the rest), with every option still listed and nothing above the bar moving, arriving or leaving? A board draws the right state in place and passes the keeps-place sweep.",
+    role: "design",
+  },
+  {
+    files: UI,
+    line: /<(?:Stage|StageObject|ResultStory|SessionStory|Story|MomentHeader|Burst)\b/u,
+    name: "Story screen",
+    question:
+      "Is this one screen of the task's story: one object that draws the fact it celebrates, a title, at most one label or row of three readouts, and one action, in the order core sends the beats?",
+    role: "design",
+  },
+  {
+    files: UI,
+    line: /\blimitReached\b|\ballowance\b|<SubscribeGate\b|\buseCapWords\b/u,
+    name: "Limit",
+    question:
+      "Is the limit drawn by `LimitRow` where the thing it limits is started, from three left and before the tap, with the day more comes back?",
     role: "design",
   },
 ];

@@ -3,14 +3,14 @@ import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { type MindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { keepMindMapPlace, useMindMapPlace } from "@zoonk/learn/mind-maps/mind-map-resume";
 import { type SavedMapTarget } from "@zoonk/learn/mind-maps/use-mind-map-saves";
-import { type MomentCeremony } from "@zoonk/learn/session/moment-ceremony";
 import { SessionShell } from "@zoonk/learn/session/session-shell";
 import {
   type StudyBlock,
   type StudyFinishOutcome,
   type StudyMomentView,
 } from "@zoonk/learn/session/session-types";
-import { StudyMoment } from "@zoonk/learn/session/study-moment";
+import { SessionStory } from "@zoonk/learn/session/story/session-story";
+import { getBlockStoryBeats } from "@zoonk/learn/session/story/story-beats";
 import { useSessionAction } from "@zoonk/learn/session/use-session-action";
 import { useState } from "react";
 import { type DeckSlide, findDeckStart } from "./mind-map-deck";
@@ -22,32 +22,27 @@ export type MapReviewActions = MindMapReaderActions & {
   continueSession: () => Promise<boolean>;
   /** "left" once the learner went elsewhere while it saved: nothing is shown for it. */
   finish: () => Promise<StudyFinishOutcome | "left">;
-  stop: () => Promise<boolean>;
 };
 
 export function MapReview({
   actions,
   block,
-  blocks,
   buddy,
   deck,
   exitHref,
   hrefs,
   lessons,
   place,
-  renderCeremony,
   saved,
 }: {
   actions: MapReviewActions;
   block: Pick<StudyBlock, "id" | "status">;
-  blocks: readonly StudyBlock[];
   buddy?: LearnBuddy | null;
   deck: readonly DeckSlide[];
   exitHref: string;
   hrefs: MindMapReaderHrefs;
   lessons: ChapterLessons;
   place: MindMapPlace | null;
-  renderCeremony?: MomentCeremony;
   saved: readonly SavedMapTarget[];
 }) {
   const [moment, setMoment] = useState<StudyMomentView | null>(null);
@@ -74,15 +69,12 @@ export function MapReview({
 
   if (moment) {
     return (
-      <StudyMoment
-        buddy={buddy}
+      <SessionStory
+        beats={getBlockStoryBeats({ result: moment, taskKind: "review" })}
+        buddy={buddy ?? null}
         exitHref={exitHref}
-        kind="review"
         moment={moment}
-        next={blocks.find((candidate) => candidate.id === moment.nextBlockId) ?? null}
         onContinue={actions.continueSession}
-        onStop={actions.stop}
-        renderCeremony={renderCeremony}
       />
     );
   }

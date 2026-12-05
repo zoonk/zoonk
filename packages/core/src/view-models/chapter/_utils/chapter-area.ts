@@ -4,7 +4,10 @@ import { LEARN_KINDS } from "../../../plans/planner/plan-item-rules";
 import { type GoalMap } from "../../_utils/goal-map";
 import { type MapArea, type MapSkill } from "../../map/map-contract";
 
-export type ChapterArea = Pick<MapArea, "counts" | "skills" | "state"> & { position: number };
+export type ChapterArea = Pick<MapArea, "counts" | "skills" | "state"> & {
+  nextChapterId: string | null;
+  position: number;
+};
 
 function uniqueSkills(skills: readonly MapSkill[]): MapSkill[] {
   return skills.filter(
@@ -85,15 +88,17 @@ export function findChapterArea({
 
   const area = chapterAreas.find((candidate) => candidate.chapterId === chapterId);
   const position = index + 1;
+  const nextChapterId = order[position] ?? null;
 
   if (area) {
     return {
       counts: area.counts,
+      nextChapterId,
       position,
       skills: area.skills,
       state: getChapterState({ area, chapterId, map }),
     };
   }
 
-  return { ...buildItemArea({ chapterId, map }), position };
+  return { ...buildItemArea({ chapterId, map }), nextChapterId, position };
 }

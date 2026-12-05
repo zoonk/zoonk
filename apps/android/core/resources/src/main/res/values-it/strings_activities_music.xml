@@ -10,7 +10,6 @@
   "activities_music_bar_of": "99a7cf9ec1908d1ca85ac3c8811e9b6e5de3aea1133bd1809d12beac3ebb4cd2",
   "activities_music_bars": "613b8036916e5e21bf222c9579b167b1df2c76ba8aa32babc88950499c96f784",
   "activities_music_bpm": "c2663de65070f76ef8d1f20e2c1a2fe2f700c9569e3135ca57feb22283663271",
-  "activities_music_by_ear": "3cdc1d288df07900f62e7b5752ca4067f1780d6ec230a79942359cad35f19443",
   "activities_music_can_listen_now": "166f91d6e3a636937e0937f358e12d4e653964673e64456481e093f8dc79d0a0",
   "activities_music_cant_listen_now": "9a9cfa95b4a949c2bf7da654f58d904b923892a9bdce8fadb5eb2acb0cc6c38d",
   "activities_music_check_sound_again": "0bc3cf3946e2eaf1f8bd988fad3ea384dc5a020b85b48f40956fb50d335ce922",
@@ -28,9 +27,10 @@
   "activities_music_frets": "3a8a425db78ae2e4aee25b93110b175d85da0f9baebc4e2781d31da86f08ce7d",
   "activities_music_get_ready": "42050f053fd42e58a8fd171d329f6d7e64d43759d0fba404c90324460aa878d9",
   "activities_music_guitar_strings": "d26d764b33f5846791f043d0b9b6a436035b2259c7b39bed521346ccd5fedd6b",
-  "activities_music_hear_it": "14cad8093d297399f54bd7c1715cb6609b0cbe8e4da33a57830d04a7aeeeba8d",
   "activities_music_hear_your_notes": "3e84206428921a1f5422c99ce6fd8e6525b8af027b8f98f993bd97e77273e280",
   "activities_music_higher_frets": "d5a714b1a7b2989868ae73367307ccc069c29cd15a550b9a7506678df95db0d6",
+  "activities_music_legend_muted": "dc2a5716adfcc0b3a8636ab12753c54aa13bd0790a02ba67f3a5b965ef5a3ad6",
+  "activities_music_legend_open": "9459570f68c31416414239241556baab74180394931dd574f8222468f45d8e11",
   "activities_music_listen_first": "8b8a00523f0fdd163cb1f758c095828584ebef289855930c0217d1b89a98626f",
   "activities_music_lower_frets": "d5d4f2d29c4748011ab7b7cd1294509f3156aaaabf6575844a9553926cd541bb",
   "activities_music_melody": "b0bbb8a5376ad7ea2820d145b9e9ce8c943ec375e1659600b7cf3d7ff4df5202",
@@ -49,10 +49,11 @@
   "activities_music_piano_pressed": "932e6677b547eaa683bee36a8502fa8f316350e6fadd420e07b38af97a73d40c",
   "activities_music_play_melody": "a45cf274d34931fc42c616db6cffa2ca4564e9856b6e70d56c87941f1650c551",
   "activities_music_play_sound": "84adb732717de9d43daa56429b78c636e3aac66b740479dd368514495f3b6782",
+  "activities_music_play_then_pick": "eea1b7ed4e6860b415b7dc126cc1f3c86aee6186178f4219df4d5e3fe3ccbc4e",
   "activities_music_rhythm_description": "976150c9893e414d8b81942baff5fe5aabba74dcc911fb1cc99a69e0edd48d91",
   "activities_music_rhythm_hits": "c2e347b14d8074bc40b74c2f86e95c2152b92760a618c92fab80bd4e6ced1154",
-  "activities_music_rhythm_round": "628dc9ce994ad2e4be7fa7545b1ba754bac6d15817e781aa77c46bdea49a2c36",
-  "activities_music_rhythm_rounds": "b98a92cdd7ce452f8d9cc014d6a3f52e00a125ae549fc11974a7e283b6e87ac4",
+  "activities_music_rhythm_round": "10deae8ee80d40ec99654830ade54e3c3533fa4c956122c5cd99cc3269528661",
+  "activities_music_rhythm_rounds": "cd6eea99e392587706ecdcbb5c67d2e3d94c0bdd98ca7900e2e0594087776173",
   "activities_music_same_chord_guitar": "f6d7fbda5d3f6ac70f672454baefde0ebfb2e146021319f51d84dbad0d980dd3",
   "activities_music_same_notes_guitar": "c4d9a02140b3577a78947f413f63b7aa0e7bdccde054db9764b30fc8ae8ec8ef",
   "activities_music_show_as": "38428f4e2ebb39066a29cba0f50a0caf400cc64f1465a40c37e0efe37b1bdc66",
@@ -80,10 +81,11 @@
   "activities_music_tap_missed": "099344f21a34323a2730dc94666698ac95edf0b54c1207084322e5acff429d93",
   "activities_music_taps_on_time": "cbafe446e7fbd22fa626f290b37d8bdd2b2be9f5dfaebdd3eb8894a53cff1f42",
   "activities_music_tempo": "9c5fe2626db8a399d2ed214cee4c76dd7c4837e7963471f5bd153ccd61324bed",
-  "activities_music_try_again": "133b29b178942717d49ac0d83672e287f2cec1fa36f3bdfe0065ccc9fe098a8b"
+  "activities_music_try_again": "133b29b178942717d49ac0d83672e287f2cec1fa36f3bdfe0065ccc9fe098a8b",
+  "activities_music_your_notes": "f69b850b58c136e861cfa918d35a02d5937d5623babe3ac0e0111f5debdc2f5f"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_music_badge_play_it">Suona</string>
     <!-- Training the ear to recognize notes and chords by their sound. -->
     <string name="activities_music_badge_ear_training">Allenamento dell’orecchio</string>
@@ -104,7 +106,6 @@
     <string name="activities_music_chord_major7">%1$s settima maggiore</string>
     <string name="activities_music_chord_minor7">%1$s minore settima</string>
     <!-- The title while the notes to find are only heard, not named. -->
-    <string name="activities_music_by_ear">A orecchio</string>
     <!-- How many notes the target has, like "2 notes". -->
     <plurals name="activities_music_note_count">
         <item quantity="one">%d nota</item>
@@ -117,8 +118,11 @@
     <string name="activities_music_on_the_keys">Sui tasti: %1$s</string>
     <!-- Plays the chord or notes to find by ear. -->
     <string name="activities_music_play_sound">Riproduci il suono</string>
+    <string name="activities_music_play_then_pick">Ascolta il suono, poi scegli.</string>
+    <string name="activities_music_legend_open">Suona senza premere alcun tasto</string>
+    <string name="activities_music_legend_muted">Non suonare questa corda</string>
+    <string name="activities_music_your_notes">Le tue note</string>
     <!-- Plays the notes on the keys. -->
-    <string name="activities_music_hear_it">Ascolta</string>
     <!-- On a screen to find a sound by ear: shows the sound's notes as text instead, for the rest of the day. -->
     <string name="activities_music_cant_listen_now">Continua con le note scritte</string>
     <!-- After "I can't listen now": goes back to finding sounds by ear. -->
@@ -188,13 +192,13 @@
     <string name="activities_music_bpm">%1$d bpm</string>
     <!-- For TalkBack: one bar of the melody and its notes, like "Bar 1: E, E, F, G." -->
     <string name="activities_music_bar_notes">Battuta %1$d: %2$s.</string>
-    <!-- The rhythm's tempo while one round plays, like "90 bpm · Round 1 of 2". -->
-    <string name="activities_music_rhythm_round">%1$d bpm · Ripetizione %2$d di %3$d</string>
-    <!-- The rhythm's tempo and how many times it repeats, like "90 bpm · 2 rounds". -->
+    <!-- The rhythm's tempo while one round plays, like "90 beats a minute · Round 1 of 2". -->
+    <string name="activities_music_rhythm_round" tools:ignore="PluralsCandidate">%1$d battiti al minuto · Turno %2$d di %3$d</string>
+    <!-- The rhythm's tempo and how many times it repeats, like "90 beats a minute · 2 rounds". -->
     <plurals name="activities_music_rhythm_rounds">
-        <item quantity="one">%1$d bpm · %2$d ripetizione</item>
-        <item quantity="many">%1$d bpm · %2$d ripetizioni</item>
-        <item quantity="other">%1$d bpm · %2$d ripetizioni</item>
+        <item quantity="one">%1$d colpi al minuto · %2$d giro</item>
+        <item quantity="many">%1$d colpi al minuto · %2$d giri</item>
+        <item quantity="other">%1$d colpi al minuto · %2$d giri</item>
     </plurals>
     <!-- For TalkBack: the rhythm in words, like "A rhythm of 16 steps with a beat every 4. Tap on steps 1, 4, 7, 11, 13, over a click on every beat." -->
     <plurals name="activities_music_rhythm_description">

@@ -665,8 +665,6 @@ private actor SettingsAPIStub: SettingsAPIClient {
     throw APIError.notFound
   }
 
-  nonisolated func exportMemory(token: String) async throws -> Data { Data() }
-
   nonisolated func getProfileQuestions(token: String) async throws -> ProfileQuestions {
     guard let profileQuestion else { throw APIError.unavailable }
     return ProfileQuestions(memoryEnabled: true, questions: [profileQuestion])

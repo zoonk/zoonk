@@ -12,7 +12,9 @@
   "player_language_move_earlier": "9f90a8916419936b9d9d6984b54c88329b49da61853e57f00339ee0f78a1a962",
   "player_language_move_later": "7d8878b03bae00f60b41db348d4e4f1e31d2d471ac14cdfcff7ba869d00b9312",
   "player_language_pick_words": "d1eb3c96b57148a88e84512068fdf4301d4135ee8c3296aea73bd21846a7d797",
+  "player_language_play_again": "9e9d6f34197bb189eeecf9e9604e71d27a99d20480f201f675e52e339c41da77",
   "player_language_play_pronunciation": "678617babd0263e1242ab1f64831c19e63838ceb97cfadb9ca21faa8027a3247",
+  "player_language_play_slowly": "5330660094a75e53fcbc8b534dc76b94c075bf7b81ff1456059eff79c4fbac99",
   "player_language_position": "c9d89575286f38bd3052f52393b6ada3a6bb26514108a3680bf64d9539e47972",
   "player_language_pronunciation_tip": "239414c64b1ab7b094c3276bad71a0180bb3e74eef670db951198a47d960da48",
   "player_language_remove": "321a1b70479f4ad6c0ebd7f36566b6d6373c306e9fe920b62f357ec202163d5b",
@@ -32,6 +34,10 @@
     <string name="player_language_which_means_this">Lequel veut dire ça ?</string>
     <string name="player_language_what_do_you_hear">Qu’entends-tu ?</string>
     <string name="player_language_play_pronunciation">Écouter la prononciation</string>
+    <!-- Screen reader name of the button that plays a word, letter or sentence again at a slower pace. -->
+    <string name="player_language_play_slowly">Lire au ralenti</string>
+    <!-- Screen reader name of the large button at the top of a question asked by ear, which plays its sentence again. -->
+    <string name="player_language_play_again">Réécouter</string>
     <!-- Screen reader name of a vocabulary screen; %1$s is the word. -->
     <string name="player_language_vocabulary">Vocabulaire : %1$s</string>
     <!-- Screen reader name of an alphabet screen; %1$s is the letter. -->

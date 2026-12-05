@@ -4,10 +4,8 @@
   "placementtest_about": "33a3f038bd0b92a5645386a7a7eb23055ee2c87f7b0d78972c8f48a7f695da2f",
   "placementtest_choose_description": "4a8fce2d8b9045471712ed3c83c8004d6427c6cffe9056695657415753711cc9",
   "placementtest_done": "bb8db314e2fa91a25d8b39a4eb149141daf53a8e2088b9608a67e06564acbafe",
-  "placementtest_find_level": "9f5e680a5b066fdb96b0844bfd80564440b6eb7a970f2ff99d055e620610ff29",
   "placementtest_finish_later": "dcbfd24f3237e911c58917fb029f219e8addf9553f5584af9d81850da7fc107a",
   "placementtest_first_lesson": "5609aed3c9bdf4ea5027f7d135b4d09c378e853646b728f65ba65ca3e9c9b3c5",
-  "placementtest_in_progress": "325da7fb27924163488360523ae4582236185bacbcbac932927f01310619cf26",
   "placementtest_keeps_adjusting": "2f0c65956c97150e3480b7c33208761b3791781013408620a145a03642975c28",
   "placementtest_known_one": "333d2c86a94573a90429cff617c1f52a2b938ef26ffa7860ce808b7cbc8722dd",
   "placementtest_known_other": "70a19f98e54c8adab632045c8e9ec73b0d46b097cea116c717fc0b8584fdeead",
@@ -23,7 +21,6 @@
   "placementtest_offer_title": "017cc16f08ba6a4c16a4c7aab6d3dcdcf27d9cd70a202d098d5f1cf5030f4465",
   "placementtest_reading_range": "01755a61edf1cea8929366ff848bde3305170af5751f2b02cc34e36df94f99ee",
   "placementtest_retake_tomorrow": "588eda29eee573a3c59bbb133d42cbc5ed3ac9cf0d318947a7670ed9f12fbf79",
-  "placementtest_skip_lessons": "cbf7a53c7ca3d57471fabab7a86d67170cb0d493b57af5a6937969eb2388a451",
   "placementtest_start": "3fa981ba5c86163cc534fd4fb3f1d74009066d4775f44eea317f3a0e4497f66c",
   "placementtest_start_lesson": "02b1777a3fb88f2b4a0c0f97e98ac27ef503ddb97f18ec430f036fb3d3f653f8",
   "placementtest_start_title": "12dd3e425e77fcdee48cbb5c0adbd8ecdf414e0c5794ec7d7567df4eef54c6a7",
@@ -43,10 +40,7 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="placementtest_title">Verifica ciò che sai</string>
-    <string name="placementtest_skip_lessons">Salta le lezioni che conosci già</string>
     <string name="placementtest_level_title">Test di livello</string>
-    <string name="placementtest_find_level">Trova il tuo livello e salta ciò che sai già</string>
-    <string name="placementtest_in_progress">In corso</string>
     <!-- A fact on the plan's test row, and the title after a test: how many lessons it took out of the plan. -->
     <string name="placementtest_no_lessons_skipped">Nessuna lezione saltata</string>
     <!-- The title after a placement test: how many lessons it took out of the plan. -->

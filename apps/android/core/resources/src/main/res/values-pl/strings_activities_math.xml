@@ -30,9 +30,9 @@
   "activities_math_balance_take_right": "1c975412d38a61be14e2508cf01708bd6ba1780c5dcc7faea65d8e497de48e49",
   "activities_math_balance_undo": "4b65bafad6522ff872ebae480fce50b39f4e335acc21c4425ce972ed5686f705",
   "activities_math_chance_description": "a5a50fe75020c1a2e917e48da2a777053e2b368b52875a3b300008160df2110c",
+  "activities_math_chance_exact": "25abadd8ae6a7690d333ebe0fed0f569980e753683e634e5418fff6803946d1b",
   "activities_math_chance_no": "48d6d6cce1aa64a7e6d89de83b7a0bad4dccfde52fbd3e2791131857a52445a8",
   "activities_math_chance_pick_first": "4aab860a53b0a3043de9866766103451cdbf1232c868ab87b2336570756a292d",
-  "activities_math_chance_result": "c49d2d97c802d73d403b6978d231279302a9ae708225b294dce4adc83a042210",
   "activities_math_chance_runs": "94d34b2a614eacdc3d2e9815eae7126b237f62fe16990594449aaeeaf134ab08",
   "activities_math_chance_yes": "8b0d6bdc5f8a97d1e85a3f824861aaa107d4dde4d11d74f979ded73c8360ae47",
   "activities_math_chance_your_guess": "1215adc8e7755aea59e1009cfd78365b39660626109ee009085b250d37402517",
@@ -204,8 +204,8 @@
     <string name="activities_math_chance_your_guess">Twój strzał: %1$s</string>
     <!-- Shown where the simulation's chart will be, before the learner checks a guess. -->
     <string name="activities_math_chance_pick_first">Wybierz swój strzał, a potem go sprawdź, by uruchomić symulację.</string>
-    <!-- Once the runs are in: the event, how often it came up, and its exact chance, like "Exactly 5 heads in 24% of the runs. The exact chance is 25%." -->
-    <string name="activities_math_chance_result">%1$s w %2$s powtórzeń. Dokładne prawdopodobieństwo wynosi %3$s.</string>
+    <!-- Once the runs are in, beside "Run again": the event's exact chance, like "The exact chance is 25%." -->
+    <string name="activities_math_chance_exact">Dokładne prawdopodobieństwo wynosi %1$s.</string>
     <!-- What the simulation shows, for TalkBack: the runs, the event and how often it came up, like "1,000 runs of 10 flips: Exactly 5 heads came up in 24% of them." -->
     <string name="activities_math_chance_description">%1$s: %2$s w %3$s powtórzeń.</string>
     <!-- Under a chart of runs with two outcomes, the bar for runs where the event happened. -->

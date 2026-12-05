@@ -1,6 +1,8 @@
+import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
 import { z } from "zod";
 
 export const planAreaSchema = z.object({
+  colorKey: examAreaColorKeySchema.nullable(),
   focusPart: z
     .string()
     .nullable()

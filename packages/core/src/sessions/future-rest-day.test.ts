@@ -198,11 +198,11 @@ describe("an unstarted day after a plan change", () => {
     expect(changed).toMatchObject({ change: { todaySession: "changed" }, status: "applied" });
   });
 
-  it("keeps a started day intact and says the change starts on the next study day", async () => {
-    const { before, goal, plan, timeZone } = await openPlannedSunday("buddy");
+  it("keeps the active block when the learner closes the rest of today", async () => {
+    const { before, goal, plan, timeZone } = await openPlannedDay("buddy");
     const first = before.blocks[0];
 
-    expect(before.blocks).toHaveLength(1);
+    expect(before.blocks.length).toBeGreaterThan(0);
 
     await startStudyBlock({ blockId: first?.id ?? "", input: { timeZone }, sessionId: before.id });
 
@@ -216,7 +216,9 @@ describe("an unstarted day after a plan change", () => {
     const changed = await changeGoalPlan({
       goalId: goal.id,
       input: {
-        operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [REST_WEEKDAY] }],
+        operations: [
+          { kind: "setWeekdayMinutes", minutes: 0, weekdays: [before.localDate.getUTCDay()] },
+        ],
         timeZone,
       },
     });
@@ -227,8 +229,9 @@ describe("an unstarted day after a plan change", () => {
     });
 
     const savedPlan = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-    expect(after).toStrictEqual({ ...started, planVersion: savedPlan.version });
-    expect(changed).toMatchObject({ change: { todaySession: "unchanged" }, status: "applied" });
+    expect(after.blocks).toStrictEqual([started.blocks[0]]);
+    expect(after.planVersion).toBe(savedPlan.version);
+    expect(changed).toMatchObject({ change: { todaySession: "changed" }, status: "applied" });
   });
 });
 

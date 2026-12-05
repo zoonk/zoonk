@@ -2,6 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "country_home_tag": "f75d19c826cd883ddab24517f59e8a6b920579c3e1a6a7153a9c12c564382f49",
+  "settings_about_you_value": "4a97915f021ed8c1550622237453bbb69b1c1c69e0c91e1567c43dd0f5e1b6c3",
   "settings_account_deleted": "6943f50b988e4bde97882dc4dbc82e6c788d7be7a7b649a1ec6efdfa8e76dd9e",
   "settings_account_deleted_title": "2111938f2348cf20471ea9e3a39fb672240b02f61e8b672b0c6db7557496b65f",
   "settings_apple_not_revoked": "5de9f90a1cea0cfc2ff268a7f9cc26ecde42f97e1202ed5fac44cd135abf1a48",
@@ -23,7 +24,6 @@
   "settings_home_country": "8f2e9224c471a6eeef41c2c6bbf38a2484068fef4b3f76d06e61b77dc884f185",
   "settings_home_country_description": "35d3d75168661fddea6f0801ff366743bb519ced5334d44d69f0b9c35b90ea98",
   "settings_home_country_none": "2a39701477bf59dcecd07f6a570d3994e30245b92d5e7e998fc2a8b180d7f4a3",
-  "settings_home_country_why": "144a2a16364ce3463e1761aaaa64b72ad713b6fadb0734f72489fcb4aa6cf4e0",
   "settings_licenses": "302a12a7bf7aa2abb4c3dda07a9501e0a4cdce4b27761cf90b4c219f035d915c",
   "settings_licenses_read": "aa99e51ad5403c1ac7dcc2ec70479a273bc737d1949cf0633d064076be8bd125",
   "settings_licenses_website": "52e269e64da2c20c099b1608bc7ba3bdcdf8fd1f28899dc9bd758b1b5c8067e7",
@@ -34,15 +34,13 @@
   "settings_preferences_buddy": "be4bae22ba6c5e43500aedde107ab21c9cc08f85e5a65cf35602e5a46377ee30",
   "settings_preferences_change": "95bac5b386e7f626ff6518ccacdd8f8758f85819e0722c89d9d571b8565476bb",
   "settings_preferences_choose_buddy": "a3e0f1b3a8a14c41032c54e7efec267e7fb41cc06f1fd1ab9baf4a25e7973ec5",
-  "settings_preferences_language": "e2a1c7d841a38592c92576deae55bf186201b476b99a7eb4d75cdf7f9c6bbe3d",
-  "settings_preferences_lessons": "b199392d81507f6b91224c0699cde5854ae48ef26825983b8dec6b529156e12c",
   "settings_preferences_save_failed": "f0cb162a30f76062cd42881420c97c96fc1559fabdd7948a01f5c7589d4724a0",
   "settings_preferences_share_usage_data": "e3f45e7c5ab2836fe9fb29e8088315858cf9dcc6d08e9bec37f4524d4eac5826",
   "settings_preferences_share_usage_data_description": "8611a8ff8b37434a97ed24729ffb01b9053568ca118213321897fdf1f6d20f05",
   "settings_preferences_sounds": "8e2c87a4e0a9871e5fa832c94492c901923112c8d4a40d0f844c3a3ffb198012",
-  "settings_preferences_sounds_description": "d771feb92a8ef380699bc87b7400aeac6a15a51b19bc3fa1d58acddf68304303",
   "settings_privacy": "110b5ab25ac346f14b6beb0fe4befc96b1eff66588901ea670697ae8510c88cf",
   "settings_profile": "d4e8ee363435bfc28e09ea598ce371ae20039874c1fa74f8df6d02d57bce39bb",
+  "settings_profile_name_preview": "96f8d30439c965835557983b77e1c45cfce65271b87ad840e315e8118434e213",
   "settings_profile_needs_account": "d5ade4fe52c85fd95cc74dd70ee1be3397d1d3bbad87c85947249ec7e120f28c",
   "settings_reminders_off": "036323e65f85a6645cd42cfa46aebfaa380b0fc03b898d79f93ff24e01324284",
   "settings_save": "f5a1dd5cd62feb77458d047f0c9c246892fa7312b294bbdc10c707d156b1a03d",
@@ -52,6 +50,7 @@
 }
 -->
 <resources>
+    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="settings_preferences">Preferencias</string>
     <string name="settings_memory">Memoria</string>
     <!-- The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
@@ -59,6 +58,8 @@
     <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->
     <string name="settings_reminders_off">Desactivados</string>
     <string name="settings_profile">Perfil</string>
+    <!-- Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty. -->
+    <string name="settings_profile_name_preview">Tu nombre</string>
     <string name="settings_profile_needs_account">Crea una cuenta para tener un perfil. Tu plan y tu progreso van contigo.</string>
     <string name="settings_save">Guardar</string>
     <string name="settings_saved">Guardado.</string>
@@ -87,10 +88,7 @@
     <string name="settings_preferences_buddy">Tu compa</string>
     <string name="settings_preferences_change">Cambiar</string>
     <string name="settings_preferences_choose_buddy">Elegir tu compa</string>
-    <string name="settings_preferences_lessons">Lecciones</string>
     <string name="settings_preferences_sounds">Sonidos</string>
-    <string name="settings_preferences_sounds_description">Cuando aciertas o terminas</string>
-    <string name="settings_preferences_language">Idioma y región</string>
     <string name="settings_preferences_app_language">Idioma de la aplicación</string>
     <string name="settings_preferences_save_failed">No se pudo guardar. Inténtalo de nuevo.</string>
     <string name="settings_licenses">Licencias de código abierto</string>
@@ -103,10 +101,10 @@
     <string name="settings_home_country">Dónde vives</string>
     <!-- Tag beside the country the learner said they live in, in a list of countries -->
     <string name="country_home_tag">Vives aquí</string>
-    <!-- Under that setting. -->
-    <string name="settings_home_country_why">Para que los ejemplos y exámenes se adapten a tu país.</string>
     <!-- The tutor's offer to save where the learner lives: what it changes. -->
     <string name="settings_home_country_description">Para tus ejemplos y nuevos objetivos.</string>
     <!-- That setting's value when nobody knows where the learner lives. -->
     <string name="settings_home_country_none">Sin definir</string>
+    <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
+    <string name="settings_about_you_value">%1$s de %2$s</string>
 </resources>

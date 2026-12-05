@@ -29,8 +29,10 @@ struct ZoonkList<Content: View>: View {
         Color(.systemBackground).ignoresSafeArea()
       }
     }
+    // A sheet's title is small, so rows scrolled under its soft edge stay readable through it at
+    // large text sizes; the hard edge keeps them out.
+    .scrollEdgeEffectStyle(isInSheet ? .hard : .automatic, for: .top)
     .modifier(ListRowTrailingHost())
-    .modifier(ListRowTrailingScope())
     .listStyle(.plain)
     .listSectionSpacing(listSectionGap)
     .environment(\.defaultMinListRowHeight, 44)
@@ -46,27 +48,36 @@ struct ZoonkList<Content: View>: View {
       // Main's 11pt sits outside a 20pt line, which centers Geist's own 18pt line at 14pt.
       // A row as wide as the list's column, so its hairline ends where the column does even when
       // its words are short.
-      content
-        .background {
-          #if DEBUG
-            if LayoutCapture.isOn {
-              LayoutListCellProbe(margin: margin)
-            }
-          #endif
+      ForEach(sections: content) { section in
+        Section {
+          ForEach(subviews: section.content) { row in
+            row
+              .background {
+                #if DEBUG
+                  if LayoutCapture.isOn {
+                    LayoutListCellProbe(margin: margin)
+                  }
+                #endif
+              }
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .listRowInsets(.vertical, 12)
+              .listRowInsets(.horizontal, margin)
+              // The list's surface is the row's, so no row bands cross a sheet.
+              .listRowBackground(Color.clear)
+              .alignmentGuide(.listRowSeparatorLeading) { $0[explicit: .rowSeparatorStart] ?? 0 }
+              .alignmentGuide(.listRowSeparatorTrailing) {
+                margin == nil ? $0[.listRowSeparatorTrailing] : $0.width
+              }
+              .rowLabelColumn()
+          }
+          .modifier(ListRowTrailingScope())
+        } header: {
+          section.header
+        } footer: {
+          section.footer
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .listRowInsets(.vertical, 12)
-        .listRowInsets(.horizontal, margin)
-        // No fill of a row's own: the list's surface is the row's, so no row bands across a sheet.
-        .listRowBackground(Color.clear)
         .listSectionSeparator(.hidden)
-        .alignmentGuide(.listRowSeparatorLeading) { $0[explicit: .rowSeparatorStart] ?? 0 }
-        // With a margin of its own, a row's hairline ends where its content does, not at the
-        // system's.
-        .alignmentGuide(.listRowSeparatorTrailing) {
-          margin == nil ? $0[.listRowSeparatorTrailing] : $0.width
-        }
-        .rowLabelColumn()
+      }
     }
   }
 }
@@ -109,6 +120,9 @@ extension EnvironmentValues {
   @Entry fileprivate var pageColumnFillsRoom = false
   /// Inside a sheet (`zoonkSheet()`).
   @Entry var isInSheet = false
+  /// Rows drawn on a path's rail: no hairline crosses the line, so a fold or a current row keeps
+  /// them hidden too.
+  @Entry var hidesRowSeparators = false
   /// How far folds moved a row's content in from its column's edge, so the current row's band
   /// still spans the column.
   @Entry var rowIndent: CGFloat = 0
@@ -140,9 +154,9 @@ private func pageColumnWidth(_ sizeClass: UserInterfaceSizeClass?, fillsRoom: Bo
 
 extension View {
   /// The learner's row, as main's `aria-current`: `muted` behind it, 10pt past the column's edges
-  /// at every margin, a row a fold indents included, without the hairlines that would cross it.
-  func currentRow(_ isCurrent: Bool = true) -> some View {
-    modifier(CurrentRow(isCurrent: isCurrent))
+  /// at every margin, a row a fold indents included.
+  func currentRow(_ isCurrent: Bool = true, keepsSeparators: Bool = false) -> some View {
+    modifier(CurrentRow(isCurrent: isCurrent, keepsSeparators: keepsSeparators))
   }
 
   /// The learner's pick among a few choices, as main's `ChoiceRows`: the pick's fill where the current
@@ -164,11 +178,16 @@ extension View {
 
 private struct CurrentRow: ViewModifier {
   let isCurrent: Bool
+  let keepsSeparators: Bool
 
   @Environment(\.rowIndent) private var rowIndent
+  @Environment(\.hidesRowSeparators) private var hidesRowSeparators
 
   func body(content: Content) -> some View {
+    let hidesCurrentSeparators = isCurrent && !keepsSeparators
+
     content
+      .layoutCurrentRow(isCurrent)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background {
         if isCurrent {
@@ -178,8 +197,8 @@ private struct CurrentRow: ViewModifier {
             .padding(.leading, -rowIndent)
         }
       }
-      .listRowSeparator(isCurrent ? .hidden : .automatic)
-      .containerValue(\.hidesSeparatorsAround, isCurrent)
+      .listRowSeparator(hidesCurrentSeparators || hidesRowSeparators ? .hidden : .automatic)
+      .containerValue(\.hidesSeparatorsAround, hidesCurrentSeparators)
   }
 }
 

@@ -3,19 +3,23 @@
 import { isWeekend } from "@zoonk/core/plans/planner/week-shape";
 import { cn } from "@zoonk/ui/lib/utils";
 import { WEEKDAYS_FROM_MONDAY } from "@zoonk/utils/calendar-day";
+import { SofaIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState } from "react";
 import { DailyTimePicker, TimeSelect } from "../_components/daily-time-picker";
+import { ListGroup } from "../_components/list-group";
 import { TimeAnswer } from "../_components/time-answer";
 import { WeekdayGrid, WeekdayToggle } from "../_components/weekday-toggle";
 import { WeekendTime, getMissingDays } from "../_components/weekend-time";
 import { getSuggestedMinutes, getTimeLine } from "../_utils/time-answer";
+import { RequestScope } from "./layout-shared";
 import { usePlanScreen, useSubjectsTakenOut } from "./plan-context";
 import { MoveDateSwitch, useCanMoveDate } from "./plan-coverage";
+import { PlanDate } from "./plan-date";
 import { getEditorSectionId } from "./plan-editor-sections";
-import { PlanFinish } from "./plan-finish";
 import { ChooseFocus, useCanChooseFocus } from "./plan-focus";
-import { FullCourseSwitch } from "./plan-full-course";
+import { FullCourseSwitch, useFullCourse } from "./plan-full-course";
+import { StudyEverything } from "./study-everything";
 import { usePlanChange } from "./use-plan-change";
 import { useTappedChoice } from "./use-tapped-choice";
 import { useTimeToCover } from "./use-time-to-cover";
@@ -161,14 +165,13 @@ function DailyMinutes({
   return (
     <div className="flex flex-col gap-2" id={getEditorSectionId("time")}>
       <DailyTimePicker
-        aside={plan.schedule.targetDate ? null : <PlanFinish pending={planChange.isPending} />}
         disabled={isPending}
         label={t("Daily study time")}
         minutes={time.shown}
         onChange={setMinutes}
         saves
+        stepper
         suggested={getSuggestedMinutes(answer.answered)}
-        titled
       />
 
       <DailyCoverage
@@ -200,8 +203,8 @@ function StudyDays({ planChange: { change, isPending } }: { planChange: PlanChan
   const studyCount = weekdays.filter((day) => day.studies).length;
 
   return (
-    <fieldset className="flex flex-col gap-2" id={getEditorSectionId("days")}>
-      <legend className="mb-2 text-sm font-medium">{t("Study days")}</legend>
+    <fieldset className="flex min-w-0 flex-col gap-2" id={getEditorSectionId("days")}>
+      <legend className="sr-only">{t("Study days")}</legend>
       <WeekdayGrid>
         {weekdays.map((day) => (
           <WeekdayToggle
@@ -253,6 +256,7 @@ function WeekendMinutes({
     <WeekendTime
       checked={checked}
       className="text-sm font-medium"
+      icon={<SofaIcon />}
       missing={getMissingDays([...shape.weekdayDays, ...shape.weekendDays])}
       // Switched off, the weekend takes the weekdays' time: wait for a change still saving, so it
       // takes the time that change sets rather than the one before it.
@@ -280,6 +284,7 @@ function WeekendMinutes({
 
 export function PlanSchedule() {
   const shape = useWeekShape();
+  const course = useFullCourse();
   const planChange = usePlanChange();
   const [weekendChoice, setWeekendChoice] = useState<boolean | null>(null);
   const weekendOn = weekendChoice ?? shape.weekend !== null;
@@ -295,11 +300,19 @@ export function PlanSchedule() {
         weekendOn={weekendOn}
       />
       <StudyDays planChange={schedule} />
-      <WeekendMinutes
-        checked={weekendOn}
-        onCheckedChange={setWeekendChoice}
-        planChange={schedule}
-      />
+      <ListGroup>
+        <div id={getEditorSectionId("date")}>
+          <RequestScope name="date">
+            <PlanDate />
+          </RequestScope>
+        </div>
+        <WeekendMinutes
+          checked={weekendOn}
+          onCheckedChange={setWeekendChoice}
+          planChange={schedule}
+        />
+      </ListGroup>
+      {course && !course.isExam && <StudyEverything course={course} />}
       <FullCourseSwitch />
     </>
   );

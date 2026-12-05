@@ -11,6 +11,7 @@ import {
   expectVerdict,
   focusOn,
   openActivity,
+  openExplain,
   press,
   pressOnSlider,
   valueInput,
@@ -237,6 +238,37 @@ describe("science activities", () => {
     await expectVerdict("Correct!");
   });
 
+  it("labeled diagram: a checked board shows every spot above the bar and keeps its left-over names still", async () => {
+    await atViewport({ height: 844, width: 390 }, async () => {
+      openActivity({ template: "labeledDiagram" });
+      await labelSpots(HEART_SPOTS.toReversed());
+
+      const leftOverItem = page.getByText("Pulmonary valve").element().closest("li");
+      const before = { left: leftOverItem?.offsetLeft, top: leftOverItem?.offsetTop };
+
+      await checkActivity();
+      await expectVerdict("Not quite");
+
+      const spots = page.getByRole("list", { name: "Spots to label" }).getByRole("listitem");
+
+      await expect
+        .poll(() => {
+          const lastSpot = spots.last().element().getBoundingClientRect().bottom;
+          const bar = document.querySelector("[data-slot=bottom-bar]")?.getBoundingClientRect();
+          return lastSpot <= (bar?.top ?? 0);
+        })
+        .toBe(true);
+
+      const leftOver = page.getByRole("list", { name: "Names left over" });
+      await expect.element(leftOver.getByText("Pulmonary valve")).toBeVisible();
+      await expect.element(leftOver.getByRole("button")).not.toBeInTheDocument();
+      expect(leftOver.element().closest("[inert]")).not.toBeNull();
+
+      const after = page.getByText("Pulmonary valve").element().closest("li");
+      expect({ left: after?.offsetLeft, top: after?.offsetTop }).toStrictEqual(before);
+    });
+  });
+
   it("labeled diagram: a swapped pair shows the writer's mix-up feedback", async () => {
     openActivity({ template: "labeledDiagram" });
 
@@ -247,7 +279,8 @@ describe("science activities", () => {
     await page.getByRole("button", { name: "Put Aorta on spot 5" }).click();
     await checkActivity();
     await expectVerdict("Not quite");
-    await expectCount(page.getByText(HEART_MIX_UP), 2);
+    const explain = await openExplain();
+    await expectCount(explain.getByText(HEART_MIX_UP), 2);
   });
 
   it("process order: sorting the steps with the keyboard is right", async () => {
@@ -255,9 +288,10 @@ describe("science activities", () => {
     await sortSteps(PHOTOSYNTHESIS);
     await checkActivity();
     await expectVerdict("Correct!");
+    const explain = await openExplain();
 
     await expect
-      .element(page.getByText("The Calvin cycle runs on the ATP and NADPH that light made."))
+      .element(explain.getByText("The Calvin cycle runs on the ATP and NADPH that light made."))
       .toBeVisible();
   });
 
@@ -268,8 +302,14 @@ describe("science activities", () => {
 
     await checkActivity();
     await expectVerdict("Not quite");
-    await expect.element(page.getByText("The right order")).toBeVisible();
-    await expect.element(page.getByText(/You had it at/u).first()).toBeVisible();
+
+    await expect
+      .element(page.getByText(/^Step \d, you had it \d(?:st|nd|rd|th):$/u).first())
+      .toBeInTheDocument();
+
+    const explain = await openExplain();
+    await expect.element(explain.getByText("The right order")).toBeVisible();
+    await expect.element(explain.getByText(/You had it at/u).first()).toBeVisible();
   });
 
   it("molecule builder: the first atom keeps the build status in place", async () => {
@@ -334,10 +374,11 @@ describe("science activities", () => {
     await expect.element(page.getByText("3 atoms have open bonds, shown as dots.")).toBeVisible();
     await checkActivity();
     await expectVerdict("Not quite");
-    await expect.element(page.getByText("One correct build")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("One correct build")).toBeVisible();
 
     await expect
-      .element(page.getByText("4 bonds in all, counting a double bond as two."))
+      .element(explain.getByText("4 bonds in all, counting a double bond as two."))
       .toBeVisible();
   });
 

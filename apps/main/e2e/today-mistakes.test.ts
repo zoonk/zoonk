@@ -4,8 +4,9 @@ import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { studySessionBlockFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { pressAnswerKey } from "./answer-key";
 import { expect, test } from "./fixtures";
-import { createStudyDay, openAs } from "./study-day";
+import { createStudyDay, openAs, pressThrough, waitForLessonStart } from "./study-day";
 
 const MISSED_QUESTION = "Which price is 20% off 50?";
 
@@ -127,15 +128,16 @@ test.describe("Today's mistakes", () => {
   test("a day's mistakes row opens their practice and goes on to the day's next stop with the row done", async ({
     browser,
   }) => {
-    const { user } = await createMistakesDay();
+    const { lesson, user } = await createMistakesDay();
     const page = await openAs(browser, user);
     await page.goto("/today");
 
     const mistakesRow = page.getByRole("listitem").filter({ hasText: "Fix 1 mistake" });
-    await expect(mistakesRow.getByText("Questions you missed before")).toBeVisible();
+    await expect(mistakesRow).toBeVisible();
 
-    const returningRow = page.getByRole("listitem").filter({ hasText: "Percent off, again" });
-    await expect(returningRow.getByText("Once more: this one's been tricky")).toBeVisible();
+    await expect(
+      page.getByRole("listitem").filter({ hasText: "Percent off, again" }),
+    ).toBeVisible();
 
     await mistakesRow.getByRole("button", { exact: true, name: "Fix 1 mistake" }).click();
     await expect(page.getByRole("heading", { name: MISSED_QUESTION })).toBeVisible();
@@ -149,13 +151,18 @@ test.describe("Today's mistakes", () => {
     ).toBeVisible();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
-    await expect(page.getByRole("heading", { name: "Practice done" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Practice again/u })).toHaveCount(0);
 
-    // The day goes on to its next stop, as its other blocks do.
-    await page.getByRole("link", { name: /^Continue/u }).click();
-    await expect(page).toHaveURL(/\/session$/u);
-    await expect(page.getByText("Up next")).toBeVisible();
+    // The day's next stop follows in the story itself, as after its other blocks.
+    await page.getByRole("button", { name: /^Continue/u }).click();
+    await expect(page.getByRole("button", { name: "Stop for today" })).toBeVisible();
+    await expect(page).toHaveURL(/\/mistakes\/practice\?/u);
+
+    const started = waitForLessonStart(page, lesson.id);
+    await page.getByRole("button", { name: /^Start/u }).click();
+    await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}\\?session=`, "u"));
+    await started;
 
     await page.goto("/today");
     await page.getByRole("button", { name: "2 done" }).click();
@@ -163,6 +170,51 @@ test.describe("Today's mistakes", () => {
     await expect(
       page.getByRole("listitem").filter({ hasText: "Fix 1 mistake, done" }),
     ).toBeVisible();
+
+    await page.context().close();
+  });
+
+  test("after a lesson's story, Up next shows the day's mistakes before opening their practice", async ({
+    browser,
+  }) => {
+    const { lesson, session, user } = await createMistakesDay();
+
+    await prisma.studySessionBlock.updateMany({
+      data: { status: "completed" },
+      where: { kind: "practice", position: 2, sessionId: session.id },
+    });
+
+    const page = await openAs(browser, user);
+    await page.goto("/today");
+
+    const started = waitForLessonStart(page, lesson.id);
+    await page.getByRole("link", { exact: true, name: lesson.title }).click();
+    await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
+
+    const right = page.getByRole("radio", {
+      name: "Where the electron is most likely to be found",
+    });
+
+    await pressAnswerKey(page, right);
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
+    await started;
+    await page.keyboard.press("Enter");
+
+    const stop = page.getByRole("button", { name: "Stop for today" });
+
+    await pressThrough(
+      page,
+      () => page.getByRole("button", { name: /^Continue/u }).click({ timeout: 1000 }),
+      stop,
+    );
+
+    await expect(page.getByRole("heading", { name: "Fix 1 mistake" })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}\\?`, "u"));
+
+    await page.getByRole("button", { name: /^Start/u }).click();
+    await expect(page).toHaveURL(/\/mistakes\/practice\?blockId=/u);
+    await expect(page.getByRole("heading", { name: MISSED_QUESTION })).toBeVisible();
 
     await page.context().close();
   });
@@ -175,7 +227,6 @@ test.describe("Today's mistakes", () => {
     await page.goto("/today");
 
     const patternRow = page.getByRole("listitem").filter({ hasText: "Practice: since and for" });
-    await expect(patternRow.getByText("A pattern in your mistakes")).toBeVisible();
 
     await patternRow.getByRole("button", { exact: true, name: "Practice: since and for" }).click();
 
@@ -189,7 +240,7 @@ test.describe("Today's mistakes", () => {
 
     await page.getByRole("link", { name: /^Continue/u }).click();
     await expect(page).toHaveURL(/\/session$/u);
-    await expect(page.getByText("Up next")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Stop for today" })).toBeVisible();
 
     await page.goto("/today");
     await page.getByRole("button", { name: "2 done" }).click();

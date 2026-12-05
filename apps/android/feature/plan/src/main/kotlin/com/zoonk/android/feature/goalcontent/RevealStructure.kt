@@ -1,10 +1,12 @@
 package com.zoonk.android.feature.goalcontent
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,15 +17,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.plan.ChapterRow
 import com.zoonk.android.feature.plan.LeftOutTopicsLine
 import com.zoonk.android.feature.plan.LeftOutTopicsRow
 import com.zoonk.android.feature.plan.PhaseRow
+import com.zoonk.android.feature.plan.RailEdge
+import com.zoonk.android.feature.plan.RailState
+import com.zoonk.android.feature.plan.findPlacePhase
 import com.zoonk.android.feature.plan.hasPhaseTopics
 import com.zoonk.android.feature.plan.isWritingAhead
 import com.zoonk.android.feature.plan.optionalStudyLabel
+import com.zoonk.android.feature.plan.phaseRail
+import com.zoonk.android.feature.plan.under
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -66,16 +76,29 @@ private fun RevealPath(
     val chapters = only?.chapters.orEmpty().filterNot { it.isWritingAhead }
     val alignChevron = phases.any { it.hasPhaseTopics() }
 
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.plan_your_path))
+    val place = findPlacePhase(phases)
+    val title = stringResource(R.string.plan_your_path)
+    // Main's sr-only "Your path": TalkBack finds the section by its heading; nothing is drawn.
+    Column(modifier.fillMaxWidth()) {
+        Box(
+            Modifier.size(1.dp).semantics {
+                heading()
+                contentDescription = title
+            },
+        )
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             if (only != null && chapters.isNotEmpty()) {
                 chapters.forEach { ChapterRow(it, links = null, indent = 0.dp) }
                 LeftOutTopicsRow(only.leftOut, indent = 0.dp)
             } else {
                 phases.forEachIndexed { index, phase ->
-                    if (index > 0) ListDivider()
-                    RevealPhase(plan, phase, alignChevron)
+                    val edge =
+                        when (index) {
+                            0 -> RailEdge.Start
+                            phases.lastIndex -> RailEdge.End
+                            else -> null
+                        }
+                    RevealPhase(plan, phase, alignChevron, phaseRail(phase, place), edge)
                 }
             }
         }
@@ -88,19 +111,30 @@ private fun RevealPhase(
     plan: Plan,
     phase: PlanPhase,
     alignChevron: Boolean,
+    rail: RailState,
+    edge: RailEdge?,
 ) {
     if (!phase.hasPhaseTopics()) {
-        PhaseRow(plan, phase, line = null, alignChevron = alignChevron)
+        PhaseRow(plan, phase, line = null, alignChevron = alignChevron, rail = rail, edge = edge, monthly = true)
         return
     }
 
     var expanded by rememberSaveable(phase.index) { mutableStateOf(false) }
-    val nested = listRowWordsStart() - LIST_ITEM_INSET
     Column {
-        PhaseRow(plan, phase, line = null, onClick = { expanded = !expanded }, expanded = expanded, leftOutTopics = phase.leftOut.size)
+        PhaseRow(
+            plan,
+            phase,
+            line = null,
+            onClick = { expanded = !expanded },
+            expanded = expanded,
+            leftOutTopics = phase.leftOut.size,
+            rail = if (rail == RailState.Place && expanded) RailState.Walked else rail,
+            edge = edge.takeUnless { expanded && it == RailEdge.End },
+            monthly = true,
+        )
         if (expanded) {
-            phase.chapters.filterNot { it.isWritingAhead }.forEach { ChapterRow(it, links = null, indent = nested) }
-            LeftOutTopicsRow(phase.leftOut, indent = nested)
+            phase.chapters.filterNot { it.isWritingAhead }.forEach { ChapterRow(it, links = null, indent = 0.dp, rail = rail) }
+            LeftOutTopicsRow(phase.leftOut, indent = 0.dp, rail = rail.under())
         }
     }
 }

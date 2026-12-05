@@ -4,9 +4,8 @@ import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { createContext, use, useEffect, useRef, useState } from "react";
 import { getStepMoves } from "../_utils/step-moves";
-import { CeremonyClosingContext, useClosedOnReturn } from "../ceremonies/ceremony-closing";
 import { TaskFrame, type TaskFrameAside, TaskMainButton } from "../shell/task-frame";
 import { BackWithSecondAction, QuestionBack } from "./question-actions";
 import { STEP_TITLE_SLOT } from "./step-card";
@@ -22,9 +21,17 @@ export type StepsItem = {
   beside?: boolean;
   content: React.ReactNode;
   id: string;
+  /** What the way on is called when it isn't the last step: the next step's name, if it has one. */
+  nextLabel?: string;
   option?: React.ReactNode;
-  moment?: (close: () => void) => React.ReactNode;
 };
+
+const StepsShownContext = createContext(1);
+
+/** How many screens the steps around this are, at this width. */
+export function useStepsShown(): number {
+  return use(StepsShownContext);
+}
 
 export function focusStepTitle(container: HTMLElement | null) {
   container
@@ -53,43 +60,66 @@ function WideOnly({ children, when }: { children: React.ReactNode; when: boolean
   return when ? <div className="without-aside:hidden contents">{children}</div> : children;
 }
 
-function useStepMoment(item: StepsItem | undefined) {
-  const [shown, setShown] = useState<string[]>([]);
-  const [closing, setClosing] = useState<string | null>(null);
+type StepMoves = ReturnType<typeof getStepMoves>;
 
-  useClosedOnReturn(() => {
-    if (item?.moment) {
-      setShown((ids) => [...ids, item.id]);
-    }
-  });
+/**
+ * The server can't know the width, so each arrangement's dots are drawn and CSS shows one
+ * (`with-aside:hidden`, `without-aside:hidden`).
+ */
+function StepsTitle({
+  after,
+  phone,
+  split,
+  title,
+  wide,
+}: {
+  after: number;
+  phone: StepMoves;
+  split: boolean;
+  title: string | undefined;
+  wide: StepMoves;
+}) {
+  const phoneTotal = phone.total + after;
+  const wideTotal = wide.total + after;
 
-  if (!item?.moment || shown.includes(item.id)) {
-    return { moment: null, shown, showsStep: true };
+  if (!title && phoneTotal <= 1) {
+    return null;
   }
 
-  const { id } = item;
-
-  return {
-    moment: (
-      <CeremonyClosingContext value={() => setClosing(id)}>
-        {item.moment(() => setShown((ids) => [...ids, id]))}
-      </CeremonyClosingContext>
-    ),
-    shown,
-    showsStep: closing === id,
-  };
+  return (
+    <span className="flex flex-col items-center gap-1.5">
+      {title && <span className="max-w-full truncate">{title}</span>}
+      {phoneTotal > 1 && (
+        <StepDots
+          className={cn(split && "with-aside:hidden")}
+          current={phone.position}
+          total={phoneTotal}
+        />
+      )}
+      {split && wideTotal > 1 && (
+        <StepDots className="without-aside:hidden" current={wide.position} total={wideTotal} />
+      )}
+    </span>
+  );
 }
 
 export function Steps({
+  after = 0,
   aside,
+  ask,
   exitHref,
   finalAction,
   finalOptions,
   finalSecondAction,
   headerEnd,
   items,
+  startAtEnd = false,
+  title,
 }: {
+  /** Screens that follow the steps in the same flow (what a result earned), counted in the dots. */
+  after?: number;
   aside?: TaskFrameAside | null;
+  ask?: React.ReactNode;
   exitHref: string;
   finalAction: React.ReactNode;
   finalOptions?: React.ReactNode;
@@ -97,11 +127,19 @@ export function Steps({
   finalSecondAction?: React.ReactNode;
   headerEnd?: React.ReactNode;
   items: StepsItem[];
+  /** Opens on the last step with nothing left to play, for a flow that came back to it. */
+  startAtEnd?: boolean;
+  /** What the steps are about, named in the header over their dots. */
+  title?: string;
 }) {
   const t = useExtracted();
   const asideShown = useTaskAsideShown();
-  const [index, setIndex] = useState(0);
-  const [stepsLeft, setStepsLeft] = useState<string[]>([]);
+  const [index, setIndex] = useState(startAtEnd ? items.length - 1 : 0);
+
+  const [stepsLeft, setStepsLeft] = useState<string[]>(() =>
+    startAtEnd ? items.map((step) => step.id) : [],
+  );
+
   const stepRef = useRef<HTMLDivElement>(null);
   const focusedIndex = useRef(0);
   const reached = Math.min(index, items.length - 1);
@@ -115,11 +153,10 @@ export function Steps({
       : reached;
 
   const item = items[current];
-  const { moment, showsStep, shown: momentsShown } = useStepMoment(item);
   const phone = getStepMoves({ current, steps: items, wide: false });
   const wide = getStepMoves({ current, steps: items, wide: true });
-  // The server can't know the width, so each arrangement's dots and last-step actions are drawn and
-  // CSS shows one (`with-aside:hidden`, `without-aside:hidden`).
+  // The server can't know the width, so each arrangement's last-step actions are drawn and CSS
+  // shows one (`with-aside:hidden`, `without-aside:hidden`).
   const split = items.some((step) => step.beside);
   const isLastHere = phone.next === -1;
   const isLastWide = wide.next === -1;
@@ -152,12 +189,6 @@ export function Steps({
     focusStepTitle(stepRef.current);
   }, [current]);
 
-  useEffect(() => {
-    if (momentsShown.length > 0) {
-      focusStepTitle(stepRef.current);
-    }
-  }, [momentsShown]);
-
   if (!item) {
     return null;
   }
@@ -169,60 +200,36 @@ export function Steps({
       aside={aside}
       exitHref={exitHref}
       footer={
-        showsStep ? (
-          <>
-            <TaskActions>
-              <BackWithSecondAction
-                back={
-                  <QuestionBack disabled={phone.back === -1} label={t("Back")} onClick={back} />
-                }
+        <StepsShownContext value={(asideShown ? wide : phone).total}>
+          <TaskActions ask={ask}>
+            <BackWithSecondAction
+              back={<QuestionBack disabled={phone.back === -1} label={t("Back")} onClick={back} />}
+            >
+              {isLastWide && <WideOnly when={!isLastHere}>{final.second}</WideOnly>}
+            </BackWithSecondAction>
+            {item.action}
+            {!isLastHere && (
+              <TaskMainButton
+                className={cn(isLastWide && "with-aside:hidden")}
+                onClick={() => move("next")}
               >
-                {isLastWide && <WideOnly when={!isLastHere}>{final.second}</WideOnly>}
-              </BackWithSecondAction>
-              {item.action}
-              {!isLastHere && (
-                <TaskMainButton
-                  className={cn(isLastWide && "with-aside:hidden")}
-                  onClick={() => move("next")}
-                >
-                  {t("Continue")}
-                </TaskMainButton>
-              )}
-              {isLastWide && <WideOnly when={!isLastHere}>{final.main}</WideOnly>}
-            </TaskActions>
-            {item.option}
-            {isLastWide && <WideOnly when={!isLastHere}>{finalOptions}</WideOnly>}
-          </>
-        ) : null
+                {item.nextLabel ?? t("Continue")}
+              </TaskMainButton>
+            )}
+            {isLastWide && <WideOnly when={!isLastHere}>{final.main}</WideOnly>}
+          </TaskActions>
+          {item.option}
+          {isLastWide && <WideOnly when={!isLastHere}>{finalOptions}</WideOnly>}
+        </StepsShownContext>
       }
       headerEnd={headerEnd}
       headerTitle={
-        phone.total > 1 ? (
-          <>
-            {phone.total > 1 && (
-              <StepDots
-                className={cn(split && "with-aside:hidden")}
-                current={phone.position}
-                total={phone.total}
-              />
-            )}
-            {split && wide.total > 1 && (
-              <StepDots
-                className="without-aside:hidden"
-                current={wide.position}
-                total={wide.total}
-              />
-            )}
-          </>
-        ) : null
+        <StepsTitle after={after} phone={phone} split={split} title={title} wide={wide} />
       }
     >
-      {showsStep && (
-        <div className="flex flex-col gap-4" data-slot="steps-step" key={item.id} ref={stepRef}>
-          <CelebrationScope play={!stepsLeft.includes(item.id)}>{item.content}</CelebrationScope>
-        </div>
-      )}
-      {moment}
+      <div className="flex flex-col gap-4" data-slot="steps-step" key={item.id} ref={stepRef}>
+        <CelebrationScope play={!stepsLeft.includes(item.id)}>{item.content}</CelebrationScope>
+      </div>
     </TaskFrame>
   );
 }

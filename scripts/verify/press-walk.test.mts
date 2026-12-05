@@ -36,6 +36,7 @@ const TITLE: TextLine = {
   left: 0,
   name: "Title",
   overlay: false,
+  pile: null,
   right: 200,
   top: 0,
   within: [],

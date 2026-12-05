@@ -1,9 +1,7 @@
 import SwiftUI
 
-/// A row that opens a page: the list's `NavigationLink`, whose chevron the list draws, or in a
-/// grid's block (`PageSection`) a row that opens the same page and draws its own chevron. A grid's
-/// blocks share one list row, which a `NavigationLink` inside would turn into a link from edge to
-/// edge, so a tap on empty space would open its page.
+/// A grid's blocks share one list row, which a `NavigationLink` inside would turn into a link from
+/// edge to edge. Both kinds of link use the same chevron column as folds and sheet rows.
 struct PageLink<Label: View>: View {
   @Environment(\.isGridBlock) private var isGridBlock
   @Environment(AppRouter.self) private var router
@@ -16,14 +14,19 @@ struct PageLink<Label: View>: View {
       Button {
         router.open(route)
       } label: {
-        label
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .disclosureChevron()
+        row
       }
     } else {
       NavigationLink(value: route) {
-        label
+        row
       }
+      .navigationLinkIndicatorVisibility(.hidden)
     }
+  }
+
+  private var row: some View {
+    label
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .disclosureChevron()
   }
 }

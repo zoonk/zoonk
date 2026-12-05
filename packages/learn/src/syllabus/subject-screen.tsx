@@ -12,25 +12,19 @@ import {
   DetailContent,
   DetailContinueLink,
   DetailLayout,
-  useDoneShare,
 } from "../_components/detail-page";
-import {
-  PageSection,
-  PageSectionDetail,
-  PageSectionHeader,
-  PageSectionTitle,
-} from "../_components/page";
 import { FactSegments } from "../_components/task-meta";
 import { ReportProblemMenu } from "../feedback/content-feedback-menu";
 import { LearnPageBar } from "../shell/learn-bar";
 import { namesModules } from "./names-modules";
 import { useAlsoIn } from "./shared-exams";
-import { SubjectAside, SubjectCoverage } from "./subject-aside";
+import { SubjectAside } from "./subject-aside";
 import { SubjectChapters } from "./subject-chapters";
 import { SubjectCovers } from "./subject-covers";
 import { SubjectMatrix } from "./subject-matrix";
+import { SubjectMore } from "./subject-more";
 import { NotPlannedCallout, type SubjectActions } from "./subject-not-planned";
-import { SubjectTopics } from "./subject-topics";
+import { SubjectReadouts } from "./subject-readouts";
 import { WriteBottomBar, useWrittenFacts } from "./subject-write-bar";
 import { SubjectWrittenPractice } from "./subject-written-practice";
 import {
@@ -38,11 +32,8 @@ import {
   type WrittenSubject,
   findWrittenSubject,
 } from "./subject-written-score";
-import { TopicFrequencySource } from "./syllabus-notes";
 import { useExtraLabel } from "./use-extra-label";
-import { getSubjectBar, getSubjectShare, useKnownLine } from "./use-subject-progress";
-
-const TOPICS_TITLE_ID = "subject-topics-title";
+import { useKnownLine } from "./use-subject-progress";
 
 export type SubjectSyllabus = Pick<
   SyllabusView,
@@ -117,15 +108,10 @@ function useSubjectFacts({
   subject: SyllabusSubject;
   syllabus: OriginSyllabus;
 }): string[] {
-  const doneShare = useDoneShare();
   const origin = useOriginFact({ subject, syllabus });
   const share = useShareFact(subject);
-  const inLessons = !subject.notPlannedReason && subject.preparation === null;
-
   // Topics and chapters count themselves over their lists, and Details names the questions.
-  return [origin, share, inLessons && doneShare(getSubjectShare(getSubjectBar(subject)))].filter(
-    (fact) => typeof fact === "string",
-  );
+  return [origin, share].filter((fact) => typeof fact === "string");
 }
 
 function SubjectFacts({
@@ -158,23 +144,27 @@ function SubjectFacts({
 
 /** The subject's main action, pinned under the page: its next chapter to study. */
 function SubjectBottomBar({
+  ask,
   chapterHref,
   subject,
 }: {
+  ask?: React.ReactNode;
   chapterHref: (chapterId: string) => string;
   subject: SyllabusSubject;
 }) {
   const next = subject.chapters.find((chapter) => chapter.state !== "done" && chapter.chapterId);
   const nextId = subject.notPlannedReason ? null : (next?.chapterId ?? null);
 
-  if (!nextId) {
+  if (!nextId && !ask) {
     return null;
   }
 
   return (
     <BottomBar>
-      <BottomBarActions>
-        <DetailContinueLink href={chapterHref(nextId)} started={subject.lessonsDone > 0} />
+      <BottomBarActions ask={ask}>
+        {nextId && (
+          <DetailContinueLink href={chapterHref(nextId)} started={subject.lessonsDone > 0} />
+        )}
       </BottomBarActions>
     </BottomBar>
   );
@@ -196,44 +186,6 @@ function SubjectHeader({
         <SubjectFacts subject={subject} syllabus={syllabus} written={written} />
       </DetailHeroText>
     </DetailHero>
-  );
-}
-
-function TopicsSection({
-  chapterHref,
-  fromMaterial,
-  subject,
-}: {
-  chapterHref: (chapterId: string) => string;
-  fromMaterial: boolean;
-  subject: SyllabusSubject;
-}) {
-  const t = useExtracted();
-
-  return (
-    <PageSection aria-labelledby={TOPICS_TITLE_ID}>
-      <PageSectionHeader>
-        <PageSectionTitle id={TOPICS_TITLE_ID}>
-          {fromMaterial ? t("Topics in your material") : t("Topics on the exam")}
-        </PageSectionTitle>
-        <PageSectionDetail>
-          {subject.topicsStudied === null
-            ? t("{count, plural, one {# topic} other {# topics}}", { count: subject.topics.length })
-            : t(
-                "{total, plural, one {{done, number} of # topic} other {{done, number} of # topics}}",
-                { done: subject.topicsStudied, total: subject.topics.length },
-              )}
-        </PageSectionDetail>
-      </PageSectionHeader>
-
-      <SubjectTopics
-        chapterHref={chapterHref}
-        labelledBy={TOPICS_TITLE_ID}
-        topics={subject.topics}
-      />
-
-      <TopicFrequencySource source={subject.topicFrequencySource} />
-    </PageSection>
   );
 }
 
@@ -269,7 +221,6 @@ export function SubjectScreen({
           back={{ href: hrefs.back, label: t("Plan") }}
           title={subject.shortName ?? subject.name}
         >
-          {ask}
           <ReportProblemMenu
             label={isModule ? t("Module options") : t("Subject options")}
             screen="subject"
@@ -278,9 +229,14 @@ export function SubjectScreen({
       }
       bottomBar={
         written && actions.write ? (
-          <WriteBottomBar essayHref={hrefs.essay} write={actions.write} written={written} />
+          <WriteBottomBar
+            ask={ask}
+            essayHref={hrefs.essay}
+            write={actions.write}
+            written={written}
+          />
         ) : (
-          <SubjectBottomBar chapterHref={hrefs.chapter} subject={subject} />
+          <SubjectBottomBar ask={ask} chapterHref={hrefs.chapter} subject={subject} />
         )
       }
       data-slot="subject"
@@ -288,7 +244,7 @@ export function SubjectScreen({
       <DetailAside>
         <SubjectHeader subject={subject} syllabus={syllabus} written={written} />
         {/* A written part's headline is its estimated points: lessons are a small part of its time. */}
-        {!written && <SubjectCoverage className="min-[72rem]:hidden" labelled subject={subject} />}
+        {!written && <SubjectReadouts subject={subject} />}
         <NotPlannedCallout
           actions={actions}
           adjustHref={hrefs.adjust}
@@ -309,7 +265,13 @@ export function SubjectScreen({
           chapterHref={hrefs.chapter}
           chapters={subject.chapters}
           leftOut={subject.leftOut}
+        />
+
+        <SubjectMore
+          chapterHref={hrefs.chapter}
+          fromMaterial={syllabus.fromMaterial}
           mindMapsHref={hrefs.mindMaps?.(subject.key) ?? null}
+          subject={subject}
         />
 
         <SubjectWrittenPractice
@@ -317,14 +279,6 @@ export function SubjectScreen({
           practice={syllabus.writtenPractice}
           subject={subject}
         />
-
-        {subject.topics.length > 0 && (
-          <TopicsSection
-            chapterHref={hrefs.chapter}
-            fromMaterial={syllabus.fromMaterial}
-            subject={subject}
-          />
-        )}
 
         <SubjectMatrix matrix={subject.matrix} />
       </DetailContent>

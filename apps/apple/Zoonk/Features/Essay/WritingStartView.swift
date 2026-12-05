@@ -106,7 +106,7 @@ struct WritingStartView: View {
     ZoonkList {
       Section {
         PageHeader(
-          Text(task?.title ?? WritingLabels.header(unasked)),
+          task?.title ?? WritingLabels.header(unasked),
           supporting: task?.minutes.map {
             Text("About \(studyDuration(minutes: $0))", tableName: "Essay")
           }
@@ -131,7 +131,7 @@ struct WritingStartView: View {
   private var signUp: some View {
     ZoonkList {
       Section {
-        PageHeader(Text(HelpLimit.signUpRequired.sentence()))
+        PageHeader(HelpLimit.signUpRequired.sentence())
       }
     }
     .lonePage()
@@ -146,7 +146,7 @@ struct WritingStartView: View {
     ZoonkList {
       Section {
         PageHeader(
-          Text("This question is no longer on your exam", tableName: "Essay"),
+          LocalizedStringResource("This question is no longer on your exam", table: "Essay"),
           supporting: Text(
             "Your exam notice changed, so it's out of your plan. Nothing was graded.",
             tableName: "Essay")
@@ -248,7 +248,7 @@ struct WritingRefusedView: View {
             .foregroundStyle(.mutedForeground)
             .accessibilityHidden(true)
           PageHeader(
-            Text("No more grading today", tableName: "Essay"),
+            LocalizedStringResource("No more grading today", table: "Essay"),
             supporting: Text(
               "You'll have more tomorrow.", tableName: "Essay")
           ) {

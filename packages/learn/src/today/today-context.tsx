@@ -12,8 +12,7 @@ import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
 import { createContext, use } from "react";
 import { type TestOutStart } from "../_components/test-out-start-link";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { type MissionLinks } from "../missions/mission-links";
-import { type MissionsDay } from "../missions/missions-card";
+import { type MissionLinks, type MissionsDay } from "../missions/mission-links";
 import { type DayStep, type LessonReadiness } from "../session/session-types";
 
 /**
@@ -77,6 +76,8 @@ export type TodayActions = {
   examHref: string;
   plusHref: string;
   summaryHref: string;
+  /** The week's summary, behind Today's standing row. */
+  weekSummaryHref: string;
 };
 
 /** Today shows the one notice its read picked (`today.notice`), so the host passes every one it has. */
@@ -95,6 +96,8 @@ export const NO_TODAY_HOST_NOTICES: TodayHostNotices = {
 type TodayScreenValue = {
   actions: TodayActions;
   buddy: LearnBuddy | null;
+  /** The positions of the blocks the learner can't start until more free lessons come back. */
+  capped: ReadonlySet<number>;
   missions: MissionsDay | null;
   notices: TodayHostNotices;
   planEnd: string | null;

@@ -30,9 +30,9 @@
   "activities_math_balance_take_right": "5b5470ae969fb1eb078487e0e1be05e1bcb6efe7734dcc46949e6a428e79ba74",
   "activities_math_balance_undo": "afc1bc2141eb61f12b34c5c0fa8e07077f40a9b0e24ca196472694e293522dfc",
   "activities_math_chance_description": "bb6a82fc3271793d75e8f87e5560d80b44be23f598ab352cd47bb8a10f4bc8cf",
+  "activities_math_chance_exact": "71010d8a86b191a3e3c8432f401dfaa3c25da7e9e4ca5757a58cbe16e4fecda0",
   "activities_math_chance_no": "1f2f22a54524ae095d1c095565aafeaee3be30bec37132cfcde1b8757faf138a",
   "activities_math_chance_pick_first": "12cf86d33019b632f24a292b71fbae790ba982c0722941a94026b43ed98076bf",
-  "activities_math_chance_result": "c36069d6c2afc5709ac7fcca77862fc1df5210201f7009fd0f478081ca5c100a",
   "activities_math_chance_runs": "fec3d9c6d1b7e23897392b3bf3fe48421dd0665af604e5b53959ac598995a115",
   "activities_math_chance_yes": "009a52de1f629241605bbfb5e01538b27635ae18b3e7d7c143eb569a7a62deba",
   "activities_math_chance_your_guess": "125bb7de2cbfbeaa46b89d06ff549ab646796666e4342779f054ef691aeb5185",
@@ -202,8 +202,8 @@
     <string name="activities_math_chance_your_guess">Tahminin: %1$s</string>
     <!-- Shown where the simulation's chart will be, before the learner checks a guess. -->
     <string name="activities_math_chance_pick_first">Simülasyonu başlatmak için tahminini seçip kontrol et.</string>
-    <!-- Once the runs are in: the event, how often it came up, and its exact chance, like "Exactly 5 heads in 24% of the runs. The exact chance is 25%." -->
-    <string name="activities_math_chance_result">%1$s sonucu denemelerde %2$s oranında görüldü. Gerçek olasılık %3$s.</string>
+    <!-- Once the runs are in, beside "Run again": the event's exact chance, like "The exact chance is 25%." -->
+    <string name="activities_math_chance_exact">Olasılığın tam değeri %1$s.</string>
     <!-- What the simulation shows, for TalkBack: the runs, the event and how often it came up, like "1,000 runs of 10 flips: Exactly 5 heads came up in 24% of them." -->
     <string name="activities_math_chance_description">%1$s: %2$s sonucu %3$s oranında görüldü.</string>
     <!-- Under a chart of runs with two outcomes, the bar for runs where the event happened. -->

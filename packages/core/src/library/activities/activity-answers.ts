@@ -1,6 +1,7 @@
 import {
   exactFractionDigitsFor,
   formatLocalizedNumber,
+  fractionDigitsFor,
   parseLocalizedNumber,
 } from "@zoonk/utils/localized-number";
 import { countDecimalPlaces, isRoundedAnswer } from "@zoonk/utils/rounded-answer";
@@ -59,7 +60,12 @@ function roundToPlaces(value: number, places: number): number {
   return parseLocalizedNumber({ locale, text }) ?? value;
 }
 
-/** The coarsest rounding the check accepts: the places its hint names, used by every number written for the answer. */
+/**
+ * The coarsest rounding the check accepts: the places its hint names, used by every number written
+ * for the answer. A guess placed on a scale (a template with a `minTolerance`) is never typed and
+ * its check takes any place near the value, so its answer is written as its picture writes the real
+ * value: 11.6 days, not the 12 a guess may land on.
+ */
 export function getActivityRoundedAnswer(
   content: ActivityStepContent,
 ): ActivityRoundedAnswer | null {
@@ -74,6 +80,11 @@ export function getActivityRoundedAnswer(
   }
 
   const exactPlaces = countDecimalPlaces(check.answer);
+
+  if (getActivityTemplate(content.template)?.minTolerance) {
+    const places = Math.min(exactPlaces, fractionDigitsFor(check.answer));
+    return { places, value: roundToPlaces(check.answer, places) };
+  }
 
   for (let places = 0; places < exactPlaces; places += 1) {
     const value = roundToPlaces(check.answer, places);

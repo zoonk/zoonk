@@ -273,6 +273,7 @@ export function ExamPlan({ lang, state }: { lang: Lang; state?: string }) {
           levelTest: "/level-test",
           logbook: "/logbook",
           mindMaps: null,
+          mocks: "/mock/new",
           placementTest: "/placement-test",
           savedLessons: null,
           subject: (key: string) => `/plan/${key}`,

@@ -116,11 +116,19 @@ struct TodayView: Decodable, Equatable, Sendable {
     var setsFocus: Bool { operations.contains { $0.kind == "focusAreas" } }
   }
 
-  struct WeeklyChallenge: Decodable, Equatable, Sendable {
+  /// The week's own work, named by what the learner does in it.
+  struct WeeklyActivity: Decodable, Equatable, Sendable {
+    enum Activity: String, UnknownAPIValue, Sendable {
+      case unrecognized = "__unknown_api_value__"
+      case trickster
+      case conversation
+      case mockExam
+    }
+
     let access: String
-    let call: Bool
+    let activity: Activity
     let date: String?
-    let kind: String
+    /// Nil for work the day selected that Open hasn't saved yet.
     let planItemId: String?
     let questions: Int?
     let timeLimitMinutes: Int?
@@ -154,6 +162,8 @@ struct TodayView: Decodable, Equatable, Sendable {
     let unreadableUpload: UnreadableUpload?
   }
 
+  /// The learner's allowance, which says how many free lessons are left.
+  let allowance: LearnerAllowance?
   let earlierWork: [EarlierWork]
   let exam: ExamMoment?
   let examChoice: ExamChoice?
@@ -172,7 +182,7 @@ struct TodayView: Decodable, Equatable, Sendable {
   let studiedToday: Bool
   let suggestedGoal: SuggestedGoal?
   let uploadRequest: UploadRequest?
-  let weeklyChallenge: WeeklyChallenge?
+  let weeklyActivities: [WeeklyActivity]?
 
   func isBeingWritten(_ block: StudyBlock) -> Bool {
     block.kind == .learn && block.lesson?.status == .generating

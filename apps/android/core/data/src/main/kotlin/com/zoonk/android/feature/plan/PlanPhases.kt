@@ -40,25 +40,7 @@ private fun PlanPhase.days(): Long? {
 /** Days when it has dates, else hours, so every drawing of the phases shares one scale: time. */
 fun PlanPhase.weight(): Float = days()?.toFloat() ?: max(1.0, hours).toFloat()
 
-enum class DayPart(
-    internal val offset: Double,
-) {
-    Start(0.0),
-    Middle(0.5),
-    End(1.0),
-}
-
-/** 0 is the start of the phase's first day and 1 the end of its last; null without dates. */
-fun PlanPhase.shareAt(
-    date: LocalDate,
-    at: DayPart,
-): Float? {
-    val days = days() ?: return null
-    val start = start ?: return null
-    return ((ChronoUnit.DAYS.between(start, date) + at.offset) / days).coerceIn(0.0, 1.0).toFloat()
-}
-
-/** A day a phase or the goal ends: "~" while it's an [estimate], said by its month when [month], by its year when [year]. */
+/** A day a phase or the goal ends, read aloud as "about" it while it's an [estimate], said by its month and year when [month], by its year when [year]. */
 data class PlanEnd(
     val date: LocalDate,
     val estimate: Boolean,
@@ -104,21 +86,15 @@ fun isNearEstimate(
     today: LocalDate,
 ): Boolean = abs(ChronoUnit.DAYS.between(today, date)) <= NEAR_ESTIMATE_DAYS
 
-private fun Plan.isNearEstimate(date: LocalDate): Boolean = isNearEstimate(date, week.startDate.toJavaLocalDate())
-
-/** Main's `getEstimatePrecision`: by its year when core dates it only by that, else by its day near and its month far. */
-private fun Plan.estimateEnd(
-    date: LocalDate,
-    year: Boolean,
-): PlanEnd = PlanEnd(date, estimate = true, month = !year && !isNearEstimate(date), year = year)
-
-/** The plan's finish, said as precisely as core forecasts it. */
+/** The plan's finish, said as precisely as core forecasts it: an estimate by its month and year, or its year alone. */
 private fun Plan.finishEnd(date: LocalDate): PlanEnd =
-    when (estimate.precision) {
-        PlanFinishPrecision.YEAR -> PlanEnd(date, estimate = true, month = false, year = true)
-        PlanFinishPrecision.MONTH -> PlanEnd(date, estimate = true, month = true)
-        else -> estimateEnd(date, year = false)
-    }
+    PlanEnd(
+        date,
+        estimate = true,
+        month = estimate.precision != PlanFinishPrecision.YEAR,
+        year =
+            estimate.precision == PlanFinishPrecision.YEAR,
+    )
 
 /**
  * Main's `getPhaseEnd`: the one date a phase is named by, wherever it shows: when it ends. A learning phase ends
@@ -148,22 +124,25 @@ fun Plan.phaseEnd(phase: PlanPhase): PhaseEnd? {
         challengeDay != null ||
             schedule.targetDateEstimated ||
             (learns && (phase.state == PlanPhase.State.UPCOMING || phase.checkpoint?.state == PlanPhaseCheckpoint.State.UPCOMING))
-    return if (estimated) phaseEstimate(phase, lastDay) else PlanEnd(lastDay, estimate = false, month = false)
+    return phaseEstimate(phase, lastDay, estimated)
 }
 
 /**
- * Main's `getPhaseEndPrecision`: a phase's estimated [day] ending where a plan without a date finishes is said as the
- * finish is, and any other by how near it is, whether the phase is ahead or under way.
+ * Main's `getPhaseEndPrecision`: only the phase the learner is in is dated by its day; a later one by its month and
+ * year, since a day months out claims a precision the plan doesn't have. A phase core dates only by its year, or one
+ * ending where a plan dated by its year finishes, says its year.
  */
 private fun Plan.phaseEstimate(
     phase: PlanPhase,
     day: LocalDate,
-): PlanEnd =
-    if (schedule.targetDate == null && estimate.precision != null && day == estimate.endDate?.toJavaLocalDate()) {
-        finishEnd(day)
-    } else {
-        estimateEnd(day, year = phase.precision == PlanFinishPrecision.YEAR)
-    }
+    estimate: Boolean = true,
+): PlanEnd {
+    val finishYear =
+        schedule.targetDate == null && this.estimate.precision == PlanFinishPrecision.YEAR &&
+            day == this.estimate.endDate?.toJavaLocalDate()
+    val year = finishYear || phase.precision == PlanFinishPrecision.YEAR
+    return PlanEnd(day, estimate, month = !year && phase.state != PlanPhase.State.CURRENT, year = year)
+}
 
 /** When a phase's challenge still ahead comes: "Later" while the phase's work has no place yet, else its day, said as the phase's end is. */
 fun Plan.challengeDay(phase: PlanPhase): PhaseEnd? {
@@ -177,55 +156,6 @@ private fun PlanPhase.endingChallengeDay(): LocalDate? {
     val challengeDay = checkpoint?.takeIf { it.state == PlanPhaseCheckpoint.State.UPCOMING }?.date?.toJavaLocalDate()
     val end = end ?: return null
     return challengeDay?.takeUnless { it.isBefore(end) }
-}
-
-/**
- * Main's `getAxisDatedPhases`: the phases whose end the roadmap's axis dates, under the phase's end edge: the current
- * one and each after it, but not the last, whose place is the goal's date. A date says once where it falls: when
- * phases end on the same day only the last of them is dated, one that ends on the goal's day leaves it to the goal,
- * and any ending on the learner's [today] leaves it to "Today".
- */
-fun Plan.axisDatedPhases(
-    goalKind: LearnerSummaryGoal.Kind,
-    today: LocalDate,
-): Set<Long> {
-    val drawn = roadmapPhases
-    val current = drawn.indexOfFirst { it.state == PlanPhase.State.CURRENT }
-    if (current == -1) return emptySet()
-    val finish = finish(goalKind)?.date
-    val dated =
-        drawn.subList(current, maxOf(current, drawn.lastIndex)).mapNotNull { phase ->
-            phaseEnd(phase)?.let { end -> phase.index to (if (end is PlanEnd) end.date else end) }
-        }
-    return dated
-        .filterIndexed { position, (_, day) -> day != dated.getOrNull(position + 1)?.second && day != finish && day != today }
-        .map { it.first }
-        .toSet()
-}
-
-/**
- * Main's `getAxisFinish`: the goal's date under the axis. On the learner's [today], while a phase is under way,
- * "Today" already marks that day there, so the axis doesn't date it again; the list and the finish row still name it.
- */
-fun Plan.axisFinish(
-    goalKind: LearnerSummaryGoal.Kind,
-    today: LocalDate,
-): PlanEnd? = finish(goalKind)?.takeUnless { it.date == today && roadmapPhases.any { phase -> phase.state == PlanPhase.State.CURRENT } }
-
-data class PlanOverrun(
-    val phaseIndex: Long,
-    val share: Float,
-)
-
-fun Plan.overrun(goalKind: LearnerSummaryGoal.Kind): PlanOverrun? {
-    if (goalKind != LearnerSummaryGoal.Kind.EXAM && end != null) return null
-    val finish = finish(goalKind) ?: return null
-    val phases = roadmapPhases
-    val last = phases.lastOrNull()?.end ?: return null
-    if (!last.isAfter(finish.date)) return null
-    val phase = phases.firstOrNull { it.end?.isBefore(finish.date) == false } ?: return null
-    val share = phase.shareAt(finish.date, DayPart.End) ?: return null
-    return PlanOverrun(phase.index, share)
 }
 
 private const val NEAR_ESTIMATE_DAYS = 42

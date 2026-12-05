@@ -60,9 +60,9 @@ export const TASK_ASIDE_TOGGLE_ROOM_CLASS =
 export const TASK_ASIDE_TOGGLE_CLASS =
   "fixed top-0 right-0 z-40 hidden h-(--task-bar) items-center pr-frame lg:group-data-aside/task:flex";
 
-/** The kit's bottom bar on a task's column. */
+/** The kit's bottom bar on a task's column, its band included. */
 export function TaskActionBar(props: Omit<React.ComponentProps<typeof BottomBar>, "className">) {
-  return <BottomBar className={TASK_BAR_ROW_CLASS} {...props} />;
+  return <BottomBar className={TASK_BAR_ROW_CLASS} data-column="task" {...props} />;
 }
 
 export { BottomBarActions as TaskActions } from "@zoonk/ui/components/bottom-bar";
@@ -121,7 +121,7 @@ export const TASK_ASIDE_PLACE_CLASS = "lg:fixed lg:right-0 lg:w-[calc(var(--task
 export const TASK_ASIDE_HEADER_CLASS =
   "px-frame flex h-13 shrink-0 items-center justify-between gap-3 pr-16 xl:h-15";
 
-export function TaskAsideHeader({
+function TaskAsideHeader({
   className,
   meta,
   title,
@@ -215,7 +215,7 @@ export function TaskAsideContent({ className, ...props }: React.ComponentProps<"
   return (
     <div
       className={cn(
-        "with-aside:group-data-aside/task:scroll-fade-b with-aside:top-(--task-bar) with-aside:right-0 with-aside:bottom-(--task-aside-bottom) with-aside:w-[calc(var(--task-aside)-1px)] with-aside:group-has-data-[slot$=docked-conversation]/task:invisible with-aside:group-data-aside/task:fixed with-aside:group-data-aside/task:z-30 with-aside:group-data-aside/task:overflow-y-auto with-aside:group-data-aside/task:px-frame with-aside:group-data-aside/task:pt-[calc(--spacing(4)+1px)] with-aside:group-data-aside/task:pb-6",
+        "with-aside:group-data-aside/task:scroll-fade-b with-aside:top-(--task-bar) with-aside:right-0 with-aside:bottom-(--task-aside-bottom) with-aside:w-[calc(var(--task-aside)-1px)] with-aside:group-has-data-aside-cover/task:invisible with-aside:group-data-aside/task:fixed with-aside:group-data-aside/task:z-30 with-aside:group-data-aside/task:overflow-y-auto with-aside:group-data-aside/task:px-frame with-aside:group-data-aside/task:pt-[calc(--spacing(4)+1px)] with-aside:group-data-aside/task:pb-6",
         className,
       )}
       data-slot="task-aside-content"

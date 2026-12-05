@@ -250,45 +250,22 @@ private struct TodayPreparing: View {
 
     Group {
       if !answersLeft, revealLeft {
-        StateMessage {
-          Label {
-            Text(
-              "Your plan is ready", tableName: "Today",
-              comment: "A goal whose plan the learner hasn't looked at yet")
-          } icon: {
-            Image(systemName: "map")
-          }
-        }
-        .bottomBar {
-          Button {
-            router.open(.goalSetup(goalId: goalID))
-          } label: {
-            Text(
-              "See plan", tableName: "Today",
-              comment: "Opens the goal's plan before its first day")
-          }
-          .buttonStyle(.mainAction)
-          .keyboardShortcut(.defaultAction)
-        }
-      } else if answersLeft {
-        StateMessage {
-          Label {
-            Text(
-              "Your plan needs a few more answers", tableName: "Today",
-              comment: "A goal left halfway through its questions")
-          } icon: {
-            Image(systemName: "list.bullet.clipboard")
-          }
-        }
-        .bottomBar {
-          Button {
-            router.open(.goalSetup(goalId: goalID))
-          } label: {
-            Text("Continue", tableName: "Today", comment: "Opens the goal's questions")
-          }
-          .buttonStyle(.mainAction)
-          .keyboardShortcut(.defaultAction)
-        }
+        setupLeft(
+          title: Text("Your plan is ready", tableName: "Today"), expression: .cheer,
+          action: Text(
+            "See plan", tableName: "Today", comment: "Opens the goal's plan before its first day"))
+      } else if answersLeft, let steps = setup.value?.steps {
+        setupLeft(
+          title: Text(
+            "Almost there", tableName: "Today",
+            comment:
+              "Today's title while the learner still has questions to answer before their plan is made."
+          ),
+          line: Text(
+            "\(steps.setupQuestionsLeft) questions left", tableName: "Today",
+            comment: "Under Today's title, how many setup questions the learner still has to answer"
+          ),
+          action: Text("Continue", tableName: "Today", comment: "Opens the goal's questions"))
       } else {
         StateMessage {
           Label {
@@ -324,6 +301,36 @@ private struct TodayPreparing: View {
       }
     }
     .loads(setup, refreshable: false)
+  }
+
+  /// Main's `TodayOnboardingLeft`.
+  private func setupLeft(
+    title: Text, expression: BuddyExpression? = nil, line: Text? = nil, action: Text
+  ) -> some View {
+    ZoonkList {
+      Section {
+        VStack(alignment: .leading, spacing: 6) {
+          TitleBuddy(expression: expression)
+
+          PageHeader(title)
+
+          if let line {
+            line
+              .typeStyle(.data)
+              .foregroundStyle(.mutedForeground)
+          }
+        }
+      }
+    }
+    .bottomBar {
+      Button {
+        router.open(.goalSetup(goalId: goalID))
+      } label: {
+        action
+      }
+      .buttonStyle(.mainAction)
+      .keyboardShortcut(.defaultAction)
+    }
   }
 
   /// Follows the plan's build. Once the plan is saved, each further step of the build reads Today
@@ -362,7 +369,6 @@ private struct TodayPreparing: View {
   }
 }
 
-/// Resuming a paused goal says first when it moves lessons the pause left behind.
 private struct TodayGoalPaused: View {
   @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var plans
@@ -391,26 +397,20 @@ private struct TodayGoalPaused: View {
   }
 
   private var paused: some View {
-    StateMessage {
-      Label {
-        Text(
-          "This goal is paused", tableName: "Today",
-          comment: "Today for a paused goal")
-      } icon: {
-        Image(systemName: "pause.circle")
-      }
-    } description: {
-      VStack(spacing: 8) {
-        Text(
-          "Nothing is planned until you resume it.", tableName: "Today",
-          comment: "Today for a paused goal")
+    ZoonkList {
+      Section {
+        VStack(alignment: .leading, spacing: 6) {
+          TitleBuddy(expression: .sleepy)
 
-        if plans.resumeChangesPlan(goalId: goal.id).value == true {
-          Text(
-            "Your plan picks up from today, starting with the lessons planned for the days you paused.",
-            tableName: "Today", comment: "What resuming the paused goal moves")
+          PageHeader(
+            LocalizedStringResource(
+              "Paused", table: "Today",
+              comment: "Today's title while the learner's goal is paused."))
         }
       }
+      .listSectionSpacing(.compact)
+
+      TodayPracticeSection(goalID: goal.id)
     }
     .bottomBar(note: failureNote) {
       newGoal(prominent: false)
@@ -423,7 +423,6 @@ private struct TodayGoalPaused: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     }
-    .loads(plans.resumeChangesPlan(goalId: goal.id), refreshable: false)
     .onDisappear {
       resuming.leave()
     }

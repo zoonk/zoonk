@@ -154,6 +154,7 @@ struct QuestionBlockView: View {
   @FocusState private var focus: PracticeFocus?
   @AccessibilityFocusState private var voiceOverFocus: PracticeFocus?
   @State private var pressedWithFocus: PracticeFocus?
+  @State private var isExplaining = false
 
   private var focuses: PracticeFocusState {
     PracticeFocusState(keyboard: $focus, voiceOver: $voiceOverFocus)
@@ -164,13 +165,22 @@ struct QuestionBlockView: View {
 
     Group {
       if case .finished(let completion) = phase {
-        BlockFinishedView(kind: run.detail.block.kind, completion: completion) { dismiss() }
-          // In a session, the session's next stop shows them.
-          .completionMoments(
-            certificates: onFinished == nil ? completion.certificates : [],
-            ceremony: onFinished == nil ? completion.ceremony?.value1 : nil)
+        // In a session, the session's screen tells the block's story and ends on Up next.
+        if onFinished == nil {
+          BlockFinishedView(completion: completion) { dismiss() }
+        }
       } else {
-        PracticeTaskLayout(segments: run.state.segments, index: run.state.index) {
+        PracticeTaskLayout(
+          isSpread: run.drillStage != .idea || run.drill?.lesson == nil,
+          segments: run.state.segments, index: run.state.index,
+          note: stopFailed
+            ? BarNote(
+              LocalizedStringResource(
+                "We couldn't stop the session. Try again.", table: "Practice",
+                comment: "Stopping the session failed."))
+            : nil,
+          band: band(phase)
+        ) {
           stimulus(phase: phase)
         } response: {
           response(phase: phase)
@@ -178,6 +188,7 @@ struct QuestionBlockView: View {
           actions(phase: phase)
         }
         .environment(\.practiceFocus, focuses)
+        .environment(\.answerArrives, true)
       }
     }
     .onChange(of: phase) { _, phase in
@@ -185,10 +196,17 @@ struct QuestionBlockView: View {
         onFinished?(completion)
       }
 
+      if graded(phase) == nil {
+        isExplaining = false
+      }
+
       followPress(to: phase)
     }
     .announcesStatus(announcement(phase))
-    .questionOptions(reportTarget(phase), skip: skipSource(phase))
+    .questionOptions(
+      reportTarget(phase), skip: skipSource(phase),
+      stop: isStopping || phase == .finishing ? nil : { stopping.run { await stop() } }
+    )
     .feedbackSheet(
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "question-block", reportType: .saveFailure), isReport: true
@@ -198,6 +216,17 @@ struct QuestionBlockView: View {
     }
     .onDisappear {
       stopping.leave()
+    }
+    .sheet(isPresented: $isExplaining) {
+      if let checked = checked(phase), case .feedback(let answer, let feedback) = phase {
+        PracticeExplainSheet(close: { isExplaining = false }) {
+          PracticeExplainView(checked: checked) {
+            DrillAnswerNotes(drill: run.drill, notSure: answer.isDontKnow, trap: feedback.trap)
+          }
+        } bar: {
+          feedbackActions
+        }
+      }
     }
   }
 
@@ -261,10 +290,29 @@ struct QuestionBlockView: View {
       run.drillStage != .idea || run.drill?.lesson == nil
     {
       asked(question, phase: phase).response
+    }
+  }
 
-      if let graded = graded(phase) {
-        feedback(graded.feedback, answer: graded.answer, question: question)
-      }
+  private func checked(_ phase: QuestionBlockPhase) -> CheckedQuestion? {
+    guard let graded = graded(phase), let question = run.question else { return nil }
+    let feedback = graded.feedback
+
+    return CheckedQuestion(
+      answer: graded.answer, question: question, labels: run.detail.trueFalseLabels,
+      isCorrect: feedback.isCorrect, blank: feedback.blank, correctAnswer: feedback.correctAnswer,
+      explanation: feedback.explanation,
+      workedSteps: feedback.isCorrect ? [] : feedback.workedSteps)
+  }
+
+  private func band(_ phase: QuestionBlockPhase) -> BarBand? {
+    guard let checked = checked(phase), let feedback = graded(phase)?.feedback else { return nil }
+
+    let notes = DrillAnswerNotes.has(
+      drill: run.drill, notSure: checked.answer.isDontKnow, trap: feedback.trap)
+
+    return BarBand(checked, explain: checked.explains(notes: notes) ? { isExplaining = true } : nil)
+    {
+      PracticeVerdictEnd(feedback: feedback)
     }
   }
 
@@ -307,65 +355,18 @@ struct QuestionBlockView: View {
     switch phase {
     case .alreadyAnswered:
       return Self.alreadyAnswered
-    case .feedback(let answer, let feedback):
-      guard let question = run.question else {
+    case .feedback:
+      guard let question = run.question, let checked = checked(phase) else {
         return nil
       }
 
-      let lead: [String?] = [
-        String(localized: verdict(feedback, answer: answer).label),
-        correctLine(feedback, question: question).map {
-          PracticeAnswerText.rightAnswerLine($0).said
-        },
-      ]
-      let misses = PracticeAnswerText.misses(for: answer, question: question)?.said
       let tally: String? =
         run.detail.isNetScored(question)
         ? (run.state.netTally.line + [run.state.netTally.spokenScore]).joinedFacts() : nil
 
-      return (lead + [misses, tally]).compactMap(\.self).joined(separator: "\n")
+      return [checked.announcement, tally].compactMap(\.self).joined(separator: "\n")
     default:
       return nil
-    }
-  }
-
-  private func verdict(_ feedback: PracticeFeedback, answer: PracticeAnswer) -> PracticeVerdict {
-    PracticeVerdict(
-      isCorrect: feedback.isCorrect, blank: feedback.blank,
-      notSure: answer.isDontKnow)
-  }
-
-  private func correctLine(_ feedback: PracticeFeedback, question: PracticeQuestion) -> RichInline?
-  {
-    PracticeAnswerText.correctLine(
-      feedbackIsCorrect: feedback.isCorrect, correctAnswer: feedback.correctAnswer,
-      question: question, labels: run.detail.trueFalseLabels)
-  }
-
-  private func feedback(
-    _ feedback: PracticeFeedback, answer: PracticeAnswer, question: PracticeQuestion
-  ) -> some View {
-    VStack(alignment: .leading, spacing: 12) {
-      PracticeFeedbackPanel(
-        verdict: verdict(feedback, answer: answer),
-        streak: feedback.isCorrect ? feedback.hyperdrive.streak : 0,
-        correctAnswerText: correctLine(feedback, question: question),
-        misses: PracticeAnswerText.misses(for: answer, question: question),
-        explanation: feedback.explanation,
-        workedSteps: feedback.isCorrect ? [] : feedback.workedSteps,
-        citation: question.citation
-      ) {
-        DrillAnswerNotes(
-          drill: run.drill, notSure: answer.isDontKnow, trap: feedback.trap)
-
-        MistakeMovedNote(feedback: feedback)
-      }
-
-      if feedback.pauseSuggested {
-        PauseSuggestionView(isStopping: isStopping, failed: stopFailed) {
-          stopping.run { await stop() }
-        }
-      }
     }
   }
 
@@ -387,11 +388,7 @@ struct QuestionBlockView: View {
     case .finishing, .finished:
       EmptyView()
     case .feedback:
-      PracticeActionRow {
-        PracticeMainButton(title: continueTitle) { Task { await run.next() } }
-          .practiceFocus(.next)
-        ask
-      }
+      feedbackActions
     case .answering, .checking, .answerFailed:
       if case .answerFailed = phase {
         PracticeSaveError(
@@ -462,6 +459,17 @@ struct QuestionBlockView: View {
         .practiceFocus(.check)
       }
 
+      ask
+    }
+  }
+
+  private var feedbackActions: some View {
+    PracticeActionRow {
+      PracticeMainButton(title: continueTitle) {
+        isExplaining = false
+        Task { await run.next() }
+      }
+      .practiceFocus(.next)
       ask
     }
   }
@@ -591,101 +599,31 @@ private struct NetScoreLine: View {
   }
 }
 
-/// Main's `MistakeNote`: a quiet line under the verdict, as the lesson's own.
-private struct MistakeMovedNote: View {
+private struct PracticeVerdictEnd: View {
   let feedback: PracticeFeedback
 
-  var body: some View {
-    Group {
-      if feedback.mistakeFixed {
-        Text(
-          "Mistake fixed. It leaves your notebook.", tableName: "Practice",
-          comment: "After answering a saved mistake right.")
-      } else if feedback.savedToNotebook {
-        Text(
-          "Saved to your mistakes", tableName: "Practice",
-          comment: "After a wrong answer saved to the mistakes notebook.")
-      }
-    }
-    .typeStyle(.meta)
-    .foregroundStyle(.mutedForeground)
-  }
-}
-
-/// A short break usually helps more than pushing on. Stopping keeps everything done so far.
-private struct PauseSuggestionView: View {
-  let isStopping: Bool
-  let failed: Bool
-  let stop: () -> Void
+  private static let shownStreak = 3
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      PracticeCallout(systemImage: "cup.and.saucer") {
-        Text(
-          "A few misses in a row. A short break often helps, and everything you did today counts.",
-          tableName: "Practice", comment: "Suggests a break after accuracy dropped.")
-      }
-
-      BusyButton(isBusy: isStopping, icon: .stop, action: stop) {
-        Text(
-          "Stop for today", tableName: "Practice",
-          comment: "Stops today's session from the pause suggestion.")
-      }
-      .buttonStyle(.outline)
-
-      if failed {
-        FailureLine(
-          message: LocalizedStringResource(
-            "We couldn't stop the session. Try again.", table: "Practice",
-            comment: "Stopping the session failed.")
-        )
-        .typeStyle(.body)
-      }
+    if feedback.mistakeFixed {
+      VerdictBarSave(save: .fixed)
+    } else if feedback.savedToNotebook {
+      VerdictBarSave(save: .saved)
+    } else if feedback.isCorrect, feedback.hyperdrive.streak >= Self.shownStreak {
+      VerdictBarStreak(count: feedback.hyperdrive.streak)
     }
   }
 }
 
+/// A block played outside its session: its story, then back to where it opened.
 private struct BlockFinishedView: View {
-  let kind: PracticeBlock.Kind
   let completion: Components.Schemas.StudyBlockCompletion
   let close: () -> Void
 
   var body: some View {
     let moment = try? StudyJSON.recode(completion, as: BlockMoment.self)
 
-    PracticeTaskLayout(isResult: true) {
-      PracticeResultTitle(title: title)
-      PracticeResultNumbers(
-        correct: completion.correct, total: completion.total,
-        brainPower: completion.ownBrainPower)
-
-      if let moment {
-        if let catchUp = moment.dayProgress.catchUp {
-          CatchUpLine(catchUp: catchUp)
-        }
-
-        DayProgressBlock(moment: moment)
-
-        if !moment.day.isEmpty {
-          DayMomentSections(result: moment.day)
-        }
-      }
-    } actions: {
-      PracticeMainButton(
-        title: LocalizedStringResource(
-          "Continue", table: "Practice", comment: "Moves on after a grade."), action: close)
-    }
-  }
-
-  private var title: LocalizedStringResource {
-    switch kind {
-    case .learn:
-      LocalizedStringResource(
-        "Lesson complete", table: "Practice", comment: "End of a lesson block.")
-    case .review:
-      LocalizedStringResource("Review done", table: "Practice", comment: "End of a review block.")
-    default:
-      LocalizedStringResource("Practice done", table: "Practice", comment: "End of a practice run.")
-    }
+    Story(
+      beats: moment?.storyBeats ?? [], goalID: moment?.goalId, live: true, onDone: close)
   }
 }

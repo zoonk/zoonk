@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -46,6 +45,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupPositionProvider
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.zoonk
@@ -164,15 +164,9 @@ private fun OpeningIdea(
                 placeModifier
                     .size(OPENING_NODE)
                     .drawBehind {
-                        val width = RING.toPx()
                         drawCircle(ground)
                         if (tooltip.isVisible) drawCircle(openFill)
-                        drawCircle(
-                            ring,
-                            radius = (size.minDimension - width) / 2,
-                            style = Stroke(width, pathEffect = PathEffect.dashPathEffect(floatArrayOf(RING_DASH.toPx(), RING_GAP.toPx()))),
-                        )
-                    },
+                    }.dashedBorder(RING, ring, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 val icon = idea.icon
@@ -251,7 +245,5 @@ private val CENTER_DOT = 5.dp
 private val BADGE = 24.dp
 private val BADGE_OUTSET = 4.dp
 private val RING = 2.dp
-private val RING_DASH = 6.dp
-private val RING_GAP = 4.dp
 private const val RING_ALPHA = 0.3f
 private const val OPEN_RING_ALPHA = 0.6f

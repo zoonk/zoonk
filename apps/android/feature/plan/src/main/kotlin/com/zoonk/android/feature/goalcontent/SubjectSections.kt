@@ -6,14 +6,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,21 +51,23 @@ import com.zoonk.android.feature.plan.MoreChaptersRow
 import com.zoonk.android.feature.plan.WrittenCadenceChoice
 import com.zoonk.android.feature.plan.farTopicLine
 import com.zoonk.android.feature.plan.formatPlanDate
-import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.QuietDisclosure
+import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionLabel
+import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.StatusMark
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.listRowDescription
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowWordsStart
+import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.currentLocale
@@ -71,7 +76,6 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.format.spaceAfterSentence
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.Syllabus
 import com.zoonk.api.models.SyllabusChapter
 import com.zoonk.api.models.SyllabusSubject
@@ -82,63 +86,49 @@ import java.time.LocalDate
 import kotlinx.datetime.LocalDate as KotlinLocalDate
 
 /**
- * An exam subject out of the plan keeps its preparation, since the exam still tests it; any other
- * subject out of it has nothing.
+ * Main's `SubjectReadouts`: how far into the subject as the headline ("36% prepared", or "40% done" where nothing is
+ * tested), what it rests on at the end ("11 of 15 right"), and the bar under both. An exam subject out of the plan
+ * keeps its preparation, since the exam still tests it; any other subject out of it has nothing to show.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun SubjectCoverage(
+internal fun SubjectReadouts(
     subject: SyllabusSubject,
     modifier: Modifier = Modifier,
-    labelled: Boolean = false,
 ) {
     val preparation = subject.preparation
-    val locale = currentLocale()
+    if (preparation == null && subject.notPlannedReason != null) return
 
-    if (preparation != null) {
-        Column(modifier.padding(horizontal = PAGE_PADDING), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (labelled) {
-                Text(
-                    stringResource(R.string.goalcontent_preparation),
-                    Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium,
+    val locale = currentLocale()
+    val bar = subject.bar
+    val mastery = subject.mastery?.takeIf { it.answered > 0 }
+
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.Bottom,
+        ) {
+            Readout(
+                stringResource(
+                    if (preparation == null) R.string.plan_readout_done else R.string.plan_readout_prepared,
+                    formatProgressShare(bar.studied, locale),
+                ),
+                style = MaterialTheme.typography.displaySmall,
+            )
+            mastery?.let {
+                Readout(
+                    stringResource(
+                        R.string.goalcontent_right_of_answered,
+                        formatNumber(it.correct.toDouble(), locale),
+                        formatNumber(it.answered.toDouble(), locale),
+                    ),
+                    style = MaterialTheme.typography.titleLarge,
                 )
             }
-            Text(
-                text = formatProgressShare(preparation, locale),
-                style =
-                    (if (labelled) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.displaySmall)
-                        .withTabularFigures(),
-            )
-            CoverageBar(studied = preparation)
-            subject.mastery?.let { mastery ->
-                Column {
-                    Text(stringResource(R.string.plan_right_answers), style = MaterialTheme.typography.labelSmall)
-                    Text(
-                        text =
-                            stringResource(
-                                R.string.plan_done_of_total,
-                                formatNumber(mastery.correct.toDouble(), locale),
-                                formatNumber(mastery.answered.toDouble(), locale),
-                            ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall.withTabularFigures(),
-                    )
-                }
-            }
         }
-        return
-    }
-
-    if (subject.notPlannedReason != null) return
-
-    val coverage = subject.coverage
-    Column(modifier.padding(horizontal = PAGE_PADDING), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        CoverageBar(studied = coverage.studied, known = coverage.known)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            LegendItem(LegendDot.Studied, stringResource(R.string.goalcontent_studied), formatProgressShare(coverage.studied, locale))
-            LegendItem(LegendDot.Known, stringResource(R.string.goalcontent_known), formatProgressShare(coverage.known, locale))
-            LegendItem(LegendDot.New, stringResource(R.string.goalcontent_new), formatProgressShare(coverage.new, locale))
-        }
+        CoverageBar(studied = bar.studied, known = bar.known, modifier = Modifier.height(8.dp))
     }
 }
 
@@ -162,15 +152,13 @@ fun CoverageLegend(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun LegendItem(
+private fun LegendItem(
     dot: LegendDot,
     label: String,
-    value: String? = null,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         LegendMark(dot)
         Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
-        if (value != null) Text(value, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"))
     }
 }
 
@@ -270,7 +258,7 @@ internal fun SubjectWrittenPractice(
     )
 }
 
-/** Main's subject aside, from 72rem: its coverage and its details. */
+/** Main's subject aside, from 72rem: a written part's standing and the subject's details. */
 @Composable
 internal fun ColumnScope.SubjectAside(
     syllabus: Syllabus,
@@ -281,10 +269,6 @@ internal fun ColumnScope.SubjectAside(
     // A written test leads with where it stands in points or levels: lessons are a small part of its time.
     if (written != null) {
         WrittenStanding(written)
-    } else if (subject.notPlannedReason == null || subject.preparation != null) {
-        AsideSection(
-            stringResource(if (subject.preparation == null) R.string.goalcontent_progress else R.string.goalcontent_preparation),
-        ) { SubjectCoverage(subject) }
     }
 
     // Details only when there's one to show: a written test has no question count, date or known lessons.
@@ -323,13 +307,6 @@ private fun SubjectDetails(
     }
 }
 
-@Composable
-private fun MindMapsLink(onClick: () -> Unit) {
-    TextButton(onClick = onClick, edge = ButtonEdge.End, size = ButtonSize.Small, leadingIcon = { ButtonIcon(R.drawable.ic_lan) }) {
-        Text(stringResource(R.string.navigation_mind_maps))
-    }
-}
-
 internal fun LazyListScope.subjectChapters(
     subject: SyllabusSubject,
     today: LocalDate,
@@ -341,19 +318,7 @@ internal fun LazyListScope.subjectChapters(
     val done = chapters.doneChapters
     val ahead = chapters.filter { it.state != SyllabusChapter.State.DONE }
 
-    sectionTitle(
-        key = "chapters-title",
-        title = { stringResource(R.string.goalcontent_chapters) },
-        detail = {
-            val locale = currentLocale()
-            stringResource(
-                R.string.goalcontent_chapters_progress,
-                formatNumber(done.size.toDouble(), locale),
-                formatNumber(chapters.size.toDouble(), locale),
-            )
-        },
-        trailing = actions.openMindMaps?.let { open -> { MindMapsLink(open) } },
-    )
+    sectionTitle(key = "chapters-title", title = { stringResource(R.string.goalcontent_chapters) })
 
     if (done.isNotEmpty()) {
         item(key = "chapters-done", contentType = "expandable") {
@@ -460,15 +425,14 @@ internal fun SyllabusChapterRow(
                 null
             }
         }
-    val quiet = chapter.state == SyllabusChapter.State.DONE || onClick == null
-    val line = chapterLine(chapter)
+    val quiet = chapter.state == SyllabusChapter.State.DONE || chapter.writing || onClick == null
     val nextDate = chapter.nextDate?.takeIf { chapter.state != SyllabusChapter.State.DONE }
     val locale = currentLocale()
 
     ListRow(
         headline = {
             Text(
-                text = numberedTitle(chapter.position, chapter.title),
+                text = chapter.title,
                 color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -476,45 +440,43 @@ internal fun SyllabusChapterRow(
         },
         onClick = onClick,
         highlighted = isNext,
-        leading = {
-            ChapterMark(
-                isNext = isNext,
-                done = chapter.state == SyllabusChapter.State.DONE,
-                skipped = chapter.known,
-                writing = chapter.writing,
-                lessonsDone = chapter.lessonsDone,
-                lessonsTotal = chapter.lessonsTotal,
-            )
-        },
-        supporting = listRowDescription(line),
+        leading = { ChapterRowMark(chapter, isNext) },
         meta = nextDate?.let { { Text(formatPlanDate(it.toJavaLocalDate(), today, locale)) } },
     )
 }
 
+/**
+ * The row's mark says what a line once did: being written (a spinner, its line said aloud), skipped because the
+ * learner knows it, next, or how far into it.
+ */
 @Composable
-private fun chapterLine(chapter: SyllabusChapter): String? =
-    when {
-        chapter.known -> {
-            stringResource(R.string.plan_skipped_known)
-        }
-
-        chapter.writing -> {
-            writingLine(chapter.far, chapter.plannedLessons, nextDate = null)
-        }
-
-        chapter.state == SyllabusChapter.State.CURRENT -> {
-            val total = chapter.lessonsTotal.toInt()
-            stringResource(
-                R.string.goalcontent_lessons_done,
-                pluralStringResource(R.plurals.goalcontent_lesson_count, total, total),
-                formatNumber(chapter.lessonsDone.toDouble(), currentLocale()),
+private fun ChapterRowMark(
+    chapter: SyllabusChapter,
+    isNext: Boolean,
+) {
+    if (chapter.writing && !isNext) {
+        val line = writingLine(chapter.far, chapter.plannedLessons, nextDate = null)
+        Box(
+            Modifier.size(markSize()).semantics { line?.let { contentDescription = it } },
+            contentAlignment = Alignment.Center,
+        ) {
+            CircularProgressIndicator(
+                Modifier.size(WRITING_SPINNER * glyphScale()),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                strokeWidth = 1.5.dp,
             )
         }
-
-        else -> {
-            null
-        }
+        return
     }
+    ChapterMark(
+        isNext = isNext,
+        done = chapter.state == SyllabusChapter.State.DONE,
+        skipped = chapter.known,
+        writing = chapter.writing,
+        lessonsDone = chapter.lessonsDone,
+        lessonsTotal = chapter.lessonsTotal,
+    )
+}
 
 /** A topic not written yet: a far one says how many lessons and from when, any other that they're on the way. */
 @Composable
@@ -524,59 +486,83 @@ internal fun writingLine(
     nextDate: KotlinLocalDate?,
 ): String? = if (far) farTopicLine(lessons?.toInt(), nextDate?.toJavaLocalDate()) else stringResource(R.string.plan_lessons_on_the_way)
 
-internal fun LazyListScope.subjectTopics(
+/** Main's `SubjectMore`: what else the subject holds, one row each: its mind maps, and what the exam asks of it. */
+@Composable
+internal fun SubjectMore(
     syllabus: Syllabus,
+    subject: SyllabusSubject,
+    actions: SubjectActions,
+) {
+    val openMindMaps = actions.openMindMaps
+    if (openMindMaps == null && subject.topics.isEmpty()) return
+
+    Column(Modifier.padding(top = SECTION_GAP)) {
+        openMindMaps?.let { open ->
+            ListRow(
+                headline = { Text(stringResource(R.string.navigation_mind_maps)) },
+                onClick = open,
+                leading = { MarkIcon(R.drawable.ic_lan) },
+            )
+        }
+        if (subject.topics.isNotEmpty()) {
+            if (openMindMaps != null) ListDivider()
+            TopicsRow(syllabus, subject, actions)
+        }
+    }
+}
+
+@Composable
+private fun TopicsRow(
+    syllabus: Syllabus,
+    subject: SyllabusSubject,
+    actions: SubjectActions,
+) {
+    val topics = subject.topics
+    val studied = subject.topicsStudied
+
+    SheetRow(
+        icon = R.drawable.ic_checklist,
+        title = stringResource(if (syllabus.fromMaterial) R.string.goalcontent_material_covers else R.string.goalcontent_exam_asks),
+        trailing = {
+            Text(
+                if (studied == null) {
+                    pluralStringResource(R.plurals.goalcontent_topic_count, topics.size, topics.size)
+                } else {
+                    pluralStringResource(
+                        R.plurals.goalcontent_topics_studied_of,
+                        topics.size,
+                        formatNumber(studied.toDouble(), currentLocale()),
+                        topics.size,
+                    )
+                },
+            )
+        },
+    ) {
+        SubjectTopics(subject, actions)
+    }
+}
+
+/** A subject's topics, grouped under the guide's headings, and where its "Asked a lot" marks come from. */
+@Composable
+internal fun SubjectTopics(
     subject: SyllabusSubject,
     actions: SubjectActions,
 ) {
     val topics = subject.topics
     val showFrequency = setsApart(topics.map { it.frequency })
 
-    sectionTitle(
-        key = "topics-title",
-        title = {
-            stringResource(
-                when {
-                    syllabus.fromMaterial -> R.string.goalcontent_topics_in_material
-                    syllabus.examDocument == ExamDocument.NOTICE -> R.string.goalcontent_topics_in_notice
-                    else -> R.string.goalcontent_topics_in_guide
-                },
-            )
-        },
-        detail = {
-            val studied = subject.topicsStudied
-            if (studied == null) {
-                pluralStringResource(R.plurals.goalcontent_topic_count, topics.size, topics.size)
-            } else {
-                pluralStringResource(
-                    R.plurals.goalcontent_topics_studied_of,
-                    topics.size,
-                    formatNumber(studied.toDouble(), currentLocale()),
-                    topics.size,
-                )
+    Column(Modifier.bleed(LIST_ITEM_INSET)) {
+        splitByHeading(topics).forEach { run ->
+            if (run.heading != null) {
+                SectionLabel(run.heading, Modifier.padding(start = LIST_ITEM_INSET, end = LIST_ITEM_INSET, top = 16.dp, bottom = 4.dp))
             }
-        },
-    )
-
-    splitByHeading(topics).forEachIndexed { runIndex, run ->
-        if (run.heading != null) {
-            item(key = "heading-$runIndex", contentType = "heading") {
-                SectionLabel(run.heading, Modifier.padding(start = PAGE_PADDING, end = PAGE_PADDING, top = 16.dp, bottom = 4.dp))
-            }
-        }
-        groupTopics(run.topics) { it.name }.forEachIndexed { index, group ->
-            item(key = "topic-$runIndex-$index", contentType = "topic") {
-                Column {
-                    if (index > 0) ListDivider()
-                    TopicGroupRow(group, showFrequency, actions, topics.size.toString().length)
-                }
+            groupTopics(run.topics) { it.name }.forEachIndexed { index, group ->
+                if (index > 0) ListDivider()
+                TopicGroupRow(group, showFrequency, actions, topics.size.toString().length)
             }
         }
     }
-
-    item(key = "topics-note", contentType = "note") {
-        TopicFrequencySource(subject, Modifier.padding(top = 12.dp))
-    }
+    TopicFrequencySource(subject)
 }
 
 /** Without [actions] its chapters only say what's there: none opens. */
@@ -771,7 +757,8 @@ private fun TopicFrequencySource(
     val source = subject.topicFrequencySource ?: return
     val publisher = sourceHost(source.url)
 
-    QuietDisclosure(stringResource(R.string.plan_sources), modifier.padding(horizontal = PAGE_PADDING)) {
+    QuietDisclosure(stringResource(R.string.plan_sources), modifier) {
+        // The note pads itself for a page; the sheet already has.
         Column(Modifier.bleed(PAGE_PADDING).padding(top = 8.dp)) {
             SectionNote(
                 annotate(
@@ -876,6 +863,7 @@ private fun MatrixGroupRow(group: TopicGroup<String>) {
 }
 
 private const val SHOWN_UPCOMING = 4
+private val WRITING_SPINNER = 14.dp
 private const val SHOWN_MATRIX_GROUPS = 2
 
 private val CHILD_INDENT = 20.dp

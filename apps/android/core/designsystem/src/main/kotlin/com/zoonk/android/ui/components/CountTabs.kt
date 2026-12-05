@@ -26,11 +26,14 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.zoonkType
 
-/** One of a page's lists: its [label], how many it holds, and what TalkBack says for both when the words alone don't. */
+/**
+ * One of a page's lists: its [label], how many it holds (none when the page's readout already says), and what TalkBack
+ * says for both when the words alone don't.
+ */
 @Immutable
 data class CountTab(
     val label: String,
-    val count: Int,
+    val count: Int? = null,
     val spoken: String? = null,
 )
 
@@ -48,7 +51,7 @@ fun CountTabs(
     modifier: Modifier = Modifier,
 ) {
     val locale = currentLocale()
-    val numbers = tabs.map { formatNumber(it.count.toDouble(), locale) }
+    val numbers = tabs.map { tab -> tab.count?.let { formatNumber(it.toDouble(), locale) }.orEmpty() }
     val labelStyle = MaterialTheme.typography.titleSmall
     val countStyle = MaterialTheme.zoonkType.data
     val measurer = rememberTextMeasurer()
@@ -79,7 +82,14 @@ fun CountTabs(
                 val label = @Composable { Text(each.label, style = labelStyle, softWrap = !fits, textAlign = TextAlign.Center) }
                 val count =
                     @Composable {
-                        Text(numbers[index], color = MaterialTheme.colorScheme.onSurfaceVariant, style = countStyle, softWrap = false)
+                        if (numbers[index].isNotEmpty()) {
+                            Text(
+                                numbers[index],
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = countStyle,
+                                softWrap = false,
+                            )
+                        }
                     }
                 if (fits) {
                     Row(

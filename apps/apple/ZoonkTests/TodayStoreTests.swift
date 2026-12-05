@@ -207,29 +207,6 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(session.sessionBar, SessionBar(completed: 2, total: 2))
     XCTAssertEqual(session.daySegments.map(\.mark), [.done, .done])
     XCTAssertEqual(session.foldedMinutes(showing: []), 9, "A hidden extra keeps its own time")
-
-    let extra = blockJSON(
-      position: 2, kind: "learn", status: "completed", id: "b2", lessonID: "l2", planItemID: nil,
-      checkpoint: nil
-    )
-    .replacingOccurrences(of: "\"extra\":false", with: "\"extra\":true")
-    let lesson = blockJSON(
-      position: 0, kind: "learn", status: "completed", id: "b0", lessonID: "l0", planItemID: nil,
-      checkpoint: nil)
-    let moment: BlockMoment = try decode(
-      """
-      {"blockId":"b2","brainPower":10,"ceremony":null,"certificates":[],
-      "blocks":[\(lesson),\(extra)],
-      "dayProgress":{"catchUp":null,"lead":"complete","lessonsComing":false,"percent":100},
-      "sessionBar":{"completed":1,"total":1},"sessionId":"s1","goalId":null,
-      "finishedChapterId":null,"deferredLessonsCount":0,
-      "minutes":{"dailyGoal":30,"done":10,"left":0,"planned":30},
-      "next":null,"completedMissions":[],"correct":1,"fullMeal":{"bonus":0,"paid":false},
-      "missions":[],"nextBlockId":null,"reached":null,"sessionCompleted":true,"total":1}
-      """)
-
-    XCTAssertEqual(moment.daySegments, [.done])
-    XCTAssertNil(moment.finishedSegment, "An extra fills no part of the day")
   }
 
   func testFinishingTheDaysLastBlockMarksItDoneWhileAnExtraIsNext() throws {
@@ -252,8 +229,8 @@ final class TodayStoreTests: XCTestCase {
       {"blockId":"b0","brainPower":10,"ceremony":null,"certificates":[],
       "blocks":[\(lesson),\(extra)],
       "dayProgress":{"catchUp":null,"lead":"complete","lessonsComing":false,"percent":100},
-      "sessionBar":{"completed":1,"total":1},"sessionId":"s1","goalId":null,
-      "finishedChapterId":null,"deferredLessonsCount":0,
+      "sessionBar":{"completed":1,"total":1},"sessionId":"s1","localDate":"2026-09-30","goalId":null,
+      "finishedChapterId":null,"alternativePosition":null,"held":null,"deferredLessonsCount":0,
       "minutes":{"dailyGoal":30,"done":10,"left":0,"planned":30},
       "next":{"block":\(extra),"opensInPlayer":false,"target":{"kind":"block","blockId":"b1"}},
       "completedMissions":[],"correct":1,"fullMeal":{"bonus":0,"paid":false},"missions":[],
@@ -265,6 +242,157 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(finished.state, .done)
     XCTAssertEqual(finished.nextBlock?.id, "b1")
     XCTAssertEqual(moment.upNext?.id, "b1", "The lesson end's Continue opens the extra")
+  }
+
+  func testACompletionHoldingTheNextLessonKeepsItsCapAndFreeStepOnTheDay() throws {
+    let session = try day(
+      blocks: [
+        block(position: 0, id: "b0"),
+        block(position: 1, kind: "learn", id: "b1", lessonID: "l1"),
+        block(position: 2, id: "b2"),
+      ],
+      nextPosition: 0, id: "s1")
+    let moment = try heldPracticeCompletion()
+
+    let finished = session.finishing(moment)
+
+    XCTAssertEqual(finished.nextBlock?.id, "b1")
+    XCTAssertEqual(finished.held?.helpLimit, .limitReached(period: .day, tier: .free))
+    XCTAssertEqual(finished.alternative?.id, "b2", "Up next offers the step that stays free")
+  }
+
+  func testGoingOnAfterStoppingFromUpNextShowsTheDayNotTheStoryAgain() throws {
+    let playback = SessionPlayback()
+    playback.finish(try heldPracticeCompletion())
+
+    playback.stop(sessionID: "s1")
+    playback.resume(sessionID: "s1")
+
+    XCTAssertNil(playback.moment)
+    XCTAssertNil(playback.stoppedSessionID)
+  }
+
+  func testTheStoryEndsOnTheLatestReadAfterAnotherDeviceFinishesTheDay() throws {
+    let playback = SessionPlayback()
+    playback.finish(try heldPracticeCompletion())
+    XCTAssertEqual(playback.moment?.sessionCompleted, false)
+
+    let finished = try day(blocks: [], nextPosition: nil, id: "s1")
+    XCTAssertEqual(SessionStoryEnding(.loaded(finished)), .dayEnd)
+  }
+
+  func testAStoryCanRetryAFailedSessionRead() {
+    XCTAssertEqual(SessionStoryEnding(.loading), .waiting)
+    XCTAssertEqual(SessionStoryEnding(.failed(.network)), .failed)
+  }
+
+  func testTheStorySkipsUpNextOnlyForStopsWithTheirOwnStartScreen() {
+    for screen in [StudyBlock.Screen.challenge, .essay, .pattern] {
+      XCTAssertTrue(screen.hasOwnStartScreen, screen.rawValue)
+    }
+
+    for screen in [StudyBlock.Screen.lesson, .mistakesPractice, .session, .unknown] {
+      XCTAssertFalse(screen.hasOwnStartScreen, screen.rawValue)
+    }
+  }
+
+  func testTodayCapsTheHeldNextLessonEvenWhenAWaitingCheckpointFollows() throws {
+    let lesson = try block(position: 0, kind: "learn", id: "b0", lessonID: "l0")
+    let checkpoint: StudyBlock = try decode(
+      blockJSON(
+        position: 1, kind: "checkpoint", status: "pending", id: "b1", lessonID: nil,
+        planItemID: nil, checkpoint: nil
+      ).replacingOccurrences(of: #""waitReason":null"#, with: #""waitReason":"lessons""#))
+    var session = try day(blocks: [lesson], nextPosition: 0, id: "s1")
+    session.blocks.append(checkpoint)
+    session.held = StudyNextHold(
+      limit: .init(availableAt: nil, period: "rolling30Days", tier: .free))
+
+    XCTAssertEqual(try today(session: session, allowance: cappedLessons).cappedPositions, [0])
+  }
+
+  func testTodayKeepsAnAlreadyClaimedNextLessonOpenWithoutAHold() throws {
+    let session = try day(
+      blocks: [
+        block(position: 0, kind: "learn", id: "b0", lessonID: "l0"),
+        block(position: 1, kind: "learn", id: "b1", lessonID: "l1"),
+      ],
+      nextPosition: 0, id: "s1")
+
+    XCTAssertEqual(try today(session: session, allowance: cappedLessons).cappedPositions, [1])
+  }
+
+  private var cappedLessons: LearnerAllowance {
+    LearnerAllowance(
+      tier: "free",
+      items: [
+        .init(
+          kind: "lessonStart", remaining: 0, dailyLimit: nil, rollingLimit: 20, totalLimit: nil,
+          usedToday: 0, usedLast30Days: 20, usedTotal: 20, availableAt: nil)
+      ])
+  }
+
+  func testTheLastLessonKeepsItsEarnedTestOutOnTheLastBeat() throws {
+    let earned = try moment(blockID: "b0", nextBlockID: nil, testOutChapterID: "c1")
+    let ending = SessionStoryContinuation(moment: earned, next: nil)
+
+    XCTAssertEqual(ending, .dayEnd)
+    XCTAssertEqual(ending.lastTestOutChapter(for: earned), "c1")
+  }
+
+  func testTheStoryKeepsItsEarnedTestOutBeforeATaskWithItsOwnStart() throws {
+    let earned = try moment(blockID: "b0", nextBlockID: "b1", testOutChapterID: "c1")
+
+    for screen in [StudyBlock.Screen.challenge, .essay, .pattern] {
+      let next = try storyNextBlock(screen)
+      let ending = SessionStoryContinuation(moment: earned, next: next)
+
+      XCTAssertEqual(ending, .ownStart(next))
+      XCTAssertEqual(ending.lastTestOutChapter(for: earned), "c1", screen.rawValue)
+    }
+  }
+
+  func testTheLastBeatAddsNoTestOutWithoutAnOfferOrWhenUpNextHoldsIt() throws {
+    let final = try moment(blockID: "b0", nextBlockID: nil)
+    XCTAssertNil(SessionStoryContinuation(moment: final, next: nil).lastTestOutChapter(for: final))
+
+    let ongoing = try moment(blockID: "b0", nextBlockID: "b1")
+    let challenge = try storyNextBlock(.challenge)
+    let ending = SessionStoryContinuation(moment: ongoing, next: challenge)
+    XCTAssertEqual(ending, .ownStart(challenge))
+    XCTAssertNil(ending.lastTestOutChapter(for: ongoing))
+
+    let earned = try moment(blockID: "b0", nextBlockID: "b1", testOutChapterID: "c1")
+    let upNext = SessionStoryContinuation(moment: earned, next: try storyNextBlock(.lesson))
+    XCTAssertEqual(upNext, .upNext)
+    XCTAssertEqual(earned.testChapterID, "c1")
+    XCTAssertNil(upNext.lastTestOutChapter(for: earned))
+  }
+
+  func testADuelStoryHasAnUpNextStepOnlyWhenTheDayHasOneForIt() throws {
+    let continuing = try moment(blockID: "b0", nextBlockID: "b1")
+    XCTAssertTrue(SessionStoryContinuation.hasUpNextAfterDuel(continuing))
+
+    let done = try moment(blockID: "b0", nextBlockID: nil)
+    XCTAssertFalse(SessionStoryContinuation.hasUpNextAfterDuel(done))
+  }
+
+  private func storyNextBlock(_ screen: StudyBlock.Screen) throws -> StudyBlock {
+    try decode(
+      blockJSON(
+        position: 1, kind: "practice", status: "pending", id: "b1", lessonID: nil, planItemID: nil,
+        checkpoint: nil
+      ).replacingOccurrences(of: #""screen":"session""#, with: #""screen":"\#(screen.rawValue)""#))
+  }
+
+  func testALessonStoryKeepsItsSoundsPreferenceOnlyForThatLesson() throws {
+    let moment = try heldPracticeCompletion()
+    let playback = SessionPlayback()
+    playback.finish(lesson: moment, beats: moment.storyBeats, soundsEnabled: false)
+
+    XCTAssertEqual(playback.lessonStory?.soundsEnabled, false)
+    playback.finish(moment)
+    XCTAssertNil(playback.lessonStory)
   }
 
   func testAWeekDayFillsByItsListNeverByMinutes() throws {
@@ -280,30 +408,6 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(try day(completed: 1, total: 4, hitGoal: false, minutes: 90).share, 0.25)
     XCTAssertEqual(try day(completed: 0, total: 0, hitGoal: false, minutes: 40).share, 0)
     XCTAssertEqual(try day(completed: 2, total: 3, hitGoal: true, minutes: 5).share, 1)
-  }
-
-  func testABlockDoneBeforeTheNextOneFillsItsOwnPartOfTheMomentsMeter() throws {
-    let lesson = blockJSON(
-      position: 0, kind: "learn", status: "pending", id: "b0", lessonID: "l0", planItemID: nil,
-      checkpoint: nil)
-    let review = blockJSON(
-      position: 1, kind: "review", status: "completed", id: "b1", lessonID: nil, planItemID: nil,
-      checkpoint: nil)
-    let moment: BlockMoment = try decode(
-      """
-      {"blockId":"b1","brainPower":10,"ceremony":null,"certificates":[],
-      "blocks":[\(lesson),\(review)],
-      "dayProgress":{"catchUp":null,"lead":"done","lessonsComing":false,"percent":50},
-      "sessionBar":{"completed":1,"total":2},"sessionId":"s1","goalId":null,
-      "finishedChapterId":null,"deferredLessonsCount":0,
-      "minutes":{"dailyGoal":30,"done":10,"left":20,"planned":30},
-      "next":{"block":\(lesson),"opensInPlayer":false,"target":{"kind":"block","blockId":"b0"}},
-      "completedMissions":[],"correct":1,"fullMeal":{"bonus":0,"paid":false},"missions":[],
-      "nextBlockId":"b0","reached":null,"sessionCompleted":false,"total":1}
-      """)
-
-    XCTAssertEqual(moment.daySegments, [.current, .done])
-    XCTAssertEqual(moment.finishedSegment, 1)
   }
 
   func testOnlyLessonsBeingWrittenOrAwaitingPreparationGetAReservedSegment() throws {
@@ -472,6 +576,33 @@ final class TodayStoreTests: XCTestCase {
 
     XCTAssertEqual(destination, .questionBlock(blockID: "b1"))
     XCTAssertEqual(store.sessionID, "s9", "the session screen shows the session it opened in")
+  }
+
+  func testACompletedBlockLinkReadsItsStoryWithoutOpeningTheBlockAgain() async throws {
+    let finished = try block(position: 0, kind: "learn", id: "b1", status: "completed")
+    let next = try block(position: 1, kind: "review", id: "b2")
+    let session = try day(blocks: [finished, next], nextPosition: 1, id: "s1")
+    let view = try today(session: session)
+    let saved = CompletionStory(beats: try heldPracticeCompletion().storyBeats)
+    let api = StudyAPIStub(today: .day(view), session: session, blockStory: saved)
+    let cache = signedInCache()
+    let todayStore = TodayStore(api: api, cache: cache)
+    let study = StudySessionStore(api: api, cache: cache, today: todayStore)
+    let router = AppRouter(openBlock: AppRouter.openingTodayBlocks(today: todayStore))
+
+    let destination = await router.open(blockID: "b1").destination
+    let requested = CompletedStudyBlock(sessionID: "s1", blockID: "b1")
+    XCTAssertEqual(destination, .blockStory(requested))
+    XCTAssertEqual(router.playback.readback, requested)
+    XCTAssertEqual(router.tasks.last, .session)
+
+    let story = study.blockStory(requested)
+    await story.load()
+    XCTAssertEqual(story.value, saved)
+    let openings = await api.openedBlocks
+    let reads = await api.blockStoryReads
+    XCTAssertEqual(openings, [])
+    XCTAssertEqual(reads, [requested])
   }
 
   func testABlockLinkThatFailsSaysSoOnlyWhileTheLearnerStaysWhereTheyTapped() async throws {
@@ -834,16 +965,6 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(destination, .today)
     let reads = await api.todayReads
     XCTAssertEqual(reads, 2, "earlier work shows on Today")
-  }
-
-  func testAMilestoneCeremonyShowsOnceOnTheSessionScreen() {
-    let api = StudyAPIStub()
-    let cache = signedInCache()
-    let store = StudySessionStore(api: api, cache: cache, today: TodayStore(api: api, cache: cache))
-    let belt = Milestone(id: "m1", key: "yellow", kind: "belt")
-
-    XCTAssertTrue(store.claimCeremony(belt))
-    XCTAssertFalse(store.claimCeremony(belt), "the block's moment and the summary carry it")
   }
 
   func testStoppingForTodayEndsTheBlockAndShowsTheSummary() async {
@@ -1284,29 +1405,34 @@ private func planChange(
     """)
 }
 
-private func today(session: StudyDay, planChange: TodayView.PlanChange? = nil) throws
+private func today(
+  session: StudyDay, planChange: TodayView.PlanChange? = nil, allowance: LearnerAllowance? = nil
+) throws
   -> TodayView
 {
   TodayView(
-    earlierWork: [], exam: nil, examChoice: nil, focusTest: nil,
+    allowance: allowance, earlierWork: [], exam: nil, examChoice: nil, focusTest: nil,
     goal: try decode(
       #"{"dateEstimated":false,"daysLeft":null,"id":"g1","kind":"learn","title":"Goal"}"#),
     insight: nil, mockFunding: nil, notice: nil,
     planChange: planChange, progress: nil, session: session, sourceChange: nil,
-    studiedToday: false, suggestedGoal: nil, uploadRequest: nil, weeklyChallenge: nil)
+    studiedToday: false, suggestedGoal: nil, uploadRequest: nil, weeklyActivities: nil)
 }
 
-private func moment(blockID: String, nextBlockID: String?) throws -> BlockMoment {
-  try decode(
+private func moment(blockID: String, nextBlockID: String?, testOutChapterID: String? = nil) throws
+  -> BlockMoment
+{
+  let testOut = testOutChapterID.map { #"{"chapterId":"\#($0)"}"# } ?? "null"
+  return try decode(
     """
     {"blockId":"\(blockID)","brainPower":10,"ceremony":null,"certificates":[],
     "blocks":[\(blockJSON(position: 0, kind: "learn", status: "completed", id: blockID, lessonID: "l0", planItemID: nil, checkpoint: nil)),\(blockJSON(position: 1, kind: "practice", status: "pending", id: "b1", lessonID: nil, planItemID: nil, checkpoint: nil))],
     "dayProgress":{"catchUp":null,"lead":"done","lessonsComing":false,"percent":50},"sessionBar":{"completed":1,"total":2},
-    "sessionId":"s1","goalId":null,"finishedChapterId":null,"deferredLessonsCount":0,"minutes":{"dailyGoal":30,"done":10,"left":20,"planned":30},
+    "sessionId":"s1","localDate":"2026-09-30","goalId":null,"finishedChapterId":null,"alternativePosition":null,"held":null,"deferredLessonsCount":0,"minutes":{"dailyGoal":30,"done":10,"left":20,"planned":30},
     "next":{"block":\(blockJSON(position: 1, kind: "practice", status: "pending", id: "b1", lessonID: nil, planItemID: nil, checkpoint: nil)),"opensInPlayer":false,"target":{"kind":"block","blockId":"b1"}},
     "completedMissions":[],"correct":1,"fullMeal":{"bonus":0,"paid":false},"missions":[],
     "nextBlockId":\(json(nextBlockID)),"reached":null,"sessionCompleted":\(nextBlockID == nil),
-    "total":1}
+    "testOutOffer":\(testOut),"total":1}
     """)
 }
 
@@ -1364,48 +1490,6 @@ final class SuggestedGoalAnswerTests: XCTestCase {
   }
 }
 
-@MainActor
-final class BuddyMissionTapTests: XCTestCase {
-  /// A tap, Zu's page left and back while it opens, a tap again: the first tap finishing belongs
-  /// to the visit that left, so the next visit's stays busy and opens its mission once.
-  func testATapFromAVisitThatLeftLeavesTheNextVisitsTapAlone() async throws {
-    let opening = try opening(#"{"blockId":"b1","kind":"session","sessionId":"s1"}"#)
-    let api = StudyAPIStub(openings: [opening, opening], holdsOpening: true)
-    let cache = signedInCache()
-    let consumed = cache.resource(audience: .signedIn, domains: [.userProgress]) { _ in 1 }
-    await consumed.load()
-    let today = TodayStore(api: api, cache: cache)
-    let tap = BuddyMissionTap()
-    var opened = 0
-    let places = TutorPlaces { _ in opened += 1 }
-    let row = BuddyMissionTap.Row(blockID: "b1", isFirstStep: false)
-
-    tap.open(row, today: today, places: places) {}
-    try await api.waitForHeldCall()
-    tap.cancel()
-    let cleared = tap.opening == nil
-    XCTAssertTrue(cleared, "The next visit starts with no tap")
-
-    guard cleared else {
-      return
-    }
-
-    tap.open(row, today: today, places: places) {}
-    try await api.waitForHeldCall(count: 2)
-    await api.releaseHeldCall()
-    try await waitForTestCondition("The first opening did not finish") {
-      await api.completedOpenings == 1 && consumed.isInvalidated
-    }
-    XCTAssertEqual(tap.opening, row, "The next visit's tap is still opening")
-    XCTAssertEqual(opened, 0, "The first visit's tap opens nothing")
-
-    await api.releaseHeldCall()
-    try await waitForTestCondition("The opening never finished") { tap.opening == nil }
-    XCTAssertNil(tap.opening)
-    XCTAssertEqual(opened, 1, "The next visit's tap opens its mission")
-  }
-}
-
 actor StudyAPIStub: StudyAPIClient {
   private let opened: OpenedStudyDay?
   private var openings: [StudyBlockOpening]
@@ -1414,6 +1498,8 @@ actor StudyAPIStub: StudyAPIClient {
   private let extraBlock: StudyBlock?
   private var today: TodayContent
   private let session: StudyDay?
+  private let blockStory: CompletionStory?
+  private(set) var blockStoryReads: [CompletedStudyBlock] = []
   private var decided: TodayView.PlanChange?
   private var skipReply: (StudySkipResult.Status, TodayContent)?
   private(set) var skipRequests: [StudySkipRequest] = []
@@ -1449,6 +1535,7 @@ actor StudyAPIStub: StudyAPIClient {
     openError: APIError? = nil, writeOutcome: LessonWritingOutcome = .writing(run: "run-1"),
     extraBlock: StudyBlock? = nil, today: TodayContent = .goalNotActive, session: StudyDay? = nil,
     decided: TodayView.PlanChange? = nil, holdsOpening: Bool = false,
+    blockStory: CompletionStory? = nil,
     unwrittenLessons: Set<String> = [], unreachableLessons: Set<String> = [],
     readiness: Components.Schemas.LessonReadiness = .init(
       alternative: nil, generationId: nil, kind: .lesson, setAside: false, status: .ready),
@@ -1459,6 +1546,7 @@ actor StudyAPIStub: StudyAPIClient {
     self.readiness = readiness
     self.holdsReadiness = holdsReadiness
     self.session = session
+    self.blockStory = blockStory
     self.decided = decided
     self.opened = opened
     self.openings = openings
@@ -1663,9 +1751,14 @@ actor StudyAPIStub: StudyAPIClient {
     throw APIError.unavailable
   }
 
-  func claimSummaryVisit(token: String, sessionID: String, visitID: UUID) async throws
-    -> SummaryVisitDecision
-  {
+  func getBlockStory(token: String, block: CompletedStudyBlock) async throws -> CompletionStory? {
+    blockStoryReads.append(block)
+    return blockStory
+  }
+
+  func claimSummaryVisit(
+    token: String, sessionID: String, visitID: UUID, kind: SummaryVisitKind
+  ) async throws -> SummaryVisitDecision {
     throw APIError.unavailable
   }
 
@@ -1781,4 +1874,33 @@ extension MutationResult {
   fileprivate var destination: Value? {
     if case .done(let value) = self { value } else { nil }
   }
+}
+
+/// A practice finished with the day's next lesson held by the free cap and a practice left.
+@MainActor
+private func heldPracticeCompletion() throws -> BlockMoment {
+  let done = blockJSON(
+    position: 0, kind: "practice", status: "completed", id: "b0", lessonID: nil,
+    planItemID: nil, checkpoint: nil)
+  let lesson = blockJSON(
+    position: 1, kind: "learn", status: "pending", id: "b1", lessonID: "l1", planItemID: nil,
+    checkpoint: nil)
+  let free = blockJSON(
+    position: 2, kind: "practice", status: "pending", id: "b2", lessonID: nil, planItemID: nil,
+    checkpoint: nil)
+  return try decode(
+    """
+    {"blockId":"b0","brainPower":10,"ceremony":null,"certificates":[],
+    "blocks":[\(done),\(lesson),\(free)],
+    "dayProgress":{"catchUp":null,"lead":"left","lessonsComing":false,"percent":33},
+    "sessionBar":{"completed":1,"total":3},"sessionId":"s1","localDate":"2026-09-30","goalId":null,
+    "finishedChapterId":null,"alternativePosition":2,
+    "held":{"status":"limitReached","limit":{"availableAt":null,"limit":3,"period":"day",
+    "resource":"lessonStart","tier":"free"}},"deferredLessonsCount":0,
+    "minutes":{"dailyGoal":30,"done":10,"left":20,"planned":30},
+    "next":{"block":\(lesson),"opensInPlayer":true,"target":{"kind":"block","blockId":"b1"}},
+    "completedMissions":[],"correct":1,"fullMeal":{"bonus":0,"paid":false},"missions":[],
+    "nextBlockId":"b1","reached":null,"sessionCompleted":false,"total":1}
+    """)
+
 }

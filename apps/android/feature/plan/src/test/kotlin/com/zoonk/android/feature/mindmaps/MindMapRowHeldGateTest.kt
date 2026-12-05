@@ -14,6 +14,8 @@ import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.onAllNodesSaying
+import com.zoonk.android.ui.testing.onNodeSaying
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -49,14 +51,14 @@ class MindMapRowHeldGateTest {
                 }
             }
         }
-        rule.onNodeWithText("You've used your mind maps").assertExists()
+        rule.onNodeSaying("You've used your mind maps").assertExists()
         val before =
             rule
                 .onNodeWithText("Following row")
                 .getBoundsInRoot()
                 .top.value
         clock.passOpening()
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("You've used your mind maps").fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(10_000) { rule.onAllNodesSaying("You've used your mind maps").fetchSemanticsNodes().isEmpty() }
         return before to
             rule
                 .onNodeWithText("Following row")

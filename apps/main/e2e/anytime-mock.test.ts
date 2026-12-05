@@ -340,7 +340,7 @@ test.describe("Mocks whenever the learner wants", () => {
     const start = page.getByRole("button", { name: "Start" });
     const keepStudying = page.getByRole("link", { name: "Keep studying" });
     const exam = page.getByRole("radiogroup", { name: "The exam" });
-    await expect(start).toBeDisabled();
+    await expect(start).toBeEnabled();
 
     await exam.getByText("The full exam", { exact: true }).click();
     const startBox = await start.boundingBox();

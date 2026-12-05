@@ -2,19 +2,14 @@
 <!-- eloqnt-fingerprints-v1
 {
   "reminders_cancel": "d85c9d78af6a3fff11a2433dbe764f121184dca85705f7ed52ceb59122537569",
+  "reminders_change": "d10dbb48ede006c8ba8dc2dece2dad7f0e009195997d23800752d3f3105df14e",
   "reminders_channel_description": "74427a47f4bc1c7b3aa781892b2d6c98687600a8e6ae13831e5cc127b7324cf0",
   "reminders_channel_name": "4536d4010f4459f958a45c7cf968b7e705a6e1a8a2e0112a633cfe860ccd2397",
   "reminders_email": "c42cea069747a5462e60b14c49556745537a98b1a2eea548190f264b6a9870ba",
   "reminders_email_instead": "099c65dff4e27384d3cc80988685c9021e39b22773d73c363ef4f47f4e1e03e8",
   "reminders_email_needs_account": "a958726df123af7bc80954b6800d9f39db4d0c68ef4b2ce84dfc0b33804c8e3b",
-  "reminders_email_on": "117948a99c98533bdd66bc4f62777638b214f0b3301d3cb3f1c8c70208246e8e",
-  "reminders_line": "83ba73a17fc1fa3f21dbbca24d85d07f747360b2015e1725405ff9d861485dfd",
-  "reminders_no_thanks": "68b41e450158581e347f003c8a48b2d67d7e5f77d6cd15369b73614cb2d5dbe9",
   "reminders_not_now": "eae25cef6d3351e8e7d88df484e93bd3e4e44ab602c464b87f609b165d41a40d",
   "reminders_notifications_off": "fb6a418df6c3c9f6a1a0e6e960dbcef2dfd15d629cc03705a6c6136ced971cd8",
-  "reminders_offer_body": "f9021cddd5893469d6c036488cac840838dab5a711846843ca143ae0026c1ec9",
-  "reminders_offer_title": "e3967601ff5b80a53e707c72bbc8a522bf5645e155ce42524378853e60c0bb54",
-  "reminders_on": "4234ee75213a07980946487c42e85ca45c57d4081472893b3c70b81e2ef3b9e6",
   "reminders_open_settings": "325da0939b326683ddecb8a5c760469fd782924efea3d971d15a24123dfacfb2",
   "reminders_permission_body": "cc1901d25cab36d2d65e8cd8249ca72175a1e3d4f3bc0529b3fae25ad7fd19e8",
   "reminders_permission_continue": "13778e82dfa01c5a90919192312fee46bd337443f6c35aeb0573d6ac8cb6b3fc",
@@ -22,9 +17,11 @@
   "reminders_push": "a5add4142003bc6a5c710d886c7d9a09d19629e66389ccd9ec537d3f04448b8a",
   "reminders_quiet": "3cf3a111b5d2e0f1a1b8dca3c45b688dc099d86c4e4bd46089d51815c8011baf",
   "reminders_remind_me": "dbdc196a1d54cf95921749099d09dc9b0d685fdcedb35c4a9496b0ba3eee6817",
+  "reminders_row_detail": "608155b77d89989fc24c78d014355ec2a64905f7971e5cb23cad60f059794a51",
   "reminders_save": "ffd7f5ecd82d3ce6b201bdd9e197bd533a346f15c93adac15e5f74957afb08ef",
   "reminders_save_failed": "45019847f762471d84fa11c92480d36d5f927374500596a0781be0fa3e5da941",
-  "reminders_study_days": "be24f24b17fa99f24bb428fe6b6cb9da1b19c2869ae55fcf14715ac6bc2c4400",
+  "reminders_study_days_label": "a55adc26837e5a2e96b32ec3fd8bc0f73deb9b03b9f07f6816cbac531ed1392b",
+  "reminders_study_days_open": "5b9865e12ee3f30a61ba98d5a916b41cf854f9348e84ab4aa337ba32ad78a2e9",
   "reminders_this_device": "58ac697cadabbea2f76f9d3a5772cc9d98a73f654af70dacbdd67ca10c4275da",
   "reminders_time": "edee9c9a12dbccb98b1f2fa584d33db4319373e67de6279f23d48c69826c851d",
   "reminders_time_title": "2c0174bfc49e1174b80072159e312da1decade95db3e4abea3e870e2b2417a58",
@@ -37,21 +34,9 @@
     <string name="reminders_channel_name">Promemoria di studio</string>
     <!-- Under the channel's name in Android's settings. -->
     <string name="reminders_channel_description">Un promemoria nei tuoi giorni di studio, se non hai ancora finito di studiare.</string>
-    <!-- Under the reminders page's title: what reminders do; %1$s is the link "study days", which opens the Plan. -->
-    <string name="reminders_line">Un promemoria nei tuoi %1$s, se non hai ancora finito di studiare.</string>
-    <!-- Link to the Plan inside "One reminder on your study days…" -->
-    <string name="reminders_study_days">giorni di studio</string>
-    <!-- A card under a finished lesson's result, offering a daily study reminder on the phone. -->
-    <string name="reminders_offer_title">Vuoi un promemoria per studiare?</string>
-    <!-- %1$s is a time of day, such as "7:00 PM". -->
-    <string name="reminders_offer_body">Alle %1$s nei giorni in cui studi.</string>
     <string name="reminders_remind_me">Ricordamelo</string>
-    <!-- Declines the offer, which isn't shown again. Portuguese: "Agora não" (ungendered). -->
-    <string name="reminders_no_thanks">No, grazie</string>
-    <!-- After the learner said yes to reminders on the phone. -->
-    <string name="reminders_on">I promemoria sono attivi.</string>
-    <!-- After the learner chose email reminders instead. -->
-    <string name="reminders_email_on">I promemoria via email sono attivi.</string>
+    <!-- Under "Remind me" on the day's end: when the study reminder comes. -->
+    <string name="reminders_row_detail">Nei tuoi giorni di studio</string>
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">Le notifiche per Zoonk sono disattivate.</string>
     <!-- Opens Android's notification settings for Zoonk. -->
@@ -71,6 +56,12 @@
     <string name="reminders_title">Promemoria</string>
     <!-- The time of day a reminder goes out, not an amount of time. -->
     <string name="reminders_time">Orario</string>
+    <!-- Opens the list of times to pick when the study reminder goes out. -->
+    <string name="reminders_change">Cambia</string>
+    <!-- Small label over the seven weekday marks on Reminders: the days the learner's plan has them study. -->
+    <string name="reminders_study_days_label">Giorni di studio</string>
+    <!-- Names the row of study day marks on Reminders, which opens the plan to change them, such as "Study days: Monday, Tuesday. Change them in your plan". -->
+    <string name="reminders_study_days_open">Giorni di studio: %1$s. Modificali nel tuo piano</string>
     <string name="reminders_email">Promemoria via email</string>
     <!-- Guests have no email address yet. -->
     <string name="reminders_email_needs_account">Crea un account per ricevere i promemoria via email</string>

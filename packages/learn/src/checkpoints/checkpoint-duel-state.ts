@@ -24,6 +24,8 @@ export type CheckpointDuelState = {
   phase: DuelPhase;
   reinforcementLessons: number;
   selected: CheckpointAnswer | null;
+  /** Right answers in a row, up to the last one given. */
+  streak: number;
   transcripts: Record<string, Transcript>;
   verdicts: Record<string, boolean>;
 };
@@ -42,6 +44,14 @@ type CheckpointDuelAction =
   | { completion: StudyBlockCompletionView; type: "finished" }
   | { type: "next" }
   | { type: "pending" };
+
+function getStreak(checkpoint: CheckpointView): number {
+  const asked = checkpoint.questions.flatMap((question) =>
+    question.answered ? [question.answered.isCorrect] : [],
+  );
+
+  return asked.length - 1 - asked.lastIndexOf(false);
+}
 
 export function createDuelState(checkpoint: CheckpointView): CheckpointDuelState {
   const verdicts = Object.fromEntries([
@@ -64,6 +74,7 @@ export function createDuelState(checkpoint: CheckpointView): CheckpointDuelState
       checkpoint.status === "completed" || checkpoint.endedWithoutQuestions ? "result" : "duel",
     reinforcementLessons: checkpoint.reinforcementLessons,
     selected: null,
+    streak: getStreak(checkpoint),
     transcripts: {},
     verdicts,
   };
@@ -99,6 +110,7 @@ export function checkpointDuelReducer(
         pending: false,
         reinforcementLessons: action.reinforcementLessons ?? state.reinforcementLessons,
         selected: null,
+        streak: action.isCorrect ? state.streak + 1 : 0,
         transcripts: action.recording
           ? { ...state.transcripts, [action.recording.setId]: action.recording.transcript }
           : state.transcripts,
@@ -143,6 +155,7 @@ export function getDuelScore({
     kind: checkpoint.kind,
     passMark: checkpoint.passMark,
     questions,
+    weeklyActivity: checkpoint.weeklyActivity,
   });
 
   return {

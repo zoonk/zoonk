@@ -154,7 +154,7 @@ internal fun multipleChoice(id: String) =
         content =
             """{"options":[{"feedback":"Yes.","id":"bed","isCorrect":true,"text":"On the bed"},{"feedback":"No.","id":"sofa",
                 "isCorrect":false,"text":"On the sofa"}],
-               "question":"Where is the cat?"}""",
+               "question":"El gato está en la cama. Where is the cat?"}""",
     )
 
 internal fun alphabet(

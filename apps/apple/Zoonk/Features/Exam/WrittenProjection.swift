@@ -201,17 +201,16 @@ struct PointsReadout: View {
   var decimals: Int?
 
   var body: some View {
-    HStack(alignment: .lastTextBaseline, spacing: 6) {
-      Text(verbatim: WritingLabels.range(range, decimals: decimals, headline: true))
-        .typeStyle(.momentReadout)
-        .monospacedDigit()
-      Text(
-        "of \(WritingLabels.partPoints(max))", tableName: "Essay"
+    FigureLine(
+      AttributedString(
+        localized:
+          "**\(WritingLabels.range(range, decimals: decimals, headline: true))** of \(WritingLabels.partPoints(max))",
+        table: "Essay",
+        comment:
+          "Estimated points on a written answer or part, the range in bold drawn large and the words small, like “54–61 of 100”."
       )
-      .typeStyle(.body)
-      .foregroundStyle(.mutedForeground)
-    }
-    .accessibilityElement(children: .combine)
+    )
+    .monospacedDigit()
   }
 }
 

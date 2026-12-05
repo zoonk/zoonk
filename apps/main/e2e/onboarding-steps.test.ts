@@ -152,10 +152,10 @@ test.describe("When a wait can't go on", () => {
     await stopRuns({ entityId: goal.id, page });
     await page.goto(`/start/${goal.id}`);
 
-    const failed = page.getByRole("alert").filter({ hasText: "Something went wrong on our side" });
+    const failed = page.getByRole("heading", { name: "Building your plan stopped" });
     await expect(failed).toBeVisible();
     await expect(page.getByRole("button", { name: "Adjust plan" })).toBeHidden();
-    await failed.getByRole("button", { name: "Try again" }).click();
+    await page.getByRole("button", { name: /^Try again/u }).click();
 
     await expect
       .poll(async () => {

@@ -85,7 +85,7 @@ function saysWhy(state: FindingState): boolean {
 
 /**
  * Closes the finding `id` on every picture under `root` that holds it. One the PR must fix never
- * goes to an issue: it closes fixed, or by an exception the user granted. So does a scan finding
+ * goes to an issue: it closes fixed, or by an exception the agent that owns the PR records. So does a scan finding
  * (V1 to V3) on what the PR drew, which the builder's reading of the screen never closes, and no
  * finding closes fixed by a commit the picture it was read on already had.
  */
@@ -127,7 +127,7 @@ export async function resolveFinding({
 
   if (state.state === "not-a-fault" && drawn) {
     throw new Error(
-      `${id} is a ${drawn.rule} finding on what this PR drew, raised by a reader who saw only the picture: an explanation changes nothing a learner sees. Redraw it by the carrier order (show-first.md, "When a finding asks for more"), resolve it with --fixed <commit> and retake the picture, or use --exception "<who granted it>" when the user granted one.`,
+      `${id} is a ${drawn.rule} finding on what this PR drew, raised by a reader who saw only the picture: an explanation changes nothing a learner sees. Redraw it by the carrier order (show-first.md, "When a finding asks for more"), resolve it with --fixed <commit> and retake the picture, or, when you own the PR and judge it should stay, record --exception "<you>" yourself without asking the user and list it under Judgment calls.`,
     );
   }
 
@@ -147,7 +147,7 @@ export async function resolveFinding({
 
   if (state.state === "issue" && owed) {
     throw new Error(
-      `${id} is one this PR must fix: the PR brought it, and it misleads a learner or breaks rule ${owed.rule}. Fix it and resolve it with --fixed <commit>, or --exception "<who granted it>" when the user granted one.`,
+      `${id} is one this PR must fix: the PR brought it, and it misleads a learner or breaks rule ${owed.rule}. Fix it and resolve it with --fixed <commit>, or, when you own the PR and judge it should stay, record --exception "<you>" yourself without asking the user and list it under Judgment calls.`,
     );
   }
 

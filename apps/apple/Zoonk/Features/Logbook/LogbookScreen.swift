@@ -81,9 +81,8 @@ struct LogbookScreen: View {
         }
       }
       .loads(recap)
-      .barName(
-        Text("Weekly summary", tableName: "Session", comment: "The weekly summary's name")
-      )
+      .navigationTitle(weekRange(recap.value))
+      .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(role: .close) {
@@ -92,6 +91,15 @@ struct LogbookScreen: View {
         }
       }
     }
+  }
+
+  /// The week's dates as the bar's title, as main's; the summary's name until the week is read.
+  private func weekRange(_ recap: WeeklyRecap?) -> Text {
+    guard let recap else {
+      return Text("Weekly summary", tableName: "Session", comment: "The weekly summary's name")
+    }
+
+    return Text(PlanDate.range(from: recap.weekStart, to: recap.weekEnd, today: PlanDate.today()))
   }
 
   /// A guest has no name of their own: their placeholder would read "What a week, Guest!".
@@ -104,11 +112,10 @@ struct LogbookScreen: View {
   }
 }
 
-/// Main's one screen: the week's days, two numbers, then a row for each thing that happened. A
-/// row with nothing to count isn't drawn.
+/// Main's one screen: the week's days, the title, two numbers with what grew under one, a row for
+/// each thing that happened and the next lesson. A row with nothing to count isn't drawn.
 private struct WeeklySummary: View {
   @Environment(AppRouter.self) private var router
-  @ScaledMetric(relativeTo: .body) private var tileWidth = 150.0
 
   let recap: WeeklyRecap
   let learnerName: String?
@@ -125,50 +132,55 @@ private struct WeeklySummary: View {
 
       if !recap.isQuiet {
         Section {
-          StatTileGrid(columns: [2, 1], minimumWidth: tileWidth) {
-            StatTile(
-              label: Text("Time", tableName: "Session", comment: "The week's study time"),
-              quantity: studyDuration(minutes: recap.week.minutes),
-              systemImage: "clock")
-            StatTile(
-              label: Text("Questions", tableName: "Session", comment: "The week's questions"),
-              value: Text(recap.week.questions, format: .number),
-              systemImage: "checklist")
-          }
-          .listRowBackground(Color.clear)
-          .listRowSeparator(.hidden)
+          readouts
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
         }
 
         Section {
           row(
             Text("New topics", tableName: "Session", comment: "New topics learned this week"),
-            count: recap.buddyAte.newIdeas)
+            mark: KindMark(kind: .lesson), count: recap.buddyAte.newIdeas)
           row(
             Text("Reviews done", tableName: "Session", comment: "Reviews done this week"),
-            count: recap.buddyAte.reviews)
+            mark: KindMark(kind: .review), count: recap.buddyAte.reviews)
           row(
             Text("Mistakes fixed", tableName: "Session", comment: "Mistakes fixed this week"),
-            count: recap.buddyAte.fixes)
+            mark: KindMark(kind: .mistakes), count: recap.buddyAte.fixes)
           row(
             Text("Trap hunter badges", tableName: "Session", comment: "Badges earned this week"),
-            count: recap.badges.count)
+            mark: RowSymbol("text.magnifyingglass"), count: recap.badges.count)
 
           if let turnaround = recap.turnaround {
-            row(
-              Text("Most improved", tableName: "Session", comment: "The topic that grew most"),
-              value: Text(
+            ListRow(
+              Text("Most improved", tableName: "Session", comment: "The topic that grew most")
+            ) {
+              RowSymbol("chart.line.uptrend.xyaxis")
+            } trailing: {
+              Text(
                 "\(turnaround.name)\u{00A0}· \(percent(turnaround.from)) to \(percent(turnaround.to))",
                 tableName: "Session",
                 comment:
                   "The topic that grew most, then its right answers at the week's start and end, as in Fractions · 40% to 85%"
-              ))
+              )
+              .typeStyle(.meta)
+              .foregroundStyle(.mutedForeground)
+              .multilineTextAlignment(.trailing)
+            }
+            .accessibilityElement(children: .combine)
           }
+        }
+      }
 
-          if let next = recap.nextFocus {
-            row(
-              Text("Up next", tableName: "Session", comment: "What the next study day starts with"),
-              value: Text(next.title))
+      if let next = recap.nextFocus {
+        Section {
+          ListRow(Text(next.title).fontWeight(.semibold)) {
+            KindMark(kind: .lesson)
           }
+          .currentRow()
+        } header: {
+          SectionTitle(
+            Text("Up next", tableName: "Session", comment: "What the next study day starts with"))
         }
       }
     }
@@ -176,7 +188,7 @@ private struct WeeklySummary: View {
       Button {
         router.showRoot(of: .today)
       } label: {
-        Text("Done", tableName: "Session", comment: "Closes the weekly summary and opens Today")
+        Text("Start", tableName: "Session", comment: "Closes the weekly summary and opens Today")
       }
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
@@ -185,9 +197,6 @@ private struct WeeklySummary: View {
 
   private var header: some View {
     VStack(alignment: .leading, spacing: 6) {
-      Chip(Text(weekRange))
-        .padding(.bottom, 6)
-
       title
         .typeStyle(.pageTitle)
         .accessibilityAddTraits(.isHeader)
@@ -199,6 +208,42 @@ private struct WeeklySummary: View {
       }
     }
     .listRowBackground(Color.clear)
+  }
+
+  /// The week's time and questions large; under one, how much it grew over the week before: the
+  /// time, or the questions when only they grew.
+  private var readouts: some View {
+    FlowLayout(spacing: 40, alignment: .top, rowSpacing: 16) {
+      VStack(alignment: .leading, spacing: 4) {
+        BigQuantity(studyDuration(minutes: recap.week.minutes))
+
+        if recap.comparison.minutes > 0 {
+          WeekGain(
+            text: String(
+              localized: "\(studyDuration(minutes: recap.comparison.minutes)) more",
+              table: "Session",
+              comment:
+                "Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”."
+            ))
+        }
+      }
+
+      VStack(alignment: .leading, spacing: 4) {
+        BigQuantity(
+          String(
+            localized: "\(recap.week.questions) questions", table: "Session",
+            comment: "The week's questions answered, as a big number, such as “106 questions”."))
+
+        if recap.comparison.minutes <= 0, recap.comparison.questions > 0 {
+          WeekGain(
+            text: String(
+              localized: "\(recap.comparison.questions) more", table: "Session",
+              comment:
+                "Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”."
+            ))
+        }
+      }
+    }
   }
 
   private var title: Text {
@@ -219,7 +264,6 @@ private struct WeeklySummary: View {
     return Text("What a week!", tableName: "Session")
   }
 
-  /// A finished phase leads; otherwise only good news is compared, and a quieter week starts over.
   private var line: Text? {
     if !recap.ready {
       return nil
@@ -229,53 +273,47 @@ private struct WeeklySummary: View {
       return Text("Every week starts fresh.", tableName: "Session")
     }
 
-    if let finished = recap.phasesFinished.first {
-      return Text(
-        "You finished \(finished.name).", tableName: "Session")
+    return recap.phasesFinished.first.map {
+      $0.name.last.map { ".!?…".contains($0) } == true
+        ? Text("You finished \($0.name)", tableName: "Session")
+        : Text("You finished \($0.name).", tableName: "Session")
     }
-
-    if recap.comparison.minutes > 0 {
-      return Text(
-        "\(studyDuration(minutes: recap.comparison.minutes)) more than the week before.",
-        tableName: "Session")
-    }
-
-    if recap.comparison.questions > 0 {
-      return Text(
-        "\(recap.comparison.questions) more questions than the week before.",
-        tableName: "Session")
-    }
-
-    return nil
-  }
-
-  private var weekRange: String {
-    let text = PlanDate.range(from: recap.weekStart, to: recap.weekEnd, today: PlanDate.today())
-
-    return String(
-      localized: "Weekly summary\u{00A0}· \(text)", table: "Session", comment: "The recap's week")
   }
 
   @ViewBuilder
-  private func row(_ label: Text, count: Int) -> some View {
+  private func row(_ label: Text, mark: some View, count: Int) -> some View {
     if count > 0 {
-      row(label, value: Text(count, format: .number))
+      ListRow(label) {
+        mark
+      } trailing: {
+        Text(count, format: .number)
+          .typeStyle(.rowTitle.monospaced())
+          .foregroundStyle(Color(.foreground))
+      }
+      .accessibilityElement(children: .combine)
     }
-  }
-
-  private func row(_ label: Text, value: Text) -> some View {
-    ListRow(label) {
-      EmptyView()
-    } trailing: {
-      value
-        .typeStyle(.meta)
-        .multilineTextAlignment(.trailing)
-    }
-    .accessibilityElement(children: .combine)
   }
 
   private func percent(_ share: Double) -> String {
     share.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
+  }
+}
+
+/// A gain over the week before, in progress blue after an up arrow.
+private struct WeekGain: View {
+  let text: String
+
+  var body: some View {
+    HStack(spacing: 4) {
+      Image(systemName: "arrow.up")
+        .fontWeight(.semibold)
+        .accessibilityHidden(true)
+
+      Text(verbatim: text)
+    }
+    .typeStyle(.data)
+    .fontWeight(.medium)
+    .foregroundStyle(.successText)
   }
 }
 

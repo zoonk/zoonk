@@ -79,7 +79,8 @@ private struct MemoryReversalTransport: ClientTransport {
   }
 }
 
-private struct ProfileUpdateTransport: ClientTransport {
+struct ProfileUpdateTransport: ClientTransport {
+  var failsFirstWrite = false
   let sentBodies = SentBodies()
 
   func send(
@@ -95,6 +96,8 @@ private struct ProfileUpdateTransport: ClientTransport {
       sentBodies.append(
         try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? NSDictionary))
     }
+
+    if failsFirstWrite, sentBodies.value.count == 1 { throw APIError.network }
 
     return (
       HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
@@ -117,7 +120,7 @@ private struct ProfileUpdateTransport: ClientTransport {
   }
 }
 
-private final class SentBodies: @unchecked Sendable {
+final class SentBodies: @unchecked Sendable {
   private let lock = NSLock()
   private var bodies: [NSDictionary] = []
 

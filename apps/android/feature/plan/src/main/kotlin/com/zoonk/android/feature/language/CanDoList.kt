@@ -35,7 +35,7 @@ fun CanDoList(
     }
 }
 
-/** Something a unit teaches the learner to do; [notYet] is the next one, which TalkBack hears isn't done. */
+/** Something a unit teaches the learner to do, muted until it's earned; [notYet] is the next one, which TalkBack hears isn't done. */
 @Composable
 fun CanDoRow(
     text: String,
@@ -43,7 +43,7 @@ fun CanDoRow(
     notYet: Boolean = false,
 ) {
     ListRow(
-        headline = { Text(text, color = if (notYet) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified) },
+        headline = { Text(text, color = if (done) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant) },
         stateDescription = if (notYet) stringResource(R.string.language_can_do_not_yet) else null,
         leading = { CanDoMark(done) },
     )

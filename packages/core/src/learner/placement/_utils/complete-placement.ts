@@ -8,10 +8,10 @@ import { unlessPlanConflict } from "../../../plans/plan-conflict";
 import { replanAfterPlacement } from "../../../plans/replan-after-placement";
 import { type GoalPlan } from "../../_utils/goal-skill-graph";
 import { type FocusTestView } from "../focus-test-contract";
+import { type SittingOffer } from "../focus-test-sitting";
 import { readFocusTestRecord } from "../focus-test-state";
-import { type SittingOffer } from "../focus-test-view";
 import { type placementFinishSchema } from "../placement-contract";
-import { type AreaStart, type PhaseStart } from "../placement-steps";
+import { type PhaseStart } from "../placement-steps";
 import { applyPlacement } from "./apply-placement";
 import { type PlacementState } from "./load-placement-state";
 import { type PlacementAttemptView, type PlacementResult } from "./placement-attempt-record";
@@ -19,7 +19,7 @@ import { settleFocusTest } from "./settle-focus-test";
 import { closeTestSitting } from "./test-sitting";
 
 export type PlacementCompletion = {
-  areas: AreaStart[];
+  areas: PlacementState["areas"];
   attempt?: PlacementAttemptView | null;
   changeId: string | null;
   /** False when the plan has no skills. */

@@ -526,8 +526,8 @@ describe("progress across mocks", () => {
     ]);
 
     expect(exam?.progress?.subjects).toStrictEqual([
-      { change: -12, name: "Languages", percents: [50, 50, 38] },
-      { change: 63, name: "Mathematics", percents: [25, 50, 63, 88] },
+      { change: -12, colorKey: expect.any(String), name: "Languages", percents: [50, 50, 38] },
+      { change: 63, colorKey: expect.any(String), name: "Mathematics", percents: [25, 50, 63, 88] },
     ]);
 
     expect(exam?.progress).toMatchObject({ improved: ["Mathematics"], needsWork: ["Languages"] });

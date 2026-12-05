@@ -3,7 +3,9 @@
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
+import { type Allowance } from "@zoonk/core/entitlements/contract";
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { AllowanceProvider } from "@zoonk/learn/_components/allowance-context";
 import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
 import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
 import { OnboardingEmbedded } from "@zoonk/learn/onboarding/onboarding-frame";
@@ -23,6 +25,7 @@ import { useOnboardingNavigation } from "./use-onboarding-navigation";
 const BESIDE_START_MENU_CLASS = "hidden in-data-[sidebar-collapsed]:lg:block";
 
 export function StartClient({
+  allowance,
   canAttach,
   defaultGoal,
   embedded = false,
@@ -33,6 +36,7 @@ export function StartClient({
   needsAccount,
   planId,
 }: {
+  allowance: Allowance | null;
   canAttach: boolean;
   defaultGoal: string;
   embedded?: boolean;
@@ -63,32 +67,34 @@ export function StartClient({
   const menuStartsGoal = useMenuStartsGoal();
 
   const flow = (
-    <GenerationFollowerProvider follower={WorkflowRunFollower}>
-      <StartFlow
-        key={reset.key}
-        actions={planId ? getPlanLinkOnboardingActions(planId) : WEB_ONBOARDING_ACTIONS}
-        buddy={buddy}
-        canAttach={canAttach}
-        defaultGoal={opensEmpty ? "" : defaultGoal}
-        fromSharedPlan={planId !== null}
-        goalLimit={goalLimit}
-        initialDraft={opensEmpty ? null : initialDraft}
-        navigation={{
-          ...navigation,
-          toExplanation: (goalId) => {
-            leaveForGoal();
-            toExplanation(goalId);
-          },
-          toSteps: (goalId) => {
-            leaveForGoal();
-            toSteps(goalId);
-          },
-        }}
-        needsAccount={needsAccount}
-        routes={routes}
-        takesHandedOffGoal={!embedded}
-      />
-    </GenerationFollowerProvider>
+    <AllowanceProvider allowance={allowance}>
+      <GenerationFollowerProvider follower={WorkflowRunFollower}>
+        <StartFlow
+          key={reset.key}
+          actions={planId ? getPlanLinkOnboardingActions(planId) : WEB_ONBOARDING_ACTIONS}
+          buddy={buddy}
+          canAttach={canAttach}
+          defaultGoal={opensEmpty ? "" : defaultGoal}
+          fromSharedPlan={planId !== null}
+          goalLimit={goalLimit}
+          initialDraft={opensEmpty ? null : initialDraft}
+          navigation={{
+            ...navigation,
+            toExplanation: (goalId) => {
+              leaveForGoal();
+              toExplanation(goalId);
+            },
+            toSteps: (goalId) => {
+              leaveForGoal();
+              toSteps(goalId);
+            },
+          }}
+          needsAccount={needsAccount}
+          routes={routes}
+          takesHandedOffGoal={!embedded}
+        />
+      </GenerationFollowerProvider>
+    </AllowanceProvider>
   );
 
   return embedded ? (

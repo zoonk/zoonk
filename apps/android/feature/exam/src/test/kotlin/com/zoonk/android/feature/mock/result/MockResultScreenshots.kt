@@ -8,9 +8,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -120,7 +122,12 @@ class MockResultScreenshots {
 
     /** Opens every question to review, each row in place. */
     private fun openQuestions() {
-        val rows = compose.onAllNodesWithText("Question ", substring = true)
+        val rows =
+            compose.onAllNodes(
+                SemanticsMatcher("a question to review") {
+                    it.config.getOrNull(SemanticsProperties.StateDescription)?.startsWith("Question ") == true
+                },
+            )
         repeat(rows.fetchSemanticsNodes().size) { rows[it].tapForRender() }
         compose.waitForIdle()
     }
@@ -178,6 +185,10 @@ class MockResultScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h2400dp-xxhdpi")
     fun phoneReviewUnsure() = reviewUnsure("result-review-unsure-phone")
+
+    @Test
+    @Config(qualifiers = "w1280dp-h2400dp-land-night-xhdpi")
+    fun wideReviewUnsureDark() = reviewUnsure("result-review-unsure-wide-dark", dark = true)
 
     @Test
     @Config(qualifiers = "w360dp-h2400dp-night-xxhdpi")
@@ -513,7 +524,7 @@ class MockResultScreenshots {
             ),
         extra =
             """"mockId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a09","practiceAvailable":$practiceAvailable,""" +
-                """"review":[$MISSED,$STATEMENT],"adapt":{"skip":{"lessons":3,"topics":["Addition","Fractions"]}},
+                """"review":[$MISSED,$BLANK_STATEMENT],"adapt":{"skip":{"lessons":2,"topics":["Addition","Fractions"]}},
                 "scoreNotes":{"noticeScoring":null,"relative":false,"scale":{"max":1000,"min":0,"name":"ENEM","passScore":null,"score":null}}""",
     )
 
@@ -633,7 +644,7 @@ class MockResultScreenshots {
         const val UNSURE_REVIEW =
             """[{"area":"Chemistry","citation":null,"context":null,"correctAnswer":"Covalent","explanation":"They share electrons.",
             "format":"multipleChoice","itemId":"00000000-0000-4000-8000-0000000000f3","learnerAnswer":"Ionic","number":3,"outcome":"wrong",
-            "question":"Which bond holds the atoms of a water molecule together?","set":null,"unsure":false},
+            "question":"Which type of chemical bond holds each hydrogen atom to the oxygen atom in a single water molecule?","set":null,"unsure":false},
             {"area":"Chemistry","citation":null,"context":null,"correctAnswer":"7","explanation":"Pure water is neutral.",
             "format":"multipleChoice","itemId":"00000000-0000-4000-8000-0000000000f7","learnerAnswer":"5","number":7,"outcome":"wrong",
             "question":"What is the pH of pure water at 25 °C?","set":null,"unsure":true},
@@ -647,6 +658,11 @@ class MockResultScreenshots {
         const val STATEMENT =
             """{"area":"Mathematics","citation":null,"context":null,"correctAnswer":"false","explanation":"Zero is even.",
             "format":"trueFalse","itemId":"$ITEM_TWO","learnerAnswer":"true","number":2,"outcome":"wrong",
+            "question":"Zero is an odd number.","set":null,"unsure":false}"""
+
+        const val BLANK_STATEMENT =
+            """{"area":"Mathematics","citation":null,"context":null,"correctAnswer":"false","explanation":"Zero is even.",
+            "format":"trueFalse","itemId":"$ITEM_TWO","learnerAnswer":null,"number":2,"outcome":"blank",
             "question":"Zero is an odd number.","set":null,"unsure":false}"""
     }
 }

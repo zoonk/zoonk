@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -53,11 +54,13 @@ import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.PhaseProgress
 import com.zoonk.android.data.PhaseStatus
 import com.zoonk.android.data.StepPlace
+import com.zoonk.android.data.isStopped
 import com.zoonk.android.data.progress
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatClock
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import kotlinx.coroutines.delay
 import kotlin.math.exp
@@ -66,7 +69,9 @@ import kotlin.random.Random
 /**
  * Main's `GenerationWait`: the run's phases with their times, a bar that drifts toward the end of
  * the running phase (never full before the work is), and what went wrong with its way out.
- * [onRetry] is null when there's no way out to offer.
+ * [onRetry] is null when there's no way out to offer. A stopped run pauses at the phase it stopped in and draws the
+ * ones it never reached dashed; with [retryInBar] the screen's bar offers its Try again, so the steps alone say where
+ * it stopped, with no bar or notice.
  */
 @Composable
 fun GenerationWait(
@@ -77,11 +82,14 @@ fun GenerationWait(
     /** When the wait began ([System.currentTimeMillis]), so a screen that takes over another's wait goes on from its bar. */
     since: Long? = null,
     share: Float? = null,
+    retryInBar: Boolean = false,
     header: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val progress = kind.progress(run)
     val following = run.status == GenerationRun.Status.Waiting || run.status == GenerationRun.Status.Following
     val now by ticking(following)
+    val stopped = run.isStopped
+    val stopsInBar = stopped && retryInBar
 
     Column(
         modifier = modifier.layoutPart(LayoutPart.GENERATION_WAIT, LayoutPart.Part.Row).fillMaxWidth(),
@@ -108,7 +116,9 @@ fun GenerationWait(
                 )
             }
         if (header == null) {
-            state(Modifier)
+            if (!stopsInBar) state(Modifier)
+        } else if (stopsInBar) {
+            Column(content = header)
         } else {
             // A header over the wait's state: the group's two rows, 16dp apart.
             Column(
@@ -124,6 +134,7 @@ fun GenerationWait(
             progress.phases.forEach { phase ->
                 PhaseRow(
                     phase = phase,
+                    stopped = stopped,
                     following = following,
                     elapsedMillis = elapsed(phase, following, now, run.clockOffsetMillis),
                     skillName = run.skillName.takeIf { kind.steps["buildSkillGraph"] == StepPlace.Phase(phase.phase.id) },
@@ -132,7 +143,9 @@ fun GenerationWait(
         }
 
         // Under the steps, as main's, so a failure moves none of them.
-        run.failure.takeIf { run.status == GenerationRun.Status.Failed }?.let { GenerationFailureNotice(it, onRetry) }
+        run.failure
+            .takeIf { run.status == GenerationRun.Status.Failed && !stopsInBar }
+            ?.let { GenerationFailureNotice(it, onRetry) }
     }
 }
 
@@ -150,7 +163,7 @@ fun IndeterminateWait(
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(title, titleModifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+            WholeWordsText(title, MaterialTheme.typography.headlineSmall, titleModifier.semantics { heading() })
             Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
         }
         CircularProgressIndicator(Modifier.size(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, strokeWidth = 2.dp)
@@ -340,6 +353,7 @@ private fun WaitProgress(
 @Composable
 private fun PhaseRow(
     phase: PhaseProgress,
+    stopped: Boolean,
     following: Boolean,
     elapsedMillis: Long?,
     skillName: String?,
@@ -357,7 +371,7 @@ private fun PhaseRow(
     val emphasized = phase.status == PhaseStatus.Active || phase.status == PhaseStatus.Failed
 
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        PhaseIndicator(phase.status)
+        PhaseIndicator(phase.status, stopped)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = label,
@@ -386,7 +400,10 @@ private fun PhaseRow(
 }
 
 @Composable
-private fun PhaseIndicator(status: PhaseStatus) {
+private fun PhaseIndicator(
+    status: PhaseStatus,
+    stopped: Boolean,
+) {
     val box =
         with(LocalDensity.current) {
             MaterialTheme.typography.bodyMedium.lineHeight
@@ -400,14 +417,18 @@ private fun PhaseIndicator(status: PhaseStatus) {
         when (status) {
             PhaseStatus.Pending -> {
                 Canvas(Modifier.size(box)) {
+                    val dash = DASH.toPx()
                     drawCircle(
                         faint,
                         center =
                             androidx.compose.ui.geometry
                                 .Offset(size.width * ICON_SHARE / 2, size.height / 2),
-                        radius =
-                            size.minDimension * DOT_SHARE / 2,
-                        style = Stroke(1.dp.toPx()),
+                        radius = size.minDimension * (if (stopped) NEVER_REACHED_SHARE else DOT_SHARE) / 2,
+                        style =
+                            Stroke(
+                                1.dp.toPx(),
+                                pathEffect = if (stopped) PathEffect.dashPathEffect(floatArrayOf(dash, dash)) else null,
+                            ),
                     )
                 }
             }
@@ -437,10 +458,10 @@ private fun PhaseIndicator(status: PhaseStatus) {
 
             PhaseStatus.Failed -> {
                 Icon(
-                    painterResource(R.drawable.ic_error),
+                    painterResource(R.drawable.ic_pause_circle),
                     contentDescription = null,
                     modifier = Modifier.size(box * ICON_SHARE),
-                    tint = MaterialTheme.colorScheme.error,
+                    tint = MaterialTheme.zoonk.warningText,
                 )
             }
         }
@@ -632,5 +653,9 @@ private const val RUNNING_PART_CAP = 0.9f
 private const val STARTED_SHARE = 0.08f
 private const val DEFAULT_ESTIMATE_MILLIS = 30_000L
 private const val FAINT_ALPHA = 0.35f
+
+/** A step a stopped run never reached: a dashed ring nearly the check's size, so it reads as a place, not a dot. */
+private const val NEVER_REACHED_SHARE = ICON_SHARE * 14f / 16f
+private val DASH = 2.dp
 
 private val HEADER_GAP = 16.dp

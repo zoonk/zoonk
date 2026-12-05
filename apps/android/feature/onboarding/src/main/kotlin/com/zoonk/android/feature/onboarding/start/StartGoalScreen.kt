@@ -49,6 +49,8 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.feature.onboarding.lifted
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
+import com.zoonk.android.feature.subscription.ShownAllowance
+import com.zoonk.android.feature.subscription.shownAllowance
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -70,6 +72,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.GoalUnderstanding
 import com.zoonk.api.models.OnboardingDraft
@@ -184,7 +187,16 @@ fun StartGoalScreen(
                     }
 
                     screen == StartScreen.Entry -> {
-                        Entry(vm, store, route, canAttach, language, actions, freeNote = !canAttach && !paneBeside)
+                        Entry(
+                            vm,
+                            store,
+                            route,
+                            canAttach,
+                            language,
+                            actions,
+                            freeNote = !canAttach && !paneBeside,
+                            uploads = caps.value.shownAllowance(AllowanceItem.Kind.UPLOAD),
+                        )
                     }
 
                     screen == StartScreen.Questions -> {
@@ -228,6 +240,7 @@ private fun ColumnScope.Entry(
     language: String,
     actions: StartActions,
     freeNote: Boolean,
+    uploads: ShownAllowance?,
 ) {
     val flow = vm.flow
     val materialGoal = materialGoal(flow)
@@ -235,7 +248,7 @@ private fun ColumnScope.Entry(
 
     OnboardingHeading(
         stringResource(R.string.onboarding_start_title),
-        stringResource(if (route.planId != null) R.string.onboarding_start_description_shared else R.string.onboarding_start_description),
+        if (route.planId != null) stringResource(R.string.onboarding_start_description_shared) else null,
     )
 
     GoalBox(
@@ -243,6 +256,7 @@ private fun ColumnScope.Entry(
         onSubmit = submit,
         canSubmitEmpty = flow.attached.isNotEmpty() && flow.intent != null,
         isSubmitting = vm.heldGoal != null,
+        pinSubmit = { button -> OnboardingActions { button() } },
         leading = {
             IconButton(onClick = vm::toggleAttach, enabled = vm.materialLimitReached == null) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
@@ -276,6 +290,7 @@ private fun ColumnScope.Entry(
             onLink = { vm.attachLink(it, language) },
             onCreateAccount = actions.createAccount,
             onSubscribe = actions.subscribe,
+            uploads = uploads,
         )
     }
 

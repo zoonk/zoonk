@@ -350,6 +350,8 @@ struct GoalEntrySections<Attach: View, Attached: View, Attachment: View>: View {
   }
 }
 
+/// Main's `GoalExamples`: a plan's example marked with a map, a quick explanation's with a bolt
+/// and its minutes at the row's end.
 struct GoalExamplesSection: View {
   let onPick: (String) -> Void
 
@@ -359,8 +361,22 @@ struct GoalExamplesSection: View {
         Button {
           onPick(String(localized: example.label))
         } label: {
-          ListRow(Text(example.label), description: example.kind.map { Text($0) })
-            .disclosureChevron()
+          ListRow(Text(example.label)) {
+            if example.isExplanation {
+              Image(systemName: "bolt").foregroundStyle(Color.energy)
+            } else {
+              Image(systemName: "map").foregroundStyle(.mutedForeground)
+            }
+          } trailing: {
+            if example.isExplanation {
+              Text(verbatim: studyDuration(minutes: 5))
+                .accessibilityLabel(
+                  Text(
+                    "Quick explanation, \(studyDuration(minutes: 5))", tableName: "Onboarding",
+                    comment: "Spoken for an example question's length: a short explanation"))
+            }
+          }
+          .disclosureChevron()
         }
       }
     } header: {
@@ -371,7 +387,7 @@ struct GoalExamplesSection: View {
     }
   }
 
-  private var examples: [(label: LocalizedStringResource, kind: LocalizedStringResource?)] {
+  private var examples: [(label: LocalizedStringResource, isExplanation: Bool)] {
     let exam: LocalizedStringResource =
       switch LocalExample.exam {
       case .abitur:
@@ -404,32 +420,28 @@ struct GoalExamplesSection: View {
       }
 
     return [
-      (exam, nil),
+      (exam, false),
       (
         LocalizedStringResource(
           "Speak \(LocalExample.language) for a job interview", table: "Onboarding",
           comment: "An example goal; the language is one the learner could speak"),
-        nil
+        false
       ),
       (
         LocalizedStringResource(
           "Understand quantum physics", table: "Onboarding", comment: "An example goal"),
-        nil
+        false
       ),
       (
         LocalizedStringResource(
           "Learn music from scratch", table: "Onboarding", comment: "An example goal"),
-        nil
+        false
       ),
       (
         LocalizedStringResource(
           "How does inflation work?", table: "Onboarding",
           comment: "An example question for a quick explanation"),
-        LocalizedStringResource(
-          "Quick explanation\u{00A0}· \(studyDuration(minutes: 5))",
-          table: "Onboarding",
-          comment:
-            "The kind of an example goal: a short explanation of one question, and its length")
+        true
       ),
     ]
   }

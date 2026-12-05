@@ -2,8 +2,10 @@ package com.zoonk.android.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -45,50 +47,61 @@ fun FilterChips(
     onSelect: (String?) -> Unit,
     modifier: Modifier = Modifier,
     counts: Boolean = false,
+    wrap: Boolean = false,
 ) {
     val locale = currentLocale()
 
-    LazyRow(
-        modifier = modifier.fillMaxWidth().selectableGroup().semantics { contentDescription = label },
-        contentPadding = PaddingValues(horizontal = LIST_ITEM_INSET),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(tabs.size, key = { tabs[it].key ?: "all" }) { index ->
-            val tab = tabs[index]
-
-            FilterChip(
-                selected = tab.selected,
-                onClick = { onSelect(tab.key) },
-                label = { Text(tab.label, style = MaterialTheme.typography.labelMedium) },
-                leadingIcon = tab.leading,
-                trailingIcon =
-                    if (counts) {
-                        {
-                            val scheme = MaterialTheme.colorScheme
-                            Text(
-                                formatNumber(tab.count.toDouble(), locale),
-                                color = if (tab.selected) scheme.onPrimary else scheme.onSurfaceVariant,
-                                style = MaterialTheme.zoonkType.data,
-                            )
-                        }
-                    } else {
-                        null
-                    },
-                colors =
-                    FilterChipDefaults.filterChipColors(
-                        labelColor = MaterialTheme.colorScheme.onSurface,
-                        selectedContainerColor = MaterialTheme.colorScheme.primary,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-                border =
-                    FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = tab.selected,
-                        borderColor = MaterialTheme.colorScheme.outline,
-                        selectedBorderColor = MaterialTheme.colorScheme.primary,
-                        selectedBorderWidth = 1.dp,
-                    ),
-            )
+    val group = modifier.fillMaxWidth().selectableGroup().semantics { contentDescription = label }
+    val chip: @Composable (FilterTab) -> Unit = { tab ->
+        FilterChip(
+            selected = tab.selected,
+            onClick = { onSelect(tab.key) },
+            label = { Text(tab.label, style = MaterialTheme.typography.labelMedium) },
+            leadingIcon = tab.leading,
+            trailingIcon =
+                if (counts) {
+                    {
+                        val scheme = MaterialTheme.colorScheme
+                        Text(
+                            formatNumber(tab.count.toDouble(), locale),
+                            color = if (tab.selected) scheme.onPrimary else scheme.onSurfaceVariant,
+                            style = MaterialTheme.zoonkType.data,
+                        )
+                    }
+                } else {
+                    null
+                },
+            colors =
+                FilterChipDefaults.filterChipColors(
+                    labelColor = MaterialTheme.colorScheme.onSurface,
+                    iconColor = MaterialTheme.colorScheme.onSurface,
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+            border =
+                FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = tab.selected,
+                    borderColor = MaterialTheme.colorScheme.outline,
+                    selectedBorderColor = MaterialTheme.colorScheme.primary,
+                    selectedBorderWidth = 1.dp,
+                ),
+        )
+    }
+    if (wrap) {
+        FlowRow(
+            group.padding(horizontal = LIST_ITEM_INSET),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) { tabs.forEach { chip(it) } }
+    } else {
+        LazyRow(
+            modifier = group,
+            contentPadding = PaddingValues(horizontal = LIST_ITEM_INSET),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(tabs.size, key = { tabs[it].key ?: "all" }) { index -> chip(tabs[index]) }
         }
     }
 }

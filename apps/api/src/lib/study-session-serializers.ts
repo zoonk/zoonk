@@ -35,11 +35,25 @@ type TodayView = Extract<TodayViewResult, { status: "ready" }>["today"];
 export function serializeToday(today: TodayView) {
   return {
     ...today,
+    ...(today.allowance && {
+      allowance: {
+        ...today.allowance,
+        items: today.allowance.items.map((item) => ({
+          ...item,
+          availableAt: item.availableAt?.toISOString() ?? null,
+        })),
+        resets: { day: today.allowance.resets.day.toISOString() },
+      },
+    }),
     goal: { ...today.goal, targetDate: toOptionalLogicalDate(today.goal.targetDate) },
     session: serializeStudySession(today.session),
     shortPlan: today.shortPlan
       ? { ...today.shortPlan, mockDate: toOptionalLogicalDate(today.shortPlan.mockDate) }
       : null,
+    weeklyActivities: today.weeklyActivities?.map((card) => ({
+      ...card,
+      date: toOptionalLogicalDate(card.date),
+    })),
     weeklyChallenge: today.weeklyChallenge
       ? { ...today.weeklyChallenge, date: toOptionalLogicalDate(today.weeklyChallenge.date) }
       : null,
@@ -57,6 +71,7 @@ export function serializeStudySessionSummary(summary: StudySessionSummary) {
     })),
     ceremony: summary.ceremony ? serializeMilestone(summary.ceremony) : null,
     comesBack: summary.comesBack.map((day) => ({ ...day, date: toLogicalDate(day.date) })),
+    week: { days: summary.week.days.map((day) => ({ ...day, date: toLogicalDate(day.date) })) },
   };
 }
 

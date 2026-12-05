@@ -3,10 +3,19 @@ import SwiftUI
 extension ActivityRenderer {
   static let codeTracer = ActivityRenderer(
     template: "codeTracer", badge: .always(.stepThrough),
-    grade: ActivityExpectedAnswer.grader(CodeTracerFields.self) { .assignment($0.expectedPairs) }
-  ) { context, fields in
-    CodeTracerCanvas(context: context, fields: fields)
-  }
+    grade: ActivityExpectedAnswer.grader(CodeTracerFields.self) { .assignment($0.expectedPairs) },
+    explain: { (checked: ActivityChecked, fields: CodeTracerFields) in
+      checked.isCorrect
+        ? nil
+        : AnyView(
+          CodeTracerPredictions(
+            fields: fields, predictions: checked.answer?.pairs ?? [:],
+            indices: Array(fields.pauses.indices)))
+    },
+    canvas: { context, fields in
+      CodeTracerCanvas(context: context, fields: fields)
+    }
+  )
 }
 
 struct CodeTracerFields: Decodable, Sendable {
@@ -127,8 +136,9 @@ private struct CodeTracerCanvas: View {
     context.phase != .answering
   }
 
+  /// The prediction the learner is on. A check marks it in place, so it stays.
   private var upcoming: Int? {
-    guard !asksNothing,
+    guard context.phase != .explore,
       let index = fields.upcomingPause(after: step, predictions: predictions),
       furthest < fields.pauses[index].step
     else {
@@ -169,8 +179,10 @@ private struct CodeTracerCanvas: View {
 
       if let upcoming {
         prediction(index: upcoming)
-      } else if !isChecked, let hint {
+      } else if let hint {
         ActivityCaption(hint)
+          .opacity(isChecked ? 0 : 1)
+          .accessibilityHidden(isChecked)
       }
 
       predictionLog
@@ -304,6 +316,13 @@ private struct CodeTracerCanvas: View {
       ) {
         ForEach(Array(pause.options.enumerated()), id: \.element.id) { position, option in
           let isSelected = predictions[key] == option.id
+          let mark: ActivityTileMark =
+            if isChecked {
+              option.id == fields.rightOption(pause)?.id
+                ? .right : isSelected ? .wrong : .dimmed
+            } else {
+              isSelected ? .selected : .plain
+            }
 
           Button {
             predictions[key] = option.id
@@ -314,11 +333,11 @@ private struct CodeTracerCanvas: View {
             Text(verbatim: option.text)
               .typeStyle(.code)
           }
-          .buttonStyle(
-            ActivityTileStyle(mark: isSelected ? .selected : .plain, isCompact: columns > 1)
-          )
+          .buttonStyle(ActivityTileStyle(mark: mark, isCompact: columns > 1))
+          .disabled(isChecked)
           .modifier(PickKey(index: position))
           .accessibilityAddTraits(isSelected ? .isSelected : [])
+          .accessibilityValue(mark.verdict ?? Text(verbatim: ""))
         }
       }
 
@@ -329,19 +348,52 @@ private struct CodeTracerCanvas: View {
             comment: "Before a prediction in a code trace")
           : Text(
             "Step forward to see if you're right.", tableName: "ActivitiesCode",
-            comment: "After a prediction in a code trace"))
+            comment: "After a prediction in a code trace")
+      )
+      .opacity(isChecked ? 0 : 1)
+      .accessibilityHidden(isChecked)
     }
   }
 
-  @ViewBuilder
+  /// The predictions the run has stepped past; the rest show as the learner steps on, or in
+  /// Explain after a miss.
   private var predictionLog: some View {
-    let revealed = fields.pauses.enumerated().filter { index, pause in
-      predictions[String(index)] != nil && (isChecked || furthest >= pause.step)
-    }
+    CodeTracerPredictions(
+      fields: fields, predictions: predictions,
+      indices: fields.pauses.indices.filter { index in
+        predictions[String(index)] != nil && furthest >= fields.pauses[index].step
+      })
+  }
 
-    if !revealed.isEmpty {
+  private func goTo(_ next: Int) {
+    step = next
+    furthest = max(furthest, next)
+    let line = fields.trace.indices.contains(next) ? fields.trace[next].line : nil
+    announcePolitely(
+      line.map {
+        String(
+          localized: "Step \(next + 1) of \(lastStep + 1). Line \($0) ran.",
+          table: "ActivitiesCode",
+          locale: .appLanguage, comment: "VoiceOver: where a code trace is after a step")
+      }
+        ?? String(
+          localized: "Before the first line", table: "ActivitiesCode",
+          comment: "A code trace before any line ran"))
+  }
+}
+
+/// Each prediction with what the run gave: under a trace as it's stepped through, and every one in
+/// Explain after a miss.
+private struct CodeTracerPredictions: View {
+  let fields: CodeTracerFields
+  let predictions: [String: String]
+  let indices: [Int]
+
+  var body: some View {
+    if !indices.isEmpty {
       VStack(alignment: .leading, spacing: 8) {
-        ForEach(revealed, id: \.offset) { index, pause in
+        ForEach(indices, id: \.self) { index in
+          let pause = fields.pauses[index]
           let guessId = predictions[String(index)]
           let guess = pause.options.first { $0.id == guessId }?.text ?? ""
           let isRight = guessId == fields.rightOption(pause)?.id
@@ -375,21 +427,5 @@ private struct CodeTracerCanvas: View {
         }
       }
     }
-  }
-
-  private func goTo(_ next: Int) {
-    step = next
-    furthest = max(furthest, next)
-    let line = fields.trace.indices.contains(next) ? fields.trace[next].line : nil
-    announcePolitely(
-      line.map {
-        String(
-          localized: "Step \(next + 1) of \(lastStep + 1). Line \($0) ran.",
-          table: "ActivitiesCode",
-          locale: .appLanguage, comment: "VoiceOver: where a code trace is after a step")
-      }
-        ?? String(
-          localized: "Before the first line", table: "ActivitiesCode",
-          comment: "A code trace before any line ran"))
   }
 }

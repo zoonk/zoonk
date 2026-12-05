@@ -111,10 +111,10 @@ async function writeTestRecord({
   goal: Pick<Goal, "details" | "id">;
   record: FocusTestRecord;
   tx: TransactionClient;
-}): Promise<void> {
+}) {
   const details = isJsonObject(goal.details) ? goal.details : {};
 
-  await tx.goal.update({
+  return tx.goal.update({
     data: { details: { ...details, [FOCUS_TEST_DETAIL]: record } },
     where: { id: goal.id },
   });
@@ -128,17 +128,19 @@ export async function clearChangedTestFocus({
   areas: readonly string[];
   goal: Pick<Goal, "id" | "kind">;
   tx: TransactionClient;
-}): Promise<void> {
+}): Promise<Goal | null> {
   if (goal.kind !== "exam") {
-    return;
+    return null;
   }
 
   const current = await tx.goal.findUniqueOrThrow({ where: { id: goal.id } });
   const record = readFocusTestRecord(current);
 
   if (record?.focus && !isSameFocus(areas, record.focus)) {
-    await writeTestRecord({ goal: current, record: { ...record, focus: null }, tx });
+    return writeTestRecord({ goal: current, record: { ...record, focus: null }, tx });
   }
+
+  return current;
 }
 
 /**

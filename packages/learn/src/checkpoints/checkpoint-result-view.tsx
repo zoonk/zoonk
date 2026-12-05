@@ -1,185 +1,181 @@
 "use client";
 
+import { type StudyBlockCompletionView } from "@zoonk/core/sessions/completion-contract";
 import { useExtracted } from "next-intl";
 import { MomentReadouts } from "../_components/moment-readouts";
 import { StepCard, StepHeader, StepTitle } from "../_components/step-card";
 import { Steps } from "../_components/steps";
 import { useTaskAsideShown } from "../_components/task-header";
-import { SCREEN_STEADY_MS } from "../_utils/use-steady";
-import { DayMoment } from "../session/day-moment";
-import { getCeremonyMoment } from "../session/moment-ceremony";
+import { useLearnAnalytics } from "../learn-context";
+import { ResultStory } from "../session/story/result-story";
+import { SessionStory } from "../session/story/session-story";
+import { Story } from "../session/story/story";
+import { type StoryBeat, getBlockStoryBeats } from "../session/story/story-beats";
 import { TaskMainLink } from "../shell/task-frame";
 import { useCheckpointScreen } from "./checkpoint-context";
 import { NoVerdictStep } from "./checkpoint-empty";
-import { useChallengeName } from "./checkpoint-labels";
-import { type ResultRows, hasResultRows } from "./checkpoint-result";
-import { CheckpointResultDetails } from "./checkpoint-result-details";
+import { getDuelResultBeats } from "./checkpoint-result";
 import {
   CheckpointReviewDrawer,
   CheckpointReviewSection,
   useReviewedAnswers,
 } from "./checkpoint-review";
-import { getShieldCracks } from "./duel-ending";
-import { TricksterArt } from "./trickster-art";
+import { type DuelShowdownFacts } from "./duel-showdown";
 import {
   useCheckpointOutcome,
   useEarnedBrainPower,
   useIsWon,
-  useResultRows,
+  useRematch,
 } from "./use-checkpoint-outcome";
+import { useIsDuel } from "./use-duel-count";
 
-function useHeadline(): string {
-  const t = useExtracted();
-  const { checkpoint } = useCheckpointScreen();
-  const won = useIsWon();
-
-  if (checkpoint.kind === "weekly") {
-    return t("Weekly challenge done");
-  }
-
-  return won ? t("You beat the Trickster!") : t("Not this time");
+/** The page says what Done would, so what the questions earned starts after it. */
+function getEarned(completion: StudyBlockCompletionView): StoryBeat[] {
+  return getBlockStoryBeats({ result: completion, taskKind: "checkpoint" }).filter(
+    (beat) => beat.kind !== "done",
+  );
 }
 
-function ScoreLine() {
+function ContinueLink() {
   const t = useExtracted();
-  const { checkpoint, duel } = useCheckpointScreen();
+  const { hrefs } = useCheckpointScreen();
+
+  return <TaskMainLink href={hrefs.continue}>{t("Continue")}</TaskMainLink>;
+}
+
+function PlainScore() {
+  const outcome = useCheckpointOutcome();
+  const brainPower = useEarnedBrainPower();
+
+  return (
+    outcome && (
+      <MomentReadouts
+        brainPower={brainPower}
+        className="pt-3"
+        score={{ answered: outcome.total, correct: outcome.correct }}
+      />
+    )
+  );
+}
+
+/**
+ * A set of questions with no duel ends on its score, then what it earned and the day's next stop;
+ * one whose questions were removed has no verdict.
+ */
+function PlainResult() {
+  const t = useExtracted();
+  const { buddy, duel, hrefs } = useCheckpointScreen();
+  const { completion } = duel.state;
+  const outcome = useCheckpointOutcome();
+  const reviewed = useReviewedAnswers();
+  // The answers sit under the outcome where the aside shows, and in a sheet on a phone. Only a
+  // challenge just finished has them, so this never changes what the server drew.
+  const docked = useTaskAsideShown();
+  const hasReview = reviewed.length > 0;
+
+  const wayOn = <ContinueLink />;
+
+  return (
+    <ResultStory
+      buddy={buddy}
+      earned={completion ? getEarned(completion) : []}
+      exitHref={hrefs.exit}
+      moment={completion ?? undefined}
+      wayOn={wayOn}
+    >
+      {(page) => (
+        <Steps
+          after={page.after}
+          exitHref={hrefs.exit}
+          finalAction={page.next ?? wayOn}
+          items={[
+            {
+              action: hasReview && !docked ? <CheckpointReviewDrawer /> : null,
+              content: outcome ? (
+                <StepCard className="gap-6">
+                  <StepHeader>
+                    <StepTitle>{t("Challenge done")}</StepTitle>
+                    <PlainScore />
+                  </StepHeader>
+                  {hasReview && docked && <CheckpointReviewSection />}
+                </StepCard>
+              ) : (
+                <NoVerdictStep />
+              ),
+              id: "outcome",
+            },
+          ]}
+          startAtEnd={page.startAtEnd}
+        />
+      )}
+    </ResultStory>
+  );
+}
+
+function useShowdownFacts(): DuelShowdownFacts | null {
+  const { checkpoint } = useCheckpointScreen();
   const outcome = useCheckpointOutcome();
   const won = useIsWon();
   const brainPower = useEarnedBrainPower();
-  const passMark = duel.state.completion?.checkpoint?.passMark;
-
-  if (!outcome) {
-    return null;
-  }
+  const rematch = useRematch();
 
   return (
-    <MomentReadouts
-      brainPower={brainPower}
-      className="pt-3"
-      score={{
-        answered: outcome.total,
-        correct: outcome.correct,
-        countOnly: checkpoint.kind !== "weekly",
-      }}
-    >
-      {!won && passMark && (
-        <p className="text-muted-foreground text-sm" data-slot="checkpoint-pass-mark">
-          {t(
-            "{count, plural, one {You needed # right to win.} other {You needed # right to win.}}",
-            { count: passMark },
-          )}
-        </p>
-      )}
-    </MomentReadouts>
+    outcome && {
+      answered: outcome.total,
+      badge: won && checkpoint.reward.badge,
+      brainPower,
+      correct: outcome.correct,
+      outcome: won ? "won" : "lost",
+      passMark: checkpoint.passMark,
+      rematch: won ? null : rematch,
+    }
   );
 }
 
-/** Still: the deciding answer already played how the duel ended. */
-function ResultArt() {
-  const { checkpoint } = useCheckpointScreen();
-  const outcome = useCheckpointOutcome();
-  const won = useIsWon();
-
-  if (checkpoint.kind === "weekly" || !outcome) {
-    return null;
-  }
-
-  return (
-    <TricksterArt
-      cracks={getShieldCracks({ broken: outcome.correct, segments: checkpoint.passMark })}
-      outcome={won ? "won" : "lost"}
-    />
-  );
+function DuelReview() {
+  return useReviewedAnswers().length > 0 ? <CheckpointReviewDrawer /> : null;
 }
 
-function DuelDayMoment() {
-  const { buddy, duel } = useCheckpointScreen();
-  const completion = duel.state.completion;
+function renderReview(beat: StoryBeat) {
+  return beat.kind === "duelOutcome" || beat.kind === "done" ? <DuelReview /> : null;
+}
+
+function DuelResult({ facts }: { facts: DuelShowdownFacts }) {
+  const { buddy, checkpoint, duel, hrefs } = useCheckpointScreen();
+  const { track } = useLearnAnalytics();
+  const { completion } = duel.state;
+  const rematch = facts.rematch;
+  const beats = getDuelResultBeats({ blockId: checkpoint.blockId, completion, facts });
 
   if (!completion) {
-    return null;
+    return (
+      <Story
+        beats={beats}
+        exitHref={hrefs.exit}
+        facts={{ buddy: buddy ?? null, goalId: null, rematch, testedOut: false }}
+        lastActions={<ContinueLink />}
+        live={false}
+        track={track}
+      />
+    );
   }
 
   return (
-    <DayMoment
-      buddy={buddy}
-      ceremony={completion.ceremony}
-      missionMoment={{
-        completed: completion.completedMissions,
-        fullMeal: completion.fullMeal,
-        missions: completion.missions,
-      }}
-      reached={completion.reached}
+    <SessionStory
+      beats={beats}
+      buddy={buddy ?? null}
+      exitHref={hrefs.exit}
+      lastActions={<ContinueLink />}
+      moment={completion}
+      rematch={rematch}
+      secondAction={renderReview}
     />
-  );
-}
-
-function OutcomeStep({ rows, showsReview }: { rows: ResultRows; showsReview: boolean }) {
-  const headline = useHeadline();
-  // A loss says one thing: not this time, and when the rematch is.
-  const won = useIsWon();
-
-  return (
-    <StepCard className="gap-6">
-      <ResultArt />
-
-      <StepHeader>
-        <StepTitle>{headline}</StepTitle>
-        <ScoreLine />
-      </StepHeader>
-
-      {won && <DuelDayMoment />}
-
-      {hasResultRows(rows) && (
-        <div className="with-aside:hidden flex w-full flex-col gap-6">
-          <CheckpointResultDetails />
-        </div>
-      )}
-
-      {showsReview && <CheckpointReviewSection />}
-    </StepCard>
   );
 }
 
 export function CheckpointResultView() {
-  const t = useExtracted();
-  const { checkpoint, duel, hrefs, renderCeremony } = useCheckpointScreen();
-  const name = useChallengeName(checkpoint);
-  const outcome = useCheckpointOutcome();
-  const rows = useResultRows();
-  const hasDetails = outcome !== null && hasResultRows(rows);
-  const reviewed = useReviewedAnswers();
-  // The answers sit beside the outcome where the aside shows, and in a sheet on a phone. Only a
-  // duel just finished has them, so this never changes what the server drew.
-  const docked = useTaskAsideShown();
-  const hasReview = reviewed.length > 0;
+  const isDuel = useIsDuel();
+  const facts = useShowdownFacts();
 
-  return (
-    <Steps
-      aside={
-        hasDetails ? { children: <CheckpointResultDetails />, label: name, title: name } : null
-      }
-      exitHref={hrefs.exit}
-      finalAction={
-        <TaskMainLink href={hrefs.continue} steadyMs={SCREEN_STEADY_MS}>
-          {t("Continue")}
-        </TaskMainLink>
-      }
-      items={[
-        {
-          action: hasReview && !docked ? <CheckpointReviewDrawer /> : null,
-          content: outcome ? (
-            <OutcomeStep rows={rows} showsReview={hasReview && docked} />
-          ) : (
-            <NoVerdictStep />
-          ),
-          id: "outcome",
-          moment: getCeremonyMoment({
-            moments: duel.state.completion ?? null,
-            render: renderCeremony,
-          }),
-        },
-      ]}
-    />
-  );
+  return isDuel && facts ? <DuelResult facts={facts} /> : <PlainResult />;
 }

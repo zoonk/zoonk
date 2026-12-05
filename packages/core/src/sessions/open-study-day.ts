@@ -34,14 +34,14 @@ async function oweDayRemedialGeneration(day: StudySessionRow): Promise<void> {
 
 /** The explicit learner POST owns persistence; renders and prefetches only select in memory. */
 export async function openStudyDay(
-  input: OpenStudyDayInput & { showsMapReview?: boolean },
+  input: OpenStudyDayInput & { expectedLessonId?: string; showsMapReview?: boolean },
   now = new Date(),
 ): Promise<OpenStudyDayResult> {
   return openDay(input, 0, now);
 }
 
 async function openDay(
-  input: OpenStudyDayInput & { showsMapReview?: boolean },
+  input: OpenStudyDayInput & { expectedLessonId?: string; showsMapReview?: boolean },
   attempt: number,
   now: Date,
 ): Promise<OpenStudyDayResult> {
@@ -122,23 +122,24 @@ async function openDay(
   const openedTarget = target
     ? await openSessionBlock({
         block: target,
+        expectedLessonId: input.expectedLessonId,
         goalId: session.goalId,
         sessionId: session.id,
         showsMapReview: input.showsMapReview,
         timeZone: input.timeZone,
         userId,
       })
-    : null;
+    : { opening: null, status: "ready" as const };
 
-  if (openedTarget && openedTarget.status !== "ready") {
+  if (openedTarget.status !== "ready") {
     return { ...binding, status: "retryable" };
   }
 
   return {
     ...binding,
+    ...openedTarget,
     created: opened.created,
     localDate: session.localDate,
-    opening: openedTarget?.opening ?? null,
     session,
     sessionId: session.id,
     status: "opened",

@@ -25,6 +25,8 @@
               DebugRowStack()
             } else if section == "challenge" {
               DebugChallenge()
+            } else if section == "duelHit" || section == "duelBlocked" {
+              DebugDuelAnswer(hit: section == "duelHit")
             } else if section == "composer" {
               DebugComposer()
             } else if section == "lessonBar" {
@@ -616,26 +618,45 @@
             label: "Friday", value: "71%", note: "7 answers, needs 10 to count"))
       }
 
-      StatTileGrid(columns: [2, 1], minimumWidth: 140) {
-        StatTile(
-          label: Text(verbatim: "Preparation"), value: Text(verbatim: "16%"),
-          systemImage: "chart.line.uptrend.xyaxis", tone: .success,
-          detail: Text(verbatim: "No change this week"), meter: 0.16)
-        StatTile(
-          label: Text(verbatim: "Brain Power"), value: Text(verbatim: "1,240"),
-          systemImage: "brain", tone: .brain)
+      DividedRows {
+        StatRow(title: Text(verbatim: "Right answers"), value: "71%") {
+          RowSymbol("checkmark.circle").foregroundStyle(.success)
+        } drawing: {
+          StatRowMeter(share: 0.71, color: .success)
+        }
       }
 
       ForEach(
         [
-          ("Correct", FeedbackTone.right), ("Not graded", .neutral), ("Almost", .almost),
+          ("Correct!", VerdictTone.right), ("Not graded", .neutral), ("Almost there", .almost),
           ("Not quite", .wrong),
         ], id: \.0
       ) { title, tone in
-        FeedbackVerdict(Text(verbatim: title), tone: tone) {
-          Text(verbatim: "3 right in a row")
+        VerdictBar(tone: tone) {
+          VerdictBarHeader(Text(verbatim: title)) {
+            if tone == .right {
+              VerdictBarStreak(count: 3)
+            } else if tone == .almost {
+              VerdictBarCount(right: 2, total: 3)
+            } else if tone == .wrong {
+              VerdictBarSave(save: .saved)
+            }
+          }
+
+          if tone == .wrong {
+            VerdictBarAnswer(
+              text: VerdictDiff.text([
+                .init(kind: .same, text: "Je "), .init(kind: .wrong, text: "suis"),
+                .init(kind: .right, text: "ai"), .init(kind: .same, text: " faim"),
+              ]),
+              spoken: "J'ai faim")
+          }
+
+          VerdictBarReason { Text(verbatim: "Hunger is something you have in French.") }
+          VerdictExplainRow {}
         }
-        .feedbackPanel()
+        .padding(16)
+        .background(tone.tint, in: .rect(cornerRadius: Radius.lg))
       }
     }
   }
@@ -721,18 +742,26 @@
   /// Each value a date's place on the Plan's path shows: a date in the data face, words in the
   /// text face at the date's size.
   private struct PlanPathDates: View {
+    private static func row(_ phase: PlanPhase, end: PhaseEnd) -> some View {
+      ListRow(Text(phase.label)) {
+        StatusMark(status: phase.mark)
+      } trailing: {
+        end.when.foregroundStyle(.mutedForeground)
+      }
+    }
+
     var body: some View {
       Group {
-        RoadmapPhaseRow(
-          phase: Self.phase(0),
+        Self.row(
+          Self.phase(0),
           end: PhaseEnd("2027-02-16", estimate: false, grain: .day, today: "2026-11-14"))
-        RoadmapPhaseRow(
-          phase: Self.phase(1),
+        Self.row(
+          Self.phase(1),
           end: PhaseEnd("2027-06-01", estimate: true, grain: .month, today: "2026-11-14"))
-        RoadmapPhaseRow(
-          phase: Self.phase(2),
+        Self.row(
+          Self.phase(2),
           end: PhaseEnd("2030-05-01", estimate: true, grain: .year, today: "2026-11-14"))
-        RoadmapPhaseRow(phase: Self.phase(3), end: .later)
+        Self.row(Self.phase(3), end: .later)
 
         // A phase with a line under its name, and a folded one, as the path draws them.
         ListRow(
@@ -892,10 +921,13 @@
                 .foregroundStyle(.mutedForeground)
 
               PronunciationSentenceView(
-                sentence: Self.sentence, grade: state.grade, language: "it", owner: state.title)
+                listen: SentenceListen(
+                  sentence: Self.sentence, language: "it", owner: state.title,
+                  pace: .constant(.normal)),
+                grade: state.grade)
 
               if let grade = state.grade {
-                PronunciationGradeNote(verdict: grade.verdict, word: Self.sentence.word)
+                PronunciationGradeVerdict(grade: grade, word: Self.sentence.word)
               }
             }
           }
@@ -983,7 +1015,8 @@
     let opensIn: TimeInterval
 
     static func refusal(opensIn: TimeInterval = 20) -> LessonRunRefusal {
-      .limitReached(tier: .free, period: .last30Days(availableAt: .now.addingTimeInterval(opensIn)))
+      .limitReached(
+        tier: .free, period: .last30Days(availableAt: .now.addingTimeInterval(opensIn), total: 20))
     }
 
     var body: some View {
@@ -1007,7 +1040,7 @@
     }
 
     private static let view = TodayView(
-      earlierWork: [], exam: nil, examChoice: nil, focusTest: nil,
+      allowance: nil, earlierWork: [], exam: nil, examChoice: nil, focusTest: nil,
       goal: decode(
         #"{"dateEstimated":false,"daysLeft":120,"id":"g1","kind":"exam","title":"ENEM 2027"}"#),
       insight: nil, mockFunding: nil, notice: nil,
@@ -1024,7 +1057,7 @@
         "state":"underway","week":{"days":[],"nextStudyDate":null},"status":"unstarted"}
         """#),
       sourceChange: nil, studiedToday: false, suggestedGoal: nil, uploadRequest: nil,
-      weeklyChallenge: nil)
+      weeklyActivities: nil)
 
     private static let change: TodayView.PlanChange = decode(
       #"""

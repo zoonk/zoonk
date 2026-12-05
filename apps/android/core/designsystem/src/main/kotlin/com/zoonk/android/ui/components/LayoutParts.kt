@@ -1,7 +1,7 @@
 package com.zoonk.android.ui.components
 
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
@@ -79,8 +79,12 @@ fun Modifier.layoutNoWords(): Modifier = if (BuildConfig.DEBUG) semantics { this
 
 val ReservedRoomKey = SemanticsPropertyKey<Unit>("ZoonkReservedRoom") { parent, _ -> parent }
 
+/**
+ * Holds a piece's room without drawing or saying it. It draws nothing rather than drawing at zero alpha: a zero-alpha layer
+ * loses the piece's baseline, so a row aligned by baseline would shift when a piece starts holding its room.
+ */
 fun Modifier.reservesRoom(): Modifier =
-    alpha(0f).clearAndSetSemantics {
+    drawWithContent {}.clearAndSetSemantics {
         if (BuildConfig.DEBUG) this[ReservedRoomKey] = Unit
     }
 

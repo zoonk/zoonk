@@ -1,7 +1,6 @@
 "use client";
 
 import { type SpeakingPaperView } from "@zoonk/core/language/exam-speaking/speaking-contract";
-import { type LanguageTodayView } from "@zoonk/core/view-models/language/language-view-contract";
 import { DetailFacts, DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { MicIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -9,7 +8,6 @@ import { DetailAside, DetailContent, DetailLayout } from "../../_components/deta
 import {
   ListRowBody,
   ListRowContent,
-  ListRowDescription,
   ListRowIcon,
   ListRowLeading,
   ListRowLink,
@@ -20,13 +18,7 @@ import { type CallStartOutcome } from "../conversation/use-call-start";
 import { SpeakingPaperSection } from "./speaking-paper-section";
 import { useTaskMinutes } from "./speaking-task-row";
 
-export function SpeakingPracticeRow({
-  entry,
-  href,
-}: {
-  entry: NonNullable<LanguageTodayView["speaking"]>;
-  href: string;
-}) {
+export function SpeakingPracticeRow({ href }: { href: string }) {
   const t = useExtracted();
 
   return (
@@ -39,9 +31,6 @@ export function SpeakingPracticeRow({
       <ListRowBody>
         <ListRowContent>
           <ListRowTitle>{t("Exam-style speaking")}</ListRowTitle>
-          <ListRowDescription>
-            {t("{exam} tasks on a call", { exam: entry.title })}
-          </ListRowDescription>
         </ListRowContent>
       </ListRowBody>
     </ListRowLink>

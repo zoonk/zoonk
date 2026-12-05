@@ -2,6 +2,7 @@ import {
   type ActivityRendererMap,
   defineActivityRenderer,
 } from "./_utils/define-activity-renderer";
+import { diagramMixUps } from "./labeled-diagram/labeled-diagram-model";
 
 export const scienceRenderers: ActivityRendererMap<
   "combinationGrid" | "labeledDiagram" | "moleculeBuilder" | "processOrder"
@@ -14,6 +15,13 @@ export const scienceRenderers: ActivityRendererMap<
     template: "combinationGrid",
   }),
   labeledDiagram: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./labeled-diagram/labeled-diagram-explain").then(
+          (module) => module.LabeledDiagramExplain,
+        ),
+      when: ({ answer, content }) => diagramMixUps({ answer, fields: content.fields }).length > 0,
+    },
     load: () =>
       import("./labeled-diagram/labeled-diagram-activity").then(
         (module) => module.LabeledDiagramActivity,
@@ -21,6 +29,13 @@ export const scienceRenderers: ActivityRendererMap<
     template: "labeledDiagram",
   }),
   moleculeBuilder: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./molecule-builder/molecule-builder-explain").then(
+          (module) => module.MoleculeBuilderExplain,
+        ),
+      when: ({ content, isCorrect }) => content.check.kind !== "interaction" || !isCorrect,
+    },
     load: () =>
       import("./molecule-builder/molecule-builder-activity").then(
         (module) => module.MoleculeBuilderActivity,
@@ -28,6 +43,13 @@ export const scienceRenderers: ActivityRendererMap<
     template: "moleculeBuilder",
   }),
   processOrder: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./process-order/process-order-explain").then(
+          (module) => module.ProcessOrderExplain,
+        ),
+      when: ({ content, isCorrect }) => !isCorrect || content.fields.steps.some((step) => step.why),
+    },
     load: () =>
       import("./process-order/process-order-activity").then(
         (module) => module.ProcessOrderActivity,

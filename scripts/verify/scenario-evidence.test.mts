@@ -26,7 +26,7 @@ describe("compound scenario evidence", () => {
     const lifted = SCENARIOS.find((scenario) => scenario.id === "mind-maps.offer.lifted");
     expect(lifted?.proof).toBe("No map yet");
 
-    const noStop = "[data-slot=maps-not-made]:not(:has([data-slot=gate-words]))";
+    const noStop = "[data-slot=maps-not-made]:not(:has([data-slot=limit-row]))";
     await expect(hasEvidence(pageWith([noStop]), lifted?.evidence ?? [])).resolves.toBe(true);
     await expect(hasEvidence(pageWith([]), lifted?.evidence ?? [])).resolves.toBe(false);
   });

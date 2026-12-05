@@ -96,7 +96,8 @@ function getActiveIndex<TPhase extends string>({
 /**
  * A phase running alongside others is done once its own steps are, while they go on. A failed run
  * marks where it stopped only on a phase it reported starting: the API never names the phase that
- * failed, so a run read as failed with nothing reported marks none.
+ * failed, so a run read as failed with nothing reported marks none. A run that never started
+ * stopped at its first phase.
  */
 function getStatus({
   activeIndex,
@@ -123,7 +124,7 @@ function getStatus({
     return isReportedPhase ? "failed" : "pending";
   }
 
-  return run.failure === "notStarted" ? "pending" : "active";
+  return run.failure === "notStarted" ? "failed" : "active";
 }
 
 function toPercent(value: number, total: number): number {

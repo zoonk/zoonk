@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { type Chapter, type Course, type Lesson } from "@zoonk/db";
 import { courseFixture } from "./courses";
 import { courseChapterFixture, libraryChapterFixture } from "./library-chapters";
@@ -40,10 +41,12 @@ async function placeLessons({
 }
 
 async function placeOutline({
+  chapterTitle = (number) => `Chapter ${number}`,
   course,
   lessonCounts,
   owner,
 }: {
+  chapterTitle?: (number: number) => string;
   course: Course;
   lessonCounts: number[];
   owner: ContentOwner;
@@ -53,7 +56,7 @@ async function placeOutline({
       libraryChapterFixture({
         homeCourseId: course.id,
         outlineStatus: "completed",
-        title: `Chapter ${index + 1}`,
+        title: chapterTitle(index + 1),
         ...owner,
       }),
     ),
@@ -104,7 +107,9 @@ export async function privateCourseFixture({
     ...attrs,
   });
 
+  // A private title no page could print by chance, so a test can check it never leaks.
   const outline = await placeOutline({
+    chapterTitle: (number) => `Private chapter ${number} ${randomUUID()}`,
     course,
     lessonCounts,
     owner: { ownerId, visibility: "private" },

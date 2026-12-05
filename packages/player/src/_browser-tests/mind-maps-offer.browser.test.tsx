@@ -457,12 +457,14 @@ describe("the Mind maps page's gate is the list's offer", () => {
 
   it.each([
     {
+      fold: "8 chapters with no map",
       hidden: onTheWay,
       line: usedUp,
       name: "with a stop, the line is the stop's notice",
       stop: rollingStop(new Date(Date.now() + 86_400_000).toISOString()),
     },
     {
+      fold: "4 more chapters",
       hidden: usedUp,
       line: onTheWay,
       name: "without one, the line is the maps on their way",
@@ -470,7 +472,7 @@ describe("the Mind maps page's gate is the list's offer", () => {
     },
   ])(
     "puts a map on its way first, in sight on arrival, however far down the syllabus: $name",
-    async ({ hidden, line, stop }) => {
+    async ({ fold, hidden, line, stop }) => {
       render(<Screen actions={actionsWith({})} served={manyWritingView(stop)} />);
 
       await expect
@@ -478,7 +480,7 @@ describe("the Mind maps page's gate is the list's offer", () => {
         .toBeVisible();
 
       await expect
-        .element(notMade().getByRole("button", { name: "4 more chapters" }))
+        .element(notMade().getByRole("button", { name: fold }))
         .toHaveAttribute("aria-expanded", "false");
 
       await expect.element(writingRow("Polymers")).toBeVisible();

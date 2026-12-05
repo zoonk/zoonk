@@ -1,11 +1,11 @@
 import { learningBuddySchema } from "@zoonk/core/profile/learning-profile-contract";
+import { milestoneSchema } from "@zoonk/core/sessions/completion-contract";
 import {
   firstStepKindSchema,
-  milestoneSchema,
   missionOpensSchema,
   missionSchema,
   missionWaitReasonSchema,
-} from "@zoonk/core/sessions/completion-contract";
+} from "@zoonk/core/sessions/mission-contract";
 import { BuddyGlasses, MasteryState } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";

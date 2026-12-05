@@ -64,10 +64,17 @@ private struct CombinationGridCanvas: View {
 
       if let caption {
         ActivityCaption(Text(caption))
+      } else if let heldCaption {
+        // The count a check writes under a read-only grid holds its line from the start.
+        ActivityCaption(Text(heldCaption))
+          .opacity(0)
+          .accessibilityHidden(true)
       }
 
-      if !isLocked {
+      // Checked, the picker stays, dimmed, so nothing under the grid rises.
+      if !isReadOnly {
         palette
+          .accessibilityHidden(isChecked)
       }
     }
     .announcesStatus(caption)
@@ -197,21 +204,33 @@ private struct CombinationGridCanvas: View {
     }
   }
 
+  private var heldCaption: String? {
+    guard !isChecked, isReadOnly, let output, !isInteraction else {
+      return nil
+    }
+
+    return countCaption(output: output)
+  }
+
+  private func countCaption(output: String) -> String {
+    let what =
+      fields.traits.map { traits in
+        output == "dominant" ? traits.dominant : output == "recessive" ? traits.recessive : output
+      } ?? output
+
+    return String(
+      localized: "Squares showing \(what): \(counted.count) of \(fill.count)", table: "Activities",
+      locale: .appLanguage,
+      comment:
+        "How many squares of the grid show one result, such as \"Squares showing 7: 6 of 36\". The first value is that result."
+    )
+  }
+
   private var caption: String? {
     let total = fill.count
 
     if isChecked, let output, !isInteraction {
-      let what =
-        fields.traits.map { traits in
-          output == "dominant" ? traits.dominant : output == "recessive" ? traits.recessive : output
-        } ?? output
-
-      return String(
-        localized: "Squares showing \(what): \(counted.count) of \(total)", table: "Activities",
-        locale: .appLanguage,
-        comment:
-          "How many squares of the grid show one result, such as \"Squares showing 7: 6 of 36\". The first value is that result."
-      )
+      return countCaption(output: output)
     }
 
     if isReadOnly {
@@ -265,6 +284,7 @@ private struct CombinationGridCanvas: View {
         }
       }
       .typeStyle(.body.weight(.medium))
+      .opacity(isChecked ? 0 : 1)
 
       if activeCell != nil {
         LazyVGrid(
@@ -291,12 +311,14 @@ private struct CombinationGridCanvas: View {
             .modifier(PickKey(index: index))
           }
         }
+        .disabled(isChecked)
+        .opacity(isChecked ? 0.6 : 1)
       }
     }
   }
 
   private func pick(_ value: String) {
-    guard let activeCell else {
+    guard !isChecked, let activeCell else {
       return
     }
 
