@@ -16,11 +16,33 @@ export function hashSpokenAudio(audio: SpokenAudio): string {
   return createHash("sha256").update(audio.bytes).digest("hex");
 }
 
+/**
+ * The recording a grade judged. A grade saved for retries keeps it, so a retry that reuses the grade
+ * holds the bytes that were graded, never the ones the retry sent.
+ */
+export const gradedRecordingSchema = z.object({
+  audioSha256: z.hash("sha256"),
+  mediaType: z.string(),
+});
+
+export type GradedRecording = z.infer<typeof gradedRecordingSchema>;
+
+export function toGradedRecording(audio: SpokenAudio): GradedRecording {
+  return { audioSha256: hashSpokenAudio(audio), mediaType: normalizeContentType(audio.mediaType) };
+}
+
+/**
+ * Whether a saved grade can be reused: one whose `status` may hold a take must name the recording it
+ * judged. A grade saved before grades kept it is graded again.
+ */
+export function namesGradedRecording(saved: JsonObject, status: string): boolean {
+  return saved.status !== status || gradedRecordingSchema.safeParse(saved.recording).success;
+}
+
 /** Dates become strings, as in every other stored snapshot. */
 const storedContextSchema = z.record(z.string(), z.json());
 
 export type HeldTake = {
-  audio: SpokenAudio;
   /** What counting the take later reads; the surface's schema reads it back. */
   context: object;
   focusWord?: string | null;
@@ -29,6 +51,8 @@ export type HeldTake = {
   lessonId?: string | null;
   practiceBlockId?: string | null;
   questionId: string;
+  /** Only these bytes can be sent as the take's recording. */
+  recording: GradedRecording;
   roundId?: string | null;
   surface: SpokenTakeSurface;
   targetText: string;
@@ -60,13 +84,13 @@ export async function holdSpokenTake(
 
   const { count } = await db.spokenTake.createMany({
     data: {
-      audioSha256: hashSpokenAudio(take.audio),
+      audioSha256: take.recording.audioSha256,
       context: storedContextSchema.parse(JSON.parse(serialized)),
       focusWord: take.focusWord ?? null,
       id: take.id,
       language: take.language,
       lessonId: take.lessonId ?? null,
-      mediaType: normalizeContentType(take.audio.mediaType),
+      mediaType: take.recording.mediaType,
       practiceBlockId: take.practiceBlockId ?? null,
       questionId: take.questionId,
       roundId: take.roundId ?? null,

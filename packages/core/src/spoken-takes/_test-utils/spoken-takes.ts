@@ -107,17 +107,19 @@ export async function spokenLesson(count = 1) {
 /** Says a lesson screen's sentence as `heard`, as a client with a retry key does. */
 export async function sayInLesson({
   attemptId = crypto.randomUUID(),
+  audio = AUDIO,
   heard,
   stepId,
 }: {
   attemptId?: string;
+  audio?: typeof AUDIO;
   heard: string;
   stepId: string;
 }) {
   hearing(heard);
 
   const result = await gradeSpokenAnswer({
-    audio: AUDIO,
+    audio,
     fields: { attemptId, durationMs: 2400, timeZone: TIME_ZONE },
     stepId,
   });
@@ -215,12 +217,16 @@ export async function sayReview({
 /** Says a notebook mistake's sentence as `heard`, in a day block when `blockId` is given. */
 export async function sayInReplay({
   answerIds = [],
+  attemptId = crypto.randomUUID(),
+  audio = AUDIO,
   blockId,
   heard,
   mistakeId,
   stepId,
 }: {
   answerIds?: string[];
+  attemptId?: string;
+  audio?: typeof AUDIO;
   blockId?: string;
   heard: string;
   mistakeId: string;
@@ -229,15 +235,8 @@ export async function sayInReplay({
   hearing(heard);
 
   const result = await gradeSpokenAnswer({
-    audio: AUDIO,
-    fields: {
-      answerIds,
-      attemptId: crypto.randomUUID(),
-      blockId,
-      durationMs: 2400,
-      mistakeId,
-      timeZone: TIME_ZONE,
-    },
+    audio,
+    fields: { answerIds, attemptId, blockId, durationMs: 2400, mistakeId, timeZone: TIME_ZONE },
     stepId,
   });
 

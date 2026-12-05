@@ -11,7 +11,9 @@ import {
   OTHER_AUDIO,
   SENTENCE,
   sayInLesson,
+  sayInReplay,
   spokenLesson,
+  spokenMistake,
 } from "./_test-utils/spoken-takes";
 import { disputeSpokenTake } from "./dispute-spoken-take";
 import { shareDisputedTake } from "./share-disputed-take";
@@ -121,6 +123,63 @@ describe(shareDisputedTake, () => {
     ).resolves.toStrictEqual({ status: "invalidAudio" });
 
     expect(put).not.toHaveBeenCalled();
+  });
+
+  it("takes only the bytes a lesson graded, even when a retry reused the grade with others", async () => {
+    const [{ steps }, learner] = await Promise.all([spokenLesson(), userFixture()]);
+    const [step] = steps;
+    assert(step);
+    mockSession(learner.id);
+    const attemptId = crypto.randomUUID();
+
+    // The database drops the request after the grade is saved, before the take is held.
+    vi.spyOn(prisma.spokenTake, "createMany").mockRejectedValueOnce(new Error("Connection lost"));
+
+    await expect(sayInLesson({ attemptId, heard: MISSED, stepId: step.id })).rejects.toThrow(
+      "Connection lost",
+    );
+
+    const retried = await sayInLesson({
+      attemptId,
+      audio: OTHER_AUDIO,
+      heard: MISSED,
+      stepId: step.id,
+    });
+
+    assert(retried.disputeId);
+    await disputeSpokenTake({ takeId: retried.disputeId });
+
+    await expect(
+      shareDisputedTake({ audio: OTHER_AUDIO, takeId: retried.disputeId }),
+    ).resolves.toStrictEqual({ status: "invalidAudio" });
+
+    await expect(
+      shareDisputedTake({ audio: AUDIO, takeId: retried.disputeId }),
+    ).resolves.toStrictEqual({ status: "stored" });
+  });
+
+  it("takes only the bytes a notebook replay graded, even when a retry reused the grade with others", async () => {
+    const learner = await userFixture();
+    const { mistake, step } = await spokenMistake(learner.id);
+    const attemptId = crypto.randomUUID();
+    const replay = { attemptId, heard: MISSED, mistakeId: mistake.id, stepId: step.id };
+
+    // The database drops the request after the grade is saved, before the take is held.
+    vi.spyOn(prisma.spokenTake, "createMany").mockRejectedValueOnce(new Error("Connection lost"));
+
+    await expect(sayInReplay(replay)).rejects.toThrow("Connection lost");
+
+    const retried = await sayInReplay({ ...replay, audio: OTHER_AUDIO });
+    assert(retried.disputeId);
+    await disputeSpokenTake({ takeId: retried.disputeId });
+
+    await expect(
+      shareDisputedTake({ audio: OTHER_AUDIO, takeId: retried.disputeId }),
+    ).resolves.toStrictEqual({ status: "invalidAudio" });
+
+    await expect(
+      shareDisputedTake({ audio: AUDIO, takeId: retried.disputeId }),
+    ).resolves.toStrictEqual({ status: "stored" });
   });
 
   it("keeps the graded recording privately in the learner's folder, once", async () => {

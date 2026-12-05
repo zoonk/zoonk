@@ -17,7 +17,7 @@ import {
 import { hasMissedStart } from "../../library/language/spoken-answer-match";
 import { saveDayBeforeActivity } from "../../sessions/ensure-study-session";
 import { countHeldTakes } from "../../spoken-takes/_utils/count-held-takes";
-import { holdSpokenTake } from "../../spoken-takes/_utils/held-takes";
+import { holdSpokenTake, toGradedRecording } from "../../spoken-takes/_utils/held-takes";
 import { getSession } from "../../users/get-session";
 import {
   type PronunciationAnswer,
@@ -191,12 +191,12 @@ async function recordOrHoldTake({
   }
 
   const held = await holdSpokenTake({
-    audio,
     context: answer,
     focusWord: review.word.word,
     id: recordingId,
     language: review.language,
     questionId: review.id,
+    recording: toGradedRecording(audio),
     roundId: fields.roundId,
     surface: "review",
     targetText: sentence.sentence,

@@ -9,10 +9,12 @@ import {
 } from "../../language/levels/record-language-evidence";
 import { schedulePronunciationReviews } from "../../language/pronunciation/schedule-pronunciation-reviews";
 import { SPOKEN_EVIDENCE_SCORE } from "../../library/language/_utils/grade-spoken-recording";
+import { NOTHING_REACHED } from "../../sessions/reached";
 import { HELD_TAKE_GONE, claimHeldTake } from "../../spoken-takes/_utils/held-takes";
 import { type MistakeLessonReplay } from "../mistake-replay";
 import { readMistakeSnapshot } from "../mistake-snapshot";
-import { mistakePracticeFeedbackSchema } from "../practice-feedback";
+import { type MistakePracticeFeedback, mistakePracticeFeedbackSchema } from "../practice-feedback";
+import { type finishPracticeAnswer } from "./practice-feedback";
 import { recordPracticeAnswer } from "./record-practice-answer";
 
 /**
@@ -140,4 +142,30 @@ export async function recordSpokenPracticeAnswer({
   }
 
   return outcome;
+}
+
+/**
+ * A held take hasn't counted, so the mistake stays open, nothing is fixed and the run reaches
+ * nothing yet. Its id is the run's answer id: the run's next count includes it unless the learner
+ * disputes it first. Counting the run here would count the take before the learner could.
+ */
+export function heldPracticeFeedback({
+  attemptId,
+  feedback,
+  mistake,
+}: {
+  attemptId: string;
+  feedback: Parameters<typeof finishPracticeAnswer>[0]["feedback"];
+  mistake: Mistake;
+}): MistakePracticeFeedback {
+  return {
+    ...feedback,
+    answerId: attemptId,
+    fixed: false,
+    fixedMistakeIds: [],
+    isCorrect: false,
+    mistakeStatus: mistake.status,
+    reached: NOTHING_REACHED,
+    requiresLaterDay: false,
+  };
 }

@@ -16,12 +16,16 @@ import {
   type SpokenAnswerGrade,
 } from "../library/language/spoken-answer-contract";
 import { saveDayBeforeActivity } from "../sessions/ensure-study-session";
-import { NOTHING_REACHED } from "../sessions/reached";
-import { holdSpokenTake } from "../spoken-takes/_utils/held-takes";
+import {
+  type GradedRecording,
+  gradedRecordingSchema,
+  holdSpokenTake,
+  namesGradedRecording,
+} from "../spoken-takes/_utils/held-takes";
 import { getSession } from "../users/get-session";
 import { getPracticeAnswerScope } from "./_utils/practice-answer-scope";
 import { countRunSoFar, finishPracticeAnswer } from "./_utils/practice-feedback";
-import { recordSpokenPracticeAnswer } from "./_utils/record-spoken-practice";
+import { heldPracticeFeedback, recordSpokenPracticeAnswer } from "./_utils/record-spoken-practice";
 import {
   type RecordingInput,
   recordingGradeSchema,
@@ -160,6 +164,7 @@ async function gradeOpenRecording({
   }
 
   const graded = await runAnswerGrade({
+    acceptsSaved: (saved) => namesGradedRecording(saved, "graded"),
     attemptId,
     cacheWithoutModelClaim: true,
     grade: () =>
@@ -198,12 +203,12 @@ async function gradeOpenRecording({
 
   return recordSpokenPractice({
     attemptId,
-    audio,
     fields,
     grade,
     input,
     lesson,
     mistake,
+    recording: gradedRecordingSchema.parse(graded.result.recording),
     step,
     userId,
   });
@@ -211,17 +216,17 @@ async function gradeOpenRecording({
 
 async function recordSpokenPractice({
   attemptId,
-  audio,
   fields,
   grade,
   input,
   lesson,
   mistake,
+  recording,
   step,
   userId,
 }: SpokenPractice & {
-  audio: SpokenAudio;
   grade: Omit<SpokenAnswerGrade, "attemptId" | "disputeId" | "practice">;
+  recording: GradedRecording;
 }): Promise<GradeSpokenAnswerResult> {
   const kind = getDrillKind(mistake.cause);
 
@@ -279,12 +284,12 @@ async function recordSpokenPractice({
 
   if (!drilled.isCorrect) {
     const held = await holdSpokenTake({
-      audio,
       context: answer,
       id: attemptId,
       language: step.content.language,
       practiceBlockId: answer.practiceBlockId,
       questionId: mistake.id,
+      recording,
       surface: "replay",
       targetText: step.content.targetText,
       transcript: grade.transcript,
@@ -312,30 +317,4 @@ async function recordSpokenPractice({
   });
 
   return graded(practice, null);
-}
-
-/**
- * A held take hasn't counted, so the mistake stays open, nothing is fixed and the run reaches
- * nothing yet. Its id is the run's answer id: the run's next count includes it unless the learner
- * disputes it first. Counting the run here would count the take before the learner could.
- */
-function heldPracticeFeedback({
-  attemptId,
-  feedback,
-  mistake,
-}: {
-  attemptId: string;
-  feedback: Parameters<typeof finishPracticeAnswer>[0]["feedback"];
-  mistake: Mistake;
-}): MistakePracticeFeedback {
-  return {
-    ...feedback,
-    answerId: attemptId,
-    fixed: false,
-    fixedMistakeIds: [],
-    isCorrect: false,
-    mistakeStatus: mistake.status,
-    reached: NOTHING_REACHED,
-    requiresLaterDay: false,
-  };
 }
