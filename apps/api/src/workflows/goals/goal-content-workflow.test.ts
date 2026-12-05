@@ -79,6 +79,7 @@ import { getStartMock } from "../_test-utils/start-mock";
 import { getWorkflowWriteMock } from "../_test-utils/workflow-mock";
 import { courseDetailsWorkflow } from "../courses/course-details-workflow";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
+import { backgroundTaskWorkflow } from "../follow-ups/background-task-workflow";
 import { levelTestBankWorkflow } from "../language/level-test-bank-workflow";
 import { skillLevelsWorkflow } from "../language/skill-levels-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
@@ -3868,6 +3869,57 @@ describe(goalContentWorkflow, () => {
         ],
       }),
     );
+  });
+
+  it("gives a built goal its deck on a run of its own, and writes none once its deck is linked", async () => {
+    const { goal, user } = await newGoal();
+
+    vi.mocked(classifyGoalSpecificity).mockResolvedValue(
+      taskResult({ ...recordedSpecificity, generalGoal: `Arithmetic ${crypto.randomUUID()}` }),
+    );
+
+    vi.mocked(generateWarmUpCards).mockRejectedValueOnce(new Error("Writer unavailable"));
+    await goalContentWorkflow({ goalId: goal.id });
+
+    await expect(
+      prisma.goal
+        .findUniqueOrThrow({ where: { id: goal.id } })
+        .then(({ warmUpId }) => readWarmUpState(warmUpId)),
+    ).resolves.toBeNull();
+
+    vi.mocked(classifyGoalSpecificity).mockResolvedValue(
+      taskResult({ ...recordedSpecificity, generalGoal: `Physics ${crypto.randomUUID()}` }),
+    );
+
+    vi.mocked(generateWarmUpCards)
+      .mockReset()
+      .mockResolvedValue(taskResult({ cards: warmUpCards }));
+
+    const task = {
+      id: crypto.randomUUID(),
+      input: { goalId: goal.id },
+      key: goal.id,
+      kind: "prepareGoalWarmUp" as const,
+      revision: 0,
+      userId: user.id,
+    };
+
+    await backgroundTaskWorkflow(task);
+    const { warmUpId } = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+    await expect(readWarmUpState(warmUpId)).resolves.toStrictEqual({
+      id: warmUpId,
+      status: "ready",
+    });
+
+    expect(generateWarmUpCards).toHaveBeenCalledOnce();
+
+    await backgroundTaskWorkflow(task);
+    expect(generateWarmUpCards).toHaveBeenCalledOnce();
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      warmUpId,
+    });
   });
 
   it("rebuilds the uploaded notice without writing lessons ahead or placement's general questions again", async () => {

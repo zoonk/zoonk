@@ -90,17 +90,20 @@ describe(parseInvocation, () => {
     ).toThrow("--breadth bounded or --breadth field");
   });
 
-  it("previews a language bands repair by default", () => {
-    expect(sentRequest(["staff", "repair-language-bands", "goal-1"])).toStrictEqual({
+  it.each([
+    ["repair-language-bands", "/staff/language-bands-repair"],
+    ["repair-warm-up", "/staff/warm-up-repair"],
+  ])("previews %s by default and applies it with --apply", (command, path) => {
+    expect(sentRequest(["staff", command, "goal-1"])).toStrictEqual({
       body: { apply: false, goalId: "goal-1" },
       method: "POST",
-      path: "/staff/language-bands-repair",
+      path,
     });
 
-    expect(sentRequest(["staff", "repair-language-bands", "goal-1", "--apply"])).toStrictEqual({
+    expect(sentRequest(["staff", command, "goal-1", "--apply"])).toStrictEqual({
       body: { apply: true, goalId: "goal-1" },
       method: "POST",
-      path: "/staff/language-bands-repair",
+      path,
     });
   });
 
