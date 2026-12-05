@@ -565,21 +565,25 @@ private struct PronunciationEmpty: View {
   {
     VStack(alignment: .leading, spacing: 24) {
       DateLeaf(isoDate: nextDay.day, size: .page)
+        .layoutBlock(.graphic)
+
+      let title = Text(
+        "\(nextDay.count) hard words come back", tableName: "Voice",
+        comment:
+          "Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day."
+      )
 
       VStack(alignment: .leading, spacing: 8) {
-        Text(
-          "\(nextDay.count) hard words come back", tableName: "Voice",
-          comment:
-            "Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day."
-        )
-        .typeStyle(.pageTitle)
-        .foregroundStyle(Color(.foreground))
-        .accessibilityAddTraits(.isHeader)
+        title
+          .typeStyle(.pageTitle)
+          .foregroundStyle(Color(.foreground))
+          .accessibilityAddTraits(.isHeader)
 
         Text("Nothing to say again today.", tableName: "Voice")
           .typeStyle(.reading)
           .foregroundStyle(.mutedForeground)
       }
+      .layoutBlock(.heading, text: title)
     }
     .listRowBackground(Color.clear)
   }
@@ -592,9 +596,12 @@ private struct PronunciationEmpty: View {
         .frame(width: circle, height: circle)
         .background(Color.success.opacity(0.1), in: .circle)
         .accessibilityHidden(true)
+        .layoutBlock(.graphic)
+
+      let title = Text("No words to say again today", tableName: "Voice")
 
       VStack(alignment: .leading, spacing: 8) {
-        Text("No words to say again today", tableName: "Voice")
+        title
           .typeStyle(.pageTitle)
           .foregroundStyle(Color(.foreground))
           .accessibilityAddTraits(.isHeader)
@@ -603,6 +610,7 @@ private struct PronunciationEmpty: View {
           .typeStyle(.reading)
           .foregroundStyle(.mutedForeground)
       }
+      .layoutBlock(.heading, text: title)
 
       VStack(spacing: 12) {
         ForEach(0..<3, id: \.self) { _ in
@@ -610,6 +618,7 @@ private struct PronunciationEmpty: View {
         }
       }
       .accessibilityHidden(true)
+      .layoutBlock(.graphic)
     }
     .listRowBackground(Color.clear)
   }
