@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
@@ -31,6 +32,7 @@ import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.session.FakeStudyApi
 import com.zoonk.android.feature.session.StudySessionStore
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.FocusTestSummary
@@ -120,16 +122,16 @@ class FocusTestSwitchTest {
             }
         }
 
-        rule.onNodeWithText("More questions").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.focustest_more_questions)).performScrollTo().performClick()
         rule.onNode(isToggleable()).performClick()
         rule.waitUntil(5_000) { !questions.saving }
         rule.onNode(isToggleable()).assertIsOff()
-        rule.onNodeWithText("Answer more questions").performClick()
-        rule.onNodeWithText("True").performScrollTo().performClick()
-        rule.onNodeWithText("Confirm").performClick()
+        rule.onNodeWithText(appString(R.string.focustest_answer_more)).performClick()
+        rule.onNodeWithText(appString(R.string.questions_true)).performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_placement_confirm)).performClick()
 
-        rule.onNodeWithText("Your plan starts from the basics").assertIsDisplayed()
-        rule.onAllNodesWithText("More questions").assertCountEquals(0)
+        rule.onNodeWithText(appString(R.string.focustest_title_basics)).assertIsDisplayed()
+        rule.onAllNodesWithText(appString(R.string.focustest_more_questions)).assertCountEquals(0)
         rule.onAllNodes(isToggleable()).assertCountEquals(0)
     }
 }

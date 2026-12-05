@@ -4,7 +4,6 @@ plugins {
 
 android {
     namespace = "com.zoonk.android.feature.account"
-    testFixtures.enable = true
 }
 
 dependencies {
@@ -17,9 +16,4 @@ dependencies {
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.coil.compose)
     implementation(libs.googleid)
-
-    testFixturesImplementation(project(":core:data"))
-    testFixturesImplementation(testFixtures(project(":core:data")))
-    testFixturesImplementation(platform(libs.androidx.compose.bom))
-    testFixturesImplementation(libs.androidx.compose.runtime)
 }

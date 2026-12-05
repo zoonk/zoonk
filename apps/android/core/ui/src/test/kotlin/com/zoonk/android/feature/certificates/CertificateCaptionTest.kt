@@ -13,7 +13,9 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.net.URI
 
+// Checks the caption main writes, word for word, so it reads the English on purpose (and Polish where it says so).
 @RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "en")
 class CertificateCaptionTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()

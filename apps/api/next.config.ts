@@ -135,7 +135,11 @@ const nextConfig: NextConfig = {
   }),
   serverExternalPackages: ["pdfjs-dist"],
   turbopack: {
-    resolveAlias: { ...databaseUrlAlias(), ...e2eAliases },
+    resolveAlias: {
+      ...databaseUrlAlias(),
+      "@zoonk/ai/_utils/no-ai-spend-gateway-fetch": "./src/lib/no-ai-spend-gateway-fetch.ts",
+      ...e2eAliases,
+    },
     rules: { ...tailwindRules, ...catalogs.rules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },
   },
   typedRoutes: true,

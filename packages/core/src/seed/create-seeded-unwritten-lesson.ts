@@ -1,9 +1,18 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
-import { personaRunId } from "./persona-run-id";
 
-export function createSeededLessonWait({ goalId, userId }: { goalId: string; userId: string }) {
+/**
+ * A private copy of the learner's next planned lesson with nothing written yet, in its place in the
+ * plan and the day, so starting it starts a real writing run.
+ */
+export function createSeededUnwrittenLesson({
+  goalId,
+  userId,
+}: {
+  goalId: string;
+  userId: string;
+}) {
   const id = crypto.randomUUID();
 
   return prisma.$transaction(async (tx) => {
@@ -22,12 +31,10 @@ export function createSeededLessonWait({ goalId, userId }: { goalId: string; use
     await tx.lesson.create({
       data: {
         canDo: lesson.canDo,
-        contentRunId: personaRunId(id),
-        contentStatus: "running",
         description: lesson.description,
         estimatedMinutes: lesson.estimatedMinutes,
         id,
-        identityKey: scopeIdentityKey({ key: `persona-wait:${id}`, ownerId: userId }),
+        identityKey: scopeIdentityKey({ key: `persona-unwritten:${id}`, ownerId: userId }),
         language: lesson.language,
         level: lesson.level,
         model: lesson.model,

@@ -52,6 +52,7 @@ import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -162,7 +163,7 @@ class MindMapScreenshots {
             }
         }
         write("map-review-reader", compose.onRoot().captureRender(scenario = "map-review-reader").asAndroidBitmap())
-        compose.onNodeWithContentDescription("More options").performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithContentDescription(appString(R.string.mindmaps_options)).performSemanticsAction(SemanticsActions.OnClick)
         val name = "map-review-menu"
         write(name, compose.onNode(isPopup()).captureRender(scenario = name).asAndroidBitmap())
     }

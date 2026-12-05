@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.shell.GoalSwitch
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
@@ -28,6 +29,8 @@ import com.zoonk.android.data.writingWaits
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.SuggestionLayout
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.PlanChangePreview
 import kotlinx.coroutines.CompletableDeferred
@@ -66,7 +69,7 @@ class FitOfferWindowTest {
     fun aCheckOutWhileThePanelIsRecreatedAddsTheLessonsOnce() {
         val (held, api) = launchAFitOffer(wide = true)
 
-        rule.onNodeWithText("Add to plan").performClick()
+        rule.onNodeWithText(appString(R.string.plan_add_to_my_plan)).performClick()
         scenario.recreate()
         held.complete(Unit)
         rule.waitForIdle()
@@ -78,8 +81,8 @@ class FitOfferWindowTest {
     fun aCheckOutWhileThePhoneCardIsRecreatedAddsTheLessonsOnce() {
         val (held, api) = launchAFitOffer(wide = false)
 
-        rule.onNodeWithText("See").performClick()
-        rule.onNodeWithText("Add to plan").performClick()
+        rule.onNodeWithText(appString(R.string.plan_see)).performClick()
+        rule.onNodeWithText(appString(R.string.plan_add_to_my_plan)).performClick()
         scenario.recreate()
         held.complete(Unit)
         rule.waitForIdle()
@@ -91,30 +94,30 @@ class FitOfferWindowTest {
     fun aCheckAskedOnAWideWindowThatAnswersAfterAPhoneRecreationShowingTheLineAddsNothing() {
         val (held, api) = launchAFitOffer(wide = true)
 
-        rule.onNodeWithText("Add to plan").performClick()
-        RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+        rule.onNodeWithText(appString(R.string.plan_add_to_my_plan)).performClick()
+        setWindowQualifiers("w411dp-h891dp")
         scenario.recreate()
         rule.waitForIdle()
         held.complete(Unit)
         rule.waitForIdle()
 
         assertEquals(emptyList<List<PlanOp>>(), api.changes)
-        rule.onNodeWithText("See").assertExists()
+        rule.onNodeWithText(appString(R.string.plan_see)).assertExists()
     }
 
     @Test
     fun aCheckFromThePanelAddsNothingWhenARefreshReplacesItsSuggestion() {
         val (held, api) = launchAFitOffer(wide = true)
 
-        rule.onNodeWithText("Add to plan").performClick()
+        rule.onNodeWithText(appString(R.string.plan_add_to_my_plan)).performClick()
         rule.runOnIdle {
             FitOfferTest.page =
                 FitOfferTest.page!!.copy(
                     plan = plan("\"status\":{\"kind\":\"needsAdjusting\",\"options\":[\"addTime\"]},\"fitOffer\":null"),
                 )
         }
-        rule.onNodeWithText("Let's fit your plan to the time left").assertExists()
-        rule.onNodeWithText("Add to plan").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.plan_fit_time_left)).assertExists()
+        rule.onNodeWithText(appString(R.string.plan_add_to_my_plan)).assertDoesNotExist()
         held.complete(Unit)
         rule.waitForIdle()
 
@@ -126,7 +129,7 @@ class FitOfferWindowTest {
     fun aCheckFromThePanelAddsNothingWhenThePlanChangesButItsSuggestionStays() {
         val (held, api) = launchAFitOffer(wide = true)
 
-        rule.onNodeWithText("Add to plan").performClick()
+        rule.onNodeWithText(appString(R.string.plan_add_to_my_plan)).performClick()
         rule.runOnIdle {
             val current = FitOfferTest.page!!
             FitOfferTest.page = current.copy(plan = current.plan.copy(schedule = current.plan.schedule.copy(dailyMinutes = 30)))
@@ -137,12 +140,12 @@ class FitOfferWindowTest {
 
         assertEquals(emptyList<List<PlanOp>>(), api.changes)
         assertEquals(PlanPreviewState.Idle, FitOfferTest.viewModel.slotPreview.value)
-        rule.onNodeWithText("Add to plan").assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.plan_add_to_my_plan)).assertIsEnabled()
 
         val next = CompletableDeferred<Unit>()
         api.previewGate = next
-        rule.onNodeWithText("Add to plan").performClick()
-        rule.onNode(hasStateDescription("Checking what changes…")).assertExists()
+        rule.onNodeWithText(appString(R.string.plan_add_to_my_plan)).performClick()
+        rule.onNode(hasStateDescription(appString(R.string.plan_checking_changes))).assertExists()
         next.complete(Unit)
         rule.waitForIdle()
 
@@ -153,12 +156,12 @@ class FitOfferWindowTest {
     fun anUnchangedPlanRefreshKeepsTheFitCheck() {
         val (held, api) = launchAFitOffer(wide = true)
 
-        rule.onNodeWithText("Add to plan").performClick()
+        rule.onNodeWithText(appString(R.string.plan_add_to_my_plan)).performClick()
         rule.runOnIdle {
             val current = FitOfferTest.page!!
             FitOfferTest.page = current.copy(plan = current.plan.copy())
         }
-        rule.onNode(hasStateDescription("Checking what changes…")).assertExists()
+        rule.onNode(hasStateDescription(appString(R.string.plan_checking_changes))).assertExists()
         held.complete(Unit)
         rule.waitForIdle()
 
@@ -169,7 +172,7 @@ class FitOfferWindowTest {
     fun aCheckThatFailsWhileThePanelIsRecreatedSaysSo() {
         val (held, api) = launchAFitOffer(wide = true)
 
-        rule.onNodeWithText("Add to plan").performClick()
+        rule.onNodeWithText(appString(R.string.plan_add_to_my_plan)).performClick()
         scenario.recreate()
         held.completeExceptionally(IOException("offline"))
         rule.waitForIdle()
@@ -182,7 +185,7 @@ class FitOfferWindowTest {
     fun aCheckThatFailsAfterTheLearnerLeftThePlanSaysNothingOnTheirReturn() {
         val (held, api) = launchAFitOffer(wide = true)
 
-        rule.onNodeWithText("Add to plan").performClick()
+        rule.onNodeWithText(appString(R.string.plan_add_to_my_plan)).performClick()
         FitOfferTest.visible = false
         rule.waitForIdle()
         held.completeExceptionally(IOException("offline"))
@@ -202,7 +205,7 @@ class FitOfferWindowTest {
 
     /** A later day's fit offer, as a panel on a [wide] window or a closed line, its check held until the returned call completes. */
     private fun launchAFitOffer(wide: Boolean): Pair<CompletableDeferred<Unit>, FakePlanApi> {
-        if (wide) RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
+        if (wide) setWindowQualifiers("w1280dp-h900dp")
         val application = RuntimeEnvironment.getApplication()
         shadowOf(application.packageManager).addOrUpdateActivity(
             ActivityInfo().apply {

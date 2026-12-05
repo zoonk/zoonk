@@ -73,7 +73,13 @@ describe(voiceSilentAudio, () => {
 
   it("throws when the voice fails, so the step tries again, and moves the silent word to the back", async () => {
     const organization = await organizationFixture();
-    const word = await wordFixture({ organizationId: organization.id, targetLanguage: "fr" });
+    const organizationId = organization.id;
+    const now = Date.now();
+
+    const [word, waiting] = await Promise.all([
+      wordFixture({ organizationId, targetLanguage: "fr", updatedAt: new Date(now - 120_000) }),
+      wordFixture({ organizationId, targetLanguage: "fr", updatedAt: new Date(now - 60_000) }),
+    ]);
 
     vi.mocked(generateLanguageAudio).mockResolvedValue({
       data: null,
@@ -85,7 +91,7 @@ describe(voiceSilentAudio, () => {
     const after = await prisma.word.findUniqueOrThrow({ where: { id: word.id } });
 
     expect(after.audioUrl).toBeNull();
-    expect(after.updatedAt.getTime()).toBeGreaterThan(word.updatedAt.getTime());
+    expect(after.updatedAt.getTime()).toBeGreaterThan(waiting.updatedAt.getTime());
   });
 
   it("leaves a word without the clip voiced for text it no longer has", async () => {

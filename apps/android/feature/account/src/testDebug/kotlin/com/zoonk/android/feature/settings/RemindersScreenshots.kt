@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.SessionState
@@ -17,7 +18,9 @@ import com.zoonk.android.data.account
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.hasAppText
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -49,7 +52,7 @@ class RemindersScreenshots {
         lateinit var navigator: AppNavigator
         show { navigator = it }
 
-        compose.onNodeWithContentDescription("Study days", substring = true).tapForRender()
+        compose.onNode(hasAppText(R.string.reminders_study_days_open, null)).tapForRender()
         compose.waitForIdle()
 
         assertEquals(AppTab.Plan, navigator.selectedTab)
@@ -64,7 +67,7 @@ class RemindersScreenshots {
     fun timePickerPhone() {
         assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
         show()
-        compose.onNodeWithText("Change").tapForRender()
+        compose.onNodeWithText(appString(R.string.reminders_change)).tapForRender()
         val file = File(folder, "reminder-time-picker.png").apply { parentFile?.mkdirs() }
         writeRender(file, compose.onNode(isDialog()).captureRender().asAndroidBitmap())
     }

@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.app.rememberWindowSnackbars
@@ -37,6 +38,7 @@ import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.feature.session.toDayView
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.Today
 import kotlinx.coroutines.CompletableDeferred
@@ -94,12 +96,12 @@ class TodayExamOverWindowTest {
             )
         scenario = ActivityScenario.launch(ExamOverTestActivity::class.java)
 
-        rule.onNodeWithText("Keep studying").performClick()
+        rule.onNodeWithText(appString(R.string.plan_keep_studying)).performClick()
         scenario.recreate()
         plans.changeFailure = ApiException(ApiError.Network)
         held.complete(Unit)
 
-        rule.onNodeWithText("That didn't save. Try again.").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.today_save_failed)).assertIsDisplayed()
     }
 
     internal companion object {

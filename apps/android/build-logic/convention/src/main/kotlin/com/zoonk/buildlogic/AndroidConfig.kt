@@ -73,6 +73,8 @@ internal fun Project.configureAndroid(android: CommonExtension) {
                 // Review screenshots are written only on demand: `-Pzoonk.shots=<folder>`.
                 val shots = providers.gradleProperty("zoonk.shots").getOrElse("")
                 test.systemProperty("zoonk.shots", shots)
+                // `-Pzoonk.locale=<code>` runs every Robolectric test under that locale (LocaleConfigConfigurer).
+                test.systemProperty("zoonk.locale", providers.gradleProperty("zoonk.locale").getOrElse(""))
                 // Each picture's layout file names the build it came from, read when the tests run.
                 if (shots.isNotEmpty()) test.jvmArgumentProviders.add(buildIdentity())
             }

@@ -11,8 +11,9 @@ import { SCHEMES, VIEWPORT_NAMES, pick } from "../verify/viewports.mts";
 import { readBuildInputs } from "./inputs.mts";
 import { SIDES, buildOf } from "./media.mts";
 import { capturePersonaWait } from "./persona-wait.mts";
-import { readCheckoutBuild, sha256Text } from "./provenance.mts";
+import { readCheckoutBuild } from "./provenance.mts";
 import { type Steps, type VideoFormat, captureSide, hasFfmpeg, visitPaths } from "./record.mts";
+import { capturedBy } from "./redraw.mts";
 import { writeSection } from "./section.mts";
 
 const repository = resolve(import.meta.dirname, "../..");
@@ -31,7 +32,7 @@ unresolved. zoonk-commit's "Show the change" says when and how.
   --steps <file>      run the file's default export, async ({ page, shot }) => {...}, instead of
                       visiting paths; shot(name, { settle: false }) shoots without waiting
   --wait              replay a running generation for the single path from dev:persona
-                      --state plan-building or --state lesson-writing (requires --email)
+                      --state plan-building (requires --email)
   --video             also record each screen while it runs, as an MP4 with FFmpeg,
                       or as WebM without it
   --viewports <list>  phone,laptop by default (${VIEWPORT_NAMES.join(", ")})
@@ -112,11 +113,12 @@ async function capture({ positionals, values }: ReturnType<typeof readArguments>
   const visit = values.wait && path ? capturePersonaWait(path) : visitPaths(paths);
   const steps = values.steps ? await readSteps(values.steps) : visit;
 
-  const stepsDigest = sha256Text(
-    values.steps
+  const stepsDigest = capturedBy({
+    email: values.email,
+    steps: values.steps
       ? await readFile(values.steps, "utf8")
       : JSON.stringify(values.wait ? { paths, wait: true } : paths),
-  );
+  });
 
   const checkout = await readCheckoutBuild({ app: values.app, repository });
 

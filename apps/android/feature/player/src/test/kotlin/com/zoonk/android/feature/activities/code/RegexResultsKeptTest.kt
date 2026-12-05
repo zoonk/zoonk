@@ -8,8 +8,10 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.player.LessonPlayerHarness
+import com.zoonk.android.ui.testing.appString
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -35,7 +37,7 @@ class RegexResultsKeptTest {
     fun theLastResultsStayWhileTheNextPatternIsTested() {
         harness.codeSandbox = { scope -> ScriptedSandbox(scope).also { scripted = it }.sandbox }
         harness.play(listOf(ActivityFixtures.step("patternTester")))
-        val field = rule.onNode(hasContentDescription("Your pattern"))
+        val field = rule.onNode(hasContentDescription(appString(R.string.activities_code_your_pattern)))
 
         field.performTextReplacement("\\d")
         rule.waitUntilAtLeastOneExists(markedRow, 5_000)

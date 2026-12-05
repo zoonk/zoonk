@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.shell.GoalSwitch
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
@@ -26,6 +27,8 @@ import com.zoonk.android.data.WritingRuns
 import com.zoonk.android.data.writingWaits
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.SuggestionLayout
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PlanChangePreview
@@ -83,8 +86,8 @@ class FitOfferCheckTest {
         api.preview = checked(plan.fitOffer!!.effect)
         show()
 
-        compose.onNodeWithText("Add to plan").performClick()
-        compose.onNode(hasStateDescription("Checking what changes…")).assertExists()
+        compose.onNodeWithText(appString(R.string.plan_add_to_my_plan)).performClick()
+        compose.onNode(hasStateDescription(appString(R.string.plan_checking_changes))).assertExists()
         shown = false
         compose.waitForIdle()
         held.complete(Unit)
@@ -101,7 +104,7 @@ class FitOfferCheckTest {
         api.preview = checked(plan.fitOffer!!.effect)
         show()
 
-        compose.onNodeWithText("Add to plan").performClick()
+        compose.onNodeWithText(appString(R.string.plan_add_to_my_plan)).performClick()
         page = page.copy(plan = plan(""""estimate":{"remainingHours":9,"totalHours":12},$offer"""))
         store.plan[page.goal.id].update { it.copy(plan = page.plan) }
         compose.waitForIdle()
@@ -121,8 +124,8 @@ class FitOfferCheckTest {
         api.preview = checked(plan.fitOffer!!.effect)
         show()
 
-        compose.onNodeWithText("Add to plan").performClick()
-        compose.onNodeWithText("Not now").performClick()
+        compose.onNodeWithText(appString(R.string.plan_add_to_my_plan)).performClick()
+        compose.onNodeWithText(appString(R.string.plan_not_now)).performClick()
         held.complete(Unit)
         compose.waitForIdle()
 
@@ -142,7 +145,7 @@ class FitOfferCheckTest {
         show()
         val before = layout()
 
-        compose.onNodeWithText("Add to plan").performClick()
+        compose.onNodeWithText(appString(R.string.plan_add_to_my_plan)).performClick()
         val during = layout()
         checkHeld.complete(Unit)
         compose.waitForIdle()
@@ -162,14 +165,14 @@ class FitOfferCheckTest {
         api.previewGate = held
         api.preview = PlanChangePreview(finishDate = null, effect = null, feasibility = null, ready = false, unchanged = false)
         show()
-        val before = compose.onNodeWithText("Not now").getUnclippedBoundsInRoot()
+        val before = compose.onNodeWithText(appString(R.string.plan_not_now)).getUnclippedBoundsInRoot()
 
-        compose.onNodeWithText("Add to plan").performClick()
+        compose.onNodeWithText(appString(R.string.plan_add_to_my_plan)).performClick()
         held.complete(Unit)
         compose.waitForIdle()
 
-        compose.onNodeWithText("Try again").assertExists()
-        assertEquals(before, compose.onNodeWithText("Not now").getUnclippedBoundsInRoot())
+        compose.onNodeWithText(appString(R.string.plan_try_again)).assertExists()
+        assertEquals(before, compose.onNodeWithText(appString(R.string.plan_not_now)).getUnclippedBoundsInRoot())
     }
 
     @Test
@@ -189,18 +192,19 @@ class FitOfferCheckTest {
 
     /** The card's height and where Not now sits, which a state change must leave as they are. */
     private fun layout() =
-        compose.onNodeWithTag(CARD).getUnclippedBoundsInRoot() to compose.onNodeWithText("Not now").getUnclippedBoundsInRoot()
+        compose.onNodeWithTag(CARD).getUnclippedBoundsInRoot() to
+            compose.onNodeWithText(appString(R.string.plan_not_now)).getUnclippedBoundsInRoot()
 
     @Test
     fun otherNumbersTodaySaySoAndTheirCountTitlesTheCard() {
         api.preview = checked(ApiJson.decodeFromString<PlanEffect>(effect(""""lessonsAdded":4""")))
         show()
 
-        compose.onNodeWithText("Add to plan").performClick()
+        compose.onNodeWithText(appString(R.string.plan_add_to_my_plan)).performClick()
 
-        compose.onNodeWithText("Your plan changed since you saw this. Here's what it does now.").assertExists()
-        compose.onNodeWithText("You have time for 4 more lessons").assertExists()
-        compose.onNodeWithText("Change my plan").assertIsEnabled()
+        compose.onNodeWithText(appString(R.string.plan_effect_numbers_different)).assertExists()
+        compose.onNodeWithText(appPlural(R.plurals.plan_more_lessons_fit, 4, 4)).assertExists()
+        compose.onNodeWithText(appString(R.string.plan_apply)).assertIsEnabled()
         assertEquals(emptyList<List<PlanOp>>(), api.changes)
     }
 

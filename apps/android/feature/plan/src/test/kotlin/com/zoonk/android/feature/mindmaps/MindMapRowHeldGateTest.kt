@@ -9,11 +9,13 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.onAllNodesSaying
 import com.zoonk.android.ui.testing.onNodeSaying
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -51,14 +53,14 @@ class MindMapRowHeldGateTest {
                 }
             }
         }
-        rule.onNodeSaying("You've used your mind maps").assertExists()
+        rule.onNodeSaying(appString(R.string.limit_mind_maps_used)).assertExists()
         val before =
             rule
                 .onNodeWithText("Following row")
                 .getBoundsInRoot()
                 .top.value
         clock.passOpening()
-        rule.waitUntil(10_000) { rule.onAllNodesSaying("You've used your mind maps").fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(10_000) { rule.onAllNodesSaying(appString(R.string.limit_mind_maps_used)).fetchSemanticsNodes().isEmpty() }
         return before to
             rule
                 .onNodeWithText("Following row")

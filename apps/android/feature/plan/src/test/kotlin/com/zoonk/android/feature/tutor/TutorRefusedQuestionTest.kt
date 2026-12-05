@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -23,6 +24,7 @@ import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.onAllNodesSaying
 import com.zoonk.android.ui.testing.onNodeSaying
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -73,23 +75,23 @@ class TutorRefusedQuestionTest {
         show()
 
         compose.onNode(hasSetTextAction()).performTextInput("What is a photon?")
-        compose.onNodeWithContentDescription("Send").performClick()
-        waitFor("You've used your messages")
-        compose.onNodeWithText("This one wasn't answered.").assertExists()
-        compose.onNodeWithText("Try again").assertDoesNotExist()
+        compose.onNodeWithContentDescription(appString(R.string.tutor_send)).performClick()
+        waitFor(appString(R.string.limit_messages_used))
+        compose.onNodeWithText(appString(R.string.tutor_not_answered)).assertExists()
+        compose.onNodeWithText(appString(R.string.tutor_try_again)).assertDoesNotExist()
 
         clock.passOpening()
-        waitFor("Try again")
-        compose.onNodeWithText("This one wasn't answered.").assertExists()
-        compose.onNodeWithText("We couldn't finish this answer.").assertDoesNotExist()
-        compose.onNodeSaying("You've used your messages").assertDoesNotExist()
+        waitFor(appString(R.string.tutor_try_again))
+        compose.onNodeWithText(appString(R.string.tutor_not_answered)).assertExists()
+        compose.onNodeWithText(appString(R.string.tutor_answer_failed)).assertDoesNotExist()
+        compose.onNodeSaying(appString(R.string.limit_messages_used)).assertDoesNotExist()
 
-        compose.onNodeWithText("Try again").performClick()
-        waitFor("You've used your messages")
+        compose.onNodeWithText(appString(R.string.tutor_try_again)).performClick()
+        waitFor(appString(R.string.limit_messages_used))
 
         assertEquals(2, answerRequests)
-        compose.onNodeWithText("This one wasn't answered.").assertExists()
-        compose.onNodeWithText("Try again").assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.tutor_not_answered)).assertExists()
+        compose.onNodeWithText(appString(R.string.tutor_try_again)).assertDoesNotExist()
     }
 
     private fun show() {

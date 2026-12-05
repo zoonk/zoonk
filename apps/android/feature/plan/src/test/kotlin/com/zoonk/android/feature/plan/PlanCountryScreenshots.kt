@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -37,6 +38,7 @@ import com.zoonk.android.feature.tutor.OfferSave
 import com.zoonk.android.feature.tutor.TutorOffer
 import com.zoonk.android.feature.tutor.TutorRoutes
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -213,7 +215,7 @@ class PlanCountryScreenshots {
         write("plan-country-editor-$suffix", compose.onRoot().captureRender().asAndroidBitmap())
         if (!interactive) return
 
-        compose.onNode(hasText("Country") and hasClickAction()).tapForRender()
+        compose.onNode(hasText(appString(R.string.country_label)) and hasClickAction()).tapForRender()
         compose.waitForIdle()
         write("plan-country-picker-$suffix", compose.onNode(isDialog()).captureRender().asAndroidBitmap())
         compose.onNode(hasSetTextAction()).performTextInput("uni")

@@ -5,8 +5,10 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.SuggestionLayout
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PlanCertificates
@@ -27,14 +29,14 @@ class PlanStudyNextTest {
     fun aFinishedPlansLineOffersItsCertificate() {
         show()
 
-        compose.onNodeWithText("Get your certificate").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.certificates_get)).assertIsDisplayed()
     }
 
     @Test
     fun aClaimFromTheLineThatFailsSaysSoOnTheLine() {
         show(claimFailed = true)
 
-        compose.onNodeWithText("That didn't save. Try again.").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.plan_save_failed)).assertIsDisplayed()
     }
 
     /** As main's panel: what to study next under its title, and a start that didn't save said under its buttons. */
@@ -46,8 +48,8 @@ class PlanStudyNextTest {
             layout = SuggestionLayout.Panel,
         )
 
-        compose.onNodeWithText("Here's what to study next.").assertIsDisplayed()
-        compose.onNodeWithText("That didn't save. Try again.").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.plan_study_next)).assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.plan_save_failed)).assertIsDisplayed()
     }
 
     private fun show(

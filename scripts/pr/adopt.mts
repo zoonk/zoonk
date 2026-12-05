@@ -8,6 +8,7 @@ import { carryReads } from "./carry.mts";
 import {
   type CaptureItem,
   type Side,
+  displayPath,
   isRecorded,
   readAlignment,
   readManifest,
@@ -96,7 +97,7 @@ function itemOf({ capture, picture }: Render, side: Side): CaptureItem {
  * Puts measured native renders into a capture folder as
  * `pr:media check` reads it: the picture, its item in `capture.json` and its capture in
  * `alignment.json`. A picture adopted again replaces its earlier record, keeping its read as a
- * capture does.
+ * capture does, and is refused as the other side of a record already there.
  */
 export async function adoptRenders({
   renders,
@@ -127,6 +128,14 @@ export async function adoptRenders({
   await mkdir(to, { recursive: true });
   const manifest = (await readManifest(to)) ?? [];
   const previous = manifest.filter((item) => isRecorded(item));
+  const switched = manifest.find((item) => files.has(item.file) && item.side !== side);
+
+  // Its read, freshness and layout belong to the side it was recorded as.
+  if (switched) {
+    throw new Error(
+      `${switched.file} is already recorded on the ${switched.side} side in ${displayPath(to)}: adopt it as the ${side} picture into a folder of its own.`,
+    );
+  }
 
   // Before the new pictures overwrite the old ones: a retake keeps the one it replaced.
   const carried = await Promise.all(

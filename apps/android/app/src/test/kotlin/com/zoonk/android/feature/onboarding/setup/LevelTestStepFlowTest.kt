@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -34,6 +35,10 @@ import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.format.languageName
+import com.zoonk.android.ui.testing.appLocale
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LanguageLevelTest
@@ -111,9 +116,9 @@ class LevelTestStepFlowTest {
     fun openingItOnlyReads() {
         show()
 
-        rule.onNodeWithText("Where would you like to start?").assertIsDisplayed()
-        rule.onNodeWithText("Level test").assertIsDisplayed()
-        rule.onNodeWithText("Up to 12 questions").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_where_to_start)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_level_title)).assertIsDisplayed()
+        rule.onNodeWithText(appPlural(R.plurals.placementtest_up_to_questions, 12, 12)).assertIsDisplayed()
         assertEquals(1, api.levelTestReads)
         assertEquals(0, api.levelTestStarts)
         assertEquals(0, api.prepared)
@@ -124,21 +129,21 @@ class LevelTestStepFlowTest {
     @Test
     fun startOpensTheTestAtItsFirstReadingQuestionOfTwelve() {
         show()
-        tap("Start")
+        tap(appString(R.string.placementtest_start))
 
         assertEquals(1, api.levelTestStarts)
-        rule.onNodeWithContentDescription("Question 1 of 12").assertIsDisplayed()
-        rule.onNodeWithText("Reading").assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_test_question_progress, 1, 12)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_language_test_reading)).assertIsDisplayed()
         rule.onNodeWithText("When does Marco go to the market?").assertIsDisplayed()
         tap("Every Saturday")
-        tap("Confirm")
+        tap(appString(R.string.onboarding_placement_confirm))
 
         assertEquals(listOf(ATTEMPT), api.levelTestAnswers.map { it.attemptId?.toString() })
-        rule.onNodeWithText("Your Italian level").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_your_level, languageName("it", appLocale()))).assertIsDisplayed()
         assertEquals(1, api.finishedLevelTests)
         assertEquals(0, placementAnswers)
 
-        tap("Continue")
+        tap(appString(R.string.onboarding_continue))
 
         assertEquals(1, placementAnswers)
     }
@@ -149,15 +154,15 @@ class LevelTestStepFlowTest {
         show()
 
         rule.onNodeWithText("When does Marco go to the market?").assertIsDisplayed()
-        rule.onNodeWithText("Where would you like to start?").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.placementtest_where_to_start)).assertDoesNotExist()
         assertEquals(1, api.levelTestStarts)
     }
 
     @Test
     fun firstLessonGoesOnWithoutATest() {
         show()
-        tap("First lesson")
-        tap("Continue")
+        tap(appString(R.string.placementtest_first_lesson))
+        tap(appString(R.string.onboarding_continue))
 
         rule.runOnIdle { assertEquals(1, placementAnswers) }
         assertEquals(0, api.levelTestStarts)
@@ -169,26 +174,26 @@ class LevelTestStepFlowTest {
         api.levelTestResult = READING_ONLY
         api.levelTestAnswered = { levelTestOf(next = DONE_NEXT, answered = 5, attemptId = ATTEMPT) }
         show(opened = levelTestOf(next = listeningQuestion(audioUrl = CLIP_URL), answered = 4, attemptId = ATTEMPT), speech = speech())
-        tap("Start")
-        rule.onNodeWithText("Listening").assertIsDisplayed()
-        rule.onNodeWithContentDescription("Question 5 of 12").assertIsDisplayed()
-        tap("Can't listen now")
+        tap(appString(R.string.placementtest_start))
+        rule.onNodeWithText(appString(R.string.onboarding_language_test_listening)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_test_question_progress, 5, 12)).assertIsDisplayed()
+        tap(appString(R.string.onboarding_language_test_cant_listen))
 
         assertEquals(listOf(true), api.levelTestAnswers.map { it.audioDeferred })
         assertEquals(listOf<Long?>(null), api.levelTestAnswers.map { it.answerIndex })
-        rule.onNodeWithText("You can take the test again later, from your plan.").assertIsDisplayed()
-        rule.onNodeWithText("Not tested yet").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_take_again_later)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_not_tested)).assertIsDisplayed()
     }
 
     @Test
     fun theFirstLearnerOfALanguagePairWaitsWhileItsQuestionsAreWritten() {
         api.levelTest = preparingTestOf()
         show(opened = preparingTestOf(attemptId = ATTEMPT))
-        tap("Start")
+        tap(appString(R.string.placementtest_start))
 
-        rule.onNodeWithText("Getting your test ready").assertIsDisplayed()
-        rule.onNodeWithText("This takes a minute or two.").assertIsDisplayed()
-        rule.onNodeWithText("You can take the test later, from your plan.").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.generation_placement)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_placement_waiting_time)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.focustest_skip_note)).assertIsDisplayed()
 
         api.levelTest = levelTestOf(attemptId = ATTEMPT)
         rule.mainClock.advanceTimeBy(POLL_MS)
@@ -201,8 +206,8 @@ class LevelTestStepFlowTest {
     fun skippingTheWaitMovesOnWithTheSetup() {
         api.levelTest = preparingTestOf()
         show(opened = preparingTestOf(attemptId = ATTEMPT))
-        tap("Start")
-        tap("Skip")
+        tap(appString(R.string.placementtest_start))
+        tap(appString(R.string.onboarding_skip))
 
         assertEquals(1, placementAnswers)
     }
@@ -211,12 +216,12 @@ class LevelTestStepFlowTest {
     fun aRunThatStoppedWritingTheQuestionsOffersToTryAgain() {
         api.levelTest = preparingTestOf(startedAt = "2026-10-29T10:00:03Z")
         show(opened = preparingTestOf(startedAt = "2026-10-29T10:00:03Z", attemptId = ATTEMPT))
-        tap("Start")
+        tap(appString(R.string.placementtest_start))
         rule.mainClock.advanceTimeBy(POLL_MS)
         api.levelTest = preparingTestOf()
         rule.mainClock.advanceTimeBy(POLL_MS)
 
-        tap("Try again")
+        tap(appString(R.string.generation_try_again))
 
         assertEquals(1, api.prepared)
     }
@@ -225,23 +230,23 @@ class LevelTestStepFlowTest {
     fun aStartThatFailedSaysSoAndStays() {
         api.writeFailure = ApiException(ApiError.Network)
         show()
-        tap("Start")
+        tap(appString(R.string.placementtest_start))
 
-        rule.onNodeWithText("We couldn't save that. Try again.").assertIsDisplayed()
-        rule.onNodeWithText("Where would you like to start?").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_save_failed)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_where_to_start)).assertIsDisplayed()
     }
 
     @Test
     fun aRetryAfterALostReplyReadsTheTestInsteadOfSendingTheAnswerAgain() {
         api.levelTestAnswered = { levelTestOf(next = listeningQuestion(), answered = 1, attemptId = ATTEMPT) }
         show()
-        tap("Start")
+        tap(appString(R.string.placementtest_start))
         api.replyLost = true
         tap("Every Saturday")
-        tap("Confirm")
+        tap(appString(R.string.onboarding_placement_confirm))
 
         api.replyLost = false
-        tap("Confirm")
+        tap(appString(R.string.onboarding_placement_confirm))
 
         assertEquals(1, api.levelTestAnswers.size)
         rule.onNodeWithText("Marco va al mercato ogni sabato.").assertDoesNotExist()
@@ -258,14 +263,14 @@ class LevelTestStepFlowTest {
             opened = levelTestOf(next = listeningQuestion(audioUrl = CLIP_URL), answered = 1, attemptId = ATTEMPT),
             speech = speech(HeldOutput()),
         )
-        tap("Start")
-        rule.onNodeWithContentDescription("Play the message").performClick()
-        rule.onNodeWithContentDescription("Stop the audio").assertIsDisplayed()
+        tap(appString(R.string.placementtest_start))
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).performClick()
+        rule.onNodeWithContentDescription(appString(R.string.audio_stop)).assertIsDisplayed()
 
-        tap("Can't listen now")
+        tap(appString(R.string.onboarding_language_test_cant_listen))
 
-        rule.onNodeWithContentDescription("Stop the audio").assertDoesNotExist()
-        rule.onNodeWithContentDescription("Play the message again").assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.audio_stop)).assertDoesNotExist()
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play_again)).assertIsDisplayed()
         assertEquals(1, api.levelTestAnswers.size)
         gate.complete(Unit)
     }
@@ -277,15 +282,15 @@ class LevelTestStepFlowTest {
             opened = levelTestOf(next = listeningQuestion(audioUrl = CLIP_URL), answered = 4, attemptId = ATTEMPT, canStop = true),
             speech = speech(HeldOutput()),
         )
-        tap("Start")
-        rule.onNodeWithContentDescription("Play the message").performClick()
-        rule.onNodeWithContentDescription("Stop the audio").assertIsDisplayed()
+        tap(appString(R.string.placementtest_start))
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).performClick()
+        rule.onNodeWithContentDescription(appString(R.string.audio_stop)).assertIsDisplayed()
 
         api.levelTestWriteGate = gate
-        rule.onNodeWithContentDescription("Leave").performClick()
-        tap("Stop and use my answers")
+        rule.onNodeWithContentDescription(appString(R.string.task_leave)).performClick()
+        tap(appString(R.string.onboarding_placement_stop))
 
-        rule.onNodeWithContentDescription("Stop the audio").assertDoesNotExist()
+        rule.onNodeWithContentDescription(appString(R.string.audio_stop)).assertDoesNotExist()
         assertEquals(0, api.finishedLevelTests)
         gate.complete(Unit)
     }
@@ -293,13 +298,13 @@ class LevelTestStepFlowTest {
     @Test
     fun aMessageThatDidNotPlayIsTriedAgainFromItsOwnButton() {
         show(opened = levelTestOf(next = listeningQuestion(), answered = 1, attemptId = ATTEMPT), speech = speech())
-        tap("Start")
-        rule.onNodeWithContentDescription("Play the message").performClick()
+        tap(appString(R.string.placementtest_start))
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).performClick()
 
-        rule.onNodeWithText("The audio didn't play.").assertIsDisplayed()
-        rule.onNodeWithText("Try again").assertDoesNotExist()
-        rule.onNodeWithText("Skip this question").assertIsDisplayed()
-        rule.onNodeWithContentDescription("Try the audio again").performClick()
+        rule.onNodeWithText(appString(R.string.audio_did_not_play)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.generation_try_again)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_language_test_skip_question)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.audio_try_again_label)).performClick()
 
         assertEquals(2, asked.size)
     }
@@ -310,14 +315,14 @@ class LevelTestStepFlowTest {
             opened = levelTestOf(next = listeningQuestion(audioUrl = CLIP_URL, durationMs = 8_500), answered = 1, attemptId = ATTEMPT),
             speech = speech(HeldOutput()),
         )
-        tap("Start")
+        tap(appString(R.string.placementtest_start))
         rule.onNodeWithText("0:09").assertIsDisplayed()
 
-        rule.onNodeWithContentDescription("Play the message").performClick()
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).performClick()
         rule.mainClock.advanceTimeBy(3_000)
 
         rule.onNodeWithText("0:09").assertIsDisplayed()
-        rule.onNodeWithContentDescription("Stop the audio").performClick()
+        rule.onNodeWithContentDescription(appString(R.string.audio_stop)).performClick()
         rule.onNodeWithText("0:09").assertIsDisplayed()
     }
 
@@ -351,15 +356,15 @@ class LevelTestStepFlowTest {
     @Test
     fun aStoredRecordingPlaysWithoutAskingForAClipAndOncePlayedTheWayAroundItBecomesTheMiss() {
         show(opened = levelTestOf(next = listeningQuestion(audioUrl = CLIP_URL), answered = 1, attemptId = ATTEMPT), speech = speech())
-        tap("Start")
-        rule.onNodeWithText("Can't listen now").assertIsDisplayed()
-        rule.onNodeWithContentDescription("Play the message").performClick()
+        tap(appString(R.string.placementtest_start))
+        rule.onNodeWithText(appString(R.string.onboarding_language_test_cant_listen)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).performClick()
 
         assertEquals(listOf(CLIP_URL), downloads)
         assertEquals(emptyList<Pair<String, String>>(), asked)
-        rule.onNodeWithContentDescription("Play the message again").assertIsDisplayed()
-        rule.onNodeWithText("Can't listen now").assertDoesNotExist()
-        tap("I didn't understand")
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play_again)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_language_test_cant_listen)).assertDoesNotExist()
+        tap(appString(R.string.onboarding_language_test_did_not_understand))
 
         assertEquals(
             listOf(Triple("listening-1", null, null)),
@@ -372,39 +377,39 @@ class LevelTestStepFlowTest {
         api.levelTest = levelTestOf(next = listeningQuestion(audioPending = true), answered = 1, attemptId = ATTEMPT)
         show(speech = speech())
 
-        rule.onNodeWithText("The voice message is on its way…").assertIsDisplayed()
-        rule.onNodeWithContentDescription("Play the message").assertIsNotEnabled()
-        rule.onNodeWithText("Skip this question").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_language_test_audio_on_its_way)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.onboarding_language_test_skip_question)).assertIsDisplayed()
         val reads = api.levelTestReads
 
         api.levelTest = levelTestOf(next = listeningQuestion(audioUrl = CLIP_URL), answered = 1, attemptId = ATTEMPT)
         rule.mainClock.advanceTimeBy(POLL_MS)
 
         assertEquals(reads + 1, api.levelTestReads)
-        rule.onNodeWithText("The voice message is on its way…").assertDoesNotExist()
-        rule.onNodeWithContentDescription("Play the message").assertIsEnabled()
-        rule.onNodeWithText("Can't listen now").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_language_test_audio_on_its_way)).assertDoesNotExist()
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.onboarding_language_test_cant_listen)).assertIsDisplayed()
     }
 
     @Test
     fun aRecordingStillOnItsWayAfterTheReadsGiveUpIsStillSkippedOneQuestionAtATime() {
         api.levelTest = levelTestOf(next = listeningQuestion(audioPending = true), answered = 1, attemptId = ATTEMPT)
         show(speech = speech())
-        rule.onNodeWithText("Skip this question").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_language_test_skip_question)).assertIsDisplayed()
 
         api.levelTestGate = CompletableDeferred<Unit>().apply { completeExceptionally(ApiException(ApiError.Network)) }
         repeat(4) { rule.mainClock.advanceTimeBy(POLL_MS) }
 
-        rule.onNodeWithText("Skip this question").assertIsDisplayed()
-        rule.onNodeWithText("Can't listen now").assertDoesNotExist()
-        rule.onNodeWithContentDescription("Play the message").assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.onboarding_language_test_skip_question)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_language_test_cant_listen)).assertDoesNotExist()
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).assertIsEnabled()
     }
 
     @Test
     fun skippingAListeningQuestionWhoseMessageIsOnItsWayDoesNotScoreIt() {
         show(opened = levelTestOf(next = listeningQuestion(audioPending = true), answered = 1, attemptId = ATTEMPT), speech = speech())
-        tap("Start")
-        tap("Skip this question")
+        tap(appString(R.string.placementtest_start))
+        tap(appString(R.string.onboarding_language_test_skip_question))
 
         assertEquals(
             listOf(Triple("listening-1", null, true)),
@@ -415,39 +420,39 @@ class LevelTestStepFlowTest {
     @Test
     fun anAnswerThatDidNotGoThroughIsSentAgainAsItWas() {
         show()
-        tap("Start")
+        tap(appString(R.string.placementtest_start))
         api.writeFailure = ApiException(ApiError.Network)
         tap("Every Sunday")
-        tap("Confirm")
+        tap(appString(R.string.onboarding_placement_confirm))
 
-        rule.onNodeWithText("That didn't go through. Your answers are kept.").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_placement_answer_failed)).assertIsDisplayed()
         api.writeFailure = null
-        tap("Confirm")
+        tap(appString(R.string.onboarding_placement_confirm))
 
         assertEquals(2, api.levelTestAnswers.size)
         assertEquals(api.levelTestAnswers[0], api.levelTestAnswers[1])
-        rule.onNodeWithText("Your Italian level").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_your_level, languageName("it", appLocale()))).assertIsDisplayed()
     }
 
     @Test
     fun stoppingThatFailedSaysSoOnTheQuestionThenShowsTheRanges() {
         api.levelTestAnswered = { levelTestOf(next = listeningQuestion(), answered = 4, attemptId = ATTEMPT, canStop = true) }
         show()
-        tap("Start")
+        tap(appString(R.string.placementtest_start))
         tap("Every Saturday")
-        tap("Confirm")
+        tap(appString(R.string.onboarding_placement_confirm))
 
         api.writeFailure = ApiException(ApiError.Network)
-        rule.onNodeWithContentDescription("Leave").performClick()
-        tap("Stop and use my answers")
+        rule.onNodeWithContentDescription(appString(R.string.task_leave)).performClick()
+        tap(appString(R.string.onboarding_placement_stop))
 
-        rule.onNodeWithText("That didn't go through. Your answers are kept.").assertIsDisplayed()
-        rule.onNodeWithText("We couldn't save that. Try again.").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_placement_answer_failed)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_save_failed)).assertDoesNotExist()
         api.writeFailure = null
-        rule.onNodeWithContentDescription("Leave").performClick()
-        tap("Stop and use my answers")
+        rule.onNodeWithContentDescription(appString(R.string.task_leave)).performClick()
+        tap(appString(R.string.onboarding_placement_stop))
 
-        rule.onNodeWithText("Your Italian level").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_your_level, languageName("it", appLocale()))).assertIsDisplayed()
     }
 
     /** A message that plays until something stops it. */

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -16,6 +17,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.conversation.CallStart
 import com.zoonk.android.feature.conversation.CallStarter
 import com.zoonk.android.feature.conversation.callStarter
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.SpeakingPaper
@@ -66,7 +68,7 @@ class SpeakingGateTest {
                 }
             }
         }
-        rule.onNodeWithText("Start").performClick()
+        rule.onNodeWithText(appString(R.string.speaking_start_task)).performClick()
     }
 
     /** A read of the paper after the server [answer]s, as a purchase or a pull to refresh starts one. */
@@ -77,15 +79,15 @@ class SpeakingGateTest {
     }
 
     private fun assertGate() {
-        rule.onNodeWithText("Subscribe").assertExists()
-        rule.onNodeWithText("Last result").assertExists()
-        rule.onNodeWithText("Start").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertExists()
+        rule.onNodeWithText(appString(R.string.speaking_last_result)).assertExists()
+        rule.onNodeWithText(appString(R.string.speaking_start_task)).assertDoesNotExist()
     }
 
     private fun assertStart() {
-        rule.onNodeWithText("Subscribe").assertDoesNotExist()
-        rule.onNodeWithText("Start").assertExists()
-        rule.onNodeWithText("Last result").assertExists()
+        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.speaking_start_task)).assertExists()
+        rule.onNodeWithText(appString(R.string.speaking_last_result)).assertExists()
     }
 
     @Test
@@ -126,7 +128,7 @@ class SpeakingGateTest {
         )
         assertGate()
 
-        rule.onNodeWithText("Subscribe").performClick()
+        rule.onNodeWithText(appString(R.string.subscription_subscribe)).performClick()
         readAgain { throw ApiException(ApiError.Network) }
 
         assertGate()

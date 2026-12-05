@@ -23,8 +23,11 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.languageAimOf
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -118,7 +121,7 @@ class PlanFinishScreenshots {
                 }
             }
         }
-        compose.waitUntilAtLeastOneExists(hasText("In 10+ years"))
+        compose.waitUntilAtLeastOneExists(hasText(appString(R.string.onboarding_aim_beyond)))
         write(
             "aim-picker-$name",
             compose
@@ -158,7 +161,7 @@ class PlanFinishScreenshots {
             )
         compose.setContent { ZoonkTheme { Surface { Content(page(plan)) } } }
 
-        val count = "2 topics not in your plan"
+        val count = appPlural(R.plurals.plan_left_out_topics, 2, 2)
         compose.onNodeWithText(count).assertExists()
         write("plan-topics-left-out-$name", compose.onRoot().captureRender().asAndroidBitmap())
         compose.onNode(hasText(count) and hasClickAction()).tapForRender()

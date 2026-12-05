@@ -219,7 +219,7 @@ export function formatCheck(
 
   const readLine =
     reads.carried + reads.new + reads.missing > 0 &&
-    `Reads: ${reads.carried} carried over from a capture with the same pixels, ${reads.new} new, ${reads.missing} still to read`;
+    `Reads: ${reads.carried} carried over from an earlier capture of the same screen, ${reads.new} new, ${reads.missing} still to read`;
 
   const limitLine = limits.length > 0 && `Layout limits: ${[...new Set(limits)].join("; ")}`;
 

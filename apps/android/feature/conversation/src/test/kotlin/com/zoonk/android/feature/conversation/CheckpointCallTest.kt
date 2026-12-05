@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -16,6 +17,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.HeldRuns
 import com.zoonk.android.data.writingWaits
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
@@ -123,12 +125,12 @@ class CheckpointCallTest {
         harness.api.writings += "run-1"
         show()
 
-        compose.onNodeWithText("Start").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_get_ready)).performClick()
         compose.waitForIdle()
 
         assertEquals(listOf(CallRequest.Checkpoint(block), CallRequest.Checkpoint(block)), harness.api.starts)
         assertEquals(listOf("run-1"), harness.runs.followed)
-        compose.onNodeWithText("Call Lucía").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).assertExists()
         assertTrue("A prepared call waits for its own Start", harness.client.connects.isEmpty())
     }
 
@@ -139,7 +141,7 @@ class CheckpointCallTest {
         compose.waitForIdle()
         val reads = harness.api.checkpointReads
 
-        compose.onNodeWithText("Call Lucía").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).performClick()
         compose.waitForIdle()
 
         assertEquals(reads + 1, harness.api.checkpointReads)
@@ -151,7 +153,7 @@ class CheckpointCallTest {
         harness.api.checkpoint = checkpointStatus("""{"status":"ready","conversationId":"${harness.id}"}""")
         show()
 
-        compose.onNodeWithText("Call Lucía").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).assertExists()
         assertTrue(harness.api.starts.isEmpty())
     }
 
@@ -162,7 +164,7 @@ class CheckpointCallTest {
         compose.waitForIdle()
         val reads = harness.api.checkpointReads
 
-        compose.onNodeWithText("Call Lucía").performClick()
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).performClick()
         compose.waitForIdle()
 
         assertEquals(reads + 1, harness.api.checkpointReads)

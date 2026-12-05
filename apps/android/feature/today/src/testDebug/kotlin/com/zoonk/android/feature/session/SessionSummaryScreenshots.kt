@@ -11,6 +11,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -105,8 +107,8 @@ class SessionSummaryScreenshots {
         while (true) {
             compose.waitForIdle()
             write("day-end-$screen-$name", compose.onRoot().captureRender().asAndroidBitmap())
-            if (compose.onAllNodes(hasText("Continue")).fetchSemanticsNodes().isEmpty()) break
-            compose.onNodeWithText("Continue").tapForRender()
+            if (compose.onAllNodes(hasText(appString(R.string.steps_continue))).fetchSemanticsNodes().isEmpty()) break
+            compose.onNodeWithText(appString(R.string.steps_continue)).tapForRender()
             screen++
         }
     }

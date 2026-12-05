@@ -36,6 +36,7 @@ import {
   examNoticePlansWorkflow,
   getExamGraphFixPlansToken,
 } from "../research/exam-notice-plans-workflow";
+import { backgroundTaskWorkflow } from "./background-task-workflow";
 import { followUpsWorkflow } from "./follow-ups-workflow";
 
 // Force a competing plan write after core's quick retry without timing real database writers.
@@ -200,6 +201,29 @@ describe(followUpsWorkflow, () => {
     );
 
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
+  it("starts each owed warm-up deck ask on a run of its own, so a newer scope's ask isn't folded into a running one", async () => {
+    const user = await userFixture();
+    const goal = await goalFixture({ userId: user.id });
+
+    const owed = await prisma.followUp.create({
+      data: {
+        input: { goalId: goal.id },
+        key: goal.id,
+        kind: "prepareGoalWarmUp",
+        revision: 1,
+        userId: user.id,
+      },
+    });
+
+    await followUpsWorkflow({ userId: user.id });
+
+    expect(getStartMock()).toHaveBeenCalledWith(
+      backgroundTaskWorkflow,
+      [expect.objectContaining({ id: owed.id, kind: "prepareGoalWarmUp", revision: 1 })],
+      { experimental_hook: { token: `prepareGoalWarmUp:${user.id}:${goal.id}:${owed.id}:1` } },
+    );
   });
 
   it("starts an approved exam graph correction's plan repair under the fix's own token", async () => {

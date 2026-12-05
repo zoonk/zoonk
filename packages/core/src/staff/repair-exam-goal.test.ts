@@ -414,6 +414,7 @@ describe(repairExamGoal, () => {
     await expect(owedFollowUps(goal.id)).resolves.toStrictEqual([
       { kind: "rebuildGoalCurriculum" },
       { kind: "researchGoal" },
+      { kind: "prepareGoalWarmUp" },
     ]);
 
     await expect(
@@ -466,7 +467,7 @@ describe(repairExamGoal, () => {
 
     await expect(
       prisma.followUp.findMany({ select: { revision: true }, where: { key: goal.id } }),
-    ).resolves.toStrictEqual([{ revision: 0 }, { revision: 0 }]);
+    ).resolves.toStrictEqual([{ revision: 0 }, { revision: 0 }, { revision: 0 }]);
   });
 
   it("refuses a paper unless the learner named exactly one subject", async () => {

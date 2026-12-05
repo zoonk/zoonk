@@ -44,6 +44,7 @@ import com.zoonk.android.ui.characters.BuddyGlassesPicker
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.scaffold.TabRootScaffold
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -255,7 +256,10 @@ class BuddyScreenshots {
         if (name.startsWith("calls-")) {
             compose
                 .onNode(
-                    SemanticsMatcher("opens Level") { it.config.getOrNull(SemanticsActions.OnClick)?.label == "Level" },
+                    SemanticsMatcher("opens Level") {
+                        it.config.getOrNull(SemanticsActions.OnClick)?.label ==
+                            appString(R.string.stats_level)
+                    },
                 ).assertExists()
         }
     }
