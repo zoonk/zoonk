@@ -11,13 +11,25 @@ extension ContainerValues {
   /// A picked or current row: the hairlines touching it go clear, as the list hides them, so
   /// nothing moves when the pick does.
   @Entry var hidesSeparatorsAround = false
+  /// A row that is one button draws `DividedRows`' padding inside it (`paddedAsDividedRow()`), so
+  /// the whole row takes a tap and VoiceOver's frame covers it, as main's row link does.
+  @Entry var padsItselfAsDividedRow = false
 }
+
+/// `DividedRows`' space above and below each row.
+private let dividedRowPadding = 11.0
 
 extension View {
   /// `listRowSeparator(.hidden, edges: .bottom)` that a block keeps too.
   func rowSeparatorHiddenBelow() -> some View {
     listRowSeparator(.hidden, edges: .bottom)
       .containerValue(\.hidesSeparatorBelow, true)
+  }
+
+  /// `DividedRows`' padding inside a row's button label; the row sets `padsItselfAsDividedRow`.
+  func paddedAsDividedRow() -> some View {
+    padding(.vertical, dividedRowPadding)
+      .contentShape(.rect)
   }
 }
 
@@ -208,7 +220,7 @@ struct DividedRows<Content: View>: View {
           let row = rows[index]
 
           row
-            .padding(.vertical, 11)
+            .padding(.vertical, row.containerValues.padsItselfAsDividedRow ? 0 : dividedRowPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .layoutFlowRow()
 
