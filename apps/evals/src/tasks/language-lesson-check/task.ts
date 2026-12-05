@@ -10,16 +10,10 @@ import { type LanguageLessonCheckInput, TEST_CASES } from "./test-cases";
 
 type ModelOptions = Pick<CheckLanguageLessonParams, "model" | "reasoning" | "useFallback">;
 
-function reviewLesson({
-  earlierReview,
-  lesson,
-  writer,
-  ...options
-}: LanguageLessonCheckInput & ModelOptions) {
+function reviewLesson({ lesson, writer, ...options }: LanguageLessonCheckInput & ModelOptions) {
   return checkLanguageLesson({
     ...writer,
     ...options,
-    earlierReview,
     screens: listLanguageReviewScreens({
       content: lesson,
       learnerLanguage: writer.learnerLanguage,
