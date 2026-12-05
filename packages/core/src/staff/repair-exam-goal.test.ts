@@ -87,7 +87,14 @@ const PAPER = "ЕГЭ по физике";
 async function familyGoal({
   examName = FAMILY,
   examSubjects = ["Физика"],
-}: { examName?: string; examSubjects?: string[] } = {}) {
+  noticeDate = null,
+  targetDate = null,
+}: {
+  examName?: string;
+  examSubjects?: string[];
+  noticeDate?: string | null;
+  targetDate?: Date | null;
+} = {}) {
   const [user, blueprint, deck, lesson] = await Promise.all([
     userFixture(),
     examBlueprintFixture(),
@@ -101,7 +108,8 @@ async function familyGoal({
     kind: "exam",
     openingLessonId: lesson.id,
     openingSkill: { skill: { key: "russian" } },
-    settings: { examSubjects, startDate: "2026-09-01" },
+    settings: { examSubjects, noticeDate, startDate: "2026-09-01" },
+    targetDate,
     userId: user.id,
     warmUpId: deck.id,
   });
@@ -408,6 +416,35 @@ describe(repairExamGoal, () => {
     await expect(
       prisma.planItem.findUniqueOrThrow({ where: { id: finished.id } }),
     ).resolves.toMatchObject({ status: "done" });
+  });
+
+  it("drops the exam day the family's notice set and keeps one the learner gave", async () => {
+    await signInCli();
+
+    const day = new Date("2027-06-01T00:00:00.000Z");
+
+    const [fromNotice, ownDay] = await Promise.all([
+      familyGoal({ noticeDate: "2027-06-01", targetDate: day }),
+      familyGoal({ targetDate: day }),
+    ]);
+
+    await Promise.all(
+      [fromNotice, ownDay].map(({ goal }) =>
+        repairExamGoal({ answer: { paper: PAPER }, apply: true, goalId: goal.id }),
+      ),
+    );
+
+    await expect(
+      prisma.goal.findUniqueOrThrow({ where: { id: fromNotice.goal.id } }),
+    ).resolves.toMatchObject({ targetDate: null });
+
+    await expect(
+      prisma.goal.findUniqueOrThrow({ where: { id: ownDay.goal.id } }),
+    ).resolves.toMatchObject({ targetDate: day });
+
+    await expect(
+      prisma.plan.findUniqueOrThrow({ where: { id: fromNotice.plan.id } }),
+    ).resolves.toMatchObject({ settings: { noticeDate: null } });
   });
 
   it("applies a paper once when applied again or at once", async () => {

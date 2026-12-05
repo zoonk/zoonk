@@ -5,6 +5,7 @@ import { readExamPicks } from "../../exams/choices/exam-choices";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { refreshTestSummary } from "../../learner/placement/_utils/test-sitting";
+import { toIsoDate } from "../../plans/planner/plan-calendar";
 
 export function readExamName(details: unknown): string | null {
   return getString(details, "examName")?.trim() || null;
@@ -32,7 +33,7 @@ export async function saveExamPaper({
     { goalIds: [goalId], planInputs: true, userId },
     async (tx) => {
       const goal = await tx.goal.findFirst({
-        select: { details: true, plan: { select: { id: true, settings: true } } },
+        select: { details: true, plan: { select: { id: true, settings: true } }, targetDate: true },
         where: { id: goalId, kind: "exam", status: "active" },
       });
 
@@ -47,20 +48,28 @@ export async function saveExamPaper({
         return unchanged("invalid");
       }
 
-      const { examSubjects: _wholeExam, ...paperSettings } = settings;
+      const { examSubjects: _wholeExam, noticeDate, ...paperSettings } = settings;
+
+      // A day the old notice set belongs to the whole exam; one the learner gave stays.
+      const fromNotice = goal.targetDate !== null && toIsoDate(goal.targetDate) === noticeDate;
 
       await tx.goal.update({
         data: {
           details: { ...details, examName: paper },
           examBlueprintId: null,
           openingLessonId: null,
+          ...(fromNotice && { targetDate: null }),
           openingSkill: DbNull,
           warmUpId: null,
         },
         where: { id: goalId },
       });
 
-      await tx.plan.update({ data: { settings: paperSettings }, where: { id: goal.plan.id } });
+      await tx.plan.update({
+        data: { settings: { ...paperSettings, noticeDate: null } },
+        where: { id: goal.plan.id },
+      });
+
       await refreshTestSummary({ goalId, tx });
 
       await oweFollowUps({
