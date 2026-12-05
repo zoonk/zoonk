@@ -333,7 +333,7 @@ async function tiles({ positionals: [folder] }: Arguments) {
 
   if (third > 0) {
     console.log(
-      `${third} of them already had their fixes checked once. Don't read them a third time: stop and rethink the fix (AGENTS.md, "When progress stalls").`,
+      `${third} of them already had a fix checked that left a finding open. Don't read them a third time: step back and question the problem instead (.agents/skills/verify/references/screen-coverage.md, step 6).`,
     );
   }
 

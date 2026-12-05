@@ -325,8 +325,10 @@ export async function writeReadingSheet({ root, sheet }: { root: string; sheet: 
   await mkdir(sheet, { recursive: true });
   await writeFile(join(sheet, "READ.md"), markdown);
 
-  // A retake of a read that itself checked a fix would be a third round.
-  const third = retaken.filter(({ retakes }) => retakes.read.retake).length;
+  // A third round: the read this retakes checked a fix and still left a finding open.
+  const third = retaken.filter(
+    ({ retakes: { read } }) => read.retake && read.findings.some(({ state }) => state === "open"),
+  ).length;
 
   // A screen the change drew new comes with its sketch, which the reader sees beside it.
   const unsketched = unpaired(phones, pictures)

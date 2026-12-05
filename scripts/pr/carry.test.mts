@@ -7,8 +7,11 @@ import sharp from "sharp";
 import { describe, it } from "vitest";
 import { carryReads } from "./carry.mts";
 import { type CaptureItem, type Read } from "./media.mts";
+import { type SameCode } from "./redraw.mts";
 
 const SIZE = 40;
+
+const drawnAlike: SameCode = async () => true;
 
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
@@ -58,10 +61,12 @@ async function recapture({
   before = {},
   now = {},
   picture,
+  sameCode,
 }: {
   before?: Partial<CaptureItem>;
   now?: Partial<CaptureItem>;
   picture: Buffer;
+  sameCode?: SameCode;
 }) {
   const root = mkdtempSync(join(tmpdir(), "pr-media-carry-"));
   const previousFolder = join(root, "after");
@@ -84,6 +89,7 @@ async function recapture({
     items: [item(now)],
     previous: [item({ read: READ, sha256: sha256(await png()), ...before })],
     previousFolder,
+    sameCode,
   });
 
   return { carried, folder, read: carried?.read };
@@ -203,5 +209,41 @@ describe("a re-capture keeps the read of pictures whose pixels didn't change", (
     const retakes = await Promise.all(changes.map(async (now) => recapture({ now, picture })));
 
     assert.ok(retakes.every(({ carried }) => !carried?.read && !carried?.retakes));
+  });
+
+  it("carries a clean read to a retake drawn from the same code, whatever moved its pixels", async () => {
+    const moved = await png({ left: 20 });
+    const shot = await recapture({ picture: moved, sameCode: drawnAlike });
+    const asVideo = { kind: "video" } as const;
+
+    const video = await recapture({
+      before: asVideo,
+      now: asVideo,
+      picture: moved,
+      sameCode: drawnAlike,
+    });
+
+    const other = await recapture({ picture: moved, sameCode: async () => false });
+
+    assert.deepEqual(shot.read, { ...READ, carriedFrom: sha256(await png()) });
+    assert.deepEqual(readFileSync(join(shot.folder, RETAKEN)), await png());
+    assert.deepEqual(video.read, { ...READ, carriedFrom: sha256(await png()) });
+    assert.equal(other.read, undefined);
+  });
+
+  it("checks a read with an open finding again on a retake, even from the same code", async () => {
+    const open: Read = {
+      ...READ,
+      findings: [{ id: "f2", state: "open", text: "the title is cut" }],
+    };
+
+    const { carried } = await recapture({
+      before: { read: open },
+      picture: await png({ left: 20 }),
+      sameCode: drawnAlike,
+    });
+
+    assert.equal(carried?.read, undefined);
+    assert.deepEqual(carried?.retakes?.read, open);
   });
 });

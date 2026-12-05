@@ -5,6 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { compareShots } from "./compare.mts";
 import { type CaptureItem, type Read, type Retake } from "./media.mts";
 import { sha256File } from "./provenance.mts";
+import { type SameCode } from "./redraw.mts";
 
 /** A read holds only for the same state, drawn at the same size, scale, language and scheme. */
 function configuration(item: CaptureItem): string {
@@ -61,18 +62,38 @@ async function keepPicture(path: string, to: string) {
   }
 }
 
+/**
+ * A clean read of a picture redrawn from the same code still holds, whatever a shuffled order, the
+ * date or redraw timing moved; a read with an open finding is checked again on the retake.
+ */
+async function redrawn({
+  earlier,
+  item,
+  sameCode,
+}: {
+  earlier: CaptureItem;
+  item: CaptureItem;
+  sameCode?: SameCode;
+}): Promise<boolean> {
+  const { read } = earlier;
+  const clean = read && !read.findings.some((finding) => finding.state === "open");
+  return Boolean(clean && sameCode && (await sameCode(earlier, item)));
+}
+
 async function carryRead({
   earlier,
   item,
   keep,
   picture,
   previousFolder,
+  sameCode,
 }: {
   earlier: CaptureItem;
   item: CaptureItem;
   keep: string;
   picture: string;
   previousFolder: string;
+  sameCode?: SameCode;
 }): Promise<CaptureItem> {
   const kept = await readPicture(earlier, previousFolder);
 
@@ -84,7 +105,9 @@ async function carryRead({
 
   if (
     sha256 &&
-    (sha256 === item.sha256 || (item.kind === "shot" && path && (await samePixels(path, picture))))
+    (sha256 === item.sha256 ||
+      (await redrawn({ earlier, item, sameCode })) ||
+      (item.kind === "shot" && path && (await samePixels(path, picture))))
   ) {
     if (file && path && sha256 !== item.sha256) {
       await keepPicture(path, resolve(keep, file));
@@ -104,9 +127,10 @@ async function carryRead({
 
 /**
  * A picture captured again with the same pixels shows what was read, so its read and its
- * findings' states carry over. One whose pixels changed keeps the read it retakes, with that
- * picture copied into `keep` (`folder` unless given), so its new read checks only the fixes. Each
- * new picture is its file in `folder`, or where `now` says.
+ * findings' states carry over, as does a clean read when `sameCode` says nothing that draws the
+ * picture changed. One whose pixels changed otherwise keeps the read it retakes, with that picture
+ * copied into `keep` (`folder` unless given), so its new read checks only the fixes. Each new
+ * picture is its file in `folder`, or where `now` says.
  */
 export async function carryReads({
   folder,
@@ -115,6 +139,7 @@ export async function carryReads({
   now = (item) => join(folder, item.file),
   previous,
   previousFolder,
+  sameCode,
 }: {
   folder: string;
   items: CaptureItem[];
@@ -122,6 +147,7 @@ export async function carryReads({
   now?: (item: CaptureItem) => string;
   previous: CaptureItem[];
   previousFolder: string;
+  sameCode?: SameCode;
 }): Promise<CaptureItem[]> {
   const earlierOf = new Map(
     previous.flatMap((item) => (item.read || item.retakes ? [[configuration(item), item]] : [])),
@@ -133,7 +159,9 @@ export async function carryReads({
     const earlier = earlierOf.get(configuration(item));
 
     carried.push(
-      earlier ? await carryRead({ earlier, item, keep, picture: now(item), previousFolder }) : item,
+      earlier
+        ? await carryRead({ earlier, item, keep, picture: now(item), previousFolder, sameCode })
+        : item,
     );
   }
 

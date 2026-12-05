@@ -181,7 +181,7 @@ describe("the reader's sheet", () => {
     const { count, path, third } = await writeReadingSheet({ root, sheet: join(root, "read") });
     const sheet = await readFile(path, "utf8");
 
-    assert.deepEqual([count, third], [1, 1]);
+    assert.deepEqual([count, third], [1, 0]);
     assert.ok(sheet.includes("## Check the fixes"));
 
     assert.ok(
@@ -195,6 +195,24 @@ describe("the reader's sheet", () => {
     assert.ok(sheet.includes("--gone <id>... --still <id>..."));
     assert.ok(!sheet.includes("## Then sort each finding"));
     assert.ok(!sheet.includes("goal"));
+  });
+
+  it("warns of a third round only when the fix it checked left a finding open", async () => {
+    const open = { id: "o-1", state: "open" as const, text: "The title is still cut" };
+
+    const checked: Read = {
+      at: "2026-11-14T12:00:00.000Z",
+      by: "reader",
+      findings: [open],
+      retake: true,
+    };
+
+    const retakes = { file: "earlier/today.png", read: checked };
+    const root = await capturedRoot({ after: [{ ...item("today", "after"), retakes }] });
+
+    const { third } = await writeReadingSheet({ root, sheet: join(root, "read") });
+
+    assert.equal(third, 1);
   });
 
   it("gives a whole read to a retake whose earlier picture was gone", async () => {
