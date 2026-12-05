@@ -176,6 +176,7 @@ describe("a changed day's queue and missions share its post-commit plan facts", 
         ).resolves.toMatchObject({ status: "updated" });
 
         const undone = await readDay();
+
         expect(undone.blocks).toStrictEqual(original.blocks);
         expect(undone.missions).toStrictEqual(original.missions);
       }),
@@ -200,6 +201,7 @@ describe("a changed day's queue and missions share its post-commit plan facts", 
 
       await getTodayStudySession({ goalId: goal.id, timeZone: "UTC" });
       const before = await readDay();
+
       expect(before.plannedMinutes).toBeGreaterThan(12);
 
       expect(before.missions).toMatchObject({ picks: [{ kind: "somethingNew", total: 1 }] });
@@ -213,6 +215,7 @@ describe("a changed day's queue and missions share its post-commit plan facts", 
       ).resolves.toMatchObject({ status: "updated" });
 
       const after = await readDay();
+
       expect(after).toMatchObject({ id: before.id, startedAt: null, status: "planned" });
       expect(after.plannedMinutes).toBeLessThanOrEqual(12);
       expect(after.blocks.length).toBeGreaterThan(0);

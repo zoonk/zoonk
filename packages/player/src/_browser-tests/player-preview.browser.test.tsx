@@ -28,11 +28,13 @@ function play(entry: PreviewEntry, state: PreviewState) {
 describe("player preview", () => {
   it.each(casesIn(["answering", "reading"]))("opens %s", async (_name, entry, state) => {
     play(entry, state);
+
     await expect.element(page.getByText(entry.label).first()).toBeVisible();
   });
 
   it.each(casesIn(["checked"]))("shows %s as right", async (_name, entry, state) => {
     play(entry, state);
+
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
     await expect.element(page.getByText(verdictOf(entry.screen(state).kind)).first()).toBeVisible();
   });

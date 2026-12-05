@@ -82,6 +82,7 @@ const SUMMARY: MistakePracticeSummary = {
 describe(createPracticeState, () => {
   it("opens a content gap on its idea, before its first question", () => {
     const practice = [entry("gap", { kind: "reteach", lesson: LESSON })];
+
     expect(createPracticeState(practice).phase).toStrictEqual({ kind: "idea" });
   });
 
@@ -219,6 +220,7 @@ describe(practiceReducer, () => {
       });
 
       const retrying = reduce(failed, { type: "retry" });
+
       expect(retrying.phase).toStrictEqual(checking.phase);
 
       expect([failed.failures, reduce(retrying, { type: "answerFailed" }).failures]).toStrictEqual([
@@ -373,6 +375,7 @@ describe("a finish that didn't go through", () => {
     expect(failed.failures).toBe(1);
 
     const retried = practiceReducer(failed, { type: "end" });
+
     expect(retried.phase).toStrictEqual({ kind: "ending" });
 
     expect(practiceReducer(retried, { summary: SUMMARY, type: "ended" }).phase).toStrictEqual({

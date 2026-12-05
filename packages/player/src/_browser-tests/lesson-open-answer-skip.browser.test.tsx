@@ -43,11 +43,13 @@ const SKIP_WRITING = "Skip writing questions today";
 
 async function openScreenOptions() {
   await page.getByRole("button", { name: "Screen options" }).click();
+
   await expect.element(page.getByRole("menu")).toBeVisible();
 }
 
 async function closeScreenOptions() {
   await userEvent.keyboard("{Escape}");
+
   await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
 }
 
@@ -75,6 +77,7 @@ describe("open answer skip", () => {
       .toBeVisible();
 
     await page.getByRole("menuitem", { exact: true, name: "Skip this lesson for today" }).click();
+
     expect(skip).toHaveBeenCalledOnce();
     expect(adapters.completeLesson).not.toHaveBeenCalled();
     await expect.element(page.getByRole("textbox")).toBeVisible();
@@ -106,12 +109,17 @@ describe("open answer skip", () => {
       .not.toBeInTheDocument();
 
     await openScreenOptions();
+
     await expect.element(page.getByRole("menuitem", { name: SKIP_WRITING })).toBeVisible();
+
     await closeScreenOptions();
 
     await page.getByRole("button", { name: "Explain first" }).click();
+
     await expect.element(page.getByText("A cloud, not a little ball")).toBeVisible();
+
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("textbox")).toBeVisible();
 
     await page.getByRole("button", { name: "I don't know yet" }).click();
@@ -122,10 +130,14 @@ describe("open answer skip", () => {
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toHaveFocus();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("textbox")).toBeVisible();
+
     await page.getByRole("textbox").fill("An unfinished thought");
     await page.getByRole("button", { name: "I don't know yet" }).click();
+
     await expect.element(verdict(SAMPLE_ANSWER)).toBeVisible();
+
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
@@ -142,7 +154,9 @@ describe("open answer skip", () => {
     renderLessonPlayer({ lesson: buildLesson([explanationStep(LONG_SAMPLE_ANSWER)]) });
 
     await page.getByRole("button", { name: "I don't know yet" }).click();
+
     await expect.element(verdict("Here's a good answer")).toBeVisible();
+
     await verdict("Here's a good answer").getByRole("button", { name: "Explain" }).click();
 
     await expect
@@ -168,7 +182,9 @@ describe("open answer skip", () => {
       const { unmount } = renderLessonPlayer({ adapters, lesson });
 
       await expect.element(page.getByRole("textbox")).toBeVisible();
+
       await skipWritingToday();
+
       await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
 
       await expect.element(writingSkippedNotice()).toBeVisible();
@@ -176,9 +192,12 @@ describe("open answer skip", () => {
       await expect.element(page.getByRole("button", { name: /^Continue/u })).toHaveFocus();
 
       await page.getByRole("button", { name: /^Continue/u }).click();
+
       await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
       await expect.element(writingSkippedNotice()).not.toBeInTheDocument();
+
       await page.getByRole("button", { name: /^Continue/u }).click();
+
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
       expect(adapters.checkStep).not.toHaveBeenCalled();
 
@@ -189,6 +208,7 @@ describe("open answer skip", () => {
 
       unmount();
       renderLessonPlayer({ lesson });
+
       await expect.element(writingSkippedNotice()).toBeVisible();
       await expect.element(page.getByText("A cloud, not a little ball")).toBeVisible();
       await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
@@ -201,22 +221,28 @@ describe("open answer skip", () => {
     const earlier = renderLessonPlayer({ lesson: buildLesson([explanationStep()]) });
 
     await skipWritingToday();
+
     await expect.poll(() => isChosenToday(CANT_WRITE_TODAY)).toBe(true);
+
     earlier.unmount();
 
     const { unmount } = renderLessonPlayer({ lesson });
+
     await expect.element(writingSkippedNotice()).toBeVisible();
 
     await page.getByRole("button", { name: "Turn back on" }).click();
+
     await expect.element(writingSkippedNotice()).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toHaveFocus();
     expect(isChosenToday(CANT_WRITE_TODAY)).toBe(false);
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("textbox")).toBeVisible();
 
     unmount();
     renderLessonPlayer({ lesson: buildLesson([writing]) });
+
     await expect.element(page.getByRole("textbox")).toBeVisible();
     await expect.element(writingSkippedNotice()).not.toBeInTheDocument();
   });
@@ -241,6 +267,7 @@ describe("open answer skip", () => {
 
     await expect.element(page.getByText("A cloud, not a little ball")).toBeVisible();
     await expect.element(writingSkippedNotice()).toBeVisible();
+
     await page.getByRole("button", { name: "Turn back on" }).click();
 
     await expect.element(page.getByRole("textbox")).toBeVisible();
@@ -273,6 +300,7 @@ describe("open answer skip", () => {
 
     await expect.element(page.getByRole("textbox", { name: /scientific notation/u })).toBeVisible();
     await expect.element(page.getByText("In your own words")).not.toBeInTheDocument();
+
     await page.getByRole("button", { name: "I don't know yet" }).click();
     await page.getByRole("button", { name: /^Continue/u }).click();
 

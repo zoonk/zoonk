@@ -31,9 +31,13 @@ describe("persisted user progress request fact", () => {
     expect(fact.result).toStrictEqual(row);
     expect(fact.writes).toBe(0);
     await expect(readUserProgress(other.id)).resolves.toBeNull();
+
     mockSession(owner.id);
+
     await expect(getUserProgress()).resolves.toStrictEqual(row);
+
     mockSession(other.id);
+
     await expect(getUserProgress()).resolves.toBeNull();
   });
 
@@ -48,6 +52,7 @@ describe("persisted user progress request fact", () => {
     });
 
     mockSession(user.id);
+
     await expect(readUserProgress(user.id)).resolves.toStrictEqual(row);
     await expect(getUserProgress()).resolves.toStrictEqual(row);
   });
@@ -56,12 +61,16 @@ describe("persisted user progress request fact", () => {
     const visitor = await countDatabaseStatements(getUserProgress);
 
     expect(visitor).toStrictEqual({ result: null, statements: 0, writes: 0 });
+
     const guest = await userFixture();
     const row = await userProgressFixture({ totalBrainPower: 10n, userId: guest.id });
     mockGuestSession(guest.id);
+
     await expect(getUserProgress()).resolves.toStrictEqual(row);
+
     const error = new Error("session unavailable");
     mockSessionFailure(error);
+
     await expect(getUserProgress()).rejects.toBe(error);
   });
 

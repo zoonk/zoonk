@@ -285,6 +285,7 @@ describe(findListeningSetProblems, () => {
 
   it("finds no problem in a clean set", () => {
     const set = repairListeningSet(setOf(), REQUEST);
+
     expect(findListeningSetProblems(set, REQUEST)).toStrictEqual([]);
   });
 

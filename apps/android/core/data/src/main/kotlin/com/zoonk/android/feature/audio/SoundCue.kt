@@ -29,10 +29,11 @@ enum class SoundCue(
     ),
     Done(
         R.raw.sound_done,
-        618,
+        805,
         0f,
         listOf(
-            SoundHapticStep(0, SoundHaptic.Success),
+            SoundHapticStep(0, SoundHaptic.Light),
+            SoundHapticStep(180, SoundHaptic.Success),
         ),
     ),
     Encore(
@@ -62,10 +63,11 @@ enum class SoundCue(
     ),
     Level(
         R.raw.sound_level,
-        928,
+        1045,
         0f,
         listOf(
-            SoundHapticStep(0, SoundHaptic.Success),
+            SoundHapticStep(0, SoundHaptic.Light),
+            SoundHapticStep(260, SoundHaptic.Success),
         ),
     ),
     Miss(
@@ -78,10 +80,11 @@ enum class SoundCue(
     ),
     Mission(
         R.raw.sound_mission,
-        371,
+        536,
         0f,
         listOf(
             SoundHapticStep(0, SoundHaptic.Light),
+            SoundHapticStep(120, SoundHaptic.Light),
         ),
     ),
     Right(

@@ -18,6 +18,7 @@ test("signing in with a real token lands a learner on an interactive Today", asy
 
   try {
     await page.goto(callback.href);
+
     await expect(page).toHaveURL(/\/today$/u);
     await expect(page.getByRole("heading", { exact: true, name: "Today" })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Start\b/u })).toBeEnabled();
@@ -44,6 +45,7 @@ test("logout ends the app session and signs out centrally before login can reope
     const userMenu = page.getByRole("button", { name: /User menu$/u });
     await userMenu.click();
     await page.getByRole("menuitem", { exact: true, name: "Log out" }).click();
+
     await expect(page).toHaveURL(new URL("/", baseURL).href);
     expect(centralSignOut).toEqual(["POST"]);
 
@@ -61,8 +63,11 @@ test("logout ends the app session and signs out centrally before login can reope
 
     // Hydration swaps in the link that returns here, and a tap across the swap is lost.
     const logIn = page.getByRole("link", { exact: true, name: "Log in" });
+
     await expect(logIn).toHaveAttribute("href", "/login?next=%2F");
+
     await logIn.click();
+
     await expect(page.getByLabel("Email")).toBeVisible();
     expect(documents.length).toBeLessThan(5);
   } finally {

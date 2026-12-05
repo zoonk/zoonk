@@ -27,6 +27,7 @@ async function expectVerdict(page: Page, verdict: string) {
 
 async function answerHook(page: Page) {
   await expect(page.getByText("Just a guess, it doesn't count")).toBeVisible();
+
   const no = page.getByRole("radio", { name: "No" });
   await no.click();
   await primary(page, /^See answer/u).click();
@@ -36,14 +37,18 @@ async function answerHook(page: Page) {
 
 async function readExplanation(page: Page) {
   await expect(page.getByText("A cloud, not a little ball")).toBeVisible();
+
   const next = primary(page, /^Continue/u);
   await next.click();
 }
 
 async function followWorkedExample(page: Page) {
   await expect(page.getByText("Reading the cloud")).toBeVisible();
+
   await primary(page, /^Next step/u).click();
+
   await expect(page.getByText("The darkest part sits just around the nucleus.")).toBeVisible();
+
   await primary(page, /^Next step/u).click();
 
   await expect(
@@ -55,8 +60,10 @@ async function followWorkedExample(page: Page) {
 
 async function answerCheckWithKeys(page: Page) {
   await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
+
   const right = page.getByRole("radio", { name: "Where the electron is most likely to be found" });
   await pressAnswerKey(page, right);
+
   await expect(right).toBeChecked();
 
   await page.keyboard.press("Enter");
@@ -77,6 +84,7 @@ async function answerTyped(page: Page) {
 /** With nothing to listen to instead, the speaking screen leaves the lesson, which still finishes. */
 async function leaveSpokenOut(page: Page) {
   await expect(page.getByText("The electron is a cloud")).toBeVisible();
+
   await page.getByRole("button", { name: "I can't talk now" }).click();
 }
 
@@ -186,8 +194,10 @@ test.describe("Library lesson player", () => {
     await leaveSpokenOut(page);
 
     const map = page.getByRole("main").getByRole("heading", { name: "Lesson map" });
+
     await expect(map).toBeVisible();
     await expect(page.getByText("A population is one species living in one place.")).toBeVisible();
+
     await primary(page, /^Continue/u).click();
 
     await expect(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
@@ -210,6 +220,7 @@ test.describe("Library lesson player", () => {
     try {
       await page.goto(`/content/chapters/${chapterId}`);
       const lessons = page.getByRole("region", { name: "Lessons" });
+
       await expect(page.getByRole("img", { name: "0 of 2 lessons done" })).toBeVisible();
 
       const started = waitForLessonStart(page, first.id);
@@ -220,6 +231,7 @@ test.describe("Library lesson player", () => {
 
       await primary(page, /^Continue/u).click();
       await started;
+
       await expect(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
       await expect
@@ -232,6 +244,7 @@ test.describe("Library lesson player", () => {
         .toStrictEqual({ status: "done" });
 
       await page.getByRole("link", { name: "Back to chapter" }).click();
+
       await expect(page).toHaveURL(new RegExp(`/content/chapters/${chapterId}$`, "u"));
       await expect(page.getByRole("img", { name: "1 of 2 lessons done" })).toBeVisible();
     } finally {
@@ -265,6 +278,7 @@ test.describe("Library lesson player", () => {
     await page.getByRole("radio", { name: "The electron's exact path" }).click();
     await primary(page, /^Check/u).click();
     await expectVerdict(page, "Not quite");
+
     await expect(notSaved).toBeVisible();
 
     await page.unroute("**/api/steps/*/checks");
@@ -277,6 +291,7 @@ test.describe("Library lesson player", () => {
     ).toBe(0);
 
     await primary(page, /^Continue/u).click();
+
     await expect(notSaved).toBeHidden();
 
     await expect
@@ -323,17 +338,22 @@ test.describe("Library lesson player", () => {
     await rightOption.click();
     await primary(page, /^Check/u).click();
     await expectVerdict(page, "Correct!");
+
     await expect.poll(attempts).toBe(1);
 
     await page.reload();
+
     await expect(page.getByText("Reading it")).toBeVisible();
 
     await page.getByRole("button", { name: "Previous screen" }).click();
+
     await expect(rightOption).toBeChecked();
+
     await expectVerdict(page, "Correct!");
     await primary(page, /^Continue/u).click();
 
     await expect(page.getByText("Reading it")).toBeVisible();
+
     await primary(page, /^Continue/u).click();
     await rightOption.click();
     await primary(page, /^Check/u).click();
@@ -365,7 +385,9 @@ test.describe("Library lesson player", () => {
     };
 
     const signedIn = await sessionCookie();
+
     expect(signedIn).toBeTruthy();
+
     const guestSignIns: string[] = [];
 
     page.on("request", (request) => {
@@ -383,6 +405,7 @@ test.describe("Library lesson player", () => {
     const explanation = page.getByText("A cloud, not a little ball");
     await expectHydrated(primary(page, /^Continue/u));
     await explanation.click();
+
     await expect(page.getByRole("heading", { name: "We couldn't open this lesson" })).toBeVisible();
     expect(guestSignIns).toStrictEqual([]);
 

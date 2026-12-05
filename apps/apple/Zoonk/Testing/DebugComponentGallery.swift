@@ -598,6 +598,26 @@
     }
   }
 
+  /// Main's `CheckList` in `divided-rows`, as the Plan's exam choice slot draws it: a row takes a
+  /// tap from edge to edge.
+  private struct DividedChecks: View {
+    @State private var picked: Set<String> = ["Biology"]
+
+    var body: some View {
+      DividedRows {
+        ForEach(["Biology", "Law", "Health sciences"], id: \.self) { name in
+          ChoiceRow(Text(verbatim: name), picks: .several, isPicked: picked.contains(name)) {
+            if picked.contains(name) {
+              picked.remove(name)
+            } else {
+              picked.insert(name)
+            }
+          }
+        }
+      }
+    }
+  }
+
   private struct Panels: View {
     var body: some View {
       GroupBox {
@@ -625,6 +645,8 @@
           StatRowMeter(share: 0.71, color: .success)
         }
       }
+
+      DividedChecks()
 
       ForEach(
         [

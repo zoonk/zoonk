@@ -82,6 +82,7 @@ async function prepareMarks(fixId: string) {
 
 async function approveFix(fixId: string) {
   const { key } = await signInApprover();
+
   await expect(approve({ fixId, key })).resolves.toMatchObject({ fix: { status: "applied" } });
 }
 
@@ -315,7 +316,9 @@ describe("marks on screens a fix rewrites", () => {
 
     markedAs({ example, underline: null });
     const need = await prepareMarks(fix.id);
+
     expect(need.key).toBe(`marks:${reading.id}`);
+
     await approveFix(fix.id);
 
     await expect(explanationMarks(lesson.id)).resolves.toStrictEqual({

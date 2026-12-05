@@ -43,11 +43,13 @@ describe("a closer estimate of how long lessons take", () => {
     };
 
     const before = await readLessons();
+
     expect(before.length).toBeLessThan(12 * 4);
 
     await studyEveryLesson({ planId: plan.id, seconds: FASTER_SECONDS, userId: user.id });
 
     await refreshGoalPlan({ goalId: goal.id, pace: "sampled" });
+
     await expect(readLessons()).resolves.toStrictEqual(before);
 
     await expect(
@@ -88,6 +90,7 @@ describe("a closer estimate of how long lessons take", () => {
     await declineProposals({ goalId: goal.id, planId: plan.id });
 
     const change = await findChange({ kind: "estimateUpdated", planId: plan.id });
+
     expect(change.effect).toMatchObject({ topicsLeftOut: [{ area: "Stocks" }] });
   });
 

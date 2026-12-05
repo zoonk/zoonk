@@ -103,6 +103,7 @@ describe("a speaking task refused for call time", () => {
 
     const task = page.getByRole("listitem").filter({ hasText: "Tarea 1" });
     await task.getByRole("button", { name: "Start" }).click();
+
     await expect.element(task.getByText("You've used your call time")).toBeVisible();
     await expect.element(task.getByRole("link", { name: "Subscribe" })).toBeVisible();
 

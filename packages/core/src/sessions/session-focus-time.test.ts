@@ -111,6 +111,7 @@ describe("session focus time", () => {
     at(7);
     await finish(0);
     await finish(1);
+
     await expect(seconds()).resolves.toBe(420);
   });
 
@@ -294,6 +295,7 @@ describe("session focus time", () => {
     at(10);
     await finish(0);
     await finish(1);
+
     await expect(seconds()).resolves.toBe(600);
 
     const ledger = await prisma.learningEvent.findMany({
@@ -318,6 +320,7 @@ describe("session focus time", () => {
     await finish(0);
     at(12);
     await finish(1);
+
     await expect(seconds()).resolves.toBe(420);
   });
 
@@ -328,6 +331,7 @@ describe("session focus time", () => {
     await Promise.all([start(1), finish(0)]);
     at(10);
     await finish(1);
+
     await expect(seconds()).resolves.toBeLessThanOrEqual(600);
     await expect(seconds()).resolves.toBeGreaterThanOrEqual(300);
   });

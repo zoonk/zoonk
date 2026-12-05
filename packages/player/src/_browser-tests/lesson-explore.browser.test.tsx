@@ -27,7 +27,9 @@ describe("activities explored on explanation screens", () => {
 
         const labelledBy = exploredCanvas()?.getAttribute("aria-labelledby") ?? "";
         const label = document.querySelector(`#${CSS.escape(labelledBy)}`);
+
         expect(label?.textContent).toContain(entry.label);
+
         await expectAccessibleScreen(`${entry.id} explored`);
       });
     },

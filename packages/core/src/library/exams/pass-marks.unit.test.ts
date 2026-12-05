@@ -47,6 +47,7 @@ describe(getPassMarks, () => {
 
   it("is null for an exam without a pass mark", () => {
     const rules = structure([{ citation, kind: "other", text: "Sin penalización." }]);
+
     expect(getPassMarks({ blueprint, goal: { language: "pt" }, structure: rules })).toBeNull();
   });
 });

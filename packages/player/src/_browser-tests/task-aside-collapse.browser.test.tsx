@@ -106,7 +106,9 @@ describe("collapsing a task's sidebar", () => {
     expect(localStorage.getItem(SIDEBAR_STATE.end.key)).toBe("true");
 
     await page.getByRole("button", { name: "Ask Pip" }).click();
+
     await expect.element(page.getByRole("dialog")).toBeVisible();
+
     await page.getByRole("button", { name: "Close" }).click();
 
     await page.getByRole("button", { name: "Expand sidebar" }).click();
@@ -130,6 +132,7 @@ describe("collapsing a task's sidebar", () => {
     await page.getByRole("button", { name: /^Check/u }).click();
     await page.getByRole("button", { name: /^Continue/u }).click();
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
@@ -137,6 +140,7 @@ describe("collapsing a task's sidebar", () => {
     await page.getByRole("menuitem", { name: "Lesson map" }).click();
 
     const map = page.getByRole("dialog", { name: "Lesson map" });
+
     await expect.element(map.getByText("Electrons live in clouds.")).toBeVisible();
   });
 
@@ -144,12 +148,14 @@ describe("collapsing a task's sidebar", () => {
     const essay = renderEssay();
     await page.getByRole("button", { exact: true, name: "Write" }).click();
     const essayAside = page.getByRole("complementary", { name: "Question" });
+
     await expect.element(essayAside).toBeVisible();
 
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
 
     await expect.poll(() => essayAside.query()).toBeNull();
     await expect.element(page.getByRole("heading", { name: "What to write" })).toBeVisible();
+
     essay.unmount();
 
     playQuestion();

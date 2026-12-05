@@ -85,6 +85,7 @@ describe("lessons picked and started while a plan's band lands", () => {
     );
 
     const opening = await loadPlanLessons(goal.id);
+
     expect(opening.map((item) => item.lessonId)).toStrictEqual(lessonIds);
     await expect(read()).resolves.toStrictEqual(before);
   });

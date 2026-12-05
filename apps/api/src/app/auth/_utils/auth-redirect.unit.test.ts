@@ -27,6 +27,7 @@ describe(readRedirectToParam, () => {
     expect(readRedirectToParam(new URLSearchParams("locale=pt"))).toBeNull();
 
     query.append("redirectTo", APP_CALLBACK);
+
     expect(readRedirectToParam(query)).toBeNull();
   });
 });

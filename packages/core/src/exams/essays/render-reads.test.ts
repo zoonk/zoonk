@@ -96,6 +96,7 @@ describe("essay render reads", () => {
 
     mockSession(user.id);
     const counts = await countDatabaseStatements(() => getEssay({ blockId: block.id }));
+
     expect(counts.writes).toBe(0);
 
     expect(counts.result).toMatchObject({ essay: { drafts: [] }, status: "ready" });

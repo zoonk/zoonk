@@ -16,6 +16,7 @@ struct PageLink<Label: View>: View {
       } label: {
         row
       }
+      .padsItselfAsDividedRow()
     } else {
       NavigationLink(value: route) {
         row
@@ -28,5 +29,6 @@ struct PageLink<Label: View>: View {
     label
       .frame(maxWidth: .infinity, alignment: .leading)
       .disclosureChevron()
+      .paddedAsDividedRow()
   }
 }

@@ -26,6 +26,7 @@ describe(getWarmUp, () => {
     ]);
 
     mockSession(null);
+
     await expect(getWarmUp(writing.id)).resolves.toStrictEqual({ status: "unauthorized" });
 
     mockSession(user.id);

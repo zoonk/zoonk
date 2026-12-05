@@ -135,6 +135,7 @@ describe("content country question", () => {
     await prisma.goal.update({ data: { examBlueprintId: canadian.id }, where: { id: exam.id } });
 
     await answer("CA");
+
     await expect(research()).resolves.toStrictEqual([{ revision: 0 }]);
 
     await answer("AU");

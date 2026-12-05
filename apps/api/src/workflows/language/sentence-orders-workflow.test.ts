@@ -2,6 +2,7 @@ import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-a
 import { checkSentenceOrders } from "@zoonk/ai/tasks/language/check-sentence-orders";
 import { generateLanguageSentenceOrders } from "@zoonk/ai/tasks/language/language-sentence-orders";
 import { prisma } from "@zoonk/db";
+import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
@@ -31,7 +32,11 @@ const RENT_CANDIDATES: Generated = [
 const RENT_REVIEW: Reviewed = [{ sentenceKeep: [false], translationKeep: [true, false] }];
 
 async function owedLessonFixture({ attempts = 0 }: { attempts?: number } = {}) {
-  const { lesson, sentence } = await languageLessonFixture();
+  const [{ lesson, sentence }] = await Promise.all([
+    languageLessonFixture(),
+    aiOrganizationFixture(),
+  ]);
+
   const owedAt = new Date(Date.now() - MS_PER_DAY);
 
   await prisma.lesson.update({

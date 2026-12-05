@@ -79,10 +79,12 @@ describe("Today reads without learner actions", () => {
 
     const input = { goalId: goal.id, userId: user.id };
     const before = await readLearnerState(input);
+
     expect(before.sessions).toStrictEqual([]);
     expect(before.plan.items.map((item) => item.lessonId)).toContain(lessons[0]?.id);
 
     const result = await getTodayView({ goalId: goal.id, timeZone: "UTC" });
+
     expect(result.status).toBe("ready");
 
     await expect(readLearnerState(input)).resolves.toStrictEqual(before);
@@ -108,6 +110,7 @@ describe("Today reads without learner actions", () => {
 
     const input = { goalId: goal.id, userId: user.id };
     const before = await readLearnerState(input);
+
     expect(before.sessions).toStrictEqual([]);
 
     expect(before.plan.items.map((item) => item.id)).toStrictEqual(
@@ -141,6 +144,7 @@ describe("Today reads without learner actions", () => {
     };
 
     const quiet = await read();
+
     expect(quiet.notice).toBeNull();
     expect(quiet.session.missions.map((mission) => mission.kind)).not.toContain("pattern");
 

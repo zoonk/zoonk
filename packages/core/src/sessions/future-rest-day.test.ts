@@ -87,7 +87,9 @@ async function openPlannedDay(persona: "buddy" | "hugeGoal" = "hugeGoal") {
 
 async function openPlannedSunday(persona: "buddy" | "hugeGoal" = "hugeGoal") {
   const day = await openPlannedDay(persona);
+
   expect(day.before.blocks.some((block) => block.kind === "checkpoint")).toBe(true);
+
   return day;
 }
 
@@ -229,6 +231,7 @@ describe("an unstarted day after a plan change", () => {
     });
 
     const savedPlan = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(after.blocks).toStrictEqual([started.blocks[0]]);
     expect(after.planVersion).toBe(savedPlan.version);
     expect(changed).toMatchObject({ change: { todaySession: "changed" }, status: "applied" });

@@ -65,6 +65,7 @@ describe("rolling lesson admission", () => {
     });
 
     await expect(start()).resolves.toStrictEqual({ status: "allowed" });
+
     const availableAt = new Date(NOW.getTime() + 1000);
 
     await expect(start()).resolves.toMatchObject({
@@ -86,6 +87,7 @@ describe("rolling lesson admission", () => {
     });
 
     vi.setSystemTime(availableAt);
+
     await expect(start()).resolves.toStrictEqual({ status: "allowed" });
   });
 
@@ -114,6 +116,7 @@ describe("rolling lesson admission", () => {
     });
 
     await expect(lessonAllowance()).resolves.toMatchObject({ availableAt, usedLast30Days: 25 });
+
     vi.setSystemTime(new Date(NOW.getTime() + 1000));
 
     await expect(start()).resolves.toMatchObject({
@@ -122,6 +125,7 @@ describe("rolling lesson admission", () => {
     });
 
     vi.setSystemTime(availableAt);
+
     await expect(start()).resolves.toStrictEqual({ status: "allowed" });
   });
 
@@ -152,6 +156,7 @@ describe("rolling lesson admission", () => {
     }
 
     const decisions = await Promise.all(pending);
+
     expect(decisions.filter((decision) => decision.status === "allowed")).toHaveLength(1);
     await expect(start(oldTarget)).resolves.toStrictEqual({ status: "allowed" });
     await expect(start(oldTarget)).resolves.toStrictEqual({ status: "allowed" });

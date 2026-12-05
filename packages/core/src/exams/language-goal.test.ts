@@ -180,6 +180,7 @@ describe("onboarding's reason answer", () => {
     }
 
     const exam = await prisma.goal.findUniqueOrThrow({ where: { id: result.movedTo.goal.id } });
+
     expect.soft(exam.details).not.toHaveProperty("targetScore");
 
     expect(

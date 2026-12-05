@@ -159,13 +159,16 @@ async function editPurpose(goalId: string) {
 
 async function dispatch(userId: string) {
   const runId = await startOnce(followUpsWorkflow, [{ userId }], getFollowUpsToken(userId));
+
   await expect(getRun(runId).returnValue).resolves.toBeUndefined();
+
   return runId;
 }
 
 async function goalRun(goalId: string) {
   await vi.waitFor(async () => {
     const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+
     expect(goal.generationRunId).not.toBeNull();
   }, WAIT);
 
@@ -180,6 +183,7 @@ async function retry(goalId: string) {
   );
 
   expect(response.status).toBe(202);
+
   const result = await response.json();
   return getRun(result.generationId);
 }
@@ -241,11 +245,13 @@ describe("a learner's owed rebuild", () => {
 
     await dispatch(user.id);
     const rebuild = await goalRun(goal.id);
+
     await expect(rebuild.returnValue).rejects.toThrow();
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(1);
 
     const calls = vi.mocked(classifyGoalSpecificity).mock.calls.length;
     await dispatch(user.id);
+
     expect(classifyGoalSpecificity).toHaveBeenCalledTimes(calls);
 
     await expect(
@@ -262,12 +268,17 @@ describe("a learner's owed rebuild", () => {
     { timeout: 60_000 },
     async () => {
       const { course, goal, lesson, user } = await savedGoal();
+
       expect(goal.primaryCourseId).toBeNull();
       await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
+
       await editPurpose(goal.id);
+
       await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: false } });
+
       await dispatch(user.id);
       const rebuild = await goalRun(goal.id);
+
       await expect(rebuild.returnValue).resolves.toMatchObject({ status: "built" });
       await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
       await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
@@ -291,6 +302,7 @@ describe("a learner's owed rebuild", () => {
       vi.mocked(classifyGoalSpecificity).mockRejectedValue(new Error("refused"));
       await dispatch(user.id);
       const failed = await goalRun(goal.id);
+
       await expect(failed.returnValue).rejects.toThrow();
       await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: false } });
       await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(1);
@@ -300,6 +312,7 @@ describe("a learner's owed rebuild", () => {
       );
 
       const retried = await retry(goal.id);
+
       expect(retried.runId).not.toBe(failed.runId);
       await expect(retried.returnValue).resolves.toMatchObject({ status: "built" });
       await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
@@ -328,10 +341,13 @@ describe("a learner's owed rebuild", () => {
 
       const before = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
       await updateGoal({ goalId: goal.id, input: { contentCountry: "PT" } });
+
       await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
+
       vi.mocked(classifyGoalSpecificity).mockRejectedValue(new Error("refused"));
       await dispatch(user.id);
       const failed = await goalRun(goal.id);
+
       await expect(failed.returnValue).rejects.toThrow();
       await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
 
@@ -349,6 +365,7 @@ describe("a learner's owed rebuild", () => {
 
       const retried = await retry(goal.id);
       await drive(retried);
+
       await expect(retried.returnValue).resolves.toMatchObject({ status: "built" });
       await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
       await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
@@ -378,9 +395,12 @@ describe("a learner's owed rebuild", () => {
       ]);
 
       const before = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+
       expect(before.placementPreparedAt).toBeNull();
+
       const first = await retry(goal.id);
       await drive(first);
+
       await expect(first.returnValue).resolves.toMatchObject({ status: "prepared" });
 
       await vi.waitFor(async () => {
@@ -391,6 +411,7 @@ describe("a learner's owed rebuild", () => {
 
       const second = await retry(goal.id);
       await drive(second);
+
       await expect(second.returnValue).resolves.toMatchObject({ status: "ready" });
       await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
       await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
@@ -425,10 +446,12 @@ describe("a learner's owed rebuild", () => {
       vi.mocked(requestGoalPlacement).mockRejectedValue(new Error("placement failed"));
       await dispatch(user.id);
       const failed = await goalRun(goal.id);
+
       await expect(failed.returnValue).rejects.toThrow("placement failed");
       expect(generateWholeSkillGraph).toHaveBeenCalledOnce();
 
       const saved = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+
       expect(saved).toMatchObject({ buildFailedAt: expect.any(Date), generatedAt });
       expect(JSON.stringify(saved.graph)).toContain("Deep foundations");
       await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
@@ -436,6 +459,7 @@ describe("a learner's owed rebuild", () => {
       vi.mocked(requestGoalPlacement).mockReset();
       const retried = await retry(goal.id);
       await drive(retried);
+
       await expect(retried.returnValue).resolves.toMatchObject({ status: "prepared" });
       await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
       expect(generateWholeSkillGraph).toHaveBeenCalledOnce();
@@ -470,6 +494,7 @@ describe("a learner's owed rebuild", () => {
 
       await vi.waitFor(async () => {
         const current = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
         expect(current.generationRunId).not.toBe(first.runId);
       }, WAIT);
 
@@ -478,6 +503,7 @@ describe("a learner's owed rebuild", () => {
       await held.wakeUp({ correlationIds: [hold] });
       await held.returnValue;
       await Promise.all([drive(first), drive(second)]);
+
       await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
       await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
 
@@ -515,6 +541,7 @@ describe("a learner's owed rebuild", () => {
         }
 
         const waiting = await waitForSleep(rebuild);
+
         await expect(first.status).resolves.toBe("running");
 
         await expect(
@@ -523,6 +550,7 @@ describe("a learner's owed rebuild", () => {
 
         await createSetUpGoalPlan({ goalId: goal.id, graph: planGraph });
         await rebuild.wakeUp({ correlationIds: [waiting] });
+
         await expect(rebuild.returnValue).resolves.toMatchObject({ status: "built" });
         await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
         expect(generateWholeSkillGraph).toHaveBeenCalledOnce();
@@ -572,6 +600,7 @@ describe("a learner's owed rebuild", () => {
         });
 
         await rebuild.wakeUp({ correlationIds: [waiting] });
+
         await expect(rebuild.returnValue).rejects.toThrow();
 
         await expect(
@@ -624,6 +653,7 @@ describe("a learner's owed rebuild", () => {
         await waitForSleep(rebuild);
         vi.stubEnv("NODE_ENV", "development");
         vi.spyOn(process, "uptime").mockReturnValue(0);
+
         await expect(stopStalledRun(rebuild.runId)).resolves.toMatchObject({ stalled: true });
         await expect(rebuild.status).resolves.toBe("cancelled");
         await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(1);

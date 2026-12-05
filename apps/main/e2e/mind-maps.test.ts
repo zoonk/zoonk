@@ -138,6 +138,7 @@ test.describe("Mind maps", () => {
 
     try {
       await page.goto(`/learn/${lessonId}`);
+
       await expect(page.getByText("A cloud, not a little ball")).toBeVisible();
 
       const next = page.getByRole("button", { name: /^Continue/u });
@@ -152,7 +153,9 @@ test.describe("Mind maps", () => {
       );
 
       await expect(page.getByRole("main").getByText(chapter.title, { exact: true })).toBeVisible();
+
       const finished = page.getByRole("region", { name: "Chapter finished" });
+
       await expect(finished.getByText("Drawing the mind map…")).toBeVisible();
 
       await drawMap(chapter.id);
@@ -170,7 +173,9 @@ test.describe("Mind maps", () => {
 
       // The picture or its text, not both: the text waits for "As text".
       await expect(summary).toBeHidden();
+
       await viewer.getByRole("button", { name: "As text" }).click();
+
       await expect(summary).toBeVisible();
     } finally {
       await page.context().close();
@@ -219,6 +224,7 @@ test.describe("Mind maps", () => {
       });
 
       await page.getByRole("button", { exact: true, name: "Save" }).click();
+
       await expect(page.getByRole("button", { exact: true, name: "Saved" })).toBeVisible();
       await expect.poll(savedCount).toBe(1);
 
@@ -246,16 +252,20 @@ test.describe("Mind maps", () => {
       const savedMap = saved.getByRole("link", { name: new RegExp(second.chapter.title, "u") });
 
       await expect(savedMap).toBeVisible();
+
       await saved.getByRole("button", { name: `Saved ${second.chapter.title}` }).click();
+
       await expect.poll(savedCount).toBe(0);
 
       // The row stays until the learner leaves, out of the tab's count, so a tap saves it again.
       const again = saved.getByRole("button", { name: `Save ${second.chapter.title}` });
+
       await expect(savedMap).toBeVisible();
       await expect(again).toHaveAttribute("aria-pressed", "false");
       await expect(tabs.getByRole("link", { name: /^Saved/u })).not.toContainText("1");
 
       await again.click();
+
       await expect.poll(savedCount).toBe(1);
     } finally {
       await page.context().close();
@@ -286,10 +296,12 @@ test.describe("Mind maps", () => {
       ).toBeVisible();
 
       await page.getByRole("button", { exact: true, name: "Save" }).click();
+
       await expect(page.getByRole("button", { exact: true, name: "Saved" })).toBeVisible();
       await expect.poll(savedCount).toBe(2);
 
       await page.goBack();
+
       await expect(page).toHaveURL(/\/mind-maps$/u);
 
       const tabs = page.getByRole("navigation", { name: "Mind maps" });
@@ -329,6 +341,7 @@ test.describe("Mind maps", () => {
       const remove = saved.getByRole("button", { name: `Saved ${first.chapter.title}` });
 
       await remove.click();
+
       await expect.poll(savedCount).toBe(0);
       await expect(savedMap).toBeVisible();
 
@@ -338,7 +351,9 @@ test.describe("Mind maps", () => {
         .click();
 
       await expect(page).toHaveURL(/\/mistakes/u);
+
       await page.goBack();
+
       await expect(page).toHaveURL(/\/mind-maps\?tab=saved/u);
       await expect(page.getByRole("navigation", { name: "Mind maps" })).toBeVisible();
       await expect(savedMap).toHaveCount(0);
@@ -368,8 +383,10 @@ test.describe("Mind maps", () => {
     try {
       await page.goto("/mind-maps");
       await studyLink.click();
+
       await expect(heading).toBeVisible();
       await expect(page.getByRole("button", { exact: true, name: "Saved" })).toBeVisible();
+
       await page.getByRole("link", { name: "Leave" }).click();
 
       await tab("Saved").click();
@@ -399,10 +416,12 @@ test.describe("Mind maps", () => {
 
       await studyLink.click();
       const mark = await firstMark;
+
       expect(await mark.jsonValue()).toBe("Save");
 
       const save = page.getByRole("button", { exact: true, name: "Save" });
       await save.click();
+
       await expect.poll(savedCount).toBe(1);
     } finally {
       await page.context().close();
@@ -423,14 +442,17 @@ test.describe("Mind maps", () => {
     try {
       await page.goto("/mind-maps");
       await study.click();
+
       await expect(heading(first.chapter.title)).toBeVisible();
       await expect(page.getByRole("link", { name: "Done" })).toBeVisible();
+
       await page.getByRole("link", { name: "Leave" }).click();
 
       const secondRow = page.getByRole("listitem").filter({ hasText: second.chapter.title });
       await secondRow.getByRole("button", { name: "Create" }).click();
 
       await expect(secondRow.getByText("Drawing the mind map…")).toBeVisible();
+
       await drawMap(second.chapter.id);
 
       await expect(
@@ -438,8 +460,11 @@ test.describe("Mind maps", () => {
       ).toBeVisible({ timeout: 15_000 });
 
       await study.click();
+
       await expect(heading(first.chapter.title)).toBeVisible();
+
       await page.getByRole("button", { name: "Next" }).click();
+
       await expect(heading(second.chapter.title)).toBeVisible();
     } finally {
       await page.context().close();
@@ -463,6 +488,7 @@ test.describe("Mind maps", () => {
     try {
       await page.goto("/mind-maps");
       await page.getByRole("link", { exact: true, name: "Study maps" }).click();
+
       await expect(heading(first.chapter.title)).toBeVisible();
 
       await expect(page.getByRole("tab", { name: "Map" })).toHaveAttribute("aria-selected", "true");
@@ -470,10 +496,12 @@ test.describe("Mind maps", () => {
       await expect(summary).toBeHidden();
 
       await asText.click();
+
       await expect(summary).toBeVisible();
       await expect(picture).toBeHidden();
 
       await page.getByRole("button", { name: "Next" }).click();
+
       await expect(heading(second.chapter.title)).toBeVisible();
       await expect(asText).toHaveAttribute("aria-selected", "true");
       await expect(summary).toBeVisible();
@@ -502,7 +530,9 @@ test.describe("Mind maps", () => {
       await page.goto("/mind-maps", { waitUntil: "domcontentloaded" });
 
       await create.click();
+
       await expect(create).toHaveAttribute("aria-busy", "true");
+
       await create.click();
       await release();
 
@@ -510,6 +540,7 @@ test.describe("Mind maps", () => {
       expect(starts).toHaveLength(1);
 
       await page.reload();
+
       await expect(row.getByText("Drawing the mind map…")).toBeVisible();
       expect(starts).toHaveLength(1);
     } finally {
@@ -550,8 +581,11 @@ test.describe("Mind maps", () => {
       await expect(drawing(second.chapter.title)).toBeVisible();
 
       await tab("Lesson maps").click();
+
       await expect(tab("Lesson maps")).toHaveAttribute("aria-current", "page");
+
       await page.goBack();
+
       await expect(tab("Chapter maps")).toHaveAttribute("aria-current", "page");
       await expect(drawing(second.chapter.title)).toBeVisible();
 
@@ -564,8 +598,11 @@ test.describe("Mind maps", () => {
       await expect(drawing(first.chapter.title)).toBeVisible();
 
       await tab("Lesson maps").click();
+
       await expect(tab("Lesson maps")).toHaveAttribute("aria-current", "page");
+
       await tab("Chapter maps").click();
+
       await expect(tab("Chapter maps")).toHaveAttribute("aria-current", "page");
       await expect(drawing(first.chapter.title)).toBeVisible();
       await expect(drawing(second.chapter.title)).toBeVisible();
@@ -596,12 +633,14 @@ test.describe("Mind maps", () => {
       await page.goto("/mind-maps");
       const listed = page.waitForResponse(isListRead);
       await secondRow.getByRole("button", { name: "Create" }).click();
+
       await expect(secondRow.getByText("Drawing the mind map…")).toBeVisible();
 
       // The list read the Create started has come back, so no reply in flight can mend an older copy.
       await listed;
 
       await sidebar.getByRole("link", { exact: true, name: "Mind maps" }).click();
+
       await expect(secondRow.getByText("Drawing the mind map…")).toBeVisible();
 
       await drawMap(second.chapter.id);
@@ -640,6 +679,7 @@ test.describe("Mind maps", () => {
       await page.goto("/mind-maps");
       const listed = page.waitForResponse(isListRead);
       await secondRow.getByRole("button", { name: "Create" }).click();
+
       await expect(secondRow.getByText("Drawing the mind map…")).toBeVisible();
 
       // The list read the Create started has come back, so no reply in flight can mend an older copy.
@@ -700,6 +740,7 @@ test.describe("Mind maps", () => {
       await delivered.promise;
 
       await tab("Chapter maps").click();
+
       await expect(secondRow.getByText("Drawing the mind map…")).toBeVisible();
 
       await drawMap(second.chapter.id);
@@ -725,6 +766,7 @@ test.describe("Mind maps", () => {
       await page.goto(`/content/chapters/${first.chapter.id}`);
 
       const reference = page.getByRole("region", { name: "For reference" });
+
       await expect(reference.getByRole("button", { name: "Create" })).toBeVisible();
       await expect(page.getByRole("button", { name: "Create" })).toHaveCount(1);
     } finally {
@@ -750,9 +792,11 @@ test.describe("Mind maps", () => {
 
       await chapterLink.click();
       await map.getByRole("button", { name: "Create" }).click();
+
       await expect(map.getByText("Drawing the mind map…")).toBeVisible();
 
       await page.getByRole("link", { name: /An almost empty atom/u }).click();
+
       await expect(page.getByText("A cloud, not a little ball")).toBeVisible();
 
       // The router shows the copy it kept from before the Create; its own fresh copy can be slow.
@@ -770,6 +814,7 @@ test.describe("Mind maps", () => {
       );
 
       await page.getByRole("link", { exact: true, name: "Leave" }).click();
+
       await expect(page.getByRole("heading", { level: 1, name: chapter.title })).toBeVisible();
       await expect(map.getByText("Drawing the mind map…")).toBeVisible();
 
@@ -803,7 +848,9 @@ test.describe("Mind maps", () => {
 
     try {
       await page.goto(`/content/chapters/${chapter.id}`);
+
       await expect(fullScreen).toBeVisible();
+
       await expectHydrated(fullScreen);
 
       await page.route(
@@ -845,8 +892,11 @@ test.describe("Mind maps", () => {
 
       // Still saved, so the next press removes it rather than saving it again.
       const saved = viewer.getByRole("button", { exact: true, name: "Saved" });
+
       await expect(saved).toBeVisible();
+
       await saved.click();
+
       await expect.poll(savedCount).toBe(0);
     } finally {
       release.resolve(null);
@@ -870,6 +920,7 @@ test.describe("Mind maps", () => {
       const firstRead = page.waitForResponse(isListRead);
       await firstRow.getByRole("button", { exact: true, name: "Create" }).click();
       await firstRead;
+
       await expect(firstRow.getByText("Drawing the mind map…")).toBeVisible();
 
       await page.route("**/v1/goals/*/mind-maps/generations", (route) =>
@@ -907,6 +958,7 @@ test.describe("Mind maps", () => {
 
       await notMade.getByRole("button", { name: "Create all" }).click();
       await heldRead.promise;
+
       await expect(notMade.getByText("You've used your mind maps")).toBeVisible();
 
       await drawMap(first.chapter.id);
@@ -936,6 +988,7 @@ test.describe("Mind maps", () => {
 
     try {
       await page.goto("/mind-maps");
+
       await expect(notMade.getByRole("button", { name: "Create all" })).toBeVisible();
 
       // The maps run out after the page was drawn, so it still offers Create.
@@ -980,6 +1033,7 @@ test.describe("Mind maps", () => {
 
     try {
       await page.goto("/mind-maps");
+
       await expect(page.getByText("No chapter maps yet.", { exact: true })).toBeVisible();
       await expect(page.getByText(/Every chapter you finish gets one/u)).toBeHidden();
     } finally {
@@ -1003,6 +1057,7 @@ test.describe("Mind maps", () => {
 
     try {
       await page.goto("/mind-maps");
+
       await expect(notMade.getByText("No more new mind maps today")).toBeVisible();
       await expect(notMade.getByRole("link", { name: "Subscribe" })).toBeVisible();
 
@@ -1011,6 +1066,7 @@ test.describe("Mind maps", () => {
       await fold.click();
 
       const row = notMade.getByRole("listitem").filter({ hasText: second.chapter.title });
+
       await expect(row.getByText("1 lesson to write", { exact: true })).toBeVisible();
       await expect(row.getByRole("button", { name: "Create" })).toBeHidden();
 
@@ -1019,8 +1075,11 @@ test.describe("Mind maps", () => {
       ).toBeHidden();
 
       await notMade.getByRole("link", { name: "Subscribe" }).click();
+
       await expect(page).toHaveURL(/\/subscription$/u);
+
       await page.goBack();
+
       await expect(page).toHaveURL(/\/mind-maps$/u);
       await expect(notMade.getByText("No more new mind maps today")).toBeVisible();
     } finally {
@@ -1121,6 +1180,7 @@ test.describe("Mind maps", () => {
       await answered.promise;
 
       await row(second.chapter.title).getByRole("button", { name: "Create" }).click();
+
       await expect(mapLink(first.chapter.title)).toBeVisible();
       await expect(row(second.chapter.title).getByText("Drawing the mind map…")).toBeVisible();
 
@@ -1148,10 +1208,12 @@ test.describe("Mind maps", () => {
     try {
       await page.goto("/mind-maps");
       await row(first.chapter.title).getByRole("button", { name: "Create" }).click();
+
       await expect(row(first.chapter.title).getByText("Drawing the mind map…")).toBeVisible();
 
       // Two chapters are left to start once the first map is on its way, so the page offers both.
       const createRest = page.getByRole("button", { name: "Create all" });
+
       await expect(createRest).toBeVisible();
 
       await page.route("**/generations", (route) => route.abort());

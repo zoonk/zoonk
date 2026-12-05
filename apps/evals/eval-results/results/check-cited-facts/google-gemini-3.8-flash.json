@@ -2259,6 +2259,189 @@
           ]
         }
       }
+    },
+    {
+      "outputHash": "43419ab68206c5dea933eca8c4f9056fb2e7848863392beb4cbc784c179cb7d6",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "supportedIds": [
+            "mock.totalQuestions",
+            "mock.sections.0.questions",
+            "mock.scoring.marking.0"
+          ]
+        },
+        "id": "short-answers-counted-and-marked-apart-from-the-long-answers-timed-with-them-1",
+        "language": "ru",
+        "origin": "production",
+        "userInput": {
+          "facts": [
+            {
+              "id": "mock.totalQuestions",
+              "passage": "На выполнение всей экзаменационной работы отводится 3 часа 55 минут (235 минут). … Часть 1 содержит 20 заданий с кратким ответом, из них 11 заданий с записью ответа в виде числа или двух чисел и 9 заданий на установление соответствия и множественный выбор, в которых ответы необходимо записать в виде последовательности цифр. … Участникам экзамена разрешается пользоваться непрограммируемым калькулятором и линейкой. … Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",
+              "statement": "The exam has 20 questions or items in total, not counting its written tasks (essays, worked solutions and other long answers)"
+            },
+            {
+              "id": "mock.sections.0.questions",
+              "passage": "На выполнение всей экзаменационной работы отводится 3 часа 55 минут (235 минут). … Часть 1 содержит 20 заданий с кратким ответом, из них 11 заданий с записью ответа в виде числа или двух чисел и 9 заданий на установление соответствия и множественный выбор, в которых ответы необходимо записать в виде последовательности цифр. … Участникам экзамена разрешается пользоваться непрограммируемым калькулятором и линейкой. … Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",
+              "statement": "Timed part of the exam \"Экзаменационная работа\" has 20 questions, not counting its written tasks (essays, worked solutions and other long answers)"
+            },
+            {
+              "id": "mock.wholePaper",
+              "passage": "На выполнение всей экзаменационной работы отводится 3 часа 55 минут (235 минут). … Часть 1 содержит 20 заданий с кратким ответом, из них 11 заданий с записью ответа в виде числа или двух чисел и 9 заданий на установление соответствия и множественный выбор, в которых ответы необходимо записать в виде последовательности цифр. … Участникам экзамена разрешается пользоваться непрограммируемым калькулятором и линейкой. … Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",
+              "statement": "The exam has 26 questions or items in total, not counting its written tasks (essays, worked solutions and other long answers)"
+            },
+            {
+              "id": "mock.scoring.marking.0",
+              "passage": "Правильное выполнение каждого из заданий 1–4, 7, 8, 11–13, 16, 19 и 20 оценивается 1 баллом.",
+              "statement": "In the whole exam, a right answer to some of its questions earns 1 point"
+            },
+            {
+              "id": "mock.scoring.marking.1",
+              "passage": "Правильное выполнение каждого из заданий 1–4, 7, 8, 11–13, 16, 19 и 20 оценивается 1 баллом.",
+              "statement": "In the whole exam, a right answer earns 1 point"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "09fd4891c6e35f3e0dd157ac9892b8602f84293246aa068779bcc36b2fb4b189",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "supportedIds": [
+            "mock.totalQuestions",
+            "mock.sections.0.questions",
+            "mock.scoring.marking.0"
+          ]
+        },
+        "id": "short-answers-counted-and-marked-apart-from-the-long-answers-timed-with-them-2",
+        "language": "ru",
+        "origin": "production",
+        "userInput": {
+          "facts": [
+            {
+              "id": "mock.totalQuestions",
+              "passage": "На выполнение всей экзаменационной работы отводится 3 часа 55 минут (235 минут). … Часть 1 содержит 20 заданий с кратким ответом, из них 11 заданий с записью ответа в виде числа или двух чисел и 9 заданий на установление соответствия и множественный выбор, в которых ответы необходимо записать в виде последовательности цифр. … Участникам экзамена разрешается пользоваться непрограммируемым калькулятором и линейкой. … Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",
+              "statement": "The exam has 20 questions or items in total, not counting its written tasks (essays, worked solutions and other long answers)"
+            },
+            {
+              "id": "mock.sections.0.questions",
+              "passage": "На выполнение всей экзаменационной работы отводится 3 часа 55 минут (235 минут). … Часть 1 содержит 20 заданий с кратким ответом, из них 11 заданий с записью ответа в виде числа или двух чисел и 9 заданий на установление соответствия и множественный выбор, в которых ответы необходимо записать в виде последовательности цифр. … Участникам экзамена разрешается пользоваться непрограммируемым калькулятором и линейкой. … Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",
+              "statement": "Timed part of the exam \"Экзаменационная работа\" has 20 questions, not counting its written tasks (essays, worked solutions and other long answers)"
+            },
+            {
+              "id": "mock.wholePaper",
+              "passage": "На выполнение всей экзаменационной работы отводится 3 часа 55 минут (235 минут). … Часть 1 содержит 20 заданий с кратким ответом, из них 11 заданий с записью ответа в виде числа или двух чисел и 9 заданий на установление соответствия и множественный выбор, в которых ответы необходимо записать в виде последовательности цифр. … Участникам экзамена разрешается пользоваться непрограммируемым калькулятором и линейкой. … Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",
+              "statement": "The exam has 26 questions or items in total, not counting its written tasks (essays, worked solutions and other long answers)"
+            },
+            {
+              "id": "mock.scoring.marking.0",
+              "passage": "Правильное выполнение каждого из заданий 1–4, 7, 8, 11–13, 16, 19 и 20 оценивается 1 баллом.",
+              "statement": "In the whole exam, a right answer to some of its questions earns 1 point"
+            },
+            {
+              "id": "mock.scoring.marking.1",
+              "passage": "Правильное выполнение каждого из заданий 1–4, 7, 8, 11–13, 16, 19 и 20 оценивается 1 баллом.",
+              "statement": "In the whole exam, a right answer earns 1 point"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "ba096a84cf53699c8fa6e1fc63879ed9fbf477aa4b4ae95cd077a31a24f18131",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "supportedIds": [
+            "mock.totalQuestions",
+            "mock.sections.0.questions",
+            "mock.scoring.marking.0"
+          ]
+        },
+        "id": "short-answers-counted-and-marked-apart-from-the-long-answers-timed-with-them-3",
+        "language": "ru",
+        "origin": "production",
+        "userInput": {
+          "facts": [
+            {
+              "id": "mock.totalQuestions",
+              "passage": "На выполнение всей экзаменационной работы отводится 3 часа 55 минут (235 минут). … Часть 1 содержит 20 заданий с кратким ответом, из них 11 заданий с записью ответа в виде числа или двух чисел и 9 заданий на установление соответствия и множественный выбор, в которых ответы необходимо записать в виде последовательности цифр. … Участникам экзамена разрешается пользоваться непрограммируемым калькулятором и линейкой. … Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",
+              "statement": "The exam has 20 questions or items in total, not counting its written tasks (essays, worked solutions and other long answers)"
+            },
+            {
+              "id": "mock.sections.0.questions",
+              "passage": "На выполнение всей экзаменационной работы отводится 3 часа 55 минут (235 минут). … Часть 1 содержит 20 заданий с кратким ответом, из них 11 заданий с записью ответа в виде числа или двух чисел и 9 заданий на установление соответствия и множественный выбор, в которых ответы необходимо записать в виде последовательности цифр. … Участникам экзамена разрешается пользоваться непрограммируемым калькулятором и линейкой. … Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",
+              "statement": "Timed part of the exam \"Экзаменационная работа\" has 20 questions, not counting its written tasks (essays, worked solutions and other long answers)"
+            },
+            {
+              "id": "mock.wholePaper",
+              "passage": "На выполнение всей экзаменационной работы отводится 3 часа 55 минут (235 минут). … Часть 1 содержит 20 заданий с кратким ответом, из них 11 заданий с записью ответа в виде числа или двух чисел и 9 заданий на установление соответствия и множественный выбор, в которых ответы необходимо записать в виде последовательности цифр. … Участникам экзамена разрешается пользоваться непрограммируемым калькулятором и линейкой. … Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",
+              "statement": "The exam has 26 questions or items in total, not counting its written tasks (essays, worked solutions and other long answers)"
+            },
+            {
+              "id": "mock.scoring.marking.0",
+              "passage": "Правильное выполнение каждого из заданий 1–4, 7, 8, 11–13, 16, 19 и 20 оценивается 1 баллом.",
+              "statement": "In the whole exam, a right answer to some of its questions earns 1 point"
+            },
+            {
+              "id": "mock.scoring.marking.1",
+              "passage": "Правильное выполнение каждого из заданий 1–4, 7, 8, 11–13, 16, 19 и 20 оценивается 1 баллом.",
+              "statement": "In the whole exam, a right answer earns 1 point"
+            }
+          ]
+        }
+      }
     }
   ],
   "taskId": "check-cited-facts"

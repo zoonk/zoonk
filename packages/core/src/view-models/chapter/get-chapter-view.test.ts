@@ -54,6 +54,7 @@ describe(getChapterView, () => {
     const chapterId = chapters[0]?.id ?? "";
 
     mockSession(null);
+
     await expect(getChapterView({ chapterId })).resolves.toStrictEqual({ status: "unauthorized" });
 
     const other = await userFixture();

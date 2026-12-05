@@ -262,7 +262,9 @@ test.describe("Language goal API", () => {
     });
 
     expect(started.status()).toBe(201);
+
     const { conversationId } = await started.json();
+
     expect(started.headers().location).toBe(`/v1/language-conversations/${conversationId}`);
 
     const view = await apiContext.get(`/v1/language-conversations/${conversationId}`);
@@ -300,8 +302,10 @@ test.describe("Language goal API", () => {
     );
 
     expect(reserved.status()).toBe(201);
+
     const setup = languageConversationSetupSchema.parse(await reserved.json());
     const connected = await apiContext.post(setup.sessionUrl, { data: OFFER });
+
     expect(connected.status()).toBe(201);
 
     const completion = {
@@ -364,10 +368,13 @@ test.describe("Language goal API", () => {
     });
 
     const reopened = await apiContext.post(`/v1/language-conversations/${oldCall}/connections`);
+
     expect(reopened.status()).toBe(201);
+
     const reopenedSetup = languageConversationSetupSchema.parse(await reopened.json());
 
     const released = await apiContext.post(reopenedSetup.sessionUrl.replace(/\/sdp$/u, "/end"));
+
     expect(released.status()).toBe(200);
 
     await usageRecordsFixture({ count: 1, kind: "conversation", seconds: 30, userId: user.id });
@@ -377,6 +384,7 @@ test.describe("Language goal API", () => {
     const whole = await apiContext.post(`/v1/language-conversations/${await start()}/connections`);
 
     expect(whole.status()).toBe(201);
+
     const setup = languageConversationSetupSchema.parse(await whole.json());
 
     await expect(
@@ -384,6 +392,7 @@ test.describe("Language goal API", () => {
     ).resolves.toMatchObject({ heldSeconds: FREE_CALL_SECONDS });
 
     const replacing = await apiContext.post(`/v1/language-conversations/${nextCall}/connections`);
+
     expect(replacing.status()).toBe(201);
 
     await expect(
@@ -447,11 +456,14 @@ test.describe("Language goal API", () => {
     const stale = await apiContext.post(`${path}/answers`, { data: right });
 
     expect(stale.status()).toBe(200);
+
     let view = await stale.json();
+
     expect(view).toMatchObject({ answered: 1, lastCorrect: null });
 
     for (let index = 1; index < 4; index += 1) {
       expect(view.next.question.skill).toBe("reading");
+
       // oxlint-disable-next-line no-await-in-loop -- The server chooses the next question from this answer.
       const response = await apiContext.post(`${path}/answers`, {
         data: {
@@ -470,6 +482,7 @@ test.describe("Language goal API", () => {
     });
 
     expect(await deferred.json()).toMatchObject({ next: { kind: "done" }, total: 12 });
+
     const finished = await apiContext.post(`${path}/completions`);
 
     expect(finished.status()).toBe(200);
@@ -490,6 +503,7 @@ test.describe("Language goal API", () => {
     ).toStrictEqual(previousListening);
 
     const retake = await apiContext.post(`${path}/attempts`, { data: { length: "quick" } });
+
     expect(retake.status()).toBe(200);
 
     const open = await retake.json();
@@ -519,6 +533,7 @@ test.describe("Language goal API", () => {
     });
 
     expect(firstRetakeAnswer.status()).toBe(200);
+
     const row = await apiContext.get(`/v1/goals/${goal.id}/plan`);
 
     await expect(readBody({ response: row, schema: planResponseSchema })).resolves.toMatchObject({
@@ -578,6 +593,7 @@ test.describe("Language goal API", () => {
 
     expect(restored.result).not.toHaveProperty("nextLesson");
     expect(restored.result).not.toHaveProperty("wholeCourseReady");
+
     await apiContext.dispose();
   });
 
@@ -737,6 +753,7 @@ test.describe("Language goal API", () => {
     });
 
     const result = await practice.json();
+
     expect(result).toMatchObject({ correct: 1, total: 1 });
 
     const retry = await apiContext.post(`/v1/mistake-patterns/${pattern.id}/practices`, {
@@ -746,13 +763,16 @@ test.describe("Language goal API", () => {
     expect(await retry.json()).toStrictEqual(result);
 
     const dismissed = await apiContext.post(`/v1/mistake-patterns/${pattern.id}/dismissals`);
+
     expect(dismissed.status()).toBe(204);
 
     const afterDismissal = await apiContext.get(`/v1/goals/${goal.id}/mistake-pattern`);
+
     expect(await afterDismissal.json()).toStrictEqual({ pattern: null });
 
     const otherGoal = await goalFixture({ userId: user.id });
     const other = await apiContext.get(`/v1/goals/${otherGoal.id}/mistake-pattern`);
+
     expect(await other.json()).toStrictEqual({ pattern: null });
 
     await apiContext.dispose();

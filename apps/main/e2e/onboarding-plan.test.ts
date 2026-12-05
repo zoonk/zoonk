@@ -43,14 +43,18 @@ test.describe("Placement and the plan", () => {
     await page.getByRole("button", { exact: true, name: "Start" }).click();
 
     await expect(testQuestion(page, 1)).toBeVisible();
+
     // Stopping on the first question would use no answer, so ✕ only leaves.
     const leave = testLeave(page);
+
     await expect(leave).not.toHaveAttribute("aria-haspopup");
+
     await answerDontKnow(page);
 
     await expect(testQuestion(page, 2)).toBeVisible();
 
     await page.reload();
+
     await expect(testQuestion(page, 2)).toBeVisible();
     await expect(leave).toHaveAttribute("aria-haspopup", "dialog");
 
@@ -74,8 +78,10 @@ test.describe("Placement and the plan", () => {
     await next.click();
 
     await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
+
     // Start opens the day: its first step where that can open at once, Today otherwise.
     await page.getByRole("button", { exact: true, name: "Start" }).click();
+
     await expect(page).toHaveURL((url) => ["/session", "/today"].includes(url.pathname));
 
     const [attempts, saved] = await Promise.all([
@@ -97,6 +103,7 @@ test.describe("Placement and the plan", () => {
 
       const path = page.getByRole("region", { name: "Your path" });
       const phases = path.getByRole("button", { expanded: false });
+
       await expect(phases).toHaveCount(4);
       await expect(page.getByRole("region", { name: "Today" })).toHaveCount(0);
 
@@ -126,14 +133,18 @@ test.describe("Placement and the plan", () => {
       const path = page.getByRole("region", { name: "Your path" });
       const phase = path.getByRole("button").first();
       const buddy = page.locator('[data-slot="onboarding-heading"] [data-slot="buddy"]');
+
       await expect(phase).toBeInViewport();
       await expect(buddy).toHaveCount(0);
+
       await page.evaluate(() => document.fonts.ready);
       const { x, y } = await centerOf(phase);
       await page.mouse.move(x, y);
 
       await release();
+
       await expect(buddy).toBeVisible();
+
       await page.mouse.click(x, y);
 
       await expect(phase).toHaveAttribute("aria-expanded", "true");
@@ -161,6 +172,7 @@ test.describe("Placement and the plan", () => {
     await expect(page).toHaveURL((url) => url.pathname === "/session");
 
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(saved.planRevealedAt).not.toBeNull();
   });
 });
@@ -208,6 +220,7 @@ test("keeps the learner's time when saving it fails, and saves it on the next tr
   await expect(page.getByLabel("Time a day", { exact: true })).toHaveValue("45");
 
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
   await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
   await expect(page.getByText("45 min", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("alert").filter({ hasText: "That didn't save." })).toBeHidden();
@@ -262,15 +275,21 @@ test("waits for the time new study days need before saving the suggestion", asyn
   const next = page.getByRole("button", { exact: true, name: "Continue" });
 
   await expect(time).toHaveValue("30");
+
   await page.getByRole("button", { exact: true, name: "Friday" }).click();
+
   await expect(next).toBeDisabled();
 
   release.resolve(null);
+
   await expect(time).toHaveValue("45");
+
   await next.click();
+
   await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
 
   const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
   expect(saved.dailyMinutes).toBe(45);
 });
 

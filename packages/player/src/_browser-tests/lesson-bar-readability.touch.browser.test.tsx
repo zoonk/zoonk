@@ -88,6 +88,7 @@ describe("the lesson's bottom bar at 200% text on a 320 px phone", () => {
 
     await page.getByRole("button", { name: /^Continue/u }).click();
     await page.getByRole("radio", { name: "The electron's size" }).click();
+
     await expect.element(page.getByRole("button", { name: "Previous screen" })).toBeVisible();
 
     expect(cutOffLabels()).toStrictEqual([]);
@@ -125,6 +126,7 @@ describe("the lesson's bottom bar at 200% text on a 320 px phone", () => {
     await page.getByRole("textbox").fill("It shows where the electron is likely to be");
     const check = page.getByRole("button", { name: /^Check/u });
     await userEvent.click(check);
+
     await expect.element(check).toHaveAttribute("aria-busy", "true");
 
     expect(cutOffLabels()).toStrictEqual([]);
@@ -159,6 +161,7 @@ describe("the lesson's bottom bar at 200% text on a 320 px phone", () => {
 
     await page.getByRole("button", { name: /^Check/u }).click();
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("link", { name: "Back to chapter" })).toBeVisible();
 
     expect(cutOffLabels()).toStrictEqual([]);

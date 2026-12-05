@@ -30,12 +30,14 @@ describe("staff authorization before input parsing", () => {
       sendStaffAuthorization();
       const missingRequest = staffRequest({ body: null, path });
       const missing = await post(missingRequest);
+
       expect(missing.status).toBe(401);
       expect(missingRequest.bodyUsed).toBe(false);
       expect(log).toHaveBeenCalledOnce();
 
       sendStaffAuthorization(`Bearer ${accessToken}`);
       const forbidden = await post(staffRequest({ body: null, path }));
+
       expect(forbidden.status).toBe(403);
       expect(log).toHaveBeenCalledTimes(2);
 

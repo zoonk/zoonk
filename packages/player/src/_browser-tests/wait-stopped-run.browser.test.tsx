@@ -173,14 +173,18 @@ describe("a wait whose run stops takes the quiz away whole", () => {
     async (state) => {
       const deck = newDeck();
       const view = render(<UpNext deck={deck} run={RUNNING} />);
+
       await expect.element(question()).toBeVisible();
+
       await reach(state);
 
       view.rerender(<UpNext deck={deck} run={PAUSED} />);
+
       await expect.element(question()).toBeVisible();
 
       readiness.current = FAILED;
       view.rerender(<UpNext deck={deck} run={STOPPED} />);
+
       await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
       await expect.element(question()).not.toBeInTheDocument();
       await expect.element(helium()).not.toBeInTheDocument();
@@ -198,6 +202,7 @@ describe("a wait whose run stops takes the quiz away whole", () => {
   it("Up next keeps the wait when readiness says another run is writing the lesson", async () => {
     const deck = newDeck();
     const view = render(<UpNext deck={deck} run={RUNNING} />);
+
     await expect.element(question()).toBeVisible();
 
     readiness.current = { ...WRITING, generationId: "run-2" };
@@ -215,9 +220,11 @@ describe("a wait whose run stops takes the quiz away whole", () => {
     });
 
     render(<UpNext deck={newDeck()} run={RUNNING} />);
+
     await expect.element(question()).toBeVisible();
 
     await vi.advanceTimersByTimeAsync(LONG_QUIET_MS);
+
     await expect.element(question()).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Try again" })).not.toBeInTheDocument();
   });
@@ -227,13 +234,17 @@ describe("a wait whose run stops takes the quiz away whole", () => {
     async (state) => {
       const deck = newDeck();
       const view = render(<Placement deck={deck} run={RUNNING} />);
+
       await expect.element(question()).toBeVisible();
+
       await reach(state);
 
       view.rerender(<Placement deck={deck} run={PAUSED} />);
+
       await expect.element(question()).toBeVisible();
 
       view.rerender(<Placement deck={deck} run={STOPPED} />);
+
       await expect.element(page.getByText("Something went wrong on our side")).toBeVisible();
       await expect.element(question()).not.toBeInTheDocument();
       await expect.element(helium()).not.toBeInTheDocument();

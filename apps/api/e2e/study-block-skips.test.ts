@@ -88,7 +88,9 @@ test("skip and put back are bound to the bearer, goal, date and shown block revi
     };
 
     expect(await submit(stale)).toEqual({ status: "changed" });
+
     const yesterday = new Date(session.localDate.getTime() - MS_PER_DAY).toISOString().slice(0, 10);
+
     expect(await submit({ ...stale, shownDate: yesterday })).toEqual({ status: "changed" });
 
     expect(await submit(data)).toEqual({ sessionId: session.id, status: "applied" });
@@ -100,6 +102,7 @@ test("skip and put back are bound to the bearer, goal, date and shown block revi
     });
 
     const skipped = view.blocks.find(({ id }) => id === block.id);
+
     expect(skipped).toMatchObject({ skip: "putBack", status: "skipped" });
 
     expect(await submit({ ...data, skipRevision: skipped?.skipRevision, skipped: false })).toEqual({

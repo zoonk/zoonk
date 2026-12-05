@@ -1,0 +1,142 @@
+{
+  "lessons": [
+    {
+      "canDo": "Schedule your federal return and extension without delaying tax payment",
+      "description": "Learn the standard deadlines for 2025 federal income tax returns and how to get more filing time without postponing payment.",
+      "estimatedMinutes": 4,
+      "screens": [
+        {
+          "activityTemplate": null,
+          "kind": "hook",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Dev is missing a tax document as April approaches, but he expects to owe federal income tax. How can he get more time for the paperwork without making his tax payment late?",
+          "skills": [
+            0,
+            1
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "explanation",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Your tax return is the form reporting your income and taxes: the standard deadline for your 2025 federal income tax return is April 15, 2026. The filing year comes after the year the return covers.",
+          "skills": [
+            0
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "guess",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Ask: If the IRS grants a timely request for extra time to submit a return, which deadlines move? Options: “Paperwork only” (correct), “Paperwork and payment” (tempting); reveal the answer immediately.",
+          "skills": [
+            1
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "explanation",
+          "visual": null,
+          "visualKind": "timeline",
+          "brief": "A filing extension gives six extra months to submit the return: for a 2025 federal return, April 15, 2026 becomes October 15, 2026. Show those two dates on a timeline labeled “Original filing deadline” and “Extended filing deadline.”",
+          "skills": [
+            1
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "explanation",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Extra filing time does not move the payment deadline: tax owed for 2025 is still due April 15, 2026. Even with an extension, paying in October can mean interest and penalties.",
+          "skills": [
+            1
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "check",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "A completed 2025 return is ready March 20, 2026, and no extension will be requested; its owner leaves on a trip until April 30. Ask which plan meets the filing deadline: “Submit before the trip” (correct) or “Submit after returning” (tempting).",
+          "skills": [
+            0
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "explanation",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "To get the automatic six-month filing extension, submit Form 4868 by April 15, 2026. “Automatic” means no approval of your reason is needed—not that extra time appears without a request.",
+          "skills": [
+            1
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "workedExample",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Work through Naomi’s unfinished 2025 return with $740 owed: submit Form 4868 by April 15, 2026; pay $740 by April 15; submit the completed return by October 15. Reveal each action separately, with payment keeping its original deadline.",
+          "skills": [
+            1
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "check",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Caleb needs until September to finish his 2025 return and owes $420; ask him to choose a plan. Correct: Form 4868 and $420 by April 15, 2026, then the return by October 15; tempting: Form 4868 in April, then the return and payment in September.",
+          "skills": [
+            1
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "explanation",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "Paying part of the bill does not postpone the rest: if $500 is owed and $300 is paid by April 15, the remaining $200 is still overdue afterward. A filing extension does not protect that unpaid amount from interest and penalties.",
+          "skills": [
+            1
+          ]
+        },
+        {
+          "activityTemplate": null,
+          "kind": "application",
+          "visual": null,
+          "visualKind": "none",
+          "brief": "On April 10, 2026, Iris has an unfinished 2025 return, $950 owed, and only $600 available; ask for her filing-and-payment plan. The answer should request an extension by April 15, pay the available $600 by then and the rest as soon as possible, recognize that $350 remains overdue after April 15, and file by October 15; reject waiting until October to do everything.",
+          "skills": [
+            0,
+            1
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "description": "Use the standard federal filing deadline to schedule a 2025 individual income tax return.",
+          "example": "Submit a 2025 federal income tax return by April 15, 2026, unless a valid extension or special deadline applies.",
+          "hard": false,
+          "name": "Schedule a federal tax return",
+          "topic": "Federal filing deadlines",
+          "useCase": "Choose a filing date that meets the deadline before travel or other commitments."
+        },
+        {
+          "description": "Request extra time to file while keeping tax payment on its original schedule.",
+          "example": "Submit Form 4868 and pay tax owed by April 15, 2026, then file the 2025 return by October 15, 2026.",
+          "hard": true,
+          "name": "Use a federal filing extension",
+          "topic": "Federal filing extensions",
+          "useCase": "Handle an unfinished return without mistakenly treating extra filing time as extra payment time."
+        }
+      ],
+      "title": "Federal tax deadlines and extensions"
+    }
+  ]
+}

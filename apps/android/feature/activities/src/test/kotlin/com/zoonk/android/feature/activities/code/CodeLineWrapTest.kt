@@ -38,10 +38,11 @@ class CodeLineWrapTest {
     private fun SemanticsNodeInteraction.firstRow(): String {
         val layouts = mutableListOf<TextLayoutResult>()
         val node = fetchSemanticsNode()
-        node.config
-            .getOrNull(SemanticsActions.GetTextLayoutResult)
-            ?.action
-            ?.invoke(layouts)
+        val _ =
+            node.config
+                .getOrNull(SemanticsActions.GetTextLayoutResult)
+                ?.action
+                ?.invoke(layouts)
         val layout = layouts.single()
         assertTrue("the line wraps", layout.lineCount > 1)
         return layout.layoutInput.text.text

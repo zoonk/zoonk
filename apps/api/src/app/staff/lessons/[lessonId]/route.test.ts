@@ -16,9 +16,11 @@ function readLesson(lessonId: string) {
 describe("GET /staff/lessons/:lessonId", () => {
   it("checks staff authorization before validating the lesson id", async () => {
     sendStaffAuthorization();
+
     await expect(readLesson("bad-id")).resolves.toHaveProperty("status", 401);
 
     await signInStaff();
+
     await expect(readLesson("bad-id")).resolves.toHaveProperty("status", 400);
     await expect(readLesson(randomUUID())).resolves.toHaveProperty("status", 404);
   });

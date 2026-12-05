@@ -94,6 +94,7 @@ describe("lesson draft durability", () => {
     await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id });
 
     const run = await start(lessonContentWorkflow, [{ lessonId: lesson.id }]);
+
     await expect(run.returnValue).resolves.toStrictEqual({ lessonId: lesson.id, status: "ready" });
 
     await expect(
@@ -129,6 +130,7 @@ describe("lesson draft durability", () => {
     ]);
 
     const run = await start(lessonContentWorkflow, [{ lessonId: lesson.id }]);
+
     await expect(run.returnValue).rejects.toThrow("Fix unavailable");
     expect(writeLessonDraft).toHaveBeenCalledOnce();
     expect(fixLessonDraft).toHaveBeenCalledTimes(4);
@@ -161,6 +163,7 @@ describe("lesson draft durability", () => {
     await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id });
 
     const run = await start(lessonContentWorkflow, [{ lessonId: lesson.id }]);
+
     await expect(run.returnValue).rejects.toThrow("Judge unavailable");
 
     const calls = vi.mocked(judgePicture).mock.calls.map(([input]) => input.picture);
@@ -237,6 +240,7 @@ describe("a learner's start beside a plan's", () => {
     await expect(startForLearner(lesson.id)).resolves.toBe(plan.runId);
 
     release();
+
     await expect(plan.returnValue).resolves.toStrictEqual({ lessonId: lesson.id, status: "ready" });
     expect(writeLessonDraft).toHaveBeenCalledOnce();
   }, 60_000);
@@ -249,6 +253,7 @@ describe("a learner's start beside a plan's", () => {
     await untilDrafting();
 
     const plan = await start(lessonContentWorkflow, [{ lessonId: lesson.id }]);
+
     await expect(plan.returnValue).resolves.toStrictEqual({ lessonId: lesson.id, status: "busy" });
 
     release();

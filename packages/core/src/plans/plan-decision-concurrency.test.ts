@@ -44,6 +44,7 @@ async function setup() {
   await createGoalPlan({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
   const day = await getTodayStudySession({ goalId: goal.id, timeZone: "UTC" });
+
   expect(day.status).toBe("ready");
 
   const proposal = await proposePlanChange({
@@ -90,6 +91,7 @@ describe("plan decisions preserve the first committed answer", () => {
   it("does not apply a proposal declined while Apply was computing", async () => {
     const fixture = await setup();
     const before = await readPlanAndDay(fixture);
+
     expect(before.day.blocks.length).toBeGreaterThan(0);
 
     const held = holdLearnerLock({
@@ -116,6 +118,7 @@ describe("plan decisions preserve the first committed answer", () => {
     }
 
     await held.done;
+
     await expect(applying).resolves.toStrictEqual({ status: "conflict" });
     await expect(readPlanAndDay(fixture)).resolves.toStrictEqual(before);
 
@@ -147,6 +150,7 @@ describe("plan decisions preserve the first committed answer", () => {
     expect(declined.payload).toStrictEqual(change.payload);
 
     const replay = await countDatabaseStatements(() => decidePlanChange(decision));
+
     expect(replay.result).toStrictEqual({ status: "conflict" });
     expect(replay.writes).toBe(0);
   });
@@ -235,10 +239,12 @@ describe("plan decisions preserve the first committed answer", () => {
     });
 
     const seen = await prisma.planChange.findUniqueOrThrow({ where: { id: fixture.changeId } });
+
     expect(seen.payload).toStrictEqual({ ...applied.payload, seenAt: NOW.toISOString() });
     await expect(readPlanAndDay(fixture)).resolves.toStrictEqual(before);
 
     vi.setSystemTime(new Date(NOW.getTime() + 1000));
+
     await expect(decidePlanChange(decision)).resolves.toMatchObject({ status: "updated" });
 
     await expect(
@@ -276,6 +282,7 @@ describe("plan decisions preserve the first committed answer", () => {
     }
 
     await held.done;
+
     await expect(declining).resolves.toStrictEqual({ status: "conflict" });
     await expect(readPlanAndDay(fixture)).resolves.toStrictEqual(before);
 

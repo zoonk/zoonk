@@ -443,6 +443,7 @@ describe("language checkpoint calls", () => {
 
     await writeTestCall(asked.writing);
     await writeTestCall(asked.writing);
+
     expect(generateConversationScenario).toHaveBeenCalledOnce();
 
     const started = await startLanguageConversation({ blockId: block.id, kind: "checkpoint" });
@@ -477,6 +478,7 @@ describe("language checkpoint calls", () => {
     );
 
     await expect(listLanguageCallWritings(learner)).resolves.toStrictEqual([]);
+
     vi.mocked(generateConversationScenario).mockClear();
 
     const opened = await openLanguageCheckpointCall(block.id);

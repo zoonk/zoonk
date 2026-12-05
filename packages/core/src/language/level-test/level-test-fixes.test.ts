@@ -278,6 +278,7 @@ describe("level test answers saved before a fix", () => {
     });
 
     await expect(getLanguageLevelTest(goalId)).resolves.toStrictEqual(before);
+
     await finishLanguageLevelTest(goalId);
 
     await expect(

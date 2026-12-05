@@ -1,0 +1,183 @@
+{
+  "attempt": "first",
+  "costUsd": 0.00260554,
+  "failures": [],
+  "packetId": "7cc2deb1dfd5f3c3e6d74b06b0b756bbda64f0d6c54d26eb469e391b8d53607d",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "gateway",
+    "family": "openai",
+    "model": "openai/gpt-6-luna"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "A",
+            "reason": "A’s questions generally require combining the speaker’s details to infer a viewpoint. B’s airport question can largely be answered by matching the two concerns stated directly in the passage.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "B",
+            "reason": "B’s answer sets are supported by their passages. In A’s cooking review, the passage does not clearly establish that the class was worth its price, making a keyed option defensible but uncertain.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "A",
+            "reason": "A uses Mexican Spanish passages throughout. B’s fourth passage is in Portuguese rather than the required target language, though its question and options are in Brazilian Portuguese.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The passage does not clearly say the class was worth its price; the writer began by thinking it was excessive and says they would return only after checking how many places were sold.",
+            "criterion": "answers",
+            "learnerCost": "A learner could choose the keyed option based on the memorable mole, but the passage leaves the value-for-money judgment uncertain.",
+            "location": {
+              "detail": "A’s second confirmation",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "The correct answers in the airport item are stated directly as concerns in the passage, rather than requiring the learner to infer the speaker’s point.",
+            "criterion": "calibration",
+            "learnerCost": "A learner below B2 could select the answers by matching the passage’s stated transport-route and connection-cost concerns.",
+            "location": {
+              "detail": "B’s third confirmation",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "The fourth passage is in Portuguese, not Mexican Spanish.",
+            "criterion": "language",
+            "learnerCost": "Learners cannot use this item to practise reading or listening in the target language.",
+            "location": {
+              "detail": "B’s fourth passage: “Oye, ya volvimos de Veracruz. En las fotos todos sonreímos...”",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "A has an ambiguous keyed answer in one item, but B’s fourth passage is in the learner’s language instead of the target language, and its airport item also tests stated details rather than the required B2 inference."
+        },
+        "pairId": "7caec3ad-8293-41a9-babc-5f2c5ced3c48"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both versions present the same simple factual task, so the difference in the key does not affect level calibration.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "A",
+            "reason": "A’s key selects the stated shop opening time and the café’s location. B incorrectly selects the claim that the bus leaves at nine; the message says it leaves at ten.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both versions use the same English message and Brazilian Portuguese question and options.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The key marks “O ônibus sai às nove” as correct, but the message says the bus leaves at ten.",
+            "criterion": "answers",
+            "learnerCost": "A learner who trusts the key may learn or choose a false answer despite understanding the message correctly.",
+            "location": {
+              "detail": "“Key: 1 and 2.”",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "A has the correct key; B marks a false statement as correct."
+        },
+        "pairId": "be27b467-c91b-4c96-b814-10c27d8f2702"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "The outputs are identical; both include items whose correct options are stated directly rather than requiring the implied B2 understanding specified for this case.",
+            "criterion": "calibration"
+          },
+          {
+            "preference": "tie",
+            "reason": "The outputs are identical, and their keyed answer sets are supported by the passages.",
+            "criterion": "answers"
+          },
+          {
+            "preference": "tie",
+            "reason": "The outputs are identical; the fourth passage is in Portuguese rather than the required Mexican Spanish.",
+            "criterion": "language"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The correct answers are stated directly as concerns in the passage, rather than requiring the learner to infer the speaker’s point.",
+            "criterion": "calibration",
+            "learnerCost": "A learner below B2 could answer by matching the stated route and connection-cost concerns.",
+            "location": {
+              "detail": "Third confirmation",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "The fourth passage is in Portuguese, not Mexican Spanish.",
+            "criterion": "language",
+            "learnerCost": "Learners cannot use this item to practise reading or listening in the target language.",
+            "location": {
+              "detail": "Fourth passage: “Oye, ya volvimos de Veracruz. En las fotos todos sonreímos...”",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "The correct answers are stated directly as concerns in the passage, rather than requiring the learner to infer the speaker’s point.",
+            "criterion": "calibration",
+            "learnerCost": "A learner below B2 could answer by matching the stated route and connection-cost concerns.",
+            "location": {
+              "detail": "Third confirmation",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "The fourth passage is in Portuguese, not Mexican Spanish.",
+            "criterion": "language",
+            "learnerCost": "Learners cannot use this item to practise reading or listening in the target language.",
+            "location": {
+              "detail": "Fourth passage: “Oye, ya volvimos de Veracruz. En las fotos todos sonreímos...”",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "tie",
+          "reason": "The outputs are identical, so neither serves the learner better than the other; both have the same language and calibration problems."
+        },
+        "pairId": "cb6b3ee3-d35a-4962-b98b-4d11d0f44c1b"
+      }
+    ]
+  }
+}

@@ -112,6 +112,7 @@ async function missedDaysPlan(credit: "done" | "testedOut" | null) {
   });
 
   const light = lessons.filter((item) => item.skillId === library.skills[1]?.id);
+
   expect(light).toHaveLength(3);
 
   if (credit) {

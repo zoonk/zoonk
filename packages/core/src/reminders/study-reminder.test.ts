@@ -73,6 +73,7 @@ describe("study reminder settings", () => {
     await expect(getStudyReminder()).resolves.toMatchObject({ time: "07:45" });
 
     await prisma.goal.update({ data: { studyTime: "23:53" }, where: { id: goal.id } });
+
     await expect(getStudyReminder()).resolves.toMatchObject({ time: "23:45" });
   });
 
@@ -104,6 +105,7 @@ describe("study reminder settings", () => {
 
   it("returns null without a session", async () => {
     mockSession(null);
+
     await expect(getStudyReminder()).resolves.toBeNull();
   });
 
@@ -118,6 +120,7 @@ describe("study reminder settings", () => {
     });
 
     const before = await prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } });
+
     expect(before).toMatchObject({ enabledAt: null, locale: "pt", time: "21:15" });
 
     await expect(updateStudyReminder({ emailOn: true, locale: "en" })).resolves.toMatchObject({
@@ -125,6 +128,7 @@ describe("study reminder settings", () => {
     });
 
     const after = await prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } });
+
     expect(after).toMatchObject({ emailOn: true, locale: "en", time: "21:15" });
     expect(after.enabledAt).toBeInstanceOf(Date);
   });
@@ -167,9 +171,11 @@ describe("study reminder settings", () => {
     await updateStudyReminder({ emailOn: true, locale: "en" });
 
     vi.setSystemTime(new Date("2026-10-08T12:00:00Z"));
+
     await expect(getStudyReminder()).resolves.toMatchObject({ quiet: false });
 
     vi.setSystemTime(new Date("2026-10-09T12:00:00Z"));
+
     await expect(getStudyReminder()).resolves.toMatchObject({ quiet: true });
 
     await dailyProgressFixtureMany([
@@ -243,6 +249,7 @@ describe("study reminder offer", () => {
     });
 
     const reminder = await prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } });
+
     expect(reminder).toMatchObject({ emailOn: false, locale: "ko", pushOn: false, time: "19:00" });
     expect(reminder.offeredAt).toBeInstanceOf(Date);
   });
@@ -304,6 +311,7 @@ describe("study reminder phone", () => {
       ).resolves.toMatchObject({ pushSessionId: state === "deleted" ? null : session.id });
 
       const nextSession = await signIn({ user });
+
       await expect(getStudyReminder()).resolves.toMatchObject({ push: { on: false, phone: null } });
 
       await expect(updateStudyReminder({ locale: "en", pushOn: true })).resolves.toStrictEqual({

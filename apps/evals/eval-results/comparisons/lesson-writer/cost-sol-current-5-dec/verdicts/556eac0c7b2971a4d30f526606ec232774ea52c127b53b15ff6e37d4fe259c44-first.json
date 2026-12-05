@@ -1,0 +1,180 @@
+{
+  "attempt": "first",
+  "costUsd": 0.00481154,
+  "failureCodes": [
+    "invalid_response"
+  ],
+  "failures": [
+    "Verdict does not cover the sealed criteria or outputs."
+  ],
+  "packetId": "556eac0c7b2971a4d30f526606ec232774ea52c127b53b15ff6e37d4fe259c44",
+  "passed": false,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "gateway",
+    "family": "openai",
+    "model": "openai/gpt-6-luna"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "The outputs are identical, including the same strengths and omissions.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both use the same scenes, examples, and teaching voice.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "tie",
+            "reason": "The wording and checks are the same in both outputs.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both follow the same plan, but neither has the learner work through the 10% raise to $2,970 and notice the $30 shortfall.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The application asks for the raise that would restore the pay, but it does not have the learner calculate the offered 10% raise from $2,700, see the resulting $2,970, or identify the $30 shortfall required by the plan.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "The learner misses the concrete comparison showing why the same percentage raise does not undo the cut.",
+            "location": {
+              "detail": "last mathCheck screen",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "The application asks for the raise that would restore the pay, but it does not have the learner calculate the offered 10% raise from $2,700, see the resulting $2,970, or identify the $30 shortfall required by the plan.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "The learner misses the concrete comparison showing why the same percentage raise does not undo the cut.",
+            "location": {
+              "detail": "last mathCheck screen",
+              "kind": "range"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "tie",
+          "reason": "The outputs are identical, so neither serves the learner better."
+        },
+        "pairId": "3181ebd0-2aac-4eed-83c9-48c31826c64f"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Both outputs give correct calculations and answer keys.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "B",
+            "reason": "B’s shorter explanations and clearer step-by-step examples are easier to follow. Its commute example in the `exampleLineIdea` is less relevant than A’s price-related example, though.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "B",
+            "reason": "B uses more direct wording and gives explicit steps in the worked examples, making the process easier to follow.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "B",
+            "reason": "B’s final check makes the learner calculate the pay after each change and find the shortfall, as the plan asks. A only asks for the restoring raise.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "B",
+            "reason": "B includes the planned salary application and explains the classic wrong answer. However, its commute exampleLineIdea does not connect to a price the learner pays, as required.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The application does not have the learner calculate the offered 10% raise from $2,700, identify the resulting $2,970 pay, or find the $30 shortfall required by the plan.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "The learner misses the concrete demonstration that a 10% raise does not undo a 10% cut.",
+            "location": {
+              "detail": "last mathCheck screen",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "The exampleLineIdea uses a commute-time comparison instead of connecting the idea to a price the learner pays going up or down, as required.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "The learner gets a less relevant connection to the lesson’s price-change idea.",
+            "location": {
+              "detail": "How much longer a commute takes compared with how long it used to take.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "B teaches the planned application by having the learner work through both pay changes and the shortfall. Its commute exampleLineIdea is a mismatch, but A omits that application practice altogether."
+        },
+        "pairId": "7fed9488-f4a7-4dbc-afb4-1eed80ce1db8"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "B",
+            "reason": "A’s worked example gives the wrong result for −3 + 5; B correctly works through the two remaining degrees to reach 2 °C.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "B",
+            "reason": "B’s worked example makes the arithmetic visible and matches its explanation; A’s incorrect result would undermine the lesson.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "B",
+            "reason": "B shows each step with equations. A’s result contradicts its own question and would leave a beginner unsure how to proceed.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "tie",
+            "reason": "The checks and their answer keys are the same in both outputs.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both otherwise follow the same planned scenes and application.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "For a rise of 5 degrees from −3 °C, the result is 2 °C, not 3 °C. After climbing 3 degrees to zero, only 2 degrees of the rise remain, not 3.",
+            "criterion": "accuracy",
+            "learnerCost": "The learner is taught a wrong answer and may not trust the correct answers in the later checks.",
+            "location": {
+              "detail": "screen 4, worked example",
+              "kind": "range"
+            },
+            "output": "A",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "B correctly calculates the worked example and shows each step; A teaches the wrong temperature."
+        },
+        "pairId": "921fb656-c99b-4ed8-a3fb-6f9cbbbd2603"
+      }
+    ]
+  }
+}

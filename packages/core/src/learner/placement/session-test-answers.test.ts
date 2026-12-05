@@ -34,6 +34,7 @@ describe("test questions answered in a session", () => {
     );
 
     const before = await getGoalPlacement({ goalId: goal.id });
+
     expect(before.status === "ready" && before.placement.complete).toBe(true);
 
     expect(before.status === "ready" && before.placement.knownSkillIds).toStrictEqual([
@@ -60,6 +61,7 @@ describe("test questions answered in a session", () => {
     });
 
     const after = await getGoalPlacement({ goalId: goal.id });
+
     expect(after.status === "ready" && after.placement.complete).toBe(true);
 
     expect(after.status === "ready" && after.placement.knownSkillIds).toStrictEqual([

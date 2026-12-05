@@ -80,6 +80,7 @@ describe(resolveGoalField, () => {
     mockField("retail");
     await resolveGoalField({ goalId: goal.id });
     const after = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(after.inputVersion).toBe(before.inputVersion);
     expect(after.inputVersion).toBe(plan.inputVersion + 1);
   });

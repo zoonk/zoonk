@@ -528,6 +528,7 @@ describe("making all of a goal's chapter maps", () => {
     });
 
     await requestGoalMindMaps({ goalId: goal.id });
+
     await expect(countMapClaims(user.id)).resolves.toBe(3);
 
     mockSession(other.id);

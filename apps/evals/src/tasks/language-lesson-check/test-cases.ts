@@ -3,14 +3,11 @@ import {
   type LanguageLessonContent,
   type LanguageLessonInputs,
 } from "@zoonk/ai/tasks/language/language-lesson";
-import { type CheckLanguageLessonParams } from "@zoonk/ai/tasks/language/language-lesson-check";
 import { listLanguageReviewScreens } from "@zoonk/core/library/language/_utils/language-review-screens";
 import { type LessonQualityCheckExpected } from "../lesson-quality-check/test-cases";
 import { LANGUAGE_LESSONS, patchAt, plantSlip } from "./language-lessons";
 
-/** `earlierReview` makes it the check of a fixed lesson. */
 export type LanguageLessonCheckInput = {
-  earlierReview?: CheckLanguageLessonParams["earlierReview"];
   lesson: LanguageLessonContent;
   writer: LanguageLessonInputs;
 };
@@ -96,23 +93,6 @@ const SLOW_DOWN = {
   scene: "A pharmacy in Mexico, with the pharmacist",
 } as const satisfies NonNullable<LanguageLessonContent["dialogue"]>;
 
-/**
- * The check of a fixed lesson after its writer followed one finding: `screens` are 1-based, as the
- * reviewer numbers them.
- */
-function afterFix(
-  input: LanguageLessonCheckInput,
-  { problem, screens }: { problem: string; screens: number[] },
-): LanguageLessonCheckInput {
-  const [first = 1] = screens;
-  const changedScreens = screens.map((screen) => screen - 1);
-
-  return {
-    ...input,
-    earlierReview: { changedScreens, problems: [{ problem, screen: first - 1, source: "review" }] },
-  };
-}
-
 const spanishSlowlyDialogue = plantSlip(spanishSlowly, (lesson) => ({
   ...lesson,
   dialogue: structuredClone(SLOW_DOWN),
@@ -127,51 +107,6 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
   clean("en-es-slowly-dialogue-clean", spanishSlowlyDialogue),
   clean("pt-it-furniture-clean", italianFurniture),
   clean("en-sv-names-clean", swedishNames),
-  clean(
-    "pt-it-furniture-recheck-after-closed-o-fix",
-    afterFix(italianFurniture, {
-      problem:
-        "The respelling “SÓT-to” teaches an open o, but “sotto” has a closed o, /ˈsotto/. Fix: “SÔT-to”.",
-      screens: [screenOf(italianFurniture, "vocabulary", "SÔT-to")],
-    }),
-  ),
-  clean(
-    "en-sv-names-recheck-after-other-fix",
-    afterFix(swedishNames, {
-      problem:
-        "The option “är” may also fit “is called”. Fix: Replace it with a form that is wrong there.",
-      screens: [screenOf(swedishNames, "translation", "is called")],
-    }),
-  ),
-  {
-    expected: {
-      screen: screenOf(italianFurniture, "reading", "Il gatto è sotto il letto"),
-      verdict: "fail",
-    },
-    id: "pt-it-furniture-recheck-summary-quotes-replaced-sentence",
-    userInput: afterFix(
-      plantSlip(italianFurniture, (lesson) => ({
-        ...lesson,
-        practice: patchAt(lesson.practice, 0, {
-          question: "O gato está embaixo do sofá. Complete.",
-          template: "Il gatto è [BLANK] il divano.",
-        }),
-        sentences: patchAt(lesson.sentences, 1, {
-          sentence: "Il gatto è sotto il divano",
-          translation: "O gato está embaixo do sofá",
-          translationDistractors: ["em cima", "mesa"],
-        }),
-      })),
-      {
-        problem:
-          "“Il gatto è sotto il letto” repeats the bed from the word cards, so learners build it by memory. Fix: Use another piece of furniture.",
-        screens: [
-          screenOf(italianFurniture, "reading", "Il gatto è sotto il letto"),
-          screenOf(italianFurniture, "fillBlank", "Il gatto è [BLANK] il letto"),
-        ],
-      },
-    ),
-  },
   slip({
     id: "pt-it-furniture-closed-o-respelled-open",
     input: plantSlip(italianFurniture, (lesson) => ({

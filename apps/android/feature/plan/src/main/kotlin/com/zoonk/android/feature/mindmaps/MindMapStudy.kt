@@ -438,14 +438,14 @@ internal fun MindMapStudy(
     val last = page == deck.lastIndex
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
-    val goTo = { index: Int -> scope.launch { pager.animateScrollToPage(index.coerceIn(0, deck.lastIndex)) } }
+    val goTo: (Int) -> Unit = { index -> scope.launch { pager.animateScrollToPage(index.coerceIn(0, deck.lastIndex)) } }
     val previous = { goTo(page - 1) }
-    val next = {
+    val next: () -> Unit = {
         if (current.canAdvance && !finishing) {
             if (last) (actions.finish ?: actions.close)() else goTo(page + 1)
         }
     }
-    val toggleSave = { target?.let { actions.save(it, !saved) } }
+    val toggleSave: () -> Unit = { target?.let { actions.save(it, !saved) } }
 
     // Kept from map to map, so a learner who reads the text keeps reading it.
     var asText by rememberSaveable { mutableStateOf(false) }

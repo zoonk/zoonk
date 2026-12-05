@@ -603,6 +603,7 @@ describe("an exam's listening skills in text tests", () => {
     });
 
     const next = result.status === "ready" ? result.placement.next : null;
+
     expect(next).not.toBeNull();
     expect(listening.has(next?.skillId ?? "")).toBe(false);
   });

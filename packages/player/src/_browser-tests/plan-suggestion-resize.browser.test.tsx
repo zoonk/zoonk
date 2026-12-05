@@ -240,6 +240,7 @@ async function cross(to: { height: number; width: number }) {
 
 async function press(name: string) {
   await expect.poll(() => shownButton(name)).toBeDefined();
+
   const button = shownButton(name);
 
   if (button instanceof HTMLElement) {
@@ -286,6 +287,7 @@ describe.each([PHONE, LAPTOP])("a completed plan at $width px", (viewport) => {
       });
 
       await press("Get your certificate");
+
       await expect.poll(() => onClaim).toHaveBeenCalledOnce();
     });
   });
@@ -303,6 +305,7 @@ describe.each([
 
       await openCard(from);
       await press("Add to plan");
+
       await expect.poll(() => held.change).toHaveBeenCalledOnce();
 
       await cross(to);
@@ -331,9 +334,11 @@ describe.each([
       });
 
       await press("Get your certificate");
+
       await expect.poll(() => onClaim).toHaveBeenCalledOnce();
 
       await cross(to);
+
       await expect.poll(() => isBusy("Get your certificate")).toBe(true);
 
       claim.resolve(false);
@@ -357,6 +362,7 @@ describe.each([
 
       await openCard(from);
       await press("Find a date");
+
       await expect.poll(() => findTimeToCover).toHaveBeenCalledOnce();
 
       await cross(to);
@@ -392,9 +398,11 @@ describe.each([
     await atViewport(from, async () => {
       const held = renderEditor();
       await saveEndDate();
+
       await expect.poll(() => held.change).toHaveBeenCalledOnce();
 
       await page.viewport(to.width, to.height);
+
       await expect.poll(isSidePanelShown).toBe(to.width >= EDITOR_PANEL_WIDTH);
       await expect.poll(() => isBusy("Save")).toBe(true);
 
@@ -428,6 +436,7 @@ describe("the Adjust sheet on a phone", () => {
     await atViewport(PHONE, async () => {
       renderEditor(WEEKEND_PLAN);
       const weekends = page.getByRole("switch", { name: "Different time on weekends" });
+
       await expect.element(weekends).toBeVisible();
 
       const tops = () => ({
@@ -438,10 +447,12 @@ describe("the Adjust sheet on a phone", () => {
 
       const before = tops();
       await weekends.click();
+
       await expect.element(page.getByText("Weekend time")).toBeVisible();
       expect(tops()).toStrictEqual(before);
 
       await weekends.click();
+
       await expect.element(page.getByText("Weekend time")).not.toBeInTheDocument();
       expect(tops()).toStrictEqual(before);
     });
@@ -480,16 +491,20 @@ describe("the Plan's requests belong to its screen", () => {
       const host = { ...HOST_BASE, certificates: null };
       const held = renderPlanSlots({ host, plan: PLAN });
       await press("Add to plan");
+
       await expect.poll(() => held.change).toHaveBeenCalledOnce();
 
       const other = { ...PLAN, goalId: "another-goal", planId: "another-plan" };
       const pastDate = { kind: "pastDate" as const, lessons: 3 };
       held.show({ host, plan: { ...other, fitOffer: null, status: pastDate } });
+
       await expect.poll(() => shownButton("Add to plan")).toBeUndefined();
+
       held.show({ host, plan: other });
 
       await expect.poll(() => shownButton("Add to plan")).toBeDefined();
       expect(isBusy("Add to plan")).toBe(false);
+
       held.releaseChange();
     });
   });
@@ -502,11 +517,14 @@ describe("the Plan's requests belong to its screen", () => {
       const plan = { ...PLAN, fitOffer: null };
       const held = renderPlanSlots({ host, plan });
       await press("Get your certificate");
+
       await expect.poll(() => isTextShown("That didn't save. Try again.")).toBe(true);
 
       const other = { ...plan, goalId: "another-goal", planId: "another-plan" };
       held.show({ host: { ...HOST_BASE, certificates: null }, plan: other });
+
       await expect.poll(() => shownButton("Get your certificate")).toBeUndefined();
+
       held.show({ host, plan: other });
 
       await expect.poll(() => shownButton("Get your certificate")).toBeDefined();
@@ -563,16 +581,22 @@ describe("the Plan's requests belong to its screen", () => {
       render(<Screen />);
       await press("Open editor");
       await saveEndDate();
+
       await expect.poll(() => change).toHaveBeenCalledOnce();
 
       await userEvent.keyboard("{Escape}");
       await userEvent.keyboard("{Escape}");
+
       await expect.poll(() => page.getByRole("dialog").elements()).toHaveLength(0);
+
       await press("Open editor");
+
       await expect.poll(isSidePanelShown).toBe(true);
 
       await press("Monday");
+
       await expect.poll(() => change).toHaveBeenCalledTimes(2);
+
       // React shows a transition's updates once every running action is done, so this opening's
       // answer only shows after the earlier one lands: answered first, it is overwritten unless
       // the earlier one is dropped. The macrotask lets this one's answer run before.
@@ -591,6 +615,7 @@ describe("the Plan's requests belong to its screen", () => {
       });
 
       await press("Undo");
+
       await expect.poll(() => decide).toHaveBeenCalledOnce();
       expect(decide).toHaveBeenCalledWith({ changeId: "made-in-this-opening", status: "undone" });
     });

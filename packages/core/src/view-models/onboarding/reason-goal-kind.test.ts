@@ -29,6 +29,7 @@ describe("language-only reason answers", () => {
       });
 
       const result = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
       expect(result.details).toStrictEqual(goal.details);
       expect(saved.status).toBe("invalid");
     },

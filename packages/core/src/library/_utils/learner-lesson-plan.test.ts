@@ -49,6 +49,7 @@ const writes = {
   },
   "an active goal switch": async ({ other }: Setup) => {
     const result = await updateLearningProfile({ activeGoalId: other.id });
+
     expect(result.status).toBe("updated");
   },
 };

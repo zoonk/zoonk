@@ -282,6 +282,7 @@ describe(researchWorkflow, () => {
 
     try {
       const result = await researchWorkflow({ goalId: goal.id });
+
       expect(result).toMatchObject({ examBlueprintId: expect.any(String), status: "ready" });
       expect(reconcile).toHaveBeenCalledOnce();
 
@@ -678,6 +679,7 @@ describe(researchWorkflow, () => {
     vi.mocked(findTopicFrequency).mockRejectedValue(searchFailed);
 
     const result = await researchWorkflow({ goalId: goal.id });
+
     expect(result).toMatchObject({ status: "ready" });
 
     const examBlueprintId = result.status === "ready" ? (result.examBlueprintId ?? "") : "";
@@ -1325,6 +1327,7 @@ describe(researchWorkflow, () => {
 
     const next = await examGoal();
     await researchWorkflow({ goalId: next.goal.id });
+
     expect(findChoiceOptions).toHaveBeenCalledOnce();
   });
 
@@ -1692,7 +1695,7 @@ describe(researchWorkflow, () => {
     expect(findOfficialSources).not.toHaveBeenCalled();
 
     expect(start).toHaveBeenCalledWith(goalContentWorkflow, [{ goalId: goal.id, rebuild: true }], {
-      experimental_hook: { token: `goal-rebuild:${goal.id}` },
+      hook: { token: `goal-rebuild:${goal.id}` },
     });
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({

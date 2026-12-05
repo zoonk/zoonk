@@ -177,12 +177,17 @@ describe(bringBackMissedLessons, () => {
 
     await restore();
     await flush();
+
     expect(analytics.trackServerEvent).toHaveBeenCalledWith(event);
+
     analytics.trackServerEvent.mockClear();
     await restore();
     await flush();
+
     expect(analytics.trackServerEvent).not.toHaveBeenCalledWith(event);
+
     const starts = await loadCourseStarts(goal.id);
+
     expect([...starts.keys()]).toStrictEqual([known.id]);
 
     const change = await prisma.planChange.findFirstOrThrow({
@@ -194,6 +199,7 @@ describe(bringBackMissedLessons, () => {
     ).resolves.toMatchObject({ status: "updated" });
 
     const undone = await loadCourseStarts(goal.id);
+
     expect(undone.has(missed.id)).toBe(true);
   });
 

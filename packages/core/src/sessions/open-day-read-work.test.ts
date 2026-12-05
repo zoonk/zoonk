@@ -66,10 +66,12 @@ describe("opening a day and reading it", () => {
 
     const input = { goalId: goal.id, shownDate: "2026-09-30", timeZone: "UTC" };
     const opened = await openStudyDay(input);
+
     expect(opened.status).toBe("opened");
 
     const saved = await prisma.studySession.findFirstOrThrow({ where: { goalId: goal.id } });
     const read = await countDatabaseStatements(() => getTodayView(input));
+
     expect(read.writes).toBe(0);
     expect(read.result).toMatchObject({ status: "ready", today: { session: { id: saved.id } } });
 

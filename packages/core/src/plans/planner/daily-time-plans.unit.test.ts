@@ -149,10 +149,12 @@ describe("accepted daily-time candidates", () => {
 
       const expected = exhaustiveMinimum(examInputAt);
       const advice = getPlanFeasibility({ input: examInputAt(60), studyScheduleAt });
+
       expect(advice.recommendedMinutes).toBe(expected);
 
       const saved = examInputAt(70);
       const savedExpected = exhaustiveMinimum((minutes) => withDailyMinutes(saved, minutes));
+
       expect(getPlanFeasibility({ input: saved }).recommendedMinutes).toBe(savedExpected);
     },
   );
@@ -166,6 +168,7 @@ describe("accepted daily-time candidates", () => {
     expect(scheduleAt(60).dailyMinutes).toBe(30);
 
     const feasibility = getPlanFeasibility({ input: inputAt(5), studyScheduleAt: scheduleAt });
+
     expect(feasibility.recommendedMinutes).toBe(55);
 
     expect(getPlanFeasibility({ input: inputAt(feasibility.recommendedMinutes ?? 0) }).fits).toBe(

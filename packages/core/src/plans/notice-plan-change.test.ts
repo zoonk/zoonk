@@ -202,9 +202,11 @@ describe(proposeNoticeChange, () => {
     });
 
     await createGoalPlan({ goalId: goal.id, graph: library.graph });
+
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-11-01");
 
     await expect(proposeNoticeChange({ goalId: goal.id })).resolves.toBe("proposed");
+
     const [proposal] = await findProposals(goal.id);
 
     expect(proposal?.payload).toMatchObject({
@@ -212,6 +214,7 @@ describe(proposeNoticeChange, () => {
     });
 
     await decide({ changeId: proposal?.id ?? "", goalId: goal.id, status: "applied" });
+
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-11-08");
   });
 
@@ -268,6 +271,7 @@ describe(proposeNoticeChange, () => {
     });
 
     await noticeWaitFixture({ goalId: goal.id });
+
     await expect(claimNoticeLanding({ goalId: goal.id })).resolves.toBe(true);
 
     const [before, date] = await Promise.all([
@@ -305,6 +309,7 @@ describe(proposeNoticeChange, () => {
 
     mockSession(user.id);
     await createGoalPlan({ goalId: goal.id, graph: library.graph });
+
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-12-01");
 
     await prisma.examBlueprint.update({
@@ -324,9 +329,11 @@ describe(proposeNoticeChange, () => {
     });
 
     await followNoticeReading({ goalId: goal.id, graph: library.graph });
+
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-12-01");
 
     await expect(proposeNoticeChange({ goalId: goal.id })).resolves.toBe("proposed");
+
     const [proposal] = await findProposals(goal.id);
 
     expect(proposal?.payload).toMatchObject({
@@ -334,6 +341,7 @@ describe(proposeNoticeChange, () => {
     });
 
     await decide({ changeId: proposal?.id ?? "", goalId: goal.id, status: "applied" });
+
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-11-08");
   });
 
@@ -470,6 +478,7 @@ describe(proposeNoticeChange, () => {
     };
 
     await expect(applyNoticeGraph(reading)).resolves.toBe(true);
+
     await applyNoticeGraph(reading);
 
     const after = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
@@ -889,6 +898,7 @@ describe(proposeNoticeChange, () => {
     await proposeNoticeChange({ goalId: goal.id, noticeId: notice.id });
 
     const [proposal] = await findProposals(goal.id);
+
     expect(proposal?.reason).toBe("The notice is out: the exam is on November 8, 2020.");
 
     await expect(listGoalChangeNotices({ goalId: goal.id })).resolves.toStrictEqual({

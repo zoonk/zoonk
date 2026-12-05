@@ -94,6 +94,7 @@ async function signUp() {
 
 async function requestDeviceCode() {
   const response = await cliPost("/device/code", { client_id: CLI_CLIENT_ID, scope: CLI_SCOPES });
+
   expect(response.status).toBe(200);
 
   return (await response.json()) as {
@@ -124,6 +125,7 @@ async function approve({ cookie, userCode }: { cookie: string; userCode: string 
   expect(verify.status).toBe(200);
 
   const approval = await browserRequest({ body: { userCode }, cookie, path: "/device/approve" });
+
   expect(approval.status).toBe(200);
 }
 
@@ -134,6 +136,7 @@ async function logIn(account?: Awaited<ReturnType<typeof signUp>>) {
   await approve({ cookie: learner.cookie, userCode });
 
   const response = await pollToken(deviceCode);
+
   expect(response.status).toBe(200);
 
   return { ...learner, tokens: (await response.json()) as TokenResponse };
@@ -211,6 +214,7 @@ describe("CLI login", () => {
     expect(tokens.refresh_token).toBeTruthy();
 
     const rows = await prisma.oauthAccessToken.findMany({ where: { userId } });
+
     expect(rows).toMatchObject([{ clientId: CLI_CLIENT_ID, sessionId: null }]);
 
     await browserRequest({ cookie, path: "/sign-out" });
@@ -303,6 +307,7 @@ describe("CLI login", () => {
     expect(revoked.status).toBe(200);
 
     const response = await refresh(tokens.refresh_token);
+
     expect(response.status).toBe(400);
 
     await expect(
@@ -330,6 +335,7 @@ describe("CLI login", () => {
     await expect(isAccessTokenActive(otherMachine.tokens.access_token)).resolves.toBe(true);
 
     const otherRefresh = await refresh(otherMachine.tokens.refresh_token);
+
     expect(otherRefresh.status).toBe(200);
   });
 

@@ -56,12 +56,14 @@ describe("staff route authorization", () => {
   it.each(routes)("$path refuses missing tokens and non-admin CLI logins", async ({ call }) => {
     sendStaffAuthorization();
     const missing = await call();
+
     expect(missing.status).toBe(401);
 
     const learner = await userFixture();
     const { accessToken } = await cliTokenFixture({ user: learner });
     sendStaffAuthorization(`Bearer ${accessToken}`);
     const forbidden = await call();
+
     expect(forbidden.status).toBe(403);
 
     await expect(forbidden.json()).resolves.toMatchObject({ error: { code: "FORBIDDEN" } });
@@ -70,9 +72,12 @@ describe("staff route authorization", () => {
   it.each(routes)("$path rechecks the role on the next call", async ({ call }) => {
     const { user } = await signInStaff();
     const before = await call();
+
     expect([200, 404]).toContain(before.status);
+
     await prisma.user.update({ data: { role: "user" }, where: { id: user.id } });
     const after = await call();
+
     expect(after.status).toBe(403);
   });
 });

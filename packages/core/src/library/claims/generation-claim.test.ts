@@ -125,6 +125,7 @@ describe(claimLibraryGeneration, () => {
     }
 
     const settled = await Promise.allSettled([placing, claiming]);
+
     expect(settled.map((outcome) => outcome.status)).toStrictEqual(["fulfilled", "fulfilled"]);
   });
 

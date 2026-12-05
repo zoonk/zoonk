@@ -16,6 +16,7 @@ function verdict(text: string) {
 async function answer(option: string, expected: string, button = /^Check/u) {
   await page.getByRole("radio", { name: option }).click();
   await page.getByRole("button", { name: button }).click();
+
   await expect.element(verdict(expected)).toBeVisible();
 }
 
@@ -35,6 +36,7 @@ describe("lesson feedback", () => {
       .toBeVisible();
 
     const rightPick = page.getByRole("radio", { name: RIGHT_OPTION });
+
     await expect.element(rightPick).toHaveAttribute("data-result", "right");
     expect(rightPick.element().querySelector("[data-slot='answer-option-tag']")).toBeNull();
 
@@ -47,6 +49,7 @@ describe("lesson feedback", () => {
     await expectCount(page.getByRole("radio"), 3);
 
     const wrongPick = page.getByRole("radio", { name: WRONG_OPTION });
+
     await expect.element(wrongPick).toHaveAttribute("data-result", "wrong");
     expect(wrongPick.element().querySelector("[data-slot='answer-option-tag']")).toBeNull();
 
@@ -55,6 +58,7 @@ describe("lesson feedback", () => {
       .toMatchTextContent(/Correct/u);
 
     const panel = page.getByRole("region", { name: "Answer feedback" });
+
     await expect.element(panel.getByText("Saved", { exact: true })).toBeVisible();
     await expect.element(panel.getByText("Saved to your mistakes")).toBeInTheDocument();
 
@@ -79,14 +83,17 @@ describe("lesson feedback", () => {
     });
 
     await answer(RIGHT_OPTION, "Correct!");
+
     await expect.element(page.getByText("2 right in a row")).not.toBeInTheDocument();
 
     await next();
     await answer(RIGHT_OPTION, "Correct!");
+
     await expect.element(page.getByText("3 right in a row")).toBeVisible();
 
     await next();
     await answer(WRONG_OPTION, "Not quite");
+
     await expect.element(page.getByText(/in a row/u)).not.toBeInTheDocument();
   });
 
@@ -109,13 +116,17 @@ describe("lesson feedback", () => {
     await page.getByRole("menuitem", { name: "I already know this" }).click();
 
     await expect.element(page.getByText("Quick check · 1 of 1")).toBeVisible();
+
     await answer(WRONG_OPTION, "Not quite");
     await next();
 
     await expect.element(page.getByText("A cloud, not a little ball")).toBeVisible();
     await expect.element(page.getByText("Let's go through it together")).not.toBeInTheDocument();
+
     await next();
+
     await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
+
     await next();
 
     await expect.element(page.getByText(QUESTION)).toBeVisible();
@@ -167,18 +178,25 @@ describe("lesson feedback", () => {
     renderLessonPlayer({ lesson });
 
     const previous = page.getByRole("button", { name: "Previous screen" });
+
     await expect.element(previous).toHaveAttribute("aria-disabled", "true");
 
     await answer("No", "Good guess!", /^See answer/u);
     await next();
+
     await expect.element(previous).toBeVisible();
+
     await next();
+
     await expect.element(page.getByText(QUESTION)).toBeVisible();
     await expect.element(previous).toBeVisible();
 
     await previous.click();
+
     await expect.element(page.getByText("A cloud, not a little ball")).toBeVisible();
+
     await previous.click();
+
     await expect.element(verdict("Good guess!")).toBeVisible();
     await expect.element(previous).toHaveAttribute("aria-disabled", "true");
   });
@@ -199,13 +217,16 @@ describe("lesson feedback", () => {
 
     const previous = page.getByRole("button", { name: "Previous screen" });
     await previous.click();
+
     await expect.element(page.getByText("A cloud, not a little ball")).toBeVisible();
+
     await previous.click();
 
     await expect.element(verdict("Not quite")).toBeVisible();
     await expect.element(previous).toHaveAttribute("aria-disabled", "true");
 
     const wrong = page.getByRole("radio", { name: WRONG_OPTION });
+
     await expect.element(wrong).toHaveAttribute("data-result", "wrong");
     await expect.element(wrong).toBeDisabled();
 
@@ -215,6 +236,7 @@ describe("lesson feedback", () => {
 
     await next();
     await next();
+
     await expect.element(verdict("Correct!")).toBeVisible();
     await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeDisabled();
   });
@@ -235,6 +257,7 @@ describe("lesson feedback", () => {
     await next();
 
     const wrong = page.getByRole("radio", { name: WRONG_OPTION });
+
     await expect.element(wrong).toBeEnabled();
 
     const previous = page.getByRole("button", { name: "Previous screen" });
@@ -260,11 +283,15 @@ describe("lesson feedback", () => {
     renderLessonPlayer({ lesson });
 
     await page.getByRole("button", { name: "Screen options" }).click();
+
     await expect.element(page.getByRole("menu")).toBeVisible();
+
     await press("Escape");
+
     await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
 
     await press("Enter");
+
     await expect.element(page.getByText(QUESTION)).toBeVisible();
     await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
   });
@@ -274,10 +301,13 @@ describe("lesson feedback", () => {
     renderLessonPlayer({ lesson });
 
     await page.getByRole("button", { name: "Explain first" }).click();
+
     await expect.element(page.getByText(QUESTION)).not.toBeVisible();
 
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toHaveFocus();
+
     await press("Enter");
+
     await expect.element(page.getByText(QUESTION)).toBeVisible();
   });
 });

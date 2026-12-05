@@ -7,11 +7,13 @@ import {
   type ScoredPart,
 } from "./blueprint-contract";
 import { type KeptFacts, keptOr } from "./blueprint-kept";
+import { isPartialRow } from "./blueprint-points-facts";
 import { coversSubject } from "./final-share-cover";
 import { getMarkingPenalty } from "./marking-penalty";
 import { getPartMaxPoints } from "./part-points";
 
-type Scoring = NonNullable<BlueprintExtraction["mock"]>["scoring"];
+type Mock = NonNullable<BlueprintExtraction["mock"]>;
+type Scoring = Mock["scoring"];
 
 const MAX_PERCENT = 100;
 
@@ -37,21 +39,60 @@ function findPartName({ name, partNames }: { name: string; partNames: readonly s
   return same ?? (distinct.size === 1 ? (labeled[0] ?? null) : null);
 }
 
-function toMarking({
+/** A part holding every objective question, such as a paper's numbered first part, is the whole paper. */
+function isWholePaper({
   kept,
-  partNames,
-  scoring,
+  mock,
+  name,
+  total,
 }: {
   kept: KeptFacts;
+  mock: Mock;
+  name: string;
+  total: number | null;
+}): boolean {
+  const label = normalizeString(name);
+
+  const isWritten = mock.sections.some(
+    (section) => section.kind === "written" && normalizeString(section.name) === label,
+  );
+
+  return (
+    !isWritten &&
+    mock.scoring.parts.some(
+      (part, index) =>
+        total !== null &&
+        part.questions === total &&
+        normalizeString(part.name) === label &&
+        kept.has(`mock.scoring.parts.${index}.questions`),
+    )
+  );
+}
+
+function toMarking({
+  kept,
+  mock,
+  partNames,
+  total,
+}: {
+  kept: KeptFacts;
+  mock: Mock;
   partNames: readonly string[];
-  scoring: Scoring;
+  total: number | null;
 }): MarkingRow[] {
-  return scoring.marking.flatMap((row, index) => {
+  return mock.scoring.marking.flatMap((row, index) => {
     const id = `mock.scoring.marking.${index}`;
     const citation = kept.get(id)?.[0];
     const part = row.part === null ? null : findPartName({ name: row.part, partNames });
 
-    if (!citation || row.points <= 0 || (row.part !== null && part === null)) {
+    const isUnknownPart =
+      row.part !== null && part === null && !isWholePaper({ kept, mock, name: row.part, total });
+
+    // Its claim covers only some questions, so without its count it would score every answer.
+    const isCountLost =
+      isPartialRow({ row, rows: mock.scoring.marking }) && !kept.has(`${id}.questions`);
+
+    if (!citation || row.points <= 0 || isUnknownPart || isCountLost) {
       return [];
     }
 
@@ -201,16 +242,18 @@ function toFinalShares({
 /** A part is a test or block as a kept subject's `group` or `name` writes it. */
 export function toPointsScoring({
   kept,
+  mock,
   partNames,
-  scoring,
   subjects,
 }: {
   kept: KeptFacts;
+  mock: Mock;
   partNames: readonly string[];
-  scoring: Scoring;
   subjects: readonly PartSubject[];
 }) {
-  const marking = toMarking({ kept, partNames, scoring });
+  const { scoring } = mock;
+  const total = keptOr({ gap: null, id: "mock.totalQuestions", kept, value: mock.totalQuestions });
+  const marking = toMarking({ kept, mock, partNames, total });
   const parts = toParts({ kept, marking, partNames, scoring });
   const totalMinimum = toTotalMinimum({ kept, scoring });
   const finalShares = toFinalShares({ kept, partNames, scoring, subjects });

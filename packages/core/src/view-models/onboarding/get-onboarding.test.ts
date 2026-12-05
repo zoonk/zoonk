@@ -99,6 +99,7 @@ describe(getOnboarding, () => {
     const goal = await goalFixture({ details: { answered: [] }, userId: user.id });
     mockSession(user.id);
     const counts = await countDatabaseStatements(() => getOnboarding({ goalId: goal.id }));
+
     expect(counts.writes).toBe(0);
     expect(counts.result.status).toBe("ready");
   });
@@ -174,6 +175,7 @@ describe(getOnboarding, () => {
     });
 
     const stopped = await goalFixture({ openingLessonId: setAside.id, userId: user.id });
+
     await expect(readFirstLesson(stopped.id)).resolves.toMatchObject({ status: "stopped" });
   });
 
@@ -201,9 +203,11 @@ describe(getOnboarding, () => {
     ]);
 
     mockSession(learner.id);
+
     await expect(readFirstLesson(goal.id)).resolves.toMatchObject({ status: "ready" });
 
     await learningEventFixture({ contentIds: { lessonId: lesson.id }, userId: learner.id });
+
     await expect(readFirstLesson(goal.id)).resolves.toMatchObject({ status: "done" });
   });
 

@@ -200,6 +200,7 @@ describe("Buddy conversations", () => {
 
     const otherUser = await userFixture();
     mockSession(otherUser.id);
+
     await expect(getBuddyConversationGoalId(latestId)).resolves.toBeNull();
   });
 });

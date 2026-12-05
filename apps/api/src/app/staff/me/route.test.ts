@@ -106,6 +106,7 @@ describe("GET /staff/me", () => {
 
     sendStaffAuthorization(bearer);
     const product = await getMe();
+
     expect(product.status).toBe(200);
 
     const byBearer = await whoami(bearer);

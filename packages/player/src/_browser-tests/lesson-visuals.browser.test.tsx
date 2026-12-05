@@ -56,11 +56,13 @@ describe("lesson visuals", () => {
     renderLessonPlayer({ lesson });
 
     const table = page.getByRole("table");
+
     await expect.element(table.getByRole("columnheader", { name: "Recebidos" })).toBeVisible();
     await expect.element(table.getByRole("cell", { name: "30" })).toBeVisible();
     await expect.element(page.getByText("|---|")).not.toBeInTheDocument();
 
     const quoted = page.getByText("Junho teve menos", { exact: true });
+
     await expect.element(quoted).toBeVisible();
     expect(quoted.element().tagName).toBe("EM");
     await expect.element(page.getByText("«", { exact: false })).not.toBeInTheDocument();
@@ -115,6 +117,7 @@ describe("lesson visuals", () => {
     renderLessonPlayer({ lesson });
 
     const table = page.getByRole("table");
+
     await expect.element(table.getByRole("columnheader", { name: "Sensor" })).toBeVisible();
     await expect.element(table.getByRole("cell", { exact: true, name: "B" })).toBeVisible();
     await expect.element(page.getByRole("heading", { name: question })).toBeVisible();
@@ -145,12 +148,14 @@ describe("lesson visuals", () => {
     await page.getByRole("button", { name: "Next step" }).click();
 
     const table = page.getByRole("table");
+
     await expect.element(table.getByRole("columnheader", { name: "x (N)" })).toBeVisible();
     await expect.element(table.getByRole("cell", { exact: true, name: "12" })).toBeVisible();
     await expect.element(page.getByText("Put each force on its axis:")).toBeVisible();
     await expect.element(page.getByText("|---", { exact: false })).not.toBeInTheDocument();
 
     const emphasis = page.getByText("(8, 8) N", { exact: true });
+
     await expect.element(emphasis).toBeVisible();
     expect(emphasis.element().tagName).toBe("EM");
   });
@@ -166,11 +171,13 @@ describe("lesson visuals", () => {
       renderLessonPlayer({ lesson });
 
       const chart = page.getByRole("figure", { name: "Ofícios respondidos por mês" });
+
       await expect.element(chart).toBeVisible();
       await expect.element(chart.getByRole("rowheader", { name: "Junho" })).toBeInTheDocument();
       await expect.element(chart.getByRole("cell", { name: "36" })).toBeInTheDocument();
 
       expect(chart.element().querySelectorAll("rect")).toHaveLength(3);
+
       await expectAccessibleScreen("an explanation with a chart");
     });
   });
@@ -189,6 +196,7 @@ describe("lesson visuals", () => {
     renderLessonPlayer({ lesson: buildLesson([check({ visual: regions })]) });
 
     const chart = page.getByRole("figure", { name: regions.title });
+
     await expect.element(chart).toBeVisible();
 
     const points = [...chart.element().querySelectorAll("svg[viewBox^='0 0'] path")];
@@ -214,6 +222,7 @@ describe("lesson visuals", () => {
       renderLessonPlayer({ lesson: buildLesson([check({ visual: days })]) });
 
       const chart = page.getByRole("figure", { name: days.title });
+
       await expect.element(chart).toBeVisible();
 
       const labels = [...chart.element().querySelectorAll("svg text")].map(
@@ -237,6 +246,7 @@ describe("lesson visuals", () => {
       renderLessonPlayer({ lesson: buildLesson([check({ visual: regions })]) });
 
       const chart = page.getByRole("figure", { name: regions.title });
+
       await expect.element(chart).toBeVisible();
 
       const textsOutsideCard = () => {
@@ -278,6 +288,7 @@ describe("lesson visuals", () => {
       renderLessonPlayer({ lesson: buildLesson([check({ visual: days })]) });
 
       const chart = page.getByRole("figure", { name: days.title });
+
       await expect.element(chart).toBeVisible();
 
       await expect.poll(() => overlappingLabels(chart.element())).toStrictEqual([]);
@@ -289,6 +300,7 @@ describe("lesson visuals", () => {
       renderLessonPlayer({ lesson: buildLesson([check({ visual: japaneseRegionsChart })]) });
 
       const chart = page.getByRole("figure", { name: japaneseRegionsChart.title });
+
       await expect.element(chart).toBeVisible();
       await expect.poll(() => overlappingLabels(chart.element())).toStrictEqual([]);
 
@@ -304,7 +316,9 @@ describe("lesson visuals", () => {
     renderLessonPlayer({ lesson: buildLesson([check({ visual: visitorsChart })]) });
 
     const chart = page.getByRole("figure", { name: visitorsChart.title });
+
     await expect.element(chart).toBeVisible();
+
     const ticks = [...chart.element().querySelectorAll("svg text")].map((text) => text.textContent);
 
     expect(ticks).toStrictEqual(
@@ -317,6 +331,7 @@ describe("lesson visuals", () => {
     renderLessonPlayer({ lesson: buildLesson([check({ visual: distance })]) });
 
     const chart = page.getByRole("figure", { name: distance.title });
+
     await expect.element(chart.getByText("Ofícios (km)")).toBeVisible();
 
     const labels = [...chart.element().querySelectorAll("svg text")].map(
@@ -332,6 +347,7 @@ describe("lesson visuals", () => {
     renderLessonPlayer({ lesson: buildLesson([check({ visual: share })]) });
 
     const chart = page.getByRole("figure", { name: share.title });
+
     await expect.element(chart).toBeVisible();
 
     const labels = [...chart.element().querySelectorAll("svg text")].map(
@@ -347,6 +363,7 @@ describe("lesson visuals", () => {
     renderLessonPlayer({ lesson: buildLesson([check({ visual: pay })]) });
 
     const chart = page.getByRole("figure", { name: pay.title });
+
     await expect.element(chart.getByText("Ofícios (por hora)")).toBeVisible();
 
     const labels = [...chart.element().querySelectorAll("svg text")].map(
@@ -366,7 +383,9 @@ describe("lesson visuals", () => {
     renderLessonPlayer({ lesson: buildLesson([check({ visual: cropped })]) });
 
     const chart = page.getByRole("figure", { name: cropped.title });
+
     await expect.element(chart).toBeVisible();
+
     const ticks = [...chart.element().querySelectorAll("svg text")].map((text) => text.textContent);
 
     expect(ticks).toContain("30");
@@ -379,8 +398,10 @@ describe("lesson visuals", () => {
 
     const timeline = page.getByRole("figure", { name: "Leis que organizam o serviço público" });
     await expectCount(timeline.getByRole("listitem"), 2);
+
     await expect.element(timeline.getByText("1988")).toBeVisible();
     await expect.element(timeline.getByText("Lei nº 8.112, dos servidores federais")).toBeVisible();
+
     await expectAccessibleScreen("a question with a timeline");
   });
 
@@ -402,9 +423,13 @@ describe("lesson visuals", () => {
     renderLessonPlayer({ lesson });
 
     await expect.element(page.getByText("Drawing the picture…")).toBeVisible();
+
     await page.getByRole("radio").first().click();
+
     await expect.element(page.getByRole("button", { name: "See answer" })).toBeEnabled();
+
     await page.getByRole("button", { name: "See answer" }).click();
+
     await expect.element(page.getByRole("button", { exact: true, name: "Continue" })).toBeVisible();
   });
 
@@ -434,9 +459,12 @@ describe("lesson visuals", () => {
     await expect.element(page.getByText(request.alt)).toBeVisible();
 
     const firstOption = page.getByRole("radio").first();
+
     await expect.element(firstOption).toBeEnabled();
+
     await firstOption.click();
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(page.getByRole("radio").first()).toHaveAttribute("aria-checked", "true");
 
     getLessonPictures.mockResolvedValue([{ image: drawn, stepId: step.id }]);

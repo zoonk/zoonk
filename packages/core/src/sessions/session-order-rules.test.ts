@@ -155,6 +155,7 @@ describe("session phase challenge ordering", () => {
   it("publishes the same wait reason in the session and individual block views", async () => {
     const { boss, session } = await setup();
     const view = await getStudySession({ input: {}, sessionId: session.id });
+
     expect(view.status).toBe("ready");
 
     if (view.status !== "ready") {

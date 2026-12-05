@@ -1,5 +1,3 @@
-/** No gateway imports: the evals app's pages list these in the browser. */
-
 /**
  * The default decision model; a task whose eval chose another names it. Liquid d1 trains on
  * prompts, so it never reads a learner's input, and GPT-6 Luna Decisions cost more than the native

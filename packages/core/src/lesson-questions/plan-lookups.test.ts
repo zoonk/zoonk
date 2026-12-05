@@ -301,6 +301,7 @@ describe("the plan the buddy looks up", () => {
       );
 
       const [first] = found.days;
+
       expect(first?.date).toBe(saved[0]?.scheduledFor?.toISOString().slice(0, 10));
       expect(first?.items[0]).toMatchObject({ kind: "lesson", link: null, status: "todo" });
       expect(first?.items[0]?.minutes).toStrictEqual(expect.any(Number));
@@ -530,6 +531,7 @@ describe("the plan the buddy looks up", () => {
       ]);
 
       const bosses = plan.items.filter((item) => item.kind === "boss");
+
       expect(bosses).toHaveLength(2);
 
       const dated = [

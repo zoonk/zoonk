@@ -220,6 +220,7 @@ describe("session day settlement during guest linking", () => {
     });
 
     const paidBlock = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+
     expect(paidBlock.brainPower).toBeGreaterThan(0);
     expect(transferred.totalBrainPower).toBe(BigInt(paidBlock.brainPower));
 
@@ -388,6 +389,7 @@ describe("session day settlement during guest linking", () => {
       ).resolves.toStrictEqual(later);
 
       const saved = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+
       expect(saved).toMatchObject(paidBlock);
       expect(saved.payload).toMatchObject({ story: { completionId: block.id, version: 1 } });
 

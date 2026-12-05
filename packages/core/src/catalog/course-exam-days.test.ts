@@ -160,8 +160,10 @@ describe(getCourseExamDays, () => {
       ]);
 
       const exam = await getCourseExamDays(course.id);
+
       expect(exam?.days[0]).toBe(targetDate);
       expect(exam?.timeZone).toBe(examTimeZone);
+
       mockSession(user.id);
 
       await expect(
@@ -300,6 +302,7 @@ describe(getCourseExamDays, () => {
 
   it("returns null when the stored notice knows no exam days", async () => {
     const { course } = await examCourse({ storedEdition: edition([]) });
+
     await expect(getCourseExamDays(course.id)).resolves.toBeNull();
   });
 

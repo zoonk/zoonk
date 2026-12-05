@@ -24,11 +24,13 @@ describe(pickCurrentRelease, () => {
 
   it("counts a release out on its day", () => {
     const releases = [release("a", "2025-10-21"), release("b", "2026-11-06")];
+
     expect(pickCurrentRelease({ now: NOW, releases })?.id).toBe("b");
   });
 
   it("never makes an announced release or one with no known date current", () => {
     const releases = [release("a", "2025-10-21"), release("b", "2026-12-15"), release("c", null)];
+
     expect(pickCurrentRelease({ now: NOW, releases })?.id).toBe("a");
   });
 
@@ -49,6 +51,7 @@ describe(pickCurrentRelease, () => {
 
   it("orders a release dated by its month after the days of that month", () => {
     const releases = [release("a", "2026-09-21"), release("b", "2026-09-01", true)];
+
     expect(pickCurrentRelease({ now: NOW, releases })?.id).toBe("b");
   });
 

@@ -145,6 +145,7 @@ describe(updateLearningProfile, () => {
     const input = { activeGoalId: null, buddy: { kind: "otto" as const }, soundsEnabled: false };
 
     await updateLearningProfile(input);
+
     await expect(planInputs(user.id)).resolves.toStrictEqual([0, 0]);
 
     const saved = await prisma.userLearningProfile.findUniqueOrThrow({
@@ -152,6 +153,7 @@ describe(updateLearningProfile, () => {
     });
 
     await updateLearningProfile(input);
+
     await expect(planInputs(user.id)).resolves.toStrictEqual([0, 0]);
 
     await expect(
@@ -276,6 +278,7 @@ describe(updateLearningProfile, () => {
     ).resolves.toMatchObject({ buddyKind: "otto", soundsEnabled: false });
 
     await updateLearningProfile({ soundsEnabled: true });
+
     await expect(getLearningProfile()).resolves.toMatchObject({ soundsEnabled: true });
   });
 
@@ -290,6 +293,7 @@ describe(updateLearningProfile, () => {
     await expect(planInputs(user.id)).resolves.toStrictEqual([0, 0]);
 
     await updateLearningProfile({ shareUsageData: true });
+
     await expect(getLearningProfile()).resolves.toMatchObject({ shareUsageData: true });
   });
 

@@ -37,6 +37,7 @@ describe(getExamBlueprint, () => {
     await expect(getExamBlueprint({ blueprintId: blueprint.id })).resolves.toBeNull();
 
     mockSession(other.id);
+
     await expect(getExamBlueprint({ blueprintId: blueprint.id })).resolves.toBeNull();
 
     mockSession(owner.id);

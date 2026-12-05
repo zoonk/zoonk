@@ -59,29 +59,34 @@ describe(getPhaseEnd, () => {
   it("names a phase by the day it ends, with no estimate once it's under way", () => {
     const current = phase(0, { endDate: "2026-11-20", kind: "foundations", state: "current" });
     const end = getPhaseEnd({ phase: current, plan: plan([current]) });
+
     expect(end).toStrictEqual({ estimate: false, isoDate: "2026-11-20", precision: "day" });
   });
 
   it("gives a finished phase no date", () => {
     const done = phase(0, { endDate: "2026-11-01", state: "done" });
+
     expect(getPhaseEnd({ phase: done, plan: plan([done]) })).toBeNull();
   });
 
   it("marks a learning phase ahead as an estimate, said by its month", () => {
     const ahead = phase(1, { endDate: "2026-12-01" });
     const end = getPhaseEnd({ phase: ahead, plan: plan([phase(0), ahead]) });
+
     expect(end).toStrictEqual({ estimate: true, isoDate: "2026-12-01", precision: "month" });
   });
 
   it("says a far estimate by its month, in the next calendar year too", () => {
     const ahead = phase(1, { endDate: "2027-03-10" });
     const end = getPhaseEnd({ phase: ahead, plan: plan([phase(0), ahead]) });
+
     expect(end).toStrictEqual({ estimate: true, isoDate: "2027-03-10", precision: "month" });
   });
 
   it("ends a phase on its challenge's day when that comes after its last lesson", () => {
     const current = phase(0, { checkpoint: CHALLENGE, endDate: "2026-11-20", state: "current" });
     const end = getPhaseEnd({ phase: current, plan: plan([current]) });
+
     expect(end).toStrictEqual({ estimate: true, isoDate: "2026-11-22", precision: "day" });
   });
 
@@ -94,6 +99,7 @@ describe(getPhaseEnd, () => {
     });
 
     const end = getPhaseEnd({ phase: current, plan: plan([current]) });
+
     expect(end).toStrictEqual({ estimate: true, isoDate: "2026-11-22", precision: "day" });
   });
 
@@ -141,6 +147,7 @@ describe(getPhaseEnd, () => {
     const last = phase(0, { state: "current" });
     const shaped = plan([last], { estimate: { endDate: "2026-12-12" } });
     const end = getPhaseEnd({ phase: last, plan: shaped });
+
     expect(end).toStrictEqual({ estimate: true, isoDate: "2026-12-12", precision: "month" });
   });
 
@@ -156,6 +163,7 @@ describe(getPhaseEnd, () => {
     const unfinished = phase(0, { endDate: "2026-11-10", state: "unfinished" });
     const leftOut = phase(1, { endDate: "2026-11-20", state: "leftOut" });
     const shaped = plan([unfinished, leftOut]);
+
     expect(getPhaseEnd({ phase: unfinished, plan: shaped })).toBeNull();
     expect(getPhaseEnd({ phase: leftOut, plan: shaped })).toBeNull();
   });
@@ -163,6 +171,7 @@ describe(getPhaseEnd, () => {
   it("gives a learning phase under way its own day while no challenge is ahead", () => {
     const current = phase(0, { endDate: "2026-11-20", state: "current" });
     const end = getPhaseEnd({ phase: current, plan: plan([current]) });
+
     expect(end).toStrictEqual({ estimate: false, isoDate: "2026-11-20", precision: "day" });
   });
 
@@ -170,12 +179,14 @@ describe(getPhaseEnd, () => {
     const checkpoint = { ...CHALLENGE, date: "2027-03-01" };
     const current = phase(0, { checkpoint, endDate: "2027-02-20", state: "current" });
     const end = getPhaseEnd({ phase: current, plan: plan([current]) });
+
     expect(end).toStrictEqual({ estimate: true, isoDate: "2027-03-01", precision: "day" });
   });
 
   it("keeps the day of a far end of the phase under way that isn't an estimate", () => {
     const current = phase(0, { endDate: "2027-08-14", state: "current" });
     const end = getPhaseEnd({ phase: current, plan: plan([current]) });
+
     expect(end).toStrictEqual({ estimate: false, isoDate: "2027-08-14", precision: "day" });
   });
 
@@ -183,12 +194,14 @@ describe(getPhaseEnd, () => {
     const checkpoint = { ...CHALLENGE, date: "2026-11-20" };
     const current = phase(0, { checkpoint, endDate: "2026-11-20", state: "current" });
     const end = getPhaseEnd({ phase: current, plan: plan([current]) });
+
     expect(end).toMatchObject({ isoDate: "2026-11-20" });
   });
 
   it("estimates the end of a phase after the exam, like a learning phase", () => {
     const after = phase(1, { endDate: "2026-12-01", kind: "afterExam" });
     const end = getPhaseEnd({ phase: after, plan: plan([phase(0), after]) });
+
     expect(end).toStrictEqual({ estimate: true, isoDate: "2026-12-01", precision: "month" });
   });
 
@@ -197,6 +210,7 @@ describe(getPhaseEnd, () => {
     const afterExam = phase(1, { kind: "afterExam" });
     const shaped = plan([last, afterExam], { estimate: { endDate: "2026-12-12" } });
     const end = getPhaseEnd({ phase: last, plan: shaped });
+
     expect(end).toMatchObject({ isoDate: "2026-12-12" });
   });
 
@@ -204,6 +218,7 @@ describe(getPhaseEnd, () => {
     const short = shortDays(1, 3);
     const current = phase(0, { endDate: "2026-11-17", short, state: "current" });
     const shaped = plan([current], { shortPlan: { days: 5, mockDate: null } });
+
     expect(getPhaseEnd({ phase: current, plan: shaped })).toStrictEqual({ short });
   });
 
@@ -211,12 +226,14 @@ describe(getPhaseEnd, () => {
     const checkpoint = { ...CHALLENGE, state: "done" as const };
     const current = phase(0, { checkpoint, endDate: "2026-11-20", state: "current" });
     const end = getPhaseEnd({ phase: current, plan: plan([current]) });
+
     expect(end).toStrictEqual({ estimate: false, isoDate: "2026-11-20", precision: "day" });
   });
 
   it("names a phase by its day when the plan isn't a short one", () => {
     const current = phase(0, { endDate: "2026-11-17", short: shortDays(1, 3), state: "current" });
     const end = getPhaseEnd({ phase: current, plan: plan([current]) });
+
     expect(end).toMatchObject({ isoDate: "2026-11-17" });
   });
 
@@ -247,6 +264,7 @@ describe(getPhaseEnd, () => {
   it("says a phase whose work has no place yet ends later", () => {
     const later = phase(1, { later: true });
     const end = getPhaseEnd({ phase: later, plan: plan([phase(0), later]) });
+
     expect(end).toStrictEqual({ later: true });
   });
 
@@ -266,6 +284,7 @@ describe(getPhaseEnd, () => {
 
   it("gives a phase still being planned no date", () => {
     const building = phase(0);
+
     expect(getPhaseEnd({ phase: building, plan: plan([building, phase(1)]) })).toBeNull();
   });
 });
@@ -274,6 +293,7 @@ describe(getChallengeDate, () => {
   it("says a challenge under a phase whose work has no place yet comes later", () => {
     const later = phase(1, { checkpoint: { ...CHALLENGE, date: null, later: true }, later: true });
     const end = getChallengeDate({ phase: later, plan: plan([phase(0), later]) });
+
     expect(end).toStrictEqual({ later: true });
   });
 
@@ -340,6 +360,7 @@ describe(getChallengeDate, () => {
 
   it("gives a challenge with no day yet no date", () => {
     const current = phase(0, { checkpoint: { ...CHALLENGE, date: null }, state: "current" });
+
     expect(getChallengeDate({ phase: current, plan: plan([current]) })).toBeNull();
   });
 });
@@ -416,18 +437,21 @@ describe(getPlanFinish, () => {
   it("is the exam's date, an estimate when the date is", () => {
     const shaped = plan([phase(0)], { schedule: EXAM_DAY });
     const finish = getPlanFinish({ goalKind: "exam", plan: shaped });
+
     expect(finish).toStrictEqual({ estimate: true, isoDate: "2027-11-14", precision: "day" });
   });
 
   it("is the plan's own end, about, when the learner set no date", () => {
     const shaped = plan([phase(0)], { estimate: { endDate: "2026-12-12" } });
     const finish = getPlanFinish({ goalKind: "learn", plan: shaped });
+
     expect(finish).toStrictEqual({ estimate: true, isoDate: "2026-12-12", precision: "month" });
   });
 
   it("is the forecast's year when it's far", () => {
     const shaped = plan([phase(0)], { estimate: { endDate: "2031-05-01", precision: "year" } });
     const finish = getPlanFinish({ goalKind: "learn", plan: shaped });
+
     expect(finish).toStrictEqual({ estimate: true, isoDate: "2031-05-01", precision: "year" });
   });
 
@@ -447,17 +471,20 @@ describe(getPlanFinish, () => {
 
   it("is none for an exam without a date", () => {
     const shaped = plan([phase(0)], { estimate: { endDate: "2026-12-12" } });
+
     expect(getPlanFinish({ goalKind: "exam", plan: shaped })).toBeNull();
   });
 
   it("has no end from the learner's pace while the goal is paused", () => {
     const shaped = plan([phase(0)], { estimate: { endDate: "2026-12-12" } });
+
     expect(getPlanFinish({ goalKind: "learn", paused: true, plan: shaped })).toBeNull();
   });
 
   it("keeps the exam's likely date while the goal is paused", () => {
     const shaped = plan([phase(0)], { schedule: EXAM_DAY });
     const finish = getPlanFinish({ goalKind: "exam", paused: true, plan: shaped });
+
     expect(finish).toStrictEqual({ estimate: true, isoDate: "2027-11-14", precision: "day" });
   });
 });
@@ -467,6 +494,7 @@ describe(isPlanFinishLater, () => {
 
   it("is later for a plan with no date whose finish lies past the years it lays out", () => {
     const shaped = plan([phase(0)], { estimate: beyond });
+
     expect(isPlanFinishLater({ goalKind: "learn", plan: shaped })).toBe(true);
   });
 

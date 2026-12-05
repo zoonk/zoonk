@@ -78,11 +78,13 @@ function verdict(text: string) {
 
 async function pick(key: string, option: string) {
   await press(key);
+
   await expect.element(page.getByRole("radio", { name: option })).toBeChecked();
 }
 
 async function enterTo(next: Locator) {
   await press("Enter");
+
   await expect.element(next).toBeVisible();
 }
 
@@ -91,9 +93,12 @@ async function scanLayer({ button, layer }: { button: string; layer: Locator }) 
 
   await tabTo(opener);
   await press("Enter");
+
   await expect.element(layer).toBeVisible();
+
   await expectAccessibleScreen(button);
   await press("Escape");
+
   await expect.element(layer).not.toBeInTheDocument();
   await expect.element(page.getByRole("button", { name: /^Continue/u })).toHaveFocus();
 }
@@ -138,6 +143,7 @@ function openHostedLesson() {
 describe("lesson player accessibility", () => {
   it.each(SCREENS)("%s", async (name, buildStep) => {
     renderLessonPlayer({ lesson: buildLesson([buildStep()]) });
+
     await expect.element(page.getByRole("main", { name: "Lesson content" })).toBeVisible();
 
     await expect
@@ -154,6 +160,7 @@ describe("lesson player accessibility", () => {
       openHostedLesson();
 
       await expect.element(page.getByText("Just a guess, it doesn't count")).toBeVisible();
+
       await pick("3", "No");
       await enterTo(verdict("Good guess!"));
       await expectAccessibleScreen("a guess's reveal");
@@ -177,7 +184,9 @@ describe("lesson player accessibility", () => {
       await userEvent.keyboard(RIGHT_TYPED);
       await tabTo(page.getByRole("button", { name: /^Check/u }));
       await press("Enter");
+
       await expect.element(verdict("Correct!")).toBeVisible();
+
       await expectAccessibleScreen("a written answer's grade");
 
       await enterTo(page.getByRole("heading", { name: 'What does the electron "cloud" show?' }));

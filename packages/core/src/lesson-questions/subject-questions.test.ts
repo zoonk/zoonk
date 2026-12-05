@@ -118,6 +118,7 @@ describe("asking the buddy about a subject", () => {
     const target = { goalId: goal.id, kind: "subject", subjectKey: "ecologia" } as const;
 
     mockSession(null);
+
     await expect(ask({ target })).resolves.toStrictEqual({ status: "unauthorized" });
 
     mockSession(goal.userId);

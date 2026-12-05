@@ -29,6 +29,7 @@ describe(canShowIcon, () => {
 
   it("shows no icon beside a table right after a line of prose with a pipe in it", () => {
     const text = ["Choose A | B.", "| Item | Count |", "| --- | --- |", "| A | 2 |"].join("\n");
+
     expect(canShowIcon(explanation(text))).toBe(false);
   });
 

@@ -58,15 +58,18 @@ describe("lesson plots", () => {
       renderLessonPlayer({ lesson: buildLesson([check(DETECTOR_SCAN_PLOT)]) });
 
       const chart = page.getByRole("figure", { name: DETECTOR_SCAN_PLOT.title });
+
       await expect.element(chart).toBeVisible();
 
       const labels = drawnTexts(chart).map(({ label }) => label);
+
       expect(labels).toStrictEqual(expect.arrayContaining(["A", "B", "C", "D", "E"]));
       await expect.poll(() => crowdedTexts(chart)).toStrictEqual([]);
 
       const texts = drawnTexts(chart);
       const lowestY = texts.find(({ label }) => label === "800");
       const firstX = texts.find(({ label }) => label === "1");
+
       expect((firstX?.box.left ?? 0) - (lowestY?.box.right ?? 0)).toBeGreaterThanOrEqual(2);
 
       await expect
@@ -87,6 +90,7 @@ describe("lesson plots", () => {
       renderLessonPlayer({ lesson: buildLesson([check(FILL_WEIGHT_PLOT)]) });
 
       const chart = page.getByRole("figure", { name: FILL_WEIGHT_PLOT.title });
+
       await expect.element(chart).toBeVisible();
       await expect.poll(() => crowdedTexts(chart)).toStrictEqual([]);
 
@@ -102,6 +106,7 @@ describe("lesson plots", () => {
       expect(names.every(({ box }) => box.left - lastPointRight >= 6)).toBe(true);
 
       const references = chart.getByRole("list", { name: "Reference lines" });
+
       await expect.element(references.getByText("Upper limit: 503 ml")).toBeInTheDocument();
     });
   });
@@ -117,6 +122,7 @@ describe("lesson plots", () => {
       renderLessonPlayer({ lesson: buildLesson([check(FILL_WEIGHT_PLOT)]) });
 
       const chart = page.getByRole("figure", { name: FILL_WEIGHT_PLOT.title });
+
       await expect.element(chart).toBeVisible();
       await expect.poll(() => crowdedTexts(chart)).toStrictEqual([]);
 
@@ -139,6 +145,7 @@ describe("lesson plots", () => {
       renderLessonPlayer({ lesson: buildLesson([check(FINE_SCAN_PLOT)]) });
 
       const chart = page.getByRole("figure", { name: FINE_SCAN_PLOT.title });
+
       await expect.element(chart).toBeVisible();
       await expect.poll(() => crowdedTexts(chart)).toStrictEqual([]);
 
@@ -178,10 +185,12 @@ describe("lesson plots", () => {
     renderLessonPlayer({ lesson: buildLesson([check(twoSeries)]) });
 
     const chart = page.getByRole("figure", { name: twoSeries.title });
+
     await expect.element(chart).toBeVisible();
     await expect.element(chart.getByText("Last week", { exact: true }).first()).toBeVisible();
 
     const swatches = [...chart.element().querySelectorAll("li svg path")];
+
     expect(new Set(swatches.map((shape) => shape.getAttribute("d"))).size).toBe(2);
     expect(new Set(swatches.map((shape) => getComputedStyle(shape).color)).size).toBe(2);
   });

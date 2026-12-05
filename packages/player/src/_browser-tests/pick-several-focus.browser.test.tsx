@@ -17,6 +17,7 @@ describe("a question that takes several answers", () => {
     openQuestion("all");
 
     const paris = page.getByRole("checkbox", { name: "Paris" });
+
     await expect.element(paris).toBeVisible();
 
     paris.element().focus();
@@ -26,6 +27,7 @@ describe("a question that takes several answers", () => {
     await expect.element(paris).toHaveFocus();
 
     await userEvent.tab();
+
     await expect.element(page.getByRole("checkbox", { name: "Lyon" })).toHaveFocus();
   });
 
@@ -33,10 +35,12 @@ describe("a question that takes several answers", () => {
     openQuestion(2);
 
     const paris = page.getByRole("checkbox", { name: "Paris" });
+
     await expect.element(paris).toBeVisible();
 
     paris.element().focus();
     await userEvent.keyboard(" ");
+
     await expect.element(paris).toHaveFocus();
 
     await userEvent.tab();
@@ -49,6 +53,7 @@ describe("a question that takes several answers", () => {
     const { answer } = openQuestion("all");
 
     const paris = page.getByRole("checkbox", { name: "Paris" });
+
     await expect.element(paris).toBeVisible();
 
     paris.element().focus();

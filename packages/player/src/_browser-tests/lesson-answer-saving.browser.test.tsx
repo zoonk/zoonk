@@ -32,6 +32,7 @@ const QUESTION = 'What does the electron "cloud" show?';
 async function answer(option: string, expected: string, screen: Pick<Locator, "getByRole"> = page) {
   await screen.getByRole("radio", { name: option }).click();
   await screen.getByRole("button", { name: /^Check/u }).click();
+
   await expect.element(screen.getByRole("status").filter({ hasText: expected })).toBeVisible();
 }
 
@@ -130,6 +131,7 @@ describe("saving answers", () => {
 
     await answer(RIGHT_OPTION, "Correct!");
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
     const [first, retry] = checkStep.mock.calls.map(([input]) => input.attemptId);
@@ -174,6 +176,7 @@ describe("saving answers", () => {
     await expect.poll(() => checkStep.mock.calls.length).toBe(2);
 
     const [first, second] = checkStep.mock.calls.map(([input]) => input.attemptId);
+
     expect(second).not.toBe(first);
 
     await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
@@ -200,6 +203,7 @@ describe("saving answers", () => {
     await answer(WRONG_OPTION, "Not quite");
 
     const pending = verdictHeight();
+
     expect(pending).toBeGreaterThan(0);
 
     reply.resolve({
@@ -245,6 +249,7 @@ describe("saving answers", () => {
     expect(checkStep).toHaveBeenCalledOnce();
 
     slow.resolve(null);
+
     await expect.poll(() => checkStep.mock.calls.length).toBe(2);
 
     const kinds = checkStep.mock.calls.map(([input]) =>
@@ -254,6 +259,7 @@ describe("saving answers", () => {
     expect(kinds).toStrictEqual(["path", "likely"]);
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
   });
 
@@ -275,11 +281,13 @@ describe("saving answers", () => {
 
     await answer(WRONG_OPTION, "Not quite");
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.poll(() => checkStep.mock.calls.length).toBe(2);
 
     vi.setSystemTime(Date.now() - 60_000);
     await answer(RIGHT_OPTION, "Correct!");
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
     expect(sentOptions(checkStep).slice(-2)).toStrictEqual(["path", "likely"]);
@@ -299,6 +307,7 @@ describe("saving answers", () => {
     await answer(WRONG_OPTION, "Not quite");
     await page.getByRole("button", { name: /^Continue/u }).click();
     await answer(RIGHT_OPTION, "Correct!");
+
     await expect.poll(() => checkStep.mock.calls.length).toBe(3);
 
     const sent = checkStep.mock.calls.map(([input]) => ({
@@ -311,6 +320,7 @@ describe("saving answers", () => {
     expect(sent[2]?.attemptId).not.toBe(sent[0]?.attemptId);
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
     expect(checkStep).toHaveBeenCalledTimes(3);
   });
@@ -339,13 +349,17 @@ describe("saving answers", () => {
 
     await page.getByRole("button", { name: "I don't know yet" }).click();
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
+
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await vi.advanceTimersByTimeAsync(1000);
+
     expect(adapters.completeLesson).not.toHaveBeenCalled();
 
     late.resolve({ status: "refused" });
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
     expect(adapters.completeLesson).toHaveBeenCalledOnce();
   });
@@ -362,6 +376,7 @@ describe("saving answers", () => {
     renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
 
     await answer(RIGHT_OPTION, "Correct!");
+
     await expect.element(notSaved()).toBeVisible();
 
     await expect
@@ -369,6 +384,7 @@ describe("saving answers", () => {
       .toBeInTheDocument();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: EXPLANATION })).toBeVisible();
     await expect.poll(() => checkStep.mock.calls.length).toBe(2);
     await expect.element(notSaved()).toBeVisible();
@@ -413,6 +429,7 @@ describe("saving answers", () => {
 
     await answer(RIGHT_OPTION, "Correct!");
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.poll(() => checkStep.mock.calls.length).toBe(2);
     await expect.element(notSaved()).toBeVisible();
 
@@ -443,6 +460,7 @@ describe("saving answers", () => {
     await answer(WRONG_OPTION, "Not quite");
     await page.getByRole("button", { name: /^Continue/u }).click();
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(notSaved()).toBeVisible();
 
     connection.online = true;
@@ -476,7 +494,9 @@ describe("saving answers", () => {
     });
 
     await answer(WRONG_OPTION, "Not quite");
+
     await expect.poll(() => cutOff.mock.calls.length).toBe(1);
+
     left.unmount();
     server.startLesson.mockClear();
 
@@ -484,7 +504,9 @@ describe("saving answers", () => {
 
     await expect.element(page.getByRole("heading", { name: EXPLANATION })).toBeVisible();
     expect(server.startLesson).not.toHaveBeenCalled();
+
     await page.getByRole("heading", { name: EXPLANATION }).click();
+
     await expect.poll(() => server.startLesson.mock.calls.length).toBe(1);
 
     expect(server.checkStep.mock.invocationCallOrder[0]).toBeLessThan(
@@ -519,7 +541,9 @@ describe("saving answers", () => {
     });
 
     await answer(RIGHT_OPTION, "Correct!");
+
     await expect.element(notSaved()).toBeVisible();
+
     ended.unmount();
 
     const someoneElse = buildAdapters(lesson);
@@ -532,13 +556,16 @@ describe("saving answers", () => {
 
     await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeVisible();
     expect(someoneElse.checkStep).not.toHaveBeenCalled();
+
     other.unmount();
 
     const server = fakeServer(lesson);
     renderLessonPlayer({ adapters: buildAdapters(lesson, server), lesson });
 
     await expect.element(page.getByRole("heading", { name: EXPLANATION })).toBeVisible();
+
     await page.getByRole("heading", { name: EXPLANATION }).click();
+
     await expect.poll(() => server.checkStep.mock.calls.length).toBe(1);
 
     expect(server.checkStep.mock.calls[0]?.[0].attemptId).toBe(
@@ -570,9 +597,13 @@ describe("saving answers", () => {
     });
 
     await answer(RIGHT_OPTION, "Correct!");
+
     await expect.element(notSaved()).toBeVisible();
+
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(notSaved()).not.toBeInTheDocument();
+
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect
@@ -601,7 +632,9 @@ describe("saving answers", () => {
     await answer(WRONG_OPTION, "Not quite");
     await page.getByRole("button", { name: /^Continue/u }).click();
     await answer(RIGHT_OPTION, "Correct!");
+
     await expect.poll(() => offline.mock.calls.length).toBe(3);
+
     left.unmount();
 
     renderLessonPlayer({ adapters: buildAdapters(lesson, server), lesson });
@@ -641,10 +674,12 @@ describe("saving answers", () => {
     const otherTab = page.getByTestId("other-tab");
 
     await answer(WRONG_OPTION, "Not quite", stuckTab);
+
     await expect.element(stuckTab.getByRole("button", { name: NOT_SAVED })).toBeVisible();
 
     await answer(RIGHT_OPTION, "Correct!", otherTab);
     await otherTab.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.poll(() => completeLesson.mock.calls.length).toBe(1);
 
     expect(server.checkStep.mock.calls.at(-1)?.[0].attemptId).toBe(
@@ -673,7 +708,9 @@ describe("saving answers", () => {
     renderLessonPlayer({ adapters: buildAdapters(lesson, server), firstAnswer: "no", lesson });
 
     await expect.element(page.getByRole("status").filter({ hasText: "Good guess!" })).toBeVisible();
+
     await page.getByRole("status").filter({ hasText: "Good guess!" }).click();
+
     await expect.poll(() => unsentKeys()).toStrictEqual([]);
     expect(server.checkStep.mock.calls[0]?.[0].attemptId).toBe(kept.attemptId);
   });
@@ -697,7 +734,9 @@ describe("saving answers", () => {
     renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
 
     await expect.element(page.getByRole("heading", { name: EXPLANATION })).toBeVisible();
+
     await page.getByRole("heading", { name: EXPLANATION }).click();
+
     await expect.poll(() => checkStep.mock.calls.length).toBe(1);
 
     await expect
@@ -705,6 +744,7 @@ describe("saving answers", () => {
       .not.toBeInTheDocument();
 
     sending.resolve({ status: "failed" });
+
     await expect.element(notSaved()).toBeVisible();
   });
 
@@ -732,6 +772,7 @@ describe("saving answers", () => {
     document.body.append(container);
 
     const seeAnswer = container.querySelector<HTMLButtonElement>(`#${LESSON_PRIMARY_ID}`);
+
     expect(seeAnswer?.textContent).toMatch(/^See answer/u);
 
     const root = hydrateRoot(container, player);

@@ -97,6 +97,7 @@ describe("asking to move the phase dates a run keeps", () => {
     ];
 
     const payload = parsePlanChangePayload(applied.payload);
+
     expect(payload.source).toBe("system");
     expect(payload.effect).toMatchObject({ lessonsAdded: 0, lessonsRemoved: 0 });
     expect(payload.effect?.phaseEnds).toStrictEqual(phaseEnds);

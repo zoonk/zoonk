@@ -46,6 +46,7 @@ test.describe("A free learner out of lessons", () => {
 
     await page.goto(`/session?block=${lesson.id}`);
     await expectUsedUp(page);
+
     await expect(page).toHaveURL(`/session?block=${lesson.id}`);
 
     // The day goes on past the lesson it can't open, to its practice.
@@ -71,9 +72,12 @@ test.describe("A free learner out of lessons", () => {
     await expectUsedUp(page);
 
     await page.getByRole("button", { name: "Stop for today" }).click();
+
     await expect(page.getByRole("heading", { level: 1, name: "Done for now" })).toBeVisible();
+
     await page.getByRole("button", { name: /^Continue/u }).click();
     await expectUsedUp(page);
+
     await expect(page).toHaveURL(`/session?block=${lesson.id}`);
 
     await expect(
@@ -97,6 +101,7 @@ test.describe("A free learner out of lessons", () => {
 
     await expect(row.locator("[data-slot=today-row-lock]")).toBeVisible();
     await expect(freeLessons).toContainText("Back later today");
+
     await page.evaluate(() => Object.assign(globalThis, { stayedOpen: true }));
 
     await expect(row.locator("[data-slot=today-row-lock]")).toBeHidden({ timeout: 20_000 });

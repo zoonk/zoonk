@@ -26,7 +26,9 @@ test.describe("Personal example lines", () => {
     const api = await request.newContext({ baseURL });
     const path = `/v1/me/example-lines/${randomUUID()}`;
     const responses = await Promise.all([api.get(path), api.post(path)]);
+
     expect(responses.map((response) => response.status())).toStrictEqual([401, 401]);
+
     await api.dispose();
   });
 
@@ -92,6 +94,7 @@ test.describe("Personal example lines", () => {
     });
 
     expect(await read()).toStrictEqual({ canRequest: true, line: null, stepId: step.id });
+
     await api.dispose();
   });
 });

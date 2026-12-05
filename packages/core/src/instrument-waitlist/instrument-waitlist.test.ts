@@ -87,6 +87,7 @@ describe("instrument waitlist", () => {
       const entryId = joined.status === "joined" ? joined.entry.id : "";
 
       mockSession(other.id);
+
       await expect(leaveInstrumentWaitlist(entryId)).resolves.toStrictEqual({ status: "notFound" });
 
       mockSession(user.id);

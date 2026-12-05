@@ -270,9 +270,12 @@ describe("Buddy request facts", () => {
       });
 
       mockSession(other.id);
+
       await expect(getBeltLevel()).resolves.toMatchObject({ totalBrainPower: 50_000 });
+
       mockSession(owner.id);
       const preload = await countDatabaseStatements(getBeltLevel);
+
       expect(preload.writes).toBe(0);
 
       const realMeasure = snapshot.measureProgress;

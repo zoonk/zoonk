@@ -101,6 +101,7 @@ describe("a phase's challenge in a plan that goes on after its exam", () => {
     for (const boss of bosses) {
       const phaseEnd = plan.phases[boss.phase]!.endDate!;
       const nextStudyDay = plan.studyDays.find((day) => day > phaseEnd) ?? phaseEnd;
+
       expect(Date.parse(dayOf(boss))).toBeLessThanOrEqual(Date.parse(nextStudyDay));
     }
   });

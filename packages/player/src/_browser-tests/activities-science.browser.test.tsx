@@ -88,6 +88,7 @@ async function moveStep({ from, step, to }: { from: number; step: string; to: nu
 
   await focusOn(page.getByRole("button", { exact: true, name: step }));
   await press("Space");
+
   await expect.element(moveStatus()).toMatchTextContent(`${step} is over position ${from}.`);
 
   for (const position of Array.from(
@@ -96,11 +97,13 @@ async function moveStep({ from, step, to }: { from: number; step: string; to: nu
   )) {
     // oxlint-disable-next-line no-await-in-loop -- Each arrow moves the step one place.
     await press(key);
+
     // oxlint-disable-next-line no-await-in-loop -- The next arrow moves from where this one left it.
     await expect.element(moveStatus()).toMatchTextContent(`${step} is over position ${position}.`);
   }
 
   await press("Space");
+
   await expect.element(moveStatus()).toMatchTextContent(`${step} dropped at position ${to}.`);
   await expect.poll(() => stepOrder()[to - 1]).toBe(step);
 }
@@ -135,10 +138,14 @@ async function buildCarbonDioxide({ doubleBonds }: { doubleBonds: boolean }) {
 describe("science activities", () => {
   it("formula model simulation: moving the angle to 45° gives the farthest throw", async () => {
     openActivity({ content: engineModeFixtures.formulaModel.simulation, template: "formulaModel" });
+
     await expect.element(page.getByText("Projectile", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Peak height", { exact: true })).toBeVisible();
+
     await pressOnSlider("Launch angle", "ArrowRight", 15);
+
     await expect.element(valueInput()).toHaveValue("40.77");
+
     await checkActivity();
     await expectVerdict("Correct!");
   });
@@ -146,7 +153,9 @@ describe("science activities", () => {
   it("formula model simulation: stopping at another angle is wrong", async () => {
     openActivity({ content: engineModeFixtures.formulaModel.simulation, template: "formulaModel" });
     await pressOnSlider("Launch angle", "ArrowRight", 5);
+
     await expect.element(valueInput()).toHaveValue("38.32");
+
     await checkActivity();
     await expectVerdict("Not quite");
 
@@ -175,10 +184,13 @@ describe("science activities", () => {
     });
 
     await pressOnSlider("Launch angle", "ArrowRight", 14);
+
     await expect.element(valueInput()).toHaveValue("40.75");
+
     await checkActivity();
     await expectVerdict("Not quite");
     const feedback = page.getByRole("region", { name: "Answer feedback" });
+
     await expect.element(feedback.getByText("41 m", { exact: true })).toBeVisible();
 
     expect(feedback.getByText(/farther than at any other angle/u).element().textContent).toContain(
@@ -212,8 +224,11 @@ describe("science activities", () => {
     await valueInput().fill("40.7849");
     await checkActivity();
     await expectVerdict("Not quite");
+
     await expect.element(valueInput()).toHaveValue("40.785");
+
     const feedback = page.getByRole("region", { name: "Answer feedback" });
+
     await expect.element(feedback.getByText("41 m", { exact: true })).toBeVisible();
 
     await expect
@@ -227,7 +242,9 @@ describe("science activities", () => {
 
   it("labeled diagram: every name on its part is right", async () => {
     openActivity({ template: "labeledDiagram" });
+
     await expect.element(page.getByRole("img", { name: /five numbered spots/u })).toBeVisible();
+
     await labelSpots(HEART_SPOTS);
 
     await expect
@@ -260,11 +277,13 @@ describe("science activities", () => {
         .toBe(true);
 
       const leftOver = page.getByRole("list", { name: "Names left over" });
+
       await expect.element(leftOver.getByText("Pulmonary valve")).toBeVisible();
       await expect.element(leftOver.getByRole("button")).not.toBeInTheDocument();
       expect(leftOver.element().closest("[inert]")).not.toBeNull();
 
       const after = page.getByText("Pulmonary valve").element().closest("li");
+
       expect({ left: after?.offsetLeft, top: after?.offsetTop }).toStrictEqual(before);
     });
   });
@@ -275,7 +294,9 @@ describe("science activities", () => {
     await labelSpots(["Left atrium", "Right atrium", "Right ventricle", "Left ventricle", "Aorta"]);
 
     await page.getByRole("button", { name: "Spot 5: Aorta" }).click();
+
     await expect.element(page.getByRole("button", { name: "Put Aorta on spot 5" })).toBeVisible();
+
     await page.getByRole("button", { name: "Put Aorta on spot 5" }).click();
     await checkActivity();
     await expectVerdict("Not quite");
@@ -308,6 +329,7 @@ describe("science activities", () => {
       .toBeInTheDocument();
 
     const explain = await openExplain();
+
     await expect.element(explain.getByText("The right order")).toBeVisible();
     await expect.element(explain.getByText(/You had it at/u).first()).toBeVisible();
   });
@@ -321,10 +343,13 @@ describe("science activities", () => {
       card.element().getBoundingClientRect().top;
 
     const initialStatus = "Pick an element to start your molecule.";
+
     await expect.element(page.getByText(initialStatus, { exact: true })).toBeVisible();
+
     const top = statusTop(initialStatus);
 
     await page.getByRole("button", { name: "Add Carbon" }).click();
+
     await expect.element(page.getByText("Built: C", { exact: true })).toBeVisible();
     expect(statusTop("1 atom has open bonds, shown as dots.")).toBe(top);
   });
@@ -341,15 +366,20 @@ describe("science activities", () => {
         undo.element().getBoundingClientRect().top - card.element().getBoundingClientRect().top;
 
       await expect.element(undo).toBeVisible();
+
       const beforeAdding = toolsTop();
       await addCarbon.click();
+
       await expect.element(atom).toHaveAttribute("aria-pressed", "true");
 
       await atom.click();
+
       await expect.element(atom).toHaveAttribute("aria-pressed", "false");
+
       const beforeSelecting = toolsTop();
 
       await atom.click();
+
       await expect.element(atom).toHaveAttribute("aria-pressed", "true");
       expect(toolsTop()).toBe(beforeSelecting);
       expect(toolsTop()).toBe(beforeAdding);
@@ -371,10 +401,13 @@ describe("science activities", () => {
   it("molecule builder: open bonds are wrong and show a correct build", async () => {
     openActivity({ template: "moleculeBuilder" });
     await buildCarbonDioxide({ doubleBonds: false });
+
     await expect.element(page.getByText("3 atoms have open bonds, shown as dots.")).toBeVisible();
+
     await checkActivity();
     await expectVerdict("Not quite");
     const explain = await openExplain();
+
     await expect.element(explain.getByText("One correct build")).toBeVisible();
 
     await expect
@@ -385,10 +418,13 @@ describe("science activities", () => {
   it("Punnett grid: filling the square answers the share of white flowers", async () => {
     openActivity({ template: "combinationGrid" });
     await fillSquare(["Pp", "Pp", "pp", "pp"]);
+
     await expect.element(page.getByText("Purple: 2 of 4 · White: 2 of 4")).toBeVisible();
+
     await page.getByRole("radio", { name: /1 in 2/u }).click();
     await checkActivity();
     await expectVerdict("Correct!");
+
     await expect.element(page.getByText("Squares showing White: 2 of 4")).toBeVisible();
   });
 
@@ -403,6 +439,7 @@ describe("science activities", () => {
     await expect.element(share).not.toBeInTheDocument();
 
     await fillSquare(["Pp", "Pp", "pp", "pp"]);
+
     await expect.element(share).toBeVisible();
   });
 
@@ -449,6 +486,7 @@ describe("science activities", () => {
     await fillSquare(["Pp", "pp", "pp", "pp"]);
     await checkActivity();
     await expectVerdict("Not quite");
+
     await expect.element(page.getByText("3 of 4 squares right", { exact: true })).toBeVisible();
   });
 
@@ -459,7 +497,9 @@ describe("science activities", () => {
     });
 
     await fillSquare(["2", "4", "6", "3", "6", "9", "4", "8", "12"]);
+
     await expect.element(page.getByText("9 of 9 squares filled")).toBeVisible();
+
     await checkActivity();
     await expectVerdict("Correct!");
   });
@@ -474,6 +514,7 @@ describe("science activities", () => {
     await valueInput().fill("0.1667");
     await checkActivity();
     await expectVerdict("Correct!");
+
     await expect.element(page.getByText("Squares showing 7: 6 of 36")).toBeVisible();
   });
 });
@@ -487,6 +528,7 @@ describe("science activities with a keyboard only", () => {
       await focusOn(page.getByRole("button", { name: `Put ${name} on spot ${index + 1}` }));
       // oxlint-disable-next-line no-await-in-loop -- Enter places the focused name, not the answer.
       await press("Enter");
+
       // oxlint-disable-next-line no-await-in-loop -- The spot shows the name before the next one.
       await expect
         .element(page.getByRole("button", { name: `Spot ${index + 1}: ${name}` }))
@@ -502,7 +544,9 @@ describe("science activities with a keyboard only", () => {
 describe("numeric answer guidance", () => {
   it("numeric checks say how many decimal places the dice answer needs", async () => {
     openActivity({ content: engineModeFixtures.combinationGrid.dice, template: "combinationGrid" });
+
     await expect.element(page.getByText("Round to 2 decimal places.")).toBeVisible();
+
     await valueInput().fill("0.17");
     await checkActivity();
     await expectVerdict("Correct!");

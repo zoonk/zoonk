@@ -442,6 +442,7 @@ describe("an exam with listening and speaking papers", () => {
     expect(half?.covers).toStrictEqual(["Listening", "Reading"]);
 
     const [unvoiced] = listMockOptions({ goalAreas, structure: ielts });
+
     expect(unvoiced?.covers).toStrictEqual(["Reading", "Writing"]);
   });
 

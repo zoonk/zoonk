@@ -272,7 +272,9 @@ describe("written mock sittings", () => {
 
     const initial = await view(id);
     const base = initial.current?.drafts[0]?.revision;
+
     expect(base).toBeDefined();
+
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + 5000));
 
     await expect(
@@ -505,7 +507,9 @@ describe("written mock sittings", () => {
     ).resolves.toStrictEqual({ id, status: "running" });
 
     const admissions = await prisma.writingAdmission.findMany({ where: { userId: user.id } });
+
     expect(admissions).toMatchObject([{ extra: true, itemIds: [short.id, long?.id] }]);
+
     const stored = await prisma.mockExam.findUniqueOrThrow({ where: { id } });
 
     expect(mockConditionsSchema.parse(stored.conditions).writingAdmissionId).toBe(
@@ -762,11 +766,13 @@ describe("written mock sittings", () => {
     });
 
     const afterCorrection = await readHistory();
+
     expect(afterCorrection.history).toStrictEqual(before.history);
     expect(afterCorrection.detail).toStrictEqual(before.detail);
     expect(afterCorrection.mock).toStrictEqual(before.mock);
     expect(afterCorrection.mockHistory).toStrictEqual(before.mockHistory);
     expect(afterCorrection.evidence).toStrictEqual(before.evidence);
+
     section.name = "Replacement written part";
 
     await prisma.examBlueprint.update({
@@ -775,6 +781,7 @@ describe("written mock sittings", () => {
     });
 
     const afterPartRemoval = await readHistory();
+
     expect(afterPartRemoval.history).toStrictEqual([{ answers: [], trend: [] }]);
     expect(afterPartRemoval.detail).toMatchObject({ status: "ready" });
   });
@@ -858,6 +865,7 @@ describe("written mock sittings", () => {
     expect(gradeWritingEvidence).toHaveBeenCalledTimes(3);
 
     const graded = await view(id);
+
     expect(graded.essays).toMatchObject([{ status: "graded" }, { status: "graded" }]);
     expect(graded.review.map(({ itemId }) => itemId)).toContain(objectiveId);
     expect(graded.review.map(({ itemId }) => itemId)).not.toContain(short.id);
@@ -956,8 +964,10 @@ describe("written mock sittings", () => {
     }
 
     const id = await start(goal.id, WRITTEN);
+
     await expect(save({ id, itemId: short.id, text })).resolves.toMatchObject({ status: "saved" });
     await expect(save({ id, itemId: long.id, text })).resolves.toMatchObject({ status: "saved" });
+
     await submitMockSection({ blockId: id, input: UTC, section: 0 });
 
     await expect(gradeMockEssays({ blockId: id, input: UTC })).resolves.toMatchObject({
@@ -1020,6 +1030,7 @@ describe("written mock sittings", () => {
     await expect(readScores(numeric)).resolves.toStrictEqual(before);
 
     await prisma.item.delete({ where: { id: short.id } });
+
     await expect(readScores(numeric)).resolves.toStrictEqual(before);
 
     const sitting = await prisma.mockExam.findFirstOrThrow({

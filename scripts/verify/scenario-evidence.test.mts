@@ -17,6 +17,7 @@ describe("compound scenario evidence", () => {
 
   it("requires the pressed flag and the failure notice together", async () => {
     const parts = ['button[aria-pressed="true"]', '[role="status"]'];
+
     await expect(hasEvidence(pageWith(parts), parts)).resolves.toBe(true);
     await expect(hasEvidence(pageWith([parts[1] ?? ""]), parts)).resolves.toBe(false);
     await expect(hasEvidence(pageWith([parts[0] ?? ""]), parts)).resolves.toBe(false);
@@ -24,9 +25,11 @@ describe("compound scenario evidence", () => {
 
   it("recognizes the lifted mind-map offer only when its stop notice is gone", async () => {
     const lifted = SCENARIOS.find((scenario) => scenario.id === "mind-maps.offer.lifted");
+
     expect(lifted?.proof).toBe("No map yet");
 
     const noStop = "[data-slot=maps-not-made]:not(:has([data-slot=limit-row]))";
+
     await expect(hasEvidence(pageWith([noStop]), lifted?.evidence ?? [])).resolves.toBe(true);
     await expect(hasEvidence(pageWith([]), lifted?.evidence ?? [])).resolves.toBe(false);
   });

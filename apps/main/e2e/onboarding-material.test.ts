@@ -62,10 +62,13 @@ test.describe("A goal sent with the learner's material", () => {
 
     await expect(attached).toContainText("Can't be read anymore");
     await expect(goalBox).toHaveValue(words);
+
     await removeNotes.click();
     await addNotes();
+
     await expect(removeNotes).toBeVisible();
     await expect(attached).not.toContainText("Can't be read");
+
     await page.getByRole("button", { name: "Build my plan" }).click();
 
     await expect(page).toHaveURL(DRAFT_URL);
@@ -77,6 +80,7 @@ test.describe("A goal sent with the learner's material", () => {
 
     expect(draft).toMatchObject({ materialIntent: "exam", sourceIds: [upload.sourceId] });
     await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+
     await resumeReads();
 
     await prisma.onboardingDraft.update({
@@ -100,6 +104,7 @@ test.describe("A goal sent with the learner's material", () => {
     await expect(material).toBeVisible();
 
     await page.getByRole("button", { name: "Looks right" }).click();
+
     await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);
 
     const goal = await prisma.goal.findFirstOrThrow({

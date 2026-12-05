@@ -167,6 +167,7 @@ describe("settlement after redundant teaching is removed", () => {
     await runOwedSettlements(user.id);
 
     const readDay = () => prisma.studySession.findUniqueOrThrow({ where: { id: session.id } });
+
     await expect(readDay()).resolves.toMatchObject({ endedAt: null, status: "active" });
 
     await writeLearnerChange({ planInputs: true, userId: user.id }, (tx) =>

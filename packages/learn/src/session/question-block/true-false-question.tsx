@@ -6,6 +6,7 @@ import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { useAnswerFeel } from "../../_components/answer-feel";
 import { AnswerOption, AnswerOptionGroup } from "../../_components/answer-option";
 import { QuestionTitle, type QuestionTitleProps } from "../../_components/question-title";
 import { useTrueFalseLabels } from "../../questions/use-true-false-labels";
@@ -114,8 +115,10 @@ export function TrueFalseQuestion({
   const canSwipe = !locked && !scrollsSideways;
   const options = allowBlank ? THREE_OPTIONS : TWO_OPTIONS;
   const shownPick = result?.answer ?? picked;
+  const { onPick } = useAnswerFeel();
 
   const pick = (answer: TrueFalseAnswer) => {
+    onPick();
     const next = isSameAnswer(picked, answer) ? null : answer;
     setPicked(next);
     onChange(next);
@@ -125,6 +128,7 @@ export function TrueFalseQuestion({
   const swipe = useSwipe({
     enabled: canSwipe,
     onSwipe: (isTrue) => {
+      onPick();
       setPicked({ isTrue });
       onChange({ isTrue });
     },

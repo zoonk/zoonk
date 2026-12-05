@@ -92,6 +92,7 @@ describe("arbitrary day minutes", () => {
         fc.integer({ max: 1440, min: 0 }),
         (blocks, planned) => {
           const minutes = getSessionMinutes({ blocks, dailyGoal: planned, planned });
+
           expect(minutes.left).toBeGreaterThanOrEqual(0);
 
           const next =

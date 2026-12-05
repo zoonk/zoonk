@@ -12,6 +12,7 @@ import {
 } from "../../provider-options";
 import { readsNoviceRules } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { getOptionCharacterTarget, getScreenCharacterTarget } from "../_utils/screen-length";
 import typedQuestionRules from "../items/item-rules/typed-question.prompt.md";
 import activityRules from "./activity.prompt.md";
 import {
@@ -23,7 +24,6 @@ import {
 import formattingRules from "./formatting.prompt.md";
 import { normalizeLessonMap } from "./lesson-map";
 import rulesTemplate from "./lesson-writer.prompt.md";
-import { getScreenCharacterTarget } from "./screen-length";
 import voiceRules from "./voice.prompt.md";
 import { fitWrittenBounds } from "./written-lesson-bounds";
 import { type WrittenLesson, writtenLessonSchema } from "./written-lesson-schema";
@@ -72,7 +72,12 @@ const [defaultModel, sharedLessonModel] = WRITER_MODELS;
  * On 18 shared lessons (18 Nov 2026), a blind Gemini judge tied GPT-6.2 Sol with Opus (+0.05 for
  * Opus, ±0.33; Opus more engaging, Sol better checks) at $41/1k against $201/1k and half the wait,
  * but a Sol-written lesson is reviewed by Opus, which caught 2 of the 6 errors Astra caught, so
- * Opus keeps writing. Gemini 4 Hydrogen scored 8.08 to Terra's 8.29 at $150/1k against $25/1k.
+ * Opus keeps writing. On 4 lessons x 2 runs (5 Dec 2026, `cost-sol-current-5-dec`) Astra caught
+ * the keys planted in Sol's drafts as it did in Opus's, and Sol with Astra's review cost $104
+ * against $371 per 1k delivered lessons with 3 weighted major problems to 12, but every reader
+ * family preferred Opus on one lesson, and the owner's blind read picked Opus on 2, Sol on none
+ * and tied 2, so Opus still writes. Gemini 4 Hydrogen scored 8.08 to Terra's 8.29 at $150/1k
+ * against $25/1k.
  */
 export function getLessonWriterModel({ reuse }: { reuse: CallReuse }): string {
   return reuse === "personal" ? defaultModel : sharedLessonModel;
@@ -110,10 +115,9 @@ function buildSystemPrompt(params: WriteLessonDraftParams): string {
     },
   });
 
-  return rules.replaceAll(
-    "{{SCREEN_CHARACTERS}}",
-    String(getScreenCharacterTarget(params.language)),
-  );
+  return rules
+    .replaceAll("{{SCREEN_CHARACTERS}}", String(getScreenCharacterTarget(params.language)))
+    .replaceAll("{{OPTION_CHARACTERS}}", String(getOptionCharacterTarget(params.language)));
 }
 
 function formatWriterPrompt(params: WriteLessonDraftParams): string {

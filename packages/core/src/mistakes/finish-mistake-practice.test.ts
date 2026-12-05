@@ -116,6 +116,7 @@ describe(finishMistakePractice, () => {
     });
 
     const seconds = result.status === "ready" ? result.result.seconds : 0;
+
     expect(seconds).toBeGreaterThanOrEqual(20);
 
     await expect(loadToday(user.id)).resolves.toMatchObject({
@@ -127,6 +128,7 @@ describe(finishMistakePractice, () => {
     });
 
     const progress = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
+
     expect(progress.totalBrainPower).toBe(2n);
     expect(progress.currentEnergy).toBeCloseTo(0.1);
 

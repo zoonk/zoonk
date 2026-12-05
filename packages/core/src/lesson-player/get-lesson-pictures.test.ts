@@ -176,10 +176,12 @@ describe(getLessonPictures, () => {
     );
 
     mockGuestSession(randomUUID());
+
     await expect(getLessonPictures({ lessonId: publicLesson.id })).resolves.toHaveLength(1);
     await expect(getLessonPictures({ lessonId: privateLesson.id })).resolves.toStrictEqual([]);
 
     mockSession(owner.id);
+
     await expect(getLessonPictures({ lessonId: privateLesson.id })).resolves.toHaveLength(1);
     await expect(getLessonPictures({ lessonId: "not-a-lesson" })).resolves.toStrictEqual([]);
   });
@@ -235,6 +237,7 @@ describe(getLessonPictures, () => {
     });
 
     const fresh = await getPlayableLibraryLesson({ lessonId: lesson.id });
+
     expect(fresh?.status === "ready" && fresh.lesson.steps).toHaveLength(3);
 
     await prisma.step.updateMany({

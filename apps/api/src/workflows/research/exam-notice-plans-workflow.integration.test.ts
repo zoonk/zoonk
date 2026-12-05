@@ -63,6 +63,7 @@ describe(examNoticePlansWorkflow, () => {
 
     try {
       const run = await start(examNoticePlansWorkflow, [{ examBlueprintId: blueprint.id }]);
+
       await expect(run.returnValue).resolves.toBeUndefined();
 
       await expect(

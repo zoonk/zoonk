@@ -15,6 +15,7 @@ describe("browser API routing", () => {
     vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "preview");
     vi.stubEnv("NEXT_PUBLIC_VERCEL_TARGET_ENV", target);
     vi.stubGlobal("location", { origin });
+
     expect(getBrowserApiUrl()).toBe(origin);
   });
 
@@ -23,12 +24,14 @@ describe("browser API routing", () => {
     (environment) => {
       vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", environment);
       vi.stubGlobal("location", { origin: "https://www.zoonk.com" });
+
       expect(getBrowserApiUrl()).toBe(API_URL);
     },
   );
 
   it("keeps the API origin during server rendering", () => {
     vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "preview");
+
     expect(getBrowserApiUrl()).toBe(API_URL);
   });
 });

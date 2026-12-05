@@ -314,6 +314,7 @@ function gapBetween(box: Bounds, other: Bounds): number {
 
 async function expectNamesOffTheirLines() {
   await expect.element(page.getByRole("slider", { name: "Move the line Revenue" })).toBeVisible();
+
   const revenue = lineName("Revenue");
   const cost = lineName("Cost");
 
@@ -325,7 +326,9 @@ describe("line crossing chart", () => {
   it("keeps the normal-width break-even axis values", async () => {
     await atViewport(WIDE, async () => {
       openActivity({ content: breakEven, template: "lineCrossing" });
+
       await expect.element(page.getByRole("slider", { name: "Move the line Cost" })).toBeVisible();
+
       const plot = document.querySelector("figure svg clipPath rect");
 
       if (!plot) {
@@ -395,9 +398,11 @@ describe("line crossing chart", () => {
         }
 
         expect(labels.map((node) => node.textContent)).toContain("0");
+
         const title = document.querySelector('[data-slot="plot-axis-title-y"]')!;
         const card = document.querySelector('[data-slot="activity-plot"]')!.getBoundingClientRect();
         const box = title.getBoundingClientRect();
+
         expect(box.left).toBeGreaterThanOrEqual(card.left);
         expect(box.right).toBeLessThanOrEqual(card.right);
         expect(labels.map((node) => node.textContent)).toStrictEqual(ticks);
@@ -448,6 +453,7 @@ describe("line crossing chart", () => {
   it("keeps every handle inside the chart at both ends of each line's range", async () => {
     await atViewport(PHONE, async () => {
       openActivity({ template: "lineCrossing" });
+
       await expect(handlesOutsideAtEachEnd(["Supply", "Demand"])).resolves.toStrictEqual([]);
     });
   });
@@ -455,6 +461,7 @@ describe("line crossing chart", () => {
   it("keeps every handle inside the chart at both ends of each line's range, moved up and down", async () => {
     await atViewport(PHONE, async () => {
       openActivity({ content: breakEven, template: "lineCrossing" });
+
       await expect(handlesOutsideAtEachEnd(["Cost", "Revenue"])).resolves.toStrictEqual([]);
     });
   });
@@ -462,6 +469,7 @@ describe("line crossing chart", () => {
   it("keeps a flat line's handle on the chart when its slide would leave it", async () => {
     await atViewport(PHONE, async () => {
       openActivity({ content: flatCost, template: "lineCrossing" });
+
       await expect(handlesOutsideAtEachEnd(["Cost", "Revenue"])).resolves.toStrictEqual([]);
     });
   });
@@ -534,6 +542,7 @@ describe("line crossing chart", () => {
       const wide = plotBounds().right;
 
       await page.viewport(NARROW.width, NARROW.height);
+
       await expect.poll(() => plotBounds().right).toBeLessThan(wide);
 
       const supply = page.getByRole("slider", { name: "Move the line Supply" }).element();
@@ -591,6 +600,7 @@ describe("line crossing chart", () => {
 
     await atViewport(NARROW, async () => {
       openActivity({ template: "lineCrossing" });
+
       await expect(beforeOverAHandle(["Supply", "Demand"])).resolves.toStrictEqual([]);
     });
   });

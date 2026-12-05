@@ -1,0 +1,303 @@
+{
+  "questions": [
+    {
+      "answerIndex": 0,
+      "level": "A1",
+      "options": [
+        "$5",
+        "$4",
+        "$3",
+        "$2"
+      ],
+      "passage": "Today's prices\nCoffee: $2\nTea: $3\nOrange juice: $4\nApple juice: $5",
+      "question": "Quanto custa o suco de maçã?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 0,
+      "level": "A1",
+      "options": [
+        "Na mesa da cozinha.",
+        "Perto da porta da frente.",
+        "Na mesa da sala.",
+        "Perto da porta da cozinha."
+      ],
+      "passage": "Emma, your keys are on the kitchen table. Your phone is by the front door. Mom",
+      "question": "Onde estão as chaves de Emma?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 3,
+      "level": "A1",
+      "options": [
+        "Ônibus 4",
+        "Ônibus 8",
+        "Ônibus 7",
+        "Ônibus 6"
+      ],
+      "passage": "Bus six goes to the library. Bus four goes to the mall, and bus eight goes to the park.",
+      "question": "Qual ônibus vai para a biblioteca?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "A1",
+      "options": [
+        "Meio-dia.",
+        "Duas da tarde.",
+        "Três da tarde.",
+        "Uma da tarde."
+      ],
+      "passage": "Hi, Emma! I have lunch at twelve and work at three. Can we meet at the park at two?",
+      "question": "Para que horas a pessoa sugere o encontro com Emma?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 3,
+      "level": "A2",
+      "options": [
+        "Visita ao zoológico e caminhada no parque.",
+        "Visita ao aquário e caminhada no parque.",
+        "Visita ao zoológico e passeio de barco.",
+        "Visita ao aquário e passeio de barco."
+      ],
+      "passage": "Hi Emma! We planned to visit the zoo before lunch and walk in the park later. But it rained this morning in Seattle, so we went to the aquarium before lunch. We took a boat ride when the sun came out this afternoon.",
+      "question": "Na mensagem para Emma, quais passeios aconteceram antes do almoço e à tarde, nessa ordem?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "A2",
+      "options": [
+        "Perto do parque, com cozinha grande.",
+        "Perto da biblioteca, com cozinha pequena.",
+        "Perto do parque, com cozinha pequena.",
+        "Perto da biblioteca, com cozinha grande."
+      ],
+      "passage": "We looked at two apartments today. The one near the library has a big kitchen, but we can't bring our dog. The one by the park has a small kitchen. The owner there says our dog can live with us.",
+      "question": "Onde fica o apartamento em que o cachorro pode morar e como é a cozinha de lá?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "A2",
+      "options": [
+        "Quinta-feira, às quatro.",
+        "Terça-feira, às duas.",
+        "Quinta-feira, às duas.",
+        "Terça-feira, às quatro."
+      ],
+      "passage": "Your eye exam was set for Tuesday at two. We moved it to Thursday, but the time stays the same. We close at four that day, so call before then if you have questions.",
+      "question": "Para que dia e horário ficou marcado o exame de vista?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 3,
+      "level": "A2",
+      "options": [
+        "Pegar o almoço, encontrar Emma na piscina e comer no parque.",
+        "Encontrar Emma na piscina, pegar o almoço e comer no parque.",
+        "Encontrar Emma na piscina, comer no parque e pegar o almoço.",
+        "Pegar o almoço, comer no parque e encontrar Emma na piscina."
+      ],
+      "passage": "On Saturday, let's pick up lunch at the diner. Then we'll take it to the park and eat there. Emma can meet us at the pool when we're done eating.",
+      "question": "Qual é a ordem dos planos para sábado?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 3,
+      "level": "B1",
+      "options": [
+        "Jamal ensinou a alterar uma reserva de quarto.",
+        "Uma alteração de reserva tomou mais tempo que o esperado.",
+        "Trabalhar sem ajuda era a melhor forma de mostrar competência.",
+        "Pedir ajuda facilitou a adaptação ao novo trabalho."
+      ],
+      "passage": "Hi Emma, I finished my first week at the hotel. On Monday, I spent twenty minutes trying to change a room reservation before I finally called Jamal over. He showed me how to do it in two minutes. I thought being new meant showing I could handle things on my own. By Friday, though, I realized I was learning the job much faster when I asked for help.",
+      "question": "Qual é a ideia principal da mensagem para Emma?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 0,
+      "level": "B1",
+      "options": [
+        "Para que a turma prestasse atenção à textura da massa.",
+        "Para que a turma deixasse para experimentar a receita em casa.",
+        "Para que a turma medisse com mais cuidado o tempo de preparo.",
+        "Para que a turma aprendesse primeiro a evitar que a massa grudasse."
+      ],
+      "passage": "In today's baking class, Priya waited until the end to hand out the bread recipe. She wanted us to notice how the dough felt as we worked it. With the recipe in front of us, she said, we'd probably watch the clock instead of paying attention to the dough. She also showed us how to keep it from sticking to our hands and suggested trying the recipe at home.",
+      "question": "Por que Priya só entregou a receita no fim da aula?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "B1",
+      "options": [
+        "Porque a passagem da manhã custava menos que a do próximo trem.",
+        "Porque queria aproveitar a viagem para passar a noite com Noah.",
+        "Porque o próximo trem chegaria tarde demais para pegar o ônibus.",
+        "Porque a pessoa no guichê só tinha lugar no trem da manhã."
+      ],
+      "passage": "Hey, Emma, I missed my train out of Chicago. The ticket agent offered me a seat on the next one, but it gets in after the last bus to your place. A ticket for the morning train costs the same, so I chose that one instead. I'll stay with Noah tonight since he lives near the station.",
+      "question": "Por que a pessoa que deixou o recado para Emma escolheu o trem da manhã em vez do próximo trem?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 0,
+      "level": "B1",
+      "options": [
+        "Conversar sobre o que deu certo nas peças do grupo.",
+        "Passar o encontro inteiro fazendo as próprias peças de cerâmica.",
+        "Aprender a fazer alças de caneca que não quebrem.",
+        "Olhar as peças prontas sem conversar sobre como foram feitas."
+      ],
+      "passage": "I know some people at the pottery club want us to spend the whole hour making things. I like that part too, but to me, the best part of our meetings is when we look at what everyone made and talk about what worked. Last week, for example, Ava showed us why the handle on her mug kept breaking.",
+      "question": "De que parte dos encontros do clube de cerâmica a pessoa que fala mais gosta?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "B2",
+      "options": [
+        "Continua preferindo o formato antigo e vê a mudança como um transtorno.",
+        "Reconhece a vantagem do novo formato, apesar da resistência inicial.",
+        "Vê a mudança como uma boa ideia que apoiou desde o começo.",
+        "Considera a mudança apenas visual, sem efeito na revisão das informações."
+      ],
+      "passage": "When the office switched from individual project updates to a shared weekly report, I left my old template right where it was. I knew exactly how to fit a week's work on that page, and with six people editing one file, even the headings seemed up for debate. On Thursday, though, Priya spotted a delivery date I'd copied from last month's schedule. Under the old system, she'd never have seen my report. The template is still on my desktop. I haven't opened it since.",
+      "question": "Como a pessoa que escreveu o texto passou a encarar o relatório semanal compartilhado?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 1,
+      "level": "B2",
+      "options": [
+        "O teste confirma que há pouca procura por assentos no ponto de ônibus.",
+        "O teste subestima a procura por assentos no ponto de ônibus.",
+        "O teste mostra que os passageiros preferem o muro mesmo quando há bancos disponíveis.",
+        "O teste indica que os bancos foram recolhidos depois que o movimento diminuiu."
+      ],
+      "passage": "The city's report calls the benches installed on a trial basis beside the Maple Avenue bus stop \"lightly used.\" The volunteer with the clipboard came at ten on Tuesday mornings, when the grocery store across the street was still waiting for its first rush. By five, people coming out with shopping bags were taking turns sitting on the low wall beside the bus stop. The benches had already been brought inside for the day, as required by the trial rules. In the report, the column for evening use is blank.",
+      "question": "O que o texto leva o leitor a concluir sobre a avaliação dos bancos da Maple Avenue?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "B2",
+      "options": [
+        "A oportunidade de experimentar pratos que não conhecia e ampliar seu repertório na cozinha.",
+        "A rapidez com que consegue preparar o jantar seguindo as instruções da receita.",
+        "A facilidade de começar a cozinhar sem ter de escolher o que fazer.",
+        "A economia no jantar em comparação com a compra dos ingredientes no mercado."
+      ],
+      "passage": "So I tried one of those meal kits last week. I made a dish I'd never heard of, and the card said twenty minutes, which apparently doesn't include peeling those tiny stickers off everything. For what two dinners cost, I could've bought groceries for three. But on Wednesday I got home, saw the bag marked Wednesday, and got straight to work. Usually I'd still be staring into the fridge at seven, waiting for inspiration. Anyway, there's another box coming Monday.",
+      "question": "O que mais parece ter convencido a pessoa a continuar com o serviço de kits de refeições?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "B2",
+      "options": [
+        "Melhorar o sinal de celular na rua bastaria para o novo sistema funcionar bem.",
+        "O aplicativo é útil, mas não deveria ser a única forma de pagamento.",
+        "Instalar pontos de recarga na rua seria a melhor maneira de resolver o problema.",
+        "A facilidade de renovar o tempo à distância compensa os problemas com o aplicativo."
+      ],
+      "passage": "I used the city's new parking app downtown, and sure, it was nice to add time from the coffee shop. Then my phone died on Saturday, and the meter on Oak Street had a sticker where the coin slot used to be. While I was looking for somewhere to charge my phone, I watched a guy with a full battery walk halfway down the block just to get a signal. I had plenty of quarters in the cup holder, too.",
+      "question": "Que ponto a pessoa sugere ao contar o que aconteceu com o parquímetro da Oak Street?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "Porque a volta à pista funciona como um pedido de desculpas aceito e encerra a briga sem precisar de diálogo.",
+        "Porque as irmãs conseguem compartilhar um momento de carinho sem que o filme dê por resolvido o desentendimento.",
+        "Porque a música transforma a cena numa despedida da pista, deixando a relação entre as irmãs em segundo plano.",
+        "Porque a volta interrompida revela que as irmãs já não conseguem sentir juntas o prazer que a pista lhes dava."
+      ],
+      "passage": "For most of its running time, the film about two sisters clearing out a shuttered roller rink seems almost perversely averse to a payoff. A quarrel over a missing cash box peters out when one sister finds the screws she needs for a shelf. An apology, if that's what it is, gets drowned out by a floor buffer. So when the old closing song comes on, I braced for the film to cash in. The sisters make it halfway around the rink before one peels off to finish stacking chairs. The other keeps skating. It's the first time I haven't minded a movie asking me to get misty over a song.",
+      "question": "Por que a cena final comove quem escreveu a resenha, apesar da desconfiança inicial?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 3,
+      "level": "C1",
+      "options": [
+        "Dar prioridade às marcas mais antigas ao decidir o que deve permanecer.",
+        "Poupar as áreas em que a restauração pode afetar o funcionamento do móvel.",
+        "Distinguir as marcas feitas de propósito das que surgiram sem intenção.",
+        "Valorizar as marcas que ajudam a entender como o móvel era usado."
+      ],
+      "passage": "At our museum in Philadelphia, visitors sometimes ask when we're going to finish the desk with the pale patch by the handle. Well, we have. That's where somebody's thumb landed every time they opened the drawer. The white ring from a flowerpot, which had been there longer than some of us had been alive, we took out. On paper, both are changes to the original surface. But when I show an apprentice how that drawer sticks, my thumb goes straight to the patch. I barely have to say a word after that.",
+      "question": "Que critério orienta a avaliação das marcas na mesa, segundo a pessoa entrevistada?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 0,
+      "level": "C1",
+      "options": [
+        "Aproveita a liberdade que ganhou sem precisar apagar o apego ao restaurante.",
+        "Vê os passeios de sábado como uma distração da vontade de voltar.",
+        "Considera a saudade um resquício do hábito, sem peso na vida atual.",
+        "Atribui o desconforto com a venda às mudanças feitas pelos novos donos."
+      ],
+      "passage": "For a while after I sold the diner, I'd catch myself turning onto the old block on my way to the grocery store. I told that story as a joke, usually before anybody could ask how I was holding up. Then the new owners took my booth out, and I went home and dug up a picture of it. It's on my fridge now, right next to the train schedule. On Saturdays I actually get to take the train into Chicago. Funny, when I signed the papers, I figured I'd have to pick which story to tell.",
+      "question": "Como a pessoa encara hoje a decisão de vender o restaurante?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 2,
+      "level": "C2",
+      "options": [
+        "A avaliação que o leitor fez da conduta de Emma na briga antes de ter motivo para condená-la.",
+        "A medida em que admitir suas próprias falhas permite a Emma reparar o dano que causou à irmã.",
+        "O critério pelo qual o leitor tomou a franqueza de Emma como prova de que seu relato era completo.",
+        "A decisão do romance de deixar o leitor julgar se a partida da irmã foi uma reação proporcional à briga."
+      ],
+      "passage": "For most of this novel, Emma's account of her sister's departure seems almost ostentatiously fair. She reproduces the unflattering things she said at breakfast, gives her sister the better jokes, and declines to speculate about the note left on the kitchen table. I would call her acquitted rather than innocent. In the final chapter we learn, almost in passing, that the note was the second one her sister had written. We never see the first. A clumsier novelist would have supplied it and let us congratulate ourselves on reversing our verdict. Here there is no new version of the quarrel to endorse. There is only the awkward recollection of how readily we took Emma's willingness to look bad on one page as assurance that she had shown us what mattered on the others.",
+      "question": "Na resenha, o que a escolha de “absolvida”, em vez de “inocente”, põe em questão?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 0,
+      "level": "C2",
+      "options": [
+        "Permite ler o detalhe deslocado como indício de quando a mudança deixou de parecer reversível.",
+        "Permite mostrar que, diante dos registros, a lembrança ainda situa com mais precisão o anúncio da mudança.",
+        "Permite separar o núcleo confiável da lembrança dos detalhes de ambientação que se acumularam com o tempo.",
+        "Permite explicar por que o gesto do pai ficou mais nítido na lembrança do que o anúncio da mudança."
+      ],
+      "passage": "For years I remembered my father telling me we were moving to Denver while I was scraping frost off the windshield. My mother's calendar puts the announcement in August, and a photograph from that afternoon shows me barefoot on the driveway. I have no quarrel with either exhibit. Without them, the frost would be merely atmospheric, the sort of embellishment a reader might kindly overlook. As it happens, the first frost was when my father finally took the house key off his ring. Until then, I kept expecting him to tell me the move was off. I haven't come to trust the remembered scene any more than I did when I opened the calendar. I have, however, stopped calling August the month when I found out.",
+      "question": "Que papel a correção da data tem na construção do argumento do ensaio?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 0,
+      "level": "C2",
+      "options": [
+        "Faz a possibilidade de sentar sem consumir soar como um prêmio.",
+        "Faz da aparência sem graça do banco uma piada sobre a qualidade dos brindes.",
+        "Faz da volta do banco uma estratégia da loja para atrair mais fregueses.",
+        "Faz da gentileza da caixa um exemplo do bom atendimento que a loja oferece."
+      ],
+      "passage": "It's twelve forty here in Cleveland, and somebody has finally put a bench back outside the grocery store. Not a handsome bench. You wouldn't put it on a postcard unless you were trying to get somebody to stop visiting. But the old one went when the entryway was redone, and for six months the only way to sit down on that block was to order something. Yesterday I watched a cashier on her break move her lunch bag so a man with two shopping carts could sit. No purchase necessary. That's usually where I tell you what the lucky caller gets.",
+      "question": "Que efeito o locutor cria ao usar, logo depois da cena no banco, uma expressão típica de promoções?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 2,
+      "level": "C2",
+      "options": [
+        "Prepara a proposta de completar a contagem com uma estimativa das viagens que as pessoas fariam.",
+        "Apresenta o ônibus de maior capacidade como alternativa a oferecer um serviço em horário mais tarde.",
+        "Usa um caso em que a contagem funciona para mostrar onde ela deixa de servir.",
+        "Sustenta que a equipe de orçamento pode decidir sobre o horário noturno com os números já registrados."
+      ],
+      "passage": "Look, as a transit planner, I'd keep the spreadsheet. I know that's not what you expected me to say.\n\nNo, because you just said half those trips aren't in it.\n\nHalf the trips people would make. That's different. For deciding whether to send a bigger bus at eight, a head count is just the thing. But we're talking about whether to run anything after ten.\n\nFrom the budget side, I'd need something to put in that cell.\n\nSure. It's the blank I'd like to keep. Put a zero in it and suddenly the spreadsheet can make the decision for you.",
+      "question": "Que papel a defesa inicial da planilha desempenha no argumento de quem planeja o transporte?",
+      "skill": "listening"
+    }
+  ]
+}

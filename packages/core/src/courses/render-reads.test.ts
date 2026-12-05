@@ -116,6 +116,7 @@ describe("public catalog render reads", () => {
     };
 
     const counts = await countDatabaseStatements<unknown>(readers[name]);
+
     expect(counts.writes).toBe(0);
 
     const expected = {

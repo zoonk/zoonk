@@ -16,6 +16,7 @@ describe("language supporting render reads", () => {
     const { conversation, user } = await liveCallFixture();
     mockSession(user.id);
     const counts = await countDatabaseStatements(() => getLanguageConversation(conversation.id));
+
     expect(counts.writes).toBe(0);
     expect(counts.result.status).toBe("ready");
   });
@@ -27,6 +28,7 @@ describe("language supporting render reads", () => {
     await pronunciationReviewFixture({ userId: user.id, wordId: word.id });
     mockSession(user.id);
     const counts = await countDatabaseStatements(() => getPronunciationReviews());
+
     expect(counts.writes).toBe(0);
     expect(counts.result.status === "ready" && counts.result.reviews.sentences).toHaveLength(1);
   });
@@ -50,6 +52,7 @@ describe("language supporting render reads", () => {
 
     mockSession(user.id);
     const counts = await countDatabaseStatements(() => getMistakePattern(pattern.id));
+
     expect(counts.writes).toBe(0);
     expect(counts.result.status).toBe("ready");
   });

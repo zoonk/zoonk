@@ -28,6 +28,7 @@ describe("starting a skipped Focus test alongside a plan-input writer", () => {
     }
 
     const results = await completed;
+
     expect(results.filter((result) => result.status === "rejected")).toStrictEqual([]);
     await expect(started).resolves.toMatchObject({ status: "ready" });
 

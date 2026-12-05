@@ -157,6 +157,7 @@ async function expectWrappedLoop() {
   }
 
   const words = lineRows(4).flatMap((row) => row.text.trim().split(/\s+/u));
+
   expect(words).toStrictEqual(LOOP.trim().split(/\s+/u));
   expect(lineRows(3)[0]?.start).toBeGreaterThan(lineRows(2)[0]?.start ?? Infinity);
 }
@@ -193,17 +194,22 @@ describe("a code runner in a language our servers run", () => {
 
     await lineThree().fill('        System.out.println("Hello?");');
     await userEvent.keyboard("{Enter}");
+
     await expect.element(page.getByText("Add Java to the greeting.")).toBeVisible();
     expect(page.getByText("Not quite", { exact: true }).query()).toBeNull();
 
     await userEvent.keyboard("{Control>}{Enter}{/Control}");
     await expectVerdict("Not quite");
+
     expect(adapters.runCode).toHaveBeenCalledOnce();
     expect(adapters.checkStep).toHaveBeenCalledOnce();
 
     await page.getByRole("button", { name: "Show working code" }).click();
+
     await expect.element(page.getByText('"Hello, Java"', { exact: true })).toBeVisible();
+
     await page.getByRole("button", { name: "Show your code" }).click();
+
     await expect.element(page.getByText('"Hello?"', { exact: true })).toBeVisible();
   });
 
@@ -222,15 +228,22 @@ describe("a code runner in a language our servers run", () => {
     });
 
     await expect.element(page.getByText("Main.java", { exact: true })).toBeVisible();
+
     await lineThree().fill('        System.out.println("Hello, Java");');
     await runButton().click();
 
     await expect.element(page.getByText("Starting…", { exact: true })).toBeVisible();
+
     compiled.resolve(null);
+
     await expect.element(page.getByText("Compiling…", { exact: true })).toBeVisible();
+
     ran.resolve(null);
+
     await expect.element(page.getByText("Running…", { exact: true })).toBeVisible();
+
     finished.resolve(printed("Hello, Java\n"));
+
     await expect.element(page.getByText("Hello, Java", { exact: true }).first()).toBeVisible();
     await expect.element(page.getByText("Running…", { exact: true })).not.toBeInTheDocument();
 
@@ -266,23 +279,33 @@ describe("a code runner in a language our servers run", () => {
     const runAt = run();
 
     await lineThree().fill('        System.out.println("Hello, Java");');
+
     expect(run(), "the first edit leaves Run where it was").toStrictEqual(runAt);
+
     const height = panel();
 
     await runButton().click();
+
     await expect.element(page.getByText("Starting…", { exact: true })).toBeVisible();
     expect(panel()).toBe(height);
+
     compiled.resolve(null);
+
     await expect.element(page.getByText("Compiling…", { exact: true })).toBeVisible();
     expect(panel()).toBe(height);
+
     ran.resolve(null);
+
     await expect.element(page.getByText("Running…", { exact: true })).toBeVisible();
     expect(panel()).toBe(height);
+
     finished.resolve(printed("Hello, Java\n"));
+
     await expect.element(page.getByText("Running…", { exact: true })).not.toBeInTheDocument();
     expect(panel()).toBe(height);
 
     await lineThree().fill('        System.out.println("Hi, Java");');
+
     await expect.element(page.getByText(STALE)).toBeVisible();
     expect(run(), "an edit after a run leaves Run where it was").toStrictEqual(runAt);
   });
@@ -293,17 +316,24 @@ describe("a code runner in a language our servers run", () => {
     openJava(async () => (outcomes.shift() ?? (async () => printed("")))());
 
     await runButton().click();
+
     await expect.element(page.getByText("Hello", { exact: true }).first()).toBeVisible();
+
     await lineThree().fill('        System.out.println("Hi");');
+
     await expect.element(page.getByText(STALE)).toBeVisible();
 
     await runButton().click();
+
     await expect.element(page.getByText(STALE)).not.toBeInTheDocument();
+
     finished.resolve(printed("Hi\n"));
+
     await expect.element(page.getByText("Hi", { exact: true }).first()).toBeVisible();
     await expect.element(page.getByText(STALE)).not.toBeInTheDocument();
 
     await lineThree().fill('        System.out.println("Hey");');
+
     await expect.element(page.getByText(STALE)).toBeVisible();
   });
 
@@ -320,6 +350,7 @@ describe("a code runner in a language our servers run", () => {
 
     openJava(async () => outcomes.shift() ?? printed(""));
     await runButton().click();
+
     await expect.element(page.getByText("Line 3: ';' expected")).toBeVisible();
     expect(page.getByText("1 error").query()).toBeNull();
 
@@ -340,6 +371,7 @@ describe("a code runner in a language our servers run", () => {
     );
 
     await runButton().click();
+
     await expect.element(page.getByText("The program ran out of memory.")).toBeVisible();
 
     await expect
@@ -361,9 +393,12 @@ describe("a code runner in a language our servers run", () => {
     await expect.element(page.getByText("Running Java code needs a connection.")).toBeVisible();
 
     await page.getByRole("button", { name: "Try again" }).click();
+
     await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
+
     await lineThree().fill('        System.out.println("Hi");');
     await page.getByRole("button", { name: "Try again" }).click();
+
     await expect.element(page.getByText("Hello", { exact: true }).first()).toBeVisible();
 
     expect(requests).toHaveLength(3);
@@ -381,10 +416,15 @@ describe("a code runner in a language our servers run", () => {
     });
 
     await runButton().click();
+
     await expect.element(page.getByText("We couldn't run your code.")).toBeVisible();
+
     await page.getByRole("button", { name: "Try again" }).click();
+
     await expect.poll(() => requests).toHaveLength(2);
+
     await page.getByRole("button", { name: "Try again" }).click();
+
     await expect.element(page.getByText("Hello", { exact: true }).first()).toBeVisible();
 
     expect(requests[1]).toBe(requests[0]);
@@ -404,6 +444,7 @@ describe("a code runner in a language our servers run", () => {
 
     await expect.element(page.getByText("Hello, Java", { exact: true }).first()).toBeVisible();
     await expect.element(page.getByText(STALE)).not.toBeInTheDocument();
+
     await checkActivity();
     await expectVerdict("Correct!");
 
@@ -435,10 +476,15 @@ describe("a code runner in a language our servers run", () => {
     openJava(async () => outcomes.shift() ?? printed(""));
 
     await runButton().click();
+
     await expect.element(page.getByText("Hello", { exact: true }).first()).toBeVisible();
+
     await lineThree().fill('        System.out.println("Hi");');
+
     await expect.element(page.getByText(STALE)).toBeVisible();
+
     await runButton().click();
+
     await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
     await expect.element(page.getByText(STALE)).toBeVisible();
   });
@@ -480,6 +526,7 @@ describe("a code runner in a language our servers run", () => {
     });
 
     await runButton().click();
+
     await expect.element(runButton()).toHaveAttribute("aria-busy", "true");
     await expect.element(page.getByText("Hello", { exact: true }).first()).toBeVisible();
     expect(requests).toStrictEqual([requests[0], requests[0]]);
@@ -488,12 +535,14 @@ describe("a code runner in a language our servers run", () => {
   it("says the code didn't run when the server couldn't run it", async () => {
     openJava(async () => ({ status: "unavailable" }));
     await runButton().click();
+
     await expect.element(page.getByText("We couldn't run your code.")).toBeVisible();
   });
 
   it("puts Subscribe in Run's place when the day's runs are used up", async () => {
     openJava(async () => ({ period: "day", status: "limitReached", tier: "free" }));
     await runButton().click();
+
     await expect.element(page.getByText("No more code runs today")).toBeVisible();
     await expect.element(page.getByRole("link", { name: "Subscribe" })).toBeVisible();
     expect(runButton().query()).toBeNull();
@@ -509,6 +558,7 @@ describe("a code runner in a language our servers run", () => {
 
     openJava(runCode);
     await runButton().click();
+
     await expect.element(page.getByText("No more code runs today")).toBeVisible();
     await expect.element(page.getByText("More tomorrow.")).toBeVisible();
     expect(page.getByRole("link", { name: "Subscribe" }).query()).toBeNull();
@@ -516,12 +566,14 @@ describe("a code runner in a language our servers run", () => {
 
     await lineThree().fill('        System.out.println("Hi");');
     await userEvent.keyboard("{Enter}");
+
     expect(runCode).toHaveBeenCalledOnce();
   });
 
   it("puts making an account in Run's place when running needs one", async () => {
     openJava(async () => ({ status: "signUpRequired" }));
     await runButton().click();
+
     await expect.element(page.getByText("This needs a free account")).toBeVisible();
     await expect.element(page.getByRole("link", { name: "Create a free account" })).toBeVisible();
     expect(runButton().query()).toBeNull();
@@ -532,10 +584,13 @@ describe("a code runner in a language our servers run", () => {
     openJava(async () => outcomes.shift() ?? printed("Hello\n"));
 
     await runButton().click();
+
     await expect.element(page.getByText("Take a short break.").first()).toBeVisible();
     await expect.element(runButton()).toBeDisabled();
     await expect.element(runButton()).toBeEnabled();
+
     await runButton().click();
+
     await expect.element(page.getByText("Hello", { exact: true }).first()).toBeVisible();
   });
 
@@ -550,10 +605,12 @@ describe("a code runner in a language our servers run", () => {
     };
 
     openJava(async () => printed("Hello\n"), commented);
+
     await expect.element(lineThree()).toHaveValue(gluedIndent("    return total;"));
     expect(returnColor()).toContain("italic");
 
     await lineThree().fill("    return total; } */");
+
     await expect.poll(returnColor).toContain("italic");
   });
 
@@ -570,11 +627,14 @@ describe("a code runner in a language our servers run", () => {
       await runButton().click();
 
       const values = page.getByText("Check complete Keep the spaces", { exact: true });
+
       await expect.element(values.first()).toBeVisible();
+
       const printedValue = values.first().element();
       const expectedValue = values.last().element();
       const printedBox = printedValue.getBoundingClientRect();
       const expectedBox = expectedValue.getBoundingClientRect();
+
       expect(printedValue.textContent).toBe(output);
       expect(expectedValue.textContent).toBe(output);
       expect(expectedBox.top).toBeGreaterThan(printedBox.bottom);
@@ -606,10 +666,13 @@ describe("a code runner in a language our servers run", () => {
       await page.getByRole("button", { name: "Continue" }).click();
 
       const recap = page.getByRole("button", { name: /^From the lesson/u });
+
       await expect.element(recap).toBeVisible();
+
       await runButton().click();
 
       const printedValue = page.getByText("Hello?", { exact: true });
+
       await expect.element(printedValue).toBeVisible();
 
       expect(recap.element().getBoundingClientRect().top).toBeGreaterThan(
@@ -617,9 +680,12 @@ describe("a code runner in a language our servers run", () => {
       );
 
       await recap.click();
+
       await expect.element(recap).toHaveAttribute("aria-expanded", "true");
+
       const recapPanel = document.querySelector('[data-slot="lesson-recap-row"]');
       const output = recapPanel?.querySelector("pre");
+
       expect(output?.checkVisibility()).toBe(true);
       expect(output?.textContent).toBe(result);
 
@@ -648,6 +714,7 @@ describe("a code runner in a language our servers run", () => {
       expect(runPosition()).toStrictEqual(position);
 
       await lineThree().fill('        System.out.println("Hello, Java");');
+
       await expect.element(page.getByText(STALE)).toBeVisible();
       expect(runPosition()).toStrictEqual(position);
 
@@ -669,6 +736,7 @@ describe("a code runner in a language our servers run", () => {
       await lineFour().fill(LOOP);
 
       await expectWrappedLoop();
+
       expect(lineRows(3)[0]?.start).toBeCloseTo((lineRows(2)[0]?.start ?? 0) + 4 * column(), 0);
     });
 
@@ -707,18 +775,22 @@ describe("a code runner in a language our servers run", () => {
           }
 
           const line = page.getByText(phase, { exact: true });
+
           // oxlint-disable-next-line no-await-in-loop -- Each phase shows in turn.
           await expect.element(line).toBeVisible();
+
           const shown = line.element();
           const text = document.createRange();
           text.selectNodeContents(shown);
           const cell = shown.parentElement?.getBoundingClientRect();
+
           expect(text.getBoundingClientRect().right).toBeLessThanOrEqual(cell?.right ?? 0);
           expect(text.getClientRects()).toHaveLength(1);
           expect(panel()).toBe(height);
         }
 
         finished.resolve(printed("Hello, Java\n"));
+
         await expect.element(page.getByText("Compiling…", { exact: true })).not.toBeInTheDocument();
       } finally {
         document.documentElement.style.fontSize = "";
@@ -736,7 +808,9 @@ describe("a code runner in a language our servers run", () => {
       };
 
       openJava(async () => printed("Hello\n"), mathLine);
+
       await expect.element(page.getByText("Main.java")).toBeVisible();
+
       const line = document.querySelectorAll('[data-slot="code-line"]')[3];
       const runs = [...(line?.querySelectorAll("span") ?? [])].map((run) => run.textContent ?? "");
 

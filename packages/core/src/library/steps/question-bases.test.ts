@@ -132,6 +132,7 @@ describe(findQuestionBases, () => {
 
   it("finds nothing for questions without a basis", () => {
     const lesson = lessonWith({ basis: null, question: CALCULATION });
+
     expect(find(lesson).bases.map((basis) => basis.question)).toStrictEqual([WHY_CHECK]);
   });
 });

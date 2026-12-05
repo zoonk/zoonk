@@ -18,6 +18,7 @@ describe(highlightCode, () => {
     assert(
       property(string(), (code) => {
         const lines = highlightCode(code, "js");
+
         expect(lines.map((line) => codeLineText(line))).toStrictEqual(code.split("\n"));
       }),
     );

@@ -73,6 +73,7 @@ test.describe("Own level API", () => {
     expect([read.status(), oldMutation.status()]).toStrictEqual([405, 405]);
 
     const untouched = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(untouched.details).toMatchObject({ level: "basic" });
 
     const raise = await apiContext.post(`/v1/goals/${goal.id}/plan/own-level`, {

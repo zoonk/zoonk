@@ -68,6 +68,7 @@ describe(transcribeWithAzureSpeech, () => {
     expect(result?.provenance.costUsd).toBeCloseTo(0.00036);
 
     const [url, init] = network.mock.calls[0] ?? [];
+
     expect(url).toMatch(/^https:\/\/westeurope\.api\.cognitive\.microsoft\.com\//u);
     expect(init?.headers).toStrictEqual({ "Ocp-Apim-Subscription-Key": "azure-test-key" });
 
@@ -78,6 +79,7 @@ describe(transcribeWithAzureSpeech, () => {
     }
 
     const definition = form.get("definition");
+
     expect(form.get("audio")).toBeInstanceOf(Blob);
 
     expect(typeof definition === "string" && JSON.parse(definition)).toStrictEqual({

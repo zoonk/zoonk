@@ -237,12 +237,15 @@ describe(setStudyBlockSkipped, () => {
     await settleSessionDay({ sessionId: session.id, timeZone: TIME_ZONE, userId: user.id });
 
     const immediately = await rows();
+
     expect(immediately.map(({ id }) => id)).toStrictEqual(before.map(({ id }) => id));
 
     await rebuild();
     const kept = await rows();
+
     expect(kept.map(({ id }) => id)).toStrictEqual(before.map(({ id }) => id));
     expect(kept.find(({ id }) => id === notebook?.id)?.status).toBe("skipped");
+
     const planned = sessionBefore.plannedMinutes - (notebook?.estimatedMinutes ?? 0);
 
     await expect(
@@ -411,6 +414,7 @@ describe(setStudyBlockSkipped, () => {
       }
 
       const view = await getStudySession({ input: {}, sessionId: session.id });
+
       expect(view.status).toBe("ready");
 
       const shown =
@@ -469,6 +473,7 @@ describe(setStudyBlockSkipped, () => {
     mockSession(user.id);
 
     const preview = await getSessionPageView({ goalId: goal.id, timeZone: TIME_ZONE });
+
     expect(preview.status).toBe("unstarted");
 
     if (preview.status !== "unstarted") {
@@ -476,6 +481,7 @@ describe(setStudyBlockSkipped, () => {
     }
 
     const block = preview.day.blocks[0]!;
+
     expect(block.skip).toBe("offer");
 
     const target = {
@@ -509,6 +515,7 @@ describe(setStudyBlockSkipped, () => {
     });
 
     const followUps = await owed(user.id);
+
     expect(followUps.some(({ kind }) => kind === "prepareSession")).toBe(false);
   });
 
@@ -518,6 +525,7 @@ describe(setStudyBlockSkipped, () => {
 
     await expect(day.start()).resolves.toMatchObject({ status: "ready" });
     await expect(setStudyBlockSkipped(skip)).resolves.toMatchObject({ status: "applied" });
+
     const revision = readBlockPayload(await blockRow(day.block.id)).skipRevision;
 
     await expect(
@@ -527,13 +535,18 @@ describe(setStudyBlockSkipped, () => {
     await expect(day.answer()).resolves.toMatchObject({ status: "ready" });
 
     await expect(setStudyBlockSkipped(skip)).resolves.toStrictEqual({ status: "changed" });
+
     const active = await blockRow(day.block.id);
+
     expect(active.status).toBe("active");
     expect(active.brainPower).toBe(0);
 
     const fresh = skipInput(day.block.id, readBlockPayload(active).skipRevision);
+
     await expect(setStudyBlockSkipped(fresh)).resolves.toStrictEqual({ status: "settled" });
+
     const completed = await blockRow(day.block.id);
+
     expect(completed.status).toBe("completed");
     expect(completed.brainPower).toBeGreaterThan(0);
     await expect(setStudyBlockSkipped(fresh)).resolves.toStrictEqual({ status: "unchanged" });
@@ -551,6 +564,7 @@ describe(setStudyBlockSkipped, () => {
 
   it("concurrent starts and skips leave the block skipped and owe one removal settlement", async () => {
     const day = await questionDay();
+
     await expect(day.start()).resolves.toMatchObject({ status: "ready" });
 
     const skip = skipInput(day.block.id);
@@ -566,11 +580,13 @@ describe(setStudyBlockSkipped, () => {
     await expect(day.start()).resolves.toMatchObject({ status: "blockFinished" });
 
     const followUps = await owed(day.user.id);
+
     expect(followUps.filter(({ kind }) => kind === "settleSessionDay")).toHaveLength(1);
   });
 
   it("settles every committed answer once when answering, finishing and skipping race", async () => {
     const day = await questionDay();
+
     await expect(day.start()).resolves.toMatchObject({ status: "ready" });
     await expect(day.answer()).resolves.toMatchObject({ status: "ready" });
 
@@ -581,6 +597,7 @@ describe(setStudyBlockSkipped, () => {
     ]);
 
     const block = await blockRow(day.block.id);
+
     expect(block.status).toBe("completed");
 
     const answers = await prisma.attempt.count({
@@ -650,6 +667,7 @@ describe(setStudyBlockSkipped, () => {
 
     const where = { lessonKind: "mistakePractice", userId: day.user.id };
     const paid = await prisma.learningEvent.findMany({ where });
+
     expect(paid).toHaveLength(1);
     expect(paid[0]!.brainPower).toBeGreaterThan(0);
     await expect(blockRow(block.id)).resolves.toMatchObject({ status: "active" });
@@ -777,6 +795,7 @@ describe(setStudyBlockSkipped, () => {
     const block = await studySessionBlockFixture({ sessionId: session.id });
     const day = { goalId: goal.id, localDate: SESSION_TODAY, userId: user.id };
     const snapshot = await captureDaySession({ ...day, tx: prisma });
+
     expect(snapshot).not.toBeNull();
 
     await expect(setStudyBlockSkipped(skipInput(block.id))).resolves.toMatchObject({

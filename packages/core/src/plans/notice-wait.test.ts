@@ -101,6 +101,7 @@ describe("an exam plan waiting for its notice", () => {
     ).resolves.toBe(true);
 
     setNow(new Date(NOW.getTime() + 4 * MS_PER_MINUTE));
+
     await expect(readPlan(goal.id)).resolves.toMatchObject({ notice: "reading" });
 
     const late = new Date(NOW.getTime() + 10 * MS_PER_MINUTE);
@@ -110,9 +111,11 @@ describe("an exam plan waiting for its notice", () => {
     await expect(claimNoticeLanding({ goalId: goal.id, now: late })).resolves.toBe(false);
 
     await endNoticeWait(goal.id);
+
     await expect(readPlan(goal.id)).resolves.toMatchObject({ notice: null });
 
     const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+
     expect(plan).toMatchObject({ noticeWaitEndedAt: late, noticeWaitUntil: null });
   });
 

@@ -47,6 +47,7 @@ describe(createLookUpTool, () => {
     expect(first.description).toContain("- timeToCover: ");
 
     await first.execute?.(request, { ...CALL, abortSignal: new AbortController().signal });
+
     expect(lookUp).toHaveBeenCalledWith(request);
   });
 

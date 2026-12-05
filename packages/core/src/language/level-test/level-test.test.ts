@@ -460,6 +460,7 @@ describe("language level test", () => {
     await writer.done;
 
     const results = await both;
+
     expect(results.map((result) => result.status).toSorted()).toStrictEqual(["invalid", "ready"]);
   });
 
@@ -606,6 +607,7 @@ describe("language level test", () => {
     const { goal, user } = await goalWithBank();
     mockSession(user.id);
     const first = await finishLanguageLevelTest(goal.id);
+
     expect(first.status).toBe("ready");
 
     const saved = await prisma.languageSkillLevel.findMany({
@@ -615,6 +617,7 @@ describe("language level test", () => {
 
     const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
     const retry = await finishLanguageLevelTest(goal.id);
+
     expect(retry).toStrictEqual(first);
 
     await expect(
@@ -693,6 +696,7 @@ describe("language level test", () => {
     }
 
     const [one, other] = await both;
+
     expect(one).toStrictEqual(other);
 
     await expect(
@@ -812,10 +816,13 @@ describe("level test on a non-Latin script", () => {
       });
 
     await completeCurrentTapTest(goal.id);
+
     await expect(finishLanguageLevelTest(goal.id)).resolves.toMatchObject({ status: "ready" });
 
     const applied = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(applied.inputVersion).toBeGreaterThan(plan.inputVersion);
+
     await finishLanguageLevelTest(goal.id);
 
     await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
@@ -829,6 +836,7 @@ describe("level test on a non-Latin script", () => {
     });
 
     await finishLanguageLevelTest(goal.id);
+
     await expect(readReading()).resolves.toStrictEqual(lessons);
   });
 });
@@ -873,6 +881,7 @@ describe("a post-start level test", () => {
     }
 
     const { attemptId, next } = started.test;
+
     expect(next.question.level).toBe("A1");
 
     const input = {
@@ -960,6 +969,7 @@ describe("a post-start level test", () => {
     }
 
     const nextAttemptId = retake.test.attemptId;
+
     expect(nextAttemptId).not.toBe(attemptId);
 
     expect(retake.test).toMatchObject({
@@ -1110,6 +1120,7 @@ describe("a post-start level test", () => {
 
     const saved = { batchId: "test-refill", confirmations: newQuestions, pair };
     const written = await appendLevelTestChecks(saved);
+
     expect(written).toHaveLength(2);
     await expect(appendLevelTestChecks(saved)).resolves.toStrictEqual(written);
     await expect(readLevelTestCheckShortage(replenishment)).resolves.toBeNull();

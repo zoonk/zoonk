@@ -7,11 +7,13 @@ import { lessonNeedsPlan } from "./lesson-needs-plan";
 describe(lessonNeedsPlan, () => {
   it("plans a lesson that teaches a subject", async () => {
     const lesson = await libraryLessonFixture();
+
     await expect(lessonNeedsPlan(lesson.id)).resolves.toBe(true);
   });
 
   it("leaves a language lesson to its writer", async () => {
     const lesson = await libraryLessonFixture({ language: "pt", targetLanguage: "en" });
+
     await expect(lessonNeedsPlan(lesson.id)).resolves.toBe(false);
   });
 

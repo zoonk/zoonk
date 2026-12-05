@@ -15,6 +15,7 @@ describe(estimateMockMinutes, () => {
 
   it("gives the time limit when a section asks no questions, as a speaking task", () => {
     const sections = [{ questions: 90 }, { questions: 0 }];
+
     expect(estimateMockMinutes({ ...ENEM_DAY, sections, written: [] })).toBe(330);
   });
 

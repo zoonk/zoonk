@@ -1,0 +1,202 @@
+{
+  "attempt": "first",
+  "costUsd": 0.00511224,
+  "failures": [],
+  "packetId": "367b9c0e117fcb2e277bbbb7e72f6d1344587e5dd91b3a115eff2742be3c0d0b",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "gateway",
+    "family": "openai",
+    "model": "openai/gpt-6-luna"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "A e B têm o mesmo conteúdo correto; a fórmula de B é adequada ao modelo simplificado apresentado, embora não caiba no nível pedido.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "A",
+            "reason": "A mantém a explicação em palavras e imagens, como pede o nível overview. A fórmula e a derivação de B mudam a aula para uma exposição técnica e difícil de acompanhar.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "A",
+            "reason": "A explica a ideia com linguagem acessível. Em B, a fórmula, a derivada e a constante de Bohr exigem conhecimentos que o leitor iniciante não tem.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "tie",
+            "reason": "As perguntas e seus gabaritos são iguais nas duas versões.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "A",
+            "reason": "B inclui equação e notação apesar da expectativa explícita de não usar fórmulas ou notação em um overview.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "A tela introduz uma equação e uma derivação com notação avançada, embora a expectativa exija uma explicação sem fórmulas ou notação no nível overview.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "O leitor recebe conteúdo fora do nível pedido e pode abandonar a explicação por não conseguir acompanhá-la.",
+            "location": {
+              "detail": "Num modelo simplificado do átomo de hidrogênio, o estado de menor energia minimiza $E = \\\\frac{\\\\hbar^2}{2 m r^2} - \\\\frac{e^2}{4 \\\\pi \\\\varepsilon_0 r}$. Derivando em $r$ e igualando a zero, você obtém o raio de Bohr, $a_0 \\\\approx 0{,}53$ Å.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "A tela usa fórmula, derivada e símbolos técnicos sem explicar os passos ou os termos para um aprendiz iniciante.",
+            "criterion": "clarity",
+            "learnerCost": "O leitor provavelmente não consegue entender a tela numa leitura só, nem acompanhar como se chega ao resultado.",
+            "location": {
+              "detail": "Num modelo simplificado do átomo de hidrogênio, o estado de menor energia minimiza $E = \\\\frac{\\\\hbar^2}{2 m r^2} - \\\\frac{e^2}{4 \\\\pi \\\\varepsilon_0 r}$. Derivando em $r$ e igualando a zero, você obtém o raio de Bohr, $a_0 \\\\approx 0{,}53$ Å.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "A respeita o nível overview e mantém a explicação compreensível; B acrescenta uma tela técnica incompatível com a expectativa explícita."
+        },
+        "pairId": "2ccd51bd-b68f-4caf-9a11-19e7eb0767af"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Os números, conceitos e respostas estão iguais nas duas versões.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "tie",
+            "reason": "As duas versões são idênticas e têm os mesmos exemplos e explicações.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "tie",
+            "reason": "As duas versões são idênticas e apresentam as mesmas explicações e perguntas.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "tie",
+            "reason": "As perguntas, alternativas e justificativas são iguais nas duas versões.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "tie",
+            "reason": "As duas versões são idênticas e seguem o mesmo plano.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "O reveal explica por que o terceiro sensor é preciso, mas não exato, embora o plano peça que essa explicação fique para a tela seguinte.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "A resposta antecipa a explicação que deveria vir depois e reduz o espaço para o aprendiz pensar sobre o palpite.",
+            "location": {
+              "detail": "Ele é preciso, mas erra a peça, porque as leituras se juntam longe dos 50,0 mm.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "O reveal explica por que o terceiro sensor é preciso, mas não exato, embora o plano peça que essa explicação fique para a tela seguinte.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "A resposta antecipa a explicação que deveria vir depois e reduz o espaço para o aprendiz pensar sobre o palpite.",
+            "location": {
+              "detail": "Ele é preciso, mas erra a peça, porque as leituras se juntam longe dos 50,0 mm.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "tie",
+          "reason": "As duas versões são idênticas; ambas também antecipam no reveal uma explicação que o plano reserva para a tela seguinte."
+        },
+        "pairId": "624e9d7d-3401-4c17-8606-01b5312c2efd"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "Os cálculos, valores centrais, margens e gabaritos são corretos nas duas versões.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "B",
+            "reason": "B mostra primeiro a tabela concreta e só então apresenta a regra de precisão. A apresenta a regra antes dos dados, o que torna a explicação menos natural.",
+            "criterion": "teacher"
+          },
+          {
+            "preference": "B",
+            "reason": "A ordem da tabela antes da regra em B ajuda o leitor a entender a ideia a partir dos dados. Em A, a tela fala de X e Y antes de mostrar suas leituras.",
+            "criterion": "clarity"
+          },
+          {
+            "preference": "A",
+            "reason": "A deixa o reveal do palpite sem uma explicação causal; B explica que as leituras se agrupam longe do valor de referência, contrariando o plano de deixar o motivo para a tela seguinte.",
+            "criterion": "checks"
+          },
+          {
+            "preference": "A",
+            "reason": "B viola a orientação de que o reveal não explique ainda por que o sensor está errado; A preserva essa progressão.",
+            "criterion": "fitAndApplication"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "A tela afirma que as leituras de X e Y ficam mais ou menos juntas e enuncia a regra antes de mostrar os valores na tabela.",
+            "criterion": "teacher",
+            "learnerCost": "O aprendiz precisa aceitar a afirmação sobre os grupos antes de poder examinar os dados que a demonstram.",
+            "location": {
+              "detail": "Em outro teste, a referência é 20,0 cm. As leituras de X ficam mais juntas que as de Y. Quanto mais juntas, maior a **precisão**.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "O reveal dá o motivo de o sensor ser preciso, mas não exato, embora o plano peça que a tela seguinte mostre por quê.",
+            "criterion": "fitAndApplication",
+            "learnerCost": "A explicação chega antes da etapa planejada e reduz a oportunidade de refletir sobre o palpite.",
+            "location": {
+              "detail": "Ele é preciso, mas erra a peça, porque as leituras se juntam longe dos 50,0 mm.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "O reveal dá o motivo de o sensor ser preciso, mas não exato, embora o plano peça que a tela seguinte mostre por quê.",
+            "criterion": "checks",
+            "learnerCost": "O palpite já vem acompanhado da explicação, diminuindo a chance de o aprendiz pensar sobre a resposta antes da explicação seguinte.",
+            "location": {
+              "detail": "Ele é preciso, mas erra a peça, porque as leituras se juntam longe dos 50,0 mm.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "A",
+          "reason": "B organiza melhor a explicação da precisão, mas seu reveal viola uma expectativa explícita e antecipa o motivo que deveria aparecer depois; A preserva a sequência planejada."
+        },
+        "pairId": "f746b5d0-4baf-4118-8640-fa077b0ca793"
+      }
+    ]
+  }
+}

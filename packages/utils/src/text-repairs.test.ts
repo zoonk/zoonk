@@ -288,6 +288,7 @@ describe(repairMarkdown, () => {
     expect(repairMarkdown({ layout: "blocks", text: fence })).toBe(fence);
 
     const fenceInLine = `Rode **isto:\n${fence}\nagora`;
+
     expect(repairMarkdown({ layout: "inline", text: fenceInLine })).toBe(fenceInLine);
   });
 });

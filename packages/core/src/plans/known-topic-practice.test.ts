@@ -391,6 +391,7 @@ describe.each([
 
       const lessonIds = { planId: plan.id, skillId: ordinary.id };
       const skipped = await loadLessonItems(lessonIds);
+
       expect(skipped.length).toBeGreaterThan(0);
       expect(skipped.every((item) => item.status === "testedOut")).toBe(true);
 
@@ -402,6 +403,7 @@ describe.each([
       setClock(confirmed ? 2 : 1);
 
       const next = await getTodayStudySession({ goalId: goal.id });
+
       expect(next.status).toBe("ready");
 
       if (next.status !== "ready") {
@@ -437,6 +439,7 @@ describe.each([
       ).resolves.toMatchObject({ feedback: { isCorrect: false }, status: "ready" });
 
       const lessons = await loadLessonItems(lessonIds);
+
       expect(lessons.length).toBeGreaterThan(0);
 
       expect(lessons.every((item) => item.status === "todo" && item.scheduledFor !== null)).toBe(
@@ -444,6 +447,7 @@ describe.each([
       );
 
       const other = await loadLessonItems({ planId: plan.id, skillId: frequent.id });
+
       expect(other.every((item) => item.status === "testedOut")).toBe(true);
 
       await expectRelearnChange({ goalId: goal.id, topic: shape.topics[2] });

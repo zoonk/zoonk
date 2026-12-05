@@ -31,9 +31,11 @@ describe("staff exam goal repair", () => {
     sendStaffAuthorization(`Bearer ${ordinary.accessToken}`);
 
     const preview = await call(body);
+
     await expect(preview.json()).resolves.toMatchObject({ status: "preview" });
 
     const refused = await call({ ...body, apply: true });
+
     expect(refused.status).toBe(403);
 
     await expect(refused.json()).resolves.toMatchObject({
@@ -47,6 +49,7 @@ describe("staff exam goal repair", () => {
     sendStaffAuthorization(`Bearer ${privileged.accessToken}`);
 
     const applied = await call({ ...body, apply: true });
+
     await expect(applied.json()).resolves.toMatchObject({ after: { contentCountry: "CA" } });
   });
 
@@ -56,6 +59,7 @@ describe("staff exam goal repair", () => {
     const { accessToken } = await cliTokenFixture({ user: learner });
 
     sendStaffAuthorization(`Bearer ${accessToken}`);
+
     await expect(call({ country: "CA", goalId: goal.id })).resolves.toMatchObject({ status: 403 });
 
     const { accessToken: staffToken } = await cliTokenFixture({
@@ -63,6 +67,7 @@ describe("staff exam goal repair", () => {
     });
 
     sendStaffAuthorization(`Bearer ${staffToken}`);
+
     await expect(call({ country: "XX", goalId: goal.id })).resolves.toMatchObject({ status: 400 });
     await expect(call({ goalId: goal.id, paper: "  " })).resolves.toMatchObject({ status: 400 });
 

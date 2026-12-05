@@ -170,6 +170,7 @@ describe(getShownLine, () => {
     });
 
     const now = { focus: true, kind: "suggestion", minutes: 240 } as const;
+
     expect(getShownLine({ last: SUGGESTION, now })).toStrictEqual({ line: now, updating: false });
   });
 });

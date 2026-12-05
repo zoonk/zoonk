@@ -147,6 +147,7 @@ describe(checkpointDuelReducer, () => {
     });
 
     const after = checkpointDuelReducer(winning, { type: "next" });
+
     expect(getCurrentQuestion({ checkpoint: boss, state: after })).toBeNull();
 
     const weeklyFight = checkpoint({ kind: "weekly", questions, weeklyActivity: "trickster" });
@@ -194,6 +195,7 @@ describe(checkpointDuelReducer, () => {
     });
 
     const after = checkpointDuelReducer(losing, { type: "next" });
+
     expect(getCurrentQuestion({ checkpoint: boss, state: after })).toBeNull();
 
     const weekly = checkpoint({ kind: "weekly", questions });
@@ -222,6 +224,7 @@ describe(checkpointDuelReducer, () => {
     });
 
     const resumed = createDuelState(view);
+
     expect(resumed.streak).toBe(1);
 
     const answer = (state: typeof resumed, itemId: string, isCorrect: boolean) =>
@@ -231,6 +234,7 @@ describe(checkpointDuelReducer, () => {
       );
 
     const hit = answer(resumed, "c", true);
+
     expect(hit.streak).toBe(2);
     expect(answer(hit, "d", false).streak).toBe(0);
   });
@@ -331,9 +335,11 @@ describe(checkpointDuelReducer, () => {
     expect(failed).toMatchObject({ error: "answer", failures: 1, pending: false, phase: "duel" });
 
     const retrying = checkpointDuelReducer(failed, { type: "pending" });
+
     expect(retrying).toMatchObject({ error: null, failures: 1 });
 
     const failedAgain = checkpointDuelReducer(retrying, { error: "answer", type: "failed" });
+
     expect(failedAgain.failures).toBe(2);
 
     const answered = checkpointDuelReducer(failedAgain, {

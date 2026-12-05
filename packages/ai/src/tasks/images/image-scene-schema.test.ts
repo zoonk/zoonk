@@ -71,6 +71,7 @@ describe(describeImageScene, () => {
 
   it("says when an image has no text", () => {
     const scene = normalizeImageScene({ scene: discountScene, textAllowed: false });
+
     expect(describeImageScene(scene)).toMatch(/No text\.$/u);
   });
 });

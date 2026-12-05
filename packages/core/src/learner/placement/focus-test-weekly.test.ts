@@ -141,12 +141,15 @@ describe("weekly reviews of a system-owned focus", () => {
     async (source) => {
       const { goal, plan, user } = await setup(source, { summary: "none" });
       const before = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
       expect(readFocusTestRecord(before)).toBeNull();
 
       await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
+
       await expect(proposals(plan.id)).resolves.toHaveLength(1);
 
       const after = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
       expect(readFocusTestRecord(after)).toMatchObject({ summary: { asked: 1 } });
     },
   );
@@ -163,10 +166,12 @@ describe("weekly reviews of a system-owned focus", () => {
       await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
       await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
       await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
+
       expect(summary).toHaveBeenCalledOnce();
       await expect(proposals(plan.id)).resolves.toHaveLength(0);
 
       const after = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
       expect(readFocusTestRecord(after)).toMatchObject({ summary: { asked: 0 } });
     } finally {
       summary.mockRestore();
@@ -181,6 +186,7 @@ describe("weekly reviews of a system-owned focus", () => {
       await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
       await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
       await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
+
       expect(summary).not.toHaveBeenCalled();
       await expect(proposals(plan.id)).resolves.toHaveLength(0);
     } finally {
@@ -194,6 +200,7 @@ describe("weekly reviews of a system-owned focus", () => {
       const { goal, plan, user } = await setup(source);
       await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
       const waiting = await proposals(plan.id);
+
       expect(waiting).toHaveLength(1);
 
       expect(waiting[0]?.payload).toMatchObject({
@@ -206,6 +213,7 @@ describe("weekly reviews of a system-owned focus", () => {
   it("leaves a learner's own focus alone", async () => {
     const { goal, plan, user } = await setup("learner");
     await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
+
     await expect(proposals(plan.id)).resolves.toHaveLength(0);
   });
 
@@ -213,6 +221,7 @@ describe("weekly reviews of a system-owned focus", () => {
     const { goal, plan, user } = await setup();
     await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
     const [waiting] = await proposals(plan.id);
+
     expect(waiting).toBeDefined();
 
     await prisma.planChange.update({
@@ -224,6 +233,7 @@ describe("weekly reviews of a system-owned focus", () => {
 
     try {
       await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
+
       expect(summary).not.toHaveBeenCalled();
     } finally {
       summary.mockRestore();
@@ -239,6 +249,7 @@ describe("weekly reviews of a system-owned focus", () => {
     ]);
 
     const waiting = await proposals(plan.id);
+
     expect(waiting).toHaveLength(1);
 
     await decidePlanChange({
@@ -253,6 +264,7 @@ describe("weekly reviews of a system-owned focus", () => {
     });
 
     await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
+
     await expect(proposals(plan.id)).resolves.toHaveLength(0);
   });
 
@@ -266,6 +278,7 @@ describe("weekly reviews of a system-owned focus", () => {
 
     await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
     await getGoalPlacement({ goalId: goal.id });
+
     await expect(proposals(plan.id)).resolves.toHaveLength(0);
   });
 
@@ -273,6 +286,7 @@ describe("weekly reviews of a system-owned focus", () => {
     const { goal, plan, user } = await setup();
     await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
     const [proposal] = await proposals(plan.id);
+
     expect(proposal).toBeDefined();
 
     await expect(
@@ -288,6 +302,7 @@ describe("weekly reviews of a system-owned focus", () => {
     ).resolves.toMatchObject({ status: "updated" });
 
     const restored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(parsePlanSettings(restored.settings).focusAreas).toStrictEqual(["Direito"]);
 
     await prisma.planChange.updateMany({
@@ -296,6 +311,7 @@ describe("weekly reviews of a system-owned focus", () => {
     });
 
     await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
+
     await expect(proposals(plan.id)).resolves.toHaveLength(0);
   });
 
@@ -318,6 +334,7 @@ describe("weekly reviews of a system-owned focus", () => {
     });
 
     await rebalancePlanAfterSession({ goalId: goal.id, userId: user.id });
+
     await expect(proposals(plan.id)).resolves.toHaveLength(0);
   });
 });

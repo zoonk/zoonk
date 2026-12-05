@@ -19,6 +19,24 @@ function hasSubject({ section, subjects }: { section: Section; subjects: readonl
   );
 }
 
+/** Its name is the sitting both tests share, so the written test's tasks draw on the exam's subjects. */
+function sharesObjectiveClock({
+  section,
+  sections,
+}: {
+  section: Section;
+  sections: readonly Section[];
+}) {
+  const name = normalizeString(section.name);
+
+  return sections.some(
+    (other) =>
+      other.kind === "objective" &&
+      other.day === section.day &&
+      normalizeString(other.name) === name,
+  );
+}
+
 function toSubject(section: Section): Subject {
   return {
     choiceGroup: null,
@@ -41,10 +59,13 @@ function toSubject(section: Section): Subject {
  * subjects, so its points and minimum have a part to belong to.
  */
 export function withWrittenTestSubjects(extraction: BlueprintExtraction): BlueprintExtraction {
-  const missing = (extraction.mock?.sections ?? []).filter(
+  const sections = extraction.mock?.sections ?? [];
+
+  const missing = sections.filter(
     (section) =>
       section.kind === "written" &&
       section.passages.length > 0 &&
+      !sharesObjectiveClock({ section, sections }) &&
       !hasSubject({ section, subjects: extraction.subjects }),
   );
 

@@ -238,7 +238,9 @@ describe("a challenge intro is a read", () => {
     expect(read.writes).toBe(0);
     await expect(readPlan(plan.id)).resolves.toStrictEqual(before);
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
     const held = read.result.today?.session.blocks.find((block) => block.kind === "checkpoint");
+
     expect(held?.estimatedMinutes).toBe(8);
     expect(read.result.screen).toMatchObject({ minutes: 8, questions: 5, status: "ready" });
 
@@ -253,6 +255,7 @@ describe("a challenge intro is a read", () => {
     );
 
     const started = await startChallenge({ input: { timeZone: "UTC" }, planItemId: boss.id });
+
     expect(started.status).toBe("ready");
     await expect(readIntro(boss.id)).resolves.toMatchObject({ minutes: 8, questions: 5 });
   });
@@ -313,6 +316,7 @@ describe("a challenge intro is a read", () => {
       ]);
 
       const resumed = await startChallenge({ input: { timeZone: "UTC" }, planItemId: boss.id });
+
       expect(today?.session.localDate).toStrictEqual(SESSION_TODAY);
 
       expect(today?.session.blocks).toStrictEqual(
@@ -384,6 +388,7 @@ describe("a challenge intro is a read", () => {
 
     vi.setSystemTime(new Date("2026-10-01T00:05:00Z"));
     const carried = await countDatabaseStatements(readViews);
+
     expect(carried.writes).toBe(0);
     expect(carried.result.today?.session.localDate).toStrictEqual(SESSION_TODAY);
 
@@ -396,6 +401,7 @@ describe("a challenge intro is a read", () => {
 
     vi.setSystemTime(new Date("2026-10-01T01:00:00Z"));
     const afterCarry = await countDatabaseStatements(readViews);
+
     expect(afterCarry.writes).toBe(0);
     expect(afterCarry.result.today?.session.localDate).toStrictEqual(new Date("2026-10-01"));
     expect(afterCarry.result.checkpoint).toMatchObject({ date: "2026-10-01", when: "nextSession" });
@@ -612,7 +618,9 @@ describe("a challenge intro is a read", () => {
     });
 
     expect(session.blocks).toHaveLength(0);
+
     vi.mocked(buildSessionBlocks).mockClear();
+
     await expect(readIntro(boss.id)).resolves.toMatchObject({ status: "waiting" });
     expect(buildSessionBlocks).not.toHaveBeenCalled();
   });
@@ -741,6 +749,7 @@ describe("a challenge intro is a read", () => {
     });
 
     const challenge = await readIntro(boss.id);
+
     expect(challenge.topics.map((topic) => topic.name)).toStrictEqual([skills[1]?.name]);
   });
 });

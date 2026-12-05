@@ -66,6 +66,7 @@ describe(findWrongLevelTestQuestions, () => {
 
   it("waits for 20 learners at the question's level", () => {
     const tests = times(19, () => strongLearner({ "reading-B1-0": 1 }));
+
     expect(verdictFor({ id: "reading-B1-0", tests })).toBeUndefined();
   });
 
@@ -224,6 +225,7 @@ function takeTest({
     });
 
     test.answers.push({ answerIndex, durationMs: 0, id: question.id });
+
     step = getNextLevelTestStep({ bank, progress, start: learner.start });
   }
 

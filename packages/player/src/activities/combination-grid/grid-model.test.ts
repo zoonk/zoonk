@@ -48,6 +48,7 @@ describe(cellOptions, () => {
     expect(cellOptions(punnett, [])).toStrictEqual(["PP", "Pp", "pp"]);
 
     const round = { ...punnett, rows: { label: "Round parent", values: ["r", "R"] } };
+
     expect(cellOptions(round, [])).toStrictEqual(["RR", "Rr", "rr"]);
   });
 

@@ -132,6 +132,7 @@ describe(deleteCurrentUser, () => {
     });
 
     const deletionHeaders = mocks.deleteUser.mock.calls[0]?.[0].headers as Headers;
+
     expect(deletionHeaders.get("authorization")).toBe("Bearer fresh-apple-session");
     expect(deletionHeaders.has("cookie")).toBe(false);
   });
@@ -147,6 +148,7 @@ describe(deleteCurrentUser, () => {
     });
 
     const deletionHeaders = mocks.deleteUser.mock.calls[0]?.[0].headers as Headers;
+
     expect(deletionHeaders.get("authorization")).toBe("Bearer fresh-email-session");
     expect(deletionHeaders.has("cookie")).toBe(false);
   });

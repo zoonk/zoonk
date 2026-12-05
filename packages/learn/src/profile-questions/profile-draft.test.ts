@@ -57,6 +57,7 @@ describe(getProfileJobPrefill, () => {
       "  Senior software engineer responsible for infrastructure, operations, and deployment  ";
 
     const text = getProfileJobPrefill(role);
+
     expect(text).toBe(role.trim().slice(0, MAX_PROFILE_JOB_LENGTH));
 
     expect(
@@ -68,6 +69,7 @@ describe(getProfileJobPrefill, () => {
     assert(
       property(string({ maxLength: 200, minLength: MAX_PROFILE_JOB_LENGTH }), (role) => {
         const text = getProfileJobPrefill(role);
+
         expect(text?.length ?? 0).toBeLessThanOrEqual(MAX_PROFILE_JOB_LENGTH);
 
         expect(

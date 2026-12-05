@@ -102,6 +102,7 @@ describe(repairWrittenGoal, () => {
 
     const actor = { clientId: "zoonk-cli", userId: crypto.randomUUID() };
     const request = { goalId: goal.id, userId: user.id };
+
     await expect(repairWrittenGoal({ ...request, apply: false })).resolves.toBe(1);
 
     await expect(prisma.planItem.findUnique({ where: { id: item.id } })).resolves.toMatchObject({

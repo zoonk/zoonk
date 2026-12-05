@@ -44,7 +44,9 @@ describe(countDatabaseStatements, () => {
     );
 
     expect(counts).toMatchObject({ statements: 6, writes: 4 });
+
     const updated = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+
     expect(updated.name).toBe("Merged");
 
     await expect(
@@ -94,7 +96,9 @@ describe(countDatabaseStatements, () => {
 
     expect(counts.statements).toBeGreaterThanOrEqual(3);
     expect(counts.writes).toBe(1);
+
     const changed = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+
     expect(changed.name).toBe("Changed");
   });
 
@@ -129,7 +133,9 @@ describe(countDatabaseStatements, () => {
     });
 
     expect(counts).toMatchObject({ statements: 3, writes: 1 });
+
     const unchanged = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+
     expect(unchanged.name).toBe(user.name);
   });
 
@@ -169,7 +175,9 @@ describe(countDatabaseStatements, () => {
       expect(queued).toBe(2);
       expect(readCounts).toMatchObject({ statements: 1, writes: 0 });
       expect(writeCounts).toMatchObject({ statements: 1, writes: 1 });
+
       const changed = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+
       expect(changed.name).toBe("Queued write");
     } finally {
       await pool.end();
@@ -217,6 +225,7 @@ describe(countDatabaseStatements, () => {
       );
 
       const changed = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+
       expect(changed.name).toBe("Other counter");
     } finally {
       release.resolve(null);

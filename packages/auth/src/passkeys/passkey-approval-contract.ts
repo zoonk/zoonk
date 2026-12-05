@@ -21,7 +21,7 @@ export const passkeyAssertionSchema = z
     type: z.literal("public-key"),
   })
   .strict()
-  .refine((assertion) => assertion.id === assertion.rawId, { message: "id must match rawId" });
+  .refine((assertion) => assertion.id === assertion.rawId, { error: "id must match rawId" });
 
 export type PasskeyAssertion = z.infer<typeof passkeyAssertionSchema>;
 

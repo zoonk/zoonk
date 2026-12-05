@@ -183,6 +183,7 @@ describe(linkGuestAccount, () => {
 
     await writing.held;
     await linking;
+
     await expect(prisma.user.findUnique({ where: { id: guestId } })).resolves.toBeNull();
   });
 

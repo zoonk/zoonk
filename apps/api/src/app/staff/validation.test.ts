@@ -17,6 +17,7 @@ describe("staff request validation", () => {
   ])("identifies the unreadable $field field", async ({ field, ...body }) => {
     await signInStaff();
     const response = await listRecords(staffRequest({ body, path: "/staff/records/list" }));
+
     expect(response.status).toBe(400);
 
     await expect(response.json()).resolves.toMatchObject({
@@ -63,7 +64,9 @@ describe("staff request validation", () => {
         );
 
         expect(response.status).toBe(400);
+
         const text = JSON.stringify(await response.json());
+
         expect(text).toContain("isNull");
         expect(text).toContain("notNull");
       }),
@@ -134,7 +137,9 @@ describe("staff request validation", () => {
     await Promise.all(
       cases.map(async ({ body, options }) => {
         const response = await countRecords(staffRequest({ body, path: "/staff/records/count" }));
+
         expect(response.status).toBe(400);
+
         const text = JSON.stringify(await response.json());
 
         for (const option of options) {

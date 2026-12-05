@@ -48,10 +48,12 @@ describe("app write ledger", () => {
     const next = heldWrite();
 
     left.save();
+
     await expect(leftScreenRefresh).resolves.toBe(true);
 
     const nextScreenRefresh = takeSettledAppWrites();
     next.save();
+
     await expect(nextScreenRefresh).resolves.toBe(true);
   });
 
@@ -75,6 +77,7 @@ describe("app write ledger", () => {
 
     const today = takeSettledAppWrites({ from: "/en/today" });
     stillSending.save();
+
     await expect(today).resolves.toBe(true);
   });
 
@@ -158,6 +161,7 @@ describe("app write ledger", () => {
       await fetch("/en/today", { headers: { RSC: "1" } });
 
       await vi.waitFor(() => expect(hasUntakenAppWrites({ to: "/en/today" })).toBe(false));
+
       expect(hasUntakenAppWrites({ to: "/en/plan" })).toBe(true);
 
       await expect(takeSettledAppWrites({ to: "/en/plan" })).resolves.toBe(true);

@@ -50,6 +50,7 @@ describe(sendDayOpen, () => {
     vi.mocked(openStudyDayAction).mockResolvedValue(RETRYABLE);
 
     await sendDayOpen({ input: INPUT, stillHere: async () => false });
+
     expect(openStudyDayAction).toHaveBeenCalledOnce();
   });
 });

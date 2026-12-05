@@ -32,21 +32,21 @@ import {
 } from "./level-test-levels";
 
 /**
- * Written once per pair and shared, so quality wins. On 8 banks (11 Nov 2026), a blind GPT-6.1 Sol
- * read preferred Fable to Opus on 6, Opus on 1 and tied 1; Fable keyed one German afternoon time as
- * 3:15 and Opus left two keys ambiguous. Judges scored them 8.96 to 8.67, at $2,126 against $652
- * per 1k banks. On 11 banks (8 Nov 2026), blind Argon judging preferred Opus to Sonnet 5.5 by 0.58
- * and to Terra at high reasoning by 1.06 (PT 1.36). Terra runs at its default reasoning here, below
- * the PT floor (7.36), so it's only an outage route. A second review call didn't help. Gemini 4 Neon
- * cost $2,769 per 1k banks on 2 regression cases x 2 runs (2 Dec 2026), more than Fable.
+ * A placement only sets where a learner starts, so the cheapest writer whose keys hold wins. On 2
+ * pairs x 2 runs through the production check (5 Dec 2026, level-test-bank/cost-2026-12-sol),
+ * GPT-6.2 Sol kept 91 of 96 questions to Fable's 88 and every kept key passed an independent solve
+ * on both, at $221 against $2,702 per 1k checked samples and a 41 s p95 against 101 s. At
+ * production size Sol kept 19 of 24 C1 questions to Fable's 17. Blind readers preferred Fable on
+ * both English-learner runs and tied or split on the Portuguese ones; a verifier rejected four of
+ * their five major claims, and two of about 48 B2 to C1 Sol items have a second defensible answer.
+ * The comparison's own outcome was to keep Fable; the owner switched without a blind read, for
+ * the cost (5 Dec 2026). Gemini 3.8 Flash kept 71 of 96 with an unsolvable item, and Fable at low
+ * reasoning kept a factual flaw. Opus and Sonnet back Sol up: on 8 banks (11 Nov 2026) a blind
+ * read preferred Fable to Opus on 6 and Opus left two keys ambiguous, and on 11 banks (8 Nov 2026)
+ * Opus beat Sonnet by 0.58.
  */
-const defaultModel = "anthropic/claude-fable-5.2";
-
-const fallbackModels = [
-  "anthropic/claude-opus-5.5",
-  "anthropic/claude-sonnet-5.5",
-  "openai/gpt-6.1-terra",
-] as const;
+const defaultModel = "openai/gpt-6.2-sol";
+const fallbackModels = ["anthropic/claude-opus-5.5", "anthropic/claude-sonnet-5.5"] as const;
 
 /** The test's scoring counts on a one-in-four guess, so every question shows four options. */
 const WRONG_OPTIONS = 3;

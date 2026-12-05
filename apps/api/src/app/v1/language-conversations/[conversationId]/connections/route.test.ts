@@ -90,9 +90,12 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
   it("reserves without spend, starts the deadline run, then redeems and ends once", async () => {
     const { conversationId } = await authenticatedCallFixture();
     const response = await reserveCall(conversationId);
+
     expect(response.status).toBe(201);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
+
     const setup = languageConversationSetupSchema.parse(await response.json());
+
     expect(createLiveCallSession).not.toHaveBeenCalled();
     expect(setup.seconds - setup.talkSeconds).toBe(LIVE_CALL_WRAP_UP_SECONDS);
 
@@ -107,6 +110,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
 
     expect(answer.status).toBe(201);
     expect(answer.headers.get("Cache-Control")).toBe("no-store");
+
     const { sessionId } = liveCallSdpResponseSchema.parse(await answer.json());
 
     expect(createLiveCallSession).toHaveBeenCalledExactlyOnceWith(
@@ -128,6 +132,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     const { conversationId } = await authenticatedCallFixture();
     vi.mocked(start).mockRejectedValueOnce(new Error("Queue unavailable"));
     const response = await reserveCall(conversationId);
+
     expect(response.status).toBe(503);
     expect(response.headers.get("Retry-After")).toBe("5");
     await expect(response.json()).resolves.toMatchObject({ error: { code: "CALL_RETRYABLE" } });
@@ -145,6 +150,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     const setup = languageConversationSetupSchema.parse(await reserved.json());
     vi.mocked(isLiveCallAvailable).mockReturnValue(false);
     const response = await redeemCall(conversationId, setup.connectionId);
+
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toMatchObject({ error: { code: "CALLS_PAUSED" } });
     expect(createLiveCallSession).not.toHaveBeenCalled();
@@ -156,8 +162,10 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     const setup = await setupOf(reserveCall(conversationId));
 
     await expect(statusOf(redeemCall(conversationId, setup.connectionId))).resolves.toBe(201);
+
     vi.mocked(hangUpLiveCallSession).mockRejectedValue(new Error("OpenAI is unavailable"));
     const response = await endCall(conversationId, setup.connectionId);
+
     expect(response.status).toBe(200);
 
     await expect(
@@ -167,6 +175,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
 
   it("rejects malformed request bodies and connection IDs before spending", async () => {
     const { conversationId } = await authenticatedCallFixture();
+
     await expect(statusOf(reserveCall(conversationId, { takeover: "yes" }))).resolves.toBe(400);
 
     await expect(statusOf(reserveCall(conversationId, { requestId: randomUUID() }))).resolves.toBe(
@@ -203,8 +212,11 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     const { conversationId } = await authenticatedCallFixture();
     const path = `/v1/language-conversations/${conversationId}/connections`;
     const empty = new NextRequest(`http://localhost${path}`, { body: "", method: "POST" });
+
     expect(empty.body).not.toBeNull();
+
     const response = await reserve(empty, { params: Promise.resolve({ conversationId }) });
+
     expect(response.status).toBe(201);
 
     const malformed = new NextRequest(`http://localhost${path}`, { body: "{", method: "POST" });
@@ -226,7 +238,9 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
   it("answers an objective check with the goals met and the progress cue", async () => {
     const { conversationId } = await authenticatedCallFixture();
     const setup = await setupOf(reserveCall(conversationId));
+
     await expect(statusOf(redeemCall(conversationId, setup.connectionId))).resolves.toBe(201);
+
     const [first, second] = RENTING_SCENARIO.objectives;
 
     vi.mocked(checkConversationObjectives).mockResolvedValueOnce({

@@ -163,7 +163,9 @@ describe(listPastQuestionPapers, () => {
 
     const goals = await Promise.all([
       examGoal({ papers: [collegeBoard, unknownBoard, forbidden, english] }),
-      examGoal({ noticePublisher: "College Board", papers: [await paperFixture()] }),
+      paperFixture().then((paper) =>
+        examGoal({ noticePublisher: "College Board", papers: [paper] }),
+      ),
     ]);
 
     const lists = await Promise.all(

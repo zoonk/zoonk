@@ -172,6 +172,7 @@ async function setup({
   );
 
   expect(funding).toMatchObject({ fullLength, minutes: fullLength ? 90 : 60 });
+
   return { date, fromPlanner: !fullLength, goal, library, plan, planItemId };
 }
 
@@ -186,6 +187,7 @@ async function assertScheduledClock({
 }: Awaited<ReturnType<typeof setup>> & { minutes: number; questions: number }) {
   vi.setSystemTime(new Date(`${date}T12:00:00Z`));
   const challenge = await getChallenge({ input: { timeZone: "UTC" }, planItemId });
+
   expect.soft(challenge).toMatchObject({ challenge: { minutes, questions }, status: "ready" });
 
   const [view, today] = await Promise.all([
@@ -204,6 +206,7 @@ async function assertScheduledClock({
   expect(row).toMatchObject({ scheduledFor: date });
   expect(row?.minutes).toBe(fromPlanner ? minutes : null);
   expect(view.plan.week.days.find((day) => day.date === date)?.minutes).toBe(minutes);
+
   const block = today.today.session.blocks.find((entry) => entry.checkpoint?.mock);
 
   if (!block) {
@@ -211,7 +214,9 @@ async function assertScheduledClock({
   }
 
   expect.soft(block.estimatedMinutes).toBe(minutes);
+
   const ready = await getMock(block.id);
+
   expect.soft(ready).toMatchObject({ mock: { minutes, questions }, status: "ready" });
 
   await expect(startMock({ blockId: block.id, input: { timeZone: "UTC" } })).resolves.toMatchObject(
@@ -220,6 +225,7 @@ async function assertScheduledClock({
 
   const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { blockId: block.id } });
   const conditions = mockConditionsSchema.parse(sitting.conditions);
+
   expect.soft(conditions.sections.reduce((sum, section) => sum + section.minutes, 0)).toBe(minutes);
 
   expect(
@@ -227,6 +233,7 @@ async function assertScheduledClock({
   ).toBe(true);
 
   expect.soft(conditions.sections.flatMap((section) => section.itemIds)).toHaveLength(questions);
+
   const running = await getMock(block.id);
 
   expect
@@ -373,6 +380,7 @@ describe("a scheduled mock's playable sections keep the funded clock", () => {
       conditions.sections.find((section) => section.kind === "listening")?.itemIds ?? [];
 
     const recordings = await prisma.item.findMany({ where: { id: { in: listeningIds } } });
+
     expect(recordings).toHaveLength(4);
     expect(recordings.every((item) => sets.some((set) => set.id === item.setId))).toBe(true);
   });

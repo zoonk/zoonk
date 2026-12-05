@@ -1,0 +1,77 @@
+{
+  "confirmations": [
+    {
+      "answerIndices": [
+        1,
+        4
+      ],
+      "level": "B2",
+      "options": [
+        "O voluntariado deveria ser mais divulgado com fotos nas redes sociais.",
+        "As ações de dezembro das empresas servem mais à imagem que à escola.",
+        "As empresas de Monterrey dão um bom exemplo ao mobilizar seus funcionários.",
+        "As escolas primárias precisam de voluntários sobretudo no mês de dezembro.",
+        "O trabalho voluntário constante e discreto vale mais que as ações pontuais."
+      ],
+      "passage": "Cada diciembre, las oficinas de Monterrey se llenan de empleados que, con playera nueva y celular en mano, pasan una mañana pintando la barda de una primaria. Al mediodía ya subieron las fotos; en enero, nadie recuerda el nombre de la escuela. Mientras tanto, doña Regina lleva once años abriendo el comedor del barrio cada sábado, sin que la haya retratado nadie. Si el voluntariado se midiera por lo que queda cuando se apagan las cámaras, pocas playeras nuevas saldrían bien libradas.",
+      "question": "O que o autor do ensaio defende sobre o voluntariado?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        0,
+        3,
+        4
+      ],
+      "level": "B2",
+      "options": [
+        "Ele acha o preço alto para o pouco que cada aluno fez.",
+        "Ele ficou incomodado por ter sujado o avental durante a aula.",
+        "Ele considera que o prato final não compensou a viagem até lá.",
+        "Ele admira o conhecimento da chef, apesar das críticas à oficina.",
+        "Ele sentiu falta de cozinhar com as próprias mãos durante a aula.",
+        "Ele pretende voltar em breve acompanhado de um grupo de oito amigos."
+      ],
+      "passage": "Tomé el taller de moles en Oaxaca que tanto me habían recomendado. La chef Ximena, hay que reconocerlo, domina cada chile como quien conoce a sus parientes, y el mole negro que probamos al final justificaría por sí solo el viaje. Ahora bien, «probamos» es la palabra exacta: con veinte personas alrededor de un solo comal, lo más que hice fue pasar una cuchara. Por $1,800 uno esperaría, cuando menos, mancharse el delantal. Volvería, sí, pero el día que anuncien grupos de ocho.",
+      "question": "O que o autor da avaliação pensa da oficina de culinária?",
+      "skill": "reading"
+    },
+    {
+      "answerIndices": [
+        0,
+        5
+      ],
+      "level": "B2",
+      "options": [
+        "A beleza do terminal não basta para considerar a obra um sucesso.",
+        "Os voos mais curtos compensam a distância até o centro da cidade.",
+        "O prédio foi mal projetado e decepciona quem chega lá para viajar.",
+        "O novo terminal merece ser visitado pela arquitetura das suas janelas.",
+        "O terminal continua fechado e ainda aguarda a sua inauguração oficial.",
+        "Sem transporte confiável até lá, o aeroporto ainda não cumpre sua função."
+      ],
+      "passage": "Mire, nadie discute que la terminal es preciosa; yo misma me quedé boquiabierta con esos ventanales. Pero un aeropuerto no se visita, se usa. Y hoy, desde el centro de Querétaro, se hace hora y media en un camión que pasa cuando quiere. Me pregunto de qué sirve ahorrarle veinte minutos al vuelo si se pierden antes de documentar la maleta. Se inauguró el edificio, sí. El aeropuerto, a mi juicio, todavía está por inaugurarse.",
+      "question": "O que a convidada do programa de rádio defende sobre o novo aeroporto?",
+      "skill": "listening"
+    },
+    {
+      "answerIndices": [
+        0,
+        1,
+        3
+      ],
+      "level": "B2",
+      "options": [
+        "A comida foi um ponto da viagem que escapou das queixas feitas.",
+        "O hotel ficava bem mais longe do mar do que o anúncio prometia.",
+        "A próxima viagem foi cancelada para cuidar das plantas de casa.",
+        "Mateo é visto como o responsável pela má escolha da hospedagem.",
+        "A piscina foi uma das surpresas mais agradáveis de toda a hospedagem.",
+        "A vista do terraço do hotel compensou os outros problemas da estadia."
+      ],
+      "passage": "Hola, Camila. ¿Que cómo nos fue en Veracruz? Pues mira, el hotel «frente al mar» sí tenía mar... si te asomabas desde la azotea con binoculares. Y la alberca, una maravilla: tres días la tuvieron cerrada por mantenimiento, así que al menos no había que pelearse por los camastros. Mateo dice que exagero, que la comida estuvo rica, y bueno, eso no se lo discuto. Pero la próxima vez que él escoja el hotel, yo mejor me quedo regando las plantas.",
+      "question": "O que a pessoa que manda a mensagem dá a entender sobre a viagem a Veracruz?",
+      "skill": "listening"
+    }
+  ]
+}

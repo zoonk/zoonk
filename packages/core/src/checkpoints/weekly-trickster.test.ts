@@ -97,6 +97,7 @@ async function setup({ legacy = false }: { legacy?: boolean } = {}) {
       });
 
       expect(result).toMatchObject({ status: "ready" });
+
       return [...answers, result];
     }, Promise.resolve<StudyAnswerResult[]>([]));
   }
@@ -196,6 +197,7 @@ describe("the weekly Trickster", () => {
 
     const review = won.completion.checkpoint?.answers;
     const winningAnswers = questions.slice(0, 4).map(({ id }) => ({ isCorrect: true, itemId: id }));
+
     expect(review).toHaveLength(winningAnswers.length);
 
     expect(review?.map(({ isCorrect, itemId }) => ({ isCorrect, itemId }))).toStrictEqual(

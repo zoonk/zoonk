@@ -529,6 +529,7 @@ describe(getTargetDifficulty, () => {
     ).toBe(-1);
 
     const wrongs = Array.from({ length: 5 }, () => answer("m1", "wrong"));
+
     expect(targetFor(wrongs)).toBe(-2);
   });
 });

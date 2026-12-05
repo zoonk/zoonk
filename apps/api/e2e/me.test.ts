@@ -50,6 +50,7 @@ async function createBearerApiContext({
   });
 
   expect(signupResponse.ok()).toBe(true);
+
   await signupContext.dispose();
 
   const user = await prisma.user.findUniqueOrThrow({ where: { email } });
@@ -317,6 +318,7 @@ test.describe("Current User API", () => {
     // The refusal sets Better Auth's session cache cookie, which a native client never sends back
     // (its requests keep no cookies).
     await apiContext.clearCookies();
+
     await expect(prisma.user.findUnique({ where: { id: userId } })).resolves.not.toBeNull();
 
     const otpResponse = await apiContext.post("/v1/email-sign-in-codes", { data: { email } });

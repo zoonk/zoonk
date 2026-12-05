@@ -63,6 +63,7 @@ describe("a left-out phase uses the syllabus facts", () => {
       };
 
       const phase = buildPlanPath(input)[1];
+
       expect(phase?.state).toBe("leftOut");
       expect(phase?.notPlannedReason).toBe(reason satisfies NotPlannedReason | null);
     },

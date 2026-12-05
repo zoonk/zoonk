@@ -155,7 +155,7 @@ fun Story(
     modifier: Modifier = Modifier,
     goalId: UUID? = null,
     testedOut: Boolean = false,
-    openingSound: Boolean = true,
+    openingSound: SoundCue? = null,
     headerActions: @Composable RowScope.() -> Unit = {},
     opening: (@Composable (StoryOpening) -> Unit)? = null,
     queue: StoryQueue? = null,
@@ -195,8 +195,6 @@ fun Story(
     var cancelHaptics by remember(view) { mutableStateOf<(() -> Unit)?>(null) }
     val total = lead + beats.size + (if (hasEnd) 1 else 0)
 
-    LaunchedEffect(sounds) { sounds?.preload(beats.map { it.sound }.toSet() + SoundCue.Done) }
-
     LifecycleResumeEffect(view) {
         onPauseOrDispose {
             cancelHaptics?.invoke()
@@ -234,11 +232,15 @@ fun Story(
 
     val restored = remember { drawn != NONE }
     LaunchedEffect(Unit) {
-        if (!live || hasOpening || restored) return@LaunchedEffect
-        val beat = beats.firstOrNull() ?: return@LaunchedEffect
-        opened(0)
-        if (openingSound) cancelHaptics = sounds?.play(beat.sound, view, silent = !soundsOn)
-        report(0)
+        if (!live || restored) return@LaunchedEffect
+        if (hasOpening) {
+            cancelHaptics = openingSound?.let { sounds?.play(it, view, silent = !soundsOn) }
+        } else {
+            val beat = beats.firstOrNull() ?: return@LaunchedEffect
+            opened(0)
+            cancelHaptics = sounds?.play(beat.sound, view, silent = !soundsOn)
+            report(0)
+        }
     }
 
     val position = index.coerceAtMost(last)

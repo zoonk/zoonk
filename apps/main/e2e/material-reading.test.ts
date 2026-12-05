@@ -117,10 +117,12 @@ async function sendWhileAdding(page: Page, answer: (route: Route) => Promise<voi
   await page.getByRole("button", { name: "Paste text" }).click();
   await page.getByRole("textbox", { name: "Your text" }).fill(NOTES);
   await page.getByRole("button", { name: "Add text" }).click();
+
   await expect(page.getByText("Adding your material…")).toBeVisible();
 
   await page.getByRole("textbox", { name: "I want to" }).fill(words);
   await send.click();
+
   await expect(send).toHaveAttribute("aria-busy", "true");
 
   return { finishAdding: () => resolve(null), words };
@@ -176,6 +178,7 @@ test.describe("Material that's read after it's added", () => {
     await editGoal(page);
 
     const attached = page.getByRole("list", { name: "Your material" });
+
     await expect(attached).toContainText(`${PHOTO}, Being read`);
 
     const firstCheck = page.waitForResponse((response) => isCheck(response.url()));
@@ -187,6 +190,7 @@ test.describe("Material that's read after it's added", () => {
     // Each check is scheduled once the one before it fails, so the clock moves until three have failed.
     await expect(async () => {
       await page.clock.runFor(3000);
+
       expect(failedChecks).toBeGreaterThanOrEqual(3);
     }).toPass({ timeout: 10_000 });
 
@@ -199,6 +203,7 @@ test.describe("Material that's read after it's added", () => {
 
     await expect(async () => {
       await page.clock.runFor(3000);
+
       await expect(attached).not.toContainText("Being read", { timeout: 500 });
     }).toPass({ timeout: 10_000 });
   });
@@ -362,6 +367,7 @@ test.describe("Material that's read after it's added", () => {
     await page.getByRole("button", { name: "Paste text" }).click();
     await page.getByRole("textbox", { name: "Your text" }).fill(NOTES);
     await page.getByRole("button", { name: "Add text" }).click();
+
     await expect(page.getByRole("list", { name: "Your material" })).toContainText("Being read");
 
     await page.getByRole("radio", { name: /^Ask questions/u }).click();
@@ -371,10 +377,13 @@ test.describe("Material that's read after it's added", () => {
 
     await box.fill("What happens in S?");
     await page.getByRole("button", { exact: true, name: "Ask" }).click();
+
     await expect.poll(() => refusals).toContain(409);
 
     await page.getByRole("link", { exact: true, name: "Level" }).click();
+
     await expect(page).toHaveURL(/\/level$/u);
+
     await page.clock.runFor(3000);
     await page.goBack();
 
@@ -428,6 +437,7 @@ test.describe("Material that's read after it's added", () => {
     // Leaving waits for the material: the navigation's transition ends with the add's.
     await page.getByRole("link", { exact: true, name: "Level" }).click();
     finishAdding();
+
     await expect(page).toHaveURL(/\/level$/u);
 
     const actions: string[] = [];
@@ -439,6 +449,7 @@ test.describe("Material that's read after it's added", () => {
     });
 
     await page.goBack();
+
     await expect(page.getByRole("list", { name: "Your material" })).toBeVisible();
 
     const send = page.getByRole("button", { name: "Build my plan" });
@@ -530,19 +541,23 @@ test.describe("Today's upload request with material that's read after it's added
 
       await openUploads(page);
       await page.getByRole("button", { name: "Add text" }).click();
+
       await expect(thanks).toBeVisible();
 
       await prisma.source.update({ data: { readState: "failed" }, where: { id: photo.id } });
+
       await expect(unreadable).toBeVisible();
 
       // Sending it again owes its reading again, and the upload answers with the same source.
       await prisma.source.update({ data: { readState: "owed" }, where: { id: photo.id } });
       await pasteNotes(page);
       await page.getByRole("button", { name: "Add text" }).click();
+
       await expect(thanks).toBeVisible();
       expect(answers).toHaveLength(2);
 
       await prisma.source.update({ data: { readState: "failed" }, where: { id: photo.id } });
+
       await expect(unreadable).toBeVisible();
       await expect(thanks).toBeHidden();
     });
@@ -590,6 +605,7 @@ test.describe("Today's upload request with material that's read after it's added
       await page.getByRole("button", { name: "Add text" }).click();
 
       const thanks = page.getByText(THANKS).filter({ visible: true }).first();
+
       await expect(thanks).toBeVisible();
 
       await prisma.source.update({

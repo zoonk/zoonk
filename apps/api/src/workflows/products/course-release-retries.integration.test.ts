@@ -83,9 +83,11 @@ describe("course release durability", () => {
     const uncomparable = { releasesApplied: 0, status: "uncomparable" };
 
     const run = await start(courseReleaseWorkflow, [{ courseId: course.id }]);
+
     await expect(run.returnValue).resolves.toStrictEqual(uncomparable);
 
     const next = await start(courseReleaseWorkflow, [{ courseId: course.id }]);
+
     await expect(next.returnValue).resolves.toStrictEqual(uncomparable);
 
     expect(compareReleaseLessons).toHaveBeenCalledTimes(ATTEMPTS);
@@ -104,6 +106,7 @@ describe("course release durability", () => {
     vi.mocked(compareReleaseLessons).mockRejectedValue(new Error("Gateway timeout"));
 
     const run = await start(courseReleaseWorkflow, [{ courseId: course.id }]);
+
     await expect(run.returnValue).rejects.toThrow();
 
     expect(compareReleaseLessons).toHaveBeenCalledTimes(ATTEMPTS);

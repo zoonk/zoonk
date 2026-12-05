@@ -53,6 +53,7 @@ describe(getCategoryLabels, () => {
 
   it("never gives a name more room than the whole chart", () => {
     const { step } = getCategoryLabels({ band: 20, categories: ["Rindfleischetikettierung", "B"] });
+
     expect(step).toBe(2);
   });
 });

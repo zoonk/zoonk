@@ -57,6 +57,7 @@ describe("stats render reads", () => {
     });
 
     const counts = await countDatabaseStatements(async () => read());
+
     expect(counts.writes).toBe(0);
     expect(counts.result).not.toBeNull();
   });

@@ -49,6 +49,7 @@ function ask({
 
 async function readCreated(response: APIResponse) {
   expect(response.status(), await response.text()).toBe(201);
+
   return createdLessonQuestionSchema.parse(await response.json());
 }
 
@@ -247,7 +248,7 @@ test.describe("Tutor threads beyond lessons", () => {
     const theirs = await privateCourseFixture({ ownerId: other.userId });
 
     const [chapterQuestion, mismatched, hidden] = await Promise.all([
-      readCreated(await ask({ api, context: { kind: "chapter" }, path: chapterPath })),
+      ask({ api, context: { kind: "chapter" }, path: chapterPath }).then(readCreated),
       ask({ api, context: { kind: "lesson" }, path: chapterPath }),
       ask({
         api,
@@ -362,9 +363,11 @@ test.describe("Tutor threads beyond lessons", () => {
     const { subjects } = syllabusViewSchema.parse(await syllabus.json());
 
     expect(subjects.map((subject) => subject.key)).toStrictEqual(["user-research", "prototyping"]);
+
     const path = `/v1/goals/${goal.id}/subjects/user-research/questions`;
 
     const empty = await api.get(path);
+
     await expect(empty.json()).resolves.toBeNull();
 
     const [created, mismatched, unknown, hidden] = await Promise.all([

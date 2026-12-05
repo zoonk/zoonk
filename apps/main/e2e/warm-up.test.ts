@@ -71,6 +71,7 @@ async function openPlanWait({
   });
 
   await page.goto(`/start/${goal.id}`);
+
   await expect(page.getByRole("heading", { name: "Building your plan" })).toBeVisible();
 
   return { deck, goal };
@@ -115,15 +116,18 @@ test("a learner who guessed stays once the plan is ready, and the first lesson's
   const deckResponse = await readDeck;
 
   expect(deckResponse.status()).toBe(200);
+
   await page.getByRole("button", { name: PLAY_QUIZ }).click();
 
   await expect.poll(() => events.filter((event) => event.name === "Warm-Up Shown").length).toBe(1);
+
   await page.reload();
   await page.getByRole("button", { name: PLAY_QUIZ }).click();
 
   const card = page.getByRole("radiogroup", { name: FIRST_CARD });
 
   await card.getByRole("radio", { name: /alarm scent/u }).click();
+
   await expect(page.getByText("Good guess!")).toBeVisible();
 
   await expect
@@ -139,7 +143,9 @@ test("a learner who guessed stays once the plan is ready, and the first lesson's
   });
 
   await expect(page.getByRole("button", { name: "Next guess" })).toBeHidden();
+
   await page.keyboard.press("Enter");
+
   await expect(page.getByRole("heading", { name: TIME_QUESTION })).toBeVisible();
 
   await prisma.goal.update({ data: { warmUpId: deck.id }, where: { id: goal.id } });
@@ -168,12 +174,15 @@ test("closing the plan's progress on a phone returns to the quiz instead of leav
 
   const card = page.getByRole("radiogroup", { name: FIRST_CARD });
   await card.getByRole("radio", { name: /alarm scent/u }).click();
+
   await expect(page.locator("[data-slot=bottom-bar]").getByText("Good guess!")).toBeVisible();
 
   await page.getByRole("button", { name: /^Building your plan/u }).click();
+
   await expect(page.getByText("Good guess!")).toBeHidden();
 
   await page.keyboard.press("Escape");
+
   await expect(page.getByText("Good guess!")).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/start/${goal.id}`, "u"));
 });
@@ -217,6 +226,7 @@ test("a learner who didn't guess moves on to the time question as soon as the pl
   userWithoutProgress: page,
 }) => {
   const { goal } = await openPlanWait({ page, userId: noProgressUser.id });
+
   await expect(page.getByRole("button", { name: PLAY_QUIZ })).toBeVisible();
 
   await mapGoalSkills({ goalId: goal.id });
@@ -257,6 +267,7 @@ test("a learner who guessed on the session's first lesson wait sees every step d
 
   const card = page.getByRole("radiogroup", { name: FIRST_CARD });
   await card.getByRole("radio", { name: /alarm scent/u }).click();
+
   await expect(page.getByText("Good guess!")).toBeVisible();
 
   const steps = page.getByRole("list", { name: "Writing your lesson" }).getByRole("listitem");
@@ -283,7 +294,9 @@ test("a learner who guessed on the session's first lesson wait sees every step d
   ]);
 
   await page.getByRole("main").getByRole("button", { exact: true, name: "Start" }).click();
+
   await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}\\?session=`, "u"));
+
   await page.context().close();
 });
 
@@ -318,6 +331,7 @@ test("a learner who guessed on the lesson page's wait stays once readiness finds
 
   const card = page.getByRole("radiogroup", { name: FIRST_CARD });
   await card.getByRole("radio", { name: /alarm scent/u }).click();
+
   await expect(page.getByText("Good guess!")).toBeVisible();
 
   await writeStudyLesson(lesson.id);
@@ -330,7 +344,9 @@ test("a learner who guessed on the lesson page's wait stays once readiness finds
   await expect(page.getByText(/^Smoke masks the alarm scent/u)).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "Start" }).click();
+
   await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
+
   await page.context().close();
 });
 
@@ -375,6 +391,7 @@ test("a learner who guessed while the exam notice is read stays once it is ready
   await page.getByRole("button", { name: PLAY_QUIZ }).click();
   const card = page.getByRole("radiogroup", { name: FIRST_CARD });
   await card.getByRole("radio", { name: /alarm scent/u }).click();
+
   await expect(page.getByText("Good guess!")).toBeVisible();
 
   await prisma.plan.update({ data: { noticeWaitUntil: null }, where: { goalId: goal.id } });
@@ -384,7 +401,9 @@ test("a learner who guessed while the exam notice is read stays once it is ready
   });
 
   await expect(page.getByRole("button", { name: "Next guess" })).toBeHidden();
+
   await page.getByRole("button", { exact: true, name: "See plan" }).click();
+
   await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
 });
 
@@ -413,7 +432,9 @@ test("a learner whose first lesson is written before the plan starts it from the
   });
 
   await expect(page.getByText("Your plan will be waiting when you finish.")).toBeVisible();
+
   await page.getByRole("link", { exact: true, name: "Start" }).click();
+
   await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}`, "u"));
 });
 
@@ -443,15 +464,19 @@ test("a failed first lesson stops writing even when the goal replays its start",
   });
 
   const row = page.locator('[data-slot="first-lesson-row"]');
+
   await expect(row.getByText("Something went wrong on our side.")).toBeVisible();
   await expect(row.getByText("Writing about 5 short screens")).toHaveCount(0);
   await expect(row.getByText("Ready to start")).toHaveCount(0);
+
   const clock = row.locator(".font-mono");
   const stoppedTime = await clock.textContent();
   await page.clock.install();
   await page.clock.runFor(3000);
+
   await expect(clock).toHaveText(stoppedTime ?? "");
   await expect(page.getByRole("button", { exact: true, name: "Try again" })).toBeVisible();
+
   await page.clock.resume();
 
   await page.route("**/v1/generations/*/events**", async (route) => {
@@ -476,6 +501,7 @@ test("a failed first lesson stops writing even when the goal replays its start",
   );
 
   await page.getByRole("button", { exact: true, name: "Try again" }).click();
+
   await expect(row.getByText("Writing about 5 short screens")).toBeVisible();
   await expect(row.getByText("Something went wrong on our side.")).toHaveCount(0);
 });

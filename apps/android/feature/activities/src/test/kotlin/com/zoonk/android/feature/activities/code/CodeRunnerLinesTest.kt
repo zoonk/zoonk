@@ -67,11 +67,12 @@ class CodeRunnerLinesTest {
         rule.showCode(ScriptedCodeRuns(), JavaCodeRunner.content(starter, editable = 3))
 
         val layouts = mutableListOf<TextLayoutResult>()
-        field
-            .fetchSemanticsNode()
-            .config[SemanticsActions.GetTextLayoutResult]
-            .action
-            ?.invoke(layouts)
+        val _ =
+            field
+                .fetchSemanticsNode()
+                .config[SemanticsActions.GetTextLayoutResult]
+                .action
+                ?.invoke(layouts)
         val shown = layouts.single().layoutInput.text
         val word = shown.text.indexOf("return")
         val styles = shown.spanStyles.filter { it.start <= word && word < it.end }.map { it.item.fontStyle }

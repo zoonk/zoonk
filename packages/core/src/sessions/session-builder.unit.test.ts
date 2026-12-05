@@ -98,6 +98,7 @@ describe(buildSessionBlocks, () => {
     [45, ["plan-l1", "plan-boss"]],
   ])("puts a challenge put off yesterday after a %i-minute day's lessons", (minutes, day) => {
     const built = buildSessionBlocks({ ...putOffDay, dailyMinutes: minutes });
+
     expect(built.blocks.map((block) => block.payload.planItemId)).toStrictEqual(day);
   });
 
@@ -1229,6 +1230,7 @@ describe("funding remedial blocks", () => {
     expect(withoutReview.blocks[1]?.payload.mistakeIds).toStrictEqual(["first"]);
 
     const mock = { ...baseInput, checkpoints: [{ ...boss, mock: true }], mockReplacesDay: true };
+
     expect(buildSessionBlocks({ ...mock, remedial })).toStrictEqual(buildSessionBlocks(mock));
   });
 

@@ -25,6 +25,7 @@ test.describe("Written exam practice", () => {
     try {
       await page.goto("/today");
       await page.getByRole("button", { name: "Start" }).click();
+
       await expect(page).toHaveURL(new RegExp(`/essay/${day.blockId}`, "u"));
       await expect(page.getByRole("heading", { level: 1, name: SHORT_TITLES })).toBeVisible();
 
@@ -36,7 +37,9 @@ test.describe("Written exam practice", () => {
       );
 
       await field.fill(DRAFT);
+
       await expect(page.getByText("about 1 of 30 lines")).toBeVisible();
+
       await saved;
 
       await expect
@@ -71,7 +74,9 @@ test.describe("Written exam practice", () => {
 
         await expect(other).toHaveURL(new RegExp(`/essay/${day.blockId}`, "u"));
         await expect(other.getByRole("button", { exact: true, name: "Write" })).toBeHidden();
+
         await other.getByRole("button", { exact: true, name: "Continue" }).click();
+
         await expect(other.getByLabel("Your answer")).toHaveValue(DRAFT);
 
         // E2E never reaches a model, so grading fails as an outage would and the text stays.
@@ -143,6 +148,7 @@ test.describe("Written exam practice", () => {
 
       // The written test's page knows the day's grading is used, so it offers no tap to refuse.
       await page.goto("/plan/written-test");
+
       await expect(page.getByText("Back tomorrow: no more grading today")).toBeVisible();
       await expect(page.getByRole("button", { exact: true, name: "Write" })).toBeHidden();
     } finally {
@@ -160,6 +166,7 @@ test.describe("Written exam practice", () => {
       // The run's model never answers in E2E, so the question stays in writing.
       await waiting.goto("/today");
       await waiting.getByRole("button", { name: "Start" }).click();
+
       await expect(waiting).toHaveURL(new RegExp(`/essay/${missing.blockId}$`, "u"));
 
       await expect(
@@ -219,10 +226,12 @@ test.describe("Written exam practice", () => {
 
       await addWrittenExamPrompts(day);
       await page.clock.runFor(MOCK_READ_AGAIN_MS);
+
       await expect(start).toBeEnabled();
       await expect(mocks()).resolves.toBe(0);
 
       await start.click();
+
       await expect(page).toHaveURL(/\/mock\/[0-9a-f-]{36}/u);
 
       await expect(page.getByRole("timer", { name: "Time left" })).toHaveText(
@@ -234,6 +243,7 @@ test.describe("Written exam practice", () => {
       await expect(page.getByText("Question 1 of 2", { exact: true })).toBeVisible();
 
       await page.getByRole("button", { exact: true, name: "Question 2" }).first().click();
+
       await expect(page.getByText("2 of 2", { exact: true })).toBeVisible();
       await expect(page.getByText("Question 2 of 2", { exact: true })).toBeVisible();
     } finally {
@@ -250,6 +260,7 @@ test.describe("Written exam practice", () => {
 
     try {
       await page.goto("/today");
+
       await expect(page.getByText("Short writing exercise").first()).toBeVisible();
       await expect(page.getByText("Write the 30-line question", { exact: true })).toBeVisible();
     } finally {
@@ -266,6 +277,7 @@ test.describe("Written exam practice", () => {
 
     try {
       await page.goto("/today");
+
       await expect(page.getByText("Short writing exercise").first()).toBeVisible();
       await expect(page.getByText(/30-line question/u)).toBeHidden();
 
@@ -279,6 +291,7 @@ test.describe("Written exam practice", () => {
       expect(await prisma.writingAdmission.count({ where: { userId: day.user.id } })).toBe(0);
 
       await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
       await expect(page).toHaveURL(new RegExp(`/essay/${drillId}`, "u"));
     } finally {
       await page.context().close();
@@ -309,6 +322,7 @@ test.describe("Written exam practice", () => {
       ).resolves.toMatchObject({ requestedMock: null });
 
       await page.getByRole("radio", { name: /^Objective test/u }).click();
+
       await expect(page.getByRole("button", { name: "Start" })).toBeEnabled();
     } finally {
       await page.context().close();
@@ -334,6 +348,7 @@ test.describe("Written exam practice", () => {
       await expect(page.getByRole("link", { name: "Keep studying" })).toBeHidden();
 
       await page.getByRole("link", { name: "Choose on Today" }).click();
+
       await expect(page).toHaveURL(/\/today$/u);
 
       await expect(

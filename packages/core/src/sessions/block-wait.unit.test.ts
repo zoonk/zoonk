@@ -26,6 +26,7 @@ describe(getBlockWait, () => {
     expect(getBlockWait({ block: boss, blocks: [review, lesson, boss] })).toBe("lessons");
 
     const started = { ...lesson, status: "active" as const };
+
     expect(getBlockWait({ block: boss, blocks: [review, started, boss] })).toBe("lessons");
   });
 
@@ -47,6 +48,7 @@ describe(getBlockWait, () => {
     expect(getBlockWait({ block: final, blocks: [boss, final] })).toBeNull();
 
     const won = { ...boss, status: "completed" as const };
+
     expect(getBlockWait({ block: final, blocks: [won, final] })).toBeNull();
   });
 

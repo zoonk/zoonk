@@ -51,6 +51,7 @@ describe("mission recovery belongs to the learner's open POST", () => {
   it("reads ready progress without paying it, then two opens pay and mark it once without expiring tags", async () => {
     const fixture = await setup();
     const read = await countDatabaseStatements(() => getTodayView(fixture.input));
+
     expect(read.writes).toBe(0);
 
     expect(read.result).toMatchObject({
@@ -60,6 +61,7 @@ describe("mission recovery belongs to the learner's open POST", () => {
 
     const expirations = vi.mocked(revalidateTag).mock.calls.length;
     const opened = await Promise.all([openStudyDay(fixture.input), openStudyDay(fixture.input)]);
+
     expect(opened).toHaveLength(2);
 
     expect(
@@ -78,7 +80,9 @@ describe("mission recovery belongs to the learner's open POST", () => {
     ).resolves.toMatchObject({ totalBrainPower: 50n });
 
     expect(revalidateTag).toHaveBeenCalledTimes(expirations);
+
     const replay = await countDatabaseStatements(() => openStudyDay(fixture.input));
+
     expect(replay.writes).toBe(0);
 
     expect(replay.result).toMatchObject({

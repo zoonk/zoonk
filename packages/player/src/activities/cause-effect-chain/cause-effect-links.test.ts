@@ -14,6 +14,7 @@ describe(orderNodes, () => {
 
   it("keeps the writer's order when a node has no date", () => {
     const nodes = [{ id: "b", year: 1934 }, { id: "a" }];
+
     expect(orderNodes(nodes).map((node) => node.id)).toStrictEqual(["b", "a"]);
   });
 });

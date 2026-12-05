@@ -189,6 +189,7 @@ describe("guest tutor link", () => {
     });
 
     expect(threads).toHaveLength(1);
+
     const [thread] = threads;
 
     expect(thread).toMatchObject({

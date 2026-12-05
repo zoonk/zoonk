@@ -74,9 +74,11 @@ async function expectSameBoxOnceLoaded({
   const before = boxOf(imageOf(alt));
 
   expect(loaded(alt)).toBe(false);
+
   expectRatio(before, ratio);
 
   await answer();
+
   await expect.poll(() => loaded(alt)).toBe(true);
 
   expect(boxOf(imageOf(alt))).toStrictEqual(before);
@@ -100,16 +102,20 @@ describe("a drawn lesson picture", () => {
       });
 
       await expect.element(page.getByText(QUESTION)).toBeVisible();
+
       const questionTop = topOf(QUESTION);
       await expectSameBoxOnceLoaded({ alt: hookAlt, answer: hook.answer, ratio: SCENE });
+
       expect(topOf(QUESTION)).toBe(questionTop);
 
       await page.getByRole("button", { name: /^See answer/u }).click();
       await page.getByRole("button", { name: /^Continue/u }).click();
 
       await expect.element(page.getByText(EXPLANATION)).toBeVisible();
+
       const explanationTop = topOf(EXPLANATION);
       await expectSameBoxOnceLoaded({ alt: stepAlt, answer: step.answer, ratio: SCENE });
+
       expect(topOf(EXPLANATION)).toBe(explanationTop);
     });
   });
@@ -158,6 +164,7 @@ describe("a drawn lesson picture", () => {
       renderLessonPlayer({ adapters: buildAdapters(lesson, { getLessonPictures }), lesson });
 
       await expect.element(page.getByText("Drawing the picture…")).toBeVisible();
+
       const drawing = boxOf(document.querySelector('[data-slot="media-pending"]') ?? document.body);
       const questionTop = topOf(QUESTION);
       expectRatio(drawing, SCENE);
@@ -167,6 +174,7 @@ describe("a drawn lesson picture", () => {
       ]);
 
       await vi.advanceTimersByTimeAsync(PICTURE_POLL_MS);
+
       await expect.poll(() => document.querySelector(`img[alt="${alt}"]`)).not.toBeNull();
 
       expect(boxOf(imageOf(alt))).toStrictEqual(drawing);
@@ -190,10 +198,12 @@ describe("a drawn lesson picture", () => {
       renderLessonPlayer({ adapters: buildAdapters(lesson, { getLessonPictures }), lesson });
 
       await expect.element(page.getByText("Drawing the picture…")).toBeVisible();
+
       const drawing = boxOf(document.querySelector('[data-slot="media-pending"]') ?? document.body);
       const questionTop = topOf(step.content.question);
       const option = page.getByRole("radio", { name: step.content.options[0]?.text });
       await option.click();
+
       await expect.element(option).toBeChecked();
 
       getLessonPictures.mockResolvedValue([
@@ -201,12 +211,15 @@ describe("a drawn lesson picture", () => {
       ]);
 
       await vi.advanceTimersByTimeAsync(PICTURE_POLL_MS);
+
       await expect.poll(() => document.querySelector(`img[alt="${alt}"]`)).not.toBeNull();
 
       expect(boxOf(imageOf(alt))).toStrictEqual(drawing);
       expect(topOf(step.content.question)).toBe(questionTop);
       await expect.element(option).toBeChecked();
+
       await page.getByRole("button", { name: /^Check/u }).click();
+
       await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
     });
   });
@@ -230,7 +243,9 @@ describe("a drawn lesson picture", () => {
       renderLessonPlayer({ lesson: buildLesson([step]) });
 
       const status = page.getByText("Drawing the picture…");
+
       await expect.element(status).toBeVisible();
+
       const description = page.getByText(alt).element();
       const content = description.parentElement;
       const frame = document.querySelector('[data-slot="media-pending"]');
@@ -240,6 +255,7 @@ describe("a drawn lesson picture", () => {
       }
 
       const { bottom, top } = frame.getBoundingClientRect();
+
       expect(status.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(top);
       expect(description.getBoundingClientRect().bottom).toBeGreaterThan(bottom);
 
@@ -297,12 +313,15 @@ describe("a drawn lesson picture", () => {
         renderLessonPlayer({ adapters: buildAdapters(lesson, { getLessonPictures }), lesson });
 
         const option = page.getByRole("radio", { exact: true, name: alt });
+
         await expect.element(option).toBeVisible();
+
         const before = boxOf(option.element());
         const frame = option.element().querySelector("[data-slot='media-pending']")!;
         const drawing = boxOf(frame);
         const alreadyDrawn = imageOf(drawnAlt);
         const drawnFrame = alreadyDrawn.parentElement!;
+
         expect(boxOf(drawnFrame).height).toBe(boxOf(alreadyDrawn).height);
 
         getLessonPictures.mockResolvedValue([
@@ -314,11 +333,15 @@ describe("a drawn lesson picture", () => {
         ]);
 
         await vi.advanceTimersByTimeAsync(PICTURE_POLL_MS);
+
         await expect.poll(() => document.querySelector(`img[alt="${alt}"]`)).not.toBeNull();
 
         const { height, ...drawn } = boxOf(imageOf(alt));
+
         expect(drawn).toStrictEqual({ top: drawing.top, width: drawing.width });
+
         expectRatio(boxOf(imageOf(alt)), SQUARE);
+
         expect(drawing.height).toBeGreaterThanOrEqual(height);
         expect(boxOf(option.element())).toStrictEqual(before);
       });

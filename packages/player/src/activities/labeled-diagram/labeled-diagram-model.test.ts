@@ -30,6 +30,7 @@ describe(diagramSlots, () => {
 describe(placeName, () => {
   it("moves a name that was already on another spot", () => {
     const placements = placeName({ key: "2", name: "Aorta", placements: { "1": "Aorta" } });
+
     expect(placements).toStrictEqual({ "2": "Aorta" });
   });
 
@@ -54,6 +55,7 @@ describe(nextEmptySlot, () => {
 
   it("returns null once every spot has a name", () => {
     const full = { "1": "A", "2": "R", "3": "L", "4": "V" };
+
     expect(nextEmptySlot({ after: "1", placements: full, slots })).toBeNull();
   });
 });
@@ -61,9 +63,11 @@ describe(nextEmptySlot, () => {
 describe(assignmentAnswer, () => {
   it("answers only when every spot has a name", () => {
     const partial = { "1": "Aorta", "2": "Right atrium" };
+
     expect(assignmentAnswer(slots, partial)).toBeNull();
 
     const full = { ...partial, "3": "Left atrium", "4": "Left ventricle" };
+
     expect(assignmentAnswer(slots, full)).toStrictEqual({ kind: "assignment", pairs: full });
     expect(assignmentAnswer(slots, removeName(full, "4"))).toBeNull();
   });

@@ -42,7 +42,9 @@ test("a service in another checkout cannot take a port before its owner starts l
     await exit;
 
     const claim = await claimServicePort({ fixedPort, stateDirectory });
+
     expect(claim.port).toBe(Number(fixedPort));
+
     claim.release();
   } finally {
     owner.kill("SIGKILL");
