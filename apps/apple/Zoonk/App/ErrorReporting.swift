@@ -13,8 +13,7 @@ enum ErrorReporting {
       options.tracesSampleRate = 0.1
       options.tracePropagationTargets = [apiRequests()]
       // Sentry's default frame tracking wakes the app for every frame of the display, even on a
-      // still screen. v10 tracks frames this way by default and removes the option
-      // (https://github.com/getsentry/sentry-cocoa/issues/10002).
+      // still screen (https://github.com/getsentry/sentry-cocoa/pull/9541).
       options.experimental.enableUIUpdateLinkFramesTracking = true
       // The API reports its own failures, and file paths can name a learner's attachment.
       options.enableCaptureFailedRequests = false
