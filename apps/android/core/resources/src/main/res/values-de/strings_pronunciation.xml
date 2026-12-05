@@ -64,7 +64,7 @@
     <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
     <string name="pronunciation_continue_studying">Weiterlernen</string>
     <string name="pronunciation_practice_done">Übung abgeschlossen</string>
-    <string name="pronunciation_nothing_said">Dieses Mal nichts gesagt</string>
+    <string name="pronunciation_nothing_said">Diesmal nichts gesagt</string>
     <!-- Closes the finished round. -->
     <string name="pronunciation_done">Fertig</string>
 </resources>

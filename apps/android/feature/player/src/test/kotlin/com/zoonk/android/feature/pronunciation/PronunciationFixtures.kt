@@ -56,6 +56,7 @@ internal fun grade(
     isCorrect: Boolean,
     heard: String? = null,
     of: ReviewSentence = sentence(1, "a"),
+    disputeId: String? = null,
 ): PronunciationAnswerGrade {
     val status =
         if (isCorrect) {
@@ -75,7 +76,11 @@ internal fun grade(
         }
     return ApiJson.decodeFromString(
         PronunciationAnswerGrade.serializer(),
-        """{"attemptId":"00000000-0000-4000-8000-000000000099","isCorrect":$isCorrect,"pieces":${JsonArray(pieces)}}""",
+        """{"attemptId":"00000000-0000-4000-8000-000000000099","disputeId":${disputeId?.let {
+            "\"$it\""
+        } ?: "null"},"isCorrect":$isCorrect,"pieces":${JsonArray(
+            pieces,
+        )}}""",
     )
 }
 

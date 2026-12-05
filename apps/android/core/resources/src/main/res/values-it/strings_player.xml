@@ -236,7 +236,7 @@
     <string name="player_verdict_guess">Ecco la risposta</string>
     <string name="player_verdict_guess_right">Hai indovinato!</string>
     <!-- Gentle verdict on a wrong answer: it isn't right. Not "not this time" or "almost right". -->
-    <string name="player_verdict_incorrect">Non è corretto</string>
+    <string name="player_verdict_incorrect">Non proprio</string>
     <string name="player_verdict_sample_answer">Ecco una buona risposta</string>
     <string name="player_verdict_typo">Giusto, attenzione all’ortografia</string>
     <!-- Verdict when the learner's answer wasn't checked this time. -->
@@ -353,7 +353,7 @@
     <string name="player_word_heard_as">%1$s (riconosciuta come %2$s)</string>
     <string name="player_how_to_say">Come dire %1$s</string>
     <!-- %1$s spells how the word sounds, such as “AHM-breh”. -->
-    <string name="player_sounds_like">si pronuncia %1$s</string>
+    <string name="player_sounds_like">si pronuncia come %1$s</string>
     <string name="player_listen">Ascolta</string>
     <string name="player_slowly">Ascolta lentamente</string>
     <string name="player_activity_example_data">Numeri di esempio, non dati reali</string>

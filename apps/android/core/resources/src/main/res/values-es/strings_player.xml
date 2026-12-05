@@ -231,7 +231,7 @@
     <!-- Shown after the learner chose "I can't talk now": the lesson's questions answered out loud are off until tomorrow. Word it like its twin "Writing is off for today." (shown after "Can't write now"), naming the spoken questions the way that line names the written ones. -->
     <string name="player_notice_speaking_skipped">La expresión oral está desactivada por hoy.</string>
     <string name="player_turn_back_on">Volver a activar</string>
-    <string name="player_verdict_almost">Ya casi</string>
+    <string name="player_verdict_almost">Casi lo tienes</string>
     <string name="player_verdict_correct">¡Correcto!</string>
     <string name="player_verdict_guess">Esta es la respuesta</string>
     <string name="player_verdict_guess_right">¡Buena suposición!</string>

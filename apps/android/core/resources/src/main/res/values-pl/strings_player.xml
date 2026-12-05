@@ -231,12 +231,12 @@
     <!-- Shown after the learner chose "I can't talk now": the lesson's questions answered out loud are off until tomorrow. Word it like its twin "Writing is off for today." (shown after "Can't write now"), naming the spoken questions the way that line names the written ones. -->
     <string name="player_notice_speaking_skipped">Mówienie jest dziś wyłączone.</string>
     <string name="player_turn_back_on">Włącz ponownie</string>
-    <string name="player_verdict_almost">Już prawie</string>
+    <string name="player_verdict_almost">Prawie dobrze</string>
     <string name="player_verdict_correct">Dobrze!</string>
     <string name="player_verdict_guess">Oto odpowiedź</string>
     <string name="player_verdict_guess_right">Dobry strzał!</string>
     <!-- Gentle verdict on a wrong answer: it isn't right. Not "not this time" or "almost right". -->
-    <string name="player_verdict_incorrect">To nie to</string>
+    <string name="player_verdict_incorrect">Niezupełnie</string>
     <string name="player_verdict_sample_answer">Oto dobra odpowiedź</string>
     <string name="player_verdict_typo">Dobrze, uważaj na pisownię</string>
     <!-- Verdict when the learner's answer wasn't checked this time. -->

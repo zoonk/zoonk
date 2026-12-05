@@ -219,6 +219,7 @@ internal fun PlayingLesson(
                 hosted = endSlot != null,
                 runStarting = { id -> runCatching { UUID.fromString(id) }.getOrNull()?.let(app.savedLessons::runStarting) ?: { it } },
                 profile = app.learningProfile,
+                takes = app.spokenTakes,
             )
         }
     VisitOf(viewModel.visit)

@@ -71,10 +71,12 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.audio.DisputedVerdict
 import com.zoonk.android.feature.audio.HeardStatus
 import com.zoonk.android.feature.audio.ListenButton
 import com.zoonk.android.feature.audio.MicrophoneOffNote
 import com.zoonk.android.feature.audio.RecordButton
+import com.zoonk.android.feature.audio.SaidItRight
 import com.zoonk.android.feature.audio.SoundsLike
 import com.zoonk.android.feature.audio.SpeakCue
 import com.zoonk.android.feature.audio.SpeechFailedNote
@@ -82,12 +84,16 @@ import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.SpeechStatusIcon
 import com.zoonk.android.feature.audio.SpokenAudio
+import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.SpokenText
+import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceRecorder
 import com.zoonk.android.feature.audio.buttonIconSize
+import com.zoonk.android.feature.audio.disputeVerdictFocus
 import com.zoonk.android.feature.audio.heardWordLabel
 import com.zoonk.android.feature.audio.heardWordStyle
 import com.zoonk.android.feature.audio.recordNote
+import com.zoonk.android.feature.audio.rememberDisputeFocus
 import com.zoonk.android.feature.audio.rememberRecordTap
 import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.audio.speechActionLabel
@@ -170,6 +176,7 @@ fun PronunciationScreen(
             navigator,
             buddy = summary.value?.buddy,
             onReportSaveFailure = saveReport::open,
+            takes = app.spokenTakes,
         )
     }
 }
@@ -187,6 +194,7 @@ internal fun PronunciationTask(
     navigator: AppNavigator,
     buddy: LearnerSummaryBuddy?,
     onReportSaveFailure: () -> Unit = {},
+    takes: SpokenTakes? = null,
 ) {
     val context = LocalContext.current
     val model = viewModel(key = "pronunciation:$owner:$goalId") { PronunciationViewModel(context) }
@@ -211,9 +219,9 @@ internal fun PronunciationTask(
 
     if (fresh == true) {
         when (val state = load) {
-            is LoadState.Loaded -> LaunchedEffect(state.value) { model.start(goalId, state.value, store) }
-            LoadState.Empty -> LaunchedEffect(Unit) { model.start(goalId, null, store) }
-            is LoadState.Failed -> if (state.error == ApiError.NotFound) LaunchedEffect(Unit) { model.start(goalId, null, store) }
+            is LoadState.Loaded -> LaunchedEffect(state.value) { model.start(goalId, state.value, store, takes) }
+            LoadState.Empty -> LaunchedEffect(Unit) { model.start(goalId, null, store, takes) }
+            is LoadState.Failed -> if (state.error == ApiError.NotFound) LaunchedEffect(Unit) { model.start(goalId, null, store, takes) }
             LoadState.Idle, LoadState.Loading -> Unit
         }
     }
@@ -332,8 +340,27 @@ private fun SentenceStep(
                 }
             },
             note = note,
-            barBand = step.grade?.let { grade -> { GradeVerdict(grade, sentence.word) } },
-            barTone = step.grade?.let { if (it.isCorrect) FeedbackTone.Right else FeedbackTone.Wrong },
+            barBand =
+                step.grade?.let { grade ->
+                    {
+                        GradeVerdict(
+                            grade,
+                            sentence.word,
+                            disputed = step.disputed,
+                            dispute = round.dispute,
+                            onDispute = model::disputeTake,
+                            onSendRecording = model::sendTakeRecording,
+                        )
+                    }
+                },
+            barTone =
+                step.grade?.let {
+                    when {
+                        step.disputed -> FeedbackTone.Neutral
+                        it.isCorrect -> FeedbackTone.Right
+                        else -> FeedbackTone.Wrong
+                    }
+                },
             barArrives = arrives,
         ) { padding ->
             SentencePages(
@@ -341,7 +368,16 @@ private fun SentenceStep(
                 meter = { RoundMeter(round) },
                 sentence = {
                     key(sentence.id) {
-                        SentenceCard(sentence, step.grade, round.language, normal, slow, segments, navigator, listens = listens)
+                        SentenceCard(
+                            sentence,
+                            step.grade?.takeUnless { step.disputed },
+                            round.language,
+                            normal,
+                            slow,
+                            segments,
+                            navigator,
+                            listens = listens,
+                        )
                     }
                 },
             ) {
@@ -609,18 +645,30 @@ internal fun PronunciationAnswerGrade.firstMiss(): PronunciationGradedPiece? =
 
 /**
  * Main's `GradeVerdict`: a take's verdict in the bar, as a lesson's is. On a miss its one line is what we heard, struck,
- * beside the word, or the word alone when we didn't hear it.
+ * beside the word, or the word alone when we didn't hear it; while the take can be disputed, "I said it right" ends the
+ * label's line, and once [disputed] the bar is "Not counted" and its ask for the recording.
  */
 @Composable
 private fun GradeVerdict(
     grade: PronunciationAnswerGrade,
     word: String,
+    disputed: Boolean,
+    dispute: TakeDispute?,
+    onDispute: () -> Unit,
+    onSendRecording: () -> Unit,
 ) {
+    val focus = rememberDisputeFocus(dispute)
+    if (disputed) {
+        DisputedVerdict(dispute, focus, onSendRecording)
+        return
+    }
     val verdict = verdict(grade.isCorrect)
     val miss = grade.firstMiss()
     val heard = miss?.heard?.takeIf { it.isNotBlank() }
     VerdictBar(verdict.tone) {
-        VerdictHeader(verdict.label)
+        VerdictHeader(verdict.label, Modifier.disputeVerdictFocus(dispute, focus)) {
+            SaidItRight(dispute.takeIf { !grade.isCorrect }, focus, onDispute)
+        }
         if (heard != null) {
             VerdictAnswer(
                 listOf(
@@ -799,7 +847,8 @@ private fun RoundEnd(
     val main = { page.next?.invoke(1) ?: onDone() }
     ResultScreen {
         val noWords = round.sentences.isEmpty()
-        val title = if (result == null) R.string.pronunciation_nothing_said else R.string.pronunciation_practice_done
+        // A round whose every take the learner said they said right was said, but nothing of it counts.
+        val title = if (result == null && !round.said) R.string.pronunciation_nothing_said else R.string.pronunciation_practice_done
 
         TaskScaffold(
             onClose = onDone,

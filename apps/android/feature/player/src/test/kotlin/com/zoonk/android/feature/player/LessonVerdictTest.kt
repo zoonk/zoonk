@@ -22,6 +22,7 @@ class LessonVerdictTest {
         val result =
             SpokenAnswerGrade(
                 attemptId = UUID.randomUUID(),
+                disputeId = null,
                 explanation = null,
                 isCorrect = false,
                 score = 0.0,

@@ -48,11 +48,13 @@
     <string name="player_notice_speaking_skipped">Speaking is off for today.</string>
     <string name="player_turn_back_on">Turn back on</string>
 
+    <!-- Verdict on an answer that is almost right. -->
     <string name="player_verdict_almost">Almost there</string>
     <string name="player_verdict_correct">Correct!</string>
     <string name="player_verdict_guess">Here\'s the answer</string>
     <string name="player_verdict_guess_right">Good guess!</string>
-    <!-- Gentle verdict on a wrong answer: it isn't right. Not "not this time" or "almost right". -->
+    <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
+Marks the learner's answer as wrong. -->
     <string name="player_verdict_incorrect">Not quite</string>
     <string name="player_verdict_sample_answer">Here\'s a good answer</string>
     <string name="player_verdict_typo">Right, watch the spelling</string>
@@ -169,7 +171,6 @@
     <!-- Read by screen readers: %1$s is the word asked for, %2$s what the learner said instead. -->
     <string name="player_word_heard_as">%1$s (heard as %2$s)</string>
     <string name="player_how_to_say">How to say %1$s</string>
-    <!-- %1$s spells how the word sounds, such as “AHM-breh”. -->
     <string name="player_sounds_like">sounds like %1$s</string>
     <string name="player_listen">Listen</string>
     <string name="player_slowly">Slowly</string>

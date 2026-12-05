@@ -42,7 +42,7 @@
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">“Şimdi konuş”tan sonra cümleyi söyle</string>
     <!-- %1$s is what the grader heard when the word didn't sound right. -->
-    <string name="pronunciation_heard">“%1$s” duyduk</string>
+    <string name="pronunciation_heard">“%1$s” diye duyduk</string>
     <string name="pronunciation_no_speech">Cümlenin tamamını duyamadık. Tekrar dene.</string>
     <!-- Says the same sentence again. -->
     <string name="pronunciation_try_again">Tekrar dene</string>
@@ -66,5 +66,5 @@
     <string name="pronunciation_practice_done">Alıştırma tamamlandı</string>
     <string name="pronunciation_nothing_said">Bu kez hiçbir şey söylemedin</string>
     <!-- Closes the finished round. -->
-    <string name="pronunciation_done">Kapat</string>
+    <string name="pronunciation_done">Tamamlandı</string>
 </resources>

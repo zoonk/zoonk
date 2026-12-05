@@ -42,7 +42,7 @@
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">Dis la phrase après « Parle maintenant »</string>
     <!-- %1$s is what the grader heard when the word didn't sound right. -->
-    <string name="pronunciation_heard">On a entendu « %1$s »</string>
+    <string name="pronunciation_heard">Nous avons entendu « %1$s »</string>
     <string name="pronunciation_no_speech">On n’a pas entendu toute la phrase. Réessaie.</string>
     <!-- Says the same sentence again. -->
     <string name="pronunciation_try_again">Réessayer</string>
@@ -65,7 +65,7 @@
     <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
     <string name="pronunciation_continue_studying">Continuer à étudier</string>
     <string name="pronunciation_practice_done">Entraînement terminé</string>
-    <string name="pronunciation_nothing_said">Tu n’as rien dit cette fois</string>
+    <string name="pronunciation_nothing_said">Aucun mot prononcé cette fois</string>
     <!-- Closes the finished round. -->
     <string name="pronunciation_done">Terminé</string>
 </resources>

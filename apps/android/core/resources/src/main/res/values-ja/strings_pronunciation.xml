@@ -30,7 +30,7 @@
 -->
 <resources>
     <string name="pronunciation_title">もう一度声に出して言う</string>
-    <string name="pronunciation_position">%2$s文中の%1$s文目</string>
+    <string name="pronunciation_position">全%2$s文中%1$s文目</string>
     <string name="pronunciation_listen">聞く</string>
     <string name="pronunciation_listen_slowly">ゆっくり聞く</string>
     <!-- Screen reader name of the speaker button at the bar's start that plays the sentence to say again. -->
@@ -45,7 +45,7 @@
     <string name="pronunciation_heard">「%1$s」と聞こえました</string>
     <string name="pronunciation_no_speech">文全体を聞き取れませんでした。もう一度お試しください。</string>
     <!-- Says the same sentence again. -->
-    <string name="pronunciation_try_again">もう一度言う</string>
+    <string name="pronunciation_try_again">もう一度試す</string>
     <!-- Goes on to the next sentence. -->
     <string name="pronunciation_continue">続ける</string>
     <!-- Ends the round after its last sentence. -->
