@@ -86,13 +86,14 @@ struct BigQuantity: View {
 struct LeadReadout: View {
   let text: String
   let lead: String
+  var style = TypeStyle.readout
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibilityWeight
 
   var body: some View {
     let unitFont = BigQuantity.unitFont(
-      dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight)
+      dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight, beside: style)
 
     Group {
       if let range = text.range(of: lead) {
@@ -103,7 +104,7 @@ struct LeadReadout: View {
         BigQuantity.text(text, unitFont: unitFont)
       }
     }
-    .typeStyle(.readout)
+    .typeStyle(style)
     .foregroundStyle(Color(.foreground))
   }
 }

@@ -363,7 +363,7 @@ private struct PatternsFinding: View {
             .foregroundStyle(.success)
             .accessibilityHidden(true)
 
-          LeadReadout(text: day, lead: day)
+          LeadReadout(text: day, lead: day, style: .findingReadout)
         }
 
         Text(
@@ -382,7 +382,7 @@ private struct PatternsFinding: View {
           localized: "\(same) every day", table: "Progress",
           comment:
             "The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label."
-        ), lead: same)
+        ), lead: same, style: .findingReadout)
     case .notEnough:
       Text("Answer more questions to see when you do best.", tableName: "Progress")
         .typeStyle(.lead.weight(.medium))
