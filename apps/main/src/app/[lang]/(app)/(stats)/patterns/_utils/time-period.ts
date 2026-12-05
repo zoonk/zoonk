@@ -8,32 +8,13 @@ const TIME_PERIOD_HOURS = [
   { end: 24, start: 18 },
 ] as const;
 
-const HOURS_PER_DAY = 24;
+const NO_BREAK_SPACE = "\u00A0";
 
-type ClockHour = { hour: string; period: string | null };
-
-function getClockHour({
-  formatter,
-  hour,
-}: {
-  formatter: Intl.DateTimeFormat;
-  hour: number;
-}): ClockHour {
-  const hourCycle = formatter.resolvedOptions().hourCycle;
-
-  if (hourCycle === "h23" || hourCycle === "h24") {
-    return { hour: String(hour).padStart(2, "0"), period: null };
-  }
-
-  const parts = formatter.formatToParts(new Date(hour * MS_PER_HOUR));
-
-  return {
-    hour: parts.find((part) => part.type === "hour")?.value ?? String(hour % (HOURS_PER_DAY / 2)),
-    period: parts.find((part) => part.type === "dayPeriod")?.value ?? null,
-  };
-}
-
-/** Epoch-relative UTC hours keep the output independent from the server's time zone. */
+/**
+ * A 24-hour clock reads "06–12". A 12-hour one names each end as the language writes an hour
+ * ("6 AM–12 PM", "오전 6시–오후 12시"), each kept whole so a narrow column wraps the range after its
+ * dash. Epoch-relative UTC hours keep the output independent from the server's time zone.
+ */
 export function getScoreTimePeriodRange({
   locale,
   period,
@@ -42,19 +23,16 @@ export function getScoreTimePeriodRange({
   period: number;
 }): string {
   const range = TIME_PERIOD_HOURS.at(period) ?? TIME_PERIOD_HOURS[0];
-
   const formatter = getHourFormatter(locale);
+  const hourCycle = formatter.resolvedOptions().hourCycle;
 
-  const start = getClockHour({ formatter, hour: range.start });
-  const end = getClockHour({ formatter, hour: range.end });
-
-  if (!(start.period && end.period)) {
-    return `${start.hour}–${end.hour}`;
+  if (hourCycle === "h23" || hourCycle === "h24") {
+    return [range.start, range.end].map((hour) => String(hour).padStart(2, "0")).join("–");
   }
 
-  if (start.period === end.period) {
-    return `${start.hour}–${end.hour} ${end.period}`;
-  }
-
-  return `${start.hour} ${start.period}–${end.hour} ${end.period}`;
+  return [range.start, range.end]
+    .map((hour) =>
+      formatter.format(new Date(hour * MS_PER_HOUR)).replaceAll(/\s/gu, NO_BREAK_SPACE),
+    )
+    .join("–");
 }

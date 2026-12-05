@@ -1,6 +1,5 @@
 import { getAppLocale } from "@/i18n/locale";
 import { type ScorePatternsData } from "@zoonk/core/progress/get-score-patterns";
-import { type ScorePerformance } from "@zoonk/core/progress/score-performance";
 import { GoalRing } from "@zoonk/learn/_components/goal-ring";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
@@ -24,13 +23,6 @@ const TITLE_ID = "time-rings-title";
 
 /** Core counts periods from midnight; a learner's day runs from the morning to the night after it. */
 const DAY_ORDER = [1, 2, 3, 0] as const;
-
-const EMPTY_PERFORMANCE: ScorePerformance = {
-  correctAnswers: 0,
-  incorrectAnswers: 0,
-  score: 0,
-  totalAnswers: 0,
-};
 
 /** The ring and the icon it holds, which `GoalRing` draws at a week row's size. */
 const RING_CLASS = "size-14 [&>svg:not(:first-child)]:size-5";
@@ -118,7 +110,7 @@ function TimeColumn({
 
       <span
         aria-hidden="true"
-        className="text-faint font-mono text-xs leading-4 whitespace-nowrap tabular-nums"
+        className="text-faint max-w-full text-center font-mono text-xs leading-4 tabular-nums"
       >
         {time.range}
       </span>
@@ -147,26 +139,28 @@ export async function TimeRings({
   const best = verdict.kind === "best" ? verdict.best.period : null;
 
   const times = await Promise.all(
-    DAY_ORDER.map(async (period): Promise<TimeView> => {
-      const pattern = patterns.find((item) => item.period === period) ?? EMPTY_PERFORMANCE;
-      const range = getScoreTimePeriodRange({ locale, period });
+    DAY_ORDER.flatMap((period) => patterns.filter((pattern) => pattern.period === period)).map(
+      async (pattern): Promise<TimeView> => {
+        const { period } = pattern;
+        const range = getScoreTimePeriodRange({ locale, period });
 
-      return {
-        ...(await getPatternTexts(pattern)),
-        label: `${names.at(period) ?? ""} · ${range}`,
-        name: names.at(period) ?? "",
-        period,
-        range,
-        score: pattern.score,
-        state: getPatternState({ best: period === best, pattern }),
-      };
-    }),
+        return {
+          ...(await getPatternTexts(pattern)),
+          label: `${names.at(period) ?? ""} · ${range}`,
+          name: names.at(period) ?? "",
+          period,
+          range,
+          score: pattern.score,
+          state: getPatternState({ best: period === best, pattern }),
+        };
+      },
+    ),
   );
 
   const details = times.map((time): ChartPointDetail => [time.label, time.value, time.note]);
 
   return (
-    <PageSection aria-labelledby={TITLE_ID}>
+    <PageSection aria-labelledby={TITLE_ID} className="@container">
       <PageSectionHeader>
         <PageSectionTitle id={TITLE_ID}>{t("By time of day")}</PageSectionTitle>
       </PageSectionHeader>
@@ -179,7 +173,7 @@ export async function TimeRings({
         details={details}
       >
         <ChartInspectorPoints aria-labelledby={TITLE_ID}>
-          <ul className="grid grid-cols-4">
+          <ul className="grid grid-cols-2 gap-y-2 @xs:grid-cols-4">
             {times.map((time, index) => (
               <TimeColumn bestLabel={t("Best time")} index={index} key={time.period} time={time} />
             ))}
