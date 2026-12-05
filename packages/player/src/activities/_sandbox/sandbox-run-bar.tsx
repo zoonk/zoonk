@@ -112,13 +112,13 @@ export function useRunStatus({
 
 /**
  * Run, then Start over once there's something to undo, so Run never moves. A checked board keeps
- * both, locked, so the bar keeps its rows at any text size. What a run does and why one didn't
- * happen read below the bar, where its result appears.
+ * the bar it had, Try again included, locked, so the bar keeps its rows at any text size. What a
+ * run does and why one didn't happen read below the bar, where its result appears.
  */
 export function SandboxRunBar({
-  canReset = true,
   canRun = true,
   hasRun,
+  isLocked = false,
   isRunning,
   isExploring,
   onReset,
@@ -127,9 +127,9 @@ export function SandboxRunBar({
   problem = null,
   runtimeStatus,
 }: {
-  canReset?: boolean;
   canRun?: boolean;
   hasRun: boolean;
+  isLocked?: boolean;
   isRunning: boolean;
   isExploring: boolean;
   onReset?: () => void;
@@ -144,6 +144,7 @@ export function SandboxRunBar({
     return (
       <div className="flex flex-wrap items-center gap-2">
         <Button
+          disabled={isLocked}
           icon={<RotateCcw aria-hidden="true" />}
           onClick={onRetry}
           size="lg"
@@ -159,7 +160,7 @@ export function SandboxRunBar({
     <div className="flex flex-wrap items-center gap-2">
       <Button
         busy={isRunning}
-        disabled={!canRun || isRunning}
+        disabled={isLocked || !canRun || isRunning}
         icon={<Play aria-hidden="true" />}
         onClick={onRun}
         size="lg"
@@ -170,7 +171,7 @@ export function SandboxRunBar({
 
       {onReset && (
         <Button
-          disabled={!canReset || isRunning}
+          disabled={isLocked || isRunning}
           focusableWhenDisabled
           icon={<RotateCcw aria-hidden="true" />}
           onClick={onReset}

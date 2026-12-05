@@ -51,6 +51,38 @@ function RunLimit({ limit, shortBreak }: { limit: HelpLimit | null; shortBreak: 
   );
 }
 
+/** Laid out from the start, unseen until a miss, holding the room of both its labels. */
+function SolutionToggle({
+  isShown,
+  onToggle,
+  showsSolution,
+}: {
+  isShown: boolean;
+  onToggle: () => void;
+  showsSolution: boolean;
+}) {
+  const t = useExtracted();
+
+  return (
+    <Button
+      aria-hidden={!isShown || undefined}
+      className={cn(
+        "min-h-control h-auto max-w-full self-start justify-self-start py-1.5 text-start text-balance whitespace-normal",
+        !isShown && "invisible",
+      )}
+      inert={!isShown}
+      onClick={onToggle}
+      size="lg"
+      variant="outline"
+    >
+      <span className="grid *:col-start-1 *:row-start-1">
+        <span className={cn(!showsSolution && "invisible")}>{t("Show your code")}</span>
+        <span className={cn(showsSolution && "invisible")}>{t("Show working code")}</span>
+      </span>
+    </Button>
+  );
+}
+
 function hasUndo({ edited, run }: { edited: boolean; run: ProgramRun | null }) {
   return edited || run !== null;
 }
@@ -107,7 +139,7 @@ export function CodeRunnerActivity({
 
   const canShowSolution = isChecked && !matches;
   const comparesOutput = phase === "answering" && !matches;
-  const hint = authoredRunHint({ enabled: comparesOutput, fields, run: shownRun });
+  const hint = authoredRunHint({ enabled: !isExploring && !matches, fields, run: shownRun });
 
   function handleRun() {
     void codeRun.start(program);
@@ -137,13 +169,13 @@ export function CodeRunnerActivity({
         showsSolution={showsSolution}
       />
 
-      {/* After a miss, the working code's toggle takes the run bar's place, in its room, so nothing moves. */}
+      {/* The run bar and the working code's toggle share one room, sized for both, so a miss's toggle moves nothing. */}
       {(canShowSolution || !(limit && hasWayOn(limit))) && (
         <div className="grid *:col-start-1 *:row-start-1">
           <div className={cn(canShowSolution && "invisible")} inert={canShowSolution}>
             <SandboxRunBar
-              canReset={!isChecked}
-              canRun={!isChecked && limit === null}
+              canRun={limit === null}
+              isLocked={isChecked}
               hasRun={run !== null}
               isRunning={isRunning}
               isExploring={isExploring}
@@ -155,15 +187,12 @@ export function CodeRunnerActivity({
             />
           </div>
 
-          {canShowSolution && (
-            <Button
-              className="self-start justify-self-start"
-              onClick={() => setShowsSolution(!showsSolution)}
-              size="lg"
-              variant="outline"
-            >
-              {showsSolution ? t("Show your code") : t("Show working code")}
-            </Button>
+          {!isExploring && (
+            <SolutionToggle
+              isShown={canShowSolution}
+              onToggle={() => setShowsSolution(!showsSolution)}
+              showsSolution={showsSolution}
+            />
           )}
         </div>
       )}

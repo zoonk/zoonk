@@ -491,6 +491,24 @@ describe("a code runner in a language our servers run", () => {
     await expect.element(page.getByText("We couldn't run your code.")).toBeVisible();
   });
 
+  it("keeps Try again in its place, turned off, once the answer is checked", async () => {
+    const outcomes: CodeRunOutcome[] = [printed("Hello, Java\n"), { status: "unavailable" }];
+    const runCode = vi.fn<RunCode>(async () => outcomes.shift() ?? printed(""));
+    openJava(runCode);
+
+    await lineThree().fill('        System.out.println("Hello, Java");');
+    await runButton().click();
+    await expect.element(page.getByText("Hello, Java", { exact: true }).first()).toBeVisible();
+    await runButton().click();
+    await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
+
+    await checkActivity();
+    await expectVerdict("Correct!");
+
+    await expect.element(page.getByRole("button", { name: "Try again" })).toBeDisabled();
+    expect(runCode).toHaveBeenCalledTimes(2);
+  });
+
   it("puts Subscribe in Run's place when the day's runs are used up", async () => {
     openJava(async () => ({ period: "day", status: "limitReached", tier: "free" }));
     await runButton().click();

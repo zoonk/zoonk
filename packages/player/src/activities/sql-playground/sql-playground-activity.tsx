@@ -162,7 +162,8 @@ export function SqlPlaygroundActivity({
           />
 
           <SandboxRunBar
-            canRun={!isChecked && query.trim() !== ""}
+            canRun={query.trim() !== ""}
+            isLocked={isChecked}
             hasRun={state !== null}
             isRunning={isRunning}
             isExploring={phase === "explore"}
