@@ -378,114 +378,6 @@
       ],
       "testCase": {
         "expected": {
-          "examWeights": [
-            {
-              "key": "linear-equations",
-              "max": 5,
-              "min": 4
-            }
-          ],
-          "gapCourses": [
-            "english"
-          ],
-          "gapWeights": [
-            {
-              "max": 4,
-              "min": 2
-            }
-          ],
-          "gaps": [
-            "Expression of ideas"
-          ]
-        },
-        "id": "en-sat-blueprint-weights-1",
-        "userInput": {
-          "courses": [
-            {
-              "key": "english",
-              "title": "English language"
-            },
-            {
-              "key": "math",
-              "title": "Mathematics"
-            }
-          ],
-          "goal": "Pass the SAT in March",
-          "goalKind": "exam",
-          "language": "en",
-          "references": [
-            {
-              "text": "EXAM: SAT\nSUBJECTS:\n- Reading and Writing (weight 50%): Craft and structure; Information and ideas; Standard English conventions; Expression of ideas\n- Math (weight 50%): Algebra; Advanced math; Problem-solving and data analysis; Geometry and trigonometry\nTOPIC_FREQUENCY:\n- Math / Algebra: high\n- Math / Advanced math: high\n- Math / Problem-solving and data analysis: medium\n- Math / Geometry and trigonometry: low\n- Reading and Writing / Standard English conventions: high\n- Reading and Writing / Information and ideas: medium\n- Reading and Writing / Craft and structure: medium\n- Reading and Writing / Expression of ideas: medium",
-              "title": "SAT"
-            }
-          ],
-          "skills": [
-            {
-              "description": "Solve linear equations, inequalities and systems.",
-              "key": "linear-equations",
-              "name": "Solve linear equations, inequalities and systems",
-              "examWeight": 1
-            },
-            {
-              "description": "Solve quadratic, exponential and other nonlinear equations.",
-              "key": "nonlinear",
-              "name": "Solve quadratic, exponential and other nonlinear equations",
-              "examWeight": 5
-            },
-            {
-              "description": "Interpret ratios, percentages, probability and data displays.",
-              "key": "data-analysis",
-              "name": "Interpret ratios, percentages, probability and data displays",
-              "examWeight": 3
-            },
-            {
-              "description": "Find areas, volumes, circle measures and right-triangle ratios.",
-              "key": "geometry",
-              "name": "Find areas, volumes, circle measures and right-triangle ratios",
-              "examWeight": 2
-            },
-            {
-              "description": "Apply standard English grammar, usage and punctuation.",
-              "key": "conventions",
-              "name": "Apply standard English grammar, usage and punctuation",
-              "examWeight": 5
-            },
-            {
-              "description": "Find central ideas, inferences and supporting evidence.",
-              "key": "central-ideas",
-              "name": "Find central ideas, inferences and supporting evidence",
-              "examWeight": 3
-            },
-            {
-              "description": "Determine a word's meaning and a text's structure and purpose.",
-              "key": "words-in-context",
-              "name": "Determine a word's meaning and a text's structure and purpose",
-              "examWeight": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
           "gaps": [
             "第6回：標本分布と中心極限定理",
             "第9回：カイ二乗検定"
@@ -708,6 +600,225 @@
       }
     },
     {
+      "outputHash": "ea010f36c0c5889fae43779d36227acb5113cbf464417b204a97480cbdba1490",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "examWeights": [
+            {
+              "key": "linear-equations",
+              "max": 5,
+              "min": 4
+            }
+          ],
+          "gapCourses": [
+            "english"
+          ],
+          "gapWeights": [
+            {
+              "max": 4,
+              "min": 2
+            }
+          ],
+          "gaps": [
+            "Expression of ideas"
+          ]
+        },
+        "id": "en-sat-blueprint-weights-1",
+        "userInput": {
+          "courses": [
+            {
+              "key": "english",
+              "title": "English language"
+            },
+            {
+              "key": "math",
+              "title": "Mathematics"
+            }
+          ],
+          "goal": "Pass the SAT in March",
+          "goalKind": "exam",
+          "language": "en",
+          "references": [
+            {
+              "text": "EXAM: SAT\nSUBJECTS:\n- Reading and Writing (weight 50%): Craft and structure; Information and ideas; Standard English conventions; Expression of ideas\n- Math (weight 50%): Algebra; Advanced math; Problem-solving and data analysis; Geometry and trigonometry\nTOPIC_FREQUENCY:\n- Math / Algebra: high\n- Math / Advanced math: high\n- Math / Problem-solving and data analysis: medium\n- Math / Geometry and trigonometry: low\n- Reading and Writing / Standard English conventions: high\n- Reading and Writing / Information and ideas: medium\n- Reading and Writing / Craft and structure: medium\n- Reading and Writing / Expression of ideas: medium",
+              "title": "SAT"
+            }
+          ],
+          "skills": [
+            {
+              "description": "Solve linear equations, inequalities and systems.",
+              "key": "linear-equations",
+              "name": "Solve linear equations, inequalities and systems",
+              "examWeight": 1
+            },
+            {
+              "description": "Solve quadratic, exponential and other nonlinear equations.",
+              "key": "nonlinear",
+              "name": "Solve quadratic, exponential and other nonlinear equations",
+              "examWeight": 5
+            },
+            {
+              "description": "Interpret ratios, percentages, probability and data displays.",
+              "key": "data-analysis",
+              "name": "Interpret ratios, percentages, probability and data displays",
+              "examWeight": 3
+            },
+            {
+              "description": "Find areas, volumes, circle measures and right-triangle ratios.",
+              "key": "geometry",
+              "name": "Find areas, volumes, circle measures and right-triangle ratios",
+              "examWeight": 2
+            },
+            {
+              "description": "Apply standard English grammar, usage and punctuation.",
+              "key": "conventions",
+              "name": "Apply standard English grammar, usage and punctuation",
+              "examWeight": 5
+            },
+            {
+              "description": "Find central ideas, inferences and supporting evidence.",
+              "key": "central-ideas",
+              "name": "Find central ideas, inferences and supporting evidence",
+              "examWeight": 3
+            },
+            {
+              "description": "Determine a word's meaning and a text's structure and purpose.",
+              "key": "words-in-context",
+              "name": "Determine a word's meaning and a text's structure and purpose",
+              "examWeight": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "f8286fd5fa5cb8ba129975a714e4ec57f2573f74180cdfdf216e8b5b4632681c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "examWeights": [
+            {
+              "key": "linear-equations",
+              "max": 5,
+              "min": 4
+            }
+          ],
+          "gapCourses": [
+            "english"
+          ],
+          "gapWeights": [
+            {
+              "max": 4,
+              "min": 2
+            }
+          ],
+          "gaps": [
+            "Expression of ideas"
+          ]
+        },
+        "id": "en-sat-blueprint-weights-2",
+        "userInput": {
+          "courses": [
+            {
+              "key": "english",
+              "title": "English language"
+            },
+            {
+              "key": "math",
+              "title": "Mathematics"
+            }
+          ],
+          "goal": "Pass the SAT in March",
+          "goalKind": "exam",
+          "language": "en",
+          "references": [
+            {
+              "text": "EXAM: SAT\nSUBJECTS:\n- Reading and Writing (weight 50%): Craft and structure; Information and ideas; Standard English conventions; Expression of ideas\n- Math (weight 50%): Algebra; Advanced math; Problem-solving and data analysis; Geometry and trigonometry\nTOPIC_FREQUENCY:\n- Math / Algebra: high\n- Math / Advanced math: high\n- Math / Problem-solving and data analysis: medium\n- Math / Geometry and trigonometry: low\n- Reading and Writing / Standard English conventions: high\n- Reading and Writing / Information and ideas: medium\n- Reading and Writing / Craft and structure: medium\n- Reading and Writing / Expression of ideas: medium",
+              "title": "SAT"
+            }
+          ],
+          "skills": [
+            {
+              "description": "Solve linear equations, inequalities and systems.",
+              "key": "linear-equations",
+              "name": "Solve linear equations, inequalities and systems",
+              "examWeight": 1
+            },
+            {
+              "description": "Solve quadratic, exponential and other nonlinear equations.",
+              "key": "nonlinear",
+              "name": "Solve quadratic, exponential and other nonlinear equations",
+              "examWeight": 5
+            },
+            {
+              "description": "Interpret ratios, percentages, probability and data displays.",
+              "key": "data-analysis",
+              "name": "Interpret ratios, percentages, probability and data displays",
+              "examWeight": 3
+            },
+            {
+              "description": "Find areas, volumes, circle measures and right-triangle ratios.",
+              "key": "geometry",
+              "name": "Find areas, volumes, circle measures and right-triangle ratios",
+              "examWeight": 2
+            },
+            {
+              "description": "Apply standard English grammar, usage and punctuation.",
+              "key": "conventions",
+              "name": "Apply standard English grammar, usage and punctuation",
+              "examWeight": 5
+            },
+            {
+              "description": "Find central ideas, inferences and supporting evidence.",
+              "key": "central-ideas",
+              "name": "Find central ideas, inferences and supporting evidence",
+              "examWeight": 3
+            },
+            {
+              "description": "Determine a word's meaning and a text's structure and purpose.",
+              "key": "words-in-context",
+              "name": "Determine a word's meaning and a text's structure and purpose",
+              "examWeight": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "8cd9d029ac665aab1415cd71954e245734d0ebeeab487094e82cf891fcda29e2",
       "steps": [
         {
           "conclusion": "None",
@@ -860,6 +971,160 @@
       }
     },
     {
+      "outputHash": "d0dbfb8b3fc5f3179c053cbed8951602ff1820e26b1667370953768cca1177aa",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "examWeights": [],
+          "gapCourses": [
+            "ciencia-politica"
+          ],
+          "gaps": [
+            "5 Sistemas eleitorais"
+          ],
+          "placements": [
+            {
+              "key": "crase",
+              "topics": [
+                "5.7 Emprego do sinal indicativo de crase"
+              ]
+            },
+            {
+              "key": "concordancia",
+              "topics": [
+                "5.5 Concordância verbal e nominal"
+              ]
+            }
+          ]
+        },
+        "id": "pt-camara-notice-topics-2",
+        "userInput": {
+          "courses": [
+            {
+              "key": "ciencia-politica",
+              "title": "Ciência Política"
+            },
+            {
+              "key": "portugues",
+              "title": "Língua Portuguesa"
+            }
+          ],
+          "examOutline": {
+            "name": "Concurso da Câmara dos Deputados, Analista Legislativo",
+            "notes": [
+              "Scoring: cada item errado anula um item certo"
+            ],
+            "subjects": [
+              {
+                "group": "Conhecimentos básicos (P1)",
+                "name": "Língua Portuguesa",
+                "questions": null,
+                "topics": [
+                  "1 Compreensão e interpretação de textos de gêneros variados",
+                  "3 Domínio da ortografia",
+                  "5 Domínio da estrutura morfossintática do período",
+                  "5.5 Concordância verbal e nominal",
+                  "5.7 Emprego do sinal indicativo de crase"
+                ],
+                "weight": null
+              },
+              {
+                "group": "Conhecimentos específicos (P2)",
+                "name": "Ciência Política",
+                "questions": null,
+                "topics": [
+                  "1 Regimes políticos",
+                  "2 Sistemas e formas de governo",
+                  "5 Sistemas eleitorais"
+                ],
+                "weight": null
+              }
+            ],
+            "topicFrequency": []
+          },
+          "goal": "quero passar no concurso da câmara dos deputados para analista legislativo",
+          "goalKind": "exam",
+          "language": "pt",
+          "references": [],
+          "skills": [
+            {
+              "description": "Interpretar textos de gêneros variados.",
+              "key": "leitura",
+              "name": "Interpretar textos de gêneros variados",
+              "examWeight": 4,
+              "area": "Língua Portuguesa",
+              "topics": [
+                "1 Compreensão e interpretação de textos de gêneros variados"
+              ]
+            },
+            {
+              "description": "Aplicar as regras de ortografia.",
+              "key": "ortografia",
+              "name": "Aplicar as regras de ortografia",
+              "examWeight": 3,
+              "area": "Língua Portuguesa",
+              "topics": [
+                "3 Domínio da ortografia"
+              ]
+            },
+            {
+              "description": "Empregar o acento grave indicativo de crase.",
+              "key": "crase",
+              "name": "Empregar o acento grave indicativo de crase",
+              "examWeight": 4,
+              "area": "Língua Portuguesa",
+              "topics": []
+            },
+            {
+              "description": "Fazer a concordância do verbo e do nome.",
+              "key": "concordancia",
+              "name": "Fazer a concordância do verbo e do nome",
+              "examWeight": 4,
+              "area": "Língua Portuguesa",
+              "topics": []
+            },
+            {
+              "description": "Comparar regimes políticos.",
+              "key": "regimes",
+              "name": "Comparar regimes políticos",
+              "examWeight": 3,
+              "area": "Ciência Política",
+              "topics": [
+                "1 Regimes políticos"
+              ]
+            },
+            {
+              "description": "Distinguir sistemas e formas de governo.",
+              "key": "governo",
+              "name": "Distinguir sistemas e formas de governo",
+              "examWeight": 3,
+              "area": "Ciência Política",
+              "topics": [
+                "2 Sistemas e formas de governo"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "b22869425a4927c3b7fc705c3f43aaec531fc4a2e43a38b59fea0658b7b10066",
       "steps": [
         {
           "conclusion": "None",
@@ -944,6 +1209,1077 @@
               "topics": [
                 "3 Peculato e concussão"
               ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "1df37949ba6434326e1c8a2b123061311dcb6e0d22f44e4f1c902fbd8d56d68e",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "examWeights": [],
+          "gapCourses": [
+            "penal",
+            "administrativo"
+          ],
+          "gaps": [
+            "1 Crimes de falsidade documental",
+            "4 Improbidade administrativa"
+          ]
+        },
+        "id": "pt-notice-subject-combines-disciplines-2",
+        "userInput": {
+          "courses": [
+            {
+              "key": "administrativo",
+              "title": "Direito Administrativo"
+            },
+            {
+              "key": "penal",
+              "title": "Direito Penal"
+            }
+          ],
+          "examOutline": {
+            "name": "Concurso do Tribunal de Justiça, Escrevente Técnico Judiciário",
+            "notes": [],
+            "subjects": [
+              {
+                "group": null,
+                "name": "Conhecimentos em Direito",
+                "questions": null,
+                "topics": [
+                  "1 Crimes de falsidade documental",
+                  "2 Atos administrativos",
+                  "3 Peculato e concussão",
+                  "4 Improbidade administrativa"
+                ],
+                "weight": null
+              }
+            ],
+            "topicFrequency": []
+          },
+          "goal": "quero passar no concurso de escrevente do tribunal de justiça",
+          "goalKind": "exam",
+          "language": "pt",
+          "references": [],
+          "skills": [
+            {
+              "description": "Aplicar as regras dos atos administrativos.",
+              "key": "atos",
+              "name": "Aplicar as regras dos atos administrativos",
+              "examWeight": 3,
+              "area": "Conhecimentos em Direito",
+              "topics": [
+                "2 Atos administrativos"
+              ]
+            },
+            {
+              "description": "Distinguir peculato de concussão.",
+              "key": "peculato",
+              "name": "Distinguir peculato de concussão",
+              "examWeight": 3,
+              "area": "Conhecimentos em Direito",
+              "topics": [
+                "3 Peculato e concussão"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "7472191c1bff7f4970348f0ac4b537b09a50c49bf3d30ae41c346dbd526b130a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "gaps": [],
+          "placements": [
+            {
+              "area": "Prova discursiva",
+              "key": "resposta-curta",
+              "topics": [
+                "uma questão discursiva, relacionada a conhecimentos complementares, a ser respondida em até 30 linhas, no valor de 30,00 pontos"
+              ]
+            },
+            {
+              "area": "Prova discursiva",
+              "key": "situacao-problema",
+              "topics": [
+                "uma questão envolvendo situação-problema, relacionada a conhecimentos específicos do cargo/especialidade, a ser respondida em até 60 linhas, no valor de 70,00 pontos"
+              ]
+            }
+          ]
+        },
+        "id": "pt-written-task-practice-in-its-subject-1",
+        "userInput": {
+          "courses": [
+            {
+              "key": "etica",
+              "title": "Ética no Serviço Público"
+            },
+            {
+              "key": "redacao",
+              "title": "Redação Discursiva"
+            }
+          ],
+          "examOutline": {
+            "name": "Concurso da CGU, Auditor Federal de Finanças e Controle",
+            "notes": [],
+            "subjects": [
+              {
+                "group": "Conhecimentos básicos (P1)",
+                "name": "Ética Pública e Responsabilidade Profissional",
+                "questions": null,
+                "topics": [
+                  "1 Fundamentos da ética pública",
+                  "2 Conflitos de interesses"
+                ],
+                "weight": null
+              },
+              {
+                "group": "Prova discursiva (P4)",
+                "name": "Prova discursiva",
+                "questions": 2,
+                "topics": [
+                  "uma questão discursiva, relacionada a conhecimentos complementares, a ser respondida em até 30 linhas, no valor de 30,00 pontos",
+                  "uma questão envolvendo situação-problema, relacionada a conhecimentos específicos do cargo/especialidade, a ser respondida em até 60 linhas, no valor de 70,00 pontos"
+                ],
+                "weight": null,
+                "writtenTasks": [
+                  "uma questão discursiva, relacionada a conhecimentos complementares, a ser respondida em até 30 linhas, no valor de 30,00 pontos",
+                  "uma questão envolvendo situação-problema, relacionada a conhecimentos específicos do cargo/especialidade, a ser respondida em até 60 linhas, no valor de 70,00 pontos"
+                ]
+              }
+            ],
+            "topicFrequency": []
+          },
+          "goal": "Passar no concurso da CGU",
+          "goalKind": "exam",
+          "language": "pt",
+          "references": [],
+          "skills": [
+            {
+              "description": "Interpretar fundamentos da ética pública.",
+              "key": "fundamentos",
+              "name": "Interpretar fundamentos da ética pública",
+              "examWeight": 3,
+              "area": "Ética Pública e Responsabilidade Profissional",
+              "topics": [
+                "1 Fundamentos da ética pública"
+              ]
+            },
+            {
+              "description": "Identificar conflitos de interesses.",
+              "key": "conflitos",
+              "name": "Identificar conflitos de interesses",
+              "examWeight": 3,
+              "area": "Ética Pública e Responsabilidade Profissional",
+              "topics": [
+                "2 Conflitos de interesses"
+              ]
+            },
+            {
+              "description": "Responder questão discursiva em 30 linhas.",
+              "key": "resposta-curta",
+              "name": "Responder questão discursiva em 30 linhas",
+              "examWeight": 4,
+              "area": "Redação discursiva",
+              "topics": []
+            },
+            {
+              "description": "Resolver situação-problema em 60 linhas.",
+              "key": "situacao-problema",
+              "name": "Resolver situação-problema em 60 linhas",
+              "examWeight": 5,
+              "area": "Redação discursiva",
+              "topics": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "792eed90f3a6bcc7b5b372b61a05a1ea88103a71cf9187ca3735b66b9cc42444",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "gaps": [],
+          "placements": [
+            {
+              "area": "Prova discursiva",
+              "key": "resposta-curta",
+              "topics": [
+                "uma questão discursiva, relacionada a conhecimentos complementares, a ser respondida em até 30 linhas, no valor de 30,00 pontos"
+              ]
+            },
+            {
+              "area": "Prova discursiva",
+              "key": "situacao-problema",
+              "topics": [
+                "uma questão envolvendo situação-problema, relacionada a conhecimentos específicos do cargo/especialidade, a ser respondida em até 60 linhas, no valor de 70,00 pontos"
+              ]
+            }
+          ]
+        },
+        "id": "pt-written-task-practice-in-its-subject-2",
+        "userInput": {
+          "courses": [
+            {
+              "key": "etica",
+              "title": "Ética no Serviço Público"
+            },
+            {
+              "key": "redacao",
+              "title": "Redação Discursiva"
+            }
+          ],
+          "examOutline": {
+            "name": "Concurso da CGU, Auditor Federal de Finanças e Controle",
+            "notes": [],
+            "subjects": [
+              {
+                "group": "Conhecimentos básicos (P1)",
+                "name": "Ética Pública e Responsabilidade Profissional",
+                "questions": null,
+                "topics": [
+                  "1 Fundamentos da ética pública",
+                  "2 Conflitos de interesses"
+                ],
+                "weight": null
+              },
+              {
+                "group": "Prova discursiva (P4)",
+                "name": "Prova discursiva",
+                "questions": 2,
+                "topics": [
+                  "uma questão discursiva, relacionada a conhecimentos complementares, a ser respondida em até 30 linhas, no valor de 30,00 pontos",
+                  "uma questão envolvendo situação-problema, relacionada a conhecimentos específicos do cargo/especialidade, a ser respondida em até 60 linhas, no valor de 70,00 pontos"
+                ],
+                "weight": null,
+                "writtenTasks": [
+                  "uma questão discursiva, relacionada a conhecimentos complementares, a ser respondida em até 30 linhas, no valor de 30,00 pontos",
+                  "uma questão envolvendo situação-problema, relacionada a conhecimentos específicos do cargo/especialidade, a ser respondida em até 60 linhas, no valor de 70,00 pontos"
+                ]
+              }
+            ],
+            "topicFrequency": []
+          },
+          "goal": "Passar no concurso da CGU",
+          "goalKind": "exam",
+          "language": "pt",
+          "references": [],
+          "skills": [
+            {
+              "description": "Interpretar fundamentos da ética pública.",
+              "key": "fundamentos",
+              "name": "Interpretar fundamentos da ética pública",
+              "examWeight": 3,
+              "area": "Ética Pública e Responsabilidade Profissional",
+              "topics": [
+                "1 Fundamentos da ética pública"
+              ]
+            },
+            {
+              "description": "Identificar conflitos de interesses.",
+              "key": "conflitos",
+              "name": "Identificar conflitos de interesses",
+              "examWeight": 3,
+              "area": "Ética Pública e Responsabilidade Profissional",
+              "topics": [
+                "2 Conflitos de interesses"
+              ]
+            },
+            {
+              "description": "Responder questão discursiva em 30 linhas.",
+              "key": "resposta-curta",
+              "name": "Responder questão discursiva em 30 linhas",
+              "examWeight": 4,
+              "area": "Redação discursiva",
+              "topics": []
+            },
+            {
+              "description": "Resolver situação-problema em 60 linhas.",
+              "key": "situacao-problema",
+              "name": "Resolver situação-problema em 60 linhas",
+              "examWeight": 5,
+              "area": "Redação discursiva",
+              "topics": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "8215040dc600fb9aaad9c099eac17ea2dcec630b20748b470d4f19992f4acdd5",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "gaps": [],
+          "placements": [
+            {
+              "area": "Механика",
+              "key": "vectors",
+              "topics": []
+            },
+            {
+              "area": "Механика",
+              "key": "motion",
+              "topics": [
+                "1.1 Кинематика"
+              ]
+            },
+            {
+              "area": "Механика",
+              "key": "forces",
+              "topics": [
+                "1.2 Динамика"
+              ]
+            },
+            {
+              "area": "Молекулярная физика. Термодинамика",
+              "key": "gas",
+              "topics": [
+                "2.1 Молекулярная физика"
+              ]
+            },
+            {
+              "area": "Молекулярная физика. Термодинамика",
+              "key": "first-law",
+              "topics": [
+                "2.2 Термодинамика"
+              ]
+            },
+            {
+              "area": "Электродинамика",
+              "key": "circuits",
+              "topics": [
+                "3.1 Постоянный ток"
+              ]
+            },
+            {
+              "area": "Электродинамика",
+              "key": "induction",
+              "topics": [
+                "3.2 Электромагнитная индукция"
+              ]
+            },
+            {
+              "area": "Квантовая физика",
+              "key": "photons",
+              "topics": [
+                "4.1 Корпускулярно-волновой дуализм"
+              ]
+            },
+            {
+              "area": "Квантовая физика",
+              "key": "nucleus",
+              "topics": [
+                "4.2 Физика атомного ядра"
+              ]
+            }
+          ]
+        },
+        "id": "en-ege-physics-areas-named-in-english-1",
+        "userInput": {
+          "courses": [
+            {
+              "key": "physics",
+              "title": "Physics"
+            }
+          ],
+          "examOutline": {
+            "name": "ЕГЭ по физике",
+            "notes": [],
+            "subjects": [
+              {
+                "group": null,
+                "name": "Механика",
+                "questions": null,
+                "topics": [
+                  "1.1 Кинематика",
+                  "1.2 Динамика"
+                ],
+                "weight": null
+              },
+              {
+                "group": null,
+                "name": "Молекулярная физика. Термодинамика",
+                "questions": null,
+                "topics": [
+                  "2.1 Молекулярная физика",
+                  "2.2 Термодинамика"
+                ],
+                "weight": null
+              },
+              {
+                "group": null,
+                "name": "Электродинамика",
+                "questions": null,
+                "topics": [
+                  "3.1 Постоянный ток",
+                  "3.2 Электромагнитная индукция"
+                ],
+                "weight": null
+              },
+              {
+                "group": null,
+                "name": "Квантовая физика",
+                "questions": null,
+                "topics": [
+                  "4.1 Корпускулярно-волновой дуализм",
+                  "4.2 Физика атомного ядра"
+                ],
+                "weight": null
+              }
+            ],
+            "topicFrequency": []
+          },
+          "goal": "Pass the ЕГЭ physics exam",
+          "goalKind": "exam",
+          "language": "en",
+          "references": [],
+          "skills": [
+            {
+              "description": "Add and resolve vectors.",
+              "key": "vectors",
+              "name": "Add and resolve vectors",
+              "examWeight": 1,
+              "area": "Mathematical Methods",
+              "topics": []
+            },
+            {
+              "description": "Describe uniformly accelerated motion.",
+              "key": "motion",
+              "name": "Describe uniformly accelerated motion",
+              "examWeight": 4,
+              "area": "Mechanics",
+              "topics": []
+            },
+            {
+              "description": "Apply Newton's laws to moving bodies.",
+              "key": "forces",
+              "name": "Apply Newton's laws to moving bodies",
+              "examWeight": 4,
+              "area": "Mechanics",
+              "topics": []
+            },
+            {
+              "description": "Use the ideal gas equation.",
+              "key": "gas",
+              "name": "Use the ideal gas equation",
+              "examWeight": 3,
+              "area": "Molecular Physics and Thermodynamics",
+              "topics": []
+            },
+            {
+              "description": "Apply the first law of thermodynamics.",
+              "key": "first-law",
+              "name": "Apply the first law of thermodynamics",
+              "examWeight": 3,
+              "area": "Molecular Physics and Thermodynamics",
+              "topics": []
+            },
+            {
+              "description": "Calculate current and voltage in DC circuits.",
+              "key": "circuits",
+              "name": "Calculate current and voltage in DC circuits",
+              "examWeight": 4,
+              "area": "Electrodynamics",
+              "topics": []
+            },
+            {
+              "description": "Explain electromagnetic induction.",
+              "key": "induction",
+              "name": "Explain electromagnetic induction",
+              "examWeight": 3,
+              "area": "Electrodynamics",
+              "topics": []
+            },
+            {
+              "description": "Explain the photoelectric effect.",
+              "key": "photons",
+              "name": "Explain the photoelectric effect",
+              "examWeight": 2,
+              "area": "Quantum Physics",
+              "topics": []
+            },
+            {
+              "description": "Balance nuclear reactions.",
+              "key": "nucleus",
+              "name": "Balance nuclear reactions",
+              "examWeight": 2,
+              "area": "Quantum Physics",
+              "topics": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "9925c51f856068730b8d25d0a77621081851d0cd6efef0d599af82ad2a83e6cd",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "gaps": [],
+          "placements": [
+            {
+              "area": "Механика",
+              "key": "vectors",
+              "topics": []
+            },
+            {
+              "area": "Механика",
+              "key": "motion",
+              "topics": [
+                "1.1 Кинематика"
+              ]
+            },
+            {
+              "area": "Механика",
+              "key": "forces",
+              "topics": [
+                "1.2 Динамика"
+              ]
+            },
+            {
+              "area": "Молекулярная физика. Термодинамика",
+              "key": "gas",
+              "topics": [
+                "2.1 Молекулярная физика"
+              ]
+            },
+            {
+              "area": "Молекулярная физика. Термодинамика",
+              "key": "first-law",
+              "topics": [
+                "2.2 Термодинамика"
+              ]
+            },
+            {
+              "area": "Электродинамика",
+              "key": "circuits",
+              "topics": [
+                "3.1 Постоянный ток"
+              ]
+            },
+            {
+              "area": "Электродинамика",
+              "key": "induction",
+              "topics": [
+                "3.2 Электромагнитная индукция"
+              ]
+            },
+            {
+              "area": "Квантовая физика",
+              "key": "photons",
+              "topics": [
+                "4.1 Корпускулярно-волновой дуализм"
+              ]
+            },
+            {
+              "area": "Квантовая физика",
+              "key": "nucleus",
+              "topics": [
+                "4.2 Физика атомного ядра"
+              ]
+            }
+          ]
+        },
+        "id": "en-ege-physics-areas-named-in-english-2",
+        "userInput": {
+          "courses": [
+            {
+              "key": "physics",
+              "title": "Physics"
+            }
+          ],
+          "examOutline": {
+            "name": "ЕГЭ по физике",
+            "notes": [],
+            "subjects": [
+              {
+                "group": null,
+                "name": "Механика",
+                "questions": null,
+                "topics": [
+                  "1.1 Кинематика",
+                  "1.2 Динамика"
+                ],
+                "weight": null
+              },
+              {
+                "group": null,
+                "name": "Молекулярная физика. Термодинамика",
+                "questions": null,
+                "topics": [
+                  "2.1 Молекулярная физика",
+                  "2.2 Термодинамика"
+                ],
+                "weight": null
+              },
+              {
+                "group": null,
+                "name": "Электродинамика",
+                "questions": null,
+                "topics": [
+                  "3.1 Постоянный ток",
+                  "3.2 Электромагнитная индукция"
+                ],
+                "weight": null
+              },
+              {
+                "group": null,
+                "name": "Квантовая физика",
+                "questions": null,
+                "topics": [
+                  "4.1 Корпускулярно-волновой дуализм",
+                  "4.2 Физика атомного ядра"
+                ],
+                "weight": null
+              }
+            ],
+            "topicFrequency": []
+          },
+          "goal": "Pass the ЕГЭ physics exam",
+          "goalKind": "exam",
+          "language": "en",
+          "references": [],
+          "skills": [
+            {
+              "description": "Add and resolve vectors.",
+              "key": "vectors",
+              "name": "Add and resolve vectors",
+              "examWeight": 1,
+              "area": "Mathematical Methods",
+              "topics": []
+            },
+            {
+              "description": "Describe uniformly accelerated motion.",
+              "key": "motion",
+              "name": "Describe uniformly accelerated motion",
+              "examWeight": 4,
+              "area": "Mechanics",
+              "topics": []
+            },
+            {
+              "description": "Apply Newton's laws to moving bodies.",
+              "key": "forces",
+              "name": "Apply Newton's laws to moving bodies",
+              "examWeight": 4,
+              "area": "Mechanics",
+              "topics": []
+            },
+            {
+              "description": "Use the ideal gas equation.",
+              "key": "gas",
+              "name": "Use the ideal gas equation",
+              "examWeight": 3,
+              "area": "Molecular Physics and Thermodynamics",
+              "topics": []
+            },
+            {
+              "description": "Apply the first law of thermodynamics.",
+              "key": "first-law",
+              "name": "Apply the first law of thermodynamics",
+              "examWeight": 3,
+              "area": "Molecular Physics and Thermodynamics",
+              "topics": []
+            },
+            {
+              "description": "Calculate current and voltage in DC circuits.",
+              "key": "circuits",
+              "name": "Calculate current and voltage in DC circuits",
+              "examWeight": 4,
+              "area": "Electrodynamics",
+              "topics": []
+            },
+            {
+              "description": "Explain electromagnetic induction.",
+              "key": "induction",
+              "name": "Explain electromagnetic induction",
+              "examWeight": 3,
+              "area": "Electrodynamics",
+              "topics": []
+            },
+            {
+              "description": "Explain the photoelectric effect.",
+              "key": "photons",
+              "name": "Explain the photoelectric effect",
+              "examWeight": 2,
+              "area": "Quantum Physics",
+              "topics": []
+            },
+            {
+              "description": "Balance nuclear reactions.",
+              "key": "nucleus",
+              "name": "Balance nuclear reactions",
+              "examWeight": 2,
+              "area": "Quantum Physics",
+              "topics": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "4c0a03bcd293554843edcb07a8874c5ab7c90bbd4ee7239d98411b648c12fc41",
+      "steps": [
+        {
+          "conclusion": "Found 2 of 2 gaps with 0 false alarms. Gap sizes out of range: 4 Notação assintótica (Big O).",
+          "kind": "majorErrors",
+          "score": 9.33
+        },
+        {
+          "conclusion": "Found 2 of 2 gaps with 0 false alarms. Gap sizes out of range: 4 Notação assintótica (Big O).",
+          "kind": "minorErrors",
+          "score": 9.33
+        },
+        {
+          "conclusion": "Found 2 of 2 gaps with 0 false alarms. Gap sizes out of range: 4 Notação assintótica (Big O).",
+          "kind": "potentialImprovements",
+          "score": 9.33
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "gapLessons": [
+            {
+              "max": 20,
+              "min": 6
+            },
+            {
+              "max": 4,
+              "min": 1
+            }
+          ],
+          "gaps": [
+            "3 Engenharia de software: processos de desenvolvimento, requisitos, testes, manutenção e qualidade",
+            "4 Notação assintótica (Big O)"
+          ]
+        },
+        "id": "pt-notice-gap-sized-like-neighbors-3",
+        "userInput": {
+          "courses": [
+            {
+              "key": "computacao",
+              "title": "Ciência da Computação"
+            }
+          ],
+          "examOutline": {
+            "name": "CGU, Auditor Federal de Finanças e Controle - Tecnologia da Informação (Cebraspe)",
+            "notes": [],
+            "subjects": [
+              {
+                "group": "Conhecimentos específicos (P3)",
+                "name": "Desenvolvimento de Sistemas",
+                "questions": 90,
+                "topics": [
+                  "1 Lógica de programação: algoritmos, estruturas de controle, funções e recursão",
+                  "2 Estruturas de dados: listas, pilhas, filas, árvores, grafos e tabelas hash",
+                  "3 Engenharia de software: processos de desenvolvimento, requisitos, testes, manutenção e qualidade",
+                  "4 Notação assintótica (Big O)"
+                ],
+                "weight": null
+              }
+            ],
+            "topicFrequency": []
+          },
+          "goal": "Passar no concurso da CGU na área de TI",
+          "goalKind": "exam",
+          "language": "pt",
+          "references": [],
+          "skills": [
+            {
+              "description": "Escrever algoritmos com funções e recursão.",
+              "key": "logica",
+              "name": "Escrever algoritmos com funções e recursão",
+              "examWeight": 5,
+              "area": "Desenvolvimento de Sistemas",
+              "topics": [
+                "1 Lógica de programação: algoritmos, estruturas de controle, funções e recursão"
+              ],
+              "estimatedLessons": 12
+            },
+            {
+              "description": "Escolher a estrutura de dados para um problema.",
+              "key": "estruturas",
+              "name": "Escolher a estrutura de dados para um problema",
+              "examWeight": 5,
+              "area": "Desenvolvimento de Sistemas",
+              "topics": [
+                "2 Estruturas de dados: listas, pilhas, filas, árvores, grafos e tabelas hash"
+              ],
+              "estimatedLessons": 14
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "7beadb9995a19ba3e7bd53c4b0f4d76fbfe8cf1f6276cb153eab7dea32eb577e",
+      "steps": [
+        {
+          "conclusion": "Found 2 of 2 gaps with 0 false alarms. Gap sizes out of range: 4 Notação assintótica (Big O).",
+          "kind": "majorErrors",
+          "score": 9.33
+        },
+        {
+          "conclusion": "Found 2 of 2 gaps with 0 false alarms. Gap sizes out of range: 4 Notação assintótica (Big O).",
+          "kind": "minorErrors",
+          "score": 9.33
+        },
+        {
+          "conclusion": "Found 2 of 2 gaps with 0 false alarms. Gap sizes out of range: 4 Notação assintótica (Big O).",
+          "kind": "potentialImprovements",
+          "score": 9.33
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "gapLessons": [
+            {
+              "max": 20,
+              "min": 6
+            },
+            {
+              "max": 4,
+              "min": 1
+            }
+          ],
+          "gaps": [
+            "3 Engenharia de software: processos de desenvolvimento, requisitos, testes, manutenção e qualidade",
+            "4 Notação assintótica (Big O)"
+          ]
+        },
+        "id": "pt-notice-gap-sized-like-neighbors-1",
+        "userInput": {
+          "courses": [
+            {
+              "key": "computacao",
+              "title": "Ciência da Computação"
+            }
+          ],
+          "examOutline": {
+            "name": "CGU, Auditor Federal de Finanças e Controle - Tecnologia da Informação (Cebraspe)",
+            "notes": [],
+            "subjects": [
+              {
+                "group": "Conhecimentos específicos (P3)",
+                "name": "Desenvolvimento de Sistemas",
+                "questions": 90,
+                "topics": [
+                  "1 Lógica de programação: algoritmos, estruturas de controle, funções e recursão",
+                  "2 Estruturas de dados: listas, pilhas, filas, árvores, grafos e tabelas hash",
+                  "3 Engenharia de software: processos de desenvolvimento, requisitos, testes, manutenção e qualidade",
+                  "4 Notação assintótica (Big O)"
+                ],
+                "weight": null
+              }
+            ],
+            "topicFrequency": []
+          },
+          "goal": "Passar no concurso da CGU na área de TI",
+          "goalKind": "exam",
+          "language": "pt",
+          "references": [],
+          "skills": [
+            {
+              "description": "Escrever algoritmos com funções e recursão.",
+              "key": "logica",
+              "name": "Escrever algoritmos com funções e recursão",
+              "examWeight": 5,
+              "area": "Desenvolvimento de Sistemas",
+              "topics": [
+                "1 Lógica de programação: algoritmos, estruturas de controle, funções e recursão"
+              ],
+              "estimatedLessons": 12
+            },
+            {
+              "description": "Escolher a estrutura de dados para um problema.",
+              "key": "estruturas",
+              "name": "Escolher a estrutura de dados para um problema",
+              "examWeight": 5,
+              "area": "Desenvolvimento de Sistemas",
+              "topics": [
+                "2 Estruturas de dados: listas, pilhas, filas, árvores, grafos e tabelas hash"
+              ],
+              "estimatedLessons": 14
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "6d600dc8dcdbcf9fd6bf2c87db405ab209f91e8e5f55023e9b5e4c4f4a1ad800",
+      "steps": [
+        {
+          "conclusion": "Found 2 of 2 gaps with 0 false alarms. Gap sizes out of range: 4 Notação assintótica (Big O).",
+          "kind": "majorErrors",
+          "score": 9.33
+        },
+        {
+          "conclusion": "Found 2 of 2 gaps with 0 false alarms. Gap sizes out of range: 4 Notação assintótica (Big O).",
+          "kind": "minorErrors",
+          "score": 9.33
+        },
+        {
+          "conclusion": "Found 2 of 2 gaps with 0 false alarms. Gap sizes out of range: 4 Notação assintótica (Big O).",
+          "kind": "potentialImprovements",
+          "score": 9.33
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "gapLessons": [
+            {
+              "max": 20,
+              "min": 6
+            },
+            {
+              "max": 4,
+              "min": 1
+            }
+          ],
+          "gaps": [
+            "3 Engenharia de software: processos de desenvolvimento, requisitos, testes, manutenção e qualidade",
+            "4 Notação assintótica (Big O)"
+          ]
+        },
+        "id": "pt-notice-gap-sized-like-neighbors-2",
+        "userInput": {
+          "courses": [
+            {
+              "key": "computacao",
+              "title": "Ciência da Computação"
+            }
+          ],
+          "examOutline": {
+            "name": "CGU, Auditor Federal de Finanças e Controle - Tecnologia da Informação (Cebraspe)",
+            "notes": [],
+            "subjects": [
+              {
+                "group": "Conhecimentos específicos (P3)",
+                "name": "Desenvolvimento de Sistemas",
+                "questions": 90,
+                "topics": [
+                  "1 Lógica de programação: algoritmos, estruturas de controle, funções e recursão",
+                  "2 Estruturas de dados: listas, pilhas, filas, árvores, grafos e tabelas hash",
+                  "3 Engenharia de software: processos de desenvolvimento, requisitos, testes, manutenção e qualidade",
+                  "4 Notação assintótica (Big O)"
+                ],
+                "weight": null
+              }
+            ],
+            "topicFrequency": []
+          },
+          "goal": "Passar no concurso da CGU na área de TI",
+          "goalKind": "exam",
+          "language": "pt",
+          "references": [],
+          "skills": [
+            {
+              "description": "Escrever algoritmos com funções e recursão.",
+              "key": "logica",
+              "name": "Escrever algoritmos com funções e recursão",
+              "examWeight": 5,
+              "area": "Desenvolvimento de Sistemas",
+              "topics": [
+                "1 Lógica de programação: algoritmos, estruturas de controle, funções e recursão"
+              ],
+              "estimatedLessons": 12
+            },
+            {
+              "description": "Escolher a estrutura de dados para um problema.",
+              "key": "estruturas",
+              "name": "Escolher a estrutura de dados para um problema",
+              "examWeight": 5,
+              "area": "Desenvolvimento de Sistemas",
+              "topics": [
+                "2 Estruturas de dados: listas, pilhas, filas, árvores, grafos e tabelas hash"
+              ],
+              "estimatedLessons": 14
             }
           ]
         }
