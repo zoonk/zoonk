@@ -944,7 +944,7 @@ class LessonPlayerReducerTest {
                 TaskSegment.Read,
                 TaskSegment.Wrong,
                 TaskSegment.Read,
-                TaskSegment.Ahead,
+                TaskSegment.Returns,
             ),
             resynced.screen().segments,
         )
@@ -957,9 +957,25 @@ class LessonPlayerReducerTest {
 
         assertEquals("e1", resumed.currentId)
         assertEquals(
-            listOf(TaskSegment.Current, TaskSegment.Ahead, TaskSegment.Ahead, TaskSegment.Wrong, TaskSegment.Ahead),
+            listOf(TaskSegment.Current, TaskSegment.Ahead, TaskSegment.Ahead, TaskSegment.Wrong, TaskSegment.Returns),
             resumed.screen().segments,
         )
+    }
+
+    @Test
+    fun aPartRightMissShowsAsAlmostAndTheScreenItComesBackOnAsAnOutline() {
+        val steps = listOf(checkStep("q1"), explanationStep("e1"))
+        val partRight = stepResult(isCorrect = false).copy(score = 0.5)
+
+        val missed =
+            play(
+                steps,
+                LessonAction.SelectAnswer("q1", LessonAnswer.Check("wrong")),
+                LessonAction.CheckResolved("q1", partRight, counts = true),
+            )
+
+        assertEquals(listOf("q1", "e1", "q1"), missed.queue)
+        assertEquals(listOf(TaskSegment.Almost, TaskSegment.Ahead, TaskSegment.Returns), missed.screen().segments)
     }
 
     @Test

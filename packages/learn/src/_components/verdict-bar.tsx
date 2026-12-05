@@ -151,13 +151,14 @@ function VerdictMark() {
 
 /**
  * The verdict's line: its mark, the word, and what ends it (a count, a streak, the notebook's
- * mark). Beside an action, the word keeps its line and the action's words wrap.
+ * mark). Beside an action, the word keeps its line, and an action too wide for what's left takes
+ * the next one, at its end.
  */
 export function VerdictBarHeader({ children, className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex min-h-5 min-w-0 items-center gap-2 has-data-[slot=verdict-action]:*:data-[slot=verdict-word]:shrink-0",
+        "flex min-h-5 min-w-0 items-center gap-2 has-data-[slot=verdict-action]:flex-wrap has-data-[slot=verdict-action]:*:data-[slot=verdict-word]:shrink-0",
         className,
       )}
       data-slot="verdict-header"

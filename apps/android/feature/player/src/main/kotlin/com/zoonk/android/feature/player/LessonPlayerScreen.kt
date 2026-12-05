@@ -704,7 +704,7 @@ private fun Segments(
 ) {
     if ((state.run as? LessonRun.Refused)?.refusal == LessonRefusal.NotFound) return
     val label = stringResource(R.string.player_progress)
-    val done = segments.count { it != TaskSegment.Ahead && it != TaskSegment.Current }
+    val done = segments.count { it != TaskSegment.Ahead && it != TaskSegment.Current && it != TaskSegment.Returns }
     var span by remember { mutableStateOf<PageSpan?>(null) }
 
     BoxWithConstraints(Modifier.fillMaxWidth().onPageSpan { span = it }) {

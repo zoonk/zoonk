@@ -97,7 +97,7 @@
   "player_lesson_not_saved": "10e59596ac208bd366ea97ddc82c1a7592304ddee1c4f5565e7f67bb57c4a0cc",
   "player_lesson_of": "6539d9b65191c384be9cc6f50580aff7127221e52e8129079b908f338a360cb8",
   "player_lesson_ready": "fabfaa5934fc98685e64c6bffb34256085a24767d4fb0a50fce41041baecd62f",
-  "player_listen": "a4f77a6f4a7865fbbaf6aa11aaa0f383d772700d924852db2c8545fa48fed604",
+  "player_listen": "55366525747555dbe28edbbf4c740748fd29815e1a225256313115f12c1869ff",
   "player_next_lesson": "7bd9f0b726aa2ab49cfdc4a88c62413f30f4973f992cc7a798f4b160a34f1a5d",
   "player_next_step_failed": "a82775aee2a392c8118db0ff54834c69f573fb55878db7abe040f08281e4dec5",
   "player_not_found_description": "8e0515d12a4f6420af8c796af70257eed3fa5bba511ccd6b0b852f2e89f2872a",
@@ -352,7 +352,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_word_heard_as">%1$s (ouvimos %2$s)</string>
     <string name="player_how_to_say">Como falar %1$s</string>
     <string name="player_sounds_like">soa como %1$s</string>
-    <string name="player_listen">Ouça</string>
+    <string name="player_listen">Ouvir</string>
     <string name="player_slowly">Devagar</string>
     <string name="player_activity_example_data">Números de exemplo, não são dados reais</string>
     <string name="player_activity_source">Fonte: %1$s</string>

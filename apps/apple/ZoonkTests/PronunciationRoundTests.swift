@@ -183,6 +183,50 @@ final class PronunciationRoundTests: XCTestCase {
     XCTAssertEqual(round.outcomes, [0: .right, 1: .notCounted])
   }
 
+  func testALateDisputeLeavesANewerTakeOfItsSentence() async {
+    let held = HeldDispute()
+    let server = Server(grades: [
+      .graded(.fixture(isCorrect: false, disputeId: "take")), .graded(.fixture(isCorrect: true)),
+    ])
+    let round = PronunciationRound(
+      sentences: [.fixture("a")], actions: server.actions(disputes: held.requests))
+
+    await round.record(recording)
+    let dispute = round.dispute
+    dispute?.dispute()
+    round.tryAgain()
+    await round.record(recording)
+    XCTAssertEqual(round.outcomes, [0: .right])
+
+    for _ in 0..<1_000 { await Task.yield() }
+    held.answer(.done(.disputed(wantsRecording: false)))
+    await dispute?.settled()
+    XCTAssertEqual(round.outcomes, [0: .right])
+
+    await round.next()
+    XCTAssertEqual(server.finished, [round.roundId], "the newer take still counts")
+  }
+
+  func testALateDisputeStillTakesBackItsSentenceOnceTheRoundMovedOn() async {
+    let held = HeldDispute()
+    let server = Server(grades: [
+      .graded(.fixture(isCorrect: false, disputeId: "take")), .graded(.fixture(isCorrect: true)),
+    ])
+    let round = PronunciationRound(
+      sentences: [.fixture("a"), .fixture("b")], actions: server.actions(disputes: held.requests))
+
+    await round.record(recording)
+    let dispute = round.dispute
+    dispute?.dispute()
+    await round.next()
+    await round.record(recording)
+
+    for _ in 0..<1_000 { await Task.yield() }
+    held.answer(.done(.disputed(wantsRecording: false)))
+    await dispute?.settled()
+    XCTAssertEqual(round.outcomes, [0: .notCounted, 1: .right])
+  }
+
   func testTryingAgainTakesTheLastTakesAudioAway() async {
     let server = Server(grades: [.graded(.fixture(isCorrect: false, disputeId: "take"))])
     let round = PronunciationRound(sentences: [.fixture("a")], actions: server.actions)

@@ -5,6 +5,7 @@ import {
   useLessonPlayer,
   useLessonPlayerConfig,
 } from "../lesson-player-context";
+import { countLessonAnswers } from "../lesson-player-screen";
 
 export function useCompletionProps(): LessonCompletionSlotProps | null {
   const { actions, screen, state } = useLessonPlayer();
@@ -18,8 +19,7 @@ export function useCompletionProps(): LessonCompletionSlotProps | null {
 
   return {
     completion,
-    correctCount: screen.segments.filter((segment) => segment === "right").length,
-    incorrectCount: screen.segments.filter((segment) => segment === "wrong").length,
+    ...countLessonAnswers(screen.segments),
     onDismissOffer: async () => {
       const outcome = runId
         ? await adapters.completeLesson({ dismissPlacementOffer: true, runId })
