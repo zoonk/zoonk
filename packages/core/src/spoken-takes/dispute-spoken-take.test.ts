@@ -277,7 +277,7 @@ describe(disputeSpokenTake, () => {
     });
   });
 
-  it("leaves a pronunciation review untouched by a disputed take, and its all-disputed round earns nothing", async () => {
+  it("leaves a pronunciation review untouched by a disputed take, and a round of only disputed takes counts nothing", async () => {
     const { goal, review, user } = await learnerWithReview({ stage: 2 });
     const roundId = crypto.randomUUID();
 
@@ -288,12 +288,10 @@ describe(disputeSpokenTake, () => {
       status: "disputed",
     });
 
+    // Apps skip finishing a round with no counted answer; one that tries counts nothing.
     await expect(
       finishPronunciationRound({ input: { goalId: goal.id, timeZone: TIME_ZONE }, roundId }),
-    ).resolves.toMatchObject({
-      result: { brainPower: 0, correct: 0, missionMoment: null, total: 0 },
-      status: "ready",
-    });
+    ).resolves.toStrictEqual({ status: "invalid" });
 
     const [after, attempts] = await Promise.all([
       prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
@@ -311,13 +309,6 @@ describe(disputeSpokenTake, () => {
       lastReviewedAt: review.lastReviewedAt,
       stage: 2,
     });
-
-    await expect(
-      finishPronunciationRound({
-        input: { goalId: goal.id, timeZone: TIME_ZONE },
-        roundId: crypto.randomUUID(),
-      }),
-    ).resolves.toStrictEqual({ status: "invalid" });
   });
 
   it("counts a held review take when the word is said again or the round ends", async () => {

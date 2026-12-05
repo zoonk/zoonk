@@ -50,34 +50,6 @@ function toRoundResult(
   };
 }
 
-/**
- * A round whose every take the learner disputed counts nothing and ends with nothing earned; a
- * round with no takes at all isn't one.
- */
-async function finishDisputedRound({
-  roundId,
-  userId,
-}: {
-  roundId: string;
-  userId: string;
-}): Promise<FinishPronunciationRoundResult> {
-  const disputed = await prisma.spokenTake.findFirst({
-    select: { id: true },
-    where: { disputedAt: { not: null }, roundId, surface: "review", userId },
-  });
-
-  if (!disputed) {
-    return { status: "invalid" };
-  }
-
-  const celebration = await celebrateProgress({ progress: null, userId });
-
-  return {
-    result: { ...celebration, brainPower: 0, correct: 0, missionMoment: null, total: 0 },
-    status: "ready",
-  };
-}
-
 /** Retrying the same round returns its already-counted result. */
 export async function finishPronunciationRound({
   input,
@@ -114,7 +86,7 @@ export async function finishPronunciationRound({
   });
 
   if (answers.length === 0) {
-    return finishDisputedRound({ roundId, userId });
+    return { status: "invalid" };
   }
 
   const correct = answers.filter((answer) => answer.isCorrect).length;

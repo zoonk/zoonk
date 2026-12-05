@@ -70,7 +70,7 @@ export const pronunciationPaths = {
     post: {
       ...common,
       description:
-        "Counts a finished round of pronunciation reviews like any practice: Brain Power, today's time and answers, Energy and the activity ledger, after its last held take. A round whose every take was disputed counts nothing and earns zero. Repeating it returns the same result.",
+        "Counts a finished round of pronunciation reviews like any practice: Brain Power, today's time and answers, Energy and the activity ledger, after its last held take. Repeating it returns the same result.",
       operationId: "completePronunciationRound",
       requestBody: {
         content: { "application/json": { schema: pronunciationRoundInputSchema } },
