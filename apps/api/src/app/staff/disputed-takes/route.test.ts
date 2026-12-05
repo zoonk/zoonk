@@ -57,7 +57,9 @@ async function listAll(): Promise<{ id: string }[]> {
     const query: string = cursor ? `?cursor=${cursor}` : "";
     // oxlint-disable-next-line no-await-in-loop -- Each page starts after the last.
     const response = await listTakes(new Request(`http://localhost/staff/disputed-takes${query}`));
+
     expect(response.status).toBe(200);
+
     // oxlint-disable-next-line no-await-in-loop -- Read before asking for the next page.
     const page = (await response.json()) as { nextCursor: string | null; takes: { id: string }[] };
     takes.push(...page.takes);
@@ -74,11 +76,13 @@ function requestList() {
 describe("staff disputed takes for the grader eval", () => {
   it("refuses a missing token and a learner's CLI login", async () => {
     sendStaffAuthorization();
+
     await expect(requestList()).resolves.toMatchObject({ status: 401 });
 
     const learner = await userFixture();
     const { accessToken } = await cliTokenFixture({ user: learner });
     sendStaffAuthorization(`Bearer ${accessToken}`);
+
     await expect(requestList()).resolves.toMatchObject({ status: 403 });
 
     const take = await labeledTake({ label: "understandable" });

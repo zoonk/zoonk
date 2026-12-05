@@ -279,6 +279,7 @@ describe(shareDisputedTake, () => {
     await vi.waitFor(() => expect(put).toHaveBeenCalledOnce());
 
     await expect(shareDisputedTake({ audio: AUDIO, takeId })).rejects.toThrow("Blob is down");
+
     send(null);
 
     await expect(first).resolves.toStrictEqual({ status: "stored" });

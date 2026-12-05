@@ -1,8 +1,4 @@
-import {
-  type SpokenDispute,
-  dismissDispute,
-  isDisputed,
-} from "@zoonk/learn/speech/spoken-dispute";
+import { type SpokenDispute, dismissDispute, isDisputed } from "@zoonk/learn/speech/spoken-dispute";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { omitKeys } from "./records";
 
@@ -55,9 +51,6 @@ export function dropLeftTake(state: LessonPlayerState, next: LessonPlayerState):
 
   return {
     ...next,
-    results: {
-      ...next.results,
-      [left.id]: { ...result, dispute: dismissDispute(result.dispute) },
-    },
+    results: { ...next.results, [left.id]: { ...result, dispute: dismissDispute(result.dispute) } },
   };
 }

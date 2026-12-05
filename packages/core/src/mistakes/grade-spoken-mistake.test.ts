@@ -349,6 +349,7 @@ describe("Original notebook questions", () => {
 
     expect(gradingTranscriptions()).toHaveLength(2);
     await expect(prisma.usageRecord.count({ where: { kind: "assist", userId } })).resolves.toBe(2);
+
     await moveOnFromHeldTakes(userId);
 
     const [attempts, skillStates] = await Promise.all([

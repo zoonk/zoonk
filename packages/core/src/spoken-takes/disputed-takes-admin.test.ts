@@ -72,6 +72,7 @@ describe("disputed takes in Admin", () => {
     ).resolves.toStrictEqual({ status: "forbidden" });
 
     mockSession(null);
+
     await expect(listDisputedTakesForAdmin({})).resolves.toStrictEqual({ status: "unauthorized" });
   });
 
@@ -88,6 +89,7 @@ describe("disputed takes in Admin", () => {
     const unlabeled = await listDisputedTakesForAdmin({ labelState: "unlabeled", language });
 
     assert(unlabeled.status === "ready");
+
     expect(unlabeled.total).toBe(2);
     expect(unlabeled.takes.map((take) => take.id)).toStrictEqual([older.id, newer.id]);
     expect(unlabeled.takes.map((take) => take.id)).not.toContain(expired.id);
@@ -103,6 +105,7 @@ describe("disputed takes in Admin", () => {
 
     const all = await listDisputedTakesForAdmin({ language });
     assert(all.status === "ready");
+
     expect(all.takes.map((take) => take.id)).toStrictEqual([newer.id, older.id]);
   });
 

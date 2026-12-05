@@ -84,9 +84,11 @@ describe(disputeSpokenTake, () => {
     const { learner, takeId } = await heldLessonTake();
 
     const first = await disputeSpokenTake({ takeId });
+
     expect(first).toStrictEqual({ recording: "wanted", status: "disputed" });
 
     const disputed = await prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } });
+
     await expect(disputeSpokenTake({ takeId })).resolves.toStrictEqual(first);
 
     await expect(
@@ -328,6 +330,7 @@ describe(disputeSpokenTake, () => {
       });
 
       expect(held).toMatchObject({ disputeId: held.attemptId, isCorrect: false });
+
       const dispute = () => disputeSpokenTake({ takeId: held.attemptId });
       const loadReviews = () => getPronunciationReviews({ goalId: goal.id });
 
@@ -335,6 +338,7 @@ describe(disputeSpokenTake, () => {
         prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } });
 
       await expect(dispute()).resolves.toMatchObject({ status: "disputed" });
+
       const tomorrow = new Date("2026-12-05T03:00:00.000Z");
 
       await expect(loadReview()).resolves.toMatchObject({
@@ -354,6 +358,7 @@ describe(disputeSpokenTake, () => {
       await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
 
       vi.setSystemTime(tomorrow);
+
       await expect(dispute()).resolves.toMatchObject({ status: "disputed" });
 
       await expect(loadReview()).resolves.toMatchObject({

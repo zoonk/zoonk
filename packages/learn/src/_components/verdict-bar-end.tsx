@@ -5,7 +5,7 @@
 export function VerdictBarEnd({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="has-data-[slot=verdict-action]:ms-auto contents has-data-[slot=verdict-action]:flex has-data-[slot=verdict-action]:flex-wrap has-data-[slot=verdict-action]:items-center has-data-[slot=verdict-action]:justify-end has-data-[slot=verdict-action]:gap-2"
+      className="contents has-data-[slot=verdict-action]:ms-auto has-data-[slot=verdict-action]:flex has-data-[slot=verdict-action]:flex-wrap has-data-[slot=verdict-action]:items-center has-data-[slot=verdict-action]:justify-end has-data-[slot=verdict-action]:gap-2"
       data-slot="verdict-end"
     >
       {children}

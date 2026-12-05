@@ -73,6 +73,7 @@ const BAR_WORD = "[data-slot='bottom-bar'] [data-slot='verdict-word']";
  */
 async function verdictLineUnderTopBar() {
   await expect.poll(() => settleAnimations(1000)).toBe(0);
+
   const top = box("[data-task-header]").bottom;
   const bar = box("[data-slot='bottom-bar']").top;
   const word = box(BAR_WORD);
@@ -144,6 +145,7 @@ describe("a wrong spoken verdict on a 320 px phone with large text", () => {
 
     await sayIt();
     const action = page.getByRole("button", { name: "I said it right" });
+
     await expect.element(action).toBeVisible();
 
     expect(cutOffLabels()).toStrictEqual([]);
@@ -152,16 +154,19 @@ describe("a wrong spoken verdict on a 320 px phone with large text", () => {
     // Too wide beside the verdict's word, the action takes the next line, still at its end.
     const header = box("[data-slot='verdict-header']");
     const placed = action.element().getBoundingClientRect();
+
     expect(placed.top).toBeGreaterThan(box(BAR_WORD).bottom);
     expect(Math.round(header.right - placed.right)).toBe(0);
 
     await action.click();
+
     await expect.element(page.getByRole("heading", { name: "Not counted" })).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Send recording" })).toBeInTheDocument();
     await expect(verdictLineUnderTopBar()).resolves.toStrictEqual(CLEAR);
     expect(sendInReach()).toBe(true);
 
     await page.getByRole("button", { name: "Send recording" }).click();
+
     await expect.element(page.getByText("Recording sent")).toBeVisible();
     await expect(verdictLineUnderTopBar()).resolves.toStrictEqual(CLEAR);
   });
@@ -174,6 +179,7 @@ describe("a wrong spoken verdict on a 320 px phone with large text", () => {
     renderSayItAgain();
 
     await sayIt();
+
     await expect.element(page.getByRole("button", { name: "I said it right" })).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
 
@@ -186,10 +192,12 @@ describe("a wrong spoken verdict on a 320 px phone with large text", () => {
     renderSayItAgain();
 
     await sayIt();
+
     await expect.element(page.getByRole("button", { name: "I said it right" })).toBeVisible();
     await expect(verdictLineUnderTopBar()).resolves.toStrictEqual(CLEAR);
 
     await page.getByRole("button", { name: "I said it right" }).click();
+
     await expect.element(page.getByRole("heading", { name: "Not counted" })).toBeVisible();
     await expect(verdictLineUnderTopBar()).resolves.toStrictEqual(CLEAR);
     expect(sendInReach()).toBe(true);

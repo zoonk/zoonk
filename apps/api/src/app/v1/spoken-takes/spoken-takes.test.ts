@@ -65,10 +65,12 @@ function postRecording(takeId: string, bytes: Uint8Array) {
 describe("POST /v1/spoken-takes/{takeId}/dispute", () => {
   it("needs a session and a take id", async () => {
     mockSession(null);
+
     await expect(postDispute(crypto.randomUUID())).resolves.toMatchObject({ status: 401 });
 
     const { learner } = await heldTake();
     mockSession(learner.id);
+
     await expect(postDispute("not-a-take")).resolves.toMatchObject({ status: 400 });
     await expect(postDispute(crypto.randomUUID())).resolves.toMatchObject({ status: 404 });
   });
@@ -78,10 +80,12 @@ describe("POST /v1/spoken-takes/{takeId}/dispute", () => {
     const { takeId } = await heldTake();
 
     const first = await postDispute(takeId);
+
     expect(first.status).toBe(200);
     await expect(first.json()).resolves.toStrictEqual({ recording: "wanted", status: "disputed" });
 
     const again = await postDispute(takeId);
+
     await expect(again.json()).resolves.toStrictEqual({ recording: "wanted", status: "disputed" });
   });
 });
@@ -99,10 +103,12 @@ describe("POST /v1/spoken-takes/{takeId}/recording", () => {
 
     const other = new Uint8Array([...ONE_SECOND_RECORDING.slice(0, -1), 0]);
     const refused = await postRecording(takeId, other);
+
     expect(refused.status).toBe(400);
     await expect(refused.json()).resolves.toMatchObject({ error: { code: "INVALID_AUDIO" } });
 
     const stored = await postRecording(takeId, ONE_SECOND_RECORDING);
+
     expect(stored.status).toBe(200);
     await expect(stored.json()).resolves.toStrictEqual({ status: "stored" });
     expect(vi.mocked(put).mock.calls.at(-1)?.[0]).toBe(`audio/${learner.id}/${takeId}.webm`);

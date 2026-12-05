@@ -92,12 +92,12 @@ export const disputedTakeLabelInputSchema = z
     ({ flaggedWords, label }) =>
       label === "notUnderstandable" ? flaggedWords.length > 0 : flaggedWords.length === 0,
     {
-      message: "Flag the words a listener wouldn't understand, and only then",
+      error: "Flag the words a listener wouldn't understand, and only then",
       path: ["flaggedWords"],
     },
   )
   .refine(({ label, unscoredWords }) => label !== "unusable" || unscoredWords.length === 0, {
-    message: "An unusable recording has no words to leave out",
+    error: "An unusable recording has no words to leave out",
     path: ["unscoredWords"],
   });
 

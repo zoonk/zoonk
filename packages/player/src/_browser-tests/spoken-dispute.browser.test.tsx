@@ -179,6 +179,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     (iSaidItRight().element() as HTMLButtonElement).focus();
     await userEvent.keyboard("{Enter}");
+
     await expect.element(iSaidItRight()).toHaveAttribute("aria-busy", "true");
     expect(takes.dispute).toHaveBeenCalledExactlyOnceWith(takeId);
 
@@ -191,12 +192,15 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     // Read once, from focus: its line is out of the bar's live region.
     const notCounted = page.getByRole("heading", { name: "Not counted" });
+
     await expect.element(notCounted).toHaveFocus();
     expect(notCounted.element().closest("[aria-live]")?.getAttribute("aria-live")).toBe("off");
 
     const send = page.getByRole("button", { name: "Send recording" });
     await userEvent.tab();
+
     await expect.element(send).toHaveFocus();
+
     await userEvent.keyboard("{Enter}");
 
     await expect.element(page.getByText("Recording sent")).toBeVisible();
@@ -225,12 +229,16 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     });
 
     await sayIt();
+
     expect(barNote()).toBe("");
+
     await iSaidItRight().click();
+
     await expect.poll(barNote).toBe(FAILED_NOTE);
     await expect.element(iSaidItRight()).not.toHaveAttribute("aria-busy");
 
     await iSaidItRight().click();
+
     await expect.poll(barNote).toBe(COUNTED_NOTE);
     await expect.element(iSaidItRight()).not.toBeInTheDocument();
     await expect.element(verdict("Almost there")).toBeVisible();
@@ -239,6 +247,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     // The note goes with its verdict.
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
     expect(barNote()).toBe("");
   });
@@ -259,6 +268,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     await sayIt();
     await iSaidItRight().click();
+
     await expect.poll(barNote).toBe(FAILED_NOTE);
     await expect.element(iSaidItRight()).toBeVisible();
   });
@@ -275,6 +285,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     await sayIt();
     await iSaidItRight().click();
+
     await expect.poll(barNote).toBe(COUNTED_NOTE);
     await expect.element(iSaidItRight()).not.toBeInTheDocument();
     await expect.element(verdict("Not quite")).toBeVisible();
@@ -304,7 +315,9 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     renderLessonPlayer({ adapters, lesson, resume });
     const back = page.getByRole("button", { name: "Previous screen" });
+
     await expect.element(back).toBeEnabled();
+
     await back.click();
 
     await expect.element(verdict("Not counted")).toBeVisible();
@@ -324,6 +337,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     });
 
     await sayIt();
+
     await expect.element(verdict("Almost there")).toBeVisible();
     await expect.element(iSaidItRight()).not.toBeInTheDocument();
   });
@@ -341,13 +355,16 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await sayIt();
     await iSaidItRight().click();
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
+
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByText("Saving your progress…").first()).toBeVisible();
     expect(adapters.completeLesson).not.toHaveBeenCalled();
 
     answer.resolve({ recording: "wanted", status: "disputed" });
+
     await expect.poll(() => vi.mocked(adapters.completeLesson).mock.calls.length).toBe(1);
   });
 
@@ -366,15 +383,18 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     openPractice(spokenAnswerStep(), { finish, record, spokenTakes: takes });
 
     await sayIt();
+
     await expect.element(verdict("Almost there")).toBeVisible();
     await expect.element(verdict("Saved")).not.toBeInTheDocument();
     expect(segments()).toStrictEqual(["wrong"]);
 
     await iSaidItRight().click();
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     expect(finish).not.toHaveBeenCalled();
 
     answer.resolve({ recording: "notWanted", status: "disputed" });
+
     await expect.poll(() => finish.mock.calls).toStrictEqual([[{ answerIds: [takeId] }]]);
   });
 
@@ -394,10 +414,12 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     renderSayItAgain(actions);
 
     await sayIt();
+
     await expect.element(verdict("Not quite")).toBeVisible();
     await expect.element(page.getByText("steel", { exact: true })).toBeVisible();
 
     await iSaidItRight().click();
+
     await expect.element(verdict("Not counted")).toBeVisible();
     await expect.element(page.getByText(/steel/u)).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Send recording" })).toBeVisible();
@@ -405,7 +427,9 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     expect(segments()).toStrictEqual(["read"]);
 
     await expect.element(page.getByRole("button", { name: "See result" })).not.toBeInTheDocument();
+
     const done = page.getByRole("link", { name: /^Done/u });
+
     await expect.element(done).toHaveAttribute("href", "/today");
     expect(finish).not.toHaveBeenCalled();
   });
@@ -426,15 +450,19 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     await sayIt();
     await iSaidItRight().click();
+
     await expect.element(iSaidItRight()).toHaveAttribute("aria-busy", "true");
 
     await page.getByRole("button", { name: "Try again" }).click();
     await sayIt();
+
     await expect.poll(segments).toStrictEqual(["right"]);
 
     // The round's end waits for the dispute, so its answer lands before the finish is sent.
     await page.getByRole("button", { name: "See result" }).click();
+
     expect(finish).not.toHaveBeenCalled();
+
     answer.resolve({ recording: "wanted", status: "disputed" });
 
     await expect.element(page.getByText("That didn't go through.", { exact: false })).toBeVisible();

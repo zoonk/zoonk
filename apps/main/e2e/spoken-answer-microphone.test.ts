@@ -143,10 +143,12 @@ test.describe("A spoken answer", () => {
       await sayIt(page);
 
       await page.getByRole("button", { name: "I said it right" }).click();
+
       await expect(page.getByText("Not counted", { exact: true })).toBeVisible();
       await expect(page.getByText("What we heard")).toBeHidden();
 
       await page.getByRole("button", { name: "Send recording" }).click();
+
       await expect(page.getByText("Recording sent")).toBeVisible();
 
       const [dispute, recording] = sent;

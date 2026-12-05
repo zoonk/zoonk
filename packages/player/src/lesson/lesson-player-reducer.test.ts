@@ -127,6 +127,7 @@ describe(lessonPlayerReducer, () => {
     };
 
     const missed = play(steps, [...answerCheck("quiz", false), { type: "continue" }, spoken]);
+
     expect(missed.firstVerdicts).toStrictEqual({ quiz: false, say: false });
 
     const accepted: SpokenDispute = {
@@ -145,12 +146,14 @@ describe(lessonPlayerReducer, () => {
     expect(sending.firstVerdicts).toStrictEqual({ quiz: false, say: false });
 
     const disputed = lessonPlayerReducer(sending, disputeAnswered(accepted));
+
     expect(disputed.firstVerdicts).toStrictEqual({ quiz: false });
     expect(disputed.misses.map((miss) => miss.stepId)).toStrictEqual(["quiz"]);
     expect(getLessonScreen(disputed).segments.slice(0, 2)).toStrictEqual(["wrong", "read"]);
     expect(disputed.results.say?.dispute?.audio).toBe(audio);
 
     const left = lessonPlayerReducer(disputed, { type: "continue" });
+
     expect(left.results.say?.dispute).toMatchObject({ audio: null, status: "disputed" });
   });
 
@@ -198,6 +201,7 @@ describe(lessonPlayerReducer, () => {
     expect(counted.firstVerdicts).toStrictEqual({ say: false });
 
     const left = lessonPlayerReducer(counted, { type: "continue" });
+
     expect(left.results.say?.dispute).toBeNull();
   });
 

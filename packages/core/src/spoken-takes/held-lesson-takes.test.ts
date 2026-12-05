@@ -99,6 +99,7 @@ describe("held lesson takes", () => {
     ]);
 
     const right = await sayInLesson({ heard: SENTENCE, stepId: second.id });
+
     expect(right).toMatchObject({ disputeId: null, isCorrect: true });
 
     await expect(
@@ -291,6 +292,7 @@ describe("held lesson takes", () => {
     const completion = { input: { runId: run.id, timeZone: TIME_ZONE }, lessonId: lesson.id };
 
     await sayInLesson({ heard: MISSED, stepId: step.id });
+
     await expect(completeLibraryLesson(completion)).resolves.toMatchObject({ status: "completed" });
 
     await lessonRunFixture({ lessonId: lesson.id, userId: learner.id });
@@ -345,6 +347,7 @@ describe("held lesson takes", () => {
     assert(first);
 
     const visit = () => getLessonVisit({ lessonId: lesson.id });
+
     await expect(visit()).resolves.toMatchObject({ resume: [] });
     await expect(hasStartedLesson({ lessonId: lesson.id })).resolves.toBe(false);
 
@@ -387,6 +390,7 @@ describe("held lesson takes", () => {
     });
 
     assert(continued.status === "started");
+
     expect(continued.run.answers).toStrictEqual(resume);
   });
 
@@ -416,6 +420,7 @@ describe("held lesson takes", () => {
     });
 
     assert(resumed.status === "started", JSON.stringify(resumed));
+
     expect(resumed.run.answers).toStrictEqual(resume);
   });
 
@@ -487,6 +492,7 @@ describe("held lesson takes", () => {
     const flush = runDeferredWork();
 
     await countAbandonedSpokenTakes();
+
     await expect(prisma.spokenTake.count({ where: { id: held.attemptId } })).resolves.toBe(1);
 
     await prisma.spokenTake.update({

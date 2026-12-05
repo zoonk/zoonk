@@ -75,7 +75,11 @@ export function PronunciationRoundEnd({
           footer={<TaskActions>{page.next ?? wayOn}</TaskActions>}
           headerTitle={<ResultHeaderTitle page={page} title={t("Say it again")} />}
         >
-          {result ? <RoundResult result={result} /> : <PronunciationReviewEmpty nextDay={nextDay} />}
+          {result ? (
+            <RoundResult result={result} />
+          ) : (
+            <PronunciationReviewEmpty nextDay={nextDay} />
+          )}
         </TaskFrame>
       )}
     </ResultStory>
