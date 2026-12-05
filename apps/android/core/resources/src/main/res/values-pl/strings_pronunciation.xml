@@ -10,9 +10,11 @@
   "pronunciation_listen_slowly": "8494b3eb33ef650a7649537d5d4a46c860c5857b448cf27411670f345005974f",
   "pronunciation_microphone_off": "776f3b473a3f2705a6e1fc438152c002aa12e460d449233a03ad3c87dd5be427",
   "pronunciation_microphone_unavailable": "2f302d7a94223c53a05626f6b8e1b45ef8ba1865375e55806a6557e9a7d26e70",
+  "pronunciation_next_words": "5d666a747196a9215c8de89fcd3e4b56d6230199c62935417d6b105c374c8779",
   "pronunciation_no_words": "9c81955ea0e254c551a654c7aff74ae87a1458321a2dee596303f8b0b54a92f9",
   "pronunciation_no_words_detail": "f0b42fc7cc419c2140b36982e686bee1e2ce792992f9213dec96e57dcab76569",
   "pronunciation_nothing_said": "4e110f0aac66b905b172c1b225a28347fc32f929d2c8683b5555b523e5cbb0ac",
+  "pronunciation_nothing_today": "3669ba62eacaa55327ea4d93cd6509d54d2c1bdd86d48b54cd0148b7733cdf00",
   "pronunciation_options": "66d5c500588232dc1bd367664e17a51d20d47f80d32bb6874aeb56b9ac3d2a57",
   "pronunciation_position": "b5f57eea3df1aa3c590d15d8f8fa3b883261578b457d95aeacfd0c89474fd853",
   "pronunciation_practice_done": "106b3df1be8df7be94f072f0489e7baa21d322eb3b88defa44aaf287adfc67dd",
@@ -52,6 +54,14 @@
     <string name="pronunciation_save_retry">Spróbuj ponownie</string>
     <string name="pronunciation_no_words">Dziś nie ma słów do powtórki</string>
     <string name="pronunciation_no_words_detail">Słowa, których trudno było wymówić, pojawią się tutaj ponownie.</string>
+    <!-- Under the date the learner's hard words come back to the Say it again practice: how many come back that day (%1$d). -->
+    <plurals name="pronunciation_next_words">
+        <item quantity="one">%1$d słowo wraca</item>
+        <item quantity="few">%1$d słowa wracają</item>
+        <item quantity="many">%1$d słów wraca</item>
+        <item quantity="other">%1$d słowa wraca</item>
+    </plurals>
+    <string name="pronunciation_nothing_today">Dziś nie ma nic do powtórzenia.</string>
     <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
     <string name="pronunciation_continue_studying">Kontynuuj naukę</string>
     <string name="pronunciation_practice_done">Ćwiczenia ukończone</string>

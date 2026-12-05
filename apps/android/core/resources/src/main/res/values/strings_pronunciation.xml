@@ -26,6 +26,12 @@
     <string name="pronunciation_save_retry">Try again</string>
     <string name="pronunciation_no_words">No words to say again today</string>
     <string name="pronunciation_no_words_detail">Words that were hard to say come back here.</string>
+    <!-- Under the date the learner's hard words come back to the Say it again practice: how many come back that day (%1$d). -->
+    <plurals name="pronunciation_next_words">
+        <item quantity="one">%1$d word comes back</item>
+        <item quantity="other">%1$d words come back</item>
+    </plurals>
+    <string name="pronunciation_nothing_today">Nothing to say again today.</string>
     <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
     <string name="pronunciation_continue_studying">Continue studying</string>
     <string name="pronunciation_practice_done">Practice done</string>

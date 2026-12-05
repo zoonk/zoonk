@@ -10,9 +10,11 @@
   "pronunciation_listen_slowly": "af0fa30f0709e23ffbccbe4673b5a183a1f8086c87a3fcef2a7b40cf4e1a1b14",
   "pronunciation_microphone_off": "8de595b04b3d7970d2e1a159932acfde9c1581b815249988d1c39981f1a30495",
   "pronunciation_microphone_unavailable": "6db0725565c2d04b16d982ebc5d4cf7da9062f94d300bf9aa9d518add67c19fd",
+  "pronunciation_next_words": "0ff5c79249092238d6aa3034b3bae58dd39d1bb867910dedc5fc13b1975f1128",
   "pronunciation_no_words": "27960fe20079184c8915d4a1dc7d6e2082f51efe1bc2db34b7f10df513b2cb83",
   "pronunciation_no_words_detail": "4450a00ef465870de5b7886f8a4af9c6fa918629792a7f8b8690386ebc854048",
   "pronunciation_nothing_said": "6e736d6c78940ee4ad536418cca6d992f5b6b85a069afc126ff2d5e69bdbc9e2",
+  "pronunciation_nothing_today": "acace6754448cbbc449f42ce020d6ba33b463cb41c2c320e8862ab8c94ed520f",
   "pronunciation_options": "a7e8e9ad0152d4c9cd26c08cc584ff6bcbea188f6807ad81a45bde2ed64d6e4a",
   "pronunciation_position": "67f76e9603db80a9d2cc0640521458c9eb9e617e158bae2daa24297ab260e033",
   "pronunciation_practice_done": "b21ccdcc681c7094940affad62d320bb4f8efaad9a4d7f23d3d899666dac3c17",
@@ -52,6 +54,11 @@
     <string name="pronunciation_save_retry">もう一度試す</string>
     <string name="pronunciation_no_words">今日はもう一度声に出して言う単語はありません</string>
     <string name="pronunciation_no_words_detail">発音しにくかった単語がここに戻ってきます。</string>
+    <!-- Under the date the learner's hard words come back to the Say it again practice: how many come back that day (%1$d). -->
+    <plurals name="pronunciation_next_words">
+        <item quantity="other">%1$d語がもう一度練習に戻ります</item>
+    </plurals>
+    <string name="pronunciation_nothing_today">今日はもう一度練習する単語はありません。</string>
     <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
     <string name="pronunciation_continue_studying">学習を続ける</string>
     <string name="pronunciation_practice_done">練習完了</string>
