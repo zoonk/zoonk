@@ -11,6 +11,7 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.onboarding.sendAttempt
 import com.zoonk.android.feature.onboarding.startError
 import kotlinx.coroutines.launch
 
@@ -46,19 +47,11 @@ class GoalSenderViewModel(
         isSending = true
         val attempt = AnalyticsEvent.GoalTyped(hasAttachment = false)
         attemptId = attempt.attemptId
-        analytics.track(attempt)
         failure.clear()
         val started = visit.number
         viewModelScope.launch {
-            when (val outcome = store.sendGoal(goal, language)) {
+            when (val outcome = store.sendAttempt(attempt, analytics, goal, language)) {
                 is WriteOutcome.Done -> {
-                    analytics.track(
-                        AnalyticsEvent.OnboardingProgressed(
-                            "attempt_linked",
-                            onboardingId = outcome.value.id.toString(),
-                            attemptId = attempt.attemptId,
-                        ),
-                    )
                     sent.send(started, outcome.value.id.toString())
                 }
 

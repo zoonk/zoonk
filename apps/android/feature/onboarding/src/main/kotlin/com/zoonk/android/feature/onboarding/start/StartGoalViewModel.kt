@@ -30,6 +30,7 @@ import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.canAttachMaterial
 import com.zoonk.android.feature.onboarding.goalLimitReason
+import com.zoonk.android.feature.onboarding.sendAttempt
 import com.zoonk.android.feature.onboarding.startError
 import com.zoonk.api.models.GoalCreateInput
 import com.zoonk.api.models.GoalUnderstanding
@@ -337,22 +338,14 @@ class StartGoalViewModel(
             }
         isSending = true
         val attempt = AnalyticsEvent.GoalTyped(hasAttachment = sourceIds != null)
-        analytics.track(attempt)
         draftId?.let(store::forgetSent)
         entryError = null
         update { it.copy(screen = StartScreen.Sending(goal), waitStartedAt = attempt.submittedAt, attemptId = attempt.attemptId) }
         viewModelScope.launch {
-            val outcome = store.sendGoal(goal, language, sourceIds, materialIntent)
+            val outcome = store.sendAttempt(attempt, analytics, goal, language, sourceIds, materialIntent)
             isSending = false
             when (outcome) {
                 is WriteOutcome.Done -> {
-                    analytics.track(
-                        AnalyticsEvent.OnboardingProgressed(
-                            "attempt_linked",
-                            onboardingId = outcome.value.id.toString(),
-                            attemptId = attempt.attemptId,
-                        ),
-                    )
                     showDraft(outcome.value)
                 }
 
