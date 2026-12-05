@@ -4,8 +4,8 @@
   "audio_check_failed": "9e15bb9306e2b45ffad52a69f99cf0112c1620ef52cb7be619952d5b716c7ebe",
   "audio_checking_slow": "9fb43487f7e49d3edf3800bf27468fcbd2d125f85d54ca054bfcdf20ae4440c4",
   "audio_did_not_play": "71524c0523b000c34e745f3363455301b9b0c66d959a3e148873733c800d1563",
-  "audio_dispute_counted": "f3eeef39b23a4e45f4f0c3401e76334f48f5fc991433ad0860e1532d88573be3",
-  "audio_dispute_failed": "3ff513bb322a94b660648f178bbe4be6aa21817cf8051497e48972c692ffd1f6",
+  "audio_dispute_counted": "c0fa210a157e650243f36f56553b51735342bb271684d737f712aea3dade4eba",
+  "audio_dispute_failed": "abe3e1c9dcd5b6525bbc7ff3b651b1c7c412cb8845795980cb2ec187c43e847e",
   "audio_getting_ready": "d596797d368b08d32f814b97170ed894e46ccd16ed3a572bbf95c0524b88fc60",
   "audio_here_is_what_it_says": "ff34f0e71bad7db406e8ca4cf59f37860f97033562780917b07d482bd255b167",
   "audio_microphone_ask_again": "aff0802b37d5048919ded3374d154634bce6f6039b18b637790bf26ec6e6f3b7",
@@ -72,7 +72,8 @@
     <string name="audio_recording_sent">Enregistrement envoyé</string>
     <!-- Button that sends the learner's recording to our team again, after the first send failed. -->
     <string name="audio_send_recording_again">Renvoyer</string>
-    <string name="audio_dispute_failed">Ça n’a pas fonctionné. Réessaie dans un instant.</string>
-    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer. -->
-    <string name="audio_dispute_counted">Cette réponse a déjà été comptabilisée.</string>
+    <!-- After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label. -->
+    <string name="audio_dispute_failed">Nous n’avons pas pu annuler cette réponse. Attends un instant et réessaie « %1$s ».</string>
+    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake. -->
+    <string name="audio_dispute_counted">Cette réponse a déjà été comptée comme une erreur.</string>
 </resources>

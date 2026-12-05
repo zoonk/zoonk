@@ -4,8 +4,8 @@
   "audio_check_failed": "4189d629d3db5a10697dc5a1f594dd13a2be8bfbb94ed4d75ef84a775b728e08",
   "audio_checking_slow": "dc8f55279ca45cde58ccde60c28464cc0109e5c84da3a27ed7f57ebcb715b936",
   "audio_did_not_play": "fe74943b1eac66053e4d89162b2bad8b89d92ecfae88706a598778466246b8ec",
-  "audio_dispute_counted": "f7316dabd05b085429c75d69bab274791c0fcb3157a2b8d573a9407cd41f6459",
-  "audio_dispute_failed": "f19ca5245e2ccdfc5a3c81a5e162c2ba589ae57840fecb7c39b40ca0569c2b7e",
+  "audio_dispute_counted": "04fdbe5148957ef0da21eb55a931622eaac12ecdf4eb9e9e547a707aa6f90a65",
+  "audio_dispute_failed": "e2a0a09abb0f9258d6e0352b8c961f280a606501b03241caecc96cae0b71b1d4",
   "audio_getting_ready": "044cbc868ec019a7f5ef24f9a3ac3462ff22af9cb291516af66c3fc8d51734bd",
   "audio_here_is_what_it_says": "70e538659f1065640d548af207c2de0c847da3e21032a3f973d81e9700548709",
   "audio_microphone_ask_again": "1c2a6b5003de9a6829829bf9ac0df8f33f92626b3b25ad5cd9e67109ba2a685a",
@@ -72,7 +72,8 @@
     <string name="audio_recording_sent">録音を送信しました</string>
     <!-- Button that sends the learner's recording to our team again, after the first send failed. -->
     <string name="audio_send_recording_again">再送信する</string>
-    <string name="audio_dispute_failed">うまくいきませんでした。少し待ってからもう一度試してください。</string>
-    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer. -->
-    <string name="audio_dispute_counted">この答えはすでに不正解として扱われています。</string>
+    <!-- After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label. -->
+    <string name="audio_dispute_failed">この答えを取り消せませんでした。少し待ってから、もう一度「%1$s」を試してください。</string>
+    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake. -->
+    <string name="audio_dispute_counted">この答えはすでに間違いとしてカウントされています。</string>
 </resources>

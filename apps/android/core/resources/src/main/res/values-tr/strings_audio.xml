@@ -4,8 +4,8 @@
   "audio_check_failed": "62635c7bb0ecfa2339cac5b8b698d2cc14b8cb47edc5e17589bfb7c355c5cdf4",
   "audio_checking_slow": "4037ffa6d501d6de901bb051a9fab935af50a4badbff3acdd8f828bea80daf82",
   "audio_did_not_play": "52db180f69dcbe7fc9f0c56fb4610745dd73da182c67d476c120a0eff1f27fb7",
-  "audio_dispute_counted": "60509d973c72cca7a52d3391aa4f112fa1f278e52887b59fc133b5925b8941f3",
-  "audio_dispute_failed": "94ab466fff88c68585cc642f4513d82c327d854fff69444c2a2ff872bb0e8638",
+  "audio_dispute_counted": "727aaa36a4d615d0cc5a1924000c47455a68c5f3faf6b01b3f4befdd67f355fa",
+  "audio_dispute_failed": "3629e22384667b7b8d9200624d65bb13d47220446b2a2c04a8ba1b73c6a616c3",
   "audio_getting_ready": "ad8ec761d371f30c6c4114ab5a65ff36ca50106ecf96b77013f781d4b2bed9a2",
   "audio_here_is_what_it_says": "eb97ed078237248084acc9e738e94c81721a8d61102b3d27f2f46183d6c2a086",
   "audio_microphone_ask_again": "c6a342d4b84b8d1bd676acb66b148d91a79f0dff9c5badbdede0d1d7d561c8e6",
@@ -72,7 +72,8 @@
     <string name="audio_recording_sent">Kayıt gönderildi</string>
     <!-- Button that sends the learner's recording to our team again, after the first send failed. -->
     <string name="audio_send_recording_again">Tekrar gönder</string>
-    <string name="audio_dispute_failed">İşlem tamamlanamadı. Birazdan tekrar dene.</string>
-    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer. -->
-    <string name="audio_dispute_counted">Bu cevap zaten sayıldı.</string>
+    <!-- After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label. -->
+    <string name="audio_dispute_failed">Bu cevabı geri alamadık. Biraz bekle ve “%1$s” düğmesine tekrar dokun.</string>
+    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake. -->
+    <string name="audio_dispute_counted">Bu cevap zaten hata olarak sayıldı.</string>
 </resources>

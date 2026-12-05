@@ -4,8 +4,8 @@
   "audio_check_failed": "4e58f5f959ef568b23ce7fdac08bd27f1481b8d41a507614dd86207474101344",
   "audio_checking_slow": "17eec73ccdc44ea42763363bdee95de369e9b65ce4167ddab3bd131fb15f25c1",
   "audio_did_not_play": "0bed9fe3ed08ec2226f1cf5d31d35449c4f9b8fd6779d308e50e35815d73a60c",
-  "audio_dispute_counted": "b8b2c42aae3674979b9003908ec1867a7cc73b5dba066aa196bb879f55fbce2c",
-  "audio_dispute_failed": "d23c9b078ea14943b297f31419e15b0eb413747567cc1671ad34258e3685aa89",
+  "audio_dispute_counted": "9ba4cf8b7b8e92707ff83a33dc884a4dc8947557349c59a177c178d703089810",
+  "audio_dispute_failed": "633faf6931467c8ad6f7a0844758db7807128c0fc6531f8e7daf2b86d52db5f6",
   "audio_getting_ready": "b07a98f4bbed5d322cbd6afb4fc0d38b0d7039abda04f4d145cd2e65c2fbffb6",
   "audio_here_is_what_it_says": "df29384daff4eaa95d4e4f20b00b9a5e8104d4544baeeeb9005ad1c1a5c9b7a9",
   "audio_microphone_ask_again": "ed88916e4fd017ddd8c9ab520562539fd7533abd5ff2a0954635f09a9cd4df8c",
@@ -72,7 +72,8 @@
     <string name="audio_recording_sent">Grabación enviada</string>
     <!-- Button that sends the learner's recording to our team again, after the first send failed. -->
     <string name="audio_send_recording_again">Enviar de nuevo</string>
-    <string name="audio_dispute_failed">No se pudo completar. Inténtalo de nuevo en un momento.</string>
-    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer. -->
-    <string name="audio_dispute_counted">Esta respuesta ya se contó.</string>
+    <!-- After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label. -->
+    <string name="audio_dispute_failed">No pudimos cambiar esta respuesta. Espera un momento e intenta “%1$s” otra vez.</string>
+    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake. -->
+    <string name="audio_dispute_counted">Esta respuesta ya cuenta como error.</string>
 </resources>

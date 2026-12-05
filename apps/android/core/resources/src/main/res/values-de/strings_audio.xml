@@ -4,8 +4,8 @@
   "audio_check_failed": "d2934c4728ba9b4b8cd776e3e47ef135575caaf75455b7f27843ed5ca18c6735",
   "audio_checking_slow": "1e922783f4b77f6c8b6fce77e5643d396382c9d2343ac53ef90f8b097a995d82",
   "audio_did_not_play": "c7d58997dccdd9436cdc8563eae22ff4d6bf118117122a2395958a631cce0b8f",
-  "audio_dispute_counted": "24fd0c2c96a1e9e15f58e96efb17fcde3a830a0f4249dec54d4407febc3241fa",
-  "audio_dispute_failed": "e44069eb9ea208e3009758336074854c4c238e4239ee66114aa1e5f2790fb920",
+  "audio_dispute_counted": "d701618978fe4bafa16b5ecf1c11eac483f9aa7670b6c6a79b8a68eedbed5fda",
+  "audio_dispute_failed": "a32ce9b58fcb756212b289eee2ef127e0f5fabcf4fd12f89b8dcc97bc38fef62",
   "audio_getting_ready": "3455a448e240b5d943045aee48ce4994296af154acbe13145909677f7fbf78d4",
   "audio_here_is_what_it_says": "2d69b8ce3e90cf023d0131389069f2dc426b0b595466b145d47f486d3a2e771c",
   "audio_microphone_ask_again": "add815e8d60646a0f2c8dca3963276c854da6c18e754c15652f5cd53a00fa23b",
@@ -72,7 +72,8 @@
     <string name="audio_recording_sent">Aufnahme gesendet</string>
     <!-- Button that sends the learner's recording to our team again, after the first send failed. -->
     <string name="audio_send_recording_again">Noch einmal senden</string>
-    <string name="audio_dispute_failed">Das hat nicht geklappt. Versuch es gleich noch einmal.</string>
-    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a wrong answer. -->
-    <string name="audio_dispute_counted">Diese Antwort wurde bereits als falsch gewertet.</string>
+    <!-- After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label. -->
+    <string name="audio_dispute_failed">Wir konnten diese Antwort nicht zurücknehmen. Warte kurz und versuch es noch einmal mit „%1$s“.</string>
+    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake. -->
+    <string name="audio_dispute_counted">Diese Antwort zählt bereits als Fehler.</string>
 </resources>

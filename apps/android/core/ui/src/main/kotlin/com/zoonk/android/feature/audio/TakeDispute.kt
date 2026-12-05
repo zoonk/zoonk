@@ -2,6 +2,7 @@ package com.zoonk.android.feature.audio
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,6 +32,7 @@ import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.VerdictHeaderAction
 import com.zoonk.android.ui.components.focusMoveTarget
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.rememberPressFocus
 import com.zoonk.android.ui.scaffold.BarBandFoot
 import kotlinx.coroutines.NonCancellable
@@ -273,8 +275,14 @@ fun DisputedVerdict(
 /** The bar's note for the last "I said it right" that didn't take the take back: a failure to try again, or a take that counted. */
 fun disputeNote(dispute: TakeDispute?): (@Composable () -> Unit)? =
     when (dispute?.notice) {
-        DisputeNotice.Failed -> ({ NoteLine(stringResource(R.string.audio_dispute_failed), wrong = true) })
+        DisputeNotice.Failed -> (
+            {
+                NoteLine(stringResource(R.string.audio_dispute_failed, stringResource(R.string.audio_said_it_right)), wrong = true)
+            }
+        )
+
         DisputeNotice.Counted -> ({ NoteLine(stringResource(R.string.audio_dispute_counted)) })
+
         null -> null
     }
 
@@ -288,7 +296,12 @@ private fun RecordingSent(modifier: Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val size = with(LocalDensity.current) { style.fontSize.toDp() }
-        Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(size), tint = color)
+        Box(Modifier.size(SENT_MARK * glyphScale()), contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(size), tint = color)
+        }
         Text(stringResource(R.string.audio_recording_sent), color = color, style = style)
     }
 }
+
+/** The verdict mark's size ([VerdictHeader]), which the sent line's check sits in. */
+private val SENT_MARK = 20.dp
