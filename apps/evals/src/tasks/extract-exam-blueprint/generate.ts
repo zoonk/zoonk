@@ -23,6 +23,7 @@ import { isPassageInDocument } from "@zoonk/core/library/exams/passage-check";
 import {
   findReadingProblems,
   findWholeExamSubjects,
+  isContradiction,
   toReadingCorrections,
 } from "@zoonk/core/library/exams/reading-check";
 import { fetchDocument } from "@zoonk/core/library/sources/fetch-document";
@@ -188,10 +189,6 @@ async function readChecked({
     : [];
 
   return { ...kept, problems, result };
-}
-
-function isContradiction(problem: ReadingProblem): boolean {
-  return problem.kind === "wholeExamSubjects" || problem.kind === "countsOffTotal";
 }
 
 export async function generateExtraction(

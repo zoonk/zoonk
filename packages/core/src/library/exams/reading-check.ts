@@ -242,6 +242,11 @@ export function findReadingProblems({
   ];
 }
 
+/** A reading that contradicts itself in a way only another reading can fix. */
+export function isContradiction(problem: ReadingProblem): boolean {
+  return problem.kind === "wholeExamSubjects" || problem.kind === "countsOffTotal";
+}
+
 export function toReadingCorrections({
   documents,
   problem,

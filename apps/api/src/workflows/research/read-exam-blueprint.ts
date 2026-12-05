@@ -1,5 +1,5 @@
-import { type ReadingProblem } from "@zoonk/core/library/exams/blueprint-contract";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
+import { isContradiction } from "@zoonk/core/library/exams/reading-check";
 import { reconcileExamNotice } from "../freshness/reconcile-exam-notice";
 import {
   listNoticeGoalsStep,
@@ -95,10 +95,6 @@ export async function updateExamNoticePlans({
 
     after = page.next;
   } while (after);
-}
-
-function isContradiction(problem: ReadingProblem): boolean {
-  return problem.kind === "wholeExamSubjects" || problem.kind === "countsOffTotal";
 }
 
 async function extractBlueprintWithCorrections(input: Parameters<typeof extractBlueprint>[0]) {
