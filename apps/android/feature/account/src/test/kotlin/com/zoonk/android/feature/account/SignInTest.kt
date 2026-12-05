@@ -242,9 +242,7 @@ class SignInTest {
         }
 
     @Test
-    fun aProfileThatFailsAfterTheLearnerLeftSaysNothingOnReturn() = profileFailure(leaveFirst = true)
-
-    private fun profileFailure(leaveFirst: Boolean) =
+    fun aProfileThatFailsAfterTheLearnerLeftSaysNothingOnReturn() =
         runTest {
             val (sessions, account) = stores()
             sessions.restore()
@@ -261,13 +259,9 @@ class SignInTest {
             runCurrent()
             form.save()
             runCurrent()
-            if (leaveFirst) form.visit.end()
+            form.visit.end()
             held.complete(Unit)
             advanceUntilIdle()
-            if (!leaveFirst) {
-                assertEquals(AccountFailure.Network, form.failure)
-                form.visit.end()
-            }
 
             assertNull(form.failure)
         }

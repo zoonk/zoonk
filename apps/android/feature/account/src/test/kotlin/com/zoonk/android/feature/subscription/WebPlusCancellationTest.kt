@@ -16,7 +16,6 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -201,12 +200,10 @@ class WebPlusCancellationTest {
     private fun capture(
         folder: String,
         name: String,
-        dialog: Boolean = false,
     ) {
         rule.mainClock.advanceTimeByFrame()
         rule.waitForIdle()
-        val root = if (dialog) rule.onNode(isDialog()) else rule.onRoot()
-        val bitmap = root.captureRender().asAndroidBitmap()
+        val bitmap = rule.onRoot().captureRender().asAndroidBitmap()
         val file = File(folder, "$name.png").apply { parentFile?.mkdirs() }
         writeRender(file, bitmap)
     }

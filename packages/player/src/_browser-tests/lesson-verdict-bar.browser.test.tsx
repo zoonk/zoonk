@@ -40,13 +40,12 @@ function partRightCheck(): LessonPlayerAdapters["checkStep"] {
     });
 }
 
-async function missWritten(props: Partial<Parameters<typeof renderLessonPlayer>[0]> = {}) {
+async function missWritten() {
   const lesson = buildLesson([teachingStep("typedAnswer"), teachingStep("summary")]);
 
   const view = renderLessonPlayer({
     adapters: buildAdapters(lesson, { checkStep: partRightCheck() }),
     lesson,
-    ...props,
   });
 
   await page

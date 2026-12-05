@@ -48,18 +48,16 @@ import org.robolectric.annotation.Config
 class CatalogContinueWindowTest {
     @get:Rule val rule = createEmptyComposeRule()
 
-    @Test fun courseResizeSuccess() = exercise(Page.Course, resize = true, saved = true)
+    @Test fun courseResizeSuccess() = exercise(resize = true, saved = true)
 
-    @Test fun courseResizeFailure() = exercise(Page.Course, resize = true, saved = false)
+    @Test fun courseResizeFailure() = exercise(resize = true, saved = false)
 
-    @Test fun courseHeroScrollSuccess() = exercise(Page.Course, saved = true)
+    @Test fun courseHeroScrollSuccess() = exercise(saved = true)
 
-    @Test fun courseHeroScrollFailure() = exercise(Page.Course, saved = false)
+    @Test fun courseHeroScrollFailure() = exercise(saved = false)
 
     private fun exercise(
-        page: Page,
         resize: Boolean = false,
-        closing: Boolean = false,
         saved: Boolean,
     ) {
         val application = RuntimeEnvironment.getApplication()
@@ -74,7 +72,6 @@ class CatalogContinueWindowTest {
         var requests = 0
         CatalogContinueWindow.app = AppContainer.preview(application)
         CatalogContinueWindow.catalog = CatalogStore(FakeCatalogApi(), AppCache(FakeSession(null), scope))
-        CatalogContinueWindow.page = page
         val goal =
             ApiJson.decodeFromString<LearnerSummaryGoal>(
                 """{"courseChapterId":null,"courseId":"$COURSE","courseLevel":null,"dailyMinutes":20,
@@ -88,8 +85,6 @@ class CatalogContinueWindowTest {
         val scenario = ActivityScenario.launch(CatalogContinueActivity::class.java)
         try {
             scenario.onActivity { it.compose() }
-            rule.waitForIdle()
-            if (closing) rule.onNode(hasScrollToIndexAction()).performScrollToIndex(if (page == Page.Lesson) 1 else 5)
             rule.waitForIdle()
             // Replace only the network capability, retaining the production composition's actual model keys.
             scenario.onActivity { activity ->
@@ -122,7 +117,7 @@ class CatalogContinueWindowTest {
                     rule.waitForIdle()
                 }
             } else {
-                rule.onNode(hasScrollToIndexAction()).performScrollToIndex(if (closing) 0 else 4)
+                rule.onNode(hasScrollToIndexAction()).performScrollToIndex(4)
                 rule.waitForIdle()
             }
             gate.complete(saved)
@@ -146,13 +141,10 @@ class CatalogContinueWindowTest {
     }
 }
 
-internal enum class Page { Course, Chapter, Lesson }
-
 internal object CatalogContinueWindow {
     lateinit var app: AppContainer
     lateinit var catalog: CatalogStore
     lateinit var navigator: AppNavigator
-    var page = Page.Course
 }
 
 class CatalogContinueActivity : ComponentActivity() {
@@ -173,29 +165,7 @@ class CatalogContinueActivity : ComponentActivity() {
                 }
                 Column {
                     SnackbarHost(rememberWindowSnackbars(app))
-                    when (CatalogContinueWindow.page) {
-                        Page.Course -> {
-                            CourseScreen(AppRoute.CatalogCourse(COURSE), app, navigator, CatalogContinueWindow.catalog)
-                        }
-
-                        Page.Chapter -> {
-                            ChapterScreen(
-                                AppRoute.CatalogChapter(CHAPTER_ONE, COURSE),
-                                app,
-                                navigator,
-                                CatalogContinueWindow.catalog,
-                            )
-                        }
-
-                        Page.Lesson -> {
-                            LessonScreen(
-                                AppRoute.CatalogLesson(LESSON_TWO, CHAPTER_ONE, COURSE),
-                                app,
-                                navigator,
-                                CatalogContinueWindow.catalog,
-                            )
-                        }
-                    }
+                    CourseScreen(AppRoute.CatalogCourse(COURSE), app, navigator, CatalogContinueWindow.catalog)
                 }
             }
         }

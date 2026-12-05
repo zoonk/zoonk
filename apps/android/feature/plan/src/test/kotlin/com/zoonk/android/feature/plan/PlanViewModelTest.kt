@@ -472,7 +472,8 @@ class PlanViewModelTest {
             assertEquals(planAdviceRevision(plan), planAdviceRevision(refreshed))
         }
 
-    private fun withWritingLesson(plan: Plan = onDay("2026-10-27")): Plan {
+    private fun withWritingLesson(): Plan {
+        val plan = onDay("2026-10-27")
         val lesson =
             PlanItem(
                 chapterId = null,

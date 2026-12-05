@@ -17,7 +17,7 @@ function getStripeSubscriptionFields() {
   };
 }
 
-async function createWebSubscriber(status: "active" | "past_due" = "active") {
+async function createWebSubscriber() {
   const user = await createE2EUser(getBaseURL());
   const now = Math.floor(Date.now() / 1000) * 1000;
 
@@ -28,7 +28,7 @@ async function createWebSubscriber(status: "active" | "past_due" = "active") {
       plan: "plus",
       provider: "stripe",
       referenceId: user.id,
-      status,
+      status: "active",
       ...getStripeSubscriptionFields(),
     },
   });
@@ -36,8 +36,8 @@ async function createWebSubscriber(status: "active" | "past_due" = "active") {
   return user;
 }
 
-async function openWithSubscription(browser: Browser, status: "active" | "past_due" = "active") {
-  const user = await createWebSubscriber(status);
+async function openWithSubscription(browser: Browser) {
+  const user = await createWebSubscriber();
   const browserContext = await browser.newContext({ storageState: user.storageState });
   const page = await browserContext.newPage();
 

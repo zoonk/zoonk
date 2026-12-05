@@ -980,23 +980,20 @@ final class TodayStoreTests: XCTestCase {
   }
 }
 
-private func timedDay(
-  left: Double, coming: Bool, preparing: Bool = false, estimates: [Int], extras: Set<Int> = [],
-  state: String = "underway"
-) throws -> StudyDay {
+private func timedDay(left: Double, coming: Bool, estimates: [Int]) throws -> StudyDay {
   let blocks = try estimates.indices.map { try block(position: $0, kind: "learn") }
   let json = dayJSON(
-    blocks: blocks, nextPosition: blocks.isEmpty ? nil : 0, id: "s1", emptyDay: nil,
-    localDate: "2026-11-08", goalID: "g1", state: state)
+    blocks: blocks, nextPosition: 0, id: "s1", emptyDay: nil, localDate: "2026-11-08",
+    goalID: "g1", state: "underway")
   var object = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
   var rows = try XCTUnwrap(object["blocks"] as? [[String: Any]])
   for index in rows.indices {
     rows[index]["estimatedMinutes"] = estimates[index]
-    rows[index]["extra"] = extras.contains(index)
+    rows[index]["extra"] = false
   }
   object["blocks"] = rows
   object["lessonsComing"] = coming
-  object["lessonsToPrepare"] = preparing
+  object["lessonsToPrepare"] = false
   object["minutes"] = ["dailyGoal": 240, "done": 0, "left": left, "planned": 240]
   return try JSONDecoder().decode(
     StudyDay.self, from: JSONSerialization.data(withJSONObject: object))

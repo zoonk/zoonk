@@ -48,10 +48,7 @@ class AnswerOptionKeysTest {
     private var mainPresses by mutableIntStateOf(0)
 
     /** Three answers in a frame that, as a task's does, runs its main action on Enter once per press, checking them. */
-    private fun showAnswers(
-        role: Role,
-        keepsEnter: Boolean = false,
-    ) {
+    private fun showAnswers(role: Role) {
         val frame = FocusRequester()
         lateinit var inputModes: InputModeManager
         compose.setContent {
@@ -77,7 +74,6 @@ class AnswerOptionKeysTest {
                                     onClick = { picks = if (index in picks) picks - index else picks + index },
                                     enabled = !checked,
                                     role = role,
-                                    keepsEnter = keepsEnter,
                                 ) { Text("Option ${index + 1}") }
                             }
                         }

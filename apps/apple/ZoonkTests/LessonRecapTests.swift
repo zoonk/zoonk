@@ -85,11 +85,11 @@ private func explanation(_ id: String, position: Int) throws -> LessonStep {
     content: #"{"title": "\#(id)", "text": "It spreads out into a **cloud**. Then it settles."}"#)
 }
 
-private func check(_ id: String, position: Int, basis: String = "null") throws -> LessonStep {
+private func check(_ id: String, position: Int) throws -> LessonStep {
   try step(
     id, position: position, kind: "check",
     content: #"""
-      {"question": "Where is it?", "basis": \#(basis), "options": [
+      {"question": "Where is it?", "basis": null, "options": [
         {"id": "right", "isCorrect": true, "reason": "It is.", "text": "A cloud"},
         {"id": "wrong", "isCorrect": false, "reason": "It isn't.", "text": "A ball"}]}
       """#)

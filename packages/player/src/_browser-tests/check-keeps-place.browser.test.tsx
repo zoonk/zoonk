@@ -41,13 +41,13 @@ const MOVES_ON_PURPOSE: readonly {
   {
     entries: /^activity-processOrder$/u,
     reason: "the steps slide into the right order, in a list that keeps its size",
-    sizes: [390, 1280],
+    sizes: [390],
     within: "[data-slides]",
   },
   {
     entries: /^activity-timeline$/u,
     reason: "the events land on their real dates on the line, which keeps its size",
-    sizes: [390, 1280],
+    sizes: [390],
     within: "[data-slot=timeline-track]",
   },
 ];

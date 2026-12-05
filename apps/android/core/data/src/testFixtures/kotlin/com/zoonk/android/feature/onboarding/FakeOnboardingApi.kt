@@ -520,9 +520,6 @@ class FakeOnboardingApi : OnboardingApi {
     var replyLost = false
     var finishedLevelTests = 0
 
-    /** Holds the level test's reads until it completes, or fails them when it completes exceptionally. */
-    var levelTestGate: CompletableDeferred<Unit>? = null
-
     /** Holds the level test's answers and its close until it completes. */
     var levelTestWriteGate: CompletableDeferred<Unit>? = null
 
@@ -532,7 +529,6 @@ class FakeOnboardingApi : OnboardingApi {
         attemptId: UUID?,
     ): LanguageLevelTest {
         levelTestReads++
-        levelTestGate?.await()
         return levelTest
     }
 

@@ -121,12 +121,11 @@ internal class FakeSubscriptionApi : SubscriptionApi {
         return StoreSubscriptionResponse(subscribed(session.accountId), isActive = true)
     }
 
-    var websiteRead: suspend () -> StripeSubscriptionCancellation = { throw ApiException(ApiError.NotFound, status = 404) }
     var websiteReads = 0
 
     override suspend fun websiteSubscription(session: AuthenticatedSession): StripeSubscriptionCancellation {
         websiteReads++
-        return websiteRead()
+        throw ApiException(ApiError.NotFound, status = 404)
     }
 }
 

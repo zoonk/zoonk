@@ -66,7 +66,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -220,11 +219,11 @@ class PlanRevealStepFlowTest {
         assertEquals(SETUP, navigator.currentRoute)
     }
 
-    private fun revealWithNextPosition(position: Long?): PlanRevealToday {
+    private fun revealWithNextPosition(position: Long): PlanRevealToday {
         val reveal = ApiJson.encodeToJsonElement(revealTodayOf()).jsonObject
         val today = reveal.getValue("today").jsonObject
         return ApiJson.decodeFromJsonElement(
-            JsonObject(reveal + ("today" to JsonObject(today + ("nextPosition" to (position?.let(::JsonPrimitive) ?: JsonNull))))),
+            JsonObject(reveal + ("today" to JsonObject(today + ("nextPosition" to JsonPrimitive(position))))),
         )
     }
 

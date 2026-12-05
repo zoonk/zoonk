@@ -38,7 +38,18 @@ class SetupFailedRunTest {
     private var run by mutableStateOf(GenerationRun(status = GenerationRun.Status.Following, warmUpId = WARM_UP_ID))
 
     @Test
-    fun anAnsweredQuizGoesWhenTheRunFails() = failWhileQuizzing(answer = true)
+    fun anAnsweredQuizGoesWhenTheRunFails() {
+        show()
+        rule.onNodeWithText(QUESTION).assertExists()
+        rule.onNodeWithText("To hide the bees' alarm scent").performClick()
+
+        rule.runOnIdle { run = run.copy(status = GenerationRun.Status.Failed, failure = GenerationFailure.Generation) }
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.waitForIdle()
+
+        rule.onNodeWithText("Try again").assertExists()
+        rule.onNodeWithText(QUESTION).assertDoesNotExist()
+    }
 
     @Test
     fun aLostConnectionKeepsTheQuiz() {

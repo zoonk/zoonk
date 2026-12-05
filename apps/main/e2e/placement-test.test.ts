@@ -60,7 +60,7 @@ async function answerRight(page: Page) {
 const skippedLessons = (goalId: string) =>
   prisma.planItem.count({ where: { plan: { goalId }, status: "testedOut" } });
 
-async function finishTest(page: Page, answer: (page: Page) => Promise<void> = answerRight) {
+async function finishTest(page: Page) {
   await page.getByRole("button", { exact: true, name: "Start" }).click();
   const result = page.getByText("You start here", { exact: true });
   const confirm = page.getByRole("button", { exact: true, name: "Confirm" });
@@ -75,7 +75,7 @@ async function finishTest(page: Page, answer: (page: Page) => Promise<void> = an
     }
 
     // oxlint-disable-next-line no-await-in-loop -- Questions come one at a time.
-    await answer(page);
+    await answerRight(page);
   }
 
   await expect(result).toBeVisible();

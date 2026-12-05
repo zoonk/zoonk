@@ -562,15 +562,12 @@ actor PlanAPIStub: PlanAPIClient {
 
   private(set) var calls = Calls()
   private(set) var lastSince: Date?
-  private var adviceFails = false
   private var planId: String?
   private var today = "2027-01-04"
   private var advised = BaseChoice.essential
   private var answersReady = true
   private var suggested: TimeToCover.Suggested?
-  private var previewFails = false
   private var statusFails = false
-  private var timeToCoverFails = false
   private var changed = false
   private var changeError: Error?
   private var changeOutcome = PlanChangeOutcome.applied(.stub)
@@ -581,7 +578,6 @@ actor PlanAPIStub: PlanAPIClient {
   private var shownPlan: GoalPlan?
   private var fittingDate: String?
   private var end = PlanEnd(certificates: nil, next: nil)
-  private var languageStandingRead: LanguageStanding?
   private var heldCall: TestContinuation<Void>?
 
   private var heldKind: HeldCall?
@@ -589,7 +585,6 @@ actor PlanAPIStub: PlanAPIClient {
 
   enum HeldCall: Hashable {
     case advice
-    case timeToCover
     case change
     case preview
     case setStatus
@@ -598,22 +593,18 @@ actor PlanAPIStub: PlanAPIClient {
     case skipAlphabet
   }
 
-  func setAdviceFails(_ fails: Bool) { adviceFails = fails }
   /// Every read answers this plan instead of the stub's.
   func setPlan(_ plan: GoalPlan) { shownPlan = plan }
   func setPlanEnd(_ end: PlanEnd) { self.end = end }
   /// The later end date the time to cover finds for a passed one.
   func setFittingDate(_ date: String) { fittingDate = date }
-  func setLanguageStanding(_ standing: LanguageStanding) { languageStandingRead = standing }
   /// Every read answers the same plan, as a read after progress that changed nothing it plans does.
   func setPlanId(_ id: String) { planId = id }
   func setToday(_ day: String) { today = day }
   func setAdvised(_ choice: BaseChoice) { advised = choice }
   func setAnswersReady(_ ready: Bool) { answersReady = ready }
   func setSuggested(_ suggested: TimeToCover.Suggested) { self.suggested = suggested }
-  func setPreviewFails(_ fails: Bool) { previewFails = fails }
   func setStatusFails(_ fails: Bool) { statusFails = fails }
-  func setTimeToCoverFails(_ fails: Bool) { timeToCoverFails = fails }
   func setChanged(_ changed: Bool) { self.changed = changed }
   func setChangeError(_ error: Error) { changeError = error }
   func setChangeOutcome(_ outcome: PlanChangeOutcome) { changeOutcome = outcome }
@@ -722,8 +713,7 @@ actor PlanAPIStub: PlanAPIClient {
     throw APIError.notFound
   }
   func languageStanding(token: String, goalId: String) async throws -> LanguageStanding {
-    guard let languageStandingRead else { throw APIError.notFound }
-    return languageStandingRead
+    throw APIError.notFound
   }
   func languageUnits(token: String, goalId: String) async throws -> LanguageUnitsOverview {
     throw APIError.notFound
@@ -755,11 +745,6 @@ actor PlanAPIStub: PlanAPIClient {
   {
     defer { completed[.preview, default: 0] += 1 }
     await holdIfAsked(.preview)
-
-    guard !previewFails else {
-      throw APIError.network
-    }
-
     return previewed
   }
   func chooseExamOption(token: String, goalId: String, group: String, subjects: [String])
@@ -771,13 +756,6 @@ actor PlanAPIStub: PlanAPIClient {
   ) async throws -> PlanChangeOutcome { .unchanged(nil) }
   func timeToCover(token: String, goalId: String) async throws -> TimeToCover {
     calls.timeToCover += 1
-    defer { completed[.timeToCover, default: 0] += 1 }
-    await holdIfAsked(.timeToCover)
-
-    guard !timeToCoverFails else {
-      throw APIError.network
-    }
-
     return TimeToCover(
       fittingDate: fittingDate, pastDate: false, readingNotice: false, ready: answersReady,
       suggested: suggested, targetDate: "2027-11-14", targetDateNamedMonth: false)
@@ -788,11 +766,6 @@ actor PlanAPIStub: PlanAPIClient {
     let answer = PlanBasesAdvice(ready: answersReady, recommended: advised)
     defer { completed[.advice, default: 0] += 1 }
     await holdIfAsked(.advice)
-
-    guard !adviceFails else {
-      throw APIError.unavailable
-    }
-
     return answer
   }
   func continueAtNextLevel(token: String, goalId: String) async throws -> Bool {

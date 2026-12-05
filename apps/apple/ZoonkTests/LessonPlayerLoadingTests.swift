@@ -1475,7 +1475,7 @@ private func checkLesson(
 
 /// A sentence to hear in the learner's own language, so its translation is the sentence itself,
 /// then a check.
-private func dictationLesson(ordersPending: Bool = false) throws -> PlayableLesson {
+private func dictationLesson() throws -> PlayableLesson {
   let dictation = try JSONDecoder().decode(
     LessonStep.self,
     from: Data(
@@ -1485,7 +1485,7 @@ private func dictationLesson(ordersPending: Bool = false) throws -> PlayableLess
          "sentence": {"id": "s", "sentence": "How much is the rent?",
            "translation": "How much is the rent?", "explanation": null,
            "audioUrl": "https://example.com/rent.mp3", "romanization": null, "distractors": [],
-           "translationDistractors": [], "ordersPending": \(ordersPending), "otherSentenceOrders": [],
+           "translationDistractors": [], "ordersPending": false, "otherSentenceOrders": [],
            "otherTranslationOrders": [], "readsItself": true},
          "word": null, "wordBankOptions": [], "sentenceWordOptions": [], "readingPromptWords": [],
          "fillBlankOptions": [], "translationOptions": [], "vocabularyOptions": [],

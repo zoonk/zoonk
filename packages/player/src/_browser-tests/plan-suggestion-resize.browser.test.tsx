@@ -214,21 +214,6 @@ function isTextShown(text: string): boolean {
     .some((element) => element.checkVisibility());
 }
 
-/** Crosses the breakpoint; from 72rem a sheet left open from the phone width closes. */
-async function cross(to: { height: number; width: number }) {
-  await page.viewport(to.width, to.height);
-
-  if (to.width >= LAPTOP.width) {
-    await userEvent.keyboard("{Escape}");
-
-    await vi.waitFor(() => {
-      if (page.getByRole("dialog").elements().length > 0) {
-        throw new Error("The sheet opened at the phone width is still open.");
-      }
-    });
-  }
-}
-
 async function press(name: string) {
   await expect.poll(() => shownButton(name)).toBeDefined();
 
@@ -236,13 +221,6 @@ async function press(name: string) {
 
   if (button instanceof HTMLElement) {
     await userEvent.click(button);
-  }
-}
-
-/** On a phone the suggestion is one line, and its See opens the card in a sheet. */
-async function openCard(viewport: { width: number }) {
-  if (viewport.width < LAPTOP.width) {
-    await press("See");
   }
 }
 
@@ -270,13 +248,12 @@ describe.each([{ from: LAPTOP, to: PHONE }])(
       await atViewport(from, async () => {
         const held = renderPlanSlots({ host: { ...HOST_BASE, certificates: null }, plan: PLAN });
 
-        await openCard(from);
         await press("Add to plan");
 
         await expect.poll(() => held.change).toHaveBeenCalledOnce();
 
-        await cross(to);
-        await openCard(to);
+        await page.viewport(to.width, to.height);
+        await press("See");
 
         await expect.poll(() => isBusy("Add to plan")).toBe(true);
 

@@ -3,7 +3,6 @@ package com.zoonk.android.feature.player.engine
 import com.zoonk.android.feature.player.checkStep
 import com.zoonk.android.feature.player.explanationStep
 import com.zoonk.android.feature.player.model.LessonStep
-import com.zoonk.android.feature.player.model.StepBasis
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.TextHook
 import com.zoonk.android.feature.player.stepResult
@@ -13,20 +12,10 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class LessonRecapTest {
-    private val quote = "It spreads out into a **cloud of possibilities**: a map of where it might be."
-
     private fun question(
         id: String,
         position: Int,
-        restsOn: Int? = null,
-    ): LessonStep {
-        val check = checkStep(id)
-        val content = (check.content as StepContent.Check).content
-        return check.copy(
-            content = StepContent.Check(content.copy(basis = restsOn?.let { StepBasis(position = it.toLong(), quote = quote) })),
-            position = position,
-        )
-    }
+    ): LessonStep = checkStep(id).copy(position = position)
 
     private val hook =
         LessonStep(
@@ -39,7 +28,7 @@ class LessonRecapTest {
 
     private fun stateAt(
         steps: List<LessonStep>,
-        queue: List<String> = steps.map { it.id },
+        queue: List<String>,
         position: Int,
         checked: Boolean = false,
     ): LessonPlayerState {

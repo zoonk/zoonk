@@ -194,11 +194,11 @@ final class ZoonkUITests: XCTestCase {
 
   /// A shared simulator keeps the text size its last user picked, so every run sets its own.
   @MainActor
-  private func makeApp(
-    for scenario: UITestScenario, textSize: String = "UICTContentSizeCategoryL"
-  ) -> XCUIApplication {
+  private func makeApp(for scenario: UITestScenario) -> XCUIApplication {
     let app = XCUIApplication()
-    app.launchArguments += ["--ui-testing", "-UIPreferredContentSizeCategoryName", textSize]
+    app.launchArguments += [
+      "--ui-testing", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL",
+    ]
     app.launchEnvironment["ZOONK_UI_TEST_ACCOUNT"] = uiTestAccountJSON
     app.launchEnvironment["ZOONK_UI_TEST_SUMMARY"] = learnerSummaryUITestJSON
     app.launchEnvironment["ZOONK_UI_TEST_BUDDY"] = buddyStatusUITestJSON
@@ -222,9 +222,6 @@ final class ZoonkUITests: XCTestCase {
     statistics.tap()
   }
 
-  /// The level chip is in the bar, or in the bar's More menu where text is too large for both it
-  /// and the goal's name.
-  @MainActor
   @MainActor
   private func openAccount(in app: XCUIApplication) {
     let accountButton = app.buttons["Account"]
