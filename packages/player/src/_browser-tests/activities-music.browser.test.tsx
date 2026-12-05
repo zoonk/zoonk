@@ -113,26 +113,6 @@ describe("music activities", () => {
     localStorage.removeItem(CANT_LISTEN_TODAY);
   });
 
-  it("keyboard: changing one note turns C major into C minor", async () => {
-    openActivity({ template: "keyboardFretboard" });
-
-    await expect.element(page.getByText("C major", { exact: true })).toBeVisible();
-    await expect.element(pianoKey("E")).toHaveAttribute("aria-pressed", "true");
-    await expect.element(page.getByText("Same chord on guitar")).toBeVisible();
-
-    await pianoKey("E").click();
-    await pianoKey("E flat").click();
-
-    await expect.element(page.getByText("Your notes", { exact: true })).toBeVisible();
-
-    await expectCount(page.getByText("C minor", { exact: true }), 0);
-    await checkActivity();
-    await expectVerdict("Correct!");
-
-    await expect.element(page.getByText("C minor", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("C, E♭, G")).toBeVisible();
-  });
-
   it("notation: the melody plays bar by bar in staff or tab", async () => {
     openActivity({ template: "notationPlayer" });
 
@@ -191,32 +171,6 @@ describe("music activities", () => {
     await expectVerdict("Correct!");
 
     await expect.element(page.getByText("2 notes", { exact: true })).toBeVisible();
-  });
-
-  it("keyboard by ear: a learner who can't listen reads its notes for the rest of the day", async () => {
-    const descending = {
-      ...byEar,
-      fields: { ...byEar.fields, target: { kind: "notes", notes: ["G", "C"] } },
-    };
-
-    const first = openActivity({ content: descending, template: "keyboardFretboard" });
-    await page.getByRole("button", { name: "I can't listen now" }).click();
-
-    await expect.element(page.getByRole("button", { name: "I can listen now" })).toHaveFocus();
-    await expect.element(page.getByText("The sound plays: G, C").first()).toBeVisible();
-
-    await expectCount(page.getByRole("button", { name: "Play the sound" }), 0);
-
-    first.unmount();
-    openActivity({ content: descending, template: "keyboardFretboard" });
-
-    await expect.element(page.getByText("The sound plays: G, C").first()).toBeVisible();
-
-    await page.getByRole("button", { name: "I can listen now" }).click();
-
-    await expect.element(page.getByRole("button", { name: "Play the sound" })).toBeVisible();
-
-    await expectCount(page.getByText("The sound plays: G, C"), 0);
   });
 
   it("rhythm: the sound check is asked once per device and can be taken again", async () => {

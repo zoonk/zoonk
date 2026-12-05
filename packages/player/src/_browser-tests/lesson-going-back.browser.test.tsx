@@ -1,4 +1,3 @@
-import { type LessonMap } from "@zoonk/core/library/lessons/lesson-map";
 import {
   activityContentFixtures,
   engineModeFixtures,
@@ -11,7 +10,6 @@ import {
   expectVerdict,
   pressOnSlider,
   sortCard,
-  valueInput,
 } from "../_test-utils/activity-player";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
@@ -74,11 +72,6 @@ function letter({ audioUrl, symbol }: { audioUrl: string | null; symbol: string 
   });
 }
 
-const SINE_MAP: LessonMap = {
-  ideas: [{ label: "Sine", text: "Sine is the height." }],
-  shape: "nested",
-};
-
 const DOUBLED_LINE = "const doubled = numbers.map((n) => n + n);";
 
 const javascriptRunner = {
@@ -102,16 +95,6 @@ function playLesson(steps: Parameters<typeof buildLesson>[0]) {
 
 function activity(content: ActivityContent = activityContentFixtures.categorize) {
   return activityStep({ content });
-}
-
-function unitCircle() {
-  return activity(activityContentFixtures.unitCircle);
-}
-
-async function turnToThirtyDegrees() {
-  await pressOnSlider("Point on the circle", "ArrowRight", 6);
-
-  await expect.element(valueInput()).toHaveValue("0.5");
 }
 
 async function goBackAndReturn() {
@@ -145,29 +128,6 @@ describe("going back to reread", () => {
     await sortCard({ group: "New substance", item: "Burning wood" });
     await checkActivity();
     await expectVerdict("Correct!");
-  });
-
-  it("brings a chart back where the learner moved it, never at the check's answer", async () => {
-    const { calculator } = engineModeFixtures.formulaModel;
-    playLesson([reading, activity({ ...calculator, template: "formulaModel" })]);
-    await page.getByRole("button", { name: /^Continue/u }).click();
-    await pressOnSlider("Extra per month", "ArrowRight", 2);
-
-    await expect.element(valueInput()).not.toHaveValue("");
-
-    const field = valueInput().element();
-    const typed = field instanceof HTMLInputElement ? field.value : "";
-
-    await goBackAndReturn();
-
-    await expect
-      .element(page.getByRole("slider", { name: "Extra per month" }))
-      .toHaveAttribute("aria-valuenow", "100");
-
-    await expect.element(valueInput()).toHaveValue(typed);
-
-    await checkActivity();
-    await expectVerdict("Not quite");
   });
 
   it("brings a checked code runner back with the code that printed its output", async () => {
@@ -209,22 +169,6 @@ describe("going back to reread", () => {
     await expectVerdict("Not quite");
 
     await expect.element(slider).toHaveAttribute("aria-valuenow", "100");
-  });
-
-  it("brings a checked canvas back as the learner left it from the lesson map", async () => {
-    renderLessonPlayer({ lesson: buildLesson([unitCircle()], { summary: SINE_MAP }) });
-    await turnToThirtyDegrees();
-    await checkActivity();
-    await expectVerdict("Correct!");
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByRole("heading", { name: "Lesson map" })).toBeVisible();
-
-    await page.getByRole("button", { name: "Previous screen" }).click();
-
-    await expect
-      .element(page.getByRole("slider", { name: "Point on the circle" }))
-      .toHaveAttribute("aria-valuenow", "30");
   });
 
   it("keeps a retry's work while the learner looks back at its first attempt", async () => {

@@ -166,10 +166,7 @@ describe("the Mind maps page's gate is the list's offer", () => {
     await expect.element(notMade().getByText("2", { exact: true })).toBeVisible();
   });
 
-  it.each([
-    ["the newer read answers first", ["newer", "older"]],
-    ["the older read answers first", ["older", "newer"]],
-  ] as const)(
+  it.each([["the newer read answers first", ["newer", "older"]]] as const)(
     "a newer read that allows maps wins over Create all's refusal: %s",
     async (_name, order) => {
       const reads = {

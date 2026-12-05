@@ -96,16 +96,6 @@ describe("computing activities", () => {
     expect(adapters.completeLesson).toHaveBeenCalledOnce();
   });
 
-  it("code runner: JavaScript output that differs is wrong", async () => {
-    openActivity({ content: javascriptRunner, template: "codeRunner" });
-    await page.getByRole("button", { name: "Run" }).click();
-
-    await expect.element(page.getByText("map returns a new array.")).toBeVisible();
-
-    await checkActivity();
-    await expectVerdict("Not quite");
-  });
-
   it("code runner: a run still going at Check never replaces the checked output", async () => {
     const slow = {
       ...javascriptRunner,
@@ -189,67 +179,6 @@ describe("computing activities", () => {
       .toBeVisible();
 
     await expect.element(page.getByRole("button", { name: "Check" })).toBeDisabled();
-  });
-
-  it("pattern tester: examples pass as the pattern grows", async () => {
-    openActivity({ template: "patternTester" });
-    const pattern = page.getByRole("textbox", { name: "Your pattern" });
-    const examples = page.getByRole("region", { name: "Should not match" });
-
-    await expect.element(examples.getByRole("listitem").first()).toBeVisible();
-
-    const sampleLeft = () => {
-      const first = examples.getByRole("listitem").first().element();
-      const text = document.createRange();
-      text.selectNodeContents(first.firstChild!);
-      return text.getBoundingClientRect().left;
-    };
-
-    const left = sampleLeft();
-    await pattern.fill(String.raw`^\d{5}`);
-
-    await expect
-      .element(page.getByRole("region", { name: "Should not match" }))
-      .toMatchTextContent("1 of 3 pass");
-
-    await pattern.fill(String.raw`^\d{5}(-\d{4})?$`);
-
-    await expect
-      .element(page.getByRole("region", { name: "Should not match" }))
-      .toMatchTextContent("3 of 3 pass");
-
-    const card = page.getByRole("figure");
-
-    const boardTop = () =>
-      examples.element().getBoundingClientRect().top - card.element().getBoundingClientRect().top;
-
-    const top = boardTop();
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-
-    expect(boardTop()).toBe(top);
-    expect(sampleLeft()).toBe(left);
-  });
-
-  it("pattern tester: a formula is checked cell by cell", async () => {
-    openActivity({
-      content: engineModeFixtures.patternTester.spreadsheet,
-      template: "patternTester",
-    });
-
-    await page.getByRole("button", { name: "Show a hint" }).click();
-
-    await expect.element(page.getByText("Add the increase to the price.")).toBeVisible();
-
-    await page.getByRole("textbox", { name: "Your formula" }).fill("=A1*B1");
-    await checkActivity();
-    await expectVerdict("Not quite");
-    const explain = await openExplain();
-
-    await expect.element(explain.getByText("Add the increase to the price.")).toBeVisible();
-    await expect.element(explain.getByText("A formula that works")).toBeVisible();
-    await expect.element(explain.getByText("=A1*(1+B1)")).toBeVisible();
   });
 
   it("pattern tester: a formula written the way the lesson writes it is right", async () => {

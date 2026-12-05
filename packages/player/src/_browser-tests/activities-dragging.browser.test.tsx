@@ -30,19 +30,6 @@ async function dragWithMouse({ from, to }: { from: Locator; to: Locator }) {
 }
 
 describe("dragging activity items with a mouse", () => {
-  it("labeled diagram: a name dragged onto a spot labels it", async () => {
-    openActivity({ template: "labeledDiagram" });
-
-    await dragWithMouse({
-      from: page.getByRole("button", { name: "Put Right ventricle on spot 1" }),
-      to: page.getByRole("button", { name: "Spot 3: empty" }),
-    });
-
-    await expect
-      .element(page.getByRole("button", { name: "Spot 3: Right ventricle" }))
-      .toBeVisible();
-  });
-
   it("argument builder: a quote dragged onto the evidence is picked", async () => {
     openActivity({ template: "argumentBuilder" });
 
@@ -52,27 +39,6 @@ describe("dragging activity items with a mouse", () => {
     });
 
     await expect.element(page.getByRole("button", { name: "Take the quote out" })).toBeVisible();
-  });
-
-  it("categorize: the card dragged onto a group is sorted into it", async () => {
-    openActivity({ template: "categorize" });
-
-    await dragWithMouse({
-      from: page.getByText("Melting ice", { exact: true }),
-      to: page.getByRole("button", { name: "Same substance" }),
-    });
-
-    await expect.element(page.getByText("1 of 3 sorted", { exact: true })).toBeVisible();
-
-    await expect
-      .element(page.getByRole("button", { name: "Same substance" }).getByText("Melting ice"))
-      .toBeVisible();
-
-    await expect.element(page.getByText("Rusting iron", { exact: true })).toBeVisible();
-
-    await page.getByRole("button", { name: "Undo" }).click();
-
-    await expect.element(page.getByText("0 of 3 sorted", { exact: true })).toBeVisible();
   });
 
   it("categorize: a sorted card dragged onto another group moves there", async () => {

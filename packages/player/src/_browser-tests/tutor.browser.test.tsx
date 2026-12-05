@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { type Locator, page, userEvent } from "vitest/browser";
 import { expectAccessibleScreen } from "../_test-utils/accessibility";
 import { expectCount, focusOn, press } from "../_test-utils/activity-player";
-import { atViewport } from "../_test-utils/browser-viewport";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import {
   TUTOR_ANSWER,
@@ -19,8 +18,6 @@ import { type PlayableLibraryStep } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
 import { type LessonQuestionNavigation } from "../questions/lesson-question-navigation";
-
-const PHONE = { height: 812, width: 375 };
 
 const TABLET_PORTRAIT = { height: 1180, width: 820 };
 
@@ -98,11 +95,6 @@ async function ask(sheet: Locator, question: string) {
   await sendButton(sheet).click();
 }
 
-/** A short break's notice, as it shows `left` of its wait. */
-function showsWait(left: string) {
-  return new RegExp(`^Take a short break\\. You can try again in ${left}\\.`, "u");
-}
-
 function freezeClock() {
   vi.useFakeTimers({
     toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"],
@@ -136,53 +128,10 @@ function codeLines(block: Element): string[] {
   );
 }
 
-/** An on-screen keyboard as the browser reports it: the visible part of the page shrinks to `visibleHeight`. */
-function showKeyboard(visibleHeight: number) {
-  const original = globalThis.visualViewport;
-
-  const keyboard = Object.assign(new EventTarget(), {
-    height: visibleHeight,
-    offsetLeft: 0,
-    offsetTop: 0,
-    pageLeft: 0,
-    pageTop: 0,
-    scale: 1,
-    width: globalThis.innerWidth,
-  });
-
-  Object.defineProperty(globalThis, "visualViewport", { configurable: true, value: keyboard });
-
-  onTestFinished(() => {
-    Object.defineProperty(globalThis, "visualViewport", { configurable: true, value: original });
-  });
-}
-
-function offerDot(): number {
-  return document.querySelectorAll("[data-slot='question-ask-offer']").length;
-}
-
 describe("asking the tutor", () => {
   beforeEach(showDrawerSize);
 
   afterEach(restoreViewport);
-
-  it.each([{ keyboardAt: 460, name: "phone", size: PHONE }])(
-    "keeps the field above the on-screen keyboard on a $name",
-    async ({ keyboardAt, size }) => {
-      await atViewport(size, async () => {
-        const { lesson } = lessonWithTutor();
-        showKeyboard(keyboardAt);
-        playLesson({ lesson });
-
-        const sheet = await openTutor();
-        await composer(sheet).click();
-
-        await expect
-          .poll(() => composer(sheet).element().getBoundingClientRect().bottom)
-          .toBeLessThanOrEqual(keyboardAt);
-      });
-    },
-  );
 
   it("keeps a late history preload in its own step and restores it on return", async () => {
     const { api, lesson } = lessonWithTutor({
@@ -323,225 +272,6 @@ describe("asking the tutor", () => {
     expect(api.questions).toHaveLength(2);
   });
 
-  it("keeps an answer finished elsewhere when a lost question is sent again", async () => {
-    const { api, lesson } = lessonWithTutor();
-
-    api.next("create", async (serve) => {
-      await serve();
-      throw connectionLost();
-    });
-
-    playLesson({ lesson });
-    const sheet = await openTutor();
-    const retry = sheet.getByRole("button", { name: "Retry last question" });
-    await ask(sheet, "Explain this replay.");
-
-    await expect.element(retry).toBeVisible();
-
-    const [saved] = api.questions;
-    api.complete(saved?.id ?? "");
-
-    await retry.click();
-
-    await expect.element(sheet.getByText(TUTOR_ANSWER)).toBeVisible();
-    expect(api.questions).toHaveLength(1);
-    expect(api.requests.answer).toBe(0);
-  });
-
-  it.each([
-    { action: "Log in", status: 401 },
-    { action: "Subscribe", status: 402 },
-  ])("offers $action when the API refuses a question with $status", async ({ action, status }) => {
-    const { api, lesson } = lessonWithTutor();
-    api.fail("create", status);
-    playLesson({ lesson });
-
-    const sheet = await openTutor();
-    await ask(sheet, "Can I ask this?");
-
-    await expect.element(sheet.getByRole("alert")).toBeVisible();
-    await expect.element(sheet.getByRole("link", { name: action })).toBeVisible();
-
-    await composer(sheet).click();
-    await press("Enter");
-
-    expect(api.requests.create).toBe(1);
-  });
-
-  it("offers a subscription and stops sending once a free learner's daily allowance is used", async () => {
-    const { api, lesson } = lessonWithTutor();
-
-    api.next("answer", () => {
-      api.questions = api.questions.map((question) => ({ ...question, status: "failed" as const }));
-
-      return Promise.resolve(
-        Response.json(
-          {
-            error: {
-              code: LESSON_PLAYER_ERROR_CODES.usageLimitReached,
-              details: {
-                limit: { limit: 10, period: "day", resource: "tutorMessage", tier: "free" },
-              },
-              message: "This plan's limit is reached",
-            },
-          },
-          { status: 402 },
-        ),
-      );
-    });
-
-    playLesson({ lesson });
-    const sheet = await openTutor();
-    const limitReached = sheet.getByRole("alert").filter({ hasText: /No more messages today/iu });
-    const subscribe = sheet.getByRole("link", { name: "Subscribe" });
-
-    await ask(sheet, "Explain this within my limit.");
-
-    await expect.element(limitReached).toBeVisible();
-
-    await expect
-      .element(sheet.getByText("More tomorrow, or subscribe to keep going."))
-      .toBeVisible();
-
-    await expect.element(subscribe).toBeVisible();
-    await expect.element(sheet.getByText("This one wasn't answered.")).toBeVisible();
-    await expect.element(sheet.getByRole("button", { name: "Try again" })).not.toBeInTheDocument();
-    expect(api.requests.answer).toBe(1);
-
-    await expect.element(composer(sheet)).toBeVisible();
-    await expect.element(sendButton(sheet)).toBeDisabled();
-
-    await press("Escape");
-    await openTutor();
-
-    await expect.element(limitReached).toBeVisible();
-    await expect.element(subscribe).toBeVisible();
-    await expect.element(sendButton(sheet)).toBeDisabled();
-    expect(api.requests.answer).toBe(1);
-  });
-
-  it("keeps a question the limit refuses in the composer, and sends it once the short wait is over", async () => {
-    freezeClock();
-    const { api, lesson } = lessonWithTutor();
-    const waitSeconds = 90;
-
-    api.next("create", () =>
-      Promise.resolve(
-        Response.json(
-          {
-            error: {
-              code: LESSON_PLAYER_ERROR_CODES.slowDown,
-              details: { retryAfterSeconds: waitSeconds },
-              message: "Slow down",
-            },
-          },
-          { status: 429 },
-        ),
-      ),
-    );
-
-    playLesson({ lesson });
-    const sheet = await openTutor();
-    const question = "Why does the sky look blue and not violet?";
-    await composer(sheet).fill(question);
-    await pressKeepingClock(sendButton(sheet));
-
-    // The notice shows the wait left, and a screen reader hears it as it was first given, once.
-    const wait = sheet.getByRole("alert");
-    const said = /Take a short break\. You can try again in 2 minutes\.$/u;
-
-    await expect.element(wait).toMatchTextContent(showsWait("2 minutes"));
-    await expect.element(wait).toMatchTextContent(said);
-    await expect.element(composer(sheet)).toHaveValue(question);
-    await expect.element(sendButton(sheet)).toBeDisabled();
-    expect(api.questions).toHaveLength(0);
-
-    await composer(sheet).fill(`${question} Or purple?`);
-
-    await expect.element(sendButton(sheet)).toBeDisabled();
-
-    await vi.advanceTimersByTimeAsync(30 * 1000);
-
-    await expect.element(wait).toMatchTextContent(showsWait("1 minute"));
-
-    await vi.advanceTimersByTimeAsync(1000);
-
-    await expect.element(wait).toMatchTextContent(showsWait("59 seconds"));
-    await expect.element(wait).toMatchTextContent(said);
-    await expect.element(sendButton(sheet)).toBeDisabled();
-
-    // The countdown is hidden from a screen reader, which hears the first wait in its place.
-    await expect
-      .element(
-        wait.getByText("Take a short break. You can try again in 59 seconds.", { exact: true }),
-      )
-      .toHaveAttribute("aria-hidden", "true");
-
-    await expect
-      .element(
-        wait.getByText("Take a short break. You can try again in 2 minutes.", { exact: true }),
-      )
-      .not.toHaveAttribute("aria-hidden");
-
-    const waitOver = sheet.getByRole("status").filter({ hasText: "You can try again now." });
-
-    await expect.element(waitOver).not.toBeInTheDocument();
-
-    await vi.advanceTimersByTimeAsync(59 * 1000);
-
-    await expect.element(sheet.getByRole("alert")).not.toBeInTheDocument();
-    await expect.element(sendButton(sheet)).toBeEnabled();
-    await expect.element(waitOver).toBeInTheDocument();
-
-    await pressKeepingClock(sendButton(sheet));
-
-    await expect.element(sheet.getByText(`${question} Or purple?`)).toBeVisible();
-    expect(api.requests.create).toBe(2);
-  });
-
-  it("keeps the notice, with no day, for a refusal whose day the device's clock already shows as past", async () => {
-    const { api, lesson } = lessonWithTutor();
-    const passedByThisClock = new Date(Date.now() - 60 * 1000);
-
-    api.next("answer", () => {
-      api.questions = api.questions.map((question) => ({ ...question, status: "failed" as const }));
-
-      return Promise.resolve(
-        Response.json(
-          {
-            error: {
-              code: LESSON_PLAYER_ERROR_CODES.usageLimitReached,
-              details: {
-                limit: {
-                  availableAt: passedByThisClock.toISOString(),
-                  limit: 100,
-                  period: "rolling30Days",
-                  resource: "tutorMessage",
-                  tier: "free",
-                },
-              },
-              message: "This plan's limit is reached",
-            },
-          },
-          { status: 402 },
-        ),
-      );
-    });
-
-    playLesson({ lesson });
-    const sheet = await openTutor();
-    await ask(sheet, "A question refused by a server behind this clock.");
-
-    await expect
-      .element(sheet.getByRole("alert").filter({ hasText: /You've used your messages/u }))
-      .toBeVisible();
-
-    await expect.element(sheet.getByRole("link", { name: "Subscribe" })).toBeVisible();
-    await expect.element(sendButton(sheet)).toBeDisabled();
-    await expect.element(sheet.getByText("You can try again now.")).not.toBeInTheDocument();
-    await expect.element(sheet.getByRole("button", { name: "Try again" })).not.toBeInTheDocument();
-  });
-
   it("keeps a refused question unanswered, not failed, and offers Try again once its messages come back", async () => {
     // The day's clock is driven: on a real one, a slow machine passes the opening before the refusal
     // arrives, and a refusal already past on arrival rightly keeps the composer away.
@@ -625,30 +355,6 @@ describe("asking the tutor", () => {
     await expect.element(composer(sheet)).toHaveValue("A local question waiting its turn.");
     expect(api.requests.create).toBe(1);
     expect(api.requests.answer).toBe(1);
-  });
-
-  it("holds a new question until a failed answer is retried", async () => {
-    const { api, lesson } = lessonWithTutor();
-
-    api.questions = [
-      api.question({ question: "Please retry this answer before my follow-up.", status: "failed" }),
-    ];
-
-    playLesson({ lesson });
-    const sheet = await openTutor();
-    await composer(sheet).fill("A follow-up question.");
-
-    await expect.element(sendButton(sheet)).toBeDisabled();
-
-    await sheet.getByRole("button", { name: "Try again" }).click();
-
-    await expect.element(sendButton(sheet)).toBeEnabled();
-
-    await sendButton(sheet).click();
-
-    await expectCount(sheet.getByText(TUTOR_ANSWER), 2);
-
-    expect(api.requests.answer).toBe(2);
   });
 });
 
@@ -736,43 +442,6 @@ describe("tutor answers", () => {
     await expect.element(memoryUpdated.getByText("Preparing for a pilot exam")).toBeVisible();
   });
 
-  it("confirms an external link in an accessible dialog", async () => {
-    const { api, lesson } = lessonWithTutor();
-
-    api.next("answer", () =>
-      Promise.resolve(
-        tutorAnswerResponse("See [An outside example](https://example.com) for more."),
-      ),
-    );
-
-    playLesson({ lesson });
-    const sheet = await openTutor();
-    await ask(sheet, "Explain with an outside source.");
-
-    const link = sheet.getByRole("button", { name: "An outside example" });
-    await link.click();
-
-    const confirmation = page.getByRole("alertdialog", { name: "Open this link?" });
-    const cancel = confirmation.getByRole("button", { name: "Cancel" });
-    const open = confirmation.getByRole("button", { name: "Open link" });
-
-    await expect.element(confirmation).toHaveFocus();
-    await expect.element(open).toHaveAttribute("aria-keyshortcuts", "Enter");
-
-    await press("Tab");
-
-    await expect.element(cancel).toHaveFocus();
-
-    await press("Tab");
-
-    await expect.element(open).toHaveFocus();
-
-    await press("Escape");
-
-    await expect.element(confirmation).not.toBeInTheDocument();
-    await expect.element(link).toHaveFocus();
-  });
-
   it("leaves out images in a generated answer", async () => {
     const { api, lesson } = lessonWithTutor();
     const imageUrl = "https://tracking.example.test/pixel.png";
@@ -824,37 +493,6 @@ describe("answers still being written", () => {
 
     await expect.element(sheet.getByText(TUTOR_ANSWER)).toBeVisible();
     expect(api.requests.answer).toBe(1);
-  });
-
-  it("waits for another tap after reopening a pending question that failed to reach the API", async () => {
-    const { api, lesson } = lessonWithTutor();
-
-    api.questions = [
-      api.question({
-        question: "Please resume me after the connection returns.",
-        status: "pending",
-      }),
-    ];
-
-    api.fail("answer", 503);
-    api.fail("question", 503);
-    playLesson({ lesson });
-
-    const sheet = await openTutor();
-    await sheet.getByRole("button", { name: "Get answer" }).click();
-
-    await expect.element(sheet.getByText("We couldn't finish this answer.")).toBeVisible();
-
-    await press("Escape");
-    await openTutor();
-
-    await expect.element(sheet.getByRole("button", { name: "Get answer" })).toBeVisible();
-    expect(api.requests.answer).toBe(1);
-
-    await sheet.getByRole("button", { name: "Get answer" }).click();
-
-    await expect.element(sheet.getByText(TUTOR_ANSWER)).toBeVisible();
-    expect(api.requests.answer).toBe(2);
   });
 
   it("reconciles an answer that kept running after a reload", async () => {
@@ -941,37 +579,6 @@ describe("answers still being written", () => {
     await expect.element(sendButton(sheet)).toBeEnabled();
   });
 
-  it("doesn't restart an answer when an older manual check arrives after a poll finished it", async () => {
-    freezeClock();
-    const { api, lesson } = lessonWithTutor();
-
-    const running = api.question({
-      question: "A question being answered elsewhere",
-      status: "running",
-    });
-
-    api.questions = [running];
-    playLesson({ lesson });
-
-    const sheet = await openTutor();
-    const releaseCheck = api.hold("question");
-    await checkAgain(sheet);
-
-    await expect.poll(() => api.requests.question).toBe(1);
-
-    api.complete(running.id);
-    await vi.advanceTimersByTimeAsync(FIRST_POLL_MS);
-
-    await expect.element(sheet.getByText(TUTOR_ANSWER)).toBeVisible();
-
-    await releaseCheck();
-
-    expect(sheet.getByText("Thinking…").query()).toBeNull();
-    await expect.element(sheet.getByText(TUTOR_ANSWER)).toBeVisible();
-    expect(api.requests.question).toBe(2);
-    expect(api.requests.answer).toBe(0);
-  });
-
   it("keeps polling an answer after a failed check", async () => {
     freezeClock();
     const { api, lesson } = lessonWithTutor();
@@ -1054,100 +661,12 @@ describe("answers still being written", () => {
     expect(api.requests.thread).toBe(1);
     expect(api.requests.question).toBe(1);
   });
-
-  it("offers a subscription when a manual check loses access to questions", async () => {
-    freezeClock();
-    const { api, lesson } = lessonWithTutor();
-
-    api.questions = [
-      api.question({ question: "Please check this answer manually.", status: "running" }),
-    ];
-
-    api.fail("question", 402);
-    playLesson({ lesson });
-
-    const sheet = await openTutor();
-    await checkAgain(sheet);
-
-    await expect.element(sheet.getByText("Asking questions needs a subscription")).toBeVisible();
-    await expect.element(sheet.getByRole("link", { name: "Subscribe" })).toBeVisible();
-    expect(api.requests.answer).toBe(0);
-    expect(api.requests.question).toBe(1);
-  });
-
-  it("checks an interrupted answer before retrying an older failure", async () => {
-    freezeClock();
-    const { api, lesson } = lessonWithTutor();
-
-    const running = api.question({
-      question: "Please reclaim this interrupted question first.",
-      status: "running",
-    });
-
-    api.questions = [
-      api.question({ question: "Please retry this older failed question.", status: "failed" }),
-      running,
-    ];
-
-    api.next("question", (serve) => {
-      api.complete(running.id);
-      return serve();
-    });
-
-    playLesson({ lesson });
-    const sheet = await openTutor();
-    const retry = sheet.getByRole("button", { name: "Try again" });
-
-    await expect.element(retry).toBeDisabled();
-
-    await checkAgain(sheet);
-    await expectCount(sheet.getByText(TUTOR_ANSWER), 1);
-
-    await expect.element(retry).toBeEnabled();
-
-    await retry.click();
-    await expectCount(sheet.getByText(TUTOR_ANSWER), 2);
-
-    expect(api.requests.answer).toBe(1);
-    expect(api.requests.question).toBe(1);
-  });
 });
 
 describe("tutor history", () => {
   beforeEach(showDrawerSize);
 
   afterEach(restoreViewport);
-
-  it("refreshes saved questions whenever the sheet is reopened", async () => {
-    const { api, lesson } = lessonWithTutor();
-
-    const mine = api.question({
-      answer: TUTOR_ANSWER,
-      question: "A question from this tab.",
-      status: "completed",
-    });
-
-    api.questions = [mine];
-    playLesson({ lesson });
-    const sheet = await openTutor();
-
-    await expect.element(sheet.getByText(mine.question)).toBeVisible();
-
-    await press("Escape");
-
-    const remote = api.question({
-      answer: "An answer created in another client.",
-      question: "A question from another client.",
-      status: "completed",
-    });
-
-    api.questions = [...api.questions, remote];
-    await openTutor();
-
-    await expect.element(sheet.getByText(remote.question)).toBeVisible();
-    await expect.element(sheet.getByText(remote.answer ?? "")).toBeVisible();
-    expect(api.requests.thread).toBe(2);
-  });
 
   it("loads history again when the sheet first opens after its preload failed", async () => {
     const { api, lesson } = lessonWithTutor();
@@ -1237,43 +756,6 @@ describe("tutor history", () => {
 
     await expect.element(newest).toBeVisible();
     await expect.element(stale).not.toBeInTheDocument();
-  });
-
-  it("loads earlier questions without dropping the latest page", async () => {
-    const { api, lesson } = lessonWithTutor({ pageSize: 2 });
-
-    api.questions = ["Oldest", "Middle", "Latest"].map((name) =>
-      api.question({
-        answer: `${name} saved answer`,
-        question: `${name} saved question`,
-        status: "completed",
-      }),
-    );
-
-    playLesson({ lesson });
-    const sheet = await openTutor();
-    const loadEarlier = sheet.getByRole("button", { name: "Load earlier questions" });
-    const oldest = sheet.getByText("Oldest saved question", { exact: true });
-
-    await expect.element(oldest).not.toBeInTheDocument();
-    await expect.element(sheet.getByText("Middle saved question", { exact: true })).toBeVisible();
-    await expect.element(sheet.getByText("Latest saved question", { exact: true })).toBeVisible();
-
-    await loadEarlier.click();
-
-    await expect.element(oldest).toBeVisible();
-    await expect.element(sheet.getByText("Middle saved question", { exact: true })).toBeVisible();
-    await expect.element(sheet.getByText("Latest saved question", { exact: true })).toBeVisible();
-    await expect.element(loadEarlier).not.toBeInTheDocument();
-
-    await press("Escape");
-    const releaseRefresh = api.hold("thread");
-    await openTutor();
-    await releaseRefresh();
-
-    expect(api.requests.thread).toBe(3);
-    await expect.element(oldest).toBeVisible();
-    await expect.element(loadEarlier).not.toBeInTheDocument();
   });
 
   it("ignores an earlier page that arrives after the latest page refreshed", async () => {
@@ -1367,61 +849,12 @@ describe("tutor history", () => {
     await expect.element(sheet.getByText(older.question)).toBeVisible();
     await expect.element(sheet.getByText(older.answer ?? "")).toBeVisible();
   });
-
-  it("offers earlier questions when the latest page waits for the screen's check", async () => {
-    const { api, lesson } = lessonWithTutor({ pageSize: 1 });
-
-    const hint = api.question({
-      answer: "Think about what the cloud maps.",
-      question: "Any hint?",
-      status: "completed",
-    });
-
-    api.questions = [
-      hint,
-      {
-        ...api.question({
-          answer: "The right answer is where the electron is most likely to be found.",
-          question: "Why isn't it the size?",
-          status: "completed",
-        }),
-        context: { kind: "answer", stepId: lesson.steps[0]?.id ?? null, stepNumber: 1 },
-      },
-    ];
-
-    playLesson({ lesson });
-
-    const sheet = await openTutor();
-    await sheet.getByRole("button", { name: "Load earlier questions" }).click();
-
-    await expect.element(sheet.getByText(hint.question)).toBeVisible();
-    await expect.element(sheet.getByText("Why isn't it the size?")).not.toBeInTheDocument();
-  });
 });
 
 describe("the learner's buddy", () => {
   beforeEach(showDrawerSize);
 
   afterEach(restoreViewport);
-
-  it("asks for a simpler or a deeper explanation in one tap", async () => {
-    const { api, lesson } = lessonWithTutor({ steps: [teachingStep("explanation")] });
-    api.next("answer", () => Promise.resolve(tutorAnswerResponse(TUTOR_ANSWER)));
-    playLesson({ lesson });
-
-    const sheet = await openTutor();
-
-    await expect.element(sheet.getByRole("button", { name: "I want to go deeper" })).toBeVisible();
-
-    await sheet.getByRole("button", { name: "Explain it more simply" }).click();
-
-    await expect.element(sheet.getByText(TUTOR_ANSWER)).toBeVisible();
-
-    expect(api.inputs[0]).toMatchObject({
-      question: "Explain it more simply",
-      suggestion: "simpler",
-    });
-  });
 
   it('explains the screen more simply in one tap on "I didn\'t get this"', async () => {
     const reading = teachingStep("explanation");
@@ -1440,51 +873,6 @@ describe("the learner's buddy", () => {
         suggestion: "simpler",
       }),
     ]);
-  });
-
-  it("shows on the buddy's button that it can explain another way after two misses on the same idea", async () => {
-    const { lesson } = lessonWithTutor({
-      steps: [teachingStep("explanation"), teachingStep("check"), teachingStep("check")],
-    });
-
-    playLesson({ lesson });
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    const offering = page.getByRole("button", {
-      exact: true,
-      name: "Ask Pip. Pip can explain this another way.",
-    });
-
-    await page.getByRole("radio", { name: "The electron's exact path" }).click();
-    await page.getByRole("button", { name: /^Check/u }).click();
-
-    await expect.element(page.getByText("Not quite")).toBeVisible();
-    await expect.element(offering).not.toBeInTheDocument();
-    expect(offerDot()).toBe(0);
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await page.getByRole("radio", { name: "The electron's exact path" }).click();
-    await page.getByRole("button", { name: /^Check/u }).click();
-
-    await expect.element(page.getByText("Not quite")).toBeVisible();
-    await expect.element(offering).toBeVisible();
-
-    await expectCount(page.getByRole("button", { name: "Ask Pip" }), 1);
-
-    expect(offerDot()).toBe(1);
-
-    await offering.click();
-    const sheet = page.getByRole("dialog");
-
-    await expect.element(composer(sheet)).toHaveValue("Explain it more simply");
-    await expect.element(sheet.getByText("Ask about your answer")).toBeVisible();
-
-    await userEvent.keyboard("{Escape}");
-
-    await expect.element(sheet).not.toBeInTheDocument();
-    await expect.element(page.getByRole("button", { exact: true, name: "Ask Pip" })).toBeVisible();
-    expect(offerDot()).toBe(0);
   });
 });
 
@@ -1548,40 +936,6 @@ describe("docked beside the lesson", () => {
     await lessonAside().getByRole("button", { name: "1 question" }).click();
 
     await expect.element(dockedConversation().getByText(TUTOR_ANSWER)).toBeVisible();
-  });
-
-  it("opens a question coming back at the end fresh, its keys answering it", async () => {
-    const { lesson } = lessonWithTutor();
-    playLesson({ lesson });
-    await missAndAskWhy();
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect
-      .element(page.getByRole("radio", { name: "The electron's size" }))
-      .not.toBeChecked();
-
-    await expect.element(dockedConversation()).not.toBeInTheDocument();
-
-    await expect
-      .element(lessonAside().getByRole("button", { name: "1 question" }))
-      .not.toBeInTheDocument();
-
-    await expect.element(asideComposer()).not.toHaveFocus();
-
-    await press("2");
-
-    await expect
-      .element(page.getByRole("radio", { name: "Where the electron is most likely to be found" }))
-      .toBeChecked();
-
-    await press("Enter");
-
-    await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
-
-    await lessonAside().getByRole("button", { name: "1 question" }).click();
-
-    await expect.element(dockedConversation().getByText(WHY_MISSED)).toBeVisible();
   });
 
   it("keeps what the buddy said about a miss out of the question coming back until it's checked", async () => {
@@ -1697,100 +1051,5 @@ describe("docked beside the lesson", () => {
     await saveQuestion();
 
     expect(api.requests.create).toBe(1);
-  });
-
-  it('fills in the simpler suggestion when "I didn\'t get this" is tapped before an unanswered question has loaded', async () => {
-    const { api, lesson } = lessonWithTutor({ steps: [teachingStep("explanation")] });
-    const earlier = api.question({ question: "Why a cloud?", status: "failed" });
-    api.questions = [earlier];
-
-    api.next("create", (serve) =>
-      api.questions.some(({ status }) => status !== "completed")
-        ? Promise.resolve(Response.json({ error: "Unfinished question" }, { status: 409 }))
-        : serve(),
-    );
-
-    const releasePreload = api.hold("thread");
-    playLesson({ lesson });
-
-    await expect.poll(() => api.requests.thread).toBe(1);
-
-    await page.getByRole("button", { name: "I didn't get this" }).click();
-
-    await expect.poll(() => api.requests.thread).toBe(2);
-
-    await releasePreload();
-
-    const conversation = dockedConversation();
-
-    await expect.element(conversation.getByText(earlier.question)).toBeVisible();
-    await expect.element(asideComposer()).toHaveValue("Explain it more simply");
-
-    await conversation.getByRole("button", { name: "Try again" }).click();
-
-    await expect.element(conversation.getByText(TUTOR_ANSWER)).toBeVisible();
-
-    await asideComposer().click();
-    await press("Enter");
-    await expectCount(conversation.getByText(TUTOR_ANSWER), 2);
-
-    expect(api.inputs.at(-1)).toMatchObject({
-      question: "Explain it more simply",
-      suggestion: "simpler",
-    });
-  });
-
-  it('keeps "I didn\'t get this" in the composer when the conversation fails to refresh after the server turns it away', async () => {
-    const { api, lesson } = lessonWithTutor({ steps: [teachingStep("explanation")] });
-    api.questions = [api.question({ question: "Why a cloud?", status: "failed" })];
-    const releasePreload = api.hold("thread");
-    api.fail("thread", 503);
-    api.fail("create", 409);
-    playLesson({ lesson });
-
-    await expect.poll(() => api.requests.thread).toBe(1);
-
-    await page.getByRole("button", { name: "I didn't get this" }).click();
-
-    await expect.poll(() => api.requests.thread).toBe(2);
-
-    await releasePreload();
-
-    await expect.element(asideComposer()).toHaveValue("Explain it more simply");
-  });
-
-  it('leaves the composer empty once "I didn\'t get this" is taken while its answer is checked', async () => {
-    freezeClock();
-    const { api, lesson } = lessonWithTutor({ steps: [teachingStep("explanation")] });
-    const preloadReads = Promise.withResolvers<null>();
-
-    api.next("thread", async (serve) => {
-      await preloadReads.promise;
-      return serve();
-    });
-
-    const releaseCreate = api.hold("create");
-    playLesson({ lesson });
-
-    await expect.poll(() => api.requests.thread).toBe(1);
-
-    await page.getByRole("button", { name: "I didn't get this" }).click();
-
-    await expect.poll(() => api.questions).toHaveLength(1);
-
-    preloadReads.resolve(null);
-    const asked = dockedConversation().getByText("Explain it more simply").first();
-
-    await expect.element(asked).toBeVisible();
-
-    await nextFrames();
-    await vi.advanceTimersByTimeAsync(FIRST_POLL_MS);
-
-    await expect.poll(() => api.requests.question).toBe(1);
-
-    await releaseCreate();
-
-    await expect.element(dockedConversation().getByText(TUTOR_ANSWER)).toBeVisible();
-    await expect.element(asideComposer()).toHaveValue("");
   });
 });

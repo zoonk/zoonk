@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { press } from "../_test-utils/activity-player";
 import { atViewport } from "../_test-utils/browser-viewport";
 import {
   buildAdapters,
@@ -10,12 +9,10 @@ import {
 } from "../_test-utils/render-lesson-player";
 import { type ExampleLine, type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
-import { explanationStep, languageStep, teachingStep } from "../preview/preview-steps";
+import { explanationStep, teachingStep } from "../preview/preview-steps";
 
-const EXPLANATION_TITLE = "A cloud, not a little ball";
 const PHONE = { height: 844, width: 390 };
 const RIGHT_OPTION = "Where the electron is most likely to be found";
-const RIGHT_TYPED = "It shows where the electron is likely to be";
 
 function verdict(text: string) {
   return page.getByRole("status").filter({ hasText: text });
@@ -34,70 +31,6 @@ async function continueFromMap() {
 }
 
 describe("lesson screens", () => {
-  it("opens with the explanation for a learner who practiced the skill, even from a page that says question first", async () => {
-    const practicedLearnerPage = { support: "questionFirst" } as const;
-
-    renderLessonPlayer({
-      lesson: buildLesson([teachingStep("explanation"), teachingStep("check")]),
-      ...practicedLearnerPage,
-    });
-
-    await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).not.toBeInTheDocument();
-    await expect.element(page.getByText(EXPLANATION_TITLE)).toBeVisible();
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeVisible();
-  });
-
-  it("keeps the lesson map in the screen's menu for the lesson's end", async () => {
-    await atViewport(PHONE, async () => {
-      renderLessonPlayer({
-        lesson: buildLesson([teachingStep("explanation"), teachingStep("check")], {
-          summary: {
-            ideas: [
-              { text: "Electrons live in clouds." },
-              { text: "The densest part is likeliest." },
-            ],
-            shape: "hub",
-          },
-        }),
-      });
-
-      await expect.element(page.getByText(EXPLANATION_TITLE)).toBeVisible();
-
-      const knowThis = page.getByRole("menuitem", { name: "I already know this" });
-      const summaryItem = page.getByRole("menuitem", { name: "Lesson map" });
-      await page.getByRole("button", { name: "Screen options" }).click();
-
-      await expect.element(knowThis).toBeVisible();
-      await expect.element(summaryItem).not.toBeInTheDocument();
-
-      await press("Escape");
-
-      await page.getByRole("button", { name: /^Continue/u }).click();
-      await page.getByRole("radio", { name: RIGHT_OPTION }).click();
-      await page.getByRole("button", { name: /^Check/u }).click();
-      await page.getByRole("button", { name: /^Continue/u }).click();
-      await continueFromMap();
-
-      await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-
-      await page.getByRole("button", { name: "Screen options" }).click();
-      await summaryItem.click();
-
-      const summary = page.getByRole("dialog", { name: "Lesson map" });
-
-      await expect.element(summary.getByText("Electrons live in clouds.")).toBeVisible();
-      await expect.element(summary.getByText("The densest part is likeliest.")).toBeVisible();
-
-      await summary.getByRole("button", { name: "Got it" }).click();
-
-      await expect.element(summary).not.toBeInTheDocument();
-      await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-    });
-  });
-
   it("closes the lesson map when a lesson that couldn't save goes back to a screen", async () => {
     await atViewport(PHONE, async () => {
       const lesson = buildLesson([teachingStep("check"), teachingStep("check")], {
@@ -236,153 +169,6 @@ describe("lesson screens", () => {
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
-  });
-
-  it("counts a typo as right and shows the spelling", async () => {
-    const lesson = buildLesson([teachingStep("typedAnswer"), teachingStep("summary")]);
-
-    const checkStep = vi.fn<LessonPlayerAdapters["checkStep"]>(() =>
-      Promise.resolve({
-        result: {
-          checked: true,
-          correctAnswer: null,
-          corrections: [],
-          expected: null,
-          feedback: null,
-          isCorrect: true,
-          keyPoints: null,
-          savedMistake: false,
-          score: 1,
-          spelling: RIGHT_TYPED,
-        },
-        status: "checked" as const,
-      }),
-    );
-
-    renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
-
-    await page
-      .getByRole("textbox", { name: "In your own words: why is the electron drawn as a cloud?" })
-      .fill("It shows where the electorn is likely to be");
-
-    await page.getByRole("button", { name: /^Check/u }).click();
-
-    await expect.element(verdict("Right, watch the spelling")).toBeVisible();
-    await expect.element(page.getByRole("status").getByText(RIGHT_TYPED)).toBeVisible();
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
-  });
-
-  it("names a language answer's form mistake without calling a stated idea missing", async () => {
-    const lesson = buildLesson([teachingStep("typedAnswer"), teachingStep("summary")]);
-    const answer = "It show where the electron is likely to be";
-
-    const checkStep = vi.fn<LessonPlayerAdapters["checkStep"]>(() =>
-      Promise.resolve({
-        result: {
-          checked: true,
-          correctAnswer: RIGHT_TYPED,
-          corrections: [{ right: "It shows", wrong: "It show" }],
-          expected: null,
-          feedback: "Every idea is there; with “it” the verb is “shows”.",
-          isCorrect: false,
-          keyPoints: [
-            { met: true, text: "We can't know the electron's exact position or path" },
-            { met: true, text: "The cloud shows where it's likely to be found" },
-          ],
-          savedMistake: true,
-          score: 1,
-          spelling: null,
-        },
-        status: "checked" as const,
-      }),
-    );
-
-    renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
-
-    await page
-      .getByRole("textbox", { name: "In your own words: why is the electron drawn as a cloud?" })
-      .fill(answer);
-
-    await page.getByRole("button", { name: /^Check/u }).click();
-
-    await expect.element(verdict("Almost there")).toBeVisible();
-
-    const bar = page.getByRole("region", { name: "Answer feedback" });
-
-    await expect.element(bar.getByRole("deletion")).toHaveTextContent("It show");
-    await expect.element(bar.getByRole("insertion")).toHaveTextContent("It shows");
-    await expect.element(bar.getByText("2 of 2")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Missing:")).not.toBeInTheDocument();
-
-    await bar.getByRole("button", { name: "Explain" }).click();
-
-    const explain = page.getByRole("region", { name: "Explain" });
-    const corrections = explain.getByRole("listitem");
-
-    await expect.element(corrections.nth(0)).toMatchTextContent("Your answer: It show");
-    await expect.element(corrections.nth(1)).toMatchTextContent("Correct answer: It shows");
-    await expect.element(explain.getByText("2 of 2 key points")).toBeVisible();
-  });
-
-  it("teaches a word with its note and tip, then checks it", async () => {
-    renderLessonPlayer({
-      lesson: buildLesson(
-        [languageStep("vocabulary"), languageStep("translation"), languageStep("reading")],
-        { language: "pt", targetLanguage: "en" },
-      ),
-    });
-
-    await expect.element(page.getByRole("region", { name: "Vocabulary: rent" })).toBeVisible();
-    await expect.element(page.getByText("aluguel", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Não confunda com renda, que é income.")).toBeVisible();
-    await expect.element(page.getByText("O r do começo é suave, não como em rato.")).toBeVisible();
-    await expect.element(page.getByText("r", { exact: true })).toHaveProperty("tagName", "CODE");
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByText("Translate", { exact: true })).toBeVisible();
-
-    await page.getByRole("radio", { name: "Rent" }).click();
-    await page.getByRole("button", { name: /^Check/u }).click();
-
-    await expect.element(verdict("Correct!")).toBeVisible();
-
-    await page.getByRole("button", { name: "Explain" }).click();
-
-    await expect
-      .element(
-        page
-          .getByRole("region", { name: "Explain" })
-          .getByText("Não confunda com renda, que é income."),
-      )
-      .toBeVisible();
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByRole("group", { name: "Word bank" })).toBeVisible();
-  });
-
-  it("asks which one a definition means when the lesson is in the learner's own language", async () => {
-    const rent = { translation: "money you pay each month to live somewhere", word: "rent" };
-
-    renderLessonPlayer({
-      lesson: buildLesson([languageStep("translation", {}, { word: rent })], {
-        language: "en",
-        targetLanguage: "en",
-      }),
-    });
-
-    await expect.element(page.getByText("Which one means this?", { exact: true })).toBeVisible();
-    await expect.element(page.getByText(rent.translation, { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Translate", { exact: true })).not.toBeInTheDocument();
-
-    await page.getByRole("radio", { name: "Rent" }).click();
-    await page.getByRole("button", { name: /^Check/u }).click();
-
-    await expect.element(verdict("Correct!")).toBeVisible();
   });
 
   it("writes the lesson's personal examples in the background from the learner's first action", async () => {

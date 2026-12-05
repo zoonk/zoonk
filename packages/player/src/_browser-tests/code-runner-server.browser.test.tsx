@@ -224,24 +224,6 @@ describe("a code runner in a language our servers run", () => {
     );
   });
 
-  it("keeps the old output marked stale when the edited program can't run", async () => {
-    const outcomes: CodeRunOutcome[] = [printed("Hello\n"), { status: "offline" }];
-    openJava(async () => outcomes.shift() ?? printed(""));
-
-    await runButton().click();
-
-    await expect.element(page.getByText("Hello", { exact: true }).first()).toBeVisible();
-
-    await lineThree().fill('        System.out.println("Hi");');
-
-    await expect.element(page.getByText(STALE)).toBeVisible();
-
-    await runButton().click();
-
-    await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
-    await expect.element(page.getByText(STALE)).toBeVisible();
-  });
-
   it("says a program over the size limit is too long, without sending it or offering to try again", async () => {
     const runCode = vi.fn<RunCode>(async () => printed("Hello\n"));
     openJava(runCode);

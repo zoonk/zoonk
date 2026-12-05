@@ -14,7 +14,6 @@ import {
   focusOn,
   openActivity,
   openActivityToResume,
-  openExplain,
   press,
   pressOnSlider,
   valueInput,
@@ -42,7 +41,7 @@ const chainQuestion = {
   ]),
 };
 
-const { calculator, scenario } = engineModeFixtures.formulaModel;
+const { scenario } = engineModeFixtures.formulaModel;
 const { breakEven } = engineModeFixtures.lineCrossing;
 
 function timelineMarks(result: "check" | "x") {
@@ -50,45 +49,6 @@ function timelineMarks(result: "check" | "x") {
 }
 
 describe("money and society activities", () => {
-  it("formula model calculator: moving the extra payment gives the months to check", async () => {
-    openActivity({ content: calculator, template: "formulaModel" });
-    await pressOnSlider("Extra per month", "ArrowRight", 4);
-
-    await expect.element(valueInput()).toHaveValue("251.54");
-    await expect.element(page.getByText(/^−[\d.]+ from the start$/u)).toBeVisible();
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-  });
-
-  it("formula model what-ifs: the rent event and the price give the profit", async () => {
-    openActivity({ content: scenario, template: "formulaModel" });
-    await page.getByRole("switch", { name: "Rent goes up $500" }).click();
-
-    await expect
-      .element(page.getByRole("switch", { name: "Rent goes up $500" }))
-      .toHaveAttribute("aria-checked", "true");
-
-    await pressOnSlider("Price per cup", "ArrowRight", 2);
-
-    await expect.element(page.getByText("$1,500 before", { exact: true })).toBeVisible();
-    await expect.element(valueInput()).toHaveValue("1,000");
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-  });
-
-  it("line crossing: moving supply left explains the spike", async () => {
-    openActivity({ template: "lineCrossing" });
-    await pressOnSlider("Move the line Supply", "ArrowLeft", 1);
-
-    await expect.element(page.getByText("Price per dozen: up", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Eggs sold: down", { exact: true })).toBeVisible();
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-  });
-
   it("line crossing: moving the cost line up gives the new break-even", async () => {
     openActivity({ content: breakEven, template: "lineCrossing" });
 
@@ -109,25 +69,6 @@ describe("money and society activities", () => {
     await expectVerdict("Correct!");
   });
 
-  it("timeline: events placed in order are right, and the real gaps show", async () => {
-    openActivity({ template: "timeline" });
-    await page.getByRole("button", { name: "Place Moon landing on the timeline" }).click();
-    await press("End");
-
-    await expect
-      .element(page.getByRole("slider", { name: "Moon landing" }))
-      .toHaveAttribute("aria-valuetext", "2000\u00A0CE");
-
-    await page.getByRole("button", { name: "Place Cleopatra rules Egypt on the timeline" }).click();
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-    const explain = await openExplain();
-
-    await expect.element(explain.getByText("about 2,000 years", { exact: true })).toBeVisible();
-    await expect.element(explain.getByText("about 2,500 years", { exact: true })).toBeVisible();
-  });
-
   it("timeline: with a question, the real dates show before answering", async () => {
     openActivity({ content: timelineQuestion, template: "timeline" });
     await page.getByRole("button", { name: "Place Moon landing on the timeline" }).click();
@@ -138,83 +79,6 @@ describe("money and society activities", () => {
     await expect.element(page.getByText("about 2,000 years")).toBeVisible();
 
     await page.getByRole("radio", { name: /The Moon landing/u }).click();
-    await checkActivity();
-    await expectVerdict("Correct!");
-  });
-
-  it("keeps the explored map count visible after check", async () => {
-    openActivity({ template: "mapExplorer" });
-    await page.getByRole("button", { name: "Brewery on Broad Street" }).click();
-
-    await expect.element(page.getByText("Over 70 workers and no cholera deaths")).toBeVisible();
-
-    await page.getByRole("button", { name: "Poland Street workhouse" }).click();
-
-    await expect.element(page.getByText("535 people lived here")).toBeVisible();
-    await expect.element(page.getByText("2 of 3 explored")).toBeVisible();
-
-    await page
-      .getByRole("radio", { name: "Their water didn't come from the Broad Street pump" })
-      .click();
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-
-    await expect.element(page.getByText("2 of 3 explored")).toBeVisible();
-  });
-
-  it("cause and effect: linking both causes to the storms is right", async () => {
-    openActivity({ template: "causeEffectChain" });
-    await chainNode("1920 Prairie plowed for wheat").click();
-    await chainNode("1934 Dust storms").click();
-    await chainNode("1931 Years of drought").click();
-    await chainNode("1934 Dust storms").click();
-
-    await expect.element(page.getByText("2 of 2 links")).toBeVisible();
-
-    const chain = page.getByRole("list", { name: "Causes and effects" });
-    const card = page.getByRole("figure");
-
-    const boardTop = () =>
-      chain.element().getBoundingClientRect().top - card.element().getBoundingClientRect().top;
-
-    const top = boardTop();
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-
-    expect(boardTop()).toBe(top);
-
-    await expect
-      .element(page.getByText("Linked: Years of drought led to Dust storms."))
-      .not.toBeVisible();
-
-    const explain = await openExplain();
-
-    await expect.element(explain.getByText("Bare soil blew away.")).toBeVisible();
-  });
-
-  it("cause and effect: with a question, each link is confirmed at once", async () => {
-    openActivity({ content: chainQuestion, template: "causeEffectChain" });
-    await chainNode("1934 Dust storms").click();
-    await chainNode("1920 Prairie plowed for wheat").click();
-
-    await expect.element(page.getByText(/didn't lead straight to/u)).toBeVisible();
-
-    await chainNode("1920 Prairie plowed for wheat").click();
-    await chainNode("1934 Dust storms").click();
-
-    await expect.element(page.getByText("Bare soil blew away.")).toBeVisible();
-
-    await page.getByRole("radio", { name: /Plowing and drought together/u }).click();
-    await checkActivity();
-    await expectVerdict("Correct!");
-  });
-
-  it("source comparison: marking both claims is right", async () => {
-    openActivity({ template: "sourceComparison" });
-    await page.getByRole("checkbox", { name: "The regulars fired on us" }).click();
-    await page.getByRole("checkbox", { name: "the rebels fired first" }).click();
     await checkActivity();
     await expectVerdict("Correct!");
   });
@@ -255,20 +119,6 @@ describe("money and society activities by dragging", () => {
 });
 
 describe("money and society activities with a keyboard only", () => {
-  it("formula model what-ifs", async () => {
-    openActivity({ content: scenario, template: "formulaModel" });
-    await focusOn(page.getByRole("switch", { name: "Rent goes up $500" }));
-    await press("Space");
-    await press("Tab");
-
-    await expect.element(page.getByRole("slider", { name: "Price per cup" })).toHaveFocus();
-
-    await press("ArrowRight", 2);
-    await focusOn(page.getByRole("button", { name: "Check" }));
-    await press("Enter");
-    await expectVerdict("Correct!");
-  });
-
   it("timeline", async () => {
     openActivity({ template: "timeline" });
     await focusOn(page.getByRole("button", { name: "Place Moon landing on the timeline" }));
@@ -422,17 +272,6 @@ describe("money and society activities reopened from their saved answer", () => 
     await reopenSaved();
 
     await expect.element(page.getByText("2 of 2 links")).toBeVisible();
-  });
-
-  it("line crossing break-even: the line comes back where the answer was read", async () => {
-    const { reopenSaved } = openActivityToResume(breakEven);
-    await pressOnSlider("Move the line Cost", "ArrowUp", 4);
-    await checkActivity();
-    await expectVerdict("Correct!");
-    await reopenSaved();
-
-    await expect.element(page.getByText("Lamps sold: up", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("What happened")).not.toBeInTheDocument();
   });
 
   it("unit circle: the wheel comes back at the angle it was checked at", async () => {

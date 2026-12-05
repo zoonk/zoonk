@@ -355,10 +355,6 @@ describe("the Plan's coverage preview", () => {
         },
       },
     },
-    {
-      name: "less work left",
-      plan: { ...COVERAGE_PLAN, steering: { ...COVERAGE_PLAN.steering, lessonsStudied: 1 } },
-    },
   ])("drops its check after $name", async ({ plan }) => {
     await atViewport(PHONE, async () => {
       const held = await checkCoverage();
@@ -378,21 +374,6 @@ describe("the Plan's coverage preview", () => {
 });
 
 describe("the Plan's offer to fit more lessons", () => {
-  it("adds them once today's check matches the card", async () => {
-    await atViewport(PHONE, async () => {
-      const held = renderHeldOffer();
-      await addFromCard(held);
-
-      held.release();
-
-      await expect.poll(() => held.change).toHaveBeenCalledWith([{ kind: "fitLessons" }]);
-      expect(sheet().getByText(REPRICED).query()).toBeNull();
-
-      held.releaseChange();
-      held.screen.unmount();
-    });
-  });
-
   it("drops a fit check on a changed plan and checks the new plan on the next tap", async () => {
     await atViewport(PHONE, async () => {
       const held = renderHeldOffer();

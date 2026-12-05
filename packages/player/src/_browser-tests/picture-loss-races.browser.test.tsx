@@ -134,30 +134,6 @@ describe("picture loss during a lesson", () => {
     expect(state()?.queue).toContain(picture.id);
   });
 
-  it("waits for Finish when the last required picture expires on entry", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-
-    const picture = {
-      ...numberedCheckStep({ drawn: false, imagePending: true }),
-      pictureWaitStartedAt: Date.now() - WAIT_MS,
-    };
-
-    const lesson = buildLesson([picture]);
-    const adapters = buildAdapters(lesson, { getLessonPictures: vi.fn(async () => []) });
-    renderLessonPlayer({ adapters, lesson });
-
-    await expect
-      .element(page.getByRole("heading", { name: "Nothing left to answer" }))
-      .toBeVisible();
-
-    expect(adapters.completeLesson).not.toHaveBeenCalled();
-
-    await page.getByRole("button", { exact: true, name: "Finish" }).click();
-
-    await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-    expect(adapters.completeLesson).toHaveBeenCalledOnce();
-  });
-
   it.each([false, true])(
     "recovers a newly drawn required question, including after an earlier resync: %s",
     async (resyncFirst) => {

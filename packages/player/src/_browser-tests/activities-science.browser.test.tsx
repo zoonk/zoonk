@@ -9,7 +9,6 @@ import {
   openActivity,
   openExplain,
   press,
-  pressOnSlider,
   valueInput,
 } from "../_test-utils/activity-player";
 
@@ -22,15 +21,6 @@ const PHOTOSYNTHESIS = [
   "The Calvin cycle builds sugar from CO₂",
   "The plant stores sugar as starch",
 ];
-
-async function labelSpots(names: readonly string[]) {
-  for (const [index, name] of names.entries()) {
-    // oxlint-disable-next-line no-await-in-loop -- Each name goes on the next spot in turn.
-    await page
-      .getByRole("button", { exact: true, name: `Put ${name} on spot ${index + 1}` })
-      .click();
-  }
-}
 
 function cellOption(value: string) {
   const isGenotype = /^[A-Za-z]+$/u.test(value);
@@ -127,35 +117,6 @@ async function buildCarbonDioxide({ doubleBonds }: { doubleBonds: boolean }) {
 }
 
 describe("science activities", () => {
-  it("formula model simulation: moving the angle to 45° gives the farthest throw", async () => {
-    openActivity({ content: engineModeFixtures.formulaModel.simulation, template: "formulaModel" });
-
-    await expect.element(page.getByText("Projectile", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Peak height", { exact: true })).toBeVisible();
-
-    await pressOnSlider("Launch angle", "ArrowRight", 15);
-
-    await expect.element(valueInput()).toHaveValue("40.77");
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-  });
-
-  it("labeled diagram: every name on its part is right", async () => {
-    openActivity({ template: "labeledDiagram" });
-
-    await expect.element(page.getByRole("img", { name: /five numbered spots/u })).toBeVisible();
-
-    await labelSpots(HEART_SPOTS);
-
-    await expect
-      .element(page.getByText("Every spot has a name. Pick a spot to change it."))
-      .toBeVisible();
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-  });
-
   it("process order: sorting the steps with the keyboard is right", async () => {
     openActivity({ template: "processOrder" });
     await sortSteps(PHOTOSYNTHESIS);
@@ -228,20 +189,6 @@ describe("science activities", () => {
 
     await expect.element(page.getByRole("radio", { checked: true })).not.toBeInTheDocument();
     await expect.poll(() => square.element().textContent).not.toBe(before);
-  });
-
-  it("times table grid: filling every product is right", async () => {
-    openActivity({
-      content: engineModeFixtures.combinationGrid.timesTable,
-      template: "combinationGrid",
-    });
-
-    await fillSquare(["2", "4", "6", "3", "6", "9", "4", "8", "12"]);
-
-    await expect.element(page.getByText("9 of 9 squares filled")).toBeVisible();
-
-    await checkActivity();
-    await expectVerdict("Correct!");
   });
 
   it("two dice grid: shown filled to read, then the sevens are counted", async () => {

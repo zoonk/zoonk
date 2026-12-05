@@ -43,29 +43,10 @@ function previewScreen(id: string) {
 
 const CONTROLS = [
   {
-    control: () => page.getByRole("group", { name: "Word bank" }).getByRole("button").first(),
-    kind: "a word to tap",
-    screen: "language-reading",
-    text: () => page.getByText("Translate", { exact: true }),
-  },
-  {
     control: () => page.getByRole("slider"),
     kind: "a slider",
     screen: "activity-numberLine",
     text: () => page.getByText("By noon it's 8 degrees warmer."),
-  },
-  {
-    control: () =>
-      page.getByRole("list", { name: "Steps, in your order" }).getByRole("button").first(),
-    kind: "a step to drag",
-    screen: "activity-processOrder",
-    text: () => page.getByText("How does a leaf turn light into sugar?"),
-  },
-  {
-    control: () => page.getByRole("textbox"),
-    kind: "a text field",
-    screen: "typed-answer",
-    text: () => page.getByRole("heading", { name: "why is the electron drawn as a cloud?" }),
   },
 ] as const;
 

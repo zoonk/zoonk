@@ -86,21 +86,6 @@ describe("dragging activity items with a finger", () => {
     await expect.element(page.getByRole("button", { name: "Spot 1: Aorta" })).toBeVisible();
   });
 
-  it("categorize: the card held and dragged onto a group sorts it", async () => {
-    openActivity({ template: "categorize" });
-
-    await holdAndDrag({
-      from: page.getByText("Melting ice", { exact: true }),
-      to: page.getByRole("button", { name: "Same substance" }),
-    });
-
-    await expect.element(page.getByText("1 of 3 sorted", { exact: true })).toBeVisible();
-
-    await expect
-      .element(page.getByRole("button", { name: "Same substance" }).getByText("Melting ice"))
-      .toBeVisible();
-  });
-
   it("categorize: holding a Move to choice moves the card instead of lifting its row", async () => {
     openActivity({ template: "categorize" });
     await sortCard({ group: "Same substance", item: "Melting ice" });

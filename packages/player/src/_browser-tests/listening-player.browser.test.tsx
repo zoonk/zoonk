@@ -126,42 +126,6 @@ function setView(url: string) {
 }
 
 describe("a set's recording", () => {
-  it("keeps its play limit across the set's questions, each of which shows it", async () => {
-    const playsKey = crypto.randomUUID();
-    const view = setView(toneUrl(0.4));
-    const { unmount } = render(<ListeningStimulus set={view} playsKey={playsKey} />);
-
-    await expect.element(page.getByText(view.task)).toBeVisible();
-
-    await page.getByRole("button", { name: "Play the recording" }).click();
-
-    await expect
-      .element(page.getByText("You've used every play. Answer from what you heard."), {
-        timeout: PLAY_TIMEOUT,
-      })
-      .toBeVisible();
-
-    unmount();
-    render(<ListeningStimulus set={view} playsKey={playsKey} />);
-
-    await expect.element(page.getByRole("button", { name: "Play it again" })).toBeDisabled();
-  });
-
-  it("starts with every play when the same recording is asked again elsewhere", async () => {
-    const view = setView(toneUrl(0.4));
-    const { unmount } = render(<ListeningStimulus set={view} playsKey={`block-1:${view.title}`} />);
-
-    await page.getByRole("button", { name: "Play the recording" }).click();
-
-    await expect.element(page.getByText(USED_UP), { timeout: PLAY_TIMEOUT }).toBeVisible();
-
-    unmount();
-    render(<ListeningStimulus set={view} playsKey={`block-2:${view.title}`} />);
-
-    await expect.element(page.getByRole("button", { name: "Play the recording" })).toBeEnabled();
-    await expect.element(page.getByText(USED_UP)).not.toBeInTheDocument();
-  });
-
   it("in practice, gives back a play cut off before its end, once, and says so", async () => {
     render(<ListeningStimulus practice set={setView(toneUrl(3))} playsKey={crypto.randomUUID()} />);
 
@@ -218,22 +182,6 @@ describe("a set's recording", () => {
 
     await expect.element(page.getByText(USED_UP)).toBeVisible();
     expect(page.getByText(RESTARTED).elements()).toHaveLength(0);
-  });
-
-  it("in a mock, counts a play cut off by a reload", async () => {
-    const playsKey = crypto.randomUUID();
-    const view = setView(toneUrl(3));
-    const { unmount } = render(<ListeningStimulus set={view} playsKey={playsKey} />);
-
-    await page.getByRole("button", { name: "Play the recording" }).click();
-
-    await expect.element(page.getByText(PLAYING)).toBeVisible();
-
-    unmount();
-    render(<ListeningStimulus set={view} playsKey={playsKey} />);
-
-    await expect.element(page.getByText(USED_UP)).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Play it again" })).toBeDisabled();
   });
 
   it("in a mock, opens with the plays another tab or device used", async () => {

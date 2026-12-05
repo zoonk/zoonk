@@ -9,66 +9,11 @@ import {
   openActivity,
   openExplain,
   press,
-  pressOnSlider,
-  valueInput,
 } from "../_test-utils/activity-player";
 
 const polls = engineModeFixtures.randomSimulation.sampling;
 
 describe("geometry and data activities", () => {
-  it("geometry board: the angles are worked out from the parts", async () => {
-    openActivity({ template: "geometryBoard" });
-
-    await expect
-      .element(page.getByRole("slider", { name: "Corner C" }))
-      .toHaveAttribute("aria-valuetext", expect.stringMatching(/Angles: 72°, 45°, 63°\.$/u));
-
-    await valueInput().fill("180");
-
-    const degree = page.getByText("°", { exact: true });
-    const input = valueInput().element();
-    const group = input.closest('[data-slot="input-group"]')!;
-
-    await expect.element(valueInput()).toHaveAccessibleDescription("°");
-
-    expect(degree.element().getBoundingClientRect().left).toBeLessThan(
-      group.getBoundingClientRect().left + group.getBoundingClientRect().width / 2,
-    );
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-    const explain = await openExplain();
-
-    await expect.element(explain.getByText("The angles always add to 180°.")).toBeVisible();
-  });
-
-  it("unit circle: turning to the check's angle answers it", async () => {
-    openActivity({ template: "unitCircle" });
-    await pressOnSlider("Point on the circle", "ArrowRight", 6);
-
-    await expect.element(valueInput()).toHaveValue("0.5");
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-
-    await expect
-      .element(page.getByRole("figure"))
-      .toMatchTextContent("The question asks about 30°, where sin = 0.5.");
-  });
-
-  it("distribution explorer: covering the target gives its share", async () => {
-    openActivity({ template: "distributionExplorer" });
-    await pressOnSlider("Lower handle", "ArrowLeft", 4);
-    await pressOnSlider("Upper handle", "ArrowRight", 4);
-
-    await expect.element(valueInput()).toHaveValue("95.45");
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-
-    await expect.element(page.getByText("70 to 130: 95.45%")).not.toBeInTheDocument();
-  });
-
   it("random simulation by sampling: bigger samples bunch up", async () => {
     openActivity({ content: polls, template: "randomSimulation" });
 

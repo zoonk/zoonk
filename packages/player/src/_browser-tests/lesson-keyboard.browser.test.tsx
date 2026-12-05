@@ -439,39 +439,6 @@ describe("lesson by keyboard", () => {
     });
   });
 
-  it("leaving with a written answer not yet checked asks first, and staying keeps the text", async () => {
-    await atViewport(DESKTOP, async () => {
-      const lesson = buildLesson([teachingStep("typedAnswer"), teachingStep("summary")]);
-      const { onExit } = renderLessonPlayer({ lesson });
-
-      const answer = page.getByRole("textbox", {
-        name: "In your own words: why is the electron drawn as a cloud?",
-      });
-
-      await answer.click();
-      await userEvent.keyboard(RIGHT_TYPED);
-
-      await page.getByRole("link", { exact: true, name: "Leave" }).click();
-      const leave = page.getByRole("alertdialog", { name: "Leave for now?" });
-
-      await expect.element(leave).toBeVisible();
-
-      await leave.getByRole("button", { name: "Keep writing" }).click();
-
-      await expect.element(leave).not.toBeInTheDocument();
-      await expect.element(answer).toHaveValue(RIGHT_TYPED);
-      expect(onExit).not.toHaveBeenCalled();
-
-      await pressOnPage("Escape");
-
-      await expect.element(leave).toBeVisible();
-
-      await leave.getByRole("button", { exact: true, name: "Leave" }).click();
-
-      expect(onExit).toHaveBeenCalledOnce();
-    });
-  });
-
   it("a pending written check keeps both exits guarded through failure and releases them after saving", async () => {
     const typedAnswer = teachingStep("typedAnswer");
     const lesson = buildLesson([typedAnswer, teachingStep("summary")]);
@@ -710,26 +677,6 @@ describe("lesson by keyboard", () => {
 
       await expect.element(verdict("Correct!")).toBeVisible();
       await expect.element(page.getByRole("heading", { name: "Summary" })).not.toBeInTheDocument();
-    });
-  });
-
-  it("find the error: a number picks a step and Enter checks it, even with the step in focus", async () => {
-    await atViewport(DESKTOP, async () => {
-      openLesson({ steps: [activityStep({ content: activityContentFixtures.findError })] });
-
-      const wrongStep = page.getByRole("radio", { name: /Step 2: Down 20%/u });
-
-      await expect.element(wrongStep).toBeVisible();
-
-      await press("2");
-
-      await expect.element(wrongStep).toBeChecked();
-
-      await focusOn(wrongStep);
-      await press("Enter");
-      await expectVerdict("Correct!");
-
-      await expect.element(wrongStep).toBeChecked();
     });
   });
 

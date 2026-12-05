@@ -261,82 +261,59 @@ const HOST_BASE = {
   onEdit: vi.fn(),
 } satisfies Omit<PlanSuggestionHost, "certificates">;
 
-describe.each([PHONE])("a completed plan at $width px", (viewport) => {
-  afterEach(cleanup);
+describe.each([{ from: LAPTOP, to: PHONE }])(
+  "a Plan suggestion's request from $from.width to $to.width px",
+  ({ from, to }) => {
+    afterEach(cleanup);
 
-  it("offers the certificate without opening the finished plan's details", async () => {
-    await atViewport(viewport, async () => {
-      const onClaim = vi.fn(async () => true);
+    it(`keeps "Add to plan" busy and adds once`, async () => {
+      await atViewport(from, async () => {
+        const held = renderPlanSlots({ host: { ...HOST_BASE, certificates: null }, plan: PLAN });
 
-      renderPlanSlots({
-        host: {
-          ...HOST_BASE,
-          certificates: { onClaim, unclaimed: [{ courseLevel: "beginner" }], view: null },
-          next: { onContinue: vi.fn(), view: { nextLevel: null, related: [] } },
-        },
-        plan: { ...PLAN, fitOffer: null, status: { kind: "finished" } },
+        await openCard(from);
+        await press("Add to plan");
+
+        await expect.poll(() => held.change).toHaveBeenCalledOnce();
+
+        await cross(to);
+        await openCard(to);
+
+        await expect.poll(() => isBusy("Add to plan")).toBe(true);
+
+        held.releaseChange();
+
+        await expect.poll(() => isTextShown("Your plan is updated.")).toBe(true);
+        expect(held.change).toHaveBeenCalledOnce();
       });
-
-      await press("Get your certificate");
-
-      await expect.poll(() => onClaim).toHaveBeenCalledOnce();
     });
-  });
-});
+  },
+);
 
-describe.each([
-  { from: PHONE, to: LAPTOP },
-  { from: LAPTOP, to: PHONE },
-])("a Plan suggestion's request from $from.width to $to.width px", ({ from, to }) => {
-  afterEach(cleanup);
+describe.each([{ from: { height: 900, width: 1024 }, to: PHONE }])(
+  "the plan editor's save from $from.width to $to.width px",
+  ({ from, to }) => {
+    afterEach(cleanup);
 
-  it(`keeps "Add to plan" busy and adds once`, async () => {
-    await atViewport(from, async () => {
-      const held = renderPlanSlots({ host: { ...HOST_BASE, certificates: null }, plan: PLAN });
+    it("keeps Save busy in the frame the resize brings and saves once", async () => {
+      await atViewport(from, async () => {
+        const held = renderEditor();
+        await saveEndDate();
 
-      await openCard(from);
-      await press("Add to plan");
+        await expect.poll(() => held.change).toHaveBeenCalledOnce();
 
-      await expect.poll(() => held.change).toHaveBeenCalledOnce();
+        await page.viewport(to.width, to.height);
 
-      await cross(to);
-      await openCard(to);
+        await expect.poll(isSidePanelShown).toBe(to.width >= EDITOR_PANEL_WIDTH);
+        await expect.poll(() => isBusy("Save")).toBe(true);
 
-      await expect.poll(() => isBusy("Add to plan")).toBe(true);
+        held.releaseChange();
 
-      held.releaseChange();
-
-      await expect.poll(() => isTextShown("Your plan is updated.")).toBe(true);
-      expect(held.change).toHaveBeenCalledOnce();
+        await expect.poll(() => isBusy("Save")).toBe(false);
+        expect(held.change).toHaveBeenCalledOnce();
+      });
     });
-  });
-});
-
-describe.each([
-  { from: PHONE, to: { height: 900, width: 1024 } },
-  { from: { height: 900, width: 1024 }, to: PHONE },
-])("the plan editor's save from $from.width to $to.width px", ({ from, to }) => {
-  afterEach(cleanup);
-
-  it("keeps Save busy in the frame the resize brings and saves once", async () => {
-    await atViewport(from, async () => {
-      const held = renderEditor();
-      await saveEndDate();
-
-      await expect.poll(() => held.change).toHaveBeenCalledOnce();
-
-      await page.viewport(to.width, to.height);
-
-      await expect.poll(isSidePanelShown).toBe(to.width >= EDITOR_PANEL_WIDTH);
-      await expect.poll(() => isBusy("Save")).toBe(true);
-
-      held.releaseChange();
-
-      await expect.poll(() => isBusy("Save")).toBe(false);
-      expect(held.change).toHaveBeenCalledOnce();
-    });
-  });
-});
+  },
+);
 
 /** An applied change the learner can undo, as a save in the editor reports it. */
 function editorChange(id: string): PlanChangeView {

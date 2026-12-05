@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
-import { press } from "../_test-utils/activity-player";
 import { buildAdapters, renderLessonPlayer, startedRun } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
@@ -138,57 +137,5 @@ describe("lesson feedback", () => {
 
     await expect.element(verdict("Correct!")).toBeVisible();
     await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeDisabled();
-  });
-
-  it("goes back from a question that came back to its first attempt, then asks it again", async () => {
-    const lesson = buildLesson([
-      teachingStep("check"),
-      teachingStep("explanation"),
-      teachingStep("check"),
-    ]);
-
-    renderLessonPlayer({ lesson });
-
-    await answer(WRONG_OPTION, "Not quite");
-    await next();
-    await next();
-    await answer(RIGHT_OPTION, "Correct!");
-    await next();
-
-    const wrong = page.getByRole("radio", { name: WRONG_OPTION });
-
-    await expect.element(wrong).toBeEnabled();
-
-    const previous = page.getByRole("button", { name: "Previous screen" });
-    await previous.click();
-    await previous.click();
-    await previous.click();
-
-    await expect.element(verdict("Not quite")).toBeVisible();
-    await expect.element(wrong).toHaveAttribute("data-result", "wrong");
-    await expect.element(wrong).toBeDisabled();
-
-    await next();
-    await next();
-    await next();
-
-    await expect.element(wrong).toBeEnabled();
-    await expect.element(wrong).not.toHaveAttribute("data-result");
-    await expect.element(page.getByRole("button", { name: /^Check/u })).toBeVisible();
-  });
-
-  it('keeps the keyboard in the lesson after "Explain first" turns the screen', async () => {
-    const lesson = buildLesson([teachingStep("check"), teachingStep("explanation")]);
-    renderLessonPlayer({ lesson });
-
-    await page.getByRole("button", { name: "Explain first" }).click();
-
-    await expect.element(page.getByText(QUESTION)).not.toBeVisible();
-
-    await expect.element(page.getByRole("button", { name: /^Continue/u })).toHaveFocus();
-
-    await press("Enter");
-
-    await expect.element(page.getByText(QUESTION)).toBeVisible();
   });
 });

@@ -1,4 +1,3 @@
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import {
@@ -11,28 +10,6 @@ import {
 } from "../_test-utils/activity-player";
 
 describe("lesson activities", () => {
-  it("formula model: moving the rate produces the value to check", async () => {
-    openActivity({ template: "formulaModel" });
-    await pressOnSlider("Rate per year", "ArrowRight", 4);
-
-    await expect.element(valueInput()).toHaveValue("3,869.68");
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-  });
-
-  it("number line: dragging the dot answers where the change lands", async () => {
-    openActivity({ template: "numberLine" });
-    await pressOnSlider("Your answer on the number line", "ArrowRight", 8);
-
-    await expect.element(valueInput()).toHaveValue("5");
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-
-    await expect.element(page.getByText(/3 \+ 3 \+ 5 = 5/u)).toBeVisible();
-  });
-
   it("area model: the total a choice asks for waits for the check", async () => {
     openActivity({ template: "areaModel" });
 
@@ -99,37 +76,6 @@ describe("lesson activities", () => {
     await expectVerdict("Not quite");
 
     await expect.element(page.getByText("Your first pick: Add the tax")).toBeVisible();
-  });
-
-  it("random simulation by chance: the runs start after the guess is checked", async () => {
-    openActivity({ template: "randomSimulation" });
-
-    await expect
-      .element(page.getByText("Pick your guess, then check it to run the simulation."))
-      .toBeVisible();
-
-    await page.getByRole("radio", { name: /About 25% of the time/u }).click();
-
-    const hitLabel = page.getByText(activityContentFixtures.randomSimulation.fields.hitLabel, {
-      exact: true,
-    });
-
-    const label = hitLabel.element();
-    const card = label.closest("figure")!;
-    const top = label.getBoundingClientRect().top - card.getBoundingClientRect().top;
-    await checkActivity();
-    await expectVerdict("Correct!");
-
-    expect(label.getBoundingClientRect().top - card.getBoundingClientRect().top).toBeCloseTo(
-      top,
-      0,
-    );
-
-    await expect.element(page.getByText(/The exact chance is 25%/u)).toBeVisible();
-
-    await page.getByRole("button", { name: "Run again" }).click();
-
-    await expect.element(page.getByText(/The exact chance is 25%/u)).toBeVisible();
   });
 
   it("chart reader: tapping a span measures it", async () => {

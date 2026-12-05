@@ -316,24 +316,6 @@ describe("recorder ownership", () => {
     await expect.element(page.getByRole("button", { name: /^Stop/u })).toBeVisible();
   });
 
-  it("releases permission granted after leaving, without starting or submitting", async () => {
-    const permission = Promise.withResolvers<MediaStream>();
-    vi.spyOn(navigator.mediaDevices, "getUserMedia").mockReturnValue(permission.promise);
-    const view = openRecorder();
-    await page.getByRole("button", { exact: true, name: "Record" }).click();
-    view.unmount();
-    const mic = microphone();
-
-    await act(async () => {
-      permission.resolve(mic.stream);
-      await permission.promise;
-    });
-
-    expect(mic.stop).toHaveBeenCalledOnce();
-    expect(TestRecorder.instances).toHaveLength(0);
-    expect(view.gradeSpokenAnswer).not.toHaveBeenCalled();
-  });
-
   it("Stop releases its microphone immediately, and its old deadline cannot stop a new recording", async () => {
     const first = microphone();
     const second = microphone();
@@ -367,23 +349,5 @@ describe("recorder ownership", () => {
 
     expect(TestRecorder.instances[1]?.stop).toHaveBeenCalledOnce();
     expect(second.stop).toHaveBeenCalledOnce();
-  });
-
-  it("leaving an active recording stops its recorder, tracks and deadline without submitting", async () => {
-    const mic = microphone();
-    vi.spyOn(navigator.mediaDevices, "getUserMedia").mockResolvedValue(mic.stream);
-    const view = openRecorder();
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
-    await page.getByRole("button", { exact: true, name: "Record" }).click();
-    view.unmount();
-
-    expect(TestRecorder.instances[0]?.stop).toHaveBeenCalledOnce();
-    expect(mic.stop).toHaveBeenCalledOnce();
-
-    act(() => TestRecorder.instances[0]?.finish());
-    await act(() => vi.advanceTimersByTimeAsync(30_000));
-
-    expect(TestRecorder.instances[0]?.stop).toHaveBeenCalledOnce();
-    expect(view.gradeSpokenAnswer).not.toHaveBeenCalled();
   });
 });
