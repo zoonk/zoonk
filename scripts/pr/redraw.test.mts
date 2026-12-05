@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { describe, it } from "vitest";
 import { checkFixture } from "./check-fixture.mts";
 import { outdatedSince } from "./inputs.mts";
-import { sameCodeSince } from "./redraw.mts";
+import { capturedBy, sameCodeSince } from "./redraw.mts";
 
 describe("whether a retake draws the same code as the picture read", () => {
   const fixture = checkFixture();
@@ -25,5 +25,16 @@ describe("whether a retake draws the same code as the picture read", () => {
     ["an unknown build", built("unknown"), built(current), false],
   ])("says %s is %s", async (_case, earlier, now, expected) => {
     assert.equal(await sameCode(earlier, now), expected);
+  });
+});
+
+describe("what a capture did to draw its pictures", () => {
+  it("names the learner it signed in as, so another learner's screen at the same path is read again", () => {
+    const steps = JSON.stringify(["/today"]);
+    const ana = capturedBy({ email: "a@zoonk.test", steps });
+
+    assert.equal(ana, capturedBy({ email: "a@zoonk.test", steps }));
+    assert.notEqual(ana, capturedBy({ email: "b@zoonk.test", steps }));
+    assert.notEqual(ana, capturedBy({ steps }));
   });
 });

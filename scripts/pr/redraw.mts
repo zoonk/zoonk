@@ -1,5 +1,5 @@
 import { type CaptureItem, buildOf } from "./media.mts";
-import { commitIncludes } from "./provenance.mts";
+import { commitIncludes, sha256Text } from "./provenance.mts";
 
 /** Whether `now` draws a screen from the same code as `earlier`, whatever its pixels show. */
 export type SameCode = (earlier: CaptureItem, now: CaptureItem) => Promise<boolean>;
@@ -39,4 +39,13 @@ export function sameCodeSince({
 
     return descends && outdated === undefined;
   };
+}
+
+/**
+ * What a capture did to draw its pictures: its steps (a steps file's text, or the paths it visited)
+ * and who it signed in as. A retake keeps a clean read only when this matches, so another learner's
+ * screen at the same path is always read.
+ */
+export function capturedBy({ email, steps }: { email?: string; steps: string }): string {
+  return email ? sha256Text(JSON.stringify({ email, steps })) : sha256Text(steps);
 }
