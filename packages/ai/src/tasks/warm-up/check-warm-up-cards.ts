@@ -26,6 +26,8 @@ export type WarmUpCardVerdict = { id: string; keep: boolean; problem: string | n
 
 export type CheckWarmUpCardsParams = {
   cards: WarmUpCard[];
+  /** The goal's content country, normalized; null is the language's own. */
+  country: string | null;
   goal: string;
   kind: WarmUpGoalKind;
   language: string;
@@ -100,7 +102,7 @@ export async function checkWarmUpCards(params: CheckWarmUpCardsParams) {
     variants: { exam: params.kind === "exam", language: params.kind === "language" },
   });
 
-  const userPrompt = `LANGUAGE: ${getPromptLanguageName({ language: params.language })}
+  const userPrompt = `LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}
 
 ${formatUntrustedInput({ CARDS: formatCards(cards), GOAL: params.goal })}
 `;

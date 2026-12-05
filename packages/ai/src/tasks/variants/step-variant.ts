@@ -68,7 +68,7 @@ function formatTool(params: GenerateStepVariantParams): string {
 function buildUserPrompt(params: GenerateStepVariantParams): string {
   return `
     SCREEN_KIND: ${params.screen.kind}
-    LANGUAGE: ${getPromptLanguageName({ language: params.language })}
+    LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}
 ${formatLocalContext({ country: params.country, language: params.language, targetLanguage: params.targetLanguage })}
     LEVEL: ${params.level}
     LESSON_TITLE: ${params.lessonTitle}

@@ -101,6 +101,8 @@ export { type ExamLibrary, type LibrarySkill } from "./_utils/library-skills";
 
 export type SkillGraphParams = {
   language: string;
+  /** The country the goal's content is written for; null is the language's own. */
+  country?: string | null;
   /**
    * The learner's words only for their own private course; a shared graph gets the goal's general
    * form (`toScopedGraphPrompt` in core), since it serves other learners.
@@ -216,7 +218,7 @@ function formatGoalInputs(params: SkillGraphParams): string {
   const blueprint = params.examBlueprint ? `\n${formatExamOutline(params.examBlueprint)}` : "none";
 
   return [
-    `LANGUAGE: ${getPromptLanguageName({ language: params.language })}`,
+    `LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}`,
     `VERB_FORM: ${getVerbForm(params.language)}`,
     `GOAL_KIND: ${params.goalKind}`,
     params.goalKind === "learn" && `PURPOSE: ${params.purpose ?? "none"}`,

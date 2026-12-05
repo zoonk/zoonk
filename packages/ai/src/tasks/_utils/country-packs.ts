@@ -244,8 +244,8 @@ export const COUNTRY_PACKS: Readonly<Record<string, CountryPack>> = {
   },
 };
 
-/** How a text addresses its reader belongs to the language it's written in, never to its country. */
-export const REGISTERS: Record<SupportedLocale, string> = {
+/** How a text in the language addresses its reader in the language's own country. */
+const REGISTERS: Record<SupportedLocale, string> = {
   de: 'address the reader as "du", informal and friendly',
   en: 'address the reader as "you", friendly and direct',
   es: 'address the reader as "tú" (and "ustedes" for a group, never "vosotros" or "vos"), informal and warm, in Latin American Spanish with Mexico\'s vocabulary (computadora, celular, carro, jugo) and no regional slang',
@@ -257,3 +257,45 @@ export const REGISTERS: Record<SupportedLocale, string> = {
   pt: 'address the reader as "você", warm and informal, the way people speak in Brazil',
   tr: 'address the reader as "sen", warm and respectful, as Turkish learning apps do; soften instructions ("bakalım", "deneyebilirsin"), skip slang, and never switch to "siz"',
 };
+
+/** Where a variety addresses its reader in another way than the language's own country. */
+const VARIETY_REGISTERS: Readonly<Record<string, string>> = {
+  "es-AR":
+    'address the reader as "vos" ("vos tenés", "fijate") and "ustedes" for a group, informal and warm, in Argentina\'s Spanish with its vocabulary (computadora, celular, auto, jugo) and no slang',
+  "es-ES":
+    'address the reader as "tú" and "vosotros" for a group, informal and warm, in Spain\'s Spanish with its vocabulary (ordenador, móvil, coche, zumo) and no slang',
+  "es-UY":
+    'address the reader as "vos" ("vos tenés", "fijate") and "ustedes" for a group, informal and warm, in Uruguay\'s Spanish with its vocabulary (computadora, celular, auto, jugo) and no slang',
+  "pt-PT":
+    'address the reader as "tu" ("estás a aprender", "repara"), warm and informal, the way people write in Portugal, with its vocabulary (autocarro, telemóvel, ecrã, casa de banho)',
+};
+
+/** A country of the language without a register of its own, such as Colombia or Angola. */
+const OTHER_COUNTRY_REGISTERS: Partial<Record<SupportedLocale, (place: string) => string>> = {
+  es: (place) =>
+    `address the reader as "tú" and "ustedes" for a group (never "vosotros"), informal and warm, with the everyday vocabulary of ${place} and no slang`,
+  pt: (place) =>
+    `address the reader as "tu", warm and informal, in the Portuguese written in ${place}: European Portuguese spelling and grammar ("estás a aprender") with ${place}'s own everyday words`,
+};
+
+/**
+ * How a text in `locale` addresses its reader, for content written for `variety`: the country
+ * whose variety it's written in, or null for the language's own.
+ */
+export function getRegister({
+  locale,
+  variety,
+}: {
+  locale: SupportedLocale;
+  variety: { code: string; place: string } | null;
+}): string {
+  if (!variety) {
+    return REGISTERS[locale];
+  }
+
+  return (
+    VARIETY_REGISTERS[`${locale}-${variety.code}`] ??
+    OTHER_COUNTRY_REGISTERS[locale]?.(variety.place) ??
+    REGISTERS[locale]
+  );
+}

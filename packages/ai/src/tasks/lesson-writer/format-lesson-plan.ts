@@ -155,7 +155,7 @@ export function formatLessonPlan(context: LessonWritingContext): string {
   );
 
   return `
-LANGUAGE: ${getPromptLanguageName({ language: context.language })}
+LANGUAGE: ${getPromptLanguageName({ language: context.language, region: context.country })}
 ${formatLocalContext({ country: context.country, language: context.language })}
 ${formatMoneyContext({ country: context.country, language: context.language })}
 ${formatCast({ country: context.country, language: context.language, seed: `${context.courseTitle}:${spec.title}` })}

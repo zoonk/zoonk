@@ -27,6 +27,7 @@ export function startsWithSubject(params: SubjectStartParams): boolean {
 /** Every call of one exam's graph reads the same text, so they share a cached prefix. */
 export function buildSkillGraphSystemPrompt({
   breadth,
+  country,
   courseLevel,
   examBlueprint,
   firstSkill,
@@ -42,6 +43,7 @@ export function buildSkillGraphSystemPrompt({
 }: Pick<
   SkillGraphParams,
   | "breadth"
+  | "country"
   | "courseLevel"
   | "examBlueprint"
   | "firstSkill"
@@ -81,6 +83,7 @@ export function buildSkillGraphSystemPrompt({
 
   return fillPromptLanguages({
     learnerLanguage: language,
+    learnerRegion: country,
     targetLanguage,
     template: variants,
   }).replaceAll("{{TARGET_LANGUAGE}}", "the language GOAL names");

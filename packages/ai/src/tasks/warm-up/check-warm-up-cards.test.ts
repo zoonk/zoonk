@@ -26,6 +26,7 @@ function card(id: string): WarmUpCard {
 }
 
 const params = {
+  country: null,
   cards: [card("1"), card("2"), card("3"), card("4")],
   goal: "Beekeeping",
   kind: "learn" as const,

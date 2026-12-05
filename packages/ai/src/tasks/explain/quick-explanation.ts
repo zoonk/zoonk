@@ -64,7 +64,7 @@ export async function generateQuickExplanation({
   useFallback = true,
 }: QuickExplanationParams) {
   const userPrompt = `
-    LANGUAGE: ${getPromptLanguageName({ language })}
+    LANGUAGE: ${getPromptLanguageName({ language, region: country })}
 ${formatLocalContext({ country, language })}
 
 ${formatUntrustedInput({ QUESTION: question })}

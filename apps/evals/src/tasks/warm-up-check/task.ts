@@ -55,7 +55,7 @@ const scoreWarmUpCheck: TaskScorer<WarmUpCheckExpected> = ({ output, testCase })
 export const warmUpCheckTask: Task<WarmUpCheckInput, WarmUpCheckOutput, WarmUpCheckExpected> = {
   description:
     "Check warm-up guess cards as a subject expert from another model family: drop wrong keys, second right answers, myths, stale numbers, exam rules, quotes, contradicting reveals, regional usage shown as universal and cards an earlier card repeats or gives away; keep clean cards",
-  generate: (input) => checkWarmUpCards({ ...input, writerModel: WRITER_MODEL }),
+  generate: (input) => checkWarmUpCards({ country: null, ...input, writerModel: WRITER_MODEL }),
   id: "warm-up-check",
   name: "Warm-up check",
   priorities: {

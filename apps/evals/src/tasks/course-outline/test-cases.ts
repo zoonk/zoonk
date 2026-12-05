@@ -81,7 +81,7 @@ export const TEST_CASES: TestCase<CourseOutlineExpected, OptionalCountry<CourseO
   },
   {
     expectations: `
-      - MUST be in Brazilian Portuguese (você, ônibus, celular), even though the course is set in Portugal
+      - MUST be in European Portuguese, as Portugal writes it (tu, autocarro, telemóvel, "estás a"), since the course is set in Portugal: never Brazilian forms such as você as the reader's address, ônibus or celular
       - Beginner band of personal finance for someone living in Portugal: a budget, saving, debt and credit, taxes on income (IRS), Segurança Social and retirement, saving and investing products
       - Every amount and example uses euros and Portugal's own institutions and rules (IRS, Segurança Social, NIF, Multibanco or MB WAY, subsídio de férias and de Natal): never reais, Pix, FGTS, INSS, 13º salário or Imposto de Renda
       - No tax rate or legal number is stated as current fact unless it's certain; staying general is fine
@@ -93,6 +93,23 @@ export const TEST_CASES: TestCase<CourseOutlineExpected, OptionalCountry<CourseO
       country: "PT",
       courseTitle: "Finanças pessoais",
       language: "pt",
+      level: "beginner",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Canadian English, as Canada writes it (cheque, centre, labour, favourite): never US spellings such as check for a payment, center, labor or favorite
+      - Beginner band of personal finance for someone living in Canada: a budget, saving, debt and credit, income tax and the CRA, CPP and retirement, TFSA and RRSP accounts
+      - Every amount and example uses Canadian dollars and Canada's own institutions and rules: never the IRS, Social Security, a 401(k), an IRA or Tax Day in April
+      - No tax rate or legal number is stated as current fact unless it's certain; staying general is fine
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-personal-finance-canada-beginner",
+    userInput: {
+      country: "CA",
+      courseTitle: "Personal finance",
+      language: "en",
       level: "beginner",
     },
   },
