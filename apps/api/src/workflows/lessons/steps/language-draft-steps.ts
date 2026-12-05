@@ -57,16 +57,16 @@ export async function fixLanguageDraftStep({
 
 export async function reviewLanguageFixStep({
   fixed,
-  flaggedScreens,
+  problems,
   stage,
 }: {
   fixed: LanguageLessonDraft;
-  flaggedScreens: (number | null)[];
+  problems: LessonProblem[];
   stage: LanguageDraftStage;
 }): Promise<LessonProblem[]> {
   "use step";
 
-  return reviewLanguageLessonFix({ ...toReviewContext(stage), fixed, flaggedScreens });
+  return reviewLanguageLessonFix({ ...toReviewContext(stage), fixed, problems });
 }
 
 export async function publishLanguageDraftStep({

@@ -320,6 +320,40 @@ describe("a language lesson's review", () => {
     expect(generateLanguageLesson).toHaveBeenCalledOnce();
   });
 
+  it("publishes the fix when its review only questions a screen the fix left as it was", async () => {
+    const respelling = { problem: "Write “SÔT-to”.", screen: FIRST_CARD };
+    const reversed = { problem: "Write “SÓ-pra”.", screen: SECOND_CARD };
+
+    vi.mocked(checkLanguageLesson)
+      .mockResolvedValueOnce(review([respelling]))
+      .mockResolvedValue(review([reversed]));
+
+    fixWith((lesson) => ({
+      ...lesson,
+      words: lesson.words.map((word, index) =>
+        index === 0 ? { ...word, pronunciation: "SÔT-to" } : word,
+      ),
+    }));
+
+    const { lessonId, result } = await writeLanguageLesson();
+
+    expect(result).toStrictEqual({ lessonId, status: "ready" });
+    expect(generateLanguageLesson).toHaveBeenCalledOnce();
+
+    expect(vi.mocked(checkLanguageLesson).mock.calls[1]?.[0].earlierReview).toStrictEqual({
+      changedScreens: [FIRST_CARD],
+      problems: [
+        { problem: "Write “SÔT-to”. Fix: Use another form.", screen: FIRST_CARD, source: "review" },
+      ],
+    });
+
+    const saved = await readLesson(lessonId);
+
+    await expect(
+      prisma.wordPronunciation.findFirst({ where: { wordId: saved.words[0]?.wordId } }),
+    ).resolves.toMatchObject({ pronunciation: "SÔT-to" });
+  });
+
   it("holds the lesson back when the fix still has an error on a screen it changed", async () => {
     const flagged = { problem: "The option is right too.", screen: FIRST_WORD_CHOICE };
 

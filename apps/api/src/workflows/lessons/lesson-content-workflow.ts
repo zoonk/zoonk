@@ -176,11 +176,7 @@ async function reviewLanguageDraft({
     return holdBackLanguageDraftStep({ draft, input, problems });
   }
 
-  const remaining = await reviewLanguageFixStep({
-    fixed: fix.draft,
-    flaggedScreens: problems.map((problem) => problem.screen),
-    stage,
-  });
+  const remaining = await reviewLanguageFixStep({ fixed: fix.draft, problems, stage });
 
   return remaining.length > 0
     ? holdBackLanguageDraftStep({ draft: fix.draft, input, problems: remaining })
