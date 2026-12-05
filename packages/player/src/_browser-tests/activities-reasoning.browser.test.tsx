@@ -37,6 +37,9 @@ async function matchCards(left: string, right: string) {
   await page.getByRole("button", { exact: true, name: right }).click();
 }
 
+const sortedStatus = () =>
+  page.getByRole("paragraph").filter({ hasText: "All sorted. Choose a card to move it." });
+
 describe("reasoning activities", () => {
   it("categorize: a long sorted card keeps the groups under the learner's thumb", async () => {
     await atViewport({ height: 844, width: 390 }, async () => {
@@ -591,7 +594,7 @@ describe("reasoning activities with only a keyboard", () => {
     await expect.element(page.getByRole("button", { name: "Undo" })).toHaveFocus();
     await press("1");
     await press("1");
-    await expect.element(page.getByText("All sorted. Choose a card to move it.")).toHaveFocus();
+    await expect.element(sortedStatus()).toHaveFocus();
   });
 
   it("categorize: number keys sort each card in turn, then Enter checks", async () => {
@@ -600,7 +603,7 @@ describe("reasoning activities with only a keyboard", () => {
     await press("2");
     await press("1");
     await press("1");
-    await expect.element(page.getByText("All sorted. Choose a card to move it.")).toHaveFocus();
+    await expect.element(sortedStatus()).toHaveFocus();
     await press("Enter");
     await expectVerdict("Correct!");
   });
