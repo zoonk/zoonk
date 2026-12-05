@@ -13,6 +13,8 @@ const ENDING_THEN_FINAL_PARTICLE =
 const PARTICLE_THEN_KANA = /^(?<particle>[がにはを])(?<kana>[いし])$/u;
 const MASU_REST = /^す[かねよ]?[^\p{L}\p{M}\p{N}]*$/u;
 const ENDING_PIECE_START = /^(?:ま[すしせ]|て(?:[いくるたもは]|$))/u;
+const KANA_THEN_MASU = /^\p{Script=Hiragana}ま(?:す|した|せん|しょう)/u;
+const MASU_PAST_OR_NEGATIVE = /^(?:した|せん|しょう)/u;
 const TE_FORM_END = /[てで]$/u;
 const SOUND_CHANGE_END = /[んい]$/u;
 const REQUEST = /^くだ(?:さい?)?$/u;
@@ -80,7 +82,11 @@ function splitLeadingParticle({ next, token }: { next?: string; token: string })
 }
 
 function joinsPiece({ last, token }: { last: string; token: string }): boolean {
-  return CANT_START_WORD.test(token) || Boolean(COPULA_ENDINGS.get(last)?.test(token));
+  return (
+    CANT_START_WORD.test(token) ||
+    Boolean(COPULA_ENDINGS.get(last)?.test(token)) ||
+    (last.endsWith("ま") && MASU_PAST_OR_NEGATIVE.test(token))
+  );
 }
 
 /** Puts back what the dictionary cut across words ("ありま|すか" is "あります|か"). */
@@ -125,6 +131,7 @@ function continuesWord({ piece, word }: { piece: string; word: string }): boolea
 
   return (
     isEndingPiece(piece) ||
+    KANA_THEN_MASU.test(piece) ||
     WORD_CONTINUATIONS.has(piece) ||
     ONE_KANA.test(piece) ||
     LONE_KANJI.test(word) ||
@@ -190,7 +197,11 @@ function placeKana({
   }
 
   if (PARTICLES.has(piece)) {
-    return isParticle({ afterWord, endsPhrase, next, piece, word }) ? "function" : "join";
+    if (isParticle({ afterWord, endsPhrase, next, piece, word })) {
+      return "function";
+    }
+
+    return afterWord ? "join" : "word";
   }
 
   return afterWord && continuesWord({ piece, word }) ? "join" : "word";
