@@ -157,6 +157,41 @@ describe(lessonPlayerReducer, () => {
     expect(left.results.say?.dispute).toMatchObject({ audio: null, status: "disputed" });
   });
 
+  it("un-counts a dispute answered after the learner moved on, without offering its recording again", () => {
+    const audio = new Blob(["take"]);
+    const steps = [spokenAnswerStep("say"), explanationStep("tip")];
+
+    const left = play(steps, [
+      {
+        counts: true,
+        result: { ...stepResult(false), dispute: { audio, status: "open", takeId: "take" } },
+        stepId: "say",
+        type: "checkResolved",
+      },
+      disputeAnswered({ audio, status: "sending", takeId: "take" }),
+      { type: "continue" },
+    ]);
+
+    const disputed = lessonPlayerReducer(
+      left,
+      disputeAnswered({ audio, recording: "wanted", status: "disputed", takeId: "take" }),
+    );
+
+    expect(disputed.firstVerdicts).toStrictEqual({});
+    expect(disputed.results.say?.dispute).toMatchObject({ audio: null, status: "disputed" });
+
+    const failed = lessonPlayerReducer(
+      left,
+      disputeAnswered({ audio, status: "failed", takeId: "take" }),
+    );
+
+    expect(failed.results.say?.dispute).toStrictEqual({
+      audio: null,
+      status: "open",
+      takeId: "take",
+    });
+  });
+
   it("restores a disputed spoken take as answered, counting neither way", () => {
     const steps = [checkStep("quiz"), spokenAnswerStep("say"), explanationStep("tip")];
 
