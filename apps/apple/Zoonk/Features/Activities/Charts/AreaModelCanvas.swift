@@ -126,23 +126,14 @@ struct AreaModelCanvas: View {
           .chartsPlotText()
       }
 
-      // The checked sum, unseen, holds its room while the total is a "?", so the number lands
-      // without wrapping the line onto another at large text.
-      ZStack(alignment: .topLeading) {
-        if hidesTotal {
-          ChartsReadout(text: sum(total: ActivityNumberFormat.format(total, unit: unit))).hidden()
-        }
-        ChartsReadout(
-          text: sum(total: hidesTotal ? "?" : ActivityNumberFormat.format(total, unit: unit)))
-      }
+      ChartsSum(
+        parts: pieces.map { ChartsSum.Part(text: ActivityNumberFormat.format($0)) },
+        total: ActivityNumberFormat.format(total, unit: unit), hidesTotal: hidesTotal
+      )
       .accessibilityHidden(true)
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(verbatim: summary(total: total)))
-  }
-
-  private func sum(total: String) -> String {
-    "\(pieces.map { ActivityNumberFormat.format($0) }.joined(separator: " + ")) = \(total)"
   }
 
   private var gridHeight: CGFloat {

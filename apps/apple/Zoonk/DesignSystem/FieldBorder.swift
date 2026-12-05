@@ -94,6 +94,17 @@ private struct FieldBorder: ViewModifier {
   }
 }
 
+/// The verdict a checked field shows at its end, beside the words that say it.
+struct FieldMark: View {
+  let isRight: Bool
+
+  var body: some View {
+    Image(systemName: isRight ? "checkmark" : "xmark")
+      .foregroundStyle(isRight ? Color.successText : Color.destructiveText)
+      .accessibilityHidden(true)
+  }
+}
+
 /// Main's field under its `Label`: the label and an optional line about it over the field, in a
 /// list row or on its own. The field keeps its own label for VoiceOver, so the visible one is
 /// hidden from it. In a `ZoonkList`, a field taking focus scrolls clear of the keyboard and the

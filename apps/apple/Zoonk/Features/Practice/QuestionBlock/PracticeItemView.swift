@@ -569,7 +569,7 @@ struct NumericItemView: View {
         }
 
         if let mark {
-          FieldMark(mark: mark)
+          FieldMark(isRight: mark == .right)
         }
       }
       .modifier(AnswerFieldStyle(mark: mark, isFocused: isFocused))
@@ -683,7 +683,7 @@ struct TypedItemView: View {
       }
 
       if let mark {
-        FieldMark(mark: mark)
+        FieldMark(isRight: mark == .right)
       }
     }
     .modifier(AnswerFieldStyle(mark: mark, isFocused: isFocused))
@@ -712,17 +712,6 @@ private struct AnswerFieldStyle: ViewModifier {
     content
       .fieldBorder(
         isFocused: isFocused, isRight: mark.map { $0 == .right }, minHeight: 56)
-  }
-}
-
-/// The verdict a checked field shows at its end, beside the words that say it.
-private struct FieldMark: View {
-  let mark: AnswerOptionResult
-
-  var body: some View {
-    Image(systemName: mark == .right ? "checkmark" : "xmark")
-      .foregroundStyle(mark == .right ? Color.successText : Color.destructiveText)
-      .accessibilityHidden(true)
   }
 }
 
