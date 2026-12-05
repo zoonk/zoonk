@@ -3871,7 +3871,7 @@ describe(goalContentWorkflow, () => {
     );
   });
 
-  it("gives a built goal its deck on a run of its own, and spends nothing once one is linked", async () => {
+  it("gives a built goal its deck on a run of its own, and writes none once its deck is linked", async () => {
     const { goal, user } = await newGoal();
 
     vi.mocked(classifyGoalSpecificity).mockResolvedValue(
@@ -3914,10 +3914,8 @@ describe(goalContentWorkflow, () => {
 
     expect(generateWarmUpCards).toHaveBeenCalledOnce();
 
-    vi.mocked(classifyGoalSpecificity).mockClear();
     await backgroundTaskWorkflow(task);
     expect(generateWarmUpCards).toHaveBeenCalledOnce();
-    expect(classifyGoalSpecificity).not.toHaveBeenCalled();
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       warmUpId,

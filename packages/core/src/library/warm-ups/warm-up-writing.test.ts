@@ -409,6 +409,30 @@ describe("shared warm-up writing", () => {
     ).resolves.toMatchObject({ warmUpId: originalId });
   });
 
+  it("replaces a deck an older run linked for another scope when the claim is for the goal's current scope", async () => {
+    const { goals, scope } = await newGoals();
+    const request = { goalId: goals[0]!.id, scope, workflowRunId: crypto.randomUUID() };
+    const oldId = await writeDeck({ ...request, claim: await claimWarmUp(request) });
+
+    const current = {
+      ...request,
+      current: true,
+      scope: { ...scope, generalGoal: `Physics ${crypto.randomUUID()}` },
+      workflowRunId: crypto.randomUUID(),
+    };
+
+    const newId = await writeDeck({ ...current, claim: await claimWarmUp(current) });
+    expect(newId).not.toBe(oldId);
+
+    await expect(
+      prisma.goal.findUniqueOrThrow({ where: { id: request.goalId } }),
+    ).resolves.toMatchObject({ warmUpId: newId });
+
+    await expect(
+      claimWarmUp({ ...current, workflowRunId: crypto.randomUUID() }),
+    ).resolves.toStrictEqual({ id: newId, status: "ready" });
+  });
+
   it("replays the linked deck after a retry decides on a different general goal", async () => {
     const { goals, scope } = await newGoals();
     const request = { goalId: goals[0]!.id, scope, workflowRunId: crypto.randomUUID() };

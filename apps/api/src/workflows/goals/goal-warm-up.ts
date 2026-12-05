@@ -11,10 +11,10 @@ import {
 } from "./steps/goal-curriculum-steps";
 import { goalProgressStep } from "./steps/goal-progress-step";
 import {
+  canShowWarmUpStep,
   checkWarmUpStep,
   claimWarmUpStep,
   failWarmUpStep,
-  needsWarmUpStep,
   readWarmUpStatusStep,
   saveWarmUpStep,
   writeWarmUpStep,
@@ -72,14 +72,17 @@ export async function prepareWarmUp({
 
 async function getDeck({
   context,
+  current,
   goalId,
   scope,
 }: {
   context: GoalRunContext;
+  current?: boolean;
   goalId: string;
   scope: CurriculumScope;
 }): Promise<string | null> {
-  const claim = await claimWarmUpStep({ goalId, scope, workflowRunId: context.workflowRunId });
+  const { workflowRunId } = context;
+  const claim = await claimWarmUpStep({ current, goalId, scope, workflowRunId });
 
   if (claim.status === "none") {
     return null;
@@ -105,8 +108,8 @@ async function getDeck({
 
 /**
  * A goal whose plan is built gets the deck for its current exam or subject, on a run no wait
- * follows. A goal that links a ready deck by then, or whose learner already finished a lesson,
- * gets none, without deciding its scope again.
+ * follows, replacing one an older run linked for another scope. A goal whose learner already
+ * finished a lesson gets none, since no wait would show it.
  */
 export async function prepareGoalWarmUp({
   goalId,
@@ -115,7 +118,7 @@ export async function prepareGoalWarmUp({
   goalId: string;
   workflowRunId: string;
 }): Promise<void> {
-  if (!(await needsWarmUpStep(goalId))) {
+  if (!(await canShowWarmUpStep(goalId))) {
     return;
   }
 
@@ -128,5 +131,5 @@ export async function prepareGoalWarmUp({
   const context = { analytics: { distinctId: inputs.goal.userId, goalId }, workflowRunId };
   const scope = await decideGoalScopeStep({ ...context, inputs });
 
-  await getDeck({ context, goalId, scope: keepMaterialPrivate({ inputs, scope }) });
+  await getDeck({ context, current: true, goalId, scope: keepMaterialPrivate({ inputs, scope }) });
 }

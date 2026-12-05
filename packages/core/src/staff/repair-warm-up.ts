@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
-import { needsFirstLessonWarmUp } from "../library/warm-ups/claim-warm-up";
+import { canShowFirstLessonWarmUp, readReadyWarmUpId } from "../library/warm-ups/claim-warm-up";
 import { parsePlanGraph } from "../plans/planner/plan-state";
 import { getGoalRepairActor } from "./_utils/goal-repair-actor";
 
@@ -19,7 +19,7 @@ export type WarmUpRepairResult = {
 
 async function findGoal(goalId: string) {
   const goal = await prisma.goal.findFirst({
-    select: { plan: { select: { graph: true } }, userId: true },
+    select: { plan: { select: { graph: true } }, userId: true, warmUpId: true },
     where: { id: goalId, kind: { not: "explain" }, status: "active" },
   });
 
@@ -28,14 +28,15 @@ async function findGoal(goalId: string) {
     return null;
   }
 
-  const [needed, owed] = await Promise.all([
-    needsFirstLessonWarmUp(goalId),
+  const [shown, ready, owed] = await Promise.all([
+    canShowFirstLessonWarmUp(goalId),
+    readReadyWarmUpId(goal.warmUpId),
     prisma.followUp.count({
       where: { failedAt: null, key: goalId, kind: "prepareGoalWarmUp", userId: goal.userId },
     }),
   ]);
 
-  return { needed, owed: owed > 0, userId: goal.userId };
+  return { needed: shown && !ready, owed: owed > 0, userId: goal.userId };
 }
 
 /**
