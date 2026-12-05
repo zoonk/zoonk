@@ -24,7 +24,7 @@
   "audio_said_it_right": "af82cb7a3e8ac4d4f9cf3e22450d1dc1bc69cdeeb0e73b4655a18657f8203afe",
   "audio_say_when_cue_appears": "7e1d77d1490ab687b007fd65b99be66cf2e1d59f95683e499aa2f154e2e61361",
   "audio_send_recording": "2b6d1754f263a1a699a669b6828e694d24db6151f93a75ce33b742239f3cc169",
-  "audio_send_recording_again": "42142210c45057469d1e578d71f476e26deed7dcd7c6a2327f514c9a7ec98071",
+  "audio_send_recording_again": "93c2100a88a6f10a90204d778ff0ee65806f7a09d703835d958a2e369da9bd40",
   "audio_speak_now": "3d7f58243ec17ae4fb386b279614248f42edc97f3ca9c58e1d1aa3605379cb56",
   "audio_stop": "3154d3d82c1f2d2cda28468ff17b700e528ebf00d80111cada3d089aacf91d63",
   "audio_try_again": "9bbd06183246ed1b589a5cf33708391401616f279fd4f157b1f273e030ceea1d",
@@ -71,7 +71,7 @@
     <!-- After the learner sent the recording of their spoken answer to our team. -->
     <string name="audio_recording_sent">Enregistrement envoyé</string>
     <!-- Button that sends the learner's recording to our team again, after the first send failed. -->
-    <string name="audio_send_recording_again">Renvoyer</string>
+    <string name="audio_send_recording_again">Réessayer l’envoi</string>
     <!-- After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label. -->
     <string name="audio_dispute_failed">Nous n’avons pas pu annuler cette réponse. Attends un instant et réessaie « %1$s ».</string>
     <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake. -->

@@ -21,7 +21,7 @@ import java.util.UUID
 
 /**
  * "I said it right" asks once and answers the bar's three states; the graded bytes stay only until the server kept them or said
- * it won't, and a failed send keeps them for "Send again".
+ * it won't, and a failed send keeps them for "Try sending again".
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TakeDisputeTest {

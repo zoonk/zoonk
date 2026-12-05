@@ -24,7 +24,7 @@
   "audio_said_it_right": "bee8480c1fff3dd3a62b0993c66e14c65d0c9668841d05bdc666da011c7fd6ab",
   "audio_say_when_cue_appears": "e23e7e95f493664e6de763a69f3b40682f5852299cb1d1371036d7f4c1a8c236",
   "audio_send_recording": "9df68b75e752b1415862fd05cb935bdf0c9c82e2175b8be37e9d5ba2ef2fba11",
-  "audio_send_recording_again": "63f15c936c5f11445492746a24b36bad41e73ab070e0032399fd99c403cbeb4e",
+  "audio_send_recording_again": "258c886fccd0294db2812625a09a8e40fd7efdff33e610a0280f47cc98a06ad4",
   "audio_speak_now": "06182f7abb0f2b1c38b30ed0aea6e6c4ed220cc278893cb5bf82be9b6465b1ca",
   "audio_stop": "9a141e164c910f3b650092a13ddba1b1cc4619a6e4c460bde3de25b89d8c56be",
   "audio_try_again": "4c0eb0a9100ce55d356a25e0f9db1ab2f511d11e411c31d351d0cd9718c6281f",
@@ -71,7 +71,7 @@
     <!-- After the learner sent the recording of their spoken answer to our team. -->
     <string name="audio_recording_sent">Kayıt gönderildi</string>
     <!-- Button that sends the learner's recording to our team again, after the first send failed. -->
-    <string name="audio_send_recording_again">Tekrar gönder</string>
+    <string name="audio_send_recording_again">Tekrar göndermeyi dene</string>
     <!-- After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label. -->
     <string name="audio_dispute_failed">Bu cevabı geri alamadık. Biraz bekle ve “%1$s” düğmesine tekrar dokun.</string>
     <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake. -->

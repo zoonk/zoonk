@@ -39,7 +39,7 @@
     <!-- After the learner sent the recording of their spoken answer to our team. -->
     <string name="audio_recording_sent">Recording sent</string>
     <!-- Button that sends the learner's recording to our team again, after the first send failed. -->
-    <string name="audio_send_recording_again">Send again</string>
+    <string name="audio_send_recording_again">Try sending again</string>
     <!-- After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label. -->
     <string name="audio_dispute_failed">We couldn\'t take this answer back. Wait a moment and try “%1$s” again.</string>
     <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake. -->
