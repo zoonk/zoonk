@@ -23,7 +23,6 @@ type GradedRun = {
 const { values } = parseArgs({
   options: {
     concurrency: { default: "8", type: "string" },
-    disputed: { default: false, type: "boolean" },
     "dry-run": { default: false, type: "boolean" },
     only: { type: "string" },
     out: { type: "string" },
@@ -44,46 +43,35 @@ function positiveInteger(flag: string, value: string): number {
 const runs = positiveInteger("runs", values.runs);
 const concurrency = positiveInteger("concurrency", values.concurrency);
 
-/**
- * Learners' disputed recordings are private: they stay in memory, and the run prints ids and counts,
- * never what anyone said or what the grader heard.
- */
-const isPrivate = values.disputed;
-
-if (isPrivate && values.out) {
-  throw new Error(
-    "--out can't be used with --disputed: learners' recordings and transcripts stay off disk.",
-  );
+function print(line: string) {
+  process.stdout.write(`${line}\n`);
 }
 
+/**
+ * The public recordings, and learners' labeled disputed recordings when this machine has a staff
+ * login. Those are private: they stay in memory, apart from the public ones, and the run prints
+ * their ids and counts, never what anyone said or what the grader heard.
+ */
 function loadCases(): RealVoiceCase[] {
-  if (!isPrivate) {
-    return REAL_VOICE_CASES;
-  }
-
   const disputed = loadDisputedCases();
 
   if (!disputed) {
-    throw new Error("--disputed needs a staff login on this machine.");
+    print("Skipped learners' disputed recordings, which need a staff login.");
   }
 
-  return disputed;
+  return [...REAL_VOICE_CASES, ...(disputed ?? [])];
 }
 
 const cases = loadCases().filter((testCase) => testCase.id.startsWith(values.only ?? ""));
 
 if (cases.length === 0) {
-  throw new Error(
-    values.only
-      ? `No recording's id starts with "${values.only}".`
-      : "No labeled disputed recordings yet.",
-  );
+  throw new Error(`No recording's id starts with "${values.only ?? ""}".`);
 }
 
 const byId = new Map(cases.map((testCase) => [testCase.id, testCase]));
 
-function print(line: string) {
-  process.stdout.write(`${line}\n`);
+function isDisputed(run: GradedRun): boolean {
+  return byId.get(run.id)?.source === "disputed";
 }
 
 function bare(word: string): string {
@@ -147,7 +135,7 @@ async function gradeAll(): Promise<GradedRun[]> {
       const result = await job();
       results.push(result);
 
-      if (values.out) {
+      if (values.out && !isDisputed(result)) {
         // oxlint-disable-next-line no-await-in-loop -- Saved as each grade lands, so a stopped run keeps its results.
         await appendFile(values.out, `${JSON.stringify(result)}\n`);
       }
@@ -231,12 +219,20 @@ function isOffLabel(run: GradedRun): boolean {
 
 /** What `--dry-run` checks without grading: the cases loaded and how their labels split. */
 function printCases() {
-  for (const [language, recordings] of Map.groupBy(cases, (testCase) => testCase.language)) {
-    const withWrongWords = recordings.filter((testCase) => testCase.flaggedWords.length > 0);
+  const groups = Map.groupBy(cases, (testCase) =>
+    testCase.source === "disputed" ? "Learners' disputed recordings" : "Public recordings",
+  );
 
-    print(
-      `${language}: ${recordings.length} recordings, ${withWrongWords.length} with words a listener wouldn't understand`,
-    );
+  for (const [group, inGroup] of groups) {
+    print(group);
+
+    for (const [language, recordings] of Map.groupBy(inGroup, (testCase) => testCase.language)) {
+      const withWrongWords = recordings.filter((testCase) => testCase.flaggedWords.length > 0);
+
+      print(
+        `  ${language}: ${recordings.length} recordings, ${withWrongWords.length} with words a listener wouldn't understand`,
+      );
+    }
   }
 }
 
@@ -247,21 +243,22 @@ function describeOffLabel(run: GradedRun): string {
 
   const expected = byId.get(run.id)?.flaggedWords ?? [];
 
-  if (isPrivate) {
+  if (isDisputed(run)) {
     return `expected ${expected.length} flagged, flagged ${run.flagged.length}${run.heardNothing ? ", heard nothing" : ""}`;
   }
 
   return `expected ${JSON.stringify(expected)} flagged ${JSON.stringify(run.flagged)} heard "${run.transcript}"`;
 }
 
-async function benchmark() {
-  const graded = await gradeAll();
+/** Overall, per language and source, then every grade that missed its labels. */
+function report(title: string, graded: GradedRun[]) {
+  if (graded.length === 0) {
+    return;
+  }
 
-  describe("All", graded);
+  describe(title, graded);
 
-  for (const prefix of new Set(
-    cases.map((testCase) => testCase.id.split("-").slice(0, 2).join("-")),
-  )) {
+  for (const prefix of new Set(graded.map((run) => run.id.split("-").slice(0, 2).join("-")))) {
     describe(
       prefix,
       graded.filter((run) => run.id.startsWith(prefix)),
@@ -275,6 +272,20 @@ async function benchmark() {
   for (const run of offLabel) {
     print(`  ${run.id}#${run.run}: ${describeOffLabel(run)}`);
   }
+}
+
+async function benchmark() {
+  const graded = await gradeAll();
+
+  report(
+    "Public recordings",
+    graded.filter((run) => !isDisputed(run)),
+  );
+
+  report(
+    "Learners' disputed recordings",
+    graded.filter((run) => isDisputed(run)),
+  );
 
   if (graded.some((run) => run.error)) {
     process.exitCode = 1;
