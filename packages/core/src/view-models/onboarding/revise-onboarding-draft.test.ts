@@ -109,6 +109,19 @@ function readCard(result: Awaited<ReturnType<typeof reviseOnboardingDraft>>): Go
   return understanding;
 }
 
+function languageGoal(targetLanguage: string) {
+  return {
+    draft: {
+      kind: "language" as const,
+      language: "en",
+      prompt: `I want to learn ${targetLanguage}`,
+      targetLanguage,
+      title: "Learn it",
+    },
+    examDates: [],
+  };
+}
+
 describe(reviseOnboardingDraft, () => {
   it("reads an older card and edits only its display name", async () => {
     const { draft } = await setup();
@@ -287,17 +300,6 @@ describe(reviseOnboardingDraft, () => {
   it("changes the script a Serbian goal's learner named, only to one Serbian is read in", async () => {
     const user = await userFixture();
     mockSession(user.id);
-
-    const languageGoal = (targetLanguage: string) => ({
-      draft: {
-        kind: "language" as const,
-        language: "en",
-        prompt: `I want to learn ${targetLanguage}`,
-        targetLanguage,
-        title: "Learn it",
-      },
-      examDates: [],
-    });
 
     const draft = await onboardingDraftFixture({
       understanding: {
