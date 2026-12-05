@@ -19,7 +19,10 @@ import {
 } from "../language/sentence-orders-workflow";
 import { SILENT_AUDIO_TOKEN, silentAudioWorkflow } from "../language/silent-audio-workflow";
 import { getSkillLevelsToken, skillLevelsWorkflow } from "../language/skill-levels-workflow";
-import { listSilentAudioStep } from "../language/steps/silent-audio-steps";
+import {
+  listSilentAudioStep,
+  listSilentLevelTestPassagesStep,
+} from "../language/steps/silent-audio-steps";
 import { startOwedMindMapRedraws } from "../mind-maps/start-owed-mind-map-redraws";
 import { checkOwedPlanMembers } from "../plans/member-check-workflow";
 import { updateCoursesBehind } from "../products/product-releases";
@@ -131,15 +134,21 @@ async function writeOwedSentenceOrders(): Promise<number> {
   return lessonIds.length;
 }
 
-/** A word or sentence the lesson write couldn't voice gets another try each day until it has one. */
+/**
+ * A word, sentence or placement passage its write couldn't voice gets another try each day until it
+ * has one.
+ */
 async function voiceSilentAudio(): Promise<number> {
-  const items = await listSilentAudioStep();
+  const [items, passages] = await Promise.all([
+    listSilentAudioStep(),
+    listSilentLevelTestPassagesStep(),
+  ]);
 
-  if (items.length > 0) {
-    await startOnce(silentAudioWorkflow, [{ items }], SILENT_AUDIO_TOKEN);
+  if (items.length + passages.length > 0) {
+    await startOnce(silentAudioWorkflow, [{ items, passages }], SILENT_AUDIO_TOKEN);
   }
 
-  return items.length;
+  return items.length + passages.length;
 }
 
 /** Also tags the content written before skills had levels. */

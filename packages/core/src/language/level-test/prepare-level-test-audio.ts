@@ -10,6 +10,33 @@ import {
   findBankRow,
   readBank,
 } from "./_utils/level-test-bank";
+import { type LevelTestBank } from "./level-test-contract";
+
+export type SilentLevelTestPassage = { language: string; text: string };
+
+function listListeningPassages(bank: LevelTestBank): string[] {
+  return [...bank.questions, ...(bank.confirmations ?? [])]
+    .filter((question) => question.skill === "listening")
+    .map((question) => normalizeSpeechText(question.passage));
+}
+
+async function findPassagesWithoutClips(
+  passages: readonly SilentLevelTestPassage[],
+): Promise<SilentLevelTestPassage[]> {
+  const keys = new Map(passages.map((passage) => [getSpeechClipKey(passage), passage]));
+
+  if (keys.size === 0) {
+    return [];
+  }
+
+  const stored = await prisma.mediaAsset.findMany({
+    select: { reuseKey: true },
+    where: { reuseKey: { in: [...keys.keys()] } },
+  });
+
+  const voiced = new Set(stored.map((clip) => clip.reuseKey));
+  return [...keys].flatMap(([key, passage]) => (voiced.has(key) ? [] : [passage]));
+}
 
 /** System workflow capability without a learner session; never call from a render or GET. */
 export async function listLevelTestPassagesToVoice(pair: LanguagePair): Promise<string[]> {
@@ -25,23 +52,32 @@ export async function listLevelTestPassagesToVoice(pair: LanguagePair): Promise<
     throw new Error("The placement question bank is not ready");
   }
 
-  const passages = [
-    ...new Set(
-      [...bank.questions, ...(bank.confirmations ?? [])]
-        .filter((question) => question.skill === "listening")
-        .map((question) => normalizeSpeechText(question.passage)),
-    ),
-  ];
+  const passages = listListeningPassages(bank).map((text) => ({ language, text }));
+  const silent = await findPassagesWithoutClips(passages);
 
-  const keys = new Map(passages.map((text) => [getSpeechClipKey({ language, text }), text]));
+  return silent.map((passage) => passage.text);
+}
 
-  const stored = await prisma.mediaAsset.findMany({
-    select: { reuseKey: true },
-    where: { reuseKey: { in: [...keys.keys()] } },
+/**
+ * Internal bridge for the daily sweep: every stored bank's listening passages that still have no
+ * clip, such as one whose voicing failed while the bank was written.
+ */
+export async function listSilentLevelTestPassages(): Promise<SilentLevelTestPassage[]> {
+  const rows = await prisma.languageLevelTest.findMany({
+    select: { content: true, targetLanguage: true },
   });
 
-  const voiced = new Set(stored.map((clip) => clip.reuseKey));
-  return [...keys].flatMap(([key, text]) => (voiced.has(key) ? [] : [text]));
+  const passages = rows.flatMap((row) => {
+    const bank = readBank(row);
+
+    if (!bank || !isTTSSupportedLanguage(row.targetLanguage)) {
+      return [];
+    }
+
+    return listListeningPassages(bank).map((text) => ({ language: row.targetLanguage, text }));
+  });
+
+  return findPassagesWithoutClips(passages);
 }
 
 /** System workflow capability; throws when the clip couldn't be made, so its step retries it. */

@@ -1,20 +1,14 @@
 import { put } from "@vercel/blob";
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { getSpeechClipKey } from "@zoonk/core/audio/speech-clip-key";
 import { prisma } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { silentAudioWorkflow } from "./silent-audio-workflow";
 
 describe(silentAudioWorkflow, () => {
-  it("voices the words it can and leaves a word whose voice failed silent for the next try", async () => {
-    const organization = await organizationFixture();
-
-    const [failing, voiced] = await Promise.all([
-      wordFixture({ organizationId: organization.id, targetLanguage: "fr", word: "mail" }),
-      wordFixture({ organizationId: organization.id, targetLanguage: "fr" }),
-    ]);
-
+  beforeEach(() => {
     vi.mocked(put).mockImplementation(async (pathname) => ({
       contentDisposition: "inline",
       contentType: "audio/mpeg",
@@ -46,6 +40,15 @@ describe(silentAudioWorkflow, () => {
             error: null,
           },
     );
+  });
+
+  it("voices the words it can and leaves a word whose voice failed silent for the next try", async () => {
+    const organization = await organizationFixture();
+
+    const [failing, voiced] = await Promise.all([
+      wordFixture({ organizationId: organization.id, targetLanguage: "fr", word: "mail" }),
+      wordFixture({ organizationId: organization.id, targetLanguage: "fr" }),
+    ]);
 
     await expect(
       silentAudioWorkflow({
@@ -60,5 +63,23 @@ describe(silentAudioWorkflow, () => {
 
     expect(rows.find((row) => row.id === failing.id)?.audioUrl).toBeNull();
     expect(rows.find((row) => row.id === voiced.id)?.audioUrl).not.toBeNull();
+  });
+
+  it("voices a placement passage whose clip failed when its bank was written", async () => {
+    const passage = {
+      language: "zh",
+      text: `${crypto.randomUUID()}我们星期六下午两点在公园见面。`,
+    };
+
+    await expect(silentAudioWorkflow({ items: [], passages: [passage] })).resolves.toBe(1);
+
+    await expect(
+      prisma.mediaAsset.findUnique({ where: { reuseKey: getSpeechClipKey(passage) } }),
+    ).resolves.toMatchObject({
+      kind: "audio",
+      language: "zh",
+      ownerId: null,
+      prompt: passage.text,
+    });
   });
 });

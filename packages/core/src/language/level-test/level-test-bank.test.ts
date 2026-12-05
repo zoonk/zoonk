@@ -13,7 +13,7 @@ import {
 import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
 import { prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { useGuestOutOfHelp } from "../../_test-utils/guest-out-of-help";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -32,7 +32,11 @@ import { finishLanguageLevelTest } from "./finish-language-level-test";
 import { getLanguageLevelTest } from "./get-language-level-test";
 import { LANGUAGE_LEVEL_TEST_OFFER, levelTestBankSchema } from "./level-test-contract";
 import { prepareLanguageLevelTest } from "./prepare-language-level-test";
-import { listLevelTestPassagesToVoice, voiceLevelTestPassage } from "./prepare-level-test-audio";
+import {
+  listLevelTestPassagesToVoice,
+  listSilentLevelTestPassages,
+  voiceLevelTestPassage,
+} from "./prepare-level-test-audio";
 import {
   claimLevelTestBank,
   releaseLevelTestBankClaim,
@@ -601,6 +605,34 @@ describe("placement listening audio", () => {
     expect(retriedRow.content).toStrictEqual(questions);
     expect(generateLevelTestBankPart).toHaveBeenCalledTimes(BANK_CALLS);
     expect(generateLanguageAudio).toHaveBeenCalledTimes(TEST_LEVELS.length + 1);
+  });
+
+  it("lists every bank's passages still without a clip for the daily sweep", async () => {
+    const pair = freshPair();
+    const passage = crypto.randomUUID();
+    mockWriter(passage);
+
+    vi.mocked(generateLanguageAudio).mockResolvedValueOnce({
+      data: null,
+      error: new Error("Voice unavailable"),
+    });
+
+    await writeLevelTestBank({ pair });
+    await voiceBank(pair);
+
+    const [silent] = await listLevelTestPassagesToVoice(pair);
+    assert(silent);
+
+    const sweepList = await listSilentLevelTestPassages();
+    const owed = sweepList.filter((owedPassage) => owedPassage.text.startsWith(passage));
+
+    const owedPassage = { language: pair.targetLanguage, text: silent };
+
+    expect(owed).toStrictEqual([owedPassage]);
+
+    await voiceLevelTestPassage(owedPassage);
+
+    await expect(listSilentLevelTestPassages()).resolves.not.toContainEqual(owedPassage);
   });
 
   it("prepares an existing text bank without rewriting it, including long advanced passages", async () => {

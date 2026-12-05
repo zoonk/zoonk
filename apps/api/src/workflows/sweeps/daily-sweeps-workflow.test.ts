@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
+import { getSpeechClipKey } from "@zoonk/core/audio/speech-clip-key";
 import { recordSourceChangeNotice } from "@zoonk/core/library/sources/source-change-notices";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -14,7 +15,9 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import {
   levelTestBankFixture,
+  levelTestQuestions,
   recordedLevelTestsFixture,
+  storeLevelTestBankFixture,
 } from "@zoonk/testing/fixtures/level-tests";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -348,12 +351,27 @@ describe(dailySweepsWorkflow, () => {
     expect(JSON.stringify(bank.content)).not.toContain('"reading-B1-0"');
   });
 
-  it("starts voicing every silent word and sentence a voice can speak, even one no lesson links", async () => {
+  it("starts voicing every silent word, sentence and placement passage a voice can speak", async () => {
     const organization = await organizationFixture();
+    const silentPassage = `silent ${randomUUID()}`;
+    const voicedPassage = `voiced ${randomUUID()}`;
+
+    const questions = levelTestQuestions(["B1"]).map((question, index) => ({
+      ...question,
+      passage: index === 2 ? silentPassage : voicedPassage,
+    }));
 
     const [tile, sentence] = await Promise.all([
       wordFixture({ organizationId: organization.id, targetLanguage: "fr" }),
       sentenceFixture({ organizationId: organization.id, targetLanguage: "es" }),
+      storeLevelTestBankFixture({
+        content: { questions, speaking: [] },
+        pair: { language: `x${randomUUID().slice(0, 8)}`, targetLanguage: "ja" },
+      }),
+      mediaAssetFixture({
+        kind: "audio",
+        reuseKey: getSpeechClipKey({ language: "ja", text: voicedPassage }),
+      }),
     ]);
 
     const result = await dailySweepsWorkflow(scheduledRun());
@@ -363,11 +381,16 @@ describe(dailySweepsWorkflow, () => {
     assert(run);
 
     const [, args, options] = run;
-    const [{ items }] = args as [{ items: { id: string; kind: string }[] }];
+
+    const [{ items, passages }] = args as [
+      { items: { id: string; kind: string }[]; passages: { language: string; text: string }[] },
+    ];
 
     expect(items).toContainEqual({ id: tile.id, kind: "word" });
     expect(items).toContainEqual({ id: sentence.id, kind: "sentence" });
-    expect(result.silentAudio).toBe(items.length);
+    expect(passages).toContainEqual({ language: "ja", text: silentPassage });
+    expect(passages).not.toContainEqual({ language: "ja", text: voicedPassage });
+    expect(result.silentAudio).toBe(items.length + passages.length);
     expect(options).toStrictEqual({ hook: { token: SILENT_AUDIO_TOKEN } });
   });
 
