@@ -1,7 +1,5 @@
 import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { getPartQuestions } from "../../library/exams/part-questions";
-import { getPlannedSubjectQuestions } from "../../library/exams/subject-questions";
 import { namesMatch } from "../_utils/name-match";
 import { type MockOptionView, type MockShape } from "./mock-contract";
 import { listDayOptions } from "./mock-day-options";
@@ -9,9 +7,10 @@ import { estimateMockMinutes } from "./mock-estimate";
 import { type MockTypedPart, listMockLeftOut } from "./mock-left-out";
 import { type SubjectShare } from "./mock-subject-shares";
 import { type UnpickedChoice } from "./mock-unpicked";
+import { listObjectiveSubjectQuestions } from "./objective-subject-parts";
 import { countSubjectPaperQuestions, isPartOfAnother } from "./subject-paper-size";
 import { getSubjectPace } from "./subject-sections";
-import { getQuestionGroup, isQuestionSubject } from "./written-subject";
+import { isQuestionSubject } from "./written-subject";
 
 export type MockOption = MockOptionView;
 
@@ -50,21 +49,29 @@ export function isOptionArea({
 }
 
 export function getSubjectShares(structure: ExamStructure | null): SubjectShare[] {
-  const objective = (structure?.subjects ?? []).filter(
-    (subject) => structure && isQuestionSubject({ structure, subject }),
+  if (!structure) {
+    return [];
+  }
+
+  const objective = structure.subjects.filter((subject) =>
+    isQuestionSubject({ structure, subject }),
   );
 
-  const shares = objective.map((subject) => {
-    const whole = objective.find((other) => other.name === subject.partOf);
-    const group = structure ? getQuestionGroup({ structure, subject }) : null;
+  const names = new Set(objective.map((subject) => subject.name));
 
-    return {
-      group:
-        group && structure && getPartQuestions({ name: group, structure }) !== null ? group : null,
-      name: subject.name,
-      partOf: whole ? whole.name : null,
-      questions: structure ? getPlannedSubjectQuestions({ structure, subject }) || null : null,
-    };
+  const shares = objective.flatMap((subject): SubjectShare[] => {
+    const partOf = subject.partOf && names.has(subject.partOf) ? subject.partOf : null;
+    const parts = listObjectiveSubjectQuestions({ structure, subject });
+
+    const counted = parts.flatMap(({ part, questions }) =>
+      questions ? [{ group: part, name: subject.name, partOf, questions }] : [],
+    );
+
+    return counted.length > 0
+      ? counted
+      : parts
+          .slice(0, 1)
+          .map(({ part }) => ({ group: part, name: subject.name, partOf, questions: null }));
   });
 
   const counted = shares.some((share) => share.questions !== null);

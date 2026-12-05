@@ -1,6 +1,6 @@
 import { type ItemFormat } from "@zoonk/db";
 import { type ExamStructure, type SectionNavigation } from "../../library/exams/blueprint-contract";
-import { listSectionParts } from "./exam-parts";
+import { getSittingShares, listSectionParts } from "./exam-parts";
 import { fitToClock } from "./mock-clock-fit";
 import {
   getDaySections,
@@ -14,7 +14,12 @@ import { planListeningSection, planSpeakingSection } from "./mock-oral-sections"
 import { countReused } from "./mock-reuse";
 import { type MockRouting, isNextModule, toRouting } from "./mock-routing";
 import { mapAreasToSections } from "./mock-section-areas";
-import { getSectionName, orderBySubjectShares, sectionPool } from "./mock-section-pool";
+import {
+  getSectionName,
+  orderBySubjectShares,
+  recordSeatedParts,
+  sectionPool,
+} from "./mock-section-pool";
 import { takeQuestions } from "./mock-sets";
 import { type SubjectShare, splitPartShares } from "./mock-subject-shares";
 import {
@@ -56,6 +61,7 @@ export type MockPlan = {
   day: number | null;
   formatsWanted?: Record<string, number>;
   fullLength: boolean;
+  itemParts?: Record<string, string>;
   minutes: number;
   reused: number;
   sections: MockSectionPlan[];
@@ -122,6 +128,7 @@ export function planMock({
   const allSections = objective.length > 0 ? objective : sections;
   const shares = splitPartShares({ candidates, shares: subjectShares });
 
+  const sectionNames = allSections.flatMap(({ name }) => name ?? []);
   const areaSections = mapAreasToSections({ allSections, candidates, structure });
 
   const byArea = areaSections !== null;
@@ -130,6 +137,7 @@ export function planMock({
 
   const formatsWanted: Record<string, number> = {};
   const planned: MockSectionPlan[] = [];
+  const itemParts = new Map<string, string>();
   const used = new Set([...listening.values()].flat().map((candidate) => candidate.itemId));
 
   sections.forEach((section, index) => {
@@ -152,7 +160,10 @@ export function planMock({
     const sectionMix = getSectionMix({ parts: sectionParts, structure });
     const asked = new Set(sectionMix.map((format) => format.key));
 
-    const pool = orderBySubjectShares({
+    const placement = orderBySubjectShares({
+      eligible: areaParts
+        ? new Set(shares)
+        : getSittingShares({ allSections: sectionNames, asked: [section.name], shares }),
       pool: sectionPool({ areaSections, candidates, section }).filter(
         (candidate) =>
           !used.has(candidate.itemId) && (!candidate.format || asked.has(candidate.format)),
@@ -162,6 +173,7 @@ export function planMock({
       wanted: routed ? wanted * 2 : wanted,
     });
 
+    const { pool } = placement;
     const routing = routed ? toRouting({ pool, wanted }) : null;
     const quotas = getFormatQuotas({ mix: sectionMix, wanted: routed ? wanted * 2 : wanted });
     const picked = routing ? [] : takeQuestions({ pool, quotas, wanted });
@@ -185,9 +197,8 @@ export function planMock({
       formatsWanted[key] = (formatsWanted[key] ?? 0) + count;
     }
 
-    for (const itemId of reserved) {
-      used.add(itemId);
-    }
+    reserved.forEach((itemId) => used.add(itemId));
+    recordSeatedParts({ assignments: placement.itemParts, itemParts, reserved });
   });
 
   const written = withWrittenParts({ day, essays, fullLength, sections: planned, structure });
@@ -206,6 +217,7 @@ export function planMock({
     day,
     formatsWanted,
     fullLength,
+    ...(itemParts.size > 0 && { itemParts: Object.fromEntries(itemParts) }),
     minutes: clock ?? plans.reduce((sum, plan) => sum + plan.minutes, 0),
     reused: countReused({ candidates, sections: plans }),
     sections: plans,

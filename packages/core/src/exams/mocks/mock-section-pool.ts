@@ -35,77 +35,108 @@ export function getSectionName({
   return byArea || allSections.length <= 1 ? section.name : null;
 }
 
-function findShare({
+function findShares({
   candidate,
-  shares,
+  byName,
 }: {
   candidate: MockCandidate;
-  shares: readonly SubjectShare[];
-}): SubjectShare | undefined {
-  const area = candidate.area === null ? null : normalizeString(candidate.area);
+  byName: ReadonlyMap<string, SubjectShare[]>;
+}): readonly SubjectShare[] {
+  if (candidate.area === null) {
+    return [];
+  }
 
   return (
-    shares.find((share) => normalizeString(share.name) === area) ??
-    shares.find((share) => isSubjectArea({ candidate, name: share.name }))
+    byName.get(normalizeString(candidate.area)) ??
+    [...byName.values()].find(
+      ([share]) => share && isSubjectArea({ candidate, name: share.name }),
+    ) ??
+    []
   );
 }
 
-/**
- * A set is asked whole or not at all, so a share cut through one would come up short. A set's
- * questions can belong to different subjects, so each one counts against its own subject's share,
- * or, for a subject the notice doesn't count, against the seats the counted shares leave (`null`).
- */
-function fillShares({
-  quotas,
-  shareOf,
-  units,
+type Placed = { candidate: MockCandidate; share: SubjectShare | null };
+
+function placeUnit({
+  left,
+  sharesOf,
+  unit,
 }: {
-  quotas: ReadonlyMap<SubjectShare | null, number>;
-  shareOf: (candidate: MockCandidate) => SubjectShare | null;
-  units: readonly Unit[];
-}): Unit[] {
-  const left = new Map(quotas);
+  left: ReadonlyMap<SubjectShare | null, number>;
+  sharesOf: (candidate: MockCandidate) => readonly (SubjectShare | null)[];
+  unit: Unit;
+}): Placed[] {
+  const placed: Placed[] = [];
+  const used = new Map<SubjectShare | null, number>();
 
-  return units.flatMap((unit) => {
-    const owners = unit.map((candidate) => shareOf(candidate));
+  for (const candidate of unit) {
+    const share = sharesOf(candidate).find((row) => (left.get(row) ?? 0) > (used.get(row) ?? 0));
 
-    const fits = [...Map.groupBy(owners, (owner) => owner)].every(
-      ([owner, taken]) => (left.get(owner) ?? 0) >= taken.length,
-    );
-
-    if (!fits) {
+    if (share === undefined) {
       return [];
     }
 
-    for (const owner of owners) {
-      left.set(owner, (left.get(owner) ?? 0) - 1);
+    used.set(share, (used.get(share) ?? 0) + 1);
+    placed.push({ candidate, share });
+  }
+
+  return placed;
+}
+
+function fillShares({
+  quotas,
+  sharesOf,
+  units,
+}: {
+  quotas: ReadonlyMap<SubjectShare | null, number>;
+  sharesOf: (candidate: MockCandidate) => readonly (SubjectShare | null)[];
+  units: readonly Unit[];
+}): Placed[][] {
+  const left = new Map(quotas);
+
+  return units.flatMap((unit) => {
+    const placed = placeUnit({ left, sharesOf, unit });
+
+    for (const { share } of placed) {
+      left.set(share, (left.get(share) ?? 0) - 1);
     }
 
-    return [unit];
+    return placed.length > 0 ? [placed] : [];
   });
 }
 
 export function orderBySubjectShares({
+  eligible,
   pool,
   portion,
   subjectShares,
   wanted,
 }: {
+  eligible: ReadonlySet<SubjectShare>;
   pool: readonly MockCandidate[];
   portion: number;
   subjectShares: readonly SubjectShare[];
   wanted: number;
-}): MockCandidate[] {
-  const shareOf = (candidate: MockCandidate) =>
-    findShare({ candidate, shares: subjectShares }) ?? null;
+}): { itemParts: ReadonlyMap<string, string>; pool: MockCandidate[] } {
+  const byName = Map.groupBy(subjectShares, (share) => normalizeString(share.name));
 
-  const bySubject = Map.groupBy(pool, shareOf);
+  const byArea = new Map<string | null, readonly (SubjectShare | null)[]>(
+    [...Map.groupBy(pool, ({ area }) => area)].map(([area, [candidate]]) => {
+      const rows = candidate ? findShares({ byName, candidate }) : [];
+      return [area, rows.length > 0 ? rows.filter((share) => eligible.has(share)) : [null]];
+    }),
+  );
 
-  const shares = subjectShares.filter((share) => bySubject.has(share));
+  const sharesOf = (candidate: MockCandidate) => byArea.get(candidate.area) ?? [];
+  const available = new Set([...byArea.values()].flat());
+  const shares = subjectShares.filter((share) => available.has(share));
   const counted = shares.length > 0 && shares.every((share) => !share.even);
 
   if (shares.length < 2 && !counted) {
-    return [...pool];
+    return {
+      itemParts: new Map(),
+      pool: pool.filter((candidate) => sharesOf(candidate).length > 0),
+    };
   }
 
   const weights = shares.map((share) => share.questions ?? 0);
@@ -131,14 +162,44 @@ export function orderBySubjectShares({
 
   const taken = fillShares({
     quotas: new Map<SubjectShare | null, number>([...quotas, [null, wanted - size]]),
-    shareOf,
+    sharesOf,
     units: toUnits(pool),
   });
 
-  const byLead = Map.groupBy(taken, ([lead]) => (lead ? shareOf(lead) : null));
+  const byLead = Map.groupBy(taken, ([lead]) => lead?.share ?? null);
   const first = [...shares, null].flatMap((share) => byLead.get(share) ?? []).flat();
-  const picked = new Set(first.map((candidate) => candidate.itemId));
-  const rest = pool.filter((candidate) => !picked.has(candidate.itemId));
+  const picked = new Set(first.map(({ candidate }) => candidate.itemId));
 
-  return [...first, ...(counted ? rest.filter((candidate) => shareOf(candidate) === null) : rest)];
+  const rest = pool.filter(
+    (candidate) =>
+      !picked.has(candidate.itemId) &&
+      (counted ? sharesOf(candidate).includes(null) : sharesOf(candidate).length > 0),
+  );
+
+  return {
+    itemParts: new Map(
+      first.flatMap(({ candidate, share }) =>
+        share?.group ? [[candidate.itemId, share.group] as const] : [],
+      ),
+    ),
+    pool: [...first.map(({ candidate }) => candidate), ...rest],
+  };
+}
+
+export function recordSeatedParts({
+  assignments,
+  itemParts,
+  reserved,
+}: {
+  assignments: ReadonlyMap<string, string>;
+  itemParts: Map<string, string>;
+  reserved: readonly string[];
+}): void {
+  for (const itemId of reserved) {
+    const part = assignments.get(itemId);
+
+    if (part) {
+      itemParts.set(itemId, part);
+    }
+  }
 }

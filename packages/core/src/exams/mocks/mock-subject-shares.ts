@@ -38,14 +38,16 @@ export function splitPartShares({
       return [];
     }
 
-    const whole = shares.find((other) => other.name === share.partOf)?.questions ?? 0;
+    const wholes = shares.filter((other) => other.name === share.partOf);
     const own = countSkills({ candidates, name: share.name });
     const theirs = countSkills({ candidates, name: share.partOf });
-    const questions = own + theirs > 0 ? (whole * own) / (own + theirs) : 0;
+    const fraction = own + theirs > 0 ? own / (own + theirs) : 0;
 
-    return [
-      { ...share, group: shares.find((other) => other.name === share.partOf)?.group, questions },
-    ];
+    return wholes.map(({ group, questions }) => ({
+      ...share,
+      group,
+      questions: (questions ?? 0) * fraction,
+    }));
   });
 
   return shares.flatMap((share): CountedShare[] => {
@@ -54,7 +56,7 @@ export function splitPartShares({
     }
 
     const carved = parts
-      .filter((part) => part.partOf === share.name)
+      .filter((part) => part.partOf === share.name && part.group === share.group)
       .reduce((sum, part) => sum + part.questions, 0);
 
     return [{ ...share, questions: share.questions - carved }];

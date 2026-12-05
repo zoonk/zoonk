@@ -2,8 +2,10 @@ import { listSubjectGroups } from "@zoonk/utils/exam-groups";
 import { normalizeString } from "@zoonk/utils/string";
 import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { findNamingSections } from "../_utils/name-match";
-import { getQuestionGroup, isObjectiveSection, isQuestionSubject } from "./written-subject";
+import { findNamingSections, namesMatch } from "../_utils/name-match";
+import { type SubjectShare } from "./mock-subject-shares";
+import { listObjectiveSubjectParts } from "./objective-subject-parts";
+import { isObjectiveSection, isQuestionSubject } from "./written-subject";
 
 type Subject = ExamStructure["subjects"][number];
 
@@ -19,8 +21,8 @@ function findExactSections({
 }
 
 /**
- * By exact name first, its own, then its group's (the paper it sits in), then its whole subject's;
- * a looser match of those subjects' names only when no section has an exact one.
+ * A subject's exact name takes priority over its parts and its parent subject's name.
+ * Each part may name one or more sittings.
  */
 export function findSubjectSections({
   sections,
@@ -35,20 +37,31 @@ export function findSubjectSections({
     (other) => other.name === subject.partOf && other.name !== subject.name,
   );
 
-  const exact = [
-    [subject.shortName, subject.name],
-    listSubjectGroups(subject),
-    [whole?.shortName, whole?.name, whole?.group],
-  ]
-    .map((names) => findExactSections({ names, sections }))
-    .find((found) => found.length > 0);
+  const own = findExactSections({ names: [subject.shortName, subject.name], sections });
+
+  if (own.length > 0) {
+    return own;
+  }
+
+  const partSections = new Set(
+    listSubjectGroups(subject).flatMap((part) => findPartSections({ part, sections })),
+  );
+
+  if (partSections.size > 0) {
+    return sections.filter((section) => partSections.has(section));
+  }
+
+  const inherited = findExactSections({
+    names: [whole?.shortName, whole?.name, whole?.group],
+    sections,
+  });
 
   const loose = () =>
     [subject.shortName, subject.name, whole?.shortName, whole?.name]
       .flatMap((name) => (name ? [findNamingSections({ name, sections })] : []))
       .find((found) => found.length > 0);
 
-  return exact ?? loose() ?? [];
+  return inherited.length > 0 ? inherited : (loose() ?? []);
 }
 
 /** An area's sections as its subject's, or by the area's own name when no subject has it. */
@@ -113,10 +126,50 @@ function mapSubjectsToSections(structure: ExamStructure | null): Map<string, str
     : own;
 }
 
-function toSubjectParts({ structure, subject }: { structure: ExamStructure; subject: Subject }) {
-  return [subject.name, getQuestionGroup({ structure, subject }), subject.partOf].filter(
-    (name) => typeof name === "string",
+function findPartSections({
+  part,
+  sections,
+}: {
+  part: string;
+  sections: readonly string[];
+}): string[] {
+  const exact = findExactSections({ names: [part], sections });
+  return exact.length > 0 ? exact : sections.filter((section) => namesMatch(part, section));
+}
+
+export function getSittingShares({
+  allSections,
+  asked,
+  shares,
+}: {
+  allSections: readonly string[];
+  asked: readonly (string | null)[];
+  shares: readonly SubjectShare[];
+}): Set<SubjectShare> {
+  const sections = new Set(asked);
+
+  return new Set(
+    [...Map.groupBy(shares, ({ group }) => group)].flatMap(([group, members]) => {
+      const named = group ? findPartSections({ part: group, sections: allSections }) : [];
+      return named.length === 0 || named.some((name) => sections.has(name)) ? members : [];
+    }),
   );
+}
+
+function toSubjectParts({
+  groupInSection = () => true,
+  structure,
+  subject,
+}: {
+  groupInSection?: (group: string | null) => boolean;
+  structure: ExamStructure;
+  subject: Subject;
+}) {
+  const groups = listObjectiveSubjectParts({ structure, subject }).filter((part) =>
+    groupInSection(part),
+  );
+
+  return [subject.name, ...groups, subject.partOf].filter((name) => typeof name === "string");
 }
 
 /** A mock section's own name and the subjects it asks; undefined for an unnamed one, the whole exam. */
@@ -141,7 +194,21 @@ export function listSectionParts({
     sections.get(subject.name)?.includes(section),
   );
 
-  return [section, ...asked.flatMap((subject) => toSubjectParts({ structure, subject }))];
+  const sectionNames = getObjectiveSectionNames(structure);
+
+  return [
+    section,
+    ...asked.flatMap((subject) =>
+      toSubjectParts({
+        groupInSection: (part) => {
+          const named = part ? findPartSections({ part, sections: sectionNames }) : [];
+          return named.length === 0 || named.includes(section);
+        },
+        structure,
+        subject,
+      }),
+    ),
+  ];
 }
 
 /** The sections a plan area's questions sit in, as its subject's when one has it. */
