@@ -26,8 +26,13 @@ export async function findDuePronunciationReviews({
   userId: string;
 }) {
   const rows = await prisma.pronunciationReview.findMany({
-    include: { sentence: true, word: { include: { pronunciations: true } } },
     orderBy: [{ dueAt: "asc" }, { id: "asc" }],
+    select: {
+      id: true,
+      sentence: { select: { audioUrl: true, romanization: true, sentence: true } },
+      userLanguage: true,
+      word: { select: { id: true, word: true } },
+    },
     where: { dueAt: { lte: now }, language, sentenceId: { not: null }, userId },
   });
 
@@ -66,13 +71,18 @@ export async function getPronunciationReviews(
     userId,
   });
 
+  const guides = await prisma.wordPronunciation.findMany({
+    select: { pronunciation: true, tip: true, userLanguage: true, wordId: true },
+    where: { OR: rows.map((row) => ({ userLanguage: row.userLanguage, wordId: row.word.id })) },
+  });
+
   return {
     reviews: {
       goalId: goal.id,
       language: goal.targetLanguage,
       sentences: rows.map((row) => {
-        const guide = row.word.pronunciations.find(
-          (pronunciation) => pronunciation.userLanguage === row.userLanguage,
+        const guide = guides.find(
+          (item) => item.wordId === row.word.id && item.userLanguage === row.userLanguage,
         );
 
         return {
