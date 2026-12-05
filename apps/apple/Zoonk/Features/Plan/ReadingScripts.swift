@@ -5,7 +5,7 @@ typealias ReadingScript = Components.Schemas.ReadingScript
 /// A language read in more than one script, as Serbian is in Cyrillic and Latin: the one the
 /// learner reads it in and the ones they can switch to. Everything the server sends in the
 /// language comes in the learner's script.
-struct ReadingScripts: Equatable, Sendable {
+struct ReadingScripts: Hashable, Sendable {
   let language: String
   var current: ReadingScript
   /// The one lessons are written in first.
