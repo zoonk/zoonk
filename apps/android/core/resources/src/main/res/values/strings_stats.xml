@@ -63,8 +63,8 @@
     <string name="stats_less">Less</string>
     <string name="stats_more">More</string>
     <plurals name="stats_calendar_activity_summary">
-        <item quantity="one">%1$s day with study in the past 12 months</item>
-        <item quantity="other">%1$s days with study in the past 12 months</item>
+        <item quantity="one">%1$s day with study in the past %2$d months</item>
+        <item quantity="other">%1$s days with study in the past %2$d months</item>
     </plurals>
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">No study</string>

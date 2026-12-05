@@ -29,7 +29,7 @@
   "stats_bp_to_go": "cafb7e777db00431f86a9cd02a7da7f6b1a49818bd0396908da304e6d87f44c3",
   "stats_by_day": "2544f421c95c7f02dbfecba487ca01007fb66233e3a01f5c65be5b6b43582627",
   "stats_by_time_of_day": "08782f4a3cac618f42dcdfe56bc391d3c657f9c273c31acc925d7c614e425202",
-  "stats_calendar_activity_summary": "aee3de24a7d2d68f1edec9620f6f6640a0241692026ad101fa23d79643b452d1",
+  "stats_calendar_activity_summary": "9bd29fa178ed9676b9f823415c64cf80575a94c9e5df71b6482f4e7268c73d81",
   "stats_days_studied": "9948508a0cbd7904fbfd89c93669b3e2c5dcdb175254f8b7538d1c0f41516ef7",
   "stats_days_studied_count": "6a8be4d31e9242fda83cd294b5a730418beeca8279ccce70fa01fa6dced3f305",
   "stats_empty_line": "18f3060f30500a25c80c8ff73796578e348c19332b20b6dee694a950811ccc4e",
@@ -135,7 +135,7 @@
     <string name="stats_less">적음</string>
     <string name="stats_more">많음</string>
     <plurals name="stats_calendar_activity_summary">
-        <item quantity="other">지난 12개월 중 학습한 날 %1$s일</item>
+        <item quantity="other">지난 %2$d개월 동안 학습한 날 %1$s일</item>
     </plurals>
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">학습 없음</string>

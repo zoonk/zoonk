@@ -29,7 +29,7 @@
   "stats_bp_to_go": "74b9f7f40025b5364670978bedde7343dbda58b083c94bda4a67f5fea27a8641",
   "stats_by_day": "b8a91fe3f4c60cc47d588c35f1f9a3507b2642c98d3bdcab583ff656176710d0",
   "stats_by_time_of_day": "48248db915aab5f7df199cf6632ae36975eb15d5f324dc5c8befc4f4f3b30bc3",
-  "stats_calendar_activity_summary": "3fa551a7af988d575161e7442b60cc6d8d5f1dc5c6676ad6caae21ffa57bf91a",
+  "stats_calendar_activity_summary": "707ff951e346c6fcce5ee5f611d70825c6e115fc4662a65e6888e2a3be4254f5",
   "stats_days_studied": "5bc97da6d3b3ebcaf6d2465670127450b6553b0586ca9cbc7ce9811faff044c7",
   "stats_days_studied_count": "e27905589bbc5fe3c168672fdd11fddc6c793cb79987b19993ec6c47fee2f437",
   "stats_empty_line": "12200026bca8fc66a6aaa0eba8a75efc60c6a6c58f8ac388acc94c60f64dba9c",
@@ -135,8 +135,8 @@
     <string name="stats_less">Az</string>
     <string name="stats_more">Çok</string>
     <plurals name="stats_calendar_activity_summary">
-        <item quantity="one">Son 12 ayda %1$s gün çalıştın</item>
-        <item quantity="other">Son 12 ayda %1$s gün çalıştın</item>
+        <item quantity="one">Son %2$d ayda ders çalışılan %1$s gün</item>
+        <item quantity="other">Son %2$d ayda %1$s çalışma günü</item>
     </plurals>
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">Çalışma yok</string>

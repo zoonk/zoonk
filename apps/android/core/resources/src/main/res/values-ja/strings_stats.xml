@@ -29,7 +29,7 @@
   "stats_bp_to_go": "247e4809762d8c29696490ce4000252a48e9bc3b849b9588b14ab122d4160121",
   "stats_by_day": "b8b74a9313055d01d92a954dcc919188ad73daf2676ccab0e5433ce0752f853e",
   "stats_by_time_of_day": "20e36312fe6c136f910309339dbd2d96972faaeddeffe855809b3925fc7a20c9",
-  "stats_calendar_activity_summary": "6da11943d91f36466baf9c2345732fcaad28bb9352a6273ff59847299c34edee",
+  "stats_calendar_activity_summary": "1fe6e37a76e35cf772093e0ff5c461f8004f4f16b3ca6d8e8abd3e0c165300ee",
   "stats_days_studied": "5282d5722c5f4be78f94cc5ff74102287e98a1d0c286d7d8171a1eed4f87cb41",
   "stats_days_studied_count": "4370bd2ef4f45015617c4b2ff5b1b0234efaf67b82b55b21bb184d348a44cac4",
   "stats_empty_line": "135e91c25984e3093255a8bca685f11826a1ac3dd180640af458da26cf284ea5",
@@ -135,7 +135,7 @@
     <string name="stats_less">少ない</string>
     <string name="stats_more">多い</string>
     <plurals name="stats_calendar_activity_summary">
-        <item quantity="other">過去12か月で%1$s日学習しました</item>
+        <item quantity="other">過去%2$dか月間に学習した日数：%1$s日</item>
     </plurals>
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">学習なし</string>

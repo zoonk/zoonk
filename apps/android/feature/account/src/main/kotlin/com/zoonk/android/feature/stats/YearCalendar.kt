@@ -68,7 +68,7 @@ internal data class CalendarDay(
  * a Sunday, so Monday, Wednesday and Friday are named beside their rows while a name fits within two rows;
  * at the largest text sizes it would crowd them, so the days go without. Where the year's days would be
  * too small to pick, it shows the last 26 weeks and its title says so ([recentTitle]). A tapped day shows
- * its date and value in a tooltip among the days, never over the months. TalkBack reads [summary], then each day.
+ * its date and value in a tooltip among the days, never over the months. TalkBack reads [summary] for the days shown, then each day.
  */
 @Composable
 internal fun YearCalendar(
@@ -79,7 +79,7 @@ internal fun YearCalendar(
     color: Color,
     low: String,
     high: String,
-    summary: String,
+    summary: @Composable (studied: Int, months: Int) -> String,
     inspector: ChartInspector,
     modifier: Modifier = Modifier,
 ) {
@@ -110,6 +110,7 @@ internal fun YearCalendar(
         val size = if (named) beside else calendarSize(maxWidth, weeks.size)
         val shown = weeks.takeLast(size.weeks)
         val first = (weeks.size - shown.size) * DAYS_PER_WEEK
+        val spoken = summary(shown.sumOf { week -> week.count { it.band > 0 } }, if (size.recent) RECENT_MONTHS else YEAR_MONTHS)
         val list = rememberLazyListState(initialFirstVisibleItemIndex = shown.lastIndex)
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -145,7 +146,7 @@ internal fun YearCalendar(
                     ) {
                         LazyRow(
                             state = list,
-                            modifier = Modifier.fillMaxWidth().semantics { contentDescription = summary },
+                            modifier = Modifier.fillMaxWidth().semantics { contentDescription = spoken },
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             itemsIndexed(shown, key = { _, week -> week.first().date.toEpochDay() }) { weekIndex, week ->
@@ -384,3 +385,5 @@ private val WEEKDAYS_GAP = 8.dp
 
 /** Main's phone calendar: the last 26 weeks, titled "Past 6 months". */
 private const val RECENT_WEEKS = 26
+private const val RECENT_MONTHS = 6
+private const val YEAR_MONTHS = 12

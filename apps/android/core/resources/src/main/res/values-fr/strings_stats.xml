@@ -29,7 +29,7 @@
   "stats_bp_to_go": "c0550edcf9723c83775070f492c216d4402669183e86838ad539b42c5d73b6a4",
   "stats_by_day": "1f39676ec4faf95eaebd7bcee14bfb5c859732632e37cd99e1db431469ef4aeb",
   "stats_by_time_of_day": "80dc7c827f064d6611a5dbec249519987cc1ab01690e5d4a712d72b2c59cd9bd",
-  "stats_calendar_activity_summary": "518a57654ab9418939a4f57046448f722ec7d7553fa940922150b8b051e226ce",
+  "stats_calendar_activity_summary": "56935ccc2f8c58bc58d001c4d65e7c63a07be67265f08278e810100e10cac3d5",
   "stats_days_studied": "8b6836e786cd773bed32539a024b7e27e5f3c35f1f9a5e52b6d88c3aaf9666d4",
   "stats_days_studied_count": "13ae2e409964ca55a44d865216e5f7a856f6b9d57b7065d06b29d9d3cd471984",
   "stats_empty_line": "7f3e0c85799ad4ef815944db7183cdc27bfd97dc9cacf6d9f13d8a1c0055fcba",
@@ -135,9 +135,9 @@
     <string name="stats_less">Moins</string>
     <string name="stats_more">Plus</string>
     <plurals name="stats_calendar_activity_summary">
-        <item quantity="one">%1$s jour d’étude sur les 12 derniers mois</item>
-        <item quantity="many">%1$s jours d’étude sur les 12 derniers mois</item>
-        <item quantity="other">%1$s jours d’étude sur les 12 derniers mois</item>
+        <item quantity="one">%1$s jour d’étude au cours des %2$d derniers mois</item>
+        <item quantity="many">%1$s jours d’étude au cours des %2$d derniers mois</item>
+        <item quantity="other">%1$s jours d’étude au cours des %2$d derniers mois</item>
     </plurals>
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">Aucune activité</string>

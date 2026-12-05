@@ -583,7 +583,6 @@ private fun ActivityCalendar(
     inspector: ChartInspector,
 ) {
     val locale = currentLocale()
-    val active = activity.days.count { it.lessonCompletions > 0 }
 
     YearCalendar(
         yearTitle = stringResource(R.string.stats_past_year),
@@ -593,7 +592,9 @@ private fun ActivityCalendar(
         color = MaterialTheme.colorScheme.tertiary,
         low = stringResource(R.string.stats_less),
         high = stringResource(R.string.stats_more),
-        summary = pluralStringResource(R.plurals.stats_calendar_activity_summary, active, whole(active.toLong(), locale)),
+        summary = { studied, months ->
+            pluralStringResource(R.plurals.stats_calendar_activity_summary, studied, whole(studied.toLong(), locale), months)
+        },
         inspector = inspector,
     )
 }

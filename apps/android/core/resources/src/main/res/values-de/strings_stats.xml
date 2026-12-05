@@ -29,7 +29,7 @@
   "stats_bp_to_go": "8ae54527d151ec81ea6249ee903807958c8ba613efe97b24bed6daa2649abafd",
   "stats_by_day": "df060530291279e4f6fc0750b8430c4a1ec6b72b717b9665d4e810ebb26b991e",
   "stats_by_time_of_day": "c23a6822c95a949f4ebc80c5f366fa8c74be43895aec29b4bf82d30612af6b65",
-  "stats_calendar_activity_summary": "0114b64d96f0f2e06a99164332b2bf0ea903cbeedcbcb890e340a650c944d6ef",
+  "stats_calendar_activity_summary": "159d23a2675e0cbf3cf069a87052ec7630dc39f9250940e5a17647aac051b4a3",
   "stats_days_studied": "d128d33fcd91afcd7c7649f88362fdd2229c4da38d8dfda5e9d7a75bd1775678",
   "stats_days_studied_count": "acb2e190e975ac924568294e66c6d95c025df09ca17eb370b6563c6f3febf871",
   "stats_empty_line": "e8f33a15c7cf4de62811a30e0ab1ddeafc41b2088dc730583cf3a0a4a95e80ad",
@@ -135,8 +135,8 @@
     <string name="stats_less">Weniger</string>
     <string name="stats_more">Mehr</string>
     <plurals name="stats_calendar_activity_summary">
-        <item quantity="one">An %1$s Tag in den letzten 12 Monaten gelernt</item>
-        <item quantity="other">An %1$s Tagen in den letzten 12 Monaten gelernt</item>
+        <item quantity="one">%1$s Tag mit Lernaktivität in den letzten %2$d Monaten</item>
+        <item quantity="other">%1$s Tage mit Lernaktivität in den letzten %2$d Monaten</item>
     </plurals>
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">Nicht gelernt</string>
