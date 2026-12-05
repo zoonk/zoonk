@@ -291,6 +291,14 @@ describe("parseDocument with a ZIP archive", () => {
     ]);
   });
 
+  it("keeps a NUL in a member's name out of the text", async () => {
+    const zip = zipSync({ "notes\u0000.md": new TextEncoder().encode("Enzymes lower energy.") });
+
+    const parsed = await parseDocument({ bytes: zip, contentType: "application/zip" });
+
+    expect(parsed.text).toBe("notes.md\nEnzymes lower energy.");
+  });
+
   it("refuses an archive with too many entries", async () => {
     const zip = zipSync(
       Object.fromEntries(

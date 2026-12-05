@@ -242,15 +242,25 @@ async function readArchive({
   reading: Reading;
 }): Promise<ParsedDocument> {
   const members: string[] = [];
+  let length = 0;
 
-  // One member at a time, so an archive of Office files never has two of them expanding at once.
+  // One member at a time, so an archive of Office files never has two of them expanding at once,
+  // and none past the text a source keeps.
   for (const member of readArchiveMembers(bytes)) {
+    if (length >= reading.maxLength) {
+      break;
+    }
+
     // oxlint-disable-next-line no-await-in-loop -- Each member is read after the last one.
     const text = await readArchiveMember({ member, reading });
-    members.push(...(text ? [text] : []));
+
+    if (text) {
+      members.push(text);
+      length += text.length + PAGE_BREAK.length;
+    }
   }
 
-  const text = members.join(PAGE_BREAK).slice(0, reading.maxLength);
+  const text = limitText({ maxLength: reading.maxLength, text: members.join(PAGE_BREAK) });
 
   return { images: [], pages: text ? text.split(PAGE_BREAK).length : null, text: text || null };
 }

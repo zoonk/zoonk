@@ -3,7 +3,7 @@ import { STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { type Goal, prisma } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
-import { getGoalsCacheTag } from "../cache/tags";
+import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { findOfferedChoices } from "../exams/choices/choose-exam-option";
 import { type ExamChoice, isSamePick } from "../exams/choices/exam-choices";
 import { loadExamPicks } from "../exams/choices/load-exam-choices";
@@ -154,7 +154,7 @@ async function repairExamPaper({
   }
 
   if (status === "applied") {
-    revalidateCacheTags([getGoalsCacheTag(goal.userId)]);
+    revalidateCacheTags([getGoalsCacheTag(goal.userId), getLearnerModelCacheTag(goal.userId)]);
   }
 
   const after = await readAnswers(goal.id);

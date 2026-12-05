@@ -33,11 +33,15 @@ const OFFICE_PACKAGE_PARTS = { docx: "word/document.xml", pptx: "ppt/presentatio
 
 /** A Word or PowerPoint file is a ZIP too, which a server can send as any binary type. */
 export function findOfficePackageType(bytes: Uint8Array): "docx" | "pptx" | null {
+  let entries = 0;
   const names = new Set<string>();
 
   unzipSync(bytes, {
     filter: (entry) => {
-      if (names.add(entry.name).size > MAX_ARCHIVE_ENTRIES) {
+      names.add(entry.name);
+      entries += 1;
+
+      if (entries > MAX_ARCHIVE_ENTRIES) {
         throw new Error(`The archive has more than ${MAX_ARCHIVE_ENTRIES} entries.`);
       }
 
