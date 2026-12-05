@@ -75,7 +75,6 @@ final class AccountScreenShots: XCTestCase {
     window.isHidden = true
   }
 
-  /// The layout capture of the frame drawn, with the picture's bytes and build beside it.
   private func measure(_ shot: String, in folder: URL) throws {
     let measured = folder.appending(path: "measured")
     try FileManager.default.createDirectory(at: measured, withIntermediateDirectories: true)

@@ -74,7 +74,6 @@ private struct PatternColumn: Identifiable {
   let id: String
   let name: String
   var shortName: String?
-  /// A time of day's hours, beside its name in the tooltip.
   var hours: String?
   let performance: ScorePerformance
   let state: State
@@ -124,7 +123,6 @@ private struct PatternColumn: Identifiable {
           locale: .appLanguage, comment: "A count of answers"))
   }
 
-  /// What VoiceOver reads for the column, the best one named first.
   func spoken(_ detail: ChartPointDetail, bestLabel: String) -> String {
     [state == .best ? bestLabel : nil, detail.label, detail.value, detail.note]
       .compactMap(\.self).joined(separator: ", ")
@@ -455,7 +453,6 @@ private struct TimeRings: View {
 private struct TimeRingColumn: View {
   let column: PatternColumn
   let symbolName: String
-  /// Its share of right answers.
   let value: String
   let ring: Double
 
