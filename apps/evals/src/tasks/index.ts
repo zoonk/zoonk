@@ -37,6 +37,7 @@ import { findCourseWeightsTask } from "./find-course-weights/task";
 import { findDomainSharesTask } from "./find-domain-shares/task";
 import { findExamDateTask } from "./find-exam-date/task";
 import { findOfficialSourcesTask } from "./find-official-sources/task";
+import { findPartNumbersTask } from "./find-part-numbers/task";
 import { findProductPagesTask } from "./find-product-pages/task";
 import { findSubjectQuestionsTask } from "./find-subject-questions/task";
 import { findTargetCutoffTask } from "./find-target-cutoff/task";
@@ -161,6 +162,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       extractQuestionFormatsTask,
       findWrittenTaskSubjectsTask,
       findDomainSharesTask,
+      findPartNumbersTask,
       readWrittenGradingTask,
       checkCitedFactsTask,
       checkExamReadingTask,

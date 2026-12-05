@@ -24,6 +24,16 @@ const ENEM_WRITING_GUIDE = {
 
 export const ENEM_SCALE = [0, 40, 80, 120, 160, 200];
 
+const UNESP_2026_MANUAL = {
+  title: "Vestibular Unesp 2026 – Manual do Candidato",
+  url: "https://vestibular.unesp.br/Home/manualdocandidato/vestibular-unesp-2026----manual-do-candidato.pdf",
+};
+
+const UNESP_FIRST = "Conhecimentos Gerais";
+const UNESP_SECOND = "Conhecimentos Específicos e Redação";
+
+const UNESP_AREAS = ["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"];
+
 /** The documents production's FE reading read, which it read as five compulsory subjects. */
 const FE_DOCUMENTS = [
   {
@@ -938,6 +948,24 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
       ],
       exam: "Concurso de Admissão à Carreira de Diplomata (CACD)",
     },
+  },
+  {
+    expected: {
+      facts: [
+        ...UNESP_AREAS.map((subject) => ({
+          groups: [UNESP_FIRST, UNESP_SECOND],
+          kind: "subjectGroups" as const,
+          subject,
+        })),
+        { groups: [UNESP_SECOND], kind: "subjectGroups", subject: "Redação" },
+        { kind: "finalShare", parts: [UNESP_FIRST], share: 0.5 },
+        { kind: "finalShare", parts: [UNESP_SECOND], share: 0.5 },
+        { kind: "scoredPart", maxPoints: 28, part: ["Redação"] },
+      ],
+    },
+    id: "unesp-2026-two-phases",
+    language: "pt",
+    userInput: { documents: [UNESP_2026_MANUAL], exam: "Vestibular Unesp 2026" },
   },
   {
     expected: {
