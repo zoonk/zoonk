@@ -74,8 +74,9 @@ function recordingPaths(take: Pick<SpokenTake, "id" | "recordingUrl" | "sharedAt
 }
 
 /**
- * Deletes disputed takes and their recordings once retention ends, one batch per call: the files
- * first, so a failure leaves the row for the next sweep to try again.
+ * Deletes disputed takes, their recordings and what the grader heard (the take's saved grade) once
+ * retention ends, one batch per call: the files first, so a failure leaves the rows for the next
+ * sweep to try again.
  */
 export async function deleteExpiredSpokenTakes(): Promise<{ deleted: number; remaining: boolean }> {
   const expired = await prisma.spokenTake.findMany({
@@ -92,9 +93,12 @@ export async function deleteExpiredSpokenTakes(): Promise<{ deleted: number; rem
     await del(files, getPrivateBlobStore());
   }
 
-  const { count } = await prisma.spokenTake.deleteMany({
-    where: { id: { in: batch.map((take) => take.id) } },
-  });
+  const ids = batch.map((take) => take.id);
+
+  const [, { count }] = await prisma.$transaction([
+    prisma.modelGrade.deleteMany({ where: { id: { in: ids } } }),
+    prisma.spokenTake.deleteMany({ where: { id: { in: ids } } }),
+  ]);
 
   return { deleted: count, remaining: expired.length > EXPIRED_PER_BATCH };
 }

@@ -64,6 +64,16 @@ async function keptTakes({
   return ids;
 }
 
+/** Runs the retention sweep until no batch is left. */
+async function sweepExpired() {
+  let swept = await deleteExpiredSpokenTakes();
+
+  while (swept.remaining) {
+    // oxlint-disable-next-line no-await-in-loop -- Each batch waits for the last.
+    swept = await deleteExpiredSpokenTakes();
+  }
+}
+
 describe(shareDisputedTake, () => {
   beforeEach(() => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_private");
@@ -210,12 +220,7 @@ describe(shareDisputedTake, () => {
       status: "notFound",
     });
 
-    let swept = await deleteExpiredSpokenTakes();
-
-    while (swept.remaining) {
-      // oxlint-disable-next-line no-await-in-loop -- Each batch waits for the last.
-      swept = await deleteExpiredSpokenTakes();
-    }
+    await sweepExpired();
 
     const deletedFiles = vi.mocked(del).mock.calls.flatMap(([files]) => [files].flat());
 
@@ -229,6 +234,26 @@ describe(shareDisputedTake, () => {
     });
 
     expect(left.map((take) => take.id).toSorted()).toStrictEqual([recent, takeId].toSorted());
+  });
+
+  it("deletes what the grader heard with the take once retention ends", async () => {
+    const { takeId } = await learnerTake();
+
+    await expect(prisma.modelGrade.count({ where: { id: takeId } })).resolves.toBe(1);
+
+    await prisma.spokenTake.update({
+      data: { disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY) },
+      where: { id: takeId },
+    });
+
+    await sweepExpired();
+
+    await expect(
+      Promise.all([
+        prisma.spokenTake.count({ where: { id: takeId } }),
+        prisma.modelGrade.count({ where: { id: takeId } }),
+      ]),
+    ).resolves.toStrictEqual([0, 0]);
   });
 
   it("lists disputed takes in the learner's export, with when each is deleted", async () => {
