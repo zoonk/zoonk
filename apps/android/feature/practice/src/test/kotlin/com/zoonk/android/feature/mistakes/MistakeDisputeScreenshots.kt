@@ -9,9 +9,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.feature.audio.DisputeAnswer
 import com.zoonk.android.feature.audio.FakeSpokenTakeApi
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.navigation.rememberAppNavigator
@@ -38,7 +41,8 @@ import java.io.File
 
 /**
  * Review screenshots of a notebook replay's wrong spoken take and "I said it right": what we heard
- * with the action, "Not counted" with the ask to send the recording, then "Recording sent". Written
+ * with the action, the note when the dispute didn't get through, "Not counted" with the ask to send
+ * the recording, then "Recording sent". Written
  * only on demand:
  * `./gradlew :feature:practice:testDebugUnitTest --tests '*MistakeDisputeScreenshots*' --rerun -Pzoonk.shots=<folder>`.
  */
@@ -60,6 +64,13 @@ class MistakeDisputeScreenshots {
     @Test
     @Config(qualifiers = "en-w411dp-h891dp-xxhdpi")
     fun english() = capture("phone-en", "en")
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w320dp-h640dp-xhdpi")
+    fun narrowPortuguese() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("320-200-pt", "pt")
+    }
 
     @Test
     @Config(qualifiers = "en-w411dp-h891dp-xxhdpi")
@@ -137,6 +148,17 @@ class MistakeDisputeScreenshots {
         shoot("replay-spoken-wrong-$name")
         if (!disputes) return
 
+        takesApi.dispute = { throw ApiException(ApiError.Network) }
+        viewModel.disputeTake()
+        rule.waitUntil {
+            viewModel.state.value
+                ?.dispute
+                ?.notice != null
+        }
+        rule.waitForIdle()
+        shoot("replay-spoken-dispute-failed-$name")
+
+        takesApi.dispute = { DisputeAnswer.Disputed(recordingWanted = true) }
         viewModel.disputeTake()
         rule.waitUntil {
             viewModel.state.value

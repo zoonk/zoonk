@@ -8,9 +8,12 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.app.LocalSnackbarHostState
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.feature.audio.DisputeAnswer
 import com.zoonk.android.feature.audio.FakeSpokenTakeApi
 import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.previewSpeech
@@ -34,7 +37,8 @@ import java.io.File
 
 /**
  * Review screenshots of Say it again's wrong take and "I said it right": the verdict with the action,
- * "Not counted" with the ask to send the recording, then "Recording sent". Written only on demand:
+ * the note when the dispute didn't get through or the take had counted, "Not counted" with the ask to
+ * send the recording, then "Recording sent". Written only on demand:
  * `./gradlew :feature:player:testDebugUnitTest --tests '*PronunciationDisputeScreenshots*' --rerun -Pzoonk.shots=<folder>`.
  */
 @RunWith(AndroidJUnit4::class)
@@ -64,6 +68,17 @@ class PronunciationDisputeScreenshots {
     }
 
     @Test
+    @Config(qualifiers = "pt-rBR-w320dp-h640dp-xhdpi")
+    fun narrowPortuguese() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("320-200-pt", pt = true)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w411dp-h891dp-xxhdpi")
+    fun counted() = capture("phone", pt = true, counted = true)
+
+    @Test
     @Config(qualifiers = "en-w411dp-h891dp-xxhdpi")
     fun largestText() {
         RuntimeEnvironment.setFontScale(2f)
@@ -73,6 +88,7 @@ class PronunciationDisputeScreenshots {
     private fun capture(
         name: String,
         pt: Boolean = false,
+        counted: Boolean = false,
     ) {
         val still =
             sentence(
@@ -110,8 +126,22 @@ class PronunciationDisputeScreenshots {
             }
         }
         compose.waitForIdle()
-        shoot("pronunciation-spoken-wrong-$name")
+        if (!counted) shoot("pronunciation-spoken-wrong-$name")
 
+        if (counted) {
+            takesApi.dispute = { DisputeAnswer.Counted }
+            runBlocking { model.round!!.disputeTake() }
+            compose.waitForIdle()
+            shoot("pronunciation-spoken-dispute-counted-$name")
+            return
+        }
+
+        takesApi.dispute = { throw ApiException(ApiError.Network) }
+        runBlocking { model.round!!.disputeTake() }
+        compose.waitForIdle()
+        shoot("pronunciation-spoken-dispute-failed-$name")
+
+        takesApi.dispute = { DisputeAnswer.Disputed(recordingWanted = true) }
         runBlocking { model.round!!.disputeTake() }
         compose.waitForIdle()
         shoot("pronunciation-spoken-disputed-$name")

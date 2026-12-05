@@ -89,6 +89,7 @@ import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceRecorder
 import com.zoonk.android.feature.audio.buttonIconSize
+import com.zoonk.android.feature.audio.disputeNote
 import com.zoonk.android.feature.audio.disputeVerdictFocus
 import com.zoonk.android.feature.audio.heardWordLabel
 import com.zoonk.android.feature.audio.heardWordStyle
@@ -288,7 +289,7 @@ private fun SentenceStep(
     val note =
         when {
             step.grade != null -> {
-                null
+                disputeNote(round.dispute)
             }
 
             model.microphoneOff -> {
