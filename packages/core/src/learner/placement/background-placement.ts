@@ -103,45 +103,63 @@ function readDue({ goal, state }: { goal: Goal; state: ProfileQuestionState }): 
   return readBackgroundVerdict(goal.details)?.source === source ? null : { evidence, source };
 }
 
+function withVerdict(details: unknown, verdict: { covers: boolean | null; source: string } | null) {
+  const { backgroundPlacement: _previous, ...rest } = isJsonObject(details) ? details : {};
+  return verdict ? { ...rest, backgroundPlacement: verdict } : rest;
+}
+
+/**
+ * Claims the check under its source before any model call, so a repeated or concurrent request
+ * follows the first one, and a failed call isn't paid for again for the same background.
+ */
+async function claimCheck(goal: Goal): Promise<Extract<Due, { evidence: Evidence }> | null> {
+  return writeLearnerChange({ goalIds: [goal.id], userId: goal.userId }, async (tx) => {
+    const [current, state] = await Promise.all([
+      tx.goal.findUnique({ where: { id: goal.id } }),
+      loadProfileQuestionState({ client: tx, userId: goal.userId }),
+    ]);
+
+    const due = current ? readDue({ goal: current, state }) : null;
+
+    if (!current || !due) {
+      return unchanged(null);
+    }
+
+    await tx.goal.update({
+      data: {
+        details: withVerdict(
+          current.details,
+          due.evidence ? { covers: null, source: due.source } : null,
+        ),
+      },
+      where: { id: goal.id },
+    });
+
+    return due.evidence ? due : null;
+  });
+}
+
 async function saveVerdict({
   covers,
-  goalId,
+  goal,
   source,
 }: {
-  covers: boolean | null;
-  goalId: string;
-  source: string | null;
+  covers: boolean;
+  goal: Goal;
+  source: string;
 }): Promise<boolean> {
-  const goal = await prisma.goal.findUnique({ where: { id: goalId } });
-
-  if (!goal) {
-    return false;
-  }
-
   return writeLearnerChange(
-    { goalIds: [goalId], planInputs: true, userId: goal.userId },
+    { goalIds: [goal.id], planInputs: covers, userId: goal.userId },
     async (tx) => {
-      const [current, state] = await Promise.all([
-        tx.goal.findUnique({ where: { id: goalId } }),
-        loadProfileQuestionState({ client: tx, userId: goal.userId }),
-      ]);
+      const current = await tx.goal.findUnique({ where: { id: goal.id } });
 
-      const due = current ? readDue({ goal: current, state }) : null;
-
-      if (!current || !due || due.source !== source) {
+      if (!current || readBackgroundVerdict(current.details)?.source !== source) {
         return unchanged(false);
       }
 
-      const { backgroundPlacement: _stale, ...details } = isJsonObject(current.details)
-        ? current.details
-        : {};
-
       await tx.goal.update({
-        data: {
-          details:
-            covers === null ? details : { ...details, backgroundPlacement: { covers, source } },
-        },
-        where: { id: goalId },
+        data: { details: withVerdict(current.details, { covers, source }) },
+        where: { id: goal.id },
       });
 
       return true;
@@ -156,40 +174,26 @@ async function saveVerdict({
  */
 export async function settleBackgroundPlacement(goalId: string): Promise<void> {
   const goal = await prisma.goal.findUnique({ where: { id: goalId } });
+  const claimed = goal ? await claimCheck(goal) : null;
 
-  if (!goal) {
+  if (!goal || !claimed) {
     return;
   }
 
-  const due = readDue({ goal, state: await loadProfileQuestionState({ userId: goal.userId }) });
+  const verdict = await safeAsync(() =>
+    judgeBackgroundPlacement({
+      ...claimed.evidence,
+      analytics: { contentScope: "personal", distinctId: goal.userId, goalId },
+      goal: toGoalWords(goal),
+      goalKind: goal.kind === "exam" ? "exam" : "learn",
+      levelNote: getString(goal.details, "levelNote"),
+    }),
+  );
 
-  if (!due) {
-    return;
-  }
-
-  const verdict = due.evidence
-    ? await safeAsync(() =>
-        judgeBackgroundPlacement({
-          ...due.evidence,
-          analytics: { contentScope: "personal", distinctId: goal.userId, goalId },
-          goal: toGoalWords(goal),
-          goalKind: goal.kind === "exam" ? "exam" : "learn",
-          levelNote: getString(goal.details, "levelNote"),
-        }),
-      )
-    : null;
-
-  if (verdict?.error) {
-    return;
-  }
-
-  const saved = await saveVerdict({
-    covers: verdict?.data.data.covers ?? null,
-    goalId,
-    source: due.source,
-  });
-
-  if (saved) {
+  if (
+    verdict.data &&
+    (await saveVerdict({ covers: verdict.data.data.covers, goal, source: claimed.source }))
+  ) {
     revalidateCacheTags([getGoalsCacheTag(goal.userId)]);
   }
 }

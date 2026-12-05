@@ -183,7 +183,8 @@ export function getOwnLevel({
   return parsed.success ? parsed.data : fromCefrLevel(stored);
 }
 
-const backgroundVerdictSchema = z.object({ covers: z.boolean(), source: z.string() });
+/** `covers` is null while the check is claimed and unanswered, or after its call failed. */
+const backgroundVerdictSchema = z.object({ covers: z.boolean().nullable(), source: z.string() });
 
 export function readBackgroundVerdict(
   details: unknown,

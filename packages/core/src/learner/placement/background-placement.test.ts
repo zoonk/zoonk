@@ -66,8 +66,8 @@ async function answer(
   });
 }
 
-/** Answers like the nurse in #3569: "nothing yet", then a job and studies in health, then skips the rest. */
-async function answerAsNurse(goalId: string) {
+/** The nurse's answers up to the last About you screen, which the caller sends. */
+async function answerAsNurseUpToTheLastScreen(goalId: string) {
   await answer(goalId, { purpose: "deep", question: "purpose" });
   await answer(goalId, { level: "none", question: "level" });
   await answer(goalId, { question: "targetDate", targetDate: null });
@@ -76,6 +76,11 @@ async function answerAsNurse(goalId: string) {
     answer: { declined: false, job: "ICU nurse", status: "work" },
     question: "work",
   });
+}
+
+/** Answers like the nurse in #3569: "nothing yet", then a job and studies in health, then skips the rest. */
+async function answerAsNurse(goalId: string) {
+  await answerAsNurseUpToTheLastScreen(goalId);
 
   await answer(goalId, {
     answer: { declined: false, studies: [{ field: "health", subject: "Nursing" }] },
@@ -154,6 +159,35 @@ describe("a background in the goal's field", () => {
     expect(judgeBackgroundPlacement).not.toHaveBeenCalled();
     expect(isPlacementSkipped(goal)).toBe(true);
     await expect(plannedSteps(goalId)).resolves.not.toContain("placement");
+  });
+
+  it("pays for one check when the last About you answer arrives twice at once", async () => {
+    mockVerdict(true);
+    const { goalId } = await startGoal();
+    await answerAsNurseUpToTheLastScreen(goalId);
+
+    await Promise.all([
+      answerOnboardingQuestion({ goalId, input: { forever: false, question: "skipProfile" } }),
+      answerOnboardingQuestion({ goalId, input: { forever: false, question: "skipProfile" } }),
+    ]);
+
+    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+
+    expect(judgeBackgroundPlacement).toHaveBeenCalledOnce();
+    expect(isPlacementSkipped(goal)).toBe(false);
+  });
+
+  it("doesn't pay again for a background whose check failed, and keeps the beginner's path", async () => {
+    vi.mocked(judgeBackgroundPlacement).mockRejectedValueOnce(new Error("model unavailable"));
+    const { goalId } = await startGoal();
+
+    await answerAsNurse(goalId);
+    await answer(goalId, { buddy: { kind: "otto", name: null }, question: "buddy" });
+
+    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+
+    expect(judgeBackgroundPlacement).toHaveBeenCalledOnce();
+    expect(isPlacementSkipped(goal)).toBe(true);
   });
 
   it("reads a subject a learner in school names as background", async () => {
