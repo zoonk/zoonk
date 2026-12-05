@@ -39,6 +39,18 @@ export const spokenPracticeAnswerSchema = z.object({
   isCorrect: z.boolean(),
   lesson: z.custom<MistakeLessonReplay>((value) => isJsonObject(value)),
   practiceBlockId: z.string().nullable(),
+  /**
+   * The run the take was part of, so a take nobody moved past settles its run as the learner's next
+   * answer would have.
+   */
+  run: z
+    .object({
+      answerIds: z.array(z.string()),
+      blockId: z.string().optional(),
+      goalId: z.string().optional(),
+      mockId: z.string().optional(),
+    })
+    .nullable(),
   score: z.number(),
   timeZone: z.string(),
   transcript: z.string(),

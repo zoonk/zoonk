@@ -271,6 +271,7 @@ async function recordSpokenPractice({
     isCorrect: drilled.isCorrect,
     lesson,
     practiceBlockId: input.run?.blockId ?? null,
+    run: input.run ?? null,
     score: grade.score,
     timeZone,
     transcript: grade.transcript,

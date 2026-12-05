@@ -3,7 +3,7 @@ import { type Goal, prisma } from "@zoonk/db";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../cache/tags";
-import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { findGoalFor } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { celebrateProgress } from "../milestones/celebrate-progress";
 import { assembleStory, withLiveAwards } from "../sessions/_utils/completion-story";
@@ -13,7 +13,7 @@ import {
   studyCompletionQueueSchema,
 } from "../sessions/completion-queue-contract";
 import { type CompletionStory } from "../sessions/completion-story-contract";
-import { finishStudyBlock } from "../sessions/finish-study-block";
+import { finishStudyBlockFor } from "../sessions/finish-study-block";
 import { loadMissionMomentFacts } from "../sessions/missions/mission-moment";
 import { settleLearnerMissions } from "../sessions/missions/settle-learner-missions";
 import { type ProgressCelebration } from "../sessions/progress-celebration";
@@ -47,12 +47,18 @@ export type FinishMistakePracticeResult =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-async function resolveGoal(goalId: string | undefined): Promise<Goal | "notFound" | null> {
+async function resolveGoal({
+  goalId,
+  userId,
+}: {
+  goalId: string | undefined;
+  userId: string;
+}): Promise<Goal | "notFound" | null> {
   if (!goalId) {
     return null;
   }
 
-  const owned = await findOwnedGoal(goalId);
+  const owned = await findGoalFor({ goalId, userId });
   return owned.status === "ready" ? owned.goal : "notFound";
 }
 
@@ -169,7 +175,7 @@ async function loadCompletionScope(
   }
 
   const scope = block ? block.session : mock;
-  const goal = scope ? scope.goal : await resolveGoal(input.goalId);
+  const goal = scope ? scope.goal : await resolveGoal({ goalId: input.goalId, userId });
 
   if (goal === "notFound") {
     return { status: "notFound" as const };
@@ -244,26 +250,27 @@ async function finishPracticeBlock({
     userId,
   });
 
-  const finished = await finishStudyBlock({
+  const finished = await finishStudyBlockFor({
     blockId: block.block.id,
     input: { timeZone },
     sessionId: block.session.id,
+    userId,
   });
 
   return finished.status === "ready" ? finished.completion : null;
 }
 
-/** Send every answer so far after each answer and once more with ended=true on stop; retries count only fresh answers. */
-export async function finishMistakePractice(
-  input: MistakePracticeFinishInput,
-): Promise<FinishMistakePracticeResult> {
-  const session = await getSession();
-
-  if (!session) {
-    return { status: "unauthorized" };
-  }
-
-  const userId = session.user.id;
+/**
+ * Internal: `userId` must come from a session, or a held take's own row when the daily sweep settles
+ * a notebook run the learner left after that take.
+ */
+export async function settleMistakePractice({
+  input,
+  userId,
+}: {
+  input: MistakePracticeFinishInput;
+  userId: string;
+}): Promise<Exclude<FinishMistakePracticeResult, { status: "unauthorized" }>> {
   const held = await resolveHeldAnswers({ input, userId });
 
   const scope = await loadCompletionScope(
@@ -342,4 +349,15 @@ export async function finishMistakePractice(
     result: { ...result, ...celebration, hasMorePractice, missionMoment, queue, story },
     status: "ready",
   };
+}
+
+/** Send every answer so far after each answer and once more with ended=true on stop; retries count only fresh answers. */
+export async function finishMistakePractice(
+  input: MistakePracticeFinishInput,
+): Promise<FinishMistakePracticeResult> {
+  const session = await getSession();
+
+  return session
+    ? settleMistakePractice({ input, userId: session.user.id })
+    : { status: "unauthorized" };
 }
