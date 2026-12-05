@@ -72,7 +72,8 @@ type RawChange = {
   weekdays: number[] | null;
 };
 
-export type PlanEditSkill = { area: string; name: string; skillId: string };
+/** `subject`: the notice heading its topics fall under in its area, when the notice has headings. */
+export type PlanEditSkill = { area: string; name: string; skillId: string; subject?: string };
 
 type Context = {
   dailyMinutesLimits: { min: number; max: number };
