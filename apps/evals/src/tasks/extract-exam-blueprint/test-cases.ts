@@ -199,7 +199,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { count: 1, kind: "writtenTask", points: 4 },
         { count: 6, kind: "writtenTasks" },
         { kind: "scale", max: 100, min: 0 },
-        /** Tasks 5, 6, 9, 10, 14, 15, 17 and 18 earn 2 points; a mock that scores them 1 is wrong. */
+        /** Tasks 5, 6, 9, 10, 14, 15, 17 and 18 earn 2 points. */
         { kind: "markingRow", part: [], points: 2 },
         { kind: "timeLimit", minutes: 235 },
       ],

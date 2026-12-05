@@ -12,7 +12,6 @@ import taskPrompt from "./extract-question-formats.prompt.md";
 import { isSameFormat } from "./format-words";
 import { partialCreditSchema } from "./partial-credit";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
-import { withSharedClockSitting } from "./shared-clock-sections";
 import { withWrittenTestSubjects } from "./written-test-subjects";
 
 /**
@@ -252,10 +251,8 @@ export function applyQuestionFormats({
   extraction: BlueprintExtraction;
   found: Parameters<typeof mergeQuestionFormats>[0]["found"];
 }): BlueprintExtraction {
-  return withWrittenTestSubjects(
-    withSharedClockSitting({
-      ...extraction,
-      formats: mergeQuestionFormats({ found, read: extraction.formats }),
-    }),
-  );
+  return withWrittenTestSubjects({
+    ...extraction,
+    formats: mergeQuestionFormats({ found, read: extraction.formats }),
+  });
 }

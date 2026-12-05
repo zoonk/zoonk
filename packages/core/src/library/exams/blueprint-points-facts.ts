@@ -1,4 +1,5 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
+import { normalizeString } from "@zoonk/utils/string";
 import { FORMAT_WORDS, type FactEntry, describePoints, toFacts } from "./blueprint-fact-claims";
 import {
   type ExtractionDocument,
@@ -37,13 +38,20 @@ function describePenalty(row: MarkingRow & { wrongPoints: number }): string {
 
 type PointsSource = { documents: ExtractionDocument[]; found: Passage[]; scoring: Scoring };
 
+/** A row sharing its part and format with another covers only some of their questions. */
+export function isPartialRow({ row, rows }: { row: MarkingRow; rows: readonly MarkingRow[] }) {
+  const scope = (item: MarkingRow) => [normalizeString(item.part ?? ""), item.format].join("|");
+  return rows.some((other) => other !== row && scope(other) === scope(row));
+}
+
 function markingFacts({ documents, found, scoring }: PointsSource): FactEntry[] {
   return scoring.marking.flatMap((row, index) => {
     const id = `mock.scoring.marking.${index}`;
     const scope = describeRowScope(row);
-    // A row that counts its questions covers only those, and the check reads "a right answer" as every one.
-    const answer =
-      row.questions === null ? "a right answer" : "a right answer to some of its questions";
+    // The check reads "a right answer" as every one in the scope.
+    const answer = isPartialRow({ row, rows: scoring.marking })
+      ? "a right answer to some of its questions"
+      : "a right answer";
 
     return toFacts({
       claims: [

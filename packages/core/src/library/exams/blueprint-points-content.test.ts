@@ -250,6 +250,45 @@ describe("the points a notice gives", () => {
     ).toBeUndefined();
   });
 
+  it("never widens a written test's row to the whole exam, though its count matches", () => {
+    const written = { ...PART_P3, name: "Parte escrita", questions: 100 };
+    const row = { ...ROW_P1, part: "Parte escrita", points: 10 };
+    const base = extractionWith({ marking: [row], parts: [written] }, undefined, 100);
+    const [objective] = base.mock!.sections;
+
+    const extraction = {
+      ...base,
+      mock: {
+        ...base.mock!,
+        sections: [objective!, { ...objective!, kind: "written" as const, name: "Parte escrita" }],
+      },
+    };
+
+    const facts = listBlueprintFacts({ documents: DOCUMENTS, extraction });
+
+    const content = toBlueprintContent({
+      documents: DOCUMENTS,
+      extraction,
+      facts,
+      noticeUrl: null,
+      sourceHash: "hash",
+      supportedIds: facts.map((fact) => fact.id),
+    });
+
+    expect(content.structure.mock?.scoring.marking).toBeUndefined();
+  });
+
+  it("drops a row for some of its part's questions when the check didn't support its count", () => {
+    const twoPoint = { ...ROW_P1, points: 2, questions: 10 };
+
+    const scoring = readScoring({
+      keep: (id) => id !== "mock.scoring.marking.0.questions",
+      scoring: { marking: [ROW_P1, twoPoint] },
+    });
+
+    expect(scoring?.marking).toMatchObject([{ part: P1, points: 2, questions: 10 }]);
+  });
+
   it("drops a minimum above its test's maximum or over 100%, and a test with nothing left", () => {
     const scoring = readScoring({
       scoring: {

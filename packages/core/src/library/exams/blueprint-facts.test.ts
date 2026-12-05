@@ -71,28 +71,33 @@ describe(listBlueprintFacts, () => {
     );
   });
 
-  it("claims a counted marking row's points for some questions, never for every answer", () => {
+  it("claims a row's points for some questions when another row scores the same part", () => {
     const extraction = blueprintExtraction();
     const passages = [{ document: 1, passage: NOTICE.slice(0, 40) }];
 
-    const row = { format: null, part: null, passages, points: 2, select: null, wrongPoints: null };
+    const row = {
+      format: null,
+      part: null,
+      passages,
+      points: 1,
+      questions: 12,
+      select: null,
+      wrongPoints: null,
+    };
 
-    const statement = (questions: number | null) =>
+    const statement = (marking: (typeof row)[]) =>
       listBlueprintFacts({
         documents: DOCUMENTS,
         extraction: {
           ...extraction,
-          mock: {
-            ...extraction.mock!,
-            scoring: { ...extraction.mock!.scoring, marking: [{ ...row, questions }] },
-          },
+          mock: { ...extraction.mock!, scoring: { ...extraction.mock!.scoring, marking } },
         },
       }).find((fact) => fact.id === "mock.scoring.marking.0")?.statement;
 
-    expect(statement(null)).toBe("In the whole exam, a right answer earns 2 points");
+    expect(statement([row])).toBe("In the whole exam, a right answer earns 1 point");
 
-    expect(statement(4)).toBe(
-      "In the whole exam, a right answer to some of its questions earns 2 points",
+    expect(statement([row, { ...row, points: 2, questions: 8 }])).toBe(
+      "In the whole exam, a right answer to some of its questions earns 1 point",
     );
   });
 
