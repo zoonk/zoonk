@@ -8,7 +8,7 @@ import { applyPartNumbers, listPartPairs } from "@zoonk/core/library/exams/part-
 import { type EvalDocument, loadDocument } from "../extract-exam-blueprint/generate";
 
 /** A subject as the exam's reading found it: its part, the other parts that test it, its count. */
-export type PartSubject = {
+type PartSubject = {
   group: string;
   name: string;
   otherGroups?: string[];
