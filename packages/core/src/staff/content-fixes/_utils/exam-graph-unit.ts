@@ -38,7 +38,11 @@ function listRemovedSkills(changes: readonly StoredChange[]): string[] {
  */
 export async function oweExamGraphPlanRepair(
   tx: TransactionClient,
-  { changes, context, graphId }: { changes: readonly StoredChange[]; context: FixContext; graphId: string },
+  {
+    changes,
+    context,
+    graphId,
+  }: { changes: readonly StoredChange[]; context: FixContext; graphId: string },
 ): Promise<void> {
   const { examBlueprintId } = await tx.examSkillGraph.findUniqueOrThrow({
     select: { examBlueprintId: true },
@@ -49,7 +53,11 @@ export async function oweExamGraphPlanRepair(
     db: tx,
     followUps: [
       {
-        input: { examBlueprintId, fixId: context.fixId, removedSkillIds: listRemovedSkills(changes) },
+        input: {
+          examBlueprintId,
+          fixId: context.fixId,
+          removedSkillIds: listRemovedSkills(changes),
+        },
         kind: "repairExamGraphPlans",
       },
     ],

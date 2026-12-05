@@ -22,11 +22,11 @@ import { type LessonContentInput, lessonContentWorkflow } from "../lessons/lesso
 import { getChapterMindMapToken, toChapterMindMapInput } from "../mind-maps/chapter-mind-map-input";
 import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
 import { alphabetReviewWorkflow } from "../quality/alphabet-review-workflow";
+import { startResearchUploadAnswer } from "../research/answer-research-upload-workflow";
 import {
   examNoticePlansWorkflow,
   getExamGraphFixPlansToken,
 } from "../research/exam-notice-plans-workflow";
-import { startResearchUploadAnswer } from "../research/answer-research-upload-workflow";
 import { sourceVisibilityWorkflow } from "../research/source-visibility-workflow";
 import { startOrResumeResearch } from "../research/start-or-resume-research";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";

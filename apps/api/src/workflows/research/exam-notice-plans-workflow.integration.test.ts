@@ -122,7 +122,11 @@ describe(examNoticePlansWorkflow, () => {
       skillFixture(),
     ]);
 
-    const goal = await goalFixture({ examBlueprintId: blueprint.id, kind: "exam", userId: user.id });
+    const goal = await goalFixture({
+      examBlueprintId: blueprint.id,
+      kind: "exam",
+      userId: user.id,
+    });
     const [first, second] = plannedSkills([budgets, taxes]);
     const kept = { ...first, area: "Finance", skillId: budgets.id, topics: ["Budgets"] };
 
