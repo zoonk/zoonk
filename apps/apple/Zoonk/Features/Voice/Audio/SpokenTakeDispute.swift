@@ -288,7 +288,7 @@ struct SpokenDisputedVerdict: View {
   }
 }
 
-/// "Send recording" under a disputed verdict's ask, or its "Send again" after a failed send: the
+/// "Send recording" under a disputed verdict's ask, or its "Try sending again" after a failed send: the
 /// band's foot, so it stays in reach while the band's words scroll.
 struct SpokenRecordingButton: View {
   let dispute: SpokenTakeDispute
@@ -298,7 +298,7 @@ struct SpokenRecordingButton: View {
       BusyButton(isBusy: dispute.recording == .sending, action: dispute.sendRecording) {
         if dispute.recording == .failed {
           Text(
-            "Send again", tableName: "Voice",
+            "Try sending again", tableName: "Voice",
             comment:
               "Button that sends the learner's recording to our team again, after the first send failed."
           )
