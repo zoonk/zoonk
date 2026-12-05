@@ -724,11 +724,7 @@ struct LessonPlayerState: Equatable, Sendable {
       misses.remove(at: miss)
     }
 
-    result.isDisputed = true
-    result.checked = false
-    result.correctAnswer = nil
-    result.feedback = nil
-    result.score = nil
+    result.countNeitherWay()
     results[stepId] = result
   }
 
@@ -1238,7 +1234,7 @@ struct LessonPlayerState: Equatable, Sendable {
   /// they haven't touched, other than the one in play, show the run's answers, and a check it
   /// missed once comes back at the end.
   private mutating func fillUntouched(from known: [LessonRunAnswer], workedStepIds: Set<String>) {
-    for answer in known.reversed() {
+    for answer in known.reversed() where answer.counts {
       firstVerdicts[answer.stepId] = answer.isCorrect
       firstVerdictAttemptIds[answer.stepId] = answer.result.attemptId
     }
@@ -1258,7 +1254,7 @@ struct LessonPlayerState: Equatable, Sendable {
     }.map(\.element)
     let lessonQueue = quickCheck?.returnQueue ?? queue
     let owed = firsts.map(\.stepId).filter { id in
-      let tries = saved.filter { $0.stepId == id }
+      let tries = saved.filter { $0.stepId == id && $0.counts }
       return steps[id]?.isRetried == true && tries.count == 1 && tries.first?.isCorrect == false
         && lessonQueue.filter { $0 == id }.count == 1
     }
@@ -1303,24 +1299,28 @@ struct LessonPlayerState: Equatable, Sendable {
     skipRestore = nil
 
     let missedOnce = queue.filter { id in
-      let tries = known.filter { $0.stepId == id }
+      let tries = known.filter { $0.stepId == id && $0.counts }
       return steps[id]?.isRetried == true && tries.count == 1 && tries.first?.isCorrect == false
     }
 
     let ids = known.map(\.stepId)
     let answeredMoreThanOnce = Set(
       ids.enumerated().filter { index, id in ids.firstIndex(of: id) != index }.map(\.element))
-    let firsts = known.enumerated().filter { index, answer in
-      ids.firstIndex(of: answer.stepId) == index
+    // A disputed take keeps its screen answered and counts neither way: the first verdict is the
+    // first take that counts.
+    let counted = known.filter(\.counts)
+    let firstCounted = counted.enumerated().filter { index, answer in
+      counted.firstIndex { $0.stepId == answer.stepId } == index
     }.map(\.element)
     let lessonLength = queue.count
     queue += missedOnce
-    firstVerdicts = Dictionary(uniqueKeysWithValues: firsts.map { ($0.stepId, $0.isCorrect) })
+    firstVerdicts = Dictionary(
+      uniqueKeysWithValues: firstCounted.map { ($0.stepId, $0.isCorrect) })
     firstVerdictAttemptIds = Dictionary(
-      uniqueKeysWithValues: firsts.compactMap { first in
+      uniqueKeysWithValues: firstCounted.compactMap { first in
         first.result.attemptId.map { (first.stepId, $0) }
       })
-    answerOrder = firsts.map(\.stepId)
+    answerOrder = firstCounted.map(\.stepId)
     retried = answeredMoreThanOnce.union(missedOnce)
 
     for answer in known {

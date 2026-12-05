@@ -1673,6 +1673,36 @@ final class LessonPlayerHelpTests: XCTestCase {
     XCTAssertNil(state.hyperdriveStreak(for: "two"), "the miss broke the streak")
   }
 
+  func testATakeDisputedInAnEarlierSittingStaysAnsweredAndCountsNeitherWay() throws {
+    var state = LessonPlayerState(
+      lessonId: "lesson",
+      steps: [
+        try step(check(id: "one")), try step(check(id: "two")), try step(spokenStep("say")),
+        try step(check(id: "three")),
+      ])
+    var disputed = spokenMiss(attemptId: "take")
+    disputed.countNeitherWay()
+    let earlier = Date(timeIntervalSinceNow: -60)
+
+    state.startRun(
+      runId: "run",
+      answers: [
+        runAnswer("one", isCorrect: true), runAnswer("two", isCorrect: true),
+        LessonRunAnswer(stepId: "say", answeredAt: earlier, answer: nil, result: disputed),
+      ])
+
+    XCTAssertEqual(state.currentStep?.id, "three", "the sentence isn't asked again")
+    XCTAssertEqual(state.firstVerdicts, ["one": true, "two": true])
+    XCTAssertEqual(state.segments[2], .read)
+    let result = try XCTUnwrap(state.results["say"])
+    let step = try XCTUnwrap(state.steps["say"])
+    XCTAssertEqual(LessonVerdict.of(result, step: step).name, "notCounted")
+
+    try answer(&state, right: true)
+    XCTAssertEqual(state.hyperdriveStreak(for: "three"), 3, "the take broke no streak")
+    XCTAssertEqual(state.answeredCount, 3)
+  }
+
   private func spokenMiss(attemptId: String) -> LessonStepResult {
     var result = LessonStepResult(
       isCorrect: false, answerText: "Bonsoir", correctAnswer: "Bonjour",
