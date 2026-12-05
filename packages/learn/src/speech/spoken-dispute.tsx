@@ -1,11 +1,13 @@
 "use client";
 
+import { BottomBarBandFoot } from "@zoonk/ui/components/bottom-bar-band";
 import { Button } from "@zoonk/ui/components/button";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { SteadyLabel } from "../_components/steady-label";
 import { findNextBarControl, useFocusOnRemovedControl } from "../_components/suggestion-focus";
+import { TASK_WRAPPING_ACTION_CLASS } from "../_components/task-layout";
 import { VerdictBarHeader, VerdictBarVerdict } from "../_components/verdict-bar";
 import { VerdictBarAction } from "../_components/verdict-bar-action";
 
@@ -174,37 +176,48 @@ export function useSpokenDisputeNote(dispute: SpokenDispute | null | undefined):
 
 type RecordingSend = "failed" | "idle" | "notWanted" | "sending" | "sent";
 
-/** The ask's row while the take can still be sent: the line and its button. */
-function AskRow({ onSend, send }: { onSend: () => void; send: RecordingSend }) {
+/** Balanced, so it never leaves a word or two alone on its last line. */
+function AskLine() {
   const t = useExtracted();
 
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-      <p className="min-w-0 flex-[1_1_8em] text-base leading-6">
-        {t({
-          description:
-            "After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer.",
-          message: "Our team can listen to this recording and fix how we check speech.",
-        })}
-      </p>
+    <p className="mt-3 text-base leading-6 text-balance">
+      {t({
+        description:
+          "After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer.",
+        message: "Our team can listen to this recording and fix how we check speech.",
+      })}
+    </p>
+  );
+}
 
-      <Button busy={send === "sending"} className="shrink-0" onClick={onSend} variant="outline">
-        <SteadyLabel
-          labels={[
-            t({
-              description:
-                "Button that sends the recording of the learner's spoken answer to our team.",
-              message: "Send recording",
-            }),
-            t({
-              description: "Button after sending the learner's recording to our team failed.",
-              message: "Try again",
-            }),
-          ]}
-          shown={send === "failed" ? 1 : 0}
-        />
-      </Button>
-    </div>
+/** As wide as its widest label, so "Try again" moves nothing; past the line's width it wraps. */
+function SendButton({ onSend, send }: { onSend: () => void; send: RecordingSend }) {
+  const t = useExtracted();
+
+  return (
+    <Button
+      busy={send === "sending"}
+      className={TASK_WRAPPING_ACTION_CLASS}
+      onClick={onSend}
+      size="lg"
+      variant="outline"
+    >
+      <SteadyLabel
+        labels={[
+          t({
+            description:
+              "Button that sends the recording of the learner's spoken answer to our team.",
+            message: "Send recording",
+          }),
+          t({
+            description: "Button after sending the learner's recording to our team failed.",
+            message: "Try again",
+          }),
+        ]}
+        shown={send === "failed" ? 1 : 0}
+      />
+    </Button>
   );
 }
 
@@ -223,9 +236,10 @@ function RecordingSent() {
 }
 
 /**
- * The one line under "Not counted": the ask to send that take, then that it was sent. Where the
- * row is too narrow for both, the button goes under the ask. Once the button leaves, focus goes to
- * the screen's main action and the bar's live region reads what replaced it.
+ * The one line under "Not counted": the ask to send that take, then that it was sent. Its button
+ * is the band's foot (`BottomBarBandFoot`), on its own line under the ask and outside the words
+ * that scroll, so it stays in reach at any text size. Once the button leaves, focus goes to the
+ * screen's main action and the bar's live region reads what replaced it.
  */
 function RecordingAsk({
   dispute,
@@ -235,11 +249,11 @@ function RecordingAsk({
   sendRecording: SpokenTakeRequests["sendRecording"] | undefined;
 }) {
   const [send, setSend] = useState<RecordingSend>("idle");
-  const ask = useRef<HTMLDivElement>(null);
+  const foot = useRef<HTMLDivElement>(null);
   const { audio, takeId } = dispute;
 
-  useFocusOnRemovedControl(ask, (removed) =>
-    findNextBarControl(ask.current?.closest("[data-slot=verdict-bar]") ?? null, removed),
+  useFocusOnRemovedControl(foot, (removed) =>
+    findNextBarControl(foot.current?.closest("[data-slot=bottom-bar-band]") ?? null, removed),
   );
 
   const asks = dispute.recording === "wanted" && audio !== null && sendRecording !== undefined;
@@ -258,13 +272,17 @@ function RecordingAsk({
     setSend(outcome === "stored" ? "sent" : outcome);
   };
 
+  const shows = asks && send !== "sent" && send !== "notWanted";
+
   return (
-    <div className="contents" ref={ask}>
+    <>
       {send === "sent" && <RecordingSent />}
-      {asks && send !== "sent" && send !== "notWanted" && (
-        <AskRow onSend={() => void press()} send={send} />
-      )}
-    </div>
+      {shows && <AskLine />}
+
+      <BottomBarBandFoot ref={foot}>
+        {shows && <SendButton onSend={() => void press()} send={send} />}
+      </BottomBarBandFoot>
+    </>
   );
 }
 

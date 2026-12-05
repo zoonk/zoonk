@@ -2,6 +2,7 @@ import { type PronunciationReviewsView } from "@zoonk/core/language/pronunciatio
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
 import { PronunciationReviewScreen } from "@zoonk/learn/language/pronunciation/pronunciation-review-screen";
 import { type SpokenTakeRequests } from "@zoonk/learn/speech/spoken-dispute";
+import { settleAnimations } from "@zoonk/testing/accessibility/scan";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { atLargeTextOnSmallPhone, cutOffLabels } from "../_test-utils/large-text";
@@ -55,14 +56,23 @@ async function sayIt() {
   await page.getByRole("button", { name: /^Stop/u }).click();
 }
 
+/** The first match on screen: Explain's sheet keeps a hidden copy of the verdict. */
 function box(selector: string) {
-  return document.querySelector(selector)?.getBoundingClientRect() ?? new DOMRect();
+  const boxes = [...document.querySelectorAll(selector)].map((match) =>
+    match.getBoundingClientRect(),
+  );
+
+  return boxes.find((found) => found.height > 0) ?? new DOMRect();
 }
 
 const BAR_WORD = "[data-slot='bottom-bar'] [data-slot='verdict-word']";
 
-/** What of the verdict's own line the task's top bar hides: nothing while the bar stays under it. */
-function verdictLineUnderTopBar() {
+/**
+ * What of the verdict's own line the task's top bar hides once the bar has stopped rising: nothing
+ * while the bar stays under it.
+ */
+async function verdictLineUnderTopBar() {
+  await expect.poll(() => settleAnimations(1000)).toBe(0);
   const top = box("[data-task-header]").bottom;
   const bar = box("[data-slot='bottom-bar']").top;
   const word = box(BAR_WORD);
@@ -75,6 +85,20 @@ function verdictLineUnderTopBar() {
 }
 
 const CLEAR = { barReachesUnder: 0, wordCovered: false };
+
+/** Whether "Send recording" can be pressed once the band scrolls to it, as a learner would. */
+function sendInReach() {
+  const send = document.querySelector("[data-slot='bottom-bar-band-foot'] button");
+
+  if (!send) {
+    return false;
+  }
+
+  send.scrollIntoView({ block: "nearest" });
+  const at = send.getBoundingClientRect();
+
+  return send.contains(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2));
+}
 
 function renderSayItAgain() {
   renderLearnScreen(
@@ -103,7 +127,7 @@ function renderSayItAgain() {
 }
 
 describe("a wrong spoken verdict on a 320 px phone with large text", () => {
-  it("keeps the lesson's verdict line under the top bar and “I said it right” on screen at 200% text", async () => {
+  it("keeps the lesson's verdict line under the top bar, “I said it right” on screen and “Send recording” in reach, at 200% text", async () => {
     allowMicrophone();
     await atLargeTextOnSmallPhone();
     const lesson = buildLesson([spokenAnswerStep(), teachingStep("summary")]);
@@ -123,7 +147,7 @@ describe("a wrong spoken verdict on a 320 px phone with large text", () => {
     await expect.element(action).toBeVisible();
 
     expect(cutOffLabels()).toStrictEqual([]);
-    expect(verdictLineUnderTopBar()).toStrictEqual(CLEAR);
+    await expect(verdictLineUnderTopBar()).resolves.toStrictEqual(CLEAR);
 
     // Too wide beside the verdict's word, the action takes the next line, still at its end.
     const header = box("[data-slot='verdict-header']");
@@ -134,11 +158,12 @@ describe("a wrong spoken verdict on a 320 px phone with large text", () => {
     await action.click();
     await expect.element(page.getByRole("heading", { name: "Not counted" })).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Send recording" })).toBeInTheDocument();
-    expect(verdictLineUnderTopBar()).toStrictEqual(CLEAR);
+    await expect(verdictLineUnderTopBar()).resolves.toStrictEqual(CLEAR);
+    expect(sendInReach()).toBe(true);
 
     await page.getByRole("button", { name: "Send recording" }).click();
     await expect.element(page.getByText("Recording sent")).toBeVisible();
-    expect(verdictLineUnderTopBar()).toStrictEqual(CLEAR);
+    await expect(verdictLineUnderTopBar()).resolves.toStrictEqual(CLEAR);
   });
 
   // English "Try again" runs as wide at 300% text as Portuguese "Tentar de novo" does at 200%.
@@ -155,17 +180,18 @@ describe("a wrong spoken verdict on a 320 px phone with large text", () => {
     expect(cutOffLabels()).toStrictEqual([]);
   });
 
-  it("keeps 'Say it again''s verdict line under the top bar at 200% text", async () => {
+  it("keeps 'Say it again''s verdict line under the top bar and “Send recording” in reach at 200% text", async () => {
     allowMicrophone();
     await atLargeTextOnSmallPhone();
     renderSayItAgain();
 
     await sayIt();
     await expect.element(page.getByRole("button", { name: "I said it right" })).toBeVisible();
-    expect(verdictLineUnderTopBar()).toStrictEqual(CLEAR);
+    await expect(verdictLineUnderTopBar()).resolves.toStrictEqual(CLEAR);
 
     await page.getByRole("button", { name: "I said it right" }).click();
     await expect.element(page.getByRole("heading", { name: "Not counted" })).toBeVisible();
-    expect(verdictLineUnderTopBar()).toStrictEqual(CLEAR);
+    await expect(verdictLineUnderTopBar()).resolves.toStrictEqual(CLEAR);
+    expect(sendInReach()).toBe(true);
   });
 });
