@@ -5,6 +5,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { parseCourseLandingPageContent } from "../../../courses/course-landing-page";
 import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
+import { retitleLessonPlanItems } from "../../../plans/_utils/retitle-lesson-plan-items";
 import {
   type Json,
   PRIVATE_CONTENT,
@@ -26,7 +27,7 @@ import {
   toRevertedSet,
   toSetProposal,
 } from "./fix-handler";
-import { extraData } from "./text-row-fields";
+import { clearedDescription, extraData } from "./text-row-fields";
 
 type TextModel = "Chapter" | "Course" | "Lesson";
 
@@ -273,12 +274,6 @@ function textData(fields: readonly { after: unknown; field: string }[]) {
   };
 }
 
-function clearedDescription(fields: readonly { after: unknown; field: string }[]) {
-  return fields.some(({ after, field }) => field === "description" && after === null)
-    ? { description: null }
-    : {};
-}
-
 async function applyText(
   tx: TransactionClient,
   { fields, id, model }: { fields: readonly FieldChange[]; id: string; model: TextModel },
@@ -299,7 +294,12 @@ async function applyText(
     return;
   }
 
-  await tx.lesson.update({ data: { ...textData(fields), ...extraData(fields) }, where });
+  const data = textData(fields);
+  await tx.lesson.update({ data: { ...data, ...extraData(fields) }, where });
+
+  if (data.title) {
+    await retitleLessonPlanItems(tx, { lessonId: id, title: data.title });
+  }
 }
 
 /** Plans read a chapter's or lesson's title, never its description or summary. */

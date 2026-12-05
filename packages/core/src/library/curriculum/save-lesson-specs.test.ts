@@ -166,7 +166,7 @@ describe(saveLessonSpecs, () => {
     expect(stored).toMatchObject({
       canDo: temperatureSpec().canDo,
       specStatus: "completed",
-      title: "Temperatures",
+      title: temperatureSpec().title,
     });
 
     expect(split).toMatchObject({
@@ -179,6 +179,61 @@ describe(saveLessonSpecs, () => {
       expect.objectContaining({ plannedAt: expect.any(String) }),
       expect.objectContaining({ plannedAt: expect.any(String) }),
     ]);
+  });
+
+  it("names a split lesson for the part it keeps, in its pending plan items too", async () => {
+    const { chapter, first } = await chapterWithLessons();
+    const user = await userFixture();
+    const goal = await goalFixture({ userId: user.id });
+    const plan = await planFixture({ goalId: goal.id });
+    const part = splitPart("Temperatures below zero");
+
+    const [todo, done] = await Promise.all([
+      planItemFixture({
+        lessonId: first.id,
+        planId: plan.id,
+        position: 0,
+        titleSnapshot: first.title,
+      }),
+      planItemFixture({
+        lessonId: first.id,
+        planId: plan.id,
+        position: 1,
+        status: "done",
+        titleSnapshot: first.title,
+      }),
+    ]);
+
+    const workflowRunId = randomUUID();
+    await claimLibraryGeneration({ id: first.id, target: "lessonSpec", workflowRunId });
+    const kept = temperatureSpec();
+
+    await saveLessonSpecs({
+      homeChapterId: chapter.id,
+      lessonId: first.id,
+      provenance,
+      scope,
+      specs: [kept, part],
+      workflowRunId,
+    });
+
+    const [lesson, items] = await Promise.all([
+      prisma.lesson.findUniqueOrThrow({ where: { id: first.id } }),
+      prisma.planItem.findMany({ where: { id: { in: [todo.id, done.id] } } }),
+    ]);
+
+    expect(lesson).toMatchObject({
+      description: kept.description,
+      normalizedTitle: normalizeString(kept.title),
+      title: kept.title,
+    });
+
+    expect(new Map(items.map((item) => [item.id, item.titleSnapshot]))).toStrictEqual(
+      new Map([
+        [todo.id, kept.title],
+        [done.id, first.title],
+      ]),
+    );
   });
 
   it("resolves several split parts together, with one search-terms call for their skills and one for the lessons", async () => {
