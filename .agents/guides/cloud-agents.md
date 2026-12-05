@@ -17,5 +17,6 @@ Set variables in the platform's environment variables, which commands read like 
 
 - `AI_GATEWAY_API_KEY`: everything that generates, such as plans, lessons, grading and speech. Use the team's development key, which has a monthly budget. On Codex it can be a network secret for `ai-gateway.vercel.sh` instead, so the machine never holds it: commands see a placeholder, the AI SDK sends that as its bearer token, and Codex's proxy swaps in the key. Leaving the variable unset doesn't work there, since the SDK then looks for a Vercel OIDC token and fails before sending anything.
 - `OPENAI_API_KEY`: live language calls (GPT-Live) only.
+- `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`: the speech recognizer that rechecks words a spoken answer's grader flags. Without them grading runs on the language models alone. The agent also needs `<region>.api.cognitive.microsoft.com` allowed.
 - Vercel Blob (uploads, generated pictures and audio) signs in through a linked Vercel project, so it needs a Vercel login ([AI Gateway and Blob](local-app.md#ai-gateway-and-blob)); agents usually run without it.
 - `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` for checkout, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for Google sign-in, and the `APPLE_*` keys for Apple sign-in and App Store purchases, each only for that flow. Sign-in codes go to the local mailbox without a mailer key.

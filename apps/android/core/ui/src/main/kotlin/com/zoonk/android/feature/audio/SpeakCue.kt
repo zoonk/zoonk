@@ -41,10 +41,11 @@ fun SpeakCue(
     recorder: VoiceRecorder,
     checking: Boolean,
     modifier: Modifier = Modifier,
+    prompt: String? = stringResource(R.string.audio_say_when_cue_appears),
 ) {
     val status by recorder.state.collectAsStateWithLifecycle()
     val levels by recorder.levels.collectAsStateWithLifecycle()
-    SpeakCue(status, checking, { levels }, modifier)
+    SpeakCue(status, checking, { levels }, modifier, prompt)
 }
 
 // TalkBack speech during recording would be captured in the take.
@@ -54,6 +55,7 @@ fun SpeakCue(
     checking: Boolean,
     levels: () -> List<Float>,
     modifier: Modifier = Modifier,
+    prompt: String? = stringResource(R.string.audio_say_when_cue_appears),
 ) {
     val recording = status as? VoiceRecorder.Status.Recording
     val acquiring = status == VoiceRecorder.Status.Acquiring
@@ -66,9 +68,9 @@ fun SpeakCue(
         contentAlignment = Alignment.CenterStart,
     ) {
         CueLabel(
-            stringResource(R.string.audio_say_when_cue_appears),
+            prompt.orEmpty(),
             MaterialTheme.colorScheme.onSurfaceVariant,
-            visible = !live && !acquiring && !checking,
+            visible = prompt != null && !live && !acquiring && !checking,
         )
         CueTrack(
             stringResource(R.string.audio_microphone_getting_ready),

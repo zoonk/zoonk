@@ -32,9 +32,9 @@ import { RecordCue } from "../../speech/record-cue";
 import { type RecordProblem, useRecordNote } from "../../speech/record-note";
 import { PronunciationReviewEmpty } from "./pronunciation-review-empty";
 import {
-  PronunciationWord,
-  WordReplayButton,
-  useWordListen,
+  PronunciationSentence,
+  SentenceReplayButton,
+  useSentenceListen,
   useWordRecorder,
 } from "./pronunciation-word-card";
 import { type PronunciationRoundActions, usePronunciationRound } from "./use-pronunciation-round";
@@ -48,11 +48,12 @@ const PERCENT = 100;
 
 /**
  * A take's verdict, placed in the bar as a lesson's is. On a miss its one line is what we heard,
- * struck, beside the word.
+ * struck, beside the word, or the word alone when we didn't hear it.
  */
 function GradeVerdict({ grade, word }: { grade: PronunciationAnswerGrade; word: string }) {
   const t = useExtracted();
   const tone = grade.isCorrect ? "right" : "wrong";
+  const miss = grade.pieces.find((piece) => piece.status && piece.status !== "correct");
 
   return (
     <BottomBarBand arrives tone={tone}>
@@ -61,15 +62,17 @@ function GradeVerdict({ grade, word }: { grade: PronunciationAnswerGrade; word: 
           <VerdictBarVerdict verdict={grade.isCorrect ? "correct" : "incorrect"} />
         </VerdictBarHeader>
 
-        {!grade.isCorrect && grade.transcript && (
+        {miss?.heard && (
           <>
             <VerdictBarAnswer>
-              <VerdictBarStruck>{grade.transcript}</VerdictBarStruck>{" "}
+              <VerdictBarStruck>{miss.heard}</VerdictBarStruck>{" "}
               <VerdictBarFix>{word}</VerdictBarFix>
             </VerdictBarAnswer>
-            <p className="sr-only">{t("We heard “{heard}”", { heard: grade.transcript })}</p>
+            <p className="sr-only">{t("We heard “{heard}”", { heard: miss.heard })}</p>
           </>
         )}
+
+        {miss && !miss.heard && <VerdictBarAnswer missing>{word}</VerdictBarAnswer>}
       </VerdictBar>
     </BottomBarBand>
   );
@@ -117,13 +120,24 @@ function useWordTake({
 
   const note = useRecordNote({
     checking: pending,
+    noSpeech: t("We couldn't hear the whole sentence. Try again."),
     problem: ready?.notice,
     recording: on,
-    unavailable: mic.available ? null : t("We can't use your microphone, so skip this word."),
+    unavailable: mic.available ? null : t("We can't use your microphone, so skip this sentence."),
   });
 
+  const prompt = ready?.notice
+    ? null
+    : t({
+        description:
+          "Before recording a sentence. “Speak now” must match the cue shown when the microphone is on.",
+        message: "Say the sentence after “Speak now”",
+      });
+
   const cue =
-    ready && mic.available ? <RecordCue checking={pending} recorder={mic.recorder} /> : null;
+    ready && mic.available ? (
+      <RecordCue checking={pending} prompt={prompt} recorder={mic.recorder} />
+    ) : null;
 
   return { cue, note, on };
 }
@@ -140,17 +154,17 @@ export function PronunciationReviewScreen({
   reviews: PronunciationReviewsView;
 }) {
   const t = useExtracted();
-  const round = usePronunciationRound({ actions, words: reviews.words });
+  const round = usePronunciationRound({ actions, sentences: reviews.sentences });
   const mic = useWordRecorder(round.record);
   const { current, step } = round;
   const total = round.segments.length;
   const ready = step.kind === "word" && step.word.kind === "ready" ? step.word : null;
   const take = useWordTake({ mic, pending: round.isPending, ready });
 
-  const listen = useWordListen({
+  const listen = useSentenceListen({
     language: reviews.language,
     recording: take.on,
-    word: current ?? null,
+    sentence: current ?? null,
   });
 
   if (step.kind === "result" || !current) {
@@ -195,7 +209,7 @@ export function PronunciationReviewScreen({
   const graded = step.word.kind === "graded" ? step.word.grade : null;
   const isLast = round.index + 1 === total;
 
-  const position = t("Word {current, number} of {total, number}", {
+  const position = t("Sentence {current, number} of {total, number}", {
     current: round.index + 1,
     total,
   });
@@ -215,7 +229,7 @@ export function PronunciationReviewScreen({
               graded={graded}
               isLast={isLast}
               mic={mic.recorder}
-              replay={<WordReplayButton listen={listen} />}
+              replay={<SentenceReplayButton listen={listen} />}
               round={round}
             />
           </>
@@ -232,12 +246,13 @@ export function PronunciationReviewScreen({
           value: ((round.index + (graded ? 1 : 0)) / total) * PERCENT,
         }}
       >
-        <PronunciationWord
+        <PronunciationSentence
           cue={take.cue}
+          grade={graded}
           key={current.id}
           language={reviews.language}
           listen={listen}
-          word={current}
+          sentence={current}
         />
         {graded && <GradeVerdict grade={graded} word={current.word} />}
       </TaskFrame>

@@ -4,23 +4,24 @@
   "pronunciation_continue": "675a5075e56bcc471f5b282815d4f8798888424c46eea0ec5b1b356ac0f834f9",
   "pronunciation_continue_studying": "bf0f23aded7536ed2a922f28f46def64980d818f362ec4dd91b06a60925946a4",
   "pronunciation_done": "2ef3402a4d866f88bad16206619edfaaaa207ab3b06f8a3018b88f2609aab9e5",
-  "pronunciation_hear_again": "2d3b3f4e98cfee678c411d580ad3b950e661b489d63566787c44a2392bc9ae4f",
+  "pronunciation_hear_again": "42dec11de6dd4f513bfa77a2443e4bdfc5b56a2c7b9ef66666da3fc9c7da32f1",
   "pronunciation_heard": "d651ef11e1300bd85031742329ed2429a87508ba64a78f9812d1b64602849f76",
   "pronunciation_listen": "b92162f2d5e2ff9435ca627e1e4e72862ba80afa3dfb321dfb1b9876b7d1cdab",
   "pronunciation_listen_slowly": "905e07e7752d2569f01beeef3abc59404390f6d8aaac311a0449ad920fa43fec",
-  "pronunciation_microphone_off": "c60b3bbfa95574ab8cea34a2d7e819abe731722aea9d10328d06b9b8ab1377b9",
-  "pronunciation_microphone_unavailable": "1588953d3a76f2cfcb84ceb49527a7e1eb108ec61ba0ae5d77b46c8adf644b10",
+  "pronunciation_microphone_off": "e00774cd523be82e6c9ef2af3093b318797b5af8474a092f6e63900d8d491b6b",
+  "pronunciation_microphone_unavailable": "96e3eb9f6c8d1cf4494e62b92e38a94bc560091fe1c959b38f2d6740a4153545",
   "pronunciation_next_words": "dba6fc3433980c9c99bef183fd20a968e58c3525b66bcb168f93bce51581f067",
+  "pronunciation_no_speech": "307766419435864c4488d21838910044c6477154bf231cd2f64b6ff6d2cc36ac",
   "pronunciation_no_words": "3bfd95cf0a7d825f888cffa1817d2da35b07813f83f6c497805eb32231b94343",
   "pronunciation_no_words_detail": "91c5ce64c4441cf3a6bdef9923796f12652e74368302d421f2ad72ad3f0a0f96",
   "pronunciation_nothing_said": "5437b96fa7f12d0cbeb759bb6424d321b64fde744852e0179297e0266f7addb1",
   "pronunciation_nothing_today": "45894d49d0fd1451aa9c5e7a5f47a18e4b68a2b54b17065fc52e47949b46fb14",
   "pronunciation_options": "ba81112a7962e0ad6c0c2c595dee2b9719609614013d51cb4539339eef4b722d",
-  "pronunciation_position": "f8c5669bfaa68b9958f4acc743ab13e5d63f672e70292b683db8c5c95b45dcec",
+  "pronunciation_position": "172520a99daa078631ec39a0c8e968b4aef481b96c7b533ecda46469155bed7a",
   "pronunciation_practice_done": "81f341a579acc02f4ae1b5a433e31552d8e595293f8e2dd3f09d50f2188ce05d",
   "pronunciation_save_failed": "9cae2f3d361e7863663cf9a2d8216a9ef5ae03870de49f0cc10cd80760fcd40f",
   "pronunciation_save_retry": "d8d786bc57387c2cbdbc5267119fe1abf4c7e318a776f7e81914a05457eb34a0",
-  "pronunciation_say_it_like": "11e08d8b8c6ea78b3dbc81f800110ae5b268d59d0ca128aea0d24d9a3a6cbd24",
+  "pronunciation_say_the_sentence": "5119ac8be9f9ad28fae88e3dff68b0c56e59597d2a42bdc492a3dc6c45efee49",
   "pronunciation_see_how": "4e696082397789d98d3c796bcfef316b85999d076ea637da1ac203cba5637529",
   "pronunciation_skip": "d3fbe6b30d4f62e56912063b96e3d5ae7f4719dbe623866ec6f0a46fcc31af92",
   "pronunciation_title": "492b7df47bdd106d39bed3bdf9f0e919c39e63ae9662ebfbdc2190dc51b16334",
@@ -29,25 +30,25 @@
 -->
 <resources>
     <string name="pronunciation_title">다시 소리 내어 말하기</string>
-    <!-- %1$s is the word in view, %2$s how many words the round has. -->
-    <string name="pronunciation_position">%1$s번째 단어, 총 %2$s개</string>
+    <string name="pronunciation_position">문장 %1$s/%2$s</string>
     <string name="pronunciation_listen">듣기</string>
     <string name="pronunciation_listen_slowly">천천히 듣기</string>
-    <!-- Screen reader name of the speaker button at the bar's start that plays the word to say again. -->
-    <string name="pronunciation_hear_again">단어 다시 듣기</string>
-    <!-- %1$s is the word spelled the way it sounds in the learner's language, shown in a fixed-width font. -->
-    <string name="pronunciation_say_it_like">%1$s처럼 소리 내어 말해 보세요</string>
+    <!-- Screen reader name of the speaker button at the bar's start that plays the sentence to say again. -->
+    <string name="pronunciation_hear_again">문장 다시 듣기</string>
     <string name="pronunciation_options">화면 옵션</string>
     <string name="pronunciation_skip">건너뛰기</string>
-    <string name="pronunciation_microphone_off">단어를 소리 내어 말하려면 설정에서 Zoonk의 마이크 사용을 허용하세요. 지금은 건너뛰어도 돼요.</string>
-    <string name="pronunciation_microphone_unavailable">마이크를 사용할 수 없으니 이 단어는 건너뛰어 주세요.</string>
+    <string name="pronunciation_microphone_off">문장을 말하려면 설정에서 Zoonk의 마이크를 켜 주세요. 지금은 건너뛸 수 있어요.</string>
+    <string name="pronunciation_microphone_unavailable">마이크를 사용할 수 없어요. 이 문장은 건너뛰어 보세요.</string>
+    <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
+    <string name="pronunciation_say_the_sentence">‘지금 말해 보세요’ 다음에 문장을 말해 주세요</string>
     <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">이렇게 들렸어요: “%1$s”</string>
-    <!-- Says the same word again. -->
+    <string name="pronunciation_no_speech">문장 전체를 듣지 못했어요. 다시 시도해 보세요.</string>
+    <!-- Says the same sentence again. -->
     <string name="pronunciation_try_again">다시 말하기</string>
-    <!-- Goes on to the next word. -->
+    <!-- Goes on to the next sentence. -->
     <string name="pronunciation_continue">계속하기</string>
-    <!-- Ends the round after its last word. -->
+    <!-- Ends the round after its last sentence. -->
     <string name="pronunciation_see_how">결과 보기</string>
     <string name="pronunciation_save_failed">전송하지 못했어요. 답은 그대로 남아 있어요.</string>
     <!-- Retries saving the round. -->

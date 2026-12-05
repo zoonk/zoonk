@@ -9,6 +9,7 @@
       "ANDROID_RELEASE_CERT_FINGERPRINTS",
       "APPLE_*",
       "AUTH_COOKIE_CACHE_ENABLED",
+      "AZURE_SPEECH_*",
       "BETTER_AUTH_SECRET",
       "BLOB_*",
       "E2E_API_URL",

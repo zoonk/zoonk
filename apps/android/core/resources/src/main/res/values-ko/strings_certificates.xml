@@ -15,6 +15,7 @@
   "certificates_caption_level": "07e857ad9480b35fdb4e01811dbed41c00fb19e0d083c9f66ae5aaa119a4bf75",
   "certificates_certificate": "22c0487340ab86e183335330fcd18813f5c633de3c3f86f80c74902f68a5deb0",
   "certificates_change": "8ba886c6df2ff9932e03e173c8f5ed6c57bec30d070f978703df5d3b4e39fe31",
+  "certificates_check_the_link": "c985218f7c78d89d60aed789aaac9b6e5b8b0eb60106f64931e15249c659d5d6",
   "certificates_continue_learning": "db5b0d06289c9f02edaaba948491a498afa94989d93ce3e621a3fc44eb064a79",
   "certificates_copied": "d640653e665de1d799a3509e78dbfbf09e9fd5a24b8f0bc6211419faaaff8c78",
   "certificates_copy": "09b02d8b01f3ab3a46aafbbb43507b6a3af3464ef680b1c375b727c293e695ea",
@@ -129,6 +130,7 @@
     <string name="certificates_downloaded">Pictures 폴더에 저장했어요</string>
     <string name="certificates_picture_failed">인증서를 불러오지 못했어요. 다시 시도해 보세요.</string>
     <string name="certificates_not_found">이 인증서를 찾을 수 없어요</string>
+    <string name="certificates_check_the_link">링크를 확인해 주세요. 끝에 %1$s 같은 코드가 있어요.</string>
     <!-- A certificate page's headline, which TalkBack also reads for its picture. %1$s is the learner's name and %2$s the certificate's name, such as "Python · Beginner". -->
     <string name="certificates_alt_course">%1$s님이 %2$s 코스를 마쳤어요</string>
     <!-- A certificate page's headline, which TalkBack also reads for its picture. %1$s is the learner's name, %2$s the CEFR level, such as "B1", and %3$s the language, such as "Spanish". -->

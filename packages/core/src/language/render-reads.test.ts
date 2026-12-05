@@ -28,7 +28,7 @@ describe("language supporting render reads", () => {
     mockSession(user.id);
     const counts = await countDatabaseStatements(() => getPronunciationReviews());
     expect(counts.writes).toBe(0);
-    expect(counts.result.status === "ready" && counts.result.reviews.words).toHaveLength(1);
+    expect(counts.result.status === "ready" && counts.result.reviews.sentences).toHaveLength(1);
   });
 
   it("reads a persisted mistake pattern without writing", async () => {

@@ -20,6 +20,7 @@ struct GoalStartEntry: View {
   @Binding var goal: SentGoal
   /// The screen's, which leaves it as its visit ends; the box offers material only with it.
   var materialDraft: Binding<MaterialDraft>?
+  var example: LocalizedStringResource?
 
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
@@ -36,6 +37,7 @@ struct GoalStartEntry: View {
         showsFreeNote: showsFreeNote,
         canSubmitEmpty: !goal.material.isEmpty && goal.intent != nil,
         materialDraft: part != .box ? materialDraft : nil,
+        example: example,
         onSubmit: send,
         attach: {
           if part != .box, let materialDraft {
@@ -165,6 +167,7 @@ struct GoalEntrySections<Attach: View, Attached: View, Attachment: View>: View {
   /// The screen's material being added: sending while a file is still being added waits for it,
   /// so the goal goes with it.
   var materialDraft: Binding<MaterialDraft>?
+  var example: LocalizedStringResource?
   let onSubmit: (String) -> Void
   /// Main's paperclip, at the box's leading edge across from "Build my plan".
   @ViewBuilder var attach: () -> Attach
@@ -193,7 +196,7 @@ struct GoalEntrySections<Attach: View, Attached: View, Attachment: View>: View {
 
           MultilineTextField(
             text: $words, limit: SentGoal.promptLimit,
-            prompt: Text(placeholder),
+            prompt: Text(example ?? placeholder),
             label: Text(
               "I want to", tableName: "Onboarding",
               comment: "The goal box's label, before the learner's words"),

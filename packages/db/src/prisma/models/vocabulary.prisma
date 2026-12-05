@@ -82,25 +82,26 @@ model WordPronunciation {
 }
 
 model Sentence {
-  id                 String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  organizationId     String           @map("organization_id") @db.Uuid
-  organization       Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  targetLanguage     String           @map("target_language") @db.VarChar(10)
-  sentence           String
-  romanization       String?
-  audioUrl           String?          @map("audio_url")
-  model              String?
-  promptVersion      String?          @map("prompt_version")
-  runId              String?          @map("run_id")
-  generatedAt        DateTime?        @map("generated_at")
-  audioModel         String?          @map("audio_model")
-  audioPromptVersion String?          @map("audio_prompt_version")
-  audioRunId         String?          @map("audio_run_id")
-  audioGeneratedAt   DateTime?        @map("audio_generated_at")
-  createdAt          DateTime         @default(now()) @map("created_at")
-  updatedAt          DateTime         @default(now()) @updatedAt @map("updated_at")
-  librarySteps       Step[]
-  lessonSentences    LessonSentence[]
+  id                   String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId       String                @map("organization_id") @db.Uuid
+  organization         Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  targetLanguage       String                @map("target_language") @db.VarChar(10)
+  sentence             String
+  romanization         String?
+  audioUrl             String?               @map("audio_url")
+  model                String?
+  promptVersion        String?               @map("prompt_version")
+  runId                String?               @map("run_id")
+  generatedAt          DateTime?             @map("generated_at")
+  audioModel           String?               @map("audio_model")
+  audioPromptVersion   String?               @map("audio_prompt_version")
+  audioRunId           String?               @map("audio_run_id")
+  audioGeneratedAt     DateTime?             @map("audio_generated_at")
+  createdAt            DateTime              @default(now()) @map("created_at")
+  updatedAt            DateTime              @default(now()) @updatedAt @map("updated_at")
+  librarySteps         Step[]
+  lessonSentences      LessonSentence[]
+  pronunciationReviews PronunciationReview[]
 
   @@unique([organizationId, targetLanguage, sentence], name: "orgSentence")
   @@map("sentences")

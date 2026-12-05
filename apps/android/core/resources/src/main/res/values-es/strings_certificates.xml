@@ -15,6 +15,7 @@
   "certificates_caption_level": "26bbec1d322e3cd84befbae8b67bdf32b4b18adcd7fbc441e466b6dfad4183fc",
   "certificates_certificate": "adb8e5b11e4d7565be9991850aba0fa8d71a627c60f51da53392b1f351e2f481",
   "certificates_change": "705948faa91a3351dae99e9671845004c59f7ee3443abcc07f76a30388cd49fb",
+  "certificates_check_the_link": "6b49cc36b099c34767cdf222db58d06031db86f9a422a2697dcd4a286cad2a01",
   "certificates_continue_learning": "87f9da6d2ed8c49a636dae295789f39e09262408e088e20a08b3054e4d16bd82",
   "certificates_copied": "4a605635424ca04f28bb30343c7ae91f9948409996833baad2ed72c25c896e49",
   "certificates_copy": "b638006cf3aa002c57c31c28602e7d55d8b1da70244d4242b0097a8ff7326a95",
@@ -129,6 +130,7 @@
     <string name="certificates_downloaded">Guardado en Imágenes</string>
     <string name="certificates_picture_failed">No se cargó el certificado. Inténtalo de nuevo.</string>
     <string name="certificates_not_found">No pudimos encontrar este certificado</string>
+    <string name="certificates_check_the_link">Revisa el enlace. Termina en un código como %1$s.</string>
     <!-- A certificate page's headline, which TalkBack also reads for its picture. %1$s is the learner's name and %2$s the certificate's name, such as "Python · Beginner". -->
     <string name="certificates_alt_course">%1$s completó %2$s</string>
     <!-- A certificate page's headline, which TalkBack also reads for its picture. %1$s is the learner's name, %2$s the CEFR level, such as "B1", and %3$s the language, such as "Spanish". -->

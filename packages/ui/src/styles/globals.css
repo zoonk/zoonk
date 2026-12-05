@@ -1096,6 +1096,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+@utility text-spoken {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
 @utility text-title {
   font-size: 1.875rem;
   line-height: 2.125rem;

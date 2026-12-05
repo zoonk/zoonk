@@ -3250,24 +3250,9 @@ msgid "Missing:"
 msgstr "Falta:"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "xdf2SR"
-msgid "(not heard)"
-msgstr "(no se escuchó)"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "aUHSNM"
-msgid "(heard as {heard})"
-msgstr "(se escuchó {heard})"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "D2EMZM"
 msgid "How to say {word}"
 msgstr "Cómo pronunciar {word}"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "ilXsym"
-msgid "sounds like {respelling}"
-msgstr "suena como {respelling}"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 #: src/lesson/steps/spoken-answer-step.tsx

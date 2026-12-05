@@ -116,6 +116,8 @@ fun CatalogScreen(
     val scope = rememberCoroutineScope()
     val wide = windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
     val categories = categoryLinks(countsState.value, category, locale)
+    // Main's `hasCourses`: before the counts arrive, only a list that came back empty hides the line.
+    val hasCourses = if (countsState.value != null) categories.first { it.selected }.count > 0 else state != LoadState.Empty
     val gridState = rememberSaveable(category, saver = LazyGridState.Saver) { LazyGridState() }
     val goal = rememberTextFieldState()
     val title = category?.let { stringResource(R.string.catalog_category_title, stringResource(Subject.of(it).label!!)) }
@@ -144,6 +146,7 @@ fun CatalogScreen(
                     header = {
                         CatalogHeader(
                             title ?: stringResource(R.string.catalog_title),
+                            hasCourses,
                             goal,
                             onGoal = { navigator.open(AppRoute.StartGoal(goal = it)) },
                         )
@@ -257,13 +260,14 @@ private fun List<CategoryLink>.asTabs(): List<FilterTab> =
 @Composable
 private fun CatalogHeader(
     title: String,
+    hasCourses: Boolean,
     goal: TextFieldState,
     onGoal: (String) -> Unit,
 ) {
     Column(Modifier.padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         PageHeader(
             title = title,
-            supporting = stringResource(R.string.catalog_subtitle),
+            supporting = stringResource(R.string.catalog_subtitle).takeIf { hasCourses },
             modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = COLUMN_WIDTH),
         )
 
@@ -352,20 +356,10 @@ private fun CourseGrid(
             LoadState.Empty -> {
                 item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
                     EmptyState(
-                        icon = R.drawable.ic_edit_square,
+                        icon = R.drawable.ic_pencil_line,
                         title = stringResource(R.string.catalog_empty_title),
                         description = stringResource(R.string.catalog_empty_description),
                         modifier = Modifier.padding(16.dp),
-                        action =
-                            list.category?.let {
-                                {
-                                    OutlinedButton(onClick = { navigator.open(AppRoute.StartGoal()) }) {
-                                        Icon(painterResource(R.drawable.ic_add), contentDescription = null, Modifier.size(18.dp))
-                                        Spacer(Modifier.size(8.dp))
-                                        Text(stringResource(R.string.catalog_start_goal))
-                                    }
-                                }
-                            },
                     )
                 }
             }

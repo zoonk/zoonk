@@ -6715,9 +6715,20 @@ msgid "Nothing said this time"
 msgstr "이번에는 말한 단어가 없어요"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "lMwCDv"
-msgid "We can't use your microphone, so skip this word."
-msgstr "마이크를 사용할 수 없으니 이 단어는 건너뛰어 주세요."
+msgctxt "qEUeVi"
+msgid "We couldn't hear the whole sentence. Try again."
+msgstr "문장 전체를 듣지 못했어요. 다시 시도해 보세요."
+
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+msgctxt "5wuUzr"
+msgid "We can't use your microphone, so skip this sentence."
+msgstr "마이크를 사용할 수 없어요. 이 문장은 건너뛰어 보세요."
+
+#. Before recording a sentence. “Speak now” must match the cue shown when the microphone is on.
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+msgctxt "JpnnKo"
+msgid "Say the sentence after “Speak now”"
+msgstr "‘지금 말해 보세요’ 다음에 문장을 말해 주세요"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "uyl5ga"
@@ -6730,9 +6741,9 @@ msgid "Say it again"
 msgstr "다시 소리 내어 말하기"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "c3Fawv"
-msgid "Word {current, number} of {total, number}"
-msgstr "{current, number}번째 단어(총 {total, number}개)"
+msgctxt "tEkD6s"
+msgid "Sentence {current, number} of {total, number}"
+msgstr "{total, number}문장 중 {current, number}번째"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "zhvWvI"
@@ -6745,19 +6756,14 @@ msgid "Listen slowly"
 msgstr "천천히 듣기"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "3sZ-pJ"
-msgid "Hear the word again"
-msgstr "단어 다시 듣기"
+msgctxt "ZuxJ26"
+msgid "Hear the sentence again"
+msgstr "문장 다시 듣기"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "4m41w6"
-msgid "The word to say"
-msgstr "소리 내어 말할 단어"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "O1LlS-"
-msgid "Say it like"
-msgstr "이렇게 소리 내어 말해 보세요"
+msgctxt "ukxc4H"
+msgid "The sentence to say"
+msgstr "소리 내어 말할 문장"
 
 #: src/language/today/language-today-section.tsx
 msgctxt "VR3SAU"
@@ -13106,6 +13112,16 @@ msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "구독하기"
 
+#: src/speech/heard-word.tsx
+msgctxt "xdf2SR"
+msgid "(not heard)"
+msgstr "(듣지 못함)"
+
+#: src/speech/heard-word.tsx
+msgctxt "aUHSNM"
+msgid "(heard as {heard})"
+msgstr "({heard}(으)로 들림)"
+
 #. Stops a recording. Hints tell the learner to press it by this name.
 #: src/speech/record-button.tsx
 msgctxt "q_uwLT"
@@ -13142,6 +13158,11 @@ msgstr "‘지금 말해 보세요’가 표시되면 말해 주세요"
 msgctxt "pvPbx0"
 msgid "We may have missed the start. Say it again."
 msgstr "처음 부분을 놓쳤을 수도 있어요. 다시 말해 보세요."
+
+#: src/speech/sounds-like.tsx
+msgctxt "ilXsym"
+msgid "sounds like {respelling}"
+msgstr "{respelling}처럼 들려요"
 
 #: src/speech/speech-parts.tsx
 msgctxt "e__Yqd"

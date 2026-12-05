@@ -2,7 +2,6 @@ package com.zoonk.android.feature.planlink
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -51,22 +50,20 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DailyTimePicker
-import com.zoonk.android.ui.components.EmptyState
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
-import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.pageMargin
-import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
@@ -193,32 +190,20 @@ internal fun PlanLinkScreen(
 
             is LoadState.Failed -> {
                 if (shown.error == ApiError.NotFound) {
-                    NotFound(padding)
+                    NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) }, Modifier.padding(padding))
                 } else {
                     LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } }, modifier = Modifier.padding(padding))
                 }
             }
 
             LoadState.Empty -> {
-                NotFound(padding)
+                NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) }, Modifier.padding(padding))
             }
 
             LoadState.Idle, LoadState.Loading -> {
                 PageLoading(Modifier.padding(padding))
             }
         }
-    }
-}
-
-@Composable
-private fun NotFound(padding: PaddingValues) {
-    BeforeFold(Modifier.padding(padding)) { beforeFold ->
-        EmptyState(
-            icon = R.drawable.ic_link,
-            title = stringResource(R.string.planlink_not_found),
-            description = stringResource(R.string.planlink_not_found_description),
-            modifier = beforeFold.padding(pagePadding()),
-        )
     }
 }
 

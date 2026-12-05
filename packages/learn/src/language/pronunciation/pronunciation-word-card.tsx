@@ -1,37 +1,43 @@
 "use client";
 
-import { type PronunciationReviewsView } from "@zoonk/core/language/pronunciation/pronunciation-contract";
+import {
+  type PronunciationAnswerGrade,
+  type PronunciationReviewsView,
+} from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { useCanRecord, useVoiceRecorder } from "@zoonk/ui/hooks/use-voice-recorder";
+import { type Recording, useCanRecord, useVoiceRecorder } from "@zoonk/ui/hooks/use-voice-recorder";
+import { cn } from "@zoonk/ui/lib/utils";
 import { SnailIcon, Volume2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useEffect, useState } from "react";
 import { ItemLine } from "../../questions/item-text";
+import { HEARD_WORD_TONE, HeardWordLabel } from "../../speech/heard-word";
+import { SoundsLike } from "../../speech/sounds-like";
 import { SpeechFailedNote, SpeechStatusIcon, withoutFailure } from "../../speech/speech-parts";
 import { SLOW_RATE } from "../../speech/speech-player-provider";
 import { useSpokenAudio } from "../../speech/use-spoken-audio";
 
-type ReviewWord = PronunciationReviewsView["words"][number];
+type ReviewSentence = PronunciationReviewsView["sentences"][number];
 
 type Pace = "normal" | "slow";
 
 /**
- * One word's sound for its screen: the buttons under the word and the bar's replay are the same
- * clip, so each shows what the other started and one failure is said once.
+ * One sentence's sound for its screen: the buttons under the sentence and the bar's replay are the
+ * same clip, so each shows what the other started and one failure is said once.
  */
-export function useWordListen({
+export function useSentenceListen({
   language,
   recording,
-  word,
+  sentence,
 }: {
   language: string;
   recording: boolean;
-  word: ReviewWord | null;
+  sentence: ReviewSentence | null;
 }) {
   const speech = useSpokenAudio(language);
   const [pace, setPace] = useState<Pace>("normal");
   const { cancel, speak } = speech;
-  const wordId = word?.id;
+  const sentenceId = sentence?.id;
 
   // A clip still loading when Record is pressed would otherwise play into the take.
   useEffect(() => {
@@ -40,11 +46,11 @@ export function useWordListen({
     }
   }, [cancel, recording]);
 
-  // The next word never opens under the last one's sound.
-  useEffect(() => (wordId ? cancel : undefined), [cancel, wordId]);
+  // The next sentence never opens under the last one's sound.
+  useEffect(() => (sentenceId ? cancel : undefined), [cancel, sentenceId]);
 
   const play = (next: Pace) => {
-    if (!word) {
+    if (!sentence) {
       return;
     }
 
@@ -52,7 +58,9 @@ export function useWordListen({
 
     speak({
       rate: next === "slow" ? SLOW_RATE : 1,
-      segments: [{ audioUrl: word.audioUrl, text: word.word }],
+      segments: [
+        { audioUrl: sentence.audioUrl, text: sentence.pieces.map((piece) => piece.text).join("") },
+      ],
     });
   };
 
@@ -70,9 +78,9 @@ export function useWordListen({
   };
 }
 
-type WordListen = ReturnType<typeof useWordListen>;
+type SentenceListen = ReturnType<typeof useSentenceListen>;
 
-function WordListenButtons({ language, listen }: { language: string; listen: WordListen }) {
+function SentenceListenButtons({ language, listen }: { language: string; listen: SentenceListen }) {
   const t = useExtracted();
   const { disabled, failed, pace, press, state } = listen;
 
@@ -117,8 +125,8 @@ function WordListenButtons({ language, listen }: { language: string; listen: Wor
   );
 }
 
-/** The word again from the bar, beside Record, where the thumb already is. */
-export function WordReplayButton({ listen }: { listen: WordListen }) {
+/** The sentence again from the bar, beside Record, where the thumb already is. */
+export function SentenceReplayButton({ listen }: { listen: SentenceListen }) {
   const t = useExtracted();
   const { pace, state } = listen;
   const isOn = pace === "normal" && state.status !== "idle";
@@ -130,7 +138,7 @@ export function WordReplayButton({ listen }: { listen: WordListen }) {
   return (
     <Button
       aria-busy={isOn && state.status === "loading"}
-      aria-label={t("Hear the word again")}
+      aria-label={t("Hear the sentence again")}
       className="size-11 shrink-0"
       disabled={listen.disabled}
       onClick={() => listen.press("normal")}
@@ -147,41 +155,94 @@ export function WordReplayButton({ listen }: { listen: WordListen }) {
   );
 }
 
-export function PronunciationWord({
+const FOCUS_MARK = "-mx-0.5 rounded-md px-0.5 font-bold";
+
+function withStarts<TPiece extends { text: string }>(pieces: readonly TPiece[]) {
+  return pieces.map((piece, index) => ({
+    piece,
+    start: pieces.slice(0, index).reduce((length, previous) => length + previous.text.length, 0),
+  }));
+}
+
+function SentencePieces({
+  grade,
+  sentence,
+}: {
+  grade: PronunciationAnswerGrade | null;
+  sentence: ReviewSentence;
+}) {
+  if (!grade) {
+    return withStarts(sentence.pieces).map(({ piece, start }) =>
+      piece.focus ? (
+        <mark
+          className={cn(
+            FOCUS_MARK,
+            "bg-primary/10 text-foreground underline decoration-2 underline-offset-4",
+          )}
+          key={start}
+        >
+          {piece.text}
+        </mark>
+      ) : (
+        piece.text
+      ),
+    );
+  }
+
+  return withStarts(grade.pieces).map(({ piece, start }) =>
+    piece.status ? (
+      <mark
+        className={cn(
+          FOCUS_MARK,
+          piece.status === "correct" ? "bg-success/10" : "bg-destructive/10",
+          HEARD_WORD_TONE[piece.status],
+        )}
+        key={start}
+      >
+        <HeardWordLabel word={{ ...piece, status: piece.status }} />
+      </mark>
+    ) : (
+      piece.text
+    ),
+  );
+}
+
+export function PronunciationSentence({
   cue,
+  grade = null,
   language,
   listen,
-  word,
+  sentence,
 }: {
   cue?: ReactNode;
+  grade?: PronunciationAnswerGrade | null;
   language: string;
-  listen: WordListen;
-  word: ReviewWord;
+  listen: SentenceListen;
+  sentence: ReviewSentence;
 }) {
   const t = useExtracted();
 
   return (
-    <section aria-label={t("The word to say")} className="flex flex-col items-start gap-3">
+    <section aria-label={t("The sentence to say")} className="flex flex-col items-start gap-3">
       <div className="flex flex-col gap-1">
-        <p className="text-title" lang={language}>
-          {word.word}
+        <p className="text-spoken" lang={language}>
+          <SentencePieces grade={grade} sentence={sentence} />
         </p>
 
-        {word.romanization && <p className="text-muted-foreground">{word.romanization}</p>}
-
-        {word.respelling && (
-          <p className="text-muted-foreground text-sm">
-            {t("Say it like")}{" "}
-            <span className="text-foreground font-mono font-medium">{word.respelling}</span>
-          </p>
+        {sentence.romanization && (
+          <p className="text-muted-foreground text-sm">{sentence.romanization}</p>
         )}
       </div>
 
-      <WordListenButtons language={language} listen={listen} />
+      {sentence.respelling && (
+        <SoundsLike language={language} respelling={sentence.respelling} word={sentence.word} />
+      )}
 
-      {word.tip && (
+      <SentenceListenButtons language={language} listen={listen} />
+
+      {sentence.tip && grade && !grade.isCorrect && (
         <p className="text-muted-foreground text-compact leading-snug">
-          <ItemLine text={word.tip} />
+          <ItemLine text={sentence.tip} />
         </p>
       )}
 
@@ -190,9 +251,7 @@ export function PronunciationWord({
   );
 }
 
-export function useWordRecorder(
-  onRecorded: (recording: { audio: Blob; durationMs: number }) => void,
-) {
+export function useWordRecorder(onRecorded: (recording: Recording) => void) {
   const canRecord = useCanRecord();
   const recorder = useVoiceRecorder({ onRecorded });
 

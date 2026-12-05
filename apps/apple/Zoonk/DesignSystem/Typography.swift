@@ -47,6 +47,8 @@ extension TypeStyle {
   /// A lesson's question.
   static let question = TypeStyle(
     size: 19, relativeTo: .title3, weight: .semibold, tracking: -0.02)
+  static let spokenSentence = TypeStyle(
+    size: 24, relativeTo: .title2, weight: .semibold, tracking: -0.02, lineHeight: 1.25)
   /// An explanation's heading over its running text.
   static let screenTitle = TypeStyle(
     size: 15, relativeTo: .subheadline, weight: .semibold, lineHeight: 1.375)

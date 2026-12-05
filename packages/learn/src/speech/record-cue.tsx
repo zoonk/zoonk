@@ -106,9 +106,12 @@ function LevelTrack({ live, readLevel }: { live: boolean; readLevel: () => numbe
 // Screen reader speech during recording would be captured in the take.
 export function RecordCue({
   checking = false,
+  prompt,
   recorder,
 }: {
   checking?: boolean;
+  /** Replaces the line shown before recording; null shows none, as when a note above Record says what to do. */
+  prompt?: string | null;
   recorder: { readLevel: () => number; status: CueStatus };
 }) {
   const t = useExtracted();
@@ -141,13 +144,14 @@ export function RecordCue({
         </>
       )}
 
-      {!busy && !checking && (
+      {!busy && !checking && prompt !== null && (
         <p className="text-muted-foreground truncate">
-          {t({
-            description:
-              "Before recording. “Speak now” must match the cue shown when the microphone is on.",
-            message: "Say it when “Speak now” appears",
-          })}
+          {prompt ??
+            t({
+              description:
+                "Before recording. “Speak now” must match the cue shown when the microphone is on.",
+              message: "Say it when “Speak now” appears",
+            })}
         </p>
       )}
     </div>

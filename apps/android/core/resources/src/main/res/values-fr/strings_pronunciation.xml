@@ -4,23 +4,24 @@
   "pronunciation_continue": "5762591155750dda0e71f71361d18c68169097e9ff88fbf042e52ce24cf904b1",
   "pronunciation_continue_studying": "1edecdf02d37f69aeebda63f4484717edba5bd1748eea8944027523d8330afa2",
   "pronunciation_done": "5e7563819b0feeda1bd9a67f1e0cf33a4c2ea3d3d032680e4880d1f76177dfc3",
-  "pronunciation_hear_again": "e86457308c86e15c306534ac071cd7c49a6f41404bf147505281599c42b4359a",
+  "pronunciation_hear_again": "22477e0295008dfb0f090e45b0e3339336fc006ea30fc72085aa082d2b49ea89",
   "pronunciation_heard": "8afede0cc76507a1a657aba35bb697925531ec0921b36b569cbb24ae95c97ecc",
   "pronunciation_listen": "f06d7cdce56dfdb0b09b82f165ae645ae5b3f941eb44aa01fc965d8c366a93c4",
   "pronunciation_listen_slowly": "ae53e800370a536a48b82b4dba1a4bfc01e70c7e2845025a584e7eb337227dac",
-  "pronunciation_microphone_off": "4ef2022e774c50287b2d625f58df67fb1eba4183563cb6667bd88c8505d228b9",
-  "pronunciation_microphone_unavailable": "47f5233155630df8ace0f7294a4cc6a360a757899f24979ca0363bd06b50e27a",
+  "pronunciation_microphone_off": "4eef58d1e85a4de9a25f270d3df80ca4dbd11a9a3c2ba07b00c0e4654b52033c",
+  "pronunciation_microphone_unavailable": "2a5dfbdb9b8e704303b673c3dddc6b280ecfb3a53ffff27c0272c1e09e0459ec",
   "pronunciation_next_words": "a66e81470f1f3caedffca640f2746e29a538097b402220b89e223cc0ba51f07b",
+  "pronunciation_no_speech": "0e9ac3b29f5ce90eba0b01d84a3a19e719d04a0997c73925520a59af56b5c173",
   "pronunciation_no_words": "21d743b601cbf8113cfb0a68e7fc91befdca16a871b669f88743ca71e5a1b7c6",
   "pronunciation_no_words_detail": "1730756247c355ae85083b230071ecfdf3515ca64c9cf33495e47dcb588fdb8e",
   "pronunciation_nothing_said": "75328401830129b179537e142e11fa1b1104ca8394fcb00a54e242e49762e6b4",
   "pronunciation_nothing_today": "82bdff7f46b78fcb79d777ffef35889b4e93afbac37270306878d25472b27e9a",
   "pronunciation_options": "35b7bb7ff3a4206bb93b4480d0d1683161f098a325144875dfa4098de178de72",
-  "pronunciation_position": "a827ab8b1ab91b0ab0d250ca6a82317e33950b72e57e81ffe3ec69e14e0615a7",
+  "pronunciation_position": "9d2c5bae5b66e4f7b7123c29f86dd19d9dbb8f27efe65b56c47b652d09ee3709",
   "pronunciation_practice_done": "07d4ac693238a3287bb7e1831bf7f5aab7009ad7bb7fe76c18eb81e980589882",
   "pronunciation_save_failed": "31cfe1685be72d95940759cbbbbee85f2ef0b9aac304f1fc3a8d91b546bab18a",
   "pronunciation_save_retry": "dab7eca99dd79905a5ae18979e04c9b029b119812aff1c8bda0b2dbb511f2c41",
-  "pronunciation_say_it_like": "b4aa7517e95655a7eb3be93d9a57b9028621a7f664dc7b075e96d1812a464cc0",
+  "pronunciation_say_the_sentence": "2bbae9c19aaf11c132540eeaf99314ce3f2235ad1c4e4b9a27b67cf1bc607912",
   "pronunciation_see_how": "b3ba257e4624bad10ef58b8a806dc8141d838883e0014dfce6aff8afa19f6004",
   "pronunciation_skip": "fe0fd8d9ec055231f17bfa544fd403135105abbb425bc2f8a19c93d78e7803df",
   "pronunciation_title": "29724e5f09f1f771a9076b931e409efb5ea46dc906d73f4591701cab84553342",
@@ -29,25 +30,25 @@
 -->
 <resources>
     <string name="pronunciation_title">Redis-le</string>
-    <!-- %1$s is the word in view, %2$s how many words the round has. -->
-    <string name="pronunciation_position">Mot %1$s sur %2$s</string>
+    <string name="pronunciation_position">Phrase %1$s sur %2$s</string>
     <string name="pronunciation_listen">Écouter</string>
     <string name="pronunciation_listen_slowly">Écouter au ralenti</string>
-    <!-- Screen reader name of the speaker button at the bar's start that plays the word to say again. -->
-    <string name="pronunciation_hear_again">Réécouter le mot</string>
-    <!-- %1$s is the word spelled the way it sounds in the learner's language, shown in a fixed-width font. -->
-    <string name="pronunciation_say_it_like">Dis-le comme %1$s</string>
+    <!-- Screen reader name of the speaker button at the bar's start that plays the sentence to say again. -->
+    <string name="pronunciation_hear_again">Réécouter la phrase</string>
     <string name="pronunciation_options">Options de l’écran</string>
     <string name="pronunciation_skip">Passer</string>
-    <string name="pronunciation_microphone_off">Active le micro pour Zoonk dans les paramètres pour prononcer le mot. Tu peux le passer pour l’instant.</string>
-    <string name="pronunciation_microphone_unavailable">On ne peut pas utiliser ton micro, alors saute ce mot.</string>
+    <string name="pronunciation_microphone_off">Active le micro pour Zoonk dans Réglages pour dire la phrase. Tu peux la passer pour l’instant.</string>
+    <string name="pronunciation_microphone_unavailable">On ne peut pas utiliser ton micro, alors saute cette phrase.</string>
+    <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
+    <string name="pronunciation_say_the_sentence">Dis la phrase après « Parle maintenant »</string>
     <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">On a entendu « %1$s »</string>
-    <!-- Says the same word again. -->
+    <string name="pronunciation_no_speech">On n’a pas entendu toute la phrase. Réessaie.</string>
+    <!-- Says the same sentence again. -->
     <string name="pronunciation_try_again">Réessayer</string>
-    <!-- Goes on to the next word. -->
+    <!-- Goes on to the next sentence. -->
     <string name="pronunciation_continue">Continuer</string>
-    <!-- Ends the round after its last word. -->
+    <!-- Ends the round after its last sentence. -->
     <string name="pronunciation_see_how">Voir le résultat</string>
     <string name="pronunciation_save_failed">Ça n’a pas marché. Tes réponses sont conservées.</string>
     <!-- Retries saving the round. -->

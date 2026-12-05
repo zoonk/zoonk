@@ -70,13 +70,14 @@ fun recordNote(
     issue: VoiceIssue?,
     navigator: AppNavigator? = null,
     unavailable: String? = null,
+    noSpeech: String? = null,
 ): (@Composable () -> Unit)? {
     val check = checkNote(checking, failed = status == VoiceRecorder.Status.Idle && issue == VoiceIssue.Failed)
     return when {
         status == VoiceRecorder.Status.Unavailable -> ({ NoteLine(unavailable ?: stringResource(R.string.audio_microphone_unavailable)) })
         status != VoiceRecorder.Status.Idle -> null
         checking || issue == VoiceIssue.Failed -> check
-        issue == VoiceIssue.NoSpeech -> ({ NoteLine(stringResource(R.string.audio_no_speech), wrong = true) })
+        issue == VoiceIssue.NoSpeech -> ({ NoteLine(noSpeech ?: stringResource(R.string.audio_no_speech), wrong = true) })
         issue == VoiceIssue.MissedStart -> ({ NoteLine(stringResource(R.string.audio_missed_start)) })
         issue == VoiceIssue.Refused -> ({ NoteLine(stringResource(R.string.audio_microphone_ask_again)) })
         issue is VoiceIssue.Limited -> navigator?.let { ({ LimitNote(issue, it) }) }

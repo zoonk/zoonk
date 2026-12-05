@@ -15,6 +15,7 @@
   "certificates_caption_level": "0c86d55e7af6d68a3742c3464e8f69b8db81379e9b77c92d8bf8a4067ed4883b",
   "certificates_certificate": "f3f6f206110190eabe20dfdb1dc4f3e365909d5b2931625b3ff73a90cf556637",
   "certificates_change": "aad274e3c6d839c5b27b7c7e847c00775e5e4eb8c687ac89046106d7ed34e0e4",
+  "certificates_check_the_link": "346c7d6859717995d9d2f82a2c664180edf8a7d336bf2f87a251986d8fb12e73",
   "certificates_continue_learning": "5094b58c35bc2b4a5daf772e3b897a8cd17f77b357016c27b6734806e749fef2",
   "certificates_copied": "f4379c3f093f69ae620aba2396f1dd641b9cc55d6b4d2759e5e538eec2c94256",
   "certificates_copy": "5dc25a580e2022398f735cc014bdde838431e7c059db1f05ede69389d910e841",
@@ -129,6 +130,7 @@
     <string name="certificates_downloaded">Resimler klasörüne kaydedildi</string>
     <string name="certificates_picture_failed">Sertifika yüklenemedi. Tekrar dene.</string>
     <string name="certificates_not_found">Bu sertifikayı bulamadık</string>
+    <string name="certificates_check_the_link">Bağlantıyı kontrol et. %1$s gibi bir kodla biter.</string>
     <!-- A certificate page's headline, which TalkBack also reads for its picture. %1$s is the learner's name and %2$s the certificate's name, such as "Python · Beginner". -->
     <string name="certificates_alt_course">%1$s, %2$s kursunu tamamladı</string>
     <!-- A certificate page's headline, which TalkBack also reads for its picture. %1$s is the learner's name, %2$s the CEFR level, such as "B1", and %3$s the language, such as "Spanish". -->

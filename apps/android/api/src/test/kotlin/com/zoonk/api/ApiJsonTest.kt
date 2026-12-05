@@ -9,6 +9,8 @@ import com.zoonk.api.models.MatchAnswer
 import com.zoonk.api.models.MistakePracticePracticeInnerQuestionsInner
 import com.zoonk.api.models.MistakeSnapshot
 import com.zoonk.api.models.PlanChangeOperationsInner
+import com.zoonk.api.models.PronunciationAnswerGrade
+import com.zoonk.api.models.PronunciationGradedPiece
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyCheckpoint
 import com.zoonk.api.models.StudyCheckpointRef
@@ -47,6 +49,21 @@ class ApiJsonTest {
     fun aMissionStillOpensPronunciationWhenOtherKindsHaveTheSameShape() {
         val opens = ApiJson.decodeFromString<StudyMissionOpens>("""{"kind":"pronunciation","estimatedMinutes":5}""")
         assertTrue(opens is StudyMissionOpens.StudyMissionOpensPronunciationValue)
+    }
+
+    @Test
+    fun aSentenceGradeDecodesTheRestOfTheSentenceWithoutAStatus() {
+        val grade =
+            ApiJson.decodeFromString<PronunciationAnswerGrade>(
+                """
+                {"attemptId":"00000000-0000-4000-8000-000000000099","isCorrect":false,"pieces":[
+                 {"text":"Questa è la ","status":null,"heard":null},{"text":"mia","status":"different","heard":"Livia"},
+                 {"text":" casa","status":null,"heard":null}]}
+                """.trimIndent(),
+            )
+
+        assertEquals(listOf(null, PronunciationGradedPiece.Status.DIFFERENT, null), grade.pieces.map { it.status })
+        assertEquals("Livia", grade.pieces[1].heard)
     }
 
     @Test

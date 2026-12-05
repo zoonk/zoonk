@@ -60,7 +60,8 @@ class NextWordsTest {
                 CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
             )
         val fake = FakePronunciationApi(reviews(nextDay = nextDay))
-        val model = PronunciationViewModel(rule.activity).apply { start(GOAL_ID, fake.words, PronunciationStore(fake, cache) { "UTC" }) }
+        val store = PronunciationStore(fake, cache) { "UTC" }
+        val model = PronunciationViewModel(rule.activity).apply { start(GOAL_ID, fake.sentences, store) }
         rule.setContent {
             ZoonkTheme {
                 CompositionLocalProvider(LocalSnackbarHostState provides SnackbarHostState()) {

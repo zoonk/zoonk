@@ -14,14 +14,16 @@ struct AllCoursesView: View {
       Section {
         PageHeader(
           catalogTitle(category),
-          supporting: Text(
-            "Start from a course, or tell Zoonk what you're getting ready for.",
-            tableName: "Courses", comment: "The line under the catalog's title"))
+          supporting: hasCourses
+            ? Text(
+              "Start from a course, or tell Zoonk what you're getting ready for.",
+              tableName: "Courses", comment: "The line under the catalog's title")
+            : nil)
       }
       .listSectionMargins(.trailing, leadingPageMargin)
       .listSectionSpacing(.compact)
 
-      GoalStartEntry(part: .box, goal: $goal)
+      GoalStartEntry(part: .box, goal: $goal, example: goalExample)
         .listSectionMargins(.trailing, leadingPageMargin)
 
       if let counts = catalog.categoryCounts.value {
@@ -47,10 +49,27 @@ struct AllCoursesView: View {
     .loads(catalog.courses(category: category), catalog.categoryCounts)
   }
 
+  private var goalExample: LocalizedStringResource {
+    Locale.current.language.languageCode?.identifier == "pt"
+      ? LocalizedStringResource("get ready for the ENEM in November", table: "Courses")
+      : LocalizedStringResource(
+        "become a data analyst by June", table: "Courses",
+        comment:
+          "An example goal a learner might type, short enough to fit on one line beside a button. In Brazilian Portuguese: “virar analista de dados até junho”."
+      )
+  }
+
+  private var hasCourses: Bool {
+    if case .empty = catalog.courses(category: category).state {
+      return false
+    }
+
+    return true
+  }
 }
 
-/// An empty category would only lead to "New goal", which the box above already offers. The
-/// open one stays listed, so the row always says where it is.
+/// An empty category would only point back to the box above. The open one stays listed, so the
+/// row always says where it is.
 func populatedCategories(
   counts: CourseCategoryCounts, open: CourseCategory?, locale: Locale = .current
 ) -> [CourseCategory] {
@@ -61,7 +80,6 @@ func populatedCategories(
 
 private struct CatalogCourses: View {
   @Environment(CourseCatalogStore.self) private var catalog
-  @Environment(AppRouter.self) private var router
 
   let category: CourseCategory?
   let isAtHinge: Bool
@@ -79,7 +97,7 @@ private struct CatalogCourses: View {
     case .loaded(let page):
       CourseCatalogGrid(category: category, page: page, isAtHinge: isAtHinge)
     case .empty:
-      CourseCatalogEmptyView(category: category) { router.open(.startGoal()) }
+      CourseCatalogEmptyView()
         .listRowBackground(Color.clear)
     case .failed(let failure):
       CatalogFailureRecoveryView(context: .catalog, failure: failure) {
@@ -91,33 +109,20 @@ private struct CatalogCourses: View {
 }
 
 private struct CourseCatalogEmptyView: View {
-  let category: CourseCategory?
-  let startGoal: () -> Void
-
   var body: some View {
     StateMessage {
       Label {
-        Text("No courses", tableName: "Courses", comment: "Title when the catalog has no courses")
+        Text("No courses here yet", tableName: "Courses")
       } icon: {
-        Image(systemName: "square.and.pencil")
+        Image(systemName: "pencil.line")
       }
     } description: {
       Text(
-        "No courses available yet.", tableName: "Courses",
-        comment: "Guidance when the catalog or a category has no courses")
-    } actions: {
-      if category != nil {
-        Button(action: startGoal) {
-          Label {
-            Text(
-              "New goal", tableName: "Courses",
-              comment: "Opens the start of a new goal from an empty category")
-          } icon: {
-            Image(systemName: "plus")
-          }
-        }
-        .buttonStyle(.outline)
-      }
+        "Write what you want to learn in the box above, and we'll build a plan for it.",
+        tableName: "Courses",
+        comment:
+          "Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”."
+      )
     }
     .lonePage()
   }

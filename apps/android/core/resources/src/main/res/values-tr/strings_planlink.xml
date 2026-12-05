@@ -9,8 +9,6 @@
   "planlink_make_room": "e905e4d82f5d665efdb74a8d91886485113006dc4a7293cf53984262106b4790",
   "planlink_minutes_label": "4990b6737308d645568c475419c289306e7bd626cb1ae3470ee3bd86148ba279",
   "planlink_minutes_of_study": "61cbb3d341d5225f539019d73194a02fc0045763363340e3b53f7bf78601a087",
-  "planlink_not_found": "e624e8708afbdb2b35d38dab3a889b9eb34f8efacacdb9e8609de6376957e3f7",
-  "planlink_not_found_description": "b49569e554cd92cfa1b62cb6ca9c92ad46a1776e2f4eddcc2da8303639b75502",
   "planlink_phases": "bdbafcbec535856dd8ecbad08777ae62037381da7b4b3e8fbca12f044fcdd943",
   "planlink_refused": "00a8f93b3dd7673c98b1c974613467b8dc18a0fb85b18c5c74b8355a7ad0d451",
   "planlink_signed_out": "bebfc72a9b98a36aeef6c3377b049a6171464f8325d03690a312ac14c41785e9",
@@ -43,8 +41,6 @@
     </plurals>
     <!-- Heading over the list of a shared study plan's parts. "it" is the plan. -->
     <string name="planlink_whats_in_it">Planda neler var</string>
-    <string name="planlink_not_found">Bu plan kullanılamıyor</string>
-    <string name="planlink_not_found_description">Bağlantı eskimiş ya da sahibi planı paylaşmayı bırakmış olabilir.</string>
     <!-- Beside "Your goals" on a shared plan when the learner's goals fill every slot: how many they hold of how many they can, as in "3 of 3". -->
     <string name="planlink_goals_held">%1$s / %2$s</string>
     <!-- Under the dashed slot for the shared plan that doesn't fit beside the learner's goals. -->

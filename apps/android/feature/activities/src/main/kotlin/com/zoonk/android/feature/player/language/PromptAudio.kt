@@ -224,7 +224,7 @@ internal fun PromptAudioControls(
             shape = CircleShape,
         ) {
             Icon(
-                painterResource(if (playing && prompt.slow) R.drawable.ic_pause else R.drawable.ic_slow_motion_video),
+                painterResource(if (playing && prompt.slow) R.drawable.ic_pause else R.drawable.ic_snail),
                 contentDescription = null,
                 modifier = Modifier.size(buttonIconSize()),
             )
@@ -260,7 +260,7 @@ internal fun PromptAudioInlineButton(
         colors = IconButtonDefaults.iconButtonColors(contentColor = soundColor(slow)),
     ) {
         SpeechStatusIcon(slow) {
-            Icon(painterResource(R.drawable.ic_slow_motion_video), contentDescription = null, modifier = Modifier.size(buttonIconSize()))
+            Icon(painterResource(R.drawable.ic_snail), contentDescription = null, modifier = Modifier.size(buttonIconSize()))
         }
     }
 }

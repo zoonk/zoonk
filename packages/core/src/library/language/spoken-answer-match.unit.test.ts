@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { hasMissedStart, matchSpokenAnswer, pickWordsToExplain } from "./spoken-answer-match";
+import {
+  hasMissedStart,
+  isSentenceToSay,
+  matchSpokenAnswer,
+  pickWordsToExplain,
+} from "./spoken-answer-match";
 
 describe(hasMissedStart, () => {
   const RENT = "How much is the rent?";
@@ -418,6 +423,16 @@ describe(matchSpokenAnswer, () => {
     });
 
     expect(match.isCorrect).toBe(true);
+  });
+});
+
+describe(isSentenceToSay, () => {
+  it("counts the words a learner reads, in scripts with and without spaces", () => {
+    expect(
+      ["Rent!", "Can't.", "你好", "Is the rent due?", "我喜欢喝茶。", "ฉันชอบกินข้าว", "ខ្ញុំស្រលាញ់អ្នក"].map(
+        (text) => isSentenceToSay(text),
+      ),
+    ).toStrictEqual([false, false, false, true, true, true, true]);
   });
 });
 

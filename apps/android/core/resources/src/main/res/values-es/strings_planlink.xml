@@ -9,8 +9,6 @@
   "planlink_make_room": "3b1ff068946aea805766b97b69a3779720f472f2612abe0b642815c90460060d",
   "planlink_minutes_label": "8d2bbff76e455c1c58e084a28423f338663f8d996551f31f89b0c9c25e6ddf8b",
   "planlink_minutes_of_study": "83de215fe2527e42ec357792df40db85ec43aaff2181396707cc17e5178cf963",
-  "planlink_not_found": "d3e3d29c65a942120b3aeaea1ae4b7584c231917934b1fd5bf60adee648325ab",
-  "planlink_not_found_description": "186a84700273e4b70a528fab96ad8162c590310a43b06aa88de85a8fb671dff1",
   "planlink_phases": "bcffadbd2901ef12b641f3c295fb42f1073d1a98e577b921629a5648cb8d6f04",
   "planlink_refused": "5209eed67c92a9f29850ce76f1b9ac3679d26acb0d729cf25a8d90cbf179cbe8",
   "planlink_signed_out": "50a5ee0f9c3e9327594258206769c812af3f97e6bacc4819b99b5c189382b53e",
@@ -44,8 +42,6 @@
     </plurals>
     <!-- Heading over the list of a shared study plan's parts. "it" is the plan. -->
     <string name="planlink_whats_in_it">Qué incluye</string>
-    <string name="planlink_not_found">Este plan no está disponible</string>
-    <string name="planlink_not_found_description">El enlace puede ser antiguo o la persona que compartió el plan dejó de hacerlo.</string>
     <!-- Beside "Your goals" on a shared plan when the learner's goals fill every slot: how many they hold of how many they can, as in "3 of 3". -->
     <string name="planlink_goals_held">%1$s de %2$s</string>
     <!-- Under the dashed slot for the shared plan that doesn't fit beside the learner's goals. -->

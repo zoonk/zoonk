@@ -113,9 +113,6 @@ private struct ZoonkButton: View {
   @Environment(\.controlsShareHeight) private var sharesHeight
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.buttonTone) private var tone
-  // The icon's room grows with the words, so a large text size's icon stays beside them.
-  @ScaledMetric(relativeTo: .subheadline) private var iconWidth = 16.0
-  @ScaledMetric(relativeTo: .footnote) private var smallIconWidth = 16.0
 
   let configuration: ButtonStyleConfiguration
   let variant: ZoonkButtonStyle.Variant
@@ -133,7 +130,7 @@ private struct ZoonkButton: View {
       // A button's icon stays at its words when they wrap, never above them as a row's does.
       .environment(\.labelIconStacks, false)
       // A list would set the icon in a column of its own, far from its words.
-      .labelReservedIconWidth(isSmall ? smallIconWidth : iconWidth)
+      .labelReservedIconWidth(iconBox)
       .labelIconToTitleSpacing(ZoonkButtonStyle.iconGap(controlSize))
       .typeStyle(typeStyle)
       .multilineTextAlignment(.center)
@@ -181,6 +178,10 @@ private struct ZoonkButton: View {
   private var isDestructive: Bool { configuration.role == .destructive }
 
   private var typeStyle: TypeStyle { isSmall ? .smallButton : .button }
+
+  private var iconBox: CGFloat {
+    16 * typeStyle.pointSize(dynamicTypeSize) / typeStyle.size
+  }
 
   private let verticalPadding: CGFloat = 6
 

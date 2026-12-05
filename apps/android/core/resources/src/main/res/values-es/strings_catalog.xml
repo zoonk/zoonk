@@ -22,8 +22,8 @@
   "catalog_continue_plan": "30b6fad1fbae50737ded2faa051bb74484ffb3bd017670c2f31feb19b97d8a34",
   "catalog_course_meta": "dc284cb767699f3a453c2cab14e9ba3e74111f4edb0af0f550c5fe6e4c7b9f4a",
   "catalog_edition_notice": "4d03d0a1bec7e9144f83b265fedb36901c4f4920e5c93c30e4ac642965f28a78",
-  "catalog_empty_description": "915a080f549e69838e126c9e4cf6805c889f357288de3dc480b501096cf61381",
-  "catalog_empty_title": "03738051ff47dc5fae6123c6ff9934b77742ed1067c7c09ece281b84a8c8cda4",
+  "catalog_empty_description": "e4fab6296bb008dc612107b8130bc4ea414ccb27fea03ba027e4358f36b935c1",
+  "catalog_empty_title": "1076b804c62b3f74eacc1519cc9dd64d2db828ee576857466a63f95527f91fa9",
   "catalog_exam_around": "fd99993235d15295069ccede4522c77b2fe4f88c80e1f44852f86da549b00fe6",
   "catalog_exam_around_today": "b6cac68b5cadee746ab35a7112f3146639076501fe581197fc1ad76bea01672e",
   "catalog_exam_on": "67c0e44ba424d462e4d89590b169e328af91067b4d2cb7443f16d1febdaed481",
@@ -64,7 +64,6 @@
   "catalog_show_fewer_chapters": "fa8a485bd19c7ce75defa12655e70f3548d76556238ec652e1dfe94b86c6efe0",
   "catalog_show_more_chapters": "e63c46970d71efba80a94901357aedb01f8b1e7df8604f7dbd867e9692082ed6",
   "catalog_start_free": "df701108d0948617446fca8616b52b71c14e9dcac83b3821ae62bd7a1c232ef0",
-  "catalog_start_goal": "03cfa510585d543d8e2fa17aef3ade667387350d92a3f2ebc6f0d1bb980bda52",
   "catalog_start_lesson": "f3f8cc0a9e9ee3163dd779787c7047a53e626897b91920a8f997098fabf2421f",
   "catalog_start_this_lesson": "dcf5c69521603da9c075d27351dbb2c60cb4437d3b45951c82b551424e04a4b2",
   "catalog_subject_arts": "48d06f90ff925d55ccbce96a3da0dd75692bf270173ef1c5030a233dc2a06f90",
@@ -122,9 +121,9 @@
         <item quantity="many">%1$d lecciones · %2$s</item>
         <item quantity="other">%1$d lecciones · %2$s</item>
     </plurals>
-    <string name="catalog_empty_title">No hay cursos</string>
-    <string name="catalog_empty_description">Aún no hay cursos disponibles.</string>
-    <string name="catalog_start_goal">Nuevo objetivo</string>
+    <string name="catalog_empty_title">Aún no hay cursos aquí</string>
+    <!-- Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”. -->
+    <string name="catalog_empty_description">Escribe lo que quieres aprender en el cuadro de arriba y prepararemos un plan.</string>
     <string name="catalog_loading_more">Cargando más cursos…</string>
     <string name="catalog_load_more_failed">Algo salió mal. Inténtalo de nuevo.</string>
     <string name="catalog_edition_notice">Este curso también está disponible en tu idioma.</string>

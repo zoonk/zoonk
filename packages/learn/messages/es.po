@@ -6715,9 +6715,20 @@ msgid "Nothing said this time"
 msgstr "Esta vez no dijiste nada"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "lMwCDv"
-msgid "We can't use your microphone, so skip this word."
-msgstr "No podemos usar tu micrófono, así que sáltate esta palabra."
+msgctxt "qEUeVi"
+msgid "We couldn't hear the whole sentence. Try again."
+msgstr "No pudimos escuchar la oración completa. Inténtalo de nuevo."
+
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+msgctxt "5wuUzr"
+msgid "We can't use your microphone, so skip this sentence."
+msgstr "No podemos usar tu micrófono, así que salta esta oración."
+
+#. Before recording a sentence. “Speak now” must match the cue shown when the microphone is on.
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+msgctxt "JpnnKo"
+msgid "Say the sentence after “Speak now”"
+msgstr "Di la oración después de “Habla ahora”"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "uyl5ga"
@@ -6730,9 +6741,9 @@ msgid "Say it again"
 msgstr "Dilo de nuevo"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "c3Fawv"
-msgid "Word {current, number} of {total, number}"
-msgstr "Palabra {current, number} de {total, number}"
+msgctxt "tEkD6s"
+msgid "Sentence {current, number} of {total, number}"
+msgstr "Oración {current, number} de {total, number}"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "zhvWvI"
@@ -6745,19 +6756,14 @@ msgid "Listen slowly"
 msgstr "Escuchar despacio"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "3sZ-pJ"
-msgid "Hear the word again"
-msgstr "Volver a escuchar la palabra"
+msgctxt "ZuxJ26"
+msgid "Hear the sentence again"
+msgstr "Volver a escuchar la oración"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "4m41w6"
-msgid "The word to say"
-msgstr "La palabra que vas a decir"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "O1LlS-"
-msgid "Say it like"
-msgstr "Se pronuncia así"
+msgctxt "ukxc4H"
+msgid "The sentence to say"
+msgstr "La oración que debes decir"
 
 #: src/language/today/language-today-section.tsx
 msgctxt "VR3SAU"
@@ -13106,6 +13112,16 @@ msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "Suscribirte"
 
+#: src/speech/heard-word.tsx
+msgctxt "xdf2SR"
+msgid "(not heard)"
+msgstr "(no se escuchó)"
+
+#: src/speech/heard-word.tsx
+msgctxt "aUHSNM"
+msgid "(heard as {heard})"
+msgstr "(se escuchó como {heard})"
+
 #. Stops a recording. Hints tell the learner to press it by this name.
 #: src/speech/record-button.tsx
 msgctxt "q_uwLT"
@@ -13142,6 +13158,11 @@ msgstr "Dilo cuando aparezca “Habla ahora”"
 msgctxt "pvPbx0"
 msgid "We may have missed the start. Say it again."
 msgstr "Puede que no hayamos captado el inicio. Dilo otra vez."
+
+#: src/speech/sounds-like.tsx
+msgctxt "ilXsym"
+msgid "sounds like {respelling}"
+msgstr "suena como {respelling}"
 
 #: src/speech/speech-parts.tsx
 msgctxt "e__Yqd"

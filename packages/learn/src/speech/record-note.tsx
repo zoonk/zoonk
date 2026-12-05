@@ -9,11 +9,14 @@ export type RecordProblem = "failed" | "missedStart" | "noSpeech" | "signUpRequi
 
 export function useRecordNote({
   checking = false,
+  noSpeech: noSpeechNote,
   problem = null,
   recording,
   unavailable = null,
 }: {
   checking?: boolean;
+  /** Replaces the shared no-speech line where it wouldn't be true, such as a lone word. */
+  noSpeech?: string;
   problem?: RecordProblem | null;
   recording: boolean;
   unavailable?: string | null;
@@ -35,7 +38,7 @@ export function useRecordNote({
   }
 
   if (problem === "noSpeech") {
-    return <p className="text-destructive-text">{noSpeech}</p>;
+    return <p className="text-destructive-text">{noSpeechNote ?? noSpeech}</p>;
   }
 
   if (problem === "missedStart") {

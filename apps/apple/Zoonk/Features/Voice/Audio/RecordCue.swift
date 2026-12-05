@@ -21,13 +21,23 @@ struct RecordCue: View {
   }
 
   private let source: Source
+  /// The line before recording; nil shows none, as while a note over Record says what to do.
+  private let prompt: Text?
 
-  init(recorder: VoiceRecorder?, isChecking: Bool = false) {
+  init(recorder: VoiceRecorder?, isChecking: Bool = false, prompt: Text? = RecordCue.sayIt) {
     source = .recorder(recorder, isChecking: isChecking)
+    self.prompt = prompt
   }
 
   init(phase: Phase, levels: [Double] = []) {
     source = .fixed(phase, levels: levels)
+    prompt = Self.sayIt
+  }
+
+  static var sayIt: Text {
+    Text(
+      "Say it when “Speak now” appears", tableName: "Voice",
+      comment: "Before recording. “Speak now” must match the cue shown when the microphone is on.")
   }
 
   private var phase: Phase {
@@ -55,12 +65,9 @@ struct RecordCue: View {
     let liveLevels = phase == .live ? levels : []
 
     ZStack(alignment: .leading) {
-      Text(
-        "Say it when “Speak now” appears", tableName: "Voice",
-        comment: "Before recording. “Speak now” must match the cue shown when the microphone is on."
-      )
-      .foregroundStyle(.mutedForeground)
-      .opacity(phase == .before ? 1 : 0)
+      (prompt ?? Text(verbatim: ""))
+        .foregroundStyle(.mutedForeground)
+        .opacity(phase == .before ? 1 : 0)
 
       track(
         label: Text(LocalizedStringResource("Getting ready…", table: "Today"))

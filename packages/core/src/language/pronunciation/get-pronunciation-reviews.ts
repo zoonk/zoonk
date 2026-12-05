@@ -6,13 +6,19 @@ import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { resolveViewGoal } from "../../view-models/_utils/resolve-view-goal";
 import { type PronunciationReviewsView } from "./pronunciation-contract";
-import { MAX_PRONUNCIATION_ROUND_WORDS } from "./pronunciation-rules";
+import { MAX_PRONUNCIATION_ROUND_SENTENCES } from "./pronunciation-rules";
+import { toSentencePieces } from "./sentence-pieces";
 
 export type PronunciationReviewsResult =
   | { reviews: PronunciationReviewsView; status: "ready" }
   | { status: "noGoal" | "notFound" | "notLanguage" | "unauthorized" };
 
-export function findDuePronunciationReviews({
+/**
+ * Due reviews the learner can say inside their sentence, for the round and Today alike. A review
+ * whose sentence is gone, or no longer holds the word after a content fix, waits for the word's
+ * next miss.
+ */
+export async function findDuePronunciationReviews({
   language,
   now,
   take,
@@ -23,15 +29,28 @@ export function findDuePronunciationReviews({
   take?: number;
   userId: string;
 }) {
-  return prisma.pronunciationReview.findMany({
-    include: { word: { include: { pronunciations: true } } },
+  const rows = await prisma.pronunciationReview.findMany({
     orderBy: [{ dueAt: "asc" }, { id: "asc" }],
-    take,
-    where: { dueAt: { lte: now }, language, userId },
+    select: {
+      id: true,
+      sentence: { select: { audioUrl: true, romanization: true, sentence: true } },
+      userLanguage: true,
+      word: { select: { id: true, word: true } },
+    },
+    where: { dueAt: { lte: now }, language, sentenceId: { not: null }, userId },
   });
+
+  const due = rows.flatMap(({ sentence, ...row }) => {
+    const pieces =
+      sentence && toSentencePieces({ language, sentence: sentence.sentence, word: row.word.word });
+
+    return sentence && pieces ? [{ ...row, pieces, sentence }] : [];
+  });
+
+  return due.slice(0, take);
 }
 
-/** The learner's next local day with words due after now, and how many fall on it. */
+/** The learner's next local day with sentences due after now, and how many fall on it. */
 async function findNextPronunciationDay({
   language,
   now,
@@ -46,7 +65,7 @@ async function findNextPronunciationDay({
   const next = await prisma.pronunciationReview.findFirst({
     orderBy: [{ dueAt: "asc" }, { id: "asc" }],
     select: { dueAt: true },
-    where: { dueAt: { gt: now }, language, userId },
+    where: { dueAt: { gt: now }, language, sentenceId: { not: null }, userId },
   });
 
   if (!next?.dueAt) {
@@ -61,7 +80,7 @@ async function findNextPronunciationDay({
   });
 
   const count = await prisma.pronunciationReview.count({
-    where: { dueAt: { gt: now, lt: end }, language, userId },
+    where: { dueAt: { gt: now, lt: end }, language, sentenceId: { not: null }, userId },
   });
 
   return { count, day: localDate.toISOString().slice(0, 10) };
@@ -90,35 +109,41 @@ export async function getPronunciationReviews(
   const rows = await findDuePronunciationReviews({
     language: goal.targetLanguage,
     now,
-    take: MAX_PRONUNCIATION_ROUND_WORDS,
+    take: MAX_PRONUNCIATION_ROUND_SENTENCES,
     userId,
   });
 
-  const nextDay =
+  const [guides, nextDay] = await Promise.all([
+    prisma.wordPronunciation.findMany({
+      select: { pronunciation: true, tip: true, userLanguage: true, wordId: true },
+      where: { OR: rows.map((row) => ({ userLanguage: row.userLanguage, wordId: row.word.id })) },
+    }),
     rows.length > 0
       ? null
-      : await findNextPronunciationDay({
+      : findNextPronunciationDay({
           language: goal.targetLanguage,
           now,
           timeZone: getAnswerTimeZone({ goal }),
           userId,
-        });
+        }),
+  ]);
 
   return {
     reviews: {
       goalId: goal.id,
       language: goal.targetLanguage,
       nextDay,
-      words: rows.map((row) => {
-        const guide = row.word.pronunciations.find(
-          (pronunciation) => pronunciation.userLanguage === row.userLanguage,
+      sentences: rows.map((row) => {
+        const guide = guides.find(
+          (item) => item.wordId === row.word.id && item.userLanguage === row.userLanguage,
         );
 
         return {
-          audioUrl: row.word.audioUrl,
+          audioUrl: row.sentence.audioUrl,
           id: row.id,
+          pieces: row.pieces,
           respelling: guide?.pronunciation ?? null,
-          romanization: row.word.romanization,
+          romanization: row.sentence.romanization,
           tip: guide?.tip ?? null,
           word: row.word.word,
         };

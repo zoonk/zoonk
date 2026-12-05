@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
@@ -70,9 +71,11 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.audio.HeardStatus
 import com.zoonk.android.feature.audio.ListenButton
 import com.zoonk.android.feature.audio.MicrophoneOffNote
 import com.zoonk.android.feature.audio.RecordButton
+import com.zoonk.android.feature.audio.SoundsLike
 import com.zoonk.android.feature.audio.SpeakCue
 import com.zoonk.android.feature.audio.SpeechFailedNote
 import com.zoonk.android.feature.audio.SpeechPlayer
@@ -82,6 +85,8 @@ import com.zoonk.android.feature.audio.SpokenAudio
 import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.VoiceRecorder
 import com.zoonk.android.feature.audio.buttonIconSize
+import com.zoonk.android.feature.audio.heardWordLabel
+import com.zoonk.android.feature.audio.heardWordStyle
 import com.zoonk.android.feature.audio.recordNote
 import com.zoonk.android.feature.audio.rememberRecordTap
 import com.zoonk.android.feature.audio.rememberSpokenAudio
@@ -92,11 +97,9 @@ import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.questions.ItemLine
 import com.zoonk.android.feature.questions.verdict
 import com.zoonk.android.feature.story.Earned
-import com.zoonk.android.feature.story.ReachedFacts
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.feature.story.earnedBeats
-import com.zoonk.android.feature.story.momentBuddy
 import com.zoonk.android.feature.story.storyMissions
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -104,7 +107,6 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.AnswerDiffKind
 import com.zoonk.android.ui.components.AnswerDiffPart
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -118,13 +120,15 @@ import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegments
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.VerdictAnswer
 import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.richtext.drawWordBox
+import com.zoonk.android.ui.richtext.drawWordLine
+import com.zoonk.android.ui.richtext.withWordBoxRoom
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.scaffold.ResultScreen
@@ -132,12 +136,12 @@ import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.spreadFold
-import com.zoonk.android.ui.theme.GeistMono
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.PronunciationAnswerGrade
+import com.zoonk.api.models.PronunciationGradedPiece
 import com.zoonk.api.models.PronunciationRoundResult
 
-/** `/pronunciation` (main's `PronunciationReviewScreen`): the active goal's words due to say again, or [AppRoute.Pronunciation.goalId]'s. */
 @Composable
 fun PronunciationScreen(
     route: AppRoute.Pronunciation,
@@ -171,7 +175,7 @@ fun PronunciationScreen(
 }
 
 /**
- * Reads the words due now, once: a cached list can be from before the last round's answers, so the
+ * Reads the sentences due now, once: a cached list can be from before the last round's answers, so the
  * round starts only from a read that succeeded, and what grading changes after that is the next round's.
  */
 @Composable
@@ -236,25 +240,25 @@ internal fun PronunciationRoundScreen(
             RoundStory(round, step.result, navigator)
         }
 
-        is RoundStep.Word -> {
-            WordStep(round, step, model, speech, navigator, onReportSaveFailure)
+        is RoundStep.Sentence -> {
+            SentenceStep(round, step, model, speech, navigator, onReportSaveFailure)
         }
     }
 }
 
 @Composable
-private fun WordStep(
+private fun SentenceStep(
     round: PronunciationRound,
-    step: RoundStep.Word,
+    step: RoundStep.Sentence,
     model: PronunciationViewModel,
     speech: SpeechPlayer,
     navigator: AppNavigator,
     onReportSaveFailure: () -> Unit,
 ) {
-    val word = round.words[step.index]
-    // Each word has its own sounds, so leaving it stops them.
-    val normal = key(word.id) { rememberSpokenAudio(speech, round.language) }
-    val slow = key(word.id) { rememberSpokenAudio(speech, round.language) }
+    val sentence = round.sentences[step.index]
+    // Each sentence has its own sounds, so leaving it stops them.
+    val normal = key(sentence.id) { rememberSpokenAudio(speech, round.language) }
+    val slow = key(sentence.id) { rememberSpokenAudio(speech, round.language) }
     val status by model.recorder.state.collectAsStateWithLifecycle()
     val micUnavailable = model.microphoneOff || status == VoiceRecorder.Status.Unavailable
     val listens = status != VoiceRecorder.Status.Acquiring && status !is VoiceRecorder.Status.Recording
@@ -270,9 +274,9 @@ private fun WordStep(
             },
         )
     val haptics = LocalHapticFeedback.current
-    val segments = remember(word.id) { word.spoken() }
+    val segments = remember(sentence.id) { sentence.spoken() }
     // The verdict rises when a take earns it, and is still when the screen comes back to it.
-    val arrives = remember(word.id, step.grade == null) { step.grade == null }
+    val arrives = remember(sentence.id, step.grade == null) { step.grade == null }
     val note =
         when {
             step.grade != null -> {
@@ -290,6 +294,7 @@ private fun WordStep(
                     issue = round.issue,
                     navigator = navigator,
                     unavailable = stringResource(R.string.pronunciation_microphone_unavailable),
+                    noSpeech = stringResource(R.string.pronunciation_no_speech),
                 )
             }
         }
@@ -307,7 +312,7 @@ private fun WordStep(
             title = { Text(stringResource(R.string.pronunciation_title)) },
             actions = {
                 if (step.grade == null && !micUnavailable) {
-                    WordMenu(enabled = !round.pending && status == VoiceRecorder.Status.Idle, onSkip = model::next)
+                    SentenceMenu(enabled = !round.pending && status == VoiceRecorder.Status.Idle, onSkip = model::next)
                 }
             },
             bottomBar = {
@@ -321,40 +326,50 @@ private fun WordStep(
                             onReport = onReportSaveFailure,
                         )
                     }
-                    WordActions(round, step, model, status, tapRecord) {
-                        if (listens) WordReplayButton(normal, segments, slow)
+                    SentenceActions(round, step, model, status, tapRecord) {
+                        if (listens) SentenceReplayButton(normal, segments, slow)
                     }
                 }
             },
             note = note,
-            barBand = step.grade?.let { grade -> { GradeVerdict(grade, word.word) } },
+            barBand = step.grade?.let { grade -> { GradeVerdict(grade, sentence.word) } },
             barTone = step.grade?.let { if (it.isCorrect) FeedbackTone.Right else FeedbackTone.Wrong },
             barArrives = arrives,
         ) { padding ->
-            WordPages(
+            SentencePages(
                 Modifier.fillMaxSize().padding(padding),
                 meter = { RoundMeter(round) },
-                word = { key(word.id) { WordCard(word, round.language, normal, slow, navigator, listens = listens) } },
+                sentence = {
+                    key(sentence.id) {
+                        SentenceCard(sentence, step.grade, round.language, normal, slow, segments, navigator, listens = listens)
+                    }
+                },
             ) {
-                if (step.grade == null && !micUnavailable) SpeakCue(model.recorder, checking = round.pending)
+                if (step.grade == null && !micUnavailable) {
+                    SpeakCue(
+                        model.recorder,
+                        checking = round.pending,
+                        prompt = stringResource(R.string.pronunciation_say_the_sentence).takeIf { round.issue == null },
+                    )
+                }
             }
         }
     }
 }
 
 /**
- * A word as a spread, as a practice question: the [meter] and the [word] on the page before the split, the learner's
- * [turn] on the page after it, above the docked actions, cueing the take; the bar says how it sounded. The turn's page is
- * the one column's place.
+ * A sentence as a spread, as a practice question: the [meter] and the [sentence] on the page before the split, the
+ * learner's [turn] on the page after it, above the docked actions, cueing the take; the bar says how it sounded. The turn's
+ * page is the one column's place.
  */
 @Composable
-private fun WordPages(
+private fun SentencePages(
     modifier: Modifier,
     meter: @Composable () -> Unit,
-    word: @Composable () -> Unit,
+    sentence: @Composable () -> Unit,
     turn: @Composable ColumnScope.() -> Unit,
 ) {
-    // The one column and the word's page share their scroll, so the reading place keeps as the book opens or closes.
+    // The one column and the sentence's page share their scroll, so the reading place keeps as the book opens or closes.
     val scroll = rememberScrollState()
     val turnScroll = rememberScrollState()
     var span by remember { mutableStateOf<PageSpan?>(null) }
@@ -371,21 +386,21 @@ private fun WordPages(
             ) { meter() }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 val turnPage = if (fold == null) Modifier else Modifier.padding(start = fold.end).semantics { isTraversalGroup = true }
-                WordPage(
+                SentencePage(
                     Modifier.fillMaxSize().then(turnPage),
                     if (fold == null) scroll else turnScroll,
                     if (fold == null) Alignment.CenterHorizontally else Alignment.Start,
                 ) {
-                    if (fold == null) word()
+                    if (fold == null) sentence()
                     turn()
                 }
                 if (fold != null) {
-                    WordPage(
+                    SentencePage(
                         Modifier.width(fold.start).fillMaxHeight().semantics { isTraversalGroup = true },
                         scroll,
                         Alignment.End,
                     ) {
-                        word()
+                        sentence()
                     }
                 }
             }
@@ -394,7 +409,7 @@ private fun WordPages(
 }
 
 @Composable
-private fun WordPage(
+private fun SentencePage(
     modifier: Modifier,
     scroll: ScrollState,
     align: Alignment.Horizontal,
@@ -414,7 +429,7 @@ private fun WordPage(
 @Composable
 private fun RoundMeter(round: PronunciationRound) {
     val locale = currentLocale()
-    val total = round.words.size
+    val total = round.sentences.size
     val label =
         stringResource(
             R.string.pronunciation_position,
@@ -433,15 +448,16 @@ private fun RoundMeter(round: PronunciationRound) {
 }
 
 @Composable
-private fun WordCard(
-    word: ReviewWord,
+private fun SentenceCard(
+    sentence: ReviewSentence,
+    grade: PronunciationAnswerGrade?,
     language: String,
     normal: SpokenAudio,
     slow: SpokenAudio,
+    segments: List<SpokenText>,
     navigator: AppNavigator,
     listens: Boolean,
 ) {
-    val segments = word.spoken()
     // One sound plays at a time, so at most one of them failed.
     val failed =
         when {
@@ -452,21 +468,13 @@ private fun WordCard(
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                word.word,
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.displaySmall.copy(localeList = LocaleList(language)),
-                fontWeight = FontWeight.SemiBold,
-            )
-            word.romanization?.let {
-                Text(
-                    it,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyLarge,
-                )
+            SentenceText(grade?.pieces?.map { it.piece() } ?: sentence.pieces.map { SentencePiece(it.text, it.focus) }, language)
+            sentence.romanization?.let {
+                Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
-            word.respelling?.let { SayItLike(it) }
         }
+
+        sentence.respelling?.let { SoundsLike(sentence.word, it, language) }
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ListenButton(
@@ -482,7 +490,7 @@ private fun WordCard(
                 stringResource(R.string.pronunciation_listen_slowly),
                 state = slow.state.withoutFailure(),
                 rate = SpeechPlayer.SLOW_RATE,
-                icon = R.drawable.ic_slow_motion_video,
+                icon = R.drawable.ic_snail,
                 enabled = listens,
             )
         }
@@ -496,41 +504,124 @@ private fun WordCard(
             )
         }
 
-        word.tip?.let {
-            ItemLine(it, style = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
+        sentence.tip?.takeIf { grade?.isCorrect == false }?.let {
+            ItemLine(it, style = MaterialTheme.zoonkType.compact.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
         }
     }
 }
 
+private data class SentencePiece(
+    val text: String,
+    val focus: Boolean,
+    val status: HeardStatus? = null,
+    val heard: String? = null,
+)
+
+private fun PronunciationGradedPiece.piece() =
+    SentencePiece(
+        text,
+        focus = status != null,
+        status =
+            when (status) {
+                PronunciationGradedPiece.Status.CORRECT -> HeardStatus.Correct
+                PronunciationGradedPiece.Status.DIFFERENT -> HeardStatus.Different
+                PronunciationGradedPiece.Status.MISSED -> HeardStatus.Missed
+                PronunciationGradedPiece.Status.UNKNOWN_DEFAULT_OPEN_API, null -> null
+            },
+        heard = heard,
+    )
+
 @Composable
-private fun SayItLike(respelling: String) {
-    val sentence = stringResource(R.string.pronunciation_say_it_like, respelling)
-    val start = sentence.indexOf(respelling)
+private fun SentenceText(
+    pieces: List<SentencePiece>,
+    language: String,
+) {
+    val tones = HeardStatus.entries.associateWith { heardWordStyle(it) }
+    val labels = pieces.map { piece -> piece.status?.let { heardWordLabel(piece.text, it, piece.heard) } ?: piece.text }
+    val graded = pieces.any { it.status != null }
+    val description = labels.joinToString("")
+    val marks = remember(pieces) { pieces.marks() }
+    val text =
+        withWordBoxRoom(
+            buildAnnotatedString {
+                pieces.forEach { piece ->
+                    if (!piece.focus) {
+                        append(piece.text)
+                    } else {
+                        withStyle(SpanStyle(fontWeight = FontWeight.Bold).merge(piece.status?.let(tones::getValue))) { append(piece.text) }
+                    }
+                }
+            },
+            marks.map { it.start to it.end },
+        )
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val toSay = MaterialTheme.colorScheme.primary.copy(alpha = TO_SAY_TINT)
+    val ink = MaterialTheme.colorScheme.onSurface
+    val right = MaterialTheme.colorScheme.tertiaryContainer
+    val wrong = MaterialTheme.colorScheme.errorContainer
+    val wave = MaterialTheme.colorScheme.error
+
     Text(
-        buildAnnotatedString {
-            append(sentence.substring(0, start.coerceAtLeast(0)))
-            withStyle(
-                SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontFamily = GeistMono, fontWeight = FontWeight.Medium),
-            ) {
-                append(if (start >= 0) respelling else "")
-            }
-            append(if (start >= 0) sentence.substring(start + respelling.length) else sentence)
-        },
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
+        text,
+        Modifier
+            .semantics {
+                heading()
+                if (graded) contentDescription = description
+            }.drawBehind {
+                val laid = layout ?: return@drawBehind
+                marks.forEach { (start, end, status) ->
+                    val box =
+                        when (status) {
+                            null -> toSay
+                            HeardStatus.Correct -> right
+                            HeardStatus.Different, HeardStatus.Missed -> wrong
+                        }
+                    drawWordBox(laid, start, end, box)
+                    when (status) {
+                        null -> drawWordLine(laid, start, end, ink)
+                        HeardStatus.Different -> drawWordLine(laid, start, end, wave, wavy = true)
+                        HeardStatus.Correct, HeardStatus.Missed -> Unit
+                    }
+                }
+            },
+        style = MaterialTheme.typography.headlineSmall.copy(localeList = LocaleList(language)),
+        onTextLayout = { layout = it },
     )
 }
 
-/** Main's `GradeVerdict`: a take's verdict in the bar, as a lesson's is; on a miss its one line is what we heard, struck, beside the word. */
+private data class WordMark(
+    val start: Int,
+    val end: Int,
+    val status: HeardStatus?,
+)
+
+private fun List<SentencePiece>.marks(): List<WordMark> {
+    var end = 0
+    return mapNotNull { piece ->
+        val start = end
+        end += piece.text.length
+        if (piece.focus && end > start) WordMark(start, end, piece.status) else null
+    }
+}
+
+internal fun PronunciationAnswerGrade.firstMiss(): PronunciationGradedPiece? =
+    pieces.firstOrNull { it.status != null && it.status != PronunciationGradedPiece.Status.CORRECT }
+
+/**
+ * Main's `GradeVerdict`: a take's verdict in the bar, as a lesson's is. On a miss its one line is what we heard, struck,
+ * beside the word, or the word alone when we didn't hear it.
+ */
 @Composable
 private fun GradeVerdict(
     grade: PronunciationAnswerGrade,
     word: String,
 ) {
     val verdict = verdict(grade.isCorrect)
+    val miss = grade.firstMiss()
+    val heard = miss?.heard?.takeIf { it.isNotBlank() }
     VerdictBar(verdict.tone) {
         VerdictHeader(verdict.label)
-        grade.transcript.takeIf { !grade.isCorrect && it.isNotBlank() }?.let { heard ->
+        if (heard != null) {
             VerdictAnswer(
                 listOf(
                     AnswerDiffPart(AnswerDiffKind.Wrong, heard),
@@ -539,13 +630,15 @@ private fun GradeVerdict(
                 ),
                 spoken = stringResource(R.string.pronunciation_heard, heard),
             )
+        } else if (miss != null) {
+            VerdictAnswer(word, missing = true)
         }
     }
 }
 
-/** Main's `WordReplayButton`: the word again from the bar's start, where the thumb is, while the take's verdict shows or before it. */
+/** Main's `SentenceReplayButton`: the sentence again from the bar's start, where the thumb is, while the take's verdict shows or before it. */
 @Composable
-private fun WordReplayButton(
+private fun SentenceReplayButton(
     normal: SpokenAudio,
     segments: List<SpokenText>,
     slow: SpokenAudio,
@@ -565,10 +658,10 @@ private fun WordReplayButton(
     }
 }
 
-private fun ReviewWord.spoken() = listOf(SpokenText(word, recording = audioUrl, personal = false))
+private fun ReviewSentence.spoken() = listOf(SpokenText(pieces.joinToString("") { it.text }, recording = audioUrl, personal = false))
 
 @Composable
-private fun WordMenu(
+private fun SentenceMenu(
     enabled: Boolean,
     onSkip: () -> Unit,
 ) {
@@ -590,9 +683,9 @@ private fun WordMenu(
 }
 
 @Composable
-private fun WordActions(
+private fun SentenceActions(
     round: PronunciationRound,
-    step: RoundStep.Word,
+    step: RoundStep.Sentence,
     model: PronunciationViewModel,
     status: VoiceRecorder.Status,
     tapRecord: () -> Unit,
@@ -622,7 +715,7 @@ private fun WordActions(
                     Text(
                         stringResource(
                             if (round.index + 1 ==
-                                round.words.size
+                                round.sentences.size
                             ) {
                                 R.string.pronunciation_see_how
                             } else {
@@ -705,7 +798,7 @@ private fun RoundEnd(
 ) {
     val main = { page.next?.invoke(1) ?: onDone() }
     ResultScreen {
-        val noWords = round.words.isEmpty()
+        val noWords = round.sentences.isEmpty()
         val title = if (result == null) R.string.pronunciation_nothing_said else R.string.pronunciation_practice_done
 
         TaskScaffold(
@@ -755,6 +848,8 @@ private fun RoundEnd(
         }
     }
 }
+
+private const val TO_SAY_TINT = 0.1f
 
 /** Enter presses the screen's main action and Escape leaves, as in the lesson player. */
 @Composable

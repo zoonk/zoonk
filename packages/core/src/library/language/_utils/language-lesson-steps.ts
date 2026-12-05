@@ -3,6 +3,7 @@ import { type StepKind } from "@zoonk/db";
 import { normalizeDistractorKey } from "@zoonk/utils/distractors";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
+import { isSentenceToSay } from "../spoken-answer-match";
 import { buildLanguageActivities } from "./language-lesson-activities";
 
 export type LanguageStepToSave = {
@@ -85,7 +86,9 @@ function getSentenceSteps({
 
   const speaking = sentences
     .flatMap((sentence) =>
-      sentence.speakingPrompt ? [{ ...sentence, prompt: sentence.speakingPrompt }] : [],
+      sentence.speakingPrompt && isSentenceToSay(sentence.sentence)
+        ? [{ ...sentence, prompt: sentence.speakingPrompt }]
+        : [],
     )
     .slice(0, MAX_SPOKEN_STEPS)
     .map((sentence) =>

@@ -7,6 +7,7 @@ import { type PronunciationReviewsView } from "@zoonk/core/language/pronunciatio
 import {
   type PronunciationAnswerOutcome,
   PronunciationReviewScreen,
+  type PronunciationRoundActions,
 } from "@zoonk/learn/language/pronunciation/pronunciation-review-screen";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
@@ -24,20 +25,23 @@ export function PronunciationClient({
   const actions = useMemo(
     () => ({
       answer: ({
+        attemptId,
         audio,
         durationMs,
+        micStartupMs,
         reviewId,
         roundId,
-      }: {
-        audio: Blob;
-        durationMs: number;
-        reviewId: string;
-        roundId: string;
-      }) => {
+      }: Parameters<PronunciationRoundActions["answer"]>[0]) => {
         const form = new FormData();
+        form.set("attemptId", attemptId);
         form.set("audio", audio);
         form.set("durationMs", String(durationMs));
         form.set("goalId", reviews.goalId);
+
+        if (micStartupMs !== undefined) {
+          form.set("micStartupMs", String(micStartupMs));
+        }
+
         form.set("roundId", roundId);
         form.set("timeZone", getLocalTimeZone());
 

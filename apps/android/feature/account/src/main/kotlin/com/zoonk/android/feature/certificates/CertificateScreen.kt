@@ -49,6 +49,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.catalog.courseLevelName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
@@ -139,14 +140,7 @@ fun CertificateScreen(
                 }
 
                 state is LoadState.Loaded || state == LoadState.Empty -> {
-                    BeforeFold { beforeFold ->
-                        EmptyState(
-                            icon = R.drawable.ic_workspace_premium,
-                            title = stringResource(R.string.certificates_not_found),
-                            description = stringResource(R.string.not_found_description),
-                            modifier = beforeFold.padding(pagePadding()),
-                        )
-                    }
+                    CertificateNotFound(onGoHome = { navigator.showRoot(AppTab.Today) })
                 }
 
                 else -> {
@@ -206,25 +200,50 @@ private fun Certificate(
 @Composable
 private fun CertificateGate(certificate: OwnedCertificate) {
     TrackShown(AnalyticsEvent.SubscriptionGateShown)
-    DetailColumn(rememberScrollState()) {
-        PageTitleRow(stringResource(R.string.certificates_gate_title))
-        BlankCertificate(certificate.naming, Modifier.padding(top = 24.dp).fillMaxWidth())
+    BeforeFold { beforeFold ->
+        DetailColumn(rememberScrollState(), beforeFold) {
+            PageTitleRow(stringResource(R.string.certificates_gate_title))
+            BlankCertificate(certificate.naming, Modifier.padding(top = 24.dp).fillMaxWidth())
+        }
     }
 }
 
 @Composable
 private fun DetailColumn(
     scroll: ScrollState,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
-        Modifier
+        modifier
             .verticalScroll(scroll)
             .centeredColumn(DETAIL_PAGE_WIDTH)
             .padding(pagePadding()),
         content = content,
     )
 }
+
+/** Main's `CertificateNotFound`. */
+@Composable
+private fun CertificateNotFound(onGoHome: () -> Unit) {
+    BeforeFold { beforeFold ->
+        DetailColumn(rememberScrollState(), beforeFold) {
+            Text(stringResource(R.string.certificates_not_found), Modifier.pageTitle(), style = MaterialTheme.typography.displaySmall)
+            Text(
+                stringResource(R.string.certificates_check_the_link, EXAMPLE_LINK),
+                Modifier.padding(top = 10.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.zoonkType.lead,
+            )
+            OutlinedButton(onClick = onGoHome, modifier = Modifier.padding(top = 24.dp).fillMaxWidth(), size = ButtonSize.Large) {
+                Text(stringResource(R.string.not_found_go_home))
+            }
+        }
+    }
+}
+
+/** Word joiners after the slashes and non-breaking hyphens keep the example link on one line. */
+private const val EXAMPLE_LINK = "zoonk.com/\u2060c/\u2060K7QF\u20112M9X\u2011HD4P"
 
 /** Main's `CertificateIntro`. */
 @Composable

@@ -15,6 +15,7 @@
   "certificates_caption_level": "527f3bc995cd9ce0aa320a46f3fe8c1de93b22fd40485c927a9cbfa3dfd10bad",
   "certificates_certificate": "faf9813d7d601a3d0cc509b874637e3fc94b70dcd52cc7be2426a7c081242a2a",
   "certificates_change": "cf402ba1903e888e16a249b6c9e6eac5851f4f9a1d6852d73eef4634da50ba1a",
+  "certificates_check_the_link": "8fab51f0d2a569b747590089a45f330eba6e2440e1f8ca3a75f1ad06745f106a",
   "certificates_continue_learning": "3ab84743aeadcfab872da5b57d55028ea9343e56a43ae0f546956a1b4996305e",
   "certificates_copied": "8cb77ff6c8c8adc61e430a720e35408fb875b5fed6382105d800b4ae80324027",
   "certificates_copy": "cf3b5ce4d2242f4c030a34e16d325e05205a16e77dc338d456aea2c675e9d895",
@@ -129,6 +130,7 @@
     <string name="certificates_downloaded">「Pictures」に保存しました</string>
     <string name="certificates_picture_failed">証明書を読み込めませんでした。もう一度試してください。</string>
     <string name="certificates_not_found">この証明書が見つかりませんでした</string>
+    <string name="certificates_check_the_link">リンクを確認してください。末尾は%1$sのようなコードです。</string>
     <!-- A certificate page's headline, which TalkBack also reads for its picture. %1$s is the learner's name and %2$s the certificate's name, such as "Python · Beginner". -->
     <string name="certificates_alt_course">%1$sさんが%2$sを修了しました</string>
     <!-- A certificate page's headline, which TalkBack also reads for its picture. %1$s is the learner's name, %2$s the CEFR level, such as "B1", and %3$s the language, such as "Spanish". -->

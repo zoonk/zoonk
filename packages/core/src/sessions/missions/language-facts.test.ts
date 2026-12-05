@@ -70,6 +70,7 @@ function patternFixture({ goalId, userId }: { goalId: string; userId: string }) 
 async function duePronunciation(
   input: Awaited<ReturnType<typeof languageGoalFixture>>,
   count: number,
+  sentenceId?: null,
 ) {
   const organization = await organizationFixture();
 
@@ -81,7 +82,12 @@ async function duePronunciation(
 
   await Promise.all(
     words.map((word) =>
-      pronunciationReviewFixture({ dueAt: now, userId: input.user.id, wordId: word.id }),
+      pronunciationReviewFixture({
+        dueAt: now,
+        sentenceId,
+        userId: input.user.id,
+        wordId: word.id,
+      }),
     ),
   );
 }
@@ -121,6 +127,14 @@ describe("language mission eligibility against real quota and material rows", ()
 
     const facts = await load(input);
     expect(facts.candidates.some((pick) => pick.kind === "pronunciation")).toBe(true);
+  });
+
+  it("offers no pronunciation round when no due word has a sentence to say it in", async () => {
+    const input = await languageGoalFixture();
+    await duePronunciation(input, 2, null);
+
+    const facts = await load(input);
+    expect(facts.candidates.some((pick) => pick.kind === "pronunciation")).toBe(false);
   });
 
   it("does not offer a call after this month's free call time is gone", async () => {

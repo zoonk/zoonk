@@ -33,10 +33,7 @@ function TargetText({ step }: { step: StepOf<"spokenAnswer"> }) {
 
   return (
     <div className="flex flex-col gap-1">
-      <h2
-        className="text-2xl leading-tight font-semibold tracking-[-0.02em]"
-        lang={step.content.language}
-      >
+      <h2 className="text-spoken" lang={step.content.language}>
         {targetText}
       </h2>
       {romanization && <p className="text-muted-foreground text-sm">{romanization}</p>}

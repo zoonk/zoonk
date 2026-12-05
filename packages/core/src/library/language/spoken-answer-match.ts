@@ -1,5 +1,6 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { getBaseLanguage } from "@zoonk/utils/languages";
+import { countWords } from "@zoonk/utils/string";
 import {
   expandContractions,
   isSameSpokenWord,
@@ -239,6 +240,14 @@ export function matchSpokenAnswer({
     score: words.length === 0 ? 0 : correctCount / words.length,
     words,
   };
+}
+
+/**
+ * A sentence to say aloud has two or more words as the learner reads them ("can't" is one), since a
+ * lone word gives a listener nothing to go on.
+ */
+export function isSentenceToSay(text: string): boolean {
+  return countWords(text) > 1;
 }
 
 export function pickWordsToExplain(words: readonly SpokenWordResult[]): SpokenWordResult[] {

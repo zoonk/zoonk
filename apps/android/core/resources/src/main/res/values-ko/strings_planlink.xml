@@ -9,8 +9,6 @@
   "planlink_make_room": "f85235130422de1e56f3940a4a6be8497ada701fe292f8f8970ff6e2fc22e4d6",
   "planlink_minutes_label": "b9698d5ad60b9da08ba7bf26857879007ca5dd12066ab5b61912341adcc512ec",
   "planlink_minutes_of_study": "9ce94b38b220ff842f3e532cd59d0cda51c648b5e192f463552644503a5a5a7c",
-  "planlink_not_found": "eca94edc390d2dd0e1d4519081c6aa8e98be40f877eb39c75c3896b11763a396",
-  "planlink_not_found_description": "b36a23c7865a661d35290b30e48e2a7cfee6c91e89d6ea747b21cc13a6e5e8dd",
   "planlink_phases": "5b3aae04333bbc62ceb26c71c9698ef0df4364d34267f0e684f63174819d16fa",
   "planlink_refused": "85849db587530f4e2bcde0a7a271d2d57addc4e573e356dab4c9a243d973e73b",
   "planlink_signed_out": "1891cabef21afcd14fb72f66442d82037eb0cd86c9f9609b567cc3f5c5e2ce6d",
@@ -42,8 +40,6 @@
     </plurals>
     <!-- Heading over the list of a shared study plan's parts. "it" is the plan. -->
     <string name="planlink_whats_in_it">계획에 담긴 내용</string>
-    <string name="planlink_not_found">이 계획을 이용할 수 없어요</string>
-    <string name="planlink_not_found_description">링크가 오래됐거나 계획을 만든 사람이 공유를 중단했을 수 있어요.</string>
     <!-- Beside "Your goals" on a shared plan when the learner's goals fill every slot: how many they hold of how many they can, as in "3 of 3". -->
     <string name="planlink_goals_held">%1$s/%2$s</string>
     <!-- Under the dashed slot for the shared plan that doesn't fit beside the learner's goals. -->

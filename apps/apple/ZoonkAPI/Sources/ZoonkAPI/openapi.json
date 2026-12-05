@@ -9241,7 +9241,7 @@
         "tags": [
           "Language"
         ],
-        "description": "Words a language goal's learner mispronounced in spoken answers that are due to be said again today, a round's worth at a time: the native recording, the respelling and sound tip for the learner's language, and the romanization. `NOT_LANGUAGE` for other goals.",
+        "description": "Words a language goal's learner mispronounced in spoken answers that are due to be said again today, a round's worth at a time, each inside the sentence it was missed in: the sentence split around the word, a native recording of the sentence, its romanization, and the word's respelling and sound tip for the learner's language. `NOT_LANGUAGE` for other goals.",
         "operationId": "listPronunciationReviews",
         "summary": "List pronunciation reviews",
         "parameters": [
@@ -9260,7 +9260,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The words to say again",
+            "description": "The sentences to say again",
             "content": {
               "application/json": {
                 "schema": {
@@ -9335,9 +9335,9 @@
         "tags": [
           "Language"
         ],
-        "description": "The learner said a review word again. An audio model judges whether a listener would recognize it, not the accent (falling back to transcription), the answer counts as time spoken in the language, and the word comes back after 1, 3 then 7 days while it's said right, or tomorrow again when it isn't. `NO_SPEECH` when no word was heard. The audio is never kept.",
+        "description": "The learner said a review's sentence. Only the review's word is graded, every time it appears: an audio model judges whether a listener would recognize it, not the accent (falling back to transcription). The answer counts as time spoken in the language, and the word comes back after 1, 3 then 7 days while it's said right, or tomorrow again when it isn't. `NO_SPEECH` when no words were heard, or only the review's word without the rest of the sentence. `MISSED_START` when `micStartupMs` shows the microphone started too late to hear the opening words and the review's word wasn't heard right. Neither outcome records or schedules anything. The audio is never kept.",
         "operationId": "answerPronunciationReview",
-        "summary": "Say a review word",
+        "summary": "Say a review's sentence",
         "parameters": [
           {
             "in": "path",
@@ -9364,7 +9364,7 @@
         },
         "responses": {
           "200": {
-            "description": "What we heard and when the word comes back",
+            "description": "How each occurrence of the word was heard",
             "content": {
               "application/json": {
                 "schema": {
@@ -29029,10 +29029,16 @@
       "PronunciationAnswerRequest": {
         "type": "object",
         "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "ID for this recording. A retry after grading returns the saved result without using more help. While grading is in progress, a retry can return 429."
+          },
           "durationMs": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 30000,
+            "maximum": 60000,
             "description": "How long the learner spoke, in milliseconds"
           },
           "goalId": {
@@ -29040,6 +29046,12 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "description": "The goal the round is for, as its completion names it"
+          },
+          "micStartupMs": {
+            "description": "Milliseconds between pressing Record and the recorder starting, measured on a monotonic clock. On iOS and Android, any time awaiting microphone permission is excluded.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
           },
           "roundId": {
             "type": "string",
@@ -29055,10 +29067,11 @@
             "type": "string",
             "format": "binary",
             "contentEncoding": "binary",
-            "description": "The recording of the word: WebM (Opus) or MP4 and M4A (AAC), up to 2 MB and a minute. Never kept."
+            "description": "The recording of the sentence: WebM (Opus) or MP4 and M4A (AAC), up to 2 MB and a minute. Never kept."
           }
         },
         "required": [
+          "attemptId",
           "durationMs",
           "goalId",
           "roundId",
@@ -45388,18 +45401,18 @@
           },
           "language": {
             "type": "string",
-            "description": "The language the words are in"
+            "description": "The language the sentences are in"
           },
           "nextDay": {
             "nullable": true,
-            "description": "With no word due now: the next day words come back and how many; null when nothing is scheduled",
+            "description": "With nothing due now: the next day hard words come back and how many; null when nothing is scheduled",
             "type": "object",
             "properties": {
               "count": {
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 9007199254740991,
-                "description": "How many words come back that day"
+                "description": "How many hard words come back that day"
               },
               "day": {
                 "type": "string",
@@ -45413,27 +45426,27 @@
               "day"
             ]
           },
-          "words": {
+          "sentences": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PronunciationReviewWord"
+              "$ref": "#/components/schemas/PronunciationReviewSentence"
             },
-            "description": "Words due today, at most a round's worth"
+            "description": "Sentences due today, at most a round's worth"
           }
         },
         "required": [
           "goalId",
           "language",
           "nextDay",
-          "words"
+          "sentences"
         ]
       },
-      "PronunciationReviewWord": {
+      "PronunciationReviewSentence": {
         "type": "object",
         "properties": {
           "audioUrl": {
             "nullable": true,
-            "description": "A native speaker's recording",
+            "description": "A native speaker reading the sentence",
             "type": "string"
           },
           "id": {
@@ -45442,13 +45455,21 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "description": "The review's id"
           },
+          "pieces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PronunciationSentencePiece"
+            },
+            "description": "The sentence to say, split around each occurrence of the word; joined, they are the sentence exactly"
+          },
           "respelling": {
             "nullable": true,
-            "description": "How to say it, spelled for the learner's language",
+            "description": "How to say the word, spelled for the learner's language",
             "type": "string"
           },
           "romanization": {
             "nullable": true,
+            "description": "The sentence's romanization",
             "type": "string"
           },
           "tip": {
@@ -45457,16 +45478,34 @@
             "type": "string"
           },
           "word": {
-            "type": "string"
+            "type": "string",
+            "description": "The word to practice"
           }
         },
         "required": [
           "audioUrl",
           "id",
+          "pieces",
           "respelling",
           "romanization",
           "tip",
           "word"
+        ]
+      },
+      "PronunciationSentencePiece": {
+        "type": "object",
+        "properties": {
+          "focus": {
+            "type": "boolean",
+            "description": "This piece is the word to practice"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "focus",
+          "text"
         ]
       },
       "PronunciationAnswerGrade": {
@@ -45479,17 +45518,49 @@
           },
           "isCorrect": {
             "type": "boolean",
-            "description": "The word was heard as expected"
+            "description": "Every occurrence of the word was heard as expected"
           },
-          "transcript": {
-            "type": "string",
-            "description": "What we heard"
+          "pieces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PronunciationGradedPiece"
+            },
+            "description": "The sentence's pieces, each occurrence of the word with its grade"
           }
         },
         "required": [
           "attemptId",
           "isCorrect",
-          "transcript"
+          "pieces"
+        ]
+      },
+      "PronunciationGradedPiece": {
+        "type": "object",
+        "properties": {
+          "heard": {
+            "nullable": true,
+            "description": "What we heard in the word's place; null when right or not heard",
+            "type": "string"
+          },
+          "status": {
+            "nullable": true,
+            "description": "How the word was heard; null for the rest of the sentence",
+            "type": "string",
+            "enum": [
+              "correct",
+              "different",
+              "missed",
+              "__unknown_api_value__"
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "heard",
+          "status",
+          "text"
         ]
       },
       "PronunciationRoundResult": {

@@ -278,6 +278,7 @@ async function recordSpokenGrade({
 
   if (outcome.status === "recorded") {
     await schedulePronunciationReviews({
+      missedIn: step.targetText,
       targetLanguage: step.targetLanguage,
       timeZone,
       userId,

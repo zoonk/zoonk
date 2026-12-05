@@ -22,8 +22,8 @@
   "catalog_continue_plan": "b7ed0c88255c0251d86f8b4a3c1e55c7c0445e0ef31b96a80b5145aaf25c5629",
   "catalog_course_meta": "779c720047587fe48af80b1a3990c5a080e0eebfbd30dc2b7de96869a6b05408",
   "catalog_edition_notice": "8c0fa2eaf00e5d1a39ec8e9ac704d2e266a5932b203eebe811bdb1713c271d55",
-  "catalog_empty_description": "e35c6094420935b92c9cf0d7b554f51c5fc662279acebaad8c1afe2ee7438954",
-  "catalog_empty_title": "56af69023a20d997262a5c8927da069459140ae1b6584c063f86d872d6c63dc4",
+  "catalog_empty_description": "e4332fb0d617d2ce635e89ea2aa56cbb2a3bd57539e80cad926abc6918a4361b",
+  "catalog_empty_title": "7e3d29a1dfd0f5945584e06e80d35b5ef6402f38cad94c7450dfea9c897d13f6",
   "catalog_exam_around": "5e0115245729f2f50ec8815fb48a30df792f5680863f0401bec74f037b307f80",
   "catalog_exam_around_today": "137feda7171c58c7fea3813090e0fa3c0dbf99bf542da9b462c5e96bc131fb6e",
   "catalog_exam_on": "8f68e79f7be1485af45c6a5be80b7d52d30c553435f19a9bc7cc51966a55f370",
@@ -64,7 +64,6 @@
   "catalog_show_fewer_chapters": "d8eab3eaaaf00fe4654bf3d3209792571e517f8cc9181e4a7ac8ddc2d93aba43",
   "catalog_show_more_chapters": "0150a1e2ea398f314bf93327b8ebeabe74620192395157ad1861cd814d28c38c",
   "catalog_start_free": "28b5a11f37e31f2a44b298bf343040b44ca9d61a0e93a782175f13c612c2dba9",
-  "catalog_start_goal": "dcf60113642433b957f6d8a5c64c04e38aca987de7be3258747a742d6de568c8",
   "catalog_start_lesson": "df5c100e35a1d26d76c071db97e03e42527bb5f93e6c62ff1a7c66267809a498",
   "catalog_start_this_lesson": "b6029b0ccb6261eb92a3f3ff0fbbe8169fb99d9598688b7a1ca7c5bdbee5a70f",
   "catalog_subject_arts": "bdafcc4de219a92186e8ef8791ef094e02e1943d8a52e2472da728b5a69d263a",
@@ -120,9 +119,9 @@
     <plurals name="catalog_course_meta">
         <item quantity="other">%1$dレッスン · %2$s</item>
     </plurals>
-    <string name="catalog_empty_title">コースがありません</string>
-    <string name="catalog_empty_description">利用できるコースはまだありません。</string>
-    <string name="catalog_start_goal">新しい目標</string>
+    <string name="catalog_empty_title">まだコースがありません</string>
+    <!-- Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”. -->
+    <string name="catalog_empty_description">学びたいことを上のボックスに入力すると、それに合わせた学習計画を作成します。</string>
     <string name="catalog_loading_more">さらにコースを読み込んでいます…</string>
     <string name="catalog_load_more_failed">うまくいきませんでした。もう一度お試しください。</string>
     <string name="catalog_edition_notice">このコースは、お使いの言語でも学べます。</string>
