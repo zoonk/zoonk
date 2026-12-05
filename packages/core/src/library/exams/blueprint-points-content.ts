@@ -37,21 +37,47 @@ function findPartName({ name, partNames }: { name: string; partNames: readonly s
   return same ?? (distinct.size === 1 ? (labeled[0] ?? null) : null);
 }
 
+/** A part holding every objective question, such as a paper's numbered first part, is the whole paper. */
+function isWholePaper({
+  kept,
+  name,
+  scoring,
+  total,
+}: {
+  kept: KeptFacts;
+  name: string;
+  scoring: Scoring;
+  total: number | null;
+}): boolean {
+  return scoring.parts.some(
+    (part, index) =>
+      total !== null &&
+      part.questions === total &&
+      normalizeString(part.name) === normalizeString(name) &&
+      kept.has(`mock.scoring.parts.${index}.questions`),
+  );
+}
+
 function toMarking({
   kept,
   partNames,
   scoring,
+  total,
 }: {
   kept: KeptFacts;
   partNames: readonly string[];
   scoring: Scoring;
+  total: number | null;
 }): MarkingRow[] {
   return scoring.marking.flatMap((row, index) => {
     const id = `mock.scoring.marking.${index}`;
     const citation = kept.get(id)?.[0];
     const part = row.part === null ? null : findPartName({ name: row.part, partNames });
 
-    if (!citation || row.points <= 0 || (row.part !== null && part === null)) {
+    const isUnknownPart =
+      row.part !== null && part === null && !isWholePaper({ kept, name: row.part, scoring, total });
+
+    if (!citation || row.points <= 0 || isUnknownPart) {
       return [];
     }
 
@@ -204,13 +230,16 @@ export function toPointsScoring({
   partNames,
   scoring,
   subjects,
+  total,
 }: {
   kept: KeptFacts;
   partNames: readonly string[];
   scoring: Scoring;
   subjects: readonly PartSubject[];
+  /** The exam's objective questions, as the check kept them. */
+  total: number | null;
 }) {
-  const marking = toMarking({ kept, partNames, scoring });
+  const marking = toMarking({ kept, partNames, scoring, total });
   const parts = toParts({ kept, marking, partNames, scoring });
   const totalMinimum = toTotalMinimum({ kept, scoring });
   const finalShares = toFinalShares({ kept, partNames, scoring, subjects });

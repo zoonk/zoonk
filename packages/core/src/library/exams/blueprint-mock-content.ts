@@ -215,7 +215,13 @@ function toScoring({
     ...(relative && kept.has("mock.scoring.relative") ? { relative: true } : {}),
     ...(penalty === null ? {} : { wrongPenalty: normalizePenalty(penalty) }),
     ...toScale({ kept, scale }),
-    ...toPointsScoring({ kept, partNames, scoring: mock.scoring, subjects }),
+    ...toPointsScoring({
+      kept,
+      partNames,
+      scoring: mock.scoring,
+      subjects,
+      total: keptOr({ gap: null, id: "mock.totalQuestions", kept, value: mock.totalQuestions }),
+    }),
   };
 }
 

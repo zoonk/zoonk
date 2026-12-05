@@ -41,10 +41,13 @@ function markingFacts({ documents, found, scoring }: PointsSource): FactEntry[] 
   return scoring.marking.flatMap((row, index) => {
     const id = `mock.scoring.marking.${index}`;
     const scope = describeRowScope(row);
+    // A row that counts its questions covers only those, and the check reads "a right answer" as every one.
+    const answer =
+      row.questions === null ? "a right answer" : "a right answer to some of its questions";
 
     return toFacts({
       claims: [
-        { id, statement: `In ${scope}, a right answer earns ${describePoints(row.points)}` },
+        { id, statement: `In ${scope}, ${answer} earns ${describePoints(row.points)}` },
         row.questions !== null && {
           id: `${id}.questions`,
           statement: `In ${scope}, ${row.questions} questions are worth ${describePoints(row.points)} each`,
