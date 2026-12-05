@@ -49,7 +49,7 @@ describe(getLessonCheckModels, () => {
       getLessonCheckModels({ kind: "language", writerModel: "openai/gpt-6.1-terra" }),
     ).toStrictEqual({
       fallbackModels: ["google/gemini-3.8-flash"],
-      model: "anthropic/claude-sonnet-5.5",
+      model: "anthropic/claude-opus-5.5",
     });
   });
 });
