@@ -199,7 +199,9 @@ final class LessonPlayerStore {
     cache: AppCache,
     preferences: Resource<LearningPreferences>,
     saveSounds: @escaping @MainActor (Bool) async -> Bool = { _ in false },
-    saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool = { _, _ in false },
+    saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool = { _, _ in
+      false
+    },
     lessonResource: Resource<LessonLoad>,
     choices: LessonTodayChoices = .standard,
     canRecord: Bool = true,
@@ -895,10 +897,10 @@ final class LessonPlayerStore {
     }
   }
 
-  /// Every screen takes its words in the new alphabet. Answers already checked stay; the open
-  /// screen starts clean, since what it offers to pick was written in the other one.
+  /// The title and every screen take their words in the new alphabet. Answers already checked
+  /// stay; the open screen starts clean, since what it offers to pick was written in the other one.
   private func showScript(of fresh: PlayableLesson) {
-    lesson?.scripts = fresh.scripts
+    lesson = fresh
     state?.showWords(of: fresh.steps.map(playable))
 
     if let stepId = state?.currentStep?.id, state?.currentResult == nil {
