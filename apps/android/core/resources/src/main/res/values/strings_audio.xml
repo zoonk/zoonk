@@ -27,16 +27,16 @@
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_unavailable">We can\'t use your microphone. Check it, then tap Record.</string>
     <string name="audio_open_settings">Open Settings</string>
-    <!-- A small action beside a wrong verdict on something the learner said out loud: they say the verdict is wrong because they said it right. -->
+    <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
     <string name="audio_said_it_right">I said it right</string>
-    <!-- The verdict after the learner said they said it right: this answer counts neither way. -->
+    <!-- Verdict once the learner said their spoken answer was right: that recording counts neither as right nor as wrong. -->
     <string name="audio_not_counted">Not counted</string>
-    <!-- Under "Not counted": asks whether to send the recording of what the learner just said, with a "Send recording" button. -->
+    <!-- After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer. -->
     <string name="audio_recording_ask">Our team can listen to this recording and fix how we check speech.</string>
-    <!-- Button that sends the learner's recording to Zoonk's team. -->
+    <!-- Button that sends the recording of the learner's spoken answer to our team. -->
     <string name="audio_send_recording">Send recording</string>
-    <!-- Replaces the "Send recording" button once the recording was sent. -->
+    <!-- After the learner sent the recording of their spoken answer to our team. -->
     <string name="audio_recording_sent">Recording sent</string>
-    <!-- On the "Send recording" button after sending the recording failed. -->
+    <!-- Button after sending the learner's recording to our team failed. -->
     <string name="audio_send_recording_again">Try again</string>
 </resources>

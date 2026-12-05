@@ -2,6 +2,7 @@ package com.zoonk.android.feature.player
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -9,6 +10,7 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.feature.audio.DisputeAnswer
 import com.zoonk.android.feature.audio.VoiceRecording
+import com.zoonk.android.feature.player.engine.hyperdriveStreak
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.SpokenAnswerGrade
@@ -138,6 +140,35 @@ class SpokenDisputeTest {
         rule.waitUntil { harness.api.completions.isNotEmpty() }
         assertTrue(state.results.getValue("say").disputed)
         assertFalse("say" in state.firstVerdicts)
+    }
+
+    @Test
+    fun aTakeDisputedInAnEarlierSittingComesBackNotCountedAndBreaksNoStreak() {
+        val first = "00000000-0000-4000-8000-000000000131"
+        val second = "00000000-0000-4000-8000-000000000132"
+        val say = "00000000-0000-4000-8000-000000000133"
+        val last = "00000000-0000-4000-8000-000000000134"
+        harness.play(listOf(checkStep(first), checkStep(second), spokenStep(say), checkStep(last), summaryStep("end"))) {
+            runAnswers =
+                listOf(
+                    runAnswerJson(first, isCorrect = true, answer = """{"kind":"check","optionId":"right"}"""),
+                    runAnswerJson(second, isCorrect = true, answer = """{"kind":"check","optionId":"right"}"""),
+                    runAnswerJson(say, isCorrect = false, answerText = "Tengo ambre", disputed = true),
+                ).joinToString(",", "[", "]")
+        }
+
+        assertFalse(say in state.firstVerdicts)
+        assertTrue(state.results.getValue(say).disputed)
+
+        tap("Right")
+        tap("Check")
+        rule.waitUntil { state.results.containsKey(last) }
+        assertEquals(3, state.hyperdriveStreak(last))
+
+        rule.onNodeWithContentDescription("Previous screen").performClick()
+        rule.onNodeWithText("Not counted").assertExists()
+        rule.onNodeWithText("Tengo ambre").assertDoesNotExist()
+        rule.onNodeWithText("I said it right").assertDoesNotExist()
     }
 
     private fun wrongTake(disputeId: String?): SpokenAnswerGrade =

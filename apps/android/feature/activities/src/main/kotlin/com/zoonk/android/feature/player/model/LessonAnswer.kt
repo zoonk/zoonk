@@ -290,7 +290,10 @@ fun LessonStepCheckResult.toStepResult(answerText: String?): StepResult =
         spelling = spelling,
     )
 
-/** A saved answer's result; a recording, which has no answer to show, shows what was heard. */
+/**
+ * A saved answer's result; a recording, which has no answer to show, shows what was heard. A take the learner said they said
+ * right comes back disputed: "Not counted".
+ */
 fun LessonRunAnswerResult.toStepResult(isRecording: Boolean): StepResult =
     LessonStepCheckResult(
         checked = checked,
@@ -304,7 +307,10 @@ fun LessonRunAnswerResult.toStepResult(isRecording: Boolean): StepResult =
         score = score,
         spelling = spelling,
     ).toStepResult(answerText)
-        .copy(heard = answerText?.takeIf { isRecording }?.let { SpokenHeard(it, words = emptyList(), wordsToPractice = emptyList()) })
+        .copy(
+            heard = answerText?.takeIf { isRecording }?.let { SpokenHeard(it, words = emptyList(), wordsToPractice = emptyList()) },
+            disputed = disputed == true,
+        )
 
 /** Main's `fromSpokenGrade`: what was heard, and the sentence to say when it wasn't right. */
 fun SpokenAnswerGrade.toStepResult(targetText: String): StepResult =
