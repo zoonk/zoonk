@@ -12,6 +12,9 @@ import {
 } from "./_utils/level-test-bank";
 import { type LevelTestBank } from "./level-test-contract";
 
+/** The same limit the daily sweep puts on silent words, so one day never voices a whole backlog. */
+const SILENT_PASSAGES_PER_SWEEP = 500;
+
 export type SilentLevelTestPassage = { language: string; text: string };
 
 function listListeningPassages(bank: LevelTestBank): string[] {
@@ -77,7 +80,8 @@ export async function listSilentLevelTestPassages(): Promise<SilentLevelTestPass
     return listListeningPassages(bank).map((text) => ({ language: row.targetLanguage, text }));
   });
 
-  return findPassagesWithoutClips(passages);
+  const silent = await findPassagesWithoutClips(passages);
+  return silent.slice(0, SILENT_PASSAGES_PER_SWEEP);
 }
 
 /** System workflow capability; throws when the clip couldn't be made, so its step retries it. */
