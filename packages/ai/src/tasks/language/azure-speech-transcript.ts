@@ -23,7 +23,7 @@ const CALL_VERSION = "1";
 
 const responseSchema = z.object({
   combinedPhrases: z.array(z.object({ text: z.string() })),
-  durationMilliseconds: z.number().optional(),
+  durationMilliseconds: z.number(),
 });
 
 function readCredentials(): { key: string; region: string } | null {
@@ -92,7 +92,7 @@ export async function transcribeWithAzureSpeech({
   }
 
   const result = responseSchema.parse(await response.json());
-  const usage = { audioSeconds: (result.durationMilliseconds ?? 0) / MS_PER_SECOND };
+  const usage = { audioSeconds: result.durationMilliseconds / MS_PER_SECOND };
 
   const provenance = await run.finish((details) => ({
     ...details,

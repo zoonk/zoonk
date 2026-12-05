@@ -1,3 +1,5 @@
+import { getFormattingLocale } from "@zoonk/utils/locale";
+
 /** Fast transcription's locales in Microsoft Learn's "Language and voice support" (4 Dec 2026). */
 const AZURE_SPEECH_LOCALES = [
   "af-ZA",
@@ -148,11 +150,12 @@ const AZURE_SPEECH_LOCALES = [
 const AZURE_LANGUAGE_CODES: Readonly<Record<string, string>> = { arz: "ar", no: "nb", pbt: "ps" };
 
 /**
- * The language's own region when Azure hears it (`pt` is Brazil's, `pt-PT` Portugal's), else the
- * first one Azure lists. Null for a language Azure can't transcribe.
+ * The language's own region when Azure hears it (`pt` is Brazil's, `pt-PT` Portugal's, and `es`
+ * Mexico's, as the app's Spanish is), else the first one Azure lists. Null for a language Azure
+ * can't transcribe.
  */
 export function getAzureSpeechLocale(language: string): string | null {
-  const { language: code, region } = new Intl.Locale(language).maximize();
+  const { language: code, region } = new Intl.Locale(getFormattingLocale(language)).maximize();
   const azureCode = AZURE_LANGUAGE_CODES[code] ?? code;
   const locales = AZURE_SPEECH_LOCALES.filter((locale) => locale.split("-")[0] === azureCode);
 

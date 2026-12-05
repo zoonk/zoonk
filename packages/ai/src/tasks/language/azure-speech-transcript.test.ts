@@ -21,6 +21,8 @@ describe(getAzureSpeechLocale, () => {
     ["en-GB", "en-GB"],
     ["pt", "pt-BR"],
     ["pt-PT", "pt-PT"],
+    ["es", "es-MX"],
+    ["es-ES", "es-ES"],
     ["fr-CA", "fr-CA"],
     ["zh", "zh-CN"],
     ["zh-TW", "zh-TW"],
