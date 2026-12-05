@@ -82,7 +82,7 @@ export function holdReason({
     ),
     ...(unresolved.length > 0
       ? [
-          "Judge, answer and resolve each thread (zoonk-pull-request, step 3), push the fixes in one batch and watch the PR again; hand back only once `pnpm pr:status <pr>` says it's done.",
+          "Judge, answer and resolve each thread (zoonk-pull-request, step 3), push the fixes in one batch and watch the PR again; hand back only once `pnpm pr:status <pr>` says it's done. A thread that needs the owner's decision still gets a reply saying so and is resolved, and goes in your handoff.",
         ]
       : []),
   ].join("\n");
@@ -90,11 +90,14 @@ export function holdReason({
 
 async function threadPullRequests(threadId: string): Promise<ThreadPr[]> {
   const listed = openPullRequests(threadId);
-  const facts = await Promise.all(listed.map((pr) => readPrFacts(pr.url)));
+  const reads = await Promise.allSettled(listed.map((pr) => readPrFacts(pr.url)));
 
-  return facts
-    .map((pr, index) => ({ pr, watching: listed[index]?.watching ?? false }))
-    .filter(({ pr }) => !pr.isDraft)
+  return reads
+    .map((read, index) => ({ read, watching: listed[index]?.watching ?? false }))
+    .flatMap(({ read, watching }) =>
+      read.status === "fulfilled" ? [{ pr: read.value, watching }] : [],
+    )
+    .filter(({ pr }) => pr.open && !pr.isDraft)
     .map(({ pr, watching }) => ({
       number: pr.number,
       running: prProgress(pr).running,
