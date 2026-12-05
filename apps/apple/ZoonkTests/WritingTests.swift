@@ -229,7 +229,7 @@ final class WritingResultDecodingTests: XCTestCase {
     XCTAssertEqual(grade.points?.total, WritingRange(high: 19.4, low: 16.2))
     XCTAssertEqual(grade.points?.deduction, WritingRange(high: 0.35, low: 0.35))
     XCTAssertEqual(grade.points?.rows.first?.max, 9.5)
-    XCTAssertNil(grade.points?.zeroReason)
+    XCTAssertNil(grade.zeroReason)
     XCTAssertEqual(
       WritingNextStep(grade: grade, text: "The Court matters."),
       .criterion(
@@ -241,7 +241,24 @@ final class WritingResultDecodingTests: XCTestCase {
     let grade = try decode(
       WritingResult.self, Self.points(zeroReason: #""An answer off the topic gets zero.""#))
 
-    XCTAssertEqual(grade.points?.zeroReason, "An answer off the topic gets zero.")
+    XCTAssertEqual(grade.zeroReason, "An answer off the topic gets zero.")
+  }
+
+  func testALevelsResultThatBreaksAZeroRuleSaysTheRuleAndIsNeverDone() throws {
+    let grade = try decode(
+      WritingResult.self,
+      WritingLinesTests.levels(ignoredFrom: nil, errors: "[]")
+        .replacingOccurrences(of: #""strong""#, with: #""complete""#)
+        .replacingOccurrences(
+          of: #""kind":"levels""#,
+          with:
+            #""kind":"levels","zeroKind":"identification","zeroReason":"An essay with any identification gets zero.""#
+        ))
+
+    XCTAssertNil(grade.points)
+    XCTAssertEqual(grade.zeroReason, "An essay with any identification gets zero.")
+    XCTAssertEqual(
+      WritingNextStep(grade: grade, text: ""), .zero(text: "", zeroKind: .identification))
   }
 
   func testAZeroedAnswerIsNeverToldItsDone() throws {

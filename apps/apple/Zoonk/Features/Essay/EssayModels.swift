@@ -153,8 +153,6 @@ struct WritingResult: Hashable, Decodable, Sendable {
     var max: Double
     var rows: [Row]
     var total: WritingRange
-    var zeroKind: ZeroKind?
-    var zeroReason: String?
   }
 
   var criteria: [Criterion]
@@ -166,6 +164,10 @@ struct WritingResult: Hashable, Decodable, Sendable {
   var progress: Progress?
   /// Nil while the rubric shows levels.
   var points: Points?
+  /// The exam's rule that gives this answer a zero, in the notice's words, with levels or points.
+  var zeroReason: String?
+  /// Which rule zeroed it; older answers leave it out.
+  var zeroKind: ZeroKind?
 
   private enum CodingKeys: String, CodingKey {
     case content, criteria, decimals, deduction, errors, estimatedLines, ignoredFrom, kind, max,
@@ -180,6 +182,9 @@ struct WritingResult: Hashable, Decodable, Sendable {
     ignoredFrom = try container.decodeIfPresent(Int.self, forKey: .ignoredFrom)
     nextStep = try container.decodeIfPresent(NextStep.self, forKey: .nextStep)
     progress = try container.decodeIfPresent(Progress.self, forKey: .progress)
+    zeroReason = try container.decodeIfPresent(String.self, forKey: .zeroReason)
+    // A kind this version doesn't know still zeroes the answer; its step falls back to the rule.
+    zeroKind = (try? container.decodeIfPresent(ZeroKind.self, forKey: .zeroKind)) ?? nil
 
     switch try container.decode(String.self, forKey: .kind) {
     case "levels":
@@ -191,9 +196,7 @@ struct WritingResult: Hashable, Decodable, Sendable {
         deduction: try container.decode(WritingRange.self, forKey: .deduction),
         max: try container.decode(Double.self, forKey: .max),
         rows: try container.decode([Row].self, forKey: .rows),
-        total: try container.decode(WritingRange.self, forKey: .total),
-        zeroKind: try container.decodeIfPresent(ZeroKind.self, forKey: .zeroKind),
-        zeroReason: try container.decodeIfPresent(String.self, forKey: .zeroReason))
+        total: try container.decode(WritingRange.self, forKey: .total))
     case let kind:
       throw DecodingError.dataCorruptedError(
         forKey: .kind, in: container, debugDescription: "Unknown result kind \(kind)")
@@ -216,8 +219,8 @@ enum WritingNextStep: Equatable {
   init(grade: WritingResult, text: String) {
     let step = grade.nextStep
 
-    if step?.kind == .zero || grade.points?.zeroReason != nil {
-      self = .zero(text: step?.text ?? "", zeroKind: grade.points?.zeroKind)
+    if step?.kind == .zero || grade.zeroReason != nil {
+      self = .zero(text: step?.text ?? "", zeroKind: grade.zeroKind)
     } else if step?.kind == .short {
       self = .short
     } else if step?.kind == .limit || (grade.ignoredFrom != nil && grade.isComplete) {
@@ -251,7 +254,7 @@ extension WritingResult {
       return criteria.allSatisfy { $0.level == .complete }
     }
 
-    return points.zeroReason == nil
+    return zeroReason == nil
       && points.rows.allSatisfy { ($0.range?.low ?? $0.earned) >= $0.max }
   }
 }

@@ -11,8 +11,10 @@ struct WritingResultSections: View {
   var body: some View {
     if let points = grade.points {
       WritingPointsSection(
-        points: points, errors: grade.errors.count, lines: grade.estimatedLines, prompt: prompt,
-        text: text)
+        points: points, zeroReason: grade.zeroReason, errors: grade.errors.count,
+        lines: grade.estimatedLines, prompt: prompt, text: text)
+    } else if let zeroReason = grade.zeroReason {
+      WritingZeroSection(reason: zeroReason)
     }
 
     WritingProgressSection(grade: grade)
@@ -22,10 +24,45 @@ struct WritingResultSections: View {
   }
 }
 
+/// "Your answer" over the score it would get, the same for every result that has one.
+private struct WritingScoreHeading: View {
+  let readout: PointsReadout
+
+  var body: some View {
+    Chip(Text("Your answer", tableName: "Essay", comment: "Over a written answer's score"))
+
+    VStack(alignment: .leading, spacing: 2) {
+      readout
+      Text("Estimated score", tableName: "Essay")
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+    }
+    .accessibilityElement(children: .combine)
+  }
+}
+
+/// An answer graded in levels that breaks one of the exam's zero rules: the zero, then the rule in
+/// the notice's words. With no scale, the zero stands alone (main's `ZeroHeader`).
+private struct WritingZeroSection: View {
+  let reason: String
+
+  var body: some View {
+    Section {
+      VStack(alignment: .leading, spacing: 12) {
+        WritingScoreHeading(readout: PointsReadout(range: WritingRange(high: 0, low: 0)))
+      }
+      .padding(.vertical, 4)
+
+      Text(reason)
+    }
+  }
+}
+
 /// The total as a range on the question's scale, then what it's made of, so the parts never
 /// contradict it.
 private struct WritingPointsSection: View {
   let points: WritingResult.Points
+  let zeroReason: String?
   let errors: Int
   /// The server's count; older results leave it to this device.
   let lines: Int?
@@ -35,15 +72,8 @@ private struct WritingPointsSection: View {
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 12) {
-        Chip(Text("Your answer", tableName: "Essay", comment: "Over a written answer's score"))
-
-        VStack(alignment: .leading, spacing: 2) {
-          PointsReadout(range: points.total, max: points.max, decimals: points.decimals)
-          Text("Estimated score", tableName: "Essay")
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-        }
-        .accessibilityElement(children: .combine)
+        WritingScoreHeading(
+          readout: PointsReadout(range: points.total, max: points.max, decimals: points.decimals))
 
         VStack(alignment: .leading, spacing: 6) {
           let part = prompt.partMinimum
@@ -83,7 +113,7 @@ private struct WritingPointsSection: View {
       }
       .padding(.vertical, 4)
 
-      if let zeroReason = points.zeroReason {
+      if let zeroReason {
         Text(zeroReason)
       } else {
         LabeledContent {
@@ -177,7 +207,7 @@ private struct WritingProgressSection: View {
     let fixed = grade.progress?.fixed ?? []
     let persists = grade.progress?.persists ?? []
     // A zeroed answer's one step is the rule it broke, not a criterion still short.
-    let isZeroed = grade.points?.zeroReason != nil || grade.nextStep?.kind == .zero
+    let isZeroed = grade.zeroReason != nil || grade.nextStep?.kind == .zero
 
     if !isZeroed, !fixed.isEmpty || !persists.isEmpty {
       Section {
