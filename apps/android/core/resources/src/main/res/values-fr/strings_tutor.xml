@@ -96,7 +96,6 @@
   "tutor_offer_plus_subscribed": "90c260ecc7f91845d5654ccf43aa856ddc0cd9918aa72e157de8bebb89c0f5c5",
   "tutor_offer_practice": "5ac25a406b78e32fa18b3c7fb89a8a053dd7b02994480c47357ff8d67c3592c4",
   "tutor_offer_pronunciation": "d77439b72afd14a03f3de5fdafb539c24873f097dfa3b35beb3966e99db08bdf",
-  "tutor_offer_start": "ed721fd87f9f8a47162c25c0af577c9b66f91fc091fedfc253365577c0a79b4c",
   "tutor_offer_start_goal": "fab90d21c4bc84499458a9c954bf67011f36c0d18da38f4c64ee2a629d194652",
   "tutor_offer_stats": "fb9766b48258287af999de16d7ceab828cc74e01a7205134a4a3ce7163d02baf",
   "tutor_offer_stats_description": "729332722ee02bec16b116241185735b2196c63bb7fcc357410f9aa60d2cfef5",
@@ -219,7 +218,6 @@
     <string name="tutor_step_open_failed">Impossible d’ouvrir cette étape. Réessaie.</string>
     <string name="tutor_offer_open">Ouvrir</string>
     <string name="tutor_offer_choose">Choisir</string>
-    <string name="tutor_offer_start">Commencer</string>
     <string name="tutor_offer_practice">S’entraîner</string>
     <string name="tutor_offer_call_paused">Les appels sont momentanément suspendus pour tout le monde. Réessaie plus tard.</string>
     <string name="tutor_offer_start_goal">Commencer un nouvel objectif</string>

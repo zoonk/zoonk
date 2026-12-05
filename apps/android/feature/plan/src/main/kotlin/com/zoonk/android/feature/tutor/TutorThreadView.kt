@@ -109,7 +109,7 @@ internal fun TutorThreadView(
     suggestionsInScroll: Boolean = false,
 ) {
     val coroutines = rememberCoroutineScope()
-    ActOn(vm.blockRoute, routes.open)
+    ActOn(vm.answerRoute, routes.open)
     OnVisitEnd(vm, onEnd = vm::leave)
 
     Box(modifier.fillMaxSize()) {
@@ -343,8 +343,8 @@ private fun TurnView(
                 )
             }
             turn.toolOffer?.let { offer ->
-                val (save, apply) = settingOffer(vm, turn.id, offer)
-                TutorOffer(offer, routes, save, apply)
+                val (save, apply) = offerWrite(vm, turn.id, offer, currentLocale().language)
+                TutorOffer(offer, routes, save, apply, goalError = vm.goalNotice?.takeIf { it.turnId == turn.id }?.error)
             }
         }
         state.memoryChanges[turn.id]?.let { changes ->
@@ -686,13 +686,18 @@ private val AVATAR_SIZE = 32.dp
 private val EMPTY_BUDDY_HEIGHT = 96.dp
 private val LOADING_HEIGHT = 96.dp
 
-/** A card that saves a setting: what its save shows, and its tap; other cards save nothing. */
-private fun settingOffer(
+/** A card's one-tap write (a setting it saves, or the new goal it starts reading): what its write shows, and its tap; other cards write nothing. */
+private fun offerWrite(
     vm: TutorViewModel,
     turnId: String,
     offer: TutorToolOffer,
+    language: String,
 ): Pair<OfferSave?, () -> Unit> =
     when (offer) {
+        is TutorToolOffer.TutorToolOfferStartGoalValue -> {
+            OfferSave.Saving.takeIf { vm.startingGoal == turnId } to { vm.startGoal(turnId, offer.value.goal, language) }
+        }
+
         is TutorToolOffer.TutorToolOfferVarietyValue -> {
             val variety = offer.value
             vm.varietySave(turnId, variety.goalId, variety.targetRegion) to

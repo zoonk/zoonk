@@ -96,7 +96,6 @@
   "tutor_offer_plus_subscribed": "7f2b8cc62e22e37f83814f4e67c8afeb9e21d51c708c3d176d2cba0024bbc24c",
   "tutor_offer_practice": "9d47968948854638c9f392d1df3e3adfb136ea503e60e8b4aae0653bfda7fb79",
   "tutor_offer_pronunciation": "2536cf6b52c759fdb584a8674c52f5e43c5f594d0e30dede72f919d2e7d81704",
-  "tutor_offer_start": "f5d15814f6d3b62f732f1c0948d3425431b1b922158893be82b9194640524a66",
   "tutor_offer_start_goal": "1cbef7100708069788e16d03be3a3900b606871e208c9d13e0ec7d00344542b8",
   "tutor_offer_stats": "c1d332c5cff3a7e46fc5894c7eef4a817acecb54e462f21781a057a7b357653a",
   "tutor_offer_stats_description": "d2b345d9602257bdad1f5c654c67bf248dc4e85d89ec98965bf1bd55fab17a6a",
@@ -219,7 +218,6 @@
     <string name="tutor_step_open_failed">Nie udało się przejść do tego kroku. Spróbuj ponownie.</string>
     <string name="tutor_offer_open">Otwórz</string>
     <string name="tutor_offer_choose">Wybierz</string>
-    <string name="tutor_offer_start">Zacznij</string>
     <string name="tutor_offer_practice">Poćwicz</string>
     <string name="tutor_offer_call_paused">Rozmowy są teraz wstrzymane dla wszystkich. Spróbuj ponownie później.</string>
     <string name="tutor_offer_start_goal">Wyznacz nowy cel</string>

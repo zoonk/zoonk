@@ -96,7 +96,6 @@
   "tutor_offer_plus_subscribed": "53443dc7232509d26979d2352fd906a8e07ba8a3aa72e97e989c3586f26abe3b",
   "tutor_offer_practice": "60342d1725fcbd5d24d0f8c66b4c65753da324a936ae9e358ca556b3599065f6",
   "tutor_offer_pronunciation": "b5ddd4a92d41ac0ddfb3b6e2fc98d5a6aa1cf1bd068d6fa8be78c289fa5d28b2",
-  "tutor_offer_start": "9e2033abcc85a57cbdc43f0573e7df064e937b3dfa6ddbd1978267ca97e891d1",
   "tutor_offer_start_goal": "7bae86fc623c8db9fcb525fa9dfe5aca54a915065c3aff8a0a7512774ede030b",
   "tutor_offer_stats": "f52f3730929dc1e166cb155dda2ac911665c20de43cf1027b42b6780f8d32288",
   "tutor_offer_stats_description": "3f03957ac6b1eac2d97c02cffe13beaa6b0afe7a6db6f94e6a492264bb8efd9a",
@@ -219,7 +218,6 @@
     <string name="tutor_step_open_failed">Bu adımı açamadık. Tekrar dene.</string>
     <string name="tutor_offer_open">Aç</string>
     <string name="tutor_offer_choose">Seç</string>
-    <string name="tutor_offer_start">Başla</string>
     <string name="tutor_offer_practice">Pratik yap</string>
     <string name="tutor_offer_call_paused">Sohbetler şu an herkese kapalı. Daha sonra tekrar dene.</string>
     <string name="tutor_offer_start_goal">Yeni bir hedefe başla</string>

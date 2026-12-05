@@ -52,6 +52,8 @@ import com.zoonk.android.data.TrackShown
 import com.zoonk.android.feature.conversation.PracticeCallSheet
 import com.zoonk.android.feature.conversation.rememberPracticeCallState
 import com.zoonk.android.feature.country.lessonLanguageLine
+import com.zoonk.android.feature.onboarding.GoalError
+import com.zoonk.android.feature.onboarding.goalErrorMessage
 import com.zoonk.android.feature.plan.varietyNote
 import com.zoonk.android.feature.subscription.SubscribeGate
 import com.zoonk.android.navigation.AppRoute
@@ -84,6 +86,7 @@ internal fun TutorOffer(
     save: OfferSave?,
     onApply: () -> Unit,
     modifier: Modifier = Modifier,
+    goalError: GoalError? = null,
 ) {
     when (offer) {
         is TutorToolOffer.TutorToolOfferUnknownValue -> {
@@ -91,7 +94,7 @@ internal fun TutorOffer(
         }
 
         is TutorToolOffer.TutorToolOfferStartGoalValue -> {
-            StartGoalOffer(offer.value, routes, modifier)
+            StartGoalOffer(offer.value, routes, sending = save == OfferSave.Saving, goalError, onStart = onApply, modifier)
         }
 
         is TutorToolOffer.TutorToolOfferChapterTestValue -> {
@@ -186,27 +189,45 @@ internal fun TutorOffer(
     }
 }
 
+/**
+ * Titled with the new goal's subject; its press reads the learner's words, so goal setup opens already reading them. An
+ * older card with no subject quotes the words instead.
+ */
 @Composable
 private fun StartGoalOffer(
     offer: TutorToolOfferStartGoal,
     routes: TutorRoutes,
+    sending: Boolean,
+    error: GoalError?,
+    onStart: () -> Unit,
     modifier: Modifier,
 ) {
     val locked = offer.access == TutorToolOfferStartGoal.Access.PLUS_REQUIRED
+    val topic = offer.topic?.takeIf { it.isNotBlank() }
+    val card = remember { BringIntoViewRequester() }
+    LaunchedEffect(error) { if (error != null) card.bringIntoView() }
 
     OfferCard(
-        title = stringResource(R.string.tutor_offer_start_goal),
-        description = stringResource(R.string.tutor_offer_goal, offer.goal),
+        title = topic ?: stringResource(R.string.tutor_offer_start_goal),
+        description =
+            if (topic !=
+                null
+            ) {
+                stringResource(R.string.gate_start_goal)
+            } else {
+                stringResource(R.string.tutor_offer_goal, offer.goal)
+            },
         tile = { OfferIcon(R.drawable.ic_add) },
-        modifier = modifier,
+        modifier = modifier.bringIntoViewRequester(card),
     ) {
         OfferAction(
-            stringResource(R.string.tutor_offer_start),
+            stringResource(R.string.gate_build_plan),
             gate = if (locked) stringResource(R.string.tutor_offer_goal_gate) else null,
             routes,
-        ) {
-            routes.open(AppRoute.StartGoal(goal = offer.goal))
-        }
+            busy = sending,
+            onClick = onStart,
+        )
+        error?.let { OfferFailure(goalErrorMessage(it)) }
         offer.course?.let { CatalogCourseRow(it) { routes.open(AppRoute.CatalogCourse(it.id.toString())) } }
     }
 }
@@ -486,15 +507,19 @@ private fun SettingOffer(
         } else {
             OfferButton(button, busy = save == OfferSave.Saving, onClick = onApply)
         }
-        if (save == OfferSave.Failed) {
-            Text(
-                stringResource(R.string.tutor_plan_change_failed),
-                Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+        if (save == OfferSave.Failed) OfferFailure(stringResource(R.string.tutor_plan_change_failed))
     }
+}
+
+/** Why a card's one-tap write didn't take, read out as it arrives. */
+@Composable
+private fun OfferFailure(message: String) {
+    Text(
+        message,
+        Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 @Composable
@@ -567,6 +592,7 @@ private fun OfferAction(
     label: String,
     gate: String?,
     routes: TutorRoutes,
+    busy: Boolean = false,
     onClick: () -> Unit,
 ) {
     var gated by rememberSaveable { mutableStateOf(false) }
@@ -575,7 +601,7 @@ private fun OfferAction(
         TrackShown(AnalyticsEvent.SubscriptionGateShown)
         SubscribeGate(gate, routes.subscribe)
     } else {
-        OfferButton(label) { if (gate != null) gated = true else onClick() }
+        OfferButton(label, busy) { if (gate != null) gated = true else onClick() }
     }
 }
 
