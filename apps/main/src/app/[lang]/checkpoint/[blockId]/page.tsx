@@ -8,7 +8,6 @@ import { redirect } from "@/i18n/navigation";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { readStudyBlockSkip } from "@/lib/session/read-study-block-skip";
 import { getSessionBlockReturn } from "@/lib/session/session-block-return";
-import { withQuery } from "@/lib/with-query";
 import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getCheckpoint } from "@zoonk/core/checkpoints/get-checkpoint";
 import { openLanguageCheckpointCall } from "@zoonk/core/language/conversations/start-language-conversation";
@@ -95,7 +94,7 @@ async function CheckpointContent({ params, searchParams }: Props) {
   const [result, profile] = await Promise.all([loadCheckpoint(blockId), getLearningProfile()]);
 
   if (result.status === "unauthorized") {
-    return <AuthGateScreen next={withQuery(`/checkpoint/${blockId}`, query)} />;
+    return <AuthGateScreen next={{ pathname: `/checkpoint/${blockId}`, query }} />;
   }
 
   if (result.status !== "ready") {

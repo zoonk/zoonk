@@ -7,7 +7,6 @@ import { redirect } from "@/i18n/navigation";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import { getSessionBlockReturn } from "@/lib/session/session-block-return";
-import { withQuery } from "@/lib/with-query";
 import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getMock } from "@zoonk/core/exams/mocks/get-mock";
 import { getSession } from "@zoonk/core/users/get-session";
@@ -48,7 +47,7 @@ async function MockContent({ params, searchParams }: Props) {
   const [result, tutor] = await Promise.all([loadMock(blockId), getTutorViewer()]);
 
   if (result.status === "unauthorized") {
-    return <AuthGateScreen next={withQuery(`/mock/${blockId}`, query)} />;
+    return <AuthGateScreen next={{ pathname: `/mock/${blockId}`, query }} />;
   }
 
   if (result.status !== "ready") {

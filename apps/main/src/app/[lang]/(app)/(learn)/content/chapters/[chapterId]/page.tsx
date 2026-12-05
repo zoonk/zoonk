@@ -3,7 +3,6 @@ import { NotFoundPage } from "@/components/errors/not-found-page";
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
-import { withQuery } from "@/lib/with-query";
 import { getAllowance } from "@zoonk/core/entitlements/get-allowance";
 import { getChapterMindMap } from "@zoonk/core/mind-maps/get-chapter-mind-map";
 import { getChapterView } from "@zoonk/core/view-models/chapter/get-chapter-view";
@@ -74,7 +73,7 @@ async function ChapterBody({ params, searchParams }: Props) {
     return (
       <AuthGatePage
         description={t("A chapter of your plan, with its lessons and how far you are.")}
-        next={withQuery(`/content/chapters/${chapterId}`, { from })}
+        next={{ pathname: `/content/chapters/${chapterId}`, query: from ? { from } : "" }}
         title={t("Chapter")}
       />
     );

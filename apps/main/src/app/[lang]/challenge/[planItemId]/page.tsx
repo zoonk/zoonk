@@ -6,7 +6,6 @@ import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { redirect } from "@/i18n/navigation";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { readStudyBlockSkip } from "@/lib/session/read-study-block-skip";
-import { withQuery } from "@/lib/with-query";
 import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getChallenge } from "@zoonk/core/checkpoints/get-challenge";
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
@@ -58,7 +57,7 @@ async function ChallengeContent({ params, searchParams }: Props) {
   const result = await loadChallenge({ movedBy, planItemId });
 
   if (result.status === "unauthorized") {
-    return <AuthGateScreen next={withQuery(`/challenge/${planItemId}`, query)} />;
+    return <AuthGateScreen next={{ pathname: `/challenge/${planItemId}`, query }} />;
   }
 
   if (result.status !== "ready") {
