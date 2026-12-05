@@ -143,6 +143,35 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
       screens: [screenOf(swedishNames, "translation", "is called")],
     }),
   ),
+  {
+    expected: {
+      screen: screenOf(italianFurniture, "reading", "Il gatto è sotto il letto"),
+      verdict: "fail",
+    },
+    id: "pt-it-furniture-recheck-summary-quotes-replaced-sentence",
+    userInput: afterFix(
+      plantSlip(italianFurniture, (lesson) => ({
+        ...lesson,
+        practice: patchAt(lesson.practice, 0, {
+          question: "O gato está embaixo do sofá. Complete.",
+          template: "Il gatto è [BLANK] il divano.",
+        }),
+        sentences: patchAt(lesson.sentences, 1, {
+          sentence: "Il gatto è sotto il divano",
+          translation: "O gato está embaixo do sofá",
+          translationDistractors: ["em cima", "mesa"],
+        }),
+      })),
+      {
+        problem:
+          "“Il gatto è sotto il letto” repeats the bed from the word cards, so learners build it by memory. Fix: Use another piece of furniture.",
+        screens: [
+          screenOf(italianFurniture, "reading", "Il gatto è sotto il letto"),
+          screenOf(italianFurniture, "fillBlank", "Il gatto è [BLANK] il letto"),
+        ],
+      },
+    ),
+  },
   slip({
     id: "pt-it-furniture-closed-o-respelled-open",
     input: plantSlip(italianFurniture, (lesson) => ({
