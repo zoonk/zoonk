@@ -54,7 +54,6 @@ export async function ChapterLessonRows({
                 chapterSlug: chapter.slug,
                 lessonSlug: lesson.slug,
               })}
-              prefetch
             >
               <span className="text-faint w-4 shrink-0 font-mono text-xs leading-5 tabular-nums">
                 {index + 1}

@@ -21,8 +21,12 @@ type Props = PageProps<"/[lang]/b/[brandSlug]/c/[courseSlug]">;
  */
 export const ensureStatic = "navigation";
 
-/** The page reads its address outside any boundary, so it has no placeholder to paint first. */
-export const instant = false;
+/**
+ * The page is all one static answer, so it reads its address outside any boundary: inside one, its
+ * skeleton would ship in the HTML, and a slow first visit would show it. Links prefetch it in full,
+ * so a tap is still instant without the check.
+ */
+export const instant = { unstable_disableValidation: true };
 
 export async function generateStaticParams({ params }: { params: { lang: string } }) {
   return getCourseStaticParams(params.lang);

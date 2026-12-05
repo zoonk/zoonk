@@ -1,3 +1,4 @@
+import { BLOG_URL } from "@zoonk/utils/url";
 import {
   AwardIcon,
   BellIcon,
@@ -38,7 +39,6 @@ const menu = {
   aboutYou: { icon: UserRoundIcon, url: "/settings/about-you" },
   activity: { icon: ChartNoAxesColumnIncreasingIcon, url: "/activity" },
   appearance: { icon: PaletteIcon, url: "/settings/appearance" },
-  blog: { icon: Newspaper, url: "/blog" },
   buddy: { icon: SmileIcon, url: "/buddy" },
   certificates: { icon: AwardIcon, url: "/certificates" },
   completedLessons: { icon: HistoryIcon, url: "/completed-lessons" },
@@ -70,6 +70,9 @@ const menu = {
   support: { icon: LifeBuoy, url: "/support" },
   today: { icon: SunIcon, url: "/today" },
 } as const;
+
+/** The blog is its own site, so a link to it is a plain link that Next neither prefetches nor routes. */
+export const BLOG_LINK = { icon: Newspaper, url: BLOG_URL } as const;
 
 export function getMenu<Key extends keyof typeof menu>(key: Key) {
   return menu[key];

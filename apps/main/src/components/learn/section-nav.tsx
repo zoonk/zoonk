@@ -36,7 +36,6 @@ export function SectionNav<Href extends string>({
               }
               className={TAB_CLASS}
               href={item.url}
-              prefetch
             >
               {item.label}
               {item.trail}

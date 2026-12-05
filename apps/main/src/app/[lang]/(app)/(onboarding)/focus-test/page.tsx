@@ -12,6 +12,7 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { Suspense } from "react";
+import { readInitialPlacement } from "../start/initial-placement";
 import { FocusTestClient } from "./focus-test-client";
 
 type Props = PageProps<"/[lang]/focus-test">;
@@ -60,11 +61,14 @@ async function FocusTestContent({ searchParams }: Props) {
   // The goal still being set up goes back to its plan's reveal, where the test was offered.
   const backHref = named ? (`/start/${goal.id}` as const) : "/plan";
 
+  const initial = await readInitialPlacement(goal.id);
+
   return (
     <OnboardingPage backHref={backHref}>
       <FocusTestClient
         backHref={backHref}
         goalId={goal.id}
+        initial={initial}
         subject={getGoalSubject(goal, locale)}
       />
     </OnboardingPage>

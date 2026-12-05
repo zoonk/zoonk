@@ -1,6 +1,7 @@
 import { getBuddyConversationGoalId } from "@zoonk/core/lesson-questions/get-buddy-conversation-goal";
 import { getSession } from "@zoonk/core/users/get-session";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { type BuddyPageRead, handOverBuddyPage } from "../buddy-first-page";
 import { findBuddyGoal, readBuddyConversation } from "../buddy-goal";
 import { BuddyPage } from "../buddy-pages";
@@ -31,13 +32,21 @@ async function readConversationPage(conversationId: string): Promise<BuddyPageRe
   return { conversationId, thread: await readBuddyConversation({ conversationId, goalId }) };
 }
 
-export default async function BuddyConversationPage({
-  params,
-}: PageProps<"/[lang]/buddy/[conversationId]">) {
+type Props = PageProps<"/[lang]/buddy/[conversationId]">;
+
+async function Conversation({ params }: Pick<Props, "params">) {
   const page = await handOverBuddyPage(async () => {
     const { conversationId } = await params;
     return readConversationPage(conversationId);
   });
 
   return <BuddyPage {...page} />;
+}
+
+export default function BuddyConversationPage({ params }: Props) {
+  return (
+    <Suspense fallback={null}>
+      <Conversation params={params} />
+    </Suspense>
+  );
 }

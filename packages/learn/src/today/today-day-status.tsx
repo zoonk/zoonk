@@ -32,7 +32,6 @@ function DoneStatus({ className }: { className?: string }) {
         <LearnLink
           className="text-muted-foreground hover:text-foreground font-medium underline underline-offset-2"
           href={actions.summaryHref}
-          prefetch={false}
         >
           {t("See summary")}
         </LearnLink>

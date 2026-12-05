@@ -3,6 +3,8 @@
 import { MainAskTutor, type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { useRouter } from "@/i18n/navigation";
+import { noteAppWrite } from "@/lib/http/app-write-ledger";
+import { useReadAgainAfterWrites } from "@/lib/http/use-read-again-after-writes";
 import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockActions, MockScreen } from "@zoonk/learn/mock/mock-screen";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -17,18 +19,11 @@ import {
   startMockSpeakingAction,
   submitMockSectionAction,
 } from "./mock-actions";
+import { MockSkeleton } from "./mock-skeleton";
 
-export function MockClient({
-  againHref,
-  continueHref,
-  mock,
-  tutor,
-}: {
-  againHref: string;
-  continueHref: string;
-  mock: MockView;
-  tutor: TutorViewer;
-}) {
+type MockProps = { againHref: string; continueHref: string; mock: MockView; tutor: TutorViewer };
+
+function MockVisit({ againHref, continueHref, mock, tutor }: MockProps) {
   const { blockId } = mock;
   const { bfcacheId, refresh } = useRouter();
   const target = useMemo(() => ({ blockId, kind: "mock" as const }), [blockId]);
@@ -36,19 +31,21 @@ export function MockClient({
   const actions = useMemo<MockActions>(
     () => ({
       adapt: () => adaptPlanFromMockAction(blockId, "skip", getLocalTimeZone()),
-      answer: (input) => saveMockAnswerAction(blockId, input),
-      endBreak: () => endMockBreakAction(blockId),
+      answer: (input) => noteAppWrite(saveMockAnswerAction(blockId, input)),
+      endBreak: () => noteAppWrite(endMockBreakAction(blockId)),
       finish: () => finishMockAction(blockId, getLocalTimeZone()),
       gradeEssays: () => gradeMockEssaysAction(blockId, getLocalTimeZone()),
-      play: (setId) => recordMockPlayAction(blockId, setId),
+      play: (setId) => noteAppWrite(recordMockPlayAction(blockId, setId)),
       refresh: () => refresh(),
-      startSpeaking: () => startMockSpeakingAction(blockId),
-      submit: (section) => submitMockSectionAction(blockId, section, getLocalTimeZone()),
+      startSpeaking: () => noteAppWrite(startMockSpeakingAction(blockId)),
+      submit: (section) =>
+        noteAppWrite(submitMockSectionAction(blockId, section, getLocalTimeZone())),
     }),
     [blockId, refresh],
   );
 
   const exit = mock.purpose === "placement" ? continueHref : "/today";
+  const waiting = useReadAgainAfterWrites(mock);
 
   const hrefs = useMemo(
     () => ({
@@ -61,6 +58,10 @@ export function MockClient({
     }),
     [againHref, blockId, continueHref, exit],
   );
+
+  if (waiting) {
+    return <MockSkeleton />;
+  }
 
   return (
     // A link or redirect back opens the mock as the server has it now; Back and forward keep the
@@ -77,4 +78,9 @@ export function MockClient({
       )}
     />
   );
+}
+
+export function MockClient(props: MockProps) {
+  const { bfcacheId } = useRouter();
+  return <MockVisit key={bfcacheId} {...props} />;
 }

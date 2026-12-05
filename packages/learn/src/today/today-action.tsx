@@ -152,7 +152,7 @@ function SummaryLink() {
 
   return (
     <TodayBar>
-      <EnterLink enabled={!switching} href={actions.summaryHref} prefetch={false}>
+      <EnterLink enabled={!switching} href={actions.summaryHref}>
         {t("See summary")}
       </EnterLink>
     </TodayBar>

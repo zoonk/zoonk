@@ -1,12 +1,13 @@
 "use client";
 
-import { getMenu } from "@/lib/menu";
+import { BLOG_LINK, getMenu } from "@/lib/menu";
 import { useBuddyName } from "@zoonk/learn/buddies/use-buddy-name";
 import { useExtracted } from "next-intl";
 import { createChapterPaletteItem, createCoursePaletteItem } from "./command-palette-catalog-items";
 import {
   type PaletteGroup,
   createAskPaletteItem,
+  createExternalPaletteItem,
   createHelpPaletteItem,
   createLogoutPaletteItem,
   createMockPaletteItem,
@@ -106,7 +107,7 @@ export function usePaletteGroups({
 
   const helpItems = showsAccount
     ? [
-        createNavigationPaletteItem({ id: "blog", label: t("Blog"), menu: getMenu("blog") }),
+        createExternalPaletteItem({ id: "blog", label: t("Blog"), link: BLOG_LINK }),
         sendFeedback,
         createNavigationPaletteItem({ id: "support", label: t("Help"), menu: getMenu("support") }),
         ...shortcuts,

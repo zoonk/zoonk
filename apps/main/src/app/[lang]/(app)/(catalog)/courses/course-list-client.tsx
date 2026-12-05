@@ -78,11 +78,7 @@ function CourseItem({
 
   return (
     <li className={COURSE_CELL_CLASS}>
-      <Link
-        className={COURSE_LINK_CLASS}
-        href={`/b/${course.organization.slug}/c/${course.slug}`}
-        prefetch
-      >
+      <Link className={COURSE_LINK_CLASS} href={`/b/${course.organization.slug}/c/${course.slug}`}>
         <CourseMark course={course} locale={locale} />
 
         <span className="flex min-w-0 flex-1 flex-col self-stretch">

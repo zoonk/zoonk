@@ -10,6 +10,7 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { Suspense } from "react";
+import { readInitialPlacement } from "../start/initial-placement";
 import { PlacementTestClient } from "./placement-test-client";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -44,7 +45,7 @@ async function PlacementTestContent() {
     return null;
   }
 
-  const plan = await getGoalPlan(goal.id);
+  const [plan, initial] = await Promise.all([getGoalPlan(goal.id), readInitialPlacement(goal.id)]);
   const test = plan.status === "ready" ? plan.plan.placementTest : null;
 
   if (test?.kind !== "learn" || (!test.attempt && !test.offer && !test.result)) {
@@ -56,6 +57,7 @@ async function PlacementTestContent() {
     <OnboardingPage backHref="/plan">
       <PlacementTestClient
         goalId={goal.id}
+        initial={initial}
         offer={test.offer}
         subject={getGoalSubject(goal, locale)}
       />

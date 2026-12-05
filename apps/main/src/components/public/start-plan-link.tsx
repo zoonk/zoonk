@@ -29,7 +29,6 @@ export async function StartPlanLink({
       <Link
         className={secondary ? getSecondaryStartControlClassName() : getStartControlClassName()}
         href={href}
-        prefetch
         rel="nofollow"
       >
         {t("Build my plan")}

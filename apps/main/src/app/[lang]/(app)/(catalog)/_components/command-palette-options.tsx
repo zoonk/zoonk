@@ -10,6 +10,7 @@ import {
   CommandItem,
 } from "@zoonk/ui/components/command";
 import { ShortcutKbd } from "@zoonk/ui/components/kbd";
+import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { BookOpenIcon, LibraryIcon, type LucideIcon } from "lucide-react";
 import { type ChapterPaletteItem, type CoursePaletteItem } from "./command-palette-catalog-items";
 import { getPaletteItemHref } from "./command-palette-href";
@@ -43,16 +44,14 @@ function PaletteOption({
   item: PaletteItem;
   onSelectItem: (item: PaletteItem) => void;
 }) {
-  const href = getPaletteItemHref(item);
-
-  const link = href ? <Link href={href} prefetch /> : undefined;
+  const link = getPaletteItemLink(item);
 
   return (
     <CommandItem
       onClick={(event) => {
         const destination = event.currentTarget.getAttribute("href");
 
-        if (!href) {
+        if (!link) {
           onSelectItem(item);
         } else if (
           !event.metaKey &&
@@ -65,12 +64,26 @@ function PaletteOption({
           onSelectItem(item);
         }
       }}
-      render={item.kind === "navigation" && item.id === "login" ? <CurrentPageLoginLink /> : link}
+      render={link}
       value={item}
     >
       <PaletteOptionContent item={item} />
     </CommandItem>
   );
+}
+
+function getPaletteItemLink(item: PaletteItem) {
+  if (item.kind === "external") {
+    return <DocumentLink href={item.url} />;
+  }
+
+  if (item.kind === "navigation" && item.id === "login") {
+    return <CurrentPageLoginLink />;
+  }
+
+  const href = getPaletteItemHref(item);
+
+  return href ? <Link href={href} /> : undefined;
 }
 
 /** Match the URL key's query encoding, including spaces encoded as either `+` or `%20`. */
