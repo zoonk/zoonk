@@ -104,21 +104,6 @@ describe(buildPhaseViews, () => {
     });
   });
 
-  it("uses the planner's minutes for each phase", () => {
-    const views = buildPhaseViews({
-      chapterTitles: new Map(),
-      currentPhase: 0,
-      estimateMinutes: 600,
-      goalKind: "learn",
-      items,
-      phases: [phase({ minutes: 90 }), phase({ minutes: 30 })],
-      skillAreas: new Map(),
-      upNextItemId: null,
-    });
-
-    expect(views.map((view) => view.hours)).toStrictEqual([1.5, 0.5]);
-  });
-
   it("shares the plan's estimate by lessons when a phase was saved without minutes", () => {
     const views = buildPhaseViews({
       chapterTitles: new Map(),

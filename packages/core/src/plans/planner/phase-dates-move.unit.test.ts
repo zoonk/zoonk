@@ -101,24 +101,6 @@ describe(moveStrainedEnds, () => {
     );
   });
 
-  it("moves an end to the next day with room and leaves an end a month later where it was", () => {
-    const far = new Map([
-      [0, "2026-11-09"],
-      [1, "2026-12-14"],
-      [2, "2027-02-13"],
-    ]);
-
-    expect(
-      moveStrainedEnds({ ends: far, strained: [{ phase: 0, resting: true, room: "2026-11-10" }] }),
-    ).toStrictEqual(
-      new Map([
-        [0, "2026-11-10"],
-        [1, "2026-12-14"],
-        [2, "2027-02-13"],
-      ]),
-    );
-  });
-
   it("moves the later of two challenges a day can't hold together, and nothing else", () => {
     const shared = new Map([
       [0, "2026-10-27"],

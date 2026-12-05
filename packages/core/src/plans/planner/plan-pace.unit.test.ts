@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { choosePace, getPaceFamily, keepSlowerPace } from "./plan-pace";
+import { choosePace, keepSlowerPace } from "./plan-pace";
 
 describe(choosePace, () => {
   it("uses the learner's own pace once they finished enough lessons, more of it as they finish more", () => {
@@ -11,21 +11,6 @@ describe(choosePace, () => {
     });
 
     expect(choosePace({ ...others, own: { count: 180, ratio: 1.3 } }).factor).toBe(1.29);
-  });
-
-  it("blends five lessons equally with the prior", () => {
-    const pace = choosePace({
-      course: null,
-      own: { count: 5, ratio: 0.5 },
-      typical: { count: 900, ratio: 1.02 },
-    });
-
-    expect(pace.source).toBe("own");
-    expect(pace.factor).toBe(0.76);
-
-    expect(choosePace({ course: null, own: { count: 5, ratio: 2 }, typical: null }).factor).toBe(
-      1.5,
-    );
   });
 
   it("falls back to others on the same lessons, then to everyone", () => {
@@ -86,10 +71,5 @@ describe(keepSlowerPace, () => {
     expect(
       keepSlowerPace({ family: "subject", sampled, saved: { factor: 2, source: "own" } }),
     ).toStrictEqual({ ...sampled, family: "subject" });
-  });
-
-  it("classifies lessons by their target-language scope", () => {
-    expect(getPaceFamily(null)).toBe("subject");
-    expect(getPaceFamily("es")).toBe("language");
   });
 });

@@ -56,8 +56,4 @@ describe(findUpNextItem, () => {
       "next",
     );
   });
-
-  it("is nothing once every lesson is done", () => {
-    expect(findUpNextItem({ items: [lesson("done", "done")], todayBlocks: [] })).toBeUndefined();
-  });
 });

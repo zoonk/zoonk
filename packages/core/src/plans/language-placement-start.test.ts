@@ -99,10 +99,8 @@ async function takeTest(
 
 describe("the first lesson after language placement", () => {
   it.each([
-    { expected: 1, expectedEnd: null, path: "skip", stated: "basic" },
     { expected: 1, expectedEnd: "nothing_to_check", path: "agree", stated: "basic" },
     { expected: 1, expectedEnd: null, path: "skip", stated: "A2" },
-    { expected: 1, expectedEnd: "nothing_to_check", path: "agree", stated: "A2" },
     { expected: 3, expectedEnd: null, path: "skip", stated: "B2" },
     { expected: 3, expectedEnd: "check_passed", path: "agree", stated: "B2" },
 

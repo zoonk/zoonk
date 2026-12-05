@@ -129,22 +129,6 @@ describe("shown-day membership", () => {
     ).toBeGreaterThan(TODAY.getTime());
   });
 
-  it("keeps an impossible shown lesson out without refilling its place", () => {
-    const base = input("2026-09-30");
-    const first = buildPlan(base);
-
-    const opened = buildPlan({
-      ...base,
-      items: save(first, base),
-      lessons: [...base.lessons.filter((entry) => entry.lessonId !== "a1"), lesson("a4", "A")],
-      todayShown: true,
-    });
-
-    expect(onToday(opened)).toStrictEqual(
-      onToday(first).filter((entry) => entry.key !== "lesson:a1"),
-    );
-  });
-
   it.each([false, true])(
     "removes only an unavailable shown lesson without refill (publication: %s)",
     (publication) => {

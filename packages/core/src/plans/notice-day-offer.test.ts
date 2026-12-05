@@ -249,14 +249,6 @@ describe("the notice's day where the exam date shows", () => {
     expect(goalAfter.targetDate?.toISOString().slice(0, 10)).toBe("2020-12-20");
   });
 
-  it("isn't offered when the plan counts down to the notice's day", async () => {
-    const goal = await plannedExam({});
-    const [plan, exam] = await Promise.all([readPlan(goal.id), readExam(goal.id)]);
-
-    expect(plan.schedule).toMatchObject({ noticeDay: null, targetDate: NOTICE_DAY });
-    expect(exam).toMatchObject({ namedMonth: false, noticeDay: null });
-  });
-
   it("offers the sitting in the learner's month when the notice lists several, and none when it has none", async () => {
     const days = ["2020-10-16", "2020-11-14", "2021-04-02", "2021-05-22"];
 

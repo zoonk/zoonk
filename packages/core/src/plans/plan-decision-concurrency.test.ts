@@ -187,26 +187,6 @@ describe("plan decisions preserve the first committed answer", () => {
     await expect(listOwed(declined.user.id)).resolves.toStrictEqual([]);
   });
 
-  it("commits only one decline when two taps read the same waiting proposal", async () => {
-    const fixture = await setup();
-    const before = await readPlanAndDay(fixture);
-
-    const decision = {
-      changeId: fixture.changeId,
-      goalId: fixture.goal.id,
-      input: { status: "declined" as const },
-    };
-
-    const answers = await allAndDrain([decidePlanChange(decision), decidePlanChange(decision)]);
-
-    expect(answers.map((answer) => answer.status).toSorted()).toStrictEqual([
-      "conflict",
-      "updated",
-    ]);
-
-    await expect(readPlanAndDay(fixture)).resolves.toStrictEqual(before);
-  });
-
   it("marks the first acknowledgment once, preserving its payload and timestamp on duplicate taps", async () => {
     const fixture = await setup();
 

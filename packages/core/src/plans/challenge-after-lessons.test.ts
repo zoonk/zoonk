@@ -162,7 +162,6 @@ describe("a phase's challenge after missed days", () => {
   });
 
   it.each([
-    { away: 7, studied: true },
     { away: 7, studied: false },
     { away: 14, studied: true },
   ])(

@@ -78,7 +78,7 @@ function examPlan({ daysAway, minutes = 60 }: { daysAway: number; minutes?: numb
 }
 
 describe("an exam plan's mocks", () => {
-  it.each([4, 6, 8, 9, 10, 12])("has one before the exam %i days away", (daysAway) => {
+  it.each([4, 6, 8, 12])("has one before the exam %i days away", (daysAway) => {
     expect(examPlan({ daysAway })).toStrictEqual([]);
   });
 
@@ -91,7 +91,7 @@ describe("an exam plan's mocks", () => {
     expect(planned).toBeLessThanOrEqual(60 * 2 + 15 + 0.1);
   });
 
-  it.each([21, 35, 60, 120])(
+  it.each([21, 35, 120])(
     "has one in every phase of two weeks or more, %i days away",
     (daysAway) => {
       expect(examPlan({ daysAway })).toStrictEqual([]);

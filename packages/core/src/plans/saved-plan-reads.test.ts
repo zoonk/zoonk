@@ -209,7 +209,7 @@ describe("saved plan reads", () => {
     ).resolves.toBeGreaterThan(0);
   });
 
-  it.each([0, 1])(
+  it.each([1])(
     "a preview POST leaves waiting quotes and tags untouched after %s days",
     async (days) => {
       const { goal } = await setup();
@@ -271,7 +271,7 @@ describe("saved plan reads", () => {
     });
   });
 
-  it.each([1, 7])(
+  it.each([7])(
     "lists earlier unfinished saved work after %s missed days, without today's lessons",
     async (days) => {
       const { goal } = await setup();

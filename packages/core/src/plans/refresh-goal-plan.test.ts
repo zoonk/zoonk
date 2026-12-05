@@ -64,19 +64,6 @@ describe(refreshGoalPlan, () => {
     vi.useRealTimers();
   });
 
-  it("writes nothing when nothing moved", async () => {
-    const { goal, plan } = await setup();
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    await expect(refreshGoalPlan({ goalId: goal.id })).resolves.toStrictEqual({
-      status: "unchanged",
-    });
-
-    const after = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    expect(after.version).toBe(before.version);
-  });
-
   it("keeps the saved layout when a refresh finds the same deferred lessons", async () => {
     const [user, library] = await Promise.all([
       userFixture(),

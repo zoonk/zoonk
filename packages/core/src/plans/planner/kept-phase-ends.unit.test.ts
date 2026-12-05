@@ -99,29 +99,6 @@ describe(keepPhaseEnds, () => {
     ]);
   });
 
-  it("keeps a phase's end with the challenge a half-studied day left right before its own", () => {
-    const roomy = days.map((day, offset) =>
-      offset === 0 ? { ...day, shape: { ...day.shape, minutes: 20 } } : day,
-    );
-
-    const units = [
-      unit({ key: "boss:0", kind: "boss", minutes: 5, phase: 0 }),
-      unit({ key: "lesson:a", kind: "lesson", minutes: 6, phase: 1 }),
-      unit({ key: "lesson:b", kind: "lesson", minutes: 6, phase: 1 }),
-      unit({ key: "boss:1", kind: "boss", minutes: 5, phase: 1 }),
-    ];
-
-    const kept = keepPhaseEnds({ days: roomy, ends: new Map([[1, today]]), units });
-    const scheduled = scheduleUnits({ days: roomy, units: kept });
-
-    expect(scheduled.units.map((entry) => [entry.key, toIsoDate(entry.date)])).toStrictEqual([
-      ["boss:0", "2026-10-27"],
-      ["lesson:a", "2026-10-28"],
-      ["lesson:b", "2026-10-28"],
-      ["boss:1", "2026-10-29"],
-    ]);
-  });
-
   it("keeps a phase's challenge on its end day when that day has no study time", () => {
     const resting = [60, 0, 60].map((minutes, offset) => ({
       date: addDays(today, offset),

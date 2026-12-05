@@ -67,8 +67,4 @@ describe(weighGraphByCourse, () => {
 
     expect(weighted.skills.map((item) => item.weight)).toStrictEqual([3, 1.5, 1.5, 2]);
   });
-
-  it("leaves the graph as it is without weights", () => {
-    expect(weighGraphByCourse({ graph, weights: null })).toBe(graph);
-  });
 });

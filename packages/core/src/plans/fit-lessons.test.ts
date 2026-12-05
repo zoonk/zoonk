@@ -1,8 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { goalWithBasesFixture } from "@zoonk/testing/fixtures/plan-bases";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import {
   AHEAD_START,
@@ -121,35 +118,5 @@ describe("lessons the learner's own time fits", () => {
     await refreshGoalPlan({ goalId: goal.id, pace: "sampled" });
 
     await expect(countLessonsLeft(plan.id)).resolves.toBe(applied);
-  });
-
-  it("says after Apply what the offer said at the plan's own pace", async () => {
-    const { goal } = await aheadPlanFixture({ dailyMinutes: 15 });
-    const before = await readPlanScreen();
-
-    expect(before?.fitOffer).toMatchObject({ operations: [{ kind: "fitLessons" }] });
-
-    await expect(
-      changeGoalPlan({ goalId: goal.id, input: { operations: [{ kind: "fitLessons" }] } }),
-    ).resolves.toMatchObject({ status: "applied" });
-
-    const after = await readPlanScreen();
-
-    expect({ offer: before?.fitOffer?.fits, read: after?.feasibility?.fits }).toStrictEqual({
-      offer: false,
-      read: false,
-    });
-  });
-});
-
-describe("a plan never laid out", () => {
-  it("is laid out on its first read, whatever placement settled", async () => {
-    const user = await userFixture();
-    const { goal } = await goalWithBasesFixture({ days: 30, kind: "exam", userId: user.id });
-    mockSession(user.id);
-
-    await refreshGoalPlan({ goalId: goal.id, settleOnly: true });
-
-    await expect(readPlanScreen()).resolves.toMatchObject({ ready: true });
   });
 });

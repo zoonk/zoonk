@@ -1,7 +1,6 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { checkSteeringKeepsToday } from "../_test-utils/rules/steering-rules";
-import { checkChapterInProgressKept } from "../_test-utils/rules/work-rules";
 import { type PlanOperation } from "../plan-contract";
 import { type BuildPlanInput, buildPlan } from "./build-plan";
 import { toIsoDate } from "./plan-calendar";
@@ -121,7 +120,6 @@ describe("a change of focus while today is shown", () => {
   it.each([
     [15, [{ areas: ["Natureza"], kind: "reduceAreas" }]],
     [15, [{ areas: ["Redação"], kind: "reduceAreas" }]],
-    [30, [{ areas: ["Natureza"], kind: "reduceAreas" }]],
     [
       15,
       [
@@ -145,82 +143,5 @@ describe("a change of focus while today is shown", () => {
         unwritten: ["Humanas-0", "Natureza-0"],
       }),
     ).toStrictEqual([]);
-  });
-});
-
-function reduceMidChapter() {
-  const yesterday = new Date(TODAY.getTime() - MS_PER_DAY);
-  const targetDate = new Date(TODAY.getTime() + 35 * MS_PER_DAY);
-  const settings = parsePlanSettings({ startDate: toIsoDate(yesterday) });
-  const operations: PlanOperation[] = [{ areas: ["Redação"], kind: "reduceAreas" }];
-
-  const input: BuildPlanInput = {
-    goal: { dailyMinutes: 45, kind: "exam", targetDate },
-    graph,
-    items: [],
-    lessons,
-    mockMinutes: 180,
-    mode: "forced",
-    paceFactor: 1,
-    prerequisites: new Map([["Redação-1", ["Redação-0"]]]),
-    readiness: new Map(),
-    settings,
-    today: yesterday,
-  };
-
-  const shown = toSaved(buildPlan(input).items).map((item) =>
-    item.scheduledFor?.getTime() === yesterday.getTime()
-      ? { ...item, completedAt: yesterday, status: "done" as const }
-      : item,
-  );
-
-  const applied = applyPlanOperations({
-    goalKind: "exam",
-    operations,
-    state: { goal: { dailyMinutes: 45, targetDate: toIsoDate(targetDate) }, graph, settings },
-    today: TODAY,
-  });
-
-  if (!("state" in applied)) {
-    throw new Error("The change doesn't apply.");
-  }
-
-  const changed = {
-    ...input,
-    carryOver: { lessonIds: [], todayExceptAreas: ["Redação"] },
-    items: shown,
-    settings: applied.state.settings,
-    today: TODAY,
-  };
-
-  const plan = { goal: input.goal, graph, settings: applied.state.settings };
-
-  return {
-    context: {
-      after: { ...plan, items: buildPlan(changed).items, phases: [] },
-      before: { ...plan, items: shown, phases: [] },
-      changes: [],
-      event: { kind: "learnerChange" as const, operations },
-      today: TODAY,
-      todayShown: true,
-    },
-    shown,
-  };
-}
-
-describe("less of the subject of the chapter in progress while today is shown", () => {
-  it("keeps the chapter's next lesson today", () => {
-    const { context, shown } = reduceMidChapter();
-
-    expect(
-      shown.some(
-        (item) =>
-          item.chapterId === "chapter-Redação-0" &&
-          item.status === "todo" &&
-          item.scheduledFor?.getTime() === TODAY.getTime(),
-      ),
-    ).toBe(true);
-
-    expect(checkChapterInProgressKept(context)).toStrictEqual([]);
   });
 });

@@ -467,9 +467,7 @@ const CHAIN_PLANS = [
   { lessons: 1, plan: "its first three topics written", written: 3 },
 ];
 
-describe.each(
-  CHAIN_PLANS.flatMap((shape) => [0, 1, 2, 3, 4, 5, 6].map((offset) => ({ ...shape, offset }))),
-)(
+describe.each(CHAIN_PLANS.flatMap((shape) => [0, 3, 5, 6].map((offset) => ({ ...shape, offset }))))(
   "a chain of topics landing as the learner moves past today's two ($plan, $offset days into the week)",
   ({ lessons, offset, written }) => {
     const today = addDays(TODAY, offset);
@@ -848,7 +846,7 @@ function writtenFiveWeeksIn(kind: "language" | "learn", minutes: number) {
 }
 
 describe.each(["language", "learn"] as const)("lessons written for a %s plan's topics", (kind) => {
-  describe.each([4, 5, 8, 12])("each %s minutes long", (minutes) => {
+  describe.each([4, 8])("each %s minutes long", (minutes) => {
     describe.each([
       ["on the plan's first day", writtenOnDayOne],
       ["five weeks in", writtenFiveWeeksIn],

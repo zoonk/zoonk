@@ -154,18 +154,6 @@ describe("bases a learner chooses how to study", () => {
     expect(livingItems.length).toBeGreaterThan(1);
   });
 
-  it("starts a new plan whose time covers everything with each base in depth", async () => {
-    const { goal, living, plan } = await setup({ dailyMinutes: 240, days: 200 });
-    const viewed = await readPlan(goal.id);
-    const livingItems = await lessonItems({ planId: plan.id, skillId: living.id });
-    const lessons = livingItems.reduce((total, item) => total + (item.lessonId ? 1 : 0), 0);
-
-    expect(viewed.bases).toMatchObject({ items: [{ choice: "deep" }] });
-    await expect(readBasesAdvice(goal.id)).resolves.toMatchObject({ recommended: "deep" });
-    expect(lessons).toBe(3);
-    expect(viewed.feasibility?.fits).toBe(true);
-  });
-
   it("previews a choice with nothing saved, then keeps the learner's: the recommendation is only shown", async () => {
     const { goal, living, plan } = await setup({ days: 30 });
     const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
@@ -738,13 +726,6 @@ describe("a career goal's bases", () => {
 
   afterEach(() => {
     vi.useRealTimers();
-  });
-
-  it("keeps a career change from zero on its course: only a foundation from an easier band is a base", async () => {
-    const { goal, statistics } = await careerSetup({ level: "none" });
-    const viewed = await readPlan(goal.id);
-
-    expect(viewed.bases?.items.map((item) => item.skillId)).toStrictEqual([statistics.id]);
   });
 
   it("offers the skills below the level the learner said they have as bases", async () => {

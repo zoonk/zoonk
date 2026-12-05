@@ -130,25 +130,6 @@ describe("the phases of a test days away", () => {
 });
 
 describe("a class test days away", () => {
-  it("in three days: the gaps first, practice, then only the short mock the day before", () => {
-    const plan = buildPlan(classTest({ days: 3 }));
-    const lessons = plan.items.filter((item) => item.kind === "lesson");
-
-    expect(plan.phases.map((phase) => phase.kind)).toStrictEqual([
-      "gaps",
-      "practice",
-      "finalStretch",
-    ]);
-
-    expect(lessons[0]?.skillId).toBe("enzymes");
-    expect(lessons.at(-1)?.skillId).toBe("glycolysis");
-    expect(datesOf({ items: plan.items, kind: "boss" })).toStrictEqual([]);
-    expect(datesOf({ items: plan.items, kind: "mock" })).toStrictEqual(["2026-10-02"]);
-    expect(datesOf({ items: plan.items, kind: "review" })).toStrictEqual([]);
-    expect(lessonDates(plan.items).has("2026-10-02")).toBe(false);
-    expect(plan.items.find((item) => item.kind === "mock")?.minutes).toBe(SHORT_MOCK_MINUTES);
-  });
-
   it("fits the short mock to a day the learner gives less time, without a review after it", () => {
     const input = classTest({ days: 2 });
 

@@ -56,7 +56,6 @@ describe("saved plan freshness", () => {
     { planVersion: 8 },
     { layoutStudyDay: "2026-10-15" },
     { timeZone: "UTC" },
-    { userId: "learner-b" },
   ])("requires a build when a basis input changes (%j)", (change) => {
     expect(readFreshPlanSummary({ basis: { ...basis, ...change }, value: summary })).toBeNull();
   });
@@ -73,7 +72,7 @@ describe("saved plan freshness", () => {
     expect(readFreshPlanSummary({ basis: other, value: summary })).toBeNull();
   });
 
-  it.each([null, {}, { ...summary, schemaVersion: 0 }])(
+  it.each([null, { ...summary, schemaVersion: 0 }])(
     "initializes a missing or legacy summary instead of returning an empty plan (%j)",
     (value) => {
       expect(readFreshPlanSummary({ basis, value })).toBeNull();

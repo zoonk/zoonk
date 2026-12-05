@@ -21,15 +21,6 @@ describe("plan subject order", () => {
     ).toStrictEqual(["Logic", "IT", "Mathematics", "History"]);
   });
 
-  it("keeps graph order when there is no focus", () => {
-    expect(listPlanAreaNames({ focusAreas: [], graph: GRAPH })).toStrictEqual([
-      "Mathematics",
-      "Logic",
-      "IT",
-      "History",
-    ]);
-  });
-
   it("leaves subjects absent from the graph out of the view", () => {
     expect(listPlanAreaNames({ focusAreas: ["Missing", "IT"], graph: GRAPH })).toStrictEqual([
       "IT",

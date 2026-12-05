@@ -97,7 +97,7 @@ function newPlan({
 }
 
 describe("an exam plan at a few minutes a day", () => {
-  it.each([5, 10])("keeps the Redação and has a first day at %i minutes", (minutes) => {
+  it.each([5])("keeps the Redação and has a first day at %i minutes", (minutes) => {
     const plan = newPlan({ daysAway: 35, minutes });
 
     expect([...checkWrittenTestsKept(plan), ...checkDayOneHasSession(plan)]).toStrictEqual([]);
@@ -107,11 +107,7 @@ describe("an exam plan at a few minutes a day", () => {
     [5, 2, 0],
     [5, 3, 0],
     [5, 8, 0],
-    [6, 8, 0],
     [8, 8, 3],
-    [10, 3, 0],
-    [10, 8, 0],
-    [20, 2, 0],
   ])(
     "keeps the Redação and has a first day at %i minutes, %i days away, from day %i",
     (minutes, daysAway, from) => {

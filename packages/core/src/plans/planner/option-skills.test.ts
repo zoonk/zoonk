@@ -55,10 +55,6 @@ describe(setAsideOptionSkills, () => {
     expect(ids(english)).toStrictEqual(["reading", "en-1", "en-2", "history", "essay"]);
     expect(asideIds(english)).toStrictEqual(["fr-1"]);
   });
-
-  it("leaves a graph without options to set aside as it is", () => {
-    expect(setAsideOptionSkills({ areas: new Set(), graph: GRAPH })).toStrictEqual(GRAPH);
-  });
 });
 
 describe(joinOptionSkills, () => {

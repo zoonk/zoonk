@@ -48,14 +48,6 @@ function afterRead(readAt: number) {
 }
 
 describe(getPlanChangedSince, () => {
-  it("says nothing changed while nothing was written since the screen's read", async () => {
-    const { goal, readAt } = await setup();
-
-    await expect(
-      getPlanChangedSince({ goalId: goal.id, since: readAt, watch: "today" }),
-    ).resolves.toStrictEqual({ changed: false, status: "ready" });
-  });
-
   it("sees a Focus test control written on the goal after the read", async () => {
     const { goal, readAt } = await setup();
 

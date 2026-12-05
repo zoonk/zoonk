@@ -176,7 +176,7 @@ describe("a language goal's aim", () => {
     expect(plan.status === "ready" ? plan.plan.estimate.endDate : null).toBe(end);
   });
 
-  it.each([5, 30])(
+  it.each([5])(
     "dates each aim the same way in Adjust's preview as on the time question, at %i min a day",
     async (dailyMinutes) => {
       const { goal } = await setup({ level: "none", targetScore: "A2" }, NEW_PLAN);

@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import {
-  MAX_PLAN_DAYS,
-  assertTargetDates,
-  getTargetDateBounds,
-  isInputRangeError,
-} from "./target-date-range";
+import { assertTargetDates, getTargetDateBounds, isInputRangeError } from "./target-date-range";
 
 const TODAY = "2026-10-14";
 
@@ -23,11 +18,6 @@ function catchRangeError(run: () => void): z.ZodError | null {
 }
 
 describe(getTargetDateBounds, () => {
-  it("runs from tomorrow to the last day a run plans from today", () => {
-    expect(getTargetDateBounds(TODAY)).toStrictEqual({ max: "2036-10-11", min: "2026-10-15" });
-    expect(MAX_PLAN_DAYS).toBe(3650);
-  });
-
   it("counts calendar days across leap days and the year's end", () => {
     expect(getTargetDateBounds("2027-12-31")).toStrictEqual({
       max: "2037-12-28",

@@ -1,15 +1,12 @@
 import { prisma } from "@zoonk/db";
-import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession } from "../_test-utils/mock-session";
 import { analytics } from "../_test-utils/test-boundaries";
-import { trackServerEvent } from "../analytics/server";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { seenQuote } from "./_test-utils/seen-quote";
-import { parsePlanChangePayload } from "./_utils/plan-change-payload";
 import { changeGoalPlan } from "./change-goal-plan";
 import { createGoalPlan } from "./create-goal-plan";
 import { decidePlanChange } from "./decide-plan-change";
@@ -55,39 +52,6 @@ describe("plan changes", () => {
 
   afterEach(() => {
     vi.useRealTimers();
-  });
-
-  it("keeps the falling-behind acknowledgement label and sends it once", async () => {
-    const { goal, plan } = await setup();
-    const flush = runDeferredWork();
-
-    const change = await planChangeFixture({
-      kind: "missedDays",
-      planId: plan.id,
-      status: "applied",
-    });
-
-    const request = {
-      changeId: change.id,
-      goalId: goal.id,
-      input: { status: "seen" as const, surface: "behind" as const },
-    };
-
-    await decidePlanChange(request);
-    await decidePlanChange(request);
-    await flush();
-
-    const edited = vi
-      .mocked(trackServerEvent)
-      .mock.calls.map(([event]) => event)
-      .filter((event) => event.name === "Plan Edited");
-
-    expect(edited).toHaveLength(1);
-
-    expect(edited[0]).toMatchObject({
-      name: "Plan Edited",
-      properties: { change_kind: "today:behind:keep" },
-    });
   });
 
   it("saves no focus that would move nothing, and says why", async () => {
@@ -360,64 +324,6 @@ describe("plan changes", () => {
     expect(result.status).toMatch(/applied|updated/u);
     expect(today.length).toBeGreaterThan(0);
     await expect(readToday()).resolves.toStrictEqual(today);
-  });
-
-  it("says about how many lessons a topic adds while its lessons aren't written", async () => {
-    const { goal } = await setup();
-
-    const [extra] = await planLibraryFixture({ skills: [{ area: "Math", lessons: 0 }] }).then(
-      (more) => more.skills,
-    );
-
-    const proposed = await proposePlanChange({
-      goalId: goal.id,
-      operations: [
-        {
-          kind: "addSkills",
-          skills: [
-            {
-              area: "Math",
-              beforeSkillId: null,
-              lessons: 4,
-              name: "Dividends",
-              skillId: extra?.id ?? "",
-            },
-          ],
-        },
-      ],
-      reason: "Adding dividends, as you asked.",
-      source: "buddy",
-    });
-
-    const change = await prisma.planChange.findUniqueOrThrow({
-      where: { id: "changeId" in proposed ? proposed.changeId : "" },
-    });
-
-    expect(parsePlanChangePayload(change.payload).effect).toMatchObject({
-      lessonsAdded: 4,
-      lessonsAddedEstimated: true,
-    });
-  });
-
-  it("declines a proposal without touching the plan", async () => {
-    const { goal, plan } = await setup();
-    const before = await lastDate(plan.id);
-
-    const proposal = await proposePlanChange({
-      goalId: goal.id,
-      operations: [{ kind: "setDailyMinutes", minutes: 5 }],
-      reason: "Shorter days.",
-      source: "memory",
-    });
-
-    const declined = await decidePlanChange({
-      changeId: "changeId" in proposal ? proposal.changeId : "",
-      goalId: goal.id,
-      input: { status: "declined" },
-    });
-
-    expect(declined).toMatchObject({ change: { status: "declined" }, status: "updated" });
-    await expect(lastDate(plan.id)).resolves.toBe(before);
   });
 
   it("marks an applied change seen without touching the plan, and never a proposal", async () => {

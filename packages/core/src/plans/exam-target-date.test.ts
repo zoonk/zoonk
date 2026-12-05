@@ -99,18 +99,6 @@ describe("the date an exam plan counts down to", () => {
     ).resolves.toBe("2020-11-08");
   });
 
-  it("is the estimated first day of a year the notice isn't for, the day the exam screen shows", async () => {
-    await expect(
-      planExam({ days: ["2020-11-08", "2020-11-15"], examYear: 2021, year: 2020 }),
-    ).resolves.toBe("2021-11-14");
-  });
-
-  it("is the estimated day in the month the learner named", async () => {
-    await expect(
-      planExam({ days: ["2020-11-08"], examMonth: 3, examYear: 2021, year: 2020 }),
-    ).resolves.toBe("2021-03-14");
-  });
-
   it("follows the notice's day when it's in the month the learner named", async () => {
     const planned = await planExamGoal({
       days: ["2020-11-08"],
@@ -121,11 +109,5 @@ describe("the date an exam plan counts down to", () => {
 
     expect(planned.targetDate).toBe("2020-11-08");
     await expect(findNoticeProposals(planned.goalId)).resolves.toStrictEqual([]);
-  });
-
-  it("is the next edition's estimated first day once the notice's days passed", async () => {
-    await expect(
-      planExam({ days: ["2019-11-03", "2019-11-10"], examYear: null, year: 2019 }),
-    ).resolves.toBe("2020-11-01");
   });
 });

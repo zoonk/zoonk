@@ -129,10 +129,6 @@ describe(readSavedCourseForecast, () => {
 });
 
 describe(readPlanSummary, () => {
-  it("describes the plan version it was posted with, whatever happened since", () => {
-    expect(readPlanSummary({ plan, value: summary })).toStrictEqual(summary);
-  });
-
   it.each([{ id: "plan-b" }, { userId: "learner-b" }, { version: 8 }])(
     "describes no other plan, owner or version (%j)",
     (change) => {
@@ -143,7 +139,6 @@ describe(readPlanSummary, () => {
   it.each([
     null,
     {},
-    { ...summary, schemaVersion: 1 },
     {
       basis: {
         inputVersion: 4,

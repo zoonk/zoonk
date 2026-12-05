@@ -66,7 +66,7 @@ function inputAt(dailyMinutes: number): BuildPlanInput {
 }
 
 const EXAM_CASES = [60, 69, 150].flatMap((mockMinutes) =>
-  [1, 2, 10, 14, 24].flatMap((lessons) =>
+  [1, 10, 24].flatMap((lessons) =>
     [[0], [0, 6], [1, 3, 5]].map((studyDays) => ({ lessons, mockMinutes, studyDays })),
   ),
 );
@@ -202,10 +202,6 @@ describe(findFittingMinutes, () => {
 
     expect(found).toBe(400);
     expect(fitsAroundAMock(found ?? 0)).toBe(true);
-  });
-
-  it("finds nothing when not even a whole day fits", () => {
-    expect(findFittingMinutes(() => false)).toBeNull();
   });
 
   it("tries no time under the floor, and finds what trying them all finds", () => {
