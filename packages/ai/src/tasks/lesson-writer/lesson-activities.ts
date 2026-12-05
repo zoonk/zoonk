@@ -7,6 +7,7 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { readsNoviceRules } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { getScreenCharacterTarget } from "../_utils/screen-length";
 import { type PublishedLessonScreen } from "../lesson-spec/lesson-activity-plan";
 import activityRules from "./activity.prompt.md";
 import {
@@ -18,7 +19,6 @@ import {
 import formattingRules from "./formatting.prompt.md";
 import promptTemplate from "./lesson-activities.prompt.md";
 import { FIND_ERROR_TEMPLATE, WRITER_MODELS, getLessonWriterModel } from "./lesson-writer";
-import { getScreenCharacterTarget } from "./screen-length";
 import voiceRules from "./voice.prompt.md";
 import { WRITTEN_SCREEN_SCHEMAS } from "./written-lesson-schema";
 

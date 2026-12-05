@@ -38,7 +38,9 @@ vi.mock("./item-rules/match-pairs.prompt.md", () => ({
   default: "## matchPairs\n\n- Pairs.\n{{#languageGoal}}\n- Short phrases.\n{{/languageGoal}}\n",
 }));
 
-vi.mock("./item-rules/order.prompt.md", () => ({ default: "## order\n\n- Steps.\n" }));
+vi.mock("./item-rules/order.prompt.md", () => ({
+  default: "## order\n\n- Steps.\n- Read {{QUESTION_CHARACTERS}}, pick {{OPTION_CHARACTERS}}.\n",
+}));
 
 vi.mock("./item-rules/numeric.prompt.md", () => ({
   default: "## numeric\n\n- Math.{{#numericEntry}}\n- `ENTRY`.{{/numericEntry}}\n",
@@ -47,7 +49,12 @@ vi.mock("./item-rules/numeric.prompt.md", () => ({
 describe(withItemRules, () => {
   it("gives a field's multiple-choice writer its format, pictures and field rule, and nothing else", () => {
     expect(
-      withItemRules("# Role", { field: true, formats: ["multipleChoice"], languageGoal: false }),
+      withItemRules("# Role", {
+        field: true,
+        formats: ["multipleChoice"],
+        language: "en",
+        languageGoal: false,
+      }),
     ).toBe(
       [
         "# Role",
@@ -63,6 +70,7 @@ describe(withItemRules, () => {
     const prompt = withItemRules("# Role", {
       field: false,
       formats: ["essay"],
+      language: "en",
       languageGoal: false,
     });
 
@@ -78,7 +86,12 @@ describe(withItemRules, () => {
   });
 
   it("tells a writer to avoid the skill's used situations only when it has some", () => {
-    const scope = { field: false, formats: ["trueFalse"], languageGoal: false } as const;
+    const scope = {
+      field: false,
+      formats: ["trueFalse"],
+      language: "en",
+      languageGoal: false,
+    } as const;
 
     expect(withItemRules("# Role", { ...scope, usedSituations: true })).toContain(
       "- Concrete.\n- Not a used situation.\n- Fit `LEVEL`.\n- In {{LEARNER_LANGUAGE}}.",
@@ -91,6 +104,7 @@ describe(withItemRules, () => {
     const prompt = withItemRules("# Role", {
       field: false,
       formats: ["numeric"],
+      language: "en",
       languageGoal: false,
     });
 
@@ -102,6 +116,7 @@ describe(withItemRules, () => {
     const prompt = withItemRules("# Role", {
       field: false,
       formats: ["typed", "multipleChoice"],
+      language: "en",
       languageGoal: true,
     });
 
@@ -121,9 +136,14 @@ describe(withItemRules, () => {
   });
 
   it("tells a match writer how short a language goal's cards are only in a language goal", () => {
-    const scope = { field: false, formats: ["matchPairs"], languageGoal: false } as const;
+    const scope = {
+      field: false,
+      formats: ["matchPairs"],
+      language: "en",
+      languageGoal: false,
+    } as const;
 
-    expect(withItemRules("# Role", { ...scope, languageGoal: true })).toContain(
+    expect(withItemRules("# Role", { ...scope, language: "en", languageGoal: true })).toContain(
       "## matchPairs\n\n- Pairs.\n- Short phrases.\n",
     );
 
@@ -134,6 +154,7 @@ describe(withItemRules, () => {
     const prompt = withItemRules("# Role", {
       field: false,
       formats: ["spoken"],
+      language: "en",
       languageGoal: false,
     });
 
@@ -145,6 +166,7 @@ describe(withItemRules, () => {
     const quick = withItemRules("# Role", {
       field: false,
       formats: ["multipleChoice", "numeric"],
+      language: "en",
       languageGoal: false,
     });
 
@@ -155,6 +177,7 @@ describe(withItemRules, () => {
     const exam = withItemRules("# Role", {
       field: false,
       formats: ["multipleChoice", "numeric"],
+      language: "en",
       languageGoal: false,
       numericEntry: true,
       severalPicks: true,
@@ -168,6 +191,7 @@ describe(withItemRules, () => {
     const prompt = withItemRules("# Role", {
       field: false,
       formats: ["multipleChoice"],
+      language: "en",
       languageGoal: false,
       pictures: false,
     });
@@ -180,11 +204,23 @@ describe(withItemRules, () => {
     const prompt = withItemRules("# Role", {
       field: false,
       formats: ["trueFalse"],
+      language: "en",
       languageGoal: false,
       mock: true,
     });
 
     expect(prompt).toContain("- Concrete.\n- Like the exam.\n- In {{LEARNER_LANGUAGE}}.");
     expect(prompt).not.toContain("LEVEL");
+  });
+
+  it("asks for lengths in the characters the learner's language counts", () => {
+    const prompt = withItemRules("# Role", {
+      field: false,
+      formats: ["order"],
+      language: "ja",
+      languageGoal: false,
+    });
+
+    expect(prompt).toContain("- Read 125, pick 30.");
   });
 });

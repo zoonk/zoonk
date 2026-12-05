@@ -7,6 +7,7 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { readsNoviceRules } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { getOptionCharacterTarget, getScreenCharacterTarget } from "../_utils/screen-length";
 import {
   type LessonProblem,
   type LessonWritingContext,
@@ -16,7 +17,6 @@ import {
 import fixPrompt from "./lesson-fix.prompt.md";
 import { normalizeLessonMap } from "./lesson-map";
 import { WRITER_MODELS } from "./lesson-writer";
-import { getScreenCharacterTarget } from "./screen-length";
 import { fitWrittenBounds } from "./written-lesson-bounds";
 import {
   type WrittenLesson,
@@ -106,7 +106,9 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
       shortAnswers: Boolean(params.shortAnswers),
       usedSituations: Boolean(params.usedSituations?.length),
     },
-  }).replaceAll("{{SCREEN_CHARACTERS}}", String(getScreenCharacterTarget(params.language)));
+  })
+    .replaceAll("{{SCREEN_CHARACTERS}}", String(getScreenCharacterTarget(params.language)))
+    .replaceAll("{{OPTION_CHARACTERS}}", String(getOptionCharacterTarget(params.language)));
 
   const systemPrompt = `${rules}\n\n${fixOutput.outputRules}`;
 

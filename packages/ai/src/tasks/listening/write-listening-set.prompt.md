@@ -39,7 +39,7 @@ Write one recording for `TASK` in {{TARGET_LANGUAGE}} at `LEVEL`, with exactly `
 - `reason` and `misconception` are in {{LEARNER_LANGUAGE}}, speak to the learner as "you", and point to what was said ("The man first says Monday, then corrects it to Thursday", written in {{LEARNER_LANGUAGE}}).
 - `difficulty` spreads across `easy`, `medium` and `hard` within `LEVEL`.
 {{#multipleChoice}}
-- multipleChoice: exactly `OPTION_COUNT` options with one correct, each option's `text` without a letter. Options are similar in length and all plausible from the recording. The correct option has `misconception` null; each wrong one has a short label of the listening mistake behind it ("Picks the first day mentioned, before the correction").
+- multipleChoice: exactly `OPTION_COUNT` options with one correct, each option's `text` without a letter. Options are similar in length and all plausible from the recording, and the right one is never the only long one, the only one with an extra clause or the only one repeating the recording's words. The correct option has `misconception` null; each wrong one has a short label of the listening mistake behind it ("Picks the first day mentioned, before the correction").
 {{/multipleChoice}}
 {{#trueFalse}}
 - trueFalse: one `statement` about what was said, about half of them true; a false one changes one detail heard in the recording. `misconception` is null for a true statement.

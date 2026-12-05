@@ -156,6 +156,7 @@ function buildSystemPrompt(params: PlacementItemsParams): string {
     template: withItemRules(prompt, {
       field: false,
       formats,
+      language: params.language,
       languageGoal: Boolean(params.targetLanguage),
       usedSituations: params.skills.some((skill) => skill.usedSituations?.length),
     }),

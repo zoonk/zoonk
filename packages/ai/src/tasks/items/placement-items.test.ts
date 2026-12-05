@@ -77,6 +77,7 @@ describe(generatePlacementItems, () => {
     expect(withItemRules).toHaveBeenCalledWith(expect.any(String), {
       field: false,
       formats: ["multipleChoice"],
+      language: "pt",
       languageGoal: false,
       usedSituations: false,
     });
@@ -124,6 +125,7 @@ describe(generatePlacementItems, () => {
     expect(withItemRules).toHaveBeenCalledWith(expect.any(String), {
       field: false,
       formats: ["trueFalse", "matchPairs", "order"],
+      language: "pt",
       languageGoal: true,
       usedSituations: false,
     });

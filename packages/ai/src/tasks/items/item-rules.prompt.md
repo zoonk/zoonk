@@ -11,6 +11,7 @@
 {{/usedSituations}}
 {{#practice}}
 - Fit `LEVEL`: overview and beginner questions use everyday words and one step; intermediate combine two ideas; advanced ones need judgment or several steps. For an exam, its own difficulty comes first (see "Exam style").
+- Light to read: these questions are for learning, answered on a phone by a learner who may be tired, so they take the question in at a glance and spend their effort on the skill, never on reading. Without `EXAM`, `context` and `question` together aim for at most {{QUESTION_CHARACTERS}} characters besides a table, a code block or a picture: one case, with only the facts that decide the answer. A harder question needs a sharper case, never a longer one: a long passage, a case with facts to sort through, or several cases to weigh is a test's job. With `EXAM`, the exam's own length comes first (see "Exam style").
 {{/practice}}
 - Be correct. If a fact depends on a country, a date or an edition, name it in the question. Never invent statistics, laws or quotes.
 - All learner-facing text is in {{LEARNER_LANGUAGE}}{{LANGUAGE_GOAL_EXCEPTION}}. Speak to the learner as "you" in reasons and feedback.
@@ -44,4 +45,4 @@ A question whose words point at something to see shows it, and never describes i
 
 # Final check
 
-Before answering, make sure every question has exactly one defensible correct answer{{#severalPicks}} (or set of correct options, when the learner picks several){{/severalPicks}}, the answers are right, no option shows the computed result or the reasoning that picks it, no two questions test the same thing in the same way, and all learner-facing text is in {{LEARNER_LANGUAGE}}{{LANGUAGE_GOAL_CHECK}}.
+Before answering, make sure every question has exactly one defensible correct answer{{#severalPicks}} (or set of correct options, when the learner picks several){{/severalPicks}}, the answers are right, no option shows the computed result or the reasoning that picks it, no option gives itself away by its form (the only long one, the only one with an extra clause, the only one repeating the question's words), no two questions test the same thing in the same way, and all learner-facing text is in {{LEARNER_LANGUAGE}}{{LANGUAGE_GOAL_CHECK}}.

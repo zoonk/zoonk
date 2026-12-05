@@ -173,6 +173,7 @@ export async function generateItems(params: GenerateItemsParams) {
     template: withItemRules(instructions, {
       field: Boolean(params.field),
       formats: [format],
+      language: params.language,
       languageGoal: Boolean(params.targetLanguage),
       mock,
       numericEntry: format === "numeric" && describeEntry(params.examFormat?.entry) !== null,

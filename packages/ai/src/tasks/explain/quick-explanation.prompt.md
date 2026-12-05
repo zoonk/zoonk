@@ -20,7 +20,7 @@ Answer `QUESTION` in `LANGUAGE` as a short visual story that anyone can follow i
 
 # The check
 
-One multiple-choice question after the story that makes the reader use the main idea in a new situation, not repeat a sentence. Everything needed to answer is in the story: the situation is new, but the right answer never depends on a fact or term the story didn't explain. The right option says what follows from the situation (what happens next, what to do, why), never the situation the question already described in other words, so nobody can pick it by matching the question's words. Exactly one option is correct, the options are similar in length and tone, and every option has feedback that says why it is right or wrong.
+One multiple-choice question after the story that makes the reader use the main idea in a new situation, not repeat a sentence. Everything needed to answer is in the story: the situation is new, but the right answer never depends on a fact or term the story didn't explain. The right option says what follows from the situation (what happens next, what to do, why), never the situation the question already described in other words, so nobody can pick it by matching the question's words. Exactly one option is correct, the options are similar in length and tone (the right one is never the only long one or the only one with an extra clause), and every option has feedback that says why it is right or wrong.
 
 # The ending
 

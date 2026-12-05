@@ -1,4 +1,5 @@
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { getOptionCharacterTarget, getScreenCharacterTarget } from "../_utils/screen-length";
 import itemRulesTemplate from "./item-rules.prompt.md";
 import essayRules from "./item-rules/essay.prompt.md";
 import fieldRule from "./item-rules/field.prompt.md";
@@ -18,6 +19,8 @@ import { GENERATED_ITEM_SCHEMAS, type ItemFormat } from "./item-schemas";
 export type ItemRulesScope = {
   formats: readonly ItemFormat[];
   field: boolean;
+  /** The learner's language, which sets the length targets. */
+  language: string;
   languageGoal: boolean;
   mock?: boolean;
   numericEntry?: boolean;
@@ -81,7 +84,7 @@ function buildItemRules({
   pictures,
   severalPicks = false,
   usedSituations = false,
-}: ItemRulesScope): string {
+}: Omit<ItemRulesScope, "language">): string {
   const rules = itemRulesTemplate
     .replace("{{FIELD_RULE}}", () => (field ? ` ${fieldRule.trim()}` : ""))
     .replace("{{LANGUAGE_GOAL_EXCEPTION}}", () => (languageGoal ? LANGUAGE_GOAL_EXCEPTION : ""))
@@ -106,6 +109,9 @@ function buildItemRules({
   });
 }
 
+/** The task's own prompt may ask for the same lengths, so they're filled in both. */
 export function withItemRules(taskPrompt: string, scope: ItemRulesScope): string {
-  return `${taskPrompt}\n${buildItemRules(scope)}`;
+  return `${taskPrompt}\n${buildItemRules(scope)}`
+    .replaceAll("{{QUESTION_CHARACTERS}}", () => String(getScreenCharacterTarget(scope.language)))
+    .replaceAll("{{OPTION_CHARACTERS}}", () => String(getOptionCharacterTarget(scope.language)));
 }
