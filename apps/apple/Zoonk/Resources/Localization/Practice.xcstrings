@@ -7863,6 +7863,64 @@
         }
       }
     },
+    "Leave. Your answers are saved." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlassen. Deine Antworten sind gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir. Tus respuestas están guardadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter. Tes réponses sont enregistrées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esci. Le tue risposte restano salvate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中断する。回答は保存されています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나가기. 답한 내용은 저장되어 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyjdź. Twoje odpowiedzi są zapisane."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sair. Suas respostas estão salvas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çık. Cevapların kaydedildi."
+          }
+        }
+      }
+    },
     "Left blank" : {
       "localizations" : {
         "de" : {
@@ -18208,8 +18266,7 @@
           }
         }
       }
-    },
-    "Leave. Your answers are saved." : {}
+    }
   },
   "version" : "1.0"
 }
