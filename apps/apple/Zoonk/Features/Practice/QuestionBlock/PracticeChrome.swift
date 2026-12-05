@@ -254,31 +254,42 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
       centersContent: centersContent, content: content
     )
     .pageHeader(header)
-    .barNote(note, overVerdict: band != nil) {
-      $0.barNoteLines(isWide: isWide)
-        .frame(maxWidth: readableWidth)
-        .scenePadding(.horizontal)
-        .frame(maxWidth: .infinity)
+    .barNote(note, inBar: usesPracticeBar && band != nil) {
+      noteLines($0)
     }
     .safeAreaBar(edge: .bottom) {
       if usesPracticeBar {
-        VStack(spacing: 16) {
-          if let band {
-            BarBandView(band: band)
+        VStack(spacing: 0) {
+          if band != nil, let note {
+            noteLines(note)
+              .barNoteBackdrop(overVerdict: true)
           }
 
-          actions()
+          VStack(spacing: 16) {
+            if let band {
+              BarBandView(band: band)
+            }
+
+            actions()
+          }
+          .modifier(
+            PracticeBar(
+              readableWidth: readableWidth, isWide: isWide, hasNote: note != nil, tone: band?.tone)
+          )
+          .bandArrival(band)
         }
-        .modifier(
-          PracticeBar(
-            readableWidth: readableWidth, isWide: isWide, hasNote: note != nil, tone: band?.tone)
-        )
-        .bandArrival(band)
       } else {
         actions()
       }
     }
     .scrollEdgeEffectHidden(band != nil, for: .bottom)
+  }
+
+  private func noteLines(_ note: BarNote) -> some View {
+    note.barNoteLines(isWide: isWide)
+      .frame(maxWidth: readableWidth)
+      .scenePadding(.horizontal)
+      .frame(maxWidth: .infinity)
   }
 }
 

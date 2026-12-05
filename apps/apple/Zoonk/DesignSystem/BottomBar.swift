@@ -158,7 +158,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .barNote(note, overVerdict: band != nil) {
+      .barNote(note, inBar: band != nil) {
         $0.barNoteLines(isWide: isWide).barColumn(column, listMargins: listMargins, isTask: isTask)
       }
       .onPreferenceChange(ColumnMarginsKey.self) { columns = $0 }
@@ -166,7 +166,15 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
         Group(subviews: actions) { buttons in
           // A bar whose buttons all hide takes no room unless it has a note.
           if !buttons.isEmpty || note != nil {
-            bar
+            VStack(spacing: 0) {
+              if band != nil, let note {
+                note.barNoteLines(isWide: isWide)
+                  .barColumn(column, listMargins: listMargins, isTask: isTask)
+                  .barNoteBackdrop(overVerdict: true)
+              }
+
+              bar
+            }
           }
         }
         .bandArrival(band)
@@ -242,16 +250,18 @@ extension View {
     }
   }
 
-  /// The page's bottom overlay ends at the bar and can receive taps on note actions.
+  /// The page's bottom overlay ends at the bar and can receive taps on note actions. Over a
+  /// verdict the bar draws the note itself (`inBar`), above the verdict's line, so the verdict's
+  /// band scrolls to leave it room and it never reaches over the page's top bar.
   func barNote(
     _ note: BarNote?,
-    overVerdict: Bool = false,
+    inBar: Bool = false,
     @ViewBuilder column: (BarNote) -> some View
   ) -> some View {
     overlay(alignment: .bottom) {
-      if let note {
+      if let note, !inBar {
         column(note)
-          .barNoteBackdrop(overVerdict: overVerdict)
+          .barNoteBackdrop()
       }
     }
     .announcesStatus(note?.politeLine)
