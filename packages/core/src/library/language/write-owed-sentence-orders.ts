@@ -90,17 +90,19 @@ async function writeOrders({
   lessonId,
   orders,
   sentences,
+  tilesUnvoiced,
 }: {
   lessonId: string;
   orders: SentenceOrders[];
   sentences: readonly OwedSentence[];
+  tilesUnvoiced: boolean;
 }): Promise<boolean> {
   const { error } = await safeAsync(() =>
     prisma.$transaction(async (tx) => {
       await tx.lesson.updateMany({ data: { updatedAt: new Date() }, where: { id: lessonId } });
 
       const cleared = await tx.lessonSentence.updateMany({
-        data: { ordersOwedAt: null },
+        data: { ordersOwedAt: tilesUnvoiced ? new Date() : null },
         where: { lessonId, ordersOwedAt: { not: null } },
       });
 
@@ -181,18 +183,21 @@ export async function generateSentenceOrderCandidates({
 /**
  * Internal workflow bridge, the second step: saves the candidates a native teacher accepts. The
  * caller holds the lesson's run token. A lesson rewritten meanwhile keeps what its new write wrote
- * and still owes its orders.
+ * and still owes its orders. One with a tile its run couldn't voice keeps owing them too, so a
+ * later sweep voices it, within the lesson's attempts.
  */
 export async function writeCheckedSentenceOrders({
   analytics,
   candidates,
   lessonId,
   serviceTier,
+  tilesUnvoiced = false,
 }: {
   analytics?: Analytics;
   candidates: SentenceOrderCandidates;
   lessonId: string;
   serviceTier?: ServiceTier;
+  tilesUnvoiced?: boolean;
 }): Promise<OwedSentenceOrdersStatus> {
   if (!(await claimAttempt(lessonId))) {
     return "skipped";
@@ -204,7 +209,7 @@ export async function writeCheckedSentenceOrders({
     serviceTier,
   });
 
-  return (await writeOrders({ lessonId, orders, sentences: candidates.sentences }))
+  return (await writeOrders({ lessonId, orders, sentences: candidates.sentences, tilesUnvoiced }))
     ? "written"
     : "changed";
 }

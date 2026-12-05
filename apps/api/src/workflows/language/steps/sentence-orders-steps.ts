@@ -32,8 +32,12 @@ export async function writeSentenceOrdersStep({
   analytics,
   candidates,
   lessonId,
+  tilesUnvoiced,
   wait,
-}: OrdersStepInput & { candidates: SentenceOrderCandidates }): Promise<OwedSentenceOrdersStatus> {
+}: OrdersStepInput & {
+  candidates: SentenceOrderCandidates;
+  tilesUnvoiced: boolean;
+}): Promise<OwedSentenceOrdersStatus> {
   "use step";
 
   return writeCheckedSentenceOrders({
@@ -41,6 +45,7 @@ export async function writeSentenceOrdersStep({
     candidates,
     lessonId,
     serviceTier: chooseServiceTier({ wait }),
+    tilesUnvoiced,
   });
 }
 

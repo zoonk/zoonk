@@ -5,11 +5,14 @@ import { generateLanguageSentenceOrders } from "@zoonk/ai/tasks/language/languag
 import { prisma } from "@zoonk/db";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { safeAsync } from "@zoonk/utils/error";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createHook } from "workflow";
-import { mockHookConflict } from "../../../mocks/workflow";
+import { getRun } from "workflow/api";
+import { HookConflictError } from "workflow/errors";
 import { taskResult } from "../_test-utils/recorded-outputs";
+import { getStartMock } from "../_test-utils/start-mock";
 import { sentenceOrdersWorkflow } from "./sentence-orders-workflow";
+import { type TileClip, voiceTileWorkflow } from "./voice-tile-workflow";
 
 const MAX_ATTEMPTS = 8;
 
@@ -92,12 +95,45 @@ function mockVoice() {
   });
 }
 
+/** Each word's clip runs once under its token, as the workflow runtime runs it; a second start finds the first. */
+function runTileClipsInline() {
+  const holders = new Map<string, string>();
+  const finished = new Set<string>();
+
+  vi.mocked(getRun).mockImplementation(
+    (runId: string) =>
+      ({
+        exists: Promise.resolve(true),
+        status: Promise.resolve(finished.has(runId) ? "completed" : "running"),
+      }) as never,
+  );
+
+  getStartMock().mockImplementation(async (_workflow, args, options) => {
+    const token = options?.experimental_hook?.token ?? "";
+    const holder = holders.get(token);
+
+    if (holder) {
+      throw new HookConflictError(token, holder);
+    }
+
+    const runId = `${token}:run`;
+    holders.set(token, runId);
+    await safeAsync(() => voiceTileWorkflow(args[0] as TileClip));
+    finished.add(runId);
+
+    return { runId } as never;
+  });
+}
+
 function writeOrdersOf(lessonId: string) {
   return sentenceOrdersWorkflow({ lessonId, wait: "later" });
 }
 
 describe(sentenceOrdersWorkflow, () => {
-  beforeEach(() => mockVoice());
+  beforeEach(() => {
+    mockVoice();
+    runTileClipsInline();
+  });
 
   it("saves the buildable candidates the review keeps, as the lesson's tiles, and marks the lesson changed", async () => {
     const owed = await owedLessonFixture();
@@ -279,22 +315,27 @@ describe(sentenceOrdersWorkflow, () => {
     ).toBe(true);
   });
 
-  it("waits for a run already voicing a shared tile instead of paying for its clip again", async () => {
-    const owed = await owedJapaneseLesson("今朝パンを食べてきました");
+  it("voices a tile two lessons share once when their orders are written together", async () => {
+    const sentence = "今朝パンを食べてきました";
+
+    const [first, second] = await Promise.all([
+      owedJapaneseLesson(sentence),
+      owedJapaneseLesson(sentence),
+    ]);
+
     mockGenerated([{ otherOrders: [], otherTranslationOrders: [] }]);
-    mockHookConflict(
-      { returnValue: Promise.resolve(null), runId: "voicing-run" },
-      { tokens: /^voice-word:/u },
-    );
 
-    await expect(writeOrdersOf(owed.lessonId)).resolves.toBe("written");
+    await expect(
+      Promise.all([writeOrdersOf(first.lessonId), writeOrdersOf(second.lessonId)]),
+    ).resolves.toStrictEqual(["written", "written"]);
 
-    expect(generateLanguageAudio).not.toHaveBeenCalled();
-    expect(createHook).toHaveBeenCalledWith({ token: expect.stringMatching(/^voice-word:/u) });
+    const voicedTexts = vi.mocked(generateLanguageAudio).mock.calls.map(([input]) => input.text);
+
+    expect(voicedTexts.filter((text) => text === "食べてきました")).toHaveLength(1);
   });
 
-  it("still writes the orders when a tile's clip can't be voiced", async () => {
-    const owed = await owedJapaneseLesson();
+  it("writes the orders but keeps owing them while a tile's clip can't be voiced", async () => {
+    const owed = await owedJapaneseLesson("明日は雨が降りません");
     mockGenerated([{ otherOrders: [], otherTranslationOrders: [] }]);
 
     vi.mocked(generateLanguageAudio).mockResolvedValue({
@@ -303,6 +344,10 @@ describe(sentenceOrdersWorkflow, () => {
     });
 
     await expect(writeOrdersOf(owed.lessonId)).resolves.toBe("written");
-    await expect(readOrders(owed)).resolves.toMatchObject({ ordersOwedAt: null });
+
+    const stored = await readOrders(owed);
+
+    expect(stored.ordersOwedAt).not.toBeNull();
+    expect(stored.lesson.updatedAt.getTime()).toBeGreaterThan(owed.owedAt.getTime());
   });
 });
