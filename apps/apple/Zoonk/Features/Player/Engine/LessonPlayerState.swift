@@ -706,6 +706,32 @@ struct LessonPlayerState: Equatable, Sendable {
 
   }
 
+  /// "I said it right": the server took a wrong spoken take back, wherever the learner is now. It
+  /// counts neither way, as an answer that wasn't checked: its first verdict, its miss and the
+  /// streak it broke go, and the screen stays answered, so the sentence isn't asked again.
+  mutating func dispute(_ stepId: String, attemptId: String) {
+    guard var result = results[stepId], result.attemptId == attemptId, !result.isDisputed else {
+      return
+    }
+
+    if firstVerdictAttemptIds[stepId] == attemptId {
+      firstVerdicts[stepId] = nil
+      firstVerdictAttemptIds[stepId] = nil
+      answerOrder.removeAll { $0 == stepId }
+    }
+
+    if let miss = misses.lastIndex(where: { $0.stepId == stepId }) {
+      misses.remove(at: miss)
+    }
+
+    result.isDisputed = true
+    result.checked = false
+    result.correctAnswer = nil
+    result.feedback = nil
+    result.score = nil
+    results[stepId] = result
+  }
+
   /// The server recorded a device-graded answer: its verdict, when its idea comes back, and whether
   /// it went to the mistakes notebook. Where the device's verdict differs, the lesson's count and
   /// the screen's result take the server's; a screen already queued to come back still does.

@@ -156,7 +156,9 @@ extension ShownVerdict {
   /// Why an answer wasn't checked: a question checked a few times today, or a screen a fix changed
   /// after the learner started, which has no answer to show since they may still see the old one.
   var uncheckedReason: LocalizedStringResource? {
-    guard let result, !result.checked, !result.isSampleAnswer else { return nil }
+    guard let result, !result.checked, !result.isSampleAnswer, !result.isDisputed else {
+      return nil
+    }
 
     if result.correctAnswer == nil {
       return LocalizedStringResource(
@@ -187,12 +189,22 @@ struct LessonBarVerdict: View {
   let language: String?
   var save: VerdictSave?
   var streak: Int?
+  /// A wrong spoken take "I said it right" can take back.
+  var dispute: SpokenTakeDispute?
   var explain: (() -> Void)?
 
   var body: some View {
+    if let dispute, dispute.isDisputed || shown.result?.isDisputed == true {
+      SpokenDisputedVerdict(dispute: dispute)
+    } else {
+      verdictBar
+    }
+  }
+
+  private var verdictBar: some View {
     let verdict = shown.verdict
 
-    VerdictBar(tone: verdict.tone) {
+    return VerdictBar(tone: verdict.tone) {
       VerdictBarHeader(Text(verdict.title)) {
         if let count = shown.count {
           VerdictBarCount(right: count.right, total: count.total)
@@ -202,6 +214,10 @@ struct LessonBarVerdict: View {
           VerdictBarSave(save: save)
         } else if shown.count == nil, let streak {
           VerdictBarStreak(count: streak)
+        }
+
+        if let dispute, shown.result?.isCorrect == false {
+          SpokenDisputeAction(dispute: dispute)
         }
       }
 
@@ -634,6 +650,10 @@ extension LessonVerdict {
 
     if step.kind == .hook {
       return .guess(isRight: result.isCorrect)
+    }
+
+    if result.isDisputed {
+      return LessonVerdict(title: SpokenTakeDispute.notCounted, tone: .neutral, name: "notCounted")
     }
 
     // Counted neither way, so never read as wrong: main's `unchecked`.

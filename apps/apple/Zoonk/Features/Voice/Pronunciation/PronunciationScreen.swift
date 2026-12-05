@@ -122,7 +122,8 @@ private struct PronunciationRoundView: View {
           try await api.completePronunciationRound(
             roundId: roundId, goalId: goalId, token: identity.bearerToken)
         }
-      })
+      },
+      disputes: voice.spokenTakeRequests)
   }
 
   @ViewBuilder
@@ -130,7 +131,8 @@ private struct PronunciationRoundView: View {
     switch round.step {
     case .result(let result):
       PronunciationResultView(
-        isEmpty: round.sentences.isEmpty, nextDay: reviews.nextDay, result: result
+        isEmpty: round.sentences.isEmpty, nextDay: reviews.nextDay, result: result,
+        said: round.said
       ) {
         dismiss()
       }
@@ -141,14 +143,15 @@ private struct PronunciationRoundView: View {
 
         QuestionSpread(
           readableWidth: PracticeLayout.readableWidth, spacing: 24, note: note(state)?.note,
-          band: band(state, word: sentence.word), usesPracticeBar: true
+          band: band(state, word: sentence.word, dispute: round.dispute), usesPracticeBar: true
         ) {
           EmptyView()
         } stimulus: {
           RoundMeter(round: round)
 
           PronunciationSentenceView(
-            listen: listen, grade: state.grade, canListen: !isTakeOn,
+            listen: listen, grade: marked(state.grade, dispute: round.dispute),
+            canListen: !isTakeOn,
             cue: canRecord
               ? RecordCue(recorder: recorder, isChecking: round.isPending, prompt: prompt(state))
               : nil
@@ -197,6 +200,14 @@ private struct PronunciationRoundView: View {
     )
   }
 
+  /// A take "I said it right" took back marks nothing on its sentence, as before it was said.
+  private func marked(
+    _ grade: PronunciationRound.Grade?, dispute: SpokenTakeDispute?
+  ) -> PronunciationRound.Grade? {
+    guard let grade, !grade.isCorrect, dispute?.isDisputed == true else { return grade }
+    return nil
+  }
+
   private func canRecord(_ state: PronunciationRound.SentenceState) -> Bool {
     if case .ready = state { return recorder.microphoneProblem == nil }
     return false
@@ -226,12 +237,19 @@ private struct PronunciationRoundView: View {
     }
   }
 
-  private func band(_ state: PronunciationRound.SentenceState, word: String) -> BarBand? {
+  private func band(
+    _ state: PronunciationRound.SentenceState, word: String, dispute: SpokenTakeDispute?
+  ) -> BarBand? {
     guard case .graded(let grade) = state else { return nil }
     let verdict = PracticeVerdict(isCorrect: grade.isCorrect)
+    let take = grade.isCorrect ? nil : dispute
 
-    return BarBand(tone: verdict.tone, arrives: true) {
-      PronunciationGradeVerdict(grade: grade, word: word)
+    return BarBand(tone: take?.tone(otherwise: verdict.tone) ?? verdict.tone, arrives: true) {
+      if let take, take.isDisputed {
+        SpokenDisputedVerdict(dispute: take)
+      } else {
+        PronunciationGradeVerdict(grade: grade, word: word, dispute: take)
+      }
     }
   }
 
@@ -386,7 +404,7 @@ private struct RoundMeter: View {
         switch round.outcomes[position] {
         case .right: .right
         case .wrong: .wrong
-        case .skipped: .read
+        case .skipped, .notCounted: .read
         case nil: position == round.index ? .current : .ahead
         }
       },
@@ -399,12 +417,17 @@ private struct RoundMeter: View {
 struct PronunciationGradeVerdict: View {
   let grade: PronunciationRound.Grade
   let word: String
+  var dispute: SpokenTakeDispute?
 
   var body: some View {
     let verdict = PracticeVerdict(isCorrect: grade.isCorrect)
 
     VerdictBar(tone: verdict.tone) {
-      VerdictBarHeader(Text(verdict.label))
+      VerdictBarHeader(Text(verdict.label)) {
+        if let dispute {
+          SpokenDisputeAction(dispute: dispute)
+        }
+      }
 
       switch grade.verdict {
       case .right:
@@ -464,6 +487,8 @@ private struct PronunciationResultView: View {
   let isEmpty: Bool
   let nextDay: Components.Schemas.PronunciationReviews.NextDayPayload?
   let result: PronunciationRound.Result?
+  /// A round whose every take "I said it right" took back is done, with nothing to score.
+  let said: Bool
   let done: () -> Void
 
   private var day: DayResult? {
@@ -513,7 +538,7 @@ private struct PronunciationResultView: View {
     Section {
       VStack(alignment: .leading, spacing: 8) {
         Group {
-          if result == nil {
+          if result == nil, !said {
             Text(
               "Nothing said this time", tableName: "Voice", comment: "A round with no answers")
           } else {

@@ -24,6 +24,8 @@ struct MistakePracticeScreen: View {
   @State private var isFinishing = false
   /// "Practice again" reading the next batch; its outcome is the read's failure.
   @State private var again = VisitRequest<APIError>()
+  /// The run's wrong spoken takes "I said it right" can take back; finishing waits for them.
+  @State private var disputes: [SpokenTakeDispute] = []
   @FocusState private var focus: PracticeFocus?
   @AccessibilityFocusState private var voiceOverFocus: PracticeFocus?
   @State private var pressedWithFocus: PracticeFocus?
@@ -122,7 +124,7 @@ struct MistakePracticeScreen: View {
       ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
     case .ended(let summary):
       PracticeDoneView(
-        summary: summary, answered: state.answerIds.count, right: state.rightAnswers,
+        summary: summary, answered: state.countedAnswers, right: state.rightAnswers,
         inDay: scope.blockId != nil,
         canPracticeAgain: scope.offersPracticeAgain(hasMorePractice: summary?.hasMorePractice),
         isLoadingAgain: again.isRunning, againFailed: again.outcome != nil,
@@ -138,6 +140,10 @@ struct MistakePracticeScreen: View {
             goalId: goalId, scope: scope, answerIds: state.answerIds,
             checking: { state.checkingLesson() }, failed: { state.lessonFailed() },
             answered: { state.answeredLesson($0) },
+            disputable: { dispute in
+              dispute.onDisputed = { [takeId = dispute.takeId] in state.notCounted(takeId) }
+              disputes.append(dispute)
+            },
             next: next
           )
           .id(state.index)
@@ -488,6 +494,7 @@ struct MistakePracticeScreen: View {
     let set = set.leavingOut(activityRenderers.isUnplayable)
     draft = nil
     attempt = nil
+    disputes = []
     labels = set.trueFalseLabels
     state = MistakePracticeState(entries: set.entries)
     shownAt = .now
@@ -618,6 +625,11 @@ struct MistakePracticeScreen: View {
   /// answered in it, and it isn't over until that gets through. Any other run's count is best
   /// effort: each answer was counted as it came.
   private func finish() async {
+    // Finishing counts the run's wrong takes, so a dispute still out lands first.
+    for dispute in disputes {
+      await dispute.settled()
+    }
+
     guard !state.answerIds.isEmpty || scope.blockId != nil else {
       state.ended(nil)
       return

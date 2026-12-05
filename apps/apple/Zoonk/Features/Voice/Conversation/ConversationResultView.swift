@@ -423,7 +423,7 @@ private struct CallFeedbackSections: View {
               Text(item.respelling)
                 .typeStyle(.data)
                 .foregroundStyle(.mutedForeground)
-              Text(item.tip)
+              LessonRichText(item.tip)
                 .typeStyle(.note)
                 .foregroundStyle(.mutedForeground)
             }

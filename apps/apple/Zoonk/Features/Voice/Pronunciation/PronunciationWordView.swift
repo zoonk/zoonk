@@ -30,7 +30,7 @@ struct PronunciationSentenceView: View {
         .disabled(!canListen)
 
       if let tip = sentence.tip, grade?.isCorrect == false {
-        Text(tip)
+        LessonRichText(tip)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
       }

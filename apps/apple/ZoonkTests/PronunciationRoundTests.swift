@@ -124,6 +124,77 @@ final class PronunciationRoundTests: XCTestCase {
     XCTAssertEqual(round.step, .result(.fixture))
   }
 
+  func testATakeTheServerTookBackLeavesTheRoundsCount() async {
+    let disputes = DisputeServer(disputes: [.done(.disputed(wantsRecording: true))])
+    let server = Server(grades: [.graded(.fixture(isCorrect: false, disputeId: "take"))])
+    let round = PronunciationRound(
+      sentences: [.fixture("a")], actions: server.actions(disputes: disputes))
+
+    await round.record(recording)
+    let dispute = round.dispute
+    XCTAssertEqual(dispute?.audio, recording.audio, "kept while its bar shows")
+
+    dispute?.dispute()
+    await dispute?.settled()
+    XCTAssertEqual(round.outcomes, [0: .notCounted])
+
+    await round.next()
+    XCTAssertEqual(round.step, .result(nil), "nothing counted, so the round isn't sent")
+    XCTAssertTrue(round.said, "it ends as done, not as nothing said")
+    XCTAssertTrue(server.finished.isEmpty)
+    XCTAssertNil(dispute?.audio, "Continue took the bar and its audio away")
+  }
+
+  func testATakeThatAlreadyCountedKeepsItsMiss() async {
+    let disputes = DisputeServer(disputes: [.done(.counted)])
+    let server = Server(grades: [.graded(.fixture(isCorrect: false, disputeId: "take"))])
+    let round = PronunciationRound(
+      sentences: [.fixture("a")], actions: server.actions(disputes: disputes))
+
+    await round.record(recording)
+    round.dispute?.dispute()
+    await round.dispute?.settled()
+    XCTAssertEqual(round.outcomes, [0: .wrong])
+    XCTAssertEqual(round.dispute?.showsAction, false)
+
+    await round.next()
+    XCTAssertEqual(server.finished, [round.roundId])
+  }
+
+  func testTheRoundsEndWaitsForADisputeStillOut() async {
+    let held = HeldDispute()
+    let server = Server(grades: [
+      .graded(.fixture(isCorrect: true)), .graded(.fixture(isCorrect: false, disputeId: "take")),
+    ])
+    let round = PronunciationRound(
+      sentences: [.fixture("a"), .fixture("b")], actions: server.actions(disputes: held.requests))
+
+    await round.record(recording)
+    await round.next()
+    await round.record(recording)
+    round.dispute?.dispute()
+    let ending = Task { await round.next() }
+    for _ in 0..<1_000 { await Task.yield() }
+    XCTAssertTrue(server.finished.isEmpty)
+
+    held.answer(.done(.disputed(wantsRecording: false)))
+    await ending.value
+    XCTAssertEqual(server.finished, [round.roundId])
+    XCTAssertEqual(round.outcomes, [0: .right, 1: .notCounted])
+  }
+
+  func testTryingAgainTakesTheLastTakesAudioAway() async {
+    let server = Server(grades: [.graded(.fixture(isCorrect: false, disputeId: "take"))])
+    let round = PronunciationRound(sentences: [.fixture("a")], actions: server.actions)
+
+    await round.record(recording)
+    let dispute = round.dispute
+    round.tryAgain()
+
+    XCTAssertNil(dispute?.audio)
+    XCTAssertEqual(dispute?.showsAction, false)
+  }
+
   func testNoSentencesDueShowsTheEndAtOnce() {
     let round = PronunciationRound(sentences: [], actions: Server(grades: []).actions)
     XCTAssertEqual(round.step, .result(nil))
@@ -145,6 +216,14 @@ private final class Server {
   }
 
   var actions: PronunciationRound.Actions {
+    actions(disputes: DisputeServer(disputes: []))
+  }
+
+  func actions(disputes: DisputeServer) -> PronunciationRound.Actions {
+    actions(disputes: disputes.requests)
+  }
+
+  func actions(disputes: SpokenTakeDispute.Requests) -> PronunciationRound.Actions {
     PronunciationRound.Actions(
       answer: { reviewId, _, recording in
         self.answered.append(reviewId)
@@ -161,7 +240,25 @@ private final class Server {
         }
 
         return .done(.fixture)
-      })
+      },
+      disputes: disputes)
+  }
+}
+
+/// A dispute the server answers only when the test says.
+@MainActor
+final class HeldDispute {
+  private var held: CheckedContinuation<MutationResult<SpokenTakeDispute.Answer>, Never>?
+
+  var requests: SpokenTakeDispute.Requests {
+    SpokenTakeDispute.Requests(
+      dispute: { _ in await withCheckedContinuation { self.held = $0 } },
+      send: { _, _ in .done(true) })
+  }
+
+  func answer(_ result: MutationResult<SpokenTakeDispute.Answer>) {
+    held?.resume(returning: result)
+    held = nil
   }
 }
 
@@ -175,9 +272,9 @@ extension PronunciationRound.Sentence {
 }
 
 extension PronunciationRound.Grade {
-  fileprivate static func fixture(isCorrect: Bool) -> Self {
+  fileprivate static func fixture(isCorrect: Bool, disputeId: String? = nil) -> Self {
     .init(
-      attemptId: "attempt", isCorrect: isCorrect,
+      attemptId: "attempt", disputeId: disputeId, isCorrect: isCorrect,
       pieces: [
         .init(heard: isCorrect ? nil : "o", status: isCorrect ? .correct : .different, text: "a")
       ])

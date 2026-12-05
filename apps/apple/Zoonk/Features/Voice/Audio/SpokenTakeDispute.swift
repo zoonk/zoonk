@@ -1,0 +1,265 @@
+import SwiftUI
+
+/// "I said it right" on a wrong spoken verdict. It names the take the grade can dispute, keeps the
+/// take's audio until its bar goes, claims the dispute once, and sends the recording only when the
+/// learner says so. When the server takes the miss back (`disputed`), `onDisputed` takes it back on
+/// the screen too; when the take already counted (`counted`), the verdict stays and only the action
+/// goes; when the request fails, the action comes back.
+@MainActor
+@Observable
+final class SpokenTakeDispute {
+  enum Status: Equatable {
+    case open
+    case disputing
+    case disputed
+    case counted
+  }
+
+  /// The bar's ask to send this take's recording.
+  enum Recording: Equatable {
+    case asked
+    case sending
+    case sent
+    case failed
+  }
+
+  struct Answer: Equatable, Sendable {
+    let isDisputed: Bool
+    let wantsRecording: Bool
+  }
+
+  struct Requests {
+    let dispute: @MainActor (_ takeId: String) async -> MutationResult<Answer>
+    /// True once the recording is kept; false when the server didn't want it after all.
+    let send: @MainActor (_ takeId: String, _ audio: Data) async -> MutationResult<Bool>
+  }
+
+  let takeId: String
+  private(set) var status = Status.open
+  /// Nil when there's nothing to ask: the server doesn't want the recording, or the audio is gone.
+  private(set) var recording: Recording?
+  /// Runs once, when the server took the miss back.
+  @ObservationIgnored var onDisputed: (@MainActor () -> Void)?
+  @ObservationIgnored private(set) var audio: Data?
+  @ObservationIgnored private var claim: Task<Void, Never>?
+  @ObservationIgnored private var isReleased = false
+  @ObservationIgnored private var movesFocus = false
+  @ObservationIgnored private let requests: Requests
+
+  init(takeId: String, audio: Data?, requests: Requests) {
+    self.takeId = takeId
+    self.audio = audio
+    self.requests = requests
+  }
+
+  /// "I said it right" shows while the bar it was graded in does.
+  var showsAction: Bool {
+    status == .disputing || (status == .open && !isReleased)
+  }
+
+  func dispute() {
+    guard status == .open, !isReleased else {
+      return
+    }
+
+    status = .disputing
+    claim = Task { await claimDispute() }
+  }
+
+  /// Finishing a lesson or a practice waits for this, so it never counts a miss the learner is
+  /// disputing.
+  func settled() async {
+    await claim?.value
+  }
+
+  func sendRecording() {
+    guard recording == .asked || recording == .failed, let audio else {
+      return
+    }
+
+    recording = .sending
+
+    Task {
+      switch await requests.send(takeId, audio) {
+      case .done(let isKept):
+        self.audio = nil
+        recording = isKept ? .sent : nil
+      case .failed, .obsolete:
+        recording = self.audio == nil ? nil : .failed
+      }
+    }
+  }
+
+  /// The bar went (Continue, the next take): the audio goes with it, and so does an open action.
+  /// A recording already on its way still arrives.
+  func release() {
+    isReleased = true
+    audio = nil
+
+    if recording == .asked || recording == .failed {
+      recording = nil
+    }
+  }
+
+  /// True once, right after the server took the miss back, so focus moves to the new verdict.
+  func takesFocus() -> Bool {
+    defer { movesFocus = false }
+    return movesFocus
+  }
+
+  private func claimDispute() async {
+    switch await requests.dispute(takeId) {
+    case .done(let answer) where answer.isDisputed:
+      if !answer.wantsRecording {
+        audio = nil
+      }
+
+      recording = audio == nil ? nil : .asked
+      movesFocus = true
+      status = .disputed
+      onDisputed?()
+    case .done:
+      audio = nil
+      status = .counted
+    case .failed, .obsolete:
+      status = .open
+    }
+  }
+}
+
+extension VoiceServices {
+  /// The dispute changes what the grade would have written; the recording changes nothing a
+  /// screen shows.
+  var spokenTakeRequests: SpokenTakeDispute.Requests {
+    SpokenTakeDispute.Requests(
+      dispute: { [api, cache] takeId in
+        await cache.mutate(
+          invalidating: [.learnerModel, .userProgress, .userSession], wrote: \.isDisputed
+        ) { identity in
+          try await api.disputeSpokenTake(takeId: takeId, token: identity.bearerToken)
+        }
+      },
+      send: { [api, cache] takeId, audio in
+        await cache.mutate { identity in
+          try await api.shareSpokenTakeRecording(
+            takeId: takeId, audio: audio, token: identity.bearerToken)
+        }
+      })
+  }
+
+  func spokenTakeDispute(id: String?, audio: Data) -> SpokenTakeDispute? {
+    id.map { SpokenTakeDispute(takeId: $0, audio: audio, requests: spokenTakeRequests) }
+  }
+}
+
+/// One take's dispute is itself, wherever it's passed.
+extension SpokenTakeDispute: Hashable {
+  nonisolated static func == (lhs: SpokenTakeDispute, rhs: SpokenTakeDispute) -> Bool {
+    lhs === rhs
+  }
+
+  nonisolated func hash(into hasher: inout Hasher) {
+    hasher.combine(ObjectIdentifier(self))
+  }
+}
+
+extension SpokenTakeDispute {
+  nonisolated static let notCounted = LocalizedStringResource(
+    "Not counted", table: "Voice",
+    comment:
+      "Verdict once the learner said their spoken answer was right: that recording counts neither as right nor as wrong."
+  )
+
+  var isDisputed: Bool { status == .disputed }
+
+  /// A wrong verdict's tone until the server takes the miss back.
+  func tone(otherwise tone: VerdictTone) -> VerdictTone {
+    isDisputed ? .neutral : tone
+  }
+}
+
+/// A wrong spoken verdict's end: "I said it right" while the dispute can be claimed or is out.
+struct SpokenDisputeAction: View {
+  let dispute: SpokenTakeDispute
+
+  var body: some View {
+    if dispute.showsAction {
+      VerdictBarDispute(isBusy: dispute.status == .disputing, action: dispute.dispute)
+    }
+  }
+}
+
+/// The verdict once the server took the miss back: "Not counted", and the bar's one line asks to
+/// send this take's recording, until it's sent. Focus moves to the new verdict once.
+struct SpokenDisputedVerdict: View {
+  let dispute: SpokenTakeDispute
+
+  @AccessibilityFocusState private var verdictFocus: Bool
+  @AccessibilityFocusState private var sentFocus: Bool
+
+  var body: some View {
+    VerdictBar(tone: .neutral) {
+      VerdictBarHeader(Text(SpokenTakeDispute.notCounted), focus: $verdictFocus)
+
+      if let recording = dispute.recording {
+        ask(recording)
+          .padding(.top, 12)
+      }
+    }
+    .onAppear {
+      if dispute.takesFocus() {
+        verdictFocus = true
+      }
+    }
+    .onChange(of: dispute.recording) { _, recording in
+      if recording == .sent {
+        sentFocus = true
+      }
+    }
+  }
+
+  @ViewBuilder
+  private func ask(_ recording: SpokenTakeDispute.Recording) -> some View {
+    if recording == .sent {
+      Label {
+        Text(
+          "Recording sent", tableName: "Voice",
+          comment: "After the learner sent the recording of their spoken answer to our team.")
+      } icon: {
+        Image(systemName: "checkmark")
+      }
+      .typeStyle(.reading)
+      .foregroundStyle(.mutedForeground)
+      .accessibilityElement(children: .combine)
+      .accessibilityFocused($sentFocus)
+    } else {
+      AccessibilityStack(alignment: .center, spacing: 16, stackedSpacing: 12) {
+        Text(
+          "Our team can listen to this recording and fix how we check speech.", tableName: "Voice",
+          comment:
+            "After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer."
+        )
+        .typeStyle(.reading)
+        .foregroundStyle(Color(.foreground))
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+        BusyButton(isBusy: recording == .sending, action: dispute.sendRecording) {
+          if recording == .failed {
+            Text(
+              "Try again", tableName: "Voice",
+              comment: "Button after sending the learner's recording to our team failed.")
+          } else {
+            Text(
+              "Send recording", tableName: "Voice",
+              comment: "Button that sends the recording of the learner's spoken answer to our team."
+            )
+          }
+        }
+        .buttonStyle(.outline)
+        .controlSize(.regular)
+        .fixedSize()
+      }
+    }
+  }
+}

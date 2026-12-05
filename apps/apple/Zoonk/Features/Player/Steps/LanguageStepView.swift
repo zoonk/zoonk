@@ -303,22 +303,32 @@ struct LessonWordHints: View {
 
   var body: some View {
     if let note = hints.note {
-      VStack(alignment: .leading, spacing: 2) {
-        Text("Usage:", tableName: "Player", comment: "Before a word's usage note")
-          .typeStyle(.meta.weight(.medium)).foregroundStyle(.mutedForeground)
-        Text(note)
-      }
+      hint(
+        note, symbol: "lightbulb",
+        name: String(
+          localized: "Usage:", table: "Player", comment: "Before a word's usage note"))
     }
 
     if let tip = hints.pronunciationTip {
-      VStack(alignment: .leading, spacing: 2) {
-        Text(
-          "Pronunciation tip:", tableName: "Player", comment: "Before a word's pronunciation tip"
-        )
-        .typeStyle(.meta.weight(.medium)).foregroundStyle(.mutedForeground)
-        Text(tip)
-      }
+      hint(
+        tip, symbol: "ellipsis.message",
+        name: String(
+          localized: "Pronunciation tip:", table: "Player",
+          comment: "Before a word's pronunciation tip"))
     }
+  }
+
+  /// Main's `WordHint`: its mark says which hint it is, and VoiceOver reads its name first.
+  private func hint(_ text: String, symbol: String, name: String) -> some View {
+    Label {
+      LessonRichText(text)
+    } icon: {
+      Image(systemName: symbol)
+        .foregroundStyle(.mutedForeground)
+        .markColumn()
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(verbatim: "\(name) \(LessonRichText.spoken(text))"))
   }
 }
 
