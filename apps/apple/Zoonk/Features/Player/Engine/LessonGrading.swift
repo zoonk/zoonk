@@ -264,8 +264,8 @@ enum LessonGrading {
       }
 
       let isListening = exercise.kind == .listening
-      let text = isListening ? sentence.translation : sentence.sentence
-      let joiner = WordCount.isUnspaced(text) ? "" : "\u{0}"
+      let text = normalizePunctuation(isListening ? sentence.translation : sentence.sentence)
+      let joiner = text.contains(" ") ? "\u{0}" : ""
       let key = arrangementKey(words, joiner: joiner)
       let isLessonOrder = key == arrangementKey(expected, joiner: joiner)
       let otherOrders = isListening ? sentence.otherTranslationOrders : sentence.otherSentenceOrders
@@ -326,8 +326,8 @@ enum LessonGrading {
     }
   }
 
-  /// Core's `matchesAcceptedArrangeWords`: the same words in the same order, or for text without
-  /// spaces the same letters, however its tiles split them.
+  /// Core's `matchesAcceptedArrangeWords`: the same words in the same order, or for text written
+  /// without spaces the same letters, however its tiles split them.
   private static func arrangementKey(_ words: [String], joiner: String) -> String {
     words.map(wordKey).joined(separator: joiner)
   }

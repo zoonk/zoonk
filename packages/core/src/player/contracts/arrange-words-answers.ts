@@ -1,8 +1,8 @@
 import {
-  NO_SPACE_SCRIPT,
   segmentLearnerWords,
   segmentWords,
   stripPunctuation,
+  wordSeparator,
 } from "@zoonk/utils/string";
 
 const SEQUENCE_SEPARATOR = "\u0000";
@@ -33,7 +33,7 @@ export function buildAcceptedArrangeWordSequences(
   params: ArrangeText & { otherOrders: string[][] },
 ): AcceptedArrangeWords {
   const words = segmentArrangeWords(params);
-  const joiner = NO_SPACE_SCRIPT.test(params.text) ? "" : SEQUENCE_SEPARATOR;
+  const joiner = wordSeparator(params.text) ? SEQUENCE_SEPARATOR : "";
 
   if (words.length === 0) {
     return { joiner, sequences: [] };

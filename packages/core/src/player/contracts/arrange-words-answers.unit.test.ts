@@ -61,6 +61,17 @@ describe(buildAcceptedArrangeWordSequences, () => {
     expect(matchesAcceptedArrangeWords(accepted, ["therapist"])).toBe(false);
   });
 
+  it("compares spaced text word by word even with a word in a script without spaces", () => {
+    const accepted = buildAcceptedArrangeWordSequences({
+      kind: "reading",
+      otherOrders: [],
+      text: "I met 田中 yesterday",
+    });
+
+    expect(matchesAcceptedArrangeWords(accepted, ["I", "met", "田中", "yesterday"])).toBe(true);
+    expect(matchesAcceptedArrangeWords(accepted, ["Imet", "田中yesterday"])).toBe(false);
+  });
+
   it("accepts Japanese built from an older split of the same sentence", () => {
     const accepted = buildAcceptedArrangeWordSequences({
       kind: "reading",
