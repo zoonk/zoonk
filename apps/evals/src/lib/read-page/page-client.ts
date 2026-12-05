@@ -149,6 +149,7 @@ function renderFlags(state: State, section: HTMLElement) {
         problem.criterion;
 
       const remove = element("button", "Remove", "link");
+      remove.setAttribute("type", "button");
       remove.dataset.remove = String(position);
       const item = element("li", "");
 
