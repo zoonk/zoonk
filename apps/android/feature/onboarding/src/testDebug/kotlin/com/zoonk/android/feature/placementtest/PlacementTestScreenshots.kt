@@ -16,6 +16,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -37,6 +38,7 @@ import com.zoonk.android.feature.questions.Select
 import com.zoonk.android.feature.warmup.rememberReadyHold
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -511,7 +513,7 @@ class PlacementTestScreenshots(
     private fun shoot(
         name: String,
         captureUndo: Boolean = false,
-        undone: String = "No lessons skipped",
+        undone: String = appString(R.string.placementtest_no_lessons_skipped),
         sitting: Sitting? = null,
         waysOut: Boolean = false,
         content: @Composable ColumnScope.() -> Unit,
@@ -528,10 +530,10 @@ class PlacementTestScreenshots(
                 TestWaysOut(sitting, open) {}
             }
         }
-        if (waysOut) compose.onNodeWithContentDescription("Leave").tapForRender()
+        if (waysOut) compose.onNodeWithContentDescription(appString(R.string.task_leave)).tapForRender()
         capture(name)
         if (captureUndo) {
-            compose.onNodeWithText("Undo").tapForRender()
+            compose.onNodeWithText(appString(R.string.plan_undo)).tapForRender()
             compose.onNodeWithText(undone).assertExists()
             capture("$name-undo")
         }

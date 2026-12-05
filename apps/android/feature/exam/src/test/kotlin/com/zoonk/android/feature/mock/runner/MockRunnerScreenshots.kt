@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.graphics.withTranslation
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
@@ -33,6 +34,7 @@ import com.zoonk.android.feature.mock.result.SPEAKING
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -110,7 +112,7 @@ class MockRunnerScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun answerSheet() =
         capture("mock-answer-sheet", marked()) {
-            compose.onNodeWithText("Sheet").tapForRender()
+            compose.onNodeWithText(appString(R.string.mock_sheet)).tapForRender()
             compose.waitForIdle()
             compose.onAllNodes(isRoot()).onLast()
         }
@@ -135,7 +137,7 @@ class MockRunnerScreenshots {
     }
 
     private fun openTip(): SemanticsNodeInteraction {
-        compose.onNodeWithText("Not sure").tapForRender()
+        compose.onNodeWithText(appString(R.string.mock_not_sure)).tapForRender()
         compose.waitForIdle()
         return compose.onAllNodes(isRoot()).onLast()
     }
@@ -144,9 +146,9 @@ class MockRunnerScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun handIn() =
         capture("mock-hand-in", marked()) {
-            compose.onNodeWithText("Next").tapForRender()
+            compose.onNodeWithText(appString(R.string.mock_next)).tapForRender()
             compose.waitForIdle()
-            compose.onNodeWithText("Hand in section").tapForRender()
+            compose.onNodeWithText(appString(R.string.mock_hand_in_section)).tapForRender()
             compose.waitForIdle()
             compose.onNode(isDialog())
         }
@@ -423,6 +425,6 @@ class MockRunnerScreenshots {
         const val GALAXY = "w707dp-h823dp-xhdpi"
         const val BOOK_NIGHT = "w852dp-h883dp-night-xhdpi"
         const val MEDIUM = "w700dp-h840dp-xhdpi"
-        const val TIME_UP = "Time's up"
+        val TIME_UP get() = appString(R.string.mock_time_up)
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
@@ -17,6 +18,7 @@ import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import kotlinx.coroutines.CoroutineScope
@@ -78,8 +80,8 @@ class MistakeReplayWorkTest {
 
         tap("-éis")
         tap("-en")
-        rule.onNodeWithText("Check").performClick()
-        rule.onNodeWithText("Continue").performClick()
+        rule.onNodeWithText(appString(R.string.practice_check)).performClick()
+        rule.onNodeWithText(appString(R.string.practice_continue)).performClick()
         tap("-en")
 
         rule.runOnIdle {
@@ -99,8 +101,8 @@ class MistakeReplayWorkTest {
             )
         run(replay(FIRST_MISTAKE, "spokenAnswer", spoken))
 
-        rule.onNodeWithText("Say it when “Speak now” appears", useUnmergedTree = true).assertExists()
-        rule.onNodeWithText("Record").assertExists()
-        rule.onNodeWithText("Check").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.audio_say_when_cue_appears), useUnmergedTree = true).assertExists()
+        rule.onNodeWithText(appString(R.string.audio_record)).assertExists()
+        rule.onNodeWithText(appString(R.string.practice_check)).assertDoesNotExist()
     }
 }

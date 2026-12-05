@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
@@ -41,6 +42,8 @@ import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PrivatePictures
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.captureScreenRender
 import com.zoonk.android.ui.testing.tapForRender
@@ -172,8 +175,17 @@ class GoalContentScreenshots {
         /** What each screen's opened shot taps first. */
         val OPENED =
             mapOf(
-                "subject-exam" to listOf("1 chapter done, 1 you already know", "What the exam asks", "1. Mechanics"),
-                "chapter" to listOf("Chapter summary"),
+                "subject-exam" to
+                    listOf(
+                        appString(
+                            R.string.goalcontent_done_and_known,
+                            appPlural(R.plurals.goalcontent_chapters_done, 1, 1),
+                            appPlural(R.plurals.goalcontent_chapters_known_after_done, 1, 1),
+                        ),
+                        appString(R.string.goalcontent_exam_asks),
+                        "1. Mechanics",
+                    ),
+                "chapter" to listOf(appString(R.string.goalcontent_chapter_summary)),
             )
 
         val MISSING_CHAPTER =

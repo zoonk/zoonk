@@ -38,7 +38,9 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -96,11 +98,11 @@ class BottomBarTest {
             }
         }
 
-        compose.onNodeWithText("Subscribe").assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertIsDisplayed()
         compose.runOnIdle { assertTrue(inputMode.requestInputMode(InputMode.Keyboard)) }
         compose.onNodeWithText("Previous").requestFocus().assertIsFocused()
         compose.runOnIdle { focus.moveFocus(FocusDirection.Next) }
-        compose.onNodeWithText("Subscribe").assertIsFocused()
+        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertIsFocused()
         compose.runOnIdle { focus.moveFocus(FocusDirection.Next) }
         compose.onNodeWithText("Start").assertIsFocused()
     }

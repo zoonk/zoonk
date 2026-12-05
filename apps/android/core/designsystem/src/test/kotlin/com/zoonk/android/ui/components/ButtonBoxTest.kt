@@ -16,6 +16,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -40,7 +42,7 @@ class ButtonBoxTest {
                 }
             }
         }
-        val button = compose.onNodeWithText("Subscribe", useUnmergedTree = false)
+        val button = compose.onNodeWithText(appString(R.string.subscription_subscribe), useUnmergedTree = false)
 
         val drawn = button.getUnclippedBoundsInRoot()
         assertEquals(28.dp, drawn.top)

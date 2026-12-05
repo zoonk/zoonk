@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.ApiError
@@ -31,6 +32,7 @@ import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.feature.tutor.TutorThreadKey
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -180,7 +182,7 @@ class MistakePracticeScreenshots {
     }
 
     private fun ask() {
-        rule.onNodeWithContentDescription("Ask Zu", substring = true).tapForRender()
+        rule.onNodeWithContentDescription(appString(R.string.tutor_ask, appString(R.string.buddy_name_zu)), substring = true).tapForRender()
         rule.waitForIdle()
     }
 
@@ -255,7 +257,7 @@ class MistakePracticeScreenshots {
 
     private fun check() {
         rule.onNodeWithText("Mars", substring = true).tapForRender()
-        rule.onNodeWithText("Check").tapForRender()
+        rule.onNodeWithText(appString(R.string.practice_check)).tapForRender()
     }
 
     @Test
@@ -306,7 +308,7 @@ class MistakePracticeScreenshots {
     @Config(qualifiers = "w1280dp-h900dp-xhdpi")
     fun expandedIdeasHelpAsked() =
         show("sheet-ideas-help", drill = drill("reteach", lesson = lesson), signedIn = true, sheet = true, play = {
-            rule.onNodeWithText("Explain it more simply").tapForRender()
+            rule.onNodeWithText(appString(R.string.tutor_suggest_simpler)).tapForRender()
             rule.waitForIdle()
         })
 
@@ -476,8 +478,8 @@ class MistakePracticeScreenshots {
         )
 
     private fun failContinue() {
-        rule.onNodeWithText("Done").tapForRender()
-        rule.onNodeWithText("We couldn't open the next step. Try again.").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.mistakes_practice_done)).tapForRender()
+        rule.onNodeWithText(appString(R.string.player_next_step_failed)).assertIsDisplayed()
     }
 
     @Test
@@ -544,10 +546,10 @@ class MistakePracticeScreenshots {
             feedback = { feedback.copy(lessonResult = feedback.lessonResult?.copy(correctAnswer = sample, feedback = null)) },
             sheet = true,
             play = {
-                rule.onNodeWithText("I don't know yet").tapForRender()
-                rule.onNodeWithText("Here's a good answer").assertIsDisplayed()
+                rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).tapForRender()
+                rule.onNodeWithText(appString(R.string.player_verdict_sample_answer)).assertIsDisplayed()
                 write("long-mistake-sample-bar")
-                rule.onNodeWithText("Explain").tapForRender()
+                rule.onNodeWithText(appString(R.string.verdict_explain)).tapForRender()
                 rule.onNodeWithText(sample).assertIsDisplayed()
             },
         )
@@ -579,7 +581,9 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun originalLessonCantListen() =
-        show("original-lesson-cant-listen", entry = listeningReplay(), play = { rule.onNodeWithText("I can't listen now").tapForRender() })
+        show("original-lesson-cant-listen", entry = listeningReplay(), play = {
+            rule.onNodeWithText(appString(R.string.player_cant_listen_now)).tapForRender()
+        })
 
     @Test
     @Config(qualifiers = "w1280dp-h900dp-xhdpi")
@@ -760,7 +764,7 @@ class MistakePracticeScreenshots {
 
     private fun buildAndCheck() {
         listOf("veo", "Yo", "un", "gato.").forEach { rule.onAllNodesWithText(it).onLast().tapForRender() }
-        rule.onNodeWithText("Check").tapForRender()
+        rule.onNodeWithText(appString(R.string.practice_check)).tapForRender()
     }
 
     private fun replay(
@@ -776,12 +780,12 @@ class MistakePracticeScreenshots {
 
     private fun playToEnd() {
         check()
-        rule.onNodeWithText("Continue").tapForRender()
+        rule.onNodeWithText(appString(R.string.practice_continue)).tapForRender()
     }
 
     private fun finish() {
         check()
-        rule.onNodeWithContentDescription("Leave. What you answered counts.").tapForRender()
+        rule.onNodeWithContentDescription(appString(R.string.mistakes_practice_end)).tapForRender()
     }
 
     @Test

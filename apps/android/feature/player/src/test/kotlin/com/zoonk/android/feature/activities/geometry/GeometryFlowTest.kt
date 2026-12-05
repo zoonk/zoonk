@@ -7,9 +7,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.player.LessonPlayerHarness
 import com.zoonk.android.feature.player.checkResult
+import com.zoonk.android.ui.testing.appString
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -48,7 +50,7 @@ class GeometryFlowTest {
 
         buildCarbonDioxide()
         restoration.emulateSavedInstanceStateRestore()
-        rule.onNodeWithContentDescription("Undo").performScrollTo().performClick()
+        rule.onNodeWithContentDescription(appString(R.string.activities_geometry_molecule_undo)).performScrollTo().performClick()
 
         rule.onNodeWithContentDescription("Oxygen 2:", substring = true).assertDoesNotExist()
         rule.onNodeWithContentDescription("Oxygen 1: 1 of 2 bonds").assertExists()

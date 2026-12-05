@@ -10,7 +10,9 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.After
@@ -57,7 +59,7 @@ class VoiceAnswerWindowTest {
         rule.waitForIdle()
         graded.complete(GradeOutcome.Failed)
 
-        rule.onNodeWithText("We couldn't check your answer this time. Try again.").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.audio_check_failed)).assertIsDisplayed()
         assertEquals(1, VoiceAnswerWindow.gradings)
     }
 }

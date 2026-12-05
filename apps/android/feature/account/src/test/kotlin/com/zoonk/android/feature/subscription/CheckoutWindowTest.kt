@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
@@ -27,6 +28,7 @@ import com.zoonk.android.data.MemoryCredentials
 import com.zoonk.android.data.SessionStore
 import com.zoonk.android.data.StoredSession
 import com.zoonk.android.data.account
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.MeResponse
 import kotlinx.coroutines.CompletableDeferred

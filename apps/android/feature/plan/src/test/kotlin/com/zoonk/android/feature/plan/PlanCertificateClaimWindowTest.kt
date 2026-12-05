@@ -33,6 +33,7 @@ import com.zoonk.android.feature.certificates.ClaimedCertificatesScreen
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -82,7 +83,7 @@ class PlanCertificateClaimWindowTest {
     fun aClaimOutWhileTheWindowWidensAndNarrowsOpensItsCertificateOnce() {
         val held = launchWithAHeldClaim()
 
-        rule.onNodeWithText("Get your certificate").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.certificates_get)).performScrollTo().performClick()
         RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
         scenario.recreate()
         RuntimeEnvironment.setQualifiers("w411dp-h891dp")
@@ -97,7 +98,7 @@ class PlanCertificateClaimWindowTest {
     fun aClaimThatLandsAfterTheLearnerLeftThePlanOpensNothingOnTheirReturn() {
         val held = launchWithAHeldClaim(shownAt = null)
 
-        rule.onNodeWithText("Get your certificate").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.certificates_get)).performScrollTo().performClick()
         PlanClaimTest.visible = false
         rule.waitForIdle()
         held.complete(Unit)
@@ -114,7 +115,7 @@ class PlanCertificateClaimWindowTest {
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun aClaimIsAcknowledgedOnlyAfterTheDestinationShowsIt() {
         val held = launchWithAHeldClaim(shownAt = null)
-        rule.onNodeWithText("Get your certificate").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.certificates_get)).performScrollTo().performClick()
         held.complete(Unit)
         rule.waitForIdle()
 
@@ -130,7 +131,7 @@ class PlanCertificateClaimWindowTest {
             PlanClaimTest.app.certificates.certificates
                 .replace(listOf(claims.certificate))
         }
-        rule.onNodeWithText("Certificates need a subscription").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.certificates_gate_title)).assertIsDisplayed()
         assertEquals(listOf(CODE), claims.acknowledged)
         System.getProperty("zoonk.shots").orEmpty().takeIf { it.isNotEmpty() }?.let { folder ->
             val bitmap = rule.onRoot().captureRender().asAndroidBitmap()
@@ -142,7 +143,7 @@ class PlanCertificateClaimWindowTest {
     fun aClaimThatFailsWhileTheWindowWidensAndNarrowsSaysSoOnce() {
         val held = launchWithAHeldClaim()
 
-        rule.onNodeWithText("Get your certificate").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.certificates_get)).performScrollTo().performClick()
         RuntimeEnvironment.setQualifiers("w1280dp-h900dp")
         scenario.recreate()
         RuntimeEnvironment.setQualifiers("w411dp-h891dp")
@@ -157,7 +158,7 @@ class PlanCertificateClaimWindowTest {
     fun aClaimThatFailsAfterTheLearnerLeftThePlanSaysNothingOnTheirReturn() {
         val held = launchWithAHeldClaim()
 
-        rule.onNodeWithText("Get your certificate").performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.certificates_get)).performScrollTo().performClick()
         PlanClaimTest.visible = false
         rule.waitForIdle()
         held.completeExceptionally(IOException("offline"))

@@ -9,12 +9,14 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.livecall.LiveCallFailure
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -49,18 +51,18 @@ class CallProblemTest {
             }
         }
 
-        compose.onNodeWithText("You've used your call time").assertExists()
-        compose.onNodeWithText("Subscribe").assertExists()
-        val line = compose.onNodeWithText("More later today, or subscribe to keep going.").getBoundsInRoot().top
+        compose.onNodeWithText(appString(R.string.limit_call_time_used)).assertExists()
+        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertExists()
+        val line = compose.onNodeWithText(appString(R.string.limit_more_later_today_or_subscribe)).getBoundsInRoot().top
 
         clock.passOpening()
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Start call").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(appString(R.string.conversation_start)).fetchSemanticsNodes().isNotEmpty() }
         // The title's room stays, so the line under it doesn't move.
-        assertEquals(line, compose.onNodeWithText("You can try again now.").getBoundsInRoot().top)
-        compose.onNodeWithText("You've used your call time").assertDoesNotExist()
-        compose.onNodeWithText("Your call time is back").assertExists()
-        compose.onNodeWithText("Subscribe").assertDoesNotExist()
-        compose.onNodeWithText("Start call").performClick()
+        assertEquals(line, compose.onNodeWithText(appString(R.string.limit_try_again_now)).getBoundsInRoot().top)
+        compose.onNodeWithText(appString(R.string.limit_call_time_used)).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.limit_call_time_back)).assertExists()
+        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.conversation_start)).performClick()
 
         assertEquals(1, retries)
     }

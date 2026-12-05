@@ -8,6 +8,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
+import com.zoonk.android.ui.testing.appString
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -45,23 +47,23 @@ class ExampleLineFlowTest {
             linesGate = writing
         }
 
-        rule.onNodeWithText("Idea intro").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.player_opening_map_idea, "intro")).assertIsDisplayed()
         assertEquals(emptyList<String>(), api.lineWrites)
-        harness.tap("Next")
+        harness.tap(appString(R.string.player_action_next))
 
-        rule.onNodeWithText("Idea discount").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.player_opening_map_idea, "discount")).assertIsDisplayed()
         assertEquals(listOf("discount"), api.lineWrites)
         assertEquals(emptyList<String>(), api.lineReads)
-        rule.onNodeWithContentDescription("Your example").assertDoesNotExist()
+        rule.onNodeWithContentDescription(appString(R.string.player_your_example)).assertDoesNotExist()
 
         writing.complete(Unit)
         rule.waitUntil { rule.onAllNodesWithText(shownDiscount).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(listOf("discount"), api.lineReads)
-        harness.tap("Next")
+        harness.tap(appString(R.string.player_action_next))
 
-        rule.onNodeWithText("Idea interest").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.player_opening_map_idea, "interest")).assertIsDisplayed()
         rule.waitUntil { "interest" in api.lineReads }
-        rule.onNodeWithContentDescription("Your example").assertDoesNotExist()
+        rule.onNodeWithContentDescription(appString(R.string.player_your_example)).assertDoesNotExist()
         assertEquals(listOf("discount"), api.lineWrites)
     }
 
@@ -79,16 +81,16 @@ class ExampleLineFlowTest {
         }
 
         rule.waitUntil { "discount" in api.lineReads }
-        rule.onNodeWithContentDescription("Your example").assertDoesNotExist()
-        harness.tap("Next")
+        rule.onNodeWithContentDescription(appString(R.string.player_your_example)).assertDoesNotExist()
+        harness.tap(appString(R.string.player_action_next))
 
-        rule.onNodeWithText("Idea interest").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.player_opening_map_idea, "interest")).assertIsDisplayed()
         rule.waitUntil { "interest" in api.lineReads }
-        rule.onNodeWithContentDescription("Previous screen").performClick()
+        rule.onNodeWithContentDescription(appString(R.string.player_previous_screen)).performClick()
 
         rule.waitUntil { rule.onAllNodesWithText(shownDiscount).fetchSemanticsNodes().isNotEmpty() }
-        harness.tap("Next")
-        rule.onNodeWithText("Idea interest").assertIsDisplayed()
+        harness.tap(appString(R.string.player_action_next))
+        rule.onNodeWithText(appString(R.string.player_opening_map_idea, "interest")).assertIsDisplayed()
         assertEquals(listOf("discount"), api.lineWrites)
     }
 }

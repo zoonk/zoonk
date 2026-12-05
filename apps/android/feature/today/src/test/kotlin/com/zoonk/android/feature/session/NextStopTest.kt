@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -33,6 +34,8 @@ import com.zoonk.android.feature.warmup.WARM_UP_ID
 import com.zoonk.android.feature.warmup.WarmUpStore
 import com.zoonk.android.feature.warmup.beekeepingDeck
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appPlural
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -190,13 +193,13 @@ class NextStopTest {
         shown = capsuleReview
         val redraw = show()
 
-        rule.onNodeWithText("Questions on what you studied before, so it stays with you.").assertExists()
-        rule.onNodeWithText("How reviews work").assertExists()
-        rule.onNodeWithText("Just before you forget").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_review_intro_early)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_review_intro_title)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_review_intro_forget_title)).assertDoesNotExist()
         shot("next-stop-review-early", "session.next-stop.review.early")
 
-        rule.onNodeWithText("How reviews work").performClick()
-        rule.onNodeWithText("Just before you forget").assertExists()
+        rule.onNodeWithText(appString(R.string.session_review_intro_title)).performClick()
+        rule.onNodeWithText(appString(R.string.session_review_intro_forget_title)).assertExists()
 
         rule.runOnIdle {
             val starts = ReviewStarts(context)
@@ -204,10 +207,10 @@ class NextStopTest {
             redraw()
         }
 
-        rule.onNodeWithText("1 question\u00a0· Percentages").assertExists()
-        rule.onNodeWithText("Questions on what you studied before, so it stays with you.").assertDoesNotExist()
-        rule.onNodeWithText("How reviews work").assertExists()
-        rule.onNodeWithText("Just before you forget").assertDoesNotExist()
+        rule.onNodeWithText(appPlural(R.plurals.session_block_review_topics, 1, 1, "Percentages")).assertExists()
+        rule.onNodeWithText(appString(R.string.session_review_intro_early)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_review_intro_title)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_review_intro_forget_title)).assertDoesNotExist()
         shot("next-stop-review-experienced", "session.next-stop.review.experienced")
     }
 
@@ -218,9 +221,9 @@ class NextStopTest {
         shown = reviewWarmUp
         show()
 
-        rule.onNodeWithText("A short test, so your plan skips what you know.").assertExists()
+        rule.onNodeWithText(appString(R.string.session_review_intro_first_week)).assertExists()
         rule.onNodeWithText("1 question").assertDoesNotExist()
-        rule.onNodeWithText("How reviews work").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_review_intro_title)).assertDoesNotExist()
         shot("next-stop-review-warm-up", "session.next-stop.review.warm-up")
     }
 
@@ -232,8 +235,8 @@ class NextStopTest {
 
         assertEquals(0, api.targets.size)
         assertEquals(0, api.opened.size)
-        rule.onNodeWithText("Your lesson is ready.").assertExists()
-        rule.onNodeWithText("Start").assertIsNotFocused()
+        rule.onNodeWithText(appString(R.string.session_next_lesson_ready)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotFocused()
     }
 
     @Test
@@ -243,7 +246,7 @@ class NextStopTest {
         rule.runOnIdle { shadowOf(context.getSystemService(AccessibilityManager::class.java)).setTouchExplorationEnabled(true) }
         writeTheLesson()
 
-        rule.onNodeWithText("Start").assertIsFocused()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertIsFocused()
     }
 
     /** Keyboard mode always focuses something on the screen, so the ready lesson's Start doesn't take it. */
@@ -252,11 +255,11 @@ class NextStopTest {
         answer(LessonReadiness.Status.GENERATING)
         show()
         rule.runOnIdle { assertTrue(inputMode.requestInputMode(InputMode.Keyboard)) }
-        rule.onNodeWithContentDescription("Leave").assertIsFocused()
+        rule.onNodeWithContentDescription(appString(R.string.task_leave)).assertIsFocused()
         writeTheLesson()
 
-        rule.onNodeWithText("Start").assertIsNotFocused()
-        rule.onNodeWithContentDescription("Leave").assertIsFocused()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotFocused()
+        rule.onNodeWithContentDescription(appString(R.string.task_leave)).assertIsFocused()
     }
 
     @Test
@@ -268,11 +271,11 @@ class NextStopTest {
         rule.waitForIdle()
         shot("next-stop-first-frame-writing", "session.next-stop.first-frame.writing")
 
-        rule.onNodeWithText("Your lesson is usually ready in a few minutes.").assertExists()
-        rule.onNodeWithText("Your lesson is usually ready in a few minutes.").assertExists()
-        rule.onNodeWithText("Practice now").assertExists()
-        rule.onNodeWithText("Start").assertDoesNotExist()
-        rule.onNodeWithText("Continue").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_practice_now)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_continue)).assertDoesNotExist()
         assertEquals(0, readinessReads)
     }
 
@@ -286,11 +289,11 @@ class NextStopTest {
         rule.waitForIdle()
         shot("next-stop-first-frame-failed", "session.next-stop.first-frame.failed")
 
-        rule.onNodeWithText("Something went wrong on our side").assertExists()
-        rule.onNodeWithText("Try again").assertExists()
-        rule.onNodeWithText("Practice now").assertExists()
-        rule.onNodeWithText("Start").assertDoesNotExist()
-        rule.onNodeWithText("Play a quiz").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.generation_failed_ours)).assertExists()
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_practice_now)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.warm_up_play_quiz)).assertDoesNotExist()
     }
 
     @Test
@@ -303,10 +306,10 @@ class NextStopTest {
         rule.waitForIdle()
         shot("next-stop-first-frame-set-aside", "session.next-stop.first-frame.set-aside")
 
-        rule.onNodeWithText("This lesson isn't available").assertExists()
-        rule.onNodeWithText("Practice now").assertExists()
-        rule.onNodeWithText("Try again").assertDoesNotExist()
-        rule.onNodeWithText("Start").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.player_not_found_title)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_practice_now)).assertExists()
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
     }
 
     @Test
@@ -319,9 +322,9 @@ class NextStopTest {
         rule.waitForIdle()
         shot("next-stop-first-frame-ready", "session.next-stop.first-frame.not-started")
 
-        rule.onNodeWithText("Start").assertExists()
-        rule.onNodeWithText("Practice now").assertDoesNotExist()
-        rule.onNodeWithText("Your lesson is usually ready in a few minutes.").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_practice_now)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertDoesNotExist()
     }
 
     @Test
@@ -353,16 +356,16 @@ class NextStopTest {
         }
         rule.waitForIdle()
 
-        rule.onNodeWithText("Something went wrong on our side").assertExists()
-        rule.onNodeWithText("Practice now").assertExists()
-        rule.onNodeWithText("Start").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.generation_failed_ours)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_practice_now)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
 
         gate.complete(Unit)
         rule.waitForIdle()
 
         assertEquals(1, readinessReads)
         assertEquals(1, dayReads)
-        rule.onNodeWithText("Your lesson is usually ready in a few minutes.").assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
     }
 
     @Test
@@ -374,15 +377,15 @@ class NextStopTest {
         show(alternative = practice)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Start").assertDoesNotExist()
-        rule.onNodeWithText("Practice now").assertDoesNotExist()
-        rule.onNodeWithText("Your lesson is usually ready in a few minutes.").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_practice_now)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertDoesNotExist()
 
         gate.complete(Unit)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Your lesson is usually ready in a few minutes.").assertExists()
-        rule.onNodeWithText("Practice now").assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_practice_now)).assertExists()
     }
 
     @Test
@@ -393,8 +396,8 @@ class NextStopTest {
         rule.mainClock.advanceTimeBy(11_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Start").assertExists()
-        rule.onNodeWithText("Your lesson is usually ready in a few minutes.").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertDoesNotExist()
         assertEquals(1, readinessReads)
         assertEquals(0, dayReads)
     }
@@ -406,8 +409,8 @@ class NextStopTest {
         show()
         rule.waitForIdle()
 
-        rule.onNodeWithText("Something went wrong on our side").assertExists()
-        rule.onNodeWithText("Try again").assertExists()
+        rule.onNodeWithText(appString(R.string.generation_failed_ours)).assertExists()
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertExists()
         assertEquals(1, dayReads)
     }
 
@@ -418,15 +421,15 @@ class NextStopTest {
         rule.mainClock.advanceTimeBy(6_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Your lesson is usually ready in a few minutes.").assertExists()
-        rule.onNodeWithText("Practice now").assertExists()
-        rule.onNodeWithText("Start").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_practice_now)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
         assertEquals(0, dayReads)
 
         rule.mainClock.advanceTimeBy(5_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Your lesson is ready.").assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_lesson_ready)).assertExists()
         assertEquals(3, readinessReads)
         assertEquals(1, dayReads)
     }
@@ -439,8 +442,8 @@ class NextStopTest {
         rule.mainClock.advanceTimeBy(1_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Your lesson is usually ready in a few minutes.").assertExists()
-        rule.onNodeWithText("Try again").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertDoesNotExist()
         assertEquals(0, dayReads)
     }
 
@@ -457,9 +460,9 @@ class NextStopTest {
         rule.mainClock.advanceTimeBy(1_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Your lesson is usually ready in a few minutes.").assertExists()
-        rule.onNodeWithText("Connection lost").assertDoesNotExist()
-        rule.onNodeWithText("Try again").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
+        rule.onNodeWithText(appString(R.string.generation_connection_lost)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertDoesNotExist()
         assertTrue("read $readinessReads times", readinessReads >= 2)
     }
 
@@ -469,17 +472,17 @@ class NextStopTest {
         answer(LessonReadiness.Status.GENERATING)
         show()
         rule.waitForIdle()
-        rule.onNodeWithText("Play a quiz").performClick()
+        rule.onNodeWithText(appString(R.string.warm_up_play_quiz)).performClick()
         rule.onNodeWithText("To put the bees to sleep").performScrollTo().performClick()
-        rule.onNodeWithText("Next guess").assertExists()
+        rule.onNodeWithText(appString(R.string.warm_up_next)).assertExists()
 
         rule.mainClock.advanceTimeBy(6_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Your lesson is ready").assertExists()
-        rule.onNodeWithText("Start").assertExists()
-        rule.onNodeWithText("Here's the answer").assertExists()
-        rule.onNodeWithText("Next guess").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.player_lesson_ready)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertExists()
+        rule.onNodeWithText(appString(R.string.player_verdict_guess)).assertExists()
+        rule.onNodeWithText(appString(R.string.warm_up_next)).assertDoesNotExist()
     }
 
     @Test
@@ -490,13 +493,13 @@ class NextStopTest {
         rule.mainClock.advanceTimeBy(6_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Your lesson is usually ready in a few minutes.").assertExists()
-        rule.onNodeWithText("Start").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
 
         rule.mainClock.advanceTimeBy(5_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Your lesson is ready.").assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_lesson_ready)).assertExists()
         assertEquals(2, dayReads)
     }
 
@@ -522,14 +525,14 @@ class NextStopTest {
         rule.waitForIdle()
         shot("next-stop-writing-phone", "session.lesson-wait.writing")
 
-        rule.onNodeWithText("Practice now").assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_practice_now)).assertExists()
 
         rule.mainClock.advanceTimeBy(5_000)
         rule.waitForIdle()
         shot("next-stop-writing-failed-phone", "session.lesson-wait.failed")
 
-        rule.onNodeWithText("Something went wrong on our side").assertExists()
-        rule.onNodeWithText("Practice now").assertExists()
+        rule.onNodeWithText(appString(R.string.generation_failed_ours)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_practice_now)).assertExists()
     }
 
     @Test
@@ -540,10 +543,10 @@ class NextStopTest {
         rule.waitForIdle()
         shot("next-stop-held-phone", "session.next-stop.held")
 
-        rule.onNodeWithText("Subscribe").assertExists()
-        rule.onNodeWithText("Practice: Lesson 1").assertExists()
-        rule.onNodeWithText("Start").assertDoesNotExist()
-        rule.onNodeWithText("Practice now").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_block_practice_subject, "Lesson 1")).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_practice_now)).assertDoesNotExist()
         assertEquals(0, readinessReads)
     }
 
@@ -563,10 +566,10 @@ class NextStopTest {
         rule.mainClock.advanceTimeBy(6_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Something went wrong on our side").assertExists()
-        rule.onNodeWithText("Try again").assertExists()
-        rule.onNodeWithText("Start").assertDoesNotExist()
-        rule.onNodeWithText("Your lesson is ready.").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.generation_failed_ours)).assertExists()
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_lesson_ready)).assertDoesNotExist()
     }
 
     @Test
@@ -578,10 +581,10 @@ class NextStopTest {
         rule.mainClock.advanceTimeBy(1_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Try again").assertExists()
-        rule.onNodeWithText("Play a quiz").assertDoesNotExist()
-        rule.onNodeWithText("Back to quiz").assertDoesNotExist()
-        rule.onNodeWithText("Next guess").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertExists()
+        rule.onNodeWithText(appString(R.string.warm_up_play_quiz)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.warm_up_back_to_quiz)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.warm_up_next)).assertDoesNotExist()
     }
 
     @Test
@@ -591,14 +594,14 @@ class NextStopTest {
         show()
         rule.mainClock.advanceTimeBy(1_000)
         rule.waitForIdle()
-        rule.onNodeWithText("Play a quiz").performClick()
+        rule.onNodeWithText(appString(R.string.warm_up_play_quiz)).performClick()
         rule.onNodeWithText(QUIZ_QUESTION).assertExists()
 
         settled = LessonReadiness.Status.FAILED
         rule.mainClock.advanceTimeBy(6_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Try again").assertExists()
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertExists()
         rule.onNodeWithText(QUIZ_QUESTION).assertDoesNotExist()
     }
 
@@ -610,9 +613,9 @@ class NextStopTest {
         rule.mainClock.advanceTimeBy(1_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("This lesson isn't available").assertExists()
-        rule.onNodeWithText("Something went wrong on our side").assertDoesNotExist()
-        rule.onNodeWithText("Try again").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.player_not_found_title)).assertExists()
+        rule.onNodeWithText(appString(R.string.generation_failed_ours)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertDoesNotExist()
 
         rule.mainClock.advanceTimeBy(10_000)
         rule.waitForIdle()
@@ -627,9 +630,9 @@ class NextStopTest {
         rule.mainClock.advanceTimeBy(601_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Your lesson is usually ready in a few minutes.").assertExists()
-        rule.onNodeWithText("Something went wrong on our side").assertDoesNotExist()
-        rule.onNodeWithText("Try again").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
+        rule.onNodeWithText(appString(R.string.generation_failed_ours)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertDoesNotExist()
     }
 
     @Test
@@ -641,29 +644,29 @@ class NextStopTest {
         rule.mainClock.advanceTimeBy(1_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Something went wrong on our side").assertExists()
+        rule.onNodeWithText(appString(R.string.generation_failed_ours)).assertExists()
 
         rule.mainClock.advanceTimeBy(5_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Your lesson is usually ready in a few minutes.").assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
 
         rule.mainClock.advanceTimeBy(5_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Your lesson is ready.").assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_lesson_ready)).assertExists()
     }
 
     @Test
     fun workTappedWhileWaitingIsNeverDrawnAsTheReadyLesson() {
         settled = LessonReadiness.Status.GENERATING
         show(alternative = practice)
-        rule.onNodeWithText("Practice now").performClick()
+        rule.onNodeWithText(appString(R.string.session_next_practice_now)).performClick()
         rule.waitForIdle()
         shown = practice
         rule.waitForIdle()
 
-        rule.onNodeWithText("Your lesson is ready.").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_lesson_ready)).assertDoesNotExist()
     }
 
     private companion object {

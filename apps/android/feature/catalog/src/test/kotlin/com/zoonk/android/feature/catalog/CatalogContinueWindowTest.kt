@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.rememberWindowSnackbars
 import com.zoonk.android.data.AppCache
@@ -23,6 +24,7 @@ import com.zoonk.android.data.summary
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -136,7 +138,7 @@ class CatalogContinueWindowTest {
             scenario.onActivity { it.compose() }
             rule.waitForIdle()
             if (closing) rule.onNode(hasScrollToIndexAction()).performScrollToIndex(if (page == Page.Lesson) 1 else 5)
-            rule.onAllNodesWithText("Continue your plan")[0].performScrollTo().performClick()
+            rule.onAllNodesWithText(appString(R.string.catalog_continue_plan))[0].performScrollTo().performClick()
             rule.waitForIdle()
             assertEquals(1, requests)
             if (resize) {

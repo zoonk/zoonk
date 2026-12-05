@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -30,6 +31,7 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
@@ -166,7 +168,7 @@ class SetupLayoutChangeTest {
         rule.onNodeWithText("Neutral").performClick()
         val held = CompletableDeferred<Unit>()
         api.answerGate = held
-        rule.onNodeWithText("Save and start lesson 1").performClick()
+        rule.onNodeWithText(appString(R.string.profile_questions_save_start_lesson)).performClick()
         rule.waitForIdle()
         return held
     }

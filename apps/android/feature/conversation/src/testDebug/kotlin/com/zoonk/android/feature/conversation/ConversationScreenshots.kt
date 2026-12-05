@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.feature.livecall.CallReservation
 import com.zoonk.android.feature.livecall.LiveServerEvent
 import com.zoonk.android.feature.livecall.characterSays
@@ -18,6 +19,7 @@ import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureScreenRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -111,7 +113,7 @@ class ConversationScreenshots {
         val harness = ConversationHarness()
         harness.client.reservations = ArrayDeque(listOf(CallReservation.Limited(Limit.Reached(LimitTier.Free, LimitPeriod.Day))))
         harness.show(compose)
-        compose.onNodeWithText("Call Lucía").tapForRender()
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).tapForRender()
         shot("problem-limit-book")
     }
 
@@ -132,7 +134,7 @@ class ConversationScreenshots {
         val harness = ConversationHarness()
         harness.client.reservations = ArrayDeque(listOf(CallReservation.Limited(Limit.Reached(LimitTier.Free, LimitPeriod.Day))))
         harness.show(compose)
-        compose.onNodeWithText("Call Lucía").tapForRender()
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).tapForRender()
         shot("problem-limit-phone")
     }
 
@@ -176,7 +178,7 @@ class ConversationScreenshots {
         harness.goLive(compose)
         harness.transport.onEvent(characterSays("¡Hola! Bienvenido al Café Central. ¿Qué le pongo?"))
         harness.transport.onLost()
-        compose.onNodeWithText("Call again").tapForRender()
+        compose.onNodeWithText(appString(R.string.conversation_call_again)).tapForRender()
         shot("reconnect-$name")
     }
 
@@ -194,7 +196,7 @@ class ConversationScreenshots {
         shot("again-0-before-drop-phone")
         harness.transport.onLost()
         shot("again-1-dropped-phone")
-        compose.onNodeWithText("Call again").tapForRender()
+        compose.onNodeWithText(appString(R.string.conversation_call_again)).tapForRender()
         shot("again-2-calling-phone")
         harness.transport.onEvent(LiveServerEvent.Started)
         harness.transport.onEvent(characterSays("Perdone, se cortó. Un café con leche, entonces. ¿Algo más?"))
@@ -209,7 +211,7 @@ class ConversationScreenshots {
         harness.show(compose, dark)
         shot("intro-$name")
 
-        compose.onNodeWithText("Call Lucía").tapForRender()
+        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).tapForRender()
         shot("calling-$name")
         harness.transport.onEvent(LiveServerEvent.Started)
         harness.transport.onEvent(characterSays("¡Hola! Bienvenido al Café Central. ¿Qué le pongo?"))
@@ -218,17 +220,20 @@ class ConversationScreenshots {
         harness.transport.onEvent(characterSays("Muy bien. ¿Algo más?"))
         compose.mainClock.advanceTimeBy(2000)
         shot("live-$name")
-        compose.onNodeWithContentDescription("Help").tapForRender()
+        compose.onNodeWithContentDescription(appString(R.string.conversation_help)).tapForRender()
         shot("live-help-$name")
 
-        compose.onNodeWithContentDescription("End").tapForRender()
+        compose.onNodeWithContentDescription(appString(R.string.conversation_end)).tapForRender()
         var step = 0
         while (harness.closed == 0) {
             shot("result-$step-$name")
             // Continue names the step it opens, as main's does.
             val next =
-                listOf("What went well", "To improve", "Continue")
-                    .map { hasText(it) and hasClickAction() }
+                listOf(
+                    appString(R.string.conversation_went_well),
+                    appString(R.string.conversation_to_improve),
+                    appString(R.string.steps_continue),
+                ).map { hasText(it) and hasClickAction() }
                     .first { compose.onAllNodes(it).fetchSemanticsNodes().isNotEmpty() }
             compose.onNode(next).tapForRender()
             step++
