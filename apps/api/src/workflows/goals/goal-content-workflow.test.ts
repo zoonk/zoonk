@@ -3871,62 +3871,7 @@ describe(goalContentWorkflow, () => {
     );
   });
 
-  it("gives a rebuilt goal whose deck was cleared a deck for its new subject, once its plan is saved", async () => {
-    const { goal } = await newGoal({ kind: "exam" });
-    const oldSubject = `Arithmetic ${crypto.randomUUID()}`;
-    const newSubject = `Physics ${crypto.randomUUID()}`;
-
-    vi.mocked(classifyGoalSpecificity).mockResolvedValue(
-      taskResult({ ...recordedSpecificity, generalGoal: oldSubject }),
-    );
-
-    vi.mocked(generateWarmUpCards).mockResolvedValue(taskResult({ cards: warmUpCards }));
-    await goalContentWorkflow({ goalId: goal.id });
-    const { warmUpId: oldDeckId } = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-
-    // A write such as a paper repair clears the deck before owing the rebuild.
-    await prisma.goal.update({ data: { warmUpId: null }, where: { id: goal.id } });
-
-    vi.mocked(classifyGoalSpecificity).mockResolvedValue(
-      taskResult({ ...recordedSpecificity, generalGoal: newSubject }),
-    );
-
-    vi.mocked(generateWarmUpCards).mockClear();
-    const createPlan = planSteps.createGoalPlanStep;
-
-    // The rebuild's own plan save clears the deck when the plan's main course changes.
-    const creation = vi.spyOn(planSteps, "createGoalPlanStep").mockImplementation(async (input) => {
-      const tasks = await createPlan(input);
-      await prisma.goal.update({ data: { warmUpId: null }, where: { id: goal.id } });
-      return tasks;
-    });
-
-    try {
-      await goalContentWorkflow({ goalId: goal.id, rebuild: true });
-    } finally {
-      creation.mockRestore();
-    }
-
-    const { warmUpId } = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-
-    expect(generateWarmUpCards).toHaveBeenCalledOnce();
-    expect(vi.mocked(generateWarmUpCards).mock.calls[0]?.[0].goal).toBe(newSubject);
-    expect(warmUpId).not.toBe(oldDeckId);
-
-    await expect(readWarmUpState(warmUpId)).resolves.toStrictEqual({
-      id: warmUpId,
-      status: "ready",
-    });
-
-    expect(getStreamedEvents().findLast(({ step }) => step === "warmUpReady")).toStrictEqual({
-      entityId: goal.id,
-      status: "completed",
-      step: "warmUpReady",
-      warmUpId,
-    });
-  });
-
-  it("gives a built goal its deck on a run of its own, and writes none once one is linked", async () => {
+  it("gives a built goal its deck on a run of its own, and spends nothing once one is linked", async () => {
     const { goal, user } = await newGoal();
 
     vi.mocked(classifyGoalSpecificity).mockResolvedValue(
@@ -3970,8 +3915,10 @@ describe(goalContentWorkflow, () => {
 
     expect(generateWarmUpCards).toHaveBeenCalledOnce();
 
+    vi.mocked(classifyGoalSpecificity).mockClear();
     await backgroundTaskWorkflow(task);
     expect(generateWarmUpCards).toHaveBeenCalledOnce();
+    expect(classifyGoalSpecificity).not.toHaveBeenCalled();
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       warmUpId,
@@ -4012,12 +3959,10 @@ describe(goalContentWorkflow, () => {
     });
 
     expect(generateWarmUpCards).not.toHaveBeenCalled();
-    expect(checkWarmUpCards).toHaveBeenCalledOnce();
 
-    expect(getStreamedEvents().filter(({ step }) => step === "warmUpReady")).toStrictEqual([
-      ...readyEvents,
-      { entityId: goal.id, status: "completed", step: "warmUpReady", warmUpId: stored.warmUpId },
-    ]);
+    expect(getStreamedEvents().filter(({ step }) => step === "warmUpReady")).toStrictEqual(
+      readyEvents,
+    );
 
     expect(generateItems).not.toHaveBeenCalled();
 

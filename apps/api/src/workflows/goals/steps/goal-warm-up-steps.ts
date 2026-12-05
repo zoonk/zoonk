@@ -3,6 +3,7 @@ import { checkWarmUp } from "@zoonk/core/library/warm-ups/check-warm-up";
 import {
   claimWarmUp,
   failWarmUp,
+  hasReadyWarmUp,
   readWarmUpStatus,
 } from "@zoonk/core/library/warm-ups/claim-warm-up";
 import { saveWarmUp } from "@zoonk/core/library/warm-ups/save-warm-up";
@@ -45,10 +46,16 @@ export async function saveWarmUpStep(input: Parameters<typeof saveWarmUp>[0]) {
   return saveWarmUp(input);
 }
 
-export async function readWarmUpStatusStep(input: Parameters<typeof readWarmUpStatus>[0]) {
+export async function hasReadyWarmUpStep(goalId: string) {
   "use step";
 
-  return readWarmUpStatus(input);
+  return hasReadyWarmUp(goalId);
+}
+
+export async function readWarmUpStatusStep(id: string) {
+  "use step";
+
+  return readWarmUpStatus(id);
 }
 
 export async function failWarmUpStep(input: Parameters<typeof failWarmUp>[0]) {

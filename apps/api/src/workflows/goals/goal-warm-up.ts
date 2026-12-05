@@ -3,7 +3,6 @@ import { type WarmUpClaim } from "@zoonk/core/library/warm-ups/claim-warm-up";
 import { sleep } from "workflow";
 import { toContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
-import { closeStepStream } from "../_shared/stream-status";
 import { type GoalRunContext } from "./goal-run-context";
 import {
   decideGoalScopeStep,
@@ -15,6 +14,7 @@ import {
   checkWarmUpStep,
   claimWarmUpStep,
   failWarmUpStep,
+  hasReadyWarmUpStep,
   readWarmUpStatusStep,
   saveWarmUpStep,
   writeWarmUpStep,
@@ -95,7 +95,7 @@ async function getDeck({
 
   const followed = await repeatUntil({
     done: ({ status }) => status !== "writing",
-    run: () => readWarmUpStatusStep({ goalId, id: claim.id }),
+    run: () => readWarmUpStatusStep(claim.id),
     times: 30,
     wait: () => sleep("2s"),
   });
@@ -103,7 +103,10 @@ async function getDeck({
   return followed.status === "ready" ? claim.id : null;
 }
 
-/** A goal whose plan is built gets the deck for its current exam or subject, on its own run. */
+/**
+ * A goal whose plan is built gets the deck for its current exam or subject, on a run no wait
+ * follows. A goal that links a ready deck by then keeps it without deciding its scope again.
+ */
 export async function prepareGoalWarmUp({
   goalId,
   workflowRunId,
@@ -111,19 +114,18 @@ export async function prepareGoalWarmUp({
   goalId: string;
   workflowRunId: string;
 }): Promise<void> {
+  if (await hasReadyWarmUpStep(goalId)) {
+    return;
+  }
+
   const inputs = await loadGoalCurriculumStep(goalId);
 
   if (!inputs?.hasPlanGraph) {
     return;
   }
 
-  const analytics = { distinctId: inputs.goal.userId, goalId };
-  const context = { analytics, workflowRunId };
+  const context = { analytics: { distinctId: inputs.goal.userId, goalId }, workflowRunId };
   const scope = await decideGoalScopeStep({ ...context, inputs });
 
-  try {
-    await prepareWarmUp({ context, goalId, scope: keepMaterialPrivate({ inputs, scope }) });
-  } finally {
-    await closeStepStream();
-  }
+  await getDeck({ context, goalId, scope: keepMaterialPrivate({ inputs, scope }) });
 }

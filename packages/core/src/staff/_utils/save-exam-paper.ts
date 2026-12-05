@@ -18,7 +18,8 @@ export function canTakePaper(examSubjects: readonly string[]): boolean {
 
 /**
  * Names the paper as the goal's whole exam, as onboarding now stores it, and owes the research
- * that finds the paper's own notice and the rebuild that waits for it. Finished lessons stay.
+ * that finds the paper's own notice, the rebuild that waits for it and the paper's warm-up deck.
+ * Finished lessons stay.
  */
 export async function saveExamPaper({
   goalId,
@@ -77,6 +78,7 @@ export async function saveExamPaper({
         followUps: [
           { input: { goalId }, kind: "researchGoal" },
           { input: { goalId }, kind: "rebuildGoalCurriculum" },
+          { input: { goalId }, kind: "prepareGoalWarmUp" },
         ],
         userId,
       });

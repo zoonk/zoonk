@@ -38,7 +38,7 @@ export async function saveWarmUp({
     where: { id, runId: workflowRunId, status: "writing" },
   });
 
-  const result = await readWarmUpStatus({ goalId, id });
+  const result = await readWarmUpStatus(id);
 
   if (saved.count > 0 && result.status === "ready") {
     trackOnboardingProgress({
