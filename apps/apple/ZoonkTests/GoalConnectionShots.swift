@@ -25,8 +25,6 @@ final class GoalConnectionShots: XCTestCase {
       throw XCTSkip("Pass TEST_RUNNER_ZOONK_SHOTS=<folder> to write them")
     }
 
-    // The tutor opens from the lesson's Ask, found by what VoiceOver reads.
-    try await readsWhatVoiceOverReads()
     let folder = URL(fileURLWithPath: path)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
@@ -45,10 +43,10 @@ final class GoalConnectionShots: XCTestCase {
     _ screen: Screen, scheme: ColorScheme, size: DynamicTypeSize, variant: String,
     in folder: URL
   ) async throws {
+    let clients = APIClientFactory(
+      baseURL: URL(string: "https://api.zoonk.test")!, transport: GoalConnectionServer())
     let dependencies = AppDependencies(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: GoalConnectionServer()),
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
+      clients: clients, session: .preview(account: .planTestAccount), imageLoader: .live(),
       subscriptionStore: .live(), learnerSummaryAPI: OneGoalSummary(kind: .learn))
     await dependencies.learnerSummaryStore.summary.load()
     let view = try GoalConnectionDay.today()
@@ -58,7 +56,7 @@ final class GoalConnectionShots: XCTestCase {
     let sessions = StudySessionStore(api: study, cache: dependencies.cache, today: today)
 
     let window = try show(
-      page(screen)
+      try await page(screen, clients: clients, cache: dependencies.cache)
         .environment(today)
         .environment(sessions)
         .environment(AppRouter())
@@ -68,20 +66,9 @@ final class GoalConnectionShots: XCTestCase {
         .preferredColorScheme(scheme))
     window.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
     try await waitForLayout(in: window)
-    try await Task.sleep(for: .milliseconds(1500))
-
-    if screen == .tutor {
-      try await activate(where: { $0.hasPrefix("Ask ") }, in: window)
-      try await Task.sleep(for: .milliseconds(1800))
-    }
 
     let name = "\(screen.rawValue).\(variant)"
-    let format = UIGraphicsImageRendererFormat()
-    format.scale = 3
-    let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
-      window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
-    }
-    try XCTUnwrap(image.pngData()).write(to: folder.appending(path: "\(name).png"))
+    try await settledPicture(window).write(to: folder.appending(path: "\(name).png"))
 
     if variant == "light" {
       try measure(screen.rawValue, in: folder)
@@ -90,18 +77,69 @@ final class GoalConnectionShots: XCTestCase {
     window.isHidden = true
   }
 
-  @ViewBuilder
-  private func page(_ screen: Screen) -> some View {
+  /// The tutor opens over its lesson as the player's Ask opens it: the player's own panel, reading
+  /// the same lesson.
+  private func page(_ screen: Screen, clients: APIClientFactory, cache: AppCache) async throws
+    -> AnyView
+  {
     switch screen {
     case .today:
-      NavigationStack { TodayScreen() }
+      return AnyView(NavigationStack { TodayScreen() })
     case .upNext:
-      SessionScreen()
+      return AnyView(SessionScreen())
     case .chapter:
-      NavigationStack { ChapterScreen(chapterId: GoalConnectionServer.chapterId) }
+      return AnyView(
+        NavigationStack { ChapterScreen(chapterId: GoalConnectionServer.chapterId) })
     case .tutor:
-      LessonPlayerScreen(lessonId: GoalConnectionServer.lessonId)
+      let api = LessonPlayerAPI(clients: clients)
+      let lesson: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
+        try await api.getLesson(id: GoalConnectionServer.lessonId, token: nil)
+      }
+      let preferences: Resource<LearningPreferences> = cache.resource(audience: .signedIn) {
+        _ in nil
+      }
+      let store = LessonPlayerStore(
+        lessonId: GoalConnectionServer.lessonId, studySessionId: nil, activated: true, api: api,
+        cache: cache, preferences: preferences, lessonResource: lesson)
+      await store.load()
+      let state = try XCTUnwrap(store.state, "The lesson didn't open")
+      XCTAssertNotNil(state.currentStep)
+
+      return AnyView(
+        LessonPlayerScreen(lessonId: GoalConnectionServer.lessonId)
+          .sheet(isPresented: .constant(true)) {
+            LessonAskPanel(store: store, isBeside: false)
+              .zoonkSheet()
+          })
     }
+  }
+
+  /// What the window draws once two frames in a row are the same, so a list still settling or a
+  /// sheet still rising isn't pictured.
+  private func settledPicture(_ window: UIWindow) async throws -> Data {
+    var last = try picture(window)
+
+    for _ in 0..<20 {
+      try await Task.sleep(for: .milliseconds(400))
+      let next = try picture(window)
+
+      if next == last {
+        return next
+      }
+
+      last = next
+    }
+
+    return last
+  }
+
+  private func picture(_ window: UIWindow) throws -> Data {
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 3
+    let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+      window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+    }
+    return try XCTUnwrap(image.pngData())
   }
 
   private func measure(_ name: String, in folder: URL) throws {
