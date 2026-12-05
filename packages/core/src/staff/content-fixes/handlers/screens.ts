@@ -100,7 +100,12 @@ function resolveContent<Model extends ScreenModel>({
   step: ScreenRow;
 }): Resolution<ContentStored<Model>> {
   const after = toJson(normalizeStepContentValue(sent));
-  const invalid = screenContentProblem({ content: after, kind: step.kind });
+
+  const invalid = screenContentProblem({
+    content: after,
+    kind: step.kind,
+    language: step.lesson.targetLanguage,
+  });
 
   if (invalid) {
     return refuse(invalid);
