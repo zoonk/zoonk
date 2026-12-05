@@ -21,7 +21,7 @@
     "typecheck": "next typegen && tsrs --noEmit"
   },
   "dependencies": {
-    "@ai-sdk/gateway": "4.0.160",
+    "@ai-sdk/gateway": "4.0.163",
     "@zoonk/ai": "workspace:*",
     "@zoonk/core": "workspace:*",
     "@zoonk/db": "workspace:*",
