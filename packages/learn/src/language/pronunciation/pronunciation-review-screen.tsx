@@ -243,6 +243,9 @@ function WordActions({
   const t = useExtracted();
 
   if (graded) {
+    // On the last sentence, a dispute on its way decides whether the round has a result.
+    const decidingEnd = isLast && round.graded?.dispute?.status === "sending";
+
     return (
       <TaskActions>
         {replay}
@@ -262,7 +265,7 @@ function WordActions({
             {t("Done")}
           </TaskMainLink>
         ) : (
-          <TaskMainButton busy={round.isPending} onClick={round.next}>
+          <TaskMainButton busy={round.isPending || decidingEnd} onClick={round.next}>
             {isLast ? t("See result") : t("Continue")}
           </TaskMainButton>
         )}

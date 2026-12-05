@@ -434,6 +434,35 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     expect(finish).not.toHaveBeenCalled();
   });
 
+  it("holds the last sentence's See result while its dispute is on its way, then leaves with Done when nothing counted", async () => {
+    allowMicrophone();
+    const takeId = crypto.randomUUID();
+    const answer = Promise.withResolvers<SpokenDisputeOutcome>();
+    const finish = vi.fn<PronunciationRoundActions["finish"]>().mockResolvedValue(null);
+
+    renderSayItAgain({
+      answer: async () => stillTake(takeId),
+      finish,
+      spokenTakes: spokenTakes(() => answer.promise),
+    });
+
+    await sayIt();
+    await iSaidItRight().click();
+
+    const result = page.getByRole("button", { name: "See result" });
+
+    await expect.element(result).toHaveAttribute("aria-busy", "true");
+    await expect.element(result).toBeDisabled();
+
+    answer.resolve({ recording: "wanted", status: "disputed" });
+
+    await expect
+      .element(page.getByRole("link", { name: /^Done/u }))
+      .toHaveAttribute("href", "/today");
+
+    expect(finish).not.toHaveBeenCalled();
+  });
+
   it("leaves a newer take's mark in 'Say it again' when an earlier take's dispute is answered late", async () => {
     allowMicrophone();
     const takeId = crypto.randomUUID();
