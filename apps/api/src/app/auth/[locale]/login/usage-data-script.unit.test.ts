@@ -20,8 +20,10 @@ describe("the login page's usage-data script", () => {
     );
   });
 
-  it("writes nothing when the main app passed no choice it makes", () => {
-    expect(cookieWrittenAt("?locale=en")).toBe("");
-    expect(cookieWrittenAt("?usageData=maybe")).toBe("");
+  it("clears an earlier decision when the main app passed none, so it never stands in for consent", () => {
+    const cleared = "ZOONK_USAGE_DATA=; path=/; max-age=0; samesite=lax";
+
+    expect(cookieWrittenAt("?locale=en")).toBe(cleared);
+    expect(cookieWrittenAt("?usageData=maybe")).toBe(cleared);
   });
 });

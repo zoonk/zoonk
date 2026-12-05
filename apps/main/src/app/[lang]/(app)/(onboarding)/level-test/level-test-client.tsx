@@ -8,11 +8,13 @@ import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 
 export function LevelTestClient({
   goalId,
+  initial,
   testOutFirst,
   targetLanguage,
   testOutLevel,
 }: {
   goalId: string;
+  initial: React.ComponentProps<typeof LanguagePlanTestFlow>["initial"];
   /** Opened from a lesson's offer to test out of a level, so that choice comes picked. */
   testOutFirst: boolean;
   targetLanguage: string;
@@ -31,6 +33,7 @@ export function LevelTestClient({
         actions={getLanguagePlanTestActions(goalId)}
         goalId={goalId}
         host={{ surface: "plan" }}
+        initial={initial}
         onLeave={() => leaveTo("/plan")}
         onStartLesson={(lessonId) => leaveTo(`/learn/${lessonId}`)}
         readWarmUp={readWarmUp}

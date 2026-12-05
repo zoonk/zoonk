@@ -50,7 +50,8 @@ Language bands repair
 
 Shared clip audit
   staff audit-clips <words|sentences> --voiced-before <ISO date> --out <dir>
-                                           Start or rejoin an audit of shared recordings voiced before the cutoff.
+                                           Start or rejoin an audit of shared recordings voiced before the cutoff:
+                                           another word, another language's sounds, or speech around the text.
                                            Write revoice proposals and an audit report to <dir>.
 
 Lesson activities

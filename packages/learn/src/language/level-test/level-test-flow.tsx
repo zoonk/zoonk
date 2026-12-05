@@ -1,6 +1,7 @@
 "use client";
 
 import { type GoalView } from "@zoonk/core/goals/goal-contract";
+import { type LanguageLevelTestView } from "@zoonk/core/language/level-test/level-test-contract";
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
 import { type OnboardingActions } from "../../onboarding/onboarding-actions";
 import { OnboardingTask } from "../../onboarding/onboarding-frame";
@@ -69,6 +70,8 @@ type LanguagePlanTestProps = {
   /** Onboarding's plan so far, beside the result. */
   goal?: GoalView;
   host: LevelTestHost;
+  /** Where the test stood when the page was rendered, so a tap shows it at once. */
+  initial?: LanguageLevelTestView | null;
   /** Leaves the test: onboarding goes on with setup, the Plan is read again. False when it didn't. */
   onLeave: () => Promise<boolean>;
   /** Opens a lesson from a result on the Plan. */
@@ -89,6 +92,7 @@ export function LanguagePlanTestFlow({
   goal,
   goalId,
   host,
+  initial,
   onLeave,
   onStartLesson,
   ownLanguage,
@@ -101,7 +105,7 @@ export function LanguagePlanTestFlow({
   const { surface } = host;
   const analytics = useTestAnalytics({ goalId, surface, test: "language" });
   const testOutAnalytics = useTestAnalytics({ goalId, surface, test: "level_test_out" });
-  const test = useLanguagePlanTest({ actions, analytics, host, onLeave });
+  const test = useLanguagePlanTest({ actions, analytics, host, initial, onLeave });
   const { failed, phase, pressed } = test;
   const onboarding = surface === "onboarding";
   const waitLeave = useWaitLeave(onboarding);

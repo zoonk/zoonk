@@ -64,6 +64,27 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      "export const ensureStatic = 'navigation';",
+      "export const instant = { unstable_disableValidation: true };",
+      "namespace Plain { export const instant = false; }",
+      "namespace Layout { export const instant = { unstable_disableBuildValidation: true }; }",
+      "namespace Cast { export const instant = { unstable_disableValidation: true } as const; }",
+      "namespace Widened { export const instant = false as boolean; }",
+    ],
+    good: [
+      "export const instant = { unstable_samples: [{ params: { lang: 'en' } }] };",
+      "namespace Page { export const instant = true; }",
+      "namespace Local { const instant = false; }",
+    ],
+    lines: [2, 3, 4, 5, 6],
+    rule: "no-instant-opt-out",
+    skipped: {
+      "navigation/page.tsx":
+        "export const ensureStatic = 'navigation';\nexport const instant = { unstable_disableValidation: true };",
+    },
+  },
+  {
+    bad: [
       "export const A = new Audio('/sounds/right.wav');",
       "export const B = new AudioContext();",
       "navigator.vibrate(10);",

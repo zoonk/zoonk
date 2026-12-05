@@ -21,6 +21,7 @@ import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../_test-utils/guest-out-of-help";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { expectJudgedWith, judgeHears } from "../../_test-utils/pronunciation-judge";
 import { gradingTranscriptions } from "../../_test-utils/transcriptions";
 import { trackServerEvent } from "../../analytics/server";
 import * as languageEvidence from "../../language/levels/record-language-evidence";
@@ -522,23 +523,21 @@ describe(gradeSpokenAnswer, () => {
       new Error("Language code 'ga' is not recognized."),
     );
 
-    vi.mocked(assessPronunciation).mockResolvedValueOnce({
-      data: {
-        transcript: TARGET_TEXT,
-        words: TARGET_TEXT.split(" ").map((text) => ({
-          heard: null,
-          issue: null,
-          status: "correct" as const,
-          text,
-        })),
-      },
-    } as Awaited<ReturnType<typeof assessPronunciation>>);
+    judgeHears({
+      transcript: TARGET_TEXT,
+      words: TARGET_TEXT.split(" ").map((text) => ({
+        heard: null,
+        issue: null,
+        status: "correct" as const,
+        text,
+      })),
+    });
 
     const result = await gradeSpokenAnswer({ audio: AUDIO, fields: FIELDS, stepId: step.id });
 
     expect(result).toMatchObject({ grade: { isCorrect: true }, status: "graded" });
 
-    expect(assessPronunciation).toHaveBeenCalledExactlyOnceWith(
+    expectJudgedWith(
       expect.objectContaining({ expectedText: TARGET_TEXT, mediaType: AUDIO.mediaType }),
     );
   });
@@ -563,14 +562,12 @@ describe(gradeSpokenAnswer, () => {
     mockSession(user.id);
     mockTranscript("Emma si scrive E, M, M, A.");
 
-    vi.mocked(assessPronunciation).mockResolvedValueOnce({
-      data: {
-        transcript: spelled,
-        words: spelled
-          .split(" ")
-          .map((text) => ({ heard: null, issue: null, status: "correct" as const, text })),
-      },
-    } as Awaited<ReturnType<typeof assessPronunciation>>);
+    judgeHears({
+      transcript: spelled,
+      words: spelled
+        .split(" ")
+        .map((text) => ({ heard: null, issue: null, status: "correct" as const, text })),
+    });
 
     const result = await gradeSpokenAnswer({ audio: AUDIO, fields: FIELDS, stepId: step.id });
 
@@ -579,9 +576,7 @@ describe(gradeSpokenAnswer, () => {
       status: "graded",
     });
 
-    expect(assessPronunciation).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ expectedText: spelled, language: "it" }),
-    );
+    expectJudgedWith(expect.objectContaining({ expectedText: spelled, language: "it" }));
   });
 
   it("checks word by word when the transcript writes a number differently from the sentence", async () => {
@@ -605,14 +600,12 @@ describe(gradeSpokenAnswer, () => {
     mockSession(user.id);
     mockTranscript(said);
 
-    vi.mocked(assessPronunciation).mockResolvedValueOnce({
-      data: {
-        transcript: said,
-        words: sentence
-          .split(" ")
-          .map((text) => ({ heard: null, issue: null, status: "correct" as const, text })),
-      },
-    } as Awaited<ReturnType<typeof assessPronunciation>>);
+    judgeHears({
+      transcript: said,
+      words: sentence
+        .split(" ")
+        .map((text) => ({ heard: null, issue: null, status: "correct" as const, text })),
+    });
 
     const result = await gradeSpokenAnswer({ audio: AUDIO, fields: FIELDS, stepId: step.id });
 
@@ -621,9 +614,7 @@ describe(gradeSpokenAnswer, () => {
       status: "graded",
     });
 
-    expect(assessPronunciation).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ expectedText: sentence, language: "en" }),
-    );
+    expectJudgedWith(expect.objectContaining({ expectedText: sentence, language: "en" }));
 
     expect(explainSpokenAnswer).not.toHaveBeenCalled();
   });
@@ -633,7 +624,7 @@ describe(gradeSpokenAnswer, () => {
     mockSession(user.id);
 
     vi.mocked(transcribeSpeech).mockRejectedValueOnce(new Error("OpenAI is down"));
-    vi.mocked(assessPronunciation).mockRejectedValueOnce(new Error("Gemini is down"));
+    vi.mocked(assessPronunciation).mockRejectedValue(new Error("Gemini is down"));
 
     await expect(
       gradeSpokenAnswer({ audio: AUDIO, fields: FIELDS, stepId: step.id }),

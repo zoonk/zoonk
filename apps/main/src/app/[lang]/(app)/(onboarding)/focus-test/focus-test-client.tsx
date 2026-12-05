@@ -14,10 +14,12 @@ import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 export function FocusTestClient({
   backHref,
   goalId,
+  initial,
   subject,
 }: {
   backHref: "/plan" | `/start/${string}`;
   goalId: string;
+  initial: React.ComponentProps<typeof FocusTestFlow>["initial"];
   subject: string;
 }) {
   const router = useRouter();
@@ -34,6 +36,7 @@ export function FocusTestClient({
           actions={getFocusTestActions(goalId)}
           goalId={goalId}
           host="plan"
+          initial={initial}
           onDone={leave}
           plan={{
             changeFocusHref: "/plan?focus=choose",

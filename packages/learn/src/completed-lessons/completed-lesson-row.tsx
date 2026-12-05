@@ -127,7 +127,6 @@ export function LessonRow({
       }
       href={href}
       lessonWritten
-      prefetch="intent"
     >
       {body}
     </ListRowLinkWithAction>

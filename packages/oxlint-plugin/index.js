@@ -12,6 +12,7 @@ import noHandMadeFormat from "./rules/no-hand-made-format.js";
 import noHandMadePanel from "./rules/no-hand-made-panel.js";
 import noHandPlacedIconButton from "./rules/no-hand-placed-icon-button.js";
 import noHardcodedAriaLabel from "./rules/no-hardcoded-aria-label.js";
+import noInstantOptOut from "./rules/no-instant-opt-out.js";
 import noObjectParamsInCache from "./rules/no-object-params-in-cache.js";
 import noPageTopSpacing from "./rules/no-page-top-spacing.js";
 import noPlusBadge from "./rules/no-plus-badge.js";
@@ -44,6 +45,7 @@ export default eslintCompatPlugin({
     "no-hand-made-panel": noHandMadePanel,
     "no-hand-placed-icon-button": noHandPlacedIconButton,
     "no-hardcoded-aria-label": noHardcodedAriaLabel,
+    "no-instant-opt-out": noInstantOptOut,
     "no-page-top-spacing": noPageTopSpacing,
     "no-plus-badge": noPlusBadge,
     "no-object-params-in-cache": noObjectParamsInCache,

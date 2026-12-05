@@ -1,7 +1,12 @@
 import "server-only";
 import { type SupportedLocale } from "@zoonk/utils/locale";
+import { getRequestCountry } from "@zoonk/utils/locale-request";
 import { buildAuthLoginUrl } from "@zoonk/utils/origin";
-import { USAGE_DATA_COOKIE, parseUsageDataCookie } from "@zoonk/utils/usage-data";
+import {
+  USAGE_DATA_COOKIE,
+  parseUsageDataCookie,
+  resolveUsageDataSharing,
+} from "@zoonk/utils/usage-data";
 import { type NextRequest } from "next/server";
 import { getRouterPayloadFallback } from "../navigation/document-route";
 import {
@@ -67,7 +72,11 @@ export function startOneTimeTokenLogin({
   }
 
   const callbackUrl = addLoginStateToCallbackUrl({ callbackUrl: returnUrl.toString(), state });
-  const shareUsageData = parseUsageDataCookie(request.cookies.get(USAGE_DATA_COOKIE)?.value);
+  // What Main decided for this visitor, so sign-in records the same way: Main's cookie never reaches the API.
+  const shareUsageData = resolveUsageDataSharing({
+    choice: parseUsageDataCookie(request.cookies.get(USAGE_DATA_COOKIE)?.value),
+    country: getRequestCountry(request.headers),
+  });
 
   const headers = new Headers({
     "Cache-Control": "no-store",

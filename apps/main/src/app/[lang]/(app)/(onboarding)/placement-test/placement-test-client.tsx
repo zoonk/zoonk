@@ -6,13 +6,17 @@ import { readWarmUp } from "@/lib/goals/read-warm-up";
 import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { PlacementTestFlow } from "@zoonk/learn/placement-test/placement-test-flow";
 
+type FlowProps = React.ComponentProps<typeof PlacementTestFlow>;
+
 export function PlacementTestClient({
   goalId,
+  initial,
   offer,
   subject,
 }: {
   goalId: string;
-  offer: React.ComponentProps<typeof PlacementTestFlow>["offer"];
+  initial: FlowProps["initial"];
+  offer: FlowProps["offer"];
   subject: string;
 }) {
   const router = useRouter();
@@ -28,6 +32,7 @@ export function PlacementTestClient({
         actions={getPlacementTestActions(goalId)}
         goalId={goalId}
         host={{ surface: "plan" }}
+        initial={initial}
         offer={offer}
         onLeave={() => leaveTo("/plan")}
         onStartLesson={(lessonId) => leaveTo(`/learn/${lessonId}`)}

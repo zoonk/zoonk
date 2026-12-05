@@ -27,10 +27,38 @@ function countFailure({
     : current;
 }
 
+/** What a press on the screen acts on, so one pressed before the visit's read goes through only on it. */
+function screenOf(phase: FocusTestPhase): string {
+  return phase.kind === "question"
+    ? `question:${phase.sitting.id}:${phase.question.itemId}`
+    : phase.kind;
+}
+
+/**
+ * Only an invitation the learner didn't ask past, or a question, shows before the visit's read: a
+ * test the learner asked for starts as it opens.
+ */
+function getFirstPhase({
+  asked,
+  initial,
+}: {
+  asked: boolean;
+  initial?: PlacementOutcome | null;
+}): FocusTestPhase {
+  const first = initial ? toFocusTestPhase({ opening: true, outcome: initial }) : null;
+
+  if (first?.kind === "question" || (first?.kind === "invitation" && !asked)) {
+    return first;
+  }
+
+  return { kind: "loading" };
+}
+
 export function useFocusTest({
   actions,
   analytics,
   asked,
+  initial,
   onDone,
   run: build,
 }: {
@@ -38,10 +66,12 @@ export function useFocusTest({
   analytics: Pick<TestAnalytics, "markOpened" | "markStarted">;
   /** The learner asked for the test on the screen that led here, so it starts as it opens. */
   asked: boolean;
+  /** Where the test stood when the page was rendered, shown until this visit's read lands. */
+  initial?: PlacementOutcome | null;
   onDone: () => Promise<boolean>;
   run: GenerationRun | null;
 }) {
-  const [phase, setPhase] = useState<FocusTestPhase>({ kind: "loading" });
+  const [phase, setPhase] = useState(() => getFirstPhase({ asked, initial }));
   const waiting = phase.kind === "waiting" ? phase : null;
   const leave = () => onDone().catch(() => false);
   const arrived = waiting?.arrived;
@@ -112,6 +142,7 @@ export function useFocusTest({
   };
 
   const { failed, isPending, pressed, reopen, run, save, setFailed } = useTestVisit({
+    keeps: (outcome) => screenOf(toFocusTestPhase({ opening: true, outcome })) === screenOf(phase),
     onRead: (outcome) => open(outcome ?? FAILED),
     read: () => {
       analytics.markOpened();

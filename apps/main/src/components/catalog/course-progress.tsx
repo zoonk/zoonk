@@ -152,7 +152,6 @@ export function CourseContinueLink({ courseId }: { courseId: string }) {
       <Link
         className={getStartControlClassName()}
         href={goal.isSettingUp ? `/start/${goal.id}` : "/today"}
-        prefetch
       >
         {label}
       </Link>

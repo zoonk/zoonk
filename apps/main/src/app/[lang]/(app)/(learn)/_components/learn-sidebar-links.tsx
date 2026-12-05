@@ -100,7 +100,6 @@ function SidebarLinkView({ count, current, label, menu }: SidebarLinkProps & { c
         className={SIDEBAR_ITEM_CLASS}
         data-slot="sidebar-item"
         href={href}
-        prefetch
       >
         <Icon aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate">{label}</span>

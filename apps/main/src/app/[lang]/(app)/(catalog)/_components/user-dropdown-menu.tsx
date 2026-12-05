@@ -45,7 +45,7 @@ function MenuPageItem({
   const { icon: Icon, url } = getMenu(page);
 
   return (
-    <DropdownMenuItem className={className} render={<Link href={url} prefetch />}>
+    <DropdownMenuItem className={className} render={<Link href={url} />}>
       <Icon aria-hidden="true" />
       {children}
     </DropdownMenuItem>

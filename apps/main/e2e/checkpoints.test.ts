@@ -119,7 +119,8 @@ test.describe("A checkpoint from today's session", () => {
     await answerDuelQuestion(other, 1);
     await expect(other.getByRole("progressbar", { name: question(2) })).toBeAttached();
 
-    await page.getByRole("button", { name: "Start" }).click();
+    // The intro reads the duel under way again, so it picks it up instead of starting it.
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
     await expect(page).toHaveURL(checkpointUrl);
     await expect(page.getByRole("progressbar", { name: question(2) })).toBeAttached();
 

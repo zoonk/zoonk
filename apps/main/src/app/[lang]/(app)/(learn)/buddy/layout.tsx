@@ -95,7 +95,7 @@ async function BuddyContent() {
 export default function BuddyLayout({ children }: LayoutProps<"/[lang]/buddy">) {
   return (
     <BuddyPages>
-      <Suspense fallback={null}>{children}</Suspense>
+      {children}
 
       <Suspense fallback={<BuddyScreenSkeleton />}>
         <BuddyContent />

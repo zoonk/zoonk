@@ -187,7 +187,6 @@ export async function ChapterStrip({
                   <Link
                     className="hover:text-foreground focus-visible:ring-ring/50 hit-area text-reading relative self-start rounded-md leading-snug font-medium outline-none hover:underline hover:underline-offset-4 focus-visible:ring-[3px]"
                     href={getChapterHref({ ...params, chapterSlug: item.slug })}
-                    prefetch
                   >
                     {item.title}
                   </Link>

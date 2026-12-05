@@ -9,6 +9,7 @@ import { AuthGate } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { LoginBarLink } from "@/components/login-bar-link";
 import { redirect } from "@/i18n/navigation";
+import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/tags";
 import { getWarmUp } from "@zoonk/core/library/warm-ups/get-warm-up";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
@@ -26,7 +27,7 @@ import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { connection } from "next/server";
+import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { OnboardingNotFound } from "../../_components/onboarding-not-found";
 import { readRevealedPlan } from "../revealed-plan";
@@ -64,9 +65,27 @@ function toShownLearner(session: Awaited<ReturnType<typeof getSession>>) {
   return { isGuest: Boolean(session?.user.isAnonymous), userId: session?.user.id ?? "" };
 }
 
+/** Kept for the learner's browser, so a link's prefetch draws the steps; each answer expires it. */
+async function loadOnboarding({ goalId, lang }: { goalId: string; lang: string }) {
+  "use cache: private";
+
+  const session = await getSession();
+
+  if (session) {
+    cacheTag(getGoalsCacheTag(session.user.id), getLearningProfileCacheTag(session.user.id));
+  }
+
+  return getOnboarding({ goalId, locale: getSupportedLocaleFromLanguage(lang) });
+}
+
+/** A ready deck never changes, so the learner's browser keeps it with the steps. */
+async function loadWarmUp(warmUpId: string) {
+  "use cache: private";
+
+  return getWarmUp(warmUpId);
+}
+
 async function StepsContent({ params }: Props) {
-  // Every read here is the learner's own and changes with each answer: render per request.
-  await connection();
   const { goalId, lang } = await params;
 
   if (!isUuid(goalId)) {
@@ -77,10 +96,7 @@ async function StepsContent({ params }: Props) {
     );
   }
 
-  const [result, session] = await Promise.all([
-    getOnboarding({ goalId, locale: getSupportedLocaleFromLanguage(lang) }),
-    getSession(),
-  ]);
+  const [result, session] = await Promise.all([loadOnboarding({ goalId, lang }), getSession()]);
 
   if (result.status === "unauthorized") {
     return <StepsGate goalId={goalId} />;
@@ -104,7 +120,7 @@ async function StepsContent({ params }: Props) {
   // wait without its card until the run names it.
   const [initialPlan, deck] = await Promise.all([
     (result.onboarding.steps[0] ?? "plan") === "plan" ? readRevealedPlan(goalId) : null,
-    warmUp?.status === "ready" ? safeAsync(() => getWarmUp(warmUp.id)) : null,
+    warmUp?.status === "ready" ? safeAsync(() => loadWarmUp(warmUp.id)) : null,
   ]);
 
   return (

@@ -102,7 +102,8 @@ const nextConfig: NextConfig = {
   experimental: {
     authInterrupts: true,
     // The API enables Cache Components for request deduplication, not to require every auth page to navigate instantly.
-    instantInsights: { validationLevel: "manual-warning" },
+    instantInsights: { validationLevel: "experimental-error" },
+    prerenderEarlyExit: false,
     turbopackRustReactCompiler: true,
     typedEnv: true,
   },

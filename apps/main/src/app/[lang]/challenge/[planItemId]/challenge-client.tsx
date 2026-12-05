@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "@/i18n/navigation";
+import { noteAppWrite } from "@/lib/http/app-write-ledger";
+import { useReadAgainAfterWrites } from "@/lib/http/use-read-again-after-writes";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { readMockWriting } from "@/lib/mocks/read-mock-writing";
 import { requestQuestionWriting } from "@/lib/questions/question-writing";
@@ -28,6 +30,7 @@ import {
   startChallengeAction,
   undoChallengeMoveAction,
 } from "./challenge-actions";
+import { ChallengeSkeleton } from "./challenge-skeleton";
 
 function getBlockHref({
   blockId,
@@ -98,6 +101,7 @@ function ChallengeVisit({
   const page = useMemo(() => ({ locale, sessionId }), [locale, sessionId]);
   const [writing, setWriting] = useState<Writing | null>(null);
   const [rereading, startRereading] = useTransition();
+  const waiting = useReadAgainAfterWrites(challenge);
 
   const { actions, openWritten, startAfterWriting } = useMemo(() => {
     const open = (started: Pick<ChallengeDestination, "blockId" | "kind">): StartOutcome => {
@@ -113,7 +117,7 @@ function ChallengeVisit({
       here: () => Promise<boolean>,
     ): Promise<StartOutcome | "questionsNeeded"> => {
       const answered = await answerHere(
-        startChallengeAction(planItemId, getLocalTimeZone(), afterWriting),
+        noteAppWrite(startChallengeAction(planItemId, getLocalTimeZone(), afterWriting)),
         here,
       );
 
@@ -230,6 +234,10 @@ function ChallengeVisit({
     }),
     [challenge.blockId, challenge.mock, search],
   );
+
+  if (waiting) {
+    return <ChallengeSkeleton />;
+  }
 
   const screen = { actions, challenge, hrefs, moved, rereading, soundsEnabled };
 

@@ -5,6 +5,7 @@ import { type GenerationRun } from "../generation/generation-run";
 import {
   type OnboardingActions,
   type PlacementAttemptView,
+  type PlacementOutcome,
 } from "../onboarding/onboarding-actions";
 import { OnboardingTask } from "../onboarding/onboarding-frame";
 import { PlacementQuestionScreen } from "../onboarding/steps/placement-question";
@@ -137,6 +138,7 @@ export function PlacementTestFlow({
   actions,
   goalId,
   host,
+  initial,
   offer,
   onLeave,
   onStartLesson,
@@ -147,6 +149,8 @@ export function PlacementTestFlow({
   actions: PlacementTestActions;
   goalId: string;
   host: PlacementTestHost;
+  /** Where the test stood when the page was rendered, so a tap shows it at once. */
+  initial?: PlacementOutcome | null;
   offer: CourseTestOffer;
   /** Leaves the test: onboarding goes on with setup, the Plan is read again. False when it didn't. */
   onLeave: (attemptId?: string) => Promise<boolean>;
@@ -165,6 +169,7 @@ export function PlacementTestFlow({
     analytics,
     canStart: onboarding || offer !== null,
     host,
+    initial,
     onLeave,
     run,
   });

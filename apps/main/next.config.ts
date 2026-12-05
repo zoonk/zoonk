@@ -44,6 +44,7 @@ const movedPageRedirects = localePrefixes.flatMap((prefix) => [
   { destination: `${prefix}/settings/appearance`, permanent: true, source: `${prefix}/language` },
   { destination: `${prefix}/today`, permanent: true, source: `${prefix}/my` },
   { destination: `${prefix}/support`, permanent: true, source: `${prefix}/help` },
+  { destination: `${prefix}/buddy`, permanent: true, source: `${prefix}/buddy/earlier-questions` },
 ]);
 
 /** Link previews made before share cards moved still hold their old addresses. */
@@ -73,6 +74,8 @@ const nextConfig: NextConfig = {
     exposeTestingApiInProductionBuild: isE2E,
     // The root layout sits under `[lang]`, so URLs no route matches need `app/global-not-found.tsx`.
     globalNotFound: true,
+    instantInsights: { validationLevel: "experimental-error" },
+    prerenderEarlyExit: false,
     turbopackRustReactCompiler: true,
     typedEnv: true,
   },

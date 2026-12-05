@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "@/i18n/navigation";
+import { noteAppWrite } from "@/lib/http/app-write-ledger";
+import { useReadAgainAfterWrites } from "@/lib/http/use-read-again-after-writes";
 import { sendStudyAnswer } from "@/lib/session/study-answer-request";
 import { finishStudyBlockAction } from "@/lib/session/study-session-actions";
 import { type CheckpointView } from "@zoonk/core/checkpoints/checkpoint-contract";
@@ -11,18 +13,16 @@ import {
 } from "@zoonk/learn/checkpoints/checkpoint-screen";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
+import { CheckpointSkeleton } from "./checkpoint-skeleton";
 
-export function CheckpointClient({
-  buddy,
-  checkpoint,
-  continueHref,
-  soundsEnabled,
-}: {
+type CheckpointProps = {
   buddy: LearnBuddy;
   checkpoint: CheckpointView;
   continueHref: string;
   soundsEnabled: boolean;
-}) {
+};
+
+function CheckpointVisit({ buddy, checkpoint, continueHref, soundsEnabled }: CheckpointProps) {
   const { blockId, sessionId } = checkpoint;
   const router = useRouter();
 
@@ -46,13 +46,21 @@ export function CheckpointClient({
           : null;
       },
       finish: async () => {
-        const outcome = await finishStudyBlockAction({ ...ids, timeZone: getLocalTimeZone() });
+        const outcome = await noteAppWrite(
+          finishStudyBlockAction({ ...ids, timeZone: getLocalTimeZone() }),
+        );
+
         return outcome.status === "finished" ? outcome.moment : null;
       },
     };
   }, [blockId, router, sessionId]);
 
   const hrefs = useMemo(() => ({ continue: continueHref, exit: "/today" }), [continueHref]);
+  const waiting = useReadAgainAfterWrites(checkpoint);
+
+  if (waiting) {
+    return <CheckpointSkeleton />;
+  }
 
   return (
     // A link back opens the duel as the server has it now; Back and forward keep the screen as it was.
@@ -65,4 +73,9 @@ export function CheckpointClient({
       key={`${router.bfcacheId}:${checkpoint.questions.map((question) => question.itemId).join(",")}`}
     />
   );
+}
+
+export function CheckpointClient(props: CheckpointProps) {
+  const { bfcacheId } = useRouter();
+  return <CheckpointVisit key={bfcacheId} {...props} />;
 }

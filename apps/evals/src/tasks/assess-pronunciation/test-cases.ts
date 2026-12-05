@@ -207,6 +207,17 @@ export const PRONUNCIATION_CLIP_CASES: PronunciationTestCase[] = [
   },
   {
     expected: { flaggedWords: [], stressWords: [] },
+    id: "it-dalla-alla",
+    userInput: {
+      language: "it",
+      learnerLanguage: "pt",
+      spokenText: "Dalla finestra si vede la strada",
+      targetText: "Dalla finestra si vede la strada",
+      transcriberHeard: "Alla finestra si vede la strada",
+    },
+  },
+  {
+    expected: { flaggedWords: [], stressWords: [] },
     id: "es-telefono-alone",
     userInput: {
       language: "es",

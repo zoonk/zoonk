@@ -1,5 +1,5 @@
 import { getAppLocale } from "@/i18n/locale";
-import { getMenu } from "@/lib/menu";
+import { BLOG_LINK } from "@/lib/menu";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
@@ -14,7 +14,6 @@ import { SheetRow } from "@zoonk/learn/_components/sheet-row";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { getSocialProfiles } from "@zoonk/ui/lib/social-profiles";
 import { cn } from "@zoonk/ui/lib/utils";
-import { BLOG_URL } from "@zoonk/utils/url";
 import { AtSignIcon, ExternalLinkIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
@@ -24,10 +23,7 @@ async function getFollowPlaces() {
   const t = await getExtracted();
   const locale = await getAppLocale();
 
-  return [
-    { icon: getMenu("blog").icon, label: t("Blog"), name: "blog", url: BLOG_URL },
-    ...getSocialProfiles(locale),
-  ];
+  return [{ ...BLOG_LINK, label: t("Blog"), name: "blog" }, ...getSocialProfiles(locale)];
 }
 
 /** The places as icons, for the settings aside. */

@@ -1,7 +1,16 @@
+import { Suspense } from "react";
 import { handOverBuddyPage } from "../buddy-first-page";
 import { BuddyPage } from "../buddy-pages";
 
-export default async function NewBuddyConversationPage() {
+async function NewConversation() {
   await handOverBuddyPage(() => Promise.resolve({}));
   return <BuddyPage />;
+}
+
+export default function NewBuddyConversationPage() {
+  return (
+    <Suspense fallback={null}>
+      <NewConversation />
+    </Suspense>
+  );
 }

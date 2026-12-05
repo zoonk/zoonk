@@ -75,7 +75,6 @@ function ConversationRows({ list, onOpen }: { list: BuddyConversationList; onOpe
             href={list.conversationHref(conversation.id)}
             key={conversation.id}
             onClick={onOpen}
-            prefetch="intent"
           >
             <ListRowBody>
               <ListRowContent>

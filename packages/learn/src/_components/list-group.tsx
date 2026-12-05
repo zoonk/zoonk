@@ -1,7 +1,7 @@
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type LearnLinkComponentProps } from "../learn-context";
-import { LearnLink, type LearnPrefetch } from "../learn-link";
+import { LearnLink } from "../learn-link";
 import { SURFACE_CLASS } from "./surface";
 import { TITLE_ROW_CLASS } from "./title-row";
 
@@ -81,7 +81,7 @@ export function ListRowLink({
   href: string;
   lessonWritten?: boolean;
   onClick?: LearnLinkComponentProps["onClick"];
-  prefetch?: LearnPrefetch;
+  prefetch?: LearnLinkComponentProps["prefetch"];
 }) {
   return (
     <LearnLink
@@ -112,7 +112,7 @@ export function ListRowLinkWithAction({
   className?: string;
   href: string;
   lessonWritten?: boolean;
-  prefetch?: LearnPrefetch;
+  prefetch?: LearnLinkComponentProps["prefetch"];
 }) {
   return (
     <div className="flex items-center gap-1" data-slot="list-row-with-action">

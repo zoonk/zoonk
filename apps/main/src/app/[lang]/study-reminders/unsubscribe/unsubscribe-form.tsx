@@ -45,7 +45,7 @@ function UnsubscribeResult({ result }: { result: Result }) {
 
       <BottomBar>
         <BottomBarActions>
-          <EnterLink href={getMenu("reminders").url} link={Link} prefetch={false}>
+          <EnterLink href={getMenu("reminders").url} link={Link}>
             {t("Manage reminders")}
           </EnterLink>
         </BottomBarActions>

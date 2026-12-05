@@ -72,7 +72,6 @@ function SavedLessonRow({
       }
       href={href}
       lessonWritten
-      prefetch="intent"
     >
       <ListRowContent>
         <ListRowTitle>{lesson.title}</ListRowTitle>
@@ -172,7 +171,7 @@ function NothingSaved({
 
       {completed.count > 0 && (
         <ListGroup>
-          <ListRowLink href={completedHref} prefetch="intent">
+          <ListRowLink href={completedHref}>
             <ListRowLeading>
               <ListRowIcon>
                 <HistoryIcon />

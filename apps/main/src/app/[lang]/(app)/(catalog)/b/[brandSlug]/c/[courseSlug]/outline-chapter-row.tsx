@@ -55,7 +55,6 @@ function ChapterLessonLinks({
           <Link
             className={LESSON_LINK_CLASS}
             href={getLessonHref({ ...params, chapterSlug: chapter.slug, lessonSlug: lesson.slug })}
-            prefetch
           >
             {lesson.title}
           </Link>
@@ -126,7 +125,6 @@ export function OutlineChapterRow({
             <Link
               className={CHAPTER_LINK_CLASS}
               href={getChapterHref({ ...params, chapterSlug: chapter.slug })}
-              prefetch
             >
               {chapter.title}
             </Link>
