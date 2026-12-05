@@ -52,6 +52,7 @@ describe(getWeeklyRecap, () => {
       }
 
       const todayWeek = await loadStudyWeek({ goal, localDate: MONDAY });
+
       expect(result.recap.week).toMatchObject({ averageMinutes: minutes, minutes });
       expect(result.recap.lastWeek).toMatchObject({ averageMinutes: minutes, minutes });
       expect(result.recap.days[0]?.minutes).toBe(minutes);
@@ -67,6 +68,7 @@ describe(getWeeklyRecap, () => {
 
     await dailyProgressFixtureMany([{ date: MONDAY, timeSpentSeconds: 600, userId: user.id }]);
     const result = await getWeeklyRecap({ timeZone: "UTC", weekStart: "2026-10-12" });
+
     expect(result.status).toBe("ready");
 
     if (result.status !== "ready") {
@@ -101,6 +103,7 @@ describe(getWeeklyRecap, () => {
     ]);
 
     const empty = await getWeeklyRecap({ goalId: goal.id, weekStart: "2026-10-12" });
+
     expect(empty).toMatchObject({ recap: { week: { daysStudied: [] } }, status: "ready" });
 
     await Promise.all([

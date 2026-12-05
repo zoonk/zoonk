@@ -103,6 +103,7 @@ describe(getPlanRevealToday, () => {
     }
 
     const { today: revealToday } = reveal.result.reveal;
+
     expect(revealToday.blocks.map((block) => block.kind)).toContain("review");
     expect(revealToday).toStrictEqual(today.today.session);
   });
@@ -122,6 +123,7 @@ describe(getPlanRevealToday, () => {
     });
 
     mockSession(other.id);
+
     await expect(getPlanRevealToday(goal.id, "UTC")).resolves.toStrictEqual({ status: "notFound" });
   });
 });

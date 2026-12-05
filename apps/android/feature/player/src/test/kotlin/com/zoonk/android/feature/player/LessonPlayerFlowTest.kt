@@ -980,7 +980,7 @@ class LessonPlayerFlowTest {
         rule.onNodeWithText(appString(R.string.player_verdict_correct)).assertIsDisplayed()
         rule.waitForIdle()
 
-        openAgain()
+        val _ = openAgain()
         rule.waitUntil { api.checks.size == 2 }
 
         assertEquals(

@@ -23,11 +23,14 @@ test("an email sign-in pressed twice before hydration sends one code", async ({ 
     await page.getByLabel(/email/iu).fill(email);
     await next.click();
     await next.click();
+
     await expect(next).toHaveAttribute("data-held", "");
     expect(sends).toHaveLength(0);
+
     await release();
 
     await page.waitForURL(/\/auth\/en\/otp\?email=[^&]+$/u);
+
     await expect(getOTPForEmail(email)).resolves.toMatch(/^\d+$/u);
     expect(sends).toHaveLength(1);
   } finally {

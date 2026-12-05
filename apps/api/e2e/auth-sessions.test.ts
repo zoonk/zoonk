@@ -19,6 +19,7 @@ async function requestEmailCode({ baseURL, email }: { baseURL: string; email: st
   const response = await apiContext.post("/v1/email-sign-in-codes", { data: { email } });
 
   expect(response.status()).toBe(204);
+
   await apiContext.dispose();
 
   const code = await getOTPForEmail(email);
@@ -70,6 +71,7 @@ test.describe("Native session API", () => {
     });
 
     const accountResponse = await bearerContext.get("/v1/me");
+
     expect(accountResponse.status()).toBe(200);
 
     await expect(accountResponse.json()).resolves.toMatchObject({
@@ -88,8 +90,11 @@ test.describe("Native session API", () => {
     });
 
     const read = await bearerContext.get("/v1/me");
+
     expect(read.status()).toBe(200);
+
     const renewed = await prisma.session.findUniqueOrThrow({ where: { token } });
+
     expect(renewed.updatedAt.getTime()).toBeGreaterThan(usedAt.getTime());
 
     expect(renewed.expiresAt.getTime()).toBeGreaterThan(
@@ -97,6 +102,7 @@ test.describe("Native session API", () => {
     );
 
     const signOutResponse = await bearerContext.delete("/v1/sessions/current");
+
     expect(signOutResponse.status()).toBe(204);
     expect(signOutResponse.headers()["set-cookie"]).toBeUndefined();
     await expect(prisma.session.findUnique({ where: { token } })).resolves.toBeNull();
@@ -107,9 +113,11 @@ test.describe("Native session API", () => {
     });
 
     const repeatedSignOutResponse = await retryBearerContext.delete("/v1/sessions/current");
+
     expect(repeatedSignOutResponse.status()).toBe(204);
 
     const signedOutResponse = await bearerContext.get("/v1/me");
+
     expect(signedOutResponse.status()).toBe(401);
 
     await Promise.all([

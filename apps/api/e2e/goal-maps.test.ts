@@ -101,6 +101,7 @@ test.describe("Goal maps API", () => {
     ]);
 
     expect(unauthorized.map((response) => response.status())).toStrictEqual([401, 401, 401, 401]);
+
     await anonymous.dispose();
 
     const [{ apiContext }, owner] = await Promise.all([
@@ -118,6 +119,7 @@ test.describe("Goal maps API", () => {
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual([404, 404, 404, 400]);
+
     await apiContext.dispose();
   });
 
@@ -135,6 +137,7 @@ test.describe("Goal maps API", () => {
     const path = `/v1/goals/${goal.id}/refresh-practice`;
 
     const nothing = await apiContext.post(path, { data: { timeZone: "UTC" } });
+
     expect(nothing.status()).toBe(422);
 
     await learnerSkillFixture({
@@ -148,12 +151,15 @@ test.describe("Goal maps API", () => {
     });
 
     const first = await apiContext.post(path, { data: { timeZone: "UTC" } });
+
     expect(first.status()).toBe(201);
 
     const created = areaPracticeResponseSchema.parse(await first.json());
+
     expect(created.block.status).toBe("pending");
 
     const again = await apiContext.post(path, { data: { timeZone: "UTC" } });
+
     expect(areaPracticeResponseSchema.parse(await again.json()).block.id).toBe(created.block.id);
 
     await apiContext.dispose();
@@ -168,6 +174,7 @@ test.describe("Goal maps API", () => {
     const unfinished = await createCourseGoal({ userId: user.id });
 
     const early = await apiContext.post(`/v1/goals/${unfinished.goal.id}/next-level`);
+
     expect(early.status()).toBe(409);
 
     const { course, goal } = await createCourseGoal({
@@ -181,6 +188,7 @@ test.describe("Goal maps API", () => {
     expect(map.next?.nextLevel).toMatchObject({ courseId: course.id, level: "beginner" });
 
     const response = await apiContext.post(`/v1/goals/${goal.id}/next-level`);
+
     expect(response.status()).toBe(201);
 
     const body: unknown = await response.json();
@@ -190,6 +198,7 @@ test.describe("Goal maps API", () => {
     });
 
     const finished = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
     expect(finished.status).toBe("completed");
 
     await apiContext.dispose();

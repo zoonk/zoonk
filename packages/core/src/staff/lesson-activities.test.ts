@@ -93,6 +93,7 @@ describe(startLessonActivitiesJob, () => {
     await endLessonActivitiesJob(first.id);
 
     const again = await started(lessonIds);
+
     expect(again.id).not.toBe(first.id);
   });
 
@@ -143,6 +144,7 @@ describe(startLessonActivitiesJob, () => {
     { lessonIds: ids(LESSONS_PER_DAY + 1) },
   ])("refuses an invalid list of lessons", async (input) => {
     await signInProposer();
+
     await expect(startLessonActivitiesJob(input)).resolves.toMatchObject({ status: "invalid" });
   });
 });

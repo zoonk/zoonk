@@ -155,10 +155,12 @@ describe("durable skill graph generation", () => {
     vi.mocked(generateSkillGraphSection).mockImplementation(async ({ params, part }) => {
       expect(params).toMatchObject({ librarySkills: true });
       expect(part.library).toContain(skill.name);
+
       return sectionResult(part.sections[0]!);
     });
 
     const run = await start(skillGraphTestWorkflow, [goal.id, false, true]);
+
     await expect(run.returnValue).resolves.toMatchObject({ courseIdsByKey: { math: course.id } });
     expect(searchSteps).toHaveLength(1);
     expect(decisionSteps).toHaveLength(2);
@@ -189,6 +191,7 @@ describe("durable skill graph generation", () => {
     });
 
     const run = await start(skillGraphTestWorkflow, [goal.id]);
+
     await expect(run.returnValue).resolves.toMatchObject({ graph: { skills: expect.any(Array) } });
     expect(generateSkillGraphFrame).toHaveBeenCalledOnce();
     expect(new Set([...steps.values()].flat()).size).toBe(4);
@@ -314,6 +317,7 @@ describe("durable skill graph generation", () => {
     });
 
     const run = await start(skillGraphTestWorkflow, [goal.id, true]);
+
     await expect(run.returnValue).resolves.toMatchObject({ graph });
 
     expect(
@@ -351,6 +355,7 @@ describe("durable skill graph generation", () => {
       vi.mocked(generateWholeSkillGraph).mockResolvedValue({ ...taskResult(graph), repaired: [] });
 
       const run = await start(skillGraphTestWorkflow, [goal.id]);
+
       await expect(run.returnValue).resolves.toMatchObject({ graph });
       expect(generateSkillGraphFrame).not.toHaveBeenCalled();
       expect(generateSkillGraphSection).not.toHaveBeenCalled();

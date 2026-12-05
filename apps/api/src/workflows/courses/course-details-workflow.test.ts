@@ -80,6 +80,7 @@ describe(courseDetailsWorkflow, () => {
     });
 
     const categories = await prisma.courseCategory.findMany({ where: { courseId: course.id } });
+
     expect(categories.map((item) => item.category).toSorted()).toStrictEqual(["health", "science"]);
 
     expect(vi.mocked(generateCourseIcon).mock.calls[0]?.[0]).toMatchObject({

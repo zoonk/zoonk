@@ -191,9 +191,11 @@ describe(tapCard, () => {
     );
 
     const undone = tapCard(paired.board, { index: 2, side: "right", total: 3 });
+
     expect(undone.board.selected).toStrictEqual({ index: 2, side: "right" });
 
     const moved = tapCard(undone.board, { index: 1, side: "left", total: 3 });
+
     expect(moved.board.pairs).toStrictEqual([-1, 2, -1]);
   });
 });

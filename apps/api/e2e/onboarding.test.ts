@@ -38,6 +38,7 @@ test.describe("Onboarding API", () => {
     ]);
 
     expect(responses.map((response) => response.status())).toEqual([401, 401, 401, 401, 401]);
+
     await apiContext.dispose();
   });
 
@@ -135,6 +136,7 @@ test.describe("Onboarding API", () => {
     });
 
     expect(invalid.status()).toBe(400);
+
     await apiContext.dispose();
   });
 
@@ -190,6 +192,7 @@ test.describe("Onboarding API", () => {
     });
 
     await expect(prisma.goal.count({ where: { userId } })).resolves.toBe(1);
+
     await guestApi.dispose();
   });
 

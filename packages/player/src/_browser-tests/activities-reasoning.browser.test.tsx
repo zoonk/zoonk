@@ -60,6 +60,7 @@ describe("reasoning activities", () => {
       });
 
       const group = page.getByRole("button", { name: "Same substance" });
+
       await expect.element(group).toBeVisible();
 
       const height = group.element().getBoundingClientRect().height;
@@ -97,6 +98,7 @@ describe("reasoning activities", () => {
       await sortCard({ group: "Same substance", item: text });
 
       const group = page.getByRole("button", { name: "Same substance" });
+
       await expect.element(group.getByText("+1", { exact: true })).toBeVisible();
 
       const preview = group.element().querySelector('[data-slot="categorize-preview"]');
@@ -112,11 +114,15 @@ describe("reasoning activities", () => {
 
   it("categorize: every item in its group is right", async () => {
     openActivity({ template: "categorize" });
+
     await expect.element(page.getByText("0 of 3 sorted", { exact: true })).toBeVisible();
+
     await sortCard({ group: "Same substance", item: "Melting ice" });
     await sortCard({ group: "New substance", item: "Rusting iron" });
     await sortCard({ group: "New substance", item: "Burning wood" });
+
     await expect.element(page.getByText("All sorted. Choose a card to move it.")).toBeVisible();
+
     const group = page.getByRole("heading", { name: "Same substance" });
     const board = page.getByRole("figure");
 
@@ -127,6 +133,7 @@ describe("reasoning activities", () => {
 
     await checkActivity();
     await expectVerdict("Correct!");
+
     expect(Math.abs(groupTop() - top)).toBeLessThanOrEqual(1);
     await expect.element(page.getByText("3 of 3 in the right group")).toBeVisible();
   });
@@ -147,6 +154,7 @@ describe("reasoning activities", () => {
     const sameSubstance = page.getByRole("button", { name: "Same substance" });
 
     await sameSubstance.getByText("Melting ice").click();
+
     await expect.element(page.getByText("2 of 3 sorted", { exact: true })).toBeVisible();
     await expect.element(sameSubstance.getByText("Rusting iron", { exact: true })).toBeVisible();
     await expect.element(sameSubstance.getByText("+1", { exact: true })).toBeVisible();
@@ -157,6 +165,7 @@ describe("reasoning activities", () => {
     openActivity({ template: "categorize" });
     await sortCard({ group: "Same substance", item: "Melting ice" });
     await page.getByRole("button", { name: "Undo" }).click();
+
     await expect.element(page.getByText("0 of 3 sorted", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Melting ice", { exact: true })).toBeVisible();
   });
@@ -232,10 +241,12 @@ describe("reasoning activities", () => {
         .filter({ hasText: "Burning wood" });
 
       const label = missed.getByText(longGroup, { exact: true });
+
       await expect.element(label).toBeVisible();
 
       const lines = document.createRange();
       lines.selectNodeContents(label.element());
+
       expect(lines.getClientRects()).toHaveLength(2);
 
       await expect
@@ -302,6 +313,7 @@ describe("reasoning activities", () => {
     await expectCount(formulas, 2);
     await expectMathVisible(formulas.first());
     await expectMathVisible(formulas.last());
+
     await expect.element(reason).not.toMatchTextContent("$");
   });
 
@@ -318,19 +330,25 @@ describe("reasoning activities", () => {
     openActivity({ template: "matchPairs" });
     const libreria = page.getByRole("button", { exact: true, name: "librería" });
     const bookstore = page.getByRole("button", { exact: true, name: "bookstore" });
+
     await expect.element(libreria).toHaveAttribute("aria-keyshortcuts", "1");
     await expect.element(bookstore).toHaveAttribute("aria-keyshortcuts", "5");
 
     await press("2");
     await press("6");
     const pregnant = page.getByRole("button", { name: "pregnant, matched" });
+
     await expect.element(pregnant).toBeDisabled();
     await expect.element(pregnant).not.toHaveAttribute("aria-keyshortcuts");
 
     await press("1");
+
     await expect.element(libreria).toHaveAttribute("aria-pressed", "true");
+
     await press("6");
+
     await expect.element(libreria).toHaveAttribute("aria-pressed", "true");
+
     await press("5");
 
     await expect
@@ -341,15 +359,20 @@ describe("reasoning activities", () => {
   it("match pairs: Escape lets go of a picked card and stays, and leaves once nothing is picked", async () => {
     const { onExit } = openActivity({ template: "matchPairs" });
     const libreria = page.getByRole("button", { exact: true, name: "librería" });
+
     await expect.element(libreria).toHaveAttribute("aria-keyshortcuts", "1");
 
     await pressOnPage("1");
+
     await expect.element(libreria).toHaveAttribute("aria-pressed", "true");
+
     await press("Escape");
+
     await expect.element(libreria).toHaveAttribute("aria-pressed", "false");
     expect(onExit).not.toHaveBeenCalled();
 
     await press("Escape");
+
     await expect.poll(() => onExit).toHaveBeenCalledOnce();
   });
 
@@ -375,6 +398,7 @@ describe("reasoning activities", () => {
   it("match pairs: after a wrong pair the first card stays picked, and Explain names the miss beside a board that marks its pair", async () => {
     openActivity({ template: "matchPairs" });
     await matchCards("embarazada", "success");
+
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeDisabled();
     await expect.element(page.getByRole("button", { name: /^Check/u })).not.toBeInTheDocument();
 
@@ -423,11 +447,13 @@ describe("reasoning activities", () => {
         });
 
         await matchCards("embarazada", "success");
+
         await expect.element(page.getByText(/Not quite/u)).not.toBeInTheDocument();
 
         await page.getByRole("button", { exact: true, name: "pregnant" }).click();
         await matchCards("librería", "folder");
         const note = page.getByText(why, { exact: true });
+
         await expect.element(note).toBeInTheDocument();
 
         await expect
@@ -488,6 +514,7 @@ describe("reasoning activities", () => {
     await checkActivity();
     await expectVerdict("Correct!");
     const explain = await openExplain();
+
     await expect.element(explain.getByText("It names the speed.")).toBeVisible();
   });
 
@@ -500,6 +527,7 @@ describe("reasoning activities", () => {
     await checkActivity();
     await expectVerdict("Not quite");
     const explain = await openExplain();
+
     await expect.element(explain.getByText("Stronger evidence")).toBeVisible();
     await expect.element(explain.getByText("It is about Rosaline.")).toBeVisible();
   });
@@ -510,6 +538,7 @@ describe("reasoning activities", () => {
     await checkActivity();
     await expectVerdict("Correct!");
     const explain = await openExplain();
+
     await expect.element(explain.getByText("120 × 0.8 = 96, not 100.")).toBeVisible();
   });
 
@@ -519,6 +548,7 @@ describe("reasoning activities", () => {
     await checkActivity();
     await expectVerdict("Not quite");
     const explain = await openExplain();
+
     await expect.element(explain.getByText("The wrong step is step 2.")).toBeVisible();
   });
 
@@ -575,9 +605,12 @@ describe("reasoning activities with only a keyboard", () => {
     });
 
     renderLessonPlayer({ lesson: buildLesson([step]) });
+
     await expect.element(page.getByText("Drawing the picture…")).toBeVisible();
     await expect.element(page.getByText("0 of 3 sorted", { exact: true })).toBeVisible();
+
     await pressOnPage("1");
+
     await expect.element(page.getByText("1 of 3 sorted", { exact: true })).not.toBeInTheDocument();
     await expect.element(page.getByText("0 of 3 sorted", { exact: true })).toBeVisible();
   });
@@ -588,9 +621,12 @@ describe("reasoning activities with only a keyboard", () => {
     await sortCard({ group: "New substance", item: "Rusting iron" });
     await focusOn(page.getByRole("button", { name: "Undo" }));
     await press("Enter");
+
     await expect.element(page.getByRole("button", { name: "Undo" })).toHaveFocus();
+
     await press("1");
     await press("1");
+
     await expect.element(page.getByText("All sorted. Choose a card to move it.")).toHaveFocus();
   });
 
@@ -600,14 +636,18 @@ describe("reasoning activities with only a keyboard", () => {
     await press("2");
     await press("1");
     await press("1");
+
     await expect.element(page.getByText("All sorted. Choose a card to move it.")).toHaveFocus();
+
     await press("Enter");
     await expectVerdict("Correct!");
   });
 
   it("categorize: Escape closes a card's menu and stays on the activity", async () => {
     const { onExit } = openActivity({ template: "categorize" });
+
     await expect.element(page.getByText("0 of 3 sorted", { exact: true })).toBeVisible();
+
     await pressOnPage("2");
     await press("1");
     await press("1");
@@ -615,8 +655,11 @@ describe("reasoning activities with only a keyboard", () => {
     await press("Enter");
 
     const moveToNew = page.getByRole("menuitem", { name: "New substance" });
+
     await expect.element(moveToNew).toBeVisible();
+
     await press("Escape");
+
     await expect.element(moveToNew).not.toBeInTheDocument();
 
     await expect

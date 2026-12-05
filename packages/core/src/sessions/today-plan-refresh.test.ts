@@ -47,6 +47,7 @@ describe("building today's session from a plan with missed days", () => {
     expect(result.status).toBe("ready");
 
     const changes = await prisma.planChange.findMany({ where: { planId: plan.id } });
+
     expect(changes).toMatchObject([{ kind: "missedDays" }]);
 
     // Next.js forbids render-time tag invalidation, including work scheduled with after().

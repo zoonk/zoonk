@@ -50,7 +50,7 @@ function subject(name: string, group: string, passage: string) {
 
 type Scoring = NonNullable<ReturnType<typeof blueprintExtraction>["mock"]>["scoring"];
 
-function extractionWith(scoring: Partial<Scoring>, written = "Prova discursiva") {
+function extractionWith(scoring: Partial<Scoring>, written = "Prova discursiva", total?: number) {
   const base = blueprintExtraction();
 
   return {
@@ -59,6 +59,7 @@ function extractionWith(scoring: Partial<Scoring>, written = "Prova discursiva")
       ...base.mock,
       passages: cite(LINES.penalty),
       scoring: { ...base.mock.scoring, method: "wrongCancelsRight" as const, ...scoring },
+      totalQuestions: total ?? base.mock.totalQuestions,
     },
     subjects: [
       subject("Língua Portuguesa", P1, LINES.p1Subject),
@@ -71,13 +72,15 @@ function extractionWith(scoring: Partial<Scoring>, written = "Prova discursiva")
 function readScoring({
   keep = () => true,
   scoring,
+  total,
   written,
 }: {
   keep?: (id: string) => boolean;
   scoring: Partial<Scoring>;
+  total?: number;
   written?: string;
 }) {
-  const extraction = extractionWith(scoring, written);
+  const extraction = extractionWith(scoring, written, total);
   const facts = listBlueprintFacts({ documents: DOCUMENTS, extraction });
 
   return toBlueprintContent({
@@ -232,6 +235,70 @@ describe("the points a notice gives", () => {
 
     expect(scoring?.marking?.map((row) => row.part)).toStrictEqual([P2]);
     expect(scoring?.parts?.map((part) => part.name)).toStrictEqual([P2, P3]);
+  });
+
+  it("scores the whole exam by a row of a part that holds every objective question", () => {
+    const first = { ...PART_P1, name: "Parte 1", passages: cite(LINES.p1), questions: 100 };
+    const row = { ...ROW_P1, part: "Parte 1" };
+
+    expect(
+      readScoring({ scoring: { marking: [row], parts: [first] }, total: 100 })?.marking,
+    ).toMatchObject([{ part: null, points: 1, questions: 40 }]);
+
+    expect(
+      readScoring({ scoring: { marking: [row], parts: [first] }, total: 120 })?.marking,
+    ).toBeUndefined();
+  });
+
+  it("never widens a written test's row to the whole exam, though its count matches", () => {
+    const written = { ...PART_P3, name: "Parte escrita", questions: 100 };
+    const row = { ...ROW_P1, part: "Parte escrita", points: 10 };
+    const base = extractionWith({ marking: [row], parts: [written] }, undefined, 100);
+    const [objective] = base.mock!.sections;
+
+    const extraction = {
+      ...base,
+      mock: {
+        ...base.mock!,
+        sections: [objective!, { ...objective!, kind: "written" as const, name: "Parte escrita" }],
+      },
+    };
+
+    const facts = listBlueprintFacts({ documents: DOCUMENTS, extraction });
+
+    const content = toBlueprintContent({
+      documents: DOCUMENTS,
+      extraction,
+      facts,
+      noticeUrl: null,
+      sourceHash: "hash",
+      supportedIds: facts.map((fact) => fact.id),
+    });
+
+    expect(content.structure.mock?.scoring.marking).toBeUndefined();
+  });
+
+  it("keeps rows that score different selections of one format without their counts", () => {
+    const single = { ...ROW_P1, format: "multipleChoice" as const, questions: null, select: 1 };
+    const double = { ...single, points: 2, select: 2 };
+
+    const scoring = readScoring({ scoring: { marking: [single, double] } });
+
+    expect(scoring?.marking).toMatchObject([
+      { points: 1, select: 1 },
+      { points: 2, select: 2 },
+    ]);
+  });
+
+  it("drops a row for some of its part's questions when the check didn't support its count", () => {
+    const twoPoint = { ...ROW_P1, points: 2, questions: 10 };
+
+    const scoring = readScoring({
+      keep: (id) => id !== "mock.scoring.marking.0.questions",
+      scoring: { marking: [ROW_P1, twoPoint] },
+    });
+
+    expect(scoring?.marking).toMatchObject([{ part: P1, points: 2, questions: 10 }]);
   });
 
   it("drops a minimum above its test's maximum or over 100%, and a test with nothing left", () => {
@@ -403,6 +470,7 @@ describe("exact point deductions", () => {
     const penalty = row ? getMarkingPenalty(row) : null;
 
     expect(penalty).toBeDefined();
+
     const item = { part: null, points: 3, wrongPenalty: penalty ?? 0 };
 
     const answers = Array.from({ length: 10 }, (_, index) => ({
@@ -493,6 +561,7 @@ describe("stated decimal deductions", () => {
     { points: 10, wrongPoints: 2.45 },
   ])("stores the cited $wrongPoints deduction unchanged for $points point items", (row) => {
     const scoring = readScoring({ scoring: { marking: [{ ...ROW_P1, ...row }] } });
+
     expect(scoring?.marking?.[0]?.wrongPoints).toBe(row.wrongPoints);
   });
 });

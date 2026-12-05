@@ -116,9 +116,12 @@ describe("learning profile request facts", () => {
     ]);
 
     mockSession(owner.id);
+
     await expect(getActiveGoalId()).resolves.toBe(first.id);
     await expect(getLearningProfile()).resolves.toMatchObject({ activeGoalId: null });
+
     await learningProfileFixture({ activeGoalId: null, userId: owner.id });
+
     await expect(getActiveGoalId()).resolves.toBe(first.id);
 
     const list = await countDatabaseStatements(listCurrentUserGoals);
@@ -136,11 +139,16 @@ describe("learning profile request facts", () => {
 
     const guest = await userFixture();
     mockGuestSession(guest.id);
+
     await expect(getActiveGoalId()).resolves.toBeNull();
+
     const goal = await goalFixture({ userId: guest.id });
+
     await expect(getActiveGoalId()).resolves.toBe(goal.id);
+
     const error = new Error("session unavailable");
     mockSessionFailure(error);
+
     await expect(getActiveGoalId()).rejects.toBe(error);
     await expect(getLearningProfile()).rejects.toBe(error);
     await expect(listCurrentUserGoals()).rejects.toBe(error);
@@ -213,7 +221,9 @@ describe("learning profile request facts", () => {
     );
 
     expect(reads.writes).toBe(0);
+
     const [memory, current, exported] = reads.result;
+
     expect(memory?.facts.map((row) => row.id)).toStrictEqual([fact.id]);
     expect(current).toMatchObject({ insight: { id: insight.id }, status: "ready" });
     expect(exported.exportedAt).toStrictEqual(instant);

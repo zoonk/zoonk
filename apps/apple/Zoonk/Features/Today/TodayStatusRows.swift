@@ -23,8 +23,10 @@ struct TodayStatusSection: View {
             EmptyView()
           }
           .disclosureChevron()
+          .paddedAsDividedRow()
         }
         .tint(.primary)
+        .padsItselfAsDividedRow()
       }
 
       if let shown = view.allowance?.shown("lessonStart") {

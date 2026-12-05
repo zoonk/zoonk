@@ -299,13 +299,17 @@ describe("guest keyed-row linking", () => {
     }
 
     const outcomes = await linking;
+
     expect(outcomes).toMatchObject([{ status: "fulfilled" }, { status: "fulfilled" }]);
+
     const accountRows = await readRows({ table, userId: accountId });
+
     expect(accountRows).toHaveLength(1);
 
     expect(sourceRows.map((row) => ({ ...row, userId: accountId }))).toContainEqual(accountRows[0]);
 
     const remainingRows = await Promise.all(userIds.map((userId) => readRows({ table, userId })));
+
     expect(remainingRows).toStrictEqual([[], []]);
   });
 
@@ -325,6 +329,7 @@ describe("guest keyed-row linking", () => {
       );
 
       const accountRows = await readRows({ table, userId: accountId });
+
       expect(accountRows).toHaveLength(2);
       expect(accountRows).toContainEqual(accountRow);
       expect(accountRows).toContainEqual({ ...uniqueRow, userId: accountId });

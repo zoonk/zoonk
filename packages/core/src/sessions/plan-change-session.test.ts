@@ -153,6 +153,7 @@ describe("today's session after a plan change", () => {
     };
 
     const before = await todayLessons();
+
     expect(before.some((lessonId) => basics.has(lessonId))).toBe(true);
 
     const chapterId = library.chapters[0]?.id ?? "";
@@ -180,6 +181,7 @@ describe("today's session after a plan change", () => {
     vi.setSystemTime(new Date("2026-10-01T12:00:00Z"));
 
     const next = await todayLessons();
+
     expect(next.length).toBeGreaterThan(0);
     expect(next.some((lessonId) => basics.has(lessonId))).toBe(false);
   });

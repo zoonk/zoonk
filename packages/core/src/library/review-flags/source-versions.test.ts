@@ -284,6 +284,7 @@ describe("content written while its source changes", () => {
     await expect(write()).resolves.toBe(1);
 
     const item = await prisma.item.findFirstOrThrow({ where: { sourceId: law.id } });
+
     await expect(listOpenFlags({ itemId: item.id })).resolves.toHaveLength(1);
   });
 
@@ -446,6 +447,7 @@ describe("content written while its source changes", () => {
     }
 
     const settled = await Promise.allSettled([noticing, publishing]);
+
     expect(settled.map((result) => result.status)).toStrictEqual(["fulfilled", "fulfilled"]);
     await expect(listOpenFlags({ lessonId: lesson.id })).resolves.toHaveLength(1);
   });

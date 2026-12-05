@@ -293,7 +293,7 @@ describe(preparePlanPlacement, () => {
     expect(start).toHaveBeenCalledWith(
       placementItemsWorkflow,
       [{ analytics: context.analytics, goalId: goal.id, waitsForNotice: false }],
-      { experimental_hook: { token: `placement-items:${goal.id}` } },
+      { hook: { token: `placement-items:${goal.id}` } },
     );
 
     expect(generatePlacementItems).not.toHaveBeenCalled();
@@ -452,6 +452,7 @@ describe(placementItemsWorkflow, () => {
     await placementItemsWorkflow(owed.input);
 
     const picks = vi.mocked(generatePlacementItems).mock.calls.flatMap(([params]) => params.skills);
+
     expect(picks.length).toBeGreaterThan(0);
     expect(picks.every((pick) => pick.quickCount === 0 && pick.tapCount > 0)).toBe(true);
   });
@@ -483,6 +484,7 @@ describe(placementItemsWorkflow, () => {
     expect(calls.every((params) => params.quickFormat === "multipleChoice")).toBe(true);
 
     const firstPick = calls.filter((params) => params.serviceTier === "priority");
+
     expect(new Set(firstPick.map((params) => params.skills[0]?.name)).size).toBe(1);
 
     const solveTiers = vi
@@ -654,7 +656,7 @@ describe(placementItemsWorkflow, () => {
             need: { questionsPerSkill: 8, skillIds },
           },
         ],
-        { experimental_hook: { token: `short-plan-practice:${goal.id}` } },
+        { hook: { token: `short-plan-practice:${goal.id}` } },
       ],
     ]);
   });
@@ -701,6 +703,7 @@ describe(placementItemsWorkflow, () => {
 
     vi.mocked(sleep).mockImplementationOnce(async () => {
       expect(generatePlacementItems).not.toHaveBeenCalled();
+
       await prisma.goal.update({ data: { details: { level: "none" } }, where: { id: goal.id } });
       mockHookConflict(null);
     });
@@ -814,6 +817,7 @@ describe(placementItemsWorkflow, () => {
 
     vi.mocked(generatePlacementItems).mockClear();
     await preparePlacementItems({ ...context, goalId: goal.id, skillIds });
+
     expect(generatePlacementItems).not.toHaveBeenCalled();
   });
 });

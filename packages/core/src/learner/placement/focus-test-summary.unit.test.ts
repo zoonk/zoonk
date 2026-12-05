@@ -61,6 +61,7 @@ describe(readTodayFocusTest, () => {
 
   it("says nothing for a goal that isn't an exam", () => {
     const goal = { ...examGoal(untouched), kind: "learn" as const };
+
     expect(readTodayFocusTest({ ...DAY_THREE, goal })).toBeNull();
   });
 });

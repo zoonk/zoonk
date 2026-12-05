@@ -440,6 +440,7 @@ describe("profile write analytics", () => {
     });
 
     await flush();
+
     expect(trackServerEvent).not.toHaveBeenCalled();
   });
 
@@ -480,6 +481,7 @@ describe("profile write analytics", () => {
     });
 
     await flush();
+
     expect(trackServerEvent).not.toHaveBeenCalled();
   });
 

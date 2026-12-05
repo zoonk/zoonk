@@ -277,7 +277,7 @@ describe(readLessonLaws, () => {
     );
 
     getStartMock().mockImplementation(async (_workflow, _args, options) => {
-      const token = options?.experimental_hook?.token ?? "";
+      const token = options?.hook?.token ?? "";
       const holder = holders.get(token);
 
       if (holder) {

@@ -24,6 +24,7 @@ test.describe("Content country", () => {
     ).toBeVisible();
 
     const continueButton = page.getByRole("button", { name: "Continue" });
+
     await expect(continueButton).toBeDisabled();
 
     const another = page.getByRole("button", { name: "Another country" });
@@ -32,9 +33,11 @@ test.describe("Content country", () => {
     const picker = page.getByRole("dialog", { name: "Country" });
     await picker.getByRole("combobox", { name: "Search countries" }).fill("port");
     await picker.getByRole("option", { name: "Portugal" }).click();
+
     await expect(picker).toBeHidden();
 
     const portugal = page.getByRole("radio", { name: "Portugal" });
+
     await expect(portugal).toBeChecked();
     await expect(portugal).toBeFocused();
 
@@ -48,12 +51,15 @@ test.describe("Content country", () => {
       .toBeNull();
 
     await continueButton.click();
+
     await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeVisible();
 
     const saved = await readGoal();
+
     expect(saved.contentCountry).toBe("PT");
 
     const answered = isJsonObject(saved.details) ? saved.details.answered : null;
+
     expect(answered).toContain("contentCountry");
 
     const profile = await prisma.userLearningProfile.findUnique({
@@ -92,7 +98,9 @@ test.describe("Content country", () => {
       await page.goto("/plan");
       await page.getByRole("button", { name: "Adjust plan" }).click();
       const editor = page.getByRole("dialog", { name: "Adjust plan" });
+
       await expect(editor.getByText("Português (Brasil)")).toBeVisible();
+
       await editor.getByRole("button", { name: "Portugal" }).click();
 
       const picker = page.getByRole("dialog", { name: "Country" });
@@ -101,19 +109,24 @@ test.describe("Content country", () => {
       await picker.getByRole("option", { name: "Alemanha" }).click();
 
       const confirm = page.getByRole("alertdialog", { name: "Change country?" });
+
       await expect(confirm).toContainText("New country: Alemanha.");
+
       await confirm.getByRole("button", { name: "Cancel" }).click();
+
       await expect(confirm).toBeHidden();
       await expect(picker).toBeVisible();
       expect(await readCountry()).toBe("PT");
 
       await picker.getByRole("option", { name: "Alemanha" }).click();
       await confirm.getByRole("button", { name: "Change country" }).click();
+
       await expect(picker).toBeHidden();
       await expect.poll(readCountry).toBe("DE");
 
       await expect(editor.getByRole("button", { name: "Alemanha" })).toBeVisible();
       await expect(editor.getByText("Português (Brasil)")).toHaveCount(0);
+
       await page.keyboard.press("Escape");
 
       await expect(page.getByText("Getting your new plan ready")).toBeVisible();

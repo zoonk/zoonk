@@ -217,6 +217,7 @@ describe("the tutor beyond lessons", () => {
       });
 
       const reasons = "today" in snapshot ? snapshot.today?.items.map((item) => item.reason) : [];
+
       expect(reasons).toContain("newSkill");
 
       mockSession(other.id);

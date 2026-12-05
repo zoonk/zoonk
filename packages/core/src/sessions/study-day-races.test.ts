@@ -75,6 +75,7 @@ describe("the explicit study-day open", () => {
     expect(sessions).toHaveLength(5);
     expect(sessions.filter((result) => result.created)).toHaveLength(1);
     expect(new Set(sessions.map((result) => result.sessionId)).size).toBe(1);
+
     const [first] = sessions;
 
     if (!first) {

@@ -158,8 +158,11 @@ describe(listeningSetsWorkflow, () => {
     });
 
     const calls = vi.mocked(writeListeningSet).mock.calls;
+
     expect(calls).toHaveLength(3);
+
     const firstTask = calls[0]?.[0].task;
+
     expect(calls.filter(([{ task }]) => task === firstTask)).toHaveLength(2);
     expect(calls.every(([, redraft]) => redraft === false)).toBe(true);
     expect(solveItems).toHaveBeenCalledTimes(2);

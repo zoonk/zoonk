@@ -71,6 +71,7 @@ describe(sinLabelPlacement, () => {
 
     expect(placement.baseline).toBe("middle");
     expect(placement.point.y).toBe((phoneCenter.y + phonePoint.y) / 2);
+
     const box = boxOf(placement, label);
 
     expect(Math.hypot(box.left - phoneCenter.x, box.bottom - phoneCenter.y)).toBeGreaterThan(
@@ -99,6 +100,7 @@ describe(sinLabelPlacement, () => {
 
   it("keeps a label beside its leg off the circle's line", () => {
     const label = { height: 17, width: 66 };
+
     expect(crossesCircle(boxOf(place(60, label, 576), label))).toBe(false);
   });
 

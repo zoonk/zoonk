@@ -122,6 +122,7 @@ describe(getLearnerSummary, () => {
 
   it("is null for a visitor", async () => {
     mockSession(null);
+
     await expect(getLearnerSummary()).resolves.toBeNull();
   });
 

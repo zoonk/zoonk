@@ -77,6 +77,7 @@ test.describe("Content generation API", () => {
     expect(replaced.generationId).not.toBe(stoppedRunId);
 
     const missing = await api.post(`/v1/library/lessons/${randomUUID()}/generations`);
+
     expect(missing.status()).toBe(404);
 
     await api.dispose();
@@ -131,6 +132,7 @@ test.describe("Content generation API", () => {
     expect(afterEnd).toStrictEqual({ preparationId: expect.any(String) });
 
     const hidden = await other.api.post(`/v1/study-sessions/${running.id}/preparations`);
+
     expect(hidden.status()).toBe(404);
 
     await Promise.all([api.dispose(), other.api.dispose()]);
@@ -199,6 +201,7 @@ test.describe("Content generation API", () => {
     ).resolves.toStrictEqual({ preparationId: expect.any(String) });
 
     const hidden = await other.api.post(`/v1/goals/${goal.id}/lesson-preparations`);
+
     expect(hidden.status()).toBe(404);
 
     await Promise.all([api.dispose(), other.api.dispose()]);
@@ -301,6 +304,7 @@ test.describe("Content generation API", () => {
     expect(response.headers().location).toBe(`/v1/generations/${generation.generationId}`);
 
     const hidden = await other.api.post(`/v1/goals/${goal.id}/generations`);
+
     expect(hidden.status()).toBe(404);
 
     await expect(

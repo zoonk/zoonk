@@ -215,9 +215,12 @@ describe("linking a resolved course edition", () => {
 
     await save(true);
     await save(true);
+
     await expect(read()).resolves.toHaveProperty("graph.editionCandidate", true);
+
     await save(false);
     await save(true);
+
     await expect(read()).resolves.not.toHaveProperty("graph.editionCandidate");
   });
 

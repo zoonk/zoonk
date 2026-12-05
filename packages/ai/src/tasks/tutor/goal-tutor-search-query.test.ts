@@ -224,6 +224,7 @@ describe(buildSearchQueries, () => {
     ]);
 
     const thisYear = new Date().getUTCFullYear();
+
     expect(build(sources, [`edital OAB ${thisYear}`])).toStrictEqual([`edital OAB ${thisYear}`]);
   });
 

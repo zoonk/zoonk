@@ -151,6 +151,7 @@ describe("a mock's listening section", () => {
     });
 
     const writing = await listMockPrepWrites({ goalId: goal.id });
+
     expect(writing).toMatchObject({ papers: [], urgentShort: false });
 
     const repeated = await start();

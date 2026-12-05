@@ -190,6 +190,7 @@ describe(moveWeeklyChallenge, () => {
 
       const before = await readBlock();
       const { skipRevision, skippedAt } = readBlockPayload(before);
+
       expect(skippedAt).toBe(CHALLENGE_DAY.toISOString());
 
       await expect(getChallenge({ input, planItemId: challenge.id })).resolves.toMatchObject({
@@ -209,6 +210,7 @@ describe(moveWeeklyChallenge, () => {
       }
 
       const movedBlock = await readBlock();
+
       expect(movedBlock.status).toBe("skipped");
       expect(readBlockPayload(movedBlock).skippedAt).toBeUndefined();
 

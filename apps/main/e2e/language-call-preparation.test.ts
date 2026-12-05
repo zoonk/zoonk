@@ -126,6 +126,7 @@ test.describe("Language calls written ahead", () => {
 
     run.failing = false;
     await page.getByRole("button", { name: "Try again" }).click();
+
     await expect(page.getByText("Getting your call ready")).toBeVisible();
 
     await writeB1Call(renting.id);

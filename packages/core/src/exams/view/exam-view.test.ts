@@ -249,9 +249,11 @@ describe("exam screen", () => {
     };
 
     await startFinalStretch("2026-10-07");
+
     await expect(stages()).resolves.toStrictEqual(["preparing", "preparing"]);
 
     await startFinalStretch("2026-09-28");
+
     await expect(stages()).resolves.toStrictEqual(["finalStretch", "finalStretch"]);
   });
 

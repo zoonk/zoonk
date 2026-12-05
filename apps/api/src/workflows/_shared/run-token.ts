@@ -56,7 +56,7 @@ async function startOrFindHolder<TArgs extends unknown[]>(
   token: string,
 ): Promise<StartedRun> {
   try {
-    const run = await start(workflow, args, { experimental_hook: { token } });
+    const run = await start(workflow, args, { hook: { token } });
     return { runId: run.runId, stopped: false };
   } catch (error) {
     if (HookConflictError.is(error) && error.conflictingRunId) {

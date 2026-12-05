@@ -82,12 +82,14 @@ describe("shared test-out notices", () => {
     );
 
     const retry = () => markPlanItemsTestedOut({ ...input, items: [] });
+
     await expect(retry()).resolves.toMatchObject({ changeId: null, planItemIds: [] });
 
     const notices = () =>
       prisma.planChange.findMany({ where: { kind: "testedOut", planId: other.plan.id } });
 
     const announced = await notices();
+
     expect(announced).toHaveLength(1);
 
     const skipped = await prisma.planItem.findMany({
@@ -99,6 +101,7 @@ describe("shared test-out notices", () => {
     });
 
     await retry();
+
     await expect(notices()).resolves.toStrictEqual(announced);
 
     const shown = [pending, active, replay, reinforcement];
@@ -158,6 +161,7 @@ describe("shared test-out notices", () => {
       await expect(testOut).resolves.toMatchObject({ changeId: expect.any(String) });
     } finally {
       stop.abort();
+
       await expect(marking).resolves.toBeGreaterThan(1);
     }
 

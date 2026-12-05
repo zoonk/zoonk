@@ -336,6 +336,7 @@ describe("phase checkpoint (boss)", () => {
 
     const shortened = await getCheckpoint(block.id);
     const view = shortened.status === "ready" ? shortened.checkpoint : null;
+
     expect([view?.passMark, view?.questions.length]).toStrictEqual([4, 5]);
 
     await expect(getStudyBlock(ref)).resolves.toMatchObject({
@@ -475,6 +476,7 @@ describe("phase checkpoint (boss)", () => {
     );
 
     const next = await prisma.planItem.findFirstOrThrow({ where: { lessonId: lessons[2]?.id } });
+
     expect(next.status).toBe("todo");
     expect(tomorrow.session.blocks.some((block) => block.lessonId === next.lessonId)).toBe(true);
   });

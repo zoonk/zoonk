@@ -82,6 +82,7 @@ const tryAgain = page.getByRole("button", { name: /^Try again/u });
 
 async function expectOtherVersion(version: string) {
   await feedback.getByRole("button", { name: "Explain" }).click();
+
   await expect.element(explain.getByText("Also correct:")).toBeVisible();
   await expect.element(explain.getByText(version, { exact: true })).toBeVisible();
 }
@@ -123,6 +124,7 @@ describe("word orders", () => {
       );
 
       await expect.element(feedback.getByText(EXPLANATION)).toBeVisible();
+
       await expectOtherVersion(lessonVersion);
     },
   );
@@ -192,13 +194,18 @@ describe("pending word orders", () => {
 
       await placeWords(words);
       await check.click();
+
       await expect.element(check).toHaveAttribute("aria-busy", "true");
       await expect.element(feedback).not.toBeInTheDocument();
+
       const sent = checkStep.mock.calls[0]?.[0];
+
       expect(sent).toBeDefined();
+
       reply.resolve(await server.checkStep(sent!));
 
       await expect.element(feedback.getByText("Correct!")).toBeVisible();
+
       await expectOtherVersion(kind === "reading" ? SENTENCE : TRANSLATION);
     },
   );
@@ -228,17 +235,23 @@ describe("pending word orders", () => {
       );
 
       await check.click();
+
       await expect.element(check).toHaveAttribute("aria-busy", "true");
       await expect.element(feedback).not.toBeInTheDocument();
+
       first.resolve(await server.checkStep(checkStep.mock.calls[0]![0]));
       await expectFirstMiss();
 
       await tryAgain.click();
+
       await expect.element(feedback).not.toBeInTheDocument();
 
       await check.click();
+
       await expect.element(check).toHaveAttribute("aria-busy", "true");
+
       second.resolve(await server.checkStep(checkStep.mock.calls[1]![0]));
+
       await expect.element(feedback.getByText("Not quite")).toBeVisible();
 
       await expect
@@ -272,8 +285,10 @@ describe("pending word orders", () => {
       const words = ["ônibus", "o", "Quando", "chovia,", "chegou."];
       await placeWords(words);
       await check.click();
+
       await expect.element(feedback.getByText("Not quite")).toBeVisible();
       await expect.element(feedback.getByText(/^Right answer:.*chegou\.$/u)).toBeVisible();
+
       await page.getByRole("button", { name: "Ask Pip" }).click();
 
       await expect
@@ -297,6 +312,7 @@ describe("pending word orders", () => {
 
       await placeWords(["Quando", "pioveva", "l'autobus", "è", "arrivato"]);
       await check.click();
+
       await expect.element(feedback.getByText("Correct!")).toBeVisible();
     },
   );
@@ -327,10 +343,12 @@ describe("pending word orders", () => {
 
     await placeWords(WRONG_ORDER);
     await check.click();
+
     await expect.element(check).toHaveAttribute("aria-busy", "true");
 
     const answer = page.getByRole("group", { name: "Your answer" });
     const firstPlaced = answer.getByRole("button", { name: "Position 1: pioveva. Tap to remove." });
+
     await expect.element(firstPlaced).toBeDisabled();
 
     await expect
@@ -342,8 +360,11 @@ describe("pending word orders", () => {
       .toBeDisabled();
 
     reply.resolve({ status: "failed" });
+
     await expect.element(page.getByText(CHECK_FAILED)).toBeVisible();
+
     await firstPlaced.click();
+
     await expect.element(answer.getByRole("button", { name: /pioveva/u })).not.toBeInTheDocument();
   });
 
@@ -366,9 +387,12 @@ describe("pending word orders", () => {
 
       await placeWords(WRONG_ORDER);
       await check.click();
+
       await expect.element(page.getByText(CHECK_FAILED)).toBeVisible();
       expect(checkStep).toHaveBeenCalledOnce();
+
       const first = checkStep.mock.calls[0]![0];
+
       expect(first.attemptId).toStrictEqual(expect.any(String));
 
       await page
@@ -378,17 +402,23 @@ describe("pending word orders", () => {
 
       await placeWords(["pioveva"]);
       await check.click();
+
       await expect.element(page.getByText(CHECK_FAILED)).toBeVisible();
       expect(checkStep).toHaveBeenCalledTimes(2);
+
       const rearranged = checkStep.mock.calls[1]![0];
+
       expect(rearranged.answer).not.toStrictEqual(first.answer);
       expect(rearranged.attemptId).toStrictEqual(expect.any(String));
       expect(rearranged.attemptId).not.toBe(first.attemptId);
 
       await check.click();
+
       await expect.element(page.getByText(CHECK_FAILED)).toBeVisible();
       expect(checkStep).toHaveBeenCalledTimes(3);
+
       const retried = checkStep.mock.calls[2]![0];
+
       expect(retried.answer).toStrictEqual(rearranged.answer);
       expect(retried.attemptId).toBe(rearranged.attemptId);
     });
@@ -416,6 +446,7 @@ describe("pending word orders", () => {
 
       await check.click();
       await expectFirstMiss();
+
       await expect.element(page.getByText(CHECK_FAILED)).not.toBeInTheDocument();
       expect(checkStep).toHaveBeenCalledTimes(2);
     });
@@ -436,14 +467,17 @@ describe("pending word orders", () => {
 
       await placeWords(WRONG_ORDER);
       await check.click();
+
       await expect.element(check).toHaveAttribute("aria-busy", "true");
       await expect.element(page.getByText(CHECK_SLOW)).not.toBeInTheDocument();
 
       await vi.advanceTimersByTimeAsync(CHECK_BOUNDS.slowMs + 1000);
+
       await expect.element(page.getByText(CHECK_SLOW)).toBeVisible();
 
       reply.resolve(await server.checkStep(checkStep.mock.calls[0]![0]));
       await expectFirstMiss();
+
       await expect.element(page.getByText(CHECK_SLOW)).not.toBeInTheDocument();
     });
   });

@@ -20,6 +20,7 @@ describe("a true or false statement that holds a program", () => {
     openStatement();
 
     const scroller = page.getByRole("group", { name: "Code" });
+
     await expect.element(scroller).toBeVisible();
     await expect.poll(() => scroller.element().getAttribute("tabindex")).toBe("0");
 

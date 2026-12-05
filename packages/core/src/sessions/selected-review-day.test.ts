@@ -334,7 +334,9 @@ describe("a selected review day", () => {
     });
 
     expect(planned.blocks.filter((block) => block.kind === "learn")).toHaveLength(0);
+
     const practice = planned.blocks.find((block) => block.kind === "practice");
+
     expect(practice).toBeDefined();
     expect.soft(practice?.payload.planItemKey).toBe(review && getItemKey(review));
 
@@ -366,6 +368,7 @@ describe("a selected review day", () => {
     });
 
     expect(payload.itemIds.length).toBeGreaterThan(0);
+
     const ref = { blockId: savedBlock.id, sessionId: opened.sessionId };
 
     await expect(startStudyBlock({ ...ref, input: { timeZone: "UTC" } })).resolves.toMatchObject({

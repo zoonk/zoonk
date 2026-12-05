@@ -73,10 +73,10 @@ class ApiJsonTest {
         val identity = """"mockIdentity":{"day":1,"fullLength":true}"""
 
         assertThrows(SerializationException::class.java) {
-            ApiJson.decodeFromString<StudyCheckpointRef>("{$ref,\"mock\":true}")
+            val _ = ApiJson.decodeFromString<StudyCheckpointRef>("{$ref,\"mock\":true}")
         }
         assertThrows(SerializationException::class.java) {
-            ApiJson.decodeFromString<StudyCheckpoint>("{$ref,$details,\"mock\":true}")
+            val _ = ApiJson.decodeFromString<StudyCheckpoint>("{$ref,$details,\"mock\":true}")
         }
         assertTrue(
             ApiJson.decodeFromString<StudyCheckpointRef>(

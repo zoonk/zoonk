@@ -10,9 +10,7 @@ export const coursePlanEstimateInputSchema = z
     dailyMinutes: dailyMinutesSchema,
     studyDays: goalCreateInputSchema.shape.studyDays
       .unwrap()
-      .refine((days) => new Set(days).size === days.length, {
-        message: "Study days must be unique",
-      }),
+      .refine((days) => new Set(days).size === days.length, { error: "Study days must be unique" }),
     targetDate: z.iso
       .date()
       .optional()

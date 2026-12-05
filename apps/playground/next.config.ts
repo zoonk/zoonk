@@ -6,7 +6,12 @@ import createNextIntlPlugin from "next-intl/plugin";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   devIndicators: false,
-  experimental: { turbopackRustReactCompiler: true, typedEnv: true },
+  experimental: {
+    // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
+    agentUpgrade: false,
+    turbopackRustReactCompiler: true,
+    typedEnv: true,
+  },
   pageExtensions: ["ts", "tsx"],
   partialPrefetching: true,
   reactCompiler: true,

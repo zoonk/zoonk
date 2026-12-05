@@ -282,6 +282,7 @@ describe(writeLanguageLessonDraft, () => {
     }
 
     const distractorWord = await prisma.word.findFirstOrThrow({ where: { word: `income ${key}` } });
+
     expect(distractorWord.audioUrl).toContain("blob.test");
   });
 
@@ -690,6 +691,7 @@ describe(writeLanguageLessonDraft, () => {
     await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
 
     const voiced = vi.mocked(generateLanguageAudio).mock.calls.map(([call]) => call.text);
+
     expect(voiced.filter((text) => [key, taught].includes(text))).toStrictEqual([taught]);
 
     const row = await prisma.word.findFirstOrThrow({
@@ -753,6 +755,7 @@ describe(writeLanguageLessonDraft, () => {
     expect(exercises.find((exercise) => exercise.kind === "vocabulary")?.word?.word).toBe(taught);
 
     const voiced = vi.mocked(generateLanguageAudio).mock.calls.map(([call]) => call.text);
+
     expect(voiced).toContain(taught);
     expect(voiced.map((text) => text.toLowerCase())).not.toContain(bankTile.toLowerCase());
 
@@ -801,6 +804,7 @@ describe(writeLanguageLessonDraft, () => {
     await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
 
     const voicedTexts = vi.mocked(generateLanguageAudio).mock.calls.map(([call]) => call.text);
+
     expect(voicedTexts).not.toContain(tile);
 
     mockSession(crypto.randomUUID());

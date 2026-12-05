@@ -72,8 +72,11 @@ describe("stored daily missions", () => {
     await learningProfileFixture({ activeGoalId: input.goal.id, userId: input.user.id });
     mockSession(input.user.id);
     const empty = await getPronunciationReviews({ goalId: input.goal.id });
+
     expect(empty.status === "ready" && empty.reviews.sentences).toStrictEqual([]);
+
     const first = await getTodayStudySession({ goalId: input.goal.id, timeZone: "UTC" });
+
     expect(first.status).toBe("ready");
 
     if (first.status !== "ready") {
@@ -92,6 +95,7 @@ describe("stored daily missions", () => {
     await prisma.studySession.update({ data: { missions }, where: { id: first.session.id } });
     const before = await getTodayStudySession({ goalId: input.goal.id, timeZone: "UTC" });
     const due = await getPronunciationReviews({ goalId: input.goal.id });
+
     expect(due.status === "ready" ? due.reviews.sentences.length : 0).toBe(1);
 
     vi.setSystemTime(new Date("2026-10-13T10:01:00Z"));
@@ -165,6 +169,7 @@ describe("stored daily missions", () => {
     });
 
     const after = await getTodayStudySession({ goalId: goal.id, timeZone: "UTC" });
+
     expect(refresh).toBe("rebuilt");
     expect(after.status === "ready" ? after.session.missions.length : 0).toBeGreaterThan(0);
 
@@ -211,7 +216,9 @@ describe("stored daily missions", () => {
     vi.setSystemTime(new Date("2026-10-13T10:00:00Z"));
     const { session, user } = await buildDay();
     const stored = await prisma.studySession.findUniqueOrThrow({ where: { id: session.id } });
+
     expect(stored).toHaveProperty("missions", expect.objectContaining({ version: 1 }));
+
     const before = await getStudySession({ input: { timeZone: "UTC" }, sessionId: session.id });
 
     await studySessionBlockFixture({
@@ -250,6 +257,7 @@ describe("stored daily missions", () => {
     await prisma.studySessionBlock.deleteMany({ where: { kind: "learn", sessionId: session.id } });
     await studySessionBlockFixture({ kind: "review", sessionId: session.id });
     const after = await getStudySession({ input: { timeZone: "UTC" }, sessionId: session.id });
+
     expect(after.status === "ready" && after.session.missions).toStrictEqual([]);
   });
 

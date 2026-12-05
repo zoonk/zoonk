@@ -528,6 +528,7 @@ describe(placeChartLabels, () => {
     }
 
     const edge = { bottom: height, left: 90.75, right: 90.75 + width, top: 0 };
+
     expect(belongsWith(edge, answerLine, lines)).toBe(true);
     expect(touchesSegment(edge, answerLine)).toBe(false);
     expect(touchesBox(edge, demandName, 0)).toBe(true);

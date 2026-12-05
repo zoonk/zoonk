@@ -97,9 +97,12 @@ describe("Opening a notebook lesson", () => {
     const attempt = await attemptFixture({ studySessionId: studySession.id, userId: owner.id });
     const mistake = await mistakeFixture({ attemptId: attempt.id, snapshot, userId: owner.id });
     mockSession(other.id);
+
     await expect(openMistakeLesson(mistake.id)).resolves.toStrictEqual({ status: "notFound" });
+
     mockSession(owner.id);
     const result = await openMistakeLesson(mistake.id);
+
     expect(result.status).toBe("ready");
 
     if (result.status !== "ready") {
@@ -107,10 +110,13 @@ describe("Opening a notebook lesson", () => {
     }
 
     const row = await prisma.lesson.findUniqueOrThrow({ where: { id: result.lesson.id } });
+
     expect(row).toMatchObject({ language: "es", ownerId: owner.id, visibility: "private" });
     expect(row.description).toContain(snapshot.explanation);
     expect(row.description).toContain(snapshot.image.alt);
+
     nextHeaders.headers.mockResolvedValue(new Headers({ "accept-language": "pt" }));
+
     await expect(openMistakeLesson(mistake.id)).resolves.toStrictEqual(result);
   });
 });

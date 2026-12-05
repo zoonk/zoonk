@@ -164,6 +164,7 @@ describe("Scoped mistake practice", () => {
     const finish = { ...input, answerIds: [] };
 
     mockSession(other.id);
+
     await expect(getMistakePractice(input)).resolves.toStrictEqual({ status: "notFound" });
     await expect(finishMistakePractice(finish)).resolves.toStrictEqual({ status: "notFound" });
 
@@ -203,7 +204,9 @@ describe("Scoped mistake practice", () => {
     });
 
     await expect(answer(first!)).resolves.toMatchObject({ status: "ready" });
+
     const finished = await blockRow();
+
     expect(finished).toMatchObject({ completedAt: expect.any(Date), status: "completed" });
 
     await expect(finishMistakePractice(finish)).resolves.toMatchObject({
@@ -478,6 +481,7 @@ describe("Scoped mistake practice", () => {
     ]);
 
     const later = await recordLearnerAnswer({ ...miss, mockExamId: mock.id });
+
     expect(later.attempt.cause).toBe("gap");
     expect(later.mistake?.id).toBe(earlier.mistake?.id);
 
@@ -668,9 +672,11 @@ describe("Scoped mistake practice", () => {
       vi.setSystemTime(missedAt);
 
       const missed = await send(pick("Wrong answer"), firstTab);
+
       expect(missed).toMatchObject({ feedback: { isCorrect: false }, status: "ready" });
 
       const moved = await mistakeShowing(mistake.id);
+
       expect(moved).not.toBe(showing);
 
       await expect(send(pick("Right answer"), randomUUID())).resolves.toMatchObject({

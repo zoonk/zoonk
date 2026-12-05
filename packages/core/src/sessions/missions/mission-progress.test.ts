@@ -201,6 +201,7 @@ describe("progress of saved plan-anchored missions", () => {
     ]);
 
     await prisma.studySessionBlock.update({ data: { status: "active" }, where: { id: block.id } });
+
     await expect(read()).resolves.toMatchObject([{ done: 0, kind, status: "todo", total: 1 }]);
 
     await prisma.studySessionBlock.update({

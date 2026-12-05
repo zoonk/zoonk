@@ -56,12 +56,14 @@ describe("Sentry in the browser", () => {
 
     sentry.reportRouterTransition("/plan", "push");
     await settle();
+
     expect(sdk.startSentry).not.toHaveBeenCalled();
 
     dispatch("load");
     await vi.waitFor(() => expect(sdk.startSentry).toHaveBeenCalledOnce());
 
     sentry.reportRouterTransition("/today", "push");
+
     expect(sdk.captureRouterTransitionStart).toHaveBeenCalledExactlyOnceWith("/today", "push");
   });
 
@@ -116,6 +118,7 @@ describe("Sentry in the browser", () => {
     sentry.startSentryAfterPageLoad();
     sentry.reportError(shown);
     await settle();
+
     expect(sdk.captureException).not.toHaveBeenCalled();
 
     dispatch("online");

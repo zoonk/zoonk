@@ -53,6 +53,7 @@ describe("failed callback recovery", () => {
 
   it("allows one retry, preserves a safe destination, and rejects an open redirect", async () => {
     const first = await verifyOneTimeTokenCallback(callbackRequest("/auth/callback?next=%2Fplan"));
+
     expect(first.headers.get("location")).toBe("/login?error=auth&next=%2Fplan");
 
     const unsafe = await verifyOneTimeTokenCallback(

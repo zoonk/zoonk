@@ -42,7 +42,7 @@ describe("POST /v1/library/lessons/{lessonId}/redrafts", () => {
     expect(start).toHaveBeenCalledExactlyOnceWith(
       lessonContentWorkflow,
       [{ lessonId: LESSON_ID, releaseSetAside: true }],
-      { experimental_hook: { token: `lesson-content:${LESSON_ID}` } },
+      { hook: { token: `lesson-content:${LESSON_ID}` } },
     );
   });
 

@@ -60,6 +60,7 @@ describe("checkpoint render reads", () => {
     }
 
     const saved = await countDatabaseStatements(() => getCheckpoint(block.id));
+
     expect(saved.writes).toBe(0);
     expect(saved.result.status).toBe("ready");
   });

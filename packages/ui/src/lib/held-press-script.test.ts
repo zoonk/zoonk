@@ -168,15 +168,18 @@ describe("the keeper of presses made before React owns a control", () => {
     frame();
     own(button);
     frame();
+
     expect(reached).toHaveLength(0);
 
     frame();
+
     expect(reached).toHaveLength(1);
     expect(reached[0]).toBeInstanceOf(page.PointerEvent);
     expect(reached[0]).toMatchObject({ detail: 1, isTrusted: false, pointerType: "touch" });
     expect("held" in button.dataset).toBe(true);
 
     frame(2);
+
     expect("held" in button.dataset).toBe(false);
     expect(button.hasAttribute("aria-busy")).toBe(false);
   });
@@ -199,7 +202,9 @@ describe("the keeper of presses made before React owns a control", () => {
     commit();
     own(find("button"));
     frame();
+
     expect(press(find("button"))).toBe(false);
+
     frame(4);
 
     expect(reached).toHaveLength(1);
@@ -253,6 +258,7 @@ describe("the keeper of presses made before React owns a control", () => {
     commit();
     own(find("button"));
     frame(4);
+
     expect(reached).toHaveLength(0);
   });
 
@@ -271,6 +277,7 @@ describe("the keeper of presses made before React owns a control", () => {
 
     find("#skip").setAttribute("aria-disabled", "true");
     frame(4);
+
     expect(reached).toHaveLength(1);
   });
 
@@ -282,6 +289,7 @@ describe("the keeper of presses made before React owns a control", () => {
     commit();
     own(button);
     frame(2);
+
     expect(reached).toHaveLength(1);
 
     Object.assign(button, { __reactProps$test: { "aria-busy": true } });
@@ -301,6 +309,7 @@ describe("the keeper of presses made before React owns a control", () => {
     press(toggle);
     press(find("[role=radio]"));
     press(find("[aria-pressed]"));
+
     expect(toggle.dataset.held).toBe("unchecked");
     expect(find("[role=radio]").dataset.held).toBe("checked");
     expect(find("[aria-pressed]").dataset.held).toBe("checked");
@@ -339,17 +348,21 @@ describe("the keeper of presses made before React owns a control", () => {
     find<HTMLFormElement>("form").requestSubmit();
 
     expect(send.getAttribute("aria-busy")).toBe("true");
+
     const sent = replayQueue()?.at(2);
+
     expect(replayQueue()).toHaveLength(3);
     expect(sent instanceof page.FormData && sent.get("message")).toBe("A");
 
     commit();
     own(find("form"), send);
     frame();
+
     expect("held" in send.dataset).toBe(true);
 
     replayQueue()?.splice(0);
     frame(3);
+
     expect("held" in send.dataset).toBe(false);
   });
 
@@ -371,6 +384,7 @@ describe("the keeper of presses made before React owns a control", () => {
     commit();
     own(continueButton);
     frame(3);
+
     expect(submitted).toHaveLength(0);
 
     own(form);
@@ -410,9 +424,11 @@ describe("the keeper of presses made before React owns a control", () => {
 
     leave();
     page.dispatchEvent(new page.PageTransitionEvent("pageshow", { persisted: true }));
+
     expect(page.document.querySelectorAll("[data-held], [aria-busy]")).toHaveLength(0);
 
     press(planet);
+
     expect(opened).toStrictEqual(["cloud", "planet"]);
   });
 
@@ -450,6 +466,7 @@ describe("the keeper of presses made before React owns a control", () => {
     commit();
     own(find("#create"), find("form"), find("#send"));
     frame(4);
+
     expect(reached.some((event) => (event.target as Element).id === "create")).toBe(false);
   });
 
@@ -459,6 +476,7 @@ describe("the keeper of presses made before React owns a control", () => {
     press(find("button"));
     page.zoonkHeldPresses?.commit();
     frame();
+
     expect(reached).toHaveLength(1);
 
     expect(press(find("button"))).toBe(true);
@@ -481,6 +499,7 @@ describe("the keeper of presses made before React owns a control", () => {
 
     press(find("button"));
     press(find("button"));
+
     expect(getUserMedia).toHaveBeenCalledExactlyOnceWith({ audio: true });
 
     commit();
@@ -521,10 +540,12 @@ describe("the keeper of presses made before React owns a control", () => {
     find("#gone").remove();
     commit();
     frame();
+
     expect(contexts[0]?.close).toHaveBeenCalledOnce();
 
     press(find("#left"));
     leave();
+
     expect(contexts[1]?.close).toHaveBeenCalledOnce();
 
     grant();
@@ -551,10 +572,12 @@ describe("the keeper of presses made before React owns a control", () => {
 
     press(start);
     wait(89_000);
+
     expect(contexts[0]?.close).not.toHaveBeenCalled();
     expect(start.dataset.held).toBe("");
 
     wait(1000);
+
     expect(contexts[0]?.close).toHaveBeenCalledOnce();
     expect(page.zoonkHeldPresses?.microphone).toBeNull();
     expect(page.document.querySelectorAll("[data-held], [aria-busy]")).toHaveLength(0);
@@ -563,12 +586,14 @@ describe("the keeper of presses made before React owns a control", () => {
     await vi.waitFor(() => expect(track.stop).toHaveBeenCalledOnce());
 
     press(start);
+
     expect(getUserMedia).toHaveBeenCalledTimes(2);
     expect(start.dataset.held).toBe("");
 
     commit();
     own(start);
     frame(2);
+
     expect(reached).toHaveLength(1);
   });
 
@@ -617,6 +642,7 @@ describe("the keeper of presses made before React owns a control", () => {
     press(cloud);
     wait(1500);
     press(planet);
+
     expect(opened).toStrictEqual(["cloud"]);
 
     wait(1000);
@@ -646,9 +672,11 @@ describe("the keeper of presses made before React owns a control", () => {
 
     wait();
     const marked = [...page.document.querySelectorAll("[data-held]")].map((link) => link.id);
+
     expect(marked).toStrictEqual(["plan"]);
 
     page.dispatchEvent(new page.PageTransitionEvent("pageshow", { persisted: true }));
+
     expect(page.document.querySelectorAll("[data-held], [aria-busy]")).toHaveLength(0);
   });
 
@@ -696,6 +724,7 @@ describe("the keeper of presses made before React owns a control", () => {
       expect(page.document.querySelectorAll("[data-held], [aria-busy]")).toHaveLength(1);
 
       page.dispatchEvent(new page.PageTransitionEvent("pageshow", { persisted: true }));
+
       expect(page.document.querySelectorAll("[data-held], [aria-busy]")).toHaveLength(0);
     },
   );
@@ -711,6 +740,7 @@ describe("the keeper of presses made before React owns a control", () => {
     wait();
 
     const marked = [...page.document.querySelectorAll("[data-held]")].map((link) => link.id);
+
     expect(marked).toStrictEqual(["today"]);
   });
 
@@ -721,6 +751,7 @@ describe("the keeper of presses made before React owns a control", () => {
 
     press(find("#plan"));
     wait();
+
     expect(find("#plan").dataset.held).toBe("");
 
     commit();

@@ -286,6 +286,7 @@ describe("exam speaking tasks", () => {
     ]);
 
     expect(view.examTask?.cues.map((cue) => cue.atSeconds)).toStrictEqual([240]);
+
     const { script } = await connect(conversationId);
 
     expect(script.cues.goodbye).toStrictEqual({
@@ -665,6 +666,7 @@ describe("exam speaking tasks", () => {
     expect(finished.status === "ready" && finished.section.estimate.low).toBeCloseTo(16.67, 2);
 
     const view = await readView(section.tasks[0]?.conversationId ?? "");
+
     expect(view.examTask?.sectionId).toBe(section.id);
   });
 

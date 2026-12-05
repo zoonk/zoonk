@@ -32,6 +32,7 @@ describe("learner store identity", () => {
     const store = await loadStore();
 
     store.ensureLearnerSummary();
+
     expect(reads).toHaveLength(1);
 
     store.mergeLearnerSummarySeed(seedFor(summaryOf("second")));
@@ -50,9 +51,11 @@ describe("learner store identity", () => {
     const store = await loadStore();
 
     store.ensureLearnerSummary();
+
     expect(reads).toHaveLength(0);
 
     vi.advanceTimersByTime(SEED_WAIT_MS);
+
     expect(reads).toHaveLength(1);
 
     store.mergeLearnerSummarySeed(seedFor(summaryOf("first")));
@@ -75,6 +78,7 @@ describe("learner store identity", () => {
     page.seeded = true;
     store.ensureLearnerSummary();
     vi.advanceTimersByTime(SEED_WAIT_MS);
+
     expect(reads).toHaveLength(2);
 
     store.mergeLearnerSummarySeed(seedFor(summaryOf("second")));
@@ -98,9 +102,11 @@ describe("learner store identity", () => {
     vi.advanceTimersByTime(SEED_WAIT_MS);
     reads[0]?.reject(new Error("offline"));
     await settle();
+
     expect(heldLearner(store)).toStrictEqual({ status: "failed" });
 
     store.mergeLearnerSummarySeed(seedFor(summaryOf("first")));
+
     expect(heldLearner(store)).toStrictEqual({ status: "failed" });
     expect(reads).toHaveLength(2);
 
@@ -128,7 +134,9 @@ describe("learner store identity", () => {
     await settle();
 
     store.mergeLearnerSummary({ generation, summary: summaryOf("first", "new-goal") });
+
     expect(reads).toHaveLength(3);
+
     reads[2]?.resolve(answerFor(summaryOf("first", "new-goal")));
     await settle();
 
@@ -188,6 +196,7 @@ describe("learner a tap was made for", () => {
     store.mergeLearnerSummarySeed(seedFor(summaryOf("second")));
     const answer = answerOf(stillHere);
     await settle();
+
     expect(answer).not.toHaveBeenCalled();
 
     reads[1]?.resolve(answerFor(summaryOf("first")));
@@ -231,6 +240,7 @@ describe("learner a tap was made for", () => {
     vi.advanceTimersByTime(SEED_WAIT_MS);
     const answer = answerOf(stillHere);
     await settle();
+
     expect(answer).not.toHaveBeenCalled();
 
     reads[0]?.resolve(answerFor(summaryOf("first")));
@@ -376,9 +386,11 @@ describe("learner store timing", () => {
 
       store.ensureLearnerSummary();
       vi.advanceTimersByTime(10 * MS_PER_MINUTE - 1);
+
       expect(reads).toHaveLength(1);
 
       vi.advanceTimersByTime(1);
+
       expect(reads).toHaveLength(2);
     },
   );
@@ -392,9 +404,11 @@ describe("learner store timing", () => {
     store.mergeLearnerSummarySeed(seedFor(summaryReadAt({ nextChangeAt, readAt: SERVER_READ_AT })));
 
     vi.advanceTimersByTime(30 * 1000 - 1);
+
     expect(reads).toHaveLength(1);
 
     vi.advanceTimersByTime(1);
+
     expect(reads).toHaveLength(2);
   });
 
@@ -402,9 +416,11 @@ describe("learner store timing", () => {
     const { reads } = await showLearner({ deviceAhead: 0, nextChangeAt: SERVER_READ_AT - 1 });
 
     vi.advanceTimersByTime(MS_PER_MINUTE - 1);
+
     expect(reads).toHaveLength(1);
 
     vi.advanceTimersByTime(1);
+
     expect(reads).toHaveLength(2);
 
     reads[1]?.resolve(
@@ -416,9 +432,11 @@ describe("learner store timing", () => {
     await settle();
 
     vi.advanceTimersByTime(MS_PER_MINUTE - 1);
+
     expect(reads).toHaveLength(2);
 
     vi.advanceTimersByTime(1);
+
     expect(reads).toHaveLength(3);
   });
 });
@@ -441,15 +459,18 @@ describe("summary read again after a write", () => {
     store.ensureLearnerSummary();
     store.readLearnerSummaryAgain();
     store.readLearnerSummaryAgain();
+
     expect(reads).toHaveLength(1);
 
     reads[0]?.resolve(answerFor(summaryOf("first")));
     await settle();
+
     expect(reads).toHaveLength(2);
 
     const saved = summaryOf("first");
     reads[1]?.resolve(answerFor({ ...saved, places: { ...saved.places, savedLessons: true } }));
     await settle();
+
     expect(reads).toHaveLength(2);
 
     expect(store.getLearnerSummaryState()).toMatchObject({

@@ -53,6 +53,7 @@ test.describe("Review flag rewrites API", () => {
     ]);
 
     const unsigned = await api.post(`/v1/library/review-flags/${flag.id}/rewrites`);
+
     expect(unsigned.status()).toBe(428);
 
     const [started, unknown, invalid] = await Promise.all([

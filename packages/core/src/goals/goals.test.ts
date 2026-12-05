@@ -383,10 +383,12 @@ describe(listCurrentUserGoals, () => {
     expect(list?.goals).toHaveLength(2);
 
     mockSession(null);
+
     await expect(listCurrentUserGoals()).resolves.toBeNull();
 
     const stranger = await userFixture();
     mockSession(stranger.id);
+
     await expect(getGoal(old?.id ?? "")).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(user.id);

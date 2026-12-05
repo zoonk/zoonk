@@ -124,7 +124,9 @@ async function readGoal(goalId: string) {
 
 async function readSteps(goalId: string) {
   const result = await getOnboarding({ goalId });
+
   expect(result.status).toBe("ready");
+
   return result.status === "ready" ? result.onboarding.steps : [];
 }
 
@@ -141,10 +143,13 @@ describe("course-start deadlines", () => {
   it("leaves an ordinary course undated and asks the optional date in onboarding", async () => {
     const { course } = await courseLibrary();
     const result = await startCourseWithPlan({ courseId: course.id, input: { level: "none" } });
+
     expect(result.status).toBe("created");
+
     const goalId = result.status === "created" ? result.goal.id : "";
 
     const saved = await readGoal(goalId);
+
     expect(saved.goal.targetDate).toBeNull();
     await expect(readSteps(goalId)).resolves.toContain("targetDate");
   });
@@ -161,7 +166,9 @@ describe("course-start deadlines", () => {
       });
 
       const result = await startCourseWithPlan({ courseId: course.id, input });
+
       expect(result.status).toBe("created");
+
       const goalId = result.status === "created" ? result.goal.id : "";
       const saved = await readGoal(goalId);
 
@@ -185,8 +192,10 @@ describe("course-start deadlines", () => {
     });
 
     expect(result.status).toBe("created");
+
     const goalId = result.status === "created" ? result.goal.id : "";
     const undated = await readGoal(goalId);
+
     expect(undated.scheduledLessons).toBe(COURSE_LESSONS);
 
     await expect(
@@ -197,6 +206,7 @@ describe("course-start deadlines", () => {
     ).resolves.toStrictEqual({ movedTo: null, status: "saved" });
 
     const dated = await readGoal(goalId);
+
     expect(dated.scheduledLessons).toBe(1);
 
     await expect(
@@ -204,6 +214,7 @@ describe("course-start deadlines", () => {
     ).resolves.toStrictEqual({ movedTo: null, status: "saved" });
 
     const cleared = await readGoal(goalId);
+
     expect(cleared.goal.targetDate).toBeNull();
     expect(cleared.scheduledLessons).toBe(COURSE_LESSONS);
     await expect(readSteps(goalId)).resolves.not.toContain("targetDate");
@@ -220,6 +231,7 @@ describe("course-start deadlines", () => {
 
     const goalId = result.status === "created" ? result.goal.id : "";
     const saved = await readGoal(goalId);
+
     expect(saved.settings.noticeDate).toBe(EXAM_DATE);
     await expect(readSteps(goalId)).resolves.toContain("targetDate");
 
@@ -235,6 +247,7 @@ describe("course-start deadlines", () => {
     await followNoticeReading({ goalId, graph: parsePlanGraph(saved.goal.plan?.graph) });
 
     const followed = await readGoal(goalId);
+
     expect(followed.goal.targetDate?.toISOString().slice(0, 10)).toBe("2020-10-18");
     expect(followed.settings.noticeDate).toBe("2020-10-18");
   });
@@ -271,6 +284,7 @@ describe("course-start deadlines", () => {
     });
 
     const followed = await readGoal(goalId);
+
     expect(followed.goal.targetDate?.toISOString().slice(0, 10)).toBe("2020-10-18");
     expect(followed.settings.noticeDate).toBe("2020-10-18");
   });
@@ -304,6 +318,7 @@ describe("course-start deadlines", () => {
       });
 
       const replanned = await readGoal(goalId);
+
       expect(replanned.goal.targetDate?.toISOString().slice(0, 10) ?? null).toBe(targetDate);
       expect(replanned.settings.noticeDate).toBeNull();
     },
@@ -324,11 +339,13 @@ describe("course-start deadlines", () => {
 
     const goalId = result.status === "created" ? result.goal.id : "";
     const saved = await readGoal(goalId);
+
     expect(saved.settings.noticeDate).toBeNull();
 
     await followNoticeReading({ goalId, graph: parsePlanGraph(saved.goal.plan?.graph) });
 
     const replanned = await readGoal(goalId);
+
     expect(replanned.goal.targetDate).toBeNull();
     expect(replanned.settings.noticeDate).toBeNull();
     await expect(readSteps(goalId)).resolves.not.toContain("targetDate");
@@ -343,9 +360,12 @@ describe("course-start deadlines", () => {
     async (targetDate) => {
       const { course } = await examCourse();
       const result = await startCourseWithPlan({ courseId: course.id, input: { level: "none" } });
+
       expect(result.status).toBe("created");
+
       const goalId = result.status === "created" ? result.goal.id : "";
       const initial = await readGoal(goalId);
+
       expect(initial.goal.targetDate?.toISOString().slice(0, 10)).toBe(EXAM_DATE);
 
       expect(initial.goal.details).toMatchObject({
@@ -365,6 +385,7 @@ describe("course-start deadlines", () => {
       ).resolves.toStrictEqual({ movedTo: null, status: "saved" });
 
       const answered = await readGoal(goalId);
+
       expect(answered.goal.targetDate?.toISOString().slice(0, 10) ?? null).toBe(targetDate);
 
       expect(answered.goal.details).toMatchObject({
@@ -376,6 +397,7 @@ describe("course-start deadlines", () => {
       await followNoticeReading({ goalId, graph: parsePlanGraph(answered.goal.plan?.graph) });
 
       const replanned = await readGoal(goalId);
+
       expect(replanned.goal.targetDate?.toISOString().slice(0, 10) ?? null).toBe(targetDate);
 
       expect(replanned.settings.noticeDate).toBe(targetDate === null ? null : EXAM_DATE);
@@ -438,6 +460,7 @@ describe("course-start deadlines", () => {
     });
 
     expect(result.status).toBe("created");
+
     const goalId = result.status === "created" ? result.goal.id : "";
     const saved = await readGoal(goalId);
 
@@ -448,6 +471,7 @@ describe("course-start deadlines", () => {
     await followNoticeReading({ goalId, graph: parsePlanGraph(saved.goal.plan?.graph) });
 
     const replanned = await readGoal(goalId);
+
     expect(replanned.goal.targetDate?.toISOString().slice(0, 10)).toBe("2020-10-04");
     expect(replanned.settings.noticeDate).toBeNull();
   });

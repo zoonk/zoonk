@@ -195,6 +195,7 @@ describe("current user", () => {
       const user = await userFixture({ name: "Kept" });
       await signIn(user);
       await updateCurrentUser({ input: { name: "Kept" } });
+
       expect(auth.api.updateUser).not.toHaveBeenCalled();
 
       await expect(

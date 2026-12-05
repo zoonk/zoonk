@@ -18,6 +18,7 @@ async function finishLesson() {
   await page.getByRole("radio", { name: "Where the electron is most likely to be found" }).click();
   await page.getByRole("button", { name: /^Check/u }).click();
   await page.getByRole("button", { name: /^Continue/u }).click();
+
   await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 }
 

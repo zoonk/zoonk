@@ -93,7 +93,9 @@ test("keeps existing disposable-email accounts accessible through the API", asyn
   });
 
   expect(codeResponse.status()).toBe(204);
+
   const code = await getOTPForEmail(email);
+
   expect(code).not.toBeNull();
 
   const response = await request.post("/v1/sessions/email-code", { data: { code, email } });

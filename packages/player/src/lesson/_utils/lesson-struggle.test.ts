@@ -43,6 +43,7 @@ const lesson = [
 describe(getStruggleOffer, () => {
   it("offers the idea's explanation right after two misses in a row on it", () => {
     const once = play(lesson, [{ type: "continue" }, ...answer("first", false)]);
+
     expect(getStruggleOffer(once)).toBeNull();
 
     const twice = play(lesson, [

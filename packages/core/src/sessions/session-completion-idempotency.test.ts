@@ -83,6 +83,7 @@ describe("only the session completion transition changes plan inputs", () => {
 
     const beforeRetry = await readVersions(day);
     const deferred = scheduled.mock.calls.length;
+
     expect(deferred).toBeGreaterThan(0);
 
     await expect(finish(day)).resolves.toMatchObject({
@@ -121,6 +122,7 @@ describe("only the session completion transition changes plan inputs", () => {
 
     const request = { sessionId: day.session.id, timeZone: "UTC", userId: day.user.id };
     const results = await Promise.all([settleSessionDay(request), settleSessionDay(request)]);
+
     expect(results.every((result) => result.sessionCompleted)).toBe(true);
 
     await expect(readVersions(day)).resolves.toStrictEqual({

@@ -90,12 +90,15 @@ describe("the settled completion queue", () => {
 
     await lock.done;
     const completion = await finishing;
+
     expect(completion.blocks).toHaveLength(2);
     expect(completion.next?.block.kind).toBe("practice");
     expect(completion.nextBlockId).toBe(completion.next?.block.id);
     expect(completion.sessionBar).toStrictEqual({ completed: 1, total: 2 });
     expect(completion.sessionCompleted).toBe(false);
+
     const view = await getStudySession({ input: { timeZone: "UTC" }, sessionId: session.id });
+
     expect(view.status === "ready" && view.session.blocks).toStrictEqual(completion.blocks);
   });
 

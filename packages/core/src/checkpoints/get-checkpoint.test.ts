@@ -147,6 +147,7 @@ describe(getCheckpoint, () => {
 
     try {
       const result = await getCheckpoint(block.id);
+
       expect(result.status).toBe("ready");
 
       if (result.status !== "ready") {
@@ -174,13 +175,16 @@ describe(getCheckpoint, () => {
     const lesson = await studySessionBlockFixture({ kind: "learn", position: 100, sessionId });
 
     mockSession(other.id);
+
     await expect(getCheckpoint(block.id)).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(user.id);
+
     await expect(getCheckpoint(lesson.id)).resolves.toStrictEqual({ status: "notFound" });
     await expect(getCheckpoint("not-a-block")).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(null);
+
     await expect(getCheckpoint(block.id)).resolves.toStrictEqual({ status: "unauthorized" });
   });
 });

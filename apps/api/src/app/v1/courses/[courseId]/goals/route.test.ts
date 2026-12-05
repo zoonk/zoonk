@@ -66,16 +66,17 @@ describe("POST /v1/courses/{courseId}/goals", () => {
     createdGoal({ examBlueprintId: null, kind: "exam" });
 
     const response = await startRequest();
+
     expect(response.status).toBe(201);
 
     expect(start).toHaveBeenCalledWith(researchWorkflow, [{ goalId: GOAL_ID }], {
-      experimental_hook: { token: `research-goal:${GOAL_ID}` },
+      hook: { token: `research-goal:${GOAL_ID}` },
     });
 
     expect(start).toHaveBeenCalledWith(
       goalContentWorkflow,
       [expect.objectContaining({ goalId: GOAL_ID, researchId: "wrun_research" })],
-      { experimental_hook: { token: `goal-content:${GOAL_ID}` } },
+      { hook: { token: `goal-content:${GOAL_ID}` } },
     );
   });
 
@@ -90,7 +91,7 @@ describe("POST /v1/courses/{courseId}/goals", () => {
     expect(start).toHaveBeenCalledExactlyOnceWith(
       goalContentWorkflow,
       [expect.objectContaining({ goalId: GOAL_ID, researchId: null })],
-      { experimental_hook: { token: `goal-content:${GOAL_ID}` } },
+      { hook: { token: `goal-content:${GOAL_ID}` } },
     );
   });
 });

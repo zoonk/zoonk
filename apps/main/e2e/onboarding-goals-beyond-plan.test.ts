@@ -60,6 +60,7 @@ async function typeCard({ page, userId }: { page: Page; userId: string }) {
   await page.goto("/start");
   await page.getByRole("textbox", { name: "I want to" }).fill(words);
   await page.getByRole("button", { name: "Build my plan" }).click();
+
   await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
 
   return words;
@@ -129,6 +130,7 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
     await expect(page.getByText(/These goals share your daily time/u)).toHaveCount(0);
 
     await page.getByRole("button", { name: "Looks right" }).click();
+
     await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);
 
     await expect(
@@ -159,8 +161,11 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
     await expect(page.getByRole("button", { exact: true, name: "Resume" })).toBeVisible();
 
     const words = await typeCard({ page, userId: user.id });
+
     await expect(page.getByText(LOCKED_NOTE)).toBeVisible();
+
     await page.getByRole("button", { name: "Looks right" }).click();
+
     await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);
 
     await expect(

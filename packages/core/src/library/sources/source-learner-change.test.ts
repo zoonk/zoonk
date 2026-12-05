@@ -199,6 +199,7 @@ describe("source writes", () => {
         const pid = await holder.pid;
         resume.resolve(null);
         await waitForBlockedStatement(pid, LEARNER_LOCK);
+
         await expect(prisma.source.count({ where: { ownerId: user.id } })).resolves.toBe(0);
         await expect(prisma.learnerSource.count({ where: { userId: user.id } })).resolves.toBe(0);
       } finally {

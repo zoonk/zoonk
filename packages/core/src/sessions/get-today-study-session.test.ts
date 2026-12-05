@@ -159,9 +159,11 @@ describe(getTodayStudySession, () => {
     await expect(prisma.studySession.count({ where: { userId: user.id } })).resolves.toBe(1);
 
     const again = await getTodayStudySession({});
+
     expect(again.status === "ready" && again.session.id).toBe(ids[0]);
 
     const blocks = await prisma.studySessionBlock.count({ where: { sessionId: ids[0] ?? "" } });
+
     expect(again.status === "ready" && again.session.blocks).toHaveLength(blocks);
   });
 

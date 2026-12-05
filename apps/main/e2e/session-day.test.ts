@@ -163,8 +163,11 @@ async function startFromIntro(page: Page) {
 async function answerPlacement(page: Page) {
   await expect(page).toHaveURL((url) => url.pathname === "/session");
   await expect(page.getByRole("heading", { name: /^Placement:/u })).toBeVisible();
+
   await page.getByRole("button", { name: "I don't know yet" }).click();
+
   await expect(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
+
   await page.keyboard.press("Enter");
 }
 
@@ -175,12 +178,16 @@ async function playCapsules(page: Page) {
 
 async function completeLessonCheck(page: Page, started: Promise<unknown>) {
   await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
+
   const right = page.getByRole("radio", { name: "Where the electron is most likely to be found" });
   await pressAnswerKey(page, right);
+
   await expect(right).toBeChecked();
 
   await page.keyboard.press("Enter");
+
   await expect(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
+
   await started;
   await page.keyboard.press("Enter");
 
@@ -189,6 +196,7 @@ async function completeLessonCheck(page: Page, started: Promise<unknown>) {
 
 async function finishLesson(page: Page, started: Promise<unknown>) {
   await expect(page).toHaveURL(/\/learn\/[\w-]+\?session=[\w-]+(?:&block=[\w-]+)?$/u);
+
   await completeLessonCheck(page, started);
 }
 
@@ -207,9 +215,12 @@ async function replayFromToday(page: Page, lesson: { id: string; title: string }
   await page.getByRole("button", { name: /^\d+ done/u }).click();
   const started = waitForLessonStart(page, lesson.id);
   await page.getByRole("link", { name: `${lesson.title}, done` }).click();
+
   await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}\\?from=%2Ftoday$`, "u"));
+
   await completeLessonCheck(page, started);
   await page.getByRole("link", { name: /^Continue/u }).click();
+
   await expect(page).toHaveURL(/\/today$/u);
 
   await page.getByRole("link", { name: "Completed lessons" }).click();
@@ -222,9 +233,11 @@ async function replayFromToday(page: Page, lesson: { id: string; title: string }
 
 async function playPractice(page: Page) {
   await expect(page).toHaveURL((url) => url.pathname === "/session");
+
   await answerRight(page, /^Practice one/u);
   await answerRight(page, /^Practice two/u);
   await expectMoment(page, "Practice complete");
+
   await expect(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
 
   await pressThrough(
@@ -261,6 +274,7 @@ test("reopening a fully answered block waits for Finish before completing the se
 
   const page = await openAs(browser, user);
   await page.goto("/session");
+
   await expect(page.getByRole("button", { exact: true, name: "Finish" })).toBeVisible();
 
   await expect(
@@ -270,6 +284,7 @@ test("reopening a fully answered block waits for Finish before completing the se
   await page.reload();
 
   const finish = page.getByRole("button", { exact: true, name: "Finish" });
+
   await expect(finish).toBeVisible();
 
   await expect(
@@ -318,7 +333,9 @@ test.describe("Today's session", () => {
 
     await continueToFinish(page);
     await page.keyboard.press("Enter");
+
     await expect(page).toHaveURL(/\/today$/u);
+
     await replayFromToday(page, lesson);
     await page.context().close();
   });
@@ -346,10 +363,14 @@ test.describe("Today's session", () => {
 
     const page = await openAs(browser, user);
     await page.goto("/session");
+
     await expect(page.getByRole("heading", { level: 1, name: "Done for today" })).toBeVisible();
+
     await page.goto("/today");
     await page.getByRole("button", { name: "Keep learning" }).click();
+
     await expect(page).toHaveURL(new RegExp(`/learn/${bonus.id}\\?session=`, "u"));
+
     await page.goto("/today");
     await page.getByRole("link", { name: "Today's summary" }).click();
     await continueToFinish(page);
@@ -363,7 +384,9 @@ test.describe("Today's session", () => {
       .or(page.getByRole("button", { name: /^Continue/u }));
 
     await pressUntil(() => proceed.click(), proceed, { visible: false });
+
     await expect(page).toHaveURL(/\/today$/u);
+
     await page.getByRole("link", { name: "Today's summary" }).click();
     await continueToFinish(page);
     await page.context().close();
@@ -382,7 +405,9 @@ test.describe("Today's session", () => {
     await startFromIntro(page);
 
     const testQuestion = page.getByRole("heading", { name: /^Placement:/u });
+
     await expect(testQuestion).toBeVisible();
+
     await page.getByRole("button", { name: "Not today" }).click();
 
     await expect(page.getByRole("heading", { name: /^Capsule one/u })).toBeVisible();
@@ -423,6 +448,7 @@ test.describe("Today's session", () => {
     await page.getByRole("button", { name: /^Missions/u }).click();
     const missions = page.getByRole("dialog", { name: "Missions" });
     await missions.getByRole("button", { name: /^Practice/u }).click();
+
     await expect(page).toHaveURL((url) => url.searchParams.get("block") === practice.id);
 
     await expect(
@@ -438,7 +464,9 @@ test.describe("Today's session", () => {
     await page.keyboard.press("Escape");
 
     await page.getByRole("main").getByRole("button", { exact: true, name: "Start" }).click();
+
     await expect(page.getByRole("heading", { name: /^Practice one/u })).toBeVisible();
+
     await page.context().close();
   });
 
@@ -468,6 +496,7 @@ test.describe("Today's session", () => {
     expect(blocks.map((block) => block.status)).toStrictEqual(["completed", "pending", "pending"]);
 
     await page.getByRole("link", { name: "Finish" }).click();
+
     await expect(page).toHaveURL(/\/today$/u);
 
     const started = waitForLessonStart(page, lesson.id);
@@ -481,10 +510,13 @@ test.describe("Today's session", () => {
     await playPractice(page);
     await continueToFinish(page);
     await page.keyboard.press("Enter");
+
     await expect(page).toHaveURL(/\/today$/u);
 
     await page.goto("/session");
+
     await expect(page).toHaveURL(/\/today$/u);
+
     await page.context().close();
   });
 
@@ -498,17 +530,22 @@ test.describe("Today's session", () => {
 
     await page.goto("/session");
     const start = page.getByRole("main").getByRole("button", { exact: true, name: "Start" });
+
     await expect(start).toBeEnabled();
     await expect(writing).toHaveCount(0);
+
     await page.waitForLoadState("networkidle");
+
     expect(asked).toStrictEqual([]);
 
     await start.click();
+
     await expect(writing).toBeVisible();
     await expect(page).toHaveURL((url) => url.searchParams.get("generation") === runId);
     expect(asked).toStrictEqual(["POST"]);
 
     await page.reload();
+
     await expect(writing).toBeVisible();
     await expect(start).toHaveCount(0);
     expect(asked).toStrictEqual(["POST"]);
@@ -542,12 +579,15 @@ test.describe("Today's session", () => {
     await page.clock.install();
     await page.goto("/session");
     const retry = page.getByRole("button", { name: "Try again" });
+
     await expect(page.getByText("This lesson didn't finish writing.")).toBeVisible();
+
     await expectHydrated(retry);
 
     // Each check sets its next one once its read answers, so the clock moves until two have run.
     await expect(async () => {
       await page.clock.runFor(WAITING_CHECK_MS);
+
       expect(reads.readiness).toBeGreaterThanOrEqual(2);
     }).toPass({ timeout: 10_000 });
 
@@ -559,6 +599,7 @@ test.describe("Today's session", () => {
 
     await expect(async () => {
       await page.clock.runFor(WAITING_CHECK_MS);
+
       expect(reads.readiness).toBeGreaterThanOrEqual(before + 2);
     }).toPass({ timeout: 10_000 });
 
@@ -568,6 +609,7 @@ test.describe("Today's session", () => {
     ]);
 
     await retry.click();
+
     await expect(page).toHaveURL((url) => url.searchParams.get("generation") === runId);
     expect(asked).toStrictEqual(["POST"]);
 
@@ -598,11 +640,14 @@ test.describe("Today's session", () => {
 
     await page.goto(`/session?block=${block.id}`);
     const retry = page.getByRole("button", { name: "Try again" });
+
     await expect(page.getByText("This lesson didn't finish writing.")).toBeVisible();
+
     await expectHydrated(retry);
     const ready = await recordText(page, "Your lesson is ready.");
 
     await retry.click();
+
     await expect(page).toHaveURL(/\/today$/u);
     expect(asked).toStrictEqual([]);
     expect(await ready()).toStrictEqual([false]);
@@ -649,7 +694,9 @@ test.describe("Today's session", () => {
 
     // A session check still on its way would settle the claim again before Today reads it.
     await page.route(readiness, (route) => route.abort());
+
     await expect.poll(() => checksInFlight).toBe(0);
+
     await page.goto("about:blank");
     await page.unroute(readiness);
     await prisma.lesson.update({ data: deadClaim, where: { id: lesson.id } });
@@ -664,6 +711,7 @@ test.describe("Today's session", () => {
 
     const row = page.getByRole("listitem").filter({ hasText: lesson.title });
     const gettingReady = row.getByRole("status", { name: "Getting ready…" });
+
     await expect(gettingReady).toBeVisible();
 
     // Today asks as it loads, and that answer clears the row well before its next check is due.
@@ -671,6 +719,7 @@ test.describe("Today's session", () => {
 
     firstRead.resolve(null);
     await answered;
+
     await expect(gettingReady).toBeHidden({ timeout: 3000 });
 
     await page.unroute(readiness);
@@ -731,7 +780,9 @@ test.describe("Today's session", () => {
     await expect(page).toHaveURL(/\/session/u);
 
     await page.getByRole("main").getByRole("button", { exact: true, name: "Start" }).click();
+
     await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}\\?session=`, "u"));
+
     await page.context().close();
   });
 });

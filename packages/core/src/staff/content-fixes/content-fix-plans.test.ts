@@ -112,6 +112,7 @@ describe("Lesson setPlan", () => {
     });
 
     const inverse = await revertInAdmin({ fixId: fix.id, reason: "Restore the original plan." });
+
     expect(inverse).toMatchObject({ status: "proposed" });
 
     if (inverse.status !== "proposed") {
@@ -233,7 +234,9 @@ describe("Lesson setPlan", () => {
 
     await signInProposer();
     const fix = await proposeFix(fixPlan(lesson.id, corrected));
+
     expect(fix.effects).toContainEqual({ kind: "lessonVersion", lessonId: lesson.id });
+
     const { key } = await signInApprover();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({

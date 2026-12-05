@@ -40,8 +40,8 @@ internal fun StudyNextSuggestion(
     val starting = start == NextLevelStart.Starting || start == NextLevelStart.Started
     val certificates = host.certificates?.takeIf { it.earned.isNotEmpty() || it.unclaimed.isNotEmpty() }
 
-    val certificateAction =
-        @Composable { secondary: Boolean ->
+    val certificateAction: @Composable (Boolean) -> Unit =
+        { secondary ->
             certificates?.let {
                 SuggestionAction(
                     onClick = host.onCertificate,

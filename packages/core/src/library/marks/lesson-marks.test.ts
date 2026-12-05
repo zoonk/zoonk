@@ -221,6 +221,7 @@ describe(tagLessonMarks, () => {
 
   it("leaves a language lesson alone and never writes over a map rewritten meanwhile", async () => {
     const { lesson: language } = await languageLessonFixture();
+
     await expect(tagLessonMarks({ lessonId: language.id })).resolves.toBeNull();
 
     const { lesson } = await playableLessonFixture({

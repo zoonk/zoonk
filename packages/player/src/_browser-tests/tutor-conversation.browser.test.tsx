@@ -138,7 +138,9 @@ const BLOCK_ID = "01a11014-0000-7000-8000-00000000000b";
 
 async function ask(question: string) {
   const composer = page.getByRole("textbox", { name: "Message Zu" });
+
   await expect.element(composer).toBeEnabled();
+
   await composer.fill(question);
   await userEvent.keyboard("{Enter}");
 }
@@ -151,6 +153,7 @@ describe("the buddy's conversation", () => {
     renderConversation({ draft: question });
 
     const composer = page.getByRole("textbox", { name: "Message Zu" });
+
     await expect.element(composer).toBeEnabled();
     await expect.element(composer).toHaveValue(question);
     expect(api.inputs).toStrictEqual([]);
@@ -177,6 +180,7 @@ describe("the buddy's conversation", () => {
 
     const composer = page.getByRole("textbox", { name: "Message Zu" });
     const turn = page.getByRole("article", { name: "Your question" });
+
     await expect.element(turn).toMatchTextContent(`${question}ZuThinking…`);
     await expect.element(composer).toHaveValue("");
 
@@ -283,11 +287,13 @@ describe("the buddy's conversation", () => {
     await expect.element(page.getByText("Card: Saturdays are off.")).not.toBeInTheDocument();
 
     stream.write("Sure: tap Apply to free your Saturdays.");
+
     await expect.element(page.getByText("Sure: tap Apply to free your Saturdays.")).toBeVisible();
     await expect.element(page.getByText("Card: Saturdays are off.")).toBeVisible();
 
     stream.finish();
     stream.close();
+
     await expect.element(page.getByText("Thinking…")).not.toBeInTheDocument();
   });
 
@@ -307,6 +313,7 @@ describe("the buddy's conversation", () => {
     first.close();
 
     const saturdays = page.getByText("Card: Saturdays are off.");
+
     await expect.element(saturdays).toHaveAttribute("data-status", "proposed");
 
     await ask("Actually, Sundays off instead");
@@ -353,14 +360,17 @@ describe("the buddy's conversation", () => {
     expect(onAsked).not.toHaveBeenCalled();
 
     await ask("Why doesn't the Moon fall?");
+
     await expect.poll(() => onAsked.mock.calls.length).toBe(1);
 
     stream.write("It does: it keeps missing the Earth.");
+
     await expect.element(page.getByText("It does: it keeps missing the Earth.")).toBeVisible();
     expect(onAnswered).not.toHaveBeenCalled();
 
     stream.finish();
     stream.close();
+
     await expect.element(page.getByText("Thinking…")).not.toBeInTheDocument();
     await expect.poll(() => onAnswered.mock.calls.length).toBe(1);
     expect(onAsked).toHaveBeenCalledOnce();
@@ -376,10 +386,12 @@ describe("the buddy's conversation", () => {
 
     stream.write("Toque abaixo para uma ligação curta, em voz alta.");
     stream.part(LESSON_QUESTION_TOOL_OFFER_PART, OFFERED_CALL);
+
     await expect.element(page.getByText("Tool: conversationCall")).toBeVisible();
 
     stream.finish();
     stream.close();
+
     await expect.element(page.getByText("Thinking…")).not.toBeInTheDocument();
     await expect.element(page.getByText("Tool: conversationCall")).toBeVisible();
   });
@@ -400,6 +412,7 @@ describe("the buddy's conversation", () => {
 
     renderConversation();
     await ask("How many questions does the exam have?");
+
     await expect.element(page.getByText("Thinking…")).toBeVisible();
 
     await expect.element(page.getByRole("button", { name: "Check again" })).toBeVisible();
@@ -409,6 +422,7 @@ describe("the buddy's conversation", () => {
     api.complete(asked?.id ?? "", "The notice says 80 questions.");
 
     await vi.advanceTimersByTimeAsync(FIRST_POLL_MS);
+
     await expect.element(page.getByText("The notice says 80 questions.")).toBeVisible();
     await expect.element(page.getByText("Thinking…")).not.toBeInTheDocument();
   });
@@ -437,10 +451,12 @@ describe("the buddy's conversation", () => {
     stream.close();
 
     const lesson = page.getByRole("link", { name: "Atoms" });
+
     await expect.element(lesson).toHaveAttribute("href", `/session?block=${BLOCK_ID}`);
     await expect.element(page.getByRole("link", { name: "this site" })).not.toBeInTheDocument();
 
     await lesson.click();
+
     expect(openBlock).toHaveBeenCalledExactlyOnceWith(BLOCK_ID);
   });
 
@@ -469,14 +485,19 @@ describe("the buddy's conversation", () => {
     const failure = page.getByText("We couldn't open this step. Try again.");
 
     await lesson.click();
+
     await expect.element(lesson).toHaveAttribute("aria-busy", "true");
+
     await lesson.click();
+
     expect(openBlock).toHaveBeenCalledOnce();
 
     firstOpen.resolve(false);
+
     await expect.element(failure).toBeVisible();
 
     await lesson.click();
+
     await expect.element(failure).not.toBeInTheDocument();
     expect(openBlock).toHaveBeenCalledTimes(2);
   });
@@ -499,6 +520,7 @@ describe("the buddy's conversation", () => {
 
     await page.getByRole("link", { name: "Atoms" }).click();
     await page.getByRole("button", { name: "Showing Buddy" }).click();
+
     await expect.element(page.getByRole("button", { name: "Showing Statistics" })).toBeVisible();
 
     opening.resolve(true);
@@ -529,11 +551,13 @@ describe("the buddy's conversation", () => {
     await lesson.click();
     await lesson.click();
     firstOpen.resolve("changed");
+
     await expect.element(status).toHaveTextContent("This step isn't available anymore.");
     expect(openBlock).toHaveBeenCalledOnce();
 
     openBlock.mockResolvedValueOnce(true);
     await lesson.click();
+
     await expect.element(status).not.toBeInTheDocument();
     expect(openBlock).toHaveBeenCalledTimes(2);
   });
@@ -554,6 +578,7 @@ describe("the buddy's conversation", () => {
     await expect.element(page.getByText("Thinking…")).not.toBeInTheDocument();
 
     const notebook = page.getByRole("link", { name: "your mistakes notebook" });
+
     await expect.element(notebook).not.toBeInTheDocument();
   });
 });

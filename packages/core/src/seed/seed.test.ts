@@ -169,6 +169,7 @@ describe("a persona's copy", () => {
 
     sessionBoundary.getSession.mockResolvedValue({ user: { id: copy.userId } });
     const result = await getOnboarding({ goalId: copy.goalId });
+
     expect(result.status).toBe("ready");
 
     if (result.status !== "ready") {
@@ -195,6 +196,7 @@ describe("a persona's copy", () => {
     });
 
     const goal = await prisma.goal.findUniqueOrThrow({ where: { id: copy.goalId } });
+
     expect(getOwnLevel({ goal })).toBe("none");
 
     expect(goal.details).toMatchObject({
@@ -211,6 +213,7 @@ describe("a persona's copy", () => {
 
     const goal = await prisma.goal.findUniqueOrThrow({ where: { id: copy.goalId } });
     const details = goal.details as Record<string, unknown>;
+
     expect(getTargetLevel(details)?.label).toBe("B1+");
 
     const levels = await loadLanguageSkillLevels({

@@ -215,6 +215,7 @@ describe("rejecting a batch", () => {
 
     const learner = await userFixture();
     mockSession(learner.id);
+
     await expect(rejectContentFixBatch(batchId)).resolves.toStrictEqual({ status: "forbidden" });
 
     await signInApprover();

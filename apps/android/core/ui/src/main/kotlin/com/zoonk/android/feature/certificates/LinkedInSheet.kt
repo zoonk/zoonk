@@ -71,7 +71,7 @@ fun LinkedInSheet(
     val issued = formatDate(certificate.completedOn.toJavaLocalDate(), currentLocale(), DateStyle.Month)
     var copied by remember { mutableStateOf<String?>(null) }
     var copies by remember { mutableIntStateOf(0) }
-    val copy = { label: String, value: String ->
+    val copy: (String, String) -> Unit = { label, value ->
         onCopy(value)
         copied = label
         copies++

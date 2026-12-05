@@ -60,12 +60,14 @@ describe("mock intro and tab prefetches retain the announced plan", () => {
   it("each real read leaves the saved mock, credit, notices and day untouched", async () => {
     const day = await setup();
     const before = await readState(day);
+
     expect(before.sessions).toStrictEqual([]);
     expect(before.plan.items.filter((item) => item.kind === "mock")).toStrictEqual([day.mock]);
 
     await Promise.all(
       readers(day).map(async ({ kind, read }) => {
         const counts = await countDatabaseStatements<{ status: string }>(read);
+
         expect(counts.result.status).toBe("ready");
         expect(counts.writes, `${kind}: ${counts.statements} statements`).toBe(0);
       }),

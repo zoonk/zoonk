@@ -465,6 +465,7 @@ describe("missions completed outside a study block", () => {
       ).resolves.toStrictEqual(completed);
 
       const after = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
+
       expect(after.totalBrainPower - before.totalBrainPower).toBe(last ? 50n : 0n);
     },
   );

@@ -9,10 +9,11 @@ import androidx.compose.ui.text.TextStyle
 /** The style the shown text holding [text] was laid out with, its line breaking and locale included. */
 fun SemanticsNodeInteractionsProvider.laidOutStyle(text: String): TextStyle {
     val layouts = mutableListOf<TextLayoutResult>()
-    onNodeWithText(text, substring = true, useUnmergedTree = true)
-        .fetchSemanticsNode()
-        .config[SemanticsActions.GetTextLayoutResult]
-        .action
-        ?.invoke(layouts)
+    val _ =
+        onNodeWithText(text, substring = true, useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult]
+            .action
+            ?.invoke(layouts)
     return layouts.first().layoutInput.style
 }

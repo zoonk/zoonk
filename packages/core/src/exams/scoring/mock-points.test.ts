@@ -473,6 +473,7 @@ describe("a qualifying first phase that retests the written phase's subjects", (
 
   it("misses the first phase's minimum a wrong answer short of it", () => {
     const { points } = scoreFirstPhase({ reversed: false, wrongs: 13 });
+
     expect(points.parts).toMatchObject([{ earned: 118.75, met: false, name: "Primeira Fase" }]);
   });
 });
@@ -543,6 +544,7 @@ describe("a minimum this mock can't put in its unit", () => {
 
   it("leaves a percent minimum unjudged without a known paper size", () => {
     const [, paper2] = scoreMockPoints({ answers, marking, scope: "full" }).parts;
+
     expect(paper2).toMatchObject({ earned: 5, met: null });
   });
 });
@@ -796,6 +798,7 @@ describe("whole papers with known counts", () => {
     }));
 
     const result = scoreMockPoints({ answers, marking, scope: "half" });
+
     expect(result.projected).toBe(8);
     expect(result.parts[0]).not.toHaveProperty("whole");
   });

@@ -30,7 +30,9 @@ describe("GET /v1/me/summary consent", () => {
     });
 
     const response = await getSummary(new Request("http://localhost/v1/me/summary"));
+
     expect(response.status).toBe(200);
+
     const body = learnerSummaryResponseSchema.parse(await response.json());
 
     expect(body.summary.goals.find((item) => item.id === goal.id)).toMatchObject({
@@ -58,7 +60,9 @@ describe("GET /v1/me/summary consent", () => {
       );
 
       expect(response.status).toBe(200);
+
       const body = learnerSummaryResponseSchema.parse(await response.json());
+
       expect(body.summary.analytics.usageDataSharing).toBe(expected);
       expect(body).not.toHaveProperty("usageDataSharing");
       expect(body.summary.analytics.shareUsageData).toBe(choice);

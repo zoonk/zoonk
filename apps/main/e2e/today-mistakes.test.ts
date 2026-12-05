@@ -105,6 +105,7 @@ test.describe("Today's mistakes", () => {
 
     await options.click();
     await page.getByRole("menuitem", { name: "Skip this practice for today" }).click();
+
     await expect(fold).toBeFocused();
     await expect(start).toHaveCount(0);
 
@@ -112,13 +113,17 @@ test.describe("Today's mistakes", () => {
     await fold.click();
     await options.click();
     await page.getByRole("menuitem", { name: "Put back today" }).click();
+
     await expect(start).toBeVisible();
     await expect(options).toBeFocused();
 
     await start.click();
+
     await expect(page.getByRole("heading", { name: MISSED_QUESTION })).toBeVisible();
+
     await page.getByRole("button", { name: "Question options" }).click();
     await page.getByRole("menuitem", { name: "Skip this practice for today" }).click();
+
     await expect(page).toHaveURL(/\/today$/u);
     await expect(fold).toBeVisible();
 
@@ -133,6 +138,7 @@ test.describe("Today's mistakes", () => {
     await page.goto("/today");
 
     const mistakesRow = page.getByRole("listitem").filter({ hasText: "Fix 1 mistake" });
+
     await expect(mistakesRow).toBeVisible();
 
     await expect(
@@ -140,7 +146,9 @@ test.describe("Today's mistakes", () => {
     ).toBeVisible();
 
     await mistakesRow.getByRole("button", { exact: true, name: "Fix 1 mistake" }).click();
+
     await expect(page.getByRole("heading", { name: MISSED_QUESTION })).toBeVisible();
+
     await page.getByRole("radio", { name: "Right answer" }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
 
@@ -151,17 +159,21 @@ test.describe("Today's mistakes", () => {
     ).toBeVisible();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Practice again/u })).toHaveCount(0);
 
     // The day's next stop follows in the story itself, as after its other blocks.
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect(page.getByRole("button", { name: "Stop for today" })).toBeVisible();
     await expect(page).toHaveURL(/\/mistakes\/practice\?/u);
 
     const started = waitForLessonStart(page, lesson.id);
     await page.getByRole("button", { name: /^Start/u }).click();
+
     await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}\\?session=`, "u"));
+
     await started;
 
     await page.goto("/today");
@@ -189,6 +201,7 @@ test.describe("Today's mistakes", () => {
 
     const started = waitForLessonStart(page, lesson.id);
     await page.getByRole("link", { exact: true, name: lesson.title }).click();
+
     await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
 
     const right = page.getByRole("radio", {
@@ -197,7 +210,9 @@ test.describe("Today's mistakes", () => {
 
     await pressAnswerKey(page, right);
     await page.keyboard.press("Enter");
+
     await expect(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
+
     await started;
     await page.keyboard.press("Enter");
 
@@ -213,6 +228,7 @@ test.describe("Today's mistakes", () => {
     await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}\\?`, "u"));
 
     await page.getByRole("button", { name: /^Start/u }).click();
+
     await expect(page).toHaveURL(/\/mistakes\/practice\?blockId=/u);
     await expect(page.getByRole("heading", { name: MISSED_QUESTION })).toBeVisible();
 
@@ -232,13 +248,16 @@ test.describe("Today's mistakes", () => {
 
     // The drill opens on its own screen; Today also has a row named "Practice".
     await expect(page).toHaveURL(/\/pattern\/[\w-]+\?session=/u);
+
     await page.getByRole("button", { exact: true, name: "Practice" }).click();
     await page.getByRole("radio", { name: "since" }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
     await page.getByRole("button", { name: /^See result/u }).click();
+
     await expect(page.getByRole("heading", { name: "Practice done" })).toBeVisible();
 
     await page.getByRole("link", { name: /^Continue/u }).click();
+
     await expect(page).toHaveURL(/\/session$/u);
     await expect(page.getByRole("button", { name: "Stop for today" })).toBeVisible();
 

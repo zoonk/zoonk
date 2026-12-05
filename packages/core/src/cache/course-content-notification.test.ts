@@ -94,7 +94,9 @@ describe("course cache notifications", () => {
 
     expect(fetch).not.toHaveBeenCalled();
     await expect(notifyCourseContent(written.tags)).rejects.toThrow("offline");
+
     await notifyCourseContent(written.tags);
+
     await expect(prisma.courseChapter.count({ where: { courseId: course.id } })).resolves.toBe(1);
     expect(fetch).toHaveBeenCalledTimes(2);
   });
@@ -145,6 +147,7 @@ describe("course cache notifications", () => {
     const notified = notifyCourseContent(["course:test"]);
 
     await vi.advanceTimersByTimeAsync(2500);
+
     await expect(notified).resolves.toBeUndefined();
 
     expect(fetch).toHaveBeenCalledWith(

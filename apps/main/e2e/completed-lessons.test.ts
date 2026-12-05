@@ -101,11 +101,14 @@ test.describe("Completed lessons", () => {
     expect(await readTop(page, "October")).toBe(top);
 
     await page.reload();
+
     await expect(lessonLinks(page)).toHaveCount(4);
 
     await modules.getByRole("link", { name: "All 12" }).click();
+
     await expect(page).toHaveURL(/\/completed-lessons$/u);
     await expect(lessonLinks(page)).toHaveCount(LESSONS);
+
     await page.context().close();
   });
 
@@ -116,11 +119,14 @@ test.describe("Completed lessons", () => {
 
     const modules = page.getByRole("navigation", { name: "Modules" });
     const arriving = modules.getByRole("link", { name: "Arriving 8" });
+
     await expect(page.getByRole("complementary", { name: "Modules" })).toBeHidden();
 
     await arriving.click();
+
     await expect(arriving).toHaveAttribute("aria-current", "page");
     await expect(lessonLinks(page)).toHaveCount(8);
+
     await page.context().close();
   });
 });

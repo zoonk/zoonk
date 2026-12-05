@@ -61,18 +61,19 @@ describe("POST /internal/follow-ups", () => {
     await expect(response.json()).resolves.toStrictEqual({ runId: "wrun_follow_ups" });
 
     expect(start).toHaveBeenCalledExactlyOnceWith(followUpsWorkflow, [{ userId: USER_ID }], {
-      experimental_hook: { token: `follow-ups:${USER_ID}` },
+      hook: { token: `follow-ups:${USER_ID}` },
     });
   });
 
   it("starts an owed shared redraw with the same token as learner requests", async () => {
     const response = await askToStart({ body: { chapterId: USER_ID }, secret: "expected" });
+
     expect(response.status).toBe(202);
 
     expect(start).toHaveBeenCalledExactlyOnceWith(
       chapterMindMapWorkflow,
       [{ chapterId: USER_ID, redraw: true }],
-      { experimental_hook: { token: `mind-map:${USER_ID}` } },
+      { hook: { token: `mind-map:${USER_ID}` } },
     );
   });
 

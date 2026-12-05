@@ -41,6 +41,7 @@ async function setDayMissions({
 async function sitMock(blockId: string) {
   await startMock({ blockId, input: {} });
   await answerRight({ blockId, count: 3 });
+
   await expect(finishMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "finished" });
 }
 
@@ -92,6 +93,7 @@ describe("a mock's mission moment", () => {
     ).resolves.toMatchObject({ totalBrainPower: progress.totalBrainPower });
 
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + 2 * MS_PER_DAY));
+
     await expect(readMoment(blockId)).resolves.toBeNull();
   });
 

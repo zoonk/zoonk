@@ -17,6 +17,7 @@ test.describe("Learning profile API", () => {
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual([401, 401]);
+
     await api.dispose();
   });
 });

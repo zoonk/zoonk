@@ -105,6 +105,7 @@ test.describe("Library lessons API", () => {
 
     const admittedIndex = starts.findIndex((response) => response.status() === 201);
     const admitted = [first, second][admittedIndex];
+
     expect(admitted).toBeDefined();
 
     const replay = await api.post(`/v1/library/lessons/${admitted?.lesson.id}/starts`, {
@@ -112,6 +113,7 @@ test.describe("Library lessons API", () => {
     });
 
     expect(replay.status()).toBe(201);
+
     const allowance = await api.get("/v1/me/allowance");
     const body = await allowance.json();
 
@@ -126,6 +128,7 @@ test.describe("Library lessons API", () => {
     );
 
     const lessonEntry = body.items.find((item: { kind: string }) => item.kind === "lessonStart");
+
     expect(lessonEntry).not.toHaveProperty("monthlyLimit");
     expect(lessonEntry).not.toHaveProperty("usedThisMonth");
 
@@ -267,6 +270,7 @@ test.describe("Library lessons API", () => {
     ]);
 
     expect(writes.map((response) => response.status())).toStrictEqual([401, 401, 401, 401]);
+
     await api.dispose();
   });
 
@@ -314,6 +318,7 @@ test.describe("Library lessons API", () => {
     expect(repeated.placementOffer).toStrictEqual(expected);
     expect(dismissed.placementOffer).toBeUndefined();
     expect(after.placementOffer).toBeUndefined();
+
     await api.dispose();
   });
 
@@ -338,6 +343,7 @@ test.describe("Library lessons API", () => {
       });
 
       const completion = await readBody({ response, schema: libraryLessonCompletionSchema });
+
       expect(completion).toMatchObject({ correctCount: 0, incorrectCount: 0 });
 
       const story = await readBody({
@@ -370,6 +376,7 @@ test.describe("Library lessons API", () => {
       });
 
       expect(incomplete.status()).toBe(422);
+
       await api.dispose();
     });
   });
@@ -470,6 +477,7 @@ test.describe("Library lessons API", () => {
     expect(replay).toMatchObject({ answers: [], replay: true });
 
     const day = await prisma.dailyProgress.findFirstOrThrow({ where: { userId } });
+
     expect(day.lessonsCompleted).toBe(1);
 
     await api.dispose();

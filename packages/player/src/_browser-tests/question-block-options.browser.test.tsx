@@ -72,6 +72,7 @@ describe("a session question after its check", () => {
     await row.click();
 
     const panel = page.getByRole("region", { name: "Explain" });
+
     await expect.element(panel.getByText("The government sits in Paris.")).toBeVisible();
 
     await userEvent.keyboard("{Escape}");
@@ -92,6 +93,7 @@ describe("a session question after its check", () => {
 
     await page.getByRole("radio", { name: "Lyon" }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(verdict().getByText("Not quite")).toBeVisible();
 
     await expectCount(page.getByRole("radio"), 4);
@@ -113,6 +115,7 @@ describe("a session question after its check", () => {
 
     await page.getByRole("radio", { name: "True" }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(verdict().getByText("Not quite")).toBeVisible();
 
     expect(["False", "Leave blank", "True"].map((name) => result(name))).toStrictEqual([

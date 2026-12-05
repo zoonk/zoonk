@@ -61,8 +61,9 @@ private struct Fold: View {
 
         DisclosureChevron(foldIsOpen: configuration.isExpanded)
       }
-      .contentShape(.rect)
+      .paddedAsDividedRow()
     }
+    .padsItselfAsDividedRow()
     .accessibilityValue(
       configuration.isExpanded
         ? Text("Expanded", tableName: "DesignSystem", comment: "VoiceOver: a fold that is open")

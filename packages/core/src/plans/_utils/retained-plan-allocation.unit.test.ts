@@ -77,6 +77,7 @@ describe("summary of an unchanged saved allocation", () => {
   it("keeps the saved raw day portions and teaching end instead of copying the candidate's earlier dates", () => {
     const { built, context, input } = setup();
     const candidate = summarizeSelectedPlan({ built, examSubjects: null, input });
+
     expect(candidate.coverage?.coveredShare).toBe(1);
 
     const before = structuredClone(context);

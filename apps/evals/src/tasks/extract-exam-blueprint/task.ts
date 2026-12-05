@@ -22,6 +22,7 @@ type ExpectedFact =
   /** `mock` checks the mock's own total, which sizes objective sittings without a count. */
   | { kind: "questionCount"; value: number; in?: "mock" }
   | { kind: "subject"; name: string; questions?: number }
+  | { kind: "noSubject"; name: string }
   /** Without `subject`, any subject may hold the topic. */
   | { kind: "topic"; subject?: string; topic: string }
   /** Learner material: every topic names an idea, never a copied line of notes or the subject's own title. */
@@ -43,6 +44,7 @@ type ExpectedFact =
       share?: number;
     }
   | { kind: "scoring"; method: NonNullable<ExtractionEvalOutput["mock"]>["scoring"]["method"] }
+  /** An empty `part` takes a row of any part, the whole exam's included. */
   | { kind: "markingRow"; part: string[]; points: number; wrongPoints?: number }
   | {
       kind: "scoredPart";
@@ -62,6 +64,8 @@ type ExpectedFact =
   | { kind: "timeLimit"; minutes: number }
   | { kind: "session"; mentions: string }
   | { kind: "sharedClock" }
+  /** Every written section's tasks added up. */
+  | { kind: "writtenTasks"; count: number }
   | WrittenTaskFact;
 
 type WrittenTask = {
@@ -294,6 +298,7 @@ const MOCK_FACT_KINDS = [
   "session",
   "sharedClock",
   "writtenTask",
+  "writtenTasks",
   "finalShare",
   "listeningParts",
   "markingRow",
@@ -392,7 +397,7 @@ function hasMarkingRow({
 
   return (scoring?.marking ?? []).some(
     (row) =>
-      namesPart({ name: row.part, names: fact.part }) &&
+      (fact.part.length === 0 || namesPart({ name: row.part, names: fact.part })) &&
       row.points === fact.points &&
       (fact.wrongPoints === undefined ||
         Math.abs(
@@ -552,6 +557,13 @@ function isMockFactFound({ fact, reading }: { fact: MockFact; reading: Reading }
       return hasSharedClock(reading);
     case "writtenTask":
       return hasWrittenTask({ fact, reading });
+    case "writtenTasks":
+      return (
+        sections
+          .filter((section) => section.kind === "written")
+          .flatMap((section) => section.tasks ?? [])
+          .reduce((total, task) => total + task.count, 0) === fact.count
+      );
     case "tools":
       return sections.some((section) =>
         normalizeString(section.tools ?? "").includes(normalizeString(fact.mentions)),
@@ -593,6 +605,10 @@ function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }
         (subject) =>
           normalizeString(subject.name).includes(normalizeString(fact.name)) &&
           (fact.questions === undefined || subject.questions === fact.questions),
+      );
+    case "noSubject":
+      return !reading.subjects.some(
+        (subject) => normalizeString(subject.name) === normalizeString(fact.name),
       );
     case "topic":
       return (fact.subject ? [findSubject({ name: fact.subject, reading })] : reading.subjects)

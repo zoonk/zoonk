@@ -77,6 +77,7 @@ describe("the plan read", () => {
     await expect(getGoalPlan(crypto.randomUUID())).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(null);
+
     await expect(getGoalPlan(goal.id)).resolves.toStrictEqual({ status: "unauthorized" });
   });
 });

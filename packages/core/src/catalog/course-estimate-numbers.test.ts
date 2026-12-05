@@ -141,6 +141,7 @@ describe("public course plan numbers", () => {
       }
 
       const area = estimate.areas.find((row) => row.area === "Math")!;
+
       expect(area.fitting).toBe(0);
       expect(area.plannedMinutes).toBeGreaterThan(0);
       expect(written ? area.quickLessons : area.unwrittenMinutes).toBeGreaterThan(0);

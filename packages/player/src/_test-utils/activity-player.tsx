@@ -70,6 +70,7 @@ export function openActivityToResume(content: ActivityContent) {
 
   async function reopenSaved() {
     await expect.poll(() => saved.length).toBe(1);
+
     view.unmount();
 
     renderLessonPlayer({
@@ -81,6 +82,7 @@ export function openActivityToResume(content: ActivityContent) {
     });
 
     await expect.element(page.getByRole("heading", { name: "Next" })).toBeVisible();
+
     await page.getByRole("button", { name: "Previous screen" }).click();
   }
 
@@ -128,6 +130,7 @@ export function pressOnPage(key: string) {
 
 export async function focusOn(locator: Locator) {
   await expect.element(locator).toBeVisible();
+
   const element = locator.element();
 
   if (element instanceof HTMLElement || element instanceof SVGElement) {
@@ -160,11 +163,13 @@ export async function dragOnto(
   options: { steps?: number; targetPosition?: { x: number; y: number } } = {},
 ) {
   await expect.element(from).toBeVisible();
+
   await userEvent.dragAndDrop(from, to, { steps: 8, ...options });
 }
 
 export async function dragBy(from: Locator, offset: { x: number; y: number }) {
   await expect.element(from).toBeVisible();
+
   const box = from.element().getBoundingClientRect();
   const body = document.body.getBoundingClientRect();
 
@@ -179,6 +184,7 @@ export async function dragBy(from: Locator, offset: { x: number; y: number }) {
 
 export async function sortCard({ group, item }: { group: string; item: string }) {
   await expect.element(page.getByText(item, { exact: true })).toBeVisible();
+
   await page.getByRole("button", { name: group }).click();
 }
 

@@ -65,14 +65,18 @@ describe("spoken answers", () => {
 
     await page.getByRole("button", { name: "Record" }).click();
     const stop = page.getByRole("button", { name: /^Stop/u });
+
     await expect.element(stop).toBeVisible();
+
     (stop.element() as HTMLButtonElement).focus();
     await userEvent.keyboard("{Enter}");
+
     await expect.poll(() => gradeSpokenAnswer.mock.calls.length).toBe(1);
 
     await expect.element(page.getByRole("button", { name: /^Check/u })).toHaveFocus();
 
     pending.resolve({ status: "failed" });
+
     await expect.element(page.getByRole("button", { name: /^Record/u })).toHaveFocus();
   });
 
@@ -83,10 +87,12 @@ describe("spoken answers", () => {
     await expect.poll(() => cue()?.textContent).toBe("Say it when “Speak now” appears");
     expect(cue()?.getAttribute("aria-hidden")).toBe("true");
     expect(barNote()?.textContent).toBe("");
+
     await page.getByRole("button", { name: "Record" }).click();
 
     await expect.poll(() => cue()?.textContent).toBe("Speak now");
     await expect.element(page.getByRole("button", { name: /^Stop/u })).toBeVisible();
+
     await page.getByRole("button", { name: /^Stop/u }).click();
 
     await expect
@@ -108,6 +114,7 @@ describe("spoken answers", () => {
     await sayIt();
 
     const note = page.getByText("We may have missed the start. Say it again.");
+
     await expect.element(note).toBeVisible();
     await expect.element(note).not.toHaveClass("text-destructive-text");
     await expect.element(page.getByRole("button", { name: "Record" })).toBeVisible();
@@ -115,11 +122,13 @@ describe("spoken answers", () => {
     expect(gradeSpokenAnswer.mock.calls[0]?.[0].micStartupMs).toBeGreaterThanOrEqual(0);
 
     await sayIt();
+
     await expect.poll(() => gradeSpokenAnswer.mock.calls).toHaveLength(2);
     expect(gradeSpokenAnswer.mock.calls[1]?.[0]).not.toHaveProperty("micStartupMs");
     await expect.element(note).not.toBeInTheDocument();
 
     await sayIt();
+
     await expect.poll(() => gradeSpokenAnswer.mock.calls).toHaveLength(3);
     expect(gradeSpokenAnswer.mock.calls[2]?.[0]).not.toHaveProperty("micStartupMs");
   });
@@ -133,13 +142,16 @@ describe("spoken answers", () => {
 
     await page.getByRole("button", { name: /^Continue/u }).click();
     const previous = page.getByRole("button", { name: "Previous screen" });
+
     await expect.element(previous).toHaveAttribute("aria-disabled", "false");
 
     await sayIt();
+
     await expect.poll(() => gradeSpokenAnswer.mock.calls.length).toBe(1);
     await expect.element(previous).toHaveAttribute("aria-disabled", "true");
 
     pending.resolve({ status: "failed" });
+
     await expect.element(previous).toHaveAttribute("aria-disabled", "false");
   });
 
@@ -180,6 +192,7 @@ describe("spoken answers", () => {
     const first = openSpokenLesson({ gradeSpokenAnswer, step });
 
     await expect.element(page.getByText("How much is the rent?")).toBeVisible();
+
     await page.getByRole("button", { name: "I can't talk now" }).click();
 
     const bank = page.getByRole("group", { name: "Word bank" });
@@ -190,23 +203,29 @@ describe("spoken answers", () => {
     }
 
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
     expect(gradeSpokenAnswer).not.toHaveBeenCalled();
 
     first.unmount();
     const second = openSpokenLesson({ gradeSpokenAnswer, step });
+
     await expect.element(page.getByRole("group", { name: "Word bank" })).toBeVisible();
 
     second.unmount();
     const third = openSpokenLesson({ gradeSpokenAnswer });
+
     await expect.element(speakingOff()).toBeVisible();
     await expect.element(page.getByText("The electron is a cloud")).not.toBeInTheDocument();
     await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
+
     await page.getByRole("button", { name: "Turn back on" }).click();
+
     await expect.element(page.getByRole("button", { name: "Record" })).toBeVisible();
 
     third.unmount();
     openSpokenLesson({ gradeSpokenAnswer, step });
+
     await expect.element(page.getByRole("button", { name: "Record" })).toBeVisible();
   });
 
@@ -278,13 +297,17 @@ describe("spoken answers", () => {
     }
 
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
 
     await vi.advanceTimersByTimeAsync(1000);
+
     expect(adapters.checkStep).not.toHaveBeenCalled();
 
     late.resolve({ status: "failed" });
+
     await expect.poll(() => vi.mocked(adapters.checkStep).mock.calls.length).toBe(1);
+
     vi.useRealTimers();
   });
 
@@ -295,9 +318,11 @@ describe("spoken answers", () => {
     await sayIt();
 
     const failed = page.getByText("We couldn't check your answer this time. Try again.");
+
     await expect.element(failed).toBeVisible();
 
     await page.getByRole("button", { name: "Record" }).click();
+
     await expect.element(page.getByRole("button", { name: /^Stop/u })).toBeVisible();
     await expect.element(failed).not.toBeInTheDocument();
   });
@@ -321,6 +346,7 @@ describe("spoken answers", () => {
     await expect.element(page.getByRole("button", { name: "I can't talk now" })).toBeVisible();
 
     await sayIt();
+
     await expect.poll(() => gradeSpokenAnswer.mock.calls).toHaveLength(2);
   });
 
@@ -358,6 +384,7 @@ describe("spoken answers", () => {
 
     allowMicrophone();
     await page.getByRole("button", { name: "Record" }).click();
+
     await expect.element(page.getByRole("button", { name: /^Stop/u })).toBeVisible();
     await expect.element(blocked).not.toBeInTheDocument();
   });
@@ -368,6 +395,7 @@ describe("spoken answers", () => {
 
     try {
       openSpokenLesson({ gradeSpokenAnswer: vi.fn<GradeSpokenAnswer>() });
+
       await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
       await expect.element(page.getByText("The electron is a cloud")).not.toBeInTheDocument();
       await expect.element(speakingOff()).not.toBeInTheDocument();

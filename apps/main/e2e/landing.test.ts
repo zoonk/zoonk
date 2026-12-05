@@ -17,13 +17,16 @@ test.describe("Home page", () => {
     await expect(page.getByRole("heading", { level: 1, name: "What's your goal?" })).toBeVisible();
 
     const field = page.getByRole("textbox", { name: "I want to" });
+
     await expect(field).toHaveValue("");
 
     await page.getByRole("link", { name: "I want to understand quantum physics" }).click();
+
     await expect(field).toHaveValue("understand quantum physics");
     await expect(page).toHaveURL(/\/$/u);
 
     await page.getByRole("button", { name: "Build my plan" }).click();
+
     await expect(page).toHaveURL(DRAFT_URL);
 
     const id = DRAFT_URL.exec(page.url())?.groups?.id ?? "";
@@ -74,12 +77,15 @@ test.describe("Solutions and features", () => {
 
     await solutions.focus();
     await page.keyboard.press("Enter");
+
     await expect(examPrep).toBeVisible();
 
     await page.keyboard.press("Tab");
+
     await expect(examPrep).toBeFocused();
 
     await page.keyboard.press("Escape");
+
     await expect(menu).toBeHidden();
     await expect(solutions).toBeFocused();
 
