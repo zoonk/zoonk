@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type ExamBlueprint } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
-import { getExamCalendar } from "./exam-calendar";
+import { getExamCalendar, getGoalDateKind } from "./exam-calendar";
 
 const citation = { passage: "", sourceId: "notice" };
 
@@ -207,5 +207,37 @@ describe(getExamCalendar, () => {
     expect(getExamCalendar({ blueprint, goal }).days.map((day) => day.date)).toStrictEqual([
       "2027-03-14",
     ]);
+  });
+});
+
+function goalOn(date: string, details: object = {}) {
+  return { ...GOAL, details, targetDate: new Date(`${date}T00:00:00Z`) };
+}
+
+describe(getGoalDateKind, () => {
+  it("tells an estimated day, the month the learner named and a day of their own apart", () => {
+    const notice = examBlueprint({ days: ["2026-11-08", "2026-11-15"], year: 2026 });
+    const january = examBlueprint({ days: ["2027-01-10"], year: 2026 });
+
+    expect(
+      getGoalDateKind({ blueprint: notice, goal: goalOn("2028-11-12", { examYear: 2028 }) }),
+    ).toStrictEqual({ estimated: true, namedMonth: false });
+
+    expect(
+      getGoalDateKind({
+        blueprint: january,
+        goal: goalOn("2027-03-01", { examMonth: 3, examYear: 2027 }),
+      }),
+    ).toStrictEqual({ estimated: true, namedMonth: true });
+
+    expect(getGoalDateKind({ blueprint: notice, goal: goalOn("2026-11-08") })).toStrictEqual({
+      estimated: false,
+      namedMonth: false,
+    });
+
+    expect(getGoalDateKind({ blueprint: notice, goal: goalOn("2026-12-20") })).toStrictEqual({
+      estimated: false,
+      namedMonth: false,
+    });
   });
 });
