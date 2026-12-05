@@ -418,11 +418,219 @@ const italianPastWeather: LanguageLessonCheckInput = {
   },
 };
 
+const italianFurniture: LanguageLessonCheckInput = {
+  lesson: {
+    dialogue: null,
+    patternTable: null,
+    practice: [
+      {
+        answer: "sotto",
+        distractors: ["sopra", "dietro"],
+        feedback: "“Sotto” é “embaixo de”. “Sopra” é “em cima de”, e “dietro” é “atrás de”.",
+        question: "O gato está embaixo da cama. Complete.",
+        template: "Il gatto è [BLANK] il letto.",
+      },
+    ],
+    sentences: [
+      {
+        distractors: ["sotto", "sedia"],
+        explanation:
+          "“Sopra” quer dizer “em cima de”. Depois vem o objeto com o artigo: “il tavolo”.",
+        romanization: null,
+        sentence: "La lampada è sopra il tavolo",
+        speakingPrompt: "Diga que a luminária está em cima da mesa.",
+        translation: "A luminária está em cima da mesa",
+        translationDistractors: ["embaixo", "cadeira"],
+      },
+      {
+        distractors: ["sopra", "tavolo"],
+        explanation: "“Sotto” quer dizer “embaixo de”.",
+        romanization: null,
+        sentence: "Il gatto è sotto il letto",
+        speakingPrompt: null,
+        translation: "O gato está embaixo da cama",
+        translationDistractors: ["em cima", "mesa"],
+      },
+      {
+        distractors: ["sotto", "letto"],
+        explanation: "Com mais de uma coisa, use “sono” em vez de “è”.",
+        romanization: null,
+        sentence: "Le chiavi sono sopra la sedia",
+        speakingPrompt: "Diga que as chaves estão em cima da cadeira.",
+        translation: "As chaves estão em cima da cadeira",
+        translationDistractors: ["embaixo", "cama"],
+      },
+    ],
+    summary: [
+      "“La lampada è sopra il tavolo” diz que a luminária está em cima da mesa.",
+      "“Il gatto è sotto il letto” diz que o gato está embaixo da cama.",
+    ],
+    tip: {
+      examples: [
+        {
+          sentence: "La lampada è sopra il tavolo",
+          translation: "A luminária está em cima da mesa",
+        },
+        { sentence: "Il gatto è sotto il tavolo", translation: "O gato está embaixo da mesa" },
+      ],
+      text: "Para dizer onde uma coisa está, use “è”, depois “sopra” (em cima de) ou “sotto” (embaixo de) e o objeto com o artigo.",
+      title: "“Sopra” e “sotto”",
+    },
+    words: [
+      {
+        distractors: ["sotto", "dietro", "accanto"],
+        note: null,
+        pronunciation: "SÔ-pra",
+        romanization: null,
+        tip: null,
+        translation: "em cima de",
+        word: "sopra",
+      },
+      {
+        distractors: ["sopra", "dietro", "vicino"],
+        note: null,
+        pronunciation: "SÔT-to",
+        romanization: null,
+        tip: "O “tt” é dobrado: segure o t um instante antes de soltar.",
+        translation: "embaixo de",
+        word: "sotto",
+      },
+      {
+        distractors: ["la sedia", "il tavolo", "il letto"],
+        note: null,
+        pronunciation: "la LÁM-pa-da",
+        romanization: null,
+        tip: "Diga o “a” aberto, como em “lá”, e feche os lábios no “m”, sem anasalar o “a” como em “lâmpada”.",
+        translation: "a luminária",
+        word: "la lampada",
+      },
+    ],
+    writing: {
+      answers: ["Il gatto è sotto il tavolo."],
+      keyPoints: ["Usa “sotto” para “embaixo de”"],
+      prompt: "Escreva: “O gato está embaixo da mesa.”",
+    },
+  },
+  writer: {
+    learnerLanguage: "pt",
+    lessonCanDo: "Dizer se uma coisa está em cima ou embaixo de outra",
+    lessonDescription: "Diga onde estão móveis e objetos da casa: em cima ou embaixo",
+    lessonTitle: "Onde estão as coisas",
+    level: "A1",
+    targetLanguage: "it",
+    unitCanDos: ["Descrever os cômodos da casa", "Dizer onde estão as coisas"],
+    unitTitle: "A casa",
+  },
+};
+
+const swedishNames: LanguageLessonCheckInput = {
+  lesson: {
+    dialogue: null,
+    patternTable: null,
+    practice: [
+      {
+        answer: "heter",
+        distractors: ["har", "bor"],
+        feedback: "“Heter” gives a name. “Har” means “have”, and “bor” means “live”.",
+        question: "Say that your name is Anna.",
+        template: "Jag [BLANK] Anna.",
+      },
+    ],
+    sentences: [
+      {
+        distractors: ["har", "du"],
+        explanation: "“Jag heter” means “my name is”, word for word “I am called”.",
+        romanization: null,
+        sentence: "Jag heter Anna",
+        speakingPrompt: "Say: “My name is Anna.”",
+        translation: "My name is Anna",
+        translationDistractors: ["live", "have"],
+      },
+      {
+        distractors: ["jag", "bor"],
+        explanation: "To ask a name, start with “vad” (what): “Vad heter du?”",
+        romanization: null,
+        sentence: "Vad heter du?",
+        speakingPrompt: "Ask: “What's your name?”",
+        translation: "What's your name?",
+        translationDistractors: ["where", "live"],
+      },
+      {
+        distractors: ["hon", "har"],
+        explanation: "“Han” means “he”: “Han heter Erik” is “His name is Erik”.",
+        romanization: null,
+        sentence: "Han heter Erik",
+        speakingPrompt: null,
+        translation: "His name is Erik",
+        translationDistractors: ["her", "lives"],
+      },
+    ],
+    summary: [
+      "“Jag heter Anna” says your name is Anna.",
+      "“Vad heter du?” asks someone their name.",
+    ],
+    tip: {
+      examples: [
+        { sentence: "Jag heter Anna", translation: "My name is Anna" },
+        { sentence: "Han heter Erik", translation: "His name is Erik" },
+      ],
+      text: "Swedish gives a name with “heter” (is called), the same word for everyone: “jag heter”, “du heter”, “han heter”.",
+      title: "Names with “heter”",
+    },
+    words: [
+      {
+        distractors: ["har", "bor", "är"],
+        note: null,
+        pronunciation: "HAY-ter",
+        romanization: null,
+        tip: "Hold the “ay” long and steady, without sliding into “ee” at the end the way English “hay” does.",
+        translation: "is called",
+        word: "heter",
+      },
+      {
+        distractors: ["du", "han", "hon"],
+        note: null,
+        pronunciation: "YAHG",
+        romanization: null,
+        tip: null,
+        translation: "I",
+        word: "jag",
+      },
+      {
+        distractors: ["var", "vem", "när"],
+        note: null,
+        pronunciation: "VAHD",
+        romanization: null,
+        tip: null,
+        translation: "what",
+        word: "vad",
+      },
+    ],
+    writing: {
+      answers: ["Vad heter du?"],
+      keyPoints: ["Starts with “vad”", "Uses “heter”"],
+      prompt: "Write: “What's your name?”",
+    },
+  },
+  writer: {
+    learnerLanguage: "en",
+    lessonCanDo: "Say your name and ask someone theirs",
+    lessonDescription: "Give your name with “heter” and ask for someone else's",
+    lessonTitle: "Saying names",
+    level: "A1",
+    targetLanguage: "sv",
+    unitCanDos: ["Greet people", "Introduce yourself"],
+    unitTitle: "Meeting people",
+  },
+};
+
 export const LANGUAGE_LESSONS = {
   englishIntroductions,
+  italianFurniture,
   italianGreetings,
   italianPastWeather,
   spanishSlowly,
+  swedishNames,
 };
 
 export function plantSlip(
