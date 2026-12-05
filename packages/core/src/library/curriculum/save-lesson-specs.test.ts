@@ -14,6 +14,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { normalizeString } from "@zoonk/utils/string";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { claimLibraryGeneration } from "../claims/generation-claim";

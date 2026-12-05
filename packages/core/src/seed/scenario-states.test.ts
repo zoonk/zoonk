@@ -3,11 +3,8 @@ import { describe, expect, it } from "vitest";
 import { libraryIds } from "../../../db/src/prisma/seed/library/library-ids";
 import { mockSession } from "../_test-utils/mock-session";
 import { getMock } from "../exams/mocks/get-mock";
-import { getLanguageConversation } from "../language/conversations/get-language-conversation";
-import { getOnboarding } from "../view-models/onboarding/get-onboarding";
 import { getTodayView } from "../view-models/today/get-today-view";
 import { finishSeededLessonWriting } from "./finish-seeded-lesson-writing";
-import { SEEDED_MOCK_RUN_ID } from "./persona-run-id";
 import { seedPersonaCopy } from "./seed";
 
 describe("a persona's copy in a named scenario state", () => {

@@ -95,22 +95,3 @@ describe(isWrittenInLatin, () => {
     expect(isWrittenInLatin("ʿArabiyya, 12!")).toBe(true);
   });
 });
-
-describe(getLanguageName, () => {});
-
-describe(getLanguageNameInSentence, () => {
-  const targetLanguages = ["en", "es", "pt", "de", "ja", "ar", "zh-TW", "tpi"];
-
-  // Node gives CLDR's names, cased for the middle of a sentence ("inglês", "Englisch").
-  const cases = SUPPORTED_LOCALES.flatMap((userLanguage) =>
-    targetLanguages.map((targetLanguage) => ({
-      expected: new Intl.DisplayNames([userLanguage], { type: "language" }).of(targetLanguage),
-      targetLanguage,
-      userLanguage,
-    })),
-  );
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-});

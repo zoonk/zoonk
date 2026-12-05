@@ -228,8 +228,6 @@ describe(checkMatchColumnsAnswer, () => {
   });
 });
 
-describe(checkTranslationAnswer, () => {});
-
 function accepted(text: string, otherOrders: string[][] = []) {
   return buildAcceptedArrangeWordSequences({ kind: "reading", otherOrders, text });
 }
