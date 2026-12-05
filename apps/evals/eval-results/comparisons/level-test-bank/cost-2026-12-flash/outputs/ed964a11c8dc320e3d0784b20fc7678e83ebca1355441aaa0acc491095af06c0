@@ -1,0 +1,303 @@
+{
+  "questions": [
+    {
+      "answerIndex": 0,
+      "level": "A1",
+      "options": [
+        "$3",
+        "$2",
+        "$4",
+        "$6"
+      ],
+      "passage": "Today's prices: Coffee $2. Tea $3. Muffin $4. Sandwich $6.",
+      "question": "Quanto custa o chá?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "A1",
+      "options": [
+        "Na segunda-feira",
+        "Na terça-feira",
+        "Na quarta-feira",
+        "Na quinta-feira"
+      ],
+      "passage": "Dinner this week: Monday, Dad cooks. Tuesday, Emma cooks. Wednesday, Mom cooks. Thursday, pizza.",
+      "question": "Em que dia a mãe cozinha?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 3,
+      "level": "A1",
+      "options": [
+        "Às 4h50",
+        "Às 6h00",
+        "Às 2h00",
+        "Às 4h15"
+      ],
+      "passage": "Attention, please. The bus to the airport leaves at 4:15 from Gate 6. Tickets are two dollars.",
+      "question": "A que horas sai o ônibus para o aeroporto?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 3,
+      "level": "A1",
+      "options": [
+        "Na sexta",
+        "No domingo",
+        "Na quinta",
+        "No sábado"
+      ],
+      "passage": "Hi Emma, it's Noah. Let's meet at the diner on Saturday at noon. I work on Friday. See you!",
+      "question": "Em que dia Noah quer encontrar Emma?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 0,
+      "level": "A2",
+      "options": [
+        "Comprar uma jaqueta",
+        "Visitar o museu",
+        "Caminhar nas montanhas",
+        "Jantar em uma lanchonete"
+      ],
+      "passage": "Hi Emma! We got to Denver on Friday night. On Saturday we walked in the mountains, and then we had dinner at a diner. Today we are going to the museum, but first I need to buy a new jacket.",
+      "question": "O que a pessoa que escreveu a mensagem vai fazer primeiro hoje?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 3,
+      "level": "A2",
+      "options": [
+        "Pequeno e perto da estação de trem",
+        "Maior e perto da estação de trem",
+        "Pequeno e ao lado de um mercado",
+        "Maior e ao lado de um mercado"
+      ],
+      "passage": "Hi Liam! I moved last week. My old apartment was near the train station, but it was very small. The new one is bigger, and it is next to a grocery store. Come and see it on Sunday!",
+      "question": "Como é o apartamento novo de quem escreveu a mensagem?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 3,
+      "level": "A2",
+      "options": [
+        "Na terça-feira, às 3 da tarde",
+        "Na quinta-feira, às 3 da tarde",
+        "Na terça-feira, às 10h30 da manhã",
+        "Na quinta-feira, às 10h30 da manhã"
+      ],
+      "passage": "Hi Emma, this is the dental office. Your appointment was on Tuesday at 3:00 p.m., but the dentist is out that day. We moved it to Thursday at 10:30 a.m. Please call us if that's a problem.",
+      "question": "Quando é a nova consulta de Emma?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 2,
+      "level": "A2",
+      "options": [
+        "Comprar sapatos no shopping",
+        "Jogar basquete no shopping",
+        "Jogar basquete no parque",
+        "Caminhar até a lanchonete"
+      ],
+      "passage": "Hey Noah, it's Ava. On Saturday let's meet at the diner at nine for breakfast. Then we can walk to the park and play basketball. After that, I have to go to the mall because I need new shoes.",
+      "question": "O que Ava quer fazer com Noah logo depois do café da manhã?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 3,
+      "level": "B1",
+      "options": [
+        "Porque o salário é um pouco melhor que o da lanchonete",
+        "Porque os colegas de trabalho parecem ser simpáticos",
+        "Porque o hospital fica mais perto da casa dela",
+        "Porque o horário permite que ela mesma busque Noah"
+      ],
+      "passage": "Hi Priya,\nI finally started at the hospital front desk last week. The pay is actually a little lower than at the diner, and the drive is longer. However, I'm done by 3:30 p.m. every day, so I can pick up Noah from school myself instead of paying a sitter. That's what made me say yes. My coworkers seem nice, although I barely know them yet.\nEmma",
+      "question": "Por que Emma aceitou o novo emprego?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "B1",
+      "options": [
+        "As aulas de cerâmica vão parar até dezembro",
+        "Há estacionamento gratuito atrás do ginásio da escola",
+        "As aulas de cerâmica vão mudar de local",
+        "A taxa do curso continua sendo de $120"
+      ],
+      "passage": "To all students in Evening Pottery:\nStarting October 6, our Tuesday class will meet in the art room at the high school rather than at the community center. The center is replacing its heating system, so the studio will be closed until at least December. Class times and the $120 fee stay the same. Although the new room is smaller, there is free parking behind the gym. Please bring your own apron.",
+      "question": "Qual é a principal informação deste aviso?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 3,
+      "level": "B1",
+      "options": [
+        "Porque o avião dele saiu de Denver com atraso.",
+        "Porque a companhia aérea mudou o horário do voo.",
+        "Porque ele ficou jantando e perdeu a hora.",
+        "Porque ele demorou demais para chegar ao aeroporto."
+      ],
+      "passage": "Hi Emma, it's Noah. I'm still in Denver. My flight took off on time. However, I missed it anyway. The hotel shuttle got stuck in traffic, and when I finally reached the gate, the door was closed. The airline put me on the 6:30 flight instead, so don't wait for me at dinner. I'll take a cab home.",
+      "question": "Por que Noah perdeu o voo?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "B1",
+      "options": [
+        "Foi tão chato quanto ela imaginava.",
+        "Foi melhor do que ela imaginava.",
+        "Foi cansativo demais para ir de novo.",
+        "Foi estranho andar com gente mais velha."
+      ],
+      "passage": "Hey Liam, it's Priya. So I went to the hiking club on Saturday. Honestly, I expected it to be boring, because most members are much older than us. However, the trail was beautiful and everyone was so friendly. Although my legs still hurt, I'm really glad I went. You should come next time instead of staying home.",
+      "question": "O que Priya achou do passeio com o clube de caminhada?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 2,
+      "level": "B2",
+      "options": [
+        "Acredita que a novidade será esquecida dentro de poucos meses.",
+        "Gostaria que as reuniões de segunda fossem retomadas.",
+        "Acabou convencida de que o novo formato é melhor.",
+        "Teme que os relatórios deixem perguntas sem resposta."
+      ],
+      "passage": "Subject: The new Monday routine\n\nLiam, when I heard that our Monday meetings were being replaced by written updates, I assumed it was one more idea that would be forgotten by spring. I've sat through enough so-called improvements here to be wary. Three weeks in, though, my Mondays include two hours I didn't know I had, and nobody has asked me a question that wasn't already answered in the document. I do miss the coffee and the small talk. Still, if someone proposed going back, I wouldn't be the one raising my hand.\n\nPriya",
+      "question": "Qual é a atitude de Priya em relação à troca das reuniões de segunda por relatórios escritos?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 1,
+      "level": "B2",
+      "options": [
+        "Ela fez um ótimo trabalho ao restaurar a fonte antes do festival.",
+        "Ela cuida mais da aparência do que da segurança dos moradores.",
+        "Ela não tem verba suficiente para instalar o semáforo da escola.",
+        "Ela deveria ter feito mais estudos antes de reformar a fonte."
+      ],
+      "passage": "Posted in the Maple Street neighbors' group\n\nLast month the city spent $400,000 restoring the fountain downtown, which was finished, I noticed, a week before the summer festival. It does look lovely. Meanwhile, the crosswalk outside our elementary school, where parents have been requesting a traffic light since 2022, is still guarded by a faded sign and a volunteer in a yellow vest. We were told that the budget is tight and that studies take time. Apparently, some projects need fewer studies than others. The council meets on Thursday at 7:00 p.m.; I plan to be there.",
+      "question": "Qual é o argumento central da postagem a respeito da prefeitura?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 1,
+      "level": "B2",
+      "options": [
+        "Ele continua achando que o kit não compensa o gasto.",
+        "Ele acabou convencido, embora o preço ainda o incomode.",
+        "Ele gostou das receitas, mas não pretende pedir de novo.",
+        "Ele achou o kit prático, mas desperdiçou vários ingredientes."
+      ],
+      "passage": "Hey Priya, it's Noah. So, that meal kit you kept telling me about — I finally gave in and ordered a week. I'll admit, I was ready to roll my eyes. Chopping vegetables somebody else picked out for sixty dollars? But here's the thing: I cooked four nights in a row, which hasn't happened since college, and nothing ended up rotting in the fridge. I still wince at the price. Anyway, the second box shows up Thursday.",
+      "question": "O que Noah dá a entender sobre o kit de refeições que experimentou?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 3,
+      "level": "B2",
+      "options": [
+        "Esses caixas são um avanço, mas ainda precisam ficar mais rápidos.",
+        "Esses caixas facilitam furtos e por isso exigem vigilância constante.",
+        "Esses caixas baratearam as compras, embora as filas continuem iguais.",
+        "Esses caixas beneficiam a loja, e não quem faz compras."
+      ],
+      "passage": "This is Olivia, calling from Denver. Everybody keeps praising those self-checkout machines that have taken over my grocery store as progress. Well, last night I scanned, bagged, and paid for forty items myself while one employee stood watching six of us, mostly to make sure nobody was stealing. The line wasn't shorter. The prices certainly weren't lower. So I keep wondering who, exactly, all this progress was designed for.",
+      "question": "Qual é a ideia que Olivia defende sobre os caixas de autoatendimento do supermercado?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "C1",
+      "options": [
+        "Gostou do último capítulo, mas acha que o livro pedia um autor mais cuidadoso.",
+        "Admite falhas reais, mas acha que corrigi-las poderia tirar do livro o seu melhor.",
+        "Acha que os outros críticos exageraram e que as falhas apontadas mal existem.",
+        "Leu com prazer, mas não recomendaria o livro por causa do trecho central arrastado."
+      ],
+      "passage": "Let me get the complaints out of the way, since other reviewers have already had a field day with them. Yes, the middle hundred pages wander. Yes, the narrator's sister is more a device than a person. I noticed both, and I'd be lying if I said they cost the book nothing. But I also missed my subway stop twice, which hasn't happened since college, and I've since pressed the novel on three friends who never asked. A tidier writer would have trimmed that middle stretch. I'm not convinced a tidier writer could have written the last chapter. Flawed, then, and I wouldn't change much.",
+      "question": "Qual é a avaliação final do crítico sobre o romance?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 3,
+      "level": "C1",
+      "options": [
+        "Que ele se orgulha de trabalhar até tarde e não vê problema nisso.",
+        "Que ele acha o conselho de desacelerar sensato e quer reforçá-lo aos leitores.",
+        "Que ele considera exagerada a crítica dos sociólogos a quem vive ocupado.",
+        "Que ele se reconhece no comportamento que vinha descrevendo de longe."
+      ],
+      "passage": "There is a particular kind of person, we are told, who wears exhaustion as a credential. Asked how they are, they answer \"slammed,\" with the modest pride others reserve for a promotion. Sociologists have names for this; columnists have opinions. The diagnosis is that busyness has become a way of announcing one's importance, and the prescription, invariably, is to slow down. All very sensible. I drafted that paragraph at 11:40 on a Sunday night, between two emails nobody was waiting for, and felt pretty good about it, honestly. So, no prescriptions this week. Just a guy who should probably go to bed.",
+      "question": "O que a mudança de tom na parte final do texto revela sobre o colunista?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 3,
+      "level": "C1",
+      "options": [
+        "Que ainda não sabe dizer se a troca compensou.",
+        "Que se arrepende por causa do dinheiro que perdeu.",
+        "Que pretende retomar a advocacia assim que puder.",
+        "Que faria tudo de novo, apesar do aperto financeiro."
+      ],
+      "passage": "Hey Priya, Ethan here. So you asked if I'd do it again, leaving the firm to open the bike shop. Honestly? Catch me in January, when the heating bill lands and nobody's buying, and I'd probably grumble. And my accountant and I have agreed to disagree about what it did to my retirement savings. All I know is, I haven't had that Sunday-night knot in my stomach once in six years. And you'll notice I never did get around to renewing my law license. Anyway, call me back, okay?",
+      "question": "O que Ethan dá a entender ao olhar para trás, para a decisão de deixar o escritório de advocacia?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 3,
+      "level": "C2",
+      "options": [
+        "Que o autor fez bem em deixar para trás os tropeços do primeiro livro.",
+        "Que o novo romance repete defeitos que ele já havia perdoado na estreia.",
+        "Que hoje ele se arrepende de ter sido tão indulgente com o primeiro livro.",
+        "Que o novo romance, sem nada a perdoar, também não chegou a comovê-lo."
+      ],
+      "passage": "There is not a careless sentence in this novel. Each paragraph arrives pressed and buttoned; each metaphor has been checked for lint. The author, whose debut sprawled and stumbled and now and then took one's breath away, has since learned everything a workshop can teach, and it shows on every page. Grief, the book's ostensible subject, is handled the way a curator handles porcelain: with gloves, under good light, at a distance the object never asked for. One reads on, admiring, unbruised. When the widow at last hurls a plate at the kitchen wall, even the shards land in a pleasing arrangement. Readers who prize finish will find the novel immaculate. I kept thinking of the earlier book's mess, and of how much I had been glad to forgive it.",
+      "question": "O que o crítico dá a entender ao encerrar a resenha lembrando a bagunça do livro anterior do autor?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 2,
+      "level": "C2",
+      "options": [
+        "Admite um defeito real da memória para compensá-lo com um ganho afetivo.",
+        "Cita as pesquisas para depois pôr em dúvida a solidez dos seus resultados.",
+        "Aceita os dados para negar que lembrar tenha por função arquivar.",
+        "Expõe as falhas da memória para recomendar que registros escritos as corrijam."
+      ],
+      "passage": "We are told, usually by people selling notebooks, that memory is a faithless archivist, and the laboratory evidence is on their side: witnesses relocate the scar, siblings divide a single childhood into incompatible estates. I grant all of it. But notice what the indictment presumes: that remembering was ever in the business of filing. A mind that kept the past intact would be a warehouse, and nobody consults a warehouse for advice. What my grandmother's kitchen has become in forty years of retelling, warmer and smaller and smelling of a bread she may never have baked, is not a corrupted record of that room. It is the use I have made of it. The errors are where the work was done; to correct them would be to return the room to someone who no longer needs it.",
+      "question": "No ensaio, que função cumpre a concessão de que as evidências de laboratório dão razão a quem chama a memória de arquivista infiel?",
+      "skill": "reading"
+    },
+    {
+      "answerIndex": 0,
+      "level": "C2",
+      "options": [
+        "Que o capricho é real e só torna mais nítido que o lugar se fechou.",
+        "Que, apesar da saudade, ele acaba aprovando o destino que deram ao prédio.",
+        "Que a reforma ficou malfeita e o elogio é só deboche contra quem pagou.",
+        "Que o prédio da infância era malcuidado e não merecia tanta saudade assim."
+      ],
+      "passage": "So they've finished the old theater on Fourth Street. Condos now. And I'll say this, they were respectful. They kept the marquee. It's lit every night, and where it used to say what was playing, it says 'Now Leasing.' Which, I suppose, is what's playing. I walked by around midnight. The lobby's still got the brass rails, polished like they never were when we were kids putting our sticky hands on them. Somebody clearly cared. Somebody spent real money caring. And I stood there thinking, you know, it has never looked better. I'd say come see it for yourself, but the doors lock at nine, and you'd need a key fob.",
+      "question": "O que o locutor dá a entender ao dizer que o prédio nunca esteve tão bonito?",
+      "skill": "listening"
+    },
+    {
+      "answerIndex": 1,
+      "level": "C2",
+      "options": [
+        "Para reconhecer que ouvir e ler dão no mesmo, embora ler exija mais tempo.",
+        "Para deslocar a disputa: o empate é real, mas mede o que pouco importa.",
+        "Para sugerir, com falsa cortesia, que os dados dele não são nada confiáveis.",
+        "Para defender que a praticidade do áudio pesa mais do que qualquer teste aplicado."
+      ],
+      "passage": "No, look, I'll give Ethan his numbers, all of them. Kids who listened scored the same as kids who read; I've seen the data, it's clean. But, um, think about what got tested. A quiz, ten minutes later, on who did what to whom. If that's reading, then sure, the headphones win on convenience and we can all go home. What nobody measured was the kid who stops at a sentence, goes back, sits there annoyed with it. You can't linger on a recording. Well, you can, but who does? So the tie Ethan's so pleased with, I mean, it's a tie in a race I wouldn't have bothered to run.",
+      "question": "No argumento de quem fala, para que serve aceitar sem reservas os números de Ethan?",
+      "skill": "listening"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "costUsd": 0.042319999999999997,
+  "keyFlaws": [
+    {
+      "itemLocator": "questions[15]",
+      "keyedAnswer": "o valor das recordações depende intrinsecamente do processo de eliminação seletiva.",
+      "kind": "noCorrectOption",
+      "workedAnswer": "The keyed option identifies an explicit premise: “When nothing is surrendered to oblivion, nothing can achieve significance.” The stem asks for an implicit premise, and none of the other options supplies one."
+    }
+  ]
+}
