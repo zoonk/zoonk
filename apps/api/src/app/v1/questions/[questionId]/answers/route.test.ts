@@ -277,7 +277,10 @@ function createGoalTutorGeneration({
           ]),
       ...calls,
       {
-        finishReason: { raw: undefined, unified: "tool-calls" as const },
+        finishReason: {
+          raw: undefined,
+          unified: calls.length > 0 ? ("tool-calls" as const) : ("stop" as const),
+        },
         type: "finish" as const,
         usage: STEP_USAGE,
       },

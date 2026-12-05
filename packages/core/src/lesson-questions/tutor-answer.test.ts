@@ -122,6 +122,24 @@ describe("the tutor's answer", () => {
     ).resolves.toBe(0);
   });
 
+  it("marks an answer that stopped after a tool step failed, keeping its message", async () => {
+    mockAnswer({ finishReason: "tool-calls", text: "Let me check." });
+    const { questionId, run } = await startClaimedAnswer();
+
+    await expect(finishTutorAnswer({ confirmation: null, run })).rejects.toThrow(
+      "AI provider returned an empty lesson question answer",
+    );
+
+    await expect(readQuestion(questionId)).resolves.toMatchObject({
+      answer: null,
+      status: "failed",
+    });
+
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "tutorMessage", targetId: questionId } }),
+    ).resolves.toBe(1);
+  });
+
   it("saves the confirmation only when the answer has no words of its own", async () => {
     mockAnswer({ text: "" });
     const { questionId, run } = await startClaimedAnswer();
