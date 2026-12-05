@@ -363,8 +363,7 @@ describe(buildReadingPromptWords, () => {
     ).toStrictEqual([
       { translation: "train", word: "新幹線" },
       { translation: null, word: "に" },
-      { translation: null, word: "乗り" },
-      { translation: null, word: "ます。" },
+      { translation: null, word: "乗ります。" },
     ]);
 
     expect(

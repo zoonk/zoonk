@@ -203,6 +203,28 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      "export const A = prisma.mistake.count({ where: { status: 'open', userId } });",
+      "export const B = tx.mistake.findMany({ where: { skillId: { in: ids }, userId } });",
+      "export const C = db.mistake.groupBy({ by: ['status'], where });",
+      "export const D = prisma.mistake.findFirst({ where: { id, userId } });",
+      "export const E = prisma.mistake.count({ where: { ...visibleMistakeWhere, OR: [{ userId }] } });",
+      "export const F = prisma.item.findMany({ where: { skill: { mistakes: { some: { userId } } } } });",
+      "export const G = prisma.mistake.count({ where: { OR: [{ userId }], ...visibleMistakeWhere } });",
+      "export const H = prisma.mistake.findMany({ include: { attempt: { where: visibleMistakeWhere } }, where: { userId } });",
+    ],
+    good: [
+      "export const A = prisma.mistake.count({ where: { ...openVisibleMistakeWhere, userId } });",
+      "export const B = tx.mistake.findMany({ where: { AND: [visibleMistakeWhere, { OR: targets }], userId } });",
+      "export const C = prisma.mistake.update({ data, where: { id } });",
+      "export const D = prisma.mistakePattern.findMany({ where: { userId } });",
+      "export const E = prisma.attempt.count({ where: { userId } });",
+      "export const F = prisma.item.findMany({ where: { skill: { mistakes: { some: { ...visibleMistakeWhere, userId } } } } });",
+      "export const G = { mistakes: [] };",
+    ],
+    rule: "visible-mistakes",
+  },
+  {
+    bad: [
       'export const A = <div role="dialog" />;',
       'export const B = <section role={"alertdialog"} />;',
     ],

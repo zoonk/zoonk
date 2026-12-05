@@ -21,21 +21,7 @@ import { SourceCitations } from "./source-citations";
 import { SourceChecking, SourceDetails, SourceText, SourceTotals } from "./source-overview";
 import { SourcePrivateDetails } from "./source-private-details";
 
-export async function generateMetadata({ params }: PageProps<"/sources/[id]">): Promise<Metadata> {
-  const { id } = await params;
-
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const record = await getSource(id);
-
-  if (!record) {
-    notFound();
-  }
-
-  return { title: record.visibility === "private" ? "Private upload" : record.title };
-}
+export const metadata: Metadata = { title: "Source" };
 
 const SOURCE_PARENTS = [{ href: "/sources", label: "Sources" }];
 

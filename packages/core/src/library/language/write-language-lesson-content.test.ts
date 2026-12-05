@@ -463,40 +463,55 @@ describe(writeLanguageLessonDraft, () => {
 
   it("replaces a saved romanization with the new lesson's and keeps it when the lesson has none", async () => {
     const organization = await aiOrganizationFixture();
-    const base = uniqueDraft(crypto.randomUUID());
+    const key = crypto.randomUUID();
+    const base = uniqueDraft(key);
     const [rent, deposit, utilities] = base.words;
     const [question, ...otherSentences] = base.sentences;
+    const rentWord = `кирија ${key}`;
+    const depositWord = `депозит ${key}`;
+    const questionText = `Колика је кирија? ${key}`;
 
     const draft: Draft = {
       ...base,
-      sentences: [{ ...question!, romanization: "hau mach iz da rent" }, ...otherSentences],
-      words: [{ ...rent!, romanization: "da rent" }, deposit!, utilities!],
+      sentences: [
+        { ...question!, romanization: `Kolika je kirija? ${key}`, sentence: questionText },
+        ...otherSentences,
+      ],
+      words: [
+        { ...rent!, romanization: `kirija ${key}`, word: rentWord },
+        { ...deposit!, word: depositWord },
+        utilities!,
+      ],
     };
 
     const [savedRent, savedDeposit, savedQuestion] = await Promise.all([
       wordFixture({
         organizationId: organization.id,
-        romanization: "the rant",
-        targetLanguage: "en",
-        word: rent!.word,
+        romanization: "kirja",
+        targetLanguage: "sr",
+        word: rentWord,
       }),
       wordFixture({
         organizationId: organization.id,
-        romanization: "da di-pozit",
-        targetLanguage: "en",
-        word: deposit!.word,
+        romanization: `depozit ${key}`,
+        targetLanguage: "sr",
+        word: depositWord,
       }),
       prisma.sentence.create({
         data: {
           organizationId: organization.id,
-          romanization: "how match is the rant",
-          sentence: question!.sentence,
-          targetLanguage: "en",
+          romanization: "Kolko je kirja?",
+          sentence: questionText,
+          targetLanguage: "sr",
         },
       }),
     ]);
 
-    const { lesson, workflowRunId } = await claimLanguageLesson({ language: "pt" });
+    const { lesson, workflowRunId } = await claimLanguageLesson({
+      language: "pt",
+      targetLanguage: "sr",
+    });
+
     mockDraft(draft);
     mockAudio();
 
@@ -508,11 +523,67 @@ describe(writeLanguageLessonDraft, () => {
     ]);
 
     expect(Object.fromEntries(words.map((row) => [row.id, row.romanization]))).toStrictEqual({
-      [savedDeposit.id]: "da di-pozit",
-      [savedRent.id]: "da rent",
+      [savedDeposit.id]: `depozit ${key}`,
+      [savedRent.id]: `kirija ${key}`,
     });
 
-    expect(sentence.romanization).toBe("hau mach iz da rent");
+    expect(sentence.romanization).toBe(`Kolika je kirija? ${key}`);
+  });
+
+  it("saves no romanization for text in Latin letters, though its language is usually written in another script", async () => {
+    await aiOrganizationFixture();
+    const key = crypto.randomUUID();
+    const base = uniqueDraft(key);
+    const [rent, ...otherWords] = base.words;
+    const cyrillicWord = `кирија ${key}`;
+
+    const draft: Draft = {
+      ...base,
+      sentences: base.sentences.map((sentence) => ({
+        ...sentence,
+        romanization: sentence.sentence,
+      })),
+      words: [
+        { ...rent!, romanization: `kirija ${key}`, word: cyrillicWord },
+        ...otherWords.map((word) => ({ ...word, romanization: word.word })),
+      ],
+    };
+
+    const { lesson, workflowRunId } = await claimLanguageLesson({
+      language: "en",
+      targetLanguage: "sr",
+    });
+
+    mockDraft(draft);
+    mockAudio();
+
+    await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
+
+    const saved = await prisma.lesson.findUniqueOrThrow({
+      include: {
+        sentences: { include: { sentence: true } },
+        steps: { where: { kind: "spokenAnswer" } },
+        words: { include: { word: true } },
+      },
+      where: { id: lesson.id },
+    });
+
+    expect(
+      Object.fromEntries(saved.words.map(({ word }) => [word.word, word.romanization])),
+    ).toStrictEqual({
+      [cyrillicWord]: `kirija ${key}`,
+      ...Object.fromEntries(otherWords.map((word) => [word.word, null])),
+    });
+
+    expect(saved.sentences.map(({ sentence }) => sentence.romanization)).toStrictEqual(
+      base.sentences.map(() => null),
+    );
+
+    expect(saved.steps.length).toBeGreaterThan(0);
+
+    expect(saved.steps.map((step) => step.content)).not.toContainEqual(
+      expect.objectContaining({ romanization: expect.anything() }),
+    );
   });
 
   it("voices each word a reading tile shows once, and leaves fill-in-the-blank tiles silent", async () => {

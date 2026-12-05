@@ -3,6 +3,7 @@ import {
   getLessonGenerationState,
   releaseStaleLessonClaims,
 } from "@zoonk/core/library/generation/lesson-generation-state";
+import { releaseSetAsideLesson } from "@zoonk/core/library/lessons/redraft-set-aside-lesson";
 import {
   type PlanGenerationManifest,
   admitPlanLessons,
@@ -22,11 +23,20 @@ async function readOwner(lessonId: string): Promise<string | null> {
   return state?.status === "generating" ? state.runId : null;
 }
 
-export async function claimLessonContentStep(input: {
+/** `releaseSetAside` comes only from a staff approval to write a set-aside lesson again. */
+export async function claimLessonContentStep({
+  releaseSetAside,
+  ...input
+}: {
   lessonId: string;
+  releaseSetAside?: boolean;
   workflowRunId: string;
 }): Promise<LessonContentClaim> {
   "use step";
+
+  if (releaseSetAside) {
+    await releaseSetAsideLesson(input.lessonId);
+  }
 
   const state = await getLessonGenerationState(input.lessonId);
 

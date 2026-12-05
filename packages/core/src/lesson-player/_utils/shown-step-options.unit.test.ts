@@ -65,4 +65,40 @@ describe(showStepOptions, () => {
     expect(words(shown, "bank")).not.toStrictEqual(BANK);
     expect(words(shown, "bank").toSorted()).toStrictEqual(BANK.toSorted());
   });
+
+  it("never shows a short sentence's words in their own order", () => {
+    const greeting: PlayableLanguageStep = {
+      ...reading,
+      exercise: {
+        ...reading.exercise,
+        sentence: {
+          audioUrl: null,
+          distractors: [],
+          explanation: null,
+          id: "sentence",
+          ordersPending: false,
+          otherSentenceOrders: [],
+          otherTranslationOrders: [],
+          readsItself: false,
+          romanization: null,
+          sentence: "田中さん、おはようございます",
+          translation: "Good morning, Mr. Tanaka",
+          translationDistractors: [],
+        },
+        wordBankOptions: ["田中さん、", "おはようございます", "こんばんは"].map((word) =>
+          tile(word),
+        ),
+      },
+    };
+
+    const answers = Array.from({ length: 40 }, (_, index) =>
+      words(showStepOptions({ seed: `sitting-${index}`, step: greeting }), "bank").filter(
+        (word) => word !== "こんばんは",
+      ),
+    );
+
+    expect(answers.every((answer) => answer.join(" ") === "おはようございます 田中さん、")).toBe(
+      true,
+    );
+  });
 });

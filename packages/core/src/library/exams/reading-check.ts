@@ -1,9 +1,14 @@
 import { type ExamReadingFindings } from "@zoonk/ai/tasks/research/check-exam-reading";
 import { type ReadingCorrection } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
+import { toNameWords } from "@zoonk/utils/name-words";
 import { nameOverlap, namesMatch } from "../../exams/_utils/name-match";
 import { listCountedSubjects } from "../../exams/choices/choice-groups";
 import { isWrittenOnly, isWrittenSubject } from "../../exams/mocks/written-subject";
-import { type BlueprintContent, type ReadingProblem } from "./blueprint-contract";
+import {
+  type BlueprintContent,
+  type ExamStructure,
+  type ReadingProblem,
+} from "./blueprint-contract";
 import { type ExtractionDocument } from "./blueprint-passages";
 import { isPassageInDocument } from "./passage-check";
 
@@ -11,7 +16,13 @@ const MIN_OVERLAP = 0.5;
 
 type Subject = BlueprintContent["structure"]["subjects"][number];
 
-function isNamed({ name, subject }: { name: string; subject: Subject }): boolean {
+function isNamed({
+  name,
+  subject,
+}: {
+  name: string;
+  subject: Pick<Subject, "name" | "shortName">;
+}): boolean {
   return [subject.name, subject.shortName].some(
     (other) => other && (namesMatch(name, other) || nameOverlap(name, other) > MIN_OVERLAP),
   );
@@ -19,6 +30,37 @@ function isNamed({ name, subject }: { name: string; subject: Subject }): boolean
 
 function findSubject({ content, name }: { content: BlueprintContent; name: string }) {
   return content.structure.subjects.find((subject) => isNamed({ name, subject }));
+}
+
+/**
+ * The reading already has it: one of its subjects, or a heading it grouped a subject's syllabus
+ * under, such as a specialty's disciplines.
+ */
+function isReadSubject({ name, structure }: { name: string; structure: ExamStructure }): boolean {
+  return structure.subjects.some(
+    (subject) =>
+      isNamed({ name, subject }) ||
+      (subject.topicGroups ?? []).some((group) => isHeadingOf({ heading: group.name, name })),
+  );
+}
+
+/** Every word of the name is in the heading: "Procedure" doesn't hold a "Criminal Procedure" paper. */
+function isHeadingOf({ heading, name }: { heading: string; name: string }): boolean {
+  return toNameWords(name).length <= toNameWords(heading).length && namesMatch(name, heading);
+}
+
+/** Stored problems a re-read is told about, without a subject the stored reading already has. */
+export function listOpenProblems({
+  problems,
+  structure,
+}: {
+  problems: readonly ReadingProblem[];
+  structure: ExamStructure;
+}): ReadingProblem[] {
+  return problems.filter(
+    (problem) =>
+      problem.kind !== "missingSubject" || !isReadSubject({ name: problem.name, structure }),
+  );
 }
 
 function toCitation({
@@ -51,7 +93,7 @@ function toMissingSubjects({
   return findings.missingSubjects.flatMap((finding) => {
     const citation = toCitation({ documents, finding });
 
-    return citation && !findSubject({ content, name: finding.name })
+    return citation && !isReadSubject({ name: finding.name, structure: content.structure })
       ? [{ citation, kind: "missingSubject" as const, name: finding.name }]
       : [];
   });
@@ -112,22 +154,28 @@ export function findWholeExamSubjects(content: BlueprintContent): ReadingProblem
     : null;
 }
 
-function findTotalProblems(content: BlueprintContent): ReadingProblem[] {
+/**
+ * Counts that don't add up to the exam's questions, or already outnumber them before the unknown
+ * ones: a reading that contradicts itself, such as specialties read as tests every candidate sits.
+ */
+function findCountsOffTotal(content: BlueprintContent): ReadingProblem | null {
   const { edition, structure } = content;
   const total = structure.mock?.totalQuestions ?? edition.questionCount;
   const counts = listObjectiveCounts(structure).map((subject) => subject.questions);
-  const whole = findWholeExamSubjects(content);
-
-  if (whole) {
-    return [whole];
-  }
-
-  if (total === null || counts.length === 0 || counts.includes(null)) {
-    return [];
-  }
-
   const sum = counts.reduce<number>((all, count) => all + (count ?? 0), 0);
-  return sum === total ? [] : [{ kind: "countsOffTotal", sum, total }];
+
+  if (total === null || counts.length === 0 || findWholeExamSubjects(content)) {
+    return null;
+  }
+
+  const isOff = counts.includes(null) ? sum > total : sum !== total;
+  return isOff ? { kind: "countsOffTotal", sum, total } : null;
+}
+
+function findTotalProblems(content: BlueprintContent): ReadingProblem[] {
+  const whole = findWholeExamSubjects(content);
+  const off = findCountsOffTotal(content);
+  return [...(whole ? [whole] : []), ...(off ? [off] : [])];
 }
 
 type ReadFacts = {
@@ -192,6 +240,11 @@ export function findReadingProblems({
     ...findTotalProblems(content),
     ...(read ? findUnconfirmed({ content, read }) : []),
   ];
+}
+
+/** A reading that contradicts itself in a way only another reading can fix. */
+export function isContradiction(problem: ReadingProblem): boolean {
+  return problem.kind === "wholeExamSubjects" || problem.kind === "countsOffTotal";
 }
 
 export function toReadingCorrections({

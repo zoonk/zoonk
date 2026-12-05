@@ -506,13 +506,7 @@ describe("publishing one reviewed lesson screen version", () => {
 
     const additions = [
       { distractors: ["ma", "mà"], key: "rising", translation: "mom", word: "má" },
-      {
-        distractors: ["ma", "má"],
-        key: "falling",
-        romanization: " mà ",
-        translation: "but",
-        word: "mà",
-      },
+      { distractors: ["ma", "má"], key: "falling", translation: "but", word: "mà" },
     ];
 
     const existing = await prisma.word.create({
@@ -608,7 +602,7 @@ describe("publishing one reviewed lesson screen version", () => {
 
     expect(words[2]?.word).toMatchObject({
       audioUrl: expect.stringContaining("blob.test"),
-      romanization: "mà",
+      romanization: null,
     });
 
     expect(words[2]?.word.audioUrl).not.toBe(words[1]?.word.audioUrl);

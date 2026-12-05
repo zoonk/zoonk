@@ -1,4 +1,4 @@
-const LATIN_LETTER = /\p{Script=Latin}/u;
+import { isWrittenInLatin } from "@zoonk/utils/languages";
 
 /** Never include respelling hints on tiles: inconsistent hints or distractor hints can reveal the answer. Latin words need no romanization. */
 export function getTileRomanization({
@@ -8,5 +8,5 @@ export function getTileRomanization({
   romanization: string | null;
   word: string;
 }): string | null {
-  return LATIN_LETTER.test(word) ? null : romanization;
+  return isWrittenInLatin(word) ? null : romanization;
 }

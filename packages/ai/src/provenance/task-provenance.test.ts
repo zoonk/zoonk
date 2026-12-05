@@ -154,6 +154,18 @@ describe(buildTaskProvenance, () => {
     expect(provenance.model).toBe("unpriced/model, openai/gpt-6-luna");
   });
 
+  it("records a Grok call under the id the gateway lists, though its routing names the old creator", () => {
+    const provenance = buildWithSteps([
+      createStep({
+        routing: { modelAttempts: [{ canonicalSlug: "xai/grok-4.7", success: true }] },
+      }),
+    ]);
+
+    expect(provenance.model).toBe("spacexai/grok-4.7");
+    // Grok 4.7: 10 input tokens at $2 and 5 output tokens at $6 per million.
+    expect(provenance.costUsd).toBeCloseTo(5e-5, 10);
+  });
+
   it("prices the call from its usage, whatever the gateway billed for our own key", () => {
     const provenance = buildWithSteps([createStep({ cost: "0" })]);
 

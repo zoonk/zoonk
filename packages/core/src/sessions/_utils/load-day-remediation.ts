@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { findFreshMistakePatternWithDrill } from "../../language/patterns/find-fresh-pattern";
 import { PATTERN_DRILL_SECONDS } from "../../language/patterns/pattern-contract";
 import { readSkillMistakeSignals } from "../../learner/read-skill-mistake-signals";
+import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { listReadyMistakes } from "../../mistakes/mistake-availability";
 import { loadPracticeMistakes } from "../../mistakes/mistake-practice-eligibility";
 import { toBlockPayload } from "../block-payload";
@@ -60,7 +61,7 @@ async function loadPattern({ goal, now, userId }: SessionDayContext): Promise<Te
   const latest = await prisma.mistake.findFirst({
     orderBy: { missedAt: "desc" },
     select: { missedAt: true },
-    where: { id: { in: pattern.mistakeIds }, userId },
+    where: { ...visibleMistakeWhere, id: { in: pattern.mistakeIds }, userId },
   });
 
   return [

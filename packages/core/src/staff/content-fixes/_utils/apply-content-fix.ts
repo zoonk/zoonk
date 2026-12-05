@@ -20,6 +20,7 @@ import { getChapterCacheTags } from "../../../library/chapters/chapter-cache-tag
 import { type StoredChange } from "../contract";
 import { type FixContext } from "../handlers/fix-handler";
 import { findStoredHandler } from "../handlers/registry";
+import { oweExamGraphPlanRepair } from "./exam-graph-unit";
 import { changesLearnerLesson } from "./lesson-version-effect";
 import { type FixUnit } from "./resolved-change";
 import {
@@ -160,6 +161,10 @@ export async function applyFixChanges(
 
   if (isVocabularyUnit(unit)) {
     await applyVocabularyUnit(tx, { changes, context, unit });
+  }
+
+  if (unit.kind === "examSkillGraph") {
+    await oweExamGraphPlanRepair(tx, { changes, context, graphId: unit.id });
   }
 }
 

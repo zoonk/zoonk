@@ -11,7 +11,7 @@ function toShortName({ name, shortName }: { name: string; shortName?: string | n
   return short && short.length < name.trim().length ? short : null;
 }
 
-/** A choice's kept count vouches for its options: an option left out of it would be studied by every learner. */
+/** A confirmed choice vouches for its options: an option left out of it would be studied by every learner. */
 export function toSubject({
   choices,
   documents,

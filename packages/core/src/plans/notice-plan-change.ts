@@ -3,6 +3,7 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { loadNoticeDay } from "../exams/_utils/notice-day";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { prepareNoticeGraphRepair } from "../library/curriculum/exam-graph-repair";
 import { proposeChange } from "./_utils/apply-plan-change";
 import { noticeGraphPayload } from "./_utils/notice-graph-proposal";
 import { type PlanContext } from "./_utils/plan-context";
@@ -166,14 +167,14 @@ export async function proposeNoticeChange(
 
 export async function repairNoticePlan({
   blueprintId,
+  droppedSkillIds,
   goalId,
   movesExamDays,
-  notice,
   noticeId,
 }: Pick<NoticeChangeRequest, "goalId" | "noticeId"> & {
   blueprintId: string;
+  droppedSkillIds?: readonly string[];
   movesExamDays: boolean;
-  notice: NonNullable<Parameters<typeof applyNoticeGraph>[0]["notice"]>;
 }): Promise<void> {
   const waiting = await loadWaitingNoticeGraph(goalId);
 
@@ -182,7 +183,21 @@ export async function repairNoticePlan({
       ? waiting.graph
       : undefined;
 
-  await applyNoticeGraph({ blueprintId, goalId, graph, legacy: Boolean(graph), notice });
+  // Read per plan, so a step retried after another fix changed the shared graph starts from it.
+  const notice = await prepareNoticeGraphRepair(blueprintId);
+
+  if (!notice) {
+    return;
+  }
+
+  await applyNoticeGraph({
+    blueprintId,
+    droppedSkillIds,
+    goalId,
+    graph,
+    legacy: Boolean(graph),
+    notice,
+  });
 
   if (movesExamDays || waiting) {
     await proposeForGoal({ goalId, noticeId });

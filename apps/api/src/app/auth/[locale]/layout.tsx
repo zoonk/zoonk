@@ -13,10 +13,6 @@ import "@zoonk/ui/styles/globals.css";
 /** Apps open these pages in a new document, so the CDN must answer before any function runs. */
 export const ensureStatic = "shell";
 
-export const instant = {
-  unstable_samples: [{ params: { locale: "en" }, searchParams: { email: null, redirectTo: null } }],
-};
-
 export function generateStaticParams() {
   return SUPPORTED_LOCALES.map((supported) => ({ locale: supported }));
 }

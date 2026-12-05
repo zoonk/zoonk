@@ -3,9 +3,685 @@
   "results": [
     {
       "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "b91d4700dee3c8687a03b2fac8c1e3583fc88904bf15bd80e81cacf5b7b71d5a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "ege-physics-paper-is-not-the-whole-ege-1",
+        "language": "ru",
+        "userInput": {
+          "candidate": {
+            "board": "Рособрнадзор",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": null
+          },
+          "request": {
+            "board": "ФИПИ",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Физика"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "486afc821709ba161e23da3ad1132a3ecad0d448fbe73f5a3d94f88731a00a8b",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "ege-physics-paper-is-not-the-whole-ege-2",
+        "language": "ru",
+        "userInput": {
+          "candidate": {
+            "board": "Рособрнадзор",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": null
+          },
+          "request": {
+            "board": "ФИПИ",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Физика"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "939ab8be169d9c181543f24e7ce2e8bf4e2ac8d438777859e2a6c95430ccc814",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "ege-physics-paper-is-not-the-whole-ege-3",
+        "language": "ru",
+        "userInput": {
+          "candidate": {
+            "board": "Рособрнадзор",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": null
+          },
+          "request": {
+            "board": "ФИПИ",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Физика"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "a723fd9a6d7b17480ccab07b4c14cbc1b79f8f93077b2e8f6251d784ba8c8be8",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "ege-physics-paper-is-not-the-math-paper-1",
+        "language": "ru",
+        "userInput": {
+          "candidate": {
+            "board": "ФИПИ",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Математика профильного уровня"
+          },
+          "request": {
+            "board": null,
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Физика"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "580b9171af327aeb0afa5d88dcd7ae81fa11a7255c115064168f00e6904d2f18",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "ege-physics-paper-is-not-the-math-paper-2",
+        "language": "ru",
+        "userInput": {
+          "candidate": {
+            "board": "ФИПИ",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Математика профильного уровня"
+          },
+          "request": {
+            "board": null,
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Физика"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "a1e58f8ad8e930e49581374344c97f88323c1ec6847d4d14ee53e7dfcc7201e8",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "ege-physics-paper-is-not-the-math-paper-3",
+        "language": "ru",
+        "userInput": {
+          "candidate": {
+            "board": "ФИПИ",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Математика профильного уровня"
+          },
+          "request": {
+            "board": null,
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Физика"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
         "expected": "true",
         "predicted": "true"
       },
+      "outputHash": "3e1e9506d95f0dfccb656bad168758727e97cb7b5a1d8897c3eca894559fd561",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "ege-physics-paper-by-its-full-name-1",
+        "language": "ru",
+        "userInput": {
+          "candidate": {
+            "board": "ФИПИ",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Физика"
+          },
+          "request": {
+            "board": null,
+            "country": "RU",
+            "name": "Единый государственный экзамен",
+            "role": "Физика"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "9495c817e182db0564d7faed2a44f8d4c624f51aeeb684e725a1630f95a22960",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "ege-physics-paper-by-its-full-name-2",
+        "language": "ru",
+        "userInput": {
+          "candidate": {
+            "board": "ФИПИ",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Физика"
+          },
+          "request": {
+            "board": null,
+            "country": "RU",
+            "name": "Единый государственный экзамен",
+            "role": "Физика"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "f38a11ee2ba824f8b67a095118cab7699af6b8400c6d7228380a923af14290f0",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "ege-physics-paper-by-its-full-name-3",
+        "language": "ru",
+        "userInput": {
+          "candidate": {
+            "board": "ФИПИ",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Физика"
+          },
+          "request": {
+            "board": null,
+            "country": "RU",
+            "name": "Единый государственный экзамен",
+            "role": "Физика"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "df49e7254f80010095152eedb017de5626df0692b3b05e4e0acb662ed9736e14",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "faa-certificate-named-by-a-canadian-1",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "Transport Canada",
+            "country": "CA",
+            "name": "Private Pilot Licence",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "CA",
+            "name": "FAA Private Pilot Certificate",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "3316d40fe81405bc55c9a70aa2c451855f0f05e674df24b84064b44649c729b6",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "faa-certificate-named-by-a-canadian-2",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "Transport Canada",
+            "country": "CA",
+            "name": "Private Pilot Licence",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "CA",
+            "name": "FAA Private Pilot Certificate",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "e48042b52d8b88da91565e8f6e0da2905a6eb3a26262034562dfc2d721611c3c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "faa-certificate-named-by-a-canadian-3",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "Transport Canada",
+            "country": "CA",
+            "name": "Private Pilot Licence",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "CA",
+            "name": "FAA Private Pilot Certificate",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "225559c270b82ec90dbcdb627f51d3ea115083c46f8ac6d7e342543a70528bee",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "sat-sitting-place-is-no-country-1",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "College Board",
+            "country": "US",
+            "name": "SAT",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": null,
+            "name": "SAT",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "83749105a349e709d835ee7ee9a19762ffaa25382221d4d4ab5fafa6325a466c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "sat-sitting-place-is-no-country-2",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "College Board",
+            "country": "US",
+            "name": "SAT",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": null,
+            "name": "SAT",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "2a6c383b55ece177690a6e8c3271591a4480a471e325ec7ea215b6c16bbc9626",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "sat-sitting-place-is-no-country-3",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "College Board",
+            "country": "US",
+            "name": "SAT",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": null,
+            "name": "SAT",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "cdc7b4c8fad1dad49cecf44e63597803bf973fac7f16de58909677e31fdb046c",
       "steps": [
         {
           "conclusion": "None",
@@ -50,6 +726,97 @@
         "expected": "true",
         "predicted": "true"
       },
+      "outputHash": "0f60850bc22af7bcbc7f3ffb82839a515f5d3a169eaae4400fd3d849c02ba1a3",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "enem-full-name-2",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "ENEM",
+            "role": null
+          },
+          "request": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "Exame Nacional do Ensino Médio",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "8f2ea38b52025234c58d04d4a7b8501627cfa048245fcaf7ff4aae582de05c39",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "enem-full-name-3",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "ENEM",
+            "role": null
+          },
+          "request": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "Exame Nacional do Ensino Médio",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "3e909d1592a0d9055852a0fab7378daab7446a5f07a2b99ec6f009d71b3b032f",
       "steps": [
         {
           "conclusion": "None",
@@ -94,6 +861,232 @@
         "expected": "true",
         "predicted": "true"
       },
+      "outputHash": "d14ffbdc9156089020b378d6ef3b275018ac9185256a874c8a97aac820473edc",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "enem-with-year-2",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "ENEM",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "BR",
+            "name": "ENEM 2027",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "a19214cab08145de64e9de1f421cf5b56356deeefc357aa4b7a2247ca9b74325",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "enem-with-year-3",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "ENEM",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "BR",
+            "name": "ENEM 2027",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "1c0c6f52b57978d57a38a52c662f9e12092da4154b4e4700bc1f5b6b7aa3f1aa",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "enem-unknown-country-1",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "ENEM",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": null,
+            "name": "ENEM",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "0bc78f0a45294be9617b346b3f5be933513b20b967b274ccf02debd3bcd715f7",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "enem-unknown-country-2",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "ENEM",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": null,
+            "name": "ENEM",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "36e6609e51c4d42b6ffaee45223ae7c4696e2bd7b9aca7b0e0f5482b8d4c4dd3",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "enem-unknown-country-3",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "ENEM",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": null,
+            "name": "ENEM",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "08e792b3dce9c304b3490dee88a7dd90918475ba86eef8b88e8435951b5127ca",
       "steps": [
         {
           "conclusion": "None",
@@ -135,9 +1128,100 @@
     },
     {
       "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "4c5acfe0bf3217e323281884233aa5eb5440e8b98c64e86839f157e2d65950f7",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "tcdf-same-role-2",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Tribunal de Contas do Distrito Federal",
+            "role": "Analista Administrativo de Controle Externo"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso TCDF",
+            "role": "Analista Administrativo de Controle Externo"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "9db60822d2cfecda9942e4632fee006c9c594bf46cd041e8c466383c698a9e7b",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "tcdf-same-role-3",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Tribunal de Contas do Distrito Federal",
+            "role": "Analista Administrativo de Controle Externo"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso TCDF",
+            "role": "Analista Administrativo de Controle Externo"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
         "expected": "false",
         "predicted": "false"
       },
+      "outputHash": "249c4a3e7d78788c65b0e9e7897aeb77bf2c6e4bc4e0f7284c59a7c1ea96092c",
       "steps": [
         {
           "conclusion": "None",
@@ -182,6 +1266,97 @@
         "expected": "false",
         "predicted": "false"
       },
+      "outputHash": "6a4244d79dabac4aa170090e0f5d1718b54cc6058688dcc5ed4d2006cb9a2f44",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "tcdf-other-role-2",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso TCDF",
+            "role": "Analista Administrativo de Controle Externo"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso TCDF",
+            "role": "Auditor de Controle Externo"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "e2724830af4984993d4ce5f73de5a61275c21b5ff92456ce2470f59854737656",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "tcdf-other-role-3",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso TCDF",
+            "role": "Analista Administrativo de Controle Externo"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso TCDF",
+            "role": "Auditor de Controle Externo"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "a96f3355ad8476007867eabe2439a17c9b273f9f27a3c90977e845dd56a88122",
       "steps": [
         {
           "conclusion": "None",
@@ -223,9 +1398,100 @@
     },
     {
       "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "15d0b92777367bd8ad223d003744fcde88f2c089a307bfb3b2c684f9dc2c92f2",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "oab-phases-2",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "1ª fase"
+          },
+          "request": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB 2ª fase",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "33ec3196f2c59e10e3e2a6190c067f039c1155eff2ccfa6508c7062498cbd89f",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "oab-phases-3",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "1ª fase"
+          },
+          "request": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB 2ª fase",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
         "expected": "true",
         "predicted": "true"
       },
+      "outputHash": "f1b0e7746f773e36935fff5f211338aef84dae75903165f9c5b3e082ed3c1bd0",
       "steps": [
         {
           "conclusion": "None",
@@ -270,6 +1536,97 @@
         "expected": "true",
         "predicted": "true"
       },
+      "outputHash": "aa912843a2c62b8184a085b9a72825c5fa8e0e920b167c0ca7075ed1d8f657f6",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "oab-same-phase-2",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "1ª fase"
+          },
+          "request": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB",
+            "role": "Primeira fase"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "168697baea9b5340b7eab8f9e30c78f2e963e8c811f530bc71cbbee99cddc05a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "oab-same-phase-3",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "1ª fase"
+          },
+          "request": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB",
+            "role": "Primeira fase"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "e5a47cb8631c65d25bee022e0256633a7eb422d5958d96a5a3bedfdfdb292f9a",
       "steps": [
         {
           "conclusion": "None",
@@ -311,9 +1668,100 @@
     },
     {
       "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "6f43dfa7f4e3cd54ca8f7c72818398f69959ca5c434c5b5649097a635dc0c6c5",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "oab-unnamed-phase-is-first-2",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "1ª fase"
+          },
+          "request": {
+            "board": null,
+            "country": "BR",
+            "name": "OAB",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "d022f4bb9ce8c9da8787d159e0e9a0c02c5b80c67b42f832953950f71c0ab3b4",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "oab-unnamed-phase-is-first-3",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "1ª fase"
+          },
+          "request": {
+            "board": null,
+            "country": "BR",
+            "name": "OAB",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
         "expected": "false",
         "predicted": "false"
       },
+      "outputHash": "167c7c04e57e682c195e4f58830730cc5a116f3dee0d8627695230f5101852b7",
       "steps": [
         {
           "conclusion": "None",
@@ -358,6 +1806,97 @@
         "expected": "false",
         "predicted": "false"
       },
+      "outputHash": "60808c87a3d0d0d7f11a17f3033f4be20f71d6324cfc0a5fc7d3147216ea4132",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "oab-candidate-without-phase-2",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": null
+          },
+          "request": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "1ª fase"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "d253703a9397f466cacc3679ca042773a7281d605fb6772631d07863615d3325",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "oab-candidate-without-phase-3",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": null
+          },
+          "request": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "1ª fase"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "585d731a442d7bd7c82e0d810c82d56db28b395b20ddf59ad37312866fb88bd4",
       "steps": [
         {
           "conclusion": "None",
@@ -402,6 +1941,97 @@
         "expected": "false",
         "predicted": "false"
       },
+      "outputHash": "5035d7ac2f8d191aaef766466828a3c45a88cf53929f0934b172fdd18a107a34",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "oab-second-phase-areas-2",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "2ª fase - Direito Civil"
+          },
+          "request": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB",
+            "role": "2ª fase - Direito Penal"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "05287d7c82bb5702f4bf990c78a9a172b051dd462560601a15e0c6b635c05197",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "oab-second-phase-areas-3",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "2ª fase - Direito Civil"
+          },
+          "request": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB",
+            "role": "2ª fase - Direito Penal"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "a127c261454a2be33039fada7a45732b549ebb27afe64c77cd9c70300d841821",
       "steps": [
         {
           "conclusion": "None",
@@ -446,6 +2076,97 @@
         "expected": "false",
         "predicted": "false"
       },
+      "outputHash": "a16b95363552e1448d19d60c84065364bd4d015a57d41cfdd136d98054c8457e",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "sat-vs-psat-2",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "College Board",
+            "country": "US",
+            "name": "SAT",
+            "role": null
+          },
+          "request": {
+            "board": "College Board",
+            "country": "US",
+            "name": "PSAT/NMSQT",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "72647a25a60b7adc1abfd8d87db79c5ddb6274777ebdbd52a5be5ecd70ff5ad9",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "sat-vs-psat-3",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "College Board",
+            "country": "US",
+            "name": "SAT",
+            "role": null
+          },
+          "request": {
+            "board": "College Board",
+            "country": "US",
+            "name": "PSAT/NMSQT",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "52a2000fc52905a31a6c57f67f3d0d40788b7c9e75c2d37f0168eb18a4a70370",
       "steps": [
         {
           "conclusion": "None",
@@ -487,9 +2208,100 @@
     },
     {
       "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "90a141fe1091033f652eb2f6abe8bc757e4c0cc313c13b2b4cfd192bff6bf5bc",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "abitur-states-2",
+        "language": "de",
+        "userInput": {
+          "candidate": {
+            "board": null,
+            "country": "DE",
+            "name": "Abitur Baden-Württemberg",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "DE",
+            "name": "Abitur Bayern",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "15b17d245b11d43cb8ad937cad613925c89722c998059f0de0538018f8903ba6",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "abitur-states-3",
+        "language": "de",
+        "userInput": {
+          "candidate": {
+            "board": null,
+            "country": "DE",
+            "name": "Abitur Baden-Württemberg",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "DE",
+            "name": "Abitur Bayern",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
         "expected": "true",
         "predicted": "true"
       },
+      "outputHash": "aabf4a3acae06b3c338d5a82ff8868f091c47cc6ca9f7f110c1ef63359e46300",
       "steps": [
         {
           "conclusion": "None",
@@ -531,9 +2343,100 @@
     },
     {
       "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "1e0a9d8f6c3bf94da1236dc5b11be024b383b83e703e21d737ca228971f21324",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "en-oab-in-english-2",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "Exame de Ordem Unificado OAB",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "BR",
+            "name": "Brazilian bar exam",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "39778a3f0ab8ce055c6e38948f6673a0f04bd222586e78cf70b96214b7a5339a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "en-oab-in-english-3",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "Exame de Ordem Unificado OAB",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "BR",
+            "name": "Brazilian bar exam",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
         "expected": "false",
         "predicted": "false"
       },
+      "outputHash": "f6ca13c2970c5637d290e22f1f2279c94905284af1c969444deaa99b9b676d9b",
       "steps": [
         {
           "conclusion": "None",
@@ -575,9 +2478,100 @@
     },
     {
       "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "8fa4b3a02ec729a2c346ed2c58e317c7f1fbab1a33bf167861263402c352a523",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "pt-fuvest-vs-enem-2",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "ENEM",
+            "role": null
+          },
+          "request": {
+            "board": "Fuvest",
+            "country": "BR",
+            "name": "vestibular da Fuvest",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "0ad2e2a802cbcf469f01082f0d65130370641e3edc1c55e504cea1553787b401",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "pt-fuvest-vs-enem-3",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "ENEM",
+            "role": null
+          },
+          "request": {
+            "board": "Fuvest",
+            "country": "BR",
+            "name": "vestibular da Fuvest",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
         "expected": "true",
         "predicted": "true"
       },
+      "outputHash": "9d66d5042a94f31f2d13db70f29696c95b410877a3fa76462975c21cbc287077",
       "steps": [
         {
           "conclusion": "None",
@@ -600,6 +2594,96 @@
           "same": "true"
         },
         "id": "bac-translation-1",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "Ministère de l'Éducation nationale",
+            "country": "FR",
+            "name": "Baccalauréat général",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "FR",
+            "name": "French baccalaureate",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "8c2b69d58d750d401426f2c334416e3e66d3ed738c102856771993e1a66fa788",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "bac-translation-2",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "Ministère de l'Éducation nationale",
+            "country": "FR",
+            "name": "Baccalauréat général",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "FR",
+            "name": "French baccalaureate",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "90542901d0ce9137b98d3cf5dfc72193257c4cbdc402df3668299d5af29b71de",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "bac-translation-3",
         "language": "en",
         "userInput": {
           "candidate": {

@@ -98,16 +98,39 @@ describe("planning the checks a diff needs", () => {
   });
 
   it("runs a folder's tests through the queue when no test sits beside the file", () => {
-    const result = plan([
-      file("packages/core/src/plans/place.ts"),
-      file("packages/core/src/plans/_utils/order.ts"),
-      file("packages/core/src/plans/plan.test.ts"),
-    ]);
+    const result = plan(
+      [
+        file("packages/core/src/plans/place.ts"),
+        file("packages/core/src/plans/_utils/order.ts"),
+        file("packages/core/src/plans/plan.test.ts"),
+      ],
+      { tracked: ["packages/core/src/plans/plan.test.ts"] },
+    );
 
     assert.equal(
       commands(result)["test:@zoonk/core"],
       "pnpm dev:queue pnpm --filter @zoonk/core test src/plans",
     );
+  });
+
+  it("climbs to the nearest folder with tests, and skips the run when no folder has any", () => {
+    const nested = plan([file("packages/core/src/goals/_utils/order.ts")]);
+
+    assert.equal(
+      commands(nested)["test:@zoonk/core"],
+      "pnpm dev:queue pnpm --filter @zoonk/core test src/goals",
+    );
+
+    const root = plan([file("packages/core/vitest.config.mts")]);
+
+    assert.equal(
+      commands(root)["test:@zoonk/core"],
+      "pnpm dev:queue pnpm --filter @zoonk/core test",
+    );
+
+    const bare = plan([file("packages/core/src/goals/_utils/order.ts")], { tracked: [] });
+
+    assert.equal(commands(bare)["test:@zoonk/core"], undefined);
   });
 
   it("runs api integration tests in the workflow config that includes them", () => {
@@ -139,6 +162,73 @@ describe("planning the checks a diff needs", () => {
       commands(result)["test:workflow:api"],
       "pnpm --filter api test:workflow src/workflows/plan/plan-workflow.integration.test.ts src/workflows/plan/steps/save-plan.integration.test.ts",
     );
+  });
+
+  it("keeps api unit tests out of the workflow config and runs a changed workflow's integration tests", () => {
+    const api: Workspace = {
+      dir: "apps/api",
+      name: "api",
+      scripts: ["test", "test:workflow", "typecheck"],
+    };
+
+    const tracked = [
+      "apps/api/src/workflows/lessons/language-lesson-review.test.ts",
+      "apps/api/src/workflows/lessons/lesson-content-retries.integration.test.ts",
+      "apps/api/src/workflows/lessons/lesson-content-workflow.test.ts",
+      "apps/api/src/workflows/lessons/lesson-content-workflow.ts",
+      "apps/api/src/workflows/lessons/steps/claim-lesson-content-step.ts",
+    ];
+
+    const lessons = (paths: string[]) =>
+      commands(
+        plan(
+          paths.map((path) => file(path)),
+          { tracked, workspaces: [...WORKSPACES, api] },
+        ),
+      );
+
+    const both = lessons([
+      "apps/api/src/workflows/lessons/language-lesson-review.test.ts",
+      "apps/api/src/workflows/lessons/lesson-content-workflow.ts",
+    ]);
+
+    assert.equal(
+      both["test:api"],
+      "pnpm --filter api test src/workflows/lessons/language-lesson-review.test.ts src/workflows/lessons/lesson-content-workflow.test.ts",
+    );
+
+    assert.equal(
+      both["test:workflow:api"],
+      "pnpm dev:queue pnpm --filter api test:workflow src/workflows/lessons",
+    );
+
+    const unitOnly = lessons(["apps/api/src/workflows/lessons/language-lesson-review.test.ts"]);
+
+    assert.equal(unitOnly["test:workflow:api"], undefined);
+
+    const step = lessons(["apps/api/src/workflows/lessons/steps/claim-lesson-content-step.ts"]);
+
+    assert.equal(step["test:api"], "pnpm dev:queue pnpm --filter api test src/workflows/lessons");
+
+    assert.equal(
+      step["test:workflow:api"],
+      "pnpm dev:queue pnpm --filter api test:workflow src/workflows/lessons",
+    );
+
+    const setup = lessons(["apps/api/setup-workflow-tests.ts"]);
+
+    assert.equal(setup["test:api"], "pnpm dev:queue pnpm --filter api test");
+    assert.equal(setup["test:workflow:api"], "pnpm dev:queue pnpm --filter api test:workflow");
+
+    const deleted = commands(
+      plan([file("apps/api/src/workflows/lessons/lesson-content-workflow.ts")], {
+        deleted: ["apps/api/src/workflows/lessons/lesson-content-retries.integration.test.ts"],
+        tracked,
+        workspaces: [...WORKSPACES, api],
+      }),
+    );
+
+    assert.equal(deleted["test:workflow:api"], undefined);
   });
 
   it("measures the pages a route file belongs to and asks what only a reader can tell", () => {

@@ -3,7 +3,7 @@ import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { listChoiceGroups } from "../../exams/choices/choice-groups";
 import { type ReusePolicy } from "../sources/source-contract";
-import { toChoiceGroups } from "./blueprint-choices";
+import { findConfirmedChoices, toChoiceGroups } from "./blueprint-choices";
 import { type BlueprintContent, type ExamStructure } from "./blueprint-contract";
 import { type FactEntry } from "./blueprint-fact-claims";
 import { type KeptFacts, keptOr, toKeptFacts } from "./blueprint-kept";
@@ -117,7 +117,7 @@ function toStructure({
   const groups = findKeptGroups({ extraction, kept });
 
   const counted = toChoiceGroups({ extraction, kept });
-  const choices = new Set(counted.map((choice) => choice.name));
+  const choices = findConfirmedChoices({ extraction, kept });
 
   const { choiceGroups, subjects } = keepRealChoices({
     choiceGroups: counted,
@@ -151,7 +151,7 @@ function toStructure({
           ? item.description
           : keptOr({ gap: "", id: `${id}.description`, kept, value: item.description }),
       kind: item.kind,
-      options: item.options,
+      options: keptOr({ gap: null, id: `${id}.options`, kept, value: item.options }),
       ...toFormatDetails({ ...item, sections: keepExamParts({ parts, sections: item.sections }) }),
       ...(item.partialCredit && kept.has(`${id}.partialCredit`)
         ? { partialCredit: item.partialCredit }

@@ -90,6 +90,22 @@ function addSharedExtras(graph: PlanGraph, shared: readonly PlanGraphSkill[]): P
     : { ...graph, extraSkills: [...(graph.extraSkills ?? []), ...missing] };
 }
 
+function withoutSkills(graph: PlanGraph, removed: ReadonlySet<string>): PlanGraph {
+  const keep = (skill: { skillId: string }) => !removed.has(skill.skillId);
+  const all = [...graph.skills, ...(graph.optionSkills ?? []), ...(graph.extraSkills ?? [])];
+
+  if (all.every((skill) => keep(skill))) {
+    return graph;
+  }
+
+  return {
+    ...graph,
+    ...(graph.extraSkills && { extraSkills: graph.extraSkills.filter(keep) }),
+    ...(graph.optionSkills && { optionSkills: graph.optionSkills.filter(keep) }),
+    skills: graph.skills.filter(keep),
+  };
+}
+
 async function verifyNoticeInputs({
   addsShared,
   blueprintId,
@@ -183,17 +199,31 @@ async function checkNoticeGraph({
     subjects: checkedNotice.subjects,
   });
 
-  const dropped = new Set([
-    ...checked.dropped,
-    ...droppedSkillIds.filter((id) => !protectedIds?.has(id)),
-  ]);
+  const askedExtras = new Set(parsePlanSettings(saved.settings).extras);
+
+  // A skill the learner added or asked for as an extra stays theirs, and one a later fix put back
+  // in the shared graph stays too.
+  const shared = new Set(
+    [...checkedNotice.skills, ...checkedNotice.extraSkills].map((skill) => skill.skillId),
+  );
+
+  const removed = new Set(
+    droppedSkillIds.filter(
+      (id) => !protectedIds?.has(id) && !askedExtras.has(id) && !shared.has(id),
+    ),
+  );
+
+  const dropped = new Set([...checked.dropped, ...removed]);
+
+  const kept = withoutSkills(checked.graph, removed);
 
   const repaired = addSharedExtras(
-    addSharedNoticeSubjects(checked.graph, checkedNotice),
+    addSharedNoticeSubjects(kept, checkedNotice),
     checkedNotice.extraSkills,
   );
 
-  const addsShared = placed !== beforePlacement || repaired !== checked.graph;
+  // Only what the shared graph adds is checked against it, so a later fix can't undo a removal.
+  const addsShared = placed !== beforePlacement || repaired !== kept;
 
   if (!graph && dropped.size === 0 && !addsShared) {
     return null;

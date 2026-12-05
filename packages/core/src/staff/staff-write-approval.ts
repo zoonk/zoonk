@@ -23,6 +23,7 @@ export type StaffWrite = {
     | "eraseMemoryFact"
     | "freshnessCommand"
     | "mergeSkill"
+    | "redraftSetAsideLesson"
     | "regenerateLessons"
     | "renameCourse"
     | "resetExamSkillGraph"

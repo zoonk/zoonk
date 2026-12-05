@@ -7,13 +7,12 @@ import { buildLessonIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
-import { markPlanSourcesChanged } from "../../learner/_utils/mark-learner-changed";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { resolvePlanInputDependents } from "../../plans/_utils/plan-input-dependencies";
 import { createGoalPlan } from "../../plans/create-goal-plan";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { claimLibraryGeneration } from "../claims/generation-claim";
+import { markPlansReadingLesson } from "../lessons/_utils/mark-lesson-plans";
 import { createLibraryLesson } from "../lessons/create-library-lesson";
 import { startLessonVersion } from "../lessons/lesson-versions";
 import { STEP_CONTRACT_VERSION } from "../steps/contract/step-contract";
@@ -65,14 +64,9 @@ async function publishSteps({
 
   const { data: saved, error } = await safeAsync(() =>
     prisma.$transaction(async (tx) => {
-      const linkedSkills = await tx.lessonSkill.findMany({ where: { lessonId } });
+      const skills = await tx.lessonSkill.findMany({ where: { lessonId } });
 
-      const planIds = await resolvePlanInputDependents(tx, {
-        lessonIds: [lessonId],
-        skillIds: linkedSkills.map(({ skillId: linkedSkillId }) => linkedSkillId),
-      });
-
-      await markPlanSourcesChanged(tx, { planIds });
+      await markPlansReadingLesson(tx, { id: lessonId, skills });
 
       const claimed = await tx.lesson.updateMany({
         data: {

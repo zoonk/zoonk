@@ -45,6 +45,7 @@ function getFollowUpKey(followUp: FollowUp): string {
       return followUp.input.lessonId;
     case "prepareContentFixMedia":
     case "voiceContentFix":
+    case "repairExamGraphPlans":
       return followUp.input.fixId;
     // An admitted run is owed apart from an ask, so an ask from a write that read the map before
     // the admission committed can't replace the run the learner was charged for.

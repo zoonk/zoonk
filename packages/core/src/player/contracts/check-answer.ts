@@ -3,7 +3,7 @@ import {
   type MatchColumnsStepContent,
   type MultipleChoiceStepContent,
 } from "../../library/steps/contract/language-exercises";
-import { matchesAcceptedArrangeWords } from "./arrange-words-answers";
+import { type AcceptedArrangeWords, matchesAcceptedArrangeWords } from "./arrange-words-answers";
 
 export type AnswerResult = {
   correctAnswer: string | null;
@@ -108,10 +108,15 @@ export function checkTranslationAnswer(
 }
 
 export function checkArrangeWordsAnswer(
-  correctWords: string[][],
+  accepted: AcceptedArrangeWords,
   userWords: string[],
 ): AnswerResult {
-  const isCorrect = matchesAcceptedArrangeWords(correctWords, userWords);
-  const isCanonicalOrder = matchesAcceptedArrangeWords(correctWords.slice(0, 1), userWords);
+  const isCorrect = matchesAcceptedArrangeWords(accepted, userWords);
+
+  const isCanonicalOrder = matchesAcceptedArrangeWords(
+    { ...accepted, sequences: accepted.sequences.slice(0, 1) },
+    userWords,
+  );
+
   return { correctAnswer: null, feedback: null, isCanonicalOrder, isCorrect };
 }

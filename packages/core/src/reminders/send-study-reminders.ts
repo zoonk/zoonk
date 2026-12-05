@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type StudyReminder, prisma } from "@zoonk/db";
 import { type PushPlatform } from "@zoonk/db/enums";
 import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
@@ -21,6 +21,32 @@ type Destination =
 
 /** What the claim decided, carried by each delivery so a late retry can't send on another day. */
 export type ReminderClaim = { endsAt: Date; localDate: Date };
+
+/** What the claim decided from: a change to any of them while it decided leaves the day for the next sweep. */
+const DECIDED_FROM = {
+  emailOn: true,
+  enabledAt: true,
+  processedOn: true,
+  pushOn: true,
+  pushSessionId: true,
+  pushToken: true,
+  time: true,
+} as const;
+
+type DecidedFrom = Pick<StudyReminder, keyof typeof DECIDED_FROM>;
+
+function isSameDecision(read: DecidedFrom, locked: DecidedFrom | null): boolean {
+  return (
+    locked !== null &&
+    read.emailOn === locked.emailOn &&
+    read.pushOn === locked.pushOn &&
+    read.pushSessionId === locked.pushSessionId &&
+    read.pushToken === locked.pushToken &&
+    read.time === locked.time &&
+    read.enabledAt?.getTime() === locked.enabledAt?.getTime() &&
+    read.processedOn?.getTime() === locked.processedOn?.getTime()
+  );
+}
 
 type ClaimOutcome =
   | ({ status: "claimed" } & ReminderClaim)
@@ -118,7 +144,9 @@ async function decideClaim({
 
 /**
  * Considers the learner's day once: only the claim that marks today processed sends. A skip marks
- * it too; a deferral leaves the row due for the next sweep inside the window.
+ * it too; a deferral leaves the row due for the next sweep inside the window. It decides on the
+ * pool and writes only if the locked row is still the one it decided from, so the learner's lock
+ * never waits on a second connection.
  */
 export async function claimStudyReminder({
   now,
@@ -127,36 +155,42 @@ export async function claimStudyReminder({
   now: Date;
   userId: string;
 }): Promise<ClaimOutcome> {
+  const reminder = await prisma.studyReminder.findUnique({
+    include: { pushSession: { select: { expiresAt: true } } },
+    where: { userId },
+  });
+
+  if (
+    !reminder ||
+    !(reminder.emailOn || (reminder.pushOn && getReminderPhone({ now, reminder })))
+  ) {
+    return { status: "notDue" };
+  }
+
+  const timeZone = await getLearnerTimeZone({ userId });
+  const window = getReminderWindow({ now, time: reminder.time, timeZone });
+
+  if (!window.open || (reminder.processedOn && reminder.processedOn >= window.localDate)) {
+    return { status: "notDue" };
+  }
+
+  const outcome = await decideClaim({
+    enabledAt: reminder.enabledAt,
+    now,
+    reminderTime: window.startsAt,
+    timeZone,
+    userId,
+  });
+
+  if (outcome === "deferred") {
+    return { status: outcome };
+  }
+
   return writeLearnerChange<ClaimOutcome>({ userId }, async (tx) => {
-    const reminder = await tx.studyReminder.findUnique({
-      include: { pushSession: { select: { expiresAt: true } } },
-      where: { userId },
-    });
+    const locked = await tx.studyReminder.findUnique({ select: DECIDED_FROM, where: { userId } });
 
-    if (
-      !reminder ||
-      !(reminder.emailOn || (reminder.pushOn && getReminderPhone({ now, reminder })))
-    ) {
+    if (!isSameDecision(reminder, locked)) {
       return unchanged({ status: "notDue" as const });
-    }
-
-    const timeZone = await getLearnerTimeZone({ userId });
-    const window = getReminderWindow({ now, time: reminder.time, timeZone });
-
-    if (!window.open || (reminder.processedOn && reminder.processedOn >= window.localDate)) {
-      return unchanged({ status: "notDue" as const });
-    }
-
-    const outcome = await decideClaim({
-      enabledAt: reminder.enabledAt,
-      now,
-      reminderTime: window.startsAt,
-      timeZone,
-      userId,
-    });
-
-    if (outcome === "deferred") {
-      return unchanged({ status: outcome });
     }
 
     await tx.studyReminder.update({ data: { processedOn: window.localDate }, where: { userId } });

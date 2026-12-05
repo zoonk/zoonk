@@ -3,6 +3,7 @@ import { type ItemScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-c
 import { type Attempt, prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../../library/items/item-sets";
+import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import {
   getAnsweredShowing,
   gradeMistakeItem,
@@ -119,7 +120,7 @@ async function buildMistakeItemContext({
 }): Promise<ItemScopeContext | null> {
   const mistake = await prisma.mistake.findFirst({
     include: { skill: { select: { name: true } } },
-    where: { id: context.mistakeId, userId },
+    where: { ...visibleMistakeWhere, id: context.mistakeId, userId },
   });
 
   const replay = mistake ? await loadMistakeReplay({ mistake, userId }) : null;
@@ -173,7 +174,7 @@ export async function buildItemContextSnapshot({
           : {
               OR: [
                 { attempts: { some: { userId } } },
-                { skill: { mistakes: { some: { userId } } } },
+                { skill: { mistakes: { some: { ...visibleMistakeWhere, userId } } } },
               ],
             }),
       },

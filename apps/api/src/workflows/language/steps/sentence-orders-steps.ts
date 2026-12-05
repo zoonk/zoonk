@@ -1,4 +1,5 @@
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
+import { saveLessonTileWords } from "@zoonk/core/library/language/lesson-tile-words";
 import {
   type OwedSentenceOrdersStatus,
   type SentenceOrderCandidates,
@@ -38,4 +39,10 @@ export async function writeSentenceOrdersStep({
     lessonId,
     serviceTier: chooseServiceTier({ wait }),
   });
+}
+
+export async function saveLessonTileWordsStep({ lessonId }: { lessonId: string }): Promise<void> {
+  "use step";
+
+  await saveLessonTileWords({ lessonId });
 }

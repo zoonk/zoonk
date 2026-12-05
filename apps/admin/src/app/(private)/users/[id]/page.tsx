@@ -33,21 +33,7 @@ import { UserSubscription } from "./user-subscription";
 import { UserSummary, UserSummarySkeleton } from "./user-summary";
 import { USER_TABS, type UserTab } from "./user-tabs";
 
-export async function generateMetadata({ params }: PageProps<"/users/[id]">): Promise<Metadata> {
-  const { id } = await params;
-
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const record = await getUser(id);
-
-  if (!record) {
-    notFound();
-  }
-
-  return { title: getLearnerLabel(record) };
-}
+export const metadata: Metadata = { title: "User" };
 
 const USER_PARENTS = [{ href: "/users", label: "Users" }];
 

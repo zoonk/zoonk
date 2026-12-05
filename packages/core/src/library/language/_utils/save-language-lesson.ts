@@ -4,9 +4,8 @@ import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
-import { markPlanSourcesChanged } from "../../../learner/_utils/mark-learner-changed";
-import { resolvePlanInputDependents } from "../../../plans/_utils/plan-input-dependencies";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
+import { markPlansReadingLesson } from "../../lessons/_utils/mark-lesson-plans";
 import { toStepData } from "../../lessons/_utils/step-data";
 import { startLessonVersion } from "../../lessons/lesson-versions";
 import { STEP_CONTRACT_VERSION } from "../../steps/contract/step-contract";
@@ -88,12 +87,7 @@ export async function saveLanguageLesson(input: SaveLanguageLessonInput): Promis
         return false;
       }
 
-      const planIds = await resolvePlanInputDependents(tx, {
-        lessonIds: [lessonId],
-        skillIds: current.skills.map(({ skillId: linkedSkillId }) => linkedSkillId),
-      });
-
-      await markPlanSourcesChanged(tx, { planIds });
+      await markPlansReadingLesson(tx, { id: lessonId, skills: current.skills });
 
       const claimed = await tx.lesson.updateMany({
         data: {

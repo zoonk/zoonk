@@ -13,6 +13,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_SECOND } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { withOneFreeConnection } from "../_test-utils/one-free-connection";
 import { markCertificateShown } from "../certificates/mark-certificate-shown";
 import { getTodayView } from "../view-models/today/get-today-view";
 import { getTodayStudySession } from "./_test-utils/open-today";
@@ -585,6 +586,22 @@ describe("ending a session", () => {
 
     await expect(addExtraStudyBlock({ input: {}, sessionId: session.id })).resolves.toMatchObject({
       block: { kind: "learn" },
+      status: "ready",
+    });
+  });
+
+  it("adds the plan's next lesson while other requests hold every database connection but one", async () => {
+    const { lessons, session } = await setup();
+
+    await prisma.studySessionBlock.updateMany({
+      data: { status: "skipped" },
+      where: { sessionId: session.id },
+    });
+
+    await expect(
+      withOneFreeConnection(() => addExtraStudyBlock({ input: {}, sessionId: session.id })),
+    ).resolves.toMatchObject({
+      block: { extra: true, kind: "learn", lessonId: lessons[0]?.id },
       status: "ready",
     });
   });

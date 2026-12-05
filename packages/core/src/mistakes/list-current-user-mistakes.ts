@@ -45,13 +45,14 @@ export type CurrentUserMistakes =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-async function countMistakes(
-  where: typeof visibleMistakeWhere & { skillId?: { in: string[] }; userId: string },
-): Promise<MistakeCounts> {
+async function countMistakes(where: {
+  skillId?: { in: string[] };
+  userId: string;
+}): Promise<MistakeCounts> {
   const groups = await prisma.mistake.groupBy({
     _count: { id: true },
     by: ["cause", "status"],
-    where,
+    where: { ...visibleMistakeWhere, ...where },
   });
 
   const sum = (match: (group: (typeof groups)[number]) => boolean) =>
@@ -99,11 +100,7 @@ export async function listCurrentUserMistakes(
     goal?.examBlueprintId ? readSavedPlan(userId, goal.id) : null,
   ]);
 
-  const scope = {
-    ...visibleMistakeWhere,
-    userId,
-    ...(skillIds ? { skillId: { in: skillIds } } : {}),
-  };
+  const scope = { userId, ...(skillIds ? { skillId: { in: skillIds } } : {}) };
 
   const [rows, counts, structure, practiceAvailability] = await Promise.all([
     prisma.mistake.findMany({
@@ -114,7 +111,7 @@ export async function listCurrentUserMistakes(
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       skip: input.offset,
       take: input.limit + 1,
-      where: { ...scope, cause: input.cause, status: input.status },
+      where: { ...visibleMistakeWhere, ...scope, cause: input.cause, status: input.status },
     }),
     countMistakes(scope),
     goal ? loadExamStructure(goal, { blueprint, picks: readExamPicks(savedPlan?.settings) }) : null,

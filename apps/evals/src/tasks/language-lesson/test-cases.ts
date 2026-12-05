@@ -397,4 +397,24 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
       unitTitle: "Group conversation and clarification",
     },
   },
+  {
+    expectations: `US English speaker learning Serbian, A1, reading Serbian Latin letters (č, ć, đ, š, ž) and the digraphs lj, nj and dž in names and signs. Every Serbian word and sentence is in the Latin script the lesson teaches, never Cyrillic, and none of them has a romanization: Latin text already reads as it is, so a romanization would only repeat it. Respellings and tips say how each letter sounds (č like "ch", dž like the "j" in "jam"), and notes count a digraph as one letter.`,
+    id: "en-sr-a1-latin-letters",
+    origin: "production",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "en",
+      lessonCanDo: "Recognize Serbian Latin letters and identify common digraphs",
+      lessonDescription:
+        "Serbian Latin letters and the digraphs lj, nj and dž make names and signs easier to sound out.",
+      lessonTitle: "Serbian Latin letters and digraphs",
+      level: "A1",
+      targetLanguage: "sr",
+      unitCanDos: [
+        "Read familiar words in Serbian Latin script",
+        "Exchange greetings and farewells at an appropriate level of formality",
+      ],
+      unitTitle: "Latin script and greetings",
+    },
+  },
 ];

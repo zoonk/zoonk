@@ -443,7 +443,7 @@ describe(explainQuestionWorkflow, () => {
     expect(start).not.toHaveBeenCalledWith(lessonImagesWorkflow, expect.anything());
   });
 
-  it("answers a guest without pictures or a new course to go further", async () => {
+  it("draws a guest's shared answer's pictures for everyone after, but makes no course to go further", async () => {
     const question = `why do leaves change color? ${crypto.randomUUID()}`;
     const { goal, user } = await explainGoal(question);
     const written = explanation(`Leaves ${crypto.randomUUID().slice(0, 8)}`);
@@ -464,16 +464,52 @@ describe(explainQuestionWorkflow, () => {
       ),
     );
 
-    await expect(explainQuestionWorkflow({ goalId: goal.id })).resolves.toMatchObject({
-      status: "ready",
-    });
+    const result = await explainQuestionWorkflow({ goalId: goal.id });
 
-    expect(start).not.toHaveBeenCalledWith(lessonImagesWorkflow, expect.anything());
+    expect(result).toMatchObject({ status: "ready" });
+
+    expect(start).toHaveBeenCalledWith(lessonImagesWorkflow, [
+      {
+        analytics: { contentScope: "shared", distinctId: user.id, goalId: goal.id },
+        lessonId: result.lessonId,
+      },
+    ]);
+
     expect(start).not.toHaveBeenCalledWith(courseOutlineWorkflow, expect.anything());
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       primaryCourseId: null,
     });
+  });
+
+  it("draws no pictures for a guest's own answer", async () => {
+    const { goal, user } = await explainGoal(
+      `should I sell my own shares this week? ${crypto.randomUUID()}`,
+    );
+
+    const written = explanation(`Shares ${crypto.randomUUID().slice(0, 8)}`);
+
+    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    mockGenerality(false);
+
+    vi.mocked(generateQuickExplanation).mockResolvedValue(
+      taskResult(
+        {
+          ...written,
+          screens: written.screens.map((screen) => ({
+            ...screen,
+            image: { alt: "A share price chart falling", prompt: "A falling chart" },
+          })),
+        },
+        "openai/gpt-6-luna",
+      ),
+    );
+
+    await expect(explainQuestionWorkflow({ goalId: goal.id })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    expect(start).not.toHaveBeenCalledWith(lessonImagesWorkflow, expect.anything());
   });
 
   it("writes once more when an explanation fails its checks, then gives up without saving and counts the failure", async () => {

@@ -17,7 +17,7 @@ describe(buildAcceptedArrangeWordSequences, () => {
         text: "Yesterday the bus arrived.",
       });
 
-      expect(accepted).toStrictEqual([canonical, other]);
+      expect(accepted.sequences).toStrictEqual([canonical, other]);
       expect(matchesAcceptedArrangeWords(accepted, canonical)).toBe(true);
       expect(matchesAcceptedArrangeWords(accepted, other)).toBe(true);
 
@@ -41,13 +41,60 @@ describe(buildAcceptedArrangeWordSequences, () => {
           ["the,", "BUS", "arrived!", "YESTERDAY"],
         ],
         text: "Yesterday the bus arrived.",
-      }),
+      }).sequences,
     ).toStrictEqual([canonical, other]);
   });
 
   it.each(["", "…?!"])("has no accepted order for %j", (text) => {
     expect(
-      buildAcceptedArrangeWordSequences({ kind: "reading", otherOrders: [], text }),
+      buildAcceptedArrangeWordSequences({ kind: "reading", otherOrders: [], text }).sequences,
     ).toStrictEqual([]);
+  });
+
+  it("keeps a word boundary in spaced text even when the letters line up", () => {
+    const accepted = buildAcceptedArrangeWordSequences({
+      kind: "reading",
+      otherOrders: [],
+      text: "the rapist",
+    });
+
+    expect(matchesAcceptedArrangeWords(accepted, ["therapist"])).toBe(false);
+  });
+
+  it("compares spaced text word by word even with a word in a script without spaces", () => {
+    const accepted = buildAcceptedArrangeWordSequences({
+      kind: "reading",
+      otherOrders: [],
+      text: "I met 田中 yesterday",
+    });
+
+    expect(matchesAcceptedArrangeWords(accepted, ["I", "met", "田中", "yesterday"])).toBe(true);
+    expect(matchesAcceptedArrangeWords(accepted, ["Imet", "田中yesterday"])).toBe(false);
+  });
+
+  it("accepts Japanese built from an older split of the same sentence", () => {
+    const accepted = buildAcceptedArrangeWordSequences({
+      kind: "reading",
+      otherOrders: [["おはよう", "ご", "ざ", "い", "ます", "田中", "さん、"]],
+      text: "田中さん、おはようございます",
+    });
+
+    expect(
+      matchesAcceptedArrangeWords(accepted, [
+        "田中",
+        "さん、",
+        "おはよう",
+        "ご",
+        "ざ",
+        "い",
+        "ます",
+      ]),
+    ).toBe(true);
+
+    expect(matchesAcceptedArrangeWords(accepted, ["おはようございます", "田中さん、"])).toBe(true);
+
+    expect(matchesAcceptedArrangeWords(accepted, ["おはよう", "田中さん、", "ございます"])).toBe(
+      false,
+    );
   });
 });

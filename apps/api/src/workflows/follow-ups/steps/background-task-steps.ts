@@ -1,5 +1,5 @@
 import { checkMistakePattern } from "@zoonk/core/language/patterns/find-mistake-pattern";
-import { voiceWord } from "@zoonk/core/library/language/voice-word";
+import { voiceSilentAudio } from "@zoonk/core/library/language/silent-audio";
 import { checkFactSensitivity } from "@zoonk/core/memory/check-fact-sensitivity";
 import {
   type InsightClaim,
@@ -54,9 +54,9 @@ export async function settleSessionDayStep(input: Parameters<typeof settleOwedSe
   await settleOwedSessionDay(input);
 }
 
-export async function voiceWordStep(input: Parameters<typeof voiceWord>[0]) {
+export async function voiceWordStep({ wordId }: { wordId: string }) {
   "use step";
-  await voiceWord(input);
+  await voiceSilentAudio({ id: wordId, kind: "word" });
 }
 
 export async function updateLessonsShowingStep(input: Parameters<typeof updateLessonsShowing>[0]) {

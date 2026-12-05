@@ -4,6 +4,7 @@ import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata } from "workflow";
 import { start } from "workflow/api";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
+import { getImageScope } from "../_shared/image-scope";
 import { repeatUntil } from "../_shared/repeat-until";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { setUpPlan } from "../goals/plan-setup";
@@ -57,12 +58,14 @@ async function saveAndDraw({
     workflowRunId: context.workflowRunId,
   });
 
-  if (saved.status === "saved" && !goal.isGuest) {
+  const imageScope = getImageScope({
+    owner: ownerId ? { isAnonymous: goal.isGuest } : null,
+    ownerId,
+  });
+
+  if (saved.status === "saved" && imageScope) {
     await start(lessonImagesWorkflow, [
-      {
-        analytics: { ...context.analytics, contentScope: ownerId ? "personal" : "shared" },
-        lessonId: saved.lessonId,
-      },
+      { analytics: { ...context.analytics, contentScope: imageScope }, lessonId: saved.lessonId },
     ]);
   }
 

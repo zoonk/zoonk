@@ -19,21 +19,7 @@ import { ItemAnswers } from "./item-answers";
 import { ItemExplanations } from "./item-explanations";
 import { ItemAbout, ItemDetails, ItemQuestion, ItemWrittenBy } from "./item-overview";
 
-export async function generateMetadata({ params }: PageProps<"/items/[id]">): Promise<Metadata> {
-  const { id } = await params;
-
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const record = await getItem(id);
-
-  if (!record) {
-    notFound();
-  }
-
-  return { title: getItemLabel(record) };
-}
+export const metadata: Metadata = { title: "Practice question" };
 
 const ITEM_PARENTS = [{ href: "/items", label: "Practice questions" }];
 
