@@ -328,14 +328,10 @@ describe(generateGoalTutorAnswer, () => {
     await expect(step(1, ["offerAppTool"])).resolves.toStrictEqual(WITHOUT_SEARCH);
   });
 
-  it("searches first for a question asked next to a new goal, then shows its card", async () => {
+  it("shows a new goal's card first even when the classifier would search", async () => {
     const step = await firstSteps({ newGoal: true, search: true });
 
-    await expect(step(0, [])).resolves.toStrictEqual({
-      toolChoice: { toolName: "searchWeb", type: "tool" },
-    });
-
-    await expect(step(1, ["searchWeb"])).resolves.toStrictEqual(CARD_FIRST);
-    await expect(step(2, ["searchWeb", "offerAppTool"])).resolves.toStrictEqual(WITHOUT_SEARCH);
+    await expect(step(0, [])).resolves.toStrictEqual(CARD_FIRST);
+    await expect(step(1, ["offerAppTool"])).resolves.toStrictEqual(WITHOUT_SEARCH);
   });
 });

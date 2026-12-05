@@ -121,8 +121,8 @@ function calledAny({ names, steps }: { names: readonly string[]; steps: Prepared
 /**
  * Every step sends the same tools and thinking, which a provider's cache keys on, except that steps
  * after a search or a lookup can't search: after a lookup, this keeps the model from even proposing
- * what it found. A request for a new goal gets its card before any words, and no search: setup
- * reads the exam's notice, not the buddy. The last step only answers, so a message never ends on
+ * what it found. A request for a new goal gets its card before any words and never searches, even
+ * when the search classifier would: setup reads the exam's notice, not the buddy. The last step only answers, so a message never ends on
  * tool calls.
  */
 function createPrepareStep({
@@ -139,12 +139,12 @@ function createPrepareStep({
 
     const { newGoal, search } = await firstStep;
 
-    if (stepNumber === 0 && search) {
-      return { toolChoice: { toolName: SEARCH_TOOL, type: "tool" } as const };
-    }
-
     if (newGoal && !calledAny({ names: CARD_TOOLS, steps })) {
       return { activeTools: [...CARD_TOOLS], toolChoice: "required" as const };
+    }
+
+    if (stepNumber === 0 && search) {
+      return { toolChoice: { toolName: SEARCH_TOOL, type: "tool" } as const };
     }
 
     const noSearch = newGoal || calledAny({ names: [SEARCH_TOOL, LOOKUP_TOOL], steps });

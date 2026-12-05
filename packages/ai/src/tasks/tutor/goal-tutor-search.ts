@@ -73,7 +73,7 @@ export const goalTutorSearchClassifier = {
   question: {
     criteria: {
       false:
-        "Stable knowledge (concepts, language, math, science, history, study skills), a question about the learner's own plan or the app, or a request to start studying something else.",
+        "Stable knowledge (concepts, language, math, science, history, study skills) or a question about the learner's own plan or the app.",
       true: "Answering it right depends on current law, court rulings, official or exam rules, figures or other facts that change.",
     },
     instructions,
