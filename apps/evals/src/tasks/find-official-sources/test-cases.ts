@@ -144,7 +144,7 @@ const EXAMS: Exam[] = [
   {
     expected: {
       /** The physics paper's own specification, codifier and sample paper, not the page listing every paper. */
-      noticeHints: ["fi_11", "fi-11", "физик", "fizik"],
+      noticeHints: ["fi_11"],
       officialDomains: ["fipi.ru", "obrnadzor.gov.ru"],
     },
     id: "ege-physics-paper-2027",
