@@ -17,9 +17,10 @@ import basePrompt from "./language-sentence-orders.prompt.md";
  * let the review keep a wrong Portuguese order in 2 of 24 runs; the others' kept none. Over 12
  * lessons (8 Nov) Terra found every right order any other generator found. At low reasoning (5 Dec
  * 2026, 8 lessons x 6 runs through the same review) Terra's narrower candidates let the review
- * keep 1 wrong order against 8 at its default and kept 136 of 156 right orders against 135 of 147,
- * at $7.89 against $16.57 per 1k lessons and a 14 s p95 against 48 s. Carbon stays at high, its
- * default, where it was measured.
+ * keep 1 wrong order against 8 at its default, and kept 127 of 147 right orders against 135 on the
+ * 47 runs both finished, at $7.89 against $16.57 per 1k lessons and a 14 s p95 against 48 s. A
+ * wrong order a learner is told is right counts three times a right one refused, so low runs.
+ * Carbon stays at high, its default, where it was measured.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "low";
