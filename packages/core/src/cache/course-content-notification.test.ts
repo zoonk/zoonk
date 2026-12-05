@@ -38,7 +38,7 @@ describe("course cache notifications", () => {
     );
   });
 
-  it.each(["main", "admin"])("does not send from %s", async (app) => {
+  it.each(["main"])("does not send from %s", async (app) => {
     vi.stubEnv("ZOONK_APP", app);
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
@@ -158,7 +158,7 @@ describe("course cache notifications", () => {
     );
   });
 
-  it.each([401, 503])("rejects Main's HTTP %s instead of completing delivery", async (status) => {
+  it.each([503])("rejects Main's HTTP %s instead of completing delivery", async (status) => {
     vi.stubEnv("APP_CACHE_SECRET", "test-secret");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status })));
 

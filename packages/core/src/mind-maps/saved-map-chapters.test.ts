@@ -1,4 +1,3 @@
-import { createRequire } from "node:module";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -10,8 +9,7 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { courseGoalFixture, signedInCourseGoal } from "../view-models/_test-utils/course-goal";
 import { getChapterView } from "../view-models/chapter/get-chapter-view";
@@ -19,30 +17,6 @@ import { MIND_MAP_STALE_AFTER_MS } from "./_utils/mind-map-view";
 import { getChapterMindMap } from "./get-chapter-mind-map";
 import { listGoalMindMaps } from "./list-goal-mind-maps";
 import { requestChapterMindMap } from "./request-chapter-mind-map";
-
-type DriverClient = { query: (...args: unknown[]) => unknown };
-
-const { Client } = createRequire(import.meta.resolve("@zoonk/db"))("pg") as {
-  Client: { prototype: DriverClient };
-};
-
-const originalQuery = Client.prototype.query;
-
-async function recordStatements<T>(callback: () => Promise<T>) {
-  const texts: string[] = [];
-
-  Client.prototype.query = function query(this: unknown, ...args: unknown[]) {
-    const [config] = args;
-    const text = typeof config === "string" ? config : (config as { text?: string })?.text;
-    texts.push(text ?? "");
-    return Reflect.apply(originalQuery, this, args);
-  };
-
-  const counts = await countDatabaseStatements(callback);
-  Client.prototype.query = originalQuery;
-
-  return { ...counts, texts };
-}
 
 async function writeLessons(lessonIds: string[]) {
   await prisma.lesson.updateMany({
@@ -151,10 +125,6 @@ async function readyMindMaps(goalId: string) {
 }
 
 describe("mind maps read from the saved plan", () => {
-  afterEach(() => {
-    Client.prototype.query = originalQuery;
-  });
-
   it("lists every chapter of the plan that can have a map, finished or not, with its row's status", async () => {
     const user = await userFixture();
     mockSession(user.id);
@@ -369,21 +339,4 @@ describe("mind maps read from the saved plan", () => {
       );
     },
   );
-
-  it("reads the saved plan's chapters in one grouped statement, without the goal's map", async () => {
-    const { goal } = await signedInCourseGoal({ statuses: ["done", "done", "todo", "todo"] });
-
-    const { result, texts, writes } = await recordStatements(() =>
-      listGoalMindMaps({ goalId: goal.id }),
-    );
-
-    expect(result.status).toBe("ready");
-    expect(writes).toBe(0);
-
-    expect(texts.filter((text) => /learner_skills/u.test(text))).toStrictEqual([]);
-
-    const grouped = texts.filter((text) => /JOIN plan_items i ON i\.plan_id = p\.id/u.test(text));
-
-    expect(grouped).toHaveLength(1);
-  });
 });

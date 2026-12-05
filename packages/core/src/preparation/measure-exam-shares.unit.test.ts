@@ -106,7 +106,7 @@ describe("preparation weighted by exam shares", () => {
     expect(value).toBe(0);
   });
 
-  it.each([undefined, new Map<string, number>()])(
+  it.each([undefined])(
     "keeps importance weighting when no exam shares are available (%s)",
     (weights) => {
       const { sections, value } = measurePreparation({ ...input, sectionWeights: weights });

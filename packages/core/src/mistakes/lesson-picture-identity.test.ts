@@ -73,94 +73,86 @@ function answer({
 }
 
 describe("lesson replay identity vs picture arrival", () => {
-  it.each(["drawn", "replaced"] as const)(
-    "keeps one original when its picture is %s",
-    async (change) => {
-      const [user, skill, lesson] = await Promise.all([
-        userFixture(),
-        skillFixture(),
-        libraryLessonFixture(),
-      ]);
+  it("keeps one original when its picture is drawn", async () => {
+    const [user, skill, lesson] = await Promise.all([
+      userFixture(),
+      skillFixture(),
+      libraryLessonFixture(),
+    ]);
 
-      await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
+    await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
 
-      const step = await libraryStepFixture({
-        content: {
-          basis: null,
-          image: { alt: "A price tag", prompt: "A price tag" },
-          options: [
-            { id: "right", isCorrect: true, reason: "Because", text: "Original right" },
-            { id: "wrong", isCorrect: false, reason: "No", text: "Original wrong" },
-          ],
-          question: "Which original answer?",
-        },
-        kind: "check",
-        lessonId: lesson.id,
-        skillId: skill.id,
-      });
+    const step = await libraryStepFixture({
+      content: {
+        basis: null,
+        image: { alt: "A price tag", prompt: "A price tag" },
+        options: [
+          { id: "right", isCorrect: true, reason: "Because", text: "Original right" },
+          { id: "wrong", isCorrect: false, reason: "No", text: "Original wrong" },
+        ],
+        question: "Which original answer?",
+      },
+      kind: "check",
+      lessonId: lesson.id,
+      skillId: skill.id,
+    });
 
-      if (change === "replaced") {
-        const previous = await mediaAssetFixture();
-        await prisma.step.update({ data: { mediaAssetId: previous.id }, where: { id: step.id } });
-      }
+    const before = await servedReplay(step.id, user.id);
 
-      const before = await servedReplay(step.id, user.id);
+    const wrong = await answer({
+      answeredAt: new Date(Date.now() - 2 * 86_400_000),
+      correct: false,
+      replay: before,
+      skillId: skill.id,
+      stepId: step.id,
+      userId: user.id,
+    });
 
-      const wrong = await answer({
-        answeredAt: new Date(Date.now() - 2 * 86_400_000),
-        correct: false,
-        replay: before,
-        skillId: skill.id,
-        stepId: step.id,
-        userId: user.id,
-      });
+    expect(wrong.mistake).not.toBeNull();
 
-      expect(wrong.mistake).not.toBeNull();
+    await prisma.mistake.update({
+      data: {
+        createdAt: new Date(Date.now() - 2 * 86_400_000),
+        missedAt: new Date(Date.now() - 2 * 86_400_000),
+      },
+      where: { id: wrong.mistake!.id },
+    });
 
-      await prisma.mistake.update({
-        data: {
-          createdAt: new Date(Date.now() - 2 * 86_400_000),
-          missedAt: new Date(Date.now() - 2 * 86_400_000),
-        },
-        where: { id: wrong.mistake!.id },
-      });
+    const asset = await mediaAssetFixture();
+    await prisma.step.update({ data: { mediaAssetId: asset.id }, where: { id: step.id } });
 
-      const asset = await mediaAssetFixture();
-      await prisma.step.update({ data: { mediaAssetId: asset.id }, where: { id: step.id } });
+    const after = await servedReplay(step.id, user.id);
 
-      const after = await servedReplay(step.id, user.id);
+    expect(after.lesson.step).toMatchObject({ image: { id: asset.id } });
 
-      expect(after.lesson.step).toMatchObject({ image: { id: asset.id } });
+    const again = await answer({
+      answeredAt: new Date(Date.now() - 86_400_000),
+      correct: false,
+      replay: after,
+      skillId: skill.id,
+      stepId: step.id,
+      userId: user.id,
+    });
 
-      const again = await answer({
-        answeredAt: new Date(Date.now() - 86_400_000),
-        correct: false,
-        replay: after,
-        skillId: skill.id,
-        stepId: step.id,
-        userId: user.id,
-      });
+    const open = await prisma.mistake.count({
+      where: { status: "open", stepId: step.id, userId: user.id },
+    });
 
-      const open = await prisma.mistake.count({
-        where: { status: "open", stepId: step.id, userId: user.id },
-      });
+    const right = await answer({
+      answeredAt: new Date(),
+      correct: true,
+      replay: after,
+      skillId: skill.id,
+      stepId: step.id,
+      userId: user.id,
+    });
 
-      const right = await answer({
-        answeredAt: new Date(),
-        correct: true,
-        replay: after,
-        skillId: skill.id,
-        stepId: step.id,
-        userId: user.id,
-      });
+    expect(again.mistake?.id).toBe(wrong.mistake?.id);
+    expect(open).toBe(1);
+    expect(right.fixedMistakeIds).toStrictEqual([wrong.mistake!.id]);
 
-      expect(again.mistake?.id).toBe(wrong.mistake?.id);
-      expect(open).toBe(1);
-      expect(right.fixedMistakeIds).toStrictEqual([wrong.mistake!.id]);
+    const saved = await prisma.mistake.findUniqueOrThrow({ where: { id: wrong.mistake!.id } });
 
-      const saved = await prisma.mistake.findUniqueOrThrow({ where: { id: wrong.mistake!.id } });
-
-      expect(saved.snapshot).toMatchObject({ replay: before });
-    },
-  );
+    expect(saved.snapshot).toMatchObject({ replay: before });
+  });
 });

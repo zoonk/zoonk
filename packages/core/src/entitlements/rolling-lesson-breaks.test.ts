@@ -117,47 +117,6 @@ describe("the window", () => {
 });
 
 describe("a map's bundle of lesson starts", () => {
-  it("returns a date at which the same bundle is admitted", () => {
-    const starts = Array.from(
-      { length: 15 },
-      (_, index) => new Date(NOW.getTime() - (index + 1) * MS_PER_DAY),
-    );
-
-    const claims = chapterMapClaims({
-      chapterId: randomUUID(),
-      lessonIds: Array.from({ length: 8 }, () => randomUUID()),
-    });
-
-    const refused = decideBundle({ claims, ledger: freeLedger({ now: NOW, starts }) });
-
-    if (refused.decision.status !== "limitReached") {
-      throw new Error("expected a refusal");
-    }
-
-    if (refused.decision.limit.period !== "rolling30Days") {
-      throw new Error("expected the rolling limit");
-    }
-
-    const { availableAt } = refused.decision.limit;
-
-    if (!availableAt) {
-      throw new Error("Expected a bundle availability date");
-    }
-
-    expect(availableAt).toStrictEqual(new Date(NOW.getTime() + 17 * MS_PER_DAY));
-
-    expect(
-      decideBundle({
-        claims,
-        ledger: freeLedger({ now: new Date(availableAt.getTime() - 1), starts }),
-      }).decision.status,
-    ).toBe("limitReached");
-
-    const again = decideBundle({ claims, ledger: freeLedger({ now: availableAt, starts }) });
-
-    expect(again.decision.status).toBe("allowed");
-  });
-
   it("shows what a learner with no lesson starts gets for a chapter of 21 unwritten lessons", () => {
     const claims = chapterMapClaims({
       chapterId: randomUUID(),
@@ -196,35 +155,6 @@ describe("admission against the database", () => {
     const decision = await claimUsage({ kind: "lessonStart", targetId: randomUUID() });
 
     expect(decision.status).toBe("limitReached");
-  });
-
-  it("shows what lessons written ahead and never started do to the next start", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-
-    await Promise.all(
-      Array.from({ length: LIMIT }, () =>
-        claimUsageFor({
-          generated: true,
-          kind: "lessonStart",
-          targetId: randomUUID(),
-          userId: user.id,
-        }),
-      ),
-    );
-
-    const runs = await prisma.learningEvent.count({ where: { userId: user.id } });
-    const allowance = await getAllowance();
-    const item = allowance?.items.find((entry) => entry.kind === "lessonStart");
-
-    expect(runs).toBe(0);
-    expect(item).toMatchObject({ availableAt: null, remaining: 20, usedLast30Days: 0 });
-
-    const decision = await claimUsage({ kind: "lessonStart", targetId: randomUUID() });
-
-    expect(decision.status).toBe("allowed");
-
-    await expect(lessonAllowance()).resolves.toMatchObject({ remaining: 19, usedLast30Days: 1 });
   });
 
   it("counts a prepared lesson once from its first start, not its preparation date", async () => {

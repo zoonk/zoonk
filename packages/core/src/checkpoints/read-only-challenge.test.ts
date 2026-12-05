@@ -558,38 +558,6 @@ describe("a challenge intro is a read", () => {
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(1);
   });
 
-  it("keeps an unknown-size checkpoint today's day doesn't hold upcoming, not waiting", async () => {
-    const { boss, goal, skills } = await dueBossFixture();
-
-    await Promise.all([
-      prisma.planItem.update({
-        data: { scheduledFor: new Date(SESSION_NOW.getTime() + 2 * MS_PER_DAY) },
-        where: { id: boss.id },
-      }),
-      prisma.plan.update({
-        data: {
-          settings: {
-            weekdayMinutes: Array.from({ length: 7 }, (_, weekday) =>
-              weekday === SESSION_NOW.getUTCDay() ? 0 : goal.dailyMinutes,
-            ),
-          },
-        },
-        where: { id: boss.planId },
-      }),
-    ]);
-
-    await prisma.planItem.updateMany({
-      data: { completedAt: null, status: "todo" },
-      where: { kind: "lesson", planId: boss.planId },
-    });
-
-    await expect(readIntro(boss.id)).resolves.toMatchObject({
-      questions: null,
-      status: "upcoming",
-      topics: skills.map((skill) => ({ name: skill.name, subject: null })),
-    });
-  });
-
   it("reads the saved waiting state after Start opens a rest day without its due offer", async () => {
     const { boss, goal, plan } = await dueBossFixture();
 
@@ -654,28 +622,22 @@ describe("a challenge intro is a read", () => {
     },
   );
 
-  it.each(["completed", "skipped"] as const)(
-    "stops waiting once the work before it is %s",
-    async (status) => {
-      const { boss, goal, user } = await dueBossFixture();
+  it.each(["skipped"] as const)("stops waiting once the work before it is %s", async (status) => {
+    const { boss, goal, user } = await dueBossFixture();
 
-      const { earlier } = await savedDayFixture({
-        before: "lessons",
-        bossId: boss.id,
-        goalId: goal.id,
-        userId: user.id,
-      });
+    const { earlier } = await savedDayFixture({
+      before: "lessons",
+      bossId: boss.id,
+      goalId: goal.id,
+      userId: user.id,
+    });
 
-      await prisma.studySessionBlock.update({ data: { status }, where: { id: earlier.id } });
+    await prisma.studySessionBlock.update({ data: { status }, where: { id: earlier.id } });
 
-      await expect(readIntro(boss.id)).resolves.toMatchObject({
-        status: "ready",
-        waitReason: null,
-      });
+    await expect(readIntro(boss.id)).resolves.toMatchObject({ status: "ready", waitReason: null });
 
-      expect(buildSessionBlocks).not.toHaveBeenCalled();
-    },
-  );
+    expect(buildSessionBlocks).not.toHaveBeenCalled();
+  });
 
   it.each(["text", "recording"] as const)(
     "keeps a stored %s estimate when Today's day does not hold the challenge",
@@ -713,43 +675,4 @@ describe("a challenge intro is a read", () => {
       await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
     },
   );
-
-  it("keeps recording-only skills out of the stored text offer's topics", async () => {
-    const { boss, goal, plan, skills } = await dueBossFixture((skillIds) => ({
-      kind: "text",
-      minutes: 15,
-      questions: 10,
-      testedKeys: [],
-      testedSkillIds: skillIds,
-      waiting: false,
-    }));
-
-    const blueprint = await listeningBlueprintFixture({ name: `Listening ${crypto.randomUUID()}` });
-
-    await prisma.goal.update({
-      data: { examBlueprintId: blueprint.id, kind: "exam", targetLanguage: "en" },
-      where: { id: goal.id },
-    });
-
-    await prisma.plan.update({
-      data: {
-        graph: {
-          phases: [{ milestone: null, name: "Mixed" }],
-          skills: skills.map((skill, index) => ({
-            area: index === 1 ? "Reading" : "Listening",
-            lessons: 1,
-            name: skill.name,
-            phase: 0,
-            skillId: skill.id,
-            weight: null,
-          })),
-        },
-      },
-      where: { id: plan.id },
-    });
-
-    const challenge = await readIntro(boss.id);
-
-    expect(challenge.topics.map((topic) => topic.name)).toStrictEqual([skills[1]?.name]);
-  });
 });

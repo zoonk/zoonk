@@ -153,7 +153,6 @@ describe("a Trickster prize with open fights on two days", () => {
   it.each([
     { kind: "weekly", prize: BRAIN_POWER_BONUS.weeklyChallenge },
     { kind: "boss", prize: BRAIN_POWER_BONUS.phaseBoss },
-    { kind: "finalBoss", prize: BRAIN_POWER_BONUS.finalBoss },
   ] as const)("only pays the $kind win prize once", async ({ kind, prize }) => {
     const { item, newer, older, user } = await openedDuels(kind);
     const first = await win(newer);

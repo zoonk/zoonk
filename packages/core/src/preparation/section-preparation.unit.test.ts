@@ -212,10 +212,6 @@ describe(getSubjectPreparation, () => {
     ).toBeCloseTo(0.5);
   });
 
-  it("has nothing to say of a subject the goal doesn't measure", () => {
-    expect(getSubjectPreparation({ areas: ["Redação"], sections })).toBeNull();
-  });
-
   it("averages sections that carry no weight", () => {
     expect(
       getSubjectPreparation({

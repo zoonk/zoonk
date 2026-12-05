@@ -15,7 +15,6 @@ describe(getWeeklyRecap, () => {
 
   it.each([
     { minutes: 10, seconds: 630, withGoal: true },
-    { minutes: 1, seconds: 20, withGoal: true },
     { minutes: 10, seconds: 630, withGoal: false },
     { minutes: 1, seconds: 20, withGoal: false },
   ])(

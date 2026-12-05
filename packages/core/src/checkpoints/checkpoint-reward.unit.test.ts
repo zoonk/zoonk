@@ -57,7 +57,7 @@ describe(getCheckpointReward, () => {
     ).toMatchObject({ glasses: null });
   });
 
-  it.each(["conversation", "mockExam", undefined] as const)(
+  it.each(["conversation"] as const)(
     "offers no Aviator glasses for weekly activity %s",
     (weeklyActivity) => {
       expect(

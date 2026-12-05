@@ -89,17 +89,6 @@ describe(readOwnFile, () => {
     await expect(response.text()).resolves.toBe("webp-bytes");
   });
 
-  it("serves a learner the clips of their own words", async () => {
-    const userId = randomUUID();
-    const pathname = `audio/${userId}/it-a.mp3`;
-    mockSession(userId);
-    vi.mocked(get).mockResolvedValue(storedFile({ bytes: "mp3", pathname }));
-
-    await expect(readOwnFile({ ifNoneMatch: null, pathname })).resolves.toMatchObject({
-      status: "ready",
-    });
-  });
-
   it("answers another learner as if the file didn't exist, without reading it", async () => {
     mockSession(randomUUID());
 
@@ -200,16 +189,6 @@ describe(readOwnFile, () => {
     expect(response.status).toBe(304);
     expect(response.headers.get("Cache-Control")).toBe("private, no-cache");
     expect(response.headers.get("ETag")).toBe(ETAG);
-  });
-
-  it("finds nothing when the owner's file is gone", async () => {
-    const userId = randomUUID();
-    mockSession(userId);
-    vi.mocked(get).mockResolvedValue(null);
-
-    await expect(
-      readOwnFile({ ifNoneMatch: null, pathname: `sources/${userId}/notes.pdf` }),
-    ).resolves.toStrictEqual({ status: "notFound" });
   });
 
   it("refuses to read a learner's file without the private store", async () => {

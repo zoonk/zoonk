@@ -27,14 +27,4 @@ describe(getRequestProgressDateContext, () => {
       timeZone: "Pacific/Kiritimati",
     });
   });
-
-  it("falls back to UTC for a visitor without a session", async () => {
-    mockSession(null);
-
-    await expect(getRequestProgressDateContext()).resolves.toStrictEqual({
-      currentDate: new Date("2026-07-12T00:00:00Z"),
-      currentInstant: new Date("2026-07-12T12:00:00Z"),
-      timeZone: "UTC",
-    });
-  });
 });

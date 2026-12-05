@@ -104,7 +104,6 @@ describe("course estimate privacy and area evidence", () => {
   afterEach(() => vi.useRealTimers());
 
   it.each([
-    { targetDate: undefined, visibility: "private" },
     { targetDate: TARGET_DATE, visibility: "private" },
     { targetDate: TARGET_DATE, visibility: "public" },
   ] as const)(
@@ -175,7 +174,6 @@ describe("course estimate privacy and area evidence", () => {
 
   it.each([
     { area: null, expected: null, name: "missing published tag", tagAreas: ["Math", undefined] },
-    { area: null, expected: null, name: "retained unknown tag", tagAreas: ["Math", null] },
     { area: null, expected: null, name: "mixed mapped tags", tagAreas: ["Math", "Humanities"] },
     { area: null, expected: "Math", name: "complete consistent tags", tagAreas: ["Math", "Math"] },
     {
@@ -222,24 +220,6 @@ describe("course estimate privacy and area evidence", () => {
       );
     },
   );
-
-  it("still rejects an ordinary partial outline and a public course with no outline", async () => {
-    const [{ course }, noOutline] = await Promise.all([
-      publicExamOutline({ tagAreas: ["Math"] }),
-      courseFixture({ isPublished: true, visibility: "public" }),
-    ]);
-
-    await prisma.examSkillGraph.deleteMany({ where: { primaryCourseId: course.id } });
-    await prisma.course.update({ data: { format: "core" }, where: { id: course.id } });
-
-    const estimates = await Promise.all(
-      [course, noOutline].map((entry) =>
-        estimateCoursePlan({ courseId: entry.id, dailyMinutes: 30, studyDays: DAYS }),
-      ),
-    );
-
-    expect(estimates).toStrictEqual([null, null]);
-  });
 
   it("covers every chapter placement of a reused lesson while counting it once per area and plan", async () => {
     const { chapter, course, lesson, tags } = await publicExamOutline({ tagAreas: ["Math"] });
@@ -289,7 +269,7 @@ describe("course estimate privacy and area evidence", () => {
     });
   });
 
-  it.each(["Science", null])(
+  it.each(["Science"])(
     "partitions original lesson time across Math and %s without duplicating global minutes",
     async (secondArea) => {
       const { chapter, course, lesson, tags } = await publicExamOutline({

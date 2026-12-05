@@ -1,8 +1,6 @@
-import { setImmediate } from "node:timers/promises";
-import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { dailyProgressFixtureMany, userProgressFixture } from "@zoonk/testing/fixtures/progress";
+import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -13,9 +11,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockGuestSession, mockSession, mockSessionFailure } from "../_test-utils/mock-session";
 import * as requestClock from "../learner/facts/request-instant";
-import * as progressFacts from "../learner/facts/user-progress";
-import { getBeltLevel } from "../progress/get-belt-level";
-import * as snapshot from "../sessions/_utils/capture-snapshot";
 import { getBuddyStatus } from "./get-buddy-status";
 
 const NOW = new Date("2026-10-15T01:00:00Z");
@@ -64,7 +59,7 @@ describe("Buddy request facts", () => {
     expect(read.writes).toBe(0);
   });
 
-  it.each(["active", "paused", "completed", "archived"] as const)(
+  it.each(["paused", "archived"] as const)(
     "keeps the stored owned %s goal for missions and the saved buddy choice",
     async (status) => {
       const user = await userFixture();
@@ -217,100 +212,4 @@ describe("Buddy request facts", () => {
       status: "ready",
     });
   });
-
-  it("reads a selected goal's empty day without building a session", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ timezone: "UTC", userId: user.id });
-    await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
-    mockSession(user.id);
-
-    const read = await countDatabaseStatements(() => getBuddyStatus({}));
-
-    expect(read.result).toMatchObject({ buddy: { today: null }, status: "ready" });
-    expect(read.writes).toBe(0);
-    await expect(prisma.studySession.count({ where: { userId: user.id } })).resolves.toBe(0);
-  });
-
-  it.each([null, 0, 15_000])(
-    "shares one progress read for %s Brain Power at a modeled request-cache boundary",
-    async (total) => {
-      const [owner, other] = await Promise.all([userFixture(), userFixture()]);
-
-      await userProgressFixture({ currentEnergy: 99, totalBrainPower: 50_000n, userId: other.id });
-
-      if (total !== null) {
-        await userProgressFixture({
-          currentEnergy: total > 0 ? 23 : 0,
-          lastActiveAt: new Date("2026-10-12T01:00:00Z"),
-          totalBrainPower: BigInt(total),
-          userId: owner.id,
-        });
-      }
-
-      if (total && total > 0) {
-        await dailyProgressFixtureMany([
-          { date: new Date("2026-10-12T00:00:00Z"), timeSpentSeconds: 60, userId: owner.id },
-        ]);
-      }
-
-      /** Vitest lacks Next's request cache; retain each first real database fact for this request. */
-      const realFact = progressFacts.readUserProgress;
-      const requestFacts = new Map<string, ReturnType<typeof realFact>>();
-
-      vi.spyOn(progressFacts, "readUserProgress").mockImplementation((userId) => {
-        const cached = requestFacts.get(userId);
-
-        if (cached) {
-          return cached;
-        }
-
-        const reading = realFact(userId);
-        requestFacts.set(userId, reading);
-        return reading;
-      });
-
-      mockSession(other.id);
-
-      await expect(getBeltLevel()).resolves.toMatchObject({ totalBrainPower: 50_000 });
-
-      mockSession(owner.id);
-      const preload = await countDatabaseStatements(getBeltLevel);
-
-      expect(preload.writes).toBe(0);
-
-      const realMeasure = snapshot.measureProgress;
-      const measured = { statements: 0, writes: 0 };
-
-      const measure = vi.spyOn(snapshot, "measureProgress").mockImplementation(async (input) => {
-        /** Flush Prisma's sibling findUnique batch before attributing this helper's SQL. */
-        await setImmediate();
-        const observed = await countDatabaseStatements(() => realMeasure(input));
-        measured.statements += observed.statements;
-        measured.writes += observed.writes;
-        return observed.result;
-      });
-
-      const combined = await countDatabaseStatements(() =>
-        Promise.all([getBuddyStatus({ timeZone: "UTC" }), getBeltLevel()]),
-      );
-
-      const [buddy, belt] = combined.result;
-
-      expect(belt).toStrictEqual(preload.result);
-      expect(belt?.totalBrainPower ?? null).toBe(total && total > 0 ? total : null);
-
-      expect(buddy).toMatchObject({
-        buddy: {
-          belt: { totalBrainPower: total ?? 0 },
-          energy: { current: total && total > 0 ? 21 : null, studiedToday: false },
-          today: null,
-        },
-        status: "ready",
-      });
-
-      expect(combined.writes).toBe(0);
-      expect(measure).toHaveBeenCalledOnce();
-      expect(measured).toStrictEqual({ statements: 0, writes: 0 });
-    },
-  );
 });

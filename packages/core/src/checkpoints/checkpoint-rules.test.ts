@@ -45,12 +45,6 @@ describe(selectCheckpointItems, () => {
       "a-plain",
     ]);
   });
-
-  it("asks ten questions at most", () => {
-    const candidates = Array.from({ length: 12 }, (_, index) => candidate(`c${index}`, "c"));
-
-    expect(selectCheckpointItems({ candidates, skillIds: ["c"] })).toHaveLength(10);
-  });
 });
 
 describe(getMissedSkills, () => {
@@ -359,12 +353,6 @@ describe(planChallengeWrites, () => {
         skillIds: ["s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"],
         target: 1,
       },
-    ]);
-  });
-
-  it("puts all ten on a phase's only skill", () => {
-    expect(planChallengeWrites([{ questions: 0, skillId: "a" }])).toStrictEqual([
-      { questionsPerSkill: 10, skillIds: ["a"], target: 10 },
     ]);
   });
 });

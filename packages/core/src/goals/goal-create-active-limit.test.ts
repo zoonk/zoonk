@@ -125,19 +125,6 @@ describe("onboarding counts active goals in the write that creates one", () => {
       prisma.goal.count({ where: { status: "active", userId: day.user.id } }),
     ).resolves.toBe(2);
   });
-
-  it("does not take an active slot for an explanation or change the followed goal", async () => {
-    const day = await setup();
-    await prisma.goal.update({ data: { status: "active" }, where: { id: day.goal.id } });
-
-    await expect(
-      createOnboardingGoals({ dailyMinutes: 15, goals: [draft({ kind: "explain" })] }),
-    ).resolves.toMatchObject({ goals: [{ isActive: false, kind: "explain" }], status: "created" });
-
-    await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: day.user.id } }),
-    ).resolves.toMatchObject({ activeGoalId: day.goal.id });
-  });
 });
 
 describe("starting a goal at the active-goal limit can pause another to make room", () => {

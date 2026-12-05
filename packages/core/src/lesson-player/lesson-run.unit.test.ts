@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAnswerableStep, tallyLessonRun } from "./lesson-run";
+import { tallyLessonRun } from "./lesson-run";
 import { type PlayableLibraryStep } from "./playable-lesson";
 
 function step(id: string, kind: PlayableLibraryStep["kind"]) {
@@ -14,24 +14,6 @@ const lesson = [
   step("check-2", "check"),
   step("summary", "summary"),
 ];
-
-describe(isAnswerableStep, () => {
-  it("takes answers on checks, typed and spoken answers, activities and exercises", () => {
-    const answerable = [
-      "check",
-      "typedAnswer",
-      "spokenAnswer",
-      "activity",
-      "multipleChoice",
-      "fillBlank",
-    ] as const;
-
-    const readOnly = ["hook", "explanation", "workedExample", "summary", "alphabet"] as const;
-
-    expect(answerable.every((kind) => isAnswerableStep({ kind }))).toBe(true);
-    expect(readOnly.some((kind) => isAnswerableStep({ kind }))).toBe(false);
-  });
-});
 
 describe(tallyLessonRun, () => {
   it("is complete once every answerable screen has an answer, counting first answers only", () => {

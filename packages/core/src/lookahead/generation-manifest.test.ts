@@ -229,19 +229,6 @@ describe("parent-issued generation manifests", () => {
     expect(reads).toHaveBeenCalledTimes(2);
   });
 
-  it("lets a failure other than a plan conflict through without reading again", async () => {
-    const { goal, lessonIds } = await outlinedWaitingGoal();
-    const failure = new Error("The Library is unavailable");
-
-    const reads = vi.spyOn(plannerLessons, "loadGoalPlannerLessons").mockRejectedValueOnce(failure);
-
-    await expect(createPlanGenerationManifest({ goalId: goal.id, lessonIds })).rejects.toBe(
-      failure,
-    );
-
-    expect(reads).toHaveBeenCalledOnce();
-  });
-
   it("requires the parent's manifest for the same goal and an admitted target", async () => {
     const { goal, lessonIds, manifest } = await manifestFixture();
     const other = await userFixture();

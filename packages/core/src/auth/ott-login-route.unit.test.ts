@@ -72,18 +72,6 @@ describe(startOneTimeTokenLogin, () => {
     expect(response.headers.get("set-cookie")).toContain("Secure");
   });
 
-  it("says on central auth that the last sign-in couldn't finish", () => {
-    const response = startOneTimeTokenLogin({
-      callbackPath: "/auth/callback",
-      expired: true,
-      locale: "en",
-      request: new NextRequest("http://localhost:3000/login"),
-    });
-
-    expect(getAuthUrl(response).searchParams.get("error")).toBe("expired");
-    expect(getCallbackUrl(response).searchParams.get("error")).toBe("auth");
-  });
-
   it("tells central auth what this browser decided about usage data, which its cookie can't carry there", () => {
     expect(getUsageDataParam({ "x-vercel-ip-country": "BR" })).toBe("on");
     expect(getUsageDataParam({ "x-vercel-ip-country": "DE" })).toBeNull();

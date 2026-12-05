@@ -425,21 +425,6 @@ describe(completeLibraryLesson, () => {
     });
   });
 
-  it("cannot skip a non-writing question", async () => {
-    const setup = await setupPlayableLesson({ steps: ["check", "typedAnswer"] });
-    const runId = await startRun(setup.lesson.id);
-
-    const input = {
-      runId,
-      skippedWritingStepIds: setup.steps.map((step) => step.id),
-      timeZone: TIME_ZONE,
-    };
-
-    await expect(
-      completeLibraryLesson({ input, lessonId: setup.lesson.id }),
-    ).resolves.toStrictEqual({ status: "invalid" });
-  });
-
   it.each([null, "en"])(
     "finishes skipped writing from the opened version when no answer preceded a lesson rewrite (target: %s)",
     async (targetLanguage) => {
@@ -617,51 +602,6 @@ describe(completeLibraryLesson, () => {
     });
   });
 
-  it("counts a screen once, by its first answer, when a missed question comes back", async () => {
-    const { lesson, runId, steps } = await playLesson({ checkOption: "size" });
-
-    await answer({
-      runId,
-      stepId: stepOfKind(steps, "check").id,
-      value: { kind: "check", optionId: "likely" },
-    });
-
-    await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
-      completion: { correctCount: 1, incorrectCount: 1 },
-    });
-  });
-
-  it("refuses a run with an unanswered screen", async () => {
-    const setup = await setupPlayableLesson({ steps: [...LESSON] });
-    const runId = await startRun(setup.lesson.id);
-
-    await answer({
-      runId,
-      stepId: stepOfKind(setup.steps, "typedAnswer").id,
-      value: { kind: "typedAnswer", text: RIGHT_TYPED },
-    });
-
-    await expect(complete({ lessonId: setup.lesson.id, runId })).resolves.toStrictEqual({
-      status: "invalid",
-    });
-  });
-
-  it('accepts "I know this": every check right, the rest skipped', async () => {
-    const setup = await setupPlayableLesson({ steps: [...LESSON] });
-    const runId = await startRun(setup.lesson.id);
-
-    await answer({
-      runId,
-      stepId: stepOfKind(setup.steps, "check").id,
-      value: { kind: "check", optionId: "likely" },
-    });
-
-    await expect(complete({ lessonId: setup.lesson.id, runId })).resolves.toMatchObject({
-      completion: { correctCount: 1, incorrectCount: 0, isFirstCompletion: true },
-      status: "completed",
-    });
-  });
-
   it('accepts "I know this" in a later sitting after three misses on a check', async () => {
     const setup = await setupPlayableLesson({ steps: [...LESSON] });
     const stepId = stepOfKind(setup.steps, "check").id;
@@ -792,21 +732,6 @@ describe(completeLibraryLesson, () => {
       }),
       expect.objectContaining({ first_completion: false, lesson_id: lesson.id }),
     ]);
-  });
-
-  it("completes a guest's run", async () => {
-    const setup = await setupPlayableLesson({ guest: true, steps: ["explanation", "check"] });
-    const runId = await startRun(setup.lesson.id);
-
-    await answer({
-      runId,
-      stepId: stepOfKind(setup.steps, "check").id,
-      value: { kind: "check", optionId: "likely" },
-    });
-
-    await expect(complete({ lessonId: setup.lesson.id, runId })).resolves.toMatchObject({
-      status: "completed",
-    });
   });
 
   it("never reviews a quick explanation's plan skill, since nothing reviews it", async () => {

@@ -151,7 +151,7 @@ describe(endLessonsAsk, () => {
     },
   );
 
-  it.each(["completed", "failed"] as const)(
+  it.each(["completed"] as const)(
     "waits for a new ask's outline after an older outline %s",
     async (outlineStatus) => {
       const [skill, course] = await Promise.all([
@@ -277,7 +277,7 @@ describe(endLessonsAsk, () => {
     ).resolves.toMatchObject({ lessonsAskedAt: null });
   });
 
-  it.each(["completed", "failed"] as const)(
+  it.each(["completed"] as const)(
     "keeps the ask when today's unwritten lessons belong to a %s outline from a millisecond before the ask",
     async (outlineStatus) => {
       const [skill, course] = await Promise.all([

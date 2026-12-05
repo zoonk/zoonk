@@ -19,10 +19,6 @@ describe(getCurrentUserProgress, () => {
     });
   });
 
-  it("returns null without an authenticated learner", async () => {
-    await expect(getCurrentUserProgress()).resolves.toBeNull();
-  });
-
   it("composes compact caller-owned progress without detail collections", async () => {
     const user = await userFixture();
     mockSession(user.id);

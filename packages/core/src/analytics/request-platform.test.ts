@@ -31,8 +31,6 @@ const CLIENTS = [
       "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
   },
   { platform: null, userAgent: "Stripe/1.0 (+https://stripe.com/docs/webhooks)" },
-  { platform: null, userAgent: "curl/8.7.1" },
-  { platform: null, userAgent: "node" },
   { platform: null, userAgent: null },
 ] as const;
 

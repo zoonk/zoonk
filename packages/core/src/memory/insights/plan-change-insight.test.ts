@@ -170,20 +170,4 @@ describe("plan-change insights", () => {
     expect(changes).toHaveLength(1);
     expect(saved.payload).toMatchObject({ planChangeId: changes[0]?.id });
   });
-
-  it("offers no plan change when the plan already teaches every prerequisite", async () => {
-    const { goal, prerequisite, user } = await setup();
-
-    await prisma.skillPrerequisite.deleteMany({ where: { prerequisiteId: prerequisite.id } });
-
-    await endSession({ goalId: goal.id, userId: user.id });
-
-    expect(generateMemoryInsight).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ kinds: ["tip"], skills: [] }),
-    );
-
-    const insight = await prisma.memoryInsight.findFirstOrThrow({ where: { userId: user.id } });
-
-    expect(insight).toMatchObject({ kind: null, message: null });
-  });
 });

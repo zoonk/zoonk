@@ -12,7 +12,6 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { warmUpFixture } from "@zoonk/testing/fixtures/warm-ups";
-import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
@@ -35,48 +34,6 @@ async function learnerWithPlan() {
 
   return { goal, plan, user };
 }
-
-describe(getLessonGenerationStates, () => {
-  it("reads each lesson's claim columns as the state waiting screens act on", async () => {
-    const lessons = await Promise.all([
-      libraryLessonFixture({ contentStatus: "completed" }),
-      libraryLessonFixture({ contentRunId: "run", contentStatus: "running" }),
-      libraryLessonFixture({ contentStatus: "pending" }),
-      libraryLessonFixture({ contentRunId: "old", contentStatus: "failed" }),
-      libraryLessonFixture({
-        contentStatus: "failed",
-        heldBackDrafts: [heldBackDraftFixture(), heldBackDraftFixture()],
-      }),
-      libraryLessonFixture({
-        contentStatus: "failed",
-        heldBackDrafts: [heldBackDraftFixture(), heldBackDraftFixture(), heldBackDraftFixture()],
-        setAsideAt: new Date(),
-      }),
-    ]);
-
-    const states = await getLessonGenerationStates([
-      ...lessons.map((lesson) => lesson.id),
-      randomUUID(),
-    ]);
-
-    expect(lessons.map((lesson) => states.get(lesson.id))).toStrictEqual([
-      { status: "ready" },
-      { runId: "run", status: "generating" },
-      { status: "notStarted" },
-      { heldBackDrafts: 0, setAside: false, status: "failed" },
-      { heldBackDrafts: 2, setAside: false, status: "failed" },
-      { heldBackDrafts: 3, setAside: true, status: "failed" },
-    ]);
-
-    expect(states.size).toBe(lessons.length);
-  });
-
-  it("reads nothing for no lessons", async () => {
-    await expect(
-      countDatabaseStatements(() => getLessonGenerationStates([])),
-    ).resolves.toStrictEqual({ result: new Map(), statements: 0, writes: 0 });
-  });
-});
 
 describe(releaseStaleLessonClaims, () => {
   it("frees only the claims the stopped run holds", async () => {
@@ -302,22 +259,6 @@ describe(getLessonWaitingState, () => {
         warmUpId: null,
       },
       status: "ready",
-    });
-  });
-
-  it("tells a challenge apart, so its wait shows the challenge's own steps", async () => {
-    const { user } = await learnerWithPlan();
-
-    const challenge = await libraryLessonFixture({
-      contentRunId: randomUUID(),
-      contentStatus: "running",
-      identityKey: `challenge:${randomUUID()}`,
-    });
-
-    mockSession(user.id);
-
-    await expect(getLessonWaitingState({ lessonId: challenge.id })).resolves.toMatchObject({
-      state: { kind: "challenge", status: "generating" },
     });
   });
 

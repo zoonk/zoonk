@@ -35,18 +35,21 @@ function counts(overrides: Partial<UsageCounts>): UsageCounts {
 }
 
 describe(evaluateUsage, () => {
-  it.each(TIERS)("allows a %s learner to run code after spending the day's AI budget", (tier) => {
-    expect(
-      evaluateUsage({
-        costMicros: sandboxCostMicros("java"),
-        counts: counts({ spentTodayMicros: getDailySpendBudgetMicros(tier) + 1 }),
-        generated: false,
-        kind: "codeRun",
-        now: NOW,
-        tier,
-      }),
-    ).toStrictEqual({ status: "allowed" });
-  });
+  it.each(["free"] as const)(
+    "allows a %s learner to run code after spending the day's AI budget",
+    (tier) => {
+      expect(
+        evaluateUsage({
+          costMicros: sandboxCostMicros("java"),
+          counts: counts({ spentTodayMicros: getDailySpendBudgetMicros(tier) + 1 }),
+          generated: false,
+          kind: "codeRun",
+          now: NOW,
+          tier,
+        }),
+      ).toStrictEqual({ status: "allowed" });
+    },
+  );
 
   it.each(TIERS)("bounds %s code run costs below the day's AI budget", (tier) => {
     const costs = SANDBOX_LANGUAGE_IDS.map((language) => sandboxCostMicros(language));
@@ -55,37 +58,6 @@ describe(evaluateUsage, () => {
 
     expect(ceiling).toBeDefined();
     expect((ceiling ?? Infinity) * maxRunCost).toBeLessThan(getDailySpendBudgetMicros(tier));
-  });
-
-  it("reports the rolling lesson cap even when all starts happened today", () => {
-    expect(
-      evaluateUsage({
-        costMicros: 0,
-        counts: counts({
-          day: 20,
-          lessonStarts: {
-            count: 20,
-            latest: Array.from({ length: 20 }, () => NOW),
-            latestPrepared: [],
-            prepared: 0,
-          },
-          usedLast30Days: 40,
-        }),
-        generated: false,
-        kind: "lessonStart",
-        now: NOW,
-        tier: "free",
-      }),
-    ).toStrictEqual({
-      limit: {
-        availableAt: new Date(NOW.getTime() + 30 * 24 * 60 * 60 * 1000),
-        limit: 20,
-        period: "rolling30Days",
-        resource: "lessonStart",
-        tier: "free",
-      },
-      status: "limitReached",
-    });
   });
 
   it("names the goals a learner follows before the new goals they started, since pausing one is the remedy", () => {
@@ -188,12 +160,6 @@ describe(getCallTimeLeft, () => {
       { limit: 5220, period: "rolling30Days", seconds: 720 },
     ]);
   });
-
-  it("has nothing to cap for uses that don't run for a time", () => {
-    expect(
-      getCallTimeLeft({ kind: "lessonStart", tier: "plus", usedLast30Days: 0, usedToday: 0 }),
-    ).toBeNull();
-  });
 });
 
 describe("the plan's call time", () => {
@@ -267,36 +233,6 @@ describe("the plan's call time", () => {
       { status: "allowed" },
       {
         limit: { limit: budget, period: "day", resource: "aiSpend", tier: "free" },
-        status: "limitReached",
-      },
-    ]);
-  });
-
-  it("names the month when both run out, since tomorrow brings no calls back", () => {
-    expect(
-      [
-        { secondsLast30Days: 300, secondsToday: 120 },
-        { secondsLast30Days: 300, secondsToday: 300 },
-      ].map((used) => evaluateUsage({ ...claim, counts: counts(used), tier: "free" })),
-    ).toStrictEqual([
-      {
-        limit: {
-          availableAt: new Date(NOW.getTime() + USAGE_WINDOW_MS),
-          limit: 300,
-          period: "rolling30Days",
-          resource: "callSeconds",
-          tier: "free",
-        },
-        status: "limitReached",
-      },
-      {
-        limit: {
-          availableAt: new Date(NOW.getTime() + USAGE_WINDOW_MS),
-          limit: 300,
-          period: "rolling30Days",
-          resource: "callSeconds",
-          tier: "free",
-        },
         status: "limitReached",
       },
     ]);

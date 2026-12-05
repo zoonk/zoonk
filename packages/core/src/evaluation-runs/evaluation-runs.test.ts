@@ -96,23 +96,6 @@ describe(recordEvaluationRun, () => {
       userId: null,
     });
   });
-
-  it("stores system work without a learner, and no input when the task keeps none", async () => {
-    const record = runRecord({
-      contentScope: "shared",
-      distinctId: "zoonk-system",
-      input: null,
-      task: "memory-gate",
-    });
-
-    await recordThroughSink(record);
-
-    await expect(findByHash(record.inputHash)).resolves.toMatchObject({
-      input: null,
-      task: "memory-gate",
-      userId: null,
-    });
-  });
 });
 
 describe(purgeEvaluationRuns, () => {

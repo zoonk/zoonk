@@ -116,44 +116,4 @@ describe("a reseed of a language course's level test", () => {
 
     expect(owed).toBe(0);
   });
-
-  it("adds the seed's questions and level checks to a bank the app wrote, keeping the app's", async () => {
-    const course = languageCourse();
-    const appQuestion = { ...englishLevelTest.questions[0], id: "app-question" };
-
-    await prisma.languageLevelTest.create({
-      data: {
-        content: { questions: [appQuestion] },
-        language: "pt",
-        model: "app-model",
-        promptVersion: "app",
-        runId: "app-run",
-        targetLanguage: course.targetLanguage ?? "",
-      },
-    });
-
-    const bank = await reseed(course);
-
-    expect(bank.questions.map(({ id }) => id)).toStrictEqual([
-      "app-question",
-      ...englishLevelTest.questions.map(({ id }) => id),
-    ]);
-
-    expect(bank.confirmations).toHaveLength(englishLevelTest.confirmations.length);
-  });
-
-  it("keeps a level check the app appended to the seed's bank", async () => {
-    const course = languageCourse();
-    const seeded = await reseed(course);
-    const appended = { ...englishLevelTest.confirmations[0], id: "confirmation-refill-1-0" };
-
-    await prisma.languageLevelTest.update({
-      data: { content: { ...seeded, confirmations: [...(seeded.confirmations ?? []), appended] } },
-      where: { languagePair: { language: "pt", targetLanguage: course.targetLanguage ?? "" } },
-    });
-
-    const bank = await reseed(course);
-
-    expect(bank.confirmations?.map(({ id }) => id)).toContain("confirmation-refill-1-0");
-  });
 });

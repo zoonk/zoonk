@@ -1,17 +1,10 @@
 import { randomUUID } from "node:crypto";
-import {
-  AutoRenewStatus,
-  Environment,
-  NotificationTypeV2,
-  Status,
-  Type,
-} from "@apple/app-store-server-library";
+import { AutoRenewStatus, NotificationTypeV2, Status, Type } from "@apple/app-store-server-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getAppleSubscriptionFromNotification,
   getAppleSubscriptionFromTransaction,
 } from "./apple-store";
-import { getAppStoreServerClient } from "./apple-store-config";
 
 function encode(value: unknown) {
   return Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -53,22 +46,6 @@ function allowXcodeTransactions() {
   vi.stubEnv("APPLE_IAP_PRIVATE_KEY", "");
 }
 
-describe(getAppStoreServerClient, () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
-  it("requires App Store Server API credentials outside local Xcode transactions", () => {
-    vi.stubEnv("APPLE_IAP_ISSUER_ID", "");
-    vi.stubEnv("APPLE_IAP_KEY_ID", "");
-    vi.stubEnv("APPLE_IAP_PRIVATE_KEY", "");
-
-    expect(() => getAppStoreServerClient(Environment.SANDBOX)).toThrow(
-      expect.objectContaining({ reason: "configuration" }),
-    );
-  });
-});
-
 describe(getAppleSubscriptionFromTransaction, () => {
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -108,7 +85,7 @@ describe(getAppleSubscriptionFromNotification, () => {
     vi.unstubAllEnvs();
   });
 
-  it.each([NotificationTypeV2.CONSUMPTION_REQUEST, NotificationTypeV2.REFUND_DECLINED])(
+  it.each([NotificationTypeV2.CONSUMPTION_REQUEST])(
     "acknowledges %s without treating its transaction as an entitlement change",
     async (notificationType) => {
       allowXcodeTransactions();

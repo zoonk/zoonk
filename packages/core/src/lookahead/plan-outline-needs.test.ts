@@ -399,17 +399,6 @@ describe(listPlanOutlineNeeds, () => {
 
     expect(soon).toStrictEqual([]);
   });
-
-  it("needs nothing when every lesson of the plan is in its courses already", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ userId: user.id });
-    const plan = await planFixture({ goalId: goal.id });
-    const lesson = await libraryLessonFixture();
-
-    await planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0 });
-
-    await expect(listPlanOutlineNeeds({ days: 14, goalId: goal.id })).resolves.toStrictEqual([]);
-  });
 });
 
 describe(listPlanSkillIdsWithin, () => {

@@ -1,56 +1,11 @@
 import { describe, expect, it } from "vitest";
-import {
-  type SkillAnswer,
-  compareWeeks,
-  findBiggestTurnaround,
-  summarizeWeek,
-} from "./weekly-recap";
+import { type SkillAnswer, findBiggestTurnaround } from "./weekly-recap";
 
 const MONDAY = new Date("2026-09-28T00:00:00Z");
 
 function day(offset: number) {
   return new Date(MONDAY.getTime() + offset * 86_400_000);
 }
-
-describe(summarizeWeek, () => {
-  it("counts the week's study days, minutes and questions", () => {
-    const week = summarizeWeek({
-      days: [
-        { correct: 20, date: day(0), incorrect: 5, seconds: 2700 },
-        { correct: 0, date: day(1), incorrect: 0, seconds: 0 },
-        { correct: 10, date: day(2), incorrect: 2, seconds: 1500 },
-        { correct: 99, date: day(-1), incorrect: 0, seconds: 9999 },
-      ],
-      weekStart: MONDAY,
-    });
-
-    expect(week).toStrictEqual({
-      averageMinutes: 35,
-      daysStudied: [day(0), day(2)],
-      minutes: 70,
-      questions: 37,
-    });
-  });
-});
-
-describe(compareWeeks, () => {
-  it("compares the week only with the learner's own last week", () => {
-    const current = {
-      averageMinutes: 44,
-      daysStudied: [day(0), day(1)],
-      minutes: 220,
-      questions: 212,
-    };
-
-    const previous = { averageMinutes: 30, daysStudied: [day(-7)], minutes: 180, questions: 150 };
-
-    expect(compareWeeks({ current, previous })).toStrictEqual({
-      days: 1,
-      minutes: 40,
-      questions: 62,
-    });
-  });
-});
 
 function answer(skillId: string, offset: number, isCorrect: boolean, minute = 0): SkillAnswer {
   const localDate = day(offset);

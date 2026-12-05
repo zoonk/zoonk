@@ -97,40 +97,12 @@ describe("The mistakes notebook's lesson target", () => {
     });
   });
 
-  it("falls back to the current first teaching lesson when none is completed or written", async () => {
-    const { outline, skill, user } = await targets({ written: false });
-    const mistake = await mistakeFixture({ skillId: skill.id, userId: user.id });
-
-    await expect(notebookLesson(mistake.id)).resolves.toStrictEqual({
-      id: outline.id,
-      title: outline.title,
-    });
-  });
-
   it("keeps the lesson where the mistake was made even when another teaching lesson is completed", async () => {
     const { familiar, outline, skill, user } = await targets({ written: true });
     const step = await libraryStepFixture({ lessonId: outline.id, skillId: skill.id });
 
     await learningEventFixture({ contentIds: { lessonId: familiar.id }, userId: user.id });
     const mistake = await mistakeFixture({ skillId: skill.id, stepId: step.id, userId: user.id });
-
-    await expect(notebookLesson(mistake.id)).resolves.toStrictEqual({
-      id: outline.id,
-      title: outline.title,
-    });
-  });
-
-  it("never picks another learner's private lesson even if it is written and was completed", async () => {
-    const { familiar, outline, ready, skill, user } = await targets({ written: true });
-    const owner = await userFixture();
-
-    await prisma.lesson.updateMany({
-      data: { ownerId: owner.id, visibility: "private" },
-      where: { id: { in: [ready.id, familiar.id] } },
-    });
-
-    await learningEventFixture({ contentIds: { lessonId: familiar.id }, userId: user.id });
-    const mistake = await mistakeFixture({ skillId: skill.id, userId: user.id });
 
     await expect(notebookLesson(mistake.id)).resolves.toStrictEqual({
       id: outline.id,

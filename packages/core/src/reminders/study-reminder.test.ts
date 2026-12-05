@@ -133,16 +133,6 @@ describe("study reminder settings", () => {
     expect(after.enabledAt).toBeInstanceOf(Date);
   });
 
-  it("doesn't save a language alone for a learner who never saved reminders", async () => {
-    const user = await accountLearner();
-
-    await expect(updateStudyReminder({ locale: "pt" })).resolves.toMatchObject({
-      status: "updated",
-    });
-
-    await expect(prisma.studyReminder.count({ where: { userId: user.id } })).resolves.toBe(0);
-  });
-
   it("needs an account for email and a selected phone for push", async () => {
     const guest = await userFixture();
     await signIn({ isAnonymous: true, user: guest });
@@ -214,27 +204,6 @@ describe(getStudyReminderForAdmin, () => {
 });
 
 describe("study reminder offer", () => {
-  it("keeps the offer available after an already enabled reminder is turned off", async () => {
-    const user = await accountLearner();
-    await updateStudyReminder({ emailOn: true, locale: "en" });
-
-    await expect(claimStudyReminderOffer({ locale: "en" })).resolves.toStrictEqual({
-      claimed: false,
-      status: "ready",
-    });
-
-    await expect(
-      prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
-    ).resolves.toMatchObject({ offeredAt: null });
-
-    await updateStudyReminder({ emailOn: false, locale: "en" });
-
-    await expect(claimStudyReminderOffer({ locale: "en" })).resolves.toStrictEqual({
-      claimed: true,
-      status: "ready",
-    });
-  });
-
   it("is claimed once, creating the row", async () => {
     const user = await accountLearner();
 

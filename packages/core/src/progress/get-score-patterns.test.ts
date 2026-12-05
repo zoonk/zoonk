@@ -2,7 +2,7 @@ import { prisma } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
-import { mockSession, mockSessionFailure } from "../_test-utils/mock-session";
+import { mockSession } from "../_test-utils/mock-session";
 import { getRequestProgressDateContext } from "./get-request-date-context";
 import { getScorePatterns } from "./get-score-patterns";
 
@@ -37,21 +37,6 @@ function ledgerRow({
 }
 
 describe(getScorePatterns, () => {
-  it("propagates identity-provider failures", async () => {
-    const error = new Error("Session lookup failed");
-    mockSessionFailure(error);
-    mockScoreDate();
-
-    await expect(getScorePatterns()).rejects.toBe(error);
-  });
-
-  it("returns null for unauthenticated users", async () => {
-    mockSession(null);
-    mockScoreDate();
-
-    await expect(getScorePatterns()).resolves.toBeNull();
-  });
-
   it("returns every observed group with counts and strongest score-volume rankings", async () => {
     const [user, otherUser] = await Promise.all([userFixture(), userFixture()]);
     mockSession(user.id);

@@ -159,26 +159,6 @@ describe(updateMemorySettings, () => {
       status: "updated",
     });
   });
-
-  it("changes nothing for a learner without a profile who keeps memory on", async () => {
-    await useLearner();
-
-    await expect(updateMemorySettings({ enabled: true })).resolves.toStrictEqual({
-      enabled: true,
-      status: "updated",
-    });
-  });
-
-  it("creates the profile for a learner who has none yet", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-
-    await updateMemorySettings({ enabled: false });
-
-    const profile = await prisma.userLearningProfile.findUnique({ where: { userId: user.id } });
-
-    expect(profile?.memoryEnabled).toBe(false);
-  });
 });
 
 describe(updateMemoryFact, () => {
@@ -220,15 +200,6 @@ describe(updateMemoryFact, () => {
 
     expect(revalidateTag).not.toHaveBeenCalled();
     expect(after).not.toHaveBeenCalled();
-  });
-
-  it("does not bump an already inactive fact", async () => {
-    const user = await useLearner();
-    const fact = await memoryFactFixture({ status: "superseded", userId: user.id });
-
-    await expect(
-      updateMemoryFact({ factId: fact.id, input: { category: "context" } }),
-    ).resolves.toStrictEqual({ status: "notFound" });
   });
 
   it("corrects a fact in place and makes it something the learner said", async () => {

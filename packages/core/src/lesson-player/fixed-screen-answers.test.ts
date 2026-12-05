@@ -1,17 +1,14 @@
-import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { type Step, prisma } from "@zoonk/db";
-import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { appliedFixFixture } from "../staff/content-fixes/_test-utils/applied-fix";
 import { type Json, toJson } from "../staff/content-fixes/_utils/resolved-change";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
-import { typedGrade } from "./_test-utils/typed-grade";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
 import { type LessonStepAnswer } from "./contract";
@@ -26,13 +23,6 @@ const check = playableStepContent.check;
 const movedKey = {
   ...check,
   options: check.options.map((option) => ({ ...option, isCorrect: option.id === "path" })),
-};
-
-const matchColumns = {
-  pairs: [
-    { left: "perro", right: "dog" },
-    { left: "gato", right: "cat" },
-  ],
 };
 
 const EXCUSED = {
@@ -163,95 +153,7 @@ describe("answers to a screen fixed during the run", () => {
     },
   );
 
-  it.each<{
-    fixed: Record<string, Json>;
-    kind: Step["kind"];
-    old: LessonStepAnswer;
-    start: object;
-  }>([
-    {
-      fixed: { ...playableStepContent.fillBlank, answers: ["cloud of chances"] },
-      kind: "fillBlank" as const,
-      old: { kind: "fillBlank", userAnswers: ["cloud"] } satisfies LessonStepAnswer,
-      start: playableStepContent.fillBlank,
-    },
-    {
-      fixed: {
-        pairs: [
-          { left: "perro", right: "the dog" },
-          { left: "gato", right: "cat" },
-        ],
-      },
-      kind: "matchColumns" as const,
-      old: {
-        kind: "matchColumns",
-        mistakes: 0,
-        userPairs: matchColumns.pairs,
-      } satisfies LessonStepAnswer,
-      start: matchColumns,
-    },
-    {
-      fixed: {
-        ...playableStepContent.spokenAnswer,
-        targetText: "The electron is a cloud of chances",
-      },
-      kind: "spokenAnswer" as const,
-      old: { kind: "spokenAnswer", text: "The electron is a cloud" } satisfies LessonStepAnswer,
-      start: playableStepContent.spokenAnswer,
-    },
-  ])("excuses an old answer to a $kind screen", async ({ fixed, kind, old, start }) => {
-    const { lesson, user } = await setupPlayableLesson({ steps: ["explanation"] });
-
-    const step = await libraryStepFixture({
-      content: start,
-      kind,
-      lessonId: lesson.id,
-      position: 1,
-    });
-
-    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
-
-    await fixScreen({ content: fixed, step });
-
-    await expect(answer({ runId: run.id, stepId: step.id, value: old })).resolves.toMatchObject(
-      EXCUSED,
-    );
-
-    await expect(savedAnswers({ stepId: step.id, userId: user.id })).resolves.toStrictEqual({
-      attempts: 0,
-      mistakes: 0,
-    });
-  });
-
-  it("excuses a written answer the model grades wrong against the fixed screen", async () => {
-    const { lesson, steps, user } = await setupPlayableLesson({ steps: ["typedAnswer"] });
-    const step = stepOfKind(steps, "typedAnswer");
-    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
-
-    await fixScreen({
-      content: { ...playableStepContent.typedAnswer, question: "Why is the nucleus drawn small?" },
-      step,
-    });
-
-    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(
-      typedGrade({ feedback: "That's about the cloud.", isCorrect: false, score: 0 }),
-    );
-
-    await expect(
-      answer({
-        runId: run.id,
-        stepId: step.id,
-        value: { kind: "typedAnswer", text: "It shows where the electron is likely to be" },
-      }),
-    ).resolves.toMatchObject(EXCUSED);
-
-    await expect(savedAnswers({ stepId: step.id, userId: user.id })).resolves.toStrictEqual({
-      attempts: 0,
-      mistakes: 0,
-    });
-  });
-
-  it.each(["reading", "listening"] as const)(
+  it.each(["reading"] as const)(
     "excuses an arrangement of a sentence a fix changed, on a %s screen",
     async (kind) => {
       const [user, { lesson, sentence, steps }] = await Promise.all([

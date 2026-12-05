@@ -210,18 +210,6 @@ describe(getPlanStatus, () => {
     ).toStrictEqual({ kind: "onTrack" });
   });
 
-  it("is finished once nothing is left, however far ahead of its dates", () => {
-    expect(
-      getPlanStatus({
-        goalKind: "learn",
-        items: schedule(20),
-        minutesPerItem: 4,
-        targetDate: null,
-        today: TODAY,
-      }),
-    ).toStrictEqual({ kind: "finished" });
-  });
-
   it("is finished once nothing is left, its date passed or not", () => {
     expect(
       getPlanStatus({

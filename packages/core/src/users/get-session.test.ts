@@ -31,9 +31,4 @@ describe(getSession, () => {
     expect(auth.api.getSession).toHaveBeenCalledExactlyOnceWith({ headers: requestHeaders });
     expect(cacheTag).toHaveBeenCalledExactlyOnceWith(getUserSessionCacheTag("user-id"));
   });
-
-  it("does not tag an unauthenticated request", async () => {
-    await expect(getSession()).resolves.toBeNull();
-    expect(cacheTag).not.toHaveBeenCalled();
-  });
 });

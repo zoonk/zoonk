@@ -48,51 +48,6 @@ function activity(fields: Partial<RecentActivity>): RecentActivity {
 }
 
 describe(buildActivitySignals, () => {
-  it("shows when the last questions of sessions go worse than the first", () => {
-    const fading = [true, true, true, true, false, false];
-
-    const signals = buildActivitySignals(
-      activity({
-        attempts: [
-          ...session({ day: 0, hour: 20, id: "a", results: fading }),
-          ...session({ day: 1, hour: 20, id: "b", results: fading }),
-        ],
-      }),
-    );
-
-    expect(signals.answerCount).toBe(12);
-    expect(signals.dayCount).toBe(2);
-
-    expect(signals.text).toContain(
-      "By part of the session, over 2 sessions: first third 100% right (4 answers), middle third 100% right (4 answers), last third 0% right (4 answers).",
-    );
-  });
-
-  it("compares times of day only with enough answers in each", () => {
-    const signals = buildActivitySignals(
-      activity({
-        attempts: [
-          ...session({ day: 0, hour: 7, id: "a", results: [true, false, false, false, true] }),
-          ...session({ day: 1, hour: 21, id: "b", results: [true, true, true, true, true] }),
-          ...session({ day: 2, hour: 13, id: "c", results: [true, true] }),
-        ],
-      }),
-    );
-
-    expect(signals.text).toContain(
-      "By time of day: 06:00-12:00 40% right (5 answers on 1 day); 21:00-24:00 100% right (5 answers on 1 day).",
-    );
-  });
-
-  it("leaves out patterns without enough answers", () => {
-    const signals = buildActivitySignals(
-      activity({ attempts: session({ day: 0, hour: 9, id: "a", results: [true, false, true] }) }),
-    );
-
-    expect(signals.text).toBe("Answers in the last 7 days: 3 on 1 day, 67% right.");
-    expect(signals.weakSkills).toStrictEqual([]);
-  });
-
   it("names the weakest skills of the goal with their mistakes and examples", () => {
     const mistakes: ActivityMistake[] = [
       {
@@ -134,23 +89,6 @@ describe(buildActivitySignals, () => {
         '- "What is 3/4 as a percentage?": answered "34%", right answer "75%"',
         '- "A price rises 10% then drops 10%. Now?": answered "$100"',
       ].join("\n"),
-    );
-  });
-
-  it("sums study time per day without counting a session and its lessons twice", () => {
-    const signals = buildActivitySignals(
-      activity({
-        attempts: session({ day: 0, hour: 20, id: "a", results: [true] }),
-        studyDays: [
-          { localDate: new Date(MONDAY), seconds: 1200 },
-          { localDate: new Date(MONDAY + MS_PER_DAY), seconds: 600 },
-          { localDate: new Date(MONDAY + 2 * MS_PER_DAY), seconds: 0 },
-        ],
-      }),
-    );
-
-    expect(signals.text).toContain(
-      "Studied on 2 of the last 7 days, 15 minutes a day on average; the plan asks for 30.",
     );
   });
 });

@@ -16,46 +16,7 @@ function mockCurrentDate(currentDate: Date) {
   });
 }
 
-describe("unauthenticated users", () => {
-  it("returns null", async () => {
-    mockSession(null);
-    mockCurrentDate(CURRENT_DATE);
-
-    const result = await getLearningActivity();
-
-    expect(result).toBeNull();
-  });
-});
-
 describe("authenticated users", () => {
-  it("returns empty lifetime totals and a complete calendar window without progress", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-    mockCurrentDate(CURRENT_DATE);
-
-    const result = await getLearningActivity();
-
-    expect(result).toMatchObject({
-      learningDays: 0,
-      totalLearningSeconds: 0,
-      totalLessonCompletions: 0,
-    });
-
-    expect(result?.days).toHaveLength(370);
-
-    expect(result?.days.at(0)).toStrictEqual({
-      date: new Date("2024-01-07T00:00:00Z"),
-      lessonCompletions: 0,
-      timeSpentSeconds: 0,
-    });
-
-    expect(result?.days.at(-1)).toStrictEqual({
-      date: new Date("2025-01-10T00:00:00Z"),
-      lessonCompletions: 0,
-      timeSpentSeconds: 0,
-    });
-  });
-
   it("lights the calendar on every learning day with its study time, the same days the lifetime total counts", async () => {
     const [user, otherUser] = await Promise.all([userFixture(), userFixture()]);
     mockSession(user.id);

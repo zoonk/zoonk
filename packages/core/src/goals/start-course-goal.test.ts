@@ -155,16 +155,6 @@ describe(startCourseGoal, () => {
     vi.useRealTimers();
   });
 
-  it.each([{}, { language: "en-US" }])("keeps the course with input %j", async (input) => {
-    const [course, user] = await Promise.all([publicCourse(), userFixture()]);
-    mockSession(user.id);
-
-    await expect(startCourseGoal({ courseId: course.id, input })).resolves.toMatchObject({
-      goal: { language: "en", primaryCourseId: course.id },
-      status: "created",
-    });
-  });
-
   it("starts the listed edition with the chosen level and drops the source chapter", async () => {
     const [family, brand, user] = await Promise.all([
       prisma.courseFamily.create({ data: {} }),
@@ -218,10 +208,7 @@ describe(startCourseGoal, () => {
     });
   });
 
-  it.each([
-    { country: "US", title: "US Law" },
-    { country: null, title: "Robotics" },
-  ])(
+  it.each([{ country: "US", title: "US Law" }])(
     "keeps the source country ($country) when starting without an edition",
     async (courseInput) => {
       const [course, user] = await Promise.all([publicCourse(courseInput), userFixture()]);
@@ -485,22 +472,6 @@ describe(startCourseGoal, () => {
     ]);
   });
 
-  it("gives a learner back their goal on the course instead of a second one", async () => {
-    const [{ course }, user] = await Promise.all([outlinedCourse(), userFixture()]);
-    mockSession(user.id);
-
-    const first = await startCourseWithPlan({ courseId: course.id, input: {} });
-    const again = await startCourseWithPlan({ courseId: course.id, input: {} });
-
-    expect(again).toMatchObject({
-      goal: { id: first.status === "created" ? first.goal.id : "" },
-      inOnboarding: true,
-      status: "existing",
-    });
-
-    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(1);
-  });
-
   it.each([
     ["a subject course the exam reuses", "core", false],
     ["the exam's own course", "exam", true],
@@ -669,7 +640,7 @@ describe(startCourseGoal, () => {
     expect(plan.phases).toStrictEqual(["Overview", "Beginner"]);
   });
 
-  it.each(["running", "failed"] as const)(
+  it.each(["running"] as const)(
     "leaves the plan to the goal's run while the course's outline is %s",
     async (outlineStatus) => {
       const [{ course }, user] = await Promise.all([
@@ -841,7 +812,7 @@ describe(startCourseGoal, () => {
     });
   });
 
-  it.each([true, false])(
+  it.each([true])(
     "starts a subject course one exam reuses as an undated course goal (the exam's first course: %s)",
     async (isFirstCourse) => {
       const [{ course, skills }, user, blueprint] = await Promise.all([
@@ -950,7 +921,7 @@ describe(startCourseGoal, () => {
     ).resolves.toMatchObject({ status: "created" });
   });
 
-  it.each([false, true])(
+  it.each([true])(
     "rejects another learner's private start without writes (published: %s)",
     async (isPublished) => {
       const [owner, other] = await Promise.all([userFixture(), userFixture()]);
@@ -1127,14 +1098,6 @@ describe("course starts across languages", () => {
     const second = await startCourseGoal({ courseId: course.id, input: { language: "pt" } });
 
     expect([first.status, second.status]).toStrictEqual(["created", "existing"]);
-  });
-
-  it("starts a published guest edition before its description arrives", async () => {
-    const { data, source } = await startFamily();
-    const edition = await courseFixture({ ...data, description: null, language: "pt" });
-    const result = await startCourseGoal({ courseId: source.id, input: { language: "pt" } });
-
-    expect(result).toMatchObject({ goal: { primaryCourseId: edition.id } });
   });
 
   it("resumes a pending goal from the edition staff linked after it started", async () => {

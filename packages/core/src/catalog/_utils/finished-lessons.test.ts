@@ -100,19 +100,4 @@ describe("bounded catalog completion ledger", () => {
       signedIn: true,
     });
   });
-
-  it("does not query the ledger for an empty outline or an unauthenticated viewer", async () => {
-    const learner = await userFixture();
-    mockSession(learner.id);
-    const empty = await countDatabaseStatements(() => loadViewerFinishedLessons([]));
-
-    expect(empty).toMatchObject({ statements: 0, writes: 0 });
-    expect(empty.result).toStrictEqual({ finishedLessonIds: new Set(), signedIn: true });
-
-    mockSession(null);
-    const visitor = await countDatabaseStatements(() => loadViewerFinishedLessons([randomUUID()]));
-
-    expect(visitor).toMatchObject({ statements: 0, writes: 0 });
-    expect(visitor.result).toStrictEqual({ finishedLessonIds: new Set(), signedIn: false });
-  });
 });

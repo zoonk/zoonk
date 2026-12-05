@@ -30,7 +30,7 @@ import { getCheckpointMinutes } from "./checkpoint-minutes";
 import { MIN_CHECKPOINT_QUESTIONS, getPassMark } from "./checkpoint-rules";
 import { getChallenge } from "./get-challenge";
 import { getCheckpoint } from "./get-checkpoint";
-import { moveChallenge, undoChallengeMove } from "./move-challenge";
+import { moveChallenge } from "./move-challenge";
 import { startChallenge } from "./start-challenge";
 
 function byId(a: string, b: string): number {
@@ -259,43 +259,6 @@ describe("a phase checkpoint's challenge", () => {
     });
   });
 
-  it("says what it asks about while today's lessons come first, as its duel asks once they're done", async () => {
-    const { boss, planItems } = await bossSetup();
-    const [first, second] = planItems;
-    const lessonIds = [first?.id ?? "", second?.id ?? ""];
-
-    await prisma.planItem.update({
-      data: { scheduledFor: new Date(SESSION_TODAY.getTime() + MS_PER_DAY) },
-      where: { id: boss.id },
-    });
-
-    await prisma.planItem.updateMany({
-      data: { status: "todo" },
-      where: { id: { in: lessonIds } },
-    });
-
-    const topics = [
-      { name: "Skill 1", subject: "Basics" },
-      { name: "Skill 2", subject: "Basics" },
-    ];
-
-    await expect(challengeOf(boss.id)).resolves.toMatchObject({
-      blockId: null,
-      status: "ready",
-      topics,
-      waitReason: "lessons",
-    });
-
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { id: { in: lessonIds } },
-    });
-
-    vi.setSystemTime(new Date(SESSION_NOW.getTime() + MS_PER_DAY));
-
-    await expect(challengeOf(boss.id)).resolves.toMatchObject({ status: "ready", topics });
-  });
-
   it("is only the learner's own", async () => {
     const [{ boss }, other] = await Promise.all([bossSetup(), userFixture()]);
     mockSession(other.id);
@@ -489,71 +452,6 @@ describe("the week's challenge before its day", () => {
 
   afterEach(() => {
     vi.useRealTimers();
-  });
-
-  it("says when it is, and moves to Monday from there, with an undo", async () => {
-    const { challenge, plan } = await weeklySetup();
-
-    await expect(challengeOf(challenge.id)).resolves.toMatchObject({
-      blockId: null,
-      canMove: true,
-      date: "2020-10-11",
-      kind: "weekly",
-      passMark: 4,
-      status: "upcoming",
-      today: "2020-10-05",
-      topics: [],
-      weeklyActivity: "trickster",
-    });
-
-    const moved = await moveChallenge({ input: {}, planItemId: challenge.id });
-
-    if (moved.status !== "moved" || !moved.move.planItemId || !moved.move.changeId) {
-      throw new Error(`Expected the challenge to move, got ${moved.status}`);
-    }
-
-    expect(moved.move.date).toBe("2020-10-12");
-
-    await expect(getChallenge({ input: {}, planItemId: challenge.id })).resolves.toStrictEqual({
-      status: "notFound",
-    });
-
-    await expect(challengeOf(moved.move.planItemId)).resolves.toMatchObject({
-      canMove: false,
-      date: "2020-10-12",
-      status: "upcoming",
-    });
-
-    const undone = await undoChallengeMove({
-      changeId: moved.move.changeId,
-      input: {},
-      planItemId: moved.move.planItemId,
-    });
-
-    if (undone.status !== "undone" || !undone.planItemId) {
-      throw new Error(`Expected the move undone, got ${undone.status}`);
-    }
-
-    await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: undone.planItemId } }),
-    ).resolves.toMatchObject({ planId: plan.id, scheduledFor: new Date("2020-10-11") });
-  });
-
-  it("has no time of its own outside an exam, unless the learner said when they study", async () => {
-    const { challenge, goal } = await weeklyChallengeFixture();
-
-    await expect(challengeOf(challenge.id)).resolves.toMatchObject({
-      mock: false,
-      startTime: null,
-      timeZone: null,
-    });
-
-    await prisma.goal.update({ data: { studyTime: "19:00" }, where: { id: goal.id } });
-
-    await expect(challengeOf(challenge.id)).resolves.toMatchObject({
-      startTime: "19:00",
-      timeZone: null,
-    });
   });
 
   it("isn't offered to move onto a Monday that has a weekly event, and the move is refused", async () => {

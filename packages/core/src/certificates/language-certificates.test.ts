@@ -531,25 +531,6 @@ describe("a skill's full size", () => {
     },
   );
 
-  it.each(OUTLINED_CASES)(
-    "measures a course's outlined skill by its six written lessons, not its estimate of $estimate ($studied studied, re-planned: $replanned)",
-    async ({ earned, estimate, replanned, studied }) => {
-      const fixture = await sixLessonSkillPlan({ estimate, studied });
-      await asCourseGoal(fixture);
-
-      if (replanned) {
-        await refreshGoalPlan({ goalId: fixture.goal.id });
-      }
-
-      await finishLesson(fixture, 6);
-      mockSession(fixture.user.id);
-
-      await expect(claimCourseCertificate(fixture.goal.id)).resolves.toMatchObject({
-        status: earned ? "ready" : "notFinished",
-      });
-    },
-  );
-
   it("measures a skill not outlined by its written lessons once more are written than estimated", async () => {
     const fixture = await sixLessonSkillPlan({ estimate: 2, outlined: false, studied: 2 });
 

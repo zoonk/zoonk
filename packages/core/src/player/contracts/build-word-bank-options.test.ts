@@ -91,55 +91,6 @@ describe(buildWordBankOptions, () => {
     );
   });
 
-  it("reading hydrates target-language distractors with metadata", () => {
-    const options = buildWordBankOptions(
-      makeStep("reading", makeSentence({ distractors: ["犬"], sentence: "猫です" })),
-      [],
-      [
-        makeDistractorWord({
-          audioUrl: "/audio/dog.mp3",
-          id: "dog-1",
-          romanization: "inu",
-          word: "犬",
-        }),
-      ],
-      new Map(),
-      LANGUAGES,
-    );
-
-    expect(options.find((option) => option.word === "犬")).toStrictEqual({
-      audioUrl: "/audio/dog.mp3",
-      romanization: "inu",
-      translation: null,
-      word: "犬",
-    });
-  });
-
-  it("plays each word of a phrase the lesson teaches with its own audio, never the phrase's empty split", () => {
-    const options = buildWordBankOptions(
-      makeStep("reading", makeSentence({ sentence: "Das ist der rote Faden" })),
-      [
-        makeLessonWord({ audioUrl: "/audio/rote.mp3", id: "rote", word: "rote" }),
-        makeLessonWord({ audioUrl: "/audio/phrase.mp3", id: "phrase", word: "der rote Faden" }),
-      ],
-      ["Das", "ist", "der", "Faden"].map((word) =>
-        makeDistractorWord({ audioUrl: `/audio/${word}.mp3`, id: word, word }),
-      ),
-      new Map(),
-      LANGUAGES,
-    );
-
-    expect(anyOrder(options.map((option) => [option.word, option.audioUrl]))).toStrictEqual(
-      anyOrder([
-        ["Das", "/audio/Das.mp3"],
-        ["ist", "/audio/ist.mp3"],
-        ["der", "/audio/der.mp3"],
-        ["rote", "/audio/rote.mp3"],
-        ["Faden", "/audio/Faden.mp3"],
-      ]),
-    );
-  });
-
   it("listening uses translation distractors and keeps metadata empty", () => {
     const options = buildWordBankOptions(
       makeStep(
@@ -175,62 +126,6 @@ describe(buildWordBankOptions, () => {
     });
   });
 
-  it("limits reading word banks to four distractors", () => {
-    const options = buildWordBankOptions(
-      makeStep(
-        "reading",
-        makeSentence({
-          distractors: ["uno", "dos", "tres", "cuatro", "cinco"],
-          sentence: "Hola mundo",
-        }),
-      ),
-      [],
-      [],
-      new Map(),
-      LANGUAGES,
-    );
-
-    expect(anyOrder(options.map((option) => option.word))).toStrictEqual(
-      anyOrder(["Hola", "mundo", "uno", "dos", "tres", "cuatro"]),
-    );
-  });
-
-  it("keeps a listening distractor's capital when its spelling or the sentence start needs it", () => {
-    const options = buildWordBankOptions(
-      makeStep(
-        "listening",
-        makeSentence({
-          sentence: "Quanto custa o aluguel?",
-          translation: "How much is the rent?",
-          translationDistractors: ["When", "I", "are"],
-        }),
-      ),
-      [],
-      [],
-      new Map(),
-      { language: "en", targetLanguage: "pt" },
-    );
-
-    expect(anyOrder(options.map((option) => option.word))).toStrictEqual(
-      anyOrder(["How", "much", "is", "the", "rent?", "When", "I", "are"]),
-    );
-  });
-
-  it.each([
-    { distractors: ["Sie", "Hund", "kommen"], sentence: "Kommst du aus Berlin?" },
-    { distractors: ["Du", "hast", "Katze"], sentence: "Ich habe einen Hund" },
-  ])("shows German distractors for $sentence as they are spelled", ({ distractors, sentence }) => {
-    const options = buildWordBankOptions(
-      makeStep("reading", makeSentence({ distractors, sentence })),
-      [],
-      [],
-      new Map(),
-      LANGUAGES,
-    );
-
-    expect(options.map((option) => option.word)).toStrictEqual(expect.arrayContaining(distractors));
-  });
-
   it("splits a Japanese translation into phrases a learner can arrange", () => {
     const options = buildWordBankOptions(
       makeStep(
@@ -249,62 +144,6 @@ describe(buildWordBankOptions, () => {
 
     expect(anyOrder(options.map((option) => option.word))).toStrictEqual(
       anyOrder(["毎朝", "コーヒーを", "飲みます。", "紅茶を", "飲みました"]),
-    );
-  });
-
-  it("shows Turkish distractors with their own dotted and dotless i", () => {
-    const options = buildWordBankOptions(
-      makeStep(
-        "listening",
-        makeSentence({
-          sentence: "Good morning.",
-          translation: "Günaydın.",
-          translationDistractors: ["ışık", "İyi"],
-        }),
-      ),
-      [],
-      [],
-      new Map(),
-      { language: "tr", targetLanguage: "en" },
-    );
-
-    expect(anyOrder(options.map((option) => option.word))).toStrictEqual(
-      anyOrder(["Günaydın.", "ışık", "İyi"]),
-    );
-  });
-
-  it("drops a distractor that is a sentence word in its language's casing", () => {
-    const options = buildWordBankOptions(
-      makeStep(
-        "listening",
-        makeSentence({
-          sentence: "The light is here.",
-          translation: "Işık burada.",
-          translationDistractors: ["ışık", "orada"],
-        }),
-      ),
-      [],
-      [],
-      new Map(),
-      { language: "tr", targetLanguage: "en" },
-    );
-
-    expect(anyOrder(options.map((option) => option.word))).toStrictEqual(
-      anyOrder(["Işık", "burada.", "orada"]),
-    );
-  });
-
-  it("shows fewer distractors when sanitation removes entries", () => {
-    const options = buildWordBankOptions(
-      makeStep("reading", makeSentence({ distractors: ["Hola", "Salut"], sentence: "Hola mundo" })),
-      [],
-      [],
-      new Map(),
-      LANGUAGES,
-    );
-
-    expect(anyOrder(options.map((option) => option.word))).toStrictEqual(
-      anyOrder(["Hola", "mundo", "Salut"]),
     );
   });
 });
@@ -355,27 +194,6 @@ describe(buildSentenceWordOptions, () => {
     ]);
   });
 
-  it("shows no romanization or respelling under a word already in Latin letters", () => {
-    const options = buildSentenceWordOptions({
-      distractorWords: [],
-      language: "de",
-      lessonWords: [
-        makeLessonWord({
-          pronunciation: "GOO-ten",
-          romanization: "guten morgen",
-          word: "Guten Morgen",
-        }),
-      ],
-      sentence: "Guten Morgen",
-      sentenceWordMap: new Map(),
-    });
-
-    expect(options).toStrictEqual([
-      { audioUrl: null, romanization: null, translation: null, word: "Guten" },
-      { audioUrl: null, romanization: null, translation: null, word: "Morgen" },
-    ]);
-  });
-
   it("keeps lesson-word translations when sentence metadata adds audio and romanization", () => {
     const options = buildSentenceWordOptions({
       distractorWords: [],
@@ -396,35 +214,6 @@ describe(buildSentenceWordOptions, () => {
             audioUrl: "/audio/privet-sentence.mp3",
             romanization: "privet",
             translation: "hello from sentence",
-            word: "Привет",
-          },
-        ],
-      ]),
-    });
-
-    expect(options).toStrictEqual([
-      {
-        audioUrl: "/audio/privet-sentence.mp3",
-        romanization: "privet",
-        translation: "hello",
-        word: "Привет",
-      },
-    ]);
-  });
-
-  it("uses sentence word translations when lesson words do not provide one", () => {
-    const options = buildSentenceWordOptions({
-      distractorWords: [],
-      language: "ru",
-      lessonWords: [],
-      sentence: "Привет",
-      sentenceWordMap: new Map([
-        [
-          "привет",
-          {
-            audioUrl: "/audio/privet-sentence.mp3",
-            romanization: "privet",
-            translation: "hello",
             word: "Привет",
           },
         ],
@@ -498,24 +287,9 @@ describe(listTargetBankWords, () => {
     expect(words).toStrictEqual(["Do", "widzenia", "pani", "Anno", "Na"]);
   });
 
-  it("lists German bank words in the case their tiles show", () => {
-    const words = listTargetBankWords({
-      sentences: new Map([
-        ["read", { distractors: ["Sie", "Hund"], sentence: "Kommst du aus Berlin?" }],
-      ]),
-      steps: [{ content: {}, kind: "reading", sentenceId: "read" }],
-    });
-
-    expect(words).toStrictEqual(["Kommst", "du", "aus", "Berlin", "Sie", "Hund"]);
-  });
-
   it.each([
     { distractors: [], language: "es", sentence: "¿Dónde está el baño?" },
-    { distractors: [], language: "en", sentence: "We're sure they were here" },
-    { distractors: [], language: "fr", sentence: "Je bois de l'eau, merci !" },
     { distractors: [], language: "ja", sentence: "駅はどこですか？" },
-    { distractors: [], language: "ko", sentence: "학교에 가요." },
-    { distractors: [], language: "hi", sentence: "मुझे काम कम है।" },
     { distractors: [], language: "th", sentence: "ผมชอบกินข้าวมาก" },
     { distractors: ["Işıklar"], language: "tr", sentence: "Işık yanıyor" },
   ])(

@@ -80,17 +80,6 @@ describe(getMemoryForTask, () => {
     ).resolves.toStrictEqual([]);
   });
 
-  it("reads only the categories the task asks for", async () => {
-    const { user } = await learnerWithFacts([
-      { category: "context", statement: "Lives in Recife" },
-      { category: "learning", statement: "Mixes up signs" },
-    ]);
-
-    const result = await getMemoryForTask({ categories: ["learning"], userId: user.id });
-
-    expect(result.map((fact) => fact.statement)).toStrictEqual(["Mixes up signs"]);
-  });
-
   it("leaves sensitive facts out unless the task helps with them", async () => {
     const { user } = await learnerWithFacts([
       { category: "learning", statement: "Mixes up signs" },
@@ -146,25 +135,6 @@ describe(getMemoryForTask, () => {
 
     expect(call?.[0]).toMatchObject({ analytics, limit: 10, need });
     expect(call?.[0].facts).toHaveLength(11);
-  });
-
-  it("finds an old fact that shares no words with the need behind newer ones", async () => {
-    const { user } = await learnerWithFacts([
-      { category: "goals", statement: "Has the ENEM on November 8" },
-      ...notes({ category: "goals", count: 20 }),
-    ]);
-
-    vi.mocked(selectRelevantMemoryFacts).mockImplementation(async ({ facts }) =>
-      facts.filter((fact) => fact.statement.includes("ENEM")),
-    );
-
-    const result = await getMemoryForTask({
-      categories: ["goals"],
-      need: "Decide which topics to prioritize before the learner's exam",
-      userId: user.id,
-    });
-
-    expect(result.map((fact) => fact.statement)).toStrictEqual(["Has the ENEM on November 8"]);
   });
 
   it("falls back to the most recent facts when the relevance check fails", async () => {

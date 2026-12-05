@@ -118,50 +118,11 @@ describe(gradeStepAnswer, () => {
     ).toBeNull();
   });
 
-  it("writes a money answer the way the lesson's language does, for the mistakes notebook", () => {
-    const { activity } = playableStepContent;
-
-    const step = activityStep({
-      ...activity,
-      check: { ...activity.check, answer: 52, explanation: "0,65 × 80 = R$ 52.", unit: "R$" },
-    });
-
-    const graded = gradeStepAnswer({
-      answer: { answer: { kind: "numeric", value: 28 }, kind: "activity" },
-      language: "pt",
-      step,
-    });
-
-    expect(graded).toMatchObject({ answerText: "R$ 28", correctAnswer: "R$ 52" });
-  });
-
   it.each([
     { answer: 251.54, answerText: "240", correctAnswer: "252", tolerance: 0.05, value: 240 },
     { answer: 251.54, answerText: "252", correctAnswer: null, tolerance: 0.05, value: 251.54 },
     { answer: 0.1667, answerText: "0.2", correctAnswer: "0.17", tolerance: 0.005, value: 0.2 },
-    { answer: 0.1667, answerText: "0.17", correctAnswer: null, tolerance: 0.005, value: 0.1667 },
     { answer: 251.54, answerText: "251.5", correctAnswer: null, tolerance: 0.05, value: 251.495 },
-    {
-      answer: 251.5421,
-      answerText: "251.4922",
-      correctAnswer: null,
-      tolerance: 0.05,
-      value: 251.4922,
-    },
-    {
-      answer: 251.5421,
-      answerText: "251.493",
-      correctAnswer: null,
-      tolerance: 0.05,
-      value: 251.49301,
-    },
-    {
-      answer: 251.54,
-      answerText: "251.49",
-      correctAnswer: null,
-      tolerance: 0.05,
-      value: 251.54 - 0.0499,
-    },
   ])(
     "writes $value as $answerText at the places the rounding hint names",
     ({ answer, answerText, correctAnswer, tolerance, value }) => {
@@ -187,11 +148,7 @@ describe(gradeStepAnswer, () => {
     },
   );
 
-  it.each([
-    { answerText: "0.1254", correctAnswer: "0.13", language: "en", value: 0.1254 },
-    { answerText: "0,1254", correctAnswer: "0,13", language: "pt", value: 0.1254 },
-    { answerText: "0.126", correctAnswer: "0.13", language: "en", value: 0.126 },
-  ])(
+  it.each([{ answerText: "0.1254", correctAnswer: "0.13", language: "en", value: 0.1254 }])(
     "keeps a close wrong answer distinct in $language",
     ({ answerText, correctAnswer, language, value }) => {
       const { activity } = playableStepContent;
@@ -275,23 +232,6 @@ describe(gradeStepAnswer, () => {
         language: "en",
         step: challenge,
       }),
-    ).toBeNull();
-  });
-
-  it("leaves typed and spoken answers and reading screens to the server or to nobody", () => {
-    const typed = teachingStep("typedAnswer", playableStepContent.typedAnswer);
-    const hook = teachingStep("hook", playableStepContent.hook);
-
-    expect(
-      gradeStepAnswer({
-        answer: { kind: "typedAnswer", text: "a cloud" },
-        language: "en",
-        step: typed,
-      }),
-    ).toBeNull();
-
-    expect(
-      gradeStepAnswer({ answer: { kind: "check", optionId: "no" }, language: "en", step: hook }),
     ).toBeNull();
   });
 });

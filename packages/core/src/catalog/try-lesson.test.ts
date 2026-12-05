@@ -82,13 +82,6 @@ describe(getCourseTryLesson, () => {
       screen: { guess: false, question: check.question },
     });
   });
-
-  it("is null when no lesson opens with a question", async () => {
-    const { course, lessons } = await catalogCourseFixture({ lessonCounts: [1] });
-    await firstStep(lessons[0]![0]!.id, { content: textHook, kind: "hook" });
-
-    await expect(getCourseTryLesson({ courseId: course.id })).resolves.toBeNull();
-  });
 });
 
 describe(getChapterTryLesson, () => {

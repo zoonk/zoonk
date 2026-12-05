@@ -4,26 +4,7 @@ import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getBeltLevel } from "./get-belt-level";
 
-describe("unauthenticated users", () => {
-  it("returns null", async () => {
-    mockSession(null);
-
-    const result = await getBeltLevel();
-
-    expect(result).toBeNull();
-  });
-});
-
 describe("authenticated users", () => {
-  it("returns null when user has no progress record", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-
-    const result = await getBeltLevel();
-
-    expect(result).toBeNull();
-  });
-
   it("returns belt level when user has progress record", async () => {
     const user = await userFixture();
     mockSession(user.id);

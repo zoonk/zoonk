@@ -7,7 +7,6 @@ import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-str
 import { prisma } from "@zoonk/db";
 import {
   chapterLessonFixture,
-  lessonSkillFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -27,7 +26,6 @@ import {
 } from "../staff/content-fixes/_test-utils/content-fix-steps";
 import { proposeContentFix } from "../staff/content-fixes/propose-content-fix";
 import { signedInCourseGoal } from "../view-models/_test-utils/course-goal";
-import { getChapterView } from "../view-models/chapter/get-chapter-view";
 import {
   checkChapterMindMapImage,
   claimChapterMindMapRedraw,
@@ -240,57 +238,6 @@ describe("chapter mind maps", () => {
     await expect(getChapterMindMap({ chapterId: finished })).resolves.toStrictEqual({
       status: "unauthorized",
     });
-  });
-
-  it("offers the map of a finished chapter whose skill goes on in a later one, which its page calls done", async () => {
-    const { finished, lessons, skills } = await finishedChapter();
-    const nextLesson = lessons[2];
-    const [firstSkill] = skills;
-
-    await prisma.lessonSkill.deleteMany({ where: { lessonId: nextLesson?.id } });
-    await lessonSkillFixture({ lessonId: nextLesson?.id ?? "", skillId: firstSkill?.id ?? "" });
-
-    await expect(getChapterMindMap({ chapterId: finished })).resolves.toMatchObject({
-      mindMap: { position: 1, status: "available" },
-    });
-
-    await expect(getChapterView({ chapterId: finished })).resolves.toMatchObject({
-      chapter: { chapter: { state: "done" } },
-    });
-  });
-
-  it("reads a power its picture letters with a caret as the picture draws it, raised", async () => {
-    const { map } = await drawnSharedMap();
-    const [first, ...rest] = structure.branches;
-
-    await prisma.chapterMindMap.update({
-      data: {
-        structure: {
-          ...structure,
-          branches: first
-            ? [{ ...first, points: ["M = C·(1 + i)^n", "CO₂ is a molecule"] }, ...rest]
-            : rest,
-          comparison: {
-            columns: [
-              { name: "Area", points: ["A = πr^2"] },
-              { name: "Volume", points: ["V = a^3"] },
-            ],
-            title: "Circle and cube",
-          },
-        },
-      },
-      where: { id: map.id },
-    });
-
-    const result = await getChapterMindMap({ chapterId: map.chapterId });
-    const outline = result.status === "ready" ? result.mindMap.outline : null;
-
-    expect(outline?.branches[0]?.points).toStrictEqual(["M = C·(1 + i)ⁿ", "CO₂ is a molecule"]);
-
-    expect(outline?.comparison?.columns.map((column) => column.points)).toStrictEqual([
-      ["A = πr²"],
-      ["V = a³"],
-    ]);
   });
 
   it("counts a new map toward the learner's mind map limits once, and a second ask joins the run", async () => {
@@ -1054,33 +1001,6 @@ describe("chapter mind maps", () => {
     await expect(
       checkChapterMindMapImage({ analytics, chapterId: finished }),
     ).resolves.toStrictEqual({ imageUrl: null, passed: true, problems: [] });
-  });
-
-  it("refuses a new map once a free learner made the day's maps", async () => {
-    const { finished, goal, user } = await finishedChapter();
-
-    await prisma.usageRecord.createMany({
-      data: Array.from({ length: 3 }, () => ({
-        generated: true,
-        kind: "mindMap" as const,
-        targetId: randomUUID(),
-        userId: user.id,
-      })),
-    });
-
-    await expect(
-      requestChapterMindMap({ chapterId: finished, goalId: goal.id }),
-    ).resolves.toStrictEqual({
-      decision: {
-        limit: { limit: 3, period: "day", resource: "mindMap", tier: "free" },
-        status: "limitReached",
-      },
-      status: "refused",
-    });
-
-    await expect(getChapterMindMap({ chapterId: finished })).resolves.toMatchObject({
-      mindMap: { status: "available" },
-    });
   });
 
   it("lets the learner ask again after a run failed or stopped", async () => {

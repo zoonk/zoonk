@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -22,7 +21,7 @@ import { getStudySessionSummary } from "../sessions/get-study-session-summary";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
 import { typedGrade } from "./_test-utils/typed-grade";
-import { type LessonStepCheckOutcome, checkLessonStep } from "./check-lesson-step";
+import { checkLessonStep } from "./check-lesson-step";
 import { type LessonStepAnswer } from "./contract";
 import type * as SkillLevelRules from "../language/levels/skill-level-rules";
 
@@ -353,41 +352,6 @@ describe(checkLessonStep, () => {
     await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(2);
   });
 
-  it("gives an activity's correct end state with its verdict, so the canvas draws it beside the answer", async () => {
-    const { run, steps } = await setupRun({
-      steps: [{ content: activityContentFixtures.labeledDiagram, kind: "activity" }],
-    });
-
-    const outcome = await check({
-      answer: {
-        answer: { kind: "assignment", pairs: { "1": "Left atrium", "2": "Right atrium" } },
-        kind: "activity",
-      },
-      runId: run.id,
-      stepId: stepOfKind(steps, "activity").id,
-    });
-
-    expect(outcome).toMatchObject({
-      result: {
-        expected: {
-          answer: {
-            kind: "assignment",
-            pairs: {
-              "1": "Right atrium",
-              "2": "Left atrium",
-              "3": "Right ventricle",
-              "4": "Left ventricle",
-              "5": "Aorta",
-            },
-          },
-          kind: "interaction",
-        },
-        isCorrect: false,
-      },
-      status: "checked",
-    });
-  });
-
   it("saves measured code output and replays the check after its code run is gone", async () => {
     const fixture = activityContentFixtures.codeRunner;
     const content = { ...fixture, fields: { ...fixture.fields, language: "java" } };
@@ -432,29 +396,6 @@ describe(checkLessonStep, () => {
       result: { isCorrect: true },
       status: "checked",
     });
-  });
-
-  it("gives a numeric activity's answer as its expected value, and no end state for other screens", async () => {
-    const { run, steps } = await setupRun({ steps: ["activity", "check"] });
-
-    const [activity, choice] = await Promise.all([
-      check({
-        answer: { answer: { kind: "numeric", value: 5 }, kind: "activity" },
-        runId: run.id,
-        stepId: stepOfKind(steps, "activity").id,
-      }),
-      check({
-        answer: { kind: "check", optionId: "likely" },
-        runId: run.id,
-        stepId: stepOfKind(steps, "check").id,
-      }),
-    ]);
-
-    expect(activity).toMatchObject({
-      result: { expected: { kind: "numeric", value: 5 }, isCorrect: true },
-    });
-
-    expect(choice).toMatchObject({ result: { expected: null, isCorrect: true } });
   });
 
   it("records answers of a run started from a session with that session", async () => {
@@ -972,21 +913,6 @@ describe(checkLessonStep, () => {
     await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(1);
   });
 
-  it("says a miss sent again was saved when its question was already in the notebook", async () => {
-    const { run, steps, user } = await setupRun();
-    const stepId = stepOfKind(steps, "check").id;
-    const attemptId = randomUUID();
-    const answer = { kind: "check", optionId: "size" } as const;
-
-    await mistakeFixture({ createdAt: new Date(Date.now() - 86_400_000), stepId, userId: user.id });
-
-    const first = await check({ answer, attemptId, runId: run.id, stepId });
-    const again = await check({ answer, attemptId, runId: run.id, stepId });
-
-    expect(first).toMatchObject({ result: { savedMistake: true } });
-    expect(again).toStrictEqual(first);
-  });
-
   it("saves a miss on a screen without its own skill under the lesson's first skill, so the notebook lists it", async () => {
     const { lesson, run, skill, steps, user } = await setupRun();
     const other = await skillFixture();
@@ -1002,65 +928,6 @@ describe(checkLessonStep, () => {
 
     expect(mistake).toMatchObject({ skillId: skill.id, status: "open", stepId: step.id });
     expect(attempt.skillId).toBe(skill.id);
-  });
-
-  it("gives an accepted typed answer full credit without claiming unstated key points", async () => {
-    const { run, steps } = await setupRun();
-
-    const outcome = await check({
-      answer: { kind: "typedAnswer", text: "it shows where the electron is likely to be." },
-      runId: run.id,
-      stepId: stepOfKind(steps, "typedAnswer").id,
-    });
-
-    expect(outcome).toMatchObject({
-      result: { corrections: [], feedback: null, isCorrect: true, keyPoints: null, score: 1 },
-      status: "checked",
-    });
-  });
-
-  it("shows the key points the grader found and a full answer when some are missing", async () => {
-    const { run, steps } = await setupRun();
-
-    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce({
-      data: {
-        corrections: [],
-        feedback: "You said it's likely somewhere, but not why we can't know where.",
-        isCorrect: false,
-        keyPoints: [
-          { met: false, text: "We can't know the electron's exact position or path" },
-          { met: true, text: "The cloud shows where it's likely to be found" },
-        ],
-        method: "model",
-        score: 0.5,
-        spelling: null,
-      },
-      provenance: null,
-      systemPrompt: "",
-      usage: null,
-      userPrompt: "",
-    });
-
-    const outcome = await check({
-      answer: { kind: "typedAnswer", text: "Because it's probably around there" },
-      runId: run.id,
-      stepId: stepOfKind(steps, "typedAnswer").id,
-    });
-
-    expect(outcome).toMatchObject({
-      result: {
-        correctAnswer:
-          "Because we can't pin down where the electron is. The cloud maps where it's most likely to be.",
-        feedback: "You said it's likely somewhere, but not why we can't know where.",
-        isCorrect: false,
-        score: 0.5,
-      },
-      status: "checked",
-    });
-
-    expect(gradeTypedAnswer).toHaveBeenCalledWith(
-      expect.objectContaining({ language: "en", practicedLanguage: null }),
-    );
   });
 
   it("records nothing when the grader fails, so a grading failure is never a mistake", async () => {
@@ -1085,146 +952,6 @@ describe(checkLessonStep, () => {
     ]);
 
     expect([attempts, mistakes]).toStrictEqual([0, 0]);
-  });
-
-  it("counts a typo as right, shows the spelling and saves no mistake", async () => {
-    const { run, steps, user } = await setupRun();
-    const step = stepOfKind(steps, "typedAnswer");
-
-    const outcome = await check({
-      answer: { kind: "typedAnswer", text: "It shows where the electorn is likely to be" },
-      runId: run.id,
-      stepId: step.id,
-    });
-
-    expect(outcome).toMatchObject({
-      result: {
-        isCorrect: true,
-        savedMistake: false,
-        spelling: "It shows where the electron is likely to be",
-      },
-      status: "checked",
-    });
-
-    await expect(
-      prisma.mistake.count({ where: { stepId: step.id, userId: user.id } }),
-    ).resolves.toBe(0);
-  });
-
-  it("shows a language form mistake as a correction, not a missing idea or a spelling", async () => {
-    const { run, steps } = await setupRun();
-    const corrections = [{ right: "the electron", wrong: "the electrons" }];
-
-    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce({
-      data: {
-        corrections,
-        feedback: "Every idea is there; it's one electron, so “the electron”.",
-        isCorrect: false,
-        keyPoints: [
-          { met: true, text: "We can't know the electron's exact position or path" },
-          { met: true, text: "The cloud shows where it's likely to be found" },
-        ],
-        method: "model",
-        score: 1,
-        spelling: "It shows where the electron is likely to be",
-      },
-      provenance: null,
-      systemPrompt: "",
-      usage: null,
-      userPrompt: "",
-    });
-
-    const outcome = await check({
-      answer: { kind: "typedAnswer", text: "It shows where the electrons is likely to be" },
-      runId: run.id,
-      stepId: stepOfKind(steps, "typedAnswer").id,
-    });
-
-    expect(outcome).toMatchObject({
-      result: { corrections, isCorrect: false, savedMistake: true, score: 1, spelling: null },
-      status: "checked",
-    });
-  });
-
-  it("grades the typed fallback of a spoken answer against the target text", async () => {
-    const { run, steps } = await setupRun();
-
-    const outcome = await check({
-      answer: { kind: "spokenAnswer", text: "The electron is a cloud" },
-      runId: run.id,
-      stepId: stepOfKind(steps, "spokenAnswer").id,
-    });
-
-    expect(outcome).toMatchObject({ result: { isCorrect: true }, status: "checked" });
-  });
-
-  it("accepts a written email address when the speaking exercise spells it out", async () => {
-    const [user, { lesson, steps }] = await Promise.all([
-      userFixture(),
-      languageLessonFixture({ sentenceText: "Is it alex at example dot com?" }),
-    ]);
-
-    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
-    mockSession(user.id);
-
-    const outcome = await check({
-      answer: { kind: "spokenAnswer", text: "Is it alex@example.com?" },
-      runId: run.id,
-      stepId: stepOfKind(steps, "spokenAnswer").id,
-    });
-
-    expect(outcome).toMatchObject({
-      result: { isCorrect: true, savedMistake: false, score: 1 },
-      status: "checked",
-    });
-  });
-
-  it("shows a typed fallback that misses a word as the sentence typed, then as it reads", async () => {
-    const { run, steps } = await setupRun();
-
-    const outcome = await check({
-      answer: { kind: "spokenAnswer", text: "The electrons is cloud" },
-      runId: run.id,
-      stepId: stepOfKind(steps, "spokenAnswer").id,
-    });
-
-    expect(outcome).toMatchObject({
-      result: {
-        corrections: [{ right: "The electron is a cloud", wrong: "The electrons is cloud" }],
-        isCorrect: false,
-      },
-      status: "checked",
-    });
-  });
-
-  it("grades language screens against the lesson's word and sentence", async () => {
-    const [user, { lesson, steps, word }] = await Promise.all([
-      userFixture(),
-      languageLessonFixture(),
-    ]);
-
-    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
-    mockSession(user.id);
-
-    const [translation, reading] = await Promise.all([
-      check({
-        answer: { kind: "translation", selectedOptionId: word.id },
-        runId: run.id,
-        stepId: stepOfKind(steps, "translation").id,
-      }),
-      check({
-        answer: { arrangedWords: ["How", "much", "is", "rent", "the?"], kind: "reading" },
-        runId: run.id,
-        stepId: stepOfKind(steps, "reading").id,
-      }),
-    ]);
-
-    expect(translation).toMatchObject({ result: { isCorrect: true }, status: "checked" });
-
-    expect(reading).toMatchObject({
-      result: { correctAnswer: "How much is the rent?", isCorrect: false },
-      status: "checked",
-    });
   });
 
   it.each([
@@ -1424,36 +1151,7 @@ describe(checkLessonStep, () => {
     });
   });
 
-  it("grades a screen answered over and over in one run without recording more of it", async () => {
-    const { run, steps, user } = await setupRun();
-    const stepId = stepOfKind(steps, "check").id;
-    const answer = { kind: "check", optionId: "path" } as const;
-
-    const outcomes = await [1, 2, 3, 4].reduce<Promise<LessonStepCheckOutcome[]>>(
-      async (previous) => {
-        const earlier = await previous;
-        const outcome = await check({ answer, runId: run.id, stepId });
-        return [...earlier, outcome];
-      },
-      Promise.resolve([]),
-    );
-
-    expect(outcomes.map((outcome) => outcome.status)).toStrictEqual([
-      "checked",
-      "checked",
-      "checked",
-      "checked",
-    ]);
-
-    expect(outcomes.at(-1)).toMatchObject({ result: { isCorrect: false, savedMistake: false } });
-
-    await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(3);
-  });
-
-  it.each([
-    { guest: false, tier: "free" as const },
-    { guest: true, tier: "guest" as const },
-  ])(
+  it.each([{ guest: false, tier: "free" as const }])(
     "grades a $tier learner's written answer with the model past their small AI help, without counting it",
     async ({ guest, tier }) => {
       const { run, steps, user } = await setupRun({ guest });

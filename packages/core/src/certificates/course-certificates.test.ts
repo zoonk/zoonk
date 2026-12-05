@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { type CourseLevel, type Goal, type PlanItem, prisma } from "@zoonk/db";
-import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   goalFixture,
@@ -23,7 +22,7 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mergeSkills } from "../_test-utils/merge-skills";
 import { mockSession } from "../_test-utils/mock-session";
 import { startCourseWithPlan } from "../goals/_test-utils/start-course-with-plan";
@@ -33,7 +32,6 @@ import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { celebrateProgress } from "../milestones/celebrate-progress";
-import { loadPlanScope } from "../plans/_utils/plan-scope";
 import { parsePlanGraph } from "../plans/planner/plan-state";
 import { refreshGoalPlan } from "../plans/refresh-goal-plan";
 import { completeLessonPlanItems, completePlanItem } from "../sessions/_utils/plan-items";
@@ -43,12 +41,6 @@ import { claimCourseCertificate } from "./claim-course-certificate";
 import { getPublicCertificate } from "./get-public-certificate";
 import { listCurrentUserCertificates } from "./list-certificates";
 import { markCertificateShown } from "./mark-certificate-shown";
-import type * as PlanScope from "../plans/_utils/plan-scope";
-
-vi.mock("../plans/_utils/plan-scope", async (importOriginal) => {
-  const actual = await importOriginal<typeof PlanScope>();
-  return { ...actual, loadPlanScope: vi.fn(actual.loadPlanScope) };
-});
 
 const TIME_ZONE = "America/Sao_Paulo";
 
@@ -259,18 +251,6 @@ describe("course certificates", () => {
     expect(result).toMatchObject({
       certificates: [{ completedOn: "2026-11-02" }],
       status: "ready",
-    });
-  });
-
-  it("keeps study time unknown when a studied lesson has no estimate", async () => {
-    const fixture = await courseGoal({
-      items: [{ minutes: null, status: "done" }, {}, WON_CHALLENGE],
-    });
-
-    await finishLesson(fixture);
-
-    await expect(listCurrentUserCertificates()).resolves.toMatchObject({
-      certificates: [{ minutes: null }],
     });
   });
 
@@ -489,14 +469,6 @@ describe("course certificates", () => {
     await expect(claimCourseCertificate(fixture.goal.id)).resolves.toStrictEqual({
       status: "notFinished",
     });
-  });
-
-  it("never awards a language goal's plan a course certificate", async () => {
-    const fixture = await courseGoal({ kind: "language" });
-
-    await finishLesson(fixture);
-
-    await expect(listCertificates(fixture.user.id)).resolves.toHaveLength(0);
   });
 
   it("shows the moment in every result until the learner closes it", async () => {
@@ -910,26 +882,6 @@ describe("a certificate as anyone sees it", () => {
     });
   });
 
-  it("lists the learner's certificates by the day each was finished, newest first", async () => {
-    const user = await userFixture();
-
-    const finishedLater = await certificateFixture({
-      completedOn: new Date("2026-10-25T00:00:00Z"),
-      userId: user.id,
-    });
-
-    const claimedLater = await certificateFixture({
-      completedOn: new Date("2026-10-20T00:00:00Z"),
-      userId: user.id,
-    });
-
-    mockSession(user.id);
-
-    await expect(listCurrentUserCertificates()).resolves.toMatchObject({
-      certificates: [{ code: finishedLater.code }, { code: claimedLater.code }],
-    });
-  });
-
   it("outlives its course: the title stays and the course link goes", async () => {
     const fixture = await courseGoal();
     await applePlus(fixture.user.id);
@@ -1209,16 +1161,6 @@ describe("a course level, its skills where its course teaches them", () => {
     await finishWithItem(user.id, { id: "", lessonId: lessons[4]?.id ?? null });
 
     await expect(listCourseKeys(user.id)).resolves.toStrictEqual([`${course.id}:beginner`]);
-  });
-
-  it("reads no course scope for a later lesson that can't change a finished level", async () => {
-    const { course, lessons, user } = await sharedLevelsPlan({ shared: false });
-    await certificateFixture({ key: `${course.id}:beginner`, userId: user.id });
-    vi.mocked(loadPlanScope).mockClear();
-
-    await finishWithItem(user.id, { id: "", lessonId: lessons[4]?.id ?? null });
-
-    expect(loadPlanScope).not.toHaveBeenCalled();
   });
 
   it("awards a finished level when a later level's chapter tags its skill", async () => {

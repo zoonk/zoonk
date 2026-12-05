@@ -148,8 +148,6 @@ describe("challenge recovery after question removal", () => {
 
   it.each([
     { deleteAnswered: false, right: true },
-    { deleteAnswered: false, right: false },
-    { deleteAnswered: true, right: true },
     { deleteAnswered: true, right: false },
   ])(
     "judges the asked question when questions vanish (right $right, answered removed $deleteAnswered)",

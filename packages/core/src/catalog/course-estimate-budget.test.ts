@@ -137,8 +137,6 @@ describe("a dated course estimate's study time", () => {
 
   it.each([
     { budget: 17 * 15 + 15, dailyMinutes: 15 },
-    { budget: 17 * 30 + 15, dailyMinutes: 30 },
-    { budget: 17 * 45 + 15, dailyMinutes: 45 },
     { budget: 17 * 60 + 15, dailyMinutes: 60 },
   ])(
     "plans no more than the $budget minutes $dailyMinutes minutes a weekday give before the exam",

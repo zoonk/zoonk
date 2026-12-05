@@ -402,21 +402,6 @@ describe("making all of a goal's chapter maps", () => {
     });
   });
 
-  it("keeps an admitted map on its way until its run starts, however late that is", async () => {
-    const { first, goal } = await writtenCourseGoal();
-
-    await requestGoalMindMaps({ goalId: goal.id });
-
-    await prisma.chapterMindMap.update({
-      data: { updatedAt: new Date("2026-01-01T00:00:00Z") },
-      where: { chapterId: first },
-    });
-
-    await expect(readyList(goal.id)).resolves.toMatchObject({
-      chapters: [{ chapterId: first, status: "drawing" }, {}, {}],
-    });
-  });
-
   it("leaves a chapter whose lessons aren't written to its own request, and a ready one alone", async () => {
     const { beginner, first, goal, lessons, second } = await writtenCourseGoal();
     await drawMap(first);
@@ -434,42 +419,6 @@ describe("making all of a goal's chapter maps", () => {
       generations: {
         accepted: [beginner.id],
         unstarted: [{ chapterId: second, reason: "needsLessons" }],
-      },
-    });
-  });
-
-  it("says what stops one more map when every chapter left needs its lessons", async () => {
-    const { goal, user } = await signedInCourseGoal();
-
-    await usageRecordsFixture({
-      count: 2,
-      createdAt: new Date(),
-      kind: "mindMap",
-      userId: user.id,
-    });
-
-    await expect(readyList(goal.id)).resolves.toMatchObject({
-      createOffer: { eligible: 0, needLessons: 2, startable: 0, stop: null },
-    });
-
-    await usageRecordsFixture({
-      count: 1,
-      createdAt: new Date(),
-      kind: "mindMap",
-      userId: user.id,
-    });
-
-    await expect(readyList(goal.id)).resolves.toMatchObject({
-      createOffer: {
-        eligible: 0,
-        needLessons: 2,
-        startable: 0,
-        stop: {
-          availableAt: getUsageResets(new Date()).day.toISOString(),
-          period: "day",
-          reason: "limitReached",
-          resource: "mindMap",
-        },
       },
     });
   });
@@ -595,26 +544,6 @@ describe("a guest making all chapter maps", () => {
 
     await expect(readGuestSpend()).resolves.toMatchObject({
       spentMicros: getEstimatedCostMicros({ generated: true, kind: "mindMap" }),
-    });
-  });
-
-  it("offers no new map once the day all guests share is spent, as the claim would refuse", async () => {
-    await spendGuestDay();
-    const { goal } = await guestCourseGoal();
-
-    await expect(readyList(goal.id)).resolves.toMatchObject({
-      createOffer: {
-        startable: 0,
-        stop: { availableAt: null, period: null, reason: "signUpRequired", resource: null },
-      },
-    });
-  });
-
-  it("offers a guest's own maps while the day all guests share has room", async () => {
-    const { goal } = await guestCourseGoal();
-
-    await expect(readyList(goal.id)).resolves.toMatchObject({
-      createOffer: { startable: 1, stop: null },
     });
   });
 

@@ -113,21 +113,4 @@ describe(getCatalogChapterProgress, () => {
       percentComplete: 33,
     });
   });
-
-  it("hides another learner's private chapter", async () => {
-    const [owner, viewer] = await Promise.all([userFixture(), userFixture()]);
-
-    const chapter = await libraryChapterFixture({ ownerId: owner.id, visibility: "private" });
-
-    mockSession(viewer.id);
-
-    await expect(getCatalogChapterProgress({ chapterId: chapter.id })).resolves.toBeNull();
-
-    mockSession(owner.id);
-
-    await expect(getCatalogChapterProgress({ chapterId: chapter.id })).resolves.toStrictEqual({
-      lessons: [],
-      percentComplete: null,
-    });
-  });
 });

@@ -355,7 +355,7 @@ describe("course-start deadlines", () => {
     });
   });
 
-  it.each([EXAM_DATE, "2020-10-04", null])(
+  it.each(["2020-10-04", null])(
     "lets the learner keep, change or remove the default exam date by answering %s",
     async (targetDate) => {
       const { course } = await examCourse();

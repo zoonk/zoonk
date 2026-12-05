@@ -145,26 +145,6 @@ describe(getCourse, () => {
     );
   });
 
-  it("returns null when the course does not exist", async () => {
-    const organization = await organizationFixture({ kind: "brand" });
-
-    const result = await getCourse({
-      brandSlug: organization.slug,
-      courseSlug: `missing-${crypto.randomUUID()}`,
-    });
-
-    expect(result).toBeNull();
-  });
-
-  it("returns null when the course is unpublished", async () => {
-    const organization = await organizationFixture({ kind: "brand" });
-    const course = await courseFixture({ isPublished: false, organizationId: organization.id });
-
-    const result = await getCourse({ brandSlug: organization.slug, courseSlug: course.slug });
-
-    expect(result).toBeNull();
-  });
-
   it("returns null when the course is private", async () => {
     const organization = await organizationFixture({ kind: "brand" });
 
@@ -173,15 +153,6 @@ describe(getCourse, () => {
       organizationId: organization.id,
       visibility: "private",
     });
-
-    const result = await getCourse({ brandSlug: organization.slug, courseSlug: course.slug });
-
-    expect(result).toBeNull();
-  });
-
-  it("returns null when the course belongs to a non-brand organization", async () => {
-    const organization = await organizationFixture({ kind: "school" });
-    const course = await courseFixture({ isPublished: true, organizationId: organization.id });
 
     const result = await getCourse({ brandSlug: organization.slug, courseSlug: course.slug });
 

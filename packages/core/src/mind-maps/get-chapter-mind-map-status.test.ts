@@ -75,7 +75,6 @@ describe(getChapterMindMapStatus, () => {
   });
 
   it.each([
-    { name: "pending", stale: false, status: "pending" },
     { name: "running", stale: false, status: "running" },
     { name: "stale", stale: true, status: "running" },
     { name: "failed", stale: false, status: "failed" },

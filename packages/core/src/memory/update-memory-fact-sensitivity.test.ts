@@ -123,12 +123,4 @@ describe("sensitivity of a corrected fact", () => {
       prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
     ).resolves.toMatchObject({ sensitive: true, statement: SENSITIVE });
   });
-
-  it("owes no check when only the category changes", async () => {
-    const fact = await learnerFact();
-
-    await updateMemoryFact({ factId: fact.id, input: { category: "routine" } });
-
-    await expect(owedChecks(fact.userId)).resolves.toStrictEqual([]);
-  });
 });

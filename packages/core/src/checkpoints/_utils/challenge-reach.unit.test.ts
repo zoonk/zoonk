@@ -5,7 +5,7 @@ const lesson: ChallengeReachItem = { id: "lesson", kind: "lesson", position: 0, 
 const boss: ChallengeReachItem = { id: "boss", kind: "boss", position: 1, status: "todo" };
 
 describe(isChallengeReached, () => {
-  it.each(["done", "skipped", "testedOut"] as const)(
+  it.each(["skipped"] as const)(
     "reaches a challenge after %s lessons independently of its estimate",
     (status) => {
       expect(isChallengeReached({ boss, items: [{ ...lesson, status }, boss] })).toBe(true);

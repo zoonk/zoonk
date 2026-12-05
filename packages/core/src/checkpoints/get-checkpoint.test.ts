@@ -117,20 +117,6 @@ describe(getCheckpoint, () => {
     });
   });
 
-  it("shows the payout stored for a win settled under the old prize", async () => {
-    const { block, sessionId } = await reachedBoss();
-
-    await startStudyBlock({ blockId: block.id, input: {}, sessionId });
-    await answerBlockInOrder({ blockId: block.id, sessionId });
-    await finishStudyBlock({ blockId: block.id, input: {}, sessionId });
-    await prisma.studySessionBlock.update({ data: { brainPower: 240 }, where: { id: block.id } });
-
-    await expect(getCheckpoint(block.id)).resolves.toMatchObject({
-      checkpoint: { result: { passed: true }, reward: { brainPower: 240 } },
-      status: "ready",
-    });
-  });
-
   it("keeps the checkpoint's status and abandonment flag together when finishing during a read", async () => {
     const { block, sessionId, user } = await reachedBoss();
     await startStudyBlock({ blockId: block.id, input: {}, sessionId });

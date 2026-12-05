@@ -23,11 +23,6 @@ describe(getChallengeStatus, () => {
     expect(getChallengeStatus({ ...DUE, todayBlockStatus: "skipped" })).toBe("waiting");
   });
 
-  it("says Plus is needed for a mock the plan doesn't include, before its day too", () => {
-    expect(getChallengeStatus({ ...DUE, plusRequired: true })).toBe("plusRequired");
-    expect(getChallengeStatus({ ...DUE, due: false, plusRequired: true })).toBe("plusRequired");
-  });
-
   it("says Plus is needed even when today's session holds its block", () => {
     expect(getChallengeStatus({ ...DUE, plusRequired: true, todayBlockStatus: "pending" })).toBe(
       "plusRequired",

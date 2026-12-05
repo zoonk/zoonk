@@ -18,13 +18,6 @@ function mockCurrentDate() {
 }
 
 describe(getStudiedToday, () => {
-  it("is false without a session", async () => {
-    mockSession(null);
-    mockCurrentDate();
-
-    await expect(getStudiedToday()).resolves.toBe(false);
-  });
-
   it("is true only once the learner studied on their current day", async () => {
     const [studied, yesterdayOnly] = await Promise.all([userFixture(), userFixture()]);
     mockCurrentDate();

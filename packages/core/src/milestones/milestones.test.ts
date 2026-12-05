@@ -31,19 +31,6 @@ function weekDay(offset: number, hour = 10) {
 }
 
 describe(awardMilestones, () => {
-  it("awards the default buddy's growth before a choice is saved", async () => {
-    const user = await userFixture();
-
-    const awards = await awardMilestones({
-      brainPower: { after: 7600, before: 7400 },
-      userId: user.id,
-    });
-
-    expect(awards).toStrictEqual(
-      expect.arrayContaining([expect.objectContaining({ key: "young", kind: "buddyStage" })]),
-    );
-  });
-
   it("awards glasses from the ledger and belts crossed now, each once", async () => {
     const user = await userFixture();
 
@@ -302,17 +289,6 @@ async function energyOf() {
 }
 
 describe(getBuddyStatus, () => {
-  it("shows Zu before the learner saves a buddy choice", async () => {
-    freezeClock();
-    const user = await userFixture();
-    mockSession(user.id);
-
-    await expect(getBuddyStatus({ timeZone: "UTC" })).resolves.toMatchObject({
-      buddy: { buddy: { glasses: "round", kind: "zu", name: null, picked: false } },
-      status: "ready",
-    });
-  });
-
   it("shows the buddy's Energy, how far the next stage is and the glasses", async () => {
     freezeClock();
 

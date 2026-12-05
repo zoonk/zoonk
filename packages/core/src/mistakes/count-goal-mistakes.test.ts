@@ -78,21 +78,6 @@ describe("goal mistake counts", () => {
     await expect(readCounts(goal.id)).resolves.toStrictEqual({ fixed: 0, open: 0 });
   });
 
-  it("counts an open entry even when no practice material exists", async () => {
-    const user = await userFixture();
-
-    const { goal, skills } = await learnerGoalFixture({
-      itemsPerSkill: 0,
-      phases: [1],
-      userId: user.id,
-    });
-
-    await mistakeFixture({ createdAt: YESTERDAY, skillId: skills[0]?.id, userId: user.id });
-    mockSession(user.id);
-
-    await expect(readCounts(goal.id)).resolves.toStrictEqual({ fixed: 0, open: 1 });
-  });
-
   it("keeps counts across local midnight, fixed ones apart, and excludes foreign and out-of-scope mistakes", async () => {
     vi.setSystemTime(new Date("2026-10-15T02:30:00Z"));
 

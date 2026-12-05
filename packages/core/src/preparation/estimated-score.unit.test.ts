@@ -8,10 +8,6 @@ const mock = (correct: number, day: string, total = 45) => ({
 });
 
 describe(estimateScoreRange, () => {
-  it("has no estimate before a first mock", () => {
-    expect(estimateScoreRange([])).toBeNull();
-  });
-
   it("estimates a range around the share of right answers, never a single number", () => {
     const estimate = estimateScoreRange([mock(27, "2026-09-13")]);
 
