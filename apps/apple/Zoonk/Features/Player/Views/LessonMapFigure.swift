@@ -438,7 +438,7 @@ private struct LessonMapClassList: View {
         VStack(alignment: .leading, spacing: 4) {
           HStack(spacing: 8) {
             LessonMapSwatch(color: entry.color)
-            Text(entry.label).typeStyle(.meta.weight(.medium))
+            Text(entry.label).typeStyle(.body.weight(.medium))
           }
           .accessibilityElement(children: .combine)
           .accessibilityAddTraits(.isHeader)
