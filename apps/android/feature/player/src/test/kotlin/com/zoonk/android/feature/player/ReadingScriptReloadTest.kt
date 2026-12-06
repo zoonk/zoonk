@@ -157,6 +157,53 @@ class ReadingScriptReloadTest {
             assertTrue(state.results.getValue(ONE).isCorrect)
         }
 
+    @Test fun aSwitchOnARetryKeepsTheLearnerOnTheRetry() =
+        runTest(dispatcher) {
+            val cache = AppCache(session, backgroundScope)
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
+            drafts.follow { DraftsChange("ana") }
+            val vm =
+                LessonPlayerViewModel(
+                    lessonId = LESSON_ID,
+                    studySessionId = null,
+                    firstAnswer = null,
+                    tapped = true,
+                    store = LessonPlayerStore(api, cache),
+                    cache = cache,
+                    sessions = session,
+                    choices = TodayChoices(drafts),
+                    drafts = drafts,
+                    saved = SavedStateHandle(),
+                )
+            vm.open(cyrillic)
+            advanceUntilIdle()
+            vm.act()
+            vm.select(LessonAnswer.Check("wrong"))
+            vm.check()
+            advanceUntilIdle()
+            vm.dispatch(LessonAction.Continue)
+            vm.select(LessonAnswer.Check("right"))
+            vm.check()
+            advanceUntilIdle()
+            vm.dispatch(LessonAction.Continue)
+            vm.dispatch(LessonAction.Continue)
+            val retry = vm.state.value!!
+            assertEquals(ONE, retry.currentStep?.id)
+            assertEquals(retry.queue.lastIndexOf(ONE), retry.position)
+
+            api.runAnswers =
+                "[${runAnswerJson(ONE, false, answer = """{"kind":"check","optionId":"wrong"}""")}," +
+                "${runAnswerJson(TWO, true, answer = """{"kind":"check","optionId":"right"}""")}]"
+            val latin = cyrillic.copy(readingScript = ReadingScript.LATN)
+            api.load = LessonLoad.Ready(latin)
+            vm.open(latin)
+            advanceUntilIdle()
+
+            val state = vm.state.value!!
+            assertEquals(ONE, state.currentStep?.id)
+            assertEquals("The learner stays on the retry, not its first copy", state.queue.lastIndexOf(ONE), state.position)
+        }
+
     @Test fun aSavedAlphabetTheLessonDoesntComeBackInFreesTheSwitchToTryAgain() =
         runTest(dispatcher) {
             val cache = AppCache(session, backgroundScope)

@@ -1207,7 +1207,8 @@ private fun ScreenMenu(
                 )
             }
             scriptSwitch?.let { latin ->
-                val saving = viewModel.scriptAsked != null
+                // An answer being checked comes back in the letters it was sent in, so the switch waits for it too.
+                val saving = viewModel.scriptAsked != null || state?.phase == LessonPhase.Checking
                 // The lesson comes back in the other letters behind the menu, so it closes to show them.
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.player_latin_letters)) },

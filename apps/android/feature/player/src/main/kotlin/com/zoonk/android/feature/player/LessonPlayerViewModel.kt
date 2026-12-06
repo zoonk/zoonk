@@ -415,7 +415,7 @@ class LessonPlayerViewModel(
             showLesson(lesson)
             return
         }
-        val shownStepId = mutableState.value?.currentStep?.id
+        val shown = mutableState.value?.shownPlace()
         work.launch {
             val restarted = start(runId.toString()) as? StartOutcome.Started ?: return@launch
             if (sessions.current != owner || admittedRunId != runId) return@launch
@@ -425,7 +425,7 @@ class LessonPlayerViewModel(
             val fresh = LessonPlayerState.initial(lesson.id, lesson.playedSteps, now = openedAt)
             mutableState.value = previous?.run?.let { fresh.copy(run = it) } ?: fresh
             runClock(restarted.run)
-            mutableState.value = playFrom(lesson, restarted.run).onScreen(shownStepId)
+            mutableState.value = playFrom(lesson, restarted.run).onScreen(shown)
             leaveOutUnanswerable(opening = true)
         }
     }
@@ -443,9 +443,17 @@ class LessonPlayerViewModel(
         openedAt = now()
     }
 
+    /** The screen in view and which time the queue shows it: a question's retry is its second. */
+    private fun LessonPlayerState.shownPlace(): Pair<String, Int>? {
+        val id = queue.getOrNull(position) ?: return null
+        return id to queue.take(position + 1).count { it == id }
+    }
+
     /** Back on the learner's screen, answered or not, even where the run alone would have taken them to the lesson's end. */
-    private fun LessonPlayerState.onScreen(stepId: String?): LessonPlayerState {
-        val index = stepId?.let(queue::indexOf)?.takeIf { it >= 0 } ?: return this
+    private fun LessonPlayerState.onScreen(place: Pair<String, Int>?): LessonPlayerState {
+        val (stepId, time) = place ?: return this
+        val places = queue.indices.filter { queue[it] == stepId }
+        val index = places.getOrNull(time - 1) ?: places.lastOrNull() ?: return this
         return copy(completion = null).enterPosition(index, openedAt)
     }
 
