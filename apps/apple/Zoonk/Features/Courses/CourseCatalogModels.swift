@@ -79,7 +79,6 @@ struct Course: Codable, Equatable, Identifiable, Sendable {
   let generationStatus: CatalogGenerationStatus
   let id: String
   let imageURL: URL?
-  let isExam: Bool
   /// The page's copy; nil until the course's details are written.
   let landingPage: CourseLandingPage?
   let language: String

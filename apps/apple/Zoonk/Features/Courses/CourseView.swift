@@ -169,7 +169,7 @@ private struct CourseHeroSection: View {
             forProfessionals: detail.course.audience == "practitioner")
         }
 
-        PlanLine(start: detail.course.isExam ? .examCourse : .course)
+        PlanLine(start: exam == nil ? .course : .examCourse)
 
         CatalogStartActions(
           courseID: detail.course.id, goal: goal, tryLessonID: detail.tryLessonID
@@ -263,16 +263,16 @@ struct PlanLine: View {
       switch start {
       case .chapter:
         Text(
-          "Zoonk builds you a study plan for each day. It fits your time and starts at this chapter.",
-          tableName: "Courses", comment: "On a chapter's page, what Zoonk does with it")
+          "We build you a study plan for each day. It fits your time and starts at this chapter.",
+          tableName: "Courses")
       case .course:
         Text(
-          "Zoonk builds you a study plan for each day. It fits your time and starts from what you already know.",
-          tableName: "Courses", comment: "On a course's page, what Zoonk does with it")
+          "We build you a study plan for each day. It fits your time and starts from what you already know.",
+          tableName: "Courses")
       case .examCourse:
         Text(
-          "Zoonk builds you a study plan for each day until your exam. It fits your time and starts from what you already know.",
-          tableName: "Courses", comment: "On an exam course's page, what Zoonk does with it")
+          "We build you a study plan for each day until your exam. It fits your time and starts from what you already know.",
+          tableName: "Courses")
       }
     }
     .typeStyle(.note)
