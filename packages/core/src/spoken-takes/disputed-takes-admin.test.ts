@@ -187,6 +187,29 @@ describe("disputed takes in Admin", () => {
     ).resolves.toMatchObject({ flaggedWords: [], label: "understandable", unscoredWords: [] });
   });
 
+  it("answers not found when the take goes while staff label it", async () => {
+    const take = await sentTake();
+    await signInStaff();
+    const findFirst = prisma.spokenTake.findFirst.bind(prisma.spokenTake);
+
+    vi.spyOn(prisma.spokenTake, "findFirst").mockImplementationOnce(
+      (args) =>
+        findFirst(args).then(async (found) => {
+          await prisma.spokenTake.delete({ where: { id: take.id } });
+          return found;
+        }) as ReturnType<typeof findFirst>,
+    );
+
+    await expect(
+      labelDisputedTakeForAdmin({
+        flaggedWords: [],
+        label: "understandable",
+        takeId: take.id,
+        unscoredWords: [],
+      }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+  });
+
   it("streams a recording to staff and logs who listened", async () => {
     const take = await sentTake();
     const staff = await signInStaff();

@@ -140,7 +140,8 @@ export async function labelDisputedTakeForAdmin(
   }
 
   const { flaggedWords, label, takeId, unscoredWords } = parsed.data;
-  const take = await findListenableTake(takeId, new Date());
+  const now = new Date();
+  const take = await findListenableTake(takeId, now);
 
   if (!take) {
     return { status: "notFound" };
@@ -153,11 +154,17 @@ export async function labelDisputedTakeForAdmin(
     return { message: problem, status: "invalid" };
   }
 
-  const labeled = await prisma.spokenTake.update({
-    data: { flaggedWords, label, labeledAt: new Date(), labeledById: staff.userId, unscoredWords },
-    include: { labeledBy: { select: { id: true, name: true } } },
-    where: { id: take.id },
+  // The learner may delete their account, or retention may end, while staff decide.
+  const { count } = await prisma.spokenTake.updateMany({
+    data: { flaggedWords, label, labeledAt: now, labeledById: staff.userId, unscoredWords },
+    where: { ...listenableTakesWhere(now), id: take.id },
   });
+
+  const labeled = count > 0 ? await findListenableTake(take.id, now) : null;
+
+  if (!labeled) {
+    return { status: "notFound" };
+  }
 
   auditDisputedTakeRead({ actor: staff, event: "label", takeId: take.id });
   return { status: "ready", take: toDisputedTakeDetail(labeled) };
