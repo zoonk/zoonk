@@ -4,6 +4,10 @@
   "visual_chart_point": "c3902376d2f7ff1e13ef6d08395165be6dc0ca9790435a497c617db52ac928bd",
   "visual_chart_series_value": "75a74231ef712715a61375dbd1f9905d0ee445aa94ffb7a7dbdf9c13fa65e0f3",
   "visual_chart_summary": "a31f1c8eee7abcbe41933c69748a4893be3074b88ae67e3dbbf31f71e1ef22fd",
+  "visual_map_enlarge": "9211ff7d031e233d58de1cd7967febe1d6b9ae621c93647f4fb7498b53fbc5ce",
+  "visual_map_fit": "b962e6557d2becb227f346eab442250db615cbbd478e882e30fa2dd2bdd983b9",
+  "visual_map_zoom_in": "50d012e3d0a46eaf2441ddc5e6a30e8bc786b5912a65080e3588aef581aedbc1",
+  "visual_map_zoom_out": "86f8b0cb555eab0c16b09066f1990ce672f310d01228347abaaf14f9ed39f918",
   "visual_plot_horizontal_axis": "79b3054f9dc1376ccb9ac7944e8b2cd0b77831d0e9835f1025b0c9763f0006c6",
   "visual_plot_point": "86a9c32de32478da7acfb032204b7d5b445c70dc46897ac0bb20c627171f9fd7",
   "visual_plot_references": "34e78daeb02afc4fefce871d62ff706961d8a4b6f99dd9def4b91604ae887ea4",
@@ -27,4 +31,12 @@
     <string name="visual_plot_point">%1$s %2$s, %3$s %4$s</string>
     <!-- A plot's dashed reference lines read aloud, such as a target or a limit: each line's name with its value (%1$s). -->
     <string name="visual_plot_references">기준선: %1$s</string>
+    <!-- The button at the end of a map's title row that opens the map full screen to zoom in. -->
+    <string name="visual_map_enlarge">지도 크게 보기</string>
+    <!-- On a map opened full screen: the button that zooms in. -->
+    <string name="visual_map_zoom_in">확대</string>
+    <!-- On a map opened full screen: the button that zooms out. -->
+    <string name="visual_map_zoom_out">축소</string>
+    <!-- On a map opened full screen: the button that puts the whole map back in view. -->
+    <string name="visual_map_fit">화면에 맞추기</string>
 </resources>

@@ -277,7 +277,7 @@ internal fun GuessHookView(
         // On a spread the question heads the learner's page, right over the answers it asks for.
         question = {
             Column(verticalArrangement = Arrangement.spacedBy(QUESTION_PART_SPACING)) {
-                if (part.showsScreen) LessonStepVisual(guess.visual)
+                if (part.showsScreen) LessonStepVisual(guess.visual, compact = true)
                 if (part.showsTurn) QuestionText(guess.question)
             }
         },
@@ -529,7 +529,7 @@ internal fun CheckView(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 screen.step?.let { StepPicture(it, PictureFrame.Question) }
                 ContextText(check.context)
-                LessonStepVisual(check.visual)
+                LessonStepVisual(check.visual, compact = true)
             }
         }
 
@@ -623,7 +623,7 @@ internal fun TypedAnswerView(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (inOwnWords) Eyebrow(stringResource(R.string.player_in_your_own_words), icon = R.drawable.ic_edit)
                 ContextText(typed.context)
-                LessonStepVisual(typed.visual)
+                LessonStepVisual(typed.visual, compact = true)
                 QuestionText(typed.question)
             }
         }

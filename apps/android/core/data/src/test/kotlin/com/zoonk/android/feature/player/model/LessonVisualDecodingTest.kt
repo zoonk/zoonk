@@ -60,10 +60,37 @@ class LessonVisualDecodingTest {
     }
 
     @Test
+    fun readsAMapWithItsClassesLowestFirstAndARegionWithoutAValue() {
+        val map = visual(MAP) as LessonVisual.Map
+
+        assertEquals("brazil-states", map.baseMapId)
+        assertEquals(LessonVisual.Map.Scale.Ranges, map.scale)
+        assertEquals(listOf("Até 5%", "Mais de 5%"), map.classes.map { it.label })
+        assertEquals(
+            LessonVisual.Map.Region("BR-SP", "São Paulo", 2.9),
+            map.classes
+                .first()
+                .regions
+                .single(),
+        )
+        assertNull(map.classes.last().upTo)
+        assertEquals("IBGE, Censo 2022", map.source)
+    }
+
+    @Test
+    fun aLessonStepCarriesItsMap() {
+        val step = step("""{"kind":"explanation","content":{"text":"Onde se lê menos.","visual":$MAP}}""")
+
+        val explanation = (step.content as StepContent.Explanation).content
+
+        assertEquals(visual(MAP), explanation.visual?.recode<StepVisual, LessonVisual>())
+    }
+
+    @Test
     fun aKindThisVersionDoesntKnowDrawsNothingInsteadOfFailingItsLesson() {
         val step =
             step(
-                """{"kind":"explanation","content":{"text":"Rivers run downhill.","visual":{"kind":"map","title":"Rivers","regions":[]}}}""",
+                """{"kind":"explanation","content":{"text":"Rivers run downhill.","visual":{"kind":"diagram","title":"Rivers","parts":[]}}}""",
             )
 
         val explanation = (step.content as StepContent.Explanation).content
@@ -90,7 +117,7 @@ class LessonVisualDecodingTest {
 
     @Test
     fun aVisualWrittenBackReadsTheSame() {
-        listOf(visual(CHART), visual(PLOT), LessonVisual.Unknown).forEach { visual ->
+        listOf(visual(CHART), visual(PLOT), visual(MAP), LessonVisual.Unknown).forEach { visual ->
             assertEquals(visual, ApiJson.encodeToJsonElement<LessonVisual>(visual).recode<JsonElement, LessonVisual>())
         }
     }
@@ -130,4 +157,12 @@ private const val PLOT =
      "series":[{"name":"Fill weight","mark":"lineWithPoints","points":[{"x":1,"y":499.8,"label":null},{"x":2,"y":503.8,"label":"Spike"}]},
        {"name":"Spec","mark":"points","points":[{"x":1.5,"y":500,"label":null}]}],
      "references":[{"label":"Upper limit","y":503},{"label":"Lower limit","y":497}],"source":null}
+    """
+
+private const val MAP =
+    """
+    {"kind":"map","title":"Taxa de analfabetismo por estado, 2022","baseMapId":"brazil-states","scale":"ranges","unit":"%",
+     "classes":[{"label":"Até 5%","upTo":5,"regions":[{"id":"BR-SP","name":"São Paulo","value":2.9}]},
+       {"label":"Mais de 5%","upTo":null,"regions":[{"id":"BR-AL","name":"Alagoas","value":17.7}]}],
+     "source":"IBGE, Censo 2022"}
     """

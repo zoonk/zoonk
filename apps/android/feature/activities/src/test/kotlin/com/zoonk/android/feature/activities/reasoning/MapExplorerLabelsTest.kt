@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.feature.activities.ActivityFixtures
+import com.zoonk.android.feature.maps.FixtureBaseMaps
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertNotNull
@@ -27,8 +28,9 @@ class MapExplorerLabelsTest {
     @Test fun londonExploreKeepsBroadStreetOnItsLineAt320DpAndTwiceTheTextSize() {
         val explore = (ActivityFixtures.exploreStep("mapExplorer").content as StepContent.Explanation).explore!!
         val content = explore.content as MapExplorerContent
-        val map = explore.baseMap!!.toBaseMap()
-        val frame = layoutPins(map.drawing, content.value.fields.places, 288.0)
+        val baseMap = explore.baseMap!!
+        val map = FixtureBaseMaps.drawn(baseMap.baseMapId)
+        val frame = layoutPins(map.drawing, baseMap.places, content.value.fields.places, 288.0)
         lateinit var labels: MapLabelsLayout
         rule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(3f, 2f)) {

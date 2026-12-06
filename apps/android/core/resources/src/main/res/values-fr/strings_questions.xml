@@ -43,6 +43,7 @@
   "questions_set_place_audio": "0cb1e6c34d76db93e1971b026d5c75520f9fc08639c3155a1f35493268f94f03",
   "questions_set_place_case": "481bd1ae7faad6c7cb4b7b9db548e5f0f96931a091220aad85a8059d538a5325",
   "questions_set_place_chart": "b175089c78fff89c711985fdb15ae56a4a3771a3df16d0099a5d4a6d08d9d35b",
+  "questions_set_place_map": "d00fd59077d1c8479e4cf0c5f4a9c1430b3ded21f5e718c09614180d4149c24c",
   "questions_set_place_text": "8f40b551f9766a73f0ad65313baa77d2c0959b4b9210836754cae025d818b656",
   "questions_show_less": "3744519e9aef79e4a5e0165d427567941600157159ede7181ee0879b6ce94269",
   "questions_true": "df5b826e552559aa97bace36cb21e20d0404117b8822414b1c8cc0fefc340c7f",
@@ -107,6 +108,7 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_audio">Question %1$d sur %2$d pour cet enregistrement</string>
     <string name="questions_set_place_case">Question %1$d sur %2$d pour ce cas</string>
     <string name="questions_set_place_chart">Question %1$d sur %2$d pour ce graphique</string>
+    <string name="questions_set_place_map">Question %1$d sur %2$d de cette carte</string>
     <string name="questions_set_place_text">Question %1$d sur %2$d pour ce texte</string>
     <string name="questions_placement_note">Ton plan s’affine. Une erreur ici n’est jamais ajoutée à ton carnet.</string>
     <!-- %1$s names the exam and year the question was printed in. -->

@@ -1,8 +1,5 @@
 package com.zoonk.android.feature.mindmaps
 
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -34,13 +31,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -48,10 +42,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -60,7 +51,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
@@ -76,6 +66,9 @@ import com.zoonk.android.ui.components.ICON_BUTTON_SHAPE
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.PanZoom
+import com.zoonk.android.ui.components.fitSide
+import com.zoonk.android.ui.components.panZoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.scaffold.BeforeFold
@@ -88,7 +81,6 @@ import com.zoonk.api.models.MindMapImage
 import com.zoonk.api.models.MindMapOutline
 import com.zoonk.api.models.SavedMindMapKind
 import java.util.UUID
-import kotlin.math.exp
 
 /** A ready map: its picture, unless that failed its check twice, and its words. */
 internal data class ViewedMap(
@@ -204,7 +196,7 @@ internal fun MindMapViewer(
     onSave: (() -> Unit)?,
     onBookmark: (() -> Unit)? = null,
 ) {
-    var view by rememberSaveable(stateSaver = PAN_ZOOM_SAVER) { mutableStateOf(PanZoom.FIT) }
+    var view by rememberSaveable(stateSaver = PanZoom.Saver) { mutableStateOf(PanZoom.FIT) }
     var frame by remember { mutableStateOf(Size.Zero) }
     var asText by rememberSaveable { mutableStateOf(false) }
     val image = map.image
@@ -246,9 +238,9 @@ internal fun MindMapViewer(
                         BeforeFold { beforeFold ->
                             ZoomControls(
                                 scale = view.scale,
-                                onZoomOut = { view = view.zoomAt(frame, Offset.Zero, view.scale / PanZoom.ZOOM_STEP) },
+                                onZoomOut = { view = view.zoomedOut(frame) },
                                 onFit = { view = PanZoom.FIT },
-                                onZoomIn = { view = view.zoomAt(frame, Offset.Zero, view.scale * PanZoom.ZOOM_STEP) },
+                                onZoomIn = { view = view.zoomedIn(frame) },
                                 modifier = beforeFold,
                             )
                         }
@@ -335,54 +327,7 @@ private fun ZoomFrame(
     Box(
         modifier =
             modifier
-                .clipToBounds()
-                .onSizeChanged {
-                    onFrame(it.toSize())
-                    onView(view().clamped(it.toSize()))
-                }.pointerInput(Unit) {
-                    detectTransformGestures { centroid, pan, zoom, _ ->
-                        val point = centroid - Offset(size.width / 2f, size.height / 2f)
-                        val current = view()
-                        onView(current.zoomAt(frame(), point, current.scale * zoom).panBy(frame(), pan))
-                    }
-                }.pointerInput(Unit) {
-                    detectTapGestures(
-                        onDoubleTap = { tap ->
-                            val current = view()
-                            val point = tap - Offset(size.width / 2f, size.height / 2f)
-                            onView(if (current.scale > 1f) PanZoom.FIT else current.zoomAt(frame(), point, PanZoom.DOUBLE_TAP_SCALE))
-                        },
-                    )
-                }.pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            if (event.type != PointerEventType.Scroll) continue
-                            val change = event.changes.first()
-                            val point = change.position - Offset(size.width / 2f, size.height / 2f)
-                            val current = view()
-                            onView(current.zoomAt(frame(), point, current.scale * exp(-change.scrollDelta.y * WHEEL_ZOOM)))
-                            change.consume()
-                        }
-                    }
-                }.onKeyEvent { event ->
-                    if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                    val current = view()
-                    val bounds = frame()
-                    val next =
-                        when (event.key) {
-                            Key.Plus, Key.Equals, Key.NumPadAdd -> current.zoomAt(bounds, Offset.Zero, current.scale * PanZoom.ZOOM_STEP)
-                            Key.Minus, Key.NumPadSubtract -> current.zoomAt(bounds, Offset.Zero, current.scale / PanZoom.ZOOM_STEP)
-                            Key.Zero, Key.NumPad0 -> PanZoom.FIT
-                            Key.DirectionUp -> current.panBy(bounds, Offset(0f, ARROW_STEP))
-                            Key.DirectionDown -> current.panBy(bounds, Offset(0f, -ARROW_STEP))
-                            Key.DirectionLeft -> current.panBy(bounds, Offset(ARROW_STEP, 0f))
-                            Key.DirectionRight -> current.panBy(bounds, Offset(-ARROW_STEP, 0f))
-                            else -> null
-                        }
-                    next?.let(onView)
-                    next != null
-                }.focusable()
+                .panZoom(view, onView, frame, onFrame)
                 .semantics {
                     contentDescription = description
                     role = Role.Image
@@ -464,16 +409,6 @@ private fun ZoomControls(
     }
 }
 
-private val PAN_ZOOM_SAVER =
-    listSaver<PanZoom, Float>(
-        save = { listOf(it.scale, it.x, it.y) },
-        restore = { PanZoom(it[0], it[1], it[2]) },
-    )
-
 /** Main's aside from 72rem, as wide as the app's asides. */
 private val OUTLINE_BESIDE_FROM = 840.dp
 private val OUTLINE_WIDTH = 320.dp
-
-/** A wheel notch zooms by about a fifth, as on main. */
-private const val WHEEL_ZOOM = 0.2f
-private const val ARROW_STEP = 80f

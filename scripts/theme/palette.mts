@@ -52,6 +52,11 @@ export const PALETTE_TOKENS = [
   "viz-series-4",
   "viz-series-5",
   "viz-series-6",
+  "viz-step-1",
+  "viz-step-2",
+  "viz-step-3",
+  "viz-step-4",
+  "viz-step-5",
   "viz-grid",
 ] as const;
 

@@ -4,6 +4,7 @@ import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.apiHttpClient
 import com.zoonk.android.data.startOnLoopback
+import com.zoonk.android.feature.maps.UnreachableBaseMaps
 import com.zoonk.android.feature.onboarding.setup.LevelChoice
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -23,7 +24,7 @@ class CourseStartApiTest {
     @Before
     fun start() {
         server.startOnLoopback()
-        api = LiveOnboardingApi(ApiClients(server.url("/v1/"), apiHttpClient()))
+        api = LiveOnboardingApi(ApiClients(server.url("/v1/"), apiHttpClient()), UnreachableBaseMaps)
     }
 
     @After

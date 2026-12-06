@@ -15,4 +15,12 @@
     <string name="visual_plot_point">%1$s %2$s, %3$s %4$s</string>
     <!-- A plot's dashed reference lines read aloud, such as a target or a limit: each line's name with its value (%1$s). -->
     <string name="visual_plot_references">Reference lines: %1$s</string>
+    <!-- The button at the end of a map's title row that opens the map full screen to zoom in. -->
+    <string name="visual_map_enlarge">Enlarge map</string>
+    <!-- On a map opened full screen: the button that zooms in. -->
+    <string name="visual_map_zoom_in">Zoom in</string>
+    <!-- On a map opened full screen: the button that zooms out. -->
+    <string name="visual_map_zoom_out">Zoom out</string>
+    <!-- On a map opened full screen: the button that puts the whole map back in view. -->
+    <string name="visual_map_fit">Fit to screen</string>
 </resources>

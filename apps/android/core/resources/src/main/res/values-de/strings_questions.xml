@@ -43,6 +43,7 @@
   "questions_set_place_audio": "aae4048a94645da7e7f4729036d0d358d93074290347a87163e715afd637b3c6",
   "questions_set_place_case": "8c91d0b034ac276cbcebae9933c71a8528348136fcc895f53c68077cd6a8cd25",
   "questions_set_place_chart": "4975c43ae9ad369e83aef9605253dc90516edf98e39954bc4781514c8a01db52",
+  "questions_set_place_map": "ea06c5bf7f8770cac2653bd5dfe01462922cfb88f1a622b2c53d0267218e7a64",
   "questions_set_place_text": "e90a6a9013c7f7eacbb352432a1d7e85c3503573ca404add0147fc8b314fa0fe",
   "questions_show_less": "aea18fc70677bd45f1fcdad1688dc6a628d1326217cdf014c3d00f6564d6525f",
   "questions_true": "617e712d49ffc3f15d2a19f08f1706738ffc0f1d6eac8244f1e0d6e1aee07573",
@@ -104,6 +105,7 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_audio">Frage %1$d von %2$d zu dieser Aufnahme</string>
     <string name="questions_set_place_case">Frage %1$d von %2$d zu diesem Fall</string>
     <string name="questions_set_place_chart">Frage %1$d von %2$d zu diesem Diagramm</string>
+    <string name="questions_set_place_map">Frage %1$d von %2$d auf dieser Karte</string>
     <string name="questions_set_place_text">Frage %1$d von %2$d zu diesem Text</string>
     <string name="questions_placement_note">Wir stimmen deinen Plan genauer ab. Eine falsche Antwort wird hier nicht als Fehler gespeichert.</string>
     <!-- %1$s names the exam and year the question was printed in. -->

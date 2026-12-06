@@ -4,6 +4,10 @@
   "visual_chart_point": "1eab1f96c90f161eda164c04cd3dbe300269390e17b9fbd3d5d374e6943d5d79",
   "visual_chart_series_value": "b7386157eab1421745f65805c497e9283aea99112e2249708996ea4c47922562",
   "visual_chart_summary": "ccf1cd475815216c06ca686525fbd1bcb715bbafc52d0194d36f51cefa7c1915",
+  "visual_map_enlarge": "981840ded643088b43feb32657b0533f6d33dde64b96fd3b0c897ccc2edd6321",
+  "visual_map_fit": "2f7e0a5a6becf16d335ac6cd78e90b23d0627f418843f9d34d738a2dd0b7963d",
+  "visual_map_zoom_in": "ae5d82913813d635bc0111e31aa35dec4ae93a978f6493f2b391ec880ce2e07f",
+  "visual_map_zoom_out": "8b76b57dbdb552d793dddd1ebe74c2c76f9308011e7c20a1aab2ecfc1e05c04e",
   "visual_plot_horizontal_axis": "ca2814d1be4508f4c9921b740a575f84f563ac0f81be6fdb701c5c02a1498019",
   "visual_plot_point": "bbda4982f6de6b89d4dd5f3bccfad9bf21c5ef13ebbabea8942cfd8cd71b3ba6",
   "visual_plot_references": "c615689d56f0fa56274576d670e4fa888a80a9dcd7aed7d1f5c89beb110c6f4d",
@@ -27,4 +31,12 @@
     <string name="visual_plot_point">%1$s %2$s, %3$s %4$s</string>
     <!-- A plot's dashed reference lines read aloud, such as a target or a limit: each line's name with its value (%1$s). -->
     <string name="visual_plot_references">Líneas de referencia: %1$s</string>
+    <!-- The button at the end of a map's title row that opens the map full screen to zoom in. -->
+    <string name="visual_map_enlarge">Ampliar mapa</string>
+    <!-- On a map opened full screen: the button that zooms in. -->
+    <string name="visual_map_zoom_in">Acercar</string>
+    <!-- On a map opened full screen: the button that zooms out. -->
+    <string name="visual_map_zoom_out">Alejar</string>
+    <!-- On a map opened full screen: the button that puts the whole map back in view. -->
+    <string name="visual_map_fit">Ajustar a la pantalla</string>
 </resources>
