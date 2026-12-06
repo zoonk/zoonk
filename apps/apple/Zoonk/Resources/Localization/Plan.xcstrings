@@ -11697,65 +11697,6 @@
         }
       }
     },
-    "A live call where you get your point across" : {
-      "comment" : "What a language unit's challenge is, under its row",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Live-Gespräch, in dem du dich verständlich machst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una llamada en vivo en la que te haces entender"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un appel en direct pour te faire comprendre"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una conversazione in tempo reale in cui ti fai capire"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "言いたいことを伝えるリアルタイムの会話"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "하고 싶은 말을 전하는 실시간 대화"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rozmowa na żywo, w której jasno się wyrażasz"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma conversa ao vivo para você se fazer entender"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kendini ifade ettiğin canlı bir sohbet"
-          }
-        }
-      }
-    },
     "A short lesson shows how, right before you need it." : {
       "localizations" : {
         "de" : {
@@ -29057,65 +28998,6 @@
         }
       }
     },
-    "Questions on this phase, with no hints" : {
-      "comment" : "What the Trickster is, under its row",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fragen zu dieser Phase ohne Hinweise"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preguntas sobre esta fase, sin pistas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Des questions sur cette phase, sans indice"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Domande su questa fase, senza suggerimenti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このフェーズの問題をヒントなしで解きます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 단계의 문제를 힌트 없이 풀어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pytania z tego etapu, bez podpowiedzi"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perguntas desta fase, sem dicas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu aşamayla ilgili ipucusuz sorular"
-          }
-        }
-      }
-    },
     "Reading" : {
       "comment" : "A language skill",
       "localizations" : {
@@ -31061,7 +30943,6 @@
       }
     },
     "Skipped · you already know it" : {
-      "comment" : "A chapter the learner tested out of",
       "localizations" : {
         "de" : {
           "stringUnit" : {
