@@ -24,7 +24,10 @@ const planUnitCallSchema = z.object({
     }),
   characterName: z.string().optional(),
   locked: z.boolean(),
-  minutes: z.int().positive(),
+  minutes: z
+    .int()
+    .positive()
+    .meta({ description: "Minutes the call takes from its study day, as Today counts it" }),
   planItemId: uuidSchema().nullable(),
   scenarioTitle: z.string().optional(),
   state: z.enum(["todo", "done", "skipped"]),
