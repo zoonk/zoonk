@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { createGoals } from "./create-goals";
 import { getGoal } from "./get-goal";
-import { type GoalDraft } from "./goal-contract";
+import { type GoalDraft, goalCreateInputSchema } from "./goal-contract";
 import { listCurrentUserGoals } from "./list-current-user-goals";
 
 /** Before other tests' learning events, so their pace never changes these plans. */
