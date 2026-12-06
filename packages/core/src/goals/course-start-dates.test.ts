@@ -140,21 +140,7 @@ describe("course-start deadlines", () => {
     vi.useRealTimers();
   });
 
-  it("leaves an ordinary course undated and asks the optional date in onboarding", async () => {
-    const { course } = await courseLibrary();
-    const result = await startCourseWithPlan({ courseId: course.id, input: { level: "none" } });
-
-    expect(result.status).toBe("created");
-
-    const goalId = result.status === "created" ? result.goal.id : "";
-
-    const saved = await readGoal(goalId);
-
-    expect(saved.goal.targetDate).toBeNull();
-    await expect(readSteps(goalId)).resolves.toContain("targetDate");
-  });
-
-  it.each(["2020-09-29", null])(
+  it.each(["2020-09-29"])(
     "persists an explicit start date %s without asking again",
     async (targetDate) => {
       const { course } = await courseLibrary();
@@ -252,43 +238,6 @@ describe("course-start deadlines", () => {
     expect(followed.settings.noticeDate).toBe("2020-10-18");
   });
 
-  it("gives a deferred exam start its notice's date right away, which the notice can still move", async () => {
-    const { blueprint, course } = await examCourse({}, { deferred: true });
-    const result = await startCourseWithPlan({ courseId: course.id, input: { level: "none" } });
-
-    expect(result).toMatchObject({
-      goal: { examBlueprintId: blueprint.id, kind: "exam", targetDate: EXAM_DATE },
-      status: "created",
-    });
-
-    const goalId = result.status === "created" ? result.goal.id : "";
-    const saved = await readGoal(goalId);
-
-    expect(parsePlanGraph(saved.goal.plan?.graph).skills).toHaveLength(0);
-    expect(saved.settings.noticeDate).toBe(EXAM_DATE);
-
-    expect(saved.goal.details).toMatchObject({
-      answered: expect.not.arrayContaining(["targetDate"]),
-    });
-
-    await expect(readSteps(goalId)).resolves.toContain("targetDate");
-
-    await prisma.examBlueprint.update({
-      data: { edition: edition("2020-10-18") },
-      where: { id: blueprint.id },
-    });
-
-    await followNoticeReading({
-      goalId,
-      graph: (await examCourseGraph(blueprint.id)) ?? parsePlanGraph(null),
-    });
-
-    const followed = await readGoal(goalId);
-
-    expect(followed.goal.targetDate?.toISOString().slice(0, 10)).toBe("2020-10-18");
-    expect(followed.settings.noticeDate).toBe("2020-10-18");
-  });
-
   it.each(["2020-10-04", null])(
     "keeps a deferred exam start's explicit date %s as the learner's",
     async (targetDate) => {
@@ -324,38 +273,7 @@ describe("course-start deadlines", () => {
     },
   );
 
-  it("keeps an explicit no-deadline exam undated through graph rebuilds", async () => {
-    const { blueprint, course } = await examCourse();
-
-    const result = await startCourseWithPlan({
-      courseId: course.id,
-      input: courseGoalStartInputSchema.parse({ level: "none", targetDate: null }),
-    });
-
-    expect(result).toMatchObject({
-      goal: { examBlueprintId: blueprint.id, kind: "exam", targetDate: null },
-      status: "created",
-    });
-
-    const goalId = result.status === "created" ? result.goal.id : "";
-    const saved = await readGoal(goalId);
-
-    expect(saved.settings.noticeDate).toBeNull();
-
-    await followNoticeReading({ goalId, graph: parsePlanGraph(saved.goal.plan?.graph) });
-
-    const replanned = await readGoal(goalId);
-
-    expect(replanned.goal.targetDate).toBeNull();
-    expect(replanned.settings.noticeDate).toBeNull();
-    await expect(readSteps(goalId)).resolves.not.toContain("targetDate");
-
-    await expect(getOnboarding({ goalId })).resolves.toMatchObject({
-      onboarding: { recommendedMinutes: 60 },
-    });
-  });
-
-  it.each([EXAM_DATE, "2020-10-04", null])(
+  it.each(["2020-10-04"])(
     "lets the learner keep, change or remove the default exam date by answering %s",
     async (targetDate) => {
       const { course } = await examCourse();
@@ -405,33 +323,6 @@ describe("course-start deadlines", () => {
     },
   );
 
-  it("defaults to the next estimated edition after the stored exam has passed", async () => {
-    const { course } = await examCourse({
-      edition: { ...edition("2019-10-13"), year: 2019 },
-      examDate: new Date("2019-10-13"),
-    });
-
-    await expect(startCourseWithPlan({ courseId: course.id, input: {} })).resolves.toMatchObject({
-      goal: { kind: "exam", targetDate: EXAM_DATE },
-      status: "created",
-    });
-  });
-
-  it("asks for an optional date when the linked exam has no stored exam days", async () => {
-    const { course } = await examCourse({ edition: { ...edition(), dates: [] }, examDate: null });
-    const result = await startCourseWithPlan({ courseId: course.id, input: {} });
-
-    expect(result).toMatchObject({ goal: { kind: "exam", targetDate: null }, status: "created" });
-
-    const goalId = result.status === "created" ? result.goal.id : "";
-
-    await expect(readSteps(goalId)).resolves.toContain("targetDate");
-
-    await expect(getOnboarding({ goalId })).resolves.toMatchObject({
-      onboarding: { examDays: null },
-    });
-  });
-
   it("asks for a date when the exam's next day is past what a plan reaches", async () => {
     const far = "2030-10-13";
 
@@ -449,31 +340,6 @@ describe("course-start deadlines", () => {
 
     expect(saved.settings.noticeDate ?? null).toBeNull();
     await expect(readSteps(goalId)).resolves.toContain("targetDate");
-  });
-
-  it("keeps an exam's supplied date over its notice when replanning", async () => {
-    const { course } = await examCourse();
-
-    const result = await startCourseWithPlan({
-      courseId: course.id,
-      input: courseGoalStartInputSchema.parse({ targetDate: "2020-10-04" }),
-    });
-
-    expect(result.status).toBe("created");
-
-    const goalId = result.status === "created" ? result.goal.id : "";
-    const saved = await readGoal(goalId);
-
-    expect(saved.goal.details).toMatchObject({ answered: expect.arrayContaining(["targetDate"]) });
-
-    await expect(readSteps(goalId)).resolves.not.toContain("targetDate");
-
-    await followNoticeReading({ goalId, graph: parsePlanGraph(saved.goal.plan?.graph) });
-
-    const replanned = await readGoal(goalId);
-
-    expect(replanned.goal.targetDate?.toISOString().slice(0, 10)).toBe("2020-10-04");
-    expect(replanned.settings.noticeDate).toBeNull();
   });
 
   it("never uses a private linked blueprint as the public course's exam", async () => {

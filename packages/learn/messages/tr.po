@@ -317,7 +317,6 @@ msgstr "Devam et"
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/challenge/challenge-footer.tsx
-#: src/conversation/tutor-feature-offers.tsx
 #: src/explain/explain-waiting.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/language/conversation/checkpoint-call-preparing.tsx
@@ -1637,6 +1636,7 @@ msgid "Hi! I'm {name}, your AI study buddy. Tell me what you want to learn, and 
 msgstr "Merhaba! Ben {name}, yapay zekâ destekli ders arkadaşın. Ne öğrenmek istediğini söyle, planını hazırlayayım."
 
 #: src/buddies/buddy-goal-start.tsx
+#: src/conversation/tutor-feature-offers.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
 msgctxt "UTU-oM"
 msgid "Build my plan"
@@ -3041,6 +3041,12 @@ msgstr "{correct, number}/{total, number} doğru"
 msgctxt "_b0lor"
 msgid "A ready course in the catalog"
 msgstr "Katalogda hazır bir kurs"
+
+#: src/conversation/tutor-feature-offers.tsx
+#: src/onboarding/entry/goal-outcomes.tsx
+msgctxt "Q25Oon"
+msgid "New goal"
+msgstr "Yeni hedef"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "Vxd4E_"
@@ -6530,6 +6536,14 @@ msgid "The rule"
 msgstr "Kural"
 
 #: src/language/pattern/pattern-drill.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/session/question-block/question-feedback.tsx
+#: src/wait/wait-quiz.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "Cevap geri bildirimi"
+
+#: src/language/pattern/pattern-drill.tsx
 msgctxt "27c7dl"
 msgid "You've got this rule."
 msgstr "Bu kuralı öğrendin."
@@ -6690,14 +6704,6 @@ msgstr "Bugün tekrar söylemen gereken kelime yok"
 msgctxt "FHcsbc"
 msgid "Words that were hard to say come back here."
 msgstr "Söylemesi zor gelen kelimeler burada yeniden karşına çıkar."
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/questions/choice-question.tsx
-#: src/session/question-block/question-feedback.tsx
-#: src/wait/wait-quiz.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "Cevap geri bildirimi"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "kA_8QW"
@@ -9046,11 +9052,6 @@ msgstr "Açıkla"
 msgctxt "lYNT_n"
 msgid "We'll write you a short explanation that takes about 5 minutes to read."
 msgstr "Yaklaşık 5 dakikada okuyabileceğin kısa bir açıklama hazırlayacağız."
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "Q25Oon"
-msgid "New goal"
-msgstr "Yeni hedef"
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "dXKhtW"

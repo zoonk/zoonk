@@ -32,10 +32,13 @@ describe(splitSpokenText, () => {
     expect(parts.join(" ")).toBe(sentence.repeat(12).trim());
   });
 
-  it("splits languages written without spaces", () => {
+  it("splits Japanese into parts under a minute to say, like English ones", () => {
     const sentence = "図書館は九時に開きます。";
+    const parts = splitSpokenText({ locale: "ja", text: sentence.repeat(60) });
 
-    expect(splitSpokenText({ locale: "ja", text: sentence.repeat(60) }).length).toBeGreaterThan(1);
+    expect(parts.length).toBeGreaterThan(1);
+    expect(parts.every((part) => part.length <= 160)).toBe(true);
+    expect(parts.join("")).toBe(sentence.repeat(60));
   });
 });
 

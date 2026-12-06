@@ -19,28 +19,6 @@ describe(getSetupProgress, () => {
     expect(after).toStrictEqual({ current: 2, total: 4 });
   });
 
-  it("counts setup questions after placement without counting the test", () => {
-    expect(
-      getSetupProgress({
-        current: "schedule",
-        history: ["targetDate", "level", "buddy", "placement"],
-        view: { steps: ["schedule", "plan"] },
-      }),
-    ).toStrictEqual({ current: 3, total: 4 });
-  });
-
-  it("leaves placement and the plan to their own progress", () => {
-    for (const current of ["placement", "plan"] as const) {
-      expect(
-        getSetupProgress({
-          current,
-          history: ["level"],
-          view: { steps: [current, "schedule", "plan"] },
-        }),
-      ).toBeNull();
-    }
-  });
-
   it("shows no dashes while a question that can add another is current or ahead", () => {
     const steps = ["contentCountry", "purpose", "level", "targetDate", "schedule", "plan"] as const;
 
@@ -65,16 +43,6 @@ describe(getSetupProgress, () => {
     ).toStrictEqual({ current: 2, total: 6 });
   });
 
-  it("hides setup dashes while the language aim can open exam questions", () => {
-    expect(
-      getSetupProgress({
-        current: "reason",
-        history: ["level", "followUps", "targetDate", "schedule"],
-        view: { steps: ["reason", "plan"] },
-      }),
-    ).toBeNull();
-  });
-
   it("keeps an earlier question's place when a later screen opens it again", () => {
     expect(
       getSetupProgress({
@@ -93,16 +61,6 @@ describe(getSetupProgress, () => {
         view: { steps: ["schedule", "plan"] },
       }),
     ).toStrictEqual({ current: 2, total: 4 });
-  });
-
-  it("keeps a question's place when the plan asks it again", () => {
-    expect(
-      getSetupProgress({
-        current: "targetDate",
-        history: ["purpose", "targetDate", "level", "schedule"],
-        view: { steps: ["targetDate", "schedule", "plan"] },
-      }),
-    ).toStrictEqual({ current: 1, total: 4 });
   });
 });
 

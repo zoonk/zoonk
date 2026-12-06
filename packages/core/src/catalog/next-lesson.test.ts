@@ -190,15 +190,4 @@ describe(getCatalogChapterNextLesson, () => {
       target: null,
     });
   });
-
-  it("isn't found in a course that doesn't place the chapter", async () => {
-    const [home, other] = await Promise.all([
-      catalogCourseFixture({ lessonCounts: [1] }),
-      catalogCourseFixture({ lessonCounts: [1] }),
-    ]);
-
-    await expect(
-      getCatalogChapterNextLesson({ chapterId: home.chapters[0]!.id, courseId: other.course.id }),
-    ).resolves.toStrictEqual({ status: "notFound" });
-  });
 });

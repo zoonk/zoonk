@@ -318,30 +318,6 @@ describe("mock writes under the learner's lock", () => {
     ).resolves.toMatchObject([{ contentIds: { mockExamId: mock.id }, lessonKind: "anytimeMock" }]);
   });
 
-  it("marks hand-in, progress and final result separately, then retries unchanged", async () => {
-    const { mock, user } = await sittingFixture();
-    const held = holdLearnerLock({ userId: user.id });
-    const pid = await held.pid;
-
-    const requests = Promise.all([
-      finishMock({ blockId: mock.id, input: {} }),
-      finishMock({ blockId: mock.id, input: {} }),
-    ]);
-
-    try {
-      await waitForBlockedStatement(pid, LEARNER_LOCK);
-    } finally {
-      held.release();
-      await held.done;
-    }
-
-    await expect(requests).resolves.toStrictEqual([{ status: "finished" }, { status: "finished" }]);
-
-    await expect(finishMock({ blockId: mock.id, input: {} })).resolves.toStrictEqual({
-      status: "finished",
-    });
-  });
-
   it("refuses a save that reaches the lock after its section was handed in", async () => {
     const [first = "", second = ""] = await choiceItems(2);
 

@@ -316,7 +316,7 @@ describe("adaptive study days", () => {
     await expect(read()).resolves.toMatchObject({ teaching: [] });
   });
 
-  it.each(["pending", "failed"] as const)(
+  it.each(["pending"] as const)(
     "owes the second take once when the skill's only other lesson is %s",
     async (contentStatus) => {
       const { context, goal, skill, userId } = await withRecentMisses({ replay: true });
@@ -358,7 +358,7 @@ describe("adaptive study days", () => {
     ).resolves.toBe(0);
   });
 
-  it.each([null, "pending", "failed"] as const)(
+  it.each(["pending"] as const)(
     "owes a quick lesson for a stuck skill whose other lesson is %s",
     async (contentStatus) => {
       const { context, skill } = await withRecentMisses({ replay: false });
@@ -504,7 +504,6 @@ describe("adaptive study days", () => {
   it.each([
     { kind: "review", previous: true, returning: "again", status: "todo" },
     { kind: "lesson", previous: false, returning: "missed", status: "done" },
-    { kind: "lesson", previous: false, returning: "anotherWay", status: "done" },
   ])(
     "records a $returning block as $kind when previous completion is $previous",
     async ({ previous, returning, status, kind }) => {

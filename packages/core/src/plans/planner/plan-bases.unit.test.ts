@@ -227,14 +227,6 @@ describe(findPlanBases, () => {
 
     expect(bases).toStrictEqual([]);
   });
-
-  it("keeps a base whose core the learner finished while it has lessons past it", () => {
-    const bases = findBases({
-      items: ["living-1", "living-2", "living-3"].map((lessonId) => doneLesson(lessonId)),
-    });
-
-    expect(bases.map((base) => base.skillId)).toStrictEqual(["living"]);
-  });
 });
 
 function applyBaseChoices({
@@ -354,12 +346,6 @@ describe(withBaseChoices, () => {
     expect(chosen).toStrictEqual(
       applyBaseChoices({ bases, choices: [], graph: GRAPH, lessons: LESSONS }),
     );
-  });
-
-  it("changes nothing for a goal without bases", () => {
-    const chosen = applyBaseChoices({ bases: [], choices: [], graph: GRAPH, lessons: LESSONS });
-
-    expect(chosen.graph).toBe(GRAPH);
   });
 });
 

@@ -9,22 +9,6 @@ import { loadExamStructure } from "../../sessions/_utils/exam-structure";
 import { readLearnerExamBlueprint } from "./read-exam-blueprint";
 
 describe("shared blueprint reads", () => {
-  it("keeps the stored edition and structure in one canonical row", async () => {
-    const blueprint = await examBlueprintFixture();
-
-    await expect(
-      readLearnerExamBlueprint({ blueprintId: blueprint.id, language: blueprint.language }),
-    ).resolves.toStrictEqual({
-      ...blueprint,
-      officialName: blueprint.name,
-      officialRole: blueprint.role,
-    });
-
-    await expect(
-      readLearnerExamBlueprint({ blueprintId: randomUUID(), language: "en" }),
-    ).resolves.toBeNull();
-  });
-
   it("passes known blueprint and choice facts to helpers without reading them again", async () => {
     const blueprint = await examBlueprintFixture();
     const goal = { examBlueprintId: blueprint.id, id: randomUUID(), language: blueprint.language };

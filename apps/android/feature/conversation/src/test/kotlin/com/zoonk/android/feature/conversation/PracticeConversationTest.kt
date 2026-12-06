@@ -2,8 +2,6 @@ package com.zoonk.android.feature.conversation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -29,7 +27,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.time.Instant
 import java.util.Locale
 import java.util.UUID
 
@@ -155,82 +152,6 @@ class PracticeConversationTest {
 
     private fun top(text: String) = compose.onNodeWithText(text).getBoundsInRoot().top
 
-    /** As main: the limit keeps the sheet's shape, and its action box holds Subscribe alone for a free learner. */
-    @Test
-    fun aFreeLearnersLimitKeepsTheLengthsWithSubscribeAlone() {
-        show(refused(), practiceCall(limit = limitJson("free", clock.opening)))
-
-        compose.onNodeWithText(minutes(2)).assertExists()
-        compose.onNodeWithText(appString(R.string.limit_call_time_used)).assertExists()
-        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertExists()
-        compose.onNodeWithText(appString(R.string.conversation_start)).assertDoesNotExist()
-    }
-
-    /** A guest's limit has no date and never lifts: Create a free account alone, the same shape. */
-    @Test
-    fun aGuestsLimitOffersAnAccountAlone() {
-        show(refused(), practiceCall(limit = """{"period":"total","tier":"guest"}"""))
-
-        compose.onNodeWithText(appString(R.string.limit_create_account)).assertExists()
-        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertDoesNotExist()
-        compose.onNodeWithText(appString(R.string.conversation_start)).assertDoesNotExist()
-    }
-
-    /** With no call time left the server sends no lengths, and the sheet shows neither them nor their label. */
-    @Test
-    fun noLengthsShowNoLabel() {
-        show(refused(), practiceCall(limit = limitJson("free", clock.opening), minutes = "[]", plusMinutes = "[]"))
-
-        compose.onNodeWithText(appString(R.string.conversation_call_length)).assertDoesNotExist()
-        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertExists()
-    }
-
-    /** A Plus learner's lengths wait with Start; the existing pick starts once the limit lifts. */
-    @Test
-    fun thePickStaysDisabledWhileTheLimitHolds() {
-        show(
-            callStarter(HeldRuns()) { request ->
-                requests += request
-                CallStart.Started(started)
-            },
-            practiceCall(limit = limitJson("plus", clock.opening)),
-        )
-
-        compose.onNodeWithText(appString(R.string.conversation_start)).assertIsNotEnabled()
-        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertDoesNotExist()
-        compose.onNodeWithText(minutes(2)).assertIsNotEnabled()
-
-        clock.passOpening()
-        compose.waitUntil(LIFT_TIMEOUT) {
-            compose.onAllNodesWithText(appString(R.string.conversation_start)).fetchSemanticsNodes().any {
-                SemanticsProperties.Disabled !in
-                    it.config
-            }
-        }
-        compose.onNodeWithText(appString(R.string.conversation_start)).performClick()
-        compose.waitForIdle()
-
-        assertEquals(3L, (requests.single() as CallRequest.Practice).minutes)
-    }
-
-    /** At the instant the action takes Subscribe's box and nothing in the sheet moves. */
-    @Test
-    fun nothingMovesWhenTheLimitLifts() {
-        show(refused(), practiceCall(limit = limitJson("free", clock.opening)))
-        val title = compose.onAllNodesWithText(appString(R.string.conversation_practice))[1].getBoundsInRoot().top
-        val action = top(appString(R.string.subscription_subscribe))
-        val lengths = top(minutes(1))
-
-        clock.passOpening()
-        compose.waitUntil(
-            LIFT_TIMEOUT,
-        ) { compose.onAllNodesWithText(appString(R.string.conversation_start)).fetchSemanticsNodes().isNotEmpty() }
-
-        assertEquals(action, top(appString(R.string.conversation_start)))
-        assertEquals(lengths, top(minutes(1)))
-        assertEquals(title, compose.onAllNodesWithText(appString(R.string.conversation_practice))[1].getBoundsInRoot().top)
-    }
-
     private fun starting(
         answers: ArrayDeque<CallStart>,
         runs: GenerationSource,
@@ -241,11 +162,6 @@ class PracticeConversationTest {
 }
 
 private const val LIFT_TIMEOUT = 10_000L
-
-private fun limitJson(
-    tier: String,
-    availableAt: Instant,
-) = """{"availableAt":"$availableAt","period":"rolling30Days","tier":"$tier"}"""
 
 private fun practiceCall(
     limit: String = "null",

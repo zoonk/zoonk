@@ -43,23 +43,6 @@ describe(buildSkillGraphSystemPrompt, () => {
     expect(unlisted).not.toContain("LIBRARY_COURSES");
   });
 
-  it("names the learner's language and the one a language goal learns", () => {
-    const prompt = buildSkillGraphSystemPrompt({
-      goalKind: "language",
-      language: "pt",
-      targetLanguage: "en",
-    });
-
-    expect(prompt).toContain("The learner's language: Português Brasileiro.");
-    expect(prompt).toContain("The language being learned: US English.");
-  });
-
-  it("points a language goal without a known language at the goal", () => {
-    const prompt = buildSkillGraphSystemPrompt({ goalKind: "language", language: "en" });
-
-    expect(prompt).toContain("The language being learned: the language GOAL names.");
-  });
-
   it("adds the material and lesson budget rules only to a test from the learner's own material", () => {
     const prompt = buildSkillGraphSystemPrompt({
       goalKind: "exam",

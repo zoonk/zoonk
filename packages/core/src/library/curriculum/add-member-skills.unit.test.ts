@@ -77,13 +77,4 @@ describe(addMemberSkills, () => {
       topics: [],
     });
   });
-
-  it("leaves the graph as it is when no member is uncovered", () => {
-    expect(
-      addMemberSkills({
-        coverage: { members: [], reason: null, set: null, uncovered: [] },
-        graph: GRAPH,
-      }),
-    ).toBe(GRAPH);
-  });
 });

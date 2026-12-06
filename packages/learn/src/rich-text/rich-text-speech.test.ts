@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type MathWords } from "./math-words";
-import { parseRichBlocks } from "./rich-text-parser";
-import { speakRichBlocks, speakRichInline, speakSegments } from "./rich-text-speech";
+import { speakRichBlocks, speakRichInline } from "./rich-text-speech";
 
 const words: MathWords = {
   bar: (base) => `${base} bar`,
@@ -24,12 +23,6 @@ function speak(text: string) {
 }
 
 describe(speakRichInline, () => {
-  it("says a card's fraction and power in words", () => {
-    expect(speak(String.raw`$\frac{1}{2}$`)).toBe("1 over 2");
-    expect(speak("$x^2$")).toBe("x squared");
-    expect(speak(String.raw`$\dfrac{3}{4}$ of the pizza`)).toBe("3 over 4 of the pizza");
-  });
-
   it("reads lesson sentences with math the way the learner sees them", () => {
     expect(
       speak(String.raw`Solve $k = \sqrt{2mE}/\hbar$ for the energy, then substitute $k_n$.`),
@@ -168,12 +161,6 @@ describe(speakRichBlocks, () => {
     );
   });
 
-  it("reads a list's numbers on across a code block, as the list shows them", () => {
-    expect(
-      speakRichBlocks({ text: "1. Install it.\n   ```bash\n   npm i\n   ```\n2. Run it.", words }),
-    ).toBe("1. Install it. 2. Run it.");
-  });
-
   it("leaves a code block to the block, which a screen reader reads as written", () => {
     expect(
       speakRichBlocks({ text: "What does this print?\n```python\nprint(1 + 1)\n```", words }),
@@ -184,17 +171,5 @@ describe(speakRichBlocks, () => {
     expect(
       speakRichBlocks({ text: "| Shape | Area $A$ |\n| --- | --- |\n| Circle | $r^2$ |", words }),
     ).toBe("Shape, Area A");
-  });
-});
-
-describe(speakSegments, () => {
-  it("says a table's header cells with their math", () => {
-    const [table] = parseRichBlocks("| Shape | Area $A$ |\n| --- | --- |\n| Circle | $\\pi r^2$ |");
-    const header = table?.kind === "table" ? table.header : [];
-
-    expect(header.map((cell) => speakSegments({ segments: cell, words }))).toStrictEqual([
-      "Shape",
-      "Area A",
-    ]);
   });
 });

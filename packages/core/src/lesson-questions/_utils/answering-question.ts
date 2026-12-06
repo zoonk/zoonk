@@ -13,7 +13,13 @@ export async function findAnsweringQuestion({
   userId: string;
 }) {
   const question = await prisma.lessonQuestion.findFirst({
-    select: { contextSnapshot: true, goalId: true, libraryStepId: true, thread: true },
+    select: {
+      contextSnapshot: true,
+      goalId: true,
+      libraryStepId: true,
+      question: true,
+      thread: true,
+    },
     where: { generationRevision: revision, id: questionId, status: "running", thread: { userId } },
   });
 

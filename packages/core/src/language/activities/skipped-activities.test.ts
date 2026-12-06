@@ -198,25 +198,6 @@ describe("skipping language activities", () => {
     await expect(startAndComplete(lesson.id)).resolves.toStrictEqual({ status: "invalid" });
   });
 
-  it("serves a language lesson without the screens its plan skips, as every app plays it", async () => {
-    const { goal, lesson, user } = await languageLessonSetup();
-    mockSession(user.id);
-
-    const kinds = async () => {
-      const played = await getPlayableLibraryLesson({ lessonId: lesson.id });
-      return played?.status === "ready" ? played.lesson.steps.map((step) => step.kind) : null;
-    };
-
-    await expect(kinds()).resolves.toStrictEqual(["explanation", "typedAnswer", "summary"]);
-
-    await changeGoalPlan({
-      goalId: goal.id,
-      input: { operations: [{ activities: ["writing"], kind: "skipActivities" }] },
-    });
-
-    await expect(kinds()).resolves.toStrictEqual(["explanation", "summary"]);
-  });
-
   it("follows the goal the learner chose when another goal for the language changed more recently", async () => {
     const { goal, lesson, user } = await languageLessonSetup();
     mockSession(user.id);

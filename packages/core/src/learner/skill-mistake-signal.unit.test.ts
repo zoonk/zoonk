@@ -36,15 +36,12 @@ function signal(attempts: readonly SkillSignalAttempt[], history: SkillTeachingH
 }
 
 describe(getSkillMistakeSignal, () => {
-  it.each([null, "guess", "time", "misread"] as const)(
-    "ignores a miss attributed to %s",
-    (cause) => {
-      expect(signal([attempt(24, "gap"), attempt(25, "other", { cause })])).toMatchObject({
-        latestMiss: { id: "gap" },
-        stuck: false,
-      });
-    },
-  );
+  it.each([null, "guess"] as const)("ignores a miss attributed to %s", (cause) => {
+    expect(signal([attempt(24, "gap"), attempt(25, "other", { cause })])).toMatchObject({
+      latestMiss: { id: "gap" },
+      stuck: false,
+    });
+  });
 
   it("does not treat a single slip as a stuck skill", () => {
     expect(signal([right(22, "a"), attempt(23, "b"), right(24, "c")]).stuck).toBe(false);

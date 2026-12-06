@@ -31,14 +31,16 @@ function getOptionResult({ index, result }: { index: number; result: ChoiceResul
   return result.picked.includes(index) ? "wrong" : null;
 }
 
-/** The host gets the answer once it's complete, null before. */
+/** The host gets the answer once it's complete, null before. `describedBy` names a line read with the options. */
 export function ChoiceQuestion({
+  describedBy,
   disabled,
   onChange,
   options,
   result,
   select,
 }: {
+  describedBy?: string;
   disabled: boolean;
   onChange: (answer: ChoicePick | null) => void;
   options: readonly string[];
@@ -79,7 +81,11 @@ export function ChoiceQuestion({
     <div className="flex flex-col gap-3">
       {multi && <PickRule select={select} />}
 
-      <AnswerOptionGroup ref={groupRef} role={multi ? "group" : "radiogroup"}>
+      <AnswerOptionGroup
+        aria-describedby={describedBy}
+        ref={groupRef}
+        role={multi ? "group" : "radiogroup"}
+      >
         {options.map((option, index) => (
           <AnswerOption
             aria-keyshortcuts={shortcutKeys("pick", index)}

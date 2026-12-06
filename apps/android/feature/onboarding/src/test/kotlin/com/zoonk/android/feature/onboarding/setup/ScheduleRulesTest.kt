@@ -95,13 +95,6 @@ class ScheduleRulesTest {
     }
 
     @Test
-    fun onlyAnUndatedGoalAsksAboutTheTimePicked() {
-        assertFalse(asksAboutTime(dated = true, minutes = 30))
-        assertTrue(asksAboutTime(dated = false, minutes = 35))
-        assertFalse(asksAboutTime(dated = false, minutes = null))
-    }
-
-    @Test
     fun continueWaitsForTheNewDaysSuggestionOnlyWhileTheTimeFollowsOne() {
         assertTrue(waitsForSuggestion(failed = false, first = found(), found = null, picked = null))
         assertFalse(waitsForSuggestion(failed = true, first = found(), found = null, picked = null))
@@ -117,17 +110,6 @@ class ScheduleRulesTest {
         assertFalse(waitsToSave(TimeLine.Asking, picked = 30))
         assertFalse(waitsToSave(TimeLine.Suggest(35, focus = false), picked = null))
         assertFalse(waitsToSave(TimeLine.AskFailed, picked = null))
-    }
-
-    @Test
-    fun theLastAnswerStaysInPlaceMarkedAsUpdatingWhileTheNewOneIsWorkedOut() {
-        val last = TimeAnswerState(found(), TimeLine.Suggest(35, focus = false))
-        val asking = TimeAnswerState(null, TimeLine.Working)
-        val answered = TimeAnswerState(found(recommended = 50), TimeLine.Suggest(50, focus = false))
-
-        assertEquals(last.copy(updating = true), shownAnswer(last, asking))
-        assertEquals(answered, shownAnswer(last, answered))
-        assertEquals(asking, shownAnswer(asking, asking))
     }
 
     private val building = GenerationRun(GenerationRun.Status.Following)

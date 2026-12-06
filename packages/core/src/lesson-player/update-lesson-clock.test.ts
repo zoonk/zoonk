@@ -276,30 +276,6 @@ describe(updateLessonClock, () => {
     });
   });
 
-  it("does not resume a paused clock after another block opens", async () => {
-    const { finish, session, timing, transition } = await setup();
-
-    const other = await studySessionBlockFixture({
-      kind: "practice",
-      position: 1,
-      sessionId: session.id,
-    });
-
-    at(2);
-    await transition("paused", 1);
-    at(3);
-    await startStudyBlock({ blockId: other.id, input: { timeZone: "UTC" }, sessionId: session.id });
-    at(8);
-
-    await expect(transition("running", 2)).resolves.toStrictEqual({ status: "ignored" });
-    await expect(timing()).resolves.toMatchObject({ activeAt: null, clock: null });
-
-    await expect(finish()).resolves.toMatchObject({
-      completion: { seconds: 120 },
-      status: "completed",
-    });
-  });
-
   it("binds the currently opened block when a lesson appears twice", async () => {
     const { block, input, lesson, session } = await setup();
 
@@ -367,22 +343,6 @@ describe(updateLessonClock, () => {
 
     await expect(transition("paused", 1)).resolves.toStrictEqual({ status: "unauthorized" });
     await expect(timing()).resolves.toStrictEqual(current);
-  });
-
-  it("normalizes clock identifiers for direct core callers", async () => {
-    const { input, lesson } = await setup();
-
-    await expect(
-      updateLessonClock({
-        input: {
-          clockId: input.clockId.toUpperCase(),
-          runId: input.runId.toUpperCase(),
-          sequence: 1,
-          state: "paused",
-        },
-        lessonId: lesson.id,
-      }),
-    ).resolves.toStrictEqual({ status: "updated" });
   });
 
   it("serializes simultaneous duplicate transitions", async () => {

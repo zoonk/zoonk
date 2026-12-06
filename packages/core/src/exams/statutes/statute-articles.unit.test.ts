@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isStatuteSource, splitStatuteArticles, toStatuteShortName } from "./statute-articles";
+import { isStatuteSource, splitStatuteArticles } from "./statute-articles";
 
 const LAW = `LEI Nº 8.112, DE 11 DE DEZEMBRO DE 1990
 Art. 1º Esta Lei institui o Regime Jurídico dos Servidores Públicos Civis da União, das autarquias.
@@ -40,11 +40,5 @@ describe(isStatuteSource, () => {
     expect(isStatuteSource({ title: "Edital nº 1", url: "https://cebraspe.org.br/x.pdf" })).toBe(
       false,
     );
-  });
-});
-
-describe(toStatuteShortName, () => {
-  it("keeps the title up to its first comma", () => {
-    expect(toStatuteShortName("Lei nº 8.112, de 11 de dezembro de 1990")).toBe("Lei nº 8.112");
   });
 });

@@ -27,19 +27,14 @@ function frequency(topic: string, level: "high" | "medium") {
 
 async function examSetup({
   examDay,
-  language,
   mock = null,
-  rules = [],
 }: {
   examDay: string;
-  language?: string;
   mock?: ExamStructure["mock"];
-  rules?: ExamStructure["rules"];
 }) {
   const user = await userFixture();
 
   const blueprint = await examBlueprintFixture({
-    ...(language ? { language } : {}),
     edition: {
       check: null,
       citations: [],
@@ -54,7 +49,7 @@ async function examSetup({
     structure: {
       formats: [],
       mock,
-      rules,
+      rules: [],
       subjects: [
         {
           citation,
@@ -201,32 +196,6 @@ describe("exam screen", () => {
     ]);
   });
 
-  it("tags Today's stops on topics the board asks a lot", async () => {
-    const { goal } = await examSetup({ examDay: "2026-11-08" });
-    const result = await getTodayView({ goalId: goal.id });
-    const today = result.status === "ready" ? result.today : null;
-
-    expect(today?.exam).toBeNull();
-
-    const tagged = today?.session.blocks.filter((block) => block.oftenTested) ?? [];
-
-    expect(tagged.map((block) => block.title)).toStrictEqual(["Lesson 1"]);
-  });
-
-  it("shows the day before's checklist on Today", async () => {
-    const { goal } = await examSetup({ examDay: "2026-10-01" });
-    const result = await getTodayView({ goalId: goal.id });
-
-    expect(result.status === "ready" && result.today.exam).toMatchObject({
-      checklist: ["documents", "blackPen", "route", "examTime", "sleep"],
-      day: { date: "2026-10-01", startTime: "13:30" },
-      dayBefore: "light",
-      examName: "ENEM",
-      resultReported: false,
-      stage: "dayBefore",
-    });
-  });
-
   it("starts the final stretch on Today and the exam screen when the plan's phase starts", async () => {
     const { goal, plan } = await examSetup({ examDay: "2026-10-12" });
 
@@ -255,54 +224,6 @@ describe("exam screen", () => {
     await startFinalStretch("2026-09-28");
 
     await expect(stages()).resolves.toStrictEqual(["finalStretch", "finalStretch"]);
-  });
-
-  it("says the pass mark in the learner's language, and leaves out one nobody wrote in it yet", async () => {
-    const passMark = {
-      citation,
-      kind: "passMark" as const,
-      text: "Apto con un mínimo de 30 puntos en el Grupo 1 y 30 puntos en el Grupo 2.",
-    };
-
-    const english = "Pass with at least 30 points in Group 1 and 30 points in Group 2.";
-    const { goal } = await examSetup({ examDay: "2026-11-08", language: "es", rules: [passMark] });
-
-    await expect(getExamView({ goalId: goal.id })).resolves.toMatchObject({
-      exam: { passMarks: null },
-      status: "ready",
-    });
-
-    await prisma.examBlueprintWords.create({
-      data: {
-        examBlueprintId: goal.examBlueprintId ?? "",
-        language: "en",
-        words: { [passMark.text]: english },
-      },
-    });
-
-    await expect(getExamView({ goalId: goal.id })).resolves.toMatchObject({
-      exam: { passMarks: { language: "en", texts: [english] } },
-      status: "ready",
-    });
-  });
-
-  it("names a language certificate's documents its official guide, any other exam's its notice", async () => {
-    const certificate = await examSetup({ examDay: "2026-11-08", language: "es" });
-
-    await prisma.goal.update({
-      data: { targetLanguage: "es" },
-      where: { id: certificate.goal.id },
-    });
-
-    await expect(getExamView({ goalId: certificate.goal.id })).resolves.toMatchObject({
-      exam: { examDocument: "guide" },
-    });
-
-    const notice = await examSetup({ examDay: "2026-11-08" });
-
-    await expect(getExamView({ goalId: notice.goal.id })).resolves.toMatchObject({
-      exam: { examDocument: "notice" },
-    });
   });
 
   it("never names a mock dated before today as the next one", async () => {

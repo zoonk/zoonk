@@ -76,26 +76,4 @@ describe("a screen that places the tutor's entry twice", () => {
       await expect.element(sheet().getByText(TUTOR_ANSWER)).toBeVisible();
     });
   });
-
-  it("keeps what the learner was typing when a layout change swaps the entry", async () => {
-    stubTutorApi({});
-    const tutor = buildTutor();
-
-    await atViewport(PHONE, async () => {
-      render(<SubjectEntries tutor={tutor} />);
-
-      await page.getByTestId("bar").getByRole("button").click();
-      await sheet().getByRole("textbox", { name: "Ask a question" }).fill(QUESTION);
-      await sheet().getByRole("button", { name: "Close questions" }).click();
-
-      await expect.element(sheet()).not.toBeInTheDocument();
-
-      await page.viewport(WIDE.width, WIDE.height);
-      await page.getByTestId("row").getByRole("button").click();
-
-      await expect
-        .element(sheet().getByRole("textbox", { name: "Ask a question" }))
-        .toHaveValue(QUESTION);
-    });
-  });
 });

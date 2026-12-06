@@ -1,0 +1,608 @@
+{
+  "modelId": "perplexity/pplx-decider-flash-v1.2",
+  "results": [
+    {
+      "classification": {
+        "expected": "newGoal",
+        "predicted": "newGoal"
+      },
+      "outputHash": "a2dfaa4ec05f72d5dd0727812d073a2de2a8fe4fa412bf3538e1af0a104019e5",
+      "steps": [
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "startsNewGoal": true
+        },
+        "id": "pt-other-exam-whole-plan-1",
+        "userInput": {
+          "areas": [
+            "Comprensión de lectura",
+            "Comprensión auditiva",
+            "Expresión e interacción escritas",
+            "Expresión e interacción orales"
+          ],
+          "earlierQuestion": null,
+          "goal": "Preparar para o SIELE",
+          "question": "quero passar no concurso do IBAMA com folga. me ajuda a montar um plano de estudos, olha os editais dos últimos concursos, a melhor estratégia e as questões das provas anteriores"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "newGoal",
+        "predicted": "newGoal"
+      },
+      "outputHash": "312b284e7d3993f7d2019f67c725479704f5eb4b712f581d2b75948d7cfd759f",
+      "steps": [
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "startsNewGoal": true
+        },
+        "id": "pt-second-concurso-too-1",
+        "userInput": {
+          "areas": [
+            "Língua Portuguesa",
+            "Direito Administrativo",
+            "Direito Constitucional"
+          ],
+          "earlierQuestion": null,
+          "goal": "Concurso da Câmara dos Deputados: Analista Legislativo",
+          "question": "quero estudar pro concurso da polícia federal também"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "newGoal",
+        "predicted": "newGoal"
+      },
+      "outputHash": "33aeff1c3ffb6c8dc9d90c5041b53d346d55328874dabf534a9ab41d0e2f52f8",
+      "steps": [
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "startsNewGoal": true
+        },
+        "id": "pt-yes-start-it-1",
+        "userInput": {
+          "areas": [
+            "Língua Portuguesa",
+            "Direito Administrativo",
+            "Direito Constitucional"
+          ],
+          "earlierQuestion": "e se eu quisesse estudar pro ENEM também?",
+          "goal": "Concurso da Câmara dos Deputados: Analista Legislativo",
+          "question": "sim, pode criar pra mim"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "newGoal",
+        "predicted": "newGoal"
+      },
+      "outputHash": "a80d09b16acf2c0afa92872f9679a9d9458cc88747d68c7f0d0d2d0dfb506ed9",
+      "steps": [
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "startsNewGoal": true
+        },
+        "id": "pt-mixed-question-and-new-goal-1",
+        "userInput": {
+          "areas": [
+            "Língua Portuguesa",
+            "Direito Administrativo",
+            "Direito Constitucional"
+          ],
+          "earlierQuestion": null,
+          "goal": "Concurso da Câmara dos Deputados: Analista Legislativo",
+          "question": "me explica crase de novo? e também quero começar a estudar inglês"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "newGoal",
+        "predicted": "newGoal"
+      },
+      "outputHash": "e018d3207a23b7dc639a87408180e9b9a3b90644d24ad4486c8624515280f3a2",
+      "steps": [
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "startsNewGoal": true
+        },
+        "id": "en-guitar-start-1",
+        "userInput": {
+          "areas": [
+            "Math",
+            "Reading and Writing"
+          ],
+          "earlierQuestion": null,
+          "goal": "SAT in March",
+          "question": "I want to learn the guitar too, can you help me get started?"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "newGoal",
+        "predicted": "newGoal"
+      },
+      "outputHash": "2da86f7c0eee9c56b2dc89f11cc989b4148724d2012a42ff253db6ccc267b222",
+      "steps": [
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "startsNewGoal": true
+        },
+        "id": "en-ielts-prepare-1",
+        "userInput": {
+          "areas": [
+            "Math",
+            "Reading and Writing"
+          ],
+          "earlierQuestion": null,
+          "goal": "SAT in March",
+          "question": "help me prepare for the IELTS, I need a band 7 by June"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "newGoal",
+        "predicted": "newGoal"
+      },
+      "outputHash": "27dbb6acbdb4b8b3452c5a2c1bc2632de869f8a5348b69289498e61c548790ca",
+      "steps": [
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected newGoal; got newGoal.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "startsNewGoal": true
+        },
+        "id": "es-python-plan-1",
+        "userInput": {
+          "areas": [
+            "Reading",
+            "Listening",
+            "Writing",
+            "Speaking"
+          ],
+          "earlierQuestion": null,
+          "goal": "Inglés B2",
+          "question": "quiero aprender a programar en Python, ¿me armas un plan?"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "thisGoal",
+        "predicted": "thisGoal"
+      },
+      "outputHash": "e8b50fb7267aee0a3b10fc5ce0e5055d86b975c19b0e66f1a499146030df5d0b",
+      "steps": [
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "startsNewGoal": false
+        },
+        "id": "pt-compare-exams-1",
+        "userInput": {
+          "areas": [
+            "Comprensión de lectura",
+            "Comprensión auditiva",
+            "Expresión e interacción escritas",
+            "Expresión e interacción orales"
+          ],
+          "earlierQuestion": null,
+          "goal": "Preparar para o SIELE",
+          "question": "o SIELE é mais difícil que o DELE?"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "thisGoal",
+        "predicted": "thisGoal"
+      },
+      "outputHash": "c584ac7bc7ed6e75c7c9fa6c1ec2e27fb09d74e1e8dd4ead36f6c08dfe87558b",
+      "steps": [
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "startsNewGoal": false
+        },
+        "id": "pt-what-is-other-exam-1",
+        "userInput": {
+          "areas": [
+            "Comprensión de lectura",
+            "Comprensión auditiva",
+            "Expresión e interacción escritas",
+            "Expresión e interacción orales"
+          ],
+          "earlierQuestion": null,
+          "goal": "Preparar para o SIELE",
+          "question": "o que é o concurso do IBAMA? cai espanhol nele?"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "thisGoal",
+        "predicted": "thisGoal"
+      },
+      "outputHash": "2b6e660f4a6d33fcca47a95aedf7a9639715a471ca6f51f37106c1305c53f9e7",
+      "steps": [
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "startsNewGoal": false
+        },
+        "id": "en-should-i-also-1",
+        "userInput": {
+          "areas": [
+            "Math",
+            "Reading and Writing"
+          ],
+          "earlierQuestion": null,
+          "goal": "SAT in March",
+          "question": "should I also take the ACT, or is the SAT enough?"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "thisGoal",
+        "predicted": "thisGoal"
+      },
+      "outputHash": "deee618d313e6d0ca3d1c8a7ddccd3a91da298ac1afc20a336c237a1988ff6ae",
+      "steps": [
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "startsNewGoal": false
+        },
+        "id": "pt-add-to-this-plan-1",
+        "userInput": {
+          "areas": [
+            "Comprensión de lectura",
+            "Comprensión auditiva",
+            "Expresión e interacción escritas",
+            "Expresión e interacción orales"
+          ],
+          "earlierQuestion": null,
+          "goal": "Preparar para o SIELE",
+          "question": "adiciona tópicos de legislação ambiental no meu plano"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "thisGoal",
+        "predicted": "thisGoal"
+      },
+      "outputHash": "73754f7dc806f1d635f8f882aa20c03bb9317eb5c1a3254ee831650614728263",
+      "steps": [
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "startsNewGoal": false
+        },
+        "id": "pt-plan-for-own-area-1",
+        "userInput": {
+          "areas": [
+            "Língua Portuguesa",
+            "Direito Administrativo",
+            "Direito Constitucional"
+          ],
+          "earlierQuestion": null,
+          "goal": "Concurso da Câmara dos Deputados: Analista Legislativo",
+          "question": "me ajuda a montar um plano melhor pra Direito Administrativo, tô indo mal"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "thisGoal",
+        "predicted": "thisGoal"
+      },
+      "outputHash": "189efde39b2c9bd6518ea696ac783f4979a37c8c60ae4e1a0f8964c60c5f987c",
+      "steps": [
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "startsNewGoal": false
+        },
+        "id": "en-plan-for-own-section-1",
+        "userInput": {
+          "areas": [
+            "Math",
+            "Reading and Writing"
+          ],
+          "earlierQuestion": null,
+          "goal": "SAT in March",
+          "question": "can you make me a study plan just for the math section?"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "thisGoal",
+        "predicted": "thisGoal"
+      },
+      "outputHash": "5141beabd2825a3db2f19ee75ecf246819336354543e61044a547ed74c050576",
+      "steps": [
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "startsNewGoal": false
+        },
+        "id": "pt-someday-wish-1",
+        "userInput": {
+          "areas": [
+            "Língua Portuguesa",
+            "Direito Administrativo",
+            "Direito Constitucional"
+          ],
+          "earlierQuestion": null,
+          "goal": "Concurso da Câmara dos Deputados: Analista Legislativo",
+          "question": "um dia ainda quero aprender italiano, mas agora é foco na prova"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "thisGoal",
+        "predicted": "thisGoal"
+      },
+      "outputHash": "98853d2bd456dd4cc99628b6ef6c7b57bd74beaa31011f4d3d602a1be156031e",
+      "steps": [
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected thisGoal; got thisGoal.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "startsNewGoal": false
+        },
+        "id": "es-explain-this-1",
+        "userInput": {
+          "areas": [
+            "Reading",
+            "Listening",
+            "Writing",
+            "Speaking"
+          ],
+          "earlierQuestion": null,
+          "goal": "Inglés B2",
+          "question": "¿me explicas otra vez la diferencia entre present perfect y past simple?"
+        }
+      }
+    }
+  ],
+  "taskId": "goal-tutor-new-goal"
+}

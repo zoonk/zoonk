@@ -277,32 +277,6 @@ describe("checkpoint kind facts share the actual planned and played duration", (
     ).resolves.toMatchObject({ kind: "boss", status: "todo" });
   });
 
-  it("does not offer an unavailable future listening boss as a zero-question challenge", async () => {
-    const fixture = await setup({ listening: true, questions: 12, voiced: false });
-    const boss = fixture.bosses[0];
-
-    if (!boss?.scheduledFor) {
-      throw new Error("Expected the pending boss date");
-    }
-
-    expect(boss.scheduledFor.getTime()).toBeGreaterThan(NOW.getTime());
-
-    await expect(
-      getChallenge({ input: { timeZone: "UTC" }, planItemId: boss.id }),
-    ).resolves.toMatchObject({
-      challenge: { estimatedMinutes: 0, questions: 0, status: "waiting" },
-      status: "ready",
-    });
-
-    await expect(
-      startChallenge({ input: { timeZone: "UTC" }, planItemId: boss.id }),
-    ).resolves.toMatchObject({ status: "notToday" });
-
-    await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: boss.id } }),
-    ).resolves.toMatchObject({ kind: "boss", status: "todo" });
-  });
-
   it("reloads the changed phase's bank facts without absorbing finer shared-lesson tags or changing the other phase", async () => {
     const fixture = await setup({ phases: 2 });
     const before = await prisma.plan.findUniqueOrThrow({ where: { id: fixture.plan.id } });

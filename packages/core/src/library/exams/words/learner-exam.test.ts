@@ -2,8 +2,9 @@ import { prisma } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { examStructureSchema } from "../blueprint-contract";
+import { getPassMarks } from "../pass-marks";
 import { readLearnerExamBlueprint } from "../read-exam-blueprint";
-import { EGE, EGE_ROW, EGE_WORDS } from "./_test-utils/ege-exam";
+import { EGE, EGE_PASS_MARK, EGE_ROW, EGE_WORDS } from "./_test-utils/ege-exam";
 import { MissingExamWordsError } from "./exam-words";
 import { addExamWords } from "./exam-words-store";
 import { loadLearnerBlueprint, toLearnerBlueprint } from "./learner-exam";
@@ -132,5 +133,13 @@ describe(readLearnerExamBlueprint, () => {
 
     expect(subjectNames(before?.structure)).toStrictEqual(["Алгебра", "Geometry"]);
     expect(subjectNames(after?.structure)).toStrictEqual(["Algebra", "Geometry"]);
+
+    expect(
+      getPassMarks({ language: "en", structure: examStructureSchema.parse(before?.structure) }),
+    ).toBeNull();
+
+    expect(
+      getPassMarks({ language: "en", structure: examStructureSchema.parse(after?.structure) }),
+    ).toStrictEqual({ language: "en", texts: [EGE_WORDS[EGE_PASS_MARK]] });
   });
 });

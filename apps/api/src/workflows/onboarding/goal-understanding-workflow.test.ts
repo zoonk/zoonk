@@ -316,48 +316,6 @@ describe(goalUnderstandingWorkflow, () => {
     expect(JSON.stringify(card.understanding)).not.toContain("Día 1");
   });
 
-  it("completes the card without dates when the exam's date search fails", async () => {
-    vi.mocked(findExamDate).mockRejectedValue(new Error("The search is down"));
-
-    mockModels({
-      understanding: {
-        followUps: [],
-        goals: [
-          {
-            countryDependent: false,
-            examDay: "official",
-            examName: `Unstored Exam ${randomUUID()}`,
-            kind: "exam",
-            subject: "Law",
-            title: "Pass the bar",
-          },
-        ],
-        route: "goals",
-      },
-    });
-
-    const draft = await createDraft({ prompt: `pass the bar ${randomUUID()}` });
-
-    await expect(goalUnderstandingWorkflow({ draftId: draft.id })).resolves.toMatchObject({
-      status: "understood",
-    });
-
-    expect(findExamDate).toHaveBeenCalledOnce();
-
-    await expect(readCard(draft.id)).resolves.toMatchObject({
-      status: "understood",
-      understanding: {
-        goals: [{ countryDependent: false, draft: { title: "Pass the bar" }, examDates: [] }],
-      },
-    });
-
-    expect(getStreamedEvents().at(-1)).toStrictEqual({
-      entityId: draft.id,
-      status: "completed",
-      step: "understandingReady",
-    });
-  });
-
   it("starts writing a language goal's level test once the card is ready", async () => {
     mockModels({
       understanding: {

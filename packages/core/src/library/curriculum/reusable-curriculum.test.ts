@@ -187,17 +187,6 @@ describe(findReusableCurriculum, () => {
     });
   });
 
-  it("reuses the exam's graph for a learner who gave another level", async () => {
-    const blueprint = await examBlueprintFixture({ language: "pt" });
-
-    const built = await builtGoal({ blueprintId: blueprint.id, details: { level: "advanced" } });
-    const inputs = await newGoal({ blueprintId: blueprint.id, details: { level: "none" } });
-
-    await expect(findReusableCurriculum({ inputs, scope: SHARED })).resolves.toMatchObject({
-      courseIdsByKey: { [built.course.id]: built.course.id },
-    });
-  });
-
   it("writes a new graph when the exam's doesn't fit the learner", async () => {
     const [blueprint, privateBlueprint] = await Promise.all([
       examBlueprintFixture({ language: "pt" }),

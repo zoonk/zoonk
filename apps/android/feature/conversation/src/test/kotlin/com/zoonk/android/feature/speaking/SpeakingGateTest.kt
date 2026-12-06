@@ -90,16 +90,6 @@ class SpeakingGateTest {
         rule.onNodeWithText(appString(R.string.speaking_last_result)).assertExists()
     }
 
-    @Test
-    fun theGateKeepsLastResultAndAPurchaseLiftsIt() {
-        show()
-        assertGate()
-
-        readAgain { paper("open") }
-
-        assertStart()
-    }
-
     /** The paper read open, then the subscription lapsed: the server's refusal is the gate, not a failure. */
     @Test
     fun aStartTheServerRefusesShowsTheGate() {

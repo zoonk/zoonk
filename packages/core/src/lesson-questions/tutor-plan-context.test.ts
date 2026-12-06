@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { planChangeFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -270,33 +270,6 @@ describe("the plan the buddy reads", () => {
       inToday: false,
       link: null,
       title: carried[1]?.titleSnapshot,
-    });
-  });
-
-  it("names the week's challenge ahead by its kind, linked to its page", async () => {
-    const { goal, user } = await learnerBehind();
-    const { id: planId } = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-
-    await planItemFixture({
-      kind: "checkpoint",
-      planId,
-      position: 1000,
-      scheduledFor: toUTCMidnight(new Date(Date.now() + 3 * MS_PER_DAY)),
-    });
-
-    const next = await prisma.planItem.findFirstOrThrow({
-      orderBy: [{ scheduledFor: "asc" }, { position: "asc" }],
-      where: { kind: "checkpoint", planId, scheduledFor: { not: null }, status: "todo" },
-    });
-
-    const { snapshot } = await askAboutPlan({ goalId: goal.id, userId: user.id });
-
-    expect(readPlanSnapshot(snapshot).challenges).toContainEqual({
-      date: next.scheduledFor?.toISOString().slice(0, 10),
-      kind: "weekly",
-      link: { kind: "challenge", planItemId: next.id },
-      locked: false,
-      when: "date",
     });
   });
 

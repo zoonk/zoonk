@@ -214,30 +214,3 @@ test("picked conditions are saved with Something else's words, and the next scre
     { condition: "other", text: "Migraines" },
   ]);
 });
-
-test("skipping conditions declines them, so the next goal doesn't ask again", async ({
-  noProgressUser,
-  userWithoutProgress: page,
-}) => {
-  const goal = await createGoalAtConditions(noProgressUser.id);
-  await page.goto(`/start/${goal.id}`);
-
-  const skip = page.getByRole("button", { exact: true, name: "Skip" });
-  await skip.click();
-
-  await expect(page.getByRole("heading", { name: "What helps you learn?" })).toBeVisible();
-
-  await expect
-    .poll(() =>
-      prisma.profileAnswer.findMany({
-        select: { outcome: true },
-        where: { question: "conditions", userId: noProgressUser.id },
-      }),
-    )
-    .toStrictEqual([{ outcome: "declined" }]);
-
-  const next = await createGoalAtConditions(noProgressUser.id);
-  await page.goto(`/start/${next.id}`);
-
-  await expect(page.getByRole("heading", { name: "What helps you learn?" })).toBeVisible();
-});

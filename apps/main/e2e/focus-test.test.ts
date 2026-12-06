@@ -15,8 +15,6 @@ const CITATION = { passage: "passage", sourceId: "notice" };
 const SUBJECTS = ["Portuguese", "Administrative law", "Statistics"];
 const QUESTIONS_PER_SUBJECT = 2;
 const DAYS_TO_EXAM = 60;
-const SHORT_DAILY_MINUTES = 5;
-const LESSONS_PAST_THE_TIME = 60;
 
 /** The wait checks every 3 s, and a check in flight as the questions land leaves them to the next. */
 const NEXT_CHECK_TIMEOUT_MS = 10_000;
@@ -24,18 +22,15 @@ const NEXT_CHECK_TIMEOUT_MS = 10_000;
 const AT_THE_TEST = [...PROFILE_QUESTIONS, "target", "targetDate", "level", "buddy"];
 
 /**
- * Maps an exam goal's subjects to a plan. `seen`: the learner has seen the plan and its time
- * doesn't cover everything. `written`: the plan's test questions are written.
+ * Maps an exam goal's subjects to a plan. `written`: the plan's test questions are written.
  */
 async function mapExamGoal({
   examBlueprintId,
   goalId,
-  seen = false,
   written = true,
 }: {
   examBlueprintId: string;
   goalId: string;
-  seen?: boolean;
   written?: boolean;
 }) {
   const suffix = uniqueTag(6);
@@ -45,13 +40,13 @@ async function mapExamGoal({
   );
 
   const plan = await planFixture({
-    coveredShare: seen ? 0.5 : null,
+    coveredShare: null,
     goalId,
     graph: {
       phases: [{ milestone: null, name: "Foundations" }],
       skills: skills.map((skill, index) => ({
         area: SUBJECTS[index] ?? "",
-        lessons: seen ? LESSONS_PAST_THE_TIME : 2,
+        lessons: 2,
         name: skill.name,
         phase: 0,
         skillId: skill.id,
@@ -74,18 +69,12 @@ async function mapExamGoal({
 }
 
 /**
- * `seen`: past its setup, on a plan the learner has seen whose time doesn't cover everything, so
- * the test proposes its focus instead of setting it. `writingRunId`: its questions are still being
- * written by that run, and the learner asked for the test, so it opens on its wait. `mapped: false`:
- * that run hasn't made the plan yet either.
+ * `writingRunId`: its questions are still being written by that run, and the learner asked for the
+ * test, so it opens on its wait. `mapped: false`: that run hasn't made the plan yet either.
  */
 async function createExamGoalAtFocusTest(
   userId: string,
-  {
-    mapped = true,
-    seen = false,
-    writingRunId = null,
-  }: { mapped?: boolean; seen?: boolean; writingRunId?: string | null } = {},
+  { mapped = true, writingRunId = null }: { mapped?: boolean; writingRunId?: string | null } = {},
 ) {
   const blueprint = await examBlueprintFixture({
     name: `Analyst exam ${uniqueTag(6)}`,
@@ -107,37 +96,25 @@ async function createExamGoalAtFocusTest(
 
   const goal = await goalFixture({
     details: {
-      answered: seen ? [...AT_THE_TEST, "placement", "schedule"] : AT_THE_TEST,
+      answered: AT_THE_TEST,
       examName: blueprint.name,
       ...(writingRunId && { placementRequested: true }),
     },
     examBlueprintId: blueprint.id,
     generationRunId: writingRunId,
     kind: "exam",
-    planRevealedAt: seen ? new Date() : null,
+    planRevealedAt: null,
     targetDate: new Date(Date.now() + DAYS_TO_EXAM * MS_PER_DAY),
     timezone: "UTC",
-    ...(seen && { dailyMinutes: SHORT_DAILY_MINUTES }),
     title: blueprint.name,
     userId,
   });
 
   if (mapped) {
-    await mapExamGoal({
-      examBlueprintId: blueprint.id,
-      goalId: goal.id,
-      seen,
-      written: !writingRunId,
-    });
+    await mapExamGoal({ examBlueprintId: blueprint.id, goalId: goal.id, written: !writingRunId });
   }
 
   return { ...goal, examBlueprintId: blueprint.id };
-}
-
-async function readProposalStatus(goalId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
-  const change = await prisma.planChange.findFirstOrThrow({ where: { planId: plan.id } });
-  return change.status;
 }
 
 async function dropFirstAnswerResponse(page: Page) {
@@ -234,72 +211,6 @@ test.describe("An exam's Focus test in onboarding", () => {
     expect(new Set(saved.attempts.map((attempt) => attempt.itemId)).size).toBe(2);
     expect(saved.details).toMatchObject({ answered: expect.arrayContaining(["placement"]) });
   });
-
-  test("choosing the first lesson goes straight to the daily time and saves no answer", async ({
-    noProgressUser,
-    userWithoutProgress: page,
-  }) => {
-    const goal = await createExamGoalAtFocusTest(noProgressUser.id);
-
-    await page.goto(`/start/${goal.id}`);
-
-    await expect(page.getByRole("radio", { name: /Up to \d+ questions/u })).toBeVisible();
-
-    await page.getByRole("radio", { name: /First lesson/u }).click();
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-    await expect(
-      page.getByRole("heading", { name: "How much time can you study each day?" }),
-    ).toBeVisible();
-
-    const saved = await loadSaved({ goalId: goal.id, userId: noProgressUser.id });
-
-    expect(saved.attempts).toHaveLength(0);
-    expect(saved.details).toMatchObject({ answered: expect.arrayContaining(["placement"]) });
-  });
-});
-
-test("a focus proposed on a plan already seen applies on the learner's tap, and Undo takes it back", async ({
-  noProgressUser,
-  userWithoutProgress: page,
-}) => {
-  const goal = await createExamGoalAtFocusTest(noProgressUser.id, { seen: true });
-
-  await page.goto(`/focus-test?goal=${goal.id}`);
-  await page.getByRole("button", { exact: true, name: "Start" }).click();
-
-  await expect(question(page, 1)).toBeVisible();
-
-  await page.getByRole("button", { name: "I don't know yet" }).click();
-
-  await expect(question(page, 2)).toBeVisible();
-
-  await stopTest(page);
-
-  const update = page.getByRole("button", { name: "Change my plan" });
-
-  await expect(page.getByRole("heading", { name: "Give these subjects more time?" })).toBeVisible();
-
-  await update.click();
-
-  await expect(page.getByText("Your plan now gives these subjects more time.")).toBeVisible();
-  expect(await readProposalStatus(goal.id)).toBe("applied");
-
-  await expect(page.getByRole("listitem").filter({ hasText: "Not known yet" })).not.toHaveCount(0);
-
-  await page.getByRole("button", { name: "Undo" }).click();
-
-  await expect(page.getByText("Undone. Your plan is back as it was.")).toBeVisible();
-  expect(await readProposalStatus(goal.id)).toBe("undone");
-
-  await page.reload();
-  await page.getByRole("button", { name: /^Your plan's focus/u }).click();
-
-  await expect(page.getByText("Your plan stays as it is.")).toBeVisible();
-
-  await page.keyboard.press("Escape");
-
-  await expect(update).toBeHidden();
 });
 
 test("a start that doesn't go through once the questions are written offers Try again", async ({

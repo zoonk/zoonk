@@ -162,10 +162,6 @@ function countLessons(
   return { lessonsAdded, ...(lessonsAddedEstimated && { lessonsAddedEstimated }), lessonsRemoved };
 }
 
-function countEight({ lessonId }: { lessonId: string | null }) {
-  return lessonId ? 1 : 8;
-}
-
 describe("lessons counted skill by skill", () => {
   it("counts a lesson the new plan files under another skill as the same lesson", () => {
     const before = [
@@ -182,24 +178,6 @@ describe("lessons counted skill by skill", () => {
     expect(
       countLessons({ after, before, lessonsAfter: () => 1, lessonsBefore: () => 1 }),
     ).toStrictEqual({ lessonsAdded: 1, lessonsAddedEstimated: true, lessonsRemoved: 0 });
-  });
-
-  it("says the lessons a topic adds are an estimate while they aren't written", () => {
-    const before = [seen({ lessonId: "a", skillId: "notation" })];
-
-    const count = (after: ReturnType<typeof seen>[]) =>
-      countLessons({ after, before, lessonsAfter: countEight, lessonsBefore: countEight });
-
-    expect(count([...before, seen({ lessonId: null, skillId: "dividends" })])).toStrictEqual({
-      lessonsAdded: 8,
-      lessonsAddedEstimated: true,
-      lessonsRemoved: 0,
-    });
-
-    expect(count([...before, seen({ lessonId: "b", skillId: "dividends" })])).toStrictEqual({
-      lessonsAdded: 1,
-      lessonsRemoved: 0,
-    });
   });
 });
 

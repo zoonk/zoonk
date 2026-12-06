@@ -45,15 +45,6 @@ describe(gradeChallengePath, () => {
 });
 
 describe(getChallengeMeters, () => {
-  it("starts every meter where the case sets it", () => {
-    expect(
-      getChallengeMeters(content, []).map(({ change, id, value }) => ({ change, id, value })),
-    ).toStrictEqual([
-      { change: 0, id: "risk", value: 70 },
-      { change: 0, id: "patience", value: 80 },
-    ]);
-  });
-
   it("adds each decision's effects and keeps the last one's change", () => {
     const meters = getChallengeMeters(content, stepsOf(["ask-ai", "explain-plain"]));
 

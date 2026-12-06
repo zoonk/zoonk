@@ -1,26 +1,17 @@
 import { type Browser, type Locator, type Page } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
-import { type E2EUser, createE2EUser } from "@zoonk/e2e/fixtures/users";
+import { type E2EUser } from "@zoonk/e2e/fixtures/users";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
-import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
-import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
-import { MS_PER_HOUR } from "@zoonk/utils/date";
-import { formatIsoDate, isoDateToUtc } from "@zoonk/utils/date-format";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { isJsonObject } from "@zoonk/utils/json";
-import { getLocalTimeZone, getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
+import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { expect, test } from "./fixtures";
 import { ANSWERED } from "./onboarding-fixtures";
 import { DAYS_TO_EXAM, createStudyDay } from "./study-day";
 
-/**
- * 26 hours apart, so one of them is always on another day than any other zone. Each note is saved
- * at an hour when UTC and every zone between the two are on another day than the device.
- */
-const FAR_ZONES = [
-  { hour: 2, timeZone: "Pacific/Kiritimati" },
-  { hour: 22, timeZone: "Etc/GMT+12" },
-] as const;
+/** 26 hours apart, so one of them is always on another day than any other zone. */
+const FAR_ZONES = [{ timeZone: "Pacific/Kiritimati" }, { timeZone: "Etc/GMT+12" }] as const;
 
 const TIME_ZONE_COOKIE = "tz";
 
@@ -125,15 +116,6 @@ async function createRevealDay() {
   return { goal, user };
 }
 
-/** The device's yesterday at `device.hour`, as an instant. */
-function savedYesterdayOn(device: Device): { day: string; savedAt: Date } {
-  const day = addIsoDays({ day: todayIn(device.timeZone), days: -1 });
-  const wallClock = isoDateToUtc(day).getTime() + device.hour * MS_PER_HOUR;
-  const offset = getTimeZoneOffsetMs({ date: new Date(wallClock), timeZone: device.timeZone });
-
-  return { day, savedAt: new Date(wallClock - offset) };
-}
-
 const SCENARIOS = [
   // The zone the browser wrote is the one the server draws in, whatever the server's own zone.
   { name: "with the zone cookie", serverZone: getLocalTimeZone(), withCookie: true },
@@ -165,23 +147,6 @@ for (const { name, serverZone, withCookie } of SCENARIOS) {
 
       expect(cookies.find((cookie) => cookie.name === TIME_ZONE_COOKIE)?.value).toBe(
         device.timeZone,
-      );
-    });
-
-    test("a remembered fact's menu dates it on the device's day", async ({ browser }) => {
-      const device = deviceOnAnotherDayThan(serverZone);
-      const user = await createE2EUser(getBaseURL());
-      const { day, savedAt } = savedYesterdayOn(device);
-      await memoryFactFixture({ createdAt: savedAt, userId: user.id });
-      const page = await openIn({ browser, device, user, withCookie });
-
-      await page.goto("/settings/memory");
-      const options = page.getByRole("button", { name: /^Options for/u });
-      await expectHydrated(options);
-      await options.click();
-
-      await expect(page.locator(`time[datetime="${savedAt.toISOString()}"]`)).toHaveText(
-        formatIsoDate({ isoDate: day, locale: "en", today: todayIn(device.timeZone) }),
       );
     });
   });

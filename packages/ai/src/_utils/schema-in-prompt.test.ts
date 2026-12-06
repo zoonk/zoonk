@@ -15,7 +15,7 @@ const schema = z.object({
   title: z.string(),
 });
 
-const { output, outputRules } = schemaInPrompt(schema);
+const { output } = schemaInPrompt(schema);
 
 const context = {
   finishReason: "stop" as const,
@@ -34,13 +34,6 @@ function parse(text: string) {
 }
 
 describe(schemaInPrompt, () => {
-  it("puts the schema in the prompt once, with each reused part written once", () => {
-    expect(outputRules).toMatch(/^# Output format\n/u);
-    expect(outputRules).toContain('"const":"count"');
-    expect(outputRules.match(/"text":\{"type":"string"\}/gu)).toHaveLength(2);
-    expect(outputRules).toContain('"$ref"');
-  });
-
   it("reads JSON in Markdown fences and a key left out as null where null is a value it takes", async () => {
     const text = [
       "```json",

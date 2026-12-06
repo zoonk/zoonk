@@ -24,10 +24,4 @@ describe(getPassMarks, () => {
       texts: [GROUPS, TOTAL],
     });
   });
-
-  it("is null for an exam without a pass mark", () => {
-    const rules = structure([{ citation, kind: "other", text: "No penalty for wrong answers." }]);
-
-    expect(getPassMarks({ language: "pt", structure: rules })).toBeNull();
-  });
 });

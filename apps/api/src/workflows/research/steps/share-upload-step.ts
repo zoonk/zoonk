@@ -1,5 +1,6 @@
 import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sources";
 import { type UploadVisibility } from "@zoonk/ai/tasks/research/upload-visibility";
+import { readPage } from "@zoonk/core/library/sources/read-page";
 import { type SharedUpload, shareSourceUpload } from "@zoonk/core/library/sources/share-upload";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
 import { isSameDocumentTitle } from "../_utils/title-match";
@@ -27,6 +28,7 @@ export async function findPublisherCopiesStep({
       queries: [[decision.title, decision.publisher].filter(Boolean).join(" ")],
       role: null,
     },
+    readPage,
   });
 
   return data.documents

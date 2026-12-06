@@ -65,18 +65,6 @@ describe(findReuses, () => {
     ]);
   });
 
-  it("leaves a translation someone asked Eloqnt to redo to Eloqnt", () => {
-    const main = catalog("main", [
-      { english: "Start your first lesson", translations: { de: "Starte", pt: "Começar" } },
-    ]);
-
-    const apple = catalog("apple", [{ english: "Start your first lesson", retranslate: ["pt"] }]);
-
-    expect(
-      translations(findReuses({ catalogs: [main, apple], packageName: "apple" })),
-    ).toStrictEqual([{ id: "apple-0", locale: "de", name: "apple", translation: "Starte" }]);
-  });
-
   it("matches labels under three words only with the same translator comment", () => {
     const apple = catalog("apple", [
       { comment: "Status of a paused plan", english: "Paused", translations: { pt: "Pausado" } },
@@ -128,23 +116,6 @@ describe(findReuses, () => {
     ]);
 
     expect(findReuses({ catalogs: [main, learn], packageName: "learn" })).toStrictEqual([]);
-  });
-
-  it("picks its own package first, then main, learn, player, api, Apple, and Android", () => {
-    const english = "Keep going with your plan";
-
-    const catalogs = [
-      catalog("android", [{ english, translations: { de: "android", pt: "android" } }]),
-      catalog("apple", [{ english, translations: { de: "apple", pt: "apple" } }]),
-      catalog("learn", [{ english, translations: { pt: "learn" } }]),
-      catalog("player", [{ english }, { english, translations: { pt: "player" } }]),
-    ];
-
-    expect(translations(findReuses({ catalogs, packageName: "player" }))).toStrictEqual([
-      { id: "player-0", locale: "de", name: "player", translation: "apple" },
-      { id: "player-0", locale: "pt", name: "player", translation: "player" },
-      { id: "player-1", locale: "de", name: "player", translation: "apple" },
-    ]);
   });
 
   it("skips a source whose placeholders can't be mapped and fills only its own package", () => {

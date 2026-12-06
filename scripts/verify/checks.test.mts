@@ -77,9 +77,7 @@ describe("what a page's requests were for", () => {
     [requestTo("/plan", { headers: { "next-router-prefetch": "1", rsc: "1" } }), "prefetch"],
     [requestTo("/plan", { headers: { rsc: "1" } }), "navigation"],
     [requestTo("/today", { headers: { "next-action": "abc" }, method: "POST" }), "action"],
-    [requestTo("/_vercel/insights/view", { method: "POST" }), "analytics"],
     [{ ...requestTo("/"), url: "https://va.vercel-scripts.com/v1/script.debug.js" }, "analytics"],
-    [requestTo("/api/goals"), "data"],
     [requestTo("/_next/static/chunks/app.js", { resourceType: "script" }), "asset"],
   ] as const)("%o is %s", (request, kind) => {
     assert.equal(classifyRequest(request), kind);

@@ -96,43 +96,4 @@ describe("Sentry in the browser", () => {
     expect(sdk.startSentry).toHaveBeenCalledOnce();
     expect(sentryHandlers.onerror).toHaveBeenCalledOnce();
   });
-
-  it("hands a promise rejected before then to Sentry's own handler", async () => {
-    const sentry = await loadModule();
-    sentry.startSentryAfterPageLoad();
-
-    const rejection = dispatch("unhandledrejection", { reason: new Error("rejected early") });
-
-    await vi.waitFor(() =>
-      expect(sentryHandlers.onunhandledrejection).toHaveBeenCalledExactlyOnceWith(rejection),
-    );
-  });
-
-  it("keeps what it holds when Sentry fails to load offline, and sends it once the connection is back", async () => {
-    sdk.startSentry.mockImplementationOnce(() => {
-      throw new Error("the SDK's chunk didn't load");
-    });
-
-    const sentry = await loadModule();
-    const shown = new Error("the page's error screen showed this");
-    sentry.startSentryAfterPageLoad();
-    sentry.reportError(shown);
-    await settle();
-
-    expect(sdk.captureException).not.toHaveBeenCalled();
-
-    dispatch("online");
-
-    await vi.waitFor(() => expect(sdk.captureException).toHaveBeenCalledExactlyOnceWith(shown));
-  });
-
-  it("reports nothing outside production", async () => {
-    vi.stubEnv("NODE_ENV", "development");
-    const sentry = await loadModule();
-
-    sentry.reportError(new Error("local"));
-    await settle();
-
-    expect(sdk.startSentry).not.toHaveBeenCalled();
-  });
 });

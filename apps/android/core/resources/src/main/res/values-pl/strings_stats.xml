@@ -22,7 +22,6 @@
   "stats_belt_yellow": "416eacbdc6849df2fd9fced6b2ee3413fc3e3e1827851e0ef45babc7ca41fa8d",
   "stats_belts": "1b02291f0438fd164ca6c66dc81311506306fad93aa666b9e567e9fff183649d",
   "stats_best_day": "c2342a40d00cd96ad8c1e1e12dec9cc4f876c5036270c146ac3992329ce26eff",
-  "stats_best_day_readout": "b25bff190238cfc2de29efa5b11739048fc45d2b813db73a884445ba090cdb89",
   "stats_best_day_same": "d7450cd2407f250f9d009d01cfda4bdec9ad9a1b099b36365382206d89a90bc0",
   "stats_best_time": "049a4bf80702948b4a2cee038c7265e65228c901894d35ba70c1155d8c50c4a3",
   "stats_bp": "f4ee1374f19e3ad4fd07770bb3271f553d9be2ecb058154f12854969ba71eed1",
@@ -91,8 +90,6 @@
     <string name="stats_best_day">Najlepszy dzień</string>
     <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
     <string name="stats_best_day_same">Równo</string>
-    <!-- The Patterns page's readout: the weekday the learner answers best on, big, then a small label, such as “Friday best day”. -->
-    <string name="stats_best_day_readout">%1$s · najlepszy dzień</string>
     <!-- The Patterns page's readout when the learner scores about the same on every weekday: %1$s is "Same", big, then a small label. -->
     <string name="stats_even_week_readout">%1$s każdego dnia</string>
     <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->
