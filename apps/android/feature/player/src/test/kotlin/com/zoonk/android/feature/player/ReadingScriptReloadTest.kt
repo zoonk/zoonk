@@ -113,6 +113,44 @@ class ReadingScriptReloadTest {
             )
         }
 
+    @Test fun aRefusedResumeKeepsTheLearnersScreenAndAnswersInTheOldLetters() =
+        runTest(dispatcher) {
+            val cache = AppCache(session, backgroundScope)
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
+            drafts.follow { DraftsChange("ana") }
+            val vm =
+                LessonPlayerViewModel(
+                    lessonId = LESSON_ID,
+                    studySessionId = null,
+                    firstAnswer = null,
+                    tapped = true,
+                    store = LessonPlayerStore(api, cache),
+                    cache = cache,
+                    sessions = session,
+                    choices = TodayChoices(drafts),
+                    drafts = drafts,
+                    saved = SavedStateHandle(),
+                )
+            vm.open(cyrillic)
+            advanceUntilIdle()
+            vm.act()
+            vm.select(LessonAnswer.Check("right"))
+            vm.check()
+            advanceUntilIdle()
+            vm.dispatch(LessonAction.Continue)
+            advanceUntilIdle()
+
+            api.startFailures = 10
+            val latin = cyrillic.copy(readingScript = ReadingScript.LATN)
+            api.load = LessonLoad.Ready(latin)
+            vm.open(latin)
+            advanceUntilIdle()
+
+            val state = vm.state.value!!
+            assertEquals(TWO, state.currentStep?.id)
+            assertTrue(state.results.getValue(ONE).isCorrect)
+        }
+
     private companion object {
         const val ONE = "00000000-0000-4000-8000-000000000302"
         const val TWO = "00000000-0000-4000-8000-000000000303"

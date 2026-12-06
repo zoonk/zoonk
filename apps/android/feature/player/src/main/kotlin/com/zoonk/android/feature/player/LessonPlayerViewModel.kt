@@ -394,11 +394,33 @@ class LessonPlayerViewModel(
     /**
      * The lesson came back in another script mid-run: its screens show in it, each checked one with its answer as the run
      * saved it, which the server writes in that script too, and the learner stays on the screen they were on. What they
-     * entered there and hadn't checked was in the other script, so it goes.
+     * entered there and hadn't checked was in the other script, so it goes. Until the run resumes, the lesson stays as it
+     * was: a refused resume keeps the learner's screen in the old letters, and the next read in the new script tries again.
      */
     private fun showInScript(lesson: PlayableLesson) {
-        val previous = mutableState.value
-        val shownStepId = previous?.currentStep?.id
+        val runId = admittedRunId
+        if (runId == null) {
+            forgetScreenWork()
+            showLesson(lesson)
+            return
+        }
+        val shownStepId = mutableState.value?.currentStep?.id
+        work.launch {
+            val restarted = start(runId.toString()) as? StartOutcome.Started ?: return@launch
+            if (sessions.current != owner || admittedRunId != runId) return@launch
+            val previous = mutableState.value
+            forgetScreenWork()
+            this@LessonPlayerViewModel.lesson = lesson
+            val fresh = LessonPlayerState.initial(lesson.id, lesson.playedSteps, now = openedAt)
+            mutableState.value = previous?.run?.let { fresh.copy(run = it) } ?: fresh
+            runClock(restarted.run)
+            mutableState.value = playFrom(lesson, restarted.run).onScreen(shownStepId)
+            leaveOutUnanswerable(opening = true)
+        }
+    }
+
+    /** What the learner entered on screens written in the other script, which the new letters start without. */
+    private fun forgetScreenWork() {
         saved.remove<Any>(ROUNDS)
         saved.remove<Any>(REVEALED)
         saved.remove<Any>(ANSWERS)
@@ -408,21 +430,6 @@ class LessonPlayerViewModel(
         encodedAnswers.clear()
         mutableExplanations.value = emptyMap()
         openedAt = now()
-        val runId = admittedRunId
-        if (runId == null) {
-            showLesson(lesson)
-            return
-        }
-        this.lesson = lesson
-        val fresh = LessonPlayerState.initial(lesson.id, lesson.playedSteps, now = openedAt)
-        mutableState.value = previous?.run?.let { fresh.copy(run = it) } ?: fresh
-        work.launch {
-            val restarted = start(runId.toString()) as? StartOutcome.Started ?: return@launch
-            if (sessions.current != owner || admittedRunId != runId) return@launch
-            runClock(restarted.run)
-            mutableState.value = playFrom(lesson, restarted.run).onScreen(shownStepId)
-            leaveOutUnanswerable(opening = true)
-        }
     }
 
     private fun LessonPlayerState.onScreen(stepId: String?): LessonPlayerState =
