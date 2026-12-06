@@ -1,6 +1,7 @@
 "use client";
 
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { AnswerFeelContext, useQuestionRunFeel } from "../../_components/answer-feel";
 import { type TaskSegment } from "../../_components/task-header";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
@@ -117,6 +118,17 @@ function BlockMenu({ target }: { target: VoteTarget }) {
   );
 }
 
+/** Once this device can't say the block's say-it, it stays its questions: a say-it never comes back mid-block. */
+function useStaysOff(on: boolean): boolean {
+  const [off, setOff] = useState(!on);
+
+  if (!on && !off) {
+    setOff(true);
+  }
+
+  return on && !off;
+}
+
 export function QuestionBlock({
   actions,
   buddy,
@@ -135,7 +147,8 @@ export function QuestionBlock({
   tutor?: QuestionTutor | null;
 }) {
   const blockTitle = useBlockTitle();
-  const { detail, sayIt } = getSayItRun({ canSayIt: Boolean(renderSayIt), detail: given });
+  const offersSayIt = useStaysOff(Boolean(renderSayIt));
+  const { detail, sayIt } = getSayItRun({ canSayIt: offersSayIt, detail: given });
   const run = useQuestionBlock({ actions, detail, sayIt });
   usePreloadMath(detail);
   const { phase } = run.state;
@@ -181,7 +194,7 @@ export function QuestionBlock({
           total={run.total}
         />
 
-        {run.sayingIt && renderSayIt && given.sayIt ? (
+        {run.sayingIt && offersSayIt && renderSayIt && given.sayIt ? (
           renderSayIt({ onDone: run.saidIt, sayIt: given.sayIt })
         ) : (
           <QuestionBlockBody

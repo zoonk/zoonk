@@ -4,7 +4,7 @@ import { page } from "vitest/browser";
 import { allowMicrophone } from "../_test-utils/microphone";
 import { choiceQuestion, openSayItBlock } from "../_test-utils/question-block";
 import { type SayItActions } from "../lesson/say-it-step";
-import { CANT_TALK_TODAY, setChosenToday } from "../lesson/use-today-choice";
+import { CANT_LISTEN_TODAY, CANT_TALK_TODAY, setChosenToday } from "../lesson/use-today-choice";
 import { spokenSentenceStep } from "../preview/preview-steps";
 
 const RIGHT: StudyAnswerOutcome = {
@@ -41,7 +41,7 @@ const CHECKED = {
 const asked = choiceQuestion({ options: ["Hi", "Bye"], question: "Which one greets?" });
 const replaced = { ...asked, itemId: "replaced", question: "Which one says goodbye?" };
 
-function sayItBlock(actions: Partial<SayItActions> = {}) {
+function sayItBlock(actions: Partial<SayItActions> = {}, questions = [asked, replaced]) {
   const step = spokenSentenceStep();
 
   const listen = vi.fn<SayItActions["listen"]>(async () => ({
@@ -54,7 +54,7 @@ function sayItBlock(actions: Partial<SayItActions> = {}) {
   const opened = openSayItBlock({
     actions: { listen, record, refresh: vi.fn(), ...actions },
     onAnswer: async () => RIGHT,
-    questions: [asked, replaced],
+    questions,
     sayIt: {
       answered: null,
       lesson: { language: "pt", lessonId: "lesson", level: "beginner", step, targetLanguage: "en" },
@@ -85,6 +85,7 @@ async function arrangeTheSentence() {
 describe("a say-it in a practice block", () => {
   afterEach(() => {
     setChosenToday(CANT_TALK_TODAY, false);
+    setChosenToday(CANT_LISTEN_TODAY, false);
     vi.restoreAllMocks();
   });
 
@@ -107,6 +108,29 @@ describe("a say-it in a practice block", () => {
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.poll(() => finish.mock.calls.length).toBe(1);
+  });
+
+  it("asks the questions it replaced in its place when the learner can neither talk nor listen, keeping the answers so far", async () => {
+    allowMicrophone();
+    setChosenToday(CANT_LISTEN_TODAY, true);
+    const { answer, finish } = sayItBlock({}, [replaced, asked]);
+
+    await answerTheQuestion();
+    await page.getByRole("button", { name: "I can't talk now" }).click();
+
+    await expect.element(page.getByText("Which one says goodbye?")).toBeVisible();
+    await expect.element(page.getByRole("progressbar", { name: "Question 2 of 2" })).toBeVisible();
+
+    await page.getByRole("radio", { name: "Bye" }).click();
+    await page.getByRole("button", { name: /^Check/u }).click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect.poll(() => finish.mock.calls.length).toBe(1);
+
+    expect(answer.mock.calls.map(([input]) => input.itemId)).toStrictEqual([
+      "question",
+      "replaced",
+    ]);
   });
 
   it("listens instead for a learner who can't talk today, saying why", async () => {

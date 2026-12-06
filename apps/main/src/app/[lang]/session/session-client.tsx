@@ -125,7 +125,7 @@ export function SessionBlockClient({
         buddy={tutor.buddy}
         detail={detail}
         exitHref={SESSION_EXIT_HREF}
-        key={`${detail.block.id}:${firstUnanswered ?? "answered"}:${canSayIt}`}
+        key={`${detail.block.id}:${firstUnanswered ?? "answered"}`}
         lessonHref={lessonHref}
         renderSayIt={
           canSayIt

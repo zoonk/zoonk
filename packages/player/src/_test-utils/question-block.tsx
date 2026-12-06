@@ -2,6 +2,7 @@ import { QuestionBlock } from "@zoonk/learn/session/question-block/question-bloc
 import { type StudySayIt } from "@zoonk/learn/session/session-types";
 import { type ComponentProps } from "react";
 import { vi } from "vitest";
+import { useCanSayIt } from "../lesson/can-say-it";
 import { type SayItActions, SayItStep } from "../lesson/say-it-step";
 import { renderLearnScreen } from "./learn-screen";
 
@@ -123,6 +124,15 @@ export function openQuestionBlock({
   return { answer };
 }
 
+/** Offers the say-it only while this device can say it today, as the session page does. */
+function DeviceQuestionBlock({
+  renderSayIt,
+  ...props
+}: Omit<Props, "renderSayIt"> & { renderSayIt: NonNullable<Props["renderSayIt"]> }) {
+  const canSayIt = useCanSayIt();
+  return <QuestionBlock {...props} renderSayIt={canSayIt ? renderSayIt : undefined} />;
+}
+
 export function openSayItBlock({
   actions,
   onAnswer,
@@ -135,16 +145,11 @@ export function openSayItBlock({
   sayIt: StudySayIt;
 }) {
   const finish = vi.fn<Props["actions"]["finish"]>(() => Promise.withResolvers<never>().promise);
+  const answer = vi.fn(onAnswer);
 
   renderLearnScreen(
-    <QuestionBlock
-      actions={{
-        answer: vi.fn(onAnswer),
-        continueSession: vi.fn(),
-        finish,
-        refresh: vi.fn(),
-        stop: vi.fn(),
-      }}
+    <DeviceQuestionBlock
+      actions={{ answer, continueSession: vi.fn(), finish, refresh: vi.fn(), stop: vi.fn() }}
       detail={{
         block: { ...BLOCK, questions: questions.length },
         hints: true,
@@ -157,5 +162,5 @@ export function openSayItBlock({
     />,
   );
 
-  return { finish };
+  return { answer, finish };
 }
