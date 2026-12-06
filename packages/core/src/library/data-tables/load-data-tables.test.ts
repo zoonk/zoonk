@@ -62,4 +62,19 @@ describe(loadSkillDataTables, () => {
     expect(tables.map((table) => table.id)).not.toContain(unlinked.id);
     await expect(loadSkillDataTables([])).resolves.toStrictEqual([]);
   });
+
+  it("never reads a private lesson's tables", async () => {
+    const [skill, privateLesson, table] = await Promise.all([
+      skillFixture(),
+      libraryLessonFixture({ visibility: "private" }),
+      dataTableFixture(),
+    ]);
+
+    await Promise.all([
+      lessonSkillFixture({ lessonId: privateLesson.id, skillId: skill.id }),
+      lessonDataTableFixture({ dataTableId: table.id, lessonId: privateLesson.id }),
+    ]);
+
+    await expect(loadSkillDataTables([skill.id])).resolves.toStrictEqual([]);
+  });
 });

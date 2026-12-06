@@ -1,6 +1,7 @@
 import "server-only";
 import { Output, generateText } from "ai";
 import { z } from "zod";
+import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import {
@@ -67,17 +68,24 @@ function formatSkills(skills: readonly string[]): string {
   return skills.map((skill) => `\n- ${skill}`).join("");
 }
 
+/** Titles and skills may hold a learner's words, so they're data: they never pick a publisher's site. */
 function buildUserPrompt(params: NameDataParams): string {
+  const lesson = Object.fromEntries(
+    Object.entries({
+      CHAPTER_TITLE: params.chapterTitle,
+      COURSE_TITLE: params.courseTitle,
+      LESSON_CAN_DO: params.lessonCanDo,
+      LESSON_DESCRIPTION: params.lessonDescription,
+      LESSON_TITLE: params.lessonTitle,
+      SKILLS: params.skills.length > 0 ? formatSkills(params.skills) : undefined,
+    }).filter((entry): entry is [string, string] => Boolean(entry[1])),
+  );
+
   return [
     `LANGUAGE: ${getPromptLanguageName({ language: params.language })}`,
     params.country && `COUNTRY: ${params.country}`,
     params.examName && `EXAM: ${params.examName}`,
-    `COURSE_TITLE: ${params.courseTitle}`,
-    params.chapterTitle && `CHAPTER_TITLE: ${params.chapterTitle}`,
-    params.lessonTitle && `LESSON_TITLE: ${params.lessonTitle}`,
-    params.lessonDescription && `LESSON_DESCRIPTION: ${params.lessonDescription}`,
-    params.lessonCanDo && `LESSON_CAN_DO: ${params.lessonCanDo}`,
-    params.skills.length > 0 && `SKILLS: ${formatSkills(params.skills)}`,
+    formatUntrustedInput(lesson),
   ]
     .filter(Boolean)
     .join("\n");

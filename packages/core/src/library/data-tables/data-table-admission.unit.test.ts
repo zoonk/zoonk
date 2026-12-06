@@ -1,8 +1,9 @@
 import { type DataTableReading } from "@zoonk/ai/tasks/data-tables/read-data-table";
+import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { acceptedDataTableFacts, prepareDataTableConfirmation } from "./confirm-data-table";
 import { readDataGrids } from "./data-grids";
-import { canLookUpDataTable, toDataTableKey } from "./data-table-request";
+import { canLookUpDataTable, toDataTableKey, withPublisherDomains } from "./data-table-request";
 import { acceptsFoundDataTable } from "./load-data-table-artifact";
 import { replayDataTable } from "./replay-data-table";
 
@@ -158,6 +159,37 @@ describe(readDataGrids, () => {
     ]);
   });
 
+  it("refuses a small spreadsheet that unpacks past the parse limit", async () => {
+    const row = '<row><c t="inlineStr"><is><t>Norte</t></is></c><c><v>91.84</v></c></row>';
+    const sheet = `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${row.repeat(1_200_000)}</sheetData></worksheet>`;
+    const main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+    const rels = "http://schemas.openxmlformats.org/package/2006/relationships";
+    const docRel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    const sheetType = "application/vnd.openxmlformats-officedocument.spreadsheetml";
+
+    const parts = {
+      "[Content_Types].xml": `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${sheetType}.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${sheetType}.worksheet+xml"/></Types>`,
+      "_rels/.rels": `<Relationships xmlns="${rels}"><Relationship Id="rId1" Type="${docRel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+      "xl/_rels/workbook.xml.rels": `<Relationships xmlns="${rels}"><Relationship Id="rId1" Type="${docRel}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
+      "xl/workbook.xml": `<workbook xmlns="${main}" xmlns:r="${docRel}"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      "xl/worksheets/sheet1.xml": sheet,
+    };
+
+    const bytes = zipSync(
+      Object.fromEntries(Object.entries(parts).map(([name, xml]) => [name, strToU8(xml)])),
+      { level: 1 },
+    );
+
+    expect(bytes.length).toBeLessThan(sheet.length / 50);
+
+    await expect(
+      readDataGrids({
+        bytes,
+        contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      }),
+    ).rejects.toThrow(/uncompressed size limit/u);
+  });
+
   it("abstains when the publisher supplies only prose", async () => {
     await expect(
       readDataGrids(document("North 12\nSouth 14", "text/plain")),
@@ -175,6 +207,24 @@ describe(canLookUpDataTable, () => {
 
     expect(toDataTableKey({ ...request, population: null })).not.toBe(toDataTableKey(request));
     expect(toDataTableKey({ ...request, period: "2023" })).not.toBe(toDataTableKey(request));
+  });
+
+  it("keeps a request trusting other sites out of the publisher's row", () => {
+    expect(toDataTableKey({ ...request, officialDomains: ["dados-ibge.example"] })).not.toBe(
+      toDataTableKey(request),
+    );
+  });
+
+  it("trusts no bare suffix or shared platform as a publisher's site", () => {
+    const trusted = withPublisherDomains({
+      ...request,
+      officialDomains: ["com", "gov.br", "attacker.github.io", "github.io", "ibge.gov.br"],
+    });
+
+    const unowned = { ...request, officialDomains: ["gov.br", "github.io"] };
+
+    expect(trusted.officialDomains).toStrictEqual(["attacker.github.io", "ibge.gov.br"]);
+    expect(canLookUpDataTable(unowned)).toBe(false);
   });
 });
 

@@ -3,6 +3,7 @@ import { type DataTableSearchRequest } from "@zoonk/ai/tasks/data-tables/find-da
 import {
   canLookUpDataTable,
   getDataTableLookupToken,
+  withPublisherDomains,
 } from "@zoonk/core/library/data-tables/data-table-request";
 import { startOnce, waitForRun } from "../_shared/run-token";
 import { type DataTableRequestInput, dataTableWorkflow } from "./data-table-workflow";
@@ -40,7 +41,8 @@ export async function findDataTablesForWriter({
   cachedOnly: boolean;
   requests: readonly DataTableSearchRequest[];
 }): Promise<ConfirmedDataTable[]> {
-  const unique = new Map(requests.map((request) => [getDataTableLookupToken(request), request]));
+  const trusted = requests.map((request) => withPublisherDomains(request));
+  const unique = new Map(trusted.map((request) => [getDataTableLookupToken(request), request]));
 
   const results = await Promise.allSettled(
     [...unique.values()].map((request) => findDataTableForWriter({ ...input, request })),

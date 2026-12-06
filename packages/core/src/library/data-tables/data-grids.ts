@@ -8,6 +8,7 @@ import {
   parseOffice,
 } from "officeparser";
 import { decodePage } from "../sources/decode-page";
+import { OFFICE_LIMITS } from "../sources/parse-document";
 import {
   DATA_OFFICE_TYPES,
   DOCX_CONTENT_TYPE,
@@ -306,6 +307,7 @@ async function readOfficeGrids({
   }
 
   const ast = await parseOffice(Buffer.from(bytes), {
+    ...OFFICE_LIMITS,
     extractAttachments: false,
     fileType,
     ignoreComments: true,

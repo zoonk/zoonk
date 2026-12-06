@@ -32,8 +32,9 @@ export async function loadLessonDataTables(lessonId: string): Promise<ConfirmedD
 }
 
 /**
- * Internal workflow bridge: the confirmed tables linked to lessons that teach any of these skills,
- * most recently checked first. Only the lesson links decide, never a match of terms, so a question
+ * Internal workflow bridge: the confirmed tables linked to public lessons that teach any of these
+ * skills, most recently checked first. A private lesson's tables were named from one learner's
+ * words, so they never reach other learners' questions. Only the lesson links decide, never a match of terms, so a question
  * shows only data a lesson on its skill was written with.
  */
 export async function loadSkillDataTables(
@@ -49,7 +50,11 @@ export async function loadSkillDataTables(
     take: MAX_SKILL_TABLES,
     where: {
       ...CONFIRMED_FILTER,
-      lessons: { some: { lesson: { skills: { some: { skillId: { in: [...skillIds] } } } } } },
+      lessons: {
+        some: {
+          lesson: { skills: { some: { skillId: { in: [...skillIds] } } }, visibility: "public" },
+        },
+      },
     },
   });
 

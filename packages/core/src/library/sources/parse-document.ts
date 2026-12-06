@@ -175,6 +175,13 @@ async function readPagedText({
   ).join(PAGE_BREAK);
 }
 
+/**
+ * A few hundred kilobytes of zip can unpack to gigabytes and take the worker with them; 64 MB
+ * holds any table or document a learner reads, and the parse fails instead.
+ */
+const MAX_UNPACKED_BYTES = 67_108_864;
+
+export const OFFICE_LIMITS = { decompressionLimits: { maxUncompressedBytes: MAX_UNPACKED_BYTES } };
 async function parseOfficeDocument({
   bytes,
   fileType,
@@ -185,6 +192,7 @@ async function parseOfficeDocument({
   reading: Reading;
 }): Promise<ParsedDocument> {
   const ast = await parseOffice(Buffer.from(bytes), {
+    ...OFFICE_LIMITS,
     extractAttachments: fileType === "docx" || fileType === "pptx",
     fileType,
     ignoreComments: true,

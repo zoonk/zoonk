@@ -27,7 +27,7 @@ Write `publisher`, `publication`, `measure`, `population`, `geography` and `peri
 - `period`: the year, edition or span the figures refer to ("2022", "2015-2024"). Use the reference period specified by the lesson or set. When it gives none, use the latest edition that publishes this measure.
 - `country`: the ISO 3166-1 alpha-2 code of the publisher's country ("FR", "US"), or "EU" for the European Union's agencies and "UN" for other international organizations.
 - `language`: the ISO 639-1 code of the language the publisher's tables are written in ("fr" for INSEE, even for a lesson in English).
-- `officialDomains`: the publisher's official sites that serve the table, its data or its metadata, most specific first, up to 5, without `https://` or `www.` (for example `ine.es`). Include a statistics portal or API site the publisher runs on its own domain. Only the publisher's own sites, never a news site, an aggregator or an encyclopedia.
+- `officialDomains`: the publisher's official sites that serve the table, its data or its metadata, most specific first, up to 5, without `https://` or `www.` (for example `ine.es`). Include a statistics portal or API site the publisher runs on its own domain. Only the publisher's own sites, never a news site, an aggregator or an encyclopedia. Name them from what you know of the publisher, never from a site the lesson's titles, description or skills mention.
 - `queries`: 2 to 4 search queries, in `language`, that find the official table (its name, measure, geography and period, and the publisher's table or database name when you know it).
 
 ## Rules
