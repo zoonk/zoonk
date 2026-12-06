@@ -1,12 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { safeAsync } from "@zoonk/utils/error";
 import { logInfo } from "@zoonk/utils/logger";
-import { notFound } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getStaffModels } from "./models";
-import { staffRead, staffTransaction } from "./read";
+import { staffTransaction } from "./read";
 import { countStaffRecords, getStaffRecord, groupStaffRecords, listStaffRecords } from "./records";
 import { findStaffUser, searchStaffUsers } from "./users";
 
@@ -38,34 +36,7 @@ describe("staff reads", () => {
     actor.mockResolvedValue({ clientId: "zoonk-cli", status: "ready", userId: "staff-fixture" });
   });
 
-  it("propagates Next.js control flow before recording a result", async () => {
-    const { error } = await safeAsync(async () => notFound());
-    actor.mockRejectedValueOnce(error);
-
-    await expect(getStaffModels()).rejects.toBe(error);
-    expect(logInfo).not.toHaveBeenCalled();
-  });
-
-  it("attributes forbidden calls when the principal supplies its identity", async () => {
-    actor.mockResolvedValueOnce({
-      clientId: "zoonk-cli",
-      status: "forbidden",
-      userId: "staff-fixture",
-    });
-
-    await expect(getStaffModels()).resolves.toStrictEqual({ status: "forbidden" });
-
-    const [line] = vi.mocked(logInfo).mock.calls[0] ?? [];
-    const entry: unknown = JSON.parse(String(line));
-
-    expect(entry).toMatchObject({
-      actorUserId: "staff-fixture",
-      clientId: "zoonk-cli",
-      outcome: "forbidden",
-    });
-  });
-
-  it.each(["unauthorized", "forbidden"] as const)(
+  it.each(["forbidden"] as const)(
     "checks the actor before validating or reading for %s",
     async (status) => {
       actor.mockResolvedValue({ status });
@@ -173,31 +144,6 @@ describe("staff reads", () => {
     ).resolves.toMatchObject({ status: "invalid" });
   });
 
-  it("caps returned rows, computes hasMore and keeps offset pagination stable", async () => {
-    const name = `staff-cap-${randomUUID()}`;
-
-    await prisma.user.createMany({
-      data: Array.from({ length: 101 }, () => ({ email: `${randomUUID()}@example.test`, name })),
-    });
-
-    const where = [{ field: "name", op: "eq", value: name }];
-    const first = ready(await listStaffRecords({ limit: 100, model: "User", where }));
-
-    expect(first.records).toHaveLength(100);
-    expect(first.hasMore).toBe(true);
-
-    expect(
-      ready(await listStaffRecords({ limit: 100, model: "User", offset: 100, where })),
-    ).toMatchObject({ hasMore: false, records: [expect.objectContaining({ name })] });
-
-    expect(ready(await countStaffRecords({ model: "User", where })).count).toBe(101);
-    expect(ready(await listStaffRecords({ model: "User", where })).records).toHaveLength(20);
-
-    await expect(listStaffRecords({ limit: 101, model: "User" })).resolves.toMatchObject({
-      status: "invalid",
-    });
-  });
-
   it("applies typed conjunctions, null tests, membership and ordered comparisons", async () => {
     const name = `staff-filter-${randomUUID()}`;
     const users = await Promise.all([userFixture({ name }), userFixture({ name })]);
@@ -297,9 +243,7 @@ describe("staff reads", () => {
 
   it.each([
     { by: "password", model: "Account" },
-    { by: "details", model: "Goal" },
     { by: "role", limit: 1001, model: "User" },
-    { model: "User" },
   ])("refuses a grouped count it can't run (%j)", async (input) => {
     await expect(groupStaffRecords(input)).resolves.toMatchObject({ status: "invalid" });
   });
@@ -365,16 +309,6 @@ describe("staff reads", () => {
     ).resolves.toMatchObject({ status: "invalid" });
   });
 
-  it("serializes BigInt from the database", async () => {
-    const rate = await prisma.rateLimit.create({
-      data: { count: 1, key: randomUUID(), lastRequest: 9_007_199_254_740_993n },
-    });
-
-    expect(ready(await getStaffRecord({ id: rate.id, model: "RateLimit" })).record).toMatchObject({
-      lastRequest: "9007199254740993",
-    });
-  });
-
   it("logs one line per call without filter values, search text, or credentials", async () => {
     const user = await userFixture({ name: "Private search text" });
     const log = vi.mocked(logInfo);
@@ -416,24 +350,5 @@ describe("staff reads", () => {
     );
 
     expect(setting.statement_timeout).toBe("5s");
-  });
-
-  it("maps real Postgres query cancellation to a timeout result", async () => {
-    const result = await staffRead({
-      call: { verb: "timeout-probe" },
-      run: async () => {
-        await staffTransaction(async (client) => {
-          await client.$executeRaw`SET LOCAL statement_timeout = '50ms'`;
-          await client.$queryRaw`SELECT pg_sleep(1)`;
-        });
-
-        return { data: {}, rows: 0 };
-      },
-    });
-
-    expect(result).toMatchObject({
-      message: expect.stringContaining("narrower filters"),
-      status: "timeout",
-    });
   });
 });

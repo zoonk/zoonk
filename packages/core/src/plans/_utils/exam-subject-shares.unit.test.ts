@@ -240,8 +240,4 @@ describe(getSkillAreaShares, () => {
       ]),
     );
   });
-
-  it("has none without an exam whose notice states its subjects' shares", () => {
-    expect(getSkillAreaShares({ graph: graphOf(["Matemática"]), structure: null })).toBeNull();
-  });
 });

@@ -67,13 +67,13 @@ const MOVES_ON_PURPOSE: readonly {
   {
     entries: /^activity-processOrder$/u,
     reason: "the steps slide into the right order, in a list that keeps its size",
-    sizes: EVERY_SIZE,
+    sizes: PHONES,
     within: "[data-slides]",
   },
   {
     entries: /^activity-timeline$/u,
     reason: "the events land on their real dates on the line, which keeps its size",
-    sizes: EVERY_SIZE,
+    sizes: PHONES,
     within: "[data-slot=timeline-track]",
   },
   {
@@ -435,8 +435,35 @@ const MORE_MISSES: Readonly<Record<string, { held: LessonPlayerAnswer; try: stri
   },
 };
 
+/** Variants whose check runs through the same code as another entry here. */
+const SAME_CHECK_AS_ANOTHER = new Set([
+  "activity-formulaModel-calculator",
+  "activity-guessReveal-money",
+  "activity-guessReveal-moneyMillions",
+  "activity-patternTester-spreadsheet",
+  "language-listening-sound",
+]);
+
+/** Screens whose own layout changes with the width; every other screen is checked on phones only. */
+const LAYOUT_BY_WIDTH = new Set([
+  "activity-codeRunner",
+  "activity-keyboardFretboard-byEar",
+  "activity-lineCrossing",
+  "activity-notationPlayer",
+  "activity-patternTable",
+  "activity-rhythmTapper",
+  "language-fillBlank",
+  "language-reading",
+  "listening",
+  "picture-question",
+]);
+
 function casesFor(entry: PreviewEntry, size: Size) {
-  if (NEVER_CHECKED.has(entry.id)) {
+  if (NEVER_CHECKED.has(entry.id) || SAME_CHECK_AS_ANOTHER.has(entry.id)) {
+    return [];
+  }
+
+  if (!PHONES.includes(size.name) && !LAYOUT_BY_WIDTH.has(entry.id)) {
     return [];
   }
 

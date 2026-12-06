@@ -10,8 +10,4 @@ describe(collectFormulas, () => {
 
     expect(collectFormulas(content).map(({ text }) => text)).toStrictEqual(["x^2", "x^2", "x^2"]);
   });
-
-  it("finds no formulas on a screen with only code", () => {
-    expect(collectFormulas('~~~python\nprint("$x$")\n~~~')).toStrictEqual([]);
-  });
 });

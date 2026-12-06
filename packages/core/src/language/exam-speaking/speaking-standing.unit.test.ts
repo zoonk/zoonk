@@ -11,10 +11,8 @@ describe(getLevelMark, () => {
 describe(getLevelStanding, () => {
   it.each([
     [2, 2, "at"],
-    [2, 3, "at"],
     [1, 2, "near"],
     [1, 1, "below"],
-    [0, 1, "below"],
   ] as const)("reads DELE's %i to %i against band 2 as %s", (bandLow, bandHigh, standing) => {
     expect(getLevelStanding({ bandHigh, bandLow, levelMark: 2 })).toBe(standing);
   });

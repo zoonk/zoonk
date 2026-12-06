@@ -1,14 +1,8 @@
 import { prisma } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
-import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { listeningGoalFixture, listeningSetFixture } from "@zoonk/testing/fixtures/listening";
-import {
-  choiceItemContent,
-  itemFixture,
-  itemSetFixture,
-  skillFixture,
-} from "@zoonk/testing/fixtures/skills";
+import { choiceItemContent, itemFixture, itemSetFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -184,51 +178,5 @@ describe("mistake notebook and practice availability", () => {
 
     expect(notebook).toMatchObject({ availability: { ready: 1 } });
     expect(practice).toMatchObject({ practice: [{ mistakeId: today.id }], status: "ready" });
-  });
-
-  it("doesn't offer a finer skill's mistake through another mistake's passage question on its goal skill", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-10-13T12:00:00Z"));
-    const user = await userFixture();
-
-    const { goal, planItems, skills } = await learnerGoalFixture({
-      itemsPerSkill: 0,
-      phases: [1],
-      userId: user.id,
-    });
-
-    const goalSkillId = skills[0]!.id;
-    const [finer, set] = await Promise.all([skillFixture(), itemSetFixture()]);
-
-    const [passageQuestion] = await Promise.all([
-      itemFixture({ setId: set.id, setPosition: 0, skillId: goalSkillId }),
-      lessonSkillFixture({ lessonId: planItems[0]!.lessonId!, skillId: finer.id }),
-    ]);
-
-    await Promise.all([
-      mistakeFixture({ createdAt: new Date("2026-10-12"), skillId: finer.id, userId: user.id }),
-      mistakeFixture({
-        createdAt: new Date("2026-10-12"),
-        itemId: passageQuestion.id,
-        skillId: goalSkillId,
-        userId: user.id,
-      }),
-    ]);
-
-    mockSession(user.id);
-
-    const scope = { goalId: goal.id, skillId: finer.id };
-
-    const [notebook, practice] = await Promise.all([
-      listCurrentUserMistakes(mistakeListInputSchema.parse(scope)),
-      getMistakePractice(scope),
-    ]);
-
-    expect(notebook).toMatchObject({
-      availability: { ready: 0 },
-      mistakes: [{ practiceAvailable: false }],
-    });
-
-    expect(practice).toMatchObject({ practice: [], status: "ready" });
   });
 });

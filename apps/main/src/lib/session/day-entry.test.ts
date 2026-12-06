@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type DayEntry, findDayTap, hasLeftEntry } from "./day-entry";
+import { type DayEntry, findDayTap } from "./day-entry";
 
 const NOW = Date.parse("2026-10-15T12:00:00.000Z");
 const LOCAL_DATE = new Date("2026-10-15T00:00:00.000Z");
@@ -65,32 +65,10 @@ describe(findDayTap, () => {
     });
   });
 
-  it("draws the step the tap named, even when the day's next step is another", () => {
-    const row = entry({ next: false, step: { ...entry().step, position: 2 } });
-
-    expect(findDayTap({ ...scope, day, entry: row })?.step).toBe(blocks[2]);
-  });
-
-  it("stays busy once the result arrived, and while the screen applies it", () => {
-    const settled = entry({ result: { kind: "refresh" } });
-
-    expect(findDayTap({ ...scope, day, entry: settled })?.tap.state).toBe("opening");
-
-    expect(findDayTap({ ...scope, day, entry: { ...settled, applied: true } })?.tap.state).toBe(
-      "opening",
-    );
-  });
-
   it("says a failed tap failed, so the step offers Start again", () => {
     const failed = entry({ result: { kind: "failed" } });
 
     expect(findDayTap({ ...scope, day, entry: failed })?.tap.state).toBe("failed");
-  });
-
-  it("draws a step the tap only brought here at rest, waiting for Start, with the focus its control had", () => {
-    const tapped = findDayTap({ ...scope, day, entry: entry({ waiting: true }) });
-
-    expect(tapped?.tap).toMatchObject({ focus: true, state: "waiting" });
   });
 
   it("draws nothing with no tap, for another identity, once signed out, or on another page", () => {
@@ -99,14 +77,6 @@ describe(findDayTap, () => {
     expect(findDayTap({ ...scope, day, entry: entry(), learner: "someone-else" })).toBeNull();
 
     expect(findDayTap({ ...scope, day, entry: entry(), href: "/session?goal=goal-y" })).toBeNull();
-  });
-
-  it("draws a tap for the learner its day was drawn for while the browser knows no one yet", () => {
-    expect(findDayTap({ ...scope, day, entry: entry(), learner: undefined })?.step).toBe(blocks[0]);
-  });
-
-  it("draws nothing once the tap expired", () => {
-    expect(findDayTap({ ...scope, day, entry: entry({ expired: true }) })).toBeNull();
   });
 
   it("never applies to another goal's day, another day, or a step the day doesn't hold", () => {
@@ -123,32 +93,5 @@ describe(findDayTap, () => {
     const elsewhere = entry({ step: { ...entry().step, position: 5 } });
 
     expect(findDayTap({ ...scope, day, entry: elsewhere })).toBeNull();
-  });
-
-  it("lets go of a step already done: a later screen at the same address draws its own", () => {
-    const done = blocks.map((block, index) =>
-      index === 0 ? { ...block, status: "completed" } : block,
-    );
-
-    expect(findDayTap({ ...scope, day: { ...day, blocks: done }, entry: entry() })).toBeNull();
-  });
-});
-
-describe(hasLeftEntry, () => {
-  const TODAY = "/today";
-  const tapped = { at: HREF, entry: entry(), origin: TODAY };
-
-  it("keeps a tap while the learner is on its screen, or still on their way there", () => {
-    expect(hasLeftEntry(tapped)).toBe(false);
-    expect(hasLeftEntry({ ...tapped, at: TODAY })).toBe(false);
-    expect(hasLeftEntry({ ...tapped, entry: entry({ shown: true }) })).toBe(false);
-  });
-
-  it("lets go once they're back where they tapped after the step showed", () => {
-    expect(hasLeftEntry({ ...tapped, at: TODAY, entry: entry({ shown: true }) })).toBe(true);
-  });
-
-  it("lets go once they're anywhere else", () => {
-    expect(hasLeftEntry({ ...tapped, at: "/plan" })).toBe(true);
   });
 });

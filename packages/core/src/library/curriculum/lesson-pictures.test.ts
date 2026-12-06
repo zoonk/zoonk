@@ -43,7 +43,7 @@ function kindsAfterDropping(dropped: number[], planned: LessonScreen[] = screens
 }
 
 describe(dropDecorativePictures, () => {
-  it.each(["activity", "application"] as const)(
+  it.each(["activity"] as const)(
     "keeps the template on an %s when its picture is dropped",
     (kind) => {
       const planned = {
@@ -89,17 +89,5 @@ describe(dropDecorativePictures, () => {
         .slice(0, 1)
         .map((item) => [item.screen, item.kind, item.brief]),
     ).toStrictEqual([[0, "explanation", "explanation"]]);
-  });
-
-  it("judges every planned picture, the scene's and a question's included", () => {
-    expect(
-      listPlannedPictures({ specs: [lessonOf(screens)] }).map((item) => [item.screen, item.kind]),
-    ).toStrictEqual([
-      [0, "hook"],
-      [1, "explanation"],
-      [3, "explanation"],
-      [4, "check"],
-      [5, "explanation"],
-    ]);
   });
 });

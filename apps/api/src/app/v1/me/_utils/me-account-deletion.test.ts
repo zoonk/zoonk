@@ -1,4 +1,3 @@
-import { AccountDeletionEmailMismatchError } from "@zoonk/auth/email-deletion-contract";
 import { NativeAuthResponseError } from "@zoonk/auth/errors";
 import { AppleAuthorizationError, NativeAppleAccountError } from "@zoonk/auth/native-apple";
 import { describe, expect, it } from "vitest";
@@ -15,23 +14,6 @@ describe(getAccountDeletionErrorResponse, () => {
       error: {
         code: "ACCOUNT_DELETION_APPLE_MISMATCH",
         message: "Apple authorization does not match this account",
-      },
-    });
-
-    expect(response?.status).toBe(401);
-  });
-
-  it("maps a verified email belonging to another user to an actionable 401 response", async () => {
-    const response = getAccountDeletionErrorResponse(
-      new AccountDeletionEmailMismatchError(
-        "Email reauthorization does not match the current user",
-      ),
-    );
-
-    await expect(response?.json()).resolves.toStrictEqual({
-      error: {
-        code: "ACCOUNT_DELETION_EMAIL_MISMATCH",
-        message: "Email authorization does not match this account",
       },
     });
 

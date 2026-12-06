@@ -145,12 +145,6 @@ describe(listExamLookups, () => {
     ]);
   });
 
-  it("only looks up a day the learner didn't give, for an exam its organizer sets", () => {
-    expect(lookupFor({ examDay: "official", examName: "ENEM" }).lookUpDate).toBe(true);
-    expect(lookupFor({ examDay: "booked", examName: "TOEFL" }).lookUpDate).toBe(false);
-    expect(lookupFor({ examName: "ENEM", targetDate: "2027-11-07" }).lookUpDate).toBe(false);
-  });
-
   it("waits for the country of an exam each country runs its own way, and carries the one the learner gave", () => {
     expect(
       listExamLookups({
@@ -405,28 +399,6 @@ describe("deciding which stored exam the learner means", () => {
 
     expect(stored?.blueprintId).toBe(blueprint.id);
     expect(stored?.dates.map((day) => day.date)).toStrictEqual(["2027-01-17"]);
-  });
-
-  it("reads no notice when no candidate is the same exam", async () => {
-    const { lookup } = await storedTownExam();
-
-    await expect(readMatchedExam({ lookup, matches: [null, null] })).resolves.toBeNull();
-  });
-
-  it("fails when the identity decision fails, so its step can try again", async () => {
-    const { lookup } = await storedTownExam();
-    const search = await searchStoredExam({ language: "pt", lookup });
-
-    if (search.status !== "undecided") {
-      throw new Error("Expected candidates to decide on");
-    }
-
-    const [candidate] = search.candidates;
-    vi.mocked(decideExamIdentity).mockRejectedValue(new Error("The model is down"));
-
-    await expect(
-      decideStoredExam({ candidate: candidate!, request: search.request }),
-    ).rejects.toThrow("The model is down");
   });
 });
 

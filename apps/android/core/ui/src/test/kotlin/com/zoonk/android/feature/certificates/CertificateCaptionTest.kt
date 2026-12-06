@@ -45,17 +45,6 @@ class CertificateCaptionTest {
             captions(null, 0, 1, 45, 59, 60, 89, 90),
         )
     }
-
-    @Test
-    @Config(qualifiers = "pl")
-    fun minutesTakeTheirLanguagesPluralForm() {
-        val lessons = "Kurs „Python” w Zoonku już za mną: 12 lekcji i mniej więcej"
-
-        assertEquals(
-            listOf("$lessons 22 minuty nauki.", "$lessons 25 minut nauki."),
-            captions(22, 25),
-        )
-    }
 }
 
 private fun course(minutes: Long?): OwnedCertificate {

@@ -1,11 +1,12 @@
 "use server";
 
-import { getAppLocale } from "@/i18n/locale";
 import { redirect } from "@/i18n/navigation";
 import { postAsLearner } from "@/lib/api/learner-api";
+import { loginHref } from "@/lib/auth/login-href";
 import { toGoalStartFailure } from "@/lib/goals/goal-limit-reason";
 import {
   CHAPTER_PARAM,
+  LOCALE_FIELD,
   MINUTES_PARAM,
   getCourseStartHref,
   readDailyMinutes,
@@ -14,9 +15,9 @@ import { courseGoalStartInputSchema } from "@zoonk/core/goals/course-start-contr
 import { findCourseGoalStart } from "@zoonk/core/goals/start-course-goal";
 import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
+import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
-import { COURSE_START_ERROR_PARAM } from "./course/course-start-params";
 
 const CREATED = 201;
 const UNAUTHORIZED = 401;
@@ -103,22 +104,23 @@ function readField(formData: FormData, name: string): string | null {
 }
 
 function getFormDestination({
+  locale,
   outcome,
-  startHref,
+  start,
 }: {
+  locale: SupportedLocale;
   outcome: CourseStartOutcome;
-  startHref: string;
-}): string {
+  start: Parameters<typeof getCourseStartHref>[0];
+}) {
   switch (outcome.status) {
     case "started":
       return outcome.next === "today" ? "/today" : `/start/${outcome.goalId}`;
     case "signInRequired":
-      return `/login?next=${encodeURIComponent(startHref)}`;
+      return loginHref({ locale, next: getCourseStartHref(start) });
     case "limitReached":
     case "failed": {
-      const reason = outcome.status === "limitReached" ? outcome.reason : outcome.status;
-      const separator = startHref.includes("?") ? "&" : "?";
-      return `${startHref}${separator}${COURSE_START_ERROR_PARAM}=${reason}`;
+      const error = outcome.status === "limitReached" ? outcome.reason : outcome.status;
+      return getCourseStartHref({ ...start, error });
     }
     default:
       return outcome satisfies never;
@@ -130,8 +132,8 @@ export async function startCourseFormAction(formData: FormData): Promise<void> {
   const courseId = readField(formData, "courseId") ?? "";
   const chapterId = readField(formData, CHAPTER_PARAM);
   const minutes = readDailyMinutes(readField(formData, MINUTES_PARAM) ?? undefined);
-
-  const locale = await getAppLocale();
+  const language = readField(formData, LOCALE_FIELD) ?? "";
+  const locale = isValidLocale(language) ? language : DEFAULT_LOCALE;
 
   const outcome = await startCourseAction({
     chapterId,
@@ -141,10 +143,7 @@ export async function startCourseFormAction(formData: FormData): Promise<void> {
   });
 
   redirect({
-    href: getFormDestination({
-      outcome,
-      startHref: getCourseStartHref({ chapterId, courseId, minutes }),
-    }),
+    href: getFormDestination({ locale, outcome, start: { chapterId, courseId, minutes } }),
     locale,
   });
 }

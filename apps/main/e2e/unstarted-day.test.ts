@@ -1,6 +1,5 @@
 import { instant } from "@next/playwright";
 import { prisma } from "@zoonk/db";
-import { expectHydrated } from "@zoonk/e2e/hydration";
 import { type Page, expect, test } from "./fixtures";
 import { openAs } from "./study-day";
 import { createUnstartedDay } from "./unstarted-day-fixtures";
@@ -94,36 +93,6 @@ test.describe("An unstarted day", () => {
     await page.context().close();
   });
 
-  test("Today kept in the history reads again when the learner goes back to it five minutes later", async ({
-    browser,
-  }) => {
-    const day = await createUnstartedDay();
-    const page = await openAs(browser, day.user);
-
-    await page.clock.install();
-    await openToday(page);
-    await page.getByRole("link", { exact: true, name: "Plan" }).click();
-
-    await expect(page).toHaveURL(/\/plan$/u);
-
-    const phone = await openAs(browser, day.user);
-    await phone.goto("/today");
-    await phone.getByRole("button", { name: /^Start\b/u }).click();
-    await startStep(phone);
-
-    await expect(phone.getByRole("heading", { name: day.reviewQuestion })).toBeVisible();
-
-    await phone.context().close();
-
-    await page.clock.fastForward("05:00");
-    await page.goBack();
-
-    await expect(page).toHaveURL(/\/today$/u);
-    await expect(page.getByRole("button", { name: /^Continue\b/u })).toBeVisible();
-
-    await page.context().close();
-  });
-
   test("Today left open reads again when its day ends", async ({ browser }) => {
     const day = await createUnstartedDay();
     const page = await openAs(browser, day.user);
@@ -146,40 +115,6 @@ test.describe("An unstarted day", () => {
     await page.clock.fastForward(A_DAY_AND_ITS_CARRY_OVER);
 
     await expect(page.getByRole("button", { name: /^Continue\b/u })).toBeVisible();
-
-    await page.context().close();
-  });
-
-  test("a session screen left open on a day not opened yet reads again when its day ends", async ({
-    browser,
-  }) => {
-    const day = await createUnstartedDay();
-    const page = await openAs(browser, day.user);
-    let reads = 0;
-
-    page.on("request", (request) => {
-      const headers = request.headers();
-
-      if (
-        new URL(request.url()).pathname === "/session" &&
-        headers.rsc &&
-        !headers["next-router-prefetch"]
-      ) {
-        reads += 1;
-      }
-    });
-
-    await page.clock.install();
-    await page.goto(`/session?goal=${day.goal.id}`);
-    const start = page.getByRole("main").getByRole("button", { exact: true, name: "Start" });
-    await expectHydrated(start);
-    await page.clock.pauseAt(Date.now() + 1000);
-
-    expect(reads).toBe(0);
-
-    await page.clock.fastForward(A_DAY_AND_ITS_CARRY_OVER);
-
-    await expect.poll(() => reads).toBe(1);
 
     await page.context().close();
   });

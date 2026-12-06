@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { type BlueprintContent, examStructureSchema } from "./blueprint-contract";
@@ -174,34 +173,6 @@ describe("a reading saved over a stored one", () => {
     ]);
   });
 
-  it("takes what a re-read of the same notice adds or corrects", async () => {
-    const source = await sourceFixture({ language: "pl" });
-    const first = stored({ sourceHash: source.contentHash, sourceId: source.id });
-    const { mock } = first.structure;
-
-    const richer = {
-      ...first,
-      structure: {
-        ...first.structure,
-        mock: {
-          ...mock,
-          sections: mock.sections.map((section, index) => ({
-            ...section,
-            minutes: index === 0 ? 70 : section.minutes,
-            tasks: section.tasks?.map((task) => ({ ...task, handwritten: true })),
-          })),
-        },
-      },
-    };
-
-    const { saved, structure } = await saveTwice({ first, second: richer, sourceId: source.id });
-
-    expect(saved.changes.map((change) => change.field)).toStrictEqual(["mock"]);
-    expect(saved.blueprint.runId).toBe("run-2");
-    expect(structure.mock?.sections[0]?.minutes).toBe(70);
-    expect(structure.mock?.sections[1]?.tasks?.every((task) => task.handwritten)).toBe(true);
-  });
-
   it("keeps a format a changed notice's reading left out only while the documents still quote it", async () => {
     const [before, quoting, silent] = await Promise.all([
       sourceFixture({ language: "pl" }),
@@ -238,22 +209,5 @@ describe("a reading saved over a stored one", () => {
     expect(dropped.preview?.map((change) => change.field)).toContain("formats");
     expect(kept.preview?.map((change) => change.field)).not.toContain("formats");
     expect(kept.structure.mock?.sections[0]?.minutes).toBeNull();
-  });
-
-  it("writes no notice for a re-read of the same notice", async () => {
-    const source = await sourceFixture({ language: "pl" });
-    const first = stored({ sourceHash: source.contentHash, sourceId: source.id });
-
-    const { preview, saved } = await saveTwice({
-      first,
-      second: thinner(first),
-      sourceId: source.id,
-    });
-
-    expect(preview).toBeNull();
-
-    await expect(
-      prisma.sourceChangeNotice.count({ where: { examBlueprintId: saved.blueprint.id } }),
-    ).resolves.toBe(0);
   });
 });

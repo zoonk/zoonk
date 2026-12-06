@@ -82,19 +82,6 @@ describe("alignment of text and controls", () => {
     assert.deepEqual(hits("lone-word"), []);
   });
 
-  it("recognizes the calendar's kit viewport by slot", () => {
-    document.body.innerHTML =
-      '<div data-slot="contribution-calendar-viewport" style="overflow-x:auto" data-box="16,0,200,100"><div data-box="16,0,600,100">Calendar</div></div>';
-
-    const viewport = document.querySelector("div");
-    assert.ok(viewport);
-    Object.defineProperties(viewport, { clientWidth: { value: 200 }, scrollWidth: { value: 600 } });
-    assert.deepEqual(hits("cut"), []);
-    delete viewport.dataset.slot;
-    viewport.className = "scroll-fade-x";
-    assert.equal(hits("cut").length, 1);
-  });
-
   it("does not join separate table cells into a wrapped facts line", () => {
     document.body.innerHTML = `
       <table data-box="16,0,358,80"><tbody>

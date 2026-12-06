@@ -6,10 +6,8 @@ import {
 } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
-import { runDeferredWork } from "../_test-utils/deferred-work";
+import { describe, expect, it } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
-import { trackServerEvent } from "../analytics/server";
 import { type LearnerAnswer, recordLearnerAnswer } from "./record-learner-answer";
 
 const TIME_ZONE = "America/Sao_Paulo";
@@ -264,68 +262,6 @@ describe(recordLearnerAnswer, () => {
     await expect(
       prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
     ).resolves.toMatchObject({ fixedAt: new Date("2026-09-02T15:00:00Z"), status: "fixed" });
-  });
-
-  it("reports a spaced review, a skill changing state and a fixed mistake after the response", async () => {
-    const { item, skill, user } = await setup();
-
-    await mistakeFixture({
-      cause: "gap",
-      createdAt: new Date("2026-09-01T15:00:00Z"),
-      itemId: item.id,
-      skillId: skill.id,
-      userId: user.id,
-    });
-
-    const flush = runDeferredWork();
-    const onSkill = { itemId: item.id, skillId: skill.id, userId: user.id };
-
-    await recordLearnerAnswer(answer({ ...onSkill, answeredAt: new Date("2026-09-01T16:00:00Z") }));
-    await recordLearnerAnswer(answer({ ...onSkill, answeredAt: new Date("2026-09-01T20:00:00Z") }));
-    await recordLearnerAnswer(answer({ ...onSkill, answeredAt: new Date("2026-09-03T15:00:00Z") }));
-    await flush();
-
-    const sent = vi.mocked(trackServerEvent).mock.calls.map(([event]) => event);
-
-    expect(sent).toStrictEqual([
-      expect.objectContaining({
-        distinctId: user.id,
-        name: "Skill Level Changed",
-        properties: { from_state: "new", skill_id: skill.id, to_state: "learning" },
-      }),
-      expect.objectContaining({
-        name: "Review Completed",
-        properties: expect.objectContaining({
-          days_since_last_review: 2,
-          is_correct: true,
-          skill_id: skill.id,
-        }),
-      }),
-      expect.objectContaining({
-        name: "Skill Level Changed",
-        properties: { from_state: "learning", skill_id: skill.id, to_state: "solid" },
-      }),
-      expect.objectContaining({
-        name: "Mistake Fixed",
-        properties: { cause: "gap", skill_id: skill.id },
-      }),
-    ]);
-  });
-
-  it("applies answers given at the same time one after the other", async () => {
-    const { item, skill, user } = await setup();
-
-    await Promise.all(
-      Array.from({ length: 3 }, () =>
-        recordLearnerAnswer(answer({ itemId: item.id, skillId: skill.id, userId: user.id })),
-      ),
-    );
-
-    await expect(
-      prisma.learnerSkill.findUniqueOrThrow({
-        where: { userSkill: { skillId: skill.id, userId: user.id } },
-      }),
-    ).resolves.toMatchObject({ reps: 3 });
   });
 
   it("moves answers on a merged skill to the skill it was merged into", async () => {

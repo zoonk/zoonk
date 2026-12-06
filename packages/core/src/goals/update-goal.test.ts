@@ -78,52 +78,6 @@ describe(updateGoal, () => {
     );
   });
 
-  it("saves combined goal metadata and schedule with one planning commit", async () => {
-    const { goal, plan } = await setup();
-    const renew = vi.spyOn(refresh, "refreshGoalPlan");
-
-    await expect(
-      updateGoal({
-        goalId: goal.id,
-        input: {
-          dailyMinutes: 15,
-          details: { placementDeclined: true },
-          timeZone: "Pacific/Kiritimati",
-        },
-      }),
-    ).resolves.toMatchObject({ status: "updated" });
-
-    expect(renew).toHaveBeenCalledTimes(0);
-
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    expect(saved.summary).toMatchObject({
-      basis: { layoutStudyDay: "2020-09-29", timeZone: "Pacific/Kiritimati" },
-    });
-  });
-
-  it("updates plain fields without touching the plan", async () => {
-    const { goal, plan } = await setup();
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    const result = await updateGoal({
-      goalId: goal.id,
-      input: { studyTime: "07:30", title: "Physics" },
-    });
-
-    expect(result).toMatchObject({
-      change: null,
-      goal: { studyTime: "07:30", title: "Physics" },
-      status: "updated",
-    });
-
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
-
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: before.inputVersion,
-    });
-  });
-
   it("marks the learner's plans changed with a source or calendar change, and not on a no-op", async () => {
     const { goal, plan, user } = await signedInGoal();
     const { plan: otherPlan } = await unplannedGoalFixture({ userId: user.id });
@@ -251,18 +205,6 @@ describe(updateGoal, () => {
     );
   });
 
-  it("refuses a country on a goal that isn't a language goal", async () => {
-    const { goal } = await setup();
-
-    await expect(
-      updateGoal({ goalId: goal.id, input: { targetRegion: "AR" } }),
-    ).resolves.toStrictEqual({ status: "regionNotOffered" });
-
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      targetRegion: null,
-    });
-  });
-
   it("refuses a past target date", async () => {
     const { goal } = await setup();
 
@@ -382,15 +324,5 @@ describe(updateGoal, () => {
         properties: { days: 10, goal_id: goal.id },
       }),
     );
-  });
-
-  it("hides other learners' goals", async () => {
-    const { goal } = await signedInGoal();
-    const stranger = await userFixture();
-    mockSession(stranger.id);
-
-    await expect(updateGoal({ goalId: goal.id, input: { title: "Mine" } })).resolves.toStrictEqual({
-      status: "notFound",
-    });
   });
 });

@@ -39,9 +39,13 @@ jobs:
     uses: ./.github/workflows/code-quality.yml
     secrets: inherit
 
+  # A called workflow's jobs can't ask for more than this; only its pull request comment writes.
   main-e2e:
     needs: checks-needed
     if: needs.checks-needed.outputs.required == 'true'
+    permissions:
+      contents: read
+      pull-requests: write
     uses: ./.github/workflows/e2e-main.yml
     secrets: inherit
 

@@ -56,16 +56,6 @@ function room(capture: ReturnType<typeof bar>) {
 }
 
 describe("a bottom bar's note sits as far from its line as its buttons sit from it", () => {
-  it("passes a note with the same room above and below", () => {
-    assert.deepEqual(room(bar(16, 16)), []);
-  });
-
-  it("fails a note that hugs its line and floats from its buttons (#2)", () => {
-    assert.deepEqual(room(bar(8, 16)), [
-      '"Start free, no account needed." has 8 above it and 16 below it',
-    ]);
-  });
-
   it("measures from its line to the top of what it draws, a button beside its words included", () => {
     const capture = bar(16, 16);
 

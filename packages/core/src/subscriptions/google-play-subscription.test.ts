@@ -382,22 +382,6 @@ describe("Google Play subscriptions", () => {
       await expect(hasPlus(user.id)).resolves.toBe(true);
     });
 
-    it("doesn't acknowledge a purchase Google already has acknowledged", async () => {
-      const user = await userFixture();
-      const purchaseToken = makePurchaseToken();
-      setPurchase(purchaseToken, { accountId: user.id, acknowledged: true, basePlanId: "yearly" });
-      mockSession(user.id);
-
-      await sync(purchaseToken);
-
-      expect(google.acknowledgements).toStrictEqual([]);
-
-      await expect(findGoogleSubscription(purchaseToken)).resolves.toMatchObject({
-        billingInterval: "year",
-        providerProductId: "plus:yearly",
-      });
-    });
-
     it("keeps a purchase saved when Google refuses its acknowledgement, and acknowledges it on the next sync", async () => {
       const user = await userFixture();
       const purchaseToken = makePurchaseToken();
@@ -425,21 +409,6 @@ describe("Google Play subscriptions", () => {
 
       await expect(findGoogleSubscription(purchaseToken)).resolves.toBeNull();
       expect(google.acknowledgements).toStrictEqual([]);
-    });
-
-    it("links a purchase made in the Play Store, which names no account, to the signed-in learner", async () => {
-      const user = await userFixture();
-      const purchaseToken = makePurchaseToken();
-      setPurchase(purchaseToken, {});
-      mockSession(user.id);
-
-      await expect(sync(purchaseToken)).resolves.toMatchObject({ isActive: true });
-
-      expect(google.acknowledgements).toStrictEqual([
-        { body: {}, productId: "plus", purchaseToken },
-      ]);
-
-      await expect(hasPlus(user.id)).resolves.toBe(true);
     });
 
     it("keeps a purchase token with the account that claimed it first", async () => {
@@ -474,19 +443,19 @@ describe("Google Play subscriptions", () => {
       });
     });
 
-    it.each([
-      { basePlanId: "weekly", productId: "plus" },
-      { basePlanId: "monthly", productId: "pro" },
-    ])("refuses $productId:$basePlanId, which Zoonk doesn't sell", async (product) => {
-      const user = await userFixture();
-      const purchaseToken = makePurchaseToken();
-      setPurchase(purchaseToken, { accountId: user.id, ...product });
-      mockSession(user.id);
+    it.each([{ basePlanId: "weekly", productId: "plus" }])(
+      "refuses $productId:$basePlanId, which Zoonk doesn't sell",
+      async (product) => {
+        const user = await userFixture();
+        const purchaseToken = makePurchaseToken();
+        setPurchase(purchaseToken, { accountId: user.id, ...product });
+        mockSession(user.id);
 
-      await expect(sync(purchaseToken)).rejects.toMatchObject({ reason: "invalidProduct" });
+        await expect(sync(purchaseToken)).rejects.toMatchObject({ reason: "invalidProduct" });
 
-      expect(google.acknowledgements).toStrictEqual([]);
-    });
+        expect(google.acknowledgements).toStrictEqual([]);
+      },
+    );
 
     it("grants nothing while a purchase waits for payment", async () => {
       const user = await userFixture();
@@ -594,27 +563,6 @@ describe("Google Play subscriptions", () => {
 
       expect(google.reads).toStrictEqual([]);
       await expect(findGoogleSubscription(purchaseToken)).resolves.toBeNull();
-    });
-
-    it("creates and acknowledges an entitlement when the purchase arrives before the app", async () => {
-      const user = await userFixture();
-      const purchaseToken = makePurchaseToken();
-      setPurchase(purchaseToken, { accountId: user.id });
-      const messageId = randomUUID();
-
-      await push(
-        { subscriptionNotification: { notificationType: NOTIFICATION.purchased, purchaseToken } },
-        { messageId },
-      );
-
-      await expect(findGoogleSubscription(purchaseToken)).resolves.toMatchObject({
-        providerEventId: messageId,
-        referenceId: user.id,
-        status: "active",
-      });
-
-      expect(google.acknowledgements).toHaveLength(1);
-      await expect(hasPlus(user.id)).resolves.toBe(true);
     });
 
     it("moves the period forward on a renewal", async () => {

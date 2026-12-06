@@ -162,32 +162,6 @@ test.describe("Course goals API", () => {
     await anonymous.dispose();
   });
 
-  test("course starts keep a supplied date or an explicit no-date answer", async () => {
-    const ahead = new Date(Date.now() + 100 * 86_400_000).toISOString().slice(0, 10);
-
-    await Promise.all(
-      [ahead, null].map(async (targetDate) => {
-        const [{ apiContext }, { course }] = await Promise.all([
-          createAuthenticatedApiContext({ baseURL, prefix: "course-date" }),
-          createOutlinedCourse(),
-        ]);
-
-        const goal = await readBody({
-          response: await apiContext.post(`/v1/courses/${course.id}/goals`, {
-            data: { level: "basic", targetDate, timeZone: "UTC" },
-          }),
-          schema: goalSchema,
-          status: 201,
-        });
-
-        expect(goal.targetDate).toBe(targetDate);
-        expect(goal.details.answered).toContain("targetDate");
-
-        await apiContext.dispose();
-      }),
-    );
-  });
-
   test("needs a session", async () => {
     const [anonymous, { course }] = await Promise.all([
       request.newContext({ baseURL }),

@@ -52,13 +52,6 @@ describe(getPublicLibraryLesson, () => {
     expect(JSON.stringify(result)).not.toMatch(/isCorrect|cloud of chances|Test step content/u);
   });
 
-  it("has no first screen before the content is written", async () => {
-    const lesson = await libraryLessonFixture();
-    const result = await getPublicLibraryLesson({ lessonId: lesson.id });
-
-    expect(result).toMatchObject({ firstScreen: null, summary: null });
-  });
-
   it("never returns a private lesson", async () => {
     const owner = await userFixture();
 

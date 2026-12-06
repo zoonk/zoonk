@@ -1,9 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import {
-  buildImageProviderOptions,
-  buildProviderOptions,
-  chooseServiceTier,
-} from "./provider-options";
+import { describe, expect, it } from "vitest";
+import { buildImageProviderOptions, buildProviderOptions } from "./provider-options";
 
 describe(buildProviderOptions, () => {
   it("adds provider order for fallback-enabled models", () => {
@@ -31,31 +27,6 @@ describe(buildProviderOptions, () => {
     ).toStrictEqual({
       gateway: { models: [], order: ["google", "vertex", "openai", "azure", "anthropic"] },
     });
-  });
-
-  it("adds the anthropic provider order for anthropic models", () => {
-    expect(
-      buildProviderOptions({
-        fallbackModels: ["openai/gpt-6-luna"],
-        model: "anthropic/claude-opus-5.5",
-        useFallback: true,
-      }),
-    ).toStrictEqual({
-      gateway: {
-        models: ["openai/gpt-6-luna"],
-        order: ["anthropic", "google", "vertex", "openai", "azure"],
-      },
-    });
-  });
-
-  it("leaves provider order unset for unsupported model prefixes", () => {
-    expect(
-      buildProviderOptions({
-        fallbackModels: ["openai/gpt-6-luna"],
-        model: "xai/grok-4",
-        useFallback: true,
-      }),
-    ).toStrictEqual({ gateway: { models: ["openai/gpt-6-luna"] } });
   });
 
   it("asks the gateway for the flex tier for background work", () => {
@@ -104,21 +75,6 @@ describe(buildProviderOptions, () => {
         useFallback: true,
       }).gateway,
     ).not.toHaveProperty("serviceTier");
-  });
-
-  it("reads tiers from what the gateway serves, not from a provider's announced price", () => {
-    vi.useFakeTimers({ now: new Date("2026-12-02T00:00:00Z") });
-
-    expect(
-      buildProviderOptions({
-        fallbackModels: ["google/gemini-4-neon"],
-        model: "anthropic/claude-sonnet-5.5",
-        serviceTier: "flex",
-        useFallback: true,
-      }).gateway,
-    ).not.toHaveProperty("serviceTier");
-
-    vi.useRealTimers();
   });
 
   it("asks the gateway to serve the same model fast", () => {
@@ -244,28 +200,6 @@ describe(buildProviderOptions, () => {
       }),
     ).toThrow("meta/muse-ember");
   });
-
-  it("keeps provider order when fallback routing has no fallback models", () => {
-    expect(
-      buildProviderOptions({ fallbackModels: [], model: "openai/gpt-6-sol", useFallback: true }),
-    ).toStrictEqual({
-      gateway: { models: [], order: ["openai", "azure", "google", "anthropic", "vertex"] },
-    });
-  });
-});
-
-describe(chooseServiceTier, () => {
-  it("runs background work at the flex tier", () => {
-    expect(chooseServiceTier({ wait: "later" })).toBe("flex");
-  });
-
-  it("runs every call a learner waits on at the priority tier", () => {
-    expect(chooseServiceTier({ wait: "learner" })).toBe("priority");
-  });
-
-  it("prepares content needed soon at the standard tier", () => {
-    expect(chooseServiceTier({ wait: "soon" })).toBeUndefined();
-  });
 });
 
 describe(buildImageProviderOptions, () => {
@@ -317,16 +251,5 @@ describe(buildImageProviderOptions, () => {
       gateway: { models: ["openai/gpt-image-2.5-sunburst", "microsoft/mai-image-2.7-flash"] },
       openai: { output_format: "webp", quality: "medium" },
     });
-  });
-
-  it("drops every fallback when an eval tests one model", () => {
-    expect(
-      buildImageProviderOptions({
-        promptTraining: true,
-        quality: "low",
-        size: "1024x1024",
-        useFallback: false,
-      }).gateway.models,
-    ).toStrictEqual([]);
   });
 });

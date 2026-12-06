@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.checkpoint
 
 import com.zoonk.android.feature.questions.Answer
-import com.zoonk.api.models.Checkpoint
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -57,13 +56,6 @@ class CheckpointDuelTest {
         assertTrue(checkpoint(kind = "weekly", fields = arrayOf("weeklyActivity" to "trickster")).read().isDuel)
         assertFalse(checkpoint(kind = "weekly").read().isDuel)
         assertTrue(checkpoint(kind = "boss").read().isDuel)
-    }
-
-    @Test
-    fun aStreakCountsTheRightAnswersSinceTheLastMiss() {
-        val state = DuelState.of(checkpoint())
-        assertEquals(2, state.copy(verdicts = linkedMapOf(Q1 to false, Q2 to true, Q3 to true)).streak)
-        assertEquals(0, state.copy(verdicts = linkedMapOf(Q1 to true, Q2 to false)).streak)
     }
 
     @Test

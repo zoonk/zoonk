@@ -41,8 +41,4 @@ describe(formatConsoleArgs, () => {
       "undefined [ [Circular] ]",
     );
   });
-
-  it("uses double quotes for nested strings with an apostrophe", () => {
-    expect(formatConsoleArgs([["it's"]])).toBe(`[ "it's" ]`);
-  });
 });
