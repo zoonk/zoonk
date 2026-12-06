@@ -3716,17 +3716,17 @@ msgstr "이 마인드맵은 더 이상 볼 수 없어요."
 #: src/questions/ask-tutor.tsx
 msgctxt "CAiqzz"
 msgid "Ask {name} about this call"
-msgstr ""
+msgstr "{name}님에게 이 통화에 대해 질문하기"
 
 #: src/questions/ask-tutor.tsx
 msgctxt "WGQBhH"
 msgid "Ask {name} about this speaking mock"
-msgstr ""
+msgstr "{name}님에게 이 말하기 모의고사에 대해 질문하기"
 
 #: src/questions/ask-tutor.tsx
 msgctxt "l-k0h1"
 msgid "Ask {name} about this task"
-msgstr ""
+msgstr "{name}님에게 이 과제에 대해 질문하기"
 
 #: src/questions/ask-tutor.tsx
 msgctxt "H7C1B-"
@@ -3842,17 +3842,17 @@ msgstr "이 화면에 대해 질문해 보세요"
 #: src/questions/lesson-question-panel.tsx
 msgctxt "ZLGd76"
 msgid "Ask questions about this call"
-msgstr ""
+msgstr "이 통화에 대해 질문하기"
 
 #: src/questions/lesson-question-panel.tsx
 msgctxt "lvM925"
 msgid "Ask questions about this speaking mock"
-msgstr ""
+msgstr "이 말하기 모의고사에 대해 질문하기"
 
 #: src/questions/lesson-question-panel.tsx
 msgctxt "0AnU41"
 msgid "Ask questions about this task"
-msgstr ""
+msgstr "이 과제에 대해 질문하기"
 
 #: src/questions/lesson-question-panel.tsx
 msgctxt "o8a1UO"
@@ -3912,17 +3912,17 @@ msgstr "질문을 불러오고 있어요…"
 #: src/questions/lesson-question-thread.tsx
 msgctxt "Mos-5G"
 msgid "Questions about this call"
-msgstr ""
+msgstr "이 통화에 대한 질문"
 
 #: src/questions/lesson-question-thread.tsx
 msgctxt "-dRyaY"
 msgid "Questions about this speaking mock"
-msgstr ""
+msgstr "이 말하기 모의고사에 대한 질문"
 
 #: src/questions/lesson-question-thread.tsx
 msgctxt "gbwlzK"
 msgid "Questions about this task"
-msgstr ""
+msgstr "이 과제에 대한 질문"
 
 #: src/questions/lesson-question-thread.tsx
 msgctxt "x8F_ZU"
@@ -3977,17 +3977,17 @@ msgstr "내 답에 대해"
 #: src/questions/lesson-question-turn.tsx
 msgctxt "XuQ262"
 msgid "About this call"
-msgstr ""
+msgstr "이 통화 관련"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "x4cOvx"
 msgid "About this speaking mock"
-msgstr ""
+msgstr "이 말하기 모의고사 관련"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "K1pQ_6"
 msgid "About this task"
-msgstr ""
+msgstr "이 과제 관련"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "xY7fiy"
@@ -4175,24 +4175,24 @@ msgstr "추천 질문"
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "_gj3u_"
 msgid "How could I approach this situation?"
-msgstr ""
+msgstr "이 상황은 어떻게 대처하면 좋을까요?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "q97C0S"
 msgid "Why did I get this estimate?"
-msgstr ""
+msgstr "왜 이런 예상 점수가 나왔을까요?"
 
 #. A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for.
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "4I1pjJ"
 msgid "Why didn't I get every goal across?"
-msgstr ""
+msgstr "왜 모든 목표를 다 전달하지 못했을까요?"
 
 #. A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better.
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "ozep4E"
 msgid "How else could I say it?"
-msgstr ""
+msgstr "다른 표현으로 어떻게 말할 수 있을까요?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "nd7C7Y"
@@ -4202,13 +4202,13 @@ msgstr "무엇부터 연습하면 좋을까요?"
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "QBLVHq"
 msgid "What should I practice next?"
-msgstr ""
+msgstr "다음에는 무엇을 연습하면 좋을까요?"
 
 #. A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning.
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "8UgxAN"
 msgid "How do I say “{word}”?"
-msgstr ""
+msgstr "“{word}”은(는) 어떻게 말하나요?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "DMPOmk"

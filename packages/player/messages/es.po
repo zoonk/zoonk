@@ -3716,17 +3716,17 @@ msgstr "Este mapa ya no está disponible."
 #: src/questions/ask-tutor.tsx
 msgctxt "CAiqzz"
 msgid "Ask {name} about this call"
-msgstr ""
+msgstr "Preguntarle a {name} sobre esta llamada"
 
 #: src/questions/ask-tutor.tsx
 msgctxt "WGQBhH"
 msgid "Ask {name} about this speaking mock"
-msgstr ""
+msgstr "Preguntarle a {name} sobre este simulacro de expresión oral"
 
 #: src/questions/ask-tutor.tsx
 msgctxt "l-k0h1"
 msgid "Ask {name} about this task"
-msgstr ""
+msgstr "Preguntarle a {name} sobre esta tarea"
 
 #: src/questions/ask-tutor.tsx
 msgctxt "H7C1B-"
@@ -3842,17 +3842,17 @@ msgstr "Pregunta sobre esta pantalla"
 #: src/questions/lesson-question-panel.tsx
 msgctxt "ZLGd76"
 msgid "Ask questions about this call"
-msgstr ""
+msgstr "Hacer preguntas sobre esta llamada"
 
 #: src/questions/lesson-question-panel.tsx
 msgctxt "lvM925"
 msgid "Ask questions about this speaking mock"
-msgstr ""
+msgstr "Hacer preguntas sobre este simulacro de expresión oral"
 
 #: src/questions/lesson-question-panel.tsx
 msgctxt "0AnU41"
 msgid "Ask questions about this task"
-msgstr ""
+msgstr "Hacer preguntas sobre esta tarea"
 
 #: src/questions/lesson-question-panel.tsx
 msgctxt "o8a1UO"
@@ -3912,17 +3912,17 @@ msgstr "Cargando preguntas…"
 #: src/questions/lesson-question-thread.tsx
 msgctxt "Mos-5G"
 msgid "Questions about this call"
-msgstr ""
+msgstr "Preguntas sobre esta llamada"
 
 #: src/questions/lesson-question-thread.tsx
 msgctxt "-dRyaY"
 msgid "Questions about this speaking mock"
-msgstr ""
+msgstr "Preguntas sobre este simulacro de expresión oral"
 
 #: src/questions/lesson-question-thread.tsx
 msgctxt "gbwlzK"
 msgid "Questions about this task"
-msgstr ""
+msgstr "Preguntas sobre esta tarea"
 
 #: src/questions/lesson-question-thread.tsx
 msgctxt "x8F_ZU"
@@ -3977,17 +3977,17 @@ msgstr "Sobre tu respuesta"
 #: src/questions/lesson-question-turn.tsx
 msgctxt "XuQ262"
 msgid "About this call"
-msgstr ""
+msgstr "Sobre esta llamada"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "x4cOvx"
 msgid "About this speaking mock"
-msgstr ""
+msgstr "Sobre este simulacro de expresión oral"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "K1pQ_6"
 msgid "About this task"
-msgstr ""
+msgstr "Sobre esta tarea"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "xY7fiy"
@@ -4175,24 +4175,24 @@ msgstr "Preguntas sugeridas"
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "_gj3u_"
 msgid "How could I approach this situation?"
-msgstr ""
+msgstr "¿Cómo podría abordar esta situación?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "q97C0S"
 msgid "Why did I get this estimate?"
-msgstr ""
+msgstr "¿Por qué obtuve esta estimación?"
 
 #. A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for.
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "4I1pjJ"
 msgid "Why didn't I get every goal across?"
-msgstr ""
+msgstr "¿Por qué no comuniqué todos los objetivos?"
 
 #. A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better.
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "ozep4E"
 msgid "How else could I say it?"
-msgstr ""
+msgstr "¿De qué otra forma podría decirlo?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "nd7C7Y"
@@ -4202,13 +4202,13 @@ msgstr "¿Qué debería practicar primero?"
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "QBLVHq"
 msgid "What should I practice next?"
-msgstr ""
+msgstr "¿Qué debería practicar después?"
 
 #. A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning.
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "8UgxAN"
 msgid "How do I say “{word}”?"
-msgstr ""
+msgstr "¿Cómo digo “{word}”?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "DMPOmk"
