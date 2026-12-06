@@ -1,8 +1,9 @@
 import { startFreshnessCheck } from "@/lib/freshness";
 import { createHook } from "workflow";
 import { start } from "workflow/api";
-import { repeatUntil } from "../_shared/repeat-until";
+import { listOwedMediaChecksStep } from "../_shared/media-check-steps";
 import { startOnce } from "../_shared/run-token";
+import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
 import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups/follow-ups-workflow";
 import { listLearnersWithOldFollowUpsStep } from "../follow-ups/steps/follow-up-steps";
 import { startMockSupply } from "../goals/mock-questions-workflow";
@@ -32,17 +33,14 @@ import {
   getExamNoticePlansToken,
 } from "../research/exam-notice-plans-workflow";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
+import { countAbandonedSpokenTakes, deleteExpiredSpokenTakes, deleteGuests } from "./batch-sweeps";
 import {
   checkLevelTestAnswersStep,
-  countAbandonedSpokenTakesStep,
   countOpenReviewFlagsStep,
-  deleteExpiredSpokenTakesStep,
-  deleteInactiveGuestsStep,
   deleteRetiredStepsStep,
   listDueFreshnessTargetsStep,
   listOwedLevelTestAudioStep,
   listOwedLevelTestBankChecksStep,
-  listOwedPictureChecksStep,
   listOwedSentenceOrdersStep,
   listOwedSkillLevelsStep,
   purgeEvaluationRunsStep,
@@ -51,9 +49,6 @@ import {
   purgeMemoryFactsStep,
   recalibrateItemDifficultiesStep,
 } from "./steps/sweep-steps";
-
-const MAX_GUEST_BATCHES = 20;
-const MAX_SPOKEN_TAKE_BATCHES = 20;
 
 type SweepCounts = {
   accessRecordsPurged: number;
@@ -72,6 +67,7 @@ type SweepCounts = {
   memoryFactsPurged: number;
   oauthRecordsPurged: number;
   pictureChecks: number;
+  speechClipChecks: number;
   retiredStepsDeleted: number;
   sentenceOrders: number;
   silentAudio: number;
@@ -108,8 +104,15 @@ async function startOldFollowUps(): Promise<number> {
 }
 
 async function checkOwedPictures(): Promise<number> {
-  const assetIds = await listOwedPictureChecksStep();
+  const assetIds = await listOwedMediaChecksStep("image");
   await startPictureChecks({ assetIds });
+
+  return assetIds.length;
+}
+
+async function checkOwedSpeechClips(): Promise<number> {
+  const assetIds = await listOwedMediaChecksStep("audio");
+  await startSpeechClipChecks({ assetIds });
 
   return assetIds.length;
 }
@@ -181,46 +184,6 @@ async function tagOwedSkillLevels(): Promise<number> {
   return skillIds.length;
 }
 
-async function deleteGuests(): Promise<number> {
-  const { total } = await repeatUntil<{ deleted: number; total: number }>({
-    done: ({ deleted }) => deleted === 0,
-    run: async (previous) => {
-      const deleted = await deleteInactiveGuestsStep();
-      return { deleted, total: (previous?.total ?? 0) + deleted };
-    },
-    times: MAX_GUEST_BATCHES,
-  });
-
-  return total;
-}
-
-/** Held spoken takes left behind count, as an abandoned wrong take always has. */
-async function countAbandonedSpokenTakes(): Promise<number> {
-  const { total } = await repeatUntil<{ remaining: boolean; total: number }>({
-    done: ({ remaining }) => !remaining,
-    run: async (previous) => {
-      const { counted, remaining } = await countAbandonedSpokenTakesStep();
-      return { remaining, total: (previous?.total ?? 0) + counted };
-    },
-    times: MAX_SPOKEN_TAKE_BATCHES,
-  });
-
-  return total;
-}
-
-async function deleteExpiredSpokenTakes(): Promise<number> {
-  const { total } = await repeatUntil<{ remaining: boolean; total: number }>({
-    done: ({ remaining }) => !remaining,
-    run: async (previous) => {
-      const { deleted, remaining } = await deleteExpiredSpokenTakesStep();
-      return { remaining, total: (previous?.total ?? 0) + deleted };
-    },
-    times: MAX_SPOKEN_TAKE_BATCHES,
-  });
-
-  return total;
-}
-
 async function rewriteFlaggedContent(): Promise<boolean> {
   const open = await countOpenReviewFlagsStep();
 
@@ -269,6 +232,7 @@ async function sweep(): Promise<SweepCounts> {
     followUps,
     courseReleases,
     pictures,
+    speechClips,
     levelTestBanks,
     levelTestAudio,
     levelTestAnswers,
@@ -292,6 +256,7 @@ async function sweep(): Promise<SweepCounts> {
     // Also catches an update whose start failed.
     updateCoursesBehind(),
     checkOwedPictures(),
+    checkOwedSpeechClips(),
     checkOwedLevelTestBanks(),
     voiceOwedLevelTestAudio(),
     checkLevelTestAnswersStep(),
@@ -327,6 +292,7 @@ async function sweep(): Promise<SweepCounts> {
     sessionsPurged: access.status === "fulfilled" ? access.value.sessionsPurged : 0,
     silentAudio: countOf(silentAudio),
     skillLevels: countOf(skillLevels),
+    speechClipChecks: countOf(speechClips),
     spokenTakesCounted: countOf(spokenTakesCounted),
     spokenTakesDeleted: countOf(spokenTakesDeleted),
     verificationsPurged: countOf(verifications),

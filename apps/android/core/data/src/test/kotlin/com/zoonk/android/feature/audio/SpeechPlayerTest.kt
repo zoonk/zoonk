@@ -40,6 +40,7 @@ class SpeechPlayerTest {
     private val output = FakeOutput()
     private val asked = mutableListOf<String>()
     private var refusal: ApiException? = null
+    private val checking = mutableSetOf<String>()
 
     private fun TestScope.player(): SpeechPlayer {
         val dispatcher = StandardTestDispatcher(testScheduler)
@@ -48,7 +49,8 @@ class SpeechPlayerTest {
             SpeechClips { session, _, text, personal ->
                 asked += "${session.accountId}:$text"
                 refusal?.let { throw it }
-                http.url(if (personal) "/v1/files/clips/${session.accountId}/$text.mp3" else "/blob/$text.mp3")
+                val url = http.url(if (personal) "/v1/files/clips/${session.accountId}/$text.mp3" else "/blob/$text.mp3")
+                SpeechClip(url, checking = text in checking)
             }
         return SpeechPlayer(clips, files, output, sessions, CoroutineScope(SupervisorJob() + dispatcher))
     }
@@ -105,6 +107,28 @@ class SpeechPlayerTest {
             player.speak("dialogue", "it", segments.take(1))
             advanceUntilIdle()
             assertEquals("bia:uno", asked.last())
+        }
+
+    @Test
+    fun aClipStillBeingCheckedIsAskedForAgainOnReplay() =
+        runTest {
+            http.enqueue()
+            checking += "vivo in"
+            val player = player()
+            repeat(2) {
+                player.speak("word", "it", listOf(SpokenText("vivo in")))
+                advanceUntilIdle()
+                output.finish(PlaybackEnd.Ended)
+                advanceUntilIdle()
+            }
+            checking.clear()
+            repeat(2) {
+                player.speak("word", "it", listOf(SpokenText("vivo in")))
+                advanceUntilIdle()
+                output.finish(PlaybackEnd.Ended)
+                advanceUntilIdle()
+            }
+            assertEquals(listOf("ana:vivo in", "ana:vivo in", "ana:vivo in"), asked)
         }
 
     @Test

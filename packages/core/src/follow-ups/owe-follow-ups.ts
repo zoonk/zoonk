@@ -68,6 +68,8 @@ function getFollowUpKey(followUp: FollowUp): string {
     }
     case "voiceWord":
       return followUp.input.wordId;
+    case "checkSpeechClip":
+      return followUp.input.assetId;
     case "updateLessonsShowing":
       return followUp.input.id;
     case "writeSpeakingPaper":
