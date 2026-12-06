@@ -27,6 +27,11 @@ export type WeeklyEventMove = { after: number; before: number; kind: "challenge"
 
 type ReviewFirst = { areas: string[]; date: string };
 
+export type LessonAudience = "general" | "practitioner";
+
+/** Whom the lessons ahead are written for, before and after: the change rewrites them. */
+export type AudienceMove = { after: LessonAudience; before: LessonAudience };
+
 export type PhaseEndMove = {
   after: string;
   before: string;
@@ -41,6 +46,7 @@ export type PlanEffect = {
   areaEnds?: AreaEnd[];
   areaLessons?: AreaLessons[];
   areaStarts?: AreaStart[];
+  audience?: AudienceMove;
   fromPlacement?: true;
   reviewFirst?: ReviewFirst;
   endDateAfter: string | null;

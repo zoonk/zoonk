@@ -59,6 +59,12 @@ export const planEffectSchema = z.object({
       z.object({ after: z.string().nullable(), area: z.string(), before: z.string().nullable() }),
     )
     .optional(),
+  audience: z
+    .object({
+      after: z.enum(["general", "practitioner"]),
+      before: z.enum(["general", "practitioner"]),
+    })
+    .optional(),
   endDateAfter: z.string().nullable(),
   endDateBefore: z.string().nullable(),
   endPrecisionAfter: finishPrecisionSchema.optional(),
@@ -93,6 +99,10 @@ export const planEffectSchema = z.object({
 });
 
 const planChangePayloadSchema = z.object({
+  /** An audience offer's study day, which it takes as the day's one change card. */
+  audienceDay: z.iso.date().optional(),
+  /** Why an audience switch was offered; the same evidence is never offered again. */
+  audienceEvidence: z.string().optional(),
   behind: z
     .object({
       canFocus: z.boolean(),
