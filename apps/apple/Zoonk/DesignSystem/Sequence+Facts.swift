@@ -98,7 +98,7 @@ struct FactSegments: View {
             }
           }
           .imageScale(.small)
-          .frame(minWidth: symbolWidth)
+          .frame(width: symbolWidth)
         }
         lead
         if let unit = fact.unit {
