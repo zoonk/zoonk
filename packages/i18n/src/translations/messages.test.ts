@@ -210,6 +210,26 @@ describe(rewrite, () => {
     ).toBe("{count, plural, one {Ouvre dans # jour} other {Ouvre dans # jours}}");
   });
 
+  it("keeps a native plural right at the number a dropped exact branch stood for", () => {
+    const web = shape("{count, plural, one {It came up once.} other {It came up # times.}}");
+
+    const android = shape(
+      "{seen, plural, one {It came up once.} other {It came up {arg1} times.}}",
+      { arg1: "d" },
+    );
+
+    expect(
+      rewrite({
+        from: web,
+        locale: "fr",
+        storesExact: false,
+        to: android,
+        translation:
+          "{count, plural, =1 {C’est apparu une fois.} one {Ça n’est pas apparu.} other {C’est apparu # fois.}}",
+      }),
+    ).toBe("{seen, plural, one {C’est apparu {arg1} fois.} other {C’est apparu {arg1} fois.}}");
+  });
+
   it("gives a web catalog back the exact branches its English writes, as the locale reads that number", () => {
     const english = shape("{count, plural, =0 {# lessons} one {# lesson} other {# lessons}}");
     const native = shape("{n, plural, one {{arg1} lesson} other {{arg1} lessons}}", { arg1: "d" });

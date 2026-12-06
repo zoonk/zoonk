@@ -212,6 +212,19 @@ export function shapeOf({ english, kinds = {} }: { english: string; kinds?: Kind
   } satisfies Shape;
 }
 
+/** The number a plural's `one` exists for. */
+export const MAIN_OF_ONE = "=1";
+
+function hasPound(elements: MessageFormatElement[]) {
+  const found = { value: false };
+
+  walk(elements, (element) => {
+    found.value ||= element.type === TYPE.pound;
+  });
+
+  return found.value;
+}
+
 function categoriesOf({ locale, type }: { locale: string; type: Intl.PluralRulesOptions["type"] }) {
   return new Intl.PluralRules(locale, { type }).resolvedOptions().pluralCategories;
 }
@@ -260,7 +273,23 @@ function effectiveBranches({
       (key) => !key.startsWith("=") || (element.options[key] && !isRedundant(key)),
     );
 
-    const options = Object.fromEntries(kept.map((key) => [key, { value: branchFor(key) }]));
+    /**
+     * A catalog that can't store a dropped exact branch shows its category instead. When `=1` is dropped, the `one`
+     * wording was written for the category's other numbers (French 0), so where it leaves the number out it reads as
+     * `other`, as a copy into Apple or Android writes it.
+     */
+    const dropped = Object.keys(element.options).filter(
+      (key) => key.startsWith("=") && !kept.includes(key),
+    );
+
+    const takenByOther = new Set<string>(
+      dropped.filter((key) => key === MAIN_OF_ONE).map((key) => rules.select(Number(key.slice(1)))),
+    );
+
+    const wordingOf = (key: string) =>
+      takenByOther.has(key) && !hasPound(branchFor(key)) ? branchFor("other") : branchFor(key);
+
+    const options = Object.fromEntries(kept.map((key) => [key, { value: wordingOf(key) }]));
 
     return { ...element, options };
   });

@@ -11,7 +11,7 @@ import {
   selectorsOf,
   walk,
 } from "./elements.ts";
-import { type Shape } from "./messages.ts";
+import { MAIN_OF_ONE, type Shape } from "./messages.ts";
 
 type Edit = { start: number; end: number; text: string };
 
@@ -60,7 +60,31 @@ function namedEdit({
 }
 
 /** Removes the exact plural branches `keep` lacks, for a catalog that can't store them. */
-function withoutExact({ message, keep }: { message: string; keep: Set<string> }) {
+function showsCount({ value, counts }: { value: MessageFormatElement[]; counts: Set<string> }) {
+  const found = { value: false };
+
+  walk(value, (element) => {
+    found.value ||=
+      element.type === TYPE.pound || (element.type === TYPE.argument && counts.has(element.value));
+  });
+
+  return found.value;
+}
+
+/**
+ * Removes every exact plural branch, for a catalog that can't store them. When `=1` is removed and the category 1
+ * falls in leaves the number out ("didn't come up" once `=1` says "once"), that category takes the `other` wording
+ * instead, which reads right for every number in it.
+ */
+function withoutExact({
+  message,
+  locale,
+  counts,
+}: {
+  message: string;
+  locale?: string;
+  counts: Set<string>;
+}) {
   const elements = parseMessage(message);
 
   if (!elements) {
@@ -69,17 +93,41 @@ function withoutExact({ message, keep }: { message: string; keep: Set<string> })
 
   const edits: Edit[] = [];
 
+  function replaceWithOther(plural: PluralElement, keys: string[]) {
+    const rules = locale ? new Intl.PluralRules(locale, { type: plural.pluralType }) : undefined;
+    const other = plural.options.other?.location;
+
+    const categories = new Set(
+      keys.filter((key) => key === MAIN_OF_ONE).map((key) => rules?.select(Number(key.slice(1)))),
+    );
+
+    for (const category of [...categories].filter((key) => key && key !== "other")) {
+      const option = category ? plural.options[category] : undefined;
+
+      if (other && option?.location && !showsCount({ counts, value: option.value })) {
+        const text = message.slice(other.start.offset, other.end.offset);
+        edits.push({ end: option.location.end.offset, start: option.location.start.offset, text });
+      }
+    }
+  }
+
   function visit(list: MessageFormatElement[]) {
     for (const element of list.filter((item) => isBranching(item))) {
+      const exact = Object.keys(element.options).filter((key) => key.startsWith("="));
+
+      if (element.type === TYPE.plural && exact.length > 0) {
+        replaceWithOther(element, exact);
+      }
+
       for (const [key, option] of Object.entries(element.options)) {
-        const removed = element.type === TYPE.plural && key.startsWith("=") && !keep.has(key);
+        const removed = element.type === TYPE.plural && key.startsWith("=");
 
         if (removed && option.location) {
           const start = message.lastIndexOf(key, option.location.start.offset);
           const end = option.location.end.offset;
           const trailing = /^\s*/u.exec(message.slice(end))?.[0].length ?? 0;
           edits.push({ end: end + trailing, start, text: "" });
-        } else {
+        } else if (!removed) {
           visit(option.value);
         }
       }
@@ -218,7 +266,8 @@ export function rewrite({
   const renamed = applyEdits({ edits, text: translation });
 
   if (!storesExact) {
-    return withoutExact({ keep: new Set(), message: renamed });
+    const counts = new Set(to.counts.filter((count) => count !== undefined));
+    return withoutExact({ counts, locale, message: renamed });
   }
 
   return locale ? withExact({ keys: to.sourceExact, locale, message: renamed }) : renamed;
